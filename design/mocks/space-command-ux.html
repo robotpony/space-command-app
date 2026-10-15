@@ -180,6 +180,25 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .phase .bar i { width:var(--w); }
 .phase.now + .item, .phase.now ~ .item { margin-left:10px; }
 
+/* ===== Posts ===== */
+.post { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:5px 4px; }
+.mark { width:9px; height:9px; border-radius:50%; margin:4px 0 0 3px; box-sizing:border-box; }
+.mark.draft { border:1.5px solid var(--dim); }
+.mark.pub { background:var(--oak); }
+.post .ttl { font-weight:500; }
+.meta { display:block; margin-top:1px; font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; }
+.fm { display:block; font-family:var(--mono); font-size:10.5px; line-height:1.5; background:var(--overlay); color:var(--dim); border-radius:6px; padding:6px 8px; margin-top:6px; white-space:pre; overflow-x:auto; }
+.add { margin-left:auto; color:var(--dim); font-size:17px; line-height:1; width:22px; height:22px; border-radius:6px; }
+.add:hover { background:var(--overlay); color:var(--text); }
+.compose { display:grid; gap:8px; padding:4px 12px 12px; }
+.ttl-in { font:inherit; font-size:14px; font-weight:600; color:var(--text); background:var(--overlay); border:0; border-radius:7px; padding:6px 9px; outline:0; }
+.ttl-in:focus { box-shadow:0 0 0 2px color-mix(in srgb, var(--sage) 60%, transparent); }
+.seg { display:flex; gap:2px; background:var(--overlay); border-radius:7px; padding:2px; justify-self:start; }
+.seg button { padding:2px 10px; border-radius:5px; font-size:11.5px; color:var(--dim); }
+.seg button[aria-pressed="true"] { background:var(--surface); color:var(--text); font-weight:600; }
+.compose .fm { margin:0; }
+.compose .do { margin:0; }
+
 /* Pieces list */
 .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
 .piece { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; font-size:13px; }
@@ -258,6 +277,24 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <figure>
         <div class="menu" data-look="light"><span class="hl">Open in Xcode <small>⌘O</small></span><span>Open With <small>▸</small></span><span>Show in Finder</span><hr><span>Project Info</span></div>
         <figcaption>Click the project title to open it in its editor. Right-click for the rest.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Posts</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" data-posts></div>
+        <figcaption>Every Hugo site you've turned on. Drafts first, then recent posts; search finds the rest. A hollow mark is a draft, a filled one is published.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-posts></div>
+        <figcaption>Click a post for its file and front-matter, and the choices. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-compose></div>
+        <figcaption>+ on a site starts a post in place. The path and front-matter are shown before anything is written, rendered from <code>archetypes/posts.md</code>.</figcaption>
       </figure>
     </div>
   </section>
@@ -414,7 +451,84 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   <div class="irow"><span>Tags</span><span class="val"><span class="tag cat">#space-command</span><span class="ctx">Linked because it matches the folder name. Items tagged with it anywhere show up here.</span></span></div>
 </template>
 
+<template id="posts-top">
+  <div class="top">
+    <span class="badge">␣⌘</span>
+    <span class="scope">Posts</span>
+    <div class="tabs" role="toolbar" aria-label="Views">
+      <button aria-pressed="false" title="Tasks"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></button>
+      <button aria-pressed="false" title="Ideas"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></button>
+      <button aria-pressed="true" title="Posts"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></button>
+      <button aria-pressed="false" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></button>
+    </div>
+  </div>
+
+  <div class="focus x">
+    <span class="k">Focus</span>
+    <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
+    <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
+  </div>
+
+  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search posts" aria-label="Search posts"><kbd>⌘F</kbd></label>
+</template>
+
+<template id="posts">
+  <div class="proj">
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><button class="add" title="New post">+</button></header>
+    <div class="sec">
+      <h4>Drafts</h4>
+      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">2026-10-12 · posts</span><span class="more"><span class="fm">content/posts/plain-text-is-the-database/index.md
+title: "Plain Text Is the Database"
+date: 2026-10-12
+draft: true
+tags: [markdown, tools]</span><span class="do"><button>Publish</button><button>Open</button><button>Show in Finder</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">2026-10-03 · posts</span><span class="more"><span class="fm">content/posts/leaving-obsidian.md
+title: "Leaving Obsidian, a Little"
+date: 2026-10-03
+draft: true</span><span class="do"><button>Publish</button><button>Open</button><button>Show in Finder</button></span></span></span></div>
+    </div>
+    <div class="sec">
+      <h4>Recent</h4>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">2026-10-08 · posts</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">2026-09-28 · notes</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">2026-09-14 · posts</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+    </div>
+  </div>
+
+  <div class="proj">
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><button class="add" title="New post">+</button></header>
+    <div class="sec">
+      <h4>Drafts</h4>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">2026-10-10 · recipes</span><span class="more"><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
+    </div>
+    <div class="sec">
+      <h4>Recent</h4>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">2026-09-30 · recipes</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+    </div>
+  </div>
+</template>
+
+<template id="compose">
+  <div class="proj">
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span></header>
+    <div class="compose">
+      <input class="ttl-in" id="new-post-title" value="Sidebars, revisited" aria-label="Post title">
+      <div class="seg" role="group" aria-label="Section"><button aria-pressed="true">posts</button><button aria-pressed="false">notes</button></div>
+      <span class="fm">content/posts/sidebars-revisited/index.md
+---
+title: "Sidebars, Revisited"
+date: 2026-10-15T11:40:00-07:00
+draft: true
+---</span>
+      <span class="do"><button>Create draft</button><button>Cancel</button></span>
+    </div>
+  </div>
+</template>
+
 <script>
+  const pt = document.getElementById('posts-top'), ps = document.getElementById('posts'), pc = document.getElementById('compose');
+  for (const el of document.querySelectorAll('[data-posts]')) { el.append(pt.content.cloneNode(true)); el.append(ps.content.cloneNode(true)); }
+  for (const el of document.querySelectorAll('[data-compose]')) { el.append(pt.content.cloneNode(true)); el.append(pc.content.cloneNode(true)); }
   const inf = document.getElementById('info');
   for (const el of document.querySelectorAll('[data-info]')) el.append(inf.content.cloneNode(true));
   const dt = document.getElementById('detail');
