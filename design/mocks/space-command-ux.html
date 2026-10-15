@@ -74,8 +74,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .pop .focus .t { font-size:13px; }
 .lbl { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; padding:0 4px; }
 .next { display:grid; gap:1px; }
-.next .item { grid-template-columns:18px 1fr auto; }
-.next .proj-chip { font-size:10.5px; color:var(--faint); white-space:nowrap; align-self:center; }
+.next .proj-chip { display:block; margin-top:1px; font-size:10.5px; color:var(--faint); }
 .attn { display:flex; gap:8px; align-items:baseline; padding:6px 8px; border-radius:8px; background:color-mix(in srgb, var(--amber) 9%, transparent); font-size:12px; color:var(--dim); }
 .attn b { color:var(--text); font-weight:600; }
 .attn .health { align-self:center; }
@@ -117,8 +116,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .box { width:14px; height:14px; border-radius:4px; border:1.5px solid var(--faint); margin-top:2px; }
 .item.done .box { background:var(--moss); border-color:var(--moss); }
 .item.done .txt { color:var(--faint); text-decoration:line-through; }
-.txt { min-width:0; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:baseline; }
-.tag { font-size:10.5px; font-weight:600; padding:0 6px; border-radius:5px; line-height:17px; white-space:nowrap; }
+.txt { min-width:0; }
+.tag { display:inline-block; vertical-align:1px; margin-left:3px; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:5px; line-height:17px; white-space:nowrap; }
 .p0 { color:var(--terracotta); background:color-mix(in srgb, var(--terracotta) 14%, transparent); }
 .p1 { color:var(--clay); background:color-mix(in srgb, var(--clay) 14%, transparent); }
 .p2 { color:var(--amber); background:color-mix(in srgb, var(--amber) 14%, transparent); }
@@ -193,7 +192,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="tray" data-tray="light"></div>
-        <figcaption>Search here covers everything; Return opens the match in the panel.</figcaption>
+        <figcaption>Items share the panel's shape: tags inline at the end of the text, the project on a faint line underneath, so the task gets the full width. Search covers everything; Return opens the match in the panel.</figcaption>
       </figure>
     </div>
   </section>
@@ -278,10 +277,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 
     <span class="lbl">Next</span>
     <div class="next">
-      <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span><span class="proj-chip">space-command</span></div>
-      <div class="item"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span></span><span class="proj-chip">warpedvisions</span></div>
-      <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span><span class="proj-chip">space-command</span></div>
-      <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span></span><span class="proj-chip">recipes</span></div>
+      <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span><span class="proj-chip">warped-space-command</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span><span class="proj-chip">warpedvisions.org</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span><span class="proj-chip">warped-space-command</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span><span class="proj-chip">recipes</span></span></div>
     </div>
 
     <div class="attn"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README reviewed 41 days ago, 9 commits since</span></div>

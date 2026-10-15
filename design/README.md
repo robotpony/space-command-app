@@ -21,11 +21,12 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Type:** SF Pro for UI, SF Mono for file names and the mark. No serif.
 - **Panel:** opens on a "Today" scope, grouped by project. Search at the top (⌘F). Focus card, thin progress line, accordion project groups with health dot, type, and open count. Sections show their source file in mono with an open arrow. Summary footer.
 - **Suggestions** (e.g. "Treat as project?") are dashed Sage cards that say why the app thinks so, with explicit accept and dismiss.
-- **Tray popover:** a flat glance across all projects: search, focus, the next few items by priority with a project label, one "needs a look" health row, and a footer to open the panel. The menu-bar badge counts `#p0` only.
+- **Solid charcoal, not Liquid Glass.** The panel and popover are opaque. It should feel like an anchor, not a toy.
+- **Tray popover:** a flat glance across all projects: search, focus, the next few items by priority, one "needs a look" health row, and a footer to open the panel. The menu-bar badge counts `#p0` only.
+- **One item shape everywhere.** The task text takes the full width, tags sit inline at the end of the text, and context (project, source) goes on a faint line underneath, never in a side column.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
 
 ## Open
 
-- Liquid Glass translucency vs. solid charcoal for the panel and popover.
 - Project detail view (health, doc drift, setup conventions).
 - Blog posts view.
