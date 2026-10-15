@@ -197,8 +197,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .seg button { padding:2px 10px; border-radius:5px; font-size:11.5px; color:var(--dim); }
 .seg button[aria-pressed="true"] { background:var(--surface); color:var(--text); font-weight:600; }
 .compose .fm { margin:0; }
-.path { justify-self:start; text-align:left; font-family:var(--mono); font-size:10.5px; color:var(--dim); padding:0 0 1px; border-bottom:1px dashed var(--faint); overflow-wrap:anywhere; }
-.path:hover { color:var(--text); border-bottom-color:var(--sage); }
+.where { padding:4px 6px; margin:0 -6px; }
+.where-row { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--dim); }
+.where.open .more { display:grid; gap:6px; justify-items:start; margin-top:8px; }
+.path { font-family:var(--mono); font-size:10.5px; color:var(--faint); overflow-wrap:anywhere; }
 .compose { justify-items:stretch; }
 .compose .do { margin:0; }
 
@@ -324,7 +326,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-compose></div>
-        <figcaption>+ on a site starts a post in place. The path follows the section's habit (posts are folders, notes are single files here). Click the path to switch for this post. Try it.</figcaption>
+        <figcaption>+ on a site starts a post in place. Pick where it goes. Click “Create in” to see the file it will make, and switch folder or single file for this post. Try it.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-post-detail></div>
@@ -558,9 +560,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span></header>
     <div class="compose">
       <input class="ttl-in" id="new-post-title" value="Sidebars, revisited" aria-label="Post title">
-      <div class="seg" role="group" aria-label="Section"><button aria-pressed="true">posts</button><button aria-pressed="false">notes</button></div>
-      <button class="path" title="Switch between a folder and a single file">content/posts/sidebars-revisited/index.md</button>
-      <div class="fields"><span class="mark draft"></span><span>Today, 11:40</span></div>
+      <div class="where x">
+        <div class="where-row"><span>Create in</span><div class="seg sec-seg" role="group" aria-label="Create in"><button aria-pressed="true">posts</button><button aria-pressed="false">notes</button></div></div>
+        <div class="more"><span class="path">content/posts/sidebars-revisited/index.md</span><div class="seg form-seg" role="group" aria-label="File layout"><button aria-pressed="true">Folder</button><button aria-pressed="false">Single file</button></div></div>
+      </div>
       <span class="do"><button>Create draft</button><button>Cancel</button></span>
     </div>
   </div>
@@ -580,10 +583,12 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     let section = 'posts', bundle = habit.posts;
     const path = c.querySelector('.path');
     const render = () => path.textContent = `content/${section}/sidebars-revisited${bundle ? '/index.md' : '.md'}`;
-    path.addEventListener('click', () => { bundle = !bundle; render(); });
-    c.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
-      c.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', o === b));
-      section = b.textContent; bundle = habit[section]; render();
+    const form = [...c.querySelectorAll('.form-seg button')];
+    const sync = () => { form.forEach(o => o.setAttribute('aria-pressed', (o.textContent === 'Folder') === bundle)); render(); };
+    form.forEach(b => b.addEventListener('click', () => { bundle = b.textContent === 'Folder'; sync(); }));
+    c.querySelectorAll('.sec-seg button').forEach(b => b.addEventListener('click', () => {
+      c.querySelectorAll('.sec-seg button').forEach(o => o.setAttribute('aria-pressed', o === b));
+      section = b.textContent; bundle = habit[section]; sync();
     }));
   }
   const inf = document.getElementById('info');
@@ -602,7 +607,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   document.querySelectorAll('[data-look="light"] .open-demo').forEach(e => e.classList.add('open'));
   document.addEventListener('click', e => {
     const x = e.target.closest('.x');
-    if (x && !e.target.closest('.do')) x.classList.toggle('open');
+    if (x && !e.target.closest('.do, .seg')) x.classList.toggle('open');
   });
 
   // Search is hidden until ⌘F; it slides in under the header. Light figures show it open.
