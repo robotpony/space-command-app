@@ -1,0 +1,58 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Status
+
+Greenfield. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions and open questions), and this file. There is no Xcode project, Swift package, build, or test setup yet. When the project is scaffolded, add the build/run/test commands (including how to run a single test) here.
+
+Read `ARCHITECTURE.md` before designing or building anything. Its key decisions: Mac App Store (sandboxed, security-scoped bookmarks), macOS 26 only, FSEvents with persisted event IDs, GRDB index as a disposable cache, hybrid state (meaningful state as tags in files, UI state app-side), and verified in-place writes with an undo journal.
+
+## Core principle
+
+**Smart, but never presumptuous.** The app notices and infers, but it suggests and guides rather than acting on assumptions. Every inference (project detection, tag-to-repo links, doc drift) is visible and overridable, and nothing is promoted, linked, or written without the user's say. Apply this to new features too.
+
+## What this is
+
+Space Command (␣⌘) is a native macOS sidebar utility, built in **Swift + SwiftUI**. It scans configured folders for project repos and documentation vaults, watches them for changes, and surfaces TODOs, ideas, blog posts, and project health from plain Markdown/text files. It also includes clipboard text tools (Markdown reformatting, ligature formatting). See `README.md` for the feature list.
+
+## Predecessor: warped-command
+
+This app grew out of the Obsidian plugin at `~/projects/obsidian/warped-command`. Treat that repo as a **starting point for the spec, not the spec itself**. Its design choices were shaped by living inside Obsidian: one vault as the world, the Obsidian vault/metadata APIs, an editor the user is already typing in, and a TypeScript/Node runtime. Space Command differs in kind: a standalone macOS app working across many folders and file types, one level of abstraction up from a single vault.
+
+So question each inherited assumption before adopting it. Ask whether it still holds without Obsidian, with native tooling (FSEvents, SwiftUI, sandboxing and file access), and across multiple roots and non-vault projects. When an assumption doesn't obviously carry over, raise it with the user (via `AskUserQuestion`) instead of silently porting or silently dropping it. Reimplement in idiomatic Swift; never transliterate the TypeScript.
+
+Useful places to mine for intent and edge cases:
+
+- `DESIGN.md`: Projects design (repo scanning, synced items, Hugo Posts)
+- `CLAUDE.md`: architecture and data flow (scan → cache → render → mutate → rescan)
+- `src/StructuredFileParser.ts`: parsing `BUGS.md`/`TODO.md` etc. (flat-list vs. `###` header-report shape)
+- `src/PlanParser.ts`: `PLAN.md` phase/checkbox summary
+- `src/HugoParser.ts`, `src/HugoScanner.ts`: blog post front-matter, archetypes, new posts
+- `src/TodoScanner.ts`, `src/TodoProcessor.ts`: tag extraction and write-back mutations
+- `src/__tests__/`: test cases that show edge cases worth considering (not a conformance suite)
+
+Obsidian-specific features (vault API, CodeMirror extensions, editor suggesters) don't carry over. Neither should design decisions made only to fit them.
+
+## Tag system
+
+The starting vocabulary from warped-command. It's open to revision like everything else inherited:
+
+- `#todo` / `#todone`: open / completed task. `#idea`: captured idea.
+- `#focus`: top priority. `#p0`–`#p4`: priority tiers. `#future` / `#snooze` / `#snoozed`: snoozed.
+- Any other tag is a project/category tag.
+- Tasks come from three sources (see README): checkbox items under a tagged `###` section, individual tagged lines (`~~struck-through~~` lines count as complete), and well-known task files like `PLAN.md` that need no tags. Custom task-file formats will be configurable.
+- **Code-block safety**: tags inside fenced code blocks or inline backticks are never items.
+
+## Versioning
+
+`major.minor.patch`, pre-1.0 (`0.x.y`). Keep the version and the top `CHANGELOG.md` entry in sync once they exist.
+
+- **patch**: fixes, visual/UX tweaks to existing things, refactors, renames, cleanup, doc-only changes (`### Fixed` / `### Changed`).
+- **minor**: a capability was added or removed: new setting, view, or feature, or one taken out (`### Added` / `### Removed`).
+- **major**: never bump without the user explicitly asking.
+- Borderline changes default to patch. A change that bundles a fix and a feature bumps minor.
+
+## Working with Claude Code
+
+- Use `AskUserQuestion` to clarify requirements or approach before building, especially while the architecture is still being decided.
