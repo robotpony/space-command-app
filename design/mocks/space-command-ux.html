@@ -214,6 +214,20 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .search-wrap.open > .search { padding-block:5px; }
 @media (prefers-reduced-motion: reduce) { .search-wrap, .search-wrap > .search { transition:none; } }
 
+.fields { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--dim); }
+.fields .mark { margin:0; }
+
+/* Post detail: reads like the post, not like its source */
+.pd-meta { display:flex; align-items:center; gap:8px; padding:0 4px 0 30px; font-size:11.5px; color:var(--dim); margin-top:-6px; }
+.pd-meta .mark { margin:0; }
+.dt-top .title.wrap { white-space:normal; text-wrap:balance; line-height:1.25; }
+.read { background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:14px 16px; max-height:340px; overflow:auto; font-size:13px; line-height:1.6; color:var(--text); display:grid; gap:10px; }
+.read p { margin:0; }
+.read h5 { margin:6px 0 0; font-size:13px; font-weight:650; }
+.read ul { margin:0; padding-left:18px; display:grid; gap:2px; }
+.read em { color:var(--dim); }
+.read .img { aspect-ratio:16/9; max-width:100%; border-radius:8px; background:linear-gradient(135deg, color-mix(in srgb, var(--amber) 35%, var(--overlay)), color-mix(in srgb, var(--clay) 30%, var(--overlay))); display:grid; place-items:end start; padding:6px 8px; font-size:10.5px; color:var(--base); font-family:var(--mono); }
+
 /* Pieces list */
 .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
 .piece { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; font-size:13px; }
@@ -305,11 +319,15 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="sc" data-look="light" data-posts></div>
-        <figcaption>Click a post to read its opening section, with Publish or Open. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
+        <figcaption>Click a post to read its opening section, with Read and Publish (or View on site). Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-compose></div>
         <figcaption>+ on a site starts a post in place. The path follows the section's habit (posts are folders, notes are single files here). Click the path to switch for this post. Try it.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-post-detail></div>
+        <figcaption>Read opens the post as it reads, not as Markdown. Date and status are shown as what they are. The title opens the file in your editor; the globe opens the live page (published posts only).</figcaption>
       </figure>
       <figure>
         <div class="sc info" data-look="light" data-site-info></div>
@@ -483,14 +501,14 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (3 days ago)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">posts (12 days ago)</span><span class="more"><span class="intro">I still write in Obsidian every day. What I have stopped doing is asking it to be the place where my projects live.</span><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
+      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (3 days ago)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">posts (12 days ago)</span><span class="more"><span class="intro">I still write in Obsidian every day. What I have stopped doing is asking it to be the place where my projects live.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">posts (1 week ago)</span><span class="more"><span class="intro">Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">notes (2 weeks ago)</span><span class="more"><span class="intro">Arrows, dashes and the odd fraction. Small typographic fixes that make plain text look finished.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">posts (1 month ago)</span><span class="more"><span class="intro">A short history of the sidebars that stuck around on my screen, and why most of them did not.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">posts (1 week ago)</span><span class="more"><span class="intro">Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">notes (2 weeks ago)</span><span class="more"><span class="intro">Arrows, dashes and the odd fraction. Small typographic fixes that make plain text look finished.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">posts (1 month ago)</span><span class="more"><span class="intro">A short history of the sidebars that stuck around on my screen, and why most of them did not.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
       <button class="more-link">More</button>
     </div>
   </div>
@@ -499,12 +517,31 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (5 days ago)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (5 days ago)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">recipes (2 weeks ago)</span><span class="more"><span class="intro">Dry, dry then smooth, oil, and whole versus surface. Four ways to toast, tested on the same loaf.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">recipes (2 weeks ago)</span><span class="more"><span class="intro">Dry, dry then smooth, oil, and whole versus surface. Four ways to toast, tested on the same loaf.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
     </div>
+  </div>
+</template>
+
+<template id="post-detail">
+  <div class="dt-top">
+    <button class="back" title="Back to Posts">‹</button>
+    <button class="title wrap" title="Open in iA Writer">The weeknight cornmeal patty</button>
+    <button class="icon-btn" title="View on warpedvisions.org"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c1.8 1.9 2.6 3.9 2.6 6.2S9.8 12.3 8 14.2M8 1.8C6.2 3.7 5.4 5.7 5.4 8s.8 4.3 2.6 6.2"/></svg></button>
+    <button class="icon-btn" title="Post info"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg></button>
+  </div>
+  <div class="pd-meta"><span class="mark pub"></span><span>8 October 2026 · posts</span></div>
+  <div class="read">
+    <p><em>Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</em></p>
+    <div class="img">patty-cross-section.jpg</div>
+    <p>The trick is a wet-dry-wet dredge. Buttermilk first, then a mix of fine cornmeal and flour, then a second dip in buttermilk and a final press into coarse cornmeal.</p>
+    <h5>What you need</h5>
+    <ul><li>500 g ground chicken, thigh if you can get it</li><li>125 ml buttermilk</li><li>60 g fine and 60 g coarse cornmeal</li></ul>
+    <h5>Weeknight timing</h5>
+    <p>Shape the patties on Sunday and freeze them on a tray. On the night, they go from freezer to pan in about 14 minutes.</p>
   </div>
 </template>
 
@@ -522,11 +559,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <input class="ttl-in" id="new-post-title" value="Sidebars, revisited" aria-label="Post title">
       <div class="seg" role="group" aria-label="Section"><button aria-pressed="true">posts</button><button aria-pressed="false">notes</button></div>
       <button class="path" title="Switch between a folder and a single file">content/posts/sidebars-revisited/index.md</button>
-      <span class="fm">---
-title: "Sidebars, Revisited"
-date: 2026-10-15T11:40:00-07:00
-draft: true
----</span>
+      <div class="fields"><span class="mark draft"></span><span>Today, 11:40</span></div>
       <span class="do"><button>Create draft</button><button>Cancel</button></span>
     </div>
   </div>
@@ -536,6 +569,8 @@ draft: true
   const pt = document.getElementById('posts-top'), ps = document.getElementById('posts'), pc = document.getElementById('compose');
   for (const el of document.querySelectorAll('[data-posts]')) { el.append(pt.content.cloneNode(true)); el.append(ps.content.cloneNode(true)); }
   for (const el of document.querySelectorAll('[data-compose]')) { el.append(pt.content.cloneNode(true)); el.append(pc.content.cloneNode(true)); }
+  const pdt = document.getElementById('post-detail');
+  for (const el of document.querySelectorAll('[data-post-detail]')) el.append(pdt.content.cloneNode(true));
   const si = document.getElementById('site-info');
   for (const el of document.querySelectorAll('[data-site-info]')) el.append(si.content.cloneNode(true));
   // Composer: each section has its own habit; clicking the path flips it for this post only.
@@ -575,6 +610,7 @@ draft: true
   document.querySelectorAll('.sc:not(.info)').forEach((root, i) => {
     const label = root.matches('[data-posts],[data-compose]') ? 'Search posts'
       : root.matches('[data-detail]') ? 'Search this project'
+      : root.matches('[data-post-detail]') ? 'Find in this post'
       : root.classList.contains('pop') ? 'Search everything' : 'Search tasks, tags, files';
     const w = document.createElement('div');
     w.className = 'search-wrap';
