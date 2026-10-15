@@ -4,7 +4,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 
 ## Mocks
 
-- `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, the tray popover, project detail, posts, and item actions (complete, priority, snooze, focus, refused and interrupted writes), each in dark and light.
+- `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, the tray popover, project detail, posts, item actions (complete, priority, snooze, focus, refused and interrupted writes), Settings, and About, each in dark and light. The page opens with the value prop for reviewers and ends with a "How this got made" summary (prompts, sessions, tokens, versions), refreshed on each update.
 
 ## Decided so far
 
@@ -47,7 +47,20 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Refused writes are shown on the row, in Terracotta.** "No longer in TODO.md. Nothing was changed." with Open TODO.md. If an item matches several lines, the row lists them by line number and section to pick from, plus Cancel.
 - **Keys are taught by the right-click menu**, not shown on rows: Space completes, 0–4 set priority, F focuses, S snoozes, Return opens. Arrow keys move between items.
 - **Interrupted writes:** on launch, an unfinished journal entry shows as a Terracotta card under the focus card: "TODO.md may be half-written", then Open TODO.md, Keep File, and Restore Original.
+- **Settings is the native window.** Toolbar tabs (General, Folders, Open In, Tasks, Posts, Shortcuts) with plain grouped rows, system greys, and Sage as the accent. It doesn't use the charcoal palette: it's system UI. Inferred values are marked in Sage ("Detected" beside the code editor), and a hotkey suggestion is a Sage "Use ⌃⌥Space" beside an empty recorder. Nothing is bound until it's clicked.
+- **Folders tab:** granted roots as a list (+/−). A root with a `.spacecommand.toml` shows it in Sage; clicking it opens the file. Evicted cloud files are counted in Amber. Hidden suggestions and unlinked tags can be brought back. Rebuild Index lives here, since the index is a disposable cache.
+- **About is the app's own window**, in its palette: the mark, name, version (click to copy), a one-line privacy promise, What's New from the top CHANGELOG entry, links (Website, Changelog, Privacy), and Acknowledgements as one line that opens in place. Settings and About are reached from the menu bar icon's right-click menu. ⌘, also opens Settings.
+- **Adding folders:** onboarding grants the first roots, and Settings › Folders manages them afterwards. Dropping a folder on the panel or the menu bar icon adds it too (a drop grants sandbox access). The open panel starts at `~`. The app can't look around the home folder before access is granted, so it can't pre-suggest `~/projects`.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
+
+## Queue
+
+In order:
+
+1. Onboarding: first folder grant, first scan, first suggestions, hotkey suggestion.
+2. Clipboard tools: before/after panel tool.
+3. Ideas view.
+4. Brochure site (last): value prop, screenshots from the built app, App Store link. The value prop at the top of the UX sketch is the starting draft.
 
 ## Open
 

@@ -269,6 +269,100 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .recover .health { align-self:flex-start; margin-top:5px; }
 @media (prefers-reduced-motion: reduce) { .item.leaving { transition:none; } }
 
+/* ===== Settings: native window, system greys, Sage as the accent ===== */
+.board figure.wide { flex:1 1 480px; max-width:540px; }
+[data-os="light"] { --w-bg:#f2f1ef; --w-chrome:#e9e8e5; --w-group:#fff; --w-sep:rgba(0,0,0,.09); --w-text:#1d1d1f; --w-dim:#6e6e73; --w-faint:#a1a1a6; --w-ctl:#e3e3e6; --w-accent:var(--l-sage); --w-amber:var(--l-amber); }
+[data-os="dark"] { --w-bg:#1f1f1f; --w-chrome:#2a2a2a; --w-group:#2c2c2c; --w-sep:rgba(255,255,255,.08); --w-text:#ececec; --w-dim:#9a9a9f; --w-faint:#636368; --w-ctl:#3d3d40; --w-accent:var(--d-sage); --w-amber:var(--d-amber); }
+.win { background:var(--w-bg); color:var(--w-text); border-radius:14px; overflow:hidden; border:1px solid var(--w-sep); box-shadow:0 18px 50px rgba(0,0,0,.3); font-size:13px; }
+.win button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:0; }
+.win :focus-visible { outline:2px solid var(--w-accent); outline-offset:2px; border-radius:6px; }
+.win-chrome { background:var(--w-chrome); border-bottom:1px solid var(--w-sep); }
+.win-bar { display:grid; grid-template-columns:56px 1fr 56px; align-items:center; padding:9px 12px 0; }
+.lights { display:flex; gap:7px; }
+.lights i { width:12px; height:12px; border-radius:50%; background:#ff5f57; }
+.lights i:nth-child(2) { background:#febc2e; } .lights i:nth-child(3) { background:#28c840; }
+.win-title { text-align:center; font-weight:600; }
+.wtabs { display:flex; justify-content:center; flex-wrap:wrap; gap:2px; padding:6px 8px 8px; }
+.wtabs button { display:grid; justify-items:center; gap:2px; padding:4px 8px; border-radius:7px; font-size:10.5px; color:var(--w-dim); }
+.wtabs button[aria-selected="true"] { background:color-mix(in srgb, var(--w-text) 9%, transparent); color:var(--w-accent); }
+.wtabs svg { width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.form { padding:16px; display:grid; gap:16px; }
+.grp h6 { margin:0 0 6px 4px; font-size:11.5px; font-weight:600; color:var(--w-dim); }
+.rows { background:var(--w-group); border:1px solid var(--w-sep); border-radius:10px; }
+.row { display:flex; align-items:center; gap:10px; padding:7px 12px; min-height:24px; }
+.row + .row { border-top:1px solid var(--w-sep); }
+.row .lab { flex:1; min-width:0; }
+.row .sub { display:block; font-size:11px; color:var(--w-dim); }
+.row .sub.warn { color:var(--w-amber); }
+.note { margin:6px 4px 0; font-size:11px; color:var(--w-dim); }
+.wmono { font-family:var(--mono); font-size:11.5px; overflow-wrap:anywhere; }
+.dimv { color:var(--w-dim); font-size:12px; }
+.pu, .win .btn { display:inline-flex; align-items:center; gap:6px; padding:2px 8px; border-radius:6px; background:var(--w-ctl); font-size:12.5px; white-space:nowrap; }
+.pu svg { width:7px; height:10px; stroke:currentColor; fill:none; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; opacity:.7; }
+.tg { width:32px; height:18px; border-radius:9px; background:var(--w-ctl) !important; position:relative; flex:none; transition:background .15s; }
+.tg::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:left .15s; }
+.tg[aria-checked="true"] { background:var(--w-accent) !important; }
+.tg[aria-checked="true"]::after { left:16px; }
+.inf { color:var(--w-accent); font-size:11px; }
+.win .cfg { color:var(--w-accent); font-family:var(--mono); font-size:10.5px; }
+.row.fold { cursor:default; }
+.row.fold.sel { background:color-mix(in srgb, var(--w-accent) 14%, transparent); }
+.rows > .row.fold.sel:first-child { border-radius:9px 9px 0 0; }
+.pm { display:flex; border-top:1px solid var(--w-sep); padding:2px 4px; }
+.pm button { width:24px; height:20px; border-radius:5px; color:var(--w-dim); font-size:14px; }
+.recw { display:flex; align-items:center; gap:10px; }
+.rec { min-width:128px; padding:2px 8px; border-radius:6px; border:1px solid var(--w-sep) !important; background:var(--w-group) !important; color:var(--w-faint) !important; font-size:12px !important; text-align:center; }
+.rec.set { color:var(--w-text) !important; font-family:var(--mono) !important; }
+.sug { color:var(--w-accent) !important; font-size:11.5px !important; font-weight:600 !important; }
+@media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition:none; } }
+
+/* ===== About: the app's own palette ===== */
+.about { width:320px; max-width:100%; padding:22px 20px 16px; gap:14px; text-align:center; align-items:center; }
+.about .badge.big { font-size:26px; padding:8px 14px; border-radius:14px; background:var(--sage); color:var(--base); justify-self:center; }
+.about .name { font-size:17px; font-weight:650; margin-top:-2px; }
+.ver { font-size:11.5px !important; color:var(--dim) !important; font-variant-numeric:tabular-nums; margin-top:-10px; }
+.tagline { margin:0; color:var(--dim); font-size:12.5px; text-wrap:balance; }
+.about .card { align-self:stretch; text-align:left; padding:10px 12px; display:grid; gap:4px; }
+.about .card h4 { margin:0; font-size:11.5px; font-weight:600; color:var(--dim); }
+.about .card ul { margin:0; padding-left:16px; display:grid; gap:2px; font-size:12px; }
+.ab-links { display:flex; justify-content:center; gap:16px; font-size:12px; }
+.ab-links button { color:var(--sage) !important; font-weight:600; }
+.ack { font-size:11.5px; color:var(--dim); padding:3px 8px; }
+.ack .more { text-align:left; font-size:11px; }
+.ack .more span { display:flex; justify-content:space-between; gap:16px; }
+.copy { font-size:10.5px; color:var(--faint); }
+
+/* ===== Value prop (page chrome, both themes) ===== */
+:root { --pg-leaf:#5f9a12; --pg-moss:#5c9a2a; --pg-sage:#0d7895; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pg-leaf:#98e036; --pg-moss:#85c54c; --pg-sage:#1398b9; } }
+:root[data-theme="dark"] { --pg-leaf:#98e036; --pg-moss:#85c54c; --pg-sage:#1398b9; }
+.hero { display:grid; gap:14px; }
+.hero h1 { font-size:34px; }
+.promise { margin:0; font-size:21px; line-height:1.35; font-weight:600; max-width:30ch; text-wrap:balance; }
+.hero .lede { margin:0; }
+.flow { list-style:none; margin:10px 0 0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; counter-reset:step; }
+.step { position:relative; background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:14px 16px; display:grid; gap:6px; align-content:start; font-size:13px; color:var(--ink-dim); counter-increment:step; }
+.flow .step b::before { content:counter(step) "  "; color:var(--pg-sage); font-family:var(--mono); }
+.step b { color:var(--ink); font-size:14px; }
+.step code, .hero .lede code { font-family:var(--mono); font-size:11.5px; }
+.step .eg { margin-top:4px; display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+.chip { font-style:normal; font-weight:600; font-size:11px; padding:0 6px; border-radius:5px; color:var(--pg-sage); background:color-mix(in srgb, var(--pg-sage) 14%, transparent); }
+.mini-bar { flex:1; height:4px; border-radius:2px; background:var(--rule); overflow:hidden; }
+.mini-bar i { display:block; width:43%; height:100%; background:var(--pg-moss); }
+.focus-step { border-color:color-mix(in srgb, var(--pg-leaf) 55%, transparent); box-shadow:0 0 0 3px color-mix(in srgb, var(--pg-leaf) 12%, transparent), 0 0 24px color-mix(in srgb, var(--pg-leaf) 12%, transparent); }
+.mini-focus { font-weight:600; color:var(--ink); }
+.mini-focus::before { content:"Focus"; font-size:9.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--pg-leaf); font-weight:700; }
+.posts-step { background:none; border-style:dashed; }
+.principle { margin:4px 0 0; font-size:13px; color:var(--ink-dim); font-style:italic; }
+
+/* Process footer */
+.process { border-top:1px solid var(--rule); padding-top:20px; font-size:12.5px; color:var(--ink-dim); }
+.stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:12px; margin:0 0 10px; }
+.stats div { display:grid; gap:2px; }
+.stats dt { order:2; font-size:11.5px; }
+.stats dd { order:1; margin:0; font-size:20px; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
+.process p { margin:0; max-width:70ch; }
+
 /* Pieces list */
 .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
 .piece { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; font-size:13px; }
@@ -279,8 +373,36 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 </style>
 
 <div class="wrap">
+  <header class="hero">
+    <h1><span class="badge">␣⌘</span> Space Command</h1>
+    <p class="promise">Your projects already live in plain text. Space Command reads them and shows you the one thing to do next.</p>
+    <p class="lede">A Mac sidebar and menu bar glance over the folders you already keep: code repos, notes, and blogs. There's no new app to move into and no database to feed. Your files stay yours, and they stay the source of truth.</p>
+    <ol class="flow">
+      <li class="step">
+        <b>Connect your projects</b>
+        <span>Point it at <code>~/projects</code> and your notes. It finds repos, vaults, and Hugo sites, and suggests the rest. A tag in a daily note links to the repo with the same name, so an idea captured anywhere lands with its project.</span>
+        <span class="eg"><i class="chip">#space-command</i> → <code>warped-space-command</code></span>
+      </li>
+      <li class="step">
+        <b>See plans and TODOs together</b>
+        <span><code>PLAN.md</code> phases, <code>TODO.md</code>, <code>BUGS.md</code>, and tagged lines from your notes, gathered per project with visible progress. Check things off from the sidebar. The change is written to the file, carefully, and can be undone.</span>
+        <span class="eg"><span class="ph">Phase 1 · Scaffold</span><span class="mini-bar"><i></i></span><span>3 / 7</span></span>
+      </li>
+      <li class="step focus-step">
+        <b>Focus</b>
+        <span>Mark one thing <code>#focus</code> and it leads every view. Priorities sort the rest, snooze hides what can wait, and project health quietly flags the README you forgot to update.</span>
+        <span class="eg mini-focus">Scaffold the Xcode project</span>
+      </li>
+    </ol>
+    <div class="step posts-step">
+      <b>And keep the blog moving</b>
+      <span>Drafts and recent posts for every Hugo site, new posts from your archetypes, and Publish without opening a terminal.</span>
+    </div>
+    <p class="principle">Smart, but never presumptuous. It notices and suggests, and nothing is written, linked, or promoted without your say.</p>
+  </header>
+
   <header>
-    <h1><span class="badge">␣⌘</span> Space Command UX sketch</h1>
+    <h2>UX sketch</h2>
     <p class="lede">First pass, pulled from the reference images. Warm charcoal palette with a derived light mode, native SF type (no serif), and a single dockable panel that mixes the Obsidian layout with the card-and-focus feel of the "closer overall" reference.</p>
   </header>
 
@@ -408,6 +530,36 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </section>
 
   <section>
+    <h2>Settings and About</h2>
+    <div class="board">
+      <figure class="wide">
+        <div class="win" data-os="dark" data-settings="general"></div>
+        <figcaption>Settings is the native window: toolbar tabs and plain grouped rows, with Sage as the accent. Notifications ship off; the badge carries the signal. Click through the tabs.</figcaption>
+      </figure>
+      <figure class="wide">
+        <div class="win" data-os="light" data-settings="folders"></div>
+        <figcaption>Folders are the granted roots. A folder with a <code>.spacecommand.toml</code> shows it in Sage; click to open the file. Evicted iCloud files are counted in Amber. Hidden suggestions and unlinked tags can be brought back here.</figcaption>
+      </figure>
+      <figure class="wide">
+        <div class="win" data-os="dark" data-settings="shortcuts"></div>
+        <figcaption>Hotkeys ship unbound. The suggestion is in Sage beside the recorder, and nothing is bound until you click it or record your own. Try it.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc about" data-look="dark" data-about></div>
+        <figcaption>About is the app's own window, in its palette. The version copies on click. What's new is the top CHANGELOG entry.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc about" data-look="light" data-about></div>
+        <figcaption>Acknowledgements are one quiet line that opens in place (shown open).</figcaption>
+      </figure>
+      <figure>
+        <div class="menu" data-look="light"><span>About Space Command</span><span class="hl">Settings… <small>⌘,</small></span><hr><span>Quit Space Command <small>⌘Q</small></span></div>
+        <figcaption>Right-click the menu bar icon to reach both. ⌘, also opens Settings from the panel.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
     <h2>Pieces pulled from the references</h2>
     <div class="pieces">
       <div class="piece keep"><b>Warm charcoal palette</b><span>As given. Semantic roles above; accents carry meaning, never decoration.</span></div>
@@ -423,6 +575,20 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <div class="piece drop"><b>Emoji tags, time estimates (ref 9)</b><span>No time tracking in scope. Tags stay plain text.</span></div>
     </div>
   </section>
+
+  <footer class="process">
+    <h2>How this got made</h2>
+    <dl class="stats">
+      <div><dt>Prompts</dt><dd>~41</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>5</dd></div>
+      <div><dt>Model turns</dt><dd>~150</dd></div>
+      <div><dt>Versions of this page</dt><dd>32</dd></div>
+      <div><dt>Commits</dt><dd>29</dd></div>
+      <div><dt>Tokens written</dt><dd>~210k</dd></div>
+      <div><dt>Tokens read</dt><dd>~19M</dd></div>
+    </dl>
+    <p>Architecture, design log, and every mock on this page, over about four hours on Oct 15th, 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
+  </footer>
 </div>
 
 <template id="panel">
@@ -754,6 +920,72 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     else if (b.hasAttribute('data-move')) { it.closest('.sc').querySelector('.focus .t').textContent = it.querySelector('.txt').firstChild.textContent.trim(); leave(it); }
   }, true);
 
+  // Settings: native tabs, each a few grouped rows.
+  const chev = '<svg viewBox="0 0 8 12"><path d="M1.5 4.5L4 2l2.5 2.5M1.5 7.5L4 10l2.5-2.5"/></svg>';
+  const pu = v => `<span class="pu">${v}${chev}</span>`;
+  const tg = on => `<button class="tg" role="switch" aria-checked="${on}"></button>`;
+  const btn = v => `<button class="btn">${v}</button>`;
+  const mono = v => `<span class="wmono">${v}</span>`;
+  const row = (lab, ctl = '', sub = '', cls = '') => `<div class="row ${cls}"><span class="lab">${lab}${sub ? `<span class="sub${sub.startsWith('!') ? ' warn' : ''}">${sub.replace(/^!/, '')}</span>` : ''}</span>${ctl}</div>`;
+  const grp = (title, rows, note = '') => `<div class="grp">${title ? `<h6>${title}</h6>` : ''}<div class="rows">${rows.join('')}</div>${note ? `<p class="note">${note}</p>` : ''}</div>`;
+  const pm = '<div class="pm"><button title="Add">+</button><button title="Remove">−</button></div>';
+  const rec = sug => `<span class="recw">${sug ? `<button class="sug">Use ${sug}</button>` : ''}<button class="rec">Record Shortcut</button></span>`;
+  const tabs = {
+    general: ['General', '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6L5 5M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/>',
+      grp('', [row('Launch at login', tg(true)), row('Menu bar badge', pu('#p0 count')), row('Appearance', pu('System'))])
+      + grp('Dates', [row('Format', pu('Sep 4th, 2026')), row('Relative dates', pu('Within 30 days'))])
+      + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])],
+    folders: ['Folders', '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
+      grp('Watched folders', [row(mono('~/projects'), '<button class="cfg">.spacecommand.toml</button>', '38 projects', 'fold sel'),
+        row(mono('~/notes'), '', 'Obsidian vault', 'fold'),
+        row(mono('~/iCloud Drive/Writing'), '', '!12 files not downloaded', 'fold'), pm])
+      + grp('Projects', [row('Hidden suggestions', `<span class="dimv">3</span>${btn('Show Again')}`), row('Unlinked tags', `<span class="dimv">1</span>${btn('Review')}`)])
+      + grp('Index', [row('Rebuild index', btn('Rebuild'), 'Rescans every folder. Settings and history are kept.')])],
+    openin: ['Open In', '<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
+      grp('', [row('Code editor', `<span class="inf">Detected</span>${pu('Zed')}`), row('Markdown editor', pu('iA Writer')), row('Vault Markdown opens in Obsidian', tg(true))])
+      + grp('Project overrides', [row(mono('warped-space-command'), '<span class="dimv">Xcode</span>'), row(mono('recipes'), '<span class="dimv">Obsidian</span>'), pm], 'Set from a project’s ⓘ.')],
+    tasks: ['Tasks', '<rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/>',
+      grp('Task files', [row(mono('PLAN.md'), pu('plan') + tg(true)), row(mono('TODO.md'), pu('checkbox-list') + tg(true)), row(mono('BUGS.md'), pu('header-report') + tg(true)), row(mono('IDEAS.md'), pu('tagged-lines') + tg(false)), pm])
+      + grp('From .spacecommand.toml', [row(mono('notes/*.txt'), '<span class="dimv">pattern</span>', '~/notes')])
+      + grp('Tray', [row('Next shows', pu('4 items'))])],
+    posts: ['Posts', '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/>',
+      grp('Hugo sites', [row(mono('warpedvisions.org'), tg(true)), row(mono('eat.warpedvisions.org'), tg(true)), row(mono('hugo-theme-paper'), tg(false), 'Theme repo')])
+      + grp('Defaults', [row('Recent posts', pu('3')), row('New posts', pu('Match each section'))], 'A site’s ⓘ can override these.')],
+    shortcuts: ['Shortcuts', '<rect x="1.8" y="4" width="12.4" height="8" rx="1.5"/><path d="M4.5 6.8h.5M7.5 6.8h1M10.5 6.8h1M5 9.4h6"/>',
+      grp('', [row('Show panel', rec('⌃⌥Space')), row('Show tray popover', rec())])
+      + grp('Clipboard', [row('Reflow Markdown', rec()), row('Format ligatures', rec())], 'Both are also in the Services menu.')],
+  };
+  for (const win of document.querySelectorAll('[data-settings]')) {
+    win.innerHTML = `<div class="win-chrome"><div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title"></span><span></span></div>`
+      + `<div class="wtabs" role="tablist">${Object.entries(tabs).map(([k, [name, svg]]) => `<button role="tab" data-tab="${k}"><svg viewBox="0 0 16 16">${svg}</svg>${name}</button>`).join('')}</div></div><div class="form"></div>`;
+    const show = k => {
+      win.querySelectorAll('.wtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === k));
+      win.querySelector('.win-title').textContent = tabs[k][0];
+      win.querySelector('.form').innerHTML = tabs[k][2];
+    };
+    show(win.dataset.settings);
+    win.addEventListener('click', e => {
+      const t = e.target.closest('[data-tab]'); if (t) return show(t.dataset.tab);
+      const s = e.target.closest('.tg'); if (s) return s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true');
+      const f = e.target.closest('.row.fold'); if (f) win.querySelectorAll('.row.fold').forEach(r => r.classList.toggle('sel', r === f));
+      const g = e.target.closest('.sug');
+      if (g) { const r = g.nextElementSibling; r.textContent = g.textContent.replace('Use ', ''); r.classList.add('set'); g.remove(); }
+    });
+  }
+
+  // About: the app's own window.
+  for (const el of document.querySelectorAll('[data-about]')) {
+    el.innerHTML = `<span class="badge big">␣⌘</span><span class="name">Space Command</span>`
+      + `<button class="ver" title="Copy version">Version 0.1.0 (1)</button>`
+      + `<p class="tagline">Reads your folders. Writes only when you ask. Nothing leaves this Mac.</p>`
+      + `<div class="card"><h4>What’s new in 0.1.0</h4><ul><li>Today panel and tray glance</li><li>Projects with health and plans</li><li>Hugo posts: drafts, recent, new posts</li></ul></div>`
+      + `<div class="ab-links"><button>Website</button><button>Changelog</button><button>Privacy</button></div>`
+      + `<div class="ack x${el.dataset.look === 'light' ? ' open' : ''}">Acknowledgements<span class="more"><span><b>GRDB.swift</b> MIT</span></span></div>`
+      + `<span class="copy">© 2026 Bruce Alderson</span>`;
+    const v = el.querySelector('.ver');
+    v.addEventListener('click', () => { const t = v.textContent; v.textContent = 'Copied'; setTimeout(() => v.textContent = t, 1200); });
+  }
+
   const inf = document.getElementById('info');
   for (const el of document.querySelectorAll('[data-info]')) el.append(inf.content.cloneNode(true));
   const dt = document.getElementById('detail');
@@ -782,7 +1014,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   // Search is hidden until ⌘F; it slides in under the header. Light figures show it open.
   const icon = '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>';
   const wraps = [];
-  document.querySelectorAll('.sc:not(.info)').forEach((root, i) => {
+  document.querySelectorAll('.sc:not(.info):not(.about)').forEach((root, i) => {
     const label = root.matches('[data-posts],[data-compose]') ? 'Search posts'
       : root.matches('[data-detail]') ? 'Search this project'
       : root.matches('[data-post-detail]') ? 'Find in this post'
