@@ -136,6 +136,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .x:hover { background:color-mix(in srgb, var(--text) 5%, transparent); }
 .more { display:none; margin-top:3px; font-size:11px; color:var(--faint); font-weight:400; }
 .x.open .more { display:block; }
+.focus.x { border-radius:12px; }
+.focus.x:hover { background:color-mix(in srgb, var(--text) 4%, var(--surface)); }
 .do { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; }
 .do button { color:var(--sage); font-weight:600; font-size:11px; padding:0; }
 
@@ -294,10 +296,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 
   <div class="progress"><div class="bar"><i></i></div>3 / 9</div>
 
-  <div class="focus">
+  <div class="focus x">
     <span class="k">Focus</span>
     <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
-    <span class="src"><span>warped-space-command · PLAN.md › Phase 1</span></span>
+    <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
   </div>
 
   <div class="proj">
@@ -343,10 +345,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   <div class="sc pop">
     <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search everything" aria-label="Search"></label>
 
-    <div class="focus">
+    <div class="focus x">
       <span class="k">Focus</span>
       <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
-      <span class="src"><span>warped-space-command</span></span>
+      <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
     </div>
 
     <span class="lbl">Next</span>
