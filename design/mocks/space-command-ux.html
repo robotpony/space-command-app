@@ -218,9 +218,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .fields .mark { margin:0; }
 
 /* Post detail: reads like the post, not like its source */
-.pd-meta { display:flex; align-items:center; gap:8px; padding:0 4px 0 30px; font-size:11.5px; color:var(--dim); margin-top:-6px; }
+.pd-meta { display:flex; align-items:center; gap:8px; padding:0 4px 0 23px; font-size:11.5px; color:var(--dim); margin-top:-6px; }
 .pd-meta .mark { margin:0; }
-.dt-top .title.wrap { white-space:normal; text-wrap:balance; line-height:1.25; }
+.dt-top .title.multiline { flex:1 1 auto; margin:0; cursor:pointer; white-space:normal; text-wrap:balance; line-height:1.25; }
+.sc > * { flex-shrink:0; }
 .read { background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:14px 16px; max-height:340px; overflow:auto; font-size:13px; line-height:1.6; color:var(--text); display:grid; gap:10px; }
 .read p { margin:0; }
 .read h5 { margin:6px 0 0; font-size:13px; font-weight:650; }
@@ -529,7 +530,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 <template id="post-detail">
   <div class="dt-top">
     <button class="back" title="Back to Posts">‹</button>
-    <button class="title wrap" title="Open in iA Writer">The weeknight cornmeal patty</button>
+    <h3 class="title multiline" role="button" tabindex="0" title="Open in iA Writer">The weeknight cornmeal patty</h3>
     <button class="icon-btn" title="View on warpedvisions.org"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c1.8 1.9 2.6 3.9 2.6 6.2S9.8 12.3 8 14.2M8 1.8C6.2 3.7 5.4 5.7 5.4 8s.8 4.3 2.6 6.2"/></svg></button>
     <button class="icon-btn" title="Post info"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg></button>
   </div>
