@@ -38,6 +38,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Front-matter is never shown as Markdown** in views.
 - **Single file or folder (new posts):** follows the section's habit, so mixed sites just work. Clicking "Create in" reveals the file it will make and a Folder / Single file switch for this post. The site's ⓘ holds the default ("Match each section", always folders, always single files) and the Recent count. After creation, the path lives in the post's ⓘ.
 - **Button order (Apple HIG).** The primary action is trailing (far right) and is the default. Cancel, or the dismiss choice, sits immediately to its left. Alternatives go further left. Choice rows are right-aligned in the same order, with the primary in Sage and the rest dim. Labels are specific verbs for the outcome (Publish, Create Draft, Mark Reviewed), never OK.
+- **Dates are friendly and configurable.** Default format is `Sep 4th, 2026` (abbreviated month, ordinal day, year). Recent things use relative time where it reads better (`posts (3 days ago)`). Settings offers a few presets: `Sep 4th, 2026` (default), `4 September 2026`, `2026-09-04`, and the system format. Front-matter dates are shown as what they mean ("Reviewed Sep 4th, 2026"), never as `updated: 2026-09-04`. Ordinal suffixes need `NumberFormatter`'s `.ordinal` style (English only); other locales fall back to the system format.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
 
 ## Open
