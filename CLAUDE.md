@@ -39,7 +39,7 @@ Obsidian-specific features (vault API, CodeMirror extensions, editor suggesters)
 The starting vocabulary from warped-command. It's open to revision like everything else inherited:
 
 - `#todo` / `#todone`: open / completed task. `#idea`: captured idea.
-- `#focus`: top priority. `#p0`–`#p4`: priority tiers. `#future` / `#snooze` / `#snoozed`: snoozed.
+- `#focus`: top priority. `#p0`–`#p4`: priority tiers. `#snooze`: snoozed, with no dates and independent of priority (`#future` / `#snoozed` are read as aliases).
 - Any other tag is a project/category tag.
 - Tasks come from three sources (see README): checkbox items under a tagged `###` section, individual tagged lines (`~~struck-through~~` lines count as complete), and well-known task files like `PLAN.md` that need no tags. Custom task-file formats will be configurable.
 - **Code-block safety**: tags inside fenced code blocks or inline backticks are never items.

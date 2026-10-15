@@ -12,7 +12,7 @@ Early architecture decisions for Space Command (␣⌘). Nothing is built yet. T
 
 ## Platform
 
-- **Distribution:** Mac App Store, so the app is sandboxed.
+- **Distribution:** Mac App Store, so the app is sandboxed. 
 - **Minimum OS:** macOS 26. Swift 6 strict concurrency, Observation, current MenuBarExtra and window APIs, Liquid Glass. No back-compat code.
 - **Scale target:** personal. A few roots, around 200 repos, a few thousand Markdown files. Optimise for an instant UI and quiet idle, not for huge monorepos.
 
@@ -41,6 +41,7 @@ Early architecture decisions for Space Command (␣⌘). Nothing is built yet. T
 ## State: hybrid
 
 - **Meaningful state lives in files as tags:** done (`#todone`, `[x]`, strikethrough), priority (`#p0`–`#p4`), `#focus`, snooze. This keeps plain text authoritative and lets it sync between machines for free.
+- **Snooze is one tag, `#snooze`, with no dates.** `#future` and `#snoozed` are read as aliases and left alone unless the user acts on that item. Unlike warped-command, where `#future` replaced the priority tag, snooze is independent of priority, so a snoozed `#p1` stays `#p1`.
 - **UI-only state lives app-side:** collapsed sections, ordering, dismissed reminders, link overrides. Plain text has no IDs, so this state is keyed by a fuzzy **anchor**: file path, normalized line text, the heading above it, and a hash of the lines around it. App-side state whose item can no longer be found is quietly dropped.
 
 ## Writes
@@ -48,11 +49,21 @@ Early architecture decisions for Space Command (␣⌘). Nothing is built yet. T
 Every mutation goes through one Writer, with a serial queue per file:
 
 1. **Re-read** the file and compare its hash with the hash we parsed.
-2. **Locate** the target by its anchor (content, not line number). If the file changed, re-parse and re-locate. If the target is missing or matches more than once, **refuse** and say why.
+2. **Locate** the target by its anchor (content, not line number). If the file changed, re-parse and re-locate using the cascade below. If the target is missing or still ambiguous, **refuse** and say why.
 3. **Journal** the original bytes before writing.
 4. **Splice** the minimal change, keeping encoding, BOM, line endings (including CRLF) and the trailing newline exactly as they were.
 5. **Write in place**, keeping the same inode so hardlinks, xattrs and editors' file identity survive.
 6. **Record** the written hash for echo suppression.
+
+### Anchor cascade
+
+The anchor holds the file path, normalized line text, the heading above, and a hash of the neighbouring lines. Location tries, in order:
+
+1. **Same text under the same heading.** Line numbers don't matter (lines added elsewhere are fine).
+2. **Same text anywhere in the file**, if it's unique (the item moved to another section).
+3. **Same neighbours**, if unique (the item was reworded in place). This writes without asking.
+
+When step 1 or 2 finds several matches, the neighbour hash breaks the tie. If matches are still tied, the app refuses and shows a picker (each candidate's line number, plus Open file). If nothing matches, it refuses with "no longer in <file>" and offers Open file.
 
 The journal covers both undo (any action can be reversed from the app) and crash recovery. On launch, incomplete journal entries are checked against the file, and the user is offered a restore. The app never commits to git.
 
@@ -74,10 +85,20 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 Git working state (dirty, unpushed, branch) is out of scope for v1.
 
+## Blog posts (Hugo)
+
+- **Detection:** any project with a Hugo config (`hugo.*` before `config.*`) is tagged Hugo. Posts appear only after the user turns them on for that site, so theme and demo repos stay quiet. Any number of sites can be enabled (warped-command assumed one).
+- **Listing:** posts under the site's `contentDir` (default `content`), with title, date and draft status. `_index.md` section pages are excluded; leaf-bundle `index.md` files are included.
+- **New posts:** the first feature that creates files. The template is `archetypes/<section>.md`, then `archetypes/default.md`, then a minimal built-in one (`title`/`date`/`draft: true`). Only the common tokens are substituted (`.Name`, `.Date`, `.TranslationBaseName`, the `replace .Name "-" " " | title` idiom); everything else is left as-is. Posts can be a single file (`<section>/<slug>.md`) or a leaf bundle (`<section>/<slug>/index.md`). The path and rendered front-matter are shown before anything is created. The app never overwrites an existing file. Creation is journalled, and undo removes the file only if it's unchanged since creation.
+- **Draft toggle:** Publish/Unpublish flips `draft:` in front-matter through the Writer, like any other mutation. The app doesn't run `hugo` or deploy.
+
 ## UI surface
+
+These decisions are directional; mocks are needed to verify utility.
 
 - **Tray popover** (`MenuBarExtra`) for a quick glance.
 - **Dockable panel:** a floating, non-activating panel that can attach to a screen edge, for working sessions. A hotkey toggles it.
+- **Hotkeys ship unbound.** Onboarding suggests ⌃⌥Space (⌘Space is Spotlight, and ⌥⌘Space is Finder search), with a recorder to change it.
 - **Notifications are off by default.** The tray badge carries signal. Each notification type is opt-in.
 - **Settings:** the native Settings window. Short and plain.
 
@@ -86,6 +107,29 @@ Git working state (dirty, unpushed, branch) is out of scope for v1.
 - **Global settings** live in the Settings UI.
 - **Per-root `.spacecommand.toml`** is optional. It sits inside a granted root, so it can be read and hand-edited, and it carries root-level ignores, promotions and custom task formats.
 - **Per-project overrides** are inferred first, then adjusted in the UI and stored app-side. Nothing new is added to repos.
+- **Custom task-file formats** map a glob to a built-in shape (`checkbox-list`, `header-report`, `tagged-lines`, `plan`). A regex with named groups (`text`, `done`, `priority`) is the escape hatch for files no shape fits:
+
+```toml
+[[tasks]]
+glob  = "**/BUGS.md"
+shape = "header-report"
+
+[[tasks]]
+glob    = "notes/*.txt"
+pattern = '^\s*\[(?<done> |x)\] (?<text>.+)$'
+```
+
+## Opening files
+
+Every item, post and project can be opened in its source file, ideally in the editor that fits its context rather than whatever app owns `.md`. Directional resolution order, first match wins:
+
+1. **Per-project override** set in the UI (app-side).
+2. **Root `.spacecommand.toml`** editor setting.
+3. **Inferred from context:** a file inside an Obsidian vault (an ancestor has `.obsidian/`) opens in Obsidian via `obsidian://open?vault=…&file=…`. Code projects use the user's chosen code editor (e.g. VS Code via `vscode://file/<path>:<line>`).
+4. **Per-file-type setting** in Settings.
+5. **System default** via `NSWorkspace`.
+
+The inferred editor is shown on the Open button ("Open in Obsidian") and can be overridden from there. Opening by URL scheme or a chosen app works from the sandbox. Editors whose URL scheme takes a line number get the item's line.
 
 ## Clipboard tools
 
@@ -117,8 +161,4 @@ Testing is concentrated on Core, using a fixture corpus informed by warped-comma
 
 ## Open questions
 
-1. **Anchor matching:** the exact fallback order, and how ambiguous matches are shown to the user.
-2. **Tag vocabulary:** whether to collapse `#future` / `#snooze` / `#snoozed` into one tag, and whether snoozes carry dates (e.g. `#snooze/2026-11-01`).
-3. **Custom task-file formats:** the declarative syntax in `.spacecommand.toml` (glob plus pattern).
-4. **Hugo and blog posts:** detection, archetypes, and creating new posts (the first feature that creates files rather than editing them).
-5. **Global hotkey defaults:** ⌘Space belongs to Spotlight. Something like ⌥⌘Space?
+1. **Editor resolution:** which editors to recognise out of the box, how a code editor is chosen (a Settings pick, or detected from installed apps or `.vscode/`/`.idea/` folders), and what happens for files that belong to both a vault and a repo.
