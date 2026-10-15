@@ -121,15 +121,33 @@ pattern = '^\s*\[(?<done> |x)\] (?<text>.+)$'
 
 ## Opening files
 
-Every item, post and project can be opened in its source file, ideally in the editor that fits its context rather than whatever app owns `.md`. Directional resolution order, first match wins:
+Every item, post and project can be opened in its source file, in the editor that fits its context rather than whatever app owns `.md`. Resolution order, first match wins:
 
 1. **Per-project override** set in the UI (app-side).
 2. **Root `.spacecommand.toml`** editor setting.
-3. **Inferred from context:** a file inside an Obsidian vault (an ancestor has `.obsidian/`) opens in Obsidian via `obsidian://open?vault=…&file=…`. Code projects use the user's chosen code editor (e.g. VS Code via `vscode://file/<path>:<line>`).
-4. **Per-file-type setting** in Settings.
-5. **System default** via `NSWorkspace`.
+3. **Vault Markdown:** a Markdown file inside an Obsidian vault (an ancestor has `.obsidian/`) opens in Obsidian. Other file types in a vault fall through. This settles overlaps by file type: a `docs/` vault inside a repo, or a repo inside a vault, sends Markdown to Obsidian and everything else to the code editor.
+4. **Apple projects:** source files in a project with `.xcodeproj`, `.xcworkspace` or `Package.swift` open in Xcode. Markdown in those projects still goes to the code editor.
+5. **Project markers:** `.vscode/` points to VS Code (or the fork the user picked), and `.idea/` points to a JetBrains IDE. The marker is shown as the reason ("detected from .vscode/").
+6. **Code editor** from Settings, pre-filled from the installed editors and marked "detected" until the user confirms or changes it. A separate Markdown-editor setting (e.g. iA Writer, Typora) covers Markdown outside vaults.
+7. **System default** via `NSWorkspace`.
 
-The inferred editor is shown on the Open button ("Open in Obsidian") and can be overridden from there. Opening by URL scheme or a chosen app works from the sandbox. Editors whose URL scheme takes a line number get the item's line.
+The resolved editor is named on the Open button ("Open in Obsidian"), with an Open with… menu to override it. Opening through a URL scheme, or with a specific app, works from the sandbox. If a URL scheme fails (e.g. Obsidian doesn't know the vault), the app falls back to the next rule.
+
+### Built-in editor profiles
+
+| Editor | Opens via | Line | Notes |
+|---|---|---|---|
+| VS Code | `vscode://file/<path>:<line>:<col>` | yes | |
+| Cursor, Windsurf, VSCodium | `<scheme>://file/<path>:<line>:<col>` | yes | Scheme names to verify |
+| Zed | `zed://file/<path>:<line>` | yes | To verify |
+| BBEdit | `x-bbedit://open?url=…&line=N` | yes | To verify |
+| Nova | `nova://open?path=…&line=N` | yes | To verify |
+| Obsidian | `obsidian://open?path=<abs path>` | no | Line needs the Advanced URI plugin |
+| Xcode | app via `NSWorkspace` | no | `xed -l` can't run in the sandbox |
+| iA Writer | app via `NSWorkspace` | no | Its URL scheme expects its own library locations |
+| Typora, MarkEdit | app via `NSWorkspace` | no | |
+
+Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through Open with…, built from `NSWorkspace.urlsForApplications(toOpen:)`. It opens the file, but can't jump to a line.
 
 ## Clipboard tools
 
@@ -161,4 +179,4 @@ Testing is concentrated on Core, using a fixture corpus informed by warped-comma
 
 ## Open questions
 
-1. **Editor resolution:** which editors to recognise out of the box, how a code editor is chosen (a Settings pick, or detected from installed apps or `.vscode/`/`.idea/` folders), and what happens for files that belong to both a vault and a repo.
+1. **Editor URL schemes:** check the schemes marked "to verify" in the profile table against each editor's current docs before building them.
