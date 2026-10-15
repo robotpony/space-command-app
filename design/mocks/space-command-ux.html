@@ -239,6 +239,36 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .date { cursor:pointer; border-bottom:1px dotted transparent; }
 .date:hover { border-bottom-color:currentColor; }
 
+/* ===== Item actions ===== */
+.p3 { color:var(--dim); background:color-mix(in srgb, var(--dim) 14%, transparent); }
+.p4 { color:var(--faint); background:color-mix(in srgb, var(--faint) 14%, transparent); }
+.item.act .box { cursor:pointer; }
+.item.act .box:hover { border-color:var(--moss); }
+.item.done .box { position:relative; }
+.item.done .box::after { content:""; position:absolute; left:3.5px; top:0.5px; width:3.5px; height:7px; border:solid var(--base); border-width:0 1.6px 1.6px 0; transform:rotate(45deg); }
+.acts { display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; margin-top:6px; }
+.acts .do { margin:0; }
+.tiers { display:flex; gap:3px; }
+.tiers button { font-size:10.5px; font-weight:600; padding:0 6px; line-height:17px; border-radius:5px; }
+.tiers button:not(.on) { background:none; color:var(--faint); box-shadow:inset 0 0 0 1px var(--overlay); }
+.tiers button:not(.on):hover { color:var(--text); }
+.confirm { display:none; }
+.item.confirming .confirm { display:block; }
+.item.confirming .acts { display:none; }
+.confirm .do { margin-top:4px; }
+.item.leaving { opacity:0; transition:opacity .25s ease; }
+.do button.dismiss { color:var(--dim); }
+.item.refused .box { border-color:var(--terracotta); }
+.err { display:block; color:var(--terracotta); font-size:11.5px; }
+.pick { display:grid; gap:2px; margin-top:6px; }
+.pick button { text-align:left; font-size:11.5px; color:var(--text); padding:3px 6px; border-radius:6px; background:var(--overlay); }
+.pick button:hover { box-shadow:inset 0 0 0 1px var(--sage); }
+.pick .ln { font-family:var(--mono); color:var(--faint); margin-right:6px; }
+.recover { display:flex; gap:8px; align-items:baseline; padding:8px 10px; border-radius:10px; font-size:12px; color:var(--dim); background:color-mix(in srgb, var(--terracotta) 9%, transparent); }
+.recover b { color:var(--text); font-weight:600; font-family:var(--mono); font-size:11.5px; }
+.recover .health { align-self:flex-start; margin-top:5px; }
+@media (prefers-reduced-motion: reduce) { .item.leaving { transition:none; } }
+
 /* Pieces list */
 .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
 .piece { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; font-size:13px; }
@@ -348,6 +378,36 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </section>
 
   <section>
+    <h2>Item actions</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" data-act></div>
+        <figcaption>The box is the control. Clicking it writes <code>[x]</code> or <code>#todone</code> to the file. The item stays where it is, struck through, until you leave the view, so undoing a misclick takes one more click. ⌘Z undoes the last change. Try it: the progress line follows.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-act></div>
+        <figcaption>Click a row to see its actions: the tier strip, Snooze, and Focus. Clicking a tier sets it, and clicking the current tier clears it. Snooze adds <code>#snooze</code> and the item leaves Today. Its text and source stay as they are. Try a tier.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-act="confirm"></div>
+        <figcaption>There's only one focus. Moving it changes two lines, possibly in two files, so it's the one action that asks first and names what it replaces. Both lines are journalled as one change, so ⌘Z undoes both.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-refused></div>
+        <figcaption>Every write re-reads the file first. If the line is gone, nothing is written and the row says so in Terracotta. If it matches more than one line, you pick by line number and section; nothing is guessed.</figcaption>
+      </figure>
+      <figure>
+        <div class="menu" data-look="dark"><span class="hl">Complete <small>Space</small></span><span>Priority <small>0–4 ▸</small></span><span>Focus <small>F</small></span><span>Snooze <small>S</small></span><hr><span>Open TODO.md <small>↩</small></span><span>Show in Finder</span><hr><span>Copy Text</span></div>
+        <figcaption>Right-click shows the same actions. The menu is where the keys are taught, since the row shows none: arrows move between items, and the keys act on the selected one.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-recover></div>
+        <figcaption>If the app quits partway through a write, the next launch checks the journal. Terracotta, because it's an error, not a suggestion. Restore Original puts back the bytes from before the write. Keep File leaves the file as it is.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
     <h2>Pieces pulled from the references</h2>
     <div class="pieces">
       <div class="piece keep"><b>Warm charcoal palette</b><span>As given. Semantic roles above; accents carry meaning, never decoration.</span></div>
@@ -396,7 +456,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <div class="sec">
       <h4>Ideas <span class="src"><span>notes/2026-October.md</span></span></h4>
       <div class="item"><span class="box"></span><span class="txt">Ligature formatter as a Services menu item <span class="tag idea">#idea</span></span></div>
-      <div class="item"><span class="box"></span><span class="txt">Tray badge shows #p0 count only <span class="tag snooze">#snooze</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Tray badge shows #p0 count only <span class="tag idea">#idea</span></span></div>
     </div>
   </div>
 
@@ -556,6 +616,52 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </div>
 </template>
 
+<template id="act">
+  <div class="focus x">
+    <span class="k">Focus</span>
+    <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
+    <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
+  </div>
+  <div class="progress"><div class="bar"><i></i></div><span class="pn"></span></div>
+  <div class="proj">
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
+    <div class="sec">
+      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
+      <div class="item act done"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span></div>
+      <div class="item act x open-demo"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
+      <div class="item act x"><span class="box"></span><span class="txt">Coalesce event bursts from git checkout</span></div>
+    </div>
+  </div>
+  <div class="proj">
+    <header><span class="health" style="background:var(--amber)"></span><span class="name">warpedvisions.org</span></header>
+    <div class="sec">
+      <h4>Site <span class="src"><span>TODO.md</span></span></h4>
+      <div class="item act x"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span></span></div>
+      <div class="item act x"><span class="box"></span><span class="txt">Add reading time to the post list</span></div>
+    </div>
+  </div>
+</template>
+
+<template id="refused">
+  <div class="proj">
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
+    <div class="sec">
+      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
+      <div class="item refused x open"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span><span class="more"><span class="err">No longer in TODO.md. Nothing was changed.</span><span class="do"><button>Open TODO.md</button></span></span></span></div>
+      <div class="item refused x open"><span class="box"></span><span class="txt">Update the fixture corpus<span class="more"><span class="err">Matches 2 lines in TODO.md.</span><span class="pick"><button><span class="ln">12</span>under Scanner</button><button><span class="ln">40</span>under Later</button></span><span class="do"><button class="dismiss">Cancel</button></span></span></span></div>
+    </div>
+  </div>
+</template>
+
+<template id="recover">
+  <div class="focus x">
+    <span class="k">Focus</span>
+    <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
+    <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
+  </div>
+  <div class="recover x open"><span class="health" style="background:var(--terracotta)"></span><span><b>TODO.md</b> may be half-written<span class="more">A change at 11:02 didn't finish. The original is saved.<span class="do"><button>Open TODO.md</button><button>Keep File</button><button>Restore Original</button></span></span></span></div>
+</template>
+
 <template id="site-info">
   <div class="irow"><span>Folder</span><span class="val"><span class="src"><span>~/projects/sites/warpedvisions.org</span></span></span></div>
   <div class="irow"><span>Detected</span><span class="val">Hugo site<span class="ctx">from hugo.toml</span></span></div>
@@ -599,6 +705,55 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       section = b.textContent; bundle = habit[section]; sync();
     }));
   }
+  // Item actions: box completes, tier strip sets priority, Snooze/Focus act on the row.
+  const tiers = ['p0','p1','p2','p3','p4'];
+  const panelTop = document.getElementById('panel').content.querySelector('.top');
+  const actFocus = 'Scaffold the Xcode project and FSEvents watcher';
+  for (const el of document.querySelectorAll('[data-act]')) el.append(panelTop.cloneNode(true), document.getElementById('act').content.cloneNode(true));
+  for (const el of document.querySelectorAll('[data-refused]')) el.append(panelTop.cloneNode(true), document.getElementById('refused').content.cloneNode(true));
+  for (const el of document.querySelectorAll('[data-recover]')) el.append(panelTop.cloneNode(true), document.getElementById('recover').content.cloneNode(true));
+  const tagOf = it => it.querySelector(':scope > .txt > .tag');
+  const tierOf = it => { const t = tagOf(it); return t && tiers.find(p => t.classList.contains(p)); };
+  const syncTiers = it => it.querySelectorAll('.tiers button').forEach(b => b.classList.toggle('on', b.classList.contains(tierOf(it))));
+  const progress = sc => {
+    const n = 3 + sc.querySelectorAll('.item.act.done').length;
+    sc.querySelector('.pn').textContent = `${n} / 9`;
+    sc.querySelector('.progress .bar i').style.width = `${n / 9 * 100}%`;
+  };
+  for (const it of document.querySelectorAll('.item.act')) {
+    const more = document.createElement('span');
+    more.className = 'more';
+    more.innerHTML = `<span class="acts"><span class="tiers">${tiers.map(p => `<button class="${p}" title="Set #${p}">${p}</button>`).join('')}</span><span class="do"><button data-snooze>Snooze</button><button data-focus>Focus</button></span></span>`
+      + `<span class="confirm"><span class="ctx">Replaces “${actFocus}”</span><span class="do"><button data-cancel>Cancel</button><button data-move>Move Focus</button></span></span>`;
+    it.querySelector('.txt').append(more);
+    syncTiers(it);
+  }
+  document.querySelectorAll('[data-act]').forEach(progress);
+  const confirmDemo = document.querySelector('[data-act="confirm"] .item.act.x');
+  confirmDemo.classList.add('open', 'confirming');
+  const setTier = (it, p) => {
+    let tag = tagOf(it);
+    if (tierOf(it) === p) tag.remove();
+    else {
+      if (!tag) { tag = document.createElement('span'); it.querySelector('.txt').insertBefore(tag, it.querySelector('.txt > .more')); }
+      tag.className = `tag ${p}`; tag.textContent = `#${p}`;
+    }
+    syncTiers(it);
+  };
+  const leave = it => { it.classList.add('leaving'); setTimeout(() => it.remove(), 250); };
+  document.addEventListener('click', e => {
+    const it = e.target.closest('.item.act');
+    const b = it && e.target.closest('.box, .tiers button, .acts button, .confirm button');
+    if (!b) return;
+    e.stopImmediatePropagation();
+    if (b.matches('.box')) { it.classList.toggle('done'); progress(it.closest('.sc')); }
+    else if (b.closest('.tiers')) setTier(it, tiers.find(p => b.classList.contains(p)));
+    else if (b.hasAttribute('data-snooze')) leave(it);
+    else if (b.hasAttribute('data-focus')) it.classList.add('confirming');
+    else if (b.hasAttribute('data-cancel')) it.classList.remove('confirming');
+    else if (b.hasAttribute('data-move')) { it.closest('.sc').querySelector('.focus .t').textContent = it.querySelector('.txt').firstChild.textContent.trim(); leave(it); }
+  }, true);
+
   const inf = document.getElementById('info');
   for (const el of document.querySelectorAll('[data-info]')) el.append(inf.content.cloneNode(true));
   const dt = document.getElementById('detail');
@@ -637,7 +792,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     w.innerHTML = `<label class="search">${icon}<input type="search" id="search-${i}" placeholder="${label}" aria-label="${label}"><kbd>esc</kbd></label>`;
     const head = root.querySelector(':scope > .top, :scope > .dt-top');
     head ? head.after(w) : root.prepend(w);
-    if (root.closest('[data-look="light"]') && !root.matches('[data-compose]')) w.classList.add('open');
+    if (root.closest('[data-look="light"]') && !root.matches('[data-compose],[data-act],[data-refused],[data-recover]')) w.classList.add('open');
     wraps.push(w);
   });
   document.addEventListener('keydown', e => {

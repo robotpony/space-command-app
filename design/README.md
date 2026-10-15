@@ -4,7 +4,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 
 ## Mocks
 
-- `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, and the tray popover, each in dark and light.
+- `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, the tray popover, project detail, posts, and item actions (complete, priority, snooze, focus, refused and interrupted writes), each in dark and light.
 
 ## Decided so far
 
@@ -40,6 +40,13 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Button order (Apple HIG).** The primary action is trailing (far right) and is the default. Cancel, or the dismiss choice, sits immediately to its left. Alternatives go further left. Choice rows are right-aligned in the same order, with the primary in Sage and the rest dim. Labels are specific verbs for the outcome (Publish, Create Draft, Mark Reviewed), never OK.
 - **Dates are friendly and configurable.** Default format is `Sep 4th, 2026` (abbreviated month, ordinal day, year). A date is shown one way, never both: relative inside a window (`3 days ago`, `2 weeks ago`), absolute outside it (`posts (Sep 14th, 2026)`). Same rule in lists and detail views. The setting is "Relative within N days" (default 30) or "Always absolute". Clicking a date toggles it between the two forms (click to reveal, like everything else). Settings offers a few presets: `Sep 4th, 2026` (default), `4 September 2026`, `2026-09-04`, and the system format. Front-matter dates are shown as what they mean ("Reviewed Sep 4th, 2026"), never as `updated: 2026-09-04`. Ordinal suffixes need `NumberFormatter`'s `.ordinal` style (English only); other locales fall back to the system format.
 - **Click to reveal.** Anything abbreviated or summarised (a relative date, a status phrase, a focus card's source) shows its full form when clicked, and clicking again puts it back. Hover is never the only way to see something.
+- **Item actions: the box is the control.** Clicking it completes the item (`[x]` or `#todone`, matching the source). Completed items stay in place, struck through, until you leave the view, so undoing a misclick takes one more click. ⌘Z undoes the last write while the panel is key. No toast or "Undo" bar.
+- **Row actions on click.** An expanded item shows a tier strip (`p0`–`p4`) and Snooze and Focus, with Focus trailing as the primary action. Clicking a tier sets it, and clicking the current tier clears it. Nothing restates the source: the section heading already shows the file, and clicking it opens the file.
+- **Snooze hides.** A snoozed item leaves Today and the tray. It stays in project detail, dimmed, and is unsnoozed from its row.
+- **Moving focus asks first.** It's the only item action that confirms, because it changes two lines (possibly in two files). The confirmation names the item it replaces. Both lines are journalled as one change, so ⌘Z undoes both.
+- **Refused writes are shown on the row, in Terracotta.** "No longer in TODO.md. Nothing was changed." with Open TODO.md. If an item matches several lines, the row lists them by line number and section to pick from, plus Cancel.
+- **Keys are taught by the right-click menu**, not shown on rows: Space completes, 0–4 set priority, F focuses, S snoozes, Return opens. Arrow keys move between items.
+- **Interrupted writes:** on launch, an unfinished journal entry shows as a Terracotta card under the focus card: "TODO.md may be half-written", then Open TODO.md, Keep File, and Restore Original.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
 
 ## Open
