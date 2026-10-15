@@ -245,7 +245,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <div class="board">
       <figure>
         <div class="sc" data-look="dark" data-detail></div>
-        <figcaption>Opened from a project row. The header is just back, the name, and ⓘ. Health sits on a raised card because it's what this view is for.</figcaption>
+        <figcaption>Opened from a project row. Focus first, then health on a raised card, then search over everything below.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-detail></div>
@@ -292,15 +292,15 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     </div>
   </div>
 
-  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search tasks, tags, files" aria-label="Search"><kbd>⌘F</kbd></label>
-
-  <div class="progress"><div class="bar"><i></i></div>3 / 9</div>
-
   <div class="focus x">
     <span class="k">Focus</span>
     <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
     <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
   </div>
+
+  <div class="progress"><div class="bar"><i></i></div>3 / 9</div>
+
+  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search tasks, tags, files" aria-label="Search"><kbd>⌘F</kbd></label>
 
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
@@ -343,13 +343,13 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 <template id="tray">
   <div class="menubar"><span>Wed 15 Oct</span><span class="mb-icon">␣⌘ <i>2</i></span><span>11:24</span></div>
   <div class="sc pop">
-    <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search everything" aria-label="Search"></label>
-
     <div class="focus x">
       <span class="k">Focus</span>
       <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
       <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
     </div>
+
+    <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search everything" aria-label="Search"></label>
 
     <span class="lbl">Next</span>
     <div class="next">
@@ -371,17 +371,24 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <button class="icon-btn" title="Project info"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg></button>
   </div>
 
+  <div class="focus x">
+    <span class="k">Focus</span>
+    <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
+    <span class="src more"><span>PLAN.md › Phase 1</span></span>
+  </div>
+
   <div class="card lead">
     <div class="hrow x"><span class="health" style="background:var(--moss)"></span><span class="what">Active<span class="more">Last commit 2 hours ago on main · 14 commits this week</span></span></div>
     <div class="hrow x open-demo"><span class="health" style="background:var(--amber)"></span><span class="what">README.md may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Mark reviewed</button><button>Open README.md</button><button>Ignore</button></span></span></span></div>
     <div class="hrow x"><span class="health" style="background:var(--sage)"></span><span class="what">No LICENSE or CHANGELOG.md<span class="more">Common for GitHub projects<span class="do"><button>Ignore</button></span></span></span></div>
   </div>
 
+  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search this project" aria-label="Search this project"><kbd>⌘F</kbd></label>
+
   <div class="proj">
     <div class="sec">
       <h4>Plan <span class="src"><span>PLAN.md</span></span></h4>
       <div class="phase now"><span>Phase 1 · Scaffold</span><span class="bar"><i style="--w:43%"></i></span><span>3 / 7</span></div>
-      <div class="item"><span class="box"></span><span class="txt">Scaffold the Xcode project and FSEvents watcher <span class="tag" style="color:var(--leaf);background:color-mix(in srgb, var(--leaf) 14%, transparent)">#focus</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">GRDB schema for roots, files and items</span></div>
       <div class="phase"><span>Phase 2 · Tasks UI</span><span class="bar"><i style="--w:0%"></i></span><span>0 / 9</span></div>
       <div class="phase"><span>Phase 3 · Posts</span><span class="bar"><i style="--w:0%"></i></span><span>0 / 5</span></div>
