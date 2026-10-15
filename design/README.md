@@ -58,9 +58,10 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 In order:
 
 1. Onboarding: first folder grant, first scan, first suggestions, hotkey suggestion.
-2. Clipboard tools: before/after panel tool.
-3. Ideas view.
-4. Brochure site (last): value prop, screenshots from the built app, App Store link. The value prop at the top of the UX sketch is the starting draft.
+2. Clipboard tools (discuss first): likely needs its own view (before/after preview, pick a transform, copy), not just the hotkey, Services menu, and Settings rows. Decide its place in the panel and what it configures.
+3. Review Settings: walk the six tabs against real use, and trim or regroup.
+4. Ideas view.
+5. Brochure site (last): value prop, screenshots from the built app, App Store link. The value prop at the top of the UX sketch is the starting draft.
 
 ## Open
 
