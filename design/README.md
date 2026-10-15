@@ -34,6 +34,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **The top section stands out.** Focus has its glow; the most important card below it gets the raised background; everything else sits on the plain surface.
 - **Daily view vs. setup details.** Metadata you need once (folder path, why it was detected, where files open, why a tag is linked) lives in the ⓘ popover, not in the header or footer. A tag link is still visible in the view through the "Tagged #tag" section heading.
 - **Posts:** the Posts tab covers every Hugo site you've turned on, one card per site: Drafts, then the 3 most recent posts (a setting), with a quiet More for older ones. Each post is its title over `section (3 days ago)`. A Sage dot means draft, an Oak dot means published; no labels. Clicking a post shows its opening section (the intro, in italics), not front-matter, plus Publish/Unpublish and Open. **+** on a site header starts a post in place: title, a section picker built from `archetypes/`, and the path and front-matter it will write, shown before anything is created. The one real button is Create draft.
+- **Single file or folder (new posts):** the path follows the section's habit, so mixed sites just work. Click the path in the composer to flip it for that post. The site's ⓘ holds the default ("Match each section", always folders, always single files) and the Recent count. To expand later.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
 
 ## Open

@@ -197,6 +197,9 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .seg button { padding:2px 10px; border-radius:5px; font-size:11.5px; color:var(--dim); }
 .seg button[aria-pressed="true"] { background:var(--surface); color:var(--text); font-weight:600; }
 .compose .fm { margin:0; }
+.path { justify-self:start; text-align:left; font-family:var(--mono); font-size:10.5px; color:var(--dim); padding:0 0 1px; border-bottom:1px dashed var(--faint); overflow-wrap:anywhere; }
+.path:hover { color:var(--text); border-bottom-color:var(--sage); }
+.compose { justify-items:stretch; }
 .compose .do { margin:0; }
 
 .intro { display:block; margin-top:4px; font-size:11.5px; line-height:1.45; color:var(--dim); font-style:italic; }
@@ -306,7 +309,11 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-compose></div>
-        <figcaption>+ on a site starts a post in place. The path and front-matter are shown before anything is written, rendered from <code>archetypes/posts.md</code>.</figcaption>
+        <figcaption>+ on a site starts a post in place. The path follows the section's habit (posts are folders, notes are single files here). Click the path to switch for this post. Try it.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc info" data-look="light" data-site-info></div>
+        <figcaption>A site's ⓘ sets the default for new posts and how many recent posts to show. Mixed sites match each section by default.</figcaption>
       </figure>
     </div>
   </section>
@@ -501,14 +508,21 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </div>
 </template>
 
+<template id="site-info">
+  <div class="irow"><span>Folder</span><span class="val"><span class="src"><span>~/projects/sites/warpedvisions.org</span></span></span></div>
+  <div class="irow"><span>Detected</span><span class="val">Hugo site<span class="ctx">from hugo.toml</span></span></div>
+  <div class="irow"><span>New posts</span><span class="val">Match each section<span class="ctx">posts/ uses folders, notes/ uses single files</span></span></div>
+  <div class="irow"><span>Recent</span><span class="val">3 posts</span></div>
+</template>
+
 <template id="compose">
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span></header>
     <div class="compose">
       <input class="ttl-in" id="new-post-title" value="Sidebars, revisited" aria-label="Post title">
       <div class="seg" role="group" aria-label="Section"><button aria-pressed="true">posts</button><button aria-pressed="false">notes</button></div>
-      <span class="fm">content/posts/sidebars-revisited/index.md
----
+      <button class="path" title="Switch between a folder and a single file">content/posts/sidebars-revisited/index.md</button>
+      <span class="fm">---
 title: "Sidebars, Revisited"
 date: 2026-10-15T11:40:00-07:00
 draft: true
@@ -522,6 +536,20 @@ draft: true
   const pt = document.getElementById('posts-top'), ps = document.getElementById('posts'), pc = document.getElementById('compose');
   for (const el of document.querySelectorAll('[data-posts]')) { el.append(pt.content.cloneNode(true)); el.append(ps.content.cloneNode(true)); }
   for (const el of document.querySelectorAll('[data-compose]')) { el.append(pt.content.cloneNode(true)); el.append(pc.content.cloneNode(true)); }
+  const si = document.getElementById('site-info');
+  for (const el of document.querySelectorAll('[data-site-info]')) el.append(si.content.cloneNode(true));
+  // Composer: each section has its own habit; clicking the path flips it for this post only.
+  const habit = { posts: true, notes: false };
+  for (const c of document.querySelectorAll('[data-compose]')) {
+    let section = 'posts', bundle = habit.posts;
+    const path = c.querySelector('.path');
+    const render = () => path.textContent = `content/${section}/sidebars-revisited${bundle ? '/index.md' : '.md'}`;
+    path.addEventListener('click', () => { bundle = !bundle; render(); });
+    c.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+      c.querySelectorAll('.seg button').forEach(o => o.setAttribute('aria-pressed', o === b));
+      section = b.textContent; bundle = habit[section]; render();
+    }));
+  }
   const inf = document.getElementById('info');
   for (const el of document.querySelectorAll('[data-info]')) el.append(inf.content.cloneNode(true));
   const dt = document.getElementById('detail');
