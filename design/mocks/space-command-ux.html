@@ -1,0 +1,302 @@
+<title>Space Command UX Sketch</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a design-board page. Palette + roles up top, then the dockable panel mocked side by side in dark and light. */
+:root {
+  /* Raw palette, dark (user-supplied) */
+  --d-base:#292520; --d-surface:#322d27; --d-overlay:#3c3731; --d-text:#e5c7a9; --d-dim:#a8927c; --d-faint:#6f6255;
+  --d-terracotta:#ff645a; --d-amber:#f5ae2e; --d-clay:#d0633d; --d-oak:#509552; --d-sage:#1398b9; --d-moss:#85c54c; --d-leaf:#98e036;
+  /* Derived light: same hues, darkened for contrast on warm paper */
+  --l-base:#f6f1ea; --l-surface:#fffdf9; --l-overlay:#ebe3d8; --l-text:#2f2a24; --l-dim:#7a6b5c; --l-faint:#b3a594;
+  --l-terracotta:#d63a31; --l-amber:#b57609; --l-clay:#b04e2b; --l-oak:#3d7a3f; --l-sage:#0d7895; --l-moss:#5c9a2a; --l-leaf:#5f9a12;
+
+  /* Page chrome (follows viewer theme) */
+  --page:#efe9e1; --ink:#2f2a24; --ink-dim:#7a6b5c; --rule:#dcd2c5; --card:#fbf8f3;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page:#1f1c18; --ink:#e5c7a9; --ink-dim:#a8927c; --rule:#3c3731; --card:#292520; color-scheme: dark } }
+:root[data-theme="dark"] { --page:#1f1c18; --ink:#e5c7a9; --ink-dim:#a8927c; --rule:#3c3731; --card:#292520; color-scheme: dark }
+
+body { background:var(--page); color:var(--ink); font-family:var(--ui); line-height:1.45; }
+.wrap { max-width:1080px; margin:0 auto; padding-block:40px 64px; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); display:grid; gap:48px; }
+h1 { font-size:28px; font-weight:650; letter-spacing:-.01em; margin:0; display:flex; align-items:center; gap:12px; }
+h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-dim); font-weight:600; margin:0 0 16px; }
+p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
+.badge { font-family:var(--mono); font-size:15px; font-weight:700; background:var(--d-sage); color:var(--d-base); padding:3px 8px; border-radius:7px; letter-spacing:-.04em; }
+
+/* Palette */
+.swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
+.sw { background:var(--card); border:1px solid var(--rule); border-radius:10px; overflow:hidden; font-size:12px; }
+.sw .chips { display:flex; height:44px; }
+.sw .chips span { flex:1; }
+.sw .meta { padding:8px 10px; display:grid; gap:2px; }
+.sw b { font-size:13px; }
+.sw code { font-family:var(--mono); color:var(--ink-dim); font-size:11px; }
+.sw .role { color:var(--ink-dim); }
+
+/* Board of panels */
+.board { display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; }
+.board figure { margin:0; display:grid; gap:10px; flex:1 1 340px; max-width:380px; min-width:0; }
+.board figcaption { font-size:12px; color:var(--ink-dim); }
+
+/* ===== The panel (scoped tokens) ===== */
+[data-look="dark"] { --base:var(--d-base); --surface:var(--d-surface); --overlay:var(--d-overlay); --text:var(--d-text); --dim:var(--d-dim); --faint:var(--d-faint);
+  --terracotta:var(--d-terracotta); --amber:var(--d-amber); --clay:var(--d-clay); --oak:var(--d-oak); --sage:var(--d-sage); --moss:var(--d-moss); --leaf:var(--d-leaf);
+  --edge:rgba(255,235,210,.07); --shadow:0 18px 50px rgba(0,0,0,.45); }
+[data-look="light"] { --base:var(--l-base); --surface:var(--l-surface); --overlay:var(--l-overlay); --text:var(--l-text); --dim:var(--l-dim); --faint:var(--l-faint);
+  --terracotta:var(--l-terracotta); --amber:var(--l-amber); --clay:var(--l-clay); --oak:var(--l-oak); --sage:var(--l-sage); --moss:var(--l-moss); --leaf:var(--l-leaf);
+  --edge:rgba(60,40,20,.09); --shadow:0 18px 50px rgba(80,60,30,.18); }
+
+.sc { background:var(--base); color:var(--text); border-radius:18px; border:1px solid var(--edge); box-shadow:var(--shadow); padding:14px 12px 12px; display:grid; gap:12px; font-size:13px; }
+.sc button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
+.sc :focus-visible { outline:2px solid var(--sage); outline-offset:2px; border-radius:6px; }
+
+.top { display:flex; align-items:center; gap:8px; padding:0 4px; }
+.top .badge { font-size:12px; padding:2px 6px; background:var(--sage); color:var(--base); }
+
+.search { display:flex; align-items:center; gap:7px; background:var(--overlay); border-radius:8px; padding:5px 9px; color:var(--faint); font-size:12.5px; }
+.search svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; flex:none; }
+.search input { flex:1; min-width:0; background:none; border:0; outline:0; font:inherit; color:var(--text); padding:0; }
+.search input::placeholder { color:var(--faint); }
+.search kbd { font-family:var(--mono); font-size:10px; color:var(--faint); border:1px solid var(--faint); border-radius:4px; padding:0 4px; opacity:.8; }
+.search:focus-within { box-shadow:0 0 0 2px color-mix(in srgb, var(--sage) 60%, transparent); }
+
+/* ===== Tray: menu bar strip + popover ===== */
+.tray { display:grid; justify-items:end; gap:0; }
+.menubar { width:100%; height:26px; border-radius:8px 8px 0 0; display:flex; align-items:center; justify-content:flex-end; gap:14px; padding:0 12px; font-size:12px; color:var(--dim);
+  background:color-mix(in srgb, var(--base) 75%, var(--overlay)); border:1px solid var(--edge); border-bottom:0; box-sizing:border-box; }
+.menubar .mb-icon { display:flex; align-items:center; gap:3px; padding:1px 5px; border-radius:5px; background:var(--overlay); color:var(--text); font-family:var(--mono); font-weight:700; font-size:11px; letter-spacing:-.04em; }
+.menubar .mb-icon i { font-style:normal; font-family:var(--ui); font-size:9.5px; font-weight:700; color:var(--base); background:var(--terracotta); border-radius:6px; padding:0 4px; letter-spacing:0; }
+.pop { position:relative; width:300px; max-width:100%; margin-top:10px; margin-right:56px; padding:12px; gap:10px; }
+.pop::before { content:""; position:absolute; top:-7px; right:22px; width:12px; height:12px; background:var(--base); border-left:1px solid var(--edge); border-top:1px solid var(--edge); transform:rotate(45deg); }
+.pop .focus { padding:8px 10px; }
+.pop .focus .t { font-size:13px; }
+.lbl { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; padding:0 4px; }
+.next { display:grid; gap:1px; }
+.next .item { grid-template-columns:18px 1fr auto; }
+.next .proj-chip { font-size:10.5px; color:var(--faint); white-space:nowrap; align-self:center; }
+.attn { display:flex; gap:8px; align-items:baseline; padding:6px 8px; border-radius:8px; background:color-mix(in srgb, var(--amber) 9%, transparent); font-size:12px; color:var(--dim); }
+.attn b { color:var(--text); font-weight:600; }
+.attn .health { align-self:center; }
+.pop .foot { justify-content:space-between; align-items:center; }
+.pop .foot kbd { font-family:var(--mono); font-size:10px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; color:var(--dim); }
+.scope { font-weight:650; font-size:16px; display:flex; align-items:center; gap:4px; }
+.scope small { color:var(--faint); font-size:11px; }
+.tabs { margin-left:auto; display:flex; gap:2px; }
+.tabs button { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
+.tabs button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+.tabs svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+.progress { display:flex; align-items:center; gap:10px; padding:0 4px; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
+.bar { flex:1; height:4px; border-radius:2px; background:var(--overlay); overflow:hidden; }
+.bar i { display:block; height:100%; width:33%; background:var(--moss); border-radius:2px; }
+
+.focus { position:relative; border-radius:12px; padding:10px 12px; background:var(--surface);
+  border:1px solid color-mix(in srgb, var(--leaf) 55%, transparent);
+  box-shadow:0 0 0 3px color-mix(in srgb, var(--leaf) 12%, transparent), 0 0 24px color-mix(in srgb, var(--leaf) 14%, transparent); display:grid; gap:4px; }
+.focus .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--leaf); font-weight:700; }
+.focus .t { font-weight:600; font-size:14px; }
+.src { font-family:var(--mono); font-size:10.5px; color:var(--faint); display:flex; gap:6px; align-items:center; min-width:0; }
+.src span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.proj { background:var(--surface); border-radius:12px; border:1px solid var(--edge); }
+.proj > header { display:flex; align-items:center; gap:8px; padding:9px 12px; }
+.proj > header .chev { color:var(--faint); width:10px; font-size:10px; }
+.proj > header .name { font-weight:600; }
+.proj > header .count { margin-left:auto; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
+.health { width:7px; height:7px; border-radius:50%; flex:none; }
+.kind { font-size:10px; color:var(--dim); border:1px solid var(--overlay); border-radius:5px; padding:0 5px; }
+
+.sec { padding:2px 12px 10px; display:grid; gap:2px; }
+.sec + .sec { border-top:1px solid var(--edge); padding-top:8px; }
+.sec h4 { margin:0 0 2px; font-size:11.5px; font-weight:600; color:var(--dim); display:flex; align-items:baseline; gap:8px; min-width:0; }
+.sec h4 .src { margin-left:auto; }
+.item { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:5px 4px; border-radius:7px; }
+.item:hover { background:var(--overlay); }
+.box { width:14px; height:14px; border-radius:4px; border:1.5px solid var(--faint); margin-top:2px; }
+.item.done .box { background:var(--moss); border-color:var(--moss); }
+.item.done .txt { color:var(--faint); text-decoration:line-through; }
+.txt { min-width:0; display:flex; flex-wrap:wrap; gap:4px 6px; align-items:baseline; }
+.tag { font-size:10.5px; font-weight:600; padding:0 6px; border-radius:5px; line-height:17px; white-space:nowrap; }
+.p0 { color:var(--terracotta); background:color-mix(in srgb, var(--terracotta) 14%, transparent); }
+.p1 { color:var(--clay); background:color-mix(in srgb, var(--clay) 14%, transparent); }
+.p2 { color:var(--amber); background:color-mix(in srgb, var(--amber) 14%, transparent); }
+.idea { color:var(--sage); background:color-mix(in srgb, var(--sage) 14%, transparent); }
+.snooze { color:var(--dim); border:1px dashed var(--faint); }
+.cat { color:var(--dim); background:var(--overlay); }
+
+.suggest { border-radius:12px; padding:10px 12px; border:1px dashed color-mix(in srgb, var(--sage) 50%, transparent); display:grid; gap:8px; font-size:12px; }
+.suggest p { margin:0; color:var(--dim); }
+.suggest p b { color:var(--text); font-weight:600; }
+.suggest .why { font-family:var(--mono); font-size:10.5px; color:var(--faint); }
+.acts { display:flex; gap:6px; }
+.acts button { padding:3px 10px; border-radius:6px; font-size:11.5px; font-weight:600; }
+.acts .yes { background:var(--sage); color:var(--base); }
+.acts .no { color:var(--dim); background:var(--overlay); }
+
+.foot { display:flex; gap:6px; padding:6px 4px 0; border-top:1px solid var(--edge); font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; flex-wrap:wrap; }
+.foot b { color:var(--text); font-weight:600; }
+
+/* Pieces list */
+.pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
+.piece { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; font-size:13px; }
+.piece b { display:block; margin-bottom:2px; }
+.piece span { color:var(--ink-dim); }
+.piece.drop b::before { content:"Drop · "; color:var(--d-terracotta); }
+.piece.keep b::before { content:"Keep · "; color:var(--d-oak); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><span class="badge">␣⌘</span> Space Command UX sketch</h1>
+    <p class="lede">First pass, pulled from the reference images. Warm charcoal palette with a derived light mode, native SF type (no serif), and a single dockable panel that mixes the Obsidian layout with the card-and-focus feel of the "closer overall" reference.</p>
+  </header>
+
+  <section>
+    <h2>Palette and roles</h2>
+    <div class="swatches">
+      <div class="sw"><div class="chips"><span style="background:var(--d-base)"></span><span style="background:var(--l-base)"></span></div><div class="meta"><b>Base</b><code>#292520 · #f6f1ea</code><span class="role">Panel ground</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-surface)"></span><span style="background:var(--l-surface)"></span></div><div class="meta"><b>Surface</b><code>#322d27 · #fffdf9</code><span class="role">Project cards</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-overlay)"></span><span style="background:var(--l-overlay)"></span></div><div class="meta"><b>Overlay</b><code>#3c3731 · #ebe3d8</code><span class="role">Hover, selected tab, neutral chips</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-text)"></span><span style="background:var(--l-text)"></span></div><div class="meta"><b>Text</b><code>#e5c7a9 · #2f2a24</code><span class="role">Primary text</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-leaf)"></span><span style="background:var(--l-leaf)"></span></div><div class="meta"><b>Leaf</b><code>#98e036</code><span class="role">#focus glow. Used once per screen.</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-terracotta)"></span><span style="background:var(--l-terracotta)"></span></div><div class="meta"><b>Terracotta</b><code>#ff645a</code><span class="role">#p0, errors, refused writes</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-clay)"></span><span style="background:var(--l-clay)"></span></div><div class="meta"><b>Clay</b><code>#d0633d</code><span class="role">#p1</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-amber)"></span><span style="background:var(--l-amber)"></span></div><div class="meta"><b>Amber</b><code>#f5ae2e</code><span class="role">#p2, stale / drift warnings</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-moss)"></span><span style="background:var(--l-moss)"></span></div><div class="meta"><b>Moss</b><code>#85c54c</code><span class="role">Done, progress, healthy</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-oak)"></span><span style="background:var(--l-oak)"></span></div><div class="meta"><b>Oak</b><code>#509552</code><span class="role">Quiet "ok" states, published posts</span></div></div>
+      <div class="sw"><div class="chips"><span style="background:var(--d-sage)"></span><span style="background:var(--l-sage)"></span></div><div class="meta"><b>Sage</b><code>#1398b9</code><span class="role">The ␣⌘ mark, #idea, suggestions, focus rings</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dockable panel</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" id="panel-dark"></div>
+        <figcaption>Dark. Leaf glow marks the one #focus item; Sage marks anything the app inferred.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" id="panel-light"></div>
+        <figcaption>Light. Same hues pulled darker so tags pass contrast on warm paper.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tray popover</h2>
+    <div class="board">
+      <figure>
+        <div class="tray" data-tray="dark"></div>
+        <figcaption>The glance. A flat list across all projects: focus, then the next few by priority, then one thing that needs a look. The badge counts #p0 only.</figcaption>
+      </figure>
+      <figure>
+        <div class="tray" data-tray="light"></div>
+        <figcaption>Search here covers everything; Return opens the match in the panel.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Pieces pulled from the references</h2>
+    <div class="pieces">
+      <div class="piece keep"><b>Warm charcoal palette</b><span>As given. Semantic roles above; accents carry meaning, never decoration.</span></div>
+      <div class="piece keep"><b>Focus card with glow (ref 9)</b><span>One highlighted item at the top. Drop the timer; #focus is the content.</span></div>
+      <div class="piece keep"><b>Progress line (ref 9)</b><span>"3 / 9 done today" as a thin bar. Matches the Obsidian summary footer.</span></div>
+      <div class="piece keep"><b>Obsidian layout (ref 4)</b><span>Icon tabs top right, section headings with the source file in mono and an open arrow, summary footer.</span></div>
+      <div class="piece keep"><b>Grouped accordion (ref 7)</b><span>Projects as rounded groups, one expanded at a time. Collapsed rows show count and health.</span></div>
+      <div class="piece keep"><b>Tag chips (ref 8)</b><span>Small tinted chips for priority and idea, neutral chips for category tags.</span></div>
+      <div class="piece keep"><b>Slide-out tray (ref 3)</b><span>Panel docks to the right edge, full height, with rounded inner corners.</span></div>
+      <div class="piece drop"><b>Serif body (ref 4)</b><span>Replaced by SF Pro. Mono only for file names and the mark.</span></div>
+      <div class="piece drop"><b>Column cards (ref 6)</b><span>Too much chrome per task for a narrow panel. Breadcrumb idea kept as the source line.</span></div>
+      <div class="piece drop"><b>Saturated blue popover (ref 5)</b><span>Popover shape kept for the tray glance, but in the warm palette.</span></div>
+      <div class="piece drop"><b>Emoji tags, time estimates (ref 9)</b><span>No time tracking in scope. Tags stay plain text.</span></div>
+    </div>
+  </section>
+</div>
+
+<template id="panel">
+  <div class="top">
+    <span class="badge">␣⌘</span>
+    <span class="scope">Today <small>▾</small></span>
+    <div class="tabs" role="toolbar" aria-label="Views">
+      <button aria-pressed="true" title="Tasks"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></button>
+      <button aria-pressed="false" title="Ideas"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></button>
+      <button aria-pressed="false" title="Posts"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></button>
+      <button aria-pressed="false" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></button>
+    </div>
+  </div>
+
+  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search tasks, tags, files" aria-label="Search"><kbd>⌘F</kbd></label>
+
+  <div class="progress"><div class="bar"><i></i></div>3 / 9 done today</div>
+
+  <div class="focus">
+    <span class="k">Focus</span>
+    <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
+    <span class="src"><span>warped-space-command · PLAN.md › Phase 1</span><span>→</span></span>
+  </div>
+
+  <div class="proj">
+    <header><span class="chev">▾</span><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span><span class="kind">Swift</span><span class="count">5 open</span></header>
+    <div class="sec">
+      <h4>Scanner <span class="src"><span>TODO.md</span><span>→</span></span></h4>
+      <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
+      <div class="item done"><span class="box"></span><span class="txt">Decide editor resolution order</span></div>
+    </div>
+    <div class="sec">
+      <h4>Ideas <span class="src"><span>notes/2026-October.md</span><span>→</span></span></h4>
+      <div class="item"><span class="box"></span><span class="txt">Ligature formatter as a Services menu item <span class="tag idea">#idea</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Tray badge shows #p0 count only <span class="tag snooze">#snooze</span></span></div>
+    </div>
+  </div>
+
+  <div class="proj"><header><span class="chev">▸</span><span class="health" style="background:var(--amber)"></span><span class="name">warpedvisions.org</span><span class="kind">Hugo</span><span class="count">2 drafts</span></header></div>
+  <div class="proj"><header><span class="chev">▸</span><span class="health" style="background:var(--moss)"></span><span class="name">recipes</span><span class="tag cat">#recipe-hunt</span><span class="count">4 open</span></header></div>
+
+  <div class="suggest">
+    <p><b>essays/winter-book</b> looks like a project. Treat it as one?</p>
+    <span class="why">Found PLAN.md and 12 chapter-numbered files</span>
+    <div class="acts"><button class="yes">Treat as project</button><button class="no">Not now</button></div>
+  </div>
+
+  <div class="foot"><b>11</b> open · Done <b>3</b> today · <b>14</b> week · <b>52</b> month</div>
+</template>
+
+<template id="tray">
+  <div class="menubar"><span>Wed 15 Oct</span><span class="mb-icon">␣⌘ <i>2</i></span><span>11:24</span></div>
+  <div class="sc pop">
+    <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search everything" aria-label="Search"></label>
+
+    <div class="focus">
+      <span class="k">Focus</span>
+      <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
+      <span class="src"><span>warped-space-command</span></span>
+    </div>
+
+    <span class="lbl">Next</span>
+    <div class="next">
+      <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span><span class="proj-chip">space-command</span></div>
+      <div class="item"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span></span><span class="proj-chip">warpedvisions</span></div>
+      <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span><span class="proj-chip">space-command</span></div>
+      <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span></span><span class="proj-chip">recipes</span></div>
+    </div>
+
+    <div class="attn"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README reviewed 41 days ago, 9 commits since</span></div>
+
+    <div class="foot"><span><b>11</b> open · <b>3</b> done today</span><span>Open panel <kbd>⌃⌥Space</kbd></span></div>
+  </div>
+</template>
+
+<script>
+  const t = document.getElementById('panel');
+  for (const id of ['panel-dark','panel-light']) document.getElementById(id).append(t.content.cloneNode(true));
+  const tr = document.getElementById('tray');
+  for (const el of document.querySelectorAll('[data-tray]')) {
+    el.append(tr.content.cloneNode(true));
+    el.querySelector('.sc').dataset.look = el.dataset.tray;
+    el.dataset.look = el.dataset.tray;
+  }
+</script>

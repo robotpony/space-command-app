@@ -1,0 +1,31 @@
+# Design
+
+UX principles, palette, and mocks for Space Command. Mocks are static HTML in `mocks/`; open them in a browser. Git history is the record of how they evolved.
+
+## Mocks
+
+- `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, and the tray popover, each in dark and light.
+
+## Decided so far
+
+- **Palette:** warm charcoal (Base `#292520`, Surface `#322d27`, Overlay `#3c3731`, Text `#e5c7a9`) with a derived warm-paper light mode. Light mode keeps the same hues, darkened for contrast.
+- **Colour roles:** accents carry meaning, never decoration.
+  - Leaf: `#focus` only, once per screen (glow on the focus card).
+  - Terracotta: `#p0`, errors, refused writes.
+  - Clay: `#p1`.
+  - Amber: `#p2`, stale projects, doc drift.
+  - Moss: done, progress, healthy.
+  - Oak: quiet "ok" states, published posts.
+  - Sage: the ␣⌘ mark, `#idea`, app suggestions and inferences, focus rings.
+- **No off-palette brand colour.** The mark uses Sage.
+- **Type:** SF Pro for UI, SF Mono for file names and the mark. No serif.
+- **Panel:** opens on a "Today" scope, grouped by project. Search at the top (⌘F). Focus card, thin progress line, accordion project groups with health dot, type, and open count. Sections show their source file in mono with an open arrow. Summary footer.
+- **Suggestions** (e.g. "Treat as project?") are dashed Sage cards that say why the app thinks so, with explicit accept and dismiss.
+- **Tray popover:** a flat glance across all projects: search, focus, the next few items by priority with a project label, one "needs a look" health row, and a footer to open the panel. The menu-bar badge counts `#p0` only.
+- **Simple over clever.** Search may be enough filtering; add more only when it isn't.
+
+## Open
+
+- Liquid Glass translucency vs. solid charcoal for the panel and popover.
+- Project detail view (health, doc drift, setup conventions).
+- Blog posts view.
