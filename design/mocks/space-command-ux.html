@@ -50,7 +50,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   --edge:rgba(60,40,20,.09); --shadow:0 18px 50px rgba(80,60,30,.18);
   --raised:#fff7ea; --raised-edge:rgba(160,110,40,.22); --raised-shadow:0 6px 18px rgba(80,60,30,.14); }
 
-.sc { background:var(--base); color:var(--text); border-radius:18px; border:1px solid var(--edge); box-shadow:var(--shadow); padding:14px 12px 12px; display:grid; gap:12px; font-size:13px; }
+.sc { background:var(--base); color:var(--text); border-radius:18px; border:1px solid var(--edge); box-shadow:var(--shadow); padding:14px 12px 12px; display:flex; flex-direction:column; gap:12px; font-size:13px; }
 .sc button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
 .sc :focus-visible { outline:2px solid var(--sage); outline-offset:2px; border-radius:6px; }
 
@@ -183,7 +183,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 /* ===== Posts ===== */
 .post { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:5px 4px; }
 .mark { width:9px; height:9px; border-radius:50%; margin:4px 0 0 3px; box-sizing:border-box; }
-.mark.draft { border:1.5px solid var(--dim); }
+.mark.draft { background:var(--sage); }
 .mark.pub { background:var(--oak); }
 .post .ttl { font-weight:500; }
 .meta { display:block; margin-top:1px; font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; }
@@ -198,6 +198,18 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .seg button[aria-pressed="true"] { background:var(--surface); color:var(--text); font-weight:600; }
 .compose .fm { margin:0; }
 .compose .do { margin:0; }
+
+.intro { display:block; margin-top:4px; font-size:11.5px; line-height:1.45; color:var(--dim); }
+.more-link { justify-self:start; margin-left:30px; padding:3px 0 0; font-size:11px; color:var(--faint); }
+.more-link:hover { color:var(--text); }
+
+/* Search: hidden by default; ⌘F slides it in under the header */
+.search-wrap { display:grid; grid-template-rows:0fr; margin-bottom:-12px; transition:grid-template-rows .18s ease, margin-bottom .18s ease; }
+.pop > .search-wrap { margin-bottom:-10px; }
+.search-wrap > .search { min-height:0; overflow:hidden; padding-block:0; transition:padding .18s ease; }
+.search-wrap.open { grid-template-rows:1fr; margin-bottom:0; }
+.search-wrap.open > .search { padding-block:5px; }
+@media (prefers-reduced-motion: reduce) { .search-wrap, .search-wrap > .search { transition:none; } }
 
 /* Pieces list */
 .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
@@ -240,7 +252,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="sc" data-look="light" id="panel-light"></div>
-        <figcaption>Light. Same hues pulled darker so tags pass contrast on warm paper. The suggestion is shown clicked open.</figcaption>
+        <figcaption>Light. Same hues pulled darker so tags pass contrast on warm paper. Shown with search (⌘F) and the suggestion open. Press ⌘F on this page to try it.</figcaption>
       </figure>
     </div>
   </section>
@@ -264,7 +276,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <div class="board">
       <figure>
         <div class="sc" data-look="dark" data-detail></div>
-        <figcaption>Opened from a project row. Focus first, then health on a raised card, then search over everything below.</figcaption>
+        <figcaption>Opened from a project row. Focus first, only when the project has a #focus, then health on a raised card.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-detail></div>
@@ -286,11 +298,11 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <div class="board">
       <figure>
         <div class="sc" data-look="dark" data-posts></div>
-        <figcaption>Every Hugo site you've turned on. Drafts first, then recent posts; search finds the rest. A hollow mark is a draft, a filled one is published.</figcaption>
+        <figcaption>Every Hugo site you've turned on. Drafts, then the 3 most recent posts (configurable), with More for the rest. Sage dot is a draft, green is published. No focus card: neither site has a #focus.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-posts></div>
-        <figcaption>Click a post for its file and front-matter, and the choices. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
+        <figcaption>Click a post to read its opening section, with Publish or Open. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-compose></div>
@@ -336,8 +348,6 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </div>
 
   <div class="progress"><div class="bar"><i></i></div>3 / 9</div>
-
-  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search tasks, tags, files" aria-label="Search"><kbd>⌘F</kbd></label>
 
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
@@ -386,8 +396,6 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
     </div>
 
-    <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search everything" aria-label="Search"></label>
-
     <span class="lbl">Next</span>
     <div class="next">
       <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span><span class="proj-chip">warped-space-command</span></span></div>
@@ -419,8 +427,6 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <div class="hrow x open-demo"><span class="health" style="background:var(--amber)"></span><span class="what">README.md may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Mark reviewed</button><button>Open README.md</button><button>Ignore</button></span></span></span></div>
     <div class="hrow x"><span class="health" style="background:var(--sage)"></span><span class="what">No LICENSE or CHANGELOG.md<span class="more">Common for GitHub projects<span class="do"><button>Ignore</button></span></span></span></div>
   </div>
-
-  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search this project" aria-label="Search this project"><kbd>⌘F</kbd></label>
 
   <div class="proj">
     <div class="sec">
@@ -463,13 +469,6 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     </div>
   </div>
 
-  <div class="focus x">
-    <span class="k">Focus</span>
-    <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
-    <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
-  </div>
-
-  <label class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input type="search" placeholder="Search posts" aria-label="Search posts"><kbd>⌘F</kbd></label>
 </template>
 
 <template id="posts">
@@ -477,21 +476,15 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">2026-10-12 · posts</span><span class="more"><span class="fm">content/posts/plain-text-is-the-database/index.md
-title: "Plain Text Is the Database"
-date: 2026-10-12
-draft: true
-tags: [markdown, tools]</span><span class="do"><button>Publish</button><button>Open</button><button>Show in Finder</button></span></span></span></div>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">2026-10-03 · posts</span><span class="more"><span class="fm">content/posts/leaving-obsidian.md
-title: "Leaving Obsidian, a Little"
-date: 2026-10-03
-draft: true</span><span class="do"><button>Publish</button><button>Open</button><button>Show in Finder</button></span></span></span></div>
+      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (3 days ago)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">posts (12 days ago)</span><span class="more"><span class="intro">I still write in Obsidian every day. What I have stopped doing is asking it to be the place where my projects live.</span><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">2026-10-08 · posts</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">2026-09-28 · notes</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">2026-09-14 · posts</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">posts (1 week ago)</span><span class="more"><span class="intro">Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">notes (2 weeks ago)</span><span class="more"><span class="intro">Arrows, dashes and the odd fraction. Small typographic fixes that make plain text look finished.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">posts (1 month ago)</span><span class="more"><span class="intro">A short history of the sidebars that stuck around on my screen, and why most of them did not.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <button class="more-link">More</button>
     </div>
   </div>
 
@@ -499,11 +492,11 @@ draft: true</span><span class="do"><button>Publish</button><button>Open</button>
     <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">2026-10-10 · recipes</span><span class="more"><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (5 days ago)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Publish</button><button>Open</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">2026-09-30 · recipes</span><span class="more"><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">recipes (2 weeks ago)</span><span class="more"><span class="intro">Dry, dry then smooth, oil, and whole versus surface. Four ways to toast, tested on the same loaf.</span><span class="do"><button>Unpublish</button><button>Open</button></span></span></span></div>
     </div>
   </div>
 </template>
@@ -546,5 +539,30 @@ draft: true
   document.addEventListener('click', e => {
     const x = e.target.closest('.x');
     if (x && !e.target.closest('.do')) x.classList.toggle('open');
+  });
+
+  // Search is hidden until ⌘F; it slides in under the header. Light figures show it open.
+  const icon = '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>';
+  const wraps = [];
+  document.querySelectorAll('.sc:not(.info)').forEach((root, i) => {
+    const label = root.matches('[data-posts],[data-compose]') ? 'Search posts'
+      : root.matches('[data-detail]') ? 'Search this project'
+      : root.classList.contains('pop') ? 'Search everything' : 'Search tasks, tags, files';
+    const w = document.createElement('div');
+    w.className = 'search-wrap';
+    w.innerHTML = `<label class="search">${icon}<input type="search" id="search-${i}" placeholder="${label}" aria-label="${label}"><kbd>esc</kbd></label>`;
+    const head = root.querySelector(':scope > .top, :scope > .dt-top');
+    head ? head.after(w) : root.prepend(w);
+    if (root.closest('[data-look="light"]') && !root.matches('[data-compose]')) w.classList.add('open');
+    wraps.push(w);
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
+      e.preventDefault();
+      wraps.forEach(w => w.classList.add('open'));
+      wraps[0].querySelector('input').focus();
+    } else if (e.key === 'Escape') {
+      wraps.forEach(w => w.classList.remove('open'));
+    }
   });
 </script>
