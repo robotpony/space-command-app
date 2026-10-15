@@ -115,7 +115,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .sec h4 .src { margin-left:auto; }
 .item { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:5px 4px; border-radius:7px; }
 .item:hover { background:var(--overlay); }
-.box { width:14px; height:14px; border-radius:4px; border:1.5px solid var(--faint); margin-top:2px; }
+.box { box-sizing:border-box; width:14px; height:14px; border-radius:4px; border:1.5px solid var(--faint); margin-top:2.5px; }
 .item.done .box { background:var(--moss); border-color:var(--moss); }
 .item.done .txt { color:var(--faint); text-decoration:line-through; }
 .txt { min-width:0; }
@@ -245,7 +245,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .item.act .box { cursor:pointer; }
 .item.act .box:hover { border-color:var(--moss); }
 .item.done .box { position:relative; }
-.item.done .box::after { content:""; position:absolute; left:3.5px; top:0.5px; width:3.5px; height:7px; border:solid var(--base); border-width:0 1.6px 1.6px 0; transform:rotate(45deg); }
+.item.done .box::after { content:""; position:absolute; left:50%; top:45%; width:3px; height:6.5px; box-sizing:border-box; border:solid var(--base); border-width:0 1.6px 1.6px 0; transform:translate(-50%, -50%) rotate(45deg); }
 .acts { display:flex; align-items:center; justify-content:space-between; gap:6px 12px; flex-wrap:wrap; margin-top:6px; }
 .acts .do { margin:0; }
 .tiers { display:flex; gap:3px; }
@@ -579,12 +579,12 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~41</dd></div>
+      <div><dt>Prompts</dt><dd>~43</dd></div>
       <div><dt>Claude Code sessions</dt><dd>5</dd></div>
-      <div><dt>Model turns</dt><dd>~150</dd></div>
-      <div><dt>Versions of this page</dt><dd>32</dd></div>
-      <div><dt>Commits</dt><dd>29</dd></div>
-      <div><dt>Tokens written</dt><dd>~210k</dd></div>
+      <div><dt>Model turns</dt><dd>~155</dd></div>
+      <div><dt>Versions of this page</dt><dd>33</dd></div>
+      <div><dt>Commits</dt><dd>30</dd></div>
+      <div><dt>Tokens written</dt><dd>~215k</dd></div>
       <div><dt>Tokens read</dt><dd>~19M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about four hours on Oct 15th, 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
