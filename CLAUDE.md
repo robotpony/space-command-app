@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Greenfield. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions and open questions), and this file. There is no Xcode project, Swift package, build, or test setup yet. When the project is scaffolded, add the build/run/test commands (including how to run a single test) here.
+Greenfield. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions and open questions), `design/` (the design log and UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), and this file. There is no Xcode project, Swift package, build, or test setup yet. When the project is scaffolded, add the build/run/test commands (including how to run a single test) here.
 
 Read `ARCHITECTURE.md` before designing or building anything. Its key decisions: Mac App Store (sandboxed, security-scoped bookmarks), macOS 26 only, FSEvents with persisted event IDs, GRDB index as a disposable cache, hybrid state (meaningful state as tags in files, UI state app-side), and verified in-place writes with an undo journal.
 
