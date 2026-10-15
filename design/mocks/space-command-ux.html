@@ -236,6 +236,9 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .read em { color:var(--dim); }
 .read .img { aspect-ratio:16/9; max-width:100%; border-radius:8px; background:linear-gradient(135deg, color-mix(in srgb, var(--amber) 35%, var(--overlay)), color-mix(in srgb, var(--clay) 30%, var(--overlay))); display:grid; place-items:end start; padding:6px 8px; font-size:10.5px; color:var(--base); font-family:var(--mono); }
 
+.date { cursor:pointer; border-bottom:1px dotted transparent; }
+.date:hover { border-bottom-color:currentColor; }
+
 /* Pieces list */
 .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
 .piece { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; font-size:13px; }
@@ -437,7 +440,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span><span class="proj-chip">recipes</span></span></div>
     </div>
 
-    <div class="attn x open-demo"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README may be out of date<span class="more">Reviewed Sep 4th, 2026 · 9 commits since<span class="do"><button>Open README.md</button><button>Mark Reviewed</button></span></span></span></div>
+    <div class="attn x open-demo"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README may be out of date<span class="more">Reviewed <span class="date" data-alt="41 days ago">Sep 4th, 2026</span> · 9 commits since<span class="do"><button>Open README.md</button><button>Mark Reviewed</button></span></span></span></div>
 
   </div>
 </template>
@@ -457,7 +460,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 
   <div class="card lead">
     <div class="hrow x"><span class="health" style="background:var(--moss)"></span><span class="what">Active<span class="more">Last commit 2 hours ago on main · 14 commits this week</span></span></div>
-    <div class="hrow x open-demo"><span class="health" style="background:var(--amber)"></span><span class="what">README.md may be out of date<span class="more">Reviewed Sep 4th, 2026 · 9 commits since<span class="do"><button>Ignore</button><button>Open README.md</button><button>Mark Reviewed</button></span></span></span></div>
+    <div class="hrow x open-demo"><span class="health" style="background:var(--amber)"></span><span class="what">README.md may be out of date<span class="more">Reviewed <span class="date" data-alt="41 days ago">Sep 4th, 2026</span> · 9 commits since<span class="do"><button>Ignore</button><button>Open README.md</button><button>Mark Reviewed</button></span></span></span></div>
     <div class="hrow x"><span class="health" style="background:var(--sage)"></span><span class="what">No LICENSE or CHANGELOG.md<span class="more">Common for GitHub projects<span class="do"><button>Ignore</button></span></span></span></div>
   </div>
 
@@ -509,14 +512,14 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (3 days ago)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">posts (12 days ago)</span><span class="more"><span class="intro">I still write in Obsidian every day. What I have stopped doing is asking it to be the place where my projects live.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
+      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (<span class="date" data-alt="Oct 12th, 2026">3 days ago</span>)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">posts (<span class="date" data-alt="Oct 3rd, 2026">12 days ago</span>)</span><span class="more"><span class="intro">I still write in Obsidian every day. What I have stopped doing is asking it to be the place where my projects live.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">posts (1 week ago)</span><span class="more"><span class="intro">Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">notes (2 weeks ago)</span><span class="more"><span class="intro">Arrows, dashes and the odd fraction. Small typographic fixes that make plain text look finished.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">posts (Sep 14th, 2026)</span><span class="more"><span class="intro">A short history of the sidebars that stuck around on my screen, and why most of them did not.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">posts (<span class="date" data-alt="Oct 8th, 2026">1 week ago</span>)</span><span class="more"><span class="intro">Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">notes (<span class="date" data-alt="Sep 28th, 2026">2 weeks ago</span>)</span><span class="more"><span class="intro">Arrows, dashes and the odd fraction. Small typographic fixes that make plain text look finished.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">posts (<span class="date" data-alt="1 month ago">Sep 14th, 2026</span>)</span><span class="more"><span class="intro">A short history of the sidebars that stuck around on my screen, and why most of them did not.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
       <button class="more-link">More</button>
     </div>
   </div>
@@ -525,11 +528,11 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (5 days ago)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (<span class="date" data-alt="Oct 10th, 2026">5 days ago</span>)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">recipes (2 weeks ago)</span><span class="more"><span class="intro">Dry, dry then smooth, oil, and whole versus surface. Four ways to toast, tested on the same loaf.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">recipes (<span class="date" data-alt="Sep 30th, 2026">2 weeks ago</span>)</span><span class="more"><span class="intro">Dry, dry then smooth, oil, and whole versus surface. Four ways to toast, tested on the same loaf.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
     </div>
   </div>
 </template>
@@ -541,7 +544,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <button class="icon-btn" title="View on warpedvisions.org"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M1.8 8h12.4M8 1.8c1.8 1.9 2.6 3.9 2.6 6.2S9.8 12.3 8 14.2M8 1.8C6.2 3.7 5.4 5.7 5.4 8s.8 4.3 2.6 6.2"/></svg></button>
     <button class="icon-btn" title="Post info"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg></button>
   </div>
-  <div class="pd-meta"><span class="mark pub"></span><span>1 week ago · posts</span></div>
+  <div class="pd-meta"><span class="mark pub"></span><span><span class="date" data-alt="Oct 8th, 2026">1 week ago</span> · posts</span></div>
   <div class="read">
     <p><em>Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</em></p>
     <div class="img">patty-cross-section.jpg</div>
@@ -608,6 +611,12 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     el.querySelector('.sc').dataset.look = el.dataset.tray;
     el.dataset.look = el.dataset.tray;
   }
+  // Dates: click toggles between relative and full, without expanding the row.
+  document.addEventListener('click', e => {
+    const dt = e.target.closest('.date'); if (!dt) return;
+    e.stopImmediatePropagation();
+    const alt = dt.dataset.alt; dt.dataset.alt = dt.textContent; dt.textContent = alt;
+  }, true);
   // Light figures show the expanded state; every .x row toggles on click.
   document.querySelectorAll('[data-look="light"] .open-demo').forEach(e => e.classList.add('open'));
   document.addEventListener('click', e => {
