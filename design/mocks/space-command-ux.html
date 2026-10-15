@@ -79,7 +79,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .next .proj-chip { display:block; margin-top:1px; font-size:10.5px; color:var(--faint); }
 .attn { display:flex; gap:8px; align-items:baseline; padding:6px 8px; border-radius:8px; background:color-mix(in srgb, var(--amber) 9%, transparent); font-size:12px; color:var(--dim); }
 .attn b { color:var(--text); font-weight:600; }
-.attn .health { align-self:center; }
+.attn .health { align-self:flex-start; margin-top:5px; }
 .pop .foot { justify-content:space-between; align-items:center; }
 .pop .foot kbd { font-family:var(--mono); font-size:10px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; color:var(--dim); }
 .scope { font-weight:650; font-size:16px; display:flex; align-items:center; gap:4px; }
@@ -131,10 +131,13 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .suggest p { margin:0; color:var(--dim); }
 .suggest p b { color:var(--text); font-weight:600; }
 .suggest .why { font-family:var(--mono); font-size:10.5px; color:var(--faint); }
-.acts { display:flex; gap:6px; }
-.acts button { padding:3px 10px; border-radius:6px; font-size:11.5px; font-weight:600; }
-.acts .yes { background:var(--sage); color:var(--base); }
-.acts .no { color:var(--dim); background:var(--overlay); }
+/* Quiet at rest, detail on click: .x rows expand in place to show evidence (.more) and choices (.do) */
+.x { cursor:pointer; border-radius:8px; }
+.x:hover { background:color-mix(in srgb, var(--text) 5%, transparent); }
+.more { display:none; margin-top:3px; font-size:11px; color:var(--faint); font-weight:400; }
+.x.open .more { display:block; }
+.do { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; }
+.do button { color:var(--sage); font-weight:600; font-size:11px; padding:0; }
 
 .foot { display:flex; gap:6px; padding:6px 4px 0; border-top:1px solid var(--edge); font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; flex-wrap:wrap; }
 .foot b { color:var(--text); font-weight:600; }
@@ -150,10 +153,6 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .menu span.hl { background:var(--sage); color:var(--base); }
 .menu span small { color:inherit; opacity:.6; font-size:11px; }
 .menu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; }
-.open-btn { margin-left:auto; background:var(--overlay); border-radius:7px; padding:3px 9px; font-size:11.5px; font-weight:600; display:flex; gap:6px; align-items:center; }
-.open-btn span { color:var(--faint); font-size:9px; }
-.dt-head { padding:0 4px; display:grid; gap:3px; }
-.dt-head h3 { margin:0; font-size:17px; font-weight:650; display:flex; align-items:center; gap:8px; flex-wrap:wrap; text-wrap:balance; }
 .card { background:var(--surface); border-radius:12px; border:1px solid var(--edge); }
 .card.lead { background:var(--raised); border-color:var(--raised-edge); box-shadow:var(--raised-shadow); }
 .icon-btn { width:26px; height:24px; border-radius:7px; display:grid; place-items:center; color:var(--dim); background:var(--overlay); }
@@ -167,18 +166,12 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .irow .val .src span { white-space:normal; overflow-wrap:anywhere; }
 .irow .tag { margin:0; justify-self:start; }
 .irow .act { color:var(--sage); font-size:11px; font-weight:600; justify-self:start; }
-.hrow { display:grid; grid-template-columns:7px 1fr auto; gap:10px; align-items:center; padding:8px 12px; font-size:12px; }
+.hrow { display:grid; grid-template-columns:7px 1fr; gap:10px; align-items:start; padding:8px 12px; font-size:12px; }
+.hrow .health { margin-top:5px; }
 .hrow + .hrow { border-top:1px solid var(--edge); }
-.hrow .what { color:var(--dim); min-width:0; }
+.hrow .what { color:var(--text); min-width:0; }
 .hrow .what b { color:var(--text); font-weight:600; }
 .ctx { display:block; margin-top:1px; font-size:10.5px; color:var(--faint); }
-.mini { padding:2px 8px; border-radius:6px; font-size:11px; font-weight:600; background:var(--overlay); white-space:nowrap; }
-.hrow.warn .mini { background:color-mix(in srgb, var(--amber) 18%, transparent); color:var(--amber); }
-.hrow.hint .mini { background:none; color:var(--dim); }
-.links { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:0 4px; font-size:11px; color:var(--faint); }
-.links .tag { margin:0; }
-.links .tag b { font-weight:400; opacity:.7; margin-left:4px; }
-.add-link { color:var(--dim); font-size:11px; }
 .phase { display:grid; grid-template-columns:1fr 54px auto; gap:8px; align-items:center; padding:4px 4px; font-size:12px; color:var(--dim); font-variant-numeric:tabular-nums; }
 .phase.now { color:var(--text); font-weight:600; }
 .phase .bar { height:3px; }
@@ -226,7 +219,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="sc" data-look="light" id="panel-light"></div>
-        <figcaption>Light. Same hues pulled darker so tags pass contrast on warm paper.</figcaption>
+        <figcaption>Light. Same hues pulled darker so tags pass contrast on warm paper. The suggestion is shown clicked open.</figcaption>
       </figure>
     </div>
   </section>
@@ -240,7 +233,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="tray" data-tray="light"></div>
-        <figcaption>Items share the panel's shape: tags inline at the end of the text, the project on a faint line underneath, so the task gets the full width. Search covers everything; Return opens the match in the panel.</figcaption>
+        <figcaption>Items share the panel's shape: tags inline at the end of the text, the project on a faint line underneath, so the task gets the full width. Search covers everything; Return opens the match in the panel. The health row is shown clicked open.</figcaption>
       </figure>
     </div>
   </section>
@@ -254,11 +247,11 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       </figure>
       <figure>
         <div class="sc" data-look="light" data-detail></div>
-        <figcaption>Tasks group by where they live: the plan, task files, then tagged lines from elsewhere, each with its source underneath.</figcaption>
+        <figcaption>Each health row is one short phrase. Click it for the evidence and choices, shown here with README open. Tasks group by where they live.</figcaption>
       </figure>
       <figure>
         <div class="sc info" data-look="dark" data-info></div>
-        <figcaption>The ⓘ popover. Everything you need once, not daily: the folder, why it was detected, where files open, and why a tag is linked.</figcaption>
+        <figcaption>The ⓘ popover. Everything you need once, not daily. Click a value to act on it: the folder shows in Finder, the editor opens a picker, the tag offers Unlink.</figcaption>
       </figure>
       <figure>
         <div class="menu" data-look="light"><span class="hl">Open in Xcode <small>⌘O</small></span><span>Open With <small>▸</small></span><span>Show in Finder</span><hr><span>Project Info</span></div>
@@ -274,7 +267,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <div class="piece keep"><b>Focus card with glow (ref 9)</b><span>One highlighted item at the top. Drop the timer; #focus is the content.</span></div>
       <div class="piece keep"><b>Progress line (ref 9)</b><span>"3 / 9 done today" as a thin bar. Matches the Obsidian summary footer.</span></div>
       <div class="piece keep"><b>Obsidian layout (ref 4)</b><span>Icon tabs top right, section headings with the source file in mono and an open arrow, summary footer.</span></div>
-      <div class="piece keep"><b>Grouped accordion (ref 7)</b><span>Projects as rounded groups, one expanded at a time. Collapsed rows show count and health.</span></div>
+      <div class="piece keep"><b>Grouped cards (ref 7)</b><span>Projects as rounded groups, all shown. No disclosure triangles; hiding can come later in another form.</span></div>
       <div class="piece keep"><b>Tag chips (ref 8)</b><span>Small tinted chips for priority and idea, neutral chips for category tags.</span></div>
       <div class="piece keep"><b>Slide-out tray (ref 3)</b><span>Panel docks to the right edge, full height, with rounded inner corners.</span></div>
       <div class="piece drop"><b>Serif body (ref 4)</b><span>Replaced by SF Pro. Mono only for file names and the mark.</span></div>
@@ -304,31 +297,43 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   <div class="focus">
     <span class="k">Focus</span>
     <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
-    <span class="src"><span>warped-space-command · PLAN.md › Phase 1</span><span>→</span></span>
+    <span class="src"><span>warped-space-command · PLAN.md › Phase 1</span></span>
   </div>
 
   <div class="proj">
-    <header><span class="chev">▾</span><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span><span class="kind">Swift</span><span class="count">5 open</span></header>
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span><span class="count">5 open</span></header>
     <div class="sec">
-      <h4>Scanner <span class="src"><span>TODO.md</span><span>→</span></span></h4>
+      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
       <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
       <div class="item done"><span class="box"></span><span class="txt">Decide editor resolution order</span></div>
     </div>
     <div class="sec">
-      <h4>Ideas <span class="src"><span>notes/2026-October.md</span><span>→</span></span></h4>
+      <h4>Ideas <span class="src"><span>notes/2026-October.md</span></span></h4>
       <div class="item"><span class="box"></span><span class="txt">Ligature formatter as a Services menu item <span class="tag idea">#idea</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Tray badge shows #p0 count only <span class="tag snooze">#snooze</span></span></div>
     </div>
   </div>
 
-  <div class="proj"><header><span class="chev">▸</span><span class="health" style="background:var(--amber)"></span><span class="name">warpedvisions.org</span><span class="kind">Hugo</span><span class="count">2 drafts</span></header></div>
-  <div class="proj"><header><span class="chev">▸</span><span class="health" style="background:var(--moss)"></span><span class="name">recipes</span><span class="tag cat">#recipe-hunt</span><span class="count">4 open</span></header></div>
+  <div class="proj">
+    <header><span class="health" style="background:var(--amber)"></span><span class="name">warpedvisions.org</span><span class="count">2 open</span></header>
+    <div class="sec">
+      <h4>Site <span class="src"><span>TODO.md</span></span></h4>
+      <div class="item"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Add reading time to the post list</span></div>
+    </div>
+  </div>
+  <div class="proj">
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">recipes</span><span class="count">2 open</span></header>
+    <div class="sec">
+      <h4>Recipe hunt <span class="src"><span>2026-September.md</span></span></h4>
+      <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Toasting methods: dry, oil, whole vs. surface</span></div>
+    </div>
+  </div>
 
-  <div class="suggest">
-    <p><b>essays/winter-book</b> looks like a project. Treat it as one?</p>
-    <span class="why">Found PLAN.md and 12 chapter-numbered files</span>
-    <div class="acts"><button class="yes">Treat as project</button><button class="no">Not now</button></div>
+  <div class="suggest x open-demo">
+    <p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button>Treat as project</button><button>Not now</button></span></span></p>
   </div>
 
   <div class="foot"><b>11</b> open · Done <b>3</b> today · <b>14</b> week · <b>52</b> month</div>
@@ -353,9 +358,9 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span><span class="proj-chip">recipes</span></span></div>
     </div>
 
-    <div class="attn"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README reviewed 41 days ago, 9 commits since</span></div>
+    <div class="attn x open-demo"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Mark reviewed</button><button>Open README.md</button></span></span></span></div>
 
-    <div class="foot"><span><b>11</b> open · <b>3</b> done today</span><span>Open panel <kbd>⌃⌥Space</kbd></span></div>
+    <div class="foot x" title="Open panel (⌃⌥Space)"><span><b>11</b> open · <b>3</b> done today</span></div>
   </div>
 </template>
 
@@ -367,14 +372,14 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </div>
 
   <div class="card lead">
-    <div class="hrow"><span class="health" style="background:var(--moss)"></span><span class="what"><b>Active.</b> Last commit 2 hours ago on main</span><span></span></div>
-    <div class="hrow warn"><span class="health" style="background:var(--amber)"></span><span class="what"><b>README.md may be out of date.</b><span class="ctx">updated: 2026-09-04 · 9 commits since</span></span><button class="mini">Mark reviewed</button></div>
-    <div class="hrow hint"><span class="health" style="background:var(--sage)"></span><span class="what">No LICENSE or CHANGELOG.md<span class="ctx">Common for GitHub projects</span></span><button class="mini">Dismiss</button></div>
+    <div class="hrow x"><span class="health" style="background:var(--moss)"></span><span class="what">Active<span class="more">Last commit 2 hours ago on main · 14 commits this week</span></span></div>
+    <div class="hrow x open-demo"><span class="health" style="background:var(--amber)"></span><span class="what">README.md may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Mark reviewed</button><button>Open README.md</button><button>Ignore</button></span></span></span></div>
+    <div class="hrow x"><span class="health" style="background:var(--sage)"></span><span class="what">No LICENSE or CHANGELOG.md<span class="more">Common for GitHub projects<span class="do"><button>Ignore</button></span></span></span></div>
   </div>
 
   <div class="proj">
     <div class="sec">
-      <h4>Plan <span class="src"><span>PLAN.md</span><span>→</span></span></h4>
+      <h4>Plan <span class="src"><span>PLAN.md</span></span></h4>
       <div class="phase now"><span>Phase 1 · Scaffold</span><span class="bar"><i style="--w:43%"></i></span><span>3 / 7</span></div>
       <div class="item"><span class="box"></span><span class="txt">Scaffold the Xcode project and FSEvents watcher <span class="tag" style="color:var(--leaf);background:color-mix(in srgb, var(--leaf) 14%, transparent)">#focus</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">GRDB schema for roots, files and items</span></div>
@@ -382,7 +387,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <div class="phase"><span>Phase 3 · Posts</span><span class="bar"><i style="--w:0%"></i></span><span>0 / 5</span></div>
     </div>
     <div class="sec">
-      <h4>Scanner <span class="src"><span>TODO.md</span><span>→</span></span></h4>
+      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
       <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
     </div>
@@ -393,14 +398,13 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     </div>
   </div>
 
-  <div class="proj"><header><span class="chev">▸</span><span class="name" style="font-weight:500;color:var(--dim)">Done this week</span><span class="count">4</span></header></div>
 </template>
 
 <template id="info">
-  <div class="irow"><span>Folder</span><span class="val"><span class="src"><span>~/projects/utilities/warped-space-command</span></span><button class="act">Show in Finder</button></span></div>
+  <div class="irow"><span>Folder</span><span class="val"><span class="src"><span>~/projects/utilities/warped-space-command</span></span></span></div>
   <div class="irow"><span>Detected</span><span class="val">Git repo, Swift package<span class="ctx">from .git/ and Package.swift</span></span></div>
-  <div class="irow"><span>Opens in</span><span class="val">Xcode for Swift, Zed for Markdown<span class="ctx">Zed is your code editor in Settings</span><button class="act">Change…</button></span></div>
-  <div class="irow"><span>Tags</span><span class="val"><span class="tag cat">#space-command</span><span class="ctx">Linked because it matches the folder name. Items tagged with it anywhere show up here.</span><button class="act">Unlink</button></span></div>
+  <div class="irow"><span>Opens in</span><span class="val">Xcode for Swift, Zed for Markdown<span class="ctx">Zed is your code editor in Settings</span></span></div>
+  <div class="irow"><span>Tags</span><span class="val"><span class="tag cat">#space-command</span><span class="ctx">Linked because it matches the folder name. Items tagged with it anywhere show up here.</span></span></div>
 </template>
 
 <script>
@@ -416,4 +420,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     el.querySelector('.sc').dataset.look = el.dataset.tray;
     el.dataset.look = el.dataset.tray;
   }
+  // Light figures show the expanded state; every .x row toggles on click.
+  document.querySelectorAll('[data-look="light"] .open-demo').forEach(e => e.classList.add('open'));
+  document.addEventListener('click', e => {
+    const x = e.target.closest('.x');
+    if (x && !e.target.closest('.do')) x.classList.toggle('open');
+  });
 </script>
