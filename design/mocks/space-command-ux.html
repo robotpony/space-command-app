@@ -43,10 +43,12 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 /* ===== The panel (scoped tokens) ===== */
 [data-look="dark"] { --base:var(--d-base); --surface:var(--d-surface); --overlay:var(--d-overlay); --text:var(--d-text); --dim:var(--d-dim); --faint:var(--d-faint);
   --terracotta:var(--d-terracotta); --amber:var(--d-amber); --clay:var(--d-clay); --oak:var(--d-oak); --sage:var(--d-sage); --moss:var(--d-moss); --leaf:var(--d-leaf);
-  --edge:rgba(255,235,210,.07); --shadow:0 18px 50px rgba(0,0,0,.45); }
+  --edge:rgba(255,235,210,.07); --shadow:0 18px 50px rgba(0,0,0,.45);
+  --raised:#3d362e; --raised-edge:rgba(255,235,210,.13); --raised-shadow:0 6px 18px rgba(0,0,0,.35); }
 [data-look="light"] { --base:var(--l-base); --surface:var(--l-surface); --overlay:var(--l-overlay); --text:var(--l-text); --dim:var(--l-dim); --faint:var(--l-faint);
   --terracotta:var(--l-terracotta); --amber:var(--l-amber); --clay:var(--l-clay); --oak:var(--l-oak); --sage:var(--l-sage); --moss:var(--l-moss); --leaf:var(--l-leaf);
-  --edge:rgba(60,40,20,.09); --shadow:0 18px 50px rgba(80,60,30,.18); }
+  --edge:rgba(60,40,20,.09); --shadow:0 18px 50px rgba(80,60,30,.18);
+  --raised:#fff7ea; --raised-edge:rgba(160,110,40,.22); --raised-shadow:0 6px 18px rgba(80,60,30,.14); }
 
 .sc { background:var(--base); color:var(--text); border-radius:18px; border:1px solid var(--edge); box-shadow:var(--shadow); padding:14px 12px 12px; display:grid; gap:12px; font-size:13px; }
 .sc button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
@@ -145,6 +147,18 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .dt-head { padding:0 4px; display:grid; gap:3px; }
 .dt-head h3 { margin:0; font-size:17px; font-weight:650; display:flex; align-items:center; gap:8px; flex-wrap:wrap; text-wrap:balance; }
 .card { background:var(--surface); border-radius:12px; border:1px solid var(--edge); }
+.card.lead { background:var(--raised); border-color:var(--raised-edge); box-shadow:var(--raised-shadow); }
+.icon-btn { width:26px; height:24px; border-radius:7px; display:grid; place-items:center; color:var(--dim); background:var(--overlay); }
+.icon-btn svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; }
+.info { position:relative; width:290px; max-width:100%; margin:8px 0 0 auto; gap:0; padding:6px 0; }
+.info::before { content:""; position:absolute; top:-7px; right:22px; width:12px; height:12px; background:var(--base); border-left:1px solid var(--edge); border-top:1px solid var(--edge); transform:rotate(45deg); }
+.irow { display:grid; grid-template-columns:72px 1fr; gap:10px; padding:8px 14px; font-size:12px; align-items:baseline; }
+.irow + .irow { border-top:1px solid var(--edge); }
+.irow > span:first-child { color:var(--faint); font-size:11px; }
+.irow .val { min-width:0; display:grid; gap:4px; }
+.irow .val .src span { white-space:normal; overflow-wrap:anywhere; }
+.irow .tag { margin:0; justify-self:start; }
+.irow .act { color:var(--sage); font-size:11px; font-weight:600; justify-self:start; }
 .hrow { display:grid; grid-template-columns:7px 1fr auto; gap:10px; align-items:center; padding:8px 12px; font-size:12px; }
 .hrow + .hrow { border-top:1px solid var(--edge); }
 .hrow .what { color:var(--dim); min-width:0; }
@@ -228,11 +242,15 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     <div class="board">
       <figure>
         <div class="sc" data-look="dark" data-detail></div>
-        <figcaption>Opened from a project row. Health first, as plain sentences with one action each. Every inference shows its reason and can be undone.</figcaption>
+        <figcaption>Opened from a project row. Health sits on a raised card because it's what this view is for. Setup details live behind ⓘ.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-detail></div>
         <figcaption>Tasks group by where they live: the plan, task files, then tagged lines from elsewhere, each with its source underneath.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc info" data-look="dark" data-info></div>
+        <figcaption>The ⓘ popover. Everything you need once, not daily: the folder, why it was detected, where files open, and why a tag is linked.</figcaption>
       </figure>
     </div>
   </section>
@@ -333,20 +351,18 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   <div class="dt-top">
     <button class="back">‹ Today</button>
     <button class="open-btn">Open in Xcode <span>▾</span></button>
+    <button class="icon-btn" title="Project info"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2v4M8 4.8v.1"/></svg></button>
   </div>
 
   <div class="dt-head">
     <h3><span class="health" style="background:var(--moss)"></span>warped-space-command <span class="kind">Swift</span></h3>
-    <span class="src"><span>~/projects/utilities/warped-space-command</span></span>
   </div>
 
-  <div class="card">
+  <div class="card lead">
     <div class="hrow"><span class="health" style="background:var(--moss)"></span><span class="what"><b>Active.</b> Last commit 2 hours ago on main</span><span></span></div>
     <div class="hrow warn"><span class="health" style="background:var(--amber)"></span><span class="what"><b>README.md may be out of date.</b><span class="ctx">updated: 2026-09-04 · 9 commits since</span></span><button class="mini">Mark reviewed</button></div>
     <div class="hrow hint"><span class="health" style="background:var(--sage)"></span><span class="what">No LICENSE or CHANGELOG.md<span class="ctx">Common for GitHub projects</span></span><button class="mini">Dismiss</button></div>
   </div>
-
-  <div class="links">Tags <span class="tag cat">#space-command<b>×</b></span><span>matches folder name</span><button class="add-link">+ Link tag</button></div>
 
   <div class="proj">
     <div class="sec">
@@ -363,18 +379,25 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
     </div>
     <div class="sec">
-      <h4>Tagged elsewhere</h4>
+      <h4>Tagged #space-command</h4>
       <div class="item"><span class="box"></span><span class="txt">Ligature formatter as a Services menu item <span class="tag idea">#idea</span><span class="ctx">notes/2026-October.md</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Ask about App Store review for sandboxed file watchers<span class="ctx">notes/inbox.md</span></span></div>
     </div>
   </div>
 
   <div class="proj"><header><span class="chev">▸</span><span class="name" style="font-weight:500;color:var(--dim)">Done this week</span><span class="count">4</span></header></div>
+</template>
 
-  <div class="foot">Markdown opens in Zed, your code editor · Swift files in Xcode</div>
+<template id="info">
+  <div class="irow"><span>Folder</span><span class="val"><span class="src"><span>~/projects/utilities/warped-space-command</span></span><button class="act">Show in Finder</button></span></div>
+  <div class="irow"><span>Detected</span><span class="val">Git repo, Swift package<span class="ctx">from .git/ and Package.swift</span></span></div>
+  <div class="irow"><span>Opens in</span><span class="val">Xcode for Swift, Zed for Markdown<span class="ctx">Zed is your code editor in Settings</span><button class="act">Change…</button></span></div>
+  <div class="irow"><span>Tags</span><span class="val"><span class="tag cat">#space-command</span><span class="ctx">Linked because it matches the folder name. Items tagged with it anywhere show up here.</span><button class="act">Unlink</button></span></div>
 </template>
 
 <script>
+  const inf = document.getElementById('info');
+  for (const el of document.querySelectorAll('[data-info]')) el.append(inf.content.cloneNode(true));
   const dt = document.getElementById('detail');
   for (const el of document.querySelectorAll('[data-detail]')) el.append(dt.content.cloneNode(true));
   const t = document.getElementById('panel');

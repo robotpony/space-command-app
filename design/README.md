@@ -24,7 +24,9 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Solid charcoal, not Liquid Glass.** The panel and popover are opaque. It should feel like an anchor, not a toy.
 - **Tray popover:** a flat glance across all projects: search, focus, the next few items by priority, one "needs a look" health row, and a footer to open the panel. The menu-bar badge counts `#p0` only.
 - **One item shape everywhere.** The task text takes the full width, tags sit inline at the end of the text, and context (project, source) goes on a faint line underneath, never in a side column.
-- **Project detail (first pass):** back to Today, an Open button named for the resolved editor. Health comes first as plain sentences with at most one action each: activity (Moss), doc drift with "Mark reviewed" (Amber), missing setup files as a dismissable hint (Sage). Linked tags show why they're linked and can be removed. Tasks group by where they live: `PLAN.md` phases with progress (current phase expanded), task files by section, then items tagged elsewhere with their source underneath. Done items collapse. The footer names where files open.
+- **Project detail:** back to Today, an Open button named for the resolved editor, and an ⓘ button. Health comes first on a raised card (its own background) as plain sentences with at most one action each: activity (Moss), doc drift with "Mark reviewed" (Amber), missing setup files as a dismissable hint (Sage). Tasks group by where they live: `PLAN.md` phases with progress (current phase expanded), task files by section, then "Tagged #tag" items from elsewhere with their source underneath. Done items collapse.
+- **The top section stands out.** The most important card in a view gets the raised background; everything else sits on the plain surface.
+- **Daily view vs. setup details.** Metadata you need once (folder path, why it was detected, where files open, why a tag is linked) lives in the ⓘ popover, not in the header or footer. A tag link is still visible in the view through the "Tagged #tag" section heading.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
 
 ## Open
