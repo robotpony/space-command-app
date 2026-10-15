@@ -139,7 +139,12 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .focus.x { border-radius:12px; }
 .focus.x:hover { background:color-mix(in srgb, var(--text) 4%, var(--surface)); }
 .do { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; }
-.do button { color:var(--sage); font-weight:600; font-size:11px; padding:0; }
+/* HIG order: alternatives, then Cancel, then the primary action trailing */
+.do { justify-content:flex-end; }
+.do button { color:var(--dim); font-weight:600; font-size:11px; padding:0; }
+.do button:last-child { color:var(--sage); }
+.compose .do button:last-child { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; }
+.compose .do { align-items:center; }
 
 .foot { display:flex; gap:6px; padding:6px 4px 0; border-top:1px solid var(--edge); font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; flex-wrap:wrap; }
 .foot b { color:var(--text); font-weight:600; }
@@ -410,7 +415,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </div>
 
   <div class="suggest x open-demo">
-    <p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button>Treat as project</button><button>Not now</button></span></span></p>
+    <p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button>Not Now</button><button>Treat as Project</button></span></span></p>
   </div>
 
 </template>
@@ -432,7 +437,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span><span class="proj-chip">recipes</span></span></div>
     </div>
 
-    <div class="attn x open-demo"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Mark reviewed</button><button>Open README.md</button></span></span></span></div>
+    <div class="attn x open-demo"><span class="health" style="background:var(--amber)"></span><span><b>warpedvisions.org</b> README may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Open README.md</button><button>Mark Reviewed</button></span></span></span></div>
 
   </div>
 </template>
@@ -452,7 +457,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 
   <div class="card lead">
     <div class="hrow x"><span class="health" style="background:var(--moss)"></span><span class="what">Active<span class="more">Last commit 2 hours ago on main · 14 commits this week</span></span></div>
-    <div class="hrow x open-demo"><span class="health" style="background:var(--amber)"></span><span class="what">README.md may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Mark reviewed</button><button>Open README.md</button><button>Ignore</button></span></span></span></div>
+    <div class="hrow x open-demo"><span class="health" style="background:var(--amber)"></span><span class="what">README.md may be out of date<span class="more">updated: 2026-09-04 · 9 commits since<span class="do"><button>Ignore</button><button>Open README.md</button><button>Mark Reviewed</button></span></span></span></div>
     <div class="hrow x"><span class="health" style="background:var(--sage)"></span><span class="what">No LICENSE or CHANGELOG.md<span class="more">Common for GitHub projects<span class="do"><button>Ignore</button></span></span></span></div>
   </div>
 
@@ -509,9 +514,9 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">posts (1 week ago)</span><span class="more"><span class="intro">Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">notes (2 weeks ago)</span><span class="more"><span class="intro">Arrows, dashes and the odd fraction. Small typographic fixes that make plain text look finished.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">posts (1 month ago)</span><span class="more"><span class="intro">A short history of the sidebars that stuck around on my screen, and why most of them did not.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">The weeknight cornmeal patty</span><span class="meta">posts (1 week ago)</span><span class="more"><span class="intro">Cornmeal gives you crunch without a deep fryer, and it holds up to a sauce better than panko does.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Tiny text things: ligatures in plain text</span><span class="meta">notes (2 weeks ago)</span><span class="more"><span class="intro">Arrows, dashes and the odd fraction. Small typographic fixes that make plain text look finished.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Sidebars I have loved</span><span class="meta">posts (1 month ago)</span><span class="more"><span class="intro">A short history of the sidebars that stuck around on my screen, and why most of them did not.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
       <button class="more-link">More</button>
     </div>
   </div>
@@ -524,7 +529,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     </div>
     <div class="sec">
       <h4>Recent</h4>
-      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">recipes (2 weeks ago)</span><span class="more"><span class="intro">Dry, dry then smooth, oil, and whole versus surface. Four ways to toast, tested on the same loaf.</span><span class="do"><button>Read</button><button>View on site ↗</button></span></span></span></div>
+      <div class="post x"><span class="mark pub"></span><span><span class="ttl">Toasting methods, compared</span><span class="meta">recipes (2 weeks ago)</span><span class="more"><span class="intro">Dry, dry then smooth, oil, and whole versus surface. Four ways to toast, tested on the same loaf.</span><span class="do"><button>Read</button><button>View on Site ↗</button></span></span></span></div>
     </div>
   </div>
 </template>
@@ -564,7 +569,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
         <div class="where-row"><span>Create in</span><div class="seg sec-seg" role="group" aria-label="Create in"><button aria-pressed="true">posts</button><button aria-pressed="false">notes</button></div></div>
         <div class="more"><span class="path">content/posts/sidebars-revisited/index.md</span><div class="seg form-seg" role="group" aria-label="File layout"><button aria-pressed="true">Folder</button><button aria-pressed="false">Single file</button></div></div>
       </div>
-      <span class="do"><button>Create draft</button><button>Cancel</button></span>
+      <span class="do"><button>Cancel</button><button>Create Draft</button></span>
     </div>
   </div>
 </template>

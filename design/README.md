@@ -24,7 +24,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Panel:** opens on a "Today" scope, grouped by project. Focus card, then a thin progress line ("3 / 9": progress through what's in scope, not tied to the day), then project groups with a health dot and name. Sections show their source file in mono; clicking it opens the file. No counts or summary footer: you can see the items.
 - **Don't restate what's visible.** No counts, labels, or summaries for things already on screen.
 - **Show, don't hide.** The dockable panel has no disclosure triangles or collapsed groups; everything in scope is visible. If hiding is needed later, it comes in another form (scope, search, snooze), not rollups.
-- **Suggestions** (e.g. "looks like a project") are dashed Sage cards. Click to see why the app thinks so and the choices (Treat as project, Not now).
+- **Suggestions** (e.g. "looks like a project") are dashed Sage cards. Click to see why the app thinks so and the choices (Not Now, Treat as Project).
 - **Quiet at rest, detail on click.** A status row is one short phrase. Clicking it expands it in place to show the evidence and the choices as plain Sage text links. No buttons at rest. Right-click offers the same choices directly. Writes (like Mark reviewed) are never a single accidental click on the row itself. The focus card follows the same pattern: just the task at rest, its project and source on click.
 - **Solid charcoal, not Liquid Glass.** The panel and popover are opaque. It should feel like an anchor, not a toy.
 - **Tray popover:** a flat glance across all projects: focus, the next few items by priority, and one "needs a look" health row. No footer: counts live in the panel, and the panel hotkey lives in Settings. The menu-bar badge counts `#p0` only.
@@ -37,6 +37,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Post detail (Read):** the post as it reads, rendered, not as Markdown: intro, images, headings, lists. Front-matter is shown as what it is: the status dot and the date, with no repeated title. The title opens the file in your editor; a globe icon opens the live page for published posts; ⓘ holds the file path and other front-matter. Unpublish lives in the right-click menu.
 - **Front-matter is never shown as Markdown** in views.
 - **Single file or folder (new posts):** follows the section's habit, so mixed sites just work. Clicking "Create in" reveals the file it will make and a Folder / Single file switch for this post. The site's ⓘ holds the default ("Match each section", always folders, always single files) and the Recent count. After creation, the path lives in the post's ⓘ.
+- **Button order (Apple HIG).** The primary action is trailing (far right) and is the default. Cancel, or the dismiss choice, sits immediately to its left. Alternatives go further left. Choice rows are right-aligned in the same order, with the primary in Sage and the rest dim. Labels are specific verbs for the outcome (Publish, Create Draft, Mark Reviewed), never OK.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
 
 ## Open
