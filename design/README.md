@@ -19,7 +19,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
   - Sage: the ␣⌘ mark, `#idea`, app suggestions and inferences, focus rings.
 - **No off-palette brand colour.** The mark uses Sage.
 - **Type:** SF Pro for UI, SF Mono for file names and the mark. No serif.
-- **Panel:** opens on a "Today" scope, grouped by project. Search at the top (⌘F). Focus card, thin progress line, project groups with health dot and open count. Sections show their source file in mono; clicking it opens the file. Summary footer.
+- **Panel:** opens on a "Today" scope, grouped by project. Search at the top (⌘F). Focus card, thin progress line ("3 / 9": progress through what's in scope, not tied to the day), project groups with health dot and open count. Sections show their source file in mono; clicking it opens the file. Summary footer.
 - **Show, don't hide.** The dockable panel has no disclosure triangles or collapsed groups; everything in scope is visible. If hiding is needed later, it comes in another form (scope, search, snooze), not rollups.
 - **Suggestions** (e.g. "looks like a project") are dashed Sage cards. Click to see why the app thinks so and the choices (Treat as project, Not now).
 - **Quiet at rest, detail on click.** A status row is one short phrase. Clicking it expands it in place to show the evidence and the choices as plain Sage text links. No buttons at rest. Right-click offers the same choices directly. Writes (like Mark reviewed) are never a single accidental click on the row itself.
