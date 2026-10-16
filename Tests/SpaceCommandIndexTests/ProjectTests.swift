@@ -27,7 +27,7 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(projects[1].isPromoted)
     }
 
-    @Test func aRepoInsideAProjectIsOnlySuggested() {
+    @Test func aRepoOrSiteInsideAProjectIsOnlySuggested() {
         let folders = [
             folder("sites/w42", [".git", "hugo.toml"]),
             folder("sites/w42/themes/w42", [".git"]),
@@ -35,14 +35,14 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
             folder("sites/w42/docs", ["hugo.toml"]),
         ]
         let detected = ProjectDetector.detect(folders: folders, promoted: ["sites/w42/themes/kept"], rootName: "projects")
-        #expect(detected.projects.map(\.path) == ["sites/w42", "sites/w42/docs", "sites/w42/themes/kept"])
-        #expect(detected.nestedRepos == ["sites/w42/themes/w42": "sites/w42"])
+        #expect(detected.projects.map(\.path) == ["sites/w42", "sites/w42/themes/kept"])
+        #expect(detected.nested == ["sites/w42/themes/w42": "sites/w42", "sites/w42/docs": "sites/w42"])
 
         let suggestions = ProjectDetector.suggestions(root: "r", folders: folders, files: [],
                                                       projects: detected.projects.map { RootPath(root: "r", path: $0.path) },
-                                                      nestedRepos: detected.nestedRepos)
-        #expect(suggestions.map(\.folder.path) == ["sites/w42/themes/w42"])
-        #expect(suggestions.first?.reasons == [.nestedRepo(inside: "sites/w42")])
+                                                      nested: detected.nested)
+        #expect(suggestions.map(\.folder.path) == ["sites/w42/docs", "sites/w42/themes/w42"])
+        #expect(suggestions.map(\.reasons) == [[.nested(inside: "sites/w42")], [.nested(inside: "sites/w42")]])
     }
 
     @Test func suggestionsComeFromProjectSignals() {

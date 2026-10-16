@@ -320,10 +320,10 @@ public actor IndexService {
             let promoted = Set(live[grant.rootID]?.context.config.promote ?? [])
                 .union(try store.promotions().filter { $0.rootID == grant.rootID }.map(\.path))
             let nested = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
-                                                rootName: URL(filePath: grant.path).lastPathComponent).nestedRepos
+                                                rootName: URL(filePath: grant.path).lastPathComponent).nested
             suggestions += ProjectDetector.suggestions(
                 root: grant.rootID, folders: rootFolders,
-                files: files.filter { $0.rootID == grant.rootID }, projects: refs, nestedRepos: nested)
+                files: files.filter { $0.rootID == grant.rootID }, projects: refs, nested: nested)
         }
         suggestions.removeAll { dismissedFolders.contains($0.folder) }
 

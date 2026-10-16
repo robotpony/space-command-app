@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.2.3 — 2026-10-16
+
+### Changed
+
+- A Hugo site nested inside another project is suggested too, like a nested repo, instead of being detected. Promoting it makes it a project. On `~/projects`, `utilities/scorekeep/site` is now a suggestion: 35 projects (35 repos, 1 Hugo site) and 2 nested suggestions.
+- `sc-snapshot --projects` prints a one-line summary of projects and suggestions to stderr.
+
 ## 0.2.2 — 2026-10-16
 
 ### Changed

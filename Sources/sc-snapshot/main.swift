@@ -125,6 +125,10 @@ if let projectsRoot {
     let snapshot = try await index.snapshot()
     let repos = snapshot.projects.filter { $0.project.signals.contains(.git) && !$0.ref.path.isEmpty }
     let slugs = Dictionary(grouping: repos, by: \.project.tagSlug)
+    let hugo = snapshot.projects.count { $0.project.isHugoSite }
+    let nested = snapshot.suggestions.count { $0.reasons.contains { if case .nested = $0 { true } else { false } } }
+    FileHandle.standardError.write(Data(("\(snapshot.projects.count) projects (\(repos.count) repos, \(hugo) Hugo sites), "
+        + "\(snapshot.suggestions.count) suggestions (\(nested) nested)\n").utf8))
 
     for repo in repos.sorted(by: { $0.ref.path < $1.ref.path }) {
         let name = repo.project.name
