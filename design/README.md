@@ -106,7 +106,7 @@ Points to settle:
 
 - "Nothing was changed" is true for every case but `interrupted` (checked with the Writer, Index 0.3.1). Most refusals happen before any byte is written, and each `changedDuringWrite` attempt is rolled back before the next starts. `interrupted` is the one exception: a change to several files failed part way, and another app saved one of them in the same moment, so it can't be put back. That file gets the interrupted card, as after a crash. It's rare, and a single-file write can't hit it.
 - Internal `notApplicable` reasons ("Its format has no pattern.", "It isn't a block.", and Make a Task on the wrong form) never reach a row: the index knows each item's form, so the app doesn't offer those actions. If one slips through, it gets the generic line above. Only reasons a stale index can cause (finished in an editor, then clicked) get their own wording.
-- An undo refusal needs a place when the changed row isn't in view (⌘Z after you've moved on). Proposed: switch to the view that holds the row and show it there, the same as a click on the item would.
+- **Decided 2026-10-16:** when an undo is refused and the changed row isn't in view (⌘Z after you've moved on), the app switches to the view that holds the row and shows the refusal there, the same as a click on the item would. To be checked in playtesting (see Open).
 
 ## Motion
 
@@ -154,6 +154,8 @@ The work queue lives in `PLAN.md` at the repo root.
 - "Mark as Read" for project review: check the name in playtesting.
 - Per-project clipboard: keep saved clips with a project, for reuse later. This reverses a v1 decision (history is in memory only, cleared on quit, and the tab is "not a clipboard manager"), so it needs its own pass: where clips live (app-side or in the repo), what's sensitive, and how a clip finds its project. Future, not v1. #idea
 - Double-click a row (task, idea, post, clip) to open its file. Matches Finder and most Mac lists, and is faster than expand-then-Open. The catch: a single click already expands the row, so the first click of a double-click would expand it too. Either accept the brief expand or delay single clicks slightly; check how it feels in playtesting. Return already opens, so keyboard users have it now. Future. #idea
+
+- Undo refusal out of view: switching to the row's view was decided 2026-10-16. Playtest it. If the jump feels abrupt or loses your place, try showing the refusal where you are, naming the file, with a way to go to the row.
 
 - Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Needs checking against real sites.
 
