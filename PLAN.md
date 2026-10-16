@@ -137,6 +137,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Copy writes plain, HTML and rich text at once
 - [ ] Add as Item into the last-used file through the Writer
 - [ ] Services menu entries and Settings › Shortcuts › Clipboard. Decide which transforms earn a hotkey.
+- [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decide where it lives and how it's found again before designing.
 
 ## Phase 13 · Teaser site
 
