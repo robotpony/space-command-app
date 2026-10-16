@@ -15,7 +15,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Settings and About
 - [x] Value prop at the top of the UX sketch
 - [x] Clipboard tools: discussed; decisions in `ARCHITECTURE.md`
-- [ ] Clipboard tab mock: rows for recent copies, before/after preview, suggested transform, capture to `#todo` / `#idea`
+- [x] Clipboard tab mock: rows for recent copies, before/after preview, suggested transform, capture to `#todo` / `#idea`
 - [ ] Review Settings: walk the six tabs against real use, and trim or regroup.
 - [ ] Ideas view
 

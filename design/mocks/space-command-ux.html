@@ -23,7 +23,8 @@ body { background:var(--page); color:var(--ink); font-family:var(--ui); line-hei
 h1 { font-size:28px; font-weight:650; letter-spacing:-.01em; margin:0; display:flex; align-items:center; gap:12px; }
 h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-dim); font-weight:600; margin:0 0 16px; }
 p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
-.badge { font-family:var(--mono); font-size:15px; font-weight:700; background:var(--d-sage); color:var(--d-base); padding:3px 8px; border-radius:7px; letter-spacing:-.04em; }
+/* The mark: white on Sage. Fixed box sizes, so the glyphs can grow without the box changing. */
+.badge { font-family:var(--mono); font-size:17px; line-height:1; font-weight:700; background:var(--d-sage); color:#fff; display:inline-grid; place-items:center; width:33px; height:28px; box-sizing:border-box; border-radius:7px; letter-spacing:-.04em; flex:none; }
 
 /* Palette */
 .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
@@ -55,7 +56,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .sc :focus-visible { outline:2px solid var(--sage); outline-offset:2px; border-radius:6px; }
 
 .top { display:flex; align-items:center; gap:8px; padding:0 4px; }
-.top .badge { font-size:12px; padding:2px 6px; background:var(--sage); color:var(--base); }
+.top .badge { font-size:14px; width:25px; height:21px; border-radius:6px; background:var(--sage); color:#fff; }
 
 .search { display:flex; align-items:center; gap:7px; background:var(--overlay); border-radius:8px; padding:5px 9px; color:var(--faint); font-size:12.5px; }
 .search svg { width:13px; height:13px; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; flex:none; }
@@ -269,6 +270,37 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .recover .health { align-self:flex-start; margin-top:5px; }
 @media (prefers-reduced-motion: reduce) { .item.leaving { transition:none; } }
 
+/* ===== Clipboard: a tool tab, set apart from the file views ===== */
+.tab-sep { width:1px; height:16px; align-self:center; background:var(--overlay); margin:0 3px; }
+.clips { display:grid; padding:4px; }
+.clip { display:grid; gap:2px; padding:7px 8px; }
+.clip + .clip { border-top:1px solid var(--edge); border-radius:0; }
+.clip.open { background:color-mix(in srgb, var(--text) 4%, transparent); border-radius:8px; }
+.clip.open + .clip { border-top-color:transparent; }
+.cp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap; overflow-wrap:anywhere; min-width:0; }
+.cp.code, .pv.code { font-family:var(--mono); font-size:11.5px; }
+.cp a, .pv a { color:inherit; text-decoration:underline; text-decoration-color:var(--faint); text-underline-offset:2px; }
+.hint { color:var(--sage); }
+.meta .ok { color:var(--moss); }
+.clip .more { margin-top:0; }
+.tf { display:flex; flex-wrap:wrap; gap:3px; margin-top:8px; }
+.tf button { font-size:10.5px; font-weight:600; padding:0 7px; line-height:18px; border-radius:5px; color:var(--faint); box-shadow:inset 0 0 0 1px var(--overlay); }
+.tf button:hover { color:var(--text); }
+.tf button[aria-pressed="true"] { color:var(--sage); background:color-mix(in srgb, var(--sage) 14%, transparent); box-shadow:none; }
+.pv { display:block; position:relative; margin-top:6px; padding:7px 9px; border-radius:7px; background:var(--overlay); border-left:2px solid var(--sage); color:var(--text); font-size:12px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; cursor:pointer; }
+.pv.code { font-size:11px; }
+.pv.orig { border-left-color:var(--faint); color:var(--dim); padding-top:18px; }
+.pv.orig::before { content:"Original"; position:absolute; top:4px; left:9px; font-family:var(--ui); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); }
+.cap { display:grid; gap:8px; margin-top:8px; }
+.cap .ttl-in { font-size:12.5px; font-weight:500; }
+.cap-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.cap .to { font-family:var(--mono); font-size:10.5px; color:var(--dim); padding:0; }
+.cap .to:hover { color:var(--text); text-decoration:underline; text-underline-offset:3px; }
+.cap .pick { margin:0; }
+.cap .do { margin:0; }
+.wait p { color:var(--dim); }
+.wait kbd { font-family:var(--mono); font-size:10.5px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; color:var(--text); }
+
 /* ===== Settings: native window, system greys, Sage as the accent ===== */
 .board figure.wide { flex:1 1 480px; max-width:540px; }
 [data-os="light"] { --w-bg:#f2f1ef; --w-chrome:#e9e8e5; --w-group:#fff; --w-sep:rgba(0,0,0,.09); --w-text:#1d1d1f; --w-dim:#6e6e73; --w-faint:#a1a1a6; --w-ctl:#e3e3e6; --w-accent:var(--l-sage); --w-amber:var(--l-amber); }
@@ -318,7 +350,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 
 /* ===== About: the app's own palette ===== */
 .about { width:320px; max-width:100%; padding:22px 20px 16px; gap:14px; text-align:center; align-items:center; }
-.about .badge.big { font-size:26px; padding:8px 14px; border-radius:14px; background:var(--sage); color:var(--base); justify-self:center; }
+.about .badge.big { font-size:30px; width:57px; height:54px; border-radius:14px; background:var(--sage); color:#fff; justify-self:center; }
 .about .name { font-size:17px; font-weight:650; margin-top:-2px; }
 .ver { font-size:11.5px !important; color:var(--dim) !important; font-variant-numeric:tabular-nums; margin-top:-10px; }
 .tagline { margin:0; color:var(--dim); font-size:12.5px; text-wrap:balance; }
@@ -530,6 +562,36 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   </section>
 
   <section>
+    <h2>Clipboard</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" data-clip></div>
+        <figcaption>The fifth tab, set apart by a divider: it's a tool, not a view of your files. The last few text copies, newest first, kept in memory until you quit. Each row is the copy itself, in mono when it looks like code or terminal output. What the app noticed sits underneath in Sage.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-clip="wrap"></div>
+        <figcaption>Click a copy to see the result. The suggested transform is already on, and nothing changes until you copy. Click the preview to see the original. Copy writes plain text, HTML, and rich text at once, so each app takes the format it understands. Try the chips.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-clip="rich"></div>
+        <figcaption>Rich text comes in as Markdown, with links kept. Markdown and Plain are either-or; the clean-up transforms combine with either.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-clip="capture"></div>
+        <figcaption>Add as Item turns a copy into a <code>#todo</code> or <code>#idea</code>. It goes to the file you used last, through the journalled writer, as a tagged line or a checkbox, whichever that file already uses. Click the file to pick another.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-clip="ask"></div>
+        <figcaption>If macOS asks before apps read the clipboard, the tab never reads on its own. It can still tell that something new was copied, and ⌘V brings it in without a prompt. Try it: paste some text on this page. Copies from password managers never appear.</figcaption>
+      </figure>
+      <figure>
+        <div class="menu" data-look="light"><span class="hl">Copy <small>↩</small></span><span>Copy Original</span><hr><span>Unwrap <small>✓</small></span><span>Plain Text</span><span>Typography</span><hr><span>Add as Task… <small>T</small></span><span>Add as Idea… <small>I</small></span><hr><span>Remove <small>⌫</small></span></div>
+        <figcaption>Right-click shows the same choices and teaches the keys. Transforms that apply to this copy are listed, with a check on the ones that are on.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
     <h2>Settings and About</h2>
     <div class="board">
       <figure class="wide">
@@ -579,13 +641,13 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~43</dd></div>
-      <div><dt>Claude Code sessions</dt><dd>5</dd></div>
-      <div><dt>Model turns</dt><dd>~155</dd></div>
-      <div><dt>Versions of this page</dt><dd>33</dd></div>
-      <div><dt>Commits</dt><dd>30</dd></div>
-      <div><dt>Tokens written</dt><dd>~215k</dd></div>
-      <div><dt>Tokens read</dt><dd>~19M</dd></div>
+      <div><dt>Prompts</dt><dd>~58</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>6</dd></div>
+      <div><dt>Model turns</dt><dd>~190</dd></div>
+      <div><dt>Versions of this page</dt><dd>34</dd></div>
+      <div><dt>Commits</dt><dd>38</dd></div>
+      <div><dt>Tokens written</dt><dd>~260k</dd></div>
+      <div><dt>Tokens read</dt><dd>~23M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about four hours on Oct 15th, 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -600,6 +662,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <button aria-pressed="false" title="Ideas"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></button>
       <button aria-pressed="false" title="Posts"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></button>
       <button aria-pressed="false" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></button>
+      <span class="tab-sep"></span>
+      <button aria-pressed="false" title="Clipboard"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></button>
     </div>
   </div>
 
@@ -728,6 +792,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       <button aria-pressed="false" title="Ideas"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></button>
       <button aria-pressed="true" title="Posts"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></button>
       <button aria-pressed="false" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></button>
+      <span class="tab-sep"></span>
+      <button aria-pressed="false" title="Clipboard"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></button>
     </div>
   </div>
 
@@ -953,7 +1019,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
       + grp('Defaults', [row('Recent posts', pu('3')), row('New posts', pu('Match each section'))], 'A site’s ⓘ can override these.')],
     shortcuts: ['Shortcuts', '<rect x="1.8" y="4" width="12.4" height="8" rx="1.5"/><path d="M4.5 6.8h.5M7.5 6.8h1M10.5 6.8h1M5 9.4h6"/>',
       grp('', [row('Show panel', rec('⌃⌥Space')), row('Show tray popover', rec())])
-      + grp('Clipboard', [row('Reflow Markdown', rec()), row('Format ligatures', rec())], 'Both are also in the Services menu.')],
+      + grp('Clipboard', [row('Unwrap', rec()), row('Typography', rec())], 'Both change the clipboard in place, and are also in the Services menu.')],
   };
   for (const win of document.querySelectorAll('[data-settings]')) {
     win.innerHTML = `<div class="win-chrome"><div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title"></span><span></span></div>`
@@ -986,6 +1052,149 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     v.addEventListener('click', () => { const t = v.textContent; v.textContent = 'Copied'; setTimeout(() => v.textContent = t, 1200); });
   }
 
+  // Clipboard: recent copies, a suggested transform, before/after, then copy or capture.
+  const esc = v => v.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+  const unwrap = v => {
+    const ls = v.split('\n'), ind = Math.min(...ls.filter(l => l.trim()).map(l => l.match(/^ */)[0].length)), out = [];
+    for (const l of ls.map(l => l.slice(ind))) {
+      if (!l.trim()) out.push('');
+      else if (!out.length || out.at(-1) === '' || /^([-*+] |\d+\. |#|```)/.test(l)) out.push(l);
+      else out[out.length - 1] += ' ' + l.trim();
+    }
+    return out.join('\n');
+  };
+  const fx = {
+    'Strip prompts': v => v.replace(/^\$ /gm, ''),
+    Unwrap: unwrap,
+    Markdown: v => v,
+    Plain: v => v.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\(.+?\)/g, '$1').replace(/^#+ /gm, ''),
+    Typography: v => v.replace(/--/g, '—').replace(/->/g, '→').replace(/\.\.\./g, '…').replace(/(\w)'(\w)/g, '$1’$2').replace(/"([^"]*)"/g, '“$1”'),
+  };
+  const clips = [
+    { id:'wrap', code:true, ago:['just now','11:24'], hint:'Hard-wrapped Markdown', tf:['Unwrap','Plain','Typography'], on:['Unwrap'],
+      text:'  The scanner keeps the **last FSEvents ID** per root, so a\n  restart replays only what changed. A full walk runs on\n  first grant -- or when FSEvents reports lost history.' },
+    { id:'shell', code:true, ago:['4 min ago','11:20'], hint:'Shell prompts', tf:['Strip prompts'], on:['Strip prompts'], text:'$ swift build\n$ swift test --filter ParserTests' },
+    { id:'rich', rich:true, ago:['12 min ago','11:12'], hint:'Rich text with a link', tf:['Markdown','Plain','Typography'], on:['Markdown'],
+      html:'<a>Security-scoped bookmarks</a> let a sandboxed app keep access to the files you chose, across launches.',
+      text:'[Security-scoped bookmarks](https://developer.apple.com/documentation/foundation/nsurl) let a sandboxed app keep access to the files you chose, across launches.' },
+    { id:'prose', ago:['20 min ago','11:04'], hint:'Straight quotes and dashes', tf:['Typography'], on:['Typography'], text:"Ship 0.2 first -- it's close... then the clipboard tab -> 0.3" },
+    { id:'task', ago:['31 min ago','10:53'], tf:[], on:[], text:'Check App Store review rules for pasteboard access' },
+  ];
+  const order = ['Strip prompts', 'Unwrap', 'Markdown', 'Plain', 'Typography'];
+  const orig = c => c.rich ? c.html : esc(c.text);
+  const result = c => {
+    if (c.rich && !c.state.has('Markdown') && !c.state.has('Plain')) return null;
+    let v = c.text;
+    for (const k of order) if (c.state.has(k)) v = fx[k](v);
+    return v;
+  };
+  const detect = t => /^\$ /m.test(t) ? ['Shell prompts', ['Strip prompts'], ['Strip prompts']]
+    : /\n[ \t]*\S/.test(t.trim()) ? ['Looks hard-wrapped', ['Unwrap', 'Plain', 'Typography'], ['Unwrap']]
+    : /--|->|\.\.\.|"|'/.test(t) ? ['Straight quotes and dashes', ['Typography'], ['Typography']] : [null, [], []];
+  const files = ['notes/inbox.md', 'notes/2026-October.md', 'warped-space-command/TODO.md'];
+  let capN = 0;
+  const meta = c => `<span class="date" data-alt="${c.ago[1]}">${c.ago[0]}</span>${c.done ? ` · <span class="ok">${c.done}</span>` : c.hint ? ` · <span class="hint">${c.hint}</span>` : ''}`;
+  const fillMore = (row, c) => {
+    const more = row.querySelector('.more');
+    more.innerHTML = (c.tf.length ? `<span class="tf">${c.tf.map(k => `<button aria-pressed="${c.state.has(k)}">${k}</button>`).join('')}</span><span class="pv${c.code ? ' code' : ''}"></span>` : '')
+      + `<span class="do"><button data-cap>Add as Item</button><button data-copy>Copy</button></span>`;
+    showPv(row, c);
+  };
+  const showPv = (row, c) => {
+    const pv = row.querySelector('.pv'); if (!pv) return;
+    const r = result(c), o = c.showOrig || r === null;
+    pv.classList.toggle('orig', !!c.showOrig);
+    pv.classList.toggle('code', !!c.code || (r !== null && !c.showOrig && c.state.has('Markdown')));
+    pv.innerHTML = o ? orig(c) : esc(r);
+  };
+  const fillCap = (row, c) => {
+    const r = result(c) ?? c.text, line = fx.Plain(r).replace(/\s+/g, ' ').trim();
+    row.querySelector('.more').innerHTML = `<span class="cap"><input class="ttl-in" id="cap-${capN++}" value="${esc(line)}" aria-label="Item text">`
+      + `<span class="cap-row"><span class="seg tag-seg" role="group" aria-label="Kind"><button aria-pressed="true">#todo</button><button aria-pressed="false">#idea</button></span><button class="to" title="Choose a file">${c.file || files[0]}</button></span>`
+      + `<span class="pick" hidden>${files.map(f => `<button data-file="${f}"><span class="ln">↳</span>${f}</button>`).join('')}</span>`
+      + `<span class="do"><button data-cancel-cap>Cancel</button><button data-add>Add Task</button></span></span>`;
+  };
+  const clipRow = c => {
+    const row = document.createElement('div');
+    row.className = 'clip x'; row.dataset.id = c.id;
+    row.innerHTML = `<span class="cp${c.code ? ' code' : ''}">${orig(c)}</span><span class="meta">${meta(c)}</span><span class="more"></span>`;
+    row._c = c; fillMore(row, c);
+    return row;
+  };
+  const focusCard = document.getElementById('act').content.querySelector('.focus');
+  for (const el of document.querySelectorAll('[data-clip]')) {
+    const top = panelTop.cloneNode(true);
+    top.querySelector('.scope').textContent = 'Clipboard';
+    top.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.title === 'Clipboard'));
+    const list = document.createElement('div'); list.className = 'card clips';
+    const mode = el.dataset.clip;
+    const data = mode === 'ask' ? clips.slice(1) : clips;
+    for (const c0 of data) {
+      const c = { ...c0, state: new Set(c0.on) };
+      const row = clipRow(c);
+      if (mode === c.id) row.classList.add('open');
+      if (mode === 'capture' && c.id === 'task') { row.classList.add('open'); fillCap(row, c); }
+      list.append(row);
+    }
+    el.append(top, focusCard.cloneNode(true));
+    if (mode === 'ask') {
+      const w = document.createElement('div');
+      w.className = 'suggest wait';
+      w.innerHTML = '<p><kbd>⌘V</kbd> to bring in your new copy</p>';
+      el.append(w);
+    }
+    el.append(list);
+  }
+  // ⌘V on the page brings real text into the "ask" figure, as the app would.
+  document.addEventListener('paste', e => {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    const t = (e.clipboardData && e.clipboardData.getData('text/plain') || '').replace(/\r\n?/g, '\n');
+    const fig = document.querySelector('[data-clip="ask"]'); if (!t.trim() || !fig) return;
+    e.preventDefault();
+    const [hint, tf, on] = detect(t);
+    const c = { id: 'pasted', code: /^( {2,}|\t)|[{};]\s*$|^\$ /m.test(t), ago: ['just now', 'now'], hint, tf, on, text: t, state: new Set(on) };
+    fig.querySelector('.wait')?.remove();
+    const row = clipRow(c); row.classList.add('open');
+    fig.querySelectorAll('.clip.open').forEach(r => r.classList.remove('open'));
+    fig.querySelector('.clips').prepend(row);
+  });
+  document.addEventListener('click', e => {
+    const row = e.target.closest('.clip'); if (!row) return;
+    const c = row._c, t = e.target;
+    const hit = t.closest('.tf button, .pv, .cap, [data-copy], [data-cap]');
+    if (!hit) return;
+    e.stopImmediatePropagation();
+    if (hit.matches('.tf button')) {
+      const k = hit.textContent, on = !c.state.has(k);
+      on ? c.state.add(k) : c.state.delete(k);
+      if (on && k === 'Markdown') c.state.delete('Plain');
+      if (on && k === 'Plain' && c.rich) c.state.delete('Markdown');
+      c.showOrig = false;
+      row.querySelectorAll('.tf button').forEach(b => b.setAttribute('aria-pressed', c.state.has(b.textContent)));
+      showPv(row, c);
+    } else if (hit.matches('.pv')) { c.showOrig = !c.showOrig; showPv(row, c); }
+    else if (hit.matches('[data-copy]')) {
+      const r = result(c) ?? c.text;
+      try { navigator.clipboard?.writeText(r).catch(() => {}); } catch {}
+      hit.textContent = 'Copied'; setTimeout(() => hit.textContent = 'Copy', 1200);
+    }
+    else if (hit.matches('[data-cap]')) fillCap(row, c);
+    else {
+      const b = t.closest('button'); if (!b) return;
+      if (b.closest('.tag-seg')) {
+        b.parentElement.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b));
+        row.querySelector('[data-add]').textContent = b.textContent === '#idea' ? 'Add Idea' : 'Add Task';
+      } else if (b.matches('.to')) { const p = row.querySelector('.pick'); p.hidden = !p.hidden; }
+      else if (b.dataset.file) { c.file = b.dataset.file; row.querySelector('.to').textContent = c.file; row.querySelector('.pick').hidden = true; }
+      else if (b.hasAttribute('data-cancel-cap')) fillMore(row, c);
+      else if (b.hasAttribute('data-add')) {
+        c.done = `Added to ${c.file || files[0]}`;
+        row.querySelector('.meta').innerHTML = meta(c);
+        row.classList.remove('open'); fillMore(row, c);
+      }
+    }
+  }, true);
+
   const inf = document.getElementById('info');
   for (const el of document.querySelectorAll('[data-info]')) el.append(inf.content.cloneNode(true));
   const dt = document.getElementById('detail');
@@ -1014,7 +1223,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   // Search is hidden until ⌘F; it slides in under the header. Light figures show it open.
   const icon = '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>';
   const wraps = [];
-  document.querySelectorAll('.sc:not(.info):not(.about)').forEach((root, i) => {
+  document.querySelectorAll('.sc:not(.info):not(.about):not([data-clip])').forEach((root, i) => {
     const label = root.matches('[data-posts],[data-compose]') ? 'Search posts'
       : root.matches('[data-detail]') ? 'Search this project'
       : root.matches('[data-post-detail]') ? 'Find in this post'
