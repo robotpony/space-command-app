@@ -60,8 +60,44 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.08; letter-spac
 .scope { font-weight:650; font-size:16px; }
 .scope small { color:var(--faint); font-size:11px; }
 .tabs { margin-left:auto; display:flex; gap:2px; align-items:center; }
-.tabs span { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
-.tabs span.on { background:var(--overlay); color:var(--text); }
+.tabs button { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); background:none; border:0; padding:0; cursor:pointer; transition:background .25s, color .25s; }
+.tabs button:hover { color:var(--text); }
+.tabs button[aria-selected="true"] { background:var(--overlay); color:var(--text); }
+.tabs button:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
+.scope { white-space:nowrap; }
+.scope small { transition:opacity .25s; }
+.scope[data-menu="false"] small { opacity:0; }
+
+/* Each tab in turn: the views share one grid cell, so the panel keeps the height of the tallest. */
+.views { display:grid; }
+.view { grid-area:1 / 1; display:grid; gap:12px; align-content:start; opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity .4s ease, transform .4s ease, visibility .4s; }
+.view.on { opacity:1; visibility:visible; transform:none; }
+@media (prefers-reduced-motion: reduce) { .view, .tabs button, .scope small { transition:none; transform:none; } }
+.meta { display:block; font-size:10.5px; color:var(--faint); margin-top:1px; }
+.chip { display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:5px; line-height:17px; color:var(--dim); background:var(--overlay); }
+.p2 { color:var(--amber); background:color-mix(in srgb, var(--amber) 14%, transparent); }
+.mark { width:9px; height:9px; border-radius:50%; margin:4px 0 0 3px; }
+.mark.draft { background:var(--sage); }
+.mark.pub { background:var(--oak); }
+.deck { margin-left:auto; color:var(--faint); font-size:10px; }
+.plus { color:var(--dim); font-size:16px; line-height:1; margin-left:10px; font-weight:400; }
+.plist { padding:4px; display:grid; }
+.prow { display:grid; grid-template-columns:7px 1fr auto; gap:0 10px; align-items:start; padding:8px; }
+.prow + .prow { border-top:1px solid var(--edge); }
+.prow .dot { margin-top:6px; }
+.pname { color:var(--dim); font-weight:500; }
+.news .pname { color:var(--text); font-weight:600; }
+.pmeta { display:flex; align-items:center; gap:6px; font-size:10.5px; color:var(--faint); }
+.pmeta .bar { flex:0 0 36px; height:3px; }
+.trail { display:flex; align-items:flex-end; gap:2px; height:14px; margin-top:3px; }
+.trail i { width:3px; border-radius:1px; background:var(--moss); }
+.trail i.z { background:var(--overlay); }
+.clips { padding:4px; display:grid; }
+.clip { padding:7px 8px; display:grid; gap:2px; }
+.clip + .clip { border-top:1px solid var(--edge); }
+.cp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap; }
+.cp.code { font-family:var(--mono); font-size:11.5px; }
+.hint { color:var(--sage); }
 .tabs svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .tabs i { width:1px; height:16px; background:var(--overlay); margin:0 3px; }
 .focus { border-radius:12px; padding:10px 12px; background:var(--surface); display:grid; gap:3px;
@@ -139,35 +175,90 @@ footer span:last-child { margin-left:auto; }
         </div>
       </div>
 
-      <div class="panel" role="img" aria-label="The Space Command panel: a focus card, progress, and tasks grouped by project">
+      <div class="panel" aria-label="The Space Command panel, showing each tab in turn">
         <div class="top">
-          <span class="badge"><span class="g"><i class="sp"></i>⌘</span></span>
-          <span class="scope">Today <small>▾</small></span>
-          <span class="tabs">
-            <span class="on"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></span>
-            <span><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></span>
-            <span><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></span>
-            <span><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></span>
+          <span class="badge" aria-hidden="true"><span class="g"><i class="sp"></i>⌘</span></span>
+          <span class="scope" aria-live="polite"><span class="sname">Today</span> <small>▾</small></span>
+          <span class="tabs" role="tablist" aria-label="Views">
+            <button role="tab" aria-selected="true" aria-controls="v-tasks" data-v="tasks" title="Tasks"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></button>
+            <button role="tab" aria-selected="false" aria-controls="v-ideas" data-v="ideas" title="Ideas"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></button>
+            <button role="tab" aria-selected="false" aria-controls="v-posts" data-v="posts" title="Posts"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></button>
+            <button role="tab" aria-selected="false" aria-controls="v-projects" data-v="projects" title="Projects"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></button>
             <i></i>
-            <span><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></span>
+            <button role="tab" aria-selected="false" aria-controls="v-clipboard" data-v="clipboard" title="Clipboard"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></button>
           </span>
         </div>
         <div class="focus"><span class="k">Focus</span><span class="t">Finish the chapter on sourdough starters</span></div>
-        <div class="progress"><span class="bar"><i></i></span>4 / 9</div>
-        <div class="proj">
-          <header><span class="dot" style="background:var(--moss)"></span>my-app</header>
-          <div class="sec">
-            <h4>Launch <span>PLAN.md</span></h4>
-            <div class="item"><span class="box"></span><span>Fix the crash on first launch <span class="tag p0">#p0</span></span></div>
-            <div class="item"><span class="box"></span><span>Write the App Store description <span class="tag p1">#p1</span></span></div>
-            <div class="item done"><span class="box"></span><span class="x">Record the demo video</span></div>
+        <div class="views">
+          <div class="view on" id="v-tasks" role="tabpanel" data-scope="Today">
+            <div class="progress"><span class="bar"><i></i></span>4 / 9</div>
+            <div class="proj">
+              <header><span class="dot" style="background:var(--moss)"></span>my-app</header>
+              <div class="sec">
+                <h4>Launch <span>PLAN.md</span></h4>
+                <div class="item"><span class="box"></span><span>Fix the crash on first launch <span class="tag p0">#p0</span></span></div>
+                <div class="item"><span class="box"></span><span>Write the App Store description <span class="tag p1">#p1</span></span></div>
+                <div class="item done"><span class="box"></span><span class="x">Record the demo video</span></div>
+              </div>
+            </div>
+            <div class="proj">
+              <header><span class="dot" style="background:var(--amber)"></span>the-book</header>
+              <div class="sec">
+                <h4>Chapter 4 <span>notes/October.md</span></h4>
+                <div class="item"><span class="box"></span><span>Check the hydration numbers <span class="tag p1">#p1</span></span></div>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="proj">
-          <header><span class="dot" style="background:var(--amber)"></span>the-book</header>
-          <div class="sec">
-            <h4>Ideas <span>notes/October.md</span></h4>
-            <div class="item"><span class="ring"></span><span>A sidebar on rye flour</span></div>
+          <div class="view" id="v-ideas" role="tabpanel" data-scope="All ideas">
+            <div class="proj">
+              <header><span class="dot" style="background:var(--moss)"></span>my-app</header>
+              <div class="sec">
+                <h4>Ideas <span>IDEAS.md</span></h4>
+                <div class="item"><span class="ring"></span><span>A widget for the one focus item <span class="tag p2">#p2</span><span class="meta">2 days ago</span></span></div>
+                <div class="item"><span class="ring"></span><span>Import from the old task app<span class="meta">1 week ago</span></span></div>
+              </div>
+            </div>
+            <div class="proj">
+              <header><span class="chip">#writing</span></header>
+              <div class="sec">
+                <div class="item"><span class="ring"></span><span>Why plain text outlives apps<span class="meta">notes/October.md · yesterday</span></span></div>
+                <div class="item"><span class="ring"></span><span>A sidebar on rye flour<span class="meta">notes/inbox.md · 5 days ago</span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="view" id="v-posts" role="tabpanel" data-scope="All sites">
+            <div class="proj">
+              <header><span class="dot" style="background:var(--moss)"></span>field-notes.blog<span class="deck">▶</span><span class="plus">+</span></header>
+              <div class="sec">
+                <h4>Drafts</h4>
+                <div class="item"><span class="mark draft"></span><span>Plain text is the database<span class="meta">posts (3 days ago)</span></span></div>
+              </div>
+              <div class="sec" style="border-top:1px solid var(--edge);padding-top:8px">
+                <h4>Recent</h4>
+                <div class="item"><span class="mark pub"></span><span>The weeknight loaf<span class="meta">posts (1 week ago)</span></span></div>
+                <div class="item"><span class="mark pub"></span><span>Tiny text things<span class="meta">notes (2 weeks ago)</span></span></div>
+                <div class="item"><span class="mark pub"></span><span>Sidebars I have loved<span class="meta">posts (Sep 14th, 2026)</span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="view" id="v-projects" role="tabpanel" data-scope="All projects">
+            <div class="proj plist">
+              <div class="prow news"><span class="dot" style="background:var(--moss)"></span><span><span class="pname">my-app</span><span class="pmeta">Phase 2 · Launch<span class="bar"><i style="width:57%"></i></span>4 / 7</span></span><span class="trail"><i style="height:4px"></i><i style="height:5px"></i><i style="height:6px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:10px"></i><i style="height:12px"></i><i style="height:14px"></i></span></div>
+              <div class="prow news"><span class="dot" style="background:var(--amber)"></span><span><span class="pname">the-book</span><span class="pmeta">Active today</span></span><span class="trail"><i style="height:5px"></i><i style="height:7px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:6px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:8px"></i></span></div>
+              <div class="prow"><span class="dot" style="background:var(--moss)"></span><span><span class="pname">field-notes.blog</span><span class="pmeta">Active 3 days ago</span></span><span class="trail"><i style="height:5px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:6px"></i><i style="height:5px"></i><i style="height:5px"></i><i style="height:7px"></i></span></div>
+              <div class="prow"><span class="dot" style="background:var(--amber)"></span><span><span class="pname">old-site</span><span class="pmeta">Quiet for 3 weeks</span></span><span class="trail"><i style="height:12px"></i><i style="height:10px"></i><i style="height:9px"></i><i style="height:6px"></i><i style="height:5px"></i><i style="height:4px"></i><i class="z" style="height:2px"></i><i class="z" style="height:2px"></i></span></div>
+              <div class="prow"><span class="dot" style="background:var(--moss)"></span><span><span class="pname">dotfiles</span><span class="pmeta">Active 2 days ago</span></span><span class="trail"><i class="z" style="height:2px"></i><i class="z" style="height:2px"></i><i style="height:4px"></i><i class="z" style="height:2px"></i><i class="z" style="height:2px"></i><i class="z" style="height:2px"></i><i class="z" style="height:2px"></i><i style="height:4px"></i></span></div>
+            </div>
+          </div>
+          <div class="view" id="v-clipboard" role="tabpanel" data-scope="Clipboard" data-menu="false">
+            <div class="proj clips">
+              <div class="clip"><span class="cp code">The scanner keeps the last event ID
+  per root, so a restart replays only</span><span class="meta">just now · <span class="hint">Hard-wrapped Markdown</span></span></div>
+              <div class="clip"><span class="cp code">$ swift build
+$ swift test</span><span class="meta">4 min ago · <span class="hint">Shell prompts</span></span></div>
+              <div class="clip"><span class="cp">Ship it first -- then the tidy-up...</span><span class="meta">20 min ago · <span class="hint">Straight quotes and dashes</span></span></div>
+              <div class="clip"><span class="cp">Check the review rules for clipboard access</span><span class="meta">31 min ago</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -219,5 +310,30 @@ footer span:last-child { margin-left:auto; }
     <span>No cookies, no tracking.</span>
   </footer>
 </div>
+<script>
+  // The panel shows each tab in turn. It pauses while you point at it or tab into it, stops once you pick a tab,
+  // and stays put under Reduce Motion (the tabs still work).
+  const panel = document.querySelector('.panel');
+  const tabs = [...panel.querySelectorAll('.tabs button')];
+  const scope = panel.querySelector('.scope'), sname = scope.querySelector('.sname');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0, held = false, picked = false;
+  const show = i => {
+    current = i;
+    tabs.forEach((t, j) => t.setAttribute('aria-selected', j === i));
+    panel.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === tabs[i].getAttribute('aria-controls')));
+    const v = document.getElementById(tabs[i].getAttribute('aria-controls'));
+    sname.textContent = v.dataset.scope;
+    scope.dataset.menu = v.dataset.menu || 'true';
+  };
+  tabs.forEach((t, i) => t.addEventListener('click', () => { picked = true; show(i); }));
+  panel.addEventListener('pointerenter', () => held = true);
+  panel.addEventListener('pointerleave', () => held = false);
+  panel.addEventListener('focusin', () => held = true);
+  panel.addEventListener('focusout', () => held = false);
+  setInterval(() => {
+    if (!held && !picked && !reduce.matches && !document.hidden) show((current + 1) % tabs.length);
+  }, 3600);
+</script>
 </body>
 </html>

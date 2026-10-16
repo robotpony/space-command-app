@@ -41,7 +41,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 
 /* Board of panels */
 .board { display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start; }
-.board figure { margin:0; display:grid; gap:10px; flex:1 1 340px; max-width:380px; min-width:0; }
+.board figure { margin:0; display:grid; gap:10px; flex:1 1 340px; max-width:380px; min-width:0; grid-template-columns:minmax(0, 1fr); }
 .board figcaption { font-size:12px; color:var(--ink-dim); }
 
 /* ===== The panel (scoped tokens) ===== */
@@ -86,8 +86,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .attn .health { align-self:flex-start; margin-top:5px; }
 .pop .foot { justify-content:space-between; align-items:center; }
 .pop .foot kbd { font-family:var(--mono); font-size:10px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; color:var(--dim); }
-.scope { font-weight:650; font-size:16px; display:flex; align-items:center; gap:4px; white-space:nowrap; min-width:0; }
-.scope small { color:var(--faint); font-size:11px; }
+.scope { font-weight:650; font-size:16px; display:block; white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.scope small { color:var(--faint); font-size:11px; margin-left:2px; }
 .tabs { margin-left:auto; display:flex; gap:2px; }
 .tabs button { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
 .tabs button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
@@ -619,7 +619,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-scope-demo></div>
-        <figcaption>The title is the scope menu. On Tasks: Today (your focus, <code>#p0</code> and <code>#p1</code>, and items in files changed in the last two days; snoozed items stay out), All, or one project. Each tab has its own list. Pick a project to try it.</figcaption>
+        <figcaption>The title is the scope menu. On Tasks: Today (your focus, <code>#p0</code> and <code>#p1</code>, and items in files changed in the last two days; snoozed items stay out), All tasks, or one project. Each tab has its own list. Pick a project to try it.</figcaption>
       </figure>
     </div>
   </section>
@@ -900,13 +900,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~76</dd></div>
+      <div><dt>Prompts</dt><dd>~79</dd></div>
       <div><dt>Claude Code sessions</dt><dd>8</dd></div>
-      <div><dt>Model turns</dt><dd>~320</dd></div>
-      <div><dt>Versions of this page</dt><dd>45</dd></div>
-      <div><dt>Commits</dt><dd>50</dd></div>
-      <div><dt>Tokens written</dt><dd>~415k</dd></div>
-      <div><dt>Tokens read</dt><dd>~41M</dd></div>
+      <div><dt>Model turns</dt><dd>~340</dd></div>
+      <div><dt>Versions of this page</dt><dd>46</dd></div>
+      <div><dt>Commits</dt><dd>51</dd></div>
+      <div><dt>Tokens written</dt><dd>~435k</dd></div>
+      <div><dt>Tokens read</dt><dd>~46M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about five hours in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -1231,7 +1231,7 @@ Tags in code, like `#todo`, are never items.</pre>
     + (g.tag ? `<span class="tag cat">${g.group}</span>` : `${g.health ? `<span class="health" style="background:var(--${g.health})"></span>` : ''}<span class="name${g.health ? '' : ' vault'}">${g.group}</span>`)
     + `</header>${g.secs.map(s => `<div class="sec">${s.h ? `<h4>${s.h} <span class="src"><span>${s.src}</span></span></h4>` : ''}${s.items.map(ideaRow).join('')}</div>`).join('')}</div>`;
   for (const el of document.querySelectorAll('[data-ideas]')) {
-    el.append(headFor('Ideas', 'All'), focus0.cloneNode(true));
+    el.append(headFor('Ideas', 'All ideas'), focus0.cloneNode(true));
     el.insertAdjacentHTML('beforeend', ideas.map(ideaGroup).join(''));
     const rows = el.querySelectorAll('.idea-row');
     if (el.dataset.ideas === 'open') rows[0].classList.add('open-demo');
@@ -1298,7 +1298,7 @@ Tags in code, like `#todo`, are never items.</pre>
     + (p.phase ? `${p.phase[0]}<span class="bar"><i style="--w:${p.phase[1] / p.phase[2] * 100}%"></i></span>${p.phase[1]} / ${p.phase[2]}` : `<span>Active ${when(p.last)}</span>`)
     + `</span></span>${trail(p.trail)}<span class="more">${prowMore(p)}</span></div>`;
   for (const el of document.querySelectorAll('[data-projects]')) {
-    el.append(headFor('Projects', 'All'), focus0.cloneNode(true));
+    el.append(headFor('Projects', 'All projects'), focus0.cloneNode(true));
     el.insertAdjacentHTML('beforeend', `<div class="card plist">${projects.map(prow).join('')}</div>`
       + `<div class="suggest x"><p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button>Not Now</button><button>Treat as Project</button></span></span></p></div>`);
     if (el.dataset.projects === 'open') el.querySelector('.prow').classList.add('open-demo');
@@ -1758,10 +1758,10 @@ Tags in code, like `#todo`, are never items.</pre>
 <script>
   // Scope menu and the one-site Posts view.
   const scopes = {
-    Tasks: ['Today', 'All', '-', 'warped-space-command', 'warpedvisions.org', 'recipes'],
-    Ideas: ['All', '-', 'warped-space-command', 'recipes', '#writing', 'notes'],
+    Tasks: ['Today', 'All tasks', '-', 'warped-space-command', 'warpedvisions.org', 'recipes'],
+    Ideas: ['All ideas', '-', 'warped-space-command', 'recipes', '#writing', 'notes'],
     Posts: ['All sites', '-', 'warpedvisions.org', 'eat.warpedvisions.org'],
-    Projects: ['All', '-', '~/projects', '~/notes', '~/iCloud Drive/Writing'],
+    Projects: ['All projects', '-', '~/projects', '~/notes', '~/iCloud Drive/Writing'],
   };
   const now = new Date(2026, 9, 15);
   const ord = d => d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
@@ -1824,8 +1824,8 @@ Tags in code, like `#todo`, are never items.</pre>
       root.querySelectorAll(':scope > .proj').forEach(p => p.hidden = !all && (p.dataset.group || p.querySelector('.name').textContent) !== v);
       root.querySelectorAll(':scope > .suggest').forEach(p => p.hidden = !all);
     } else if (tab === 'Projects') {
-      root.querySelectorAll('.prow').forEach(r => r.hidden = v !== 'All' && r.dataset.root !== v);
-      root.querySelectorAll(':scope > .suggest').forEach(p => p.hidden = v !== 'All' && v !== '~/iCloud Drive/Writing');
+      root.querySelectorAll('.prow').forEach(r => r.hidden = v !== 'All projects' && r.dataset.root !== v);
+      root.querySelectorAll(':scope > .suggest').forEach(p => p.hidden = v !== 'All projects' && v !== '~/iCloud Drive/Writing');
     }
   };
   const closeMenus = () => document.querySelectorAll('.scope-menu').forEach(m => m.remove());
