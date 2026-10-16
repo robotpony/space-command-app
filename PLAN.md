@@ -19,7 +19,7 @@ Prove the sandbox risks on a signed build before building on them. Each spike is
 
 - [x] Signed, sandboxed scratch app with an App Store–style entitlements file (`spikes/sandbox-app`)
 - [x] Folder access: grant a root through the open panel, persist the security-scoped bookmark, restore it after relaunch, and accept a dropped folder (`spikes/folder-access`)
-- [ ] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch
+- [x] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch (`spikes/fsevents`). Found: every sandboxed write adds `com.apple.quarantine`.
 - [ ] Command-line helper: install through the save panel, run `hugo server -D`, find `hugo` on the login shell `PATH`, stop it on quit
 - [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
 - [ ] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars
