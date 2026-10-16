@@ -86,7 +86,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .attn .health { align-self:flex-start; margin-top:5px; }
 .pop .foot { justify-content:space-between; align-items:center; }
 .pop .foot kbd { font-family:var(--mono); font-size:10px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; color:var(--dim); }
-.scope { font-weight:650; font-size:16px; display:flex; align-items:center; gap:4px; }
+.scope { font-weight:650; font-size:16px; display:flex; align-items:center; gap:4px; white-space:nowrap; min-width:0; }
 .scope small { color:var(--faint); font-size:11px; }
 .tabs { margin-left:auto; display:flex; gap:2px; }
 .tabs button { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
@@ -217,6 +217,26 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 }
 @media (prefers-reduced-motion: reduce) { .deck .port i { animation:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--sage) 20%, transparent); } }
 .deck + .add { margin-left:2px; }
+
+/* Scope menu: the panel title. Options depend on the tab; picking one narrows the tab to it. */
+.sc { position:relative; }
+.scope:has(small) { cursor:pointer; border-radius:6px; padding:0 4px; margin:0 -4px; }
+.scope:has(small):hover { background:var(--overlay); }
+.scope-menu { position:absolute; z-index:5; top:46px; left:40px; width:220px; }
+.scope-menu span { justify-content:flex-start; gap:6px; cursor:default; }
+.scope-menu span:hover { background:var(--sage); color:var(--base); }
+.scope-menu .ck { width:14px; flex:none; font-style:normal; }
+.scope-menu .k { margin-left:auto; }
+
+/* One site: drafts, then every post by year, with a year index to jump. */
+.site-bar { display:flex; align-items:center; gap:8px; padding:0 4px; }
+.years { display:flex; flex-wrap:wrap; gap:2px 8px; font-family:var(--mono); font-size:10.5px; }
+.years button { color:var(--faint) !important; padding:0 !important; }
+.years button:hover, .years button[aria-current="true"] { color:var(--text) !important; }
+.site-list { max-height:420px; overflow:auto; overscroll-behavior:contain; }
+.site-list .sec h4 { position:sticky; top:0; background:var(--surface); padding:6px 0 2px; margin:0; z-index:1; }
+.proj > header .name.go, .more-link { cursor:pointer; }
+.proj > header .name.go:hover { text-decoration:underline; text-decoration-color:var(--faint); text-underline-offset:3px; }
 .compose { display:grid; gap:8px; padding:4px 12px 12px; }
 .ttl-in { font:inherit; font-size:14px; font-weight:600; color:var(--text); background:var(--overlay); border:0; border-radius:7px; padding:6px 9px; outline:0; }
 .ttl-in:focus { box-shadow:0 0 0 2px color-mix(in srgb, var(--sage) 60%, transparent); }
@@ -510,6 +530,10 @@ html { scroll-behavior:smooth; }
         <div class="sc" data-look="light" id="panel-light"></div>
         <figcaption>Light. Same hues pulled darker so tags pass contrast on warm paper. Shown with search (⌘F) and the suggestion open. Press ⌘F on this page to try it.</figcaption>
       </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-scope-demo></div>
+        <figcaption>The title is the scope menu. On Tasks: Today (your focus, <code>#p0</code> and <code>#p1</code>, and items in files changed in the last two days; snoozed items stay out), All, or one project. Each tab has its own list. Pick a project to try it.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -554,11 +578,15 @@ html { scroll-behavior:smooth; }
     <div class="board">
       <figure>
         <div class="sc" data-look="dark" data-posts></div>
-        <figcaption>Every Hugo site you've turned on. Drafts, then the 3 most recent posts (configurable), with More for the rest. Sage dot is a draft, green is published. No focus card: neither site has a #focus.</figcaption>
+        <figcaption>All sites is a summary: each site's drafts, then its 3 most recent posts (configurable), however big the site is. Sage dot is a draft, green is published. The scope menu, a site's name, or More narrows to one site. Shown with the menu open.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-posts></div>
         <figcaption>Click a post to read its opening section, with Read, Preview, and Publish (or View on site). Each site has a tape-deck control: ▶ starts its preview server, then a pulsing Sage dot and the port (click to open) with ■ to stop. Try both sites. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-posts data-site="eat.warpedvisions.org"></div>
+        <figcaption>One site shows every post: drafts first, then by year, newest first, each with its section. The years jump through a long archive, and ⌘F searches just this site. Dates drop the year under its heading. Try the years, or pick All sites to go back.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-compose></div>
@@ -693,13 +721,13 @@ html { scroll-behavior:smooth; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~69</dd></div>
+      <div><dt>Prompts</dt><dd>~71</dd></div>
       <div><dt>Claude Code sessions</dt><dd>7</dd></div>
-      <div><dt>Model turns</dt><dd>~265</dd></div>
-      <div><dt>Versions of this page</dt><dd>43</dd></div>
-      <div><dt>Commits</dt><dd>47</dd></div>
-      <div><dt>Tokens written</dt><dd>~305k</dd></div>
-      <div><dt>Tokens read</dt><dd>~29M</dd></div>
+      <div><dt>Model turns</dt><dd>~285</dd></div>
+      <div><dt>Versions of this page</dt><dd>44</dd></div>
+      <div><dt>Commits</dt><dd>48</dd></div>
+      <div><dt>Tokens written</dt><dd>~320k</dd></div>
+      <div><dt>Tokens read</dt><dd>~32M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about four hours on Oct 15th, 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -838,7 +866,7 @@ html { scroll-behavior:smooth; }
 <template id="posts-top">
   <div class="top">
     <span class="badge" role="img" aria-label="␣⌘"><span class="g"><i class="sp"></i>⌘</span></span>
-    <span class="scope">Posts</span>
+    <span class="scope">All sites <small>▾</small></span>
     <div class="tabs" role="toolbar" aria-label="Views">
       <button aria-pressed="false" title="Tasks"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></button>
       <button aria-pressed="false" title="Ideas"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></button>
@@ -853,7 +881,7 @@ html { scroll-behavior:smooth; }
 
 <template id="posts">
   <div class="proj">
-    <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><span class="deck" data-on="true"><span class="port"><i></i><button title="Open the preview">:1313</button></span><button class="pp" title="Stop preview"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/></svg></button></span><button class="add" title="New post">+</button></header>
+    <header><span class="health" style="background:var(--moss)"></span><span class="name go">warpedvisions.org</span><span class="deck" data-on="true"><span class="port"><i></i><button title="Open the preview">:1313</button></span><button class="pp" title="Stop preview"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/></svg></button></span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
       <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (<span class="date" data-alt="Oct 12th, 2026">3 days ago</span>)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Read</button><button>Preview</button><button>Publish</button></span></span></span></div>
@@ -869,7 +897,7 @@ html { scroll-behavior:smooth; }
   </div>
 
   <div class="proj">
-    <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><span class="deck"><button class="pp" title="Start preview"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></button></span><button class="add" title="New post">+</button></header>
+    <header><span class="health" style="background:var(--moss)"></span><span class="name go">eat.warpedvisions.org</span><span class="deck"><button class="pp" title="Start preview"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></button></span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
       <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (<span class="date" data-alt="Oct 10th, 2026">5 days ago</span>)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Read</button><button>Preview</button><button>Publish</button></span></span></span></div>
@@ -1356,4 +1384,114 @@ html { scroll-behavior:smooth; }
       wraps.forEach(w => w.classList.remove('open'));
     }
   });
+</script>
+<script>
+  // Scope menu and the one-site Posts view.
+  const scopes = {
+    Tasks: ['Today', 'All', '-', 'warped-space-command', 'warpedvisions.org', 'recipes'],
+    Ideas: ['All', '-', '#space-command', '#recipes', '#writing'],
+    Posts: ['All sites', '-', 'warpedvisions.org', 'eat.warpedvisions.org'],
+    Projects: ['All', '-', '~/projects', '~/notes', '~/iCloud Drive/Writing'],
+  };
+  const now = new Date(2026, 9, 15);
+  const ord = d => d + (d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th');
+  const mon = i => ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i];
+  const ago = d => {
+    const n = Math.round((now - d) / 864e5), u = (v, w) => `${v} ${w}${v === 1 ? '' : 's'} ago`;
+    return n < 7 ? u(n, 'day') : n < 30 ? u(Math.round(n / 7), 'week') : n < 365 ? u(Math.round(n / 30), 'month') : u(Math.round(n / 365), 'year');
+  };
+  const sites = {
+    'warpedvisions.org': { on: true,
+      drafts: [['Plain text is the database', 'posts', '2026-10-12'], ['Leaving Obsidian, a little', 'posts', '2026-10-03']],
+      posts: [['The weeknight cornmeal patty', 'posts', '2026-10-08'], ['Tiny text things: ligatures in plain text', 'notes', '2026-09-28'], ['Sidebars I have loved', 'posts', '2026-09-14'],
+        ['Notes on plain-text tasks', 'posts', '2026-08-02'], ['A better Today', 'notes', '2026-06-20'], ['A year in tools', 'posts', '2025-12-09'], ['Writing in public', 'posts', '2025-07-01'],
+        ['Static sites, again', 'posts', '2024-03-11']] },
+    'eat.warpedvisions.org': { on: false,
+      drafts: [['One-pan cheesy pasta', 'recipes', '2026-10-10'], ['Smoked paprika chickpeas', 'recipes', '2026-10-02'], ['Fridge clean-out frittata', 'recipes', '2026-09-22']],
+      posts: [['Toasting methods, compared', 'techniques', '2026-09-30'], ['Weeknight dal', 'recipes', '2026-09-12'], ['Grilled peach salad', 'recipes', '2026-08-22'],
+        ['Brown butter, three ways', 'techniques', '2026-07-30'], ['Cold soba with sesame', 'recipes', '2026-07-04'], ['Sheet-pan gnocchi', 'recipes', '2026-06-11'],
+        ['Rhubarb crumble bars', 'recipes', '2026-05-02'], ['Braised white beans', 'recipes', '2026-03-18'], ['Cornbread, less sweet', 'recipes', '2026-02-06'],
+        ['Knife sharpening for cooks', 'techniques', '2026-01-14'], ['Shortbread, by weight', 'recipes', '2025-12-20'], ['French onion soup', 'recipes', '2025-11-08'],
+        ['Apple cider doughnuts', 'recipes', '2025-10-03'], ['Tomato confit', 'techniques', '2025-08-15'], ['Charred corn salsa', 'recipes', '2025-06-27'],
+        ['Lemon ricotta pancakes', 'recipes', '2025-04-09'], ['Beef and barley stew', 'recipes', '2025-02-21'], ['Roast chicken, dry-brined', 'recipes', '2024-11-30'],
+        ['Pickled red onions', 'techniques', '2024-09-05'], ['Summer rolls', 'recipes', '2024-07-19'], ['Miso-glazed salmon', 'recipes', '2024-03-02'],
+        ['Gingerbread', 'recipes', '2023-12-01'], ['Pesto without a processor', 'techniques', '2023-08-11'], ['Sourdough discard crackers', 'recipes', '2023-04-22'],
+        ['Pumpkin loaf', 'recipes', '2022-10-07'], ['Fish tacos', 'recipes', '2022-05-13'], ['Mushroom risotto', 'recipes', '2021-11-19'], ['Chili for a crowd', 'recipes', '2021-01-08']] },
+  };
+  const play = '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>', stopI = '<svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/></svg>';
+  const deckHTML = on => on
+    ? `<span class="deck" data-on="true"><span class="port"><i></i><button title="Open the preview">:1313</button></span><button class="pp" title="Stop preview">${stopI}</button></span>`
+    : `<span class="deck"><button class="pp" title="Start preview">${play}</button></span>`;
+  const postRow = ([t, sec, iso], draft, inYear) => {
+    const d = new Date(iso + 'T12:00'), rel = (now - d) / 864e5 < 30;
+    const abs = inYear ? `${mon(d.getMonth())} ${ord(d.getDate())}` : `${mon(d.getMonth())} ${ord(d.getDate())}, ${d.getFullYear()}`;
+    const shown = rel ? ago(d) : abs, alt = rel ? abs : ago(d);
+    const acts = draft ? '<button>Read</button><button>Preview</button><button>Publish</button>' : '<button>Read</button><button>View on Site ↗</button>';
+    return `<div class="post x"><span class="mark ${draft ? 'draft' : 'pub'}"></span><span><span class="ttl">${t}</span><span class="meta">${sec} (<span class="date" data-alt="${alt}">${shown}</span>)</span><span class="more"><span class="do">${acts}</span></span></span></div>`;
+  };
+  const siteView = name => {
+    const s = sites[name], years = [...new Set(s.posts.map(p => p[2].slice(0, 4)))];
+    return `<div class="site-bar"><nav class="years" aria-label="Jump to year">${years.map(y => `<button data-year="${y}">${y}</button>`).join('')}</nav>${deckHTML(s.on)}<button class="add" title="New post">+</button></div>`
+      + `<div class="proj"><div class="sec"><h4>Drafts</h4>${s.drafts.map(p => postRow(p, true)).join('')}</div></div>`
+      + `<div class="proj site-list">${years.map(y => `<div class="sec" data-year="${y}"><h4>${y}</h4>${s.posts.filter(p => p[2].startsWith(y)).map(p => postRow(p, false, true)).join('')}</div>`).join('')}</div>`;
+  };
+  const summary = document.getElementById('posts');
+  const keep = root => [...root.children].filter(c => c.matches('.top, .search-wrap, .scope-menu'));
+  const setScope = (root, v) => {
+    const sc = root.querySelector(':scope > .top .scope');
+    sc.firstChild.textContent = v + ' ';
+    const tab = root.querySelector('.tabs [aria-pressed="true"]')?.title;
+    if (root.matches('[data-posts]')) {
+      [...root.children].forEach(c => keep(root).includes(c) || c.remove());
+      const box = document.createElement('div'); box.style.display = 'contents';
+      box.innerHTML = sites[v] ? siteView(v) : '';
+      if (!sites[v]) box.append(summary.content.cloneNode(true));
+      root.append(...box.childNodes);
+      const inp = root.querySelector('.search input');
+      if (inp) inp.placeholder = sites[v] ? `Search ${v}` : 'Search posts';
+    } else if (tab === 'Tasks') {
+      const all = !scopes.Tasks.slice(2).includes(v);
+      root.querySelectorAll(':scope > .proj').forEach(p => p.hidden = !all && p.querySelector('.name').textContent !== v);
+      root.querySelectorAll(':scope > .suggest').forEach(p => p.hidden = !all);
+    }
+  };
+  const closeMenus = () => document.querySelectorAll('.scope-menu').forEach(m => m.remove());
+  const openMenu = root => {
+    const tab = root.querySelector('.tabs [aria-pressed="true"]')?.title, opts = scopes[tab];
+    if (!opts) return;
+    const cur = root.querySelector(':scope > .top .scope').firstChild.textContent.trim();
+    const m = document.createElement('div');
+    m.className = 'menu scope-menu'; m.setAttribute('role', 'menu');
+    m.innerHTML = opts.map((o, i) => o === '-' ? '<hr>' : `<span role="menuitemradio" aria-checked="${o === cur}" data-v="${o}"><i class="ck">${o === cur ? '✓' : ''}</i>${o}${i < 2 ? `<small class="k">⌘${i + 1}</small>` : ''}</span>`).join('');
+    root.append(m);
+  };
+  document.addEventListener('click', e => {
+    const opt = e.target.closest('.scope-menu [data-v]');
+    if (opt) { const root = opt.closest('.sc'); closeMenus(); setScope(root, opt.dataset.v); return; }
+    const sc = e.target.closest('.sc > .top .scope');
+    if (sc && sc.querySelector('small')) { const had = sc.closest('.sc').querySelector('.scope-menu'); closeMenus(); if (!had) openMenu(sc.closest('.sc')); return; }
+    if (!e.target.closest('.scope-menu')) closeMenus();
+    const root = e.target.closest('[data-posts]');
+    if (!root) return;
+    const go = e.target.closest('.name.go');
+    if (go) return setScope(root, go.textContent);
+    const more = e.target.closest('.more-link');
+    if (more) return setScope(root, more.closest('.proj').querySelector('.name').textContent);
+    const yr = e.target.closest('.years [data-year]');
+    if (yr) {
+      const list = root.querySelector('.site-list'), sec = list.querySelector(`.sec[data-year="${yr.dataset.year}"]`);
+      list.scrollTo({ top: sec.offsetTop - list.offsetTop, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      root.querySelectorAll('.years button').forEach(b => b.setAttribute('aria-current', b === yr));
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+  // Demos: the Tasks menu open; one site; the Posts menu open on the dark summary.
+  for (const el of document.querySelectorAll('[data-scope-demo]')) {
+    el.append(document.getElementById('panel').content.cloneNode(true));
+    el.querySelectorAll(':scope > .proj ~ .proj, :scope > .suggest').forEach(n => n.remove());
+    openMenu(el);
+  }
+  for (const el of document.querySelectorAll('[data-site]')) setScope(el, el.dataset.site);
+  const darkPosts = document.querySelector('[data-look="dark"][data-posts]:not([data-site])');
+  if (darkPosts) openMenu(darkPosts);
 </script>

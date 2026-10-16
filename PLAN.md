@@ -17,6 +17,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Clipboard tools: discussed; decisions in `ARCHITECTURE.md`
 - [x] Clipboard tab mock: rows for recent copies, before/after preview, suggested transform, capture to `#todo` / `#idea`
 - [x] Review Settings: added per-folder and global ignores, Preview, and the command-line helper; moved set-once settings to a new Advanced tab.
+- [x] Scope menu: options per tab, Today defined, one-site Posts view
 - [ ] Ideas view
 
 ## Phase 2 · Build
