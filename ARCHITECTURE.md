@@ -12,17 +12,23 @@ Early architecture decisions for Space Command (␣⌘). Nothing is built yet. T
 
 ## Platform
 
-- **Distribution:** Mac App Store, so the app is sandboxed. 
+- **Distribution:** a direct download from space-command.ca. It's signed with a Developer ID, built with the hardened runtime, notarized, and updated through Sparkle. It isn't sandboxed. Decided after the Phase 2 spikes showed that the sandbox costs more than it gives this app: the command-line helper, quarantine marks on every file it writes, and no pasting into other apps. Pricing and licensing are open.
+- **The App Store stays possible.** The app is kept sandbox-compatible (see below), so a store build later is a second configuration, not a redesign.
 - **Minimum OS:** macOS 26. Swift 6 strict concurrency, Observation, current MenuBarExtra and window APIs, Liquid Glass. No back-compat code.
 - **Scale target:** personal. A few roots, around 200 repos, a few thousand Markdown files. Optimise for an instant UI and quiet idle, not for huge monorepos.
 
-## Sandbox consequences
+## File access, and staying sandbox-compatible
 
-- **Folder access:** the user grants each root (e.g. `~/projects`, `~/notes`) through an open panel. We persist security-scoped bookmarks and start or stop access around use. A parent grant covers everything below it.
-- **No `git` binary:** `/usr/bin/git` is an `xcode-select` shim and fails in the sandbox. We don't need git state for v1. Activity comes from reading `.git/HEAD` and the tail of `.git/logs/HEAD` directly. No libgit2.
-- **No Accessibility API:** the clipboard tools can't read a selection or paste into other apps. They work through the clipboard, the Services menu, and an in-app panel.
-- **No `~/.config`:** user-editable config lives in granted roots (see Configuration).
-- **Command-line helper:** the one way out of the sandbox. A sandboxed app can't launch `hugo` (or any tool outside its bundle), but it can run scripts in `~/Library/Application Scripts/<bundle-id>/` through `NSUserUnixTask`. It can't write there on its own, so Settings › Advanced offers Install…, which opens a save panel on that folder; the user's click is the grant. All terminal commands live in this one helper script, plain and readable. v1 uses it only to run `hugo server` for Preview. The task gets a minimal environment, so the script finds `hugo` through the user's login shell `PATH` and says so when it can't.
+The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCommandIndex` relies on that. Anything that does (running `hugo`, and Accessibility later) sits behind one seam in the app, with a fallback that works in a sandbox. That's what keeps a store build possible.
+
+- **Folder access:** the user still grants each root (e.g. `~/projects`, `~/notes`) through an open panel or a drop, and the app reads only what it's been given. We persist security-scoped bookmarks and start or stop access around use, as a sandboxed build needs. Outside the sandbox those calls cost almost nothing, and bookmarks also follow a root that's been moved or renamed. A parent grant covers everything below it.
+- **Privacy prompts still apply.** macOS asks once before any app, sandboxed or not, reads `~/Documents`, `~/Desktop`, iCloud Drive or a removable volume. Granting a root inside one through the open panel covers it.
+- **No `git` binary:** we don't need git state for v1. Activity comes from reading `.git/HEAD` and the tail of `.git/logs/HEAD` directly, which works in both builds and doesn't need the Command Line Tools. No libgit2.
+- **Running tools:** the app runs `hugo server` itself with `Process`. It finds `hugo` through the user's login shell `PATH`, since an app launched from the Finder gets a minimal environment, and it says so when it can't find it.
+- **Accessibility:** available outside the sandbox with the user's permission, so reading a selection and pasting into other apps become possible. v1 doesn't use it. If it's added later, it's an extra on top of flows that work through the clipboard alone.
+- **Config:** per-root `.spacecommand.toml` stays the place for user-editable config (see Configuration), not `~/.config`. It works in both builds and travels with the folder.
+- **Writes aren't quarantined** outside the sandbox (verified in Spike findings), so a write changes exactly the bytes we meant to change.
+- **For a store build only, the command-line helper:** the one way out of the sandbox. A sandboxed app can't launch `hugo` (or any tool outside its bundle), but it can run scripts in `~/Library/Application Scripts/<bundle-id>/` through `NSUserUnixTask`. It can't write there on its own, so Settings › Advanced offers Install…, which opens a save panel on that folder; the user's click is the grant. All terminal commands would live in this one helper script, plain and readable, and it would only run `hugo server` for Preview. The task gets a minimal environment, so the script finds `hugo` through the user's login shell `PATH` and says so when it can't.
 
 ## Scanning and change detection
 
@@ -132,7 +138,7 @@ Every item, post and project can be opened in its source file, in the editor tha
 6. **Code editor** from Settings, pre-filled from the installed editors and marked "detected" until the user confirms or changes it. A separate Markdown-editor setting (e.g. iA Writer, Typora) covers Markdown outside vaults.
 7. **System default** via `NSWorkspace`.
 
-The resolved editor is named on the Open button ("Open in Obsidian"), with an Open with… menu to override it. Opening through a URL scheme, or with a specific app, works from the sandbox. If a URL scheme fails (e.g. Obsidian doesn't know the vault), the app falls back to the next rule.
+The resolved editor is named on the Open button ("Open in Obsidian"), with an Open with… menu to override it. Opening through a URL scheme, or with a specific app, works in both builds. If a URL scheme fails (e.g. Obsidian doesn't know the vault), the app falls back to the next rule.
 
 ### Built-in editor profiles
 
@@ -144,7 +150,7 @@ The resolved editor is named on the Open button ("Open in Obsidian"), with an Op
 | BBEdit | `x-bbedit://open?url=…&line=N` | yes | To verify |
 | Nova | `nova://open?path=…&line=N` | yes | To verify |
 | Obsidian | `obsidian://open?path=<abs path>` | no | Line needs the Advanced URI plugin |
-| Xcode | app via `NSWorkspace` | no | `xed -l` can't run in the sandbox |
+| Xcode | `xed -l <line> <path>` | yes | `xed` needs Xcode; a store build falls back to `NSWorkspace`, without the line |
 | iA Writer | app via `NSWorkspace` | no | Its URL scheme expects its own library locations |
 | Typora, MarkEdit | app via `NSWorkspace` | no | |
 
@@ -165,7 +171,7 @@ Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through
 - **Markdown is the working format.** Plain text is treated as Markdown, which covers it reasonably. Incoming rich text or HTML is converted to Markdown (lossy: tables and nested lists suffer). On copy, the app writes plain/Markdown, HTML and rich text together, so the app you paste into takes the format it understands.
 - **Transforms** (most important first): clean-up and reflow (un-wrap terminal hard-wrapping, remove the common indent, strip `$ ` prompts, trim trailing whitespace), format conversion to clean text or Markdown, verbatim (line art, terminal output and code examples keep every space and character: a fenced code block in Markdown, a monospaced block in HTML and rich text; it can't combine with unwrap or typography), ligatures and typography (and the reverse, straight quotes for code), and capture to `#todo` / `#idea` in a chosen file through the normal writer and undo journal.
 - **Suggest, never apply.** The app detects what was copied and suggests the likely transform in the preview. It never rewrites the clipboard on its own.
-- **Can't paste for you:** with no Accessibility API, every flow ends at "on your clipboard." Only the Services menu changes text in place.
+- **Can't paste for you (v1):** without Accessibility, every flow ends at "on your clipboard." Only the Services menu changes text in place. The direct build could paste for you later, with permission (see File access).
 
 ## Spike findings
 
@@ -179,7 +185,8 @@ Phase 2 spikes live in `spikes/`, one folder each, generated with XcodeGen (`xco
   - **Save the current ID for quiet roots too**, at quit, so their replay window doesn't grow forever.
   - **The app's own writes are marked.** With `kFSEventStreamCreateFlagMarkSelf`, events from our process carry `OwnEvent`, and an outside write to the same file doesn't. That's a cheap first filter for echo suppression, alongside the written hash, since an editor can save the same file moments later.
   - Not forced in the spike: `MustScanSubDirs`, dropped events, wrapped IDs and `RootChanged`. The watcher handles them with a full walk of that root, as planned.
-- **Every write is quarantined.** A file the sandboxed app writes gets `com.apple.quarantine` (`0082;…;<app name>`), including an existing file written in place: same inode, but the xattr is added. `LSFileQuarantineEnabled = false` doesn't change this for a sandboxed app, and the app can't remove the xattr itself (`removexattr` fails with `EPERM`). Markdown, TOML and plain text aren't executable, so Gatekeeper doesn't act on them, and git, Hugo and editors ignore the xattr. But it's a change to the user's file beyond the bytes we meant to write, and it also shows up as an `Xattr` event. Open: whether that's acceptable for v1 (it's a cost of the App Store, and doesn't apply outside it), and what it means for the command-line helper script, which the app writes through the save panel and must then run.
+- **Every write is quarantined.** A file the sandboxed app writes gets `com.apple.quarantine` (`0082;…;<app name>`), including an existing file written in place: same inode, but the xattr is added. `LSFileQuarantineEnabled = false` doesn't change this for a sandboxed app, and the app can't remove the xattr itself (`removexattr` fails with `EPERM`). Markdown, TOML and plain text aren't executable, so Gatekeeper doesn't act on them, and git, Hugo and editors ignore the xattr. But it's a change to the user's file beyond the bytes we meant to write, and it also shows up as an `Xattr` event. This is a cost of the sandbox only: the same spike built without it (empty entitlements) left no quarantine on new or existing files. It's one of the reasons the app ships unsandboxed. A store build would accept it, and its helper script, which the app writes and then runs, would need testing against it.
+- **Not yet tested for the direct build:** a Developer ID–signed, notarized build opening cleanly through Gatekeeper after a download, Sparkle updates, and whether bookmarks made by a Development-signed build survive the move to Developer ID signing.
 
 ## Modules
 

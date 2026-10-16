@@ -15,15 +15,17 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 ## Phase 2 · Platform spikes
 
-Prove the sandbox risks on a signed build before building on them. Each spike is throwaway code; its outcome goes into `ARCHITECTURE.md`.
+Prove the platform risks on a signed build before building on them. The app ships as a direct download, unsandboxed but kept sandbox-compatible (decided after the first three spikes; see `ARCHITECTURE.md`). Each spike is throwaway code; its outcome goes into `ARCHITECTURE.md`.
 
 - [x] Signed, sandboxed scratch app with an App Store–style entitlements file (`spikes/sandbox-app`)
 - [x] Folder access: grant a root through the open panel, persist the security-scoped bookmark, restore it after relaunch, and accept a dropped folder (`spikes/folder-access`)
 - [x] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch (`spikes/fsevents`). Found: every sandboxed write adds `com.apple.quarantine`.
-- [ ] Command-line helper: install through the save panel, run `hugo server -D`, find `hugo` on the login shell `PATH`, stop it on quit
+- [ ] Developer ID build: hardened runtime, notarized and stapled, opens cleanly through Gatekeeper after a download. Needs a Developer ID Application certificate.
+- [ ] Sparkle: an EdDSA-signed appcast on space-command.ca, and an update from one build to the next
+- [ ] Running `hugo`: find it on the login shell `PATH`, run `hugo server -D` from the app, stop it on quit
 - [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
 - [ ] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars
-- [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the sandbox
+- [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the app (including `xed -l` for Xcode)
 
 ## Phase 3 · Core
 
@@ -67,7 +69,7 @@ Every write goes through one place, so it's built and attacked once.
 
 `SpaceCommandApp`: the frame every tab plugs into.
 
-- [ ] Xcode project, sandbox entitlements, menu bar icon with its right-click menu (Settings, About, Quit)
+- [ ] Xcode project: a direct configuration (Developer ID, hardened runtime, Sparkle) and a sandboxed one that keeps building, so the store stays possible. Menu bar icon with its right-click menu (Settings, About, Quit)
 - [ ] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
 - [ ] Tray popover shell (content arrives with Focus, phase 9)
 - [ ] Palette as colour tokens, dark and light
@@ -114,7 +116,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
 - [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
 - [ ] Publish and Unpublish through the Writer
-- [ ] Preview: tape-deck control, the helper install offered on first use, `hugo server -D` through the helper, port and pulsing dot, ■ to stop, stop on quit
+- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
 - [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `design/README.md`)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
 
@@ -159,7 +161,7 @@ Waits until the tabs have been playtested.
 
 ## Phase 15 · Docs
 
-- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, the command-line helper
+- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates
 - [ ] Privacy policy, matching the promise in About
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
 
@@ -174,10 +176,10 @@ Waits until the tabs have been playtested.
 
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
-- [ ] App Store readiness: entitlements, privacy manifest, review notes for the helper and clipboard, screenshots, listing copy
-- [ ] Submit, and resolve review feedback
+- [ ] Decide pricing and licensing: free, or paid through a licence store (e.g. Paddle, Lemon Squeezy)
+- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, privacy manifest, screenshots, download page copy
 
 ## Phase 18 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
-- [ ] Add the App Store link at launch
+- [ ] Add the download link and the appcast at launch
