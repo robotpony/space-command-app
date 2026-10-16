@@ -4,7 +4,8 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 
 ## Mocks
 
-- `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, the tray popover, project detail, posts, item actions (complete, priority, snooze, focus, refused and interrupted writes), Settings, and About, each in dark and light. The page opens with the value prop for reviewers and ends with a "How this got made" summary (prompts, sessions, tokens, versions), refreshed on each update.
+- `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, the tray popover, project detail, posts, item actions (complete, priority, snooze, focus, refused and interrupted writes), Settings, and About, each in dark and light, plus Ideas, the Projects board, and onboarding. The page opens with the value prop for reviewers and ends with a "How this got made" summary (prompts, sessions, tokens, versions), refreshed on each update.
+- `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section.
 
 ## Decided so far
 
@@ -23,7 +24,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Search is hidden until ⌘F.** It slides in under the header and Esc puts it away. Every view has it (scoped to that view), and none shows it at rest.
 - **Panel:** opens on a "Today" scope, grouped by project. Focus card, then a thin progress line ("3 / 9": progress through what's in scope, not tied to the day), then project groups with a health dot and name. Sections show their source file in mono; clicking it opens the file. No counts or summary footer: you can see the items.
 - **Don't restate what's visible.** No counts, labels, or summaries for things already on screen.
-- **The title is the scope menu.** Its options depend on the tab, and picking one narrows the tab to it. Tasks: Today, All, then each project. Ideas: All, then each tag. Posts: All sites, then each site. Projects: All, then each watched folder. The Clipboard tab has none. The first two options get ⌘1 and ⌘2.
+- **The title is the scope menu.** Its options depend on the tab, and picking one narrows the tab to it. Tasks: Today, All, then each project. Ideas: All, then each group (a project, an unlinked tag, or a vault). Posts: All sites, then each site. Projects: All, then each watched folder. The Clipboard tab has none. The first two options get ⌘1 and ⌘2.
 - **Today** is your `#focus`, `#p0` and `#p1`, and items in files changed in the last two days. Snoozed items stay out. To be checked in playtesting.
 - **Posts scope:** All sites is the summary (each site's drafts, then its 3 most recent posts), so it stays small however big a site gets. One site (from the menu, the site's name, or More) shows every post: drafts, then by year, newest first, each post with its section. Under a year heading, dates drop the year ("Mar 18th"). A row of years at the top jumps through a long archive, and ⌘F searches just that site. The play/stop control and **+** sit on the right of that row.
 - **Show, don't hide.** The dockable panel has no disclosure triangles or collapsed groups; everything in scope is visible. If hiding is needed later, it comes in another form (scope, search, snooze), not rollups.
@@ -62,12 +63,20 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **About is the app's own window**, in its palette: the mark, name, version (click to copy), a one-line privacy promise, What's New from the top CHANGELOG entry, links (Website, Changelog, Privacy), and Acknowledgements as one line that opens in place. Settings and About are reached from the menu bar icon's right-click menu. ⌘, also opens Settings.
 - **Adding folders:** onboarding grants the first roots, and Settings › Folders manages them afterwards. Dropping a folder on the panel or the menu bar icon adds it too (a drop grants sandbox access). The open panel starts at `~`. The app can't look around the home folder before access is granted, so it can't pre-suggest `~/projects`.
 - **Simple over clever.** Search may be enough filtering; add more only when it isn't.
+- **Ideas tab:** grouped by project, like Tasks. Within a project: priority first, then by section, newest first. A tag that matches no project is its own group (its chip as the header), and a vault's loose ideas group under the vault's name. An idea has a Sage ring instead of a box, and the `#idea` chip is dropped as redundant here. Clicking it shows the tier strip, then Snooze, Let Go, and Make a Task (primary). Make a Task swaps `#idea` for `#todo` in place and the ring becomes a box. Let Go is the same write as completing (strike-through or `[x]`, matching the file). Changed ideas stay put until you leave the view. Snoozed ideas stay at the end of their section, dimmed. No capture box in the tab; Clipboard's Add as Item covers capture.
+- **Projects tab is project review**, not configuration. At rest it's a momentum board: every project in one card, busiest first (activity in the last four weeks), each with its health dot, current `PLAN.md` phase and progress (or "Active 3 days ago"), and a trail of eight weekly activity bars (commits and file changes). A project with news since you last looked shows its name in full; the rest are dim. Clicking a row opens "Since Oct 8th": what got done, what's new (up to three each, then "N more"), and any health flag, with Open Project and Mark as Read (primary). Mark as Read is app-side, not written to files, and is distinct from Mark Reviewed (doc drift, which writes `reviewed:`). The name opens project detail. Suggestions sit after the list.
+- **Onboarding** is a welcome window in the app's palette, three steps: choose folders (drop or open panel), what was found (per folder; Hugo sites off until turned on; suggestions; the offer of a tour note), and the hotkey (⌃⌥Space suggested, Open at login off). The tour note (`Space Command Tour.md`) holds real tagged lines to try each action on. It's offered, never added on its own, goes in a folder you pick, and is never recreated.
+- **The command-line helper is offered when it's first needed:** the first Preview, not onboarding.
+- **Teaser site** at space-command.ca: one page in the app's palette, following the system theme. The value prop, a panel, six features, and the promise. No cookies, tracking, or mailing list; launch news goes to the blog.
 
 ## Next
 
 The work queue lives in `PLAN.md` at the repo root.
 
 ## Open
+
+- Onboarding inside the panel (a Sage card per step) once the app has been reviewed; the welcome window comes first.
+- "Mark as Read" for project review: check the name in playtesting.
 
 - Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Needs checking against real sites.
 

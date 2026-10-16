@@ -101,9 +101,9 @@ The daily view, and the first tab worth playtesting.
 
 ## Phase 8 · Ideas tab
 
-- [ ] Design: mock the Ideas view (scope All, then each tag) and log its decisions
-- [ ] Build it from the mock
-- [ ] Capture an idea into a chosen file through the Writer, if the mock calls for it
+- [x] Design: mock the Ideas view and log its decisions
+- [ ] Groups by project, unlinked tag, and vault; ordered by priority, section, then date
+- [ ] Make a Task (`#idea` to `#todo` in place), Let Go, priority, and Snooze through the Writer
 
 ## Phase 9 · Focus and the tray
 
@@ -123,14 +123,15 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
 - [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
 - [ ] Publish and Unpublish through the Writer
-- [ ] Preview: tape-deck control, `hugo server -D` through the helper, port and pulsing dot, ■ to stop, stop on quit
+- [ ] Preview: tape-deck control, the helper install offered on first use, `hugo server -D` through the helper, port and pulsing dot, ■ to stop, stop on quit
 - [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `design/README.md`)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
 
 ## Phase 11 · Projects tab
 
-- [ ] Design: mock the Projects list (scope All, then each watched folder). Only project detail is mocked so far.
-- [ ] Projects list from the mock
+- [x] Design: mock the Projects tab as project review
+- [ ] Momentum board: busiest first, eight weeks of activity, current phase, news shown by the name
+- [ ] Since you last looked: done, new, health flags; Mark as Read kept app-side
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 - [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
 - [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
@@ -149,15 +150,17 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 13 · Teaser site
 
-- [ ] Design the teaser. The value prop at the top of the UX sketch is the starting draft.
-- [ ] Build and publish it with early screenshots, and a way to hear about launch
+- [x] Design the teaser (`design/mocks/teaser-site.html`)
+- [ ] Build it at space-command.ca with real screenshots once the Tasks tab runs
 
 ## Phase 14 · Onboarding
 
 Waits until the tabs have been playtested.
 
-- [ ] Design: mock the first run
-- [ ] First folder grant, first scan, first suggestions, hotkey suggestion (⌃⌥Space), helper install offered only when Posts is turned on
+- [x] Design: mock the first run
+- [ ] Welcome window: folders, what was found (Hugo sites, suggestions), hotkey and Open at login
+- [ ] Tour note, offered and written through the Writer, never recreated
+- [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 15 · Docs
 
