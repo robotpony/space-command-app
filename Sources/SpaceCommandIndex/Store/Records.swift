@@ -157,16 +157,49 @@ struct UIStateRecord: Codable, FetchableRecord, PersistableRecord {
     var value: Data
 }
 
-/// The Writer's journal (Phase 5): original bytes, kept before each write.
+/// The Writer's journal: one row per file a change writes, with the bytes
+/// it held before. A change touching two files (moving focus) is two rows
+/// with one `change`, undone together.
 struct JournalRecord: Codable, FetchableRecord, MutablePersistableRecord {
     static let databaseTableName = "journal"
+
+    enum State: String, Codable {
+        /// Journalled, and the write may not have happened. Left like this
+        /// only by a crash; launch sorts it out.
+        case pending
+        case written
+        case undone
+        /// Never happened, or rolled back when another file in the change failed.
+        case abandoned
+        /// Found at launch half done: the user chooses Keep File or Restore Original.
+        case interrupted
+        case kept
+        case restored
+    }
+
     var id: Int64?
+    var change: Int64
+    var label: String
     var rootID: RootID
     var path: String
-    var original: Data
-    var writtenHash: Data?
-    var state: String
+    /// Nil when the change created the file.
+    var original: Data?
+    var originalHash: Data?
+    /// The bytes written, so undo can find our lines in a file edited
+    /// since. Nil when the change removed the file.
+    var written: Data?
+    /// The hash of the bytes written; empty when the change removed the file.
+    var writtenHash: Data
+    /// Undo of a created file removes it.
+    var removesFile: Bool
+    /// Folders the change made for a new file, removed by undo when empty.
+    var createdFolders: [String]
+    /// Set on the change that undid (or restored) another.
+    var undoOf: Int64?
+    var state: State
     var createdAt: Date
+
+    var file: RootPath { RootPath(root: rootID, path: path) }
 
     mutating func didInsert(_ inserted: InsertionSuccess) {
         id = inserted.rowID

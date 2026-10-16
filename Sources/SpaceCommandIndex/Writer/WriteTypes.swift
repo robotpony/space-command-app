@@ -1,0 +1,93 @@
+import Foundation
+import SpaceCommandCore
+
+/// One change to one file, as the app asks for it. Several changes make
+/// one undoable step: moving focus is an unfocus and a focus, perhaps in
+/// two files, written together or not at all.
+public struct FileChange: Sendable {
+    public enum Kind: Sendable {
+        /// A mutation on the item the anchor finds (re-located, never by line).
+        case item(Anchor, Mutation)
+        /// A mutation on the item the user picked from several candidates.
+        case itemOnLine(Int, Mutation)
+        /// Sets a front-matter key (`reviewed:`), adding it if it's missing.
+        case setFrontMatter(key: String, value: String)
+        case publish
+        case unpublish
+        /// Any other text in, text out change (a root's `ignore` array).
+        case edit(@Sendable (String) -> Result<String, Refusal>)
+        /// A new file. Never overwrites; missing folders are made.
+        case create(String)
+    }
+
+    public var file: RootPath
+    public var kind: Kind
+
+    public init(_ file: RootPath, _ kind: Kind) {
+        self.file = file
+        self.kind = kind
+    }
+
+    /// A mutation on an indexed item.
+    public static func item(_ item: Item, in root: RootID, _ mutation: Mutation) -> FileChange {
+        FileChange(RootPath(root: root, path: item.path), .item(item.anchor, mutation))
+    }
+}
+
+/// Why nothing was written. The app says it on the row; the file is untouched.
+public enum WriteRefusal: Error, Equatable, Sendable {
+    /// The file, or the item in it, is gone: "No longer in TODO.md."
+    case missing(RootPath)
+    /// Several lines match; the user picks one (`FileChange.Kind.itemOnLine`).
+    case ambiguous(RootPath, [Candidate])
+    /// The change doesn't apply to the item as it now stands.
+    case notApplicable(RootPath, String)
+    /// A cloud placeholder: writing would download it first.
+    case evicted(RootPath)
+    /// Not text, or text that can't be written back without changing other bytes.
+    case unreadable(RootPath)
+    /// A new file would overwrite one.
+    case exists(RootPath)
+    /// Another app kept writing the file while we tried.
+    case changedDuringWrite(RootPath)
+    /// Undo: the lines we wrote have been edited since, so putting the old
+    /// ones back would lose that edit.
+    case changedSince(RootPath)
+    case rootUnavailable(RootID)
+    case nothingToUndo
+    /// Disk or database trouble.
+    case failed(String)
+}
+
+public struct WriteReceipt: Equatable, Sendable {
+    /// The journal's change number, for undo.
+    public var change: Int64
+    public var label: String
+    public var files: [WrittenFile]
+}
+
+public struct WrittenFile: Equatable, Sendable {
+    public var file: RootPath
+    /// Each item change's line afterwards, zero-based, in request order.
+    public var lines: [Int]
+    /// The file was edited after it was indexed; the item was found by its anchor.
+    public var changedSinceIndexed: Bool
+}
+
+/// A change ⌘Z can take back.
+public struct UndoableChange: Equatable, Sendable {
+    public var change: Int64
+    /// "Complete", "Move Focus": the app shows "Undo Complete".
+    public var label: String
+    public var files: [RootPath]
+    public var at: Date
+}
+
+/// A write a crash left half done, found at launch. The user chooses Keep
+/// File or Restore Original.
+public struct InterruptedWrite: Equatable, Sendable {
+    public var id: Int64
+    public var file: RootPath
+    public var label: String
+    public var at: Date
+}

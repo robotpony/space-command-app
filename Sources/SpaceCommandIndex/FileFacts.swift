@@ -63,13 +63,58 @@ enum FileText {
     /// The file's text, or nil when it isn't text we can read: UTF-8 (with
     /// or without a BOM) or UTF-16 with a BOM. A NUL byte means binary.
     static func decode(_ data: Data) -> String? {
+        TextFile(data)?.text
+    }
+}
+
+/// A file's text with the encoding it came in, so a write puts back
+/// exactly the bytes it didn't mean to change.
+struct TextFile: Equatable, Sendable {
+    enum Encoding: Sendable {
+        /// A UTF-8 BOM stays in `text` as U+FEFF, where `TextLines` keeps it.
+        case utf8
+        /// UTF-16 always has a BOM here (it isn't read without one); it's
+        /// held apart from `text`.
+        case utf16LittleEndian, utf16BigEndian
+    }
+
+    var text: String
+    var encoding: Encoding
+
+    init(text: String, encoding: Encoding = .utf8) {
+        self.text = text
+        self.encoding = encoding
+    }
+
+    init?(_ data: Data) {
         let bytes = [UInt8](data.prefix(2))
         if bytes == [0xFF, 0xFE] || bytes == [0xFE, 0xFF] {
-            return String(data: data, encoding: .utf16)
+            encoding = bytes[0] == 0xFF ? .utf16LittleEndian : .utf16BigEndian
+            guard let text = String(data: data.dropFirst(2),
+                                    encoding: encoding == .utf16LittleEndian ? .utf16LittleEndian : .utf16BigEndian)
+            else { return nil }
+            self.text = text
+            return
         }
         if data.contains(0) { return nil }
-        return String(validating: data, as: UTF8.self)
+        guard let text = String(validating: data, as: UTF8.self) else { return nil }
+        self.text = text
+        encoding = .utf8
     }
+
+    /// `text` in this file's encoding.
+    func encoded(_ text: String) -> Data? {
+        switch encoding {
+        case .utf8:
+            return Data(text.utf8)
+        case .utf16LittleEndian:
+            return text.data(using: .utf16LittleEndian).map { Data([0xFF, 0xFE]) + $0 }
+        case .utf16BigEndian:
+            return text.data(using: .utf16BigEndian).map { Data([0xFE, 0xFF]) + $0 }
+        }
+    }
+
+    var data: Data? { encoded(text) }
 }
 
 extension URL {

@@ -5,7 +5,7 @@ import SpaceCommandCore
 /// store. The app grants roots, starts it at launch, stops it at quit, and
 /// reads `snapshot()` whenever `changes` says something moved.
 public actor IndexService {
-    public let store: Store
+    public nonisolated let store: Store
     public private(set) var settings: IndexSettings
     /// The root that changed, after each scan that changed something.
     public nonisolated let changes: AsyncStream<RootID>
@@ -25,6 +25,12 @@ public actor IndexService {
     private let latency: TimeInterval
     /// Off for one-shot tools (`sc-snapshot`), which scan and quit.
     private let watching: Bool
+    /// Fault injection for the Writer's tests.
+    private(set) var writerHooks = Writer.Hooks()
+
+    func setWriterHooks(_ hooks: Writer.Hooks) {
+        writerHooks = hooks
+    }
 
     public init(store: Store, settings: IndexSettings = IndexSettings(), latency: TimeInterval = 0.3,
                 watching: Bool = true) {
@@ -75,6 +81,8 @@ public actor IndexService {
                 unavailable[grant.rootID] = "\(error)"
             }
         }
+        // Writes a crash cut short, now that their roots are open.
+        try? writer.recover()
     }
 
     /// At quit: saves where each root's history was left, so the next
@@ -263,6 +271,64 @@ public actor IndexService {
     public func setHealthCheckHidden(_ check: ProjectHealth.Check, for project: RootPath, _ hidden: Bool) throws {
         try store.setHidden(HiddenHealthKey(project: project, check: check.rawValue), hidden)
         changed.yield(project.root)
+    }
+
+    // MARK: Writing
+
+    private var writer: Writer {
+        Writer(store: store, roots: live.mapValues(\.context), hooks: writerHooks)
+    }
+
+    /// Writes one undoable change (one or more files) through the Writer,
+    /// then re-indexes what it wrote. `label` names it for the Undo menu.
+    @discardableResult
+    public func perform(_ label: String, _ changes: [FileChange]) throws(WriteRefusal) -> WriteReceipt {
+        let receipt = try writer.perform(label, changes)
+        reindex(receipt.files.map(\.file))
+        return receipt
+    }
+
+    @discardableResult
+    public func perform(_ label: String, _ change: FileChange) throws(WriteRefusal) -> WriteReceipt {
+        try perform(label, [change])
+    }
+
+    /// What ⌘Z would take back, if anything.
+    public func lastUndoable() throws(WriteRefusal) -> UndoableChange? {
+        try writer.lastUndoable()
+    }
+
+    @discardableResult
+    public func undo(_ change: Int64) throws(WriteRefusal) -> WriteReceipt {
+        let receipt = try writer.undo(change)
+        reindex(receipt.files.map(\.file))
+        return receipt
+    }
+
+    @discardableResult
+    public func undoLast() throws(WriteRefusal) -> WriteReceipt {
+        guard let last = try writer.lastUndoable() else { throw .nothingToUndo }
+        return try undo(last.change)
+    }
+
+    /// Writes a crash left half done, for the card under the focus card.
+    public func interruptedWrites() throws(WriteRefusal) -> [InterruptedWrite] {
+        try writer.interrupted()
+    }
+
+    /// Keep File (`restore: false`) or Restore Original.
+    public func resolveInterrupted(_ id: Int64, restore: Bool) throws(WriteRefusal) {
+        let receipt = try writer.resolve(id, restore: restore)
+        reindex(receipt?.files.map(\.file) ?? [])
+    }
+
+    /// Reads what was just written, so the index has its hash and the
+    /// FSEvents echo of our own write finds nothing new.
+    private func reindex(_ files: [RootPath]) {
+        for (root, paths) in Dictionary(grouping: files, by: \.root) {
+            guard let context = live[root]?.context else { continue }
+            apply(paths: Set(paths.map { context.absolute($0.path) }), root: root)
+        }
     }
 
     // MARK: Reading

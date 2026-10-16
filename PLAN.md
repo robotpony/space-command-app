@@ -58,13 +58,13 @@ Prove the platform risks on a signed build before building on them. The app ship
 
 Every write goes through one place, so it's built and attacked once.
 
-- [ ] Per-file serial queue: re-read and compare hash, locate, journal, splice, write in place (same inode), record the hash for echo suppression
-- [ ] Keep encoding, BOM, line endings and the trailing newline exactly
-- [ ] Refusals: missing target, ambiguous match (candidates by line and section), evicted file
-- [ ] Undo from the journal, including two-line changes (moving focus) as one entry
-- [ ] Crash recovery: unfinished journal entries found on launch, with Keep File and Restore Original
-- [ ] File creation (new posts, the first `.spacecommand.toml`): never overwrite, and undo removes the file only if it's unchanged
-- [ ] Adversarial tests: concurrent edits, CRLF, BOM, file deleted or evicted mid-write, crash between journal and write
+- [x] Per-file serial queue: re-read and compare hash, locate, journal, splice, write in place (same inode), record the hash for echo suppression
+- [x] Keep encoding, BOM, line endings and the trailing newline exactly
+- [x] Refusals: missing target, ambiguous match (candidates by line and section), evicted file
+- [x] Undo from the journal, including two-line changes (moving focus) as one entry
+- [x] Crash recovery: unfinished journal entries found on launch, with Keep File and Restore Original
+- [x] File creation (new posts, the first `.spacecommand.toml`): never overwrite, and undo removes the file only if it's unchanged
+- [x] Adversarial tests: concurrent edits, CRLF, BOM, file deleted or evicted mid-write, crash between journal and write
 
 ## Phase 6 · App shell
 

@@ -1,0 +1,69 @@
+import Darwin
+import Foundation
+
+/// The system calls under the Writer. Existing files are written in place,
+/// never replaced, so the inode, hardlinks, xattrs and an editor's hold on
+/// the file survive.
+enum FileIO {
+    struct Failure: Error, CustomStringConvertible {
+        var path: String
+        var code: Int32
+
+        var description: String { "\((path as NSString).lastPathComponent): \(String(cString: strerror(code)))" }
+    }
+
+    /// A test's stand-in for the app dying part way through a write.
+    struct SimulatedCrash: Error {}
+
+    /// Overwrites the file's bytes in place: write, truncate to length, sync.
+    /// `stopHalfway` writes half and throws, as a crash would leave it.
+    static func overwrite(_ path: String, with data: Data, stopHalfway: Bool = false) throws {
+        let fd = open(path, O_WRONLY | O_NOFOLLOW | O_CLOEXEC)
+        guard fd >= 0 else { throw Failure(path: path, code: errno) }
+        defer { close(fd) }
+        if stopHalfway {
+            try writeAll(fd, data.prefix(data.count / 2), path: path)
+            throw SimulatedCrash()
+        }
+        try writeAll(fd, data, path: path)
+        guard ftruncate(fd, off_t(data.count)) == 0, fsync(fd) == 0 else { throw Failure(path: path, code: errno) }
+    }
+
+    /// Creates a new file; fails if anything is already there.
+    static func create(_ path: String, with data: Data) throws {
+        let fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o644)
+        guard fd >= 0 else { throw Failure(path: path, code: errno) }
+        defer { close(fd) }
+        try writeAll(fd, data, path: path)
+        guard fsync(fd) == 0 else { throw Failure(path: path, code: errno) }
+    }
+
+    static func remove(_ path: String) throws {
+        guard unlink(path) == 0 else { throw Failure(path: path, code: errno) }
+    }
+
+    /// Removes folders the Writer made, deepest first, if they're empty.
+    static func removeEmptyFolders(_ paths: [String]) {
+        for path in paths.sorted(by: { $0.count > $1.count }) {
+            _ = rmdir(path)
+        }
+    }
+
+    static func read(_ path: String) -> Data? {
+        FileManager.default.contents(atPath: path)
+    }
+
+    private static func writeAll(_ fd: Int32, _ data: Data, path: String) throws {
+        try data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) in
+            var offset = 0
+            while offset < buffer.count {
+                let written = write(fd, buffer.baseAddress! + offset, buffer.count - offset)
+                if written < 0 {
+                    if errno == EINTR { continue }
+                    throw Failure(path: path, code: errno)
+                }
+                offset += written
+            }
+        }
+    }
+}

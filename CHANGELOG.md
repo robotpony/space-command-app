@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.3.0 — 2026-10-16
+
+### Added
+
+- The Writer, the one place every change to the user's files goes through (`IndexService.perform`). It re-reads the file, finds the item by its anchor in a fresh parse, journals the original bytes, re-reads again just before writing, and writes in place: same inode, xattrs kept, and encoding (UTF-8, UTF-8 with a BOM, UTF-16 LE or BE), line endings and the final newline exactly as they were. Text that wouldn't encode back to the same bytes is refused. The file is re-indexed straight after, so the FSEvents echo of our own write finds nothing new.
+- Refusals that leave the file untouched: the item or file is gone, several lines match (with the candidates, and `itemOnLine` to write the one picked), an evicted cloud file, a change that doesn't apply, an unavailable root, and a file another app kept saving (retried three times first).
+- One change can touch several files (moving focus): all of it is written or none, and it undoes as one step.
+- Undo from the journal (`lastUndoable`, `undo`, `undoLast`). A file as we left it gets its original bytes back exactly; one edited since gets only our lines back, if they're still there as written, and is refused otherwise. Undos aren't themselves on the undo stack. The journal keeps the last 200 changes.
+- Crash recovery at launch: a write that never happened is dropped, one that finished is kept (and undoable), and one cut off part way is offered as Keep File or Restore Original (`interruptedWrites`, `resolveInterrupted`).
+- New files (`FileChange.Kind.create`), never overwriting, with any missing folders made. Undo removes the file, and the folders it made, only if the file is unchanged.
+- Front-matter changes (Publish, Unpublish, any key) and a general text-in, text-out change, for `.spacecommand.toml` later.
+
 ## 0.2.3 — 2026-10-16
 
 ### Changed

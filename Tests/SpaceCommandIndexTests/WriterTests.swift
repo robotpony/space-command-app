@@ -1,0 +1,487 @@
+import Darwin
+import Foundation
+import Synchronization
+import Testing
+@testable import SpaceCommandIndex
+import SpaceCommandCore
+
+/// The Writer through the index: in-place writes, exact bytes, refusals,
+/// undo, crash recovery and new files, and the ways other apps get in the way.
+@Suite(.serialized) struct WriterTests {
+    /// A granted root over a temporary folder, not watched, so each test
+    /// says exactly when the index reads the disk.
+    struct Fixture {
+        let tree: TempTree
+        let index: IndexService
+        let root: RootID
+
+        init(_ files: [String: String] = [:]) async throws {
+            tree = try TempTree()
+            for (path, text) in files { try tree.write(path, text) }
+            index = IndexService(store: try Store(), watching: false)
+            root = try await index.addRoot(tree.url)
+        }
+
+        func file(_ path: String) -> RootPath { RootPath(root: root, path: path) }
+
+        func item(_ text: String) async throws -> Item {
+            let items = try await index.snapshot().items.map(\.item)
+            return try #require(items.first { $0.displayText.contains(text) })
+        }
+
+        func read(_ path: String) throws -> String { try String(contentsOfFile: tree.absolute(path), encoding: .utf8) }
+        func bytes(_ path: String) throws -> Data { try Data(contentsOf: tree.url.appending(path: path)) }
+        func setBytes(_ path: String, _ data: Data) throws { try data.write(to: tree.url.appending(path: path)) }
+
+        func perform(_ label: String = "Complete", _ changes: FileChange...) async throws(WriteRefusal) -> WriteReceipt {
+            try await index.perform(label, changes)
+        }
+
+        func refusal(_ changes: FileChange...) async -> WriteRefusal? {
+            do {
+                _ = try await index.perform("Change", changes)
+                return nil
+            } catch {
+                return error
+            }
+        }
+
+        func journal() throws -> [JournalRecord] {
+            try index.store.journalEntries()
+        }
+    }
+
+    func inode(_ path: String) -> UInt64? { FileStat(path: path)?.inode }
+
+    // MARK: - Writing
+
+    @Test func completesInPlaceAndReindexes() async throws {
+        let fixture = try await Fixture(["notes.md": "# Notes\n\n- Water plants #todo\n- Call Sam #todo\n"])
+        let path = fixture.tree.absolute("notes.md")
+        let before = inode(path)
+        setxattr(path, "ca.space-command.test", "kept", 4, 0, 0)
+
+        let item = try await fixture.item("Water plants")
+        let receipt = try await fixture.perform("Complete", .item(item, in: fixture.root, .complete))
+
+        #expect(try fixture.read("notes.md") == "# Notes\n\n- Water plants #todone\n- Call Sam #todo\n")
+        #expect(receipt.files == [WrittenFile(file: fixture.file("notes.md"), lines: [2], changedSinceIndexed: false)])
+        #expect(inode(path) == before)
+        var value = [UInt8](repeating: 0, count: 4)
+        #expect(getxattr(path, "ca.space-command.test", &value, 4, 0, 0) == 4)
+
+        // The index read the write back, so its hash is the file's: the
+        // FSEvents echo will find nothing new.
+        #expect(try await fixture.item("Water plants").isDone)
+        let row = try fixture.index.store.file(fixture.root, "notes.md")
+        #expect(row?.hash == FileText.sha256(try fixture.bytes("notes.md")))
+    }
+
+    @Test func keepsCRLFBOMAndAMissingFinalNewline() async throws {
+        let fixture = try await Fixture()
+        let original = Data([0xEF, 0xBB, 0xBF]) + Data("- [ ] One #todo\r\n- [ ] Two #todo\r\n- [ ] Three #todo".utf8)
+        try fixture.setBytes("list.md", original)
+        try await fixture.index.rebuild()
+
+        try await fixture.perform("Complete", .item(try await fixture.item("Two"), in: fixture.root, .complete))
+        let expected = Data([0xEF, 0xBB, 0xBF]) + Data("- [ ] One #todo\r\n- [x] Two #todone\r\n- [ ] Three #todo".utf8)
+        #expect(try fixture.bytes("list.md") == expected)
+    }
+
+    @Test(arguments: [String.Encoding.utf16LittleEndian, .utf16BigEndian])
+    func keepsUTF16(_ encoding: String.Encoding) async throws {
+        let fixture = try await Fixture()
+        let bom = encoding == .utf16LittleEndian ? Data([0xFF, 0xFE]) : Data([0xFE, 0xFF])
+        try fixture.setBytes("wide.txt", bom + "Café list\n- Résumé #todo\n".data(using: encoding)!)
+        try await fixture.index.rebuild()
+
+        try await fixture.perform("Priority", .item(try await fixture.item("Résumé"), in: fixture.root, .setPriority(.p1)))
+        #expect(try fixture.bytes("wide.txt") == bom + "Café list\n- Résumé #todo #p1\n".data(using: encoding)!)
+    }
+
+    @Test func publishesThroughFrontMatter() async throws {
+        let fixture = try await Fixture(["post.md": "---\ntitle: Hi\ndraft: true\n---\nBody\n"])
+        try await fixture.perform("Publish", FileChange(fixture.file("post.md"), .publish))
+        #expect(try fixture.read("post.md") == "---\ntitle: Hi\ndraft: false\n---\nBody\n")
+    }
+
+    @Test func findsItsItemInAFileEditedSinceIndexing() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        try fixture.tree.write("todo.md", "# Today\n\nAdded in an editor.\n\n- Buy milk #todo\n")
+
+        let receipt = try await fixture.perform("Complete", .item(item, in: fixture.root, .complete))
+        #expect(receipt.files.first?.changedSinceIndexed == true)
+        #expect(receipt.files.first?.lines == [4])
+        #expect(try fixture.read("todo.md") == "# Today\n\nAdded in an editor.\n\n- Buy milk #todone\n")
+    }
+
+    // MARK: - Refusals
+
+    @Test func refusesAnItemThatsGone() async throws {
+        let fixture = try await Fixture(["todo.md": "Intro\n- Buy milk #todo\nOutro\n"])
+        let item = try await fixture.item("Buy milk")
+        try fixture.tree.write("todo.md", "Intro\nSomething else\n")
+        #expect(await fixture.refusal(.item(item, in: fixture.root, .complete)) == .missing(fixture.file("todo.md")))
+        #expect(try fixture.read("todo.md") == "Intro\nSomething else\n")
+        #expect(try fixture.journal().isEmpty)
+    }
+
+    @Test func refusesADeletedFile() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        try fixture.tree.remove("todo.md")
+        #expect(await fixture.refusal(.item(item, in: fixture.root, .complete)) == .missing(fixture.file("todo.md")))
+        #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("todo.md")))
+    }
+
+    @Test func refusesAnAmbiguousMatchThenWritesThePickedLine() async throws {
+        let fixture = try await Fixture(["todo.md": "x\n- Same #todo\ny\n"])
+        let item = try await fixture.item("Same")
+        try fixture.tree.write("todo.md", "a\n- Same #todo\nb\n- Same #todo\nc\n")
+
+        let refusal = await fixture.refusal(.item(item, in: fixture.root, .complete))
+        guard case .ambiguous(let file, let candidates) = refusal else {
+            Issue.record("expected ambiguous, got \(String(describing: refusal))")
+            return
+        }
+        #expect(file == fixture.file("todo.md"))
+        #expect(candidates.map(\.lineNumber) == [2, 4])
+
+        try await fixture.perform("Complete", FileChange(fixture.file("todo.md"), .itemOnLine(3, .complete)))
+        #expect(try fixture.read("todo.md") == "a\n- Same #todo\nb\n- Same #todone\nc\n")
+    }
+
+    @Test func refusesAnEvictedFile() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        var hooks = Writer.Hooks()
+        hooks.stat = { path in
+            guard var stat = FileStat(path: path) else { return nil }
+            stat.isDataless = path.hasSuffix("todo.md")
+            return stat
+        }
+        await fixture.index.setWriterHooks(hooks)
+        #expect(await fixture.refusal(.item(item, in: fixture.root, .complete)) == .evicted(fixture.file("todo.md")))
+    }
+
+    @Test func refusesPathsOutsideTheRoot() async throws {
+        let fixture = try await Fixture()
+        let refusal = await fixture.refusal(FileChange(fixture.file("../escape.md"), .create("x")))
+        guard case .failed = refusal else {
+            Issue.record("expected failed, got \(String(describing: refusal))")
+            return
+        }
+    }
+
+    @Test func refusesAnUnavailableRoot() async throws {
+        let fixture = try await Fixture()
+        let refusal = await fixture.refusal(FileChange(RootPath(root: "elsewhere", path: "a.md"), .create("x")))
+        #expect(refusal == .rootUnavailable("elsewhere"))
+    }
+
+    // MARK: - Other apps in the way
+
+    @Test func retriesWhenAnotherAppSavesMidWrite() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        let path = fixture.tree.absolute("todo.md")
+        let calls = Mutex(0)
+        var hooks = Writer.Hooks()
+        hooks.beforeWrite = { _ in
+            let first = calls.withLock { count in
+                count += 1
+                return count == 1
+            }
+            if first { try Data("- Buy milk #todo\n- Added by an editor\n".utf8).write(to: URL(filePath: path)) }
+        }
+        await fixture.index.setWriterHooks(hooks)
+
+        try await fixture.perform("Complete", .item(item, in: fixture.root, .complete))
+        #expect(try fixture.read("todo.md") == "- Buy milk #todone\n- Added by an editor\n")
+        #expect(calls.withLock { $0 } == 2)
+        #expect(try fixture.journal().map(\.state) == [.abandoned, .written])
+    }
+
+    @Test func givesUpOnAFileThatKeepsChanging() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        let path = fixture.tree.absolute("todo.md")
+        let calls = Mutex(0)
+        var hooks = Writer.Hooks()
+        hooks.beforeWrite = { _ in
+            let count = calls.withLock { count in
+                count += 1
+                return count
+            }
+            try Data("- Buy milk #todo\n- Edit \(count)\n".utf8).write(to: URL(filePath: path))
+        }
+        await fixture.index.setWriterHooks(hooks)
+
+        #expect(await fixture.refusal(.item(item, in: fixture.root, .complete)) == .changedDuringWrite(fixture.file("todo.md")))
+        #expect(try fixture.read("todo.md") == "- Buy milk #todo\n- Edit 3\n")
+        #expect(try fixture.journal().allSatisfy { $0.state == .abandoned })
+    }
+
+    @Test func refusesAFileDeletedMidWrite() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        var hooks = Writer.Hooks()
+        hooks.beforeWrite = { try? FileManager.default.removeItem(atPath: $0) }
+        await fixture.index.setWriterHooks(hooks)
+
+        #expect(await fixture.refusal(.item(item, in: fixture.root, .complete)) == .missing(fixture.file("todo.md")))
+        #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("todo.md")))
+    }
+
+    @Test func refusesAFileEvictedMidWrite() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        let evicted = Mutex(false)
+        var hooks = Writer.Hooks()
+        hooks.beforeWrite = { _ in evicted.withLock { $0 = true } }
+        hooks.stat = { path in
+            guard var stat = FileStat(path: path) else { return nil }
+            stat.isDataless = evicted.withLock { $0 }
+            return stat
+        }
+        await fixture.index.setWriterHooks(hooks)
+
+        #expect(await fixture.refusal(.item(item, in: fixture.root, .complete)) == .evicted(fixture.file("todo.md")))
+        #expect(try fixture.read("todo.md") == "- Buy milk #todo\n")
+    }
+
+    // MARK: - Several files, one change
+
+    @Test func movingFocusIsOneChangeAndOneUndo() async throws {
+        let fixture = try await Fixture(["a.md": "- Old #todo #focus\n", "b.md": "- New #todo\n"])
+        let old = try await fixture.item("Old")
+        let new = try await fixture.item("New")
+
+        let receipt = try await fixture.perform("Move Focus",
+                                                .item(old, in: fixture.root, .unfocus),
+                                                .item(new, in: fixture.root, .focus))
+        #expect(try fixture.read("a.md") == "- Old #todo\n")
+        #expect(try fixture.read("b.md") == "- New #todo #focus\n")
+        #expect(Set(try fixture.journal().map(\.change)) == [receipt.change])
+
+        let last = try await fixture.index.lastUndoable()
+        #expect(last?.label == "Move Focus")
+        #expect(last?.files.count == 2)
+        try await fixture.index.undoLast()
+        #expect(try fixture.read("a.md") == "- Old #todo #focus\n")
+        #expect(try fixture.read("b.md") == "- New #todo\n")
+        #expect(try await fixture.item("Old").isFocus)
+    }
+
+    @Test func aRefusalInOneFileWritesNoneOfThem() async throws {
+        let fixture = try await Fixture(["a.md": "- One #todo\n", "b.md": "- Two #todone\n"])
+        let one = try await fixture.item("One")
+        let two = try await fixture.item("Two")
+        let refusal = await fixture.refusal(.item(one, in: fixture.root, .complete), .item(two, in: fixture.root, .complete))
+        #expect(refusal == .notApplicable(fixture.file("b.md"), "Already done."))
+        #expect(try fixture.read("a.md") == "- One #todo\n")
+    }
+
+    @Test func twoChangesToOneFileApplyInOrder() async throws {
+        let fixture = try await Fixture(["a.md": "- One #todo\n- Two #todo\n"])
+        let one = try await fixture.item("One")
+        let two = try await fixture.item("Two")
+        let receipt = try await fixture.perform("Move Focus", .item(one, in: fixture.root, .focus),
+                                                .item(two, in: fixture.root, .setPriority(.p0)))
+        #expect(try fixture.read("a.md") == "- One #todo #focus\n- Two #todo #p0\n")
+        #expect(receipt.files.map(\.lines) == [[0, 1]])
+    }
+
+    // MARK: - Undo
+
+    @Test func undoPutsBackTheExactBytes() async throws {
+        let fixture = try await Fixture()
+        let original = Data("- [ ] Ship it #todo\r\n- [ ] Rest #todo".utf8)
+        try fixture.setBytes("todo.md", original)
+        try await fixture.index.rebuild()
+        try await fixture.perform("Complete", .item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+
+        let receipt = try await fixture.index.undoLast()
+        #expect(receipt.label == "Undo Complete")
+        #expect(try fixture.bytes("todo.md") == original)
+        #expect(try await fixture.item("Ship it").isDone == false)
+        // An undo isn't itself on the undo stack.
+        #expect(try await fixture.index.lastUndoable() == nil)
+    }
+
+    @Test func undoKeepsEditsMadeElsewhereSince() async throws {
+        let fixture = try await Fixture(["todo.md": "# List\n\n- Ship it #todo\n- Rest #todo\n"])
+        try await fixture.perform("Complete", .item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        try fixture.tree.write("todo.md", "# List, renamed\n\n- Ship it #todone\n- Rest #todo\n- Added #idea\n")
+
+        try await fixture.index.undoLast()
+        #expect(try fixture.read("todo.md") == "# List, renamed\n\n- Ship it #todo\n- Rest #todo\n- Added #idea\n")
+    }
+
+    @Test func undoRefusesWhenOurLineWasEditedSince() async throws {
+        let fixture = try await Fixture(["todo.md": "- Ship it #todo\n"])
+        try await fixture.perform("Complete", .item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        try fixture.tree.write("todo.md", "- Ship it, reworded #todone\n")
+
+        do {
+            try await fixture.index.undoLast()
+            Issue.record("undo should have been refused")
+        } catch {
+            #expect(error == .changedSince(fixture.file("todo.md")))
+        }
+        #expect(try fixture.read("todo.md") == "- Ship it, reworded #todone\n")
+        // Still on the stack, for when the user puts the line back.
+        #expect(try await fixture.index.lastUndoable() != nil)
+    }
+
+    @Test func undoGoesBackOneChangeAtATime() async throws {
+        let fixture = try await Fixture(["todo.md": "- One #todo\n- Two #todo\n"])
+        try await fixture.perform("Complete", .item(try await fixture.item("One"), in: fixture.root, .complete))
+        try await fixture.perform("Snooze", .item(try await fixture.item("Two"), in: fixture.root, .snooze))
+
+        #expect(try await fixture.index.undoLast().label == "Undo Snooze")
+        #expect(try await fixture.index.undoLast().label == "Undo Complete")
+        #expect(try fixture.read("todo.md") == "- One #todo\n- Two #todo\n")
+        do {
+            try await fixture.index.undoLast()
+            Issue.record("nothing should be left to undo")
+        } catch {
+            #expect(error == .nothingToUndo)
+        }
+    }
+
+    @Test func undoOfAMovedBlockInAHeaderReport() async throws {
+        let original = "# Bugs\n\n## Open\n\n### Crash on launch\nSteps.\n\n### Slow scan\nDetails.\n\n## Fixed\n\n_None._\n"
+        let fixture = try await Fixture(["BUGS.md": original])
+        try await fixture.perform("Complete", .item(try await fixture.item("Crash on launch"), in: fixture.root, .complete))
+        #expect(try fixture.read("BUGS.md") != original)
+        try await fixture.index.undoLast()
+        #expect(try fixture.read("BUGS.md") == original)
+    }
+
+    // MARK: - Crash recovery
+
+    @Test func aCrashBeforeWritingLeavesNothingToRecover() async throws {
+        let fixture = try await Fixture(["todo.md": "- Ship it #todo\n"])
+        var hooks = Writer.Hooks()
+        hooks.crash = .afterJournal
+        await fixture.index.setWriterHooks(hooks)
+        _ = await fixture.refusal(.item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        #expect(try fixture.journal().map(\.state) == [.pending])
+
+        await fixture.index.setWriterHooks(Writer.Hooks())
+        try await relaunch(fixture)
+        #expect(try fixture.journal().map(\.state) == [.abandoned])
+        #expect(try await fixture.index.interruptedWrites().isEmpty)
+        #expect(try fixture.read("todo.md") == "- Ship it #todo\n")
+    }
+
+    @Test func aCrashAfterWritingKeepsTheWriteUndoable() async throws {
+        let fixture = try await Fixture(["todo.md": "- Ship it #todo\n"])
+        try await fixture.perform("Complete", .item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        // As if the app died before marking the entry written.
+        try fixture.index.store.setJournalState(try fixture.journal().compactMap(\.id), .pending)
+
+        try await relaunch(fixture)
+        #expect(try fixture.journal().map(\.state) == [.written])
+        #expect(try await fixture.index.lastUndoable()?.label == "Complete")
+    }
+
+    @Test func aCrashMidWriteOffersRestoreOriginal() async throws {
+        let original = "- Ship it #todo\n" + String(repeating: "Some notes that run on.\n", count: 20)
+        let fixture = try await Fixture(["todo.md": original])
+        var hooks = Writer.Hooks()
+        hooks.crash = .midWrite
+        await fixture.index.setWriterHooks(hooks)
+        _ = await fixture.refusal(.item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        #expect(try fixture.read("todo.md") != original)
+
+        await fixture.index.setWriterHooks(Writer.Hooks())
+        try await relaunch(fixture)
+        let interrupted = try await fixture.index.interruptedWrites()
+        #expect(interrupted.map(\.file) == [fixture.file("todo.md")])
+        #expect(interrupted.first?.label == "Change")
+        // Interrupted changes aren't undone by ⌘Z; the card decides.
+        #expect(try await fixture.index.lastUndoable() == nil)
+
+        try await fixture.index.resolveInterrupted(try #require(interrupted.first?.id), restore: true)
+        #expect(try fixture.read("todo.md") == original)
+        #expect(try await fixture.index.interruptedWrites().isEmpty)
+    }
+
+    @Test func keepFileLeavesTheFileAlone() async throws {
+        let fixture = try await Fixture(["todo.md": "- Ship it #todo\nMore text here.\n"])
+        var hooks = Writer.Hooks()
+        hooks.crash = .midWrite
+        await fixture.index.setWriterHooks(hooks)
+        _ = await fixture.refusal(.item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        let left = try fixture.bytes("todo.md")
+
+        await fixture.index.setWriterHooks(Writer.Hooks())
+        try await relaunch(fixture)
+        let id = try #require(try await fixture.index.interruptedWrites().first?.id)
+        try await fixture.index.resolveInterrupted(id, restore: false)
+        #expect(try fixture.bytes("todo.md") == left)
+        #expect(try fixture.journal().map(\.state) == [.kept])
+    }
+
+    /// Stop and start the index, as quitting and launching would.
+    func relaunch(_ fixture: Fixture) async throws {
+        await fixture.index.stop()
+        try await fixture.index.start()
+    }
+
+    // MARK: - New files
+
+    @Test func createsAFileAndItsFoldersAndUndoRemovesThem() async throws {
+        let fixture = try await Fixture(["site/content/posts/old.md": "x\n"])
+        let receipt = try await fixture.perform("New Post", FileChange(fixture.file("site/content/posts/hello/index.md"),
+                                                                       .create("---\ntitle: Hello\ndraft: true\n---\n")))
+        #expect(try fixture.read("site/content/posts/hello/index.md") == "---\ntitle: Hello\ndraft: true\n---\n")
+        #expect(try fixture.journal().first?.createdFolders == ["site/content/posts/hello"])
+        #expect(try fixture.index.store.file(fixture.root, "site/content/posts/hello/index.md") != nil)
+
+        try await fixture.index.undo(receipt.change)
+        #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("site/content/posts/hello")))
+        #expect(FileManager.default.fileExists(atPath: fixture.tree.absolute("site/content/posts/old.md")))
+    }
+
+    @Test func neverOverwritesAnExistingFile() async throws {
+        let fixture = try await Fixture(["notes.md": "Mine\n"])
+        #expect(await fixture.refusal(FileChange(fixture.file("notes.md"), .create("Theirs\n"))) == .exists(fixture.file("notes.md")))
+        #expect(try fixture.read("notes.md") == "Mine\n")
+    }
+
+    @Test func undoKeepsANewFileThatWasEditedSince() async throws {
+        let fixture = try await Fixture()
+        try await fixture.perform("New Post", FileChange(fixture.file("post.md"), .create("Draft\n")))
+        try fixture.tree.write("post.md", "Draft, with more\n")
+        do {
+            try await fixture.index.undoLast()
+            Issue.record("undo should have been refused")
+        } catch {
+            #expect(error == .changedSince(fixture.file("post.md")))
+        }
+        #expect(try fixture.read("post.md") == "Draft, with more\n")
+    }
+
+    // MARK: - Echo
+
+    @Test func theEchoOfOurOwnWriteChangesNothing() async throws {
+        let tree = try TempTree()
+        try tree.write("todo.md", "- Ship it #todo\n")
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let root = try await index.addRoot(tree.url)
+        let item = try #require(try await index.snapshot().items.first?.item)
+        try await Task.sleep(for: .milliseconds(200))
+
+        try await index.perform("Complete", .item(item, in: root, .complete))
+        let row = try index.store.file(root, "todo.md")
+        try await Task.sleep(for: .milliseconds(500))
+        // The event arrived and was stat-checked: the row is the one the write recorded.
+        #expect(try index.store.file(root, "todo.md")?.hash == row?.hash)
+        #expect(try await index.snapshot().items.first?.item.isDone == true)
+        await index.stop()
+    }
+}

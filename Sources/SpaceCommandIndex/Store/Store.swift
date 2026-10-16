@@ -153,6 +153,27 @@ public final class Store: Sendable {
             }
             try db.create(index: "doneSeenByFile", on: "doneSeen", columns: ["rootID", "path"])
         }
+        migrator.registerMigration("v4: journal") { db in
+            // The v1 journal was never written to (the Writer is Phase 5).
+            try db.drop(table: "journal")
+            try db.create(table: "journal") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("change", .integer).notNull()
+                t.column("label", .text).notNull()
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("original", .blob)
+                t.column("originalHash", .blob)
+                t.column("written", .blob)
+                t.column("writtenHash", .blob).notNull()
+                t.column("removesFile", .boolean).notNull()
+                t.column("createdFolders", .text).notNull()
+                t.column("undoOf", .integer)
+                t.column("state", .text).notNull()
+                t.column("createdAt", .datetime).notNull()
+            }
+            try db.create(index: "journalByChange", on: "journal", columns: ["change"])
+        }
         return migrator
     }
 
