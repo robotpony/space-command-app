@@ -630,7 +630,11 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure class="wide">
         <div class="win" data-os="light" data-settings="folders"></div>
-        <figcaption>Folders are the granted roots. A folder with a <code>.spacecommand.toml</code> shows it in Sage; click to open the file. Evicted iCloud files are counted in Amber. Click a folder to see what it ignores; those are saved in its <code>.spacecommand.toml</code>. Submodules are suggested, never ignored on their own. Dot folders and build output are ignored everywhere.</figcaption>
+        <figcaption>Folders are the granted roots. A folder with a <code>.spacecommand.toml</code> shows it in Sage; click to open the file. Evicted iCloud files are counted in Amber. Click a folder to see what it ignores; those are saved in its <code>.spacecommand.toml</code>. Submodules are suggested, never ignored on their own.</figcaption>
+      </figure>
+      <figure class="wide">
+        <div class="win" data-os="dark" data-settings="advanced"></div>
+        <figcaption>Advanced holds what you set once: ignores for every folder, hidden suggestions, the command-line helper, and Rebuild Index.</figcaption>
       </figure>
       <figure class="wide">
         <div class="win" data-os="dark" data-settings="shortcuts"></div>
@@ -671,12 +675,12 @@ html { scroll-behavior:smooth; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~65</dd></div>
+      <div><dt>Prompts</dt><dd>~66</dd></div>
       <div><dt>Claude Code sessions</dt><dd>7</dd></div>
-      <div><dt>Model turns</dt><dd>~235</dd></div>
-      <div><dt>Versions of this page</dt><dd>39</dd></div>
-      <div><dt>Commits</dt><dd>43</dd></div>
-      <div><dt>Tokens written</dt><dd>~295k</dd></div>
+      <div><dt>Model turns</dt><dd>~245</dd></div>
+      <div><dt>Versions of this page</dt><dd>40</dd></div>
+      <div><dt>Commits</dt><dd>44</dd></div>
+      <div><dt>Tokens written</dt><dd>~300k</dd></div>
       <div><dt>Tokens read</dt><dd>~29M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about four hours on Oct 15th, 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
@@ -1030,17 +1034,12 @@ html { scroll-behavior:smooth; }
     general: ['General', '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6L5 5M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/>',
       grp('', [row('Launch at login', tg(true)), row('Menu bar badge', pu('#p0 count')), row('Appearance', pu('System'))])
       + grp('Dates', [row('Format', pu('Sep 4th, 2026')), row('Relative dates', pu('Within 30 days'))])
-      + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])
-      + grp('Command-line helper', [row('Not installed', btn('Install…'), 'Runs hugo for Preview, outside the sandbox')], 'Installed to Application Scripts, where you can read it.')],
+      + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])],
     folders: ['Folders', '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
       grp('Watched folders', [row(mono('~/projects'), '<button class="cfg">.spacecommand.toml</button>', '38 projects', 'fold sel'),
         row(mono('~/notes'), '', 'Obsidian vault', 'fold'),
         row(mono('~/iCloud Drive/Writing'), '', '!12 files not downloaded', 'fold'), pm])
-      + '<div data-ignores></div>'
-      + grp('Always ignored', [row(mono('.*'), '', 'Dot folders'), row(mono('node_modules')), row(mono('.build')), row(mono('DerivedData')), pm])
-      + grp('', [row('Honour .gitignore', tg(true))])
-      + grp('Projects', [row('Hidden suggestions', `<span class="dimv">3</span>${btn('Show Again')}`), row('Unlinked tags', `<span class="dimv">1</span>${btn('Review')}`)])
-      + grp('Index', [row('Rebuild index', btn('Rebuild'), 'Rescans every folder. Settings and history are kept.')])],
+      + '<div data-ignores></div>'],
     openin: ['Open In', '<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
       grp('', [row('Code editor', `<span class="inf">Detected</span>${pu('Zed')}`), row('Markdown editor', pu('iA Writer')), row('Vault Markdown opens in Obsidian', tg(true))])
       + grp('Project overrides', [row(mono('warped-space-command'), '<span class="dimv">Xcode</span>'), row(mono('recipes'), '<span class="dimv">Obsidian</span>'), pm], 'Set from a project’s ⓘ.')],
@@ -1054,6 +1053,12 @@ html { scroll-behavior:smooth; }
     shortcuts: ['Shortcuts', '<rect x="1.8" y="4" width="12.4" height="8" rx="1.5"/><path d="M4.5 6.8h.5M7.5 6.8h1M10.5 6.8h1M5 9.4h6"/>',
       grp('', [row('Show panel', rec('⌃⌥Space')), row('Show tray popover', rec())])
       + grp('Clipboard', [row('Unwrap', rec()), row('Typography', rec())], 'Both change the clipboard in place, and are also in the Services menu.')],
+    advanced: ['Advanced', '<path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>',
+      grp('Ignored in every folder', [row(mono('.*'), '', 'Dot folders'), row(mono('node_modules')), row(mono('.build')), row(mono('DerivedData')), pm])
+      + grp('', [row('Honour .gitignore', tg(true))])
+      + grp('Hidden', [row('Suggestions', `<span class="dimv">3</span>${btn('Show Again')}`), row('Unlinked tags', `<span class="dimv">1</span>${btn('Review')}`)])
+      + grp('Command-line helper', [row('Not installed', btn('Install…'), 'Runs hugo for Preview, outside the sandbox')], 'Installed to Application Scripts, where you can read it.')
+      + grp('', [row('Rebuild index', btn('Rebuild'), 'Rescans every folder. Settings and history are kept.')])],
   };
   const ignores = {
     '~/projects': grp('Ignored in ~/projects', [row(mono('vendor')), row(mono('archive')), row('3 submodules', '<button class="sug">Ignore</button>', 'Found in .gitmodules'), pm], 'Saved in ~/projects/.spacecommand.toml.'),
