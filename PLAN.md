@@ -31,7 +31,7 @@ Prove the sandbox risks on a signed build before building on them. Each spike is
 
 - [ ] Swift package scaffold. Add build, test and single-test commands to `CLAUDE.md`. Start `CHANGELOG.md` at `0.1.0`.
 - [ ] Fixture corpus, informed by warped-command's `src/__tests__/` (cases, not conformance)
-- [ ] Snapshot diff against warped-command 0.55.0+ on real folders: emit its JSON shape and compare (`design/warped-command-snapshot.md`)
+- [ ] Snapshot diff against warped-command 0.55.0+ on real folders: emit its JSON shape and compare, as a second opinion rather than the truth (`design/warped-command-snapshot.md`)
 - [ ] Model: `Item`, `Project`, `Anchor`, `HealthSignal`
 - [ ] Tag extraction with code-block safety (fenced blocks and inline backticks)
 - [ ] Parsers: tagged `###` sections, tagged lines (strikethrough counts as done), `PLAN.md` phases, `header-report` (`BUGS.md`), `checkbox-list`, front-matter

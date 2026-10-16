@@ -2,7 +2,12 @@
 
 For checking Space Command's parsers against warped-command on the same folders. warped-command 0.55.0 adds the Obsidian command **Export scan snapshot**, which writes `warped-command-snapshot.json` at the vault root. It re-runs the vault scan, the Projects repo scan and the Hugo posts scan, and doesn't write project notes.
 
-Space Command emits the same shape from its Core parsers, and the two are diffed. Parity isn't the goal: the differences list below says what's expected to differ.
+Space Command emits the same shape from its Core parsers, and the two are diffed. The snapshot is a second opinion, not the truth: warped-command can be wrong too. Each disagreement gets checked against the file itself, and whichever side misread it gets fixed (or the case becomes a fixture). If the snapshots stop being useful, drop this approach.
+
+## Known problems in the data
+
+- `section` is `null` for 196 of 314 `headerChild` rows across the first two vaults (`~/writing/me`, `~/writing/not-a-chef`), even straight under a tagged `###`. Trailing spaces on the heading don't explain it. Ignore `section` in the diff until it's fixed.
+- Neither vault has a Projects base folder, so `projects` and `taskFiles` are empty. The repo side needs a vault that points at `~/projects`.
 
 ## Shape (schema 1)
 
