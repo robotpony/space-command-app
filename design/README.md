@@ -114,6 +114,7 @@ The work queue lives in `PLAN.md` at the repo root.
 ## Open
 
 - Roll-off delay: how long a finished item stays before it fades. Balance context against the wider view (see the decision above). Candidates to try in playtesting: a fixed few days, the end of the next working day, or the project's own pace (longer for quiet projects). Settle it in the running app.
+- Items done before the app first read them (every existing `#todone` on first launch) have no finish time. Options: roll off at once (Today and the tray start clean; the build session leans this way), show for the full delay from first launch, or guess from the file's modified date. Settle with the delay.
 - Following symlinks: off in v1. A later opt-in could come from the Folders count ("`~/projects` has 3 symlinked folders. Follow links?"), with explicit approval, probably per link, since a target can sit outside what was granted.
 - Tag clashes: a tag matching two or more project folders links to neither for now. Look for better ways to tell them apart, such as folder context (where the note lives, or which root it's in), offered as a suggestion rather than a silent link.
 - Onboarding inside the panel (a Sage card per step) once the app has been reviewed; the welcome window comes first.

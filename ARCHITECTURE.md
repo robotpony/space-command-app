@@ -55,6 +55,7 @@ The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCom
 - **Meaningful state lives in files as tags:** done (`#todone`, `[x]`, strikethrough), priority (`#p0`–`#p4`), `#focus`, snooze. This keeps plain text authoritative and lets it sync between machines for free.
 - **Snooze is one tag, `#snooze`, with no dates.** `#future` and `#snoozed` are read as aliases and left alone unless the user acts on that item. Unlike warped-command, where `#future` replaced the priority tag, snooze is independent of priority, so a snoozed `#p1` stays `#p1`.
 - **UI-only state lives app-side:** collapsed sections, ordering, dismissed reminders, link overrides. Plain text has no IDs, so this state is keyed by a fuzzy **anchor**: file path, normalized line text, the heading above it, and a hash of the lines around it. App-side state whose item can no longer be found is quietly dropped.
+- **Roll-off clock:** an app-side table, keyed by anchor, records when the scanner first reads each item as done, so it survives Rebuild Index and nothing is written to the file. Reopening an item, or deleting its file, drops the record, so finishing it again restarts the clock. An item already done the first time its file is read has no real finish time and is flagged done-before-first-read (every existing `#todone` on first launch). Known limits: renaming or moving a file restarts the clock for its done items, and an item finished while the app was closed, followed by Rebuild Index before the app sees it, reads as done-before-first-read.
 
 ## Writes
 
