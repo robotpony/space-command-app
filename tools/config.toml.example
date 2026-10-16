@@ -1,0 +1,11 @@
+# Copy this file to tools/config.toml for your machine.
+# tools/config.toml is gitignored; don't commit it.
+
+[deploy]
+# SSH destination for space-command.ca. A Host alias in ~/.ssh/config (with its
+# own IdentityFile) works here too, so deploy.sh never needs keys or usernames.
+host = "deploy@example.com"
+
+# The site root on the server. A relative path is relative to the SSH user's
+# home folder. rsync runs with --delete, so this must be the site's own folder.
+remote_path = "space-command.ca"

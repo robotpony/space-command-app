@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# Build and deploy the space-command.ca site with rsync.
+# The page's one source is design/mocks/teaser-site.html; it's staged as
+# index.html in .build/site/ and shipped from there.
+#
+#   tools/deploy.sh            build, check, deploy, tag the deploy
+#   tools/deploy.sh build      stage .build/site/ only
+#   tools/deploy.sh check      sanity-check the current .build/site/
+#   tools/deploy.sh dry-run    build, check, show what rsync would change
+#
+# Reads [deploy] host / remote_path from tools/config.toml (gitignored).
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+SOURCE="design/mocks/teaser-site.html"
+OUT=".build/site"
+CONFIG="tools/config.toml"
+
+usage() {
+  sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+build() {
+  rm -rf "$OUT"
+  mkdir -p "$OUT"
+  cp "$SOURCE" "$OUT/index.html"
+  echo "Staged $SOURCE as $OUT/index.html."
+}
+
+# Refuse to ship a page that's missing, empty, or still points at a local server.
+check() {
+  if [[ ! -s "$OUT/index.html" ]]; then
+    echo "error: $OUT/index.html missing or empty; run 'tools/deploy.sh build' first." >&2
+    exit 1
+  fi
+  local hits
+  hits=$(grep -lE 'localhost|127\.0\.0\.1' "$OUT"/*.html 2>/dev/null || true)
+  if [[ -n "$hits" ]]; then
+    echo "error: the page refers to a local server:" >&2
+    echo "$hits" | sed 's/^/  /' >&2
+    exit 1
+  fi
+  echo "Checked $OUT: ok."
+}
+
+# The system python3 can be older than 3.11 and lack tomllib; prefer one that has it.
+find_python() {
+  for candidate in python3.13 python3.12 python3.11 python3; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import tomllib' >/dev/null 2>&1; then
+      echo "$candidate"
+      return
+    fi
+  done
+  echo "error: no python3 with tomllib (3.11+) found on PATH." >&2
+  exit 1
+}
+
+read_target() {
+  if [[ ! -f "$CONFIG" ]]; then
+    echo "error: $CONFIG not found." >&2
+    echo "Copy tools/config.toml.example to tools/config.toml and fill in [deploy]." >&2
+    exit 1
+  fi
+  local py
+  py=$(find_python)
+  read_field() {
+    "$py" -c "
+import tomllib
+with open('$CONFIG', 'rb') as f:
+    print(tomllib.load(f).get('deploy', {}).get('$1', ''))
+"
+  }
+  HOST=$(read_field host)
+  REMOTE_PATH=$(read_field remote_path)
+  if [[ -z "$HOST" || -z "$REMOTE_PATH" ]]; then
+    echo "error: [deploy] host and remote_path must both be set in $CONFIG" >&2
+    exit 1
+  fi
+  # rsync --delete empties whatever it's pointed at, so never a home or root folder.
+  case "${REMOTE_PATH%/}" in
+    ""|"/"|"~"|"."|".."|"\$HOME")
+      echo "error: remote_path '$REMOTE_PATH' is too broad to deploy into with --delete." >&2
+      exit 1
+      ;;
+  esac
+}
+
+deploy() {
+  local flags=(-avz --delete)
+  read_target
+  if [[ "${1:-}" == "--dry-run" ]]; then
+    echo "Dry run: $OUT/ -> ${HOST}:${REMOTE_PATH} (nothing will be changed)"
+    rsync "${flags[@]}" --dry-run "$OUT/" "${HOST}:${REMOTE_PATH}/"
+    echo "Dry run complete."
+    return
+  fi
+  # Each deploy is tagged deploy-YYYY-MM-DD (-2, -3 for later ones that day),
+  # so the tag has to match what ships: refuse uncommitted work.
+  if [[ -n "$(git status --porcelain)" ]]; then
+    echo "error: uncommitted changes; commit them before deploying." >&2
+    git status --short >&2
+    exit 1
+  fi
+  local tag="deploy-$(date +%F)" n=1
+  while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do
+    n=$((n + 1))
+    tag="deploy-$(date +%F)-$n"
+  done
+  printf '%s %s\n' "$tag" "$(git rev-parse --short HEAD)" > "$OUT/version.txt"
+  echo "Deploying $OUT/ -> ${HOST}:${REMOTE_PATH} as $tag"
+  rsync "${flags[@]}" "$OUT/" "${HOST}:${REMOTE_PATH}/"
+  git tag "$tag"
+  echo "Deploy complete; tagged $tag (push tags with 'git push --tags')."
+}
+
+case "${1:-all}" in
+  all)     build; check; deploy ;;
+  build)   build ;;
+  check)   check ;;
+  dry-run) build; check; deploy --dry-run ;;
+  -h|--help|help) usage ;;
+  *) echo "error: unknown command '$1'" >&2; usage >&2; exit 1 ;;
+esac
