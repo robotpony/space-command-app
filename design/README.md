@@ -75,6 +75,36 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Updates** sit at the end of Settings › General: Check for updates automatically (on), and the version with Check Now. Signed Sparkle updates from space-command.ca.
 - **Teaser site** at space-command.ca: one page in the app's palette, following the system theme. The value prop, a panel, six features, and the promise. No cookies, tracking, or mailing list; launch news goes to the blog. A thin stripe across the top, after the warpedvisions.org header: Moss, Amber, Clay and Terracotta blocks mirrored at each end of a long Sage bar, always in the palette's bright tones (lifted slightly toward the page in light mode). It's the one place colour is decoration, and only on the site; Leaf stays out of it. Other colour on the site follows the roles: each feature's icon in its role colour (Sage for connecting and ideas, Moss for plans, Leaf for focus, Oak for posts, Amber for the clipboard), the features on a faint Sage band, the promise dots in Oak, Moss and Sage, and a thinner stripe above the footer.
 
+## Write refusals
+
+Proposed wording for each `WriteRefusal`, for Phase 7. The rules:
+
+- A refusal shows where the action was taken: on the item's row for item actions, in the sheet for a new post, on the root's row in Settings › Folders for ignores, and on the card for crash recovery.
+- The reason comes first, then "Nothing was changed." The reason names the file by its name, not its path. When the name alone is ambiguous, the row's section heading already shows the project.
+- Terracotta, as for any refused write (see Motion). Buttons follow the HIG order: the primary action trails.
+- Each refusal clears on the next action, or when you leave the view. It isn't a toast.
+
+| Case | Wording | Buttons |
+|---|---|---|
+| `missing` (item) | No longer in TODO.md. Nothing was changed. | Open TODO.md |
+| `missing` (file) | TODO.md is gone. Nothing was changed. | none (the row goes with the next scan) |
+| `ambiguous` | Matches 2 lines in TODO.md. | a button per line (line number, section), then Cancel |
+| `notApplicable` | Core's reason as written, e.g. "Already done." or "Complete the items under this heading one by one." | none |
+| `evicted` | TODO.md isn't downloaded. Nothing was changed. | Open TODO.md (opening downloads it, which is your call) |
+| `unreadable` | Can't change TODO.md without touching other text in it. Nothing was changed. | Open TODO.md |
+| `exists` | posts/hello.md already exists. Nothing was created. | Open hello.md |
+| `changedDuringWrite` | TODO.md kept changing while saving. Nothing was changed. | Try Again |
+| `changedSince` (undo) | TODO.md was edited since. Undoing would lose that edit, so nothing was changed. | Open TODO.md |
+| `rootUnavailable` | ~/Dropbox isn't available. Nothing was changed. | Open Settings… (Folders) when access was lost; none when a volume is just unmounted |
+| `nothingToUndo` | no text: ⌘Z plays the system alert sound, as elsewhere on the Mac | none |
+| `failed` | Couldn't save TODO.md. Nothing was changed. The system's reason follows in Dim. | Open TODO.md |
+
+Points to settle:
+
+- "Nothing was changed" must be true. For `failed` and `changedDuringWrite`, the Writer rolls back anything it wrote, so it holds. If a rollback ever fails, the entry becomes an interrupted write and gets the recovery card instead of this line.
+- Some `notApplicable` reasons from Core are internal: "Its format has no pattern." and "It isn't a block." shouldn't reach a row. Either the app never offers those actions, or Core gets user-facing wording for them.
+- An undo refusal needs a place when the changed row isn't in view (⌘Z after you've moved on). Proposed: switch to the view that holds the row and show it there, the same as a click on the item would.
+
 ## Motion
 
 Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too different from SwiftUI's, so they're reviewed in the running app and settled there.
