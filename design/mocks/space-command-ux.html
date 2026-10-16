@@ -395,6 +395,27 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .stats dd { order:1; margin:0; font-size:20px; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
 .process p { margin:0; max-width:70ch; }
 
+/* Contents: a rail on the right on wide screens, a button that opens the list on narrower ones */
+html { scroll-behavior:smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+.wrap > section, .wrap > footer, .wrap > header { scroll-margin-top:24px; }
+.toc { position:fixed; z-index:10; top:calc(env(safe-area-inset-top, 0px) + 40px); right:max(24px, env(safe-area-inset-right, 0px)); width:170px; font-size:12px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:1px; border-left:1px solid var(--rule); }
+.toc a { display:block; padding:3px 10px; margin-left:-1px; border-left:2px solid transparent; color:var(--ink-dim); text-decoration:none; }
+.toc a:hover { color:var(--ink); }
+.toc a[aria-current="true"] { color:var(--ink); font-weight:600; border-left-color:var(--pg-sage); }
+.toc a:focus-visible, .toc-btn:focus-visible { outline:2px solid var(--pg-sage); outline-offset:2px; border-radius:6px; }
+.toc-btn { display:none; }
+@media (min-width: 1300px) { body { padding-right:190px; } }
+@media (max-width: 1299px) {
+  .toc { top:auto; bottom:calc(env(safe-area-inset-bottom, 0px) + 16px); width:auto; }
+  .toc-btn { display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:12px; font-weight:600; color:var(--ink); background:var(--card); border:1px solid var(--rule); border-radius:999px; padding:7px 14px; cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.18); }
+  .toc ol { display:none; position:absolute; right:0; bottom:calc(100% + 8px); width:200px; max-height:70vh; overflow:auto; padding:6px; background:var(--card); border:1px solid var(--rule); border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.2); }
+  .toc.open ol { display:grid; }
+  .toc a { margin:0; border:0; border-radius:6px; padding:5px 8px; }
+  .toc a[aria-current="true"] { background:color-mix(in srgb, var(--pg-sage) 12%, transparent); }
+}
+
 /* Pieces list */
 .pieces { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; }
 .piece { background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 14px; font-size:13px; }
@@ -403,6 +424,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .piece.drop b::before { content:"Drop · "; color:var(--d-terracotta); }
 .piece.keep b::before { content:"Keep · "; color:var(--d-oak); }
 </style>
+
+<nav class="toc" aria-label="Contents"><button class="toc-btn" type="button" aria-expanded="false">Contents</button><ol></ol></nav>
 
 <div class="wrap">
   <header class="hero">
@@ -641,13 +664,13 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~58</dd></div>
+      <div><dt>Prompts</dt><dd>~59</dd></div>
       <div><dt>Claude Code sessions</dt><dd>6</dd></div>
-      <div><dt>Model turns</dt><dd>~190</dd></div>
-      <div><dt>Versions of this page</dt><dd>34</dd></div>
-      <div><dt>Commits</dt><dd>38</dd></div>
-      <div><dt>Tokens written</dt><dd>~260k</dd></div>
-      <div><dt>Tokens read</dt><dd>~23M</dd></div>
+      <div><dt>Model turns</dt><dd>~205</dd></div>
+      <div><dt>Versions of this page</dt><dd>35</dd></div>
+      <div><dt>Commits</dt><dd>39</dd></div>
+      <div><dt>Tokens written</dt><dd>~270k</dd></div>
+      <div><dt>Tokens read</dt><dd>~25M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about four hours on Oct 15th, 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -1236,7 +1259,27 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
     if (root.closest('[data-look="light"]') && !root.matches('[data-compose],[data-act],[data-refused],[data-recover]')) w.classList.add('open');
     wraps.push(w);
   });
+  // Contents: built from the section headings; highlights the section in view.
+  const toc = document.querySelector('.toc'), tocList = toc.querySelector('ol'), tocBtn = toc.querySelector('.toc-btn');
+  const slug = v => v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const parts = [['top', 'Space Command', document.querySelector('.hero')],
+    ...[...document.querySelectorAll('.wrap > section, .wrap > footer')].map(el => { const t = el.querySelector('h2').textContent; return [slug(t), t, el]; })];
+  for (const [id, label, el] of parts) {
+    el.id = id;
+    tocList.insertAdjacentHTML('beforeend', `<li><a href="#${id}">${label}</a></li>`);
+  }
+  const setOpen = o => { toc.classList.toggle('open', o); tocBtn.setAttribute('aria-expanded', o); };
+  tocBtn.addEventListener('click', () => setOpen(!toc.classList.contains('open')));
+  tocList.addEventListener('click', e => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('click', e => { if (!toc.contains(e.target)) setOpen(false); });
+  const links = new Map(parts.map(([id]) => [id, tocList.querySelector(`a[href="#${id}"]`)]));
+  const io = new IntersectionObserver(entries => {
+    for (const en of entries) if (en.isIntersecting) links.forEach((a, id) => a.setAttribute('aria-current', id === en.target.id));
+  }, { rootMargin: '-25% 0px -70% 0px' });
+  parts.forEach(([, , el]) => io.observe(el));
+
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') setOpen(false);
     if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
       e.preventDefault();
       wraps.forEach(w => w.classList.add('open'));
