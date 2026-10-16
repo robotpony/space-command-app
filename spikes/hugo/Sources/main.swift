@@ -131,5 +131,11 @@ if crash {
 try keepalive.fileHandleForWriting.close()
 server.waitUntilExit()
 print("\(ms()) stopped, watchdog exit \(server.terminationStatus)")
-let stillUp = (try? await URLSession.shared.data(from: url)) != nil
-print("\(ms()) server still answering after stop: \(stillUp)")
+// A plain TCP connect, so no HTTP cache or kept-alive connection can answer for the server.
+func listening(_ port: Int) -> Bool {
+    let fd = socket(AF_INET, SOCK_STREAM, 0); defer { close(fd) }
+    var addr = sockaddr_in(); addr.sin_family = sa_family_t(AF_INET); addr.sin_port = UInt16(port).bigEndian
+    addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+    return withUnsafePointer(to: &addr) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) == 0 } }
+}
+print("\(ms()) server still listening after stop: \(listening(port))")
