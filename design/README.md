@@ -5,7 +5,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 ## Mocks
 
 - `mocks/space-command-ux.html`: palette and colour roles, the dockable panel, the tray popover, project detail, posts, item actions (complete, priority, snooze, focus, refused and interrupted writes), Settings, and About, each in dark and light, plus Ideas, the Projects board, and onboarding. The page opens with the value prop for reviewers and ends with a "How this got made" summary (prompts, sessions, tokens, versions), refreshed on each update.
-- `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section, and the page `/deploy` ships. `favicon.svg`, `favicon-32.png` and `apple-touch-icon.png` beside it are the site's icons: the ␣⌘ mark, white on the bright Sage, drawn as paths.
+- `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section, and the page `/deploy` ships. `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and `favicon.ico` (16, 32 and 48px) beside it are the site's icons: the ␣⌘ mark, white on the bright Sage, drawn as paths.
 
 ## Decided so far
 

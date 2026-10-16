@@ -14,8 +14,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SOURCE="design/mocks/teaser-site.html"
-# Files the page links, copied beside it under the same names.
-ASSETS=(design/mocks/favicon.svg design/mocks/favicon-32.png design/mocks/apple-touch-icon.png)
+# Files the page links (and favicon.ico, which browsers fetch on their own), copied beside it.
+ASSETS=(design/mocks/favicon.svg design/mocks/favicon-32.png design/mocks/apple-touch-icon.png design/mocks/favicon.ico)
+# Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
+# so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
+HOST_FILES=(.dh-diag favicon.gif)
 OUT=".build/site"
 CONFIG="tools/config.toml"
 
@@ -99,6 +102,8 @@ with open('$CONFIG', 'rb') as f:
 
 deploy() {
   local flags=(-avz --delete)
+  local f
+  for f in "${HOST_FILES[@]}"; do flags+=(--exclude="/$f"); done
   read_target
   if [[ "${1:-}" == "--dry-run" ]]; then
     echo "Dry run: $OUT/ -> ${HOST}:${REMOTE_PATH} (nothing will be changed)"

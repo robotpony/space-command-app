@@ -141,7 +141,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 - [x] Teaser designed, deployed to space-command.ca with `/preview` and `/deploy`, and a Space Command series set up on warpedvisions.org (`/blog/space-command/`, not live yet) (squashed)
 - [ ] Point Follow along at https://warpedvisions.org/blog/space-command/ (feed: `index.xml`) once its first post is live, after the warped updates
-- [ ] Add a `favicon.ico` for browsers that request it directly, and keep the host's `.dh-diag` out of `rsync --delete`
+- [x] `favicon.ico` shipped; the host's `.dh-diag` and `favicon.gif` are left alone by `rsync --delete`
 - [ ] Swap the mock panel for real screenshots once the Tasks tab runs
 
 ## Phase 14 · Onboarding
