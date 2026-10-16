@@ -124,6 +124,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .sec h4 .src { margin-left:auto; }
 /* A tagged ### heading is a label over its items, never a box. It strikes through once they're all done. */
 .sec.all-done h4 .t { color:var(--faint); text-decoration:line-through; }
+/* Done means it's no longer a current priority: the chip stays as a reminder, without its colour. */
+.item.done .tag, .sec.all-done h4 .tag { color:var(--faint); background:var(--overlay); }
 .item { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:5px 4px; border-radius:7px; }
 .item:hover { background:var(--overlay); }
 .box { box-sizing:border-box; width:14px; height:14px; border-radius:4px; border:1.5px solid var(--faint); margin-top:2.5px; }
@@ -912,8 +914,8 @@ Tags in code, like `#todo`, are never items.</pre>
       <div><dt>Prompts</dt><dd>~222</dd></div>
       <div><dt>Claude Code sessions</dt><dd>13</dd></div>
       <div><dt>Model turns</dt><dd>~760</dd></div>
-      <div><dt>Versions of this page</dt><dd>67</dd></div>
-      <div><dt>Commits</dt><dd>98</dd></div>
+      <div><dt>Versions of this page</dt><dd>68</dd></div>
+      <div><dt>Commits</dt><dd>100</dd></div>
       <div><dt>Tokens written</dt><dd>~725k</dd></div>
       <div><dt>Tokens read</dt><dd>~143M</dd></div>
     </dl>
@@ -979,7 +981,7 @@ Tags in code, like `#todo`, are never items.</pre>
       <div class="item"><span class="box"></span><span class="txt">Toasting methods: dry, oil, whole vs. surface</span></div>
     </div>
     <div class="sec all-done">
-      <h4><span class="t">Pantry restock</span> <span class="src"><span>2026-October.md</span></span></h4>
+      <h4><span class="t">Pantry restock</span> <span class="tag p2">#p2</span> <span class="src"><span>2026-October.md</span></span></h4>
       <div class="item done"><span class="box"></span><span class="txt">Cornmeal, fine and medium</span></div>
       <div class="item done"><span class="box"></span><span class="txt">Smoked paprika</span></div>
     </div>
@@ -1467,7 +1469,7 @@ Tags in code, like `#todo`, are never items.</pre>
     general: ['General', '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6L5 5M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/>',
       grp('', [row('Launch at login', tg(true)), row('Menu bar dot for #p0', tg(true)), row('Appearance', pu('System'))])
       + grp('Dates', [row('Format', pu('Sep 4th, 2026')), row('Relative dates', pu('Within 30 days'))])
-      + grp('Health', [row('Projects go stale', pu('After 30 quiet days')), row('Docs may be out of date', pu('After 30 days of activity'))])
+      + grp('Health', [row('Stale after', pu('30 days without activity')), row('Docs may be out of date', pu('After 30 days of activity'))])
       + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])
       + grp('Updates', [row('Check for updates automatically', tg(true)), row('Version 0.1.0 (1)', btn('Check Now'))], 'Signed updates from space-command.ca.')],
     folders: ['Folders', '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
