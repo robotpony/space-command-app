@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and deploy the space-command.ca site with rsync.
 # The page's one source is design/mocks/teaser-site.html; it's staged as
-# index.html in .build/site/ and shipped from there.
+# index.html in .build/site/, with the icons it links, and shipped from there.
 #
 #   tools/deploy.sh            build, check, deploy, tag the deploy
 #   tools/deploy.sh build      stage .build/site/ only
@@ -14,6 +14,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SOURCE="design/mocks/teaser-site.html"
+# Files the page links, copied beside it under the same names.
+ASSETS=(design/mocks/favicon.svg design/mocks/favicon-32.png design/mocks/apple-touch-icon.png)
 OUT=".build/site"
 CONFIG="tools/config.toml"
 
@@ -25,7 +27,8 @@ build() {
   rm -rf "$OUT"
   mkdir -p "$OUT"
   cp "$SOURCE" "$OUT/index.html"
-  echo "Staged $SOURCE as $OUT/index.html."
+  cp "${ASSETS[@]}" "$OUT/"
+  echo "Staged $SOURCE as $OUT/index.html, with ${#ASSETS[@]} icons."
 }
 
 # Refuse to ship a page that's missing, empty, or still points at a local server.
@@ -41,6 +44,14 @@ check() {
     echo "$hits" | sed 's/^/  /' >&2
     exit 1
   fi
+  # Every icon the page links must have shipped with it.
+  local ref
+  for ref in $(grep -oE 'href="[^":/]+\.(svg|png|ico)"' "$OUT/index.html" | sed -E 's/href="(.*)"/\1/'); do
+    if [[ ! -s "$OUT/$ref" ]]; then
+      echo "error: index.html links $ref, but it isn't in $OUT." >&2
+      exit 1
+    fi
+  done
   echo "Checked $OUT: ok."
 }
 
