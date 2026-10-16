@@ -54,9 +54,10 @@ code { font-family:var(--mono); font-size:.88em; }
 :root[data-theme="dark"] .stripe { --soft:100%; }
 @media (max-width: 520px) { .stripe { --b:12px; height:6px; } }
 
-.site-top { display:flex; align-items:center; gap:10px; padding:22px 0; }
-.site-top .badge { font-size:15px; width:31px; height:27px; border-radius:7px; }
-.site-top b { font-weight:650; font-size:16px; }
+/* The mark and name at the UX sketch's title size: big, as the page's signature. */
+.site-top { display:flex; flex-wrap:wrap; align-items:center; gap:12px 14px; padding:32px 0 8px; }
+.site-top .badge { font-size:17px; width:35px; height:30px; border-radius:7px; }
+.site-top b { font-weight:650; font-size:34px; letter-spacing:-.01em; line-height:1.1; }
 .soon { margin-left:auto; font-size:12.5px; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:3px 12px; white-space:nowrap; }
 
 /* Hero: the promise beside the panel */
