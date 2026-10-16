@@ -7,7 +7,7 @@ Space Command emits the same shape from its Core parsers, and the two are diffed
 ## Known problems in the data
 
 - `section` is `null` for 196 of 314 `headerChild` rows across the first two vaults (`~/writing/me`, `~/writing/not-a-chef`), even straight under a tagged `###`. Trailing spaces on the heading don't explain it. Ignore `section` in the diff until it's fixed.
-- Neither vault has a Projects base folder, so `projects` and `taskFiles` are empty. The repo side needs a vault that points at `~/projects`.
+- Neither vault has a Projects base folder, so `projects` and `taskFiles` are empty in their exports. The repo side needs a warped export from a vault whose base folder is `~/projects`.
 
 ## Shape (schema 1)
 
@@ -46,15 +46,20 @@ From Space Command's design (`ARCHITECTURE.md`):
 
 - Snooze is independent of priority: a snoozed `#p1` stays `p1`, where `#future` replaced the priority in warped-command.
 - Space Command scans several roots, not one vault plus one Projects folder, so `root` and `file` need mapping to a root-relative path.
+- `stack` is always `[]` and `noteFile` is always `null`: both are warped-only concepts.
+- Repos are found at any depth. warped stops at depth 3 and skips `archive`, `dist` and `build`.
+- A vault item links to a repo when its tag's slug names exactly one repo. warped compares `#name` ignoring case.
 
 ## Running the comparison
 
 ```sh
-swift run sc-snapshot ~/writing/me > /tmp/sc.json
+swift run sc-snapshot ~/writing/me --projects ~/projects > /tmp/sc.json
 tools/snapshot-diff.py ~/writing/me/warped-command-snapshot.json /tmp/sc.json
 ```
 
-`sc-snapshot` walks a folder's Markdown with Core's parsers and prints this shape. The diff matches rows by file and line, ignores `section` and `text`, and groups the disagreements with examples.
+`sc-snapshot` walks a folder's Markdown with Core's parsers and prints this shape. With `--projects`, it also scans a projects folder with the Index's project detection. The diff matches rows by root, file and line, ignores `section` and `text`, and groups the disagreements with examples. It also compares projects (branch, remote, tag, `linkedItems`), task files (shape, `itemCount`) and plans.
+
+The projects side keeps to warped-command's scope so the diff stays fair: git repos only, and only the task files at each repo's top level. `PLAN.md` feeds `plans`, not item rows.
 
 ## Findings (2026-10-16, Core 0.1.0)
 
@@ -70,3 +75,7 @@ The rest are differences by design, so they stay:
 - **Task files apply in vaults too.** `PLAN.md` and `IDEAS.md` read by their shape wherever they are, where warped read vault copies only for tags (90 `PLAN.md` rows in `not-a-chef`).
 - **Done ideas are read.** A checked `#idea` is a done idea; warped stopped tracking it.
 - **A checked `#todo` line is done**, without writing `#todone` the way warped's scan did.
+
+## Findings (2026-10-16, Index 0.2.0)
+
+Space Command's side on `~/projects`: 36 repos (every `.git` on disk, including the nested `sites/w42/themes/w42`), 7 task files, 3 plans and 89 repo rows. The first scan took 2.6 s. The vault side is unchanged: 388 of warped's 391 rows on the same lines. The repo-side diff waits for a warped export with `~/projects` as its base folder.

@@ -38,6 +38,11 @@ The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCom
 - **Pruning:** a global ignore list in Settings › Advanced, defaulting to dot folders (`.*`, which covers `.git` and `.obsidian` internals), `node_modules`, `.build` and `DerivedData`. Each root adds its own in its `.spacecommand.toml`. Honour `.gitignore` (a setting, on by default). Git submodules (from `.gitmodules`) are suggested as ignores, never ignored on their own. Only read text types we understand.
 - **Cloud placeholders:** iCloud and Dropbox files that have been evicted are never downloaded. They show as "not downloaded" and get indexed once they're local. Writes to them are refused.
 - **Own-write echoes:** the hash of every write we make is recorded, so the FSEvents event it causes isn't treated as a user change.
+- **Event IDs** are saved after every batch, as well as at quit.
+- **Ignores are absolute.** The global ignores and a root's `ignore` entries can't be brought back by a `.gitignore` `!` rule.
+- **Symlinks aren't followed**, so links can't loop.
+- **Text types:** `.md`, `.markdown` and `.txt`, plus whatever a custom format's glob names. Read as UTF-8, or as UTF-16 when it has a BOM.
+- **Evicted files keep their items** if they were read before: eviction doesn't change the text.
 
 ## Storage
 
@@ -94,14 +99,14 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 - **Detected:** `.git` directory, Hugo config, and other conventions.
 - **Promoted:** any folder the user marks as a project, including a vault or a folder inside one (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
-- **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic.
+- **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic. Folders inside a project aren't suggested. Chapter-numbered means 3 or more `.md` or `.txt` files named like `01 …`, `Chapter 3` or `ch2…`; date-named notes don't count.
 - **Vaults are sources by default.** Their items go to projects through tags.
-- **Tag linking:** a tag whose slug exactly matches a project folder name links to that project automatically. The link shows as a chip on the project, and the user can unlink or redirect it (stored app-side). Tags that match no project become lightweight tag-only groups. A slug that matches two or more project folders links to neither: it stays a tag-only group, with a Sage suggestion to pick the project.
+- **Tag linking:** a tag whose slug exactly matches a project folder name links to that project automatically. The link shows as a chip on the project, and the user can unlink or redirect it (stored app-side). Tags that match no project become lightweight tag-only groups. A slug that matches two or more project folders links to neither: it stays a tag-only group, with a Sage suggestion to pick the project. Dismissing that suggestion is stored app-side, keyed by the tag. A redirect to a project that no longer exists falls back to slug matching.
 
 ## Project health (v1)
 
-- **Recency:** last commit (`.git/logs/HEAD`) or last file change. A project is stale (Amber) after N days with neither (Settings › General, default 30).
-- **Doc drift:** a `reviewed:` or `updated:` front-matter date, compared with activity. By default it checks the Markdown files at the project's top level that carry either key; deeper files, such as blog posts, are left out. A doc the user chooses (app-side) replaces the default. Flagged when activity is N days newer (Settings › General, default 30). The fix is to bump the date, and the app offers to do it.
+- **Recency:** last commit (`.git/logs/HEAD`) or last file change. A project is stale (Amber) after N days with neither (Settings › General, default 30). Branch checkouts (`checkout:` reflog entries) aren't activity, and neither are evicted files.
+- **Doc drift:** a `reviewed:` or `updated:` front-matter date, compared with activity. By default it checks the Markdown files at the project's top level that carry either key; deeper files, such as blog posts, are left out. A doc the user chooses (app-side) replaces the default. Edits to the doc itself don't count as activity. Flagged when activity is N days newer (Settings › General, default 30). The fix is to bump the date, and the app offers to do it.
 - **Setup conventions:** missing README, LICENSE, CHANGELOG, CLAUDE.md, etc. Shown as suggestions, not errors, and checked only on git projects, so a promoted folder (a book, say) isn't nagged for a LICENSE.
 
 Git working state (dirty, unpushed, branch) is out of scope for v1.
