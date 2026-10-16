@@ -1,0 +1,236 @@
+/// Applies mutations to file text. Pure: the Writer reads the file, calls
+/// this, and writes what comes back.
+public enum Mutator {
+    /// Locates the anchored item in `text` (re-parsed, never by line
+    /// number), then applies the change.
+    public static func apply(_ mutation: Mutation, to anchor: Anchor, in text: String,
+                             formats: [TaskFormat] = []) -> Result<Edit, Refusal> {
+        let parsed = parse(text, path: anchor.path, formats: formats)
+        switch Locator.locate(anchor, in: parsed.items) {
+        case .missing:
+            return .failure(.missing(path: anchor.path))
+        case .ambiguous(let candidates):
+            return .failure(.ambiguous(candidates))
+        case .found(let item):
+            return apply(mutation, to: item, lines: parsed.lines, document: parsed.document, format: parsed.format)
+        }
+    }
+
+    /// Applies the change to the item on `line`, for when the user picked
+    /// one of several candidates.
+    public static func apply(_ mutation: Mutation, toItemOn line: Int, path: String, in text: String,
+                             formats: [TaskFormat] = []) -> Result<Edit, Refusal> {
+        let parsed = parse(text, path: path, formats: formats)
+        guard let item = parsed.items.first(where: { $0.line == line }) else {
+            return .failure(.missing(path: path))
+        }
+        return apply(mutation, to: item, lines: parsed.lines, document: parsed.document, format: parsed.format)
+    }
+
+    private static func parse(_ text: String, path: String, formats: [TaskFormat])
+        -> (lines: TextLines, document: MarkdownDocument, items: [Item], format: TaskFormat) {
+        let lines = TextLines(text)
+        let document = MarkdownDocument(lines: lines.contents)
+        let format = TaskFormat.resolve(path: path, custom: formats)
+        let items = DocumentParser.parse(document, path: path, format: format).items
+        return (lines, document, items, format)
+    }
+
+    static func apply(_ mutation: Mutation, to item: Item, lines: TextLines,
+                      document: MarkdownDocument, format: TaskFormat) -> Result<Edit, Refusal> {
+        if item.form == .pattern, mutation == .complete || mutation == .reopen {
+            guard case .pattern(let pattern) = format.reader else {
+                return .failure(.notApplicable("Its format has no pattern."))
+            }
+            return setPatternDone(item, document[item.line], pattern: pattern, done: mutation == .complete)
+                .map { newText in
+                    var lines = lines
+                    lines[item.line] = newText
+                    return Edit(text: lines.text, line: item.line)
+                }
+        }
+
+        if item.form == .headerNested, mutation == .complete || mutation == .reopen {
+            return BlockMover.move(item, toClosed: mutation == .complete, in: lines)
+        }
+
+        let line = document[item.line]
+        let edited: Result<String, Refusal>
+        switch mutation {
+        case .complete: edited = complete(item, line)
+        case .reopen: edited = reopen(item, line)
+        case .setPriority(let priority): edited = setPriority(priority, item, line)
+        case .snooze: edited = snooze(item, line)
+        case .unsnooze: edited = unsnooze(item, line)
+        case .focus: edited = focus(item, line)
+        case .unfocus: edited = unfocus(item, line)
+        case .makeTask: edited = makeTask(item, line)
+        }
+        return edited.map { newText in
+            var lines = lines
+            lines[item.line] = newText
+            return Edit(text: lines.text, line: item.line)
+        }
+    }
+
+    // MARK: - Done
+
+    static func complete(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        guard item.status == .open else { return .failure(.notApplicable("Already done.")) }
+        if item.source == .taggedHeading, !item.childLines.isEmpty {
+            return .failure(.notApplicable("Complete the items under this heading one by one."))
+        }
+        switch item.form {
+        case .headerStandalone:
+            return .success(LineEdit.appending(line.text, text: "✅ RESOLVED"))
+        default:
+            break
+        }
+
+        var text = line.text
+        var changed = false
+        if line.listItem?.checkbox != nil, let checked = LineEdit.settingCheckbox(line, to: "x") {
+            text = checked
+            changed = true
+        }
+        for tag in line.tags.reversed() where tag.role == .todo {
+            text = LineEdit.renaming(text, tag: tag, to: tag.name == "todos" ? "todones" : "todone")
+            changed = true
+        }
+        if changed { return .success(text) }
+
+        if item.form == .plainBullet, item.kind == .todo || item.kind == .bug,
+           let boxed = LineEdit.insertingCheckbox(line, checked: true) {
+            return .success(boxed)
+        }
+        if item.kind == .idea || item.kind == .principle || item.form == .plainBullet {
+            // Let Go: the idea stays, struck through.
+            return .success(LineEdit.strikingThrough(line))
+        }
+        return .failure(.notApplicable("Nothing on this line marks it as a task."))
+    }
+
+    static func reopen(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        guard item.status == .done else { return .failure(.notApplicable("Already open.")) }
+        if item.source == .taggedHeading, !item.childLines.isEmpty, !line.tags.contains(where: { $0.role == .todone }) {
+            return .failure(.notApplicable("It's done because everything under it is. Reopen one of those."))
+        }
+        switch item.form {
+        case .headerStandalone:
+            guard let range = line.text.firstRange(of: /\s*✅?\s*(\*\*)?RESOLVED(\*\*)?/.ignoresCase()) else {
+                return .failure(.notApplicable("Its heading doesn't say it's resolved."))
+            }
+            var text = line.text
+            text.removeSubrange(range)
+            return .success(text)
+        default:
+            break
+        }
+
+        var text = line.text
+        var changed = false
+        if line.listItem?.checkbox?.isDone == true, let open = LineEdit.settingCheckbox(line, to: " ") {
+            text = open
+            changed = true
+        }
+        if changed {
+            // Re-read so tag ranges match the edited line.
+            let reread = MarkdownLine(index: line.index, text: text, region: .body)
+            text = renamingTodone(in: reread)
+            if let unstruck = LineEdit.unstriking(MarkdownLine(index: line.index, text: text, region: .body)) {
+                text = unstruck
+            }
+            return .success(text)
+        }
+        let renamed = renamingTodone(in: line)
+        if renamed != line.text {
+            if let unstruck = LineEdit.unstriking(MarkdownLine(index: line.index, text: renamed, region: .body)) {
+                return .success(unstruck)
+            }
+            return .success(renamed)
+        }
+        if let unstruck = LineEdit.unstriking(line) { return .success(unstruck) }
+        return .failure(.notApplicable("It's done because of the section it's in. Move it to reopen it."))
+    }
+
+    private static func renamingTodone(in line: MarkdownLine) -> String {
+        var text = line.text
+        for tag in line.tags.reversed() where tag.role == .todone {
+            text = LineEdit.renaming(text, tag: tag, to: tag.name == "todones" ? "todos" : "todo")
+        }
+        return text
+    }
+
+    /// Only a one-character `done` group (`[ ]` style) can be flipped in place.
+    private static func setPatternDone(_ item: Item, _ line: MarkdownLine, pattern: LinePattern,
+                                       done: Bool) -> Result<String, Refusal> {
+        guard item.isDone != done else { return .failure(.notApplicable(done ? "Already done." : "Already open.")) }
+        guard let match = pattern.match(line.text, using: pattern.regex), let group = match.done,
+              group.value.count == 1 else {
+            return .failure(.notApplicable("Its format has no one-character done mark to change."))
+        }
+        return .success(LineEdit.replacing(line.text, utf16: group.range, with: done ? "x" : " "))
+    }
+
+    // MARK: - Tags
+
+    static func setPriority(_ priority: Priority?, _ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        let existing = line.tags.filter { if case .priority = $0.role { true } else { false } }
+        guard let priority else {
+            guard !existing.isEmpty else {
+                return .failure(.notApplicable(item.priority == nil
+                    ? "It has no priority." : "Its priority comes from its heading."))
+            }
+            return .success(LineEdit.removing(line.text, tags: existing))
+        }
+        guard let first = existing.first else {
+            return .success(LineEdit.appending(line.text, tag: priority.tag))
+        }
+        if existing.count == 1, first.name == priority.tag {
+            return .failure(.notApplicable("Already #\(priority.tag)."))
+        }
+        // Replace the first in place, drop any others.
+        let others = LineEdit.removing(line.text, tags: Array(existing.dropFirst()))
+        return .success(LineEdit.renaming(others, tag: first, to: priority.tag))
+    }
+
+    static func snooze(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        guard !item.isSnoozed else { return .failure(.notApplicable("Already snoozed.")) }
+        return .success(LineEdit.appending(line.text, tag: "snooze"))
+    }
+
+    static func unsnooze(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        let snoozes = line.tags.filter { $0.role == .snooze }
+        guard !snoozes.isEmpty else {
+            return .failure(.notApplicable(item.isSnoozed ? "Its heading is snoozed." : "It isn't snoozed."))
+        }
+        return .success(LineEdit.removing(line.text, tags: snoozes))
+    }
+
+    static func focus(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        guard !line.tags.contains(where: { $0.role == .focus }) else {
+            return .failure(.notApplicable("Already the focus."))
+        }
+        return .success(LineEdit.appending(line.text, tag: "focus"))
+    }
+
+    static func unfocus(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        let focus = line.tags.filter { $0.role == .focus }
+        guard !focus.isEmpty else { return .failure(.notApplicable("It isn't the focus.")) }
+        return .success(LineEdit.removing(line.text, tags: focus))
+    }
+
+    static func makeTask(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        guard item.kind == .idea else { return .failure(.notApplicable("It isn't an idea.")) }
+        let ideas = line.tags.filter { $0.role == .idea }
+        guard !ideas.isEmpty else {
+            // An idea under an #idea heading carries no tag; an explicit #todo wins.
+            return .success(LineEdit.appending(line.text, tag: "todo"))
+        }
+        var text = line.text
+        for tag in ideas.reversed() {
+            text = LineEdit.renaming(text, tag: tag, to: tag.name == "ideas" ? "todos" : "todo")
+        }
+        return .success(text)
+    }
+}

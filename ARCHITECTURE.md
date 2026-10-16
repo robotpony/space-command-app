@@ -1,6 +1,6 @@
 # Space Command Architecture
 
-Early architecture decisions for Space Command (␣⌘). Nothing is built yet. This records what we've decided, why, and what's still open.
+Architecture decisions for Space Command (␣⌘): what we've decided, why, and what's still open. `SpaceCommandCore` is built (Phase 3); the index, writer and app aren't yet.
 
 ## Principles
 
@@ -72,6 +72,20 @@ The anchor holds the file path, normalized line text, the heading above, and a h
 
 When step 1 or 2 finds several matches, the neighbour hash breaks the tie. If matches are still tied, the app refuses and shows a picker (each candidate's line number, plus Open file). If nothing matches, it refuses with "no longer in <file>" and offers Open file.
 
+### What each change writes
+
+Mutations live in Core as text in, text out (`Mutator`), and touch only the characters they must: no whitespace is collapsed and other lines don't move.
+
+- **Complete** writes in the form the item already uses. A tagged line swaps `#todo` for `#todone`, and also gets `[x]` if it has a box. A checkbox under a tagged heading gets `[x]` only. A plain bullet gets `[x]` inserted. An idea or principle without a box is struck through (Let Go); one with a box gets `[x]`. A header-report item (`BUGS.md`) moves its whole block to the end of the first closed section (`## Fixed`), replacing a lone `_None._` placeholder there, and adding `## Fixed` at the end if there's none. A `## Issue: ...` heading with no status section gets ` ✅ RESOLVED`. A tagged heading with items under it can't be completed itself; it's done when they all are.
+- **No date stamp** (decided 2026-10-16). warped-command wrote `#todone @2026-10-16`; that was the only reasonable choice inside Obsidian, and the user never liked it. No strike-through is added either: editors and the app already decorate done items. If "done since you last looked" needs dates later, they come from the index (when the line changed), and this can be revisited.
+- **Reopen** reverses each of those. An item that's done only because of the section it's in (a plain bullet under `## Done`) can't be reopened in place, so it's refused.
+- **Priority** replaces an existing tag where it stands, or appends one. **Snooze, focus and Make a Task** add, remove or rename one tag.
+- **Front-matter** (`draft:` for Publish, `reviewed:` for Mark Reviewed) changes only the value, keeping the key, its spacing and its quotes.
+
+### Reading never writes
+
+warped-command fixed files while scanning (adding `#todone` to a checked `[x]`, stripping `#idea` from a checked idea). Space Command never does: a mismatch between a box and a tag reads as done, and the file is left alone.
+
 The journal covers both undo (any action can be reversed from the app) and crash recovery. On launch, incomplete journal entries are checked against the file, and the user is offered a restore. The app never commits to git.
 
 ## Projects
@@ -112,9 +126,9 @@ These decisions are directional; mocks are needed to verify utility.
 ## Configuration
 
 - **Global settings** live in the Settings UI.
-- **Per-root `.spacecommand.toml`** is optional. It sits inside a granted root, so it can be read and hand-edited, and it carries root-level ignores, promotions and custom task formats. Settings › Folders edits a root's ignores in place: only the `ignore` array changes, comments and layout are kept, and the write goes through the journalled writer like any other. Adding the first ignore to a root without the file creates it, and the Settings row says so before it happens.
+- **Per-root `.spacecommand.toml`** is optional. It sits inside a granted root, so it can be read and hand-edited, and it carries root-level ignores (`ignore = [...]`), promotions (`promote = [...]`) and custom task formats. A bad entry is listed as a problem for Settings to show; the rest of the file still applies. Settings › Folders edits a root's ignores in place: only the `ignore` array changes, comments and layout are kept, and the write goes through the journalled writer like any other. Adding the first ignore to a root without the file creates it, and the Settings row says so before it happens.
 - **Per-project overrides** are inferred first, then adjusted in the UI and stored app-side. Nothing new is added to repos.
-- **Custom task-file formats** map a glob to a built-in shape (`checkbox-list`, `header-report`, `tagged-lines`, `plan`). A regex with named groups (`text`, `done`, `priority`) is the escape hatch for files no shape fits:
+- **Custom task-file formats** map a glob to a built-in shape (`checkbox-list`, `header-report`, `tagged-lines`, `plan`), with an optional `kind` (`todo`, `idea`, `principle`, `bug`). A root's formats are tried first, in order; then the well-known names (`PLAN.md`, `BUGS.md`, `ISSUES.md`, `TODO.md`, `TODOS.md`, `IDEAS.md`, in any folder, ignoring case); then tagged lines. A well-known list file reads as a header report when it has `###` items and either a status section or no top-level bullets. Globs are gitignore-style: one without a `/` matches the file name in any folder. A regex with named groups (`text`, `done`, `priority`) is the escape hatch for files no shape fits:
 
 ```toml
 [[tasks]]

@@ -31,15 +31,15 @@ Prove the platform risks on a signed build before building on them. The app ship
 
 `SpaceCommandCore`: pure Swift, no I/O, and where most of the tests live.
 
-- [ ] Swift package scaffold. Add build, test and single-test commands to `CLAUDE.md`. Start `CHANGELOG.md` at `0.1.0`.
-- [ ] Fixture corpus, informed by warped-command's `src/__tests__/` (cases, not conformance)
-- [ ] Snapshot diff against warped-command 0.55.0+ on real folders: emit its JSON shape and compare, as a second opinion rather than the truth (`design/warped-command-snapshot.md`)
-- [ ] Model: `Item`, `Project`, `Anchor`, `HealthSignal`
-- [ ] Tag extraction with code-block safety (fenced blocks and inline backticks)
-- [ ] Parsers: tagged `###` sections, tagged lines (strikethrough counts as done), `PLAN.md` phases, `header-report` (`BUGS.md`), `checkbox-list`, front-matter
-- [ ] Custom task formats: glob to shape, and the named-group regex escape hatch
-- [ ] Mutations, text in and text out: complete (`[x]` or `#todone`, matching the source), set and clear priority, snooze (and its aliases), focus, `draft:` toggle
-- [ ] Anchor and the location cascade: same text under the same heading, same text anywhere, same neighbours, then tie-break or refuse
+- [x] Swift package scaffold. Add build, test and single-test commands to `CLAUDE.md`. Start `CHANGELOG.md` at `0.1.0`.
+- [x] Fixture corpus, informed by warped-command's `src/__tests__/` (cases, not conformance)
+- [x] Snapshot diff against warped-command 0.55.0+ on real folders: emit its JSON shape and compare, as a second opinion rather than the truth (`design/warped-command-snapshot.md`). Done on `~/writing/me` and `~/writing/not-a-chef`; the repo side waits for a vault that points at `~/projects`.
+- [x] Model: `Item`, `Project`, `Anchor`, `HealthSignal`
+- [x] Tag extraction with code-block safety (fenced blocks and inline backticks)
+- [x] Parsers: tagged `###` sections, tagged lines (strikethrough counts as done), `PLAN.md` phases, `header-report` (`BUGS.md`), `checkbox-list`, front-matter
+- [x] Custom task formats: glob to shape, and the named-group regex escape hatch
+- [x] Mutations, text in and text out: complete (`[x]` or `#todone`, matching the source), set and clear priority, snooze (and its aliases), focus, `draft:` toggle
+- [x] Anchor and the location cascade: same text under the same heading, same text anywhere, same neighbours, then tie-break or refuse
 
 ## Phase 4 · Index
 

@@ -1,0 +1,46 @@
+/// Everything Core reads from one file.
+public struct ParsedDocument: Sendable {
+    public var path: String
+    public var shape: TaskShape
+    public var items: [Item]
+    /// For `PLAN.md`-shaped files.
+    public var plan: Plan?
+    public var frontMatter: FrontMatter?
+}
+
+/// The one entry point the index calls: text in, items out.
+public enum DocumentParser {
+    /// Parses `text` as the file at `path` (root-relative), choosing the
+    /// reader from the root's custom formats, then the built-in names.
+    public static func parse(_ text: String, path: String, formats: [TaskFormat] = []) -> ParsedDocument {
+        parse(MarkdownDocument(text), path: path, format: TaskFormat.resolve(path: path, custom: formats))
+    }
+
+    public static func parse(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {
+        let frontMatter = FrontMatter(document)
+        switch format.reader {
+        case .pattern(let pattern):
+            return ParsedDocument(path: path, shape: .pattern,
+                                  items: PatternParser.parse(document, path: path, pattern: pattern, kind: format.kind),
+                                  frontMatter: frontMatter)
+        case .shape(var shape):
+            if shape == .checkboxList, format.detectsHeaderReport, HeaderReportParser.matches(document) {
+                shape = .headerReport
+            }
+            var result = ParsedDocument(path: path, shape: shape, items: [], frontMatter: frontMatter)
+            switch shape {
+            case .taggedLines, .pattern:
+                result.items = TaggedLinesParser.parse(document, path: path)
+            case .checkboxList:
+                result.items = CheckboxListParser.parse(document, path: path, kind: format.kind)
+            case .headerReport:
+                result.items = HeaderReportParser.parse(document, path: path, kind: format.kind)
+            case .plan:
+                let (plan, items) = PlanParser.parse(document, path: path)
+                result.plan = plan
+                result.items = items
+            }
+            return result
+        }
+    }
+}

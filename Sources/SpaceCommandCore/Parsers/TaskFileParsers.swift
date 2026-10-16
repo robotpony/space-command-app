@@ -1,0 +1,180 @@
+/// The built-in shapes a task file can have.
+public enum TaskShape: String, Equatable, Sendable, Codable, CaseIterable {
+    /// Top-level bullets, one item each (`TODO.md`).
+    case checkboxList = "checkbox-list"
+    /// `###` items under `## Open` / `## Fixed` style sections (`BUGS.md`).
+    case headerReport = "header-report"
+    /// Items come from tags: the default for any Markdown file.
+    case taggedLines = "tagged-lines"
+    /// Phases (`##`) with checkboxes (`PLAN.md`).
+    case plan
+    /// A custom format's regex.
+    case pattern
+}
+
+/// Words that mark a section heading as closed or open. Used to read the
+/// status of items that carry none of their own.
+enum SectionStatus {
+    static let closedWords = ["fixed", "resolved", "completed", "done", "closed"]
+    static let openWords = ["open", "todo", "active", "future", "enhancement"]
+
+    /// `true` for a closed section, `false` for an open one, `nil` when the
+    /// heading doesn't say.
+    static func classify(_ heading: String) -> Bool? {
+        let lower = heading.lowercased()
+        if closedWords.contains(where: lower.contains) { return true }
+        if openWords.contains(where: lower.contains) { return false }
+        return nil
+    }
+
+    /// Stricter: a heading that is only a status word (`## Open`,
+    /// `## Completed ✓`). `## Issue: crash on save ✅ RESOLVED` has a real
+    /// title, so it's an item heading, not a section.
+    static func sectionStatus(_ heading: String) -> Bool? {
+        guard let status = classify(heading) else { return nil }
+        var stripped = heading.lowercased()
+        for word in closedWords + openWords {
+            stripped = stripped.replacing(word, with: "")
+        }
+        stripped.removeAll { "✓✅*:._- \t".contains($0) }
+        return stripped.isEmpty ? status : nil
+    }
+}
+
+/// `TODO.md`-style files: each top-level bullet is an item. Done is a
+/// checked box, a leading `✓`, a strike-through, or a closed section
+/// (`## Done`) for bullets without a box. Indented bullets belong to the
+/// item above.
+public enum CheckboxListParser {
+    public static func parse(_ document: MarkdownDocument, path: String, kind defaultKind: ItemKind) -> [Item] {
+        var items: [Item] = []
+        var section: String?
+        var sectionClosed: Bool?
+        for line in document.lines where line.isBody {
+            if let heading = line.heading {
+                section = ItemText.label(heading.text).nilIfEmpty
+                sectionClosed = SectionStatus.classify(heading.text)
+                continue
+            }
+            guard let listItem = line.listItem, listItem.indent == 0, !listItem.ordered,
+                  ItemText.hasContent(line) else { continue }
+
+            let done: Bool
+            if let checkbox = listItem.checkbox {
+                done = checkbox.isDone
+            } else if line.content.hasPrefix("✓") || ItemText.isStruckThrough(content: line.content) {
+                done = true
+            } else {
+                done = sectionClosed ?? false
+            }
+            let roles = line.tags.map(\.role)
+            var item = TaggedLinesParser.makeItem(
+                line, document: document, path: path,
+                kind: explicitKind(roles) ?? defaultKind,
+                status: done || roles.contains(.todone) ? .done : .open,
+                source: .taskFile(.checkboxList), section: section)
+            item.form = listItem.checkbox == nil ? .plainBullet : .checkbox
+            items.append(item)
+        }
+        return items
+    }
+
+    /// An explicit kind tag wins over the file's default kind.
+    static func explicitKind(_ roles: [TagRole]) -> ItemKind? {
+        for role in roles {
+            switch role {
+            case .todo, .todone: return .todo
+            case .idea: return .idea
+            case .bug: return .bug
+            case .principle: return .principle
+            default: continue
+            }
+        }
+        return nil
+    }
+}
+
+/// `BUGS.md`-style write-ups: a `###` heading under a `## Open` or `## Fixed`
+/// section is one item, its block running to the next `##` or `###`. A `##`
+/// heading that isn't a status section is an item of its own
+/// (`## Issue: ...`), and the `###`s under it are its body.
+public enum HeaderReportParser {
+    public static func parse(_ document: MarkdownDocument, path: String, kind defaultKind: ItemKind) -> [Item] {
+        var items: [Item] = []
+        var sectionClosed: Bool?
+        var section: String?
+        var inStatusSection = false
+
+        for line in document.lines where line.isBody {
+            guard let heading = line.heading, heading.level == 2 || heading.level == 3 else { continue }
+            if heading.level == 2 {
+                if let status = SectionStatus.sectionStatus(heading.text) {
+                    inStatusSection = true
+                    sectionClosed = status
+                    section = ItemText.label(heading.text).nilIfEmpty
+                    continue
+                }
+                inStatusSection = false
+                section = nil
+                let block = blockRange(document, from: line.index, boundaryLevels: 1...2)
+                let done = SectionStatus.classify(heading.text) == true
+                items.append(makeItem(line, block: block, document: document, path: path,
+                                      kind: defaultKind, done: done, form: .headerStandalone, section: nil))
+            } else if inStatusSection {
+                let block = blockRange(document, from: line.index, boundaryLevels: 1...3)
+                items.append(makeItem(line, block: block, document: document, path: path,
+                                      kind: defaultKind, done: sectionClosed ?? false,
+                                      form: .headerNested, section: section))
+            }
+        }
+        return items
+    }
+
+    /// True when the file reads as a header report: it has `###` items
+    /// outside code, and either a status section (`## Open`) or no top-level
+    /// bullets. `###` alone isn't enough: an `IDEAS.md` with checkboxes under
+    /// `### History essays` is a list with headings, not a report. And a
+    /// write-up with a list inside one item's body is still a report.
+    public static func matches(_ document: MarkdownDocument) -> Bool {
+        var hasItemHeading = false
+        var hasStatusSection = false
+        var hasTopLevelBullet = false
+        for line in document.lines where line.isBody {
+            if let heading = line.heading {
+                if heading.level == 3 { hasItemHeading = true }
+                if heading.level == 2, SectionStatus.sectionStatus(heading.text) != nil { hasStatusSection = true }
+            } else if let item = line.listItem, item.indent == 0, !item.ordered {
+                hasTopLevelBullet = true
+            }
+        }
+        return hasItemHeading && (hasStatusSection || !hasTopLevelBullet)
+    }
+
+    static func blockRange(_ document: MarkdownDocument, from start: Int, boundaryLevels: ClosedRange<Int>) -> Range<Int> {
+        var end = start + 1
+        while end < document.count {
+            if let level = document[end].heading?.level, boundaryLevels.contains(level) { break }
+            end += 1
+        }
+        return start..<end
+    }
+
+    static func makeItem(_ line: MarkdownLine, block: Range<Int>, document: MarkdownDocument, path: String,
+                         kind defaultKind: ItemKind, done: Bool, form: ItemForm, section: String?) -> Item {
+        let tags = block.flatMap { document[$0].tags }
+        let roles = tags.map(\.role)
+        return Item(path: path,
+                    line: line.index,
+                    text: line.text,
+                    kind: CheckboxListParser.explicitKind(roles) ?? defaultKind,
+                    status: done || roles.contains(.todone) ? .done : .open,
+                    source: .taskFile(.headerReport),
+                    form: form,
+                    tags: tags,
+                    inheritedTags: [],
+                    section: section,
+                    childLines: [],
+                    block: block,
+                    anchor: Anchor.make(path: path, document: document, index: line.index, heading: section))
+    }
+}

@@ -4,7 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Greenfield. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions), `design/` (the design log and UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `tools/` (the teaser site's preview and deploy scripts), and this file. There is no Xcode project, Swift package, build, or test setup yet. When the project is scaffolded, add the build/run/test commands (including how to run a single test) here.
+Early build. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions), `design/` (the design log and UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `CHANGELOG.md`, `spikes/` (throwaway Phase 2 apps), `tools/` (the teaser site's scripts and the snapshot diff), and the Swift package. There's no Xcode project yet (Phase 6).
+
+The Swift package (`Package.swift`, macOS 26, Swift 6) holds `SpaceCommandCore` (pure: parsers, mutations, model, anchors), its tests in `Tests/SpaceCommandCoreTests` (Swift Testing, fixtures in `Fixtures/`), and the `sc-snapshot` developer tool.
+
+- Build: `swift build`
+- Test: `swift test`
+- One suite or test: `swift test --filter TaskFileTests` or `swift test --filter "TaskFileTests/plan()"`
+- Compare with warped-command: `swift run sc-snapshot <folder> > /tmp/sc.json`, then `tools/snapshot-diff.py <folder>/warped-command-snapshot.json /tmp/sc.json` (see `design/warped-command-snapshot.md`)
+
+The version lives in `SpaceCommandCore.version` (`Sources/SpaceCommandCore/SpaceCommandCore.swift`) until the app target exists.
 
 The teaser site for space-command.ca previews with `tools/preview.sh` (or `/preview`), which serves the staged site at http://localhost:1314/, and deploys with `tools/deploy.sh` (or `/deploy`, also `/publish`): it stages `design/mocks/teaser-site.html` as `.build/site/index.html`, with the icons it links (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, plus `favicon.ico`, all in `design/mocks/`), and rsyncs it to the target in `tools/config.toml` (gitignored; copy `tools/config.toml.example`). `tools/deploy.sh dry-run` shows what would change. Deploys refuse uncommitted work, leave the host's own files (`.dh-diag`, `favicon.gif`) in place, and are tagged `deploy-YYYY-MM-DD`.
 

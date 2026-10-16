@@ -1,0 +1,186 @@
+/// A root's `.spacecommand.toml`, as far as Core needs it: ignores and
+/// custom task formats.
+///
+/// Reads the TOML subset these files use: `key = value` with basic or
+/// literal strings and string arrays (multi-line arrays too), `[[tasks]]`
+/// tables, and comments. Anything else is skipped. A bad entry becomes a
+/// problem to show in Settings, never a reason to read nothing.
+public struct RootConfig: Sendable {
+    public var ignore: [String] = []
+    public var tasks: [TaskFormat] = []
+    /// Folders marked as projects (`promote = ["books/novel"]`).
+    public var promote: [String] = []
+    /// One line each, for Settings: "tasks #2: shape \"lists\" isn't a shape".
+    public var problems: [String] = []
+
+    public init() {}
+
+    public init(toml: String) {
+        var table = ""
+        var taskEntries: [[String: Value]] = []
+        var pending: (key: String, text: String)?
+
+        for raw in TextLines(toml).contents {
+            let line = Self.stripComment(raw).trimmingWhitespace()
+            if var open = pending {
+                open.text += " " + line
+                if Self.bracketsClosed(open.text) {
+                    pending = nil
+                    store(open.key, Self.value(open.text), table: table, tasks: &taskEntries)
+                } else {
+                    pending = open
+                }
+                continue
+            }
+            if line.isEmpty { continue }
+            if line.hasPrefix("[[") {
+                table = line.trimmingCharacters(in: "[] ")
+                if table == "tasks" { taskEntries.append([:]) }
+                continue
+            }
+            if line.hasPrefix("[") {
+                table = line.trimmingCharacters(in: "[] ")
+                continue
+            }
+            guard let equals = line.firstIndex(of: "=") else { continue }
+            let key = line[..<equals].trimmingWhitespace().trimmingCharacters(in: "\"'")
+            let rest = line[line.index(after: equals)...].trimmingWhitespace()
+            if rest.hasPrefix("["), !Self.bracketsClosed(rest) {
+                pending = (key, rest)
+                continue
+            }
+            store(key, Self.value(rest), table: table, tasks: &taskEntries)
+        }
+
+        for (number, entry) in taskEntries.enumerated() {
+            let label = "tasks #\(number + 1)"
+            guard case .string(let glob)? = entry["glob"] else {
+                problems.append("\(label): needs a glob")
+                continue
+            }
+            var kind = ItemKind.todo
+            if case .string(let name)? = entry["kind"] {
+                guard let parsed = ItemKind(rawValue: name) else {
+                    problems.append("\(label): kind \"\(name)\" isn't todo, idea, principle or bug")
+                    continue
+                }
+                kind = parsed
+            }
+            if case .string(let source)? = entry["pattern"] {
+                do {
+                    tasks.append(TaskFormat(glob: Glob(glob), reader: .pattern(try LinePattern(source)), kind: kind))
+                } catch .missingTextGroup {
+                    problems.append("\(label): the pattern needs a (?<text>...) group")
+                } catch {
+                    problems.append("\(label): the pattern isn't a valid regex")
+                }
+            } else if case .string(let name)? = entry["shape"] {
+                guard let shape = TaskShape(rawValue: name), shape != .pattern else {
+                    problems.append("\(label): shape \"\(name)\" isn't checkbox-list, header-report, tagged-lines or plan")
+                    continue
+                }
+                tasks.append(TaskFormat(glob: Glob(glob), reader: .shape(shape), kind: kind))
+            } else {
+                problems.append("\(label): needs a shape or a pattern")
+            }
+        }
+    }
+
+    enum Value {
+        case string(String)
+        case array([String])
+        case other
+    }
+
+    private mutating func store(_ key: String, _ value: Value, table: String, tasks: inout [[String: Value]]) {
+        switch (table, key, value) {
+        case ("tasks", _, _):
+            if !tasks.isEmpty { tasks[tasks.count - 1][key] = value }
+        case ("", "ignore", .array(let items)):
+            ignore = items
+        case ("", "promote", .array(let items)):
+            promote = items
+        default:
+            break
+        }
+    }
+
+    static func value(_ text: String) -> Value {
+        if text.hasPrefix("[") {
+            var items: [String] = []
+            var rest = Substring(text.dropFirst())
+            while let (string, after) = scanString(rest) {
+                items.append(string)
+                rest = after
+            }
+            return .array(items)
+        }
+        if let (string, _) = scanString(Substring(text)) { return .string(string) }
+        return .other
+    }
+
+    /// The first TOML string in `text`, and what follows it.
+    static func scanString(_ text: Substring) -> (String, Substring)? {
+        guard let start = text.firstIndex(where: { $0 == "\"" || $0 == "'" }) else { return nil }
+        let quote = text[start]
+        var result = ""
+        var index = text.index(after: start)
+        while index < text.endIndex {
+            let character = text[index]
+            if character == quote { return (result, text[text.index(after: index)...]) }
+            if character == "\\", quote == "\"", text.index(after: index) < text.endIndex {
+                index = text.index(after: index)
+                switch text[index] {
+                case "n": result.append("\n")
+                case "t": result.append("\t")
+                default: result.append(text[index])
+                }
+            } else {
+                result.append(character)
+            }
+            index = text.index(after: index)
+        }
+        return nil
+    }
+
+    /// Drops a `#` comment that isn't inside a string.
+    static func stripComment(_ line: String) -> String {
+        var quote: Character?
+        var escaped = false
+        for (offset, character) in line.enumerated() {
+            if escaped { escaped = false; continue }
+            if let open = quote {
+                if character == "\\", open == "\"" { escaped = true }
+                else if character == open { quote = nil }
+            } else if character == "\"" || character == "'" {
+                quote = character
+            } else if character == "#" {
+                return String(line.prefix(offset))
+            }
+        }
+        return line
+    }
+
+    static func bracketsClosed(_ text: String) -> Bool {
+        var depth = 0
+        var quote: Character?
+        for character in text {
+            if let open = quote {
+                if character == open { quote = nil }
+            } else if character == "\"" || character == "'" {
+                quote = character
+            } else if character == "[" {
+                depth += 1
+            } else if character == "]" {
+                depth -= 1
+            }
+        }
+        return depth <= 0
+    }
+}
+
+private extension StringProtocol {
+    func trimmingCharacters(in set: String) -> String {
+        String(drop { set.contains($0) }.reversed().drop { set.contains($0) }.reversed())
+    }
+}

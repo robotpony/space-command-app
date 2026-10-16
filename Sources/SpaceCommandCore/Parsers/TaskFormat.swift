@@ -1,0 +1,120 @@
+/// How a file is read: by a built-in shape, or by a custom pattern.
+///
+/// Custom formats come from a root's `.spacecommand.toml`:
+///
+/// ```toml
+/// [[tasks]]
+/// glob  = "**/BUGS.md"
+/// shape = "header-report"
+///
+/// [[tasks]]
+/// glob    = "notes/*.txt"
+/// pattern = '^\s*\[(?<done> |x)\] (?<text>.+)$'
+/// ```
+public struct TaskFormat: Sendable {
+    public enum Reader: Sendable {
+        case shape(TaskShape)
+        case pattern(LinePattern)
+    }
+
+    public var glob: Glob
+    public var reader: Reader
+    /// The kind for items that don't say. Built-in names imply one
+    /// (`BUGS.md` is bugs); otherwise todo.
+    public var kind: ItemKind
+    /// Built-in `checkbox-list` files read as a header report when they
+    /// have `###` items. A custom format's shape is taken as written.
+    public var detectsHeaderReport: Bool
+
+    public init(glob: Glob, reader: Reader, kind: ItemKind = .todo) {
+        self.glob = glob
+        self.reader = reader
+        self.kind = kind
+        detectsHeaderReport = false
+    }
+
+    private static func named(_ name: String, kind: ItemKind) -> TaskFormat {
+        var format = TaskFormat(glob: Glob(name), reader: .shape(.checkboxList), kind: kind)
+        format.detectsHeaderReport = true
+        return format
+    }
+
+    /// The well-known task files, matched by name in any folder, ignoring case.
+    public static let builtIn: [TaskFormat] = [
+        TaskFormat(glob: Glob("PLAN.md"), reader: .shape(.plan)),
+        named("BUGS.md", kind: .bug),
+        named("ISSUES.md", kind: .bug),
+        named("TODO.md", kind: .todo),
+        named("TODOS.md", kind: .todo),
+        named("IDEAS.md", kind: .idea),
+    ]
+
+    /// The format for a root-relative path: the root's own formats first, in
+    /// order, then the built-in names, then tagged lines.
+    public static func resolve(path: String, custom: [TaskFormat] = []) -> TaskFormat {
+        if let format = custom.first(where: { $0.glob.matches(path) }) {
+            return format
+        }
+        let name = path.split(separator: "/").last.map(String.init) ?? path
+        if let format = builtIn.first(where: { $0.glob.pattern.caseInsensitiveCompare(name) == .orderedSame }) {
+            return format
+        }
+        return TaskFormat(glob: Glob("**"), reader: .shape(.taggedLines))
+    }
+}
+
+/// A gitignore-style glob, matched against a root-relative path.
+///
+/// `*` matches within one path component, `**` across any number, and `?`
+/// one character. A glob without a `/` matches the file name in any folder.
+public struct Glob: Sendable, Equatable {
+    public let pattern: String
+
+    public init(_ pattern: String) {
+        self.pattern = pattern
+    }
+
+    public func matches(_ path: String) -> Bool {
+        let anchored = pattern.hasPrefix("/") ? String(pattern.dropFirst()) : pattern
+        if !pattern.contains("/") {
+            let name = path.split(separator: "/").last.map(String.init) ?? path
+            return Self.match(Array(anchored), Array(name))
+        }
+        return Self.match(Array(anchored), Array(path))
+    }
+
+    private static func match(_ pattern: [Character], _ text: [Character]) -> Bool {
+        var memo: [Int: Bool] = [:]
+        func step(_ p: Int, _ t: Int) -> Bool {
+            let key = p * (text.count + 1) + t
+            if let known = memo[key] { return known }
+            let result: Bool
+            if p == pattern.count {
+                result = t == text.count
+            } else if pattern[p] == "*", p + 1 < pattern.count, pattern[p + 1] == "*" {
+                // `**/` also matches no folders at all.
+                var next = p + 2
+                if next < pattern.count, pattern[next] == "/" {
+                    if step(next + 1, t) { memo[key] = true; return true }
+                    next += 1
+                }
+                result = (t...text.count).contains { step(next, $0) }
+            } else if pattern[p] == "*" {
+                var end = t
+                var found = step(p + 1, t)
+                while !found, end < text.count, text[end] != "/" {
+                    end += 1
+                    found = step(p + 1, end)
+                }
+                result = found
+            } else if t < text.count, pattern[p] == "?" ? text[t] != "/" : pattern[p] == text[t] {
+                result = step(p + 1, t + 1)
+            } else {
+                result = false
+            }
+            memo[key] = result
+            return result
+        }
+        return step(0, 0)
+    }
+}

@@ -46,3 +46,27 @@ From Space Command's design (`ARCHITECTURE.md`):
 
 - Snooze is independent of priority: a snoozed `#p1` stays `p1`, where `#future` replaced the priority in warped-command.
 - Space Command scans several roots, not one vault plus one Projects folder, so `root` and `file` need mapping to a root-relative path.
+
+## Running the comparison
+
+```sh
+swift run sc-snapshot ~/writing/me > /tmp/sc.json
+tools/snapshot-diff.py ~/writing/me/warped-command-snapshot.json /tmp/sc.json
+```
+
+`sc-snapshot` walks a folder's Markdown with Core's parsers and prints this shape. The diff matches rows by file and line, ignores `section` and `text`, and groups the disagreements with examples.
+
+## Findings (2026-10-16, Core 0.1.0)
+
+`~/writing/me`: 388 of warped's 391 rows land on the same lines, with no kind, status, tag or priority disagreements on them. `~/writing/not-a-chef`: 51 of 52. One misread was ours, and it's fixed:
+
+- **Fixed in Core:** an `IDEAS.md` with checkboxes under a `### History essays #ideas` heading was read as a header report, so the whole file became one item. A task file now reads as a header report only when it has `###` headings and either a status section (`## Open`) or no top-level bullets. Kept as a fixture.
+
+The rest are differences by design, so they stay:
+
+- **Finished tagged headings stay as items.** warped dropped a tagged heading once its children were all done or snoozed; Core keeps it, done when all its items are. 35 rows in `me`.
+- **Bold sub-headings aren't items.** warped made `**Rename bugs** #p0` inside a tagged section a task of its own; Core doesn't.
+- **Nested plain bullets are notes.** Under a tagged heading, a plain bullet nested under a child isn't a child. One with its own `#todone` is still read, as a tagged line.
+- **Task files apply in vaults too.** `PLAN.md` and `IDEAS.md` read by their shape wherever they are, where warped read vault copies only for tags (90 `PLAN.md` rows in `not-a-chef`).
+- **Done ideas are read.** A checked `#idea` is a done idea; warped stopped tracking it.
+- **A checked `#todo` line is done**, without writing `#todone` the way warped's scan did.

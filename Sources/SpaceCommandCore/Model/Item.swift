@@ -1,0 +1,107 @@
+/// What an item is.
+public enum ItemKind: String, Sendable, Codable, CaseIterable {
+    case todo, idea, principle, bug
+}
+
+public enum ItemStatus: String, Sendable, Codable {
+    case open, done
+}
+
+/// Where in a file an item came from.
+public enum ItemSource: Equatable, Sendable {
+    /// A heading carrying `#todo`, `#idea` or `#principle`.
+    case taggedHeading
+    /// A list item under a tagged heading, which needs no tag of its own.
+    case sectionChild
+    /// A line carrying its own tag.
+    case taggedLine
+    /// A line or block in a task file, which needs no tags.
+    case taskFile(TaskShape)
+}
+
+/// How an item is written, which decides how it's changed.
+public enum ItemForm: String, Sendable, Codable {
+    /// A list item with a checkbox.
+    case checkbox
+    /// A list item without one.
+    case plainBullet
+    /// Any other line: a paragraph or a tagged heading.
+    case line
+    /// A `##` item heading with no status section around it (`## Issue: ...`).
+    case headerStandalone
+    /// A `###` item heading inside a `## Open` or `## Fixed` style section.
+    case headerNested
+    /// A line matched by a custom format's pattern.
+    case pattern
+}
+
+/// One task, idea, principle or bug, as read from a file.
+///
+/// Items are values: a re-parse makes new ones. The anchor is what lets the
+/// app find the same item again after the file has changed.
+public struct Item: Sendable, Equatable {
+    /// Path relative to the root it was found in.
+    public var path: String
+    /// Zero-based line index.
+    public var line: Int
+    /// The line as written, without its terminator.
+    public var text: String
+    public var kind: ItemKind
+    public var status: ItemStatus
+    public var source: ItemSource
+    public var form: ItemForm
+    /// Tags on the item itself (on a header-report item, anywhere in its block).
+    public var tags: [Tag]
+    /// Tags on the heading a section child sits under.
+    public var inheritedTags: [Tag]
+    /// The nearest heading's label, or the tagged heading's for a child.
+    public var section: String?
+    /// For a tagged heading, the lines of its children.
+    public var childLines: [Int]
+    /// For a header-report item, its whole block (heading through body).
+    public var block: Range<Int>?
+    public var anchor: Anchor
+    /// For a pattern item, what its `text` group captured.
+    public var patternText: String? = nil
+
+    /// One-based, for display.
+    public var lineNumber: Int { line + 1 }
+
+    public var isDone: Bool { status == .done }
+
+    /// The item's own priority, else its heading's.
+    public var priority: Priority? {
+        Self.priority(in: tags) ?? Self.priority(in: inheritedTags)
+    }
+
+    public var isFocus: Bool { tags.contains { $0.role == .focus } }
+
+    /// Snoozed itself, or under a snoozed heading.
+    public var isSnoozed: Bool { (tags + inheritedTags).contains { $0.role == .snooze } }
+
+    /// Project and category tags, own first, without repeats.
+    public var categoryTags: [String] {
+        var seen: Set<String> = []
+        return (tags + inheritedTags).compactMap { tag in
+            guard tag.role == .category, seen.insert(tag.name).inserted else { return nil }
+            return tag.name
+        }
+    }
+
+    /// The text to show: markers, checkbox and strike-through removed. Tags
+    /// stay inline, where they were written.
+    public var displayText: String {
+        if let patternText { return patternText }
+        if case .taskFile(.headerReport) = source {
+            return MarkdownLine.parseHeading(text)?.text ?? text.trimmingWhitespace()
+        }
+        return ItemText.display(MarkdownLine(index: line, text: text, region: .body))
+    }
+
+    static func priority(in tags: [Tag]) -> Priority? {
+        tags.compactMap { tag -> Priority? in
+            if case .priority(let priority) = tag.role { return priority }
+            return nil
+        }.min()
+    }
+}

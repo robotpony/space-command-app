@@ -1,0 +1,127 @@
+import Testing
+@testable import SpaceCommandCore
+
+@Suite struct TaskFileTests {
+    @Test func wellKnownNamesPickTheirShape() {
+        #expect(DocumentParser.parse("", path: "app/PLAN.md").shape == .plan)
+        #expect(DocumentParser.parse("- [ ] a", path: "app/todo.md").shape == .checkboxList)
+        #expect(DocumentParser.parse("### a", path: "BUGS.md").shape == .headerReport)
+        #expect(DocumentParser.parse("- [ ] a", path: "BUGS.md").shape == .checkboxList)
+        #expect(DocumentParser.parse("- [ ] a", path: "notes/README.md").shape == .taggedLines)
+    }
+
+    @Test func filenameGivesTheDefaultKind() {
+        #expect(parse("- [ ] Crash on save\n", path: "BUGS.md")[0].kind == .bug)
+        #expect(parse("- [ ] Crash on save\n", path: "ISSUES.md")[0].kind == .bug)
+        #expect(parse("- [ ] Ship it\n", path: "TODOS.md")[0].kind == .todo)
+        #expect(parse("- Add YAML export\n", path: "IDEAS.md")[0].kind == .idea)
+        #expect(parse("- [ ] Plugin system #idea\n", path: "BUGS.md")[0].kind == .idea)
+    }
+
+    @Test func checkboxList() throws {
+        let items = parse(try Fixture.text("TODO-flat.md"), path: "app/TODO.md")
+        #expect(items.map(\.summary) == [
+            "✓ Add error handling for malformed files",
+            "✓ Implement recursive directory scanning",
+            "Add caching mechanism for git operations",
+            "Implement plugin system for custom technology detectors #idea",
+            "Support YAML export",
+            "Support JSON export",
+        ])
+        #expect(items.map(\.status) == [.done, .done, .open, .open, .open, .done])
+        #expect(items.map(\.kind) == [.todo, .todo, .todo, .idea, .todo, .todo])
+        #expect(items.map(\.form) == [.plainBullet, .plainBullet, .plainBullet, .plainBullet, .checkbox, .checkbox])
+        #expect(items[2].section == "Future Enhancements")
+    }
+
+    @Test func headerReport() throws {
+        let items = parse(try Fixture.text("BUGS-report.md"), path: "app/BUGS.md")
+        #expect(items.map(\.summary) == [
+            "Tag cloud shows pills with zero matching TODOs",
+            "Should image files be scanned at all?",
+            "Table width miscalculates on narrow terminals",
+        ])
+        #expect(items.map(\.status) == [.open, .open, .done])
+        #expect(items.map(\.kind) == [.bug, .idea, .bug])
+        #expect(items.map(\.form) == [.headerNested, .headerNested, .headerNested])
+        #expect(items[0].priority == .p1)
+        #expect(items[0].block == 4..<15)
+        #expect(items[2].section == "Fixed")
+    }
+
+    @Test func headerReportWithStatusInItemHeadings() throws {
+        let items = parse(try Fixture.text("ISSUES-standalone.md"), path: "ISSUES.md")
+        #expect(items.count == 2)
+        #expect(items.map(\.form) == [.headerStandalone, .headerStandalone])
+        #expect(items.map(\.status) == [.open, .done])
+    }
+
+    @Test func headingsOverAListArentAReport() {
+        // Found in the snapshot diff: an IDEAS.md with checkboxes under a ###
+        // was read as one big header-report item.
+        let text = doc("## Food memory ideas", "", "Intro.", "", "### History essays #ideas", "", "- [ ] Minestrone", "- [ ] Burgers")
+        let parsed = DocumentParser.parse(text, path: "IDEAS.md")
+        #expect(parsed.shape == .checkboxList)
+        #expect(parsed.items.map(\.summary) == ["Minestrone", "Burgers"])
+        #expect(parsed.items.allSatisfy { $0.kind == .idea })
+    }
+
+    @Test func thisReposBugsFileHasNoItems() {
+        let text = doc("# Bugs", "", "Working log.", "", "## Open", "", "_None._", "", "## Fixed", "", "_None yet._")
+        #expect(parse(text, path: "BUGS.md").isEmpty)
+    }
+
+    @Test func plan() throws {
+        let parsed = DocumentParser.parse(try Fixture.text("PLAN.md"), path: "PLAN.md")
+        let plan = try #require(parsed.plan)
+        #expect(plan.phases.map(\.name) == ["Phase 1 · Design", "Phase 2 · Platform spikes", "Phase 3 · Core"])
+        #expect(plan.phases.map(\.done) == [1, 2, 1])
+        #expect(plan.phases.map(\.total) == [1, 2, 4])
+        #expect(plan.currentPhase?.name == "Phase 3 · Core")
+        #expect(plan.done == 4)
+        #expect(plan.total == 7)
+        #expect(parsed.items.count == 7)
+        #expect(parsed.items.last?.section == "Phase 3 · Core")
+        #expect(parsed.items.first { $0.priority == .p1 }?.summary == "Tag extraction with code-block safety #p1")
+    }
+
+    @Test func planWithThirdLevelPhases() throws {
+        let plan = try #require(DocumentParser.parse(doc("# Plan", "### Alpha", "- [x] one", "### Beta", "- [ ] two"),
+                                                     path: "PLAN.md").plan)
+        #expect(plan.phases.map(\.name) == ["Alpha", "Beta"])
+        #expect(plan.currentPhase?.name == "Beta")
+    }
+
+    @Test func planWithNoCheckboxes() throws {
+        let plan = try #require(DocumentParser.parse(doc("## Status", "Prototype built.", "## Next", "- Deploy"),
+                                                     path: "PLAN.md").plan)
+        #expect(plan.phases.isEmpty)
+        #expect(plan.currentPhase == nil)
+    }
+}
+
+@Suite struct FrontMatterTests {
+    @Test func yaml() throws {
+        let frontMatter = try #require(FrontMatter(MarkdownDocument(try Fixture.text("post.md"))))
+        #expect(frontMatter.format == .yaml)
+        #expect(frontMatter.string("title") == "Notes on plain text")
+        #expect(frontMatter.bool("draft") == true)
+        #expect(frontMatter.day("date") == .init(year: 2026, month: 9, day: 4))
+        #expect(frontMatter.list("tags") == ["writing", "tools"])
+        #expect(frontMatter.string("summary") == "A short one.")
+    }
+
+    @Test func toml() throws {
+        let frontMatter = try #require(FrontMatter(MarkdownDocument(doc(
+            "+++", #"title = "Hello""#, "draft = false", "tags = ['a', \"b\"]", "reviewed = 2026-01-05", "+++"))))
+        #expect(frontMatter.format == .toml)
+        #expect(frontMatter.string("title") == "Hello")
+        #expect(frontMatter.bool("draft") == false)
+        #expect(frontMatter.list("tags") == ["a", "b"])
+        #expect(frontMatter.day("reviewed") == .init(year: 2026, month: 1, day: 5))
+    }
+
+    @Test func bodyTagsArentItems() throws {
+        #expect(parse(try Fixture.text("post.md")).isEmpty)
+    }
+}
