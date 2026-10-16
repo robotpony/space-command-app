@@ -61,7 +61,9 @@ code { font-family:var(--mono); font-size:.88em; }
 
 /* The mark and name at the UX sketch's title size: big, as the page's signature. */
 .site-top { display:flex; flex-wrap:wrap; align-items:center; gap:12px 14px; padding:32px 0 8px; }
-.site-top .badge { font-size:21px; width:40px; height:40px; border-radius:9px; }
+/* Square, and exactly the title's glyph height: top of the tallest letter to the bottom of the p (30px at 34px),
+   nudged down to the glyphs' centre rather than the line box's. */
+.site-top .badge { font-size:16px; width:30px; height:30px; border-radius:7px; position:relative; top:4px; }
 .site-top b { font-weight:650; font-size:34px; letter-spacing:-.01em; line-height:1.1; }
 .soon { margin-left:auto; font-size:12.5px; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:3px 12px; white-space:nowrap; }
 
