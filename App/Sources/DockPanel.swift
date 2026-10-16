@@ -34,7 +34,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.hasShadow = true
         panel.isReleasedWhenClosed = false
         panel.delegate = self
-        panel.contentView = NSHostingView(rootView: PanelView())
+        let host = NSHostingView(rootView: PanelView())
+        // The panel's frame is the dock's to set. Left to itself, the hosting
+        // view sizes the window to its content, which floats it mid-screen.
+        host.sizingOptions = []
+        panel.contentView = host
     }
 
     var isShown: Bool { panel.isVisible }
