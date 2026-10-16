@@ -59,13 +59,13 @@ h1, h2, .site-top b, .then { font-family:var(--app); }
 :root[data-theme="dark"] .stripe { --soft:100%; }
 @media (max-width: 520px) { .stripe { --b:12px; height:6px; } }
 
-/* The mark and name at the UX sketch's title size: big, as the page's signature. */
-.site-top { display:flex; flex-wrap:wrap; align-items:center; gap:12px 14px; padding:32px 0 8px; }
-/* Square, and exactly the title's glyph height: top of the tallest letter to the bottom of the p (30px at 34px),
-   nudged down to the glyphs' centre rather than the line box's. */
-.site-top .badge { width:30px; height:30px; position:relative; top:4px; }
-.site-top b { font-weight:650; font-size:34px; letter-spacing:-.01em; line-height:1.1; }
-.soon { margin-left:auto; font-size:12.5px; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:3px 12px; white-space:nowrap; }
+/* The mark and name at the UX sketch's title size: big, as the page's signature. The name's box is trimmed to its
+   cap height (top of the capitals to the baseline), and the mark and the pill take that same height, so all three
+   share one band whatever the face's metrics. */
+.site-top { display:flex; flex-wrap:wrap; align-items:center; gap:12px 14px; padding:36px 0 12px; }
+.site-top b { font-weight:650; font-size:34px; letter-spacing:-.01em; line-height:1.1; text-box:trim-both cap alphabetic; }
+.site-top .badge { font:650 34px var(--app); width:1cap; height:1cap; }
+.soon { margin-left:auto; align-self:stretch; display:inline-flex; align-items:center; min-height:20px; font-size:12.5px; line-height:1; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:0 12px; white-space:nowrap; }
 
 /* Hero: the promise beside the panel */
 .hero { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr); gap:56px; align-items:center; padding:48px 0 72px; }
