@@ -1,0 +1,73 @@
+import AppKit
+import SwiftUI
+
+/// The app's palette as tokens, each with a dark and a light value
+/// (design/README.md, Palette and Colour roles). Accents carry meaning,
+/// never decoration. Settings doesn't use these: it's system UI.
+enum Palette {
+    // Surfaces and text
+    static let base = tone(dark: 0x292520, light: 0xf6f1ea)
+    static let surface = tone(dark: 0x322d27, light: 0xfffdf9)
+    static let overlay = tone(dark: 0x3c3731, light: 0xebe3d8)
+    /// The top card under focus: its own background (design/README.md).
+    static let raised = tone(dark: 0x3d362e, light: 0xfff7ea)
+    static let text = tone(dark: 0xe5c7a9, light: 0x2f2a24)
+    static let dim = tone(dark: 0xa8927c, light: 0x7a6b5c)
+    static let faint = tone(dark: 0x6f6255, light: 0xb3a594)
+    /// Hairline borders on cards and dividers.
+    static let edge = tone(dark: 0xffebd2, light: 0x3c2814, darkAlpha: 0.07, lightAlpha: 0.09)
+    static let raisedEdge = tone(dark: 0xffebd2, light: 0xa06e28, darkAlpha: 0.13, lightAlpha: 0.22)
+
+    // Roles
+    /// `#p0`, errors, refused writes.
+    static let terracotta = tone(dark: 0xff645a, light: 0xd63a31)
+    /// `#p1`.
+    static let clay = tone(dark: 0xd0633d, light: 0xb04e2b)
+    /// `#p2`, stale projects, doc drift.
+    static let amber = tone(dark: 0xf5ae2e, light: 0xb57609)
+    /// Done, progress, healthy.
+    static let moss = tone(dark: 0x85c54c, light: 0x5c9a2a)
+    /// Quiet "ok" states, published posts.
+    static let oak = tone(dark: 0x509552, light: 0x3d7a3f)
+    /// The mark, `#idea`, suggestions and inferences, focus rings.
+    static let sage = tone(dark: 0x1398b9, light: 0x0d7895)
+    /// `#focus` only, once per screen.
+    static let leaf = tone(dark: 0x98e036, light: 0x5f9a12)
+
+    /// The same token for AppKit, where SwiftUI's `Color` doesn't reach
+    /// (window backgrounds, the menu bar dot).
+    static func ns(_ color: Color) -> NSColor { NSColor(color) }
+
+    private static func tone(dark: UInt32, light: UInt32, darkAlpha: CGFloat = 1, lightAlpha: CGFloat = 1) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+                ? rgb(dark, darkAlpha) : rgb(light, lightAlpha)
+        })
+    }
+
+    private static func rgb(_ hex: UInt32, _ alpha: CGFloat) -> NSColor {
+        NSColor(srgbRed: CGFloat(hex >> 16 & 0xff) / 255, green: CGFloat(hex >> 8 & 0xff) / 255,
+                blue: CGFloat(hex & 0xff) / 255, alpha: alpha)
+    }
+}
+
+/// Type: SF Pro Rounded for the UI, SF Mono for file names (design/README.md,
+/// Type). Both are system fonts, so nothing is bundled.
+enum Typeface {
+    static func ui(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight, design: .rounded)
+    }
+
+    static func mono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
+        .system(size: size, weight: weight, design: .monospaced)
+    }
+}
+
+/// The ␣⌘ mark, white on Sage, from `favicon.svg`.
+enum AppMark {
+    static let image: NSImage = {
+        guard let url = Bundle.main.url(forResource: "Mark", withExtension: "svg"),
+              let image = NSImage(contentsOf: url) else { return NSImage() }
+        return image
+    }()
+}

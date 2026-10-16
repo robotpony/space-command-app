@@ -1,0 +1,43 @@
+import AppKit
+import SwiftUI
+
+/// The glance from the menu bar: focus, the next few items by priority, and
+/// one "needs a look" health row. Only the shell for now; its content
+/// arrives with Focus (PLAN.md, Phase 9).
+@MainActor
+final class TrayPopover: NSObject, NSPopoverDelegate {
+    private let popover = NSPopover()
+
+    override init() {
+        super.init()
+        popover.behavior = .transient
+        popover.animates = true
+        popover.delegate = self
+        popover.contentViewController = NSHostingController(rootView: TrayView())
+    }
+
+    var isShown: Bool { popover.isShown }
+
+    func toggle(from button: NSStatusBarButton) {
+        if popover.isShown {
+            popover.performClose(nil)
+        } else {
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
+        }
+    }
+}
+
+struct TrayView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Nothing in focus")
+                .font(Typeface.ui(12))
+                .foregroundStyle(Palette.faint)
+        }
+        .padding(12)
+        .frame(width: 300, alignment: .leading)
+        // Solid charcoal, not Liquid Glass (design/README.md).
+        .background(Palette.base)
+    }
+}

@@ -1,25 +1,31 @@
 import AppKit
 
-/// The menu bar item. Right-click opens Settings, About and Quit; left-click
-/// will open the tray popover once it exists, and shows the same menu until
-/// then. An `NSStatusItem` rather than `MenuBarExtra`, which can't tell the
-/// two clicks apart (ARCHITECTURE.md, UI surface).
+/// The menu bar item. Left-click opens the tray popover; right-click opens
+/// Settings, About and Quit. An `NSStatusItem` rather than `MenuBarExtra`,
+/// which can't tell the two clicks apart (ARCHITECTURE.md, UI surface).
 @MainActor
 final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu = NSMenu()
+    private let tray = TrayPopover()
     private let showSettings: () -> Void
     private let showAbout: () -> Void
+    private let togglePanel: () -> Void
 
     /// The Terracotta dot beside the mark, when any `#p0` exists.
     var showsDot = false {
         didSet { item.button?.image = MenuBarMark.image(dot: showsDot) }
     }
 
-    init(showSettings: @escaping () -> Void, showAbout: @escaping () -> Void) {
+    init(showSettings: @escaping () -> Void, showAbout: @escaping () -> Void, togglePanel: @escaping () -> Void) {
         self.showSettings = showSettings
         self.showAbout = showAbout
+        self.togglePanel = togglePanel
         super.init()
+
+        // The panel hotkey ships unbound, so the menu is a way to the panel too.
+        menu.addItem(withTitle: "Show Panel", action: #selector(panel), keyEquivalent: "").target = self
+        menu.addItem(.separator())
 
         menu.addItem(withTitle: "About Space Command", action: #selector(about), keyEquivalent: "").target = self
         menu.addItem(withTitle: "Settings…", action: #selector(settings), keyEquivalent: ",").target = self
@@ -36,15 +42,21 @@ final class StatusItemController: NSObject {
     }
 
     @objc private func clicked() {
-        // Attaching the menu only for this click keeps the button's action
-        // for left-clicks once the tray popover arrives.
-        item.menu = menu
-        item.button?.performClick(nil)
-        item.menu = nil
+        guard let button = item.button else { return }
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
+            // Attached only for this click, so left-clicks keep the action.
+            item.menu = menu
+            button.performClick(nil)
+            item.menu = nil
+        } else {
+            tray.toggle(from: button)
+        }
     }
 
     @objc private func settings() { showSettings() }
     @objc private func about() { showAbout() }
+    @objc private func panel() { togglePanel() }
 }
 
 /// The ␣⌘ glyph from `favicon.svg`, with lighter strokes for the menu bar,
@@ -66,12 +78,7 @@ enum MenuBarMark {
     }()
 
     /// The bright tone on a dark menu bar, the deeper one on a light one.
-    /// Moves to the palette tokens when they land.
-    private static let terracotta = NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(srgbRed: 1.0, green: 0.392, blue: 0.353, alpha: 1)   // #ff645a
-            : NSColor(srgbRed: 0.839, green: 0.227, blue: 0.192, alpha: 1) // #d63a31
-    }
+    private static let terracotta = Palette.ns(Palette.terracotta)
 
     /// Drawn at display time, so both colours follow the menu bar's appearance.
     static func image(dot: Bool) -> NSImage {

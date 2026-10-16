@@ -77,9 +77,9 @@ Every write goes through one place, so it's built and attacked once.
 `SpaceCommandApp`: the frame every tab plugs into.
 
 - [x] Xcode project: a direct configuration (Developer ID, hardened runtime, Sparkle) and a sandboxed one that keeps building, so the store stays possible. Menu bar icon with its right-click menu (Settings, About, Quit)
-- [ ] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
-- [ ] Tray popover shell (content arrives with Focus, phase 9)
-- [ ] Palette as colour tokens, dark and light
+- [x] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
+- [x] Tray popover shell (content arrives with Focus, phase 9)
+- [x] Palette as colour tokens, dark and light
 - [ ] Tab bar (four file views, a divider, Clipboard), the title as the scope menu (⌘1, ⌘2), ⌘F search that slides in and Esc puts away
 - [ ] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
 - [ ] Opening files: editor resolution order, editor profiles, Open with…

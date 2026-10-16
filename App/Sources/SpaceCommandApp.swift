@@ -20,13 +20,15 @@ enum SpaceCommandApp {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     private let updates = Updates()
+    private let panel = DockPanel()
     private lazy var settings = WindowPresenter(title: "Settings") { SettingsView() }
     private lazy var about = WindowPresenter(title: "About Space Command") { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = StatusItemController(
             showSettings: { [unowned self] in settings.show() },
-            showAbout: { [unowned self] in about.show() })
+            showAbout: { [unowned self] in about.show() },
+            togglePanel: { [unowned self] in panel.toggle() })
         updates.start()
     }
 }
