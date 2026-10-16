@@ -1,0 +1,119 @@
+import Foundation
+import SpaceCommandCore
+
+/// Project detection and suggestions, from what the scanner recorded about
+/// each folder. Detection follows conventions; promotion is the user's;
+/// anything else is only ever a suggestion.
+enum ProjectDetector {
+    static let hugoConfigs: Set<String> = ["hugo.toml", "hugo.yaml", "hugo.yml", "hugo.json"]
+    static let legacyConfigs: Set<String> = ["config.toml", "config.yaml", "config.yml", "config.json"]
+    static let hugoFolders: Set<String> = ["content", "archetypes", "themes"]
+
+    /// The signals a folder carries on its own. `config.*` is common outside
+    /// Hugo, so it counts only with a Hugo folder beside it.
+    static func signals(markers: [String]) -> Set<Project.Signal> {
+        let markers = Set(markers)
+        var signals: Set<Project.Signal> = []
+        if markers.contains(".git") { signals.insert(.git) }
+        if !markers.isDisjoint(with: hugoConfigs)
+            || (!markers.isDisjoint(with: legacyConfigs) && !markers.isDisjoint(with: hugoFolders)) {
+            signals.insert(.hugo)
+        }
+        return signals
+    }
+
+    /// - Parameters:
+    ///   - promoted: folders the user marked, from the UI and the root's `.spacecommand.toml`.
+    static func detect(folders: [FolderRecord], promoted: Set<String>, rootName: String) -> [Project] {
+        folders.compactMap { folder in
+            var signals = signals(markers: folder.markers)
+            if promoted.contains(folder.path) { signals.insert(.promoted) }
+            guard !signals.isEmpty else { return nil }
+            let name = folder.path.isEmpty ? rootName : (folder.path as NSString).lastPathComponent
+            return Project(name: name, path: folder.path, signals: signals)
+        }
+    }
+
+    /// Folders with project signals that aren't projects and aren't inside
+    /// one: a `PLAN.md`, three or more numbered chapters, or a note whose
+    /// front-matter has a `project:` key.
+    static func suggestions(root: RootID, folders: [FolderRecord], files: [FileRecord],
+                            projects: [RootPath]) -> [ProjectSuggestion] {
+        func insideProject(_ folder: String) -> Bool {
+            projects.contains { $0.contains(RootPath(root: root, path: folder)) }
+        }
+        var reasons: [String: [ProjectSuggestion.Reason]] = [:]
+        for folder in folders where !insideProject(folder.path) {
+            if folder.markers.contains(where: { $0.caseInsensitiveCompare("PLAN.md") == .orderedSame }) {
+                reasons[folder.path, default: []].append(.planFile)
+            }
+            if folder.chapterFiles >= 3 {
+                reasons[folder.path, default: []].append(.chapterFiles(folder.chapterFiles))
+            }
+        }
+        for file in files where file.declaresProject {
+            let folder = (file.path as NSString).deletingLastPathComponent
+            guard !insideProject(folder) else { continue }
+            reasons[folder, default: []].append(.projectNote(file.path))
+        }
+        return reasons.map { folder, reasons in
+            ProjectSuggestion(folder: RootPath(root: root, path: folder), reasons: reasons)
+        }.sorted { $0.folder < $1.folder }
+    }
+}
+
+/// "Treat as project?": a folder that looks like a project but wasn't
+/// detected. Shown once, until the user promotes it or says Not Now.
+public struct ProjectSuggestion: Hashable, Sendable {
+    public enum Reason: Hashable, Sendable {
+        case planFile
+        case chapterFiles(Int)
+        /// A note whose front-matter has `project:`.
+        case projectNote(String)
+    }
+
+    public var folder: RootPath
+    public var reasons: [Reason]
+
+    static let dismissalKind = "treatAsProject"
+}
+
+/// How a project or category tag reaches a project.
+public enum TagLink: Hashable, Sendable {
+    /// Its slug matches exactly one project folder's name.
+    case matched(RootPath)
+    /// The user pointed it at a project.
+    case redirected(RootPath)
+    /// The user unlinked it: a tag-only group.
+    case unlinked
+    /// Its slug matches several projects, so it links to none, and the user
+    /// is asked which one it means.
+    case ambiguous([RootPath])
+    /// No project matches: a tag-only group.
+    case unmatched
+
+    public var project: RootPath? {
+        switch self {
+        case .matched(let project), .redirected(let project): project
+        default: nil
+        }
+    }
+
+    static func resolve(tag: String, projects: [ProjectInfo], override: TagLinkRecord?) -> TagLink {
+        let slug = Project.slug(tag)
+        let matches = projects.filter { $0.project.tagSlug == slug }.map(\.ref)
+        if let override {
+            guard let root = override.rootID, let path = override.path else { return .unlinked }
+            let target = RootPath(root: root, path: path)
+            // A redirect to a project that's gone falls back to matching.
+            if projects.contains(where: { $0.ref == target }) { return .redirected(target) }
+        }
+        switch matches.count {
+        case 0: return .unmatched
+        case 1: return .matched(matches[0])
+        default: return .ambiguous(matches.sorted())
+        }
+    }
+
+    static let dismissalKind = "tagChoice"
+}

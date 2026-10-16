@@ -32,6 +32,16 @@ public enum HealthSignal: Hashable, Sendable, Codable {
 
 /// Pure checks, given what the index has already read.
 public enum Health {
+    /// Days without a commit or file change before a project reads as stale
+    /// (Settings › General).
+    public static let defaultStaleDays = 30
+
+    public static func recency(lastActivity: Date, now: Date = Date(),
+                               thresholdDays: Int = defaultStaleDays) -> HealthSignal {
+        .recency(lastActivity: lastActivity,
+                 stale: now.timeIntervalSince(lastActivity) > Double(thresholdDays) * 86_400)
+    }
+
     /// Days of activity a doc may lag before it's flagged (Settings › General).
     public static let defaultDriftDays = 30
 

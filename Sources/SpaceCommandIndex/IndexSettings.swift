@@ -1,0 +1,47 @@
+import SpaceCommandCore
+
+/// The global settings the index reads. They live in the app's Settings
+/// window; the index is handed a copy.
+public struct IndexSettings: Sendable, Equatable {
+    /// Settings › Advanced › Ignored in every folder.
+    public var globalIgnores: [String]
+    /// Settings › Advanced › Honour `.gitignore`.
+    public var honourGitignore: Bool
+    /// Settings › General › Health: projects go stale after this many quiet days.
+    public var staleDays: Int
+    /// Settings › General › Health: docs may be out of date after this many days of activity.
+    public var driftDays: Int
+
+    public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
+                staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays) {
+        self.globalIgnores = globalIgnores
+        self.honourGitignore = honourGitignore
+        self.staleDays = staleDays
+        self.driftDays = driftDays
+    }
+}
+
+/// A granted root's identity. Stable across renames and moves of the folder,
+/// since the bookmark follows it.
+public typealias RootID = String
+
+/// A project, a file or a folder, named by its root and its path in it.
+public struct RootPath: Hashable, Sendable, Codable, Comparable {
+    public var root: RootID
+    /// Root-relative, "" for the root itself.
+    public var path: String
+
+    public init(root: RootID, path: String) {
+        self.root = root
+        self.path = path
+    }
+
+    public static func < (a: RootPath, b: RootPath) -> Bool {
+        (a.root, a.path) < (b.root, b.path)
+    }
+
+    /// True when `other` is this folder or somewhere inside it.
+    public func contains(_ other: RootPath) -> Bool {
+        root == other.root && (path.isEmpty || other.path == path || other.path.hasPrefix(path + "/"))
+    }
+}

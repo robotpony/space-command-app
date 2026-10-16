@@ -8,10 +8,21 @@ public struct Plan: Equatable, Sendable {
         public var total: Int
 
         public var isComplete: Bool { done == total }
+
+        public init(name: String, line: Int, done: Int, total: Int) {
+            self.name = name
+            self.line = line
+            self.done = done
+            self.total = total
+        }
     }
 
     /// Sections with at least one checkbox, in file order.
     public var phases: [Phase]
+
+    public init(phases: [Phase]) {
+        self.phases = phases
+    }
 
     public var done: Int { phases.reduce(0) { $0 + $1.done } }
     public var total: Int { phases.reduce(0) { $0 + $1.total } }

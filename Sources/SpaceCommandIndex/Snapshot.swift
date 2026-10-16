@@ -1,0 +1,146 @@
+import Foundation
+import SpaceCommandCore
+
+/// A project the index knows, with what it read from its `.git`.
+public struct ProjectInfo: Hashable, Sendable {
+    public var ref: RootPath
+    public var project: Project
+    public var lastCommit: Date?
+    public var branch: String?
+    public var remote: String?
+}
+
+/// An item with where it was found.
+public struct IndexedItem: Equatable, Sendable {
+    public var root: RootID
+    public var item: Item
+    /// The deepest project whose folder holds the file, if any.
+    public var project: RootPath?
+
+    public var file: RootPath { RootPath(root: root, path: item.path) }
+}
+
+public struct RootInfo: Hashable, Sendable {
+    public var id: RootID
+    public var url: URL
+    /// The folder's name, which names the root-level project or vault.
+    public var name: String { url.lastPathComponent }
+    /// Bad entries in the root's `.spacecommand.toml`, for Settings › Folders.
+    public var configProblems: [String]
+    public var hasConfig: Bool
+    /// Cloud files that aren't downloaded (shown in Amber in Settings).
+    public var evictedFiles: Int
+    /// Why the root can't be read right now (its bookmark didn't resolve:
+    /// the folder is gone, or its volume isn't mounted).
+    public var unavailable: String?
+}
+
+/// What the app noticed about a project, after the user's hides.
+public struct ProjectHealth: Equatable, Sendable {
+    public var project: RootPath
+    /// The latest commit or file change.
+    public var lastActivity: Date?
+    public var signals: [HealthSignal]
+
+    /// Names for the checks, to hide one (Hidden in Settings › Advanced).
+    public enum Check: String, Sendable, CaseIterable {
+        case recency, docDrift, missingSetup
+    }
+}
+
+/// Everything the index holds, read in one go. The app re-reads it when the
+/// index reports a change; at personal scale that's cheap.
+public struct IndexSnapshot: Sendable {
+    public var roots: [RootInfo]
+    public var projects: [ProjectInfo]
+    /// Folders with `.obsidian`: sources whose items reach projects by tag.
+    public var vaults: [RootPath]
+    public var items: [IndexedItem]
+    /// Plans by `PLAN.md` file.
+    public var plans: [RootPath: Plan]
+    /// Every project or category tag on an item, and where it links.
+    public var tagLinks: [String: TagLink]
+    /// "Treat as project?" suggestions not yet dismissed.
+    public var suggestions: [ProjectSuggestion]
+    public var health: [RootPath: ProjectHealth]
+
+    /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
+    public var tagChoices: [String] {
+        tagLinks.compactMap { tag, link in
+            if case .ambiguous = link, !dismissedTagChoices.contains(tag) { return tag }
+            return nil
+        }.sorted()
+    }
+
+    var dismissedTagChoices: Set<String> = []
+
+    public func project(_ ref: RootPath) -> ProjectInfo? {
+        projects.first { $0.ref == ref }
+    }
+
+    /// The deepest project holding `path`.
+    public func project(containing path: RootPath) -> RootPath? {
+        Self.deepest(projects.map(\.ref), containing: path)
+    }
+
+    static func deepest(_ projects: [RootPath], containing path: RootPath) -> RootPath? {
+        projects.filter { $0.contains(path) }.max { $0.path.count < $1.path.count }
+    }
+
+    /// A project's items: those in its folder (not in a project nested
+    /// inside it), and those tagged with a tag linked to it.
+    public func items(in project: RootPath) -> (located: [IndexedItem], tagged: [IndexedItem]) {
+        let linked = Set(tagLinks.compactMap { $0.value.project == project ? $0.key : nil })
+        let located = items.filter { $0.project == project }
+        let tagged = items.filter { indexed in
+            indexed.project != project && !linked.isDisjoint(with: indexed.item.categoryTags)
+        }
+        return (located, tagged)
+    }
+}
+
+/// Health from what the index read. Pure, given the rows, so it's tested
+/// without a disk.
+enum HealthCheck {
+    static func evaluate(project: ProjectInfo, folder: FolderRecord?, files: [FileRecord],
+                         driftDoc: String?, hidden: Set<String>, settings: IndexSettings,
+                         now: Date) -> ProjectHealth {
+        func activity(excluding doc: String? = nil) -> Date? {
+            let changed = files.filter { $0.path != doc && !$0.evicted }.map { Date(timeIntervalSince1970: $0.mtime) }.max()
+            return [project.lastCommit, changed].compactMap { $0 }.max()
+        }
+        var signals: [HealthSignal] = []
+        let lastActivity = activity()
+        if let lastActivity, !hidden.contains(ProjectHealth.Check.recency.rawValue) {
+            signals.append(Health.recency(lastActivity: lastActivity, now: now, thresholdDays: settings.staleDays))
+        }
+        if !hidden.contains(ProjectHealth.Check.docDrift.rawValue) {
+            let prefix = project.ref.path.isEmpty ? "" : project.ref.path + "/"
+            let docs = files.filter { file in
+                guard file.reviewedDay != nil else { return false }
+                if let driftDoc { return file.path == driftDoc }
+                let rest = file.path.dropFirst(prefix.count)
+                let ext = (file.path as NSString).pathExtension.lowercased()
+                return file.path.hasPrefix(prefix) && !rest.contains("/") && (ext == "md" || ext == "markdown")
+            }
+            for doc in docs.sorted(by: { $0.path < $1.path }) {
+                guard let day = doc.reviewedDay, let reviewed = date(day), let active = activity(excluding: doc.path),
+                      let signal = Health.docDrift(doc: doc.path, reviewed: reviewed, lastActivity: active,
+                                                   thresholdDays: settings.driftDays) else { continue }
+                signals.append(signal)
+            }
+        }
+        if project.project.signals.contains(.git), !hidden.contains(ProjectHealth.Check.missingSetup.rawValue),
+           let signal = Health.missingSetup(fileNames: folder?.markers ?? []) {
+            signals.append(signal)
+        }
+        return ProjectHealth(project: project.ref, lastActivity: lastActivity, signals: signals)
+    }
+
+    /// The start of a `YYYY-MM-DD` day, in the user's calendar.
+    static func date(_ day: String) -> Date? {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+}

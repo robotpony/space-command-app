@@ -1,0 +1,345 @@
+import Foundation
+import SpaceCommandCore
+
+/// The index: granted roots, watched with FSEvents and scanned into the
+/// store. The app grants roots, starts it at launch, stops it at quit, and
+/// reads `snapshot()` whenever `changes` says something moved.
+public actor IndexService {
+    public let store: Store
+    public private(set) var settings: IndexSettings
+    /// The root that changed, after each scan that changed something.
+    public nonisolated let changes: AsyncStream<RootID>
+    private let changed: AsyncStream<RootID>.Continuation
+
+    private struct Live {
+        var context: RootContext
+        var access: HeldAccess
+        var watcher: RootWatcher?
+        var task: Task<Void, Never>?
+    }
+
+    private var live: [RootID: Live] = [:]
+    /// Roots whose bookmark didn't resolve, with why.
+    private var unavailable: [RootID: String] = [:]
+    /// FSEvents latency, shorter in tests.
+    private let latency: TimeInterval
+    /// Off for one-shot tools (`sc-snapshot`), which scan and quit.
+    private let watching: Bool
+
+    public init(store: Store, settings: IndexSettings = IndexSettings(), latency: TimeInterval = 0.3,
+                watching: Bool = true) {
+        self.store = store
+        self.settings = settings
+        self.latency = latency
+        self.watching = watching
+        (changes, changed) = AsyncStream.makeStream(of: RootID.self)
+    }
+
+    private var scanner: RootScanner { RootScanner(store: store, settings: settings) }
+
+    // MARK: Roots
+
+    /// Grants a root the user chose (open panel or drop), scans it, and
+    /// starts watching it.
+    @discardableResult
+    public func addRoot(_ url: URL) throws -> RootID {
+        let bookmark = try RootAccess.bookmark(for: url)
+        let id = UUID().uuidString
+        try store.save(GrantRecord(rootID: id, bookmark: bookmark, path: url.path,
+                                   position: try store.nextGrantPosition(), addedAt: Date()))
+        try open(id, url: url)
+        return id
+    }
+
+    public func removeRoot(_ id: RootID) throws {
+        close(id, saving: false)
+        unavailable[id] = nil
+        try store.removeRoot(id)
+        changed.yield(id)
+    }
+
+    /// At launch: resolves every grant, catches up on what changed while
+    /// the app was closed (replaying FSEvents from the saved ID, or walking
+    /// when history can't be trusted), and starts watching.
+    public func start() throws {
+        for grant in try store.grants() where live[grant.rootID] == nil {
+            do {
+                let resolved = try RootAccess.resolve(grant.bookmark)
+                var updated = grant
+                updated.path = resolved.url.path
+                if let refreshed = resolved.refreshed { updated.bookmark = refreshed }
+                if updated.path != grant.path || updated.bookmark != grant.bookmark { try store.save(updated) }
+                unavailable[grant.rootID] = nil
+                try open(grant.rootID, url: resolved.url)
+            } catch {
+                unavailable[grant.rootID] = "\(error)"
+            }
+        }
+    }
+
+    /// At quit: saves where each root's history was left, so the next
+    /// launch replays from there. Quiet roots save the current ID too.
+    public func stop() async {
+        for id in Array(live.keys) {
+            let now = RootWatcher.currentEventID
+            if let watcher = live[id]?.watcher {
+                watcher.stop()
+            }
+            await live[id]?.task?.value
+            close(id, saving: true, eventID: now)
+        }
+    }
+
+    /// Settings › Advanced › Rebuild Index: drops the cache and walks every
+    /// root from scratch. Grants and overrides stay.
+    public func rebuild() async throws {
+        await stop()
+        try store.clearCache()
+        try start()
+    }
+
+    /// New global settings. Changing what's ignored walks every root again.
+    public func update(settings new: IndexSettings) throws {
+        let rewalk = new.globalIgnores != settings.globalIgnores || new.honourGitignore != settings.honourGitignore
+        settings = new
+        guard rewalk else { return }
+        for id in live.keys.sorted() {
+            try fullWalk(id, reparse: false)
+        }
+    }
+
+    private func open(_ id: RootID, url: URL) throws {
+        let access = HeldAccess(url)
+        let context = RootContext.load(id: id, url: url)
+        live[id] = Live(context: context, access: access)
+
+        let state = try store.rootState(id)
+        let device = RootWatcher.deviceUUID(forPath: context.path)
+        let since: UInt64
+        if let saved = state?.eventID, saved > 0, state?.deviceUUID == device, state?.configHash == context.configHash {
+            since = UInt64(saved)
+        } else {
+            // First grant, another volume, or a config that changed while
+            // closed: walk, and replay from before the walk began.
+            since = RootWatcher.currentEventID
+            try fullWalk(id, reparse: state != nil)
+            try saveState(id, eventID: since)
+        }
+        guard watching else { return }
+        let watcher = RootWatcher(path: context.path, since: since, latency: latency)
+        live[id]?.watcher = watcher
+        live[id]?.task = Task { [weak self] in
+            for await batch in watcher.batches {
+                await self?.handle(batch, root: id)
+            }
+        }
+        watcher.start()
+    }
+
+    private func close(_ id: RootID, saving: Bool, eventID: UInt64? = nil) {
+        guard let root = live.removeValue(forKey: id) else { return }
+        root.watcher?.stop()
+        root.task?.cancel()
+        if saving, let eventID { try? saveState(id, eventID: eventID) }
+        root.access.release()
+    }
+
+    // MARK: Scanning
+
+    private func handle(_ batch: RootWatcher.Batch, root id: RootID) {
+        guard let root = live[id] else { return }
+        do {
+            var changedFiles = 0
+            if batch.needsFullScan {
+                try fullWalk(id, reparse: false)
+                changedFiles = 1
+            } else if !batch.paths.isEmpty {
+                let report = try scanner.apply(batch.paths, root: root.context)
+                if let walk = report.needsFullWalk {
+                    try fullWalk(id, reparse: walk.reparse)
+                    changedFiles = 1
+                } else {
+                    try refreshProjects(id, gitChanged: report.gitChanged)
+                    changedFiles = report.changedFiles + report.gitChanged.count
+                }
+            }
+            if batch.lastEventID > 0 { try saveState(id, eventID: batch.lastEventID) }
+            if changedFiles > 0 { changed.yield(id) }
+        } catch {
+            // A failed batch is retried by the next full walk; the index is a cache.
+            try? store.save(RootStateRecord(rootID: id, eventID: nil, deviceUUID: nil, configHash: nil,
+                                            configProblems: root.context.config.problems, scannedAt: nil))
+        }
+    }
+
+    /// The test and tool entry point for a batch of paths, as the watcher
+    /// would deliver them.
+    func apply(paths: Set<String>, root id: RootID) {
+        var batch = RootWatcher.Batch()
+        batch.paths = paths
+        handle(batch, root: id)
+    }
+
+    private func fullWalk(_ id: RootID, reparse: Bool) throws {
+        guard let root = live[id] else { return }
+        let context = RootContext.load(id: id, url: root.context.url)
+        live[id]?.context = context
+        try scanner.walk(context, reparse: reparse)
+        try refreshProjects(id, gitChanged: nil)
+        changed.yield(id)
+    }
+
+    private func saveState(_ id: RootID, eventID: UInt64) throws {
+        guard let context = live[id]?.context else { return }
+        try store.save(RootStateRecord(rootID: id, eventID: Int64(bitPattern: eventID),
+                                       deviceUUID: RootWatcher.deviceUUID(forPath: context.path),
+                                       configHash: context.configHash, configProblems: context.config.problems,
+                                       scannedAt: Date()))
+    }
+
+    /// Re-derives the root's projects from its folders. Git facts are read
+    /// again only for repos whose `.git` changed (nil: all of them).
+    private func refreshProjects(_ id: RootID, gitChanged: Set<String>?) throws {
+        guard let context = live[id]?.context else { return }
+        let promoted = Set(context.config.promote).union(try store.promotions().filter { $0.rootID == id }.map(\.path))
+        let detected = ProjectDetector.detect(folders: try store.folders(in: id), promoted: promoted,
+                                              rootName: context.url.lastPathComponent)
+        let existing = Dictionary(uniqueKeysWithValues: try store.projectRecords().filter { $0.rootID == id }.map { ($0.path, $0) })
+        let records = detected.map { project -> ProjectRecord in
+            var record = ProjectRecord(rootID: id, path: project.path, name: project.name,
+                                       signals: project.signals.map(\.rawValue).sorted())
+            let reuse = existing[project.path].flatMap { old in
+                gitChanged.map { !$0.contains(project.path) } ?? false ? old : nil
+            }
+            if let reuse {
+                (record.lastCommit, record.branch, record.remote) = (reuse.lastCommit, reuse.branch, reuse.remote)
+            } else if project.signals.contains(.git) {
+                let facts = GitReader.facts(project: context.url.appending(path: project.path))
+                (record.lastCommit, record.branch, record.remote) = (facts.lastCommit, facts.branch, facts.remote)
+            }
+            return record
+        }
+        try store.replaceProjects(records, in: id)
+    }
+
+    // MARK: The user's say (app-side)
+
+    /// Treat as Project, or take it back.
+    public func setPromoted(_ folder: RootPath, _ promoted: Bool) throws {
+        try store.setPromoted(folder, promoted)
+        try refreshProjects(folder.root, gitChanged: [folder.path])
+        changed.yield(folder.root)
+    }
+
+    /// Not Now on a "Treat as project?" suggestion (or undo it from Hidden).
+    public func setSuggestionDismissed(_ folder: RootPath, _ dismissed: Bool) throws {
+        try store.dismiss(folder, kind: ProjectSuggestion.dismissalKind, dismissed: dismissed)
+        changed.yield(folder.root)
+    }
+
+    /// Points a tag at a project, or (nil) unlinks it.
+    public func setTagLink(_ tag: String, to project: RootPath?) throws {
+        try store.save(TagLinkRecord(tag: tag.lowercased(), rootID: project?.root, path: project?.path))
+        changed.yield(project?.root ?? "")
+    }
+
+    /// Back to linking by slug.
+    public func clearTagLink(_ tag: String) throws {
+        try store.clearTagLink(tag.lowercased())
+        changed.yield("")
+    }
+
+    public func setTagChoiceDismissed(_ tag: String, _ dismissed: Bool) throws {
+        try store.dismiss(RootPath(root: "", path: tag.lowercased()), kind: TagLink.dismissalKind, dismissed: dismissed)
+        changed.yield("")
+    }
+
+    /// The doc a project's drift is checked on, or nil for its root-level docs.
+    public func setDriftDoc(_ project: RootPath, doc: String?) throws {
+        try store.setDriftDoc(project, doc: doc)
+        changed.yield(project.root)
+    }
+
+    public func setHealthCheckHidden(_ check: ProjectHealth.Check, for project: RootPath, _ hidden: Bool) throws {
+        try store.setHidden(HiddenHealthKey(project: project, check: check.rawValue), hidden)
+        changed.yield(project.root)
+    }
+
+    // MARK: Reading
+
+    public func snapshot(now: Date = Date()) throws -> IndexSnapshot {
+        let grants = try store.grants()
+        let files = try store.allFiles()
+        let folders = try store.allFolders()
+        let projectRecords = try store.projectRecords()
+        let projects = projectRecords.map { record in
+            ProjectInfo(ref: RootPath(root: record.rootID, path: record.path),
+                        project: Project(name: record.name, path: record.path,
+                                         signals: Set(record.signals.compactMap(Project.Signal.init(rawValue:)))),
+                        lastCommit: record.lastCommit, branch: record.branch, remote: record.remote)
+        }
+        let refs = projects.map(\.ref)
+
+        let roots = grants.map { grant -> RootInfo in
+            let context = live[grant.rootID]?.context
+            return RootInfo(id: grant.rootID, url: context?.url ?? URL(filePath: grant.path),
+                            configProblems: context?.config.problems ?? [],
+                            hasConfig: context?.configHash != nil,
+                            evictedFiles: files.count { $0.rootID == grant.rootID && $0.evicted },
+                            unavailable: unavailable[grant.rootID])
+        }
+
+        let items = try store.itemRecords().compactMap { record -> IndexedItem? in
+            guard let item = record.payload.item(path: record.path) else { return nil }
+            return IndexedItem(root: record.rootID, item: item,
+                               project: IndexSnapshot.deepest(refs, containing: RootPath(root: record.rootID, path: record.path)))
+        }
+
+        var plans: [RootPath: Plan] = [:]
+        for file in files {
+            guard let phases = file.plan else { continue }
+            plans[file.rootPath] = Plan(phases: phases.map { Plan.Phase(name: $0.name, line: $0.line, done: $0.done, total: $0.total) })
+        }
+
+        let overrides = try store.tagLinks()
+        var tagLinks: [String: TagLink] = [:]
+        for tag in Set(items.flatMap(\.item.categoryTags)) {
+            tagLinks[tag] = TagLink.resolve(tag: tag, projects: projects, override: overrides[tag])
+        }
+
+        let dismissed = try store.dismissedSuggestions()
+        let dismissedFolders = Set(dismissed.filter { $0.kind == ProjectSuggestion.dismissalKind }
+            .map { RootPath(root: $0.rootID, path: $0.path) })
+        var suggestions: [ProjectSuggestion] = []
+        for grant in grants {
+            suggestions += ProjectDetector.suggestions(
+                root: grant.rootID, folders: folders.filter { $0.rootID == grant.rootID },
+                files: files.filter { $0.rootID == grant.rootID }, projects: refs)
+        }
+        suggestions.removeAll { dismissedFolders.contains($0.folder) }
+
+        let driftDocs = try store.driftDocs()
+        let hidden = try store.hiddenHealth()
+        let folderByRef = Dictionary(uniqueKeysWithValues: folders.map { (RootPath(root: $0.rootID, path: $0.path), $0) })
+        var filesByProject: [RootPath: [FileRecord]] = [:]
+        for file in files {
+            if let project = IndexSnapshot.deepest(refs, containing: file.rootPath) {
+                filesByProject[project, default: []].append(file)
+            }
+        }
+        var health: [RootPath: ProjectHealth] = [:]
+        for project in projects {
+            let hiddenChecks = Set(hidden.filter { $0.project == project.ref }.map(\.check))
+            health[project.ref] = HealthCheck.evaluate(
+                project: project, folder: folderByRef[project.ref], files: filesByProject[project.ref] ?? [],
+                driftDoc: driftDocs[project.ref], hidden: hiddenChecks, settings: settings, now: now)
+        }
+
+        var snapshot = IndexSnapshot(
+            roots: roots, projects: projects,
+            vaults: folders.filter { $0.markers.contains(".obsidian") }.map { RootPath(root: $0.rootID, path: $0.path) },
+            items: items, plans: plans, tagLinks: tagLinks, suggestions: suggestions, health: health)
+        snapshot.dismissedTagChoices = Set(dismissed.filter { $0.kind == TagLink.dismissalKind }.map(\.path))
+        return snapshot
+    }
+}

@@ -1,0 +1,228 @@
+import Foundation
+import GRDB
+import SpaceCommandCore
+
+// MARK: - Cache: rebuilt from the files, safe to delete
+
+/// A root's scan state: where its FSEvents history was left, and the
+/// config it was last read with.
+struct RootStateRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "rootState"
+    var rootID: RootID
+    var eventID: Int64?
+    /// FSEvents IDs are per device, so a replay checks the volume first.
+    var deviceUUID: String?
+    var configHash: Data?
+    var configProblems: [String]
+    var scannedAt: Date?
+}
+
+/// What a folder holds that matters for projects and health: its marker
+/// entries (`.git`, `hugo.toml`, `README.md`, ...) and how many of its
+/// files look like numbered chapters.
+struct FolderRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "folder"
+    var rootID: RootID
+    var path: String
+    var markers: [String]
+    var chapterFiles: Int
+}
+
+struct FileRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "file"
+    var rootID: RootID
+    var path: String
+    var inode: Int64
+    var mtime: Double
+    var size: Int64
+    /// SHA-256 of the bytes last read; nil for a file never read (evicted).
+    var hash: Data?
+    /// A cloud placeholder that isn't downloaded. Its items, if it was read
+    /// before, are kept; writes to it are refused.
+    var evicted: Bool
+    var shape: String?
+    /// The `reviewed:` or `updated:` front-matter key, and its day (YYYY-MM-DD).
+    var reviewedKey: String?
+    var reviewedDay: String?
+    /// Front-matter with a `project:` key, a "Treat as project?" signal.
+    var declaresProject: Bool
+    var plan: [PlanPhaseRecord]?
+
+    var rootPath: RootPath { RootPath(root: rootID, path: path) }
+}
+
+struct PlanPhaseRecord: Codable, Equatable {
+    var name: String
+    var line: Int
+    var done: Int
+    var total: Int
+}
+
+struct ItemRecord: Codable, FetchableRecord, MutablePersistableRecord {
+    static let databaseTableName = "item"
+    var id: Int64?
+    var rootID: RootID
+    var path: String
+    var line: Int
+    var kind: String
+    var status: String
+    var priority: Int?
+    var focus: Bool
+    var snoozed: Bool
+    var payload: StoredItem
+
+    mutating func didInsert(_ inserted: InsertionSuccess) {
+        id = inserted.rowID
+    }
+}
+
+struct ProjectRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "project"
+    var rootID: RootID
+    var path: String
+    var name: String
+    var signals: [String]
+    var lastCommit: Date?
+    var branch: String?
+    var remote: String?
+}
+
+// MARK: - App-side: can't be rebuilt from files, never cleared by a rebuild
+
+struct GrantRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "rootGrant"
+    var rootID: RootID
+    var bookmark: Data
+    /// Where the bookmark last resolved, for display while it can't.
+    var path: String
+    var position: Int
+    var addedAt: Date
+}
+
+struct PromotionRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "promotion"
+    var rootID: RootID
+    var path: String
+}
+
+struct DismissedSuggestionRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "dismissedSuggestion"
+    var rootID: RootID
+    var path: String
+    var kind: String
+}
+
+/// A tag's link, set by the user: to a project, or to none (unlinked).
+struct TagLinkRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "tagLink"
+    var tag: String
+    var rootID: RootID?
+    var path: String?
+}
+
+struct DriftDocRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "driftDoc"
+    var rootID: RootID
+    var projectPath: String
+    var doc: String
+}
+
+struct HiddenHealthRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "hiddenHealth"
+    var rootID: RootID
+    var projectPath: String
+    var check: String
+}
+
+/// UI state keyed by an item's anchor (collapsed, ordering, dismissed).
+struct UIStateRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "uiState"
+    var key: String
+    var anchor: String
+    var value: Data
+}
+
+/// The Writer's journal (Phase 5): original bytes, kept before each write.
+struct JournalRecord: Codable, FetchableRecord, MutablePersistableRecord {
+    static let databaseTableName = "journal"
+    var id: Int64?
+    var rootID: RootID
+    var path: String
+    var original: Data
+    var writtenHash: Data?
+    var state: String
+    var createdAt: Date
+
+    mutating func didInsert(_ inserted: InsertionSuccess) {
+        id = inserted.rowID
+    }
+}
+
+// MARK: - Items, stored whole
+
+/// An `Item` in a form that encodes. Core's model stays free of storage
+/// concerns, so the conversion lives here.
+struct StoredItem: Codable, Equatable {
+    struct StoredTag: Codable, Equatable {
+        var raw: String
+        var lower: Int
+        var upper: Int
+    }
+
+    var line: Int
+    var text: String
+    var kind: String
+    var status: String
+    /// `taggedHeading`, `sectionChild`, `taggedLine`, or `taskFile:<shape>`.
+    var source: String
+    var form: String
+    var tags: [StoredTag]
+    var inheritedTags: [StoredTag]
+    var section: String?
+    var childLines: [Int]
+    var block: [Int]?
+    var anchor: Anchor
+    var patternText: String?
+
+    init(_ item: Item) {
+        line = item.line
+        text = item.text
+        kind = item.kind.rawValue
+        status = item.status.rawValue
+        source = switch item.source {
+        case .taggedHeading: "taggedHeading"
+        case .sectionChild: "sectionChild"
+        case .taggedLine: "taggedLine"
+        case .taskFile(let shape): "taskFile:" + shape.rawValue
+        }
+        form = item.form.rawValue
+        tags = item.tags.map { StoredTag(raw: $0.raw, lower: $0.range.lowerBound, upper: $0.range.upperBound) }
+        inheritedTags = item.inheritedTags.map { StoredTag(raw: $0.raw, lower: $0.range.lowerBound, upper: $0.range.upperBound) }
+        section = item.section
+        childLines = item.childLines
+        block = item.block.map { [$0.lowerBound, $0.upperBound] }
+        anchor = item.anchor
+        patternText = item.patternText
+    }
+
+    func item(path: String) -> Item? {
+        let itemSource: ItemSource
+        switch source {
+        case "taggedHeading": itemSource = .taggedHeading
+        case "sectionChild": itemSource = .sectionChild
+        case "taggedLine": itemSource = .taggedLine
+        default:
+            guard source.hasPrefix("taskFile:"),
+                  let shape = TaskShape(rawValue: String(source.dropFirst("taskFile:".count))) else { return nil }
+            itemSource = .taskFile(shape)
+        }
+        guard let kind = ItemKind(rawValue: kind), let status = ItemStatus(rawValue: status),
+              let form = ItemForm(rawValue: form) else { return nil }
+        func tag(_ stored: StoredTag) -> Tag { Tag(raw: stored.raw, range: stored.lower..<stored.upper) }
+        return Item(path: path, line: line, text: text, kind: kind, status: status,
+                    source: itemSource, form: form, tags: tags.map(tag), inheritedTags: inheritedTags.map(tag),
+                    section: section, childLines: childLines,
+                    block: block.flatMap { $0.count == 2 ? $0[0]..<$0[1] : nil },
+                    anchor: anchor, patternText: patternText)
+    }
+}

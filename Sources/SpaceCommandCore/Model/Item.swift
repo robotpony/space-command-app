@@ -64,6 +64,27 @@ public struct Item: Sendable, Equatable {
     /// For a pattern item, what its `text` group captured.
     public var patternText: String? = nil
 
+    /// Public so the index can store items and read them back.
+    public init(path: String, line: Int, text: String, kind: ItemKind, status: ItemStatus,
+                source: ItemSource, form: ItemForm, tags: [Tag], inheritedTags: [Tag],
+                section: String?, childLines: [Int], block: Range<Int>?, anchor: Anchor,
+                patternText: String? = nil) {
+        self.path = path
+        self.line = line
+        self.text = text
+        self.kind = kind
+        self.status = status
+        self.source = source
+        self.form = form
+        self.tags = tags
+        self.inheritedTags = inheritedTags
+        self.section = section
+        self.childLines = childLines
+        self.block = block
+        self.anchor = anchor
+        self.patternText = patternText
+    }
+
     /// One-based, for display.
     public var lineNumber: Int { line + 1 }
 

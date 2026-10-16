@@ -45,14 +45,14 @@ Prove the platform risks on a signed build before building on them. The app ship
 
 `SpaceCommandIndex`: the disposable cache and everything that reads the disk.
 
-- [ ] GRDB store: cache tables (roots, files, items, projects) apart from app-side state (overrides, dismissed suggestions, UI state, journal)
-- [ ] Root access: bookmarks, start and stop access around use
-- [ ] Watcher: FSEvents per root, replay from the persisted ID, full walk on `MustScanSubDirs` or wrapped IDs
-- [ ] Scanner: prune, stat check, hash, parse, upsert. Global ignores, `.gitignore`, per-root `.spacecommand.toml`, evicted cloud files left alone.
-- [ ] Projects: detection (`.git`, Hugo config), promotion, "Treat as project?" suggestions, tag linking by slug and its overrides
-  - [ ] `sc-snapshot` emits projects, taskFiles and linkedItems from a projects root, for the repo-side diff against warped-command (needs a warped vault whose Projects base folder is `~/projects`)
-- [ ] Health: recency from `.git/logs/HEAD`, doc drift against the threshold, missing setup files
-- [ ] Rebuild Index from scratch matches the incremental result
+- [x] GRDB store: cache tables (roots, files, items, projects) apart from app-side state (overrides, dismissed suggestions, UI state, journal)
+- [x] Root access: bookmarks, start and stop access around use
+- [x] Watcher: FSEvents per root, replay from the persisted ID, full walk on `MustScanSubDirs` or wrapped IDs
+- [x] Scanner: prune, stat check, hash, parse, upsert. Global ignores, `.gitignore`, per-root `.spacecommand.toml`, evicted cloud files left alone.
+- [x] Projects: detection (`.git`, Hugo config), promotion, "Treat as project?" suggestions, tag linking by slug and its overrides
+  - [x] `sc-snapshot` emits projects, taskFiles and linkedItems from a projects root, for the repo-side diff against warped-command (needs a warped vault whose Projects base folder is `~/projects`)
+- [x] Health: recency from `.git/logs/HEAD`, doc drift against the threshold, missing setup files
+- [x] Rebuild Index from scratch matches the incremental result
 
 ## Phase 5 · Writer
 

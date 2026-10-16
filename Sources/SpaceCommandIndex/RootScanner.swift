@@ -1,0 +1,291 @@
+import Foundation
+import SpaceCommandCore
+
+/// A root as the scanner sees it: where it is, and how it's configured.
+struct RootContext: Sendable {
+    var id: RootID
+    /// The real path (symlinks resolved), which is what FSEvents reports.
+    var url: URL
+    var config: RootConfig
+    var configHash: Data?
+
+    var path: String { url.path }
+
+    /// Reads the root's `.spacecommand.toml`, if it has one.
+    static func load(id: RootID, url: URL) -> RootContext {
+        let real = url.realPath
+        let configURL = real.appending(path: ".spacecommand.toml")
+        guard let data = try? Data(contentsOf: configURL), let text = FileText.decode(data) else {
+            return RootContext(id: id, url: real, config: RootConfig(), configHash: nil)
+        }
+        return RootContext(id: id, url: real, config: RootConfig(toml: text), configHash: FileText.sha256(data))
+    }
+
+    func absolute(_ relative: String) -> String {
+        relative.isEmpty ? path : path + "/" + relative
+    }
+
+    /// The root-relative path for an absolute one, or nil if it's outside.
+    func relative(_ absolute: String) -> String? {
+        if absolute == path { return "" }
+        guard absolute.hasPrefix(path + "/") else { return nil }
+        return String(absolute.dropFirst(path.count + 1))
+    }
+}
+
+/// What a scan changed, for the steps after it.
+struct ScanReport: Sendable {
+    /// Files whose items were re-read (or dropped).
+    var changedFiles = 0
+    /// Folders whose `.git` internals changed (commits, branch switches).
+    var gitChanged: Set<String> = []
+    /// The batch can't be applied path by path: walk the whole root.
+    /// `reparse` when the config changed, since every file may read differently.
+    var needsFullWalk: (reparse: Bool, reason: String)?
+}
+
+/// Reads the disk into the store: prune, stat check, hash, parse, upsert.
+/// Scanning never writes to the user's files.
+struct RootScanner {
+    let store: Store
+    let settings: IndexSettings
+
+    /// Text types the scanner reads, beyond any a custom format names.
+    static let textExtensions: Set<String> = ["md", "markdown", "txt"]
+
+    func indexable(_ path: String, _ root: RootContext) -> Bool {
+        let ext = (path as NSString).pathExtension.lowercased()
+        return Self.textExtensions.contains(ext) || root.config.tasks.contains { $0.glob.matches(path) }
+    }
+
+    func baseRules(_ root: RootContext) -> IgnoreRules {
+        IgnoreRules(global: settings.globalIgnores, root: root.config.ignore)
+    }
+
+    // MARK: Full walk
+
+    /// Walks `folder` (the whole root by default) and everything under it,
+    /// then forgets what it didn't see there.
+    @discardableResult
+    func walk(_ root: RootContext, under folder: String = "", reparse: Bool = false) throws -> ScanReport {
+        var report = ScanReport()
+        var rules = folder.isEmpty ? baseRules(root) : rulesAbove(folder, root)
+        let known = try store.files(in: root.id)
+        var seenFiles: Set<String> = []
+        var seenFolders: Set<String> = []
+        var pending = [folder]
+
+        while let current = pending.popLast() {
+            guard let names = try? FileManager.default.contentsOfDirectory(atPath: root.absolute(current)) else { continue }
+            seenFolders.insert(current)
+            if settings.honourGitignore, names.contains(".gitignore"),
+               let text = read(root.absolute(join(current, ".gitignore"))) {
+                rules.addGitignore(text, base: current)
+            }
+            try store.save(folderRecord(current, names: names, root: root))
+
+            for name in names.sorted().reversed() {
+                let child = join(current, name)
+                guard let stat = FileStat(path: root.absolute(child)) else { continue }
+                switch stat.kind {
+                case .directory:
+                    if !rules.ignores(child, isDirectory: true) { pending.append(child) }
+                case .file:
+                    guard !rules.ignores(child, isDirectory: false), indexable(child, root) else { continue }
+                    seenFiles.insert(child)
+                    if try process(child, stat: stat, existing: known[child], root: root, reparse: reparse) {
+                        report.changedFiles += 1
+                    }
+                case .other:
+                    continue
+                }
+            }
+        }
+        let before = try store.files(in: root.id).count
+        try store.forgetUnseen(root.id, under: folder, files: seenFiles, folders: seenFolders)
+        report.changedFiles += before - (try store.files(in: root.id).count)
+        return report
+    }
+
+    // MARK: Event paths
+
+    /// Applies a batch of changed paths (absolute) from the watcher. Each
+    /// one is stat-checked against the index, since event flags are hints.
+    func apply(_ paths: Set<String>, root: RootContext) throws -> ScanReport {
+        var report = ScanReport()
+        var touchedFolders: Set<String> = []
+        var rulesCache: [String: IgnoreRules] = [:]
+        func rules(for folder: String) -> IgnoreRules {
+            if let cached = rulesCache[folder] { return cached }
+            let built = rulesAbove(folder, root, including: true)
+            rulesCache[folder] = built
+            return built
+        }
+
+        for absolute in paths.sorted() {
+            guard let relative = root.relative(absolute), !relative.isEmpty else { continue }
+            let parts = relative.split(separator: "/").map(String.init)
+            if let git = parts.firstIndex(of: ".git") {
+                let project = parts[..<git].joined(separator: "/")
+                report.gitChanged.insert(project)
+                if git == parts.count - 1 { touchedFolders.insert(project) }
+                continue
+            }
+            let parent = parts.dropLast().joined(separator: "/")
+            let name = parts.last ?? relative
+            if relative == ".spacecommand.toml" {
+                report.needsFullWalk = (true, "the root's .spacecommand.toml changed")
+                return report
+            }
+            if name == ".gitignore", settings.honourGitignore {
+                report.needsFullWalk = (false, "\(relative) changed")
+                return report
+            }
+            touchedFolders.insert(parent)
+
+            guard let stat = FileStat(path: absolute) else {
+                if try store.file(root.id, relative) != nil { report.changedFiles += 1 }
+                try store.forget(root.id, under: relative)
+                continue
+            }
+            let ignored = rules(for: parent).ignoresAnywhere(relative, isDirectory: stat.kind == .directory)
+            switch stat.kind {
+            case .directory:
+                if ignored {
+                    try store.forget(root.id, under: relative)
+                } else {
+                    let walked = try walk(root, under: relative)
+                    report.changedFiles += walked.changedFiles
+                }
+            case .file:
+                let existing = try store.file(root.id, relative)
+                if ignored || !indexable(relative, root) {
+                    if existing != nil {
+                        try store.forget(root.id, under: relative)
+                        report.changedFiles += 1
+                    }
+                } else if try process(relative, stat: stat, existing: existing, root: root, reparse: false) {
+                    report.changedFiles += 1
+                }
+            case .other:
+                try store.forget(root.id, under: relative)
+            }
+        }
+
+        for folder in touchedFolders {
+            let absolute = root.absolute(folder)
+            guard let names = try? FileManager.default.contentsOfDirectory(atPath: absolute) else { continue }
+            if !folder.isEmpty, rules(for: folder).ignoresAnywhere(folder, isDirectory: true) { continue }
+            try store.save(folderRecord(folder, names: names, root: root))
+        }
+        return report
+    }
+
+    // MARK: One file
+
+    /// Brings one file's row up to date. Returns true when its items changed.
+    func process(_ path: String, stat: FileStat, existing: FileRecord?, root: RootContext, reparse: Bool) throws -> Bool {
+        if stat.isDataless {
+            // Evicted: never read (that would download it). Items read before
+            // eviction stay, since the text didn't change by being evicted.
+            if let existing, existing.evicted { return false }
+            var record = existing ?? FileRecord(rootID: root.id, path: path, inode: 0, mtime: 0, size: 0, hash: nil,
+                                                evicted: true, shape: nil, reviewedKey: nil, reviewedDay: nil,
+                                                declaresProject: false, plan: nil)
+            record.evicted = true
+            record.inode = Int64(bitPattern: stat.inode)
+            record.mtime = stat.mtime
+            record.size = stat.size
+            try store.save(record, items: existing == nil ? [] : nil)
+            return existing == nil
+        }
+        if let existing, !reparse, !existing.evicted, existing.inode == Int64(bitPattern: stat.inode),
+           existing.mtime == stat.mtime, existing.size == stat.size {
+            return false
+        }
+        guard let data = try? Data(contentsOf: root.url.appending(path: path)) else { return false }
+        let hash = FileText.sha256(data)
+        if var existing, !reparse, !existing.evicted, existing.hash == hash {
+            existing.inode = Int64(bitPattern: stat.inode)
+            existing.mtime = stat.mtime
+            existing.size = stat.size
+            try store.save(existing, items: nil)
+            return false
+        }
+        guard let text = FileText.decode(data) else {
+            if existing != nil { try store.forget(root.id, under: path) }
+            return existing != nil
+        }
+        let parsed = DocumentParser.parse(text, path: path, formats: root.config.tasks)
+        let reviewedKey = ["reviewed", "updated"].first { parsed.frontMatter?.day($0) != nil }
+        let reviewedDay = reviewedKey.flatMap { parsed.frontMatter?.day($0) }.map { day in
+            String(format: "%04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)
+        }
+        let record = FileRecord(
+            rootID: root.id, path: path, inode: Int64(bitPattern: stat.inode), mtime: stat.mtime, size: stat.size,
+            hash: hash, evicted: false, shape: parsed.shape.rawValue,
+            reviewedKey: reviewedKey, reviewedDay: reviewedDay,
+            declaresProject: parsed.frontMatter?["project"] != nil,
+            plan: parsed.plan.map { $0.phases.map { PlanPhaseRecord(name: $0.name, line: $0.line, done: $0.done, total: $0.total) } })
+        try store.save(record, items: parsed.items)
+        return true
+    }
+
+    // MARK: Folders
+
+    /// Entries that matter for projects, health and opening files.
+    static let exactMarkers: Set<String> = [
+        ".git", ".obsidian", ".gitmodules", ".vscode", ".idea", "Package.swift",
+        "content", "archetypes", "themes",
+        "hugo.toml", "hugo.yaml", "hugo.yml", "hugo.json",
+        "config.toml", "config.yaml", "config.yml", "config.json",
+    ]
+
+    static func isMarker(_ name: String) -> Bool {
+        if exactMarkers.contains(name) { return true }
+        if name.hasSuffix(".xcodeproj") || name.hasSuffix(".xcworkspace") { return true }
+        if name.caseInsensitiveCompare("PLAN.md") == .orderedSame { return true }
+        let base = (name.split(separator: ".").first.map(String.init) ?? name).uppercased()
+        return Health.conventionalFiles.contains(base)
+    }
+
+    /// `01 Opening.md`, `Chapter 3.md`, `ch2-draft.txt`.
+    static func isChapterFile(_ name: String) -> Bool {
+        let ext = (name as NSString).pathExtension.lowercased()
+        guard ext == "md" || ext == "txt" else { return false }
+        return name.lowercased().prefixMatch(of: /(?:chapter|ch\.?|part)?\s*\d{1,3}\b/) != nil
+    }
+
+    func folderRecord(_ folder: String, names: [String], root: RootContext) -> FolderRecord {
+        FolderRecord(rootID: root.id, path: folder,
+                     markers: names.filter(Self.isMarker).sorted(),
+                     chapterFiles: names.count(where: Self.isChapterFile))
+    }
+
+    // MARK: Helpers
+
+    /// The rules in force inside `folder`, from the `.gitignore` files above
+    /// it (and its own, with `including`).
+    func rulesAbove(_ folder: String, _ root: RootContext, including: Bool = false) -> IgnoreRules {
+        var rules = baseRules(root)
+        guard settings.honourGitignore else { return rules }
+        let parts = folder.split(separator: "/").map(String.init)
+        let depth = including ? parts.count : parts.count - 1
+        for end in stride(from: 0, through: max(depth, -1), by: 1) where end >= 0 {
+            let base = parts.prefix(end).joined(separator: "/")
+            if let text = read(root.absolute(join(base, ".gitignore"))) {
+                rules.addGitignore(text, base: base)
+            }
+        }
+        return rules
+    }
+
+    func read(_ absolute: String) -> String? {
+        guard let data = FileManager.default.contents(atPath: absolute) else { return nil }
+        return FileText.decode(data)
+    }
+
+    func join(_ folder: String, _ name: String) -> String {
+        folder.isEmpty ? name : folder + "/" + name
+    }
+}

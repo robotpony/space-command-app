@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.2.0 — 2026-10-16
+
+### Added
+
+- `SpaceCommandIndex`, the disposable cache and everything that reads the disk, in GRDB. Cache tables (scan state, folders, files, items, projects) are kept apart from app-side state (grants, promotions, dismissed suggestions, tag-link overrides, drift docs, hidden health checks, UI state keyed by anchor, and the journal's table), so Rebuild Index never loses a grant or an override.
+- Root access: security-scoped bookmarks for granted roots, refreshed when stale and followed when a folder moves; access is held while a root is watched.
+- Watcher: one FSEvents stream per root with file-level events, replay from the saved event ID (checked against the volume), and a full walk when history is lost or the root's config changed while closed.
+- Scanner: prunes the global ignores, `.gitignore` (git's rules, `!` included) and a root's `ignore` entries; checks inode, mtime and size, then the hash, before parsing. Reads `.md`, `.markdown`, `.txt` and whatever a custom format names, in UTF-8 or UTF-16 with a BOM. Evicted cloud files are never read, and keep the items read before eviction.
+- Projects: detected by `.git` or a Hugo config (`config.*` only beside `content/`, `archetypes/` or `themes/`), promoted in the UI or `.spacecommand.toml`, and "Treat as project?" suggestions from a `PLAN.md`, three or more numbered chapters, or a `project:` note. Tags link by slug; a slug matching two projects links to neither and asks.
+- Health: recency from `.git/logs/HEAD` and file changes (stale after 30 quiet days, a setting), doc drift on root-level docs or a chosen one, and missing setup files on git projects.
+- `IgnoreRules` in Core, and `Health.recency`.
+- `sc-snapshot --projects <folder>` scans a projects root with the index and fills `projects`, `taskFiles` and the repo item rows, and `tools/snapshot-diff.py` compares them.
+
 ## 0.1.0 — 2026-10-16
 
 ### Added

@@ -1,0 +1,391 @@
+import Foundation
+import GRDB
+import SpaceCommandCore
+
+/// The index database. Cache tables can be dropped at any time (Rebuild
+/// Index) and cost one rescan; app-side tables hold what can't be rebuilt
+/// from files (grants, overrides, dismissed suggestions, UI state, the
+/// journal), and a rebuild never touches them.
+public final class Store: Sendable {
+    let db: DatabaseQueue
+
+    static let cacheTables = ["rootState", "folder", "file", "item", "project"]
+
+    /// Opens or creates the database at `url` (in the app's container).
+    public convenience init(url: URL) throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try self.init(DatabaseQueue(path: url.path))
+    }
+
+    /// An in-memory database, for tests and tools.
+    public convenience init() throws {
+        try self.init(DatabaseQueue())
+    }
+
+    init(_ db: DatabaseQueue) throws {
+        self.db = db
+        try Self.migrator.migrate(db)
+    }
+
+    static var migrator: DatabaseMigrator {
+        var migrator = DatabaseMigrator()
+        migrator.registerMigration("v1") { db in
+            // Cache
+            try db.create(table: "rootState") { t in
+                t.primaryKey("rootID", .text)
+                t.column("eventID", .integer)
+                t.column("deviceUUID", .text)
+                t.column("configHash", .blob)
+                t.column("configProblems", .text).notNull()
+                t.column("scannedAt", .datetime)
+            }
+            try db.create(table: "folder") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("markers", .text).notNull()
+                t.column("chapterFiles", .integer).notNull()
+                t.primaryKey(["rootID", "path"])
+            }
+            try db.create(table: "file") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("inode", .integer).notNull()
+                t.column("mtime", .double).notNull()
+                t.column("size", .integer).notNull()
+                t.column("hash", .blob)
+                t.column("evicted", .boolean).notNull()
+                t.column("shape", .text)
+                t.column("reviewedKey", .text)
+                t.column("reviewedDay", .text)
+                t.column("declaresProject", .boolean).notNull()
+                t.column("plan", .text)
+                t.primaryKey(["rootID", "path"])
+            }
+            try db.create(table: "item") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("line", .integer).notNull()
+                t.column("kind", .text).notNull()
+                t.column("status", .text).notNull()
+                t.column("priority", .integer)
+                t.column("focus", .boolean).notNull()
+                t.column("snoozed", .boolean).notNull()
+                t.column("payload", .text).notNull()
+            }
+            try db.create(index: "itemByFile", on: "item", columns: ["rootID", "path"])
+            try db.create(table: "project") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("name", .text).notNull()
+                t.column("signals", .text).notNull()
+                t.column("lastCommit", .datetime)
+                t.column("branch", .text)
+                t.column("remote", .text)
+                t.primaryKey(["rootID", "path"])
+            }
+
+            // App-side
+            try db.create(table: "rootGrant") { t in
+                t.primaryKey("rootID", .text)
+                t.column("bookmark", .blob).notNull()
+                t.column("path", .text).notNull()
+                t.column("position", .integer).notNull()
+                t.column("addedAt", .datetime).notNull()
+            }
+            try db.create(table: "promotion") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.primaryKey(["rootID", "path"])
+            }
+            try db.create(table: "dismissedSuggestion") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("kind", .text).notNull()
+                t.primaryKey(["rootID", "path", "kind"])
+            }
+            try db.create(table: "tagLink") { t in
+                t.primaryKey("tag", .text)
+                t.column("rootID", .text)
+                t.column("path", .text)
+            }
+            try db.create(table: "driftDoc") { t in
+                t.column("rootID", .text).notNull()
+                t.column("projectPath", .text).notNull()
+                t.column("doc", .text).notNull()
+                t.primaryKey(["rootID", "projectPath"])
+            }
+            try db.create(table: "hiddenHealth") { t in
+                t.column("rootID", .text).notNull()
+                t.column("projectPath", .text).notNull()
+                t.column("check", .text).notNull()
+                t.primaryKey(["rootID", "projectPath", "check"])
+            }
+            try db.create(table: "uiState") { t in
+                t.column("key", .text).notNull()
+                t.column("anchor", .text).notNull()
+                t.column("value", .blob).notNull()
+                t.primaryKey(["key", "anchor"])
+            }
+            try db.create(table: "journal") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("original", .blob).notNull()
+                t.column("writtenHash", .blob)
+                t.column("state", .text).notNull()
+                t.column("createdAt", .datetime).notNull()
+            }
+        }
+        return migrator
+    }
+
+    /// Empties every cache table. App-side state stays.
+    public func clearCache() throws {
+        try db.write { db in
+            for table in Self.cacheTables {
+                try db.execute(sql: "DELETE FROM \(table)")
+            }
+        }
+    }
+}
+
+// MARK: - Paths
+
+extension Store {
+    /// SQL matching `path` itself and everything under it.
+    static let underPrefix = "(path = ? OR substr(path, 1, length(?) + 1) = ? || '/')"
+
+    static func underArguments(_ path: String) -> StatementArguments {
+        [path, path, path]
+    }
+}
+
+// MARK: - Grants (app-side)
+
+extension Store {
+    func grants() throws -> [GrantRecord] {
+        try db.read { try GrantRecord.order(Column("position")).fetchAll($0) }
+    }
+
+    func save(_ grant: GrantRecord) throws {
+        try db.write { try grant.save($0) }
+    }
+
+    func nextGrantPosition() throws -> Int {
+        try db.read { try Int.fetchOne($0, sql: "SELECT MAX(position) FROM rootGrant") ?? -1 } + 1
+    }
+
+    /// Removes a root: its grant and everything cached for it. App-side
+    /// state keyed by the root is dropped too, since the root is gone.
+    func removeRoot(_ root: RootID) throws {
+        try db.write { db in
+            for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth"] {
+                try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
+            }
+        }
+    }
+}
+
+// MARK: - Cache rows
+
+extension Store {
+    func rootState(_ root: RootID) throws -> RootStateRecord? {
+        try db.read { try RootStateRecord.fetchOne($0, key: root) }
+    }
+
+    func save(_ state: RootStateRecord) throws {
+        try db.write { try state.save($0) }
+    }
+
+    func files(in root: RootID) throws -> [String: FileRecord] {
+        let rows = try db.read { try FileRecord.filter(Column("rootID") == root).fetchAll($0) }
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0.path, $0) })
+    }
+
+    func file(_ root: RootID, _ path: String) throws -> FileRecord? {
+        try db.read { try FileRecord.fetchOne($0, key: ["rootID": root, "path": path]) }
+    }
+
+    func allFiles() throws -> [FileRecord] {
+        try db.read { try FileRecord.fetchAll($0) }
+    }
+
+    func folders(in root: RootID) throws -> [FolderRecord] {
+        try db.read { try FolderRecord.filter(Column("rootID") == root).order(Column("path")).fetchAll($0) }
+    }
+
+    func allFolders() throws -> [FolderRecord] {
+        try db.read { try FolderRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
+    }
+
+    /// Stores a file read from disk, with the items parsed from it.
+    func save(_ file: FileRecord, items: [Item]?) throws {
+        try db.write { db in
+            try file.save(db)
+            guard let items else { return }
+            try db.execute(sql: "DELETE FROM item WHERE rootID = ? AND path = ?", arguments: [file.rootID, file.path])
+            for item in items {
+                var record = ItemRecord(id: nil, rootID: file.rootID, path: file.path, line: item.line,
+                                        kind: item.kind.rawValue, status: item.status.rawValue,
+                                        priority: item.priority?.rawValue, focus: item.isFocus,
+                                        snoozed: item.isSnoozed, payload: StoredItem(item))
+                try record.insert(db)
+            }
+        }
+    }
+
+    func save(_ folder: FolderRecord) throws {
+        try db.write { try folder.save($0) }
+    }
+
+    /// Forgets a file, or a folder and everything under it.
+    func forget(_ root: RootID, under path: String) throws {
+        try db.write { db in
+            for table in ["file", "item", "folder"] {
+                if path.isEmpty {
+                    try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
+                } else {
+                    try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ? AND \(Self.underPrefix)",
+                                   arguments: [root] + Self.underArguments(path))
+                }
+            }
+        }
+    }
+
+    /// Drops files and folders a full walk didn't see, under `path`.
+    func forgetUnseen(_ root: RootID, under path: String, files seenFiles: Set<String>, folders seenFolders: Set<String>) throws {
+        let scope = RootPath(root: root, path: path)
+        let staleFiles = try files(in: root).keys.filter { scope.contains(RootPath(root: root, path: $0)) && !seenFiles.contains($0) }
+        let staleFolders = try folders(in: root).map(\.path).filter { scope.contains(RootPath(root: root, path: $0)) && !seenFolders.contains($0) }
+        try db.write { db in
+            for file in staleFiles {
+                try db.execute(sql: "DELETE FROM file WHERE rootID = ? AND path = ?", arguments: [root, file])
+                try db.execute(sql: "DELETE FROM item WHERE rootID = ? AND path = ?", arguments: [root, file])
+            }
+            for folder in staleFolders {
+                try db.execute(sql: "DELETE FROM folder WHERE rootID = ? AND path = ?", arguments: [root, folder])
+            }
+        }
+    }
+
+    func replaceProjects(_ projects: [ProjectRecord], in root: RootID) throws {
+        try db.write { db in
+            try db.execute(sql: "DELETE FROM project WHERE rootID = ?", arguments: [root])
+            for project in projects { try project.insert(db) }
+        }
+    }
+
+    func projectRecords() throws -> [ProjectRecord] {
+        try db.read { try ProjectRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
+    }
+
+    func itemRecords(in root: RootID? = nil) throws -> [ItemRecord] {
+        try db.read { db in
+            var request = ItemRecord.order(Column("rootID"), Column("path"), Column("line"))
+            if let root { request = request.filter(Column("rootID") == root) }
+            return try request.fetchAll(db)
+        }
+    }
+}
+
+// MARK: - Overrides and dismissals (app-side)
+
+extension Store {
+    func promotions() throws -> [PromotionRecord] {
+        try db.read { try PromotionRecord.fetchAll($0) }
+    }
+
+    func setPromoted(_ folder: RootPath, _ promoted: Bool) throws {
+        try db.write { db in
+            if promoted {
+                try PromotionRecord(rootID: folder.root, path: folder.path).save(db)
+            } else {
+                _ = try PromotionRecord.deleteOne(db, key: ["rootID": folder.root, "path": folder.path])
+            }
+        }
+    }
+
+    func dismissedSuggestions() throws -> [DismissedSuggestionRecord] {
+        try db.read { try DismissedSuggestionRecord.fetchAll($0) }
+    }
+
+    func dismiss(_ folder: RootPath, kind: String, dismissed: Bool) throws {
+        try db.write { db in
+            let record = DismissedSuggestionRecord(rootID: folder.root, path: folder.path, kind: kind)
+            if dismissed { try record.save(db) } else { _ = try record.delete(db) }
+        }
+    }
+
+    func tagLinks() throws -> [String: TagLinkRecord] {
+        let rows = try db.read { try TagLinkRecord.fetchAll($0) }
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0.tag, $0) })
+    }
+
+    func save(_ link: TagLinkRecord) throws {
+        try db.write { try link.save($0) }
+    }
+
+    func clearTagLink(_ tag: String) throws {
+        _ = try db.write { try TagLinkRecord.deleteOne($0, key: tag) }
+    }
+
+    func driftDocs() throws -> [RootPath: String] {
+        let rows = try db.read { try DriftDocRecord.fetchAll($0) }
+        return Dictionary(uniqueKeysWithValues: rows.map { (RootPath(root: $0.rootID, path: $0.projectPath), $0.doc) })
+    }
+
+    func setDriftDoc(_ project: RootPath, doc: String?) throws {
+        try db.write { db in
+            if let doc {
+                try DriftDocRecord(rootID: project.root, projectPath: project.path, doc: doc).save(db)
+            } else {
+                _ = try DriftDocRecord.deleteOne(db, key: ["rootID": project.root, "projectPath": project.path])
+            }
+        }
+    }
+
+    func hiddenHealth() throws -> Set<HiddenHealthKey> {
+        let rows = try db.read { try HiddenHealthRecord.fetchAll($0) }
+        return Set(rows.map { HiddenHealthKey(project: RootPath(root: $0.rootID, path: $0.projectPath), check: $0.check) })
+    }
+
+    func setHidden(_ key: HiddenHealthKey, _ hidden: Bool) throws {
+        try db.write { db in
+            let record = HiddenHealthRecord(rootID: key.project.root, projectPath: key.project.path, check: key.check)
+            if hidden { try record.save(db) } else { _ = try record.delete(db) }
+        }
+    }
+}
+
+struct HiddenHealthKey: Hashable {
+    var project: RootPath
+    var check: String
+}
+
+// MARK: - UI state keyed by anchor (app-side)
+
+extension Store {
+    private static func anchorKey(_ anchor: Anchor) throws -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return String(decoding: try encoder.encode(anchor), as: UTF8.self)
+    }
+
+    /// Stores a value for an item, found again later by its anchor.
+    public func setUIState(_ key: String, for anchor: Anchor, value: Data?) throws {
+        let anchorKey = try Self.anchorKey(anchor)
+        try db.write { db in
+            if let value {
+                try UIStateRecord(key: key, anchor: anchorKey, value: value).save(db)
+            } else {
+                _ = try UIStateRecord.deleteOne(db, key: ["key": key, "anchor": anchorKey])
+            }
+        }
+    }
+
+    public func uiState(_ key: String, for anchor: Anchor) throws -> Data? {
+        let anchorKey = try Self.anchorKey(anchor)
+        return try db.read { try UIStateRecord.fetchOne($0, key: ["key": key, "anchor": anchorKey])?.value }
+    }
+}
