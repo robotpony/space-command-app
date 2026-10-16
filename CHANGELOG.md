@@ -6,7 +6,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Added
 
-- The dockable panel: a floating, non-activating panel in solid charcoal, at the full height of the left or right screen edge. Drag it toward the other edge and it docks there; the edge is remembered. It slides in from its edge, or fades in place under Reduce Motion. Until the panel hotkey lands, Show Panel in the menu bar item's right-click menu opens it.
+- The dockable panel: a floating, non-activating panel in solid charcoal, at the full height of the left or right screen edge. Drag it toward the other edge and it docks there; the edge is remembered. It slides in from its edge, or fades in place under Reduce Motion. Show Panel in the menu bar item's right-click menu opens it, as does the panel hotkey once it's set.
 - The tray popover shell: left-click the menu bar item. Its content arrives with Focus (Phase 9).
 - The palette as colour tokens, dark and light, and the type tokens: SF Pro Rounded for the UI, SF Mono for file names. The menu bar dot uses the Terracotta token.
 

@@ -23,7 +23,7 @@ final class StatusItemController: NSObject {
         self.togglePanel = togglePanel
         super.init()
 
-        // The panel hotkey ships unbound, so the menu is a way to the panel too.
+        // A standard way to the panel, alongside the hotkey (which ships unbound).
         menu.addItem(withTitle: "Show Panel", action: #selector(panel), keyEquivalent: "").target = self
         menu.addItem(.separator())
 
