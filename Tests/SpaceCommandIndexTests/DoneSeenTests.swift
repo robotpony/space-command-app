@@ -1,0 +1,76 @@
+import Foundation
+import Testing
+@testable import SpaceCommandIndex
+import SpaceCommandCore
+
+/// Roll-off counts from when the app first saw an item done.
+@Suite struct DoneSeenTests {
+    func seen(_ store: Store, _ text: String) throws -> DoneSeenRecord? {
+        let items = try store.itemRecords().compactMap { $0.payload.item(path: $0.path) }
+        guard let item = items.first(where: { $0.displayText.contains(text) }) else { return nil }
+        return try store.doneSeen()[Store.anchorKey(item.anchor)]
+    }
+
+    @Test func doneOnFirstReadIsMarkedSo() throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [x] Old #todo\n- [ ] Open #todo\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        #expect(try seen(harness.store, "Old")?.onFirstRead == true)
+        #expect(try seen(harness.store, "Open") == nil)
+    }
+
+    @Test func finishingLaterStartsTheClockThen() throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [ ] Ship #todo\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        let before = Date()
+        try tree.write("a.md", "- [x] Ship #todone\n")
+        try harness.apply("a.md")
+        let record = try #require(try seen(harness.store, "Ship"))
+        #expect(!record.onFirstRead)
+        #expect(record.firstSeen >= before.addingTimeInterval(-1))
+    }
+
+    @Test func reopeningRestartsTheClock() throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [x] Ship #todone\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        try tree.write("a.md", "- [ ] Ship #todo\n")
+        try harness.apply("a.md")
+        #expect(try harness.store.doneSeen().isEmpty)
+        try tree.write("a.md", "- [x] Ship #todone\n")
+        try harness.apply("a.md")
+        #expect(try seen(harness.store, "Ship")?.onFirstRead == false)
+    }
+
+    @Test func deletedFilesDropTheirNotes() throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [x] Ship #todone\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        try tree.remove("a.md")
+        try harness.apply("a.md")
+        #expect(try harness.store.doneSeen().isEmpty)
+    }
+
+    @Test func rebuildKeepsWhenItWasSeen() async throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [ ] Ship #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        try tree.write("a.md", "- [x] Ship #todone\n")
+        await index.apply(paths: [tree.absolute("a.md")], root: root)
+        let first = try #require(try await index.snapshot().items.first)
+        #expect(first.doneSince != nil)
+        #expect(!first.doneBeforeFirstRead)
+
+        try await index.rebuild()
+        let after = try #require(try await index.snapshot().items.first)
+        #expect(after.doneSince == first.doneSince)
+        #expect(!after.doneBeforeFirstRead)
+        await index.stop()
+    }
+}

@@ -136,6 +136,19 @@ struct HiddenHealthRecord: Codable, FetchableRecord, PersistableRecord {
     var check: String
 }
 
+/// When the app first saw an item done, for roll-off. Per Mac, keyed by
+/// anchor, never written to the file.
+struct DoneSeenRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "doneSeen"
+    var anchor: String
+    var rootID: RootID
+    var path: String
+    var firstSeen: Date
+    /// Already done the first time the app read its file, so `firstSeen`
+    /// is when the app arrived, not when the item was finished.
+    var onFirstRead: Bool
+}
+
 /// UI state keyed by an item's anchor (collapsed, ordering, dismissed).
 struct UIStateRecord: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "uiState"

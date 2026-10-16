@@ -290,10 +290,13 @@ public actor IndexService {
                             unavailable: unavailable[grant.rootID])
         }
 
+        let doneSeen = try store.doneSeen()
         let items = try store.itemRecords().compactMap { record -> IndexedItem? in
             guard let item = record.payload.item(path: record.path) else { return nil }
+            let seen = item.isDone ? try doneSeen[Store.anchorKey(item.anchor)] : nil
             return IndexedItem(root: record.rootID, item: item,
-                               project: IndexSnapshot.deepest(refs, containing: RootPath(root: record.rootID, path: record.path)))
+                               project: IndexSnapshot.deepest(refs, containing: RootPath(root: record.rootID, path: record.path)),
+                               doneSince: seen?.firstSeen, doneBeforeFirstRead: seen?.onFirstRead ?? false)
         }
 
         var plans: [RootPath: Plan] = [:]

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.2.2 — 2026-10-16
+
+### Changed
+
+- The index notes when it first sees each item done, for roll-off (`IndexedItem.doneSince`). The note is app-side, keyed by anchor, kept through Rebuild Index, and never written to the file. Reopening an item drops it, so finishing it again restarts the clock. An item already done the first time its file is read is flagged (`doneBeforeFirstRead`), since the app can't know when it was finished.
+
 ## 0.2.1 — 2026-10-16
 
 ### Changed

@@ -142,6 +142,17 @@ public final class Store: Sendable {
                 t.add(column: "symlinkedFolders", .integer).notNull().defaults(to: 0)
             }
         }
+        migrator.registerMigration("v3: done seen") { db in
+            // App-side: survives Rebuild Index.
+            try db.create(table: "doneSeen") { t in
+                t.primaryKey("anchor", .text)
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("firstSeen", .datetime).notNull()
+                t.column("onFirstRead", .boolean).notNull()
+            }
+            try db.create(index: "doneSeenByFile", on: "doneSeen", columns: ["rootID", "path"])
+        }
         return migrator
     }
 
@@ -185,7 +196,7 @@ extension Store {
     /// state keyed by the root is dropped too, since the root is gone.
     func removeRoot(_ root: RootID) throws {
         try db.write { db in
-            for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth"] {
+            for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth", "doneSeen"] {
                 try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
             }
         }
@@ -224,11 +235,26 @@ extension Store {
         try db.read { try FolderRecord.order(Column("rootID"), Column("path")).fetchAll($0) }
     }
 
-    /// Stores a file read from disk, with the items parsed from it.
-    func save(_ file: FileRecord, items: [Item]?) throws {
+    /// Stores a file read from disk, with the items parsed from it, and
+    /// notes when each done item was first seen done. A reopened or vanished
+    /// item loses its note, so finishing it again restarts the clock.
+    func save(_ file: FileRecord, items: [Item]?, now: Date = Date()) throws {
+        let doneKeys = try items.map { items in
+            try Set(items.filter(\.isDone).map { try Self.anchorKey($0.anchor) })
+        }
         try db.write { db in
+            let firstRead = try FileRecord.fetchOne(db, key: ["rootID": file.rootID, "path": file.path]) == nil
             try file.save(db)
-            guard let items else { return }
+            guard let items, let doneKeys else { return }
+            let known = try DoneSeenRecord.filter(Column("rootID") == file.rootID && Column("path") == file.path).fetchAll(db)
+            for record in known where !doneKeys.contains(record.anchor) {
+                try record.delete(db)
+            }
+            let knownKeys = Set(known.map(\.anchor))
+            for key in doneKeys.subtracting(knownKeys) {
+                try DoneSeenRecord(anchor: key, rootID: file.rootID, path: file.path, firstSeen: now,
+                                   onFirstRead: firstRead).insert(db, onConflict: .ignore)
+            }
             try db.execute(sql: "DELETE FROM item WHERE rootID = ? AND path = ?", arguments: [file.rootID, file.path])
             for item in items {
                 var record = ItemRecord(id: nil, rootID: file.rootID, path: file.path, line: item.line,
@@ -247,7 +273,7 @@ extension Store {
     /// Forgets a file, or a folder and everything under it.
     func forget(_ root: RootID, under path: String) throws {
         try db.write { db in
-            for table in ["file", "item", "folder"] {
+            for table in ["file", "item", "folder", "doneSeen"] {
                 if path.isEmpty {
                     try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
                 } else {
@@ -265,8 +291,9 @@ extension Store {
         let staleFolders = try folders(in: root).map(\.path).filter { scope.contains(RootPath(root: root, path: $0)) && !seenFolders.contains($0) }
         try db.write { db in
             for file in staleFiles {
-                try db.execute(sql: "DELETE FROM file WHERE rootID = ? AND path = ?", arguments: [root, file])
-                try db.execute(sql: "DELETE FROM item WHERE rootID = ? AND path = ?", arguments: [root, file])
+                for table in ["file", "item", "doneSeen"] {
+                    try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ? AND path = ?", arguments: [root, file])
+                }
             }
             for folder in staleFolders {
                 try db.execute(sql: "DELETE FROM folder WHERE rootID = ? AND path = ?", arguments: [root, folder])
@@ -371,7 +398,12 @@ struct HiddenHealthKey: Hashable {
 // MARK: - UI state keyed by anchor (app-side)
 
 extension Store {
-    private static func anchorKey(_ anchor: Anchor) throws -> String {
+    func doneSeen() throws -> [String: DoneSeenRecord] {
+        let rows = try db.read { try DoneSeenRecord.fetchAll($0) }
+        return Dictionary(uniqueKeysWithValues: rows.map { ($0.anchor, $0) })
+    }
+
+    static func anchorKey(_ anchor: Anchor) throws -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
         return String(decoding: try encoder.encode(anchor), as: UTF8.self)

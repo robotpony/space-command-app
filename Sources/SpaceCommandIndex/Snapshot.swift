@@ -16,6 +16,11 @@ public struct IndexedItem: Equatable, Sendable {
     public var item: Item
     /// The deepest project whose folder holds the file, if any.
     public var project: RootPath?
+    /// When the app first saw it done, for roll-off; nil while it's open.
+    public var doneSince: Date?
+    /// It was already done the first time the app read its file, so
+    /// `doneSince` is when the app arrived rather than when it was finished.
+    public var doneBeforeFirstRead = false
 
     public var file: RootPath { RootPath(root: root, path: item.path) }
 }
