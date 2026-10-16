@@ -22,13 +22,14 @@ Early architecture decisions for Space Command (␣⌘). Nothing is built yet. T
 - **No `git` binary:** `/usr/bin/git` is an `xcode-select` shim and fails in the sandbox. We don't need git state for v1. Activity comes from reading `.git/HEAD` and the tail of `.git/logs/HEAD` directly. No libgit2.
 - **No Accessibility API:** the clipboard tools can't read a selection or paste into other apps. They work through the clipboard, the Services menu, and an in-app panel.
 - **No `~/.config`:** user-editable config lives in granted roots (see Configuration).
+- **Command-line helper:** the one way out of the sandbox. A sandboxed app can't launch `hugo` (or any tool outside its bundle), but it can run scripts in `~/Library/Application Scripts/<bundle-id>/` through `NSUserUnixTask`. It can't write there on its own, so Settings › General offers Install…, which opens a save panel on that folder; the user's click is the grant. All terminal commands live in this one helper script, plain and readable. v1 uses it only to run `hugo server` for Preview. The task gets a minimal environment, so the script finds `hugo` through the user's login shell `PATH` and says so when it can't.
 
 ## Scanning and change detection
 
 - **FSEvents per root** with file-level events. Persist the last event ID per root. On launch, replay events since that ID, so restarts don't need a full walk.
 - **Full walk** only on first grant, or when FSEvents reports lost history (`MustScanSubDirs`, IDs wrapped, root changed).
 - **Staged checks:** inode, mtime and size are compared against the index first. Hash only when they differ. Parse only when the hash differs.
-- **Pruning:** skip `node_modules`, `.build`, `DerivedData`, `.git` internals and similar. Honour `.gitignore`. Only read text types we understand.
+- **Pruning:** a global ignore list in Settings, defaulting to dot folders (`.*`, which covers `.git` and `.obsidian` internals), `node_modules`, `.build` and `DerivedData`. Each root adds its own in its `.spacecommand.toml`. Honour `.gitignore` (a setting, on by default). Git submodules (from `.gitmodules`) are suggested as ignores, never ignored on their own. Only read text types we understand.
 - **Cloud placeholders:** iCloud and Dropbox files that have been evicted are never downloaded. They show as "not downloaded" and get indexed once they're local. Writes to them are refused.
 - **Own-write echoes:** the hash of every write we make is recorded, so the FSEvents event it causes isn't treated as a user change.
 
@@ -105,7 +106,7 @@ These decisions are directional; mocks are needed to verify utility.
 ## Configuration
 
 - **Global settings** live in the Settings UI.
-- **Per-root `.spacecommand.toml`** is optional. It sits inside a granted root, so it can be read and hand-edited, and it carries root-level ignores, promotions and custom task formats.
+- **Per-root `.spacecommand.toml`** is optional. It sits inside a granted root, so it can be read and hand-edited, and it carries root-level ignores, promotions and custom task formats. Settings › Folders edits a root's ignores in place: only the `ignore` array changes, comments and layout are kept, and the write goes through the journalled writer like any other. Adding the first ignore to a root without the file creates it, and the Settings row says so before it happens.
 - **Per-project overrides** are inferred first, then adjusted in the UI and stored app-side. Nothing new is added to repos.
 - **Custom task-file formats** map a glob to a built-in shape (`checkbox-list`, `header-report`, `tagged-lines`, `plan`). A regex with named groups (`text`, `done`, `priority`) is the escape hatch for files no shape fits:
 

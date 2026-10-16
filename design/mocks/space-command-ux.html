@@ -540,7 +540,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="sc" data-look="light" data-posts></div>
-        <figcaption>Click a post to read its opening section, with Read and Publish (or View on site). Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
+        <figcaption>Click a post to read its opening section, with Read, Preview, and Publish (or View on site). Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-compose></div>
@@ -630,7 +630,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure class="wide">
         <div class="win" data-os="light" data-settings="folders"></div>
-        <figcaption>Folders are the granted roots. A folder with a <code>.spacecommand.toml</code> shows it in Sage; click to open the file. Evicted iCloud files are counted in Amber. Hidden suggestions and unlinked tags can be brought back here.</figcaption>
+        <figcaption>Folders are the granted roots. A folder with a <code>.spacecommand.toml</code> shows it in Sage; click to open the file. Evicted iCloud files are counted in Amber. Click a folder to see what it ignores; those are saved in its <code>.spacecommand.toml</code>. Submodules are suggested, never ignored on their own. Dot folders and build output are ignored everywhere.</figcaption>
       </figure>
       <figure class="wide">
         <div class="win" data-os="dark" data-settings="shortcuts"></div>
@@ -671,13 +671,13 @@ html { scroll-behavior:smooth; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~60</dd></div>
-      <div><dt>Claude Code sessions</dt><dd>6</dd></div>
-      <div><dt>Model turns</dt><dd>~210</dd></div>
-      <div><dt>Versions of this page</dt><dd>38</dd></div>
-      <div><dt>Commits</dt><dd>42</dd></div>
-      <div><dt>Tokens written</dt><dd>~270k</dd></div>
-      <div><dt>Tokens read</dt><dd>~25M</dd></div>
+      <div><dt>Prompts</dt><dd>~65</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>7</dd></div>
+      <div><dt>Model turns</dt><dd>~235</dd></div>
+      <div><dt>Versions of this page</dt><dd>39</dd></div>
+      <div><dt>Commits</dt><dd>43</dd></div>
+      <div><dt>Tokens written</dt><dd>~295k</dd></div>
+      <div><dt>Tokens read</dt><dd>~29M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about four hours on Oct 15th, 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -834,8 +834,8 @@ html { scroll-behavior:smooth; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (<span class="date" data-alt="Oct 12th, 2026">3 days ago</span>)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">posts (<span class="date" data-alt="Oct 3rd, 2026">12 days ago</span>)</span><span class="more"><span class="intro">I still write in Obsidian every day. What I have stopped doing is asking it to be the place where my projects live.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
+      <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (<span class="date" data-alt="Oct 12th, 2026">3 days ago</span>)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Read</button><button>Preview</button><button>Publish</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">Leaving Obsidian, a little</span><span class="meta">posts (<span class="date" data-alt="Oct 3rd, 2026">12 days ago</span>)</span><span class="more"><span class="intro">I still write in Obsidian every day. What I have stopped doing is asking it to be the place where my projects live.</span><span class="do"><button>Read</button><button>Preview</button><button>Publish</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
@@ -850,7 +850,7 @@ html { scroll-behavior:smooth; }
     <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
-      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (<span class="date" data-alt="Oct 10th, 2026">5 days ago</span>)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Read</button><button>Publish</button></span></span></span></div>
+      <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (<span class="date" data-alt="Oct 10th, 2026">5 days ago</span>)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Read</button><button>Preview</button><button>Publish</button></span></span></span></div>
     </div>
     <div class="sec">
       <h4>Recent</h4>
@@ -1030,11 +1030,15 @@ html { scroll-behavior:smooth; }
     general: ['General', '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6L5 5M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/>',
       grp('', [row('Launch at login', tg(true)), row('Menu bar badge', pu('#p0 count')), row('Appearance', pu('System'))])
       + grp('Dates', [row('Format', pu('Sep 4th, 2026')), row('Relative dates', pu('Within 30 days'))])
-      + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])],
+      + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])
+      + grp('Command-line helper', [row('Not installed', btn('Install…'), 'Runs hugo for Preview, outside the sandbox')], 'Installed to Application Scripts, where you can read it.')],
     folders: ['Folders', '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
       grp('Watched folders', [row(mono('~/projects'), '<button class="cfg">.spacecommand.toml</button>', '38 projects', 'fold sel'),
         row(mono('~/notes'), '', 'Obsidian vault', 'fold'),
         row(mono('~/iCloud Drive/Writing'), '', '!12 files not downloaded', 'fold'), pm])
+      + '<div data-ignores></div>'
+      + grp('Always ignored', [row(mono('.*'), '', 'Dot folders'), row(mono('node_modules')), row(mono('.build')), row(mono('DerivedData')), pm])
+      + grp('', [row('Honour .gitignore', tg(true))])
       + grp('Projects', [row('Hidden suggestions', `<span class="dimv">3</span>${btn('Show Again')}`), row('Unlinked tags', `<span class="dimv">1</span>${btn('Review')}`)])
       + grp('Index', [row('Rebuild index', btn('Rebuild'), 'Rescans every folder. Settings and history are kept.')])],
     openin: ['Open In', '<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
@@ -1046,10 +1050,19 @@ html { scroll-behavior:smooth; }
       + grp('Tray', [row('Next shows', pu('4 items'))])],
     posts: ['Posts', '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/>',
       grp('Hugo sites', [row(mono('warpedvisions.org'), tg(true)), row(mono('eat.warpedvisions.org'), tg(true)), row(mono('hugo-theme-paper'), tg(false), 'Theme repo')])
-      + grp('Defaults', [row('Recent posts', pu('3')), row('New posts', pu('Match each section'))], 'A site’s ⓘ can override these.')],
+      + grp('Defaults', [row('Recent posts', pu('3')), row('New posts', pu('Match each section')), row('Preview', mono('hugo server -D'), 'Opens the post at localhost:1313')], 'A site’s ⓘ can override these.')],
     shortcuts: ['Shortcuts', '<rect x="1.8" y="4" width="12.4" height="8" rx="1.5"/><path d="M4.5 6.8h.5M7.5 6.8h1M10.5 6.8h1M5 9.4h6"/>',
       grp('', [row('Show panel', rec('⌃⌥Space')), row('Show tray popover', rec())])
       + grp('Clipboard', [row('Unwrap', rec()), row('Typography', rec())], 'Both change the clipboard in place, and are also in the Services menu.')],
+  };
+  const ignores = {
+    '~/projects': grp('Ignored in ~/projects', [row(mono('vendor')), row(mono('archive')), row('3 submodules', '<button class="sug">Ignore</button>', 'Found in .gitmodules'), pm], 'Saved in ~/projects/.spacecommand.toml.'),
+    '~/notes': grp('Ignored in ~/notes', [row(mono('templates')), pm], 'Adding one creates ~/notes/.spacecommand.toml.'),
+    '~/iCloud Drive/Writing': grp('Ignored in ~/iCloud Drive/Writing', [pm], 'Adding one creates a .spacecommand.toml there.'),
+  };
+  const showIgnores = win => {
+    const slot = win.querySelector('[data-ignores]'), sel = win.querySelector('.row.fold.sel .wmono');
+    if (slot && sel) slot.innerHTML = ignores[sel.textContent];
   };
   for (const win of document.querySelectorAll('[data-settings]')) {
     win.innerHTML = `<div class="win-chrome"><div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title"></span><span></span></div>`
@@ -1058,13 +1071,15 @@ html { scroll-behavior:smooth; }
       win.querySelectorAll('.wtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === k));
       win.querySelector('.win-title').textContent = tabs[k][0];
       win.querySelector('.form').innerHTML = tabs[k][2];
+      showIgnores(win);
     };
     show(win.dataset.settings);
     win.addEventListener('click', e => {
       const t = e.target.closest('[data-tab]'); if (t) return show(t.dataset.tab);
       const s = e.target.closest('.tg'); if (s) return s.setAttribute('aria-checked', s.getAttribute('aria-checked') !== 'true');
-      const f = e.target.closest('.row.fold'); if (f) win.querySelectorAll('.row.fold').forEach(r => r.classList.toggle('sel', r === f));
+      const f = e.target.closest('.row.fold'); if (f) { win.querySelectorAll('.row.fold').forEach(r => r.classList.toggle('sel', r === f)); return showIgnores(win); }
       const g = e.target.closest('.sug');
+      if (g && !g.nextElementSibling) { g.closest('.row').outerHTML = row(mono('submodules (3)'), '', '.gitmodules'); return; }
       if (g) { const r = g.nextElementSibling; r.textContent = g.textContent.replace('Use ', ''); r.classList.add('set'); g.remove(); }
     });
   }

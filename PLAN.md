@@ -16,7 +16,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Value prop at the top of the UX sketch
 - [x] Clipboard tools: discussed; decisions in `ARCHITECTURE.md`
 - [x] Clipboard tab mock: rows for recent copies, before/after preview, suggested transform, capture to `#todo` / `#idea`
-- [ ] Review Settings: walk the six tabs against real use, and trim or regroup.
+- [x] Review Settings: added per-folder and global ignores, Preview, and the command-line helper.
 - [ ] Ideas view
 
 ## Phase 2 · Build
@@ -24,6 +24,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [ ] Scaffold `SpaceCommandCore`: parsers and a fixture corpus informed by warped-command's tests. Add build and test commands to `CLAUDE.md`.
 - [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs.
 - [ ] Test the Clipboard tab on a signed build with `EnablePasteboardPrivacyDeveloperPreview` on: both the allowed path and the ⌘V fallback.
+- [ ] Prototype the command-line helper on a signed, sandboxed build: install through the save panel, run `hugo server -D`, find `hugo` on the login shell `PATH`.
 - [ ] Playtest
 
 ## Phase 3 · Brochure site
