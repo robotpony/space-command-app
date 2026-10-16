@@ -173,8 +173,12 @@ struct Writer {
             } catch is FileIO.SimulatedCrash {
                 throw .failed("Stopped part way through a write (test crash).")
             } catch {
-                rollBack(written)
-                try? store.setJournalState(ids, .abandoned)
+                // What couldn't be put back waits for the user, like a crash.
+                let stuck = Set(rollBack(written).map(\.file))
+                let stuckIDs = entries.filter { stuck.contains($0.file) }.compactMap(\.id)
+                try? store.setJournalState(ids.filter { !stuckIDs.contains($0) }, .abandoned)
+                try? store.setJournalState(stuckIDs, .interrupted)
+                if !stuck.isEmpty { throw .interrupted(stuck.sorted()) }
                 if let conflict = error as? Conflict {
                     conflicted = conflict.file
                     continue
@@ -234,22 +238,31 @@ struct Writer {
     }
 
     /// Puts back what this attempt wrote, file by file, where nothing else
-    /// has written since.
-    private func rollBack(_ steps: [Step]) {
+    /// has written since. Returns the steps it couldn't put back.
+    private func rollBack(_ steps: [Step]) -> [Step] {
+        var stuck: [Step] = []
         for step in steps.reversed() {
-            guard (try? current(step)) == step.after else { continue }
-            switch (step.before, step.after) {
-            case (.some(let before), .some):
-                try? FileIO.overwrite(step.absolute, with: before)
-            case (nil, .some):
-                try? FileIO.remove(step.absolute)
-                FileIO.removeEmptyFolders(step.createdFolders.map { absolute($0, step.file.root) })
-            case (.some(let before), nil):
-                try? FileIO.create(step.absolute, with: before)
-            case (nil, nil):
-                break
+            guard (try? current(step)) == step.after else {
+                stuck.append(step)
+                continue
+            }
+            do {
+                switch (step.before, step.after) {
+                case (.some(let before), .some):
+                    try FileIO.overwrite(step.absolute, with: before)
+                case (nil, .some):
+                    try FileIO.remove(step.absolute)
+                    FileIO.removeEmptyFolders(step.createdFolders.map { absolute($0, step.file.root) })
+                case (.some(let before), nil):
+                    try FileIO.create(step.absolute, with: before)
+                case (nil, nil):
+                    break
+                }
+            } catch {
+                stuck.append(step)
             }
         }
+        return stuck
     }
 
     // MARK: - Undo

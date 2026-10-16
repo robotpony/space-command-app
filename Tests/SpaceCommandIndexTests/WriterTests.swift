@@ -283,6 +283,46 @@ import SpaceCommandCore
         #expect(try fixture.read("a.md") == "- One #todo\n")
     }
 
+    @Test func aFailedChangeRollsBackTheFilesItWrote() async throws {
+        let fixture = try await Fixture(["a.md": "- Old #todo #focus\n", "b.md": "- New #todo\n"])
+        let old = try await fixture.item("Old")
+        let new = try await fixture.item("New")
+        var hooks = Writer.Hooks()
+        hooks.beforeWrite = { path in
+            if path.hasSuffix("b.md") { throw FileIO.Failure(path: path, code: EACCES) }
+        }
+        await fixture.index.setWriterHooks(hooks)
+
+        let refusal = await fixture.refusal(.item(old, in: fixture.root, .unfocus), .item(new, in: fixture.root, .focus))
+        guard case .failed = refusal else {
+            Issue.record("expected failed, got \(String(describing: refusal))")
+            return
+        }
+        #expect(try fixture.read("a.md") == "- Old #todo #focus\n")
+        #expect(try fixture.read("b.md") == "- New #todo\n")
+        #expect(try fixture.journal().map(\.state) == [.abandoned, .abandoned])
+    }
+
+    @Test func aRollbackThatCantHappenIsInterrupted() async throws {
+        let fixture = try await Fixture(["a.md": "- Old #todo #focus\n", "b.md": "- New #todo\n"])
+        let old = try await fixture.item("Old")
+        let new = try await fixture.item("New")
+        let a = fixture.tree.absolute("a.md")
+        var hooks = Writer.Hooks()
+        hooks.beforeWrite = { path in
+            guard path.hasSuffix("b.md") else { return }
+            // An editor saves a.md after our write, then b.md fails.
+            try Data("- Old #todo\n- Typed meanwhile\n".utf8).write(to: URL(filePath: a))
+            throw FileIO.Failure(path: path, code: EACCES)
+        }
+        await fixture.index.setWriterHooks(hooks)
+
+        let refusal = await fixture.refusal(.item(old, in: fixture.root, .unfocus), .item(new, in: fixture.root, .focus))
+        #expect(refusal == .interrupted([fixture.file("a.md")]))
+        #expect(try fixture.read("a.md") == "- Old #todo\n- Typed meanwhile\n")
+        #expect(try await fixture.index.interruptedWrites().map(\.file) == [fixture.file("a.md")])
+    }
+
     @Test func twoChangesToOneFileApplyInOrder() async throws {
         let fixture = try await Fixture(["a.md": "- One #todo\n- Two #todo\n"])
         let one = try await fixture.item("One")

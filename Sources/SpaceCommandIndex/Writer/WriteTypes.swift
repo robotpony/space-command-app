@@ -54,6 +54,10 @@ public enum WriteRefusal: Error, Equatable, Sendable {
     /// ones back would lose that edit.
     case changedSince(RootPath)
     case rootUnavailable(RootID)
+    /// A change to several files failed part way, and these couldn't be
+    /// put back (another app saved them meanwhile). They're listed in
+    /// `interruptedWrites` for Keep File or Restore Original.
+    case interrupted([RootPath])
     case nothingToUndo
     /// Disk or database trouble.
     case failed(String)

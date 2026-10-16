@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.3.1 — 2026-10-16
+
+### Fixed
+
+- A change to several files that fails part way no longer marks a file it couldn't roll back as never written. If another app saved that file in the meantime, the change is refused as `interrupted`, and the file waits in `interruptedWrites` for Keep File or Restore Original, like a crash. Every other refusal still means nothing was changed.
+
 ## 0.3.0 — 2026-10-16
 
 ### Added
