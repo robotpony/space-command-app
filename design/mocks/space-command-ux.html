@@ -345,7 +345,9 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .cap .pick { margin:0; }
 .cap .do { margin:0; }
 .wait p { color:var(--dim); }
-.wait kbd { font-family:var(--mono); font-size:10.5px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; color:var(--text); }
+.wait .do { margin:0; }
+/* An unread copy: what kind it is comes from detection, which doesn't prompt. Clicking reads it, and macOS asks. */
+.clip.waiting .cp { color:var(--sage); }
 
 /* ===== Settings: native window, system greys, Sage as the accent ===== */
 .board figure.wide { flex:1 1 480px; max-width:540px; }
@@ -790,7 +792,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="sc" data-look="light" data-clip="ask"></div>
-        <figcaption>If macOS asks before apps read the clipboard, the tab never reads on its own. It can still tell that something new was copied, and ⌘V brings it in without a prompt. Try it: paste some text on this page. Copies from password managers never appear.</figcaption>
+        <figcaption>macOS asks every time an app reads what you copy, so the tab never reads on its own. The first time, it says so once and offers Always Allow in System Settings. Until then it shows that a copy is waiting and what kind it is, without reading it; click it to read, and macOS asks. Copies from password managers never appear.</figcaption>
       </figure>
       <figure>
         <div class="menu" data-look="light"><span class="hl">Copy <small>↩</small></span><span>Copy Original</span><hr><span>Unwrap <small>✓</small></span><span>Plain Text</span><span>Typography</span><span>Verbatim</span><hr><span>Add as Task… <small>T</small></span><span>Add as Idea… <small>I</small></span><hr><span>Remove <small>⌫</small></span></div>
@@ -905,13 +907,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~140</dd></div>
-      <div><dt>Claude Code sessions</dt><dd>11</dd></div>
-      <div><dt>Model turns</dt><dd>~645</dd></div>
-      <div><dt>Versions of this page</dt><dd>64</dd></div>
-      <div><dt>Commits</dt><dd>87</dd></div>
-      <div><dt>Tokens written</dt><dd>~660k</dd></div>
-      <div><dt>Tokens read</dt><dd>~118M</dd></div>
+      <div><dt>Prompts</dt><dd>~215</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>12</dd></div>
+      <div><dt>Model turns</dt><dd>~715</dd></div>
+      <div><dt>Versions of this page</dt><dd>65</dd></div>
+      <div><dt>Commits</dt><dd>90</dd></div>
+      <div><dt>Tokens written</dt><dd>~700k</dd></div>
+      <div><dt>Tokens read</dt><dd>~140M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about five hours in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -1620,6 +1622,12 @@ Tags in code, like `#todo`, are never items.</pre>
     const list = document.createElement('div'); list.className = 'card clips';
     const mode = el.dataset.clip;
     const data = mode === 'ask' ? clips.slice(1) : clips;
+    if (mode === 'ask') {
+      const w = document.createElement('div');
+      w.className = 'clip x waiting'; w._c = { ...clips[0], state: new Set(clips[0].on) };
+      w.innerHTML = '<span class="cp">New copy, text</span><span class="meta">Click to read it. macOS asks first.</span>';
+      list.append(w);
+    }
     for (const c0 of data) {
       const c = { ...c0, state: new Set(c0.on) };
       const row = clipRow(c);
@@ -1631,12 +1639,28 @@ Tags in code, like `#todo`, are never items.</pre>
     if (mode === 'ask') {
       const w = document.createElement('div');
       w.className = 'suggest wait';
-      w.innerHTML = '<p><kbd>⌘V</kbd> to bring in your new copy</p>';
+      w.innerHTML = '<p><b>macOS asks every time an app reads what you copy.</b> Always Allow stops that for Space Command.</p>'
+        + '<span class="do"><button data-notnow>Not Now</button><button data-allow>Open System Settings</button></span>';
       el.append(w);
     }
     el.append(list);
   }
-  // ⌘V on the page brings real text into the "ask" figure, as the app would.
+  // The access card: shown once. Either choice puts it away; the app would open the Paste pane.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.wait [data-notnow], .wait [data-allow]'); if (!b) return;
+    e.stopImmediatePropagation();
+    const card = b.closest('.wait');
+    if (b.hasAttribute('data-allow')) { b.textContent = 'Opening…'; setTimeout(() => card.remove(), 900); } else card.remove();
+  }, true);
+  // Clicking a waiting copy reads it (macOS asks first, in the app) and opens it.
+  document.addEventListener('click', e => {
+    const w = e.target.closest('.clip.waiting'); if (!w) return;
+    e.stopImmediatePropagation();
+    const row = clipRow(w._c); row.classList.add('open');
+    w.closest('.clips').querySelectorAll('.clip.open').forEach(r => r.classList.remove('open'));
+    w.replaceWith(row);
+  }, true);
+  // ⌘V on the page brings real text into the "ask" figure too: a paste reads, so macOS asks there as well.
   document.addEventListener('paste', e => {
     if (e.target.closest && e.target.closest('input, textarea')) return;
     const t = (e.clipboardData && e.clipboardData.getData('text/plain') || '').replace(/\r\n?/g, '\n');
@@ -1645,6 +1669,7 @@ Tags in code, like `#todo`, are never items.</pre>
     const [hint, tf, on] = detect(t);
     const c = { id: 'pasted', code: /^( {2,}|\t)|[{};]\s*$|^\$ /m.test(t), ago: ['just now', 'now'], hint, tf, on, text: t, state: new Set(on) };
     fig.querySelector('.wait')?.remove();
+    fig.querySelector('.clip.waiting')?.remove();
     const row = clipRow(c); row.classList.add('open');
     fig.querySelectorAll('.clip.open').forEach(r => r.classList.remove('open'));
     fig.querySelector('.clips').prepend(row);
