@@ -4,7 +4,7 @@ Functionality first. Build the major components underneath, then the app one tab
 
 - **Components (phases 2–6):** the engine and the shell, built without designing any tab's features. A phase is done when its tests pass, not when something shows on screen.
 - **Tabs (phases 7–12):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock.
-- **Finishing (phases 13–18):** in launch order.
+- **Finishing (phases 13–19):** in launch order.
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `design/README.md`, and architecture in `ARCHITECTURE.md`.
 
@@ -175,14 +175,27 @@ Waits until the tabs have been playtested.
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Writer under real editors saving at the same time (Obsidian, VS Code, iA Writer)
 
-## Phase 17 · Review
+## Phase 17 · Licensing
+
+The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings. Keep it as standard as possible, so it works the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (see Principles in `ARCHITECTURE.md`). The research items are for the agent and the user alike.
+
+- [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
+- [ ] Research: the key and how it's checked. Hybrid, with offline as the base: a key signed with Ed25519 (name, email, edition, date) that the app checks with the public key it ships with, and needs no network. On top of that, an optional online check, and what it would add (refunded or shared keys, a device count) against the cost to "Nothing leaves this Mac". Any failure or no network falls back to the offline check, never to demo.
+- [ ] Research: the demo's limit. Candidates: one folder, a few projects, or one tab's worth of features. It must leave the app useful, and reaching it must never hide or lock anything already shown.
+- [ ] Decide pricing: one-time, paid upgrades, or a subscription, and what a key covers (major versions, number of Macs)
+- [ ] Design: mock Settings › Licence (paste a key, who it's licensed to, Buy…, Find My Key), and how the demo's limit shows where you reach it, in the app's voice
+- [ ] Licence mechanism: verify the key, store it, unlock at once with no relaunch. Sandbox-compatible, and kept apart from a future App Store build, which wouldn't use keys.
+- [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today.
+- [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
+
+## Phase 18 · Review
 
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
-- [ ] Decide pricing and licensing: free, or paid through a licence store (e.g. Paddle, Lemon Squeezy)
+- [ ] Licensing: the key check and the buy page in the security review
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, privacy manifest, screenshots, download page copy
 
-## Phase 18 · Launch site
+## Phase 19 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Add the download link, and move the appcast to `https://space-command.ca/appcast.xml`. Back up the Sparkle EdDSA key first.

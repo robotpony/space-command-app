@@ -9,10 +9,11 @@ Architecture decisions for Space Command (␣⌘): what we've decided, why, and 
 3. **Supplementary, not primary.** It's a sidebar and a tray icon. It's quiet by default, with no notifications unless the user opts in.
 4. **Cheap at rest.** Near-zero idle CPU. Use macOS change tracking instead of polling or rescanning.
 5. **Convention first, configuration second.** Detect by the patterns people already use (`.git`, `PLAN.md`, Hugo config, front-matter). Configuration exists for exceptions and overrides.
+6. **A kind demo.** Without a licence the app is still useful, limited in scope rather than time. Reaching the limit never hides, locks or loses anything, it says plainly what a licence adds, and it doesn't nag.
 
 ## Platform
 
-- **Distribution:** a direct download from space-command.ca. It's signed with a Developer ID, built with the hardened runtime, notarized, and updated through Sparkle. It isn't sandboxed. Decided after the Phase 2 spikes showed that the sandbox costs more than it gives this app: the command-line helper, quarantine marks on every file it writes, and no pasting into other apps. Pricing and licensing are open.
+- **Distribution:** a direct download from space-command.ca. It's signed with a Developer ID, built with the hardened runtime, notarized, and updated through Sparkle. It isn't sandboxed. Decided after the Phase 2 spikes showed that the sandbox costs more than it gives this app: the command-line helper, quarantine marks on every file it writes, and no pasting into other apps. Licensing (Phase 17) is a key bought from space-command.ca, as an alternative to the App Store, with a demo limited in scope. The key is checked offline, and an optional online check is under research. Pricing is open.
 - **The App Store stays possible.** The app is kept sandbox-compatible (see below), so a store build later is a second configuration, not a redesign.
 - **Minimum OS:** macOS 26. Swift 6 strict concurrency, Observation, current window APIs, an AppKit `NSStatusItem` for the menu bar (see UI surface), Liquid Glass. No back-compat code.
 - **Scale target:** personal. A few roots, around 200 repos, a few thousand Markdown files. Optimise for an instant UI and quiet idle, not for huge monorepos.
