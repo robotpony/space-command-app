@@ -89,7 +89,9 @@ Proposed wording for each `WriteRefusal`, for Phase 7. The rules:
 | `missing` (item) | No longer in TODO.md. Nothing was changed. | Open TODO.md |
 | `missing` (file) | TODO.md is gone. Nothing was changed. | none (the row goes with the next scan) |
 | `ambiguous` | Matches 2 lines in TODO.md. | a button per line (line number, section), then Cancel |
-| `notApplicable` | Core's reason as written, e.g. "Already done." or "Complete the items under this heading one by one." | none |
+| `notApplicable` (stale index) | Core's reason as written: "Already done.", "Already open.", "Already snoozed.", "Already the focus.", "Already #p1.", "Its priority comes from its heading.", "Its heading is snoozed.", "Complete the items under this heading one by one.", or the reopen-by-section one | none |
+| `notApplicable` (anything else) | This item can't be changed that way. (The reason goes to the log.) | none |
+| `notApplicable` "Nothing to change." | no message: the file already says what you asked for, so it's treated as done | none |
 | `evicted` | TODO.md isn't downloaded. Nothing was changed. | Open TODO.md (opening downloads it, which is your call) |
 | `unreadable` | Can't change TODO.md without touching other text in it. Nothing was changed. | Open TODO.md |
 | `exists` | posts/hello.md already exists. Nothing was created. | Open hello.md |
@@ -98,11 +100,12 @@ Proposed wording for each `WriteRefusal`, for Phase 7. The rules:
 | `rootUnavailable` | ~/Dropbox isn't available. Nothing was changed. | Open Settings… (Folders) when access was lost; none when a volume is just unmounted |
 | `nothingToUndo` | no text: ⌘Z plays the system alert sound, as elsewhere on the Mac | none |
 | `failed` | Couldn't save TODO.md. Nothing was changed. The system's reason follows in Dim. | Open TODO.md |
+| `interrupted` | Couldn't finish. NOTES.md changed while this was being written. | none: the file's interrupted card appears (Keep File, Restore Original) |
 
 Points to settle:
 
-- "Nothing was changed" must be true. For `failed` and `changedDuringWrite`, the Writer rolls back anything it wrote, so it holds. If a rollback ever fails, the entry becomes an interrupted write and gets the recovery card instead of this line.
-- Some `notApplicable` reasons from Core are internal: "Its format has no pattern." and "It isn't a block." shouldn't reach a row. Either the app never offers those actions, or Core gets user-facing wording for them.
+- "Nothing was changed" is true for every case but `interrupted` (checked with the Writer, Index 0.3.1). Most refusals happen before any byte is written, and each `changedDuringWrite` attempt is rolled back before the next starts. `interrupted` is the one exception: a change to several files failed part way, and another app saved one of them in the same moment, so it can't be put back. That file gets the interrupted card, as after a crash. It's rare, and a single-file write can't hit it.
+- Internal `notApplicable` reasons ("Its format has no pattern.", "It isn't a block.", and Make a Task on the wrong form) never reach a row: the index knows each item's form, so the app doesn't offer those actions. If one slips through, it gets the generic line above. Only reasons a stale index can cause (finished in an editor, then clicked) get their own wording.
 - An undo refusal needs a place when the changed row isn't in view (⌘Z after you've moved on). Proposed: switch to the view that holds the row and show it there, the same as a click on the item would.
 
 ## Motion
