@@ -111,6 +111,7 @@ The work queue lives in `PLAN.md` at the repo root.
 
 ## Open
 
+- Roll-off: finished items, and tagged sections whose items are all done, should eventually fade out of the views. Undecided: what rolls off (items, sections, or both), when, and where it can still be found. The catch is timing: files carry no completion date (no date stamp, by decision), so "done for N days" has to come from the app noticing the change (app-side, per Mac), the file's modified date, or not be time-based at all (keep the last few per project). Roll-off only hides; it never edits or archives the file.
 - Following symlinks: off in v1. A later opt-in could come from the Folders count ("`~/projects` has 3 symlinked folders. Follow links?"), with explicit approval, probably per link, since a target can sit outside what was granted.
 - Tag clashes: a tag matching two or more project folders links to neither for now. Look for better ways to tell them apart, such as folder context (where the note lives, or which root it's in), offered as a suggestion rather than a silent link.
 - Onboarding inside the panel (a Sage card per step) once the app has been reviewed; the welcome window comes first.
