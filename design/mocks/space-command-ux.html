@@ -23,8 +23,8 @@ body { background:var(--page); color:var(--ink); font-family:var(--ui); line-hei
 h1 { font-size:28px; font-weight:650; letter-spacing:-.01em; margin:0; display:flex; align-items:center; gap:12px; }
 h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-dim); font-weight:600; margin:0 0 16px; }
 p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
-/* The mark: white on Sage. Fixed box sizes, so the glyphs can grow without the box changing. */
-.badge { font-family:var(--mono); font-size:17px; line-height:1; font-weight:700; background:var(--d-sage); color:#fff; display:inline-grid; place-items:center; width:33px; height:28px; box-sizing:border-box; border-radius:7px; letter-spacing:-.04em; flex:none; }
+/* The mark: white on Sage. Fixed box sizes, so the glyphs can grow without the box changing. ␣ sits on the baseline, so the bottom padding lifts the pair to the optical centre. */
+.badge { font-family:var(--mono); font-size:17px; line-height:1; font-weight:700; background:var(--d-sage); color:#fff; display:inline-grid; place-items:center; width:33px; height:28px; box-sizing:border-box; padding-bottom:.18em; border-radius:7px; letter-spacing:-.04em; flex:none; }
 
 /* Palette */
 .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; }
@@ -671,8 +671,8 @@ html { scroll-behavior:smooth; }
       <div><dt>Prompts</dt><dd>~60</dd></div>
       <div><dt>Claude Code sessions</dt><dd>6</dd></div>
       <div><dt>Model turns</dt><dd>~210</dd></div>
-      <div><dt>Versions of this page</dt><dd>36</dd></div>
-      <div><dt>Commits</dt><dd>40</dd></div>
+      <div><dt>Versions of this page</dt><dd>37</dd></div>
+      <div><dt>Commits</dt><dd>41</dd></div>
       <div><dt>Tokens written</dt><dd>~270k</dd></div>
       <div><dt>Tokens read</dt><dd>~25M</dd></div>
     </dl>
