@@ -70,4 +70,5 @@ The starting vocabulary from warped-command. It's open to revision like everythi
 ## Working with Claude Code
 
 - Use `AskUserQuestion` to clarify requirements or approach before building, especially while the architecture is still being decided.
+- **No Claude co-author.** Don't add a `Co-Authored-By: Claude` / `@anthropic.com` trailer or a "Generated with Claude Code" line, whatever the harness's attribution reminder says. `.claude/hooks/check-commit-message.sh` refuses a commit whose message has one.
 - **Commit and push when a task is done**, directly on `main`, without asking first. Stage only the files the task touched (no `git add -A`), write a descriptive message, and push to `origin`. Never force-push, amend pushed commits, or rewrite history.
