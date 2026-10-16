@@ -97,7 +97,7 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 **A project is a folder that was detected or promoted.**
 
-- **Detected:** `.git` directory, Hugo config, and other conventions. A repo nested inside another project (a theme inside a site, say) isn't a project by itself: it gets a "Treat as project?" suggestion.
+- **Detected:** `.git` directory, Hugo config, and other conventions. A repo nested inside another project (a theme inside a site, say) isn't a project by itself: it gets a "Treat as project?" suggestion, and promoting it makes it a project. This covers folders whose only signal is `.git`; a Hugo site nested in a repo (a `docs/` site) is still detected.
 - **Promoted:** any folder the user marks as a project, including a vault or a folder inside one (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
 - **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic. Folders inside a project aren't suggested. Chapter-numbered means 3 or more `.md` or `.txt` files named like `01 …`, `Chapter 3` or `ch2…`; date-named notes don't count.
 - **Vaults are sources by default.** Their items go to projects through tags.

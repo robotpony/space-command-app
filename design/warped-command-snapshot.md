@@ -49,6 +49,7 @@ From Space Command's design (`ARCHITECTURE.md`):
 - `stack` is always `[]` and `noteFile` is always `null`: both are warped-only concepts.
 - Repos are found at any depth. warped stops at depth 3 and skips `archive`, `dist` and `build`.
 - A vault item links to a repo when its tag's slug names exactly one repo. warped compares `#name` ignoring case.
+- A repo nested inside another project (`sites/w42/themes/w42`) is a project in warped, and only a "Treat as project?" suggestion in Space Command.
 
 ## Running the comparison
 
@@ -79,3 +80,5 @@ The rest are differences by design, so they stay:
 ## Findings (2026-10-16, Index 0.2.0)
 
 Space Command's side on `~/projects`: 36 repos (every `.git` on disk, including the nested `sites/w42/themes/w42`), 7 task files, 3 plans and 89 repo rows. The first scan took 2.6 s. The vault side is unchanged: 388 of warped's 391 rows on the same lines. The repo-side diff waits for a warped export with `~/projects` as its base folder.
+
+Index 0.2.1: nested repos are suggested rather than detected, so it's 35 repos (`sites/w42/themes/w42` is suggested). Task files, plans and repo rows are unchanged.
