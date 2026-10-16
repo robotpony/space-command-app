@@ -16,7 +16,8 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
   - UI: SF Pro (today), SF Pro Rounded, and one or two bundled OFL faces (e.g. Inter, IBM Plex Sans)
   - File names and code: SF Mono (today) against one or two bundled OFL monos (e.g. JetBrains Mono, IBM Plex Mono)
   - Still no serif. A bundled face needs its OFL licence in Acknowledgements and must hold up at the panel's small sizes and in the tray.
-  - Pick with the user, then update **Type** in `design/README.md` and the mocks' `--ui` and `--mono`
+  - [x] Picked B, SF Pro Rounded with SF Mono (2026-10-16), and recorded under **Type** in `design/README.md`
+  - [ ] Update the mocks' `--ui` to `ui-rounded, "SF Pro Rounded", -apple-system, sans-serif` (UX sketch and teaser site), and check them in Safari. Waiting for the token reset.
 
 ## Phase 2 · Platform spikes
 
