@@ -812,7 +812,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure class="wide">
         <div class="win" data-os="dark" data-settings="advanced"></div>
-        <figcaption>Advanced holds what you set once: ignores for every folder, hidden suggestions, the command-line helper, and Rebuild Index.</figcaption>
+        <figcaption>Advanced holds what you set once: ignores for every folder, hidden suggestions, and Rebuild Index.</figcaption>
       </figure>
       <figure class="wide">
         <div class="win" data-os="dark" data-settings="shortcuts"></div>
@@ -842,7 +842,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="sc welcome" data-look="light" data-welcome="2"></div>
-        <figcaption>What the first scan found. Hugo sites stay off until you turn them on, and Preview asks for its helper the first time you use it, not here. Suggestions wait for your say. The tour note is offered, never added on its own; click the file to put it somewhere else.</figcaption>
+        <figcaption>What the first scan found. Hugo sites stay off until you turn them on, and Preview looks for hugo the first time you use it, not here. Suggestions wait for your say. The tour note is offered, never added on its own; click the file to put it somewhere else.</figcaption>
       </figure>
       <figure>
         <div class="sc welcome" data-look="dark" data-welcome="3"></div>
@@ -905,13 +905,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~110</dd></div>
+      <div><dt>Prompts</dt><dd>~115</dd></div>
       <div><dt>Claude Code sessions</dt><dd>11</dd></div>
-      <div><dt>Model turns</dt><dd>~520</dd></div>
-      <div><dt>Versions of this page</dt><dd>62</dd></div>
-      <div><dt>Commits</dt><dd>76</dd></div>
-      <div><dt>Tokens written</dt><dd>~550k</dd></div>
-      <div><dt>Tokens read</dt><dd>~92M</dd></div>
+      <div><dt>Model turns</dt><dd>~565</dd></div>
+      <div><dt>Versions of this page</dt><dd>63</dd></div>
+      <div><dt>Commits</dt><dd>81</dd></div>
+      <div><dt>Tokens written</dt><dd>~600k</dd></div>
+      <div><dt>Tokens read</dt><dd>~99M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about five hours in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -1034,7 +1034,7 @@ Tags in code, like `#todo`, are never items.</pre>
     <div class="sec">
       <h4>Tagged #space-command</h4>
       <div class="item"><span class="box"></span><span class="txt">Ligature formatter as a Services menu item <span class="tag idea">#idea</span><span class="ctx">notes/2026-October.md</span></span></div>
-      <div class="item"><span class="box"></span><span class="txt">Ask about App Store review for sandboxed file watchers<span class="ctx">notes/inbox.md</span></span></div>
+      <div class="item"><span class="box"></span><span class="txt">Ask about notarizing builds that ship Sparkle<span class="ctx">notes/inbox.md</span></span></div>
     </div>
   </div>
 
@@ -1454,7 +1454,8 @@ Tags in code, like `#todo`, are never items.</pre>
       grp('', [row('Launch at login', tg(true)), row('Menu bar dot for #p0', tg(true)), row('Appearance', pu('System'))])
       + grp('Dates', [row('Format', pu('Sep 4th, 2026')), row('Relative dates', pu('Within 30 days'))])
       + grp('Health', [row('Docs may be out of date', pu('After 30 days of activity'))])
-      + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])],
+      + grp('Notifications', [row('New #p0 items', tg(false)), row('Docs that may be out of date', tg(false)), row('Project suggestions', tg(false))])
+      + grp('Updates', [row('Check for updates automatically', tg(true)), row('Version 0.1.0 (1)', btn('Check Now'))], 'Signed updates from space-command.ca.')],
     folders: ['Folders', '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
       grp('Watched folders', [row(mono('~/projects'), '<button class="cfg">.spacecommand.toml</button>', '38 projects', 'fold sel'),
         row(mono('~/notes'), '', 'Obsidian vault', 'fold'),
@@ -1469,7 +1470,7 @@ Tags in code, like `#todo`, are never items.</pre>
       + grp('Tray', [row('Next shows', pu('4 items'))])],
     posts: ['Posts', '<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/>',
       grp('Hugo sites', [row(mono('warpedvisions.org'), tg(true)), row(mono('eat.warpedvisions.org'), tg(true)), row(mono('hugo-theme-paper'), tg(false), 'Theme repo')])
-      + grp('Defaults', [row('Recent posts', pu('3')), row('New posts', pu('Match each section')), row('Preview', mono('hugo server -D'), 'Opens the post at localhost:1313')], 'A site’s ⓘ can override these.')],
+      + grp('Defaults', [row('Recent posts', pu('3')), row('New posts', pu('Match each section')), row('Preview', mono('hugo server -D'), 'Runs hugo from your shell’s PATH and opens the post at localhost:1313')], 'A site’s ⓘ can override these.')],
     shortcuts: ['Shortcuts', '<rect x="1.8" y="4" width="12.4" height="8" rx="1.5"/><path d="M4.5 6.8h.5M7.5 6.8h1M10.5 6.8h1M5 9.4h6"/>',
       grp('', [row('Show panel', rec('⌃⌥Space')), row('Show tray popover', rec())])
       + grp('Clipboard', [row('Unwrap', rec()), row('Markdown', rec()), row('Plain', rec()), row('Verbatim', rec()), row('Typography', rec())], 'Each changes the clipboard in place, and is also in the Services menu.')],
@@ -1477,7 +1478,6 @@ Tags in code, like `#todo`, are never items.</pre>
       grp('Ignored in every folder', [row(mono('.*'), '', 'Dot folders'), row(mono('node_modules')), row(mono('.build')), row(mono('DerivedData')), pm])
       + grp('', [row('Honour .gitignore', tg(true))])
       + grp('Hidden', [row('Suggestions', `<span class="dimv">3</span>${btn('Show Again')}`), row('Health checks', `<span class="dimv">2</span>${btn('Show Again')}`), row('Unlinked tags', `<span class="dimv">1</span>${btn('Review')}`)])
-      + grp('Command-line helper', [row('Not installed', btn('Install…'), 'Runs hugo for Preview, outside the sandbox')], 'Installed to Application Scripts, where you can read it.')
       + grp('', [row('Rebuild index', btn('Rebuild'), 'Rescans every folder. Settings and history are kept.')])],
   };
   const ignores = {
@@ -1566,7 +1566,7 @@ Tags in code, like `#todo`, are never items.</pre>
       html:'<a>Security-scoped bookmarks</a> let a sandboxed app keep access to the files you chose, across launches.',
       text:'[Security-scoped bookmarks](https://developer.apple.com/documentation/foundation/nsurl) let a sandboxed app keep access to the files you chose, across launches.' },
     { id:'prose', ago:['20 min ago','11:04'], hint:'Straight quotes and dashes', tf:['Typography'], on:['Typography'], text:"Ship 0.2 first -- it's close... then the clipboard tab -> 0.3" },
-    { id:'task', ago:['31 min ago','10:53'], tf:[], on:[], text:'Check App Store review rules for pasteboard access' },
+    { id:'task', ago:['31 min ago','10:53'], tf:[], on:[], text:'Check the clipboard privacy prompt on macOS 26' },
   ];
   const order = ['Strip prompts', 'Unwrap', 'Markdown', 'Plain', 'Typography', 'Verbatim'];
   // Verbatim keeps every space and character, so it can't combine with transforms that change them.
