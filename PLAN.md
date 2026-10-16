@@ -10,22 +10,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 ## Phase 1 · Design
 
-- [x] Architecture decisions (`ARCHITECTURE.md`)
-- [x] Palette and colour roles
-- [x] Dockable panel and tray popover
-- [x] Project detail
-- [x] Posts, post detail, and new-post composer
-- [x] Item actions: complete, priority, snooze, focus, refused and interrupted writes
-- [x] Settings and About
-- [x] Value prop at the top of the UX sketch
-- [x] Clipboard tools: discussed; decisions in `ARCHITECTURE.md`
-- [x] Clipboard tab mock: rows for recent copies, before/after preview, suggested transform, capture to `#todo` / `#idea`
-- [x] Review Settings: added per-folder and global ignores, Preview, and the command-line helper; moved set-once settings to a new Advanced tab.
-- [x] Scope menu: options per tab, Today defined, one-site Posts view
-- [x] Review the design and replan by component, then tab, then finishing
-- [x] Mock the views that had no design: Ideas, Projects as project review, onboarding, the teaser site
-- [x] "All" names its scope (All tasks, All ideas, All projects); menu bar dot for `#p0` instead of a count
-- [x] Affordance floor: control glyphs at least 12px in Dim, hit areas at least 24×24, one drawn ▾ chevron
+- [x] Design done (squashed; details in git history and `design/README.md`): architecture, palette and colour roles, every view mocked in dark and light (panel, tray, Tasks, Ideas, Posts, Projects review, project detail, Clipboard, item actions, Settings, About, onboarding), the scope menu, the menu bar dot, the affordance floor, and this replan.
 
 ## Phase 2 · Platform spikes
 
@@ -154,8 +139,8 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 13 · Teaser site
 
-- [x] Design the teaser (`design/mocks/teaser-site.html`): palette stripe, role colours, the panel cycling through each tab, favicon
-- [x] `/preview` and `/deploy` (`tools/`), and the first deploy to space-command.ca (Oct 15th, 2026)
+- [x] Teaser designed, deployed to space-command.ca with `/preview` and `/deploy`, and a Space Command series set up on warpedvisions.org (`/blog/space-command/`, not live yet) (squashed)
+- [ ] Point Follow along at https://warpedvisions.org/blog/space-command/ (feed: `index.xml`) once its first post is live, after the warped updates
 - [ ] Add a `favicon.ico` for browsers that request it directly, and keep the host's `.dh-diag` out of `rsync --delete`
 - [ ] Swap the mock panel for real screenshots once the Tasks tab runs
 
