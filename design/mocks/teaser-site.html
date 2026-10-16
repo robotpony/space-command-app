@@ -38,6 +38,20 @@ code { font-family:var(--mono); font-size:.88em; }
 .badge .g { display:inline-flex; align-items:baseline; gap:.08em; }
 .badge .sp { display:inline-block; width:.5em; height:.26em; border:.1em solid currentColor; border-top:0; position:relative; top:-.09em; }
 
+/* The stripe, after warpedvisions.org's header: the palette as a signature, warm blocks mirrored at each end of a long
+   Sage bar. Leaf stays out; it belongs to focus. This is the one place colour is decoration, and only on the site. */
+.stripe { --b:18px; --soft:72%; height:8px; background:linear-gradient(to right,
+  var(--s-moss) 0 var(--b), var(--s-amber) 0 calc(var(--b) * 2), var(--s-clay) 0 calc(var(--b) * 3), var(--s-terracotta) 0 calc(var(--b) * 4),
+  var(--s-sage) 0 calc(100% - var(--b) * 4),
+  var(--s-terracotta) 0 calc(100% - var(--b) * 3), var(--s-clay) 0 calc(100% - var(--b) * 2), var(--s-amber) 0 calc(100% - var(--b)), var(--s-moss) 0); }
+/* Light mode's darkened hues are heavy as a band, so they're softened toward the page, like the blog's pastel stripe. */
+.stripe { --s-moss:color-mix(in srgb, var(--moss) var(--soft), var(--page)); --s-amber:color-mix(in srgb, var(--amber) var(--soft), var(--page));
+  --s-clay:color-mix(in srgb, var(--clay) var(--soft), var(--page)); --s-terracotta:color-mix(in srgb, var(--terracotta) var(--soft), var(--page));
+  --s-sage:color-mix(in srgb, var(--sage) var(--soft), var(--page)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stripe { --soft:100%; } }
+:root[data-theme="dark"] .stripe { --soft:100%; }
+@media (max-width: 520px) { .stripe { --b:12px; height:6px; } }
+
 .site-top { display:flex; align-items:center; gap:10px; padding:22px 0; }
 .site-top .badge { font-size:15px; width:31px; height:27px; border-radius:7px; }
 .site-top b { font-weight:650; font-size:16px; }
@@ -156,6 +170,7 @@ footer span:last-child { margin-left:auto; }
 </style>
 </head>
 <body>
+<div class="stripe" aria-hidden="true"></div>
 <div class="wrap">
   <header class="site-top">
     <span class="badge" role="img" aria-label="␣⌘"><span class="g"><i class="sp"></i>⌘</span></span>

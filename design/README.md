@@ -67,7 +67,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - **Projects tab is project review**, not configuration. At rest it's a momentum board: every project in one card, busiest first (activity in the last four weeks), each with its health dot, current `PLAN.md` phase and progress (or "Active 3 days ago"), and a trail of eight weekly activity bars (commits and file changes). A project with news since you last looked shows its name in full; the rest are dim. Clicking a row opens "Since Oct 8th": what got done, what's new (up to three each, then "N more"), and any health flag, with Open Project and Mark as Read (primary). Mark as Read is app-side, not written to files, and is distinct from Mark Reviewed (doc drift, which writes `reviewed:`). The name opens project detail. Suggestions sit after the list.
 - **Onboarding** is a welcome window in the app's palette, three steps: choose folders (drop or open panel), what was found (per folder; Hugo sites off until turned on; suggestions; the offer of a tour note), and the hotkey (⌃⌥Space suggested, Open at login off). The tour note (`Space Command Tour.md`) holds real tagged lines to try each action on. It's offered, never added on its own, goes in a folder you pick, and is never recreated.
 - **The command-line helper is offered when it's first needed:** the first Preview, not onboarding.
-- **Teaser site** at space-command.ca: one page in the app's palette, following the system theme. The value prop, a panel, six features, and the promise. No cookies, tracking, or mailing list; launch news goes to the blog.
+- **Teaser site** at space-command.ca: one page in the app's palette, following the system theme. The value prop, a panel, six features, and the promise. No cookies, tracking, or mailing list; launch news goes to the blog. A thin stripe across the top, after the warpedvisions.org header: Moss, Amber, Clay and Terracotta blocks mirrored at each end of a long Sage bar, softened in light mode. It's the one place colour is decoration, and only on the site; Leaf stays out of it.
 
 ## Next
 
@@ -78,6 +78,7 @@ The work queue lives in `PLAN.md` at the repo root.
 - Onboarding inside the panel (a Sage card per step) once the app has been reviewed; the welcome window comes first.
 - "Mark as Read" for project review: check the name in playtesting.
 - Per-project clipboard: keep saved clips with a project, for reuse later. This reverses a v1 decision (history is in memory only, cleared on quit, and the tab is "not a clipboard manager"), so it needs its own pass: where clips live (app-side or in the repo), what's sensitive, and how a clip finds its project. Future, not v1. #idea
+- Double-click a row (task, idea, post, clip) to open its file. Matches Finder and most Mac lists, and is faster than expand-then-Open. The catch: a single click already expands the row, so the first click of a double-click would expand it too. Either accept the brief expand or delay single clicks slightly; check how it feels in playtesting. Return already opens, so keyboard users have it now. Future. #idea
 
 - Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Needs checking against real sites.
 
