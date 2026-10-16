@@ -67,12 +67,15 @@ h1, h2, .site-top b, .then { font-family:var(--app); }
 .site-top .badge { font:650 34px var(--app); width:1cap; height:1cap; }
 .soon { margin-left:auto; align-self:stretch; display:inline-flex; align-items:center; min-height:20px; font-size:12.5px; line-height:1; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:0 12px; white-space:nowrap; }
 
-/* Hero: the promise beside the panel */
-.hero { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr); gap:56px; align-items:center; padding:48px 0 72px; }
+/* Hero: the promise beside the panel. The copy spans the panel's height: the headline's capitals start level with the
+   panel's top edge, and Follow along sits on its bottom edge. */
+.hero { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr); gap:56px; align-items:stretch; padding:48px 0 72px; }
+.pitch { display:flex; flex-direction:column; }
+.pitch h1 { text-box:trim-start cap alphabetic; }
 h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.08; letter-spacing:-.02em; font-weight:700; text-wrap:balance; }
-.then { margin:14px 0 0; font-size:clamp(17px, 2vw, 20px); line-height:1.35; color:var(--dim); font-weight:500; text-wrap:balance; }
-.lede { margin:22px 0 0; max-width:46ch; color:var(--dim); }
-.cta { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:28px; }
+.then { margin:14px 0 0; font-size:clamp(17px, 2vw, 20px); line-height:1.35; color:var(--dim); font-weight:500; text-wrap:pretty; }
+.lede { margin:22px 0 0; max-width:60ch; color:var(--dim); }
+.cta { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:auto; padding-top:28px; }
 /* Bright Sage with white text, like the mark. White on this Sage is 3.4:1, under WCAG AA's 4.5:1 for text this size;
    chosen to match the mark. A slightly deeper Sage (#0e809e) would pass if that's ever needed. */
 .btn { display:inline-flex; align-items:center; gap:8px; background:#1398b9; color:#fff; font-weight:600; font-size:15.5px; text-decoration:none; padding:9px 18px; border-radius:9px; }
@@ -201,7 +204,7 @@ footer span:last-child { margin-left:auto; }
 
   <main>
     <section class="hero">
-      <div>
+      <div class="pitch">
         <h1>Your projects already live in plain text.</h1>
         <p class="then">Space Command reads them and shows you the one thing to do next.</p>
         <p class="lede">A Mac sidebar and menu bar glance over the folders you already keep: code repos, notes, and blogs. There's no new app to move into and no database to feed. Your files stay yours, and they stay the source of truth.</p>
