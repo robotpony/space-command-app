@@ -100,7 +100,7 @@ These decisions are directional; mocks are needed to verify utility.
 - **Tray popover** (`MenuBarExtra`) for a quick glance.
 - **Dockable panel:** a floating, non-activating panel that can attach to a screen edge, for working sessions. A hotkey toggles it.
 - **Hotkeys ship unbound.** Onboarding suggests ⌃⌥Space (⌘Space is Spotlight, and ⌥⌘Space is Finder search), with a recorder to change it.
-- **Notifications are off by default.** The tray badge carries signal. Each notification type is opt-in.
+- **Notifications are off by default.** A dot on the menu bar mark carries the signal, shown when any `#p0` exists. The mark is a template image, so it stays monochrome and macOS recolours it; no count or coloured badge. Each notification type is opt-in.
 - **Settings:** the native Settings window. Short and plain.
 
 ## Configuration

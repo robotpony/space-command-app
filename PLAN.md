@@ -113,7 +113,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Moving focus asks first, names the item it replaces, and undoes as one change
 - [ ] Interrupted-write card under the focus card
 - [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row
-- [ ] Menu bar badge counts `#p0` only
+- [ ] Menu bar mark as a template image, with a dot when any `#p0` exists
 
 ## Phase 10 · Posts tab
 
