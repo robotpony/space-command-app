@@ -22,7 +22,7 @@ Prove the platform risks on a signed build before building on them. The app ship
 - [x] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch (`spikes/fsevents`). Found: every sandboxed write adds `com.apple.quarantine`.
 - [ ] Developer ID build: hardened runtime, notarized and stapled, opens cleanly through Gatekeeper after a download. Needs a Developer ID Application certificate.
 - [ ] Sparkle: an EdDSA-signed appcast on space-command.ca, and an update from one build to the next
-- [ ] Running `hugo`: find it on the login shell `PATH`, run `hugo server -D` from the app, stop it on quit
+- [x] Running `hugo`: find it on the login shell `PATH`, run `hugo server -D` from the app, stop it on quit (`spikes/hugo`). Found: pick the port in the app, since hugo's check misses IPv6.
 - [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
 - [ ] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars
 - [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the app (including `xed -l` for Xcode)
