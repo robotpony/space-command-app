@@ -77,6 +77,7 @@ The work queue lives in `PLAN.md` at the repo root.
 
 - Onboarding inside the panel (a Sage card per step) once the app has been reviewed; the welcome window comes first.
 - "Mark as Read" for project review: check the name in playtesting.
+- Per-project clipboard: keep saved clips with a project, for reuse later. This reverses a v1 decision (history is in memory only, cleared on quit, and the tab is "not a clipboard manager"), so it needs its own pass: where clips live (app-side or in the repo), what's sensitive, and how a clip finds its project. Future, not v1. #idea
 
 - Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Needs checking against real sites.
 
