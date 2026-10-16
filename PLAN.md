@@ -33,7 +33,7 @@ Prove the platform risks on a signed build before building on them. The app ship
 
 - [x] Swift package scaffold. Add build, test and single-test commands to `CLAUDE.md`. Start `CHANGELOG.md` at `0.1.0`.
 - [x] Fixture corpus, informed by warped-command's `src/__tests__/` (cases, not conformance)
-- [x] Snapshot diff against warped-command 0.55.0+ on real folders: emit its JSON shape and compare, as a second opinion rather than the truth (`design/warped-command-snapshot.md`). Done on `~/writing/me` and `~/writing/not-a-chef`; the repo side waits for a vault that points at `~/projects`.
+- [x] Snapshot diff against warped-command 0.55.0+ on real folders: emit its JSON shape and compare, as a second opinion rather than the truth (`design/warped-command-snapshot.md`). Done on `~/writing/me` and `~/writing/not-a-chef`; the repo side waits for a vault that points at `~/projects` and for Phase 4's project detection.
 - [x] Model: `Item`, `Project`, `Anchor`, `HealthSignal`
 - [x] Tag extraction with code-block safety (fenced blocks and inline backticks)
 - [x] Parsers: tagged `###` sections, tagged lines (strikethrough counts as done), `PLAN.md` phases, `header-report` (`BUGS.md`), `checkbox-list`, front-matter
@@ -50,6 +50,7 @@ Prove the platform risks on a signed build before building on them. The app ship
 - [ ] Watcher: FSEvents per root, replay from the persisted ID, full walk on `MustScanSubDirs` or wrapped IDs
 - [ ] Scanner: prune, stat check, hash, parse, upsert. Global ignores, `.gitignore`, per-root `.spacecommand.toml`, evicted cloud files left alone.
 - [ ] Projects: detection (`.git`, Hugo config), promotion, "Treat as project?" suggestions, tag linking by slug and its overrides
+  - [ ] `sc-snapshot` emits projects, taskFiles and linkedItems from a projects root, for the repo-side diff against warped-command (needs a warped vault whose Projects base folder is `~/projects`)
 - [ ] Health: recency from `.git/logs/HEAD`, doc drift against the threshold, missing setup files
 - [ ] Rebuild Index from scratch matches the incremental result
 
