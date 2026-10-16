@@ -80,6 +80,7 @@ Every write goes through one place, so it's built and attacked once.
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Settings window with its toolbar tabs and the rows shared by all tabs: General, Folders, Open In, Advanced
 - [ ] About window
+- [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · Tasks tab
 

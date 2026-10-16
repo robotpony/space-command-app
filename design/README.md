@@ -75,7 +75,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 
 ## Motion
 
-Drafted 2026-10-16; the rules and the "proposed" rows are up for review.
+Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too different from SwiftUI's, so they're reviewed in the running app and settled there.
 
 **Rules**
 
