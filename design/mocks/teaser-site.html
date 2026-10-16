@@ -140,26 +140,32 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.08; letter-spac
 .p1 { color:var(--clay); background:color-mix(in srgb, var(--clay) 14%, transparent); }
 
 /* What it does */
-.does { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; padding-bottom:72px; }
+.does { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; padding:48px 0; margin-bottom:72px;
+  --band:color-mix(in srgb, #1398b9 9%, var(--page)); background:var(--band); box-shadow:0 0 0 100vmax var(--band); clip-path:inset(0 -100vmax); }
 .f { background:var(--surface); border:1px solid var(--edge); border-radius:14px; padding:18px 20px; display:grid; gap:8px; align-content:start; }
 .f h2 { margin:0; font-size:16px; font-weight:650; display:flex; align-items:center; gap:9px; }
 .f p { margin:0; color:var(--dim); font-size:14px; }
 .f .ic { width:26px; height:26px; border-radius:7px; display:grid; place-items:center; background:var(--overlay); color:var(--text); flex:none; }
+.f .ic { --c:var(--dim); background:color-mix(in srgb, var(--c) 15%, transparent); color:var(--c); }
+.ic.sage { --c:var(--sage); } .ic.moss { --c:var(--moss); } .ic.leaf { --c:var(--leaf); } .ic.oak { --c:var(--oak); } .ic.amber { --c:var(--amber); }
 .f .ic svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 .f .eg { font-family:var(--mono); font-size:12px; color:var(--faint); }
 .f .eg b { color:var(--sage); font-weight:600; }
 
 /* The promise */
-.promise { border-top:1px solid var(--rule); padding:56px 0 64px; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr); gap:40px; align-items:start; }
+.promise { padding:8px 0 64px; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.4fr); gap:40px; align-items:start; }
 .promise h2 { margin:0; font-size:clamp(24px, 3vw, 30px); line-height:1.2; letter-spacing:-.01em; text-wrap:balance; }
 .promise > div > p { margin:12px 0 0; color:var(--dim); max-width:38ch; }
 .promise ul { list-style:none; margin:0; padding:0; display:grid; gap:18px; }
 .promise li { display:grid; grid-template-columns:22px 1fr; gap:12px; }
+.promise li:nth-child(2)::before { background:var(--moss); }
+.promise li:nth-child(3)::before { background:var(--sage); }
 .promise li::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--oak); margin:8px 0 0 7px; }
 .promise li b { display:block; font-weight:600; }
 .promise li span { color:var(--dim); font-size:14.5px; }
 
-footer { border-top:1px solid var(--rule); padding:22px 0 36px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--faint); }
+.stripe.thin { --b:12px; height:4px; border-radius:2px; }
+footer { padding:22px 0 36px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--faint); }
 footer span:last-child { margin-left:auto; }
 
 @media (max-width: 860px) {
@@ -283,27 +289,27 @@ $ swift test</span><span class="meta">4 min ago · <span class="hint">Shell prom
 
     <section class="does" aria-label="What it does">
       <div class="f">
-        <h2><span class="ic"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></span>Connect your projects</h2>
+        <h2><span class="ic sage"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></span>Connect your projects</h2>
         <p>Point it at <code>~/projects</code> and your notes. It finds repos, vaults, and Hugo sites, and suggests the rest. A tag in a daily note links to the repo with the same name.</p>
       </div>
       <div class="f">
-        <h2><span class="ic"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></span>Plans and TODOs together</h2>
+        <h2><span class="ic moss"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></span>Plans and TODOs together</h2>
         <p><code>PLAN.md</code> phases, <code>TODO.md</code>, <code>BUGS.md</code>, and tagged lines from your notes, gathered per project. Tick things off in the sidebar and the file changes too.</p>
       </div>
       <div class="f">
-        <h2><span class="ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg></span>One thing first</h2>
+        <h2><span class="ic leaf"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg></span>One thing first</h2>
         <p>Mark one line <code>#focus</code> and it leads every view. Priorities sort the rest, and snooze hides what can wait.</p>
       </div>
       <div class="f">
-        <h2><span class="ic"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></span>Ideas, kept apart</h2>
+        <h2><span class="ic sage"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></span>Ideas, kept apart</h2>
         <p>Tag a thought <code>#idea</code> wherever you are. When it's ready, make it a task in place. When it isn't, let it go.</p>
       </div>
       <div class="f">
-        <h2><span class="ic"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></span>Keep the blog moving</h2>
+        <h2><span class="ic oak"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></span>Keep the blog moving</h2>
         <p>Drafts and recent posts for every Hugo site, new posts from your archetypes, a local preview, and Publish without a terminal.</p>
       </div>
       <div class="f">
-        <h2><span class="ic"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></span>Fix what you just copied</h2>
+        <h2><span class="ic amber"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></span>Fix what you just copied</h2>
         <p>Unwrap text copied from a terminal, tidy Markdown, keep line art aligned, or turn a copy into a task.</p>
       </div>
     </section>
@@ -321,6 +327,7 @@ $ swift test</span><span class="meta">4 min ago · <span class="hint">Shell prom
     </section>
   </main>
 
+  <div class="stripe thin" aria-hidden="true"></div>
   <footer>
     <span>© 2026 Bruce Alderson</span>
     <span>space-command.ca</span>
