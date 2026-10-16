@@ -600,15 +600,19 @@ html { scroll-behavior:smooth; }
         <figcaption>Rich text comes in as Markdown, with links kept. Markdown and Plain are either-or; the clean-up transforms combine with either.</figcaption>
       </figure>
       <figure>
-        <div class="sc" data-look="light" data-clip="capture"></div>
+        <div class="sc" data-look="light" data-clip="art"></div>
+        <figcaption>Verbatim is for line art, terminal output, and code examples: every space and character is kept. Copy writes a fenced code block for Markdown and a monospaced block for rich text, so it lines up in Mail and Notes too. It can't combine with Unwrap or Typography, which would break the alignment. Try Typography to see why.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-clip="capture"></div>
         <figcaption>Add as Item turns a copy into a <code>#todo</code> or <code>#idea</code>. It goes to the file you used last, through the journalled writer, as a tagged line or a checkbox, whichever that file already uses. Click the file to pick another.</figcaption>
       </figure>
       <figure>
-        <div class="sc" data-look="dark" data-clip="ask"></div>
+        <div class="sc" data-look="light" data-clip="ask"></div>
         <figcaption>If macOS asks before apps read the clipboard, the tab never reads on its own. It can still tell that something new was copied, and ⌘V brings it in without a prompt. Try it: paste some text on this page. Copies from password managers never appear.</figcaption>
       </figure>
       <figure>
-        <div class="menu" data-look="light"><span class="hl">Copy <small>↩</small></span><span>Copy Original</span><hr><span>Unwrap <small>✓</small></span><span>Plain Text</span><span>Typography</span><hr><span>Add as Task… <small>T</small></span><span>Add as Idea… <small>I</small></span><hr><span>Remove <small>⌫</small></span></div>
+        <div class="menu" data-look="light"><span class="hl">Copy <small>↩</small></span><span>Copy Original</span><hr><span>Unwrap <small>✓</small></span><span>Plain Text</span><span>Typography</span><span>Verbatim</span><hr><span>Add as Task… <small>T</small></span><span>Add as Idea… <small>I</small></span><hr><span>Remove <small>⌫</small></span></div>
         <figcaption>Right-click shows the same choices and teaches the keys. Transforms that apply to this copy are listed, with a check on the ones that are on.</figcaption>
       </figure>
     </div>
@@ -664,11 +668,11 @@ html { scroll-behavior:smooth; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~59</dd></div>
+      <div><dt>Prompts</dt><dd>~60</dd></div>
       <div><dt>Claude Code sessions</dt><dd>6</dd></div>
-      <div><dt>Model turns</dt><dd>~205</dd></div>
-      <div><dt>Versions of this page</dt><dd>35</dd></div>
-      <div><dt>Commits</dt><dd>39</dd></div>
+      <div><dt>Model turns</dt><dd>~210</dd></div>
+      <div><dt>Versions of this page</dt><dd>36</dd></div>
+      <div><dt>Commits</dt><dd>40</dd></div>
       <div><dt>Tokens written</dt><dd>~270k</dd></div>
       <div><dt>Tokens read</dt><dd>~25M</dd></div>
     </dl>
@@ -1091,19 +1095,24 @@ html { scroll-behavior:smooth; }
     Unwrap: unwrap,
     Markdown: v => v,
     Plain: v => v.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[(.+?)\]\(.+?\)/g, '$1').replace(/^#+ /gm, ''),
+    Verbatim: v => '```\n' + v.replace(/\s+$/, '') + '\n```',
     Typography: v => v.replace(/--/g, '—').replace(/->/g, '→').replace(/\.\.\./g, '…').replace(/(\w)'(\w)/g, '$1’$2').replace(/"([^"]*)"/g, '“$1”'),
   };
   const clips = [
     { id:'wrap', code:true, ago:['just now','11:24'], hint:'Hard-wrapped Markdown', tf:['Unwrap','Plain','Typography'], on:['Unwrap'],
       text:'  The scanner keeps the **last FSEvents ID** per root, so a\n  restart replays only what changed. A full walk runs on\n  first grant -- or when FSEvents reports lost history.' },
-    { id:'shell', code:true, ago:['4 min ago','11:20'], hint:'Shell prompts', tf:['Strip prompts'], on:['Strip prompts'], text:'$ swift build\n$ swift test --filter ParserTests' },
+    { id:'art', code:true, ago:['2 min ago','11:22'], hint:'Line art', tf:['Verbatim','Unwrap','Typography'], on:['Verbatim'],
+      text:'scan --> cache --> render\n  ^                   |\n  +---- rescan <------+' },
+    { id:'shell', code:true, ago:['4 min ago','11:20'], hint:'Shell prompts', tf:['Strip prompts','Verbatim'], on:['Strip prompts'], text:'$ swift build\n$ swift test --filter ParserTests' },
     { id:'rich', rich:true, ago:['12 min ago','11:12'], hint:'Rich text with a link', tf:['Markdown','Plain','Typography'], on:['Markdown'],
       html:'<a>Security-scoped bookmarks</a> let a sandboxed app keep access to the files you chose, across launches.',
       text:'[Security-scoped bookmarks](https://developer.apple.com/documentation/foundation/nsurl) let a sandboxed app keep access to the files you chose, across launches.' },
     { id:'prose', ago:['20 min ago','11:04'], hint:'Straight quotes and dashes', tf:['Typography'], on:['Typography'], text:"Ship 0.2 first -- it's close... then the clipboard tab -> 0.3" },
     { id:'task', ago:['31 min ago','10:53'], tf:[], on:[], text:'Check App Store review rules for pasteboard access' },
   ];
-  const order = ['Strip prompts', 'Unwrap', 'Markdown', 'Plain', 'Typography'];
+  const order = ['Strip prompts', 'Unwrap', 'Markdown', 'Plain', 'Typography', 'Verbatim'];
+  // Verbatim keeps every space and character, so it can't combine with transforms that change them.
+  const clash = { Verbatim: ['Unwrap', 'Plain', 'Typography'], Unwrap: ['Verbatim'], Plain: ['Verbatim'], Typography: ['Verbatim'] };
   const orig = c => c.rich ? c.html : esc(c.text);
   const result = c => {
     if (c.rich && !c.state.has('Markdown') && !c.state.has('Plain')) return null;
@@ -1111,7 +1120,8 @@ html { scroll-behavior:smooth; }
     for (const k of order) if (c.state.has(k)) v = fx[k](v);
     return v;
   };
-  const detect = t => /^\$ /m.test(t) ? ['Shell prompts', ['Strip prompts'], ['Strip prompts']]
+  const detect = t => /^\$ /m.test(t) ? ['Shell prompts', ['Strip prompts', 'Verbatim'], ['Strip prompts']]
+    : /-{2,}[>+|]|[<+|]-{2,}|^\s*[|+^]\s|\S {3,}\S/m.test(t) && t.includes('\n') ? ['Line art or aligned text', ['Verbatim', 'Unwrap', 'Typography'], ['Verbatim']]
     : /\n[ \t]*\S/.test(t.trim()) ? ['Looks hard-wrapped', ['Unwrap', 'Plain', 'Typography'], ['Unwrap']]
     : /--|->|\.\.\.|"|'/.test(t) ? ['Straight quotes and dashes', ['Typography'], ['Typography']] : [null, [], []];
   const files = ['notes/inbox.md', 'notes/2026-October.md', 'warped-space-command/TODO.md'];
@@ -1127,7 +1137,7 @@ html { scroll-behavior:smooth; }
     const pv = row.querySelector('.pv'); if (!pv) return;
     const r = result(c), o = c.showOrig || r === null;
     pv.classList.toggle('orig', !!c.showOrig);
-    pv.classList.toggle('code', !!c.code || (r !== null && !c.showOrig && c.state.has('Markdown')));
+    pv.classList.toggle('code', !!c.code || (r !== null && !c.showOrig && (c.state.has('Markdown') || c.state.has('Verbatim'))));
     pv.innerHTML = o ? orig(c) : esc(r);
   };
   const fillCap = (row, c) => {
@@ -1190,6 +1200,7 @@ html { scroll-behavior:smooth; }
     if (hit.matches('.tf button')) {
       const k = hit.textContent, on = !c.state.has(k);
       on ? c.state.add(k) : c.state.delete(k);
+      if (on) (clash[k] || []).forEach(o => c.state.delete(o));
       if (on && k === 'Markdown') c.state.delete('Plain');
       if (on && k === 'Plain' && c.rich) c.state.delete('Markdown');
       c.showOrig = false;
