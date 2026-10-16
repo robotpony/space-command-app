@@ -42,8 +42,8 @@ The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCom
 ## Storage
 
 - **The index is a disposable cache.** It's SQLite via GRDB, in the app container. Deleting it costs one rescan and loses nothing.
-- **Rows:** roots (bookmark, FSEvents ID), files (path, inode, mtime, size, hash, local/evicted), items (parsed, with anchor), projects (detected or promoted).
-- **App-side state** lives in the same database, kept apart from the cache tables, because it can't be rebuilt from files. That covers UI state, overrides, dismissed suggestions, and the write journal.
+- **Rows:** roots (FSEvents ID, scan state), files (path, inode, mtime, size, hash, local/evicted), items (parsed, with anchor), projects (detected or promoted).
+- **App-side state** lives in the same database, kept apart from the cache tables, because it can't be rebuilt from files. That covers granted roots and their bookmarks (so Rebuild Index never loses a grant), UI state, overrides, dismissed suggestions, and the write journal.
 
 ## State: hybrid
 
@@ -96,19 +96,19 @@ The journal covers both undo (any action can be reversed from the app) and crash
 - **Promoted:** any folder the user marks as a project, including a vault or a folder inside one (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
 - **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic.
 - **Vaults are sources by default.** Their items go to projects through tags.
-- **Tag linking:** a tag whose slug exactly matches a project folder name links to that project automatically. The link shows as a chip on the project, and the user can unlink or redirect it (stored app-side). Tags that match no project become lightweight tag-only groups.
+- **Tag linking:** a tag whose slug exactly matches a project folder name links to that project automatically. The link shows as a chip on the project, and the user can unlink or redirect it (stored app-side). Tags that match no project become lightweight tag-only groups. A slug that matches two or more project folders links to neither: it stays a tag-only group, with a Sage suggestion to pick the project.
 
 ## Project health (v1)
 
-- **Recency:** last commit (`.git/logs/HEAD`) or last file change. Flags stale projects.
-- **Doc drift:** a `reviewed:` or `updated:` front-matter date in the project's chosen doc, compared with activity. Flagged when activity is N days newer (Settings › General, default 30). The fix is to bump the date, and the app offers to do it.
-- **Setup conventions:** missing README, LICENSE, CHANGELOG, CLAUDE.md, etc. Shown as suggestions, not errors.
+- **Recency:** last commit (`.git/logs/HEAD`) or last file change. A project is stale (Amber) after N days with neither (Settings › General, default 30).
+- **Doc drift:** a `reviewed:` or `updated:` front-matter date, compared with activity. By default it checks the Markdown files at the project's top level that carry either key; deeper files, such as blog posts, are left out. A doc the user chooses (app-side) replaces the default. Flagged when activity is N days newer (Settings › General, default 30). The fix is to bump the date, and the app offers to do it.
+- **Setup conventions:** missing README, LICENSE, CHANGELOG, CLAUDE.md, etc. Shown as suggestions, not errors, and checked only on git projects, so a promoted folder (a book, say) isn't nagged for a LICENSE.
 
 Git working state (dirty, unpushed, branch) is out of scope for v1.
 
 ## Blog posts (Hugo)
 
-- **Detection:** any project with a Hugo config (`hugo.*` before `config.*`) is tagged Hugo. Posts appear only after the user turns them on for that site, so theme and demo repos stay quiet. Any number of sites can be enabled (warped-command assumed one).
+- **Detection:** a project with `hugo.*` at its top level is tagged Hugo. A `config.*` counts only when `content/`, `archetypes/` or `themes/` sits beside it, since plenty of non-Hugo projects have a config file. Posts appear only after the user turns them on for that site, so theme and demo repos stay quiet. Any number of sites can be enabled (warped-command assumed one).
 - **Listing:** posts under the site's `contentDir` (default `content`), with title, date and draft status. `_index.md` section pages are excluded; leaf-bundle `index.md` files are included.
 - **New posts:** the first feature that creates files. The template is `archetypes/<section>.md`, then `archetypes/default.md`, then a minimal built-in one (`title`/`date`/`draft: true`). Only the common tokens are substituted (`.Name`, `.Date`, `.TranslationBaseName`, the `replace .Name "-" " " | title` idiom); everything else is left as-is. Posts can be a single file (`<section>/<slug>.md`) or a leaf bundle (`<section>/<slug>/index.md`). The default follows each section's existing habit, since sites can be mixed (e.g. `posts/` as bundles, `notes/` as single files). A site can set its own default, and any post can be flipped before it's created. The path and rendered front-matter are shown before anything is created. The app never overwrites an existing file. Creation is journalled, and undo removes the file only if it's unchanged since creation.
 - **Draft toggle:** Publish/Unpublish flips `draft:` in front-matter through the Writer, like any other mutation. The app doesn't run `hugo` or deploy.
