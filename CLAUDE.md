@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Greenfield. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions), `design/` (the design log and UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), and this file. There is no Xcode project, Swift package, build, or test setup yet. When the project is scaffolded, add the build/run/test commands (including how to run a single test) here.
+Greenfield. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions), `design/` (the design log and UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `tools/` (the teaser site's preview and deploy scripts), and this file. There is no Xcode project, Swift package, build, or test setup yet. When the project is scaffolded, add the build/run/test commands (including how to run a single test) here.
 
 The teaser site for space-command.ca previews with `tools/preview.sh` (or `/preview`), which serves the staged site at http://localhost:1314/, and deploys with `tools/deploy.sh` (or `/deploy`, also `/publish`): it stages `design/mocks/teaser-site.html` as `.build/site/index.html`, with the icons it links (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, also in `design/mocks/`), and rsyncs it to the target in `tools/config.toml` (gitignored; copy `tools/config.toml.example`). `tools/deploy.sh dry-run` shows what would change. Deploys refuse uncommitted work and are tagged `deploy-YYYY-MM-DD`.
 

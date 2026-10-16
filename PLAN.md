@@ -23,6 +23,9 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Review Settings: added per-folder and global ignores, Preview, and the command-line helper; moved set-once settings to a new Advanced tab.
 - [x] Scope menu: options per tab, Today defined, one-site Posts view
 - [x] Review the design and replan by component, then tab, then finishing
+- [x] Mock the views that had no design: Ideas, Projects as project review, onboarding, the teaser site
+- [x] "All" names its scope (All tasks, All ideas, All projects); menu bar dot for `#p0` instead of a count
+- [x] Affordance floor: control glyphs at least 12px in Dim, hit areas at least 24×24, one drawn ▾ chevron
 
 ## Phase 2 · Platform spikes
 
@@ -151,8 +154,10 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 13 · Teaser site
 
-- [x] Design the teaser (`design/mocks/teaser-site.html`)
-- [ ] Build it at space-command.ca with real screenshots once the Tasks tab runs
+- [x] Design the teaser (`design/mocks/teaser-site.html`): palette stripe, role colours, the panel cycling through each tab, favicon
+- [x] `/preview` and `/deploy` (`tools/`), and the first deploy to space-command.ca (Oct 15th, 2026)
+- [ ] Add a `favicon.ico` for browsers that request it directly, and keep the host's `.dh-diag` out of `rsync --delete`
+- [ ] Swap the mock panel for real screenshots once the Tasks tab runs
 
 ## Phase 14 · Onboarding
 

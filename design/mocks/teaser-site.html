@@ -81,7 +81,9 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.08; letter-spac
 .top { display:flex; align-items:center; gap:8px; padding:0 4px; }
 .top .badge { font-size:14px; width:27px; height:23px; border-radius:6px; }
 .scope { font-weight:650; font-size:16px; }
-.scope small { color:var(--faint); font-size:11px; }
+/* Affordances: drawn at least 12px, in Dim, like the app. The ▾ is a drawn chevron. */
+.scope small { display:inline-block; width:12px; height:12px; margin-left:4px; vertical-align:middle; position:relative; top:-1px; font-size:0; color:var(--dim); background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .tabs { margin-left:auto; display:flex; gap:2px; align-items:center; }
 .tabs button { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); background:none; border:0; padding:0; cursor:pointer; transition:background .25s, color .25s; }
 .tabs button:hover { color:var(--text); }
@@ -102,8 +104,9 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.08; letter-spac
 .mark { width:9px; height:9px; border-radius:50%; margin:4px 0 0 3px; }
 .mark.draft { background:var(--sage); }
 .mark.pub { background:var(--oak); }
-.deck { margin-left:auto; color:var(--faint); font-size:10px; }
-.plus { color:var(--dim); font-size:16px; line-height:1; margin-left:10px; font-weight:400; }
+.deck { margin-left:auto; color:var(--dim); width:24px; height:24px; display:grid; place-items:center; }
+.deck svg { width:12px; height:12px; fill:currentColor; }
+.plus { color:var(--dim); font-size:18px; line-height:1; width:24px; height:24px; display:grid; place-items:center; margin-left:2px; font-weight:400; }
 .plist { padding:4px; display:grid; }
 .prow { display:grid; grid-template-columns:7px 1fr auto; gap:0 10px; align-items:start; padding:8px; }
 .prow + .prow { border-top:1px solid var(--edge); }
@@ -258,7 +261,7 @@ footer span:last-child { margin-left:auto; }
           </div>
           <div class="view" id="v-posts" role="tabpanel" data-scope="All sites">
             <div class="proj">
-              <header><span class="dot" style="background:var(--moss)"></span>field-notes.blog<span class="deck">▶</span><span class="plus">+</span></header>
+              <header><span class="dot" style="background:var(--moss)"></span>field-notes.blog<span class="deck"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span><span class="plus">+</span></header>
               <div class="sec">
                 <h4>Drafts</h4>
                 <div class="item"><span class="mark draft"></span><span>Plain text is the database<span class="meta">posts (3 days ago)</span></span></div>

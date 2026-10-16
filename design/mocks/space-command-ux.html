@@ -88,7 +88,10 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .pop .foot { justify-content:space-between; align-items:center; }
 .pop .foot kbd { font-family:var(--mono); font-size:10px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; color:var(--dim); }
 .scope { font-weight:650; font-size:16px; display:block; white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-.scope small { color:var(--faint); font-size:11px; margin-left:2px; }
+/* Affordances: every control glyph is drawn at least 12px, in Dim (never Faint) at rest, with a hit area of at least
+   24x24. The ▾ menu triangle is a drawn chevron, the same everywhere. Native Settings keeps AppKit's own sizes. */
+.scope small { display:inline-block; width:12px; height:12px; margin-left:4px; vertical-align:middle; position:relative; top:-1px; font-size:0; color:var(--dim); background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .tabs { margin-left:auto; display:flex; gap:2px; }
 .tabs button { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
 .tabs button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
@@ -156,7 +159,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 
 /* ===== Project detail ===== */
 .dt-top { display:flex; align-items:center; gap:8px; padding:0 4px; }
-.back { color:var(--dim); font-size:20px; line-height:1; padding:0 2px 2px; }
+.back { color:var(--dim); font-size:20px; line-height:1; min-width:24px; min-height:24px; display:grid; place-items:center; padding:0 0 2px; }
 .dt-top .title { flex:1; min-width:0; text-align:left; font-size:16px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .dt-top .title:hover { text-decoration:underline; text-decoration-color:var(--faint); text-underline-offset:4px; }
 .dt-top .icon-btn { background:none; }
@@ -198,14 +201,14 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .post .ttl { font-weight:500; }
 .meta { display:block; margin-top:1px; font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; }
 .fm { display:block; font-family:var(--mono); font-size:10.5px; line-height:1.5; background:var(--overlay); color:var(--dim); border-radius:6px; padding:6px 8px; margin-top:6px; white-space:pre; overflow-x:auto; }
-.add { margin-left:auto; color:var(--dim); font-size:17px; line-height:1; width:22px; height:22px; border-radius:6px; }
+.add { margin-left:auto; color:var(--dim); font-size:18px; line-height:1; width:24px; height:24px; border-radius:6px; }
 .add:hover { background:var(--overlay); color:var(--text); }
 /* Preview, like a tape deck: ▶ starts the site's preview server, then a pulsing dot and its port (click to open) with ■ to stop. */
 .deck { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10.5px; color:var(--sage); }
-.deck .pp { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; color:var(--faint); padding:0; }
+.deck .pp { width:24px; height:24px; border-radius:6px; display:grid; place-items:center; color:var(--dim); padding:0; }
 .deck .pp:hover { background:var(--overlay); color:var(--sage); }
 .deck[data-on] .pp:hover { color:var(--text); }
-.deck .pp svg { width:9px; height:9px; fill:currentColor; }
+.deck .pp svg { width:12px; height:12px; fill:currentColor; }
 .deck .port { display:inline-flex; align-items:center; gap:5px; }
 .deck .port i { width:6px; height:6px; border-radius:50%; background:var(--sage); animation:live-pulse 2s ease-out infinite; }
 .deck[data-on="starting"] .port i { animation-duration:.8s; }
@@ -461,7 +464,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .welcome .sub { margin:-8px 0 0; color:var(--dim); font-size:12.5px; text-align:center; text-wrap:balance; }
 .drop { border:1.5px dashed color-mix(in srgb, var(--sage) 50%, transparent); border-radius:12px; padding:12px; display:grid; gap:6px; justify-items:center; color:var(--faint); font-size:12px; }
 .drop .f { justify-self:stretch; display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:11.5px; color:var(--text); padding:4px 8px; background:var(--overlay); border-radius:6px; }
-.drop .f button { color:var(--faint); font-size:14px; line-height:1; }
+.drop .f button { color:var(--dim); font-size:16px; line-height:1; width:24px; height:24px; margin:-4px -6px -4px 0; display:grid; place-items:center; }
 .drop .f button:hover { color:var(--text); }
 .privacy { margin:0; text-align:center; font-size:11px; color:var(--faint); }
 .welcome > .do { margin-top:auto; align-items:center; }
@@ -901,13 +904,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~89</dd></div>
+      <div><dt>Prompts</dt><dd>~100</dd></div>
       <div><dt>Claude Code sessions</dt><dd>8</dd></div>
-      <div><dt>Model turns</dt><dd>~370</dd></div>
-      <div><dt>Versions of this page</dt><dd>52</dd></div>
-      <div><dt>Commits</dt><dd>58</dd></div>
-      <div><dt>Tokens written</dt><dd>~455k</dd></div>
-      <div><dt>Tokens read</dt><dd>~55M</dd></div>
+      <div><dt>Model turns</dt><dd>~410</dd></div>
+      <div><dt>Versions of this page</dt><dd>55</dd></div>
+      <div><dt>Commits</dt><dd>63</dd></div>
+      <div><dt>Tokens written</dt><dd>~490k</dd></div>
+      <div><dt>Tokens read</dt><dd>~69M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about five hours in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
