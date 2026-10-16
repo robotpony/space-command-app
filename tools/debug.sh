@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Build the app as it stands and run it, replacing a copy that's already running.
+#
+#   tools/debug.sh          the direct build (SpaceCommand), Debug
+#   tools/debug.sh store    the sandboxed build (SpaceCommandStore)
+#
+# Regenerates the Xcode project from project.yml first, so new files are
+# picked up. Builds into .build/xcode.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+case "${1:-direct}" in
+  direct) SCHEME=SpaceCommand;      APP="Space Command" ;;
+  store)  SCHEME=SpaceCommandStore; APP="Space Command Store" ;;
+  *) echo "usage: tools/debug.sh [direct|store]" >&2; exit 1 ;;
+esac
+BUNDLE=".build/xcode/Build/Products/Debug/$APP.app"
+
+xcodegen generate --quiet
+echo "Building ${SCHEME}…"
+if ! xcodebuild -project SpaceCommand.xcodeproj -scheme "$SCHEME" -configuration Debug \
+     -derivedDataPath .build/xcode build >.build/xcode-build.log 2>&1; then
+  grep -E "error:" .build/xcode-build.log | sort -u >&2 || true
+  echo "error: build failed; the full log is .build/xcode-build.log" >&2
+  exit 1
+fi
+
+# An Xcode build pins Sparkle in the package's Package.resolved; put it back
+# so the churn never gets committed.
+git checkout -q -- Package.resolved 2>/dev/null || true
+
+if pkill -f "$APP.app/Contents/MacOS/" 2>/dev/null; then
+  echo "Stopped the running $APP."
+  sleep 0.5
+fi
+open "$BUNDLE"
+echo "Running $BUNDLE"
