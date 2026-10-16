@@ -122,6 +122,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .sec + .sec { border-top:1px solid var(--edge); padding-top:8px; }
 .sec h4 { margin:0 0 2px; font-size:11.5px; font-weight:600; color:var(--dim); display:flex; align-items:baseline; gap:8px; min-width:0; }
 .sec h4 .src { margin-left:auto; }
+/* A tagged ### heading is a label over its items, never a box. It strikes through once they're all done. */
+.sec.all-done h4 .t { color:var(--faint); text-decoration:line-through; }
 .item { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:5px 4px; border-radius:7px; }
 .item:hover { background:var(--overlay); }
 .box { box-sizing:border-box; width:14px; height:14px; border-radius:4px; border:1.5px solid var(--faint); margin-top:2.5px; }
@@ -907,13 +909,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~215</dd></div>
-      <div><dt>Claude Code sessions</dt><dd>12</dd></div>
-      <div><dt>Model turns</dt><dd>~715</dd></div>
-      <div><dt>Versions of this page</dt><dd>65</dd></div>
-      <div><dt>Commits</dt><dd>90</dd></div>
-      <div><dt>Tokens written</dt><dd>~700k</dd></div>
-      <div><dt>Tokens read</dt><dd>~140M</dd></div>
+      <div><dt>Prompts</dt><dd>~222</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>13</dd></div>
+      <div><dt>Model turns</dt><dd>~760</dd></div>
+      <div><dt>Versions of this page</dt><dd>66</dd></div>
+      <div><dt>Commits</dt><dd>95</dd></div>
+      <div><dt>Tokens written</dt><dd>~725k</dd></div>
+      <div><dt>Tokens read</dt><dd>~143M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about five hours in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -963,6 +965,11 @@ Tags in code, like `#todo`, are never items.</pre>
       <div class="item"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Add reading time to the post list</span></div>
     </div>
+    <div class="sec">
+      <h4><span class="t">Theme refresh</span> <span class="tag p1">#p1</span> <span class="src"><span>notes/2026-October.md</span></span></h4>
+      <div class="item"><span class="box"></span><span class="txt">Swap the header font</span></div>
+      <div class="item done"><span class="box"></span><span class="txt">Pick the code block palette</span></div>
+    </div>
   </div>
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">recipes</span></header>
@@ -970,6 +977,11 @@ Tags in code, like `#todo`, are never items.</pre>
       <h4>Recipe hunt <span class="src"><span>2026-September.md</span></span></h4>
       <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Toasting methods: dry, oil, whole vs. surface</span></div>
+    </div>
+    <div class="sec all-done">
+      <h4><span class="t">Pantry restock</span> <span class="src"><span>2026-October.md</span></span></h4>
+      <div class="item done"><span class="box"></span><span class="txt">Cornmeal, fine and medium</span></div>
+      <div class="item done"><span class="box"></span><span class="txt">Smoked paprika</span></div>
     </div>
   </div>
 
