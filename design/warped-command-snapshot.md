@@ -1,0 +1,43 @@
+# warped-command scan snapshot
+
+For checking Space Command's parsers against warped-command on the same folders. warped-command 0.55.0 adds the Obsidian command **Export scan snapshot**, which writes `warped-command-snapshot.json` at the vault root. It re-runs the vault scan, the Projects repo scan and the Hugo posts scan, and doesn't write project notes.
+
+Space Command emits the same shape from its Core parsers, and the two are diffed. Parity isn't the goal: the differences list below says what's expected to differ.
+
+## Shape (schema 1)
+
+Keys are sorted, indent is 2 spaces, there's a trailing newline, and missing values are `null`.
+
+- **Top level:** `schema`, `version`, `generatedAt`, `items`, `taskFiles`, `projects`, `hugo`.
+- **`items[]`:**
+  - `root`: `"vault"` or `"projects"`.
+  - `file`: relative to the vault for vault items, or to the Projects base folder for repo files (`app/BUGS.md`).
+  - `line`: 1-based.
+  - `text`: the trimmed raw line for vault items; the parser's text summary for structured items.
+  - `kind`: `todo`, `idea`, `principle` or `bug`. `#todone` is kind `todo` with status `done`.
+  - `status`: `open` or `done`.
+  - `tags`: as written, sorted by code point.
+  - `priority`: the highest of `p0`–`p4` present, or `null`.
+  - `today`, `focus`, `snoozed` (`#future`, `#snooze`, `#snoozed`).
+  - `section`: for a `headerChild`, the parent heading's label; for other vault items, the nearest heading or bold label; always `null` for structured items.
+  - `source`: `taggedHeading` (the tagged `###` line itself), `headerChild` (a checkbox under it), `taggedLine`, or `structuredFile`.
+  - `shape`: `checkbox`, `plainBullet`, `headerStandalone` or `headerNested` for structured items, otherwise `null`.
+  - Sorted by root, file, line, kind, then text, all by code point.
+- **`taskFiles.plans[]`:** `project`, `done`, `total`, and `phases[]` of `{name, done, total}` in file order. A phase is a `##` (or top-level `###`) section with at least one checkbox.
+- **`taskFiles.structured[]`:** `project`, `file`, `shape` (`flatList` or `headerReport`), `itemCount`.
+- **`projects[]`:** `name`, `path` (relative to the base folder), `title`, `stack` (sorted), `branch`, `remote`, `tag` (`#name`), `noteFile`, and `linkedItems[]` of `{file, line}`: vault items whose project tag matches, ignoring case.
+- **`hugo`:** `contentDir` (relative to the vault, or `null` if the vault isn't a Hugo site) and `posts[]` of `{file, section, title, date, draft, summary}`. `title` falls back to the filename, `date` is `date` then `lastmod`, and `summary` is `description` or `summary`, then the body's opening paragraph.
+
+## Expected differences
+
+From warped-command's side:
+
+- A vault item appears once for each cache it's in. Dedupe before diffing.
+- A tagged heading and its children are separate rows.
+- Ideas and principles are always `open`.
+- `section` is always `null` for structured items.
+
+From Space Command's design (`ARCHITECTURE.md`):
+
+- Snooze is independent of priority: a snoozed `#p1` stays `p1`, where `#future` replaced the priority in warped-command.
+- Space Command scans several roots, not one vault plus one Projects folder, so `root` and `file` need mapping to a root-relative path.
