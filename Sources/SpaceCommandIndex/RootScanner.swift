@@ -82,7 +82,7 @@ struct RootScanner {
                let text = read(root.absolute(join(current, ".gitignore"))) {
                 rules.addGitignore(text, base: current)
             }
-            try store.save(folderRecord(current, names: names, root: root))
+            try store.save(folderRecord(current, names: names, root: root, rules: rules))
 
             for name in names.sorted().reversed() {
                 let child = join(current, name)
@@ -96,7 +96,7 @@ struct RootScanner {
                     if try process(child, stat: stat, existing: known[child], root: root, reparse: reparse) {
                         report.changedFiles += 1
                     }
-                case .other:
+                case .symlink, .other:
                     continue
                 }
             }
@@ -167,7 +167,7 @@ struct RootScanner {
                 } else if try process(relative, stat: stat, existing: existing, root: root, reparse: false) {
                     report.changedFiles += 1
                 }
-            case .other:
+            case .symlink, .other:
                 try store.forget(root.id, under: relative)
             }
         }
@@ -176,7 +176,7 @@ struct RootScanner {
             let absolute = root.absolute(folder)
             guard let names = try? FileManager.default.contentsOfDirectory(atPath: absolute) else { continue }
             if !folder.isEmpty, rules(for: folder).ignoresAnywhere(folder, isDirectory: true) { continue }
-            try store.save(folderRecord(folder, names: names, root: root))
+            try store.save(folderRecord(folder, names: names, root: root, rules: rules(for: folder)))
         }
         return report
     }
@@ -256,10 +256,17 @@ struct RootScanner {
         return name.lowercased().prefixMatch(of: /(?:chapter|ch\.?|part)?\s*\d{1,3}\b/) != nil
     }
 
-    func folderRecord(_ folder: String, names: [String], root: RootContext) -> FolderRecord {
-        FolderRecord(rootID: root.id, path: folder,
-                     markers: names.filter(Self.isMarker).sorted(),
-                     chapterFiles: names.count(where: Self.isChapterFile))
+    func folderRecord(_ folder: String, names: [String], root: RootContext, rules: IgnoreRules) -> FolderRecord {
+        let links = names.count { name in
+            let child = join(folder, name)
+            let absolute = root.absolute(child)
+            return FileStat(path: absolute)?.kind == .symlink && !rules.ignores(child, isDirectory: true)
+                && FileStat.linksToFolder(absolute)
+        }
+        return FolderRecord(rootID: root.id, path: folder,
+                            markers: names.filter(Self.isMarker).sorted(),
+                            chapterFiles: names.count(where: Self.isChapterFile),
+                            symlinkedFolders: links)
     }
 
     // MARK: Helpers

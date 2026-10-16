@@ -37,6 +37,7 @@ import SpaceCommandCore
         #expect(located.map(\.item.displayText) == ["Design", "Build"])
         #expect(tagged.map(\.item.displayText) == ["Write the post #todo #space-command"])
         #expect(snapshot.suggestions.map(\.folder.path) == ["novel"])
+        #expect(snapshot.roots.first?.skippedSymlinks == 0)
         #expect(snapshot.health[project]?.signals.contains(.missingSetup(files: ["LICENSE", "CHANGELOG", "CLAUDE"])) == true)
         await index.stop()
     }

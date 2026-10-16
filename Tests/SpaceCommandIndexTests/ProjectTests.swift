@@ -15,16 +15,34 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
             folder("site", ["hugo.toml"]),
             folder("old-site", ["config.toml", "content"]),
             folder("tool", ["config.yaml"]),
-        ], promoted: [], rootName: "projects")
-        #expect(projects.map(\.path) == ["app", "site", "old-site"])
+        ], promoted: [], rootName: "projects").projects
+        #expect(projects.map(\.path) == ["app", "old-site", "site"])
         #expect(projects.map(\.signals) == [[.git], [.hugo], [.hugo]])
     }
 
     @Test func promotedFoldersAndTheRootItself() {
         let projects = ProjectDetector.detect(folders: [folder("", [".git"]), folder("books/novel", [])],
-                                              promoted: ["books/novel"], rootName: "writing")
+                                              promoted: ["books/novel"], rootName: "writing").projects
         #expect(projects.map(\.name) == ["writing", "novel"])
         #expect(projects[1].isPromoted)
+    }
+
+    @Test func aRepoInsideAProjectIsOnlySuggested() {
+        let folders = [
+            folder("sites/w42", [".git", "hugo.toml"]),
+            folder("sites/w42/themes/w42", [".git"]),
+            folder("sites/w42/themes/kept", [".git"]),
+            folder("sites/w42/docs", ["hugo.toml"]),
+        ]
+        let detected = ProjectDetector.detect(folders: folders, promoted: ["sites/w42/themes/kept"], rootName: "projects")
+        #expect(detected.projects.map(\.path) == ["sites/w42", "sites/w42/docs", "sites/w42/themes/kept"])
+        #expect(detected.nestedRepos == ["sites/w42/themes/w42": "sites/w42"])
+
+        let suggestions = ProjectDetector.suggestions(root: "r", folders: folders, files: [],
+                                                      projects: detected.projects.map { RootPath(root: "r", path: $0.path) },
+                                                      nestedRepos: detected.nestedRepos)
+        #expect(suggestions.map(\.folder.path) == ["sites/w42/themes/w42"])
+        #expect(suggestions.first?.reasons == [.nestedRepo(inside: "sites/w42")])
     }
 
     @Test func suggestionsComeFromProjectSignals() {

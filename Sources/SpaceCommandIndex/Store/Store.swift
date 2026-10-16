@@ -137,6 +137,11 @@ public final class Store: Sendable {
                 t.column("createdAt", .datetime).notNull()
             }
         }
+        migrator.registerMigration("v2: skipped symlinks") { db in
+            try db.alter(table: "folder") { t in
+                t.add(column: "symlinkedFolders", .integer).notNull().defaults(to: 0)
+            }
+        }
         return migrator
     }
 

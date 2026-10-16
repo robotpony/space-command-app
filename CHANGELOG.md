@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.2.1 — 2026-10-16
+
+### Changed
+
+- A git repo nested inside another project (a theme inside a site) isn't a project by itself any more. It gets a "Treat as project?" suggestion that names the project it's in, and promoting it makes it one. `~/projects` now reads as 35 projects, down from 36.
+- The index counts each root's symlinked folders, which it skips, for Settings › Folders (`RootInfo.skippedSymlinks`). Ignored links aren't counted.
+
 ## 0.2.0 — 2026-10-16
 
 ### Added

@@ -26,6 +26,8 @@ struct FolderRecord: Codable, FetchableRecord, PersistableRecord {
     var path: String
     var markers: [String]
     var chapterFiles: Int
+    /// Symlinks to folders, which aren't followed.
+    var symlinkedFolders: Int = 0
 }
 
 struct FileRecord: Codable, FetchableRecord, PersistableRecord {

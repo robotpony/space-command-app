@@ -30,6 +30,8 @@ public struct RootInfo: Hashable, Sendable {
     public var hasConfig: Bool
     /// Cloud files that aren't downloaded (shown in Amber in Settings).
     public var evictedFiles: Int
+    /// Symlinked folders the scanner didn't follow (Dim in Settings › Folders).
+    public var skippedSymlinks: Int
     /// Why the root can't be read right now (its bookmark didn't resolve:
     /// the folder is gone, or its volume isn't mounted).
     public var unavailable: String?

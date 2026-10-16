@@ -203,7 +203,7 @@ public actor IndexService {
         guard let context = live[id]?.context else { return }
         let promoted = Set(context.config.promote).union(try store.promotions().filter { $0.rootID == id }.map(\.path))
         let detected = ProjectDetector.detect(folders: try store.folders(in: id), promoted: promoted,
-                                              rootName: context.url.lastPathComponent)
+                                              rootName: context.url.lastPathComponent).projects
         let existing = Dictionary(uniqueKeysWithValues: try store.projectRecords().filter { $0.rootID == id }.map { ($0.path, $0) })
         let records = detected.map { project -> ProjectRecord in
             var record = ProjectRecord(rootID: id, path: project.path, name: project.name,
@@ -286,6 +286,7 @@ public actor IndexService {
                             configProblems: context?.config.problems ?? [],
                             hasConfig: context?.configHash != nil,
                             evictedFiles: files.count { $0.rootID == grant.rootID && $0.evicted },
+                            skippedSymlinks: folders.filter { $0.rootID == grant.rootID }.reduce(0) { $0 + $1.symlinkedFolders },
                             unavailable: unavailable[grant.rootID])
         }
 
@@ -312,9 +313,14 @@ public actor IndexService {
             .map { RootPath(root: $0.rootID, path: $0.path) })
         var suggestions: [ProjectSuggestion] = []
         for grant in grants {
+            let rootFolders = folders.filter { $0.rootID == grant.rootID }
+            let promoted = Set(live[grant.rootID]?.context.config.promote ?? [])
+                .union(try store.promotions().filter { $0.rootID == grant.rootID }.map(\.path))
+            let nested = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
+                                                rootName: URL(filePath: grant.path).lastPathComponent).nestedRepos
             suggestions += ProjectDetector.suggestions(
-                root: grant.rootID, folders: folders.filter { $0.rootID == grant.rootID },
-                files: files.filter { $0.rootID == grant.rootID }, projects: refs)
+                root: grant.rootID, folders: rootFolders,
+                files: files.filter { $0.rootID == grant.rootID }, projects: refs, nestedRepos: nested)
         }
         suggestions.removeAll { dismissedFolders.contains($0.folder) }
 

@@ -5,7 +5,7 @@ import Foundation
 /// What `lstat` says about a path: enough for the staged check, which
 /// compares these with the index before reading anything.
 struct FileStat: Equatable, Sendable {
-    enum Kind: Sendable { case file, directory, other }
+    enum Kind: Sendable { case file, directory, symlink, other }
 
     var kind: Kind
     var inode: UInt64
@@ -36,7 +36,8 @@ struct FileStat: Equatable, Sendable {
         switch info.st_mode & S_IFMT {
         case S_IFREG: kind = .file
         case S_IFDIR: kind = .directory
-        default: kind = .other // symlinks aren't followed, so links can't loop
+        case S_IFLNK: kind = .symlink // not followed, so links can't loop or leave the grant
+        default: kind = .other
         }
         inode = info.st_ino
         device = info.st_dev
@@ -46,6 +47,12 @@ struct FileStat: Equatable, Sendable {
     }
 
     var date: Date { Date(timeIntervalSince1970: mtime) }
+
+    /// True for a symlink whose target is a folder.
+    static func linksToFolder(_ path: String) -> Bool {
+        var info = stat()
+        return stat(path, &info) == 0 && info.st_mode & S_IFMT == S_IFDIR
+    }
 }
 
 enum FileText {

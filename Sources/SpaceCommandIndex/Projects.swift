@@ -24,25 +24,43 @@ enum ProjectDetector {
 
     /// - Parameters:
     ///   - promoted: folders the user marked, from the UI and the root's `.spacecommand.toml`.
-    static func detect(folders: [FolderRecord], promoted: Set<String>, rootName: String) -> [Project] {
-        folders.compactMap { folder in
+    /// - Returns: the projects, and the repos nested inside one of them
+    ///   (a theme inside a site), which aren't projects by themselves and
+    ///   are only suggested, unless promoted.
+    static func detect(folders: [FolderRecord], promoted: Set<String>,
+                       rootName: String) -> (projects: [Project], nestedRepos: [String: String]) {
+        var projects: [Project] = []
+        var nested: [String: String] = [:]
+        for folder in folders.sorted(by: { $0.path < $1.path }) {
             var signals = signals(markers: folder.markers)
             if promoted.contains(folder.path) { signals.insert(.promoted) }
-            guard !signals.isEmpty else { return nil }
+            guard !signals.isEmpty else { continue }
+            if signals == [.git], let outer = projects.last(where: { contains($0.path, folder.path) }) {
+                nested[folder.path] = outer.path
+                continue
+            }
             let name = folder.path.isEmpty ? rootName : (folder.path as NSString).lastPathComponent
-            return Project(name: name, path: folder.path, signals: signals)
+            projects.append(Project(name: name, path: folder.path, signals: signals))
         }
+        return (projects, nested)
+    }
+
+    static func contains(_ folder: String, _ other: String) -> Bool {
+        folder.isEmpty ? !other.isEmpty : other.hasPrefix(folder + "/")
     }
 
     /// Folders with project signals that aren't projects and aren't inside
     /// one: a `PLAN.md`, three or more numbered chapters, or a note whose
     /// front-matter has a `project:` key.
     static func suggestions(root: RootID, folders: [FolderRecord], files: [FileRecord],
-                            projects: [RootPath]) -> [ProjectSuggestion] {
+                            projects: [RootPath], nestedRepos: [String: String] = [:]) -> [ProjectSuggestion] {
         func insideProject(_ folder: String) -> Bool {
             projects.contains { $0.contains(RootPath(root: root, path: folder)) }
         }
         var reasons: [String: [ProjectSuggestion.Reason]] = [:]
+        for (repo, outer) in nestedRepos {
+            reasons[repo, default: []].append(.nestedRepo(inside: outer))
+        }
         for folder in folders where !insideProject(folder.path) {
             if folder.markers.contains(where: { $0.caseInsensitiveCompare("PLAN.md") == .orderedSame }) {
                 reasons[folder.path, default: []].append(.planFile)
@@ -70,6 +88,8 @@ public struct ProjectSuggestion: Hashable, Sendable {
         case chapterFiles(Int)
         /// A note whose front-matter has `project:`.
         case projectNote(String)
+        /// A git repo inside another project (a theme inside a site).
+        case nestedRepo(inside: String)
     }
 
     public var folder: RootPath

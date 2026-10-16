@@ -158,6 +158,20 @@ import SpaceCommandCore
         #expect(try harness.paths().isEmpty)
     }
 
+    @Test func symlinkedFoldersAreCountedNotFollowed() throws {
+        let tree = try TempTree()
+        try tree.write("elsewhere/secret.md", "- Outside #todo\n")
+        try tree.write("root/a.md", "- Inside #todo\n")
+        try FileManager.default.createSymbolicLink(atPath: tree.absolute("root/linked"), withDestinationPath: tree.absolute("elsewhere"))
+        try FileManager.default.createSymbolicLink(atPath: tree.absolute("root/.hidden-link"), withDestinationPath: tree.absolute("elsewhere"))
+        try FileManager.default.createSymbolicLink(atPath: tree.absolute("root/file-link.md"), withDestinationPath: tree.absolute("root/a.md"))
+        let store = try Store()
+        let root = RootContext.load(id: "root", url: tree.url.appending(path: "root"))
+        try RootScanner(store: store, settings: IndexSettings()).walk(root)
+        #expect(try store.files(in: "root").keys.sorted() == ["a.md"])
+        #expect(try store.folders(in: "root").map(\.symlinkedFolders) == [1])
+    }
+
     @Test func foldersRecordTheirMarkers() throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())
