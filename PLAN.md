@@ -22,6 +22,8 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 ## Phase 2 · Build
 
 - [ ] Scaffold `SpaceCommandCore`: parsers and a fixture corpus informed by warped-command's tests. Add build and test commands to `CLAUDE.md`.
+- [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs.
+- [ ] Test the Clipboard tab on a signed build with `EnablePasteboardPrivacyDeveloperPreview` on: both the allowed path and the ⌘V fallback.
 - [ ] Playtest
 
 ## Phase 3 · Brochure site

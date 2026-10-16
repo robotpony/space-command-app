@@ -159,7 +159,7 @@ Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through
 - **Clipboard privacy:** macOS 15.4 added a prompt for reading the clipboard without a user paste. On macOS 26 it's still an opt-in developer preview, but Apple will enforce it, and reading on panel open isn't a paste. So the tab checks `NSPasteboard.accessBehavior`:
   - **Allowed** (Always Allow, or not yet enforced): rows appear on their own, as above.
   - **Ask or Deny:** the tab never reads on its own. It shows "⌘V to bring in your copy", and a real paste never prompts. `changeCount` and the `detect*` methods don't prompt either, so the tab can still say that a new copy is waiting and what kind it is.
-  - Test with a signed build and `EnablePasteboardPrivacyDeveloperPreview` on. If the ⌘V path proves clumsy in real use, rethink the feature rather than push users to Always Allow.
+  - If the ⌘V path proves clumsy in real use, rethink the feature rather than push users to Always Allow.
 - **Sensitive copies:** anything marked `org.nspasteboard.ConcealedType` or `TransientType` (password managers) is never read or listed.
 - **Markdown is the working format.** Plain text is treated as Markdown, which covers it reasonably. Incoming rich text or HTML is converted to Markdown (lossy: tables and nested lists suffer). On copy, the app writes plain/Markdown, HTML and rich text together, so the app you paste into takes the format it understands.
 - **Transforms** (most important first): clean-up and reflow (un-wrap terminal hard-wrapping, remove the common indent, strip `$ ` prompts, trim trailing whitespace), format conversion to clean text or Markdown, ligatures and typography (and the reverse, straight quotes for code), and capture to `#todo` / `#idea` in a chosen file through the normal writer and undo journal.
@@ -187,7 +187,3 @@ SpaceCommandApp       SwiftUI
 ```
 
 Testing is concentrated on Core, using a fixture corpus informed by warped-command's `src/__tests__/`. The Writer gets its own adversarial tests: concurrent edits, CRLF, BOM, a file deleted or evicted mid-write, crash between journal and write.
-
-## Open questions
-
-1. **Editor URL schemes:** check the schemes marked "to verify" in the profile table against each editor's current docs before building them.
