@@ -40,7 +40,7 @@ The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCom
 - **Own-write echoes:** the hash of every write we make is recorded, so the FSEvents event it causes isn't treated as a user change.
 - **Event IDs** are saved after every batch, as well as at quit.
 - **Ignores are absolute.** The global ignores and a root's `ignore` entries can't be brought back by a `.gitignore` `!` rule.
-- **Symlinks aren't followed**, so links can't loop.
+- **Symlinks aren't followed**, so links can't loop and can't reach outside a grant. Settings › Folders counts the symlinked folders each root skips, and the user guide says so; to include one, grant its target as a root. Following links may come later as an explicit opt-in.
 - **Text types:** `.md`, `.markdown` and `.txt`, plus whatever a custom format's glob names. Read as UTF-8, or as UTF-16 when it has a BOM.
 - **Evicted files keep their items** if they were read before: eviction doesn't change the text.
 
@@ -97,7 +97,7 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 **A project is a folder that was detected or promoted.**
 
-- **Detected:** `.git` directory, Hugo config, and other conventions.
+- **Detected:** `.git` directory, Hugo config, and other conventions. A repo nested inside another project (a theme inside a site, say) isn't a project by itself: it gets a "Treat as project?" suggestion.
 - **Promoted:** any folder the user marks as a project, including a vault or a folder inside one (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
 - **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic. Folders inside a project aren't suggested. Chapter-numbered means 3 or more `.md` or `.txt` files named like `01 …`, `Chapter 3` or `ch2…`; date-named notes don't count.
 - **Vaults are sources by default.** Their items go to projects through tags.

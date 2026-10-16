@@ -163,7 +163,7 @@ Waits until the tabs have been playtested.
 
 ## Phase 15 · Docs
 
-- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates
+- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and that symlinked folders aren't followed (grant the target instead)
 - [ ] Privacy policy, matching the promise in About
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
 
