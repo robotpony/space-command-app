@@ -167,6 +167,12 @@ Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through
 - **Suggest, never apply.** The app detects what was copied and suggests the likely transform in the preview. It never rewrites the clipboard on its own.
 - **Can't paste for you:** with no Accessibility API, every flow ends at "on your clipboard." Only the Services menu changes text in place.
 
+## Spike findings
+
+Phase 2 spikes live in `spikes/`, one folder each, generated with XcodeGen (`xcodegen generate`, then `xcodebuild`). They're throwaway; what they prove is recorded here.
+
+- **Sandboxed build (`spikes/sandbox-app`):** a Development-signed app (team `7J49PFSP65`) with three entitlements: `app-sandbox`, `files.user-selected.read-write` and `files.bookmarks.app-scope`. It runs in its container (`~/Library/Containers/<bundle-id>/Data`) and can't list `~/projects` without a grant. No provisioning profile is needed for these entitlements. Debug signing adds `get-task-allow`, which App Store export strips. Still to do: an Apple Distribution certificate and the App Store Connect record, before the review phase. `--selftest` prints the checks and quits, so later spikes can be checked from a shell.
+
 ## Modules
 
 ```

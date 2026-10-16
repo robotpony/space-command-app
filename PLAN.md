@@ -17,7 +17,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 Prove the sandbox risks on a signed build before building on them. Each spike is throwaway code; its outcome goes into `ARCHITECTURE.md`.
 
-- [ ] Signed, sandboxed scratch app with an App Store–style entitlements file
+- [x] Signed, sandboxed scratch app with an App Store–style entitlements file (`spikes/sandbox-app`)
 - [ ] Folder access: grant a root through the open panel, persist the security-scoped bookmark, restore it after relaunch, and accept a dropped folder
 - [ ] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch
 - [ ] Command-line helper: install through the save panel, run `hugo server -D`, find `hugo` on the login shell `PATH`, stop it on quit
