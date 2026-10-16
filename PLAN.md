@@ -17,7 +17,8 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
   - File names and code: SF Mono (today) against one or two bundled OFL monos (e.g. JetBrains Mono, IBM Plex Mono)
   - Still no serif. A bundled face needs its OFL licence in Acknowledgements and must hold up at the panel's small sizes and in the tray.
   - [x] Picked B, SF Pro Rounded with SF Mono (2026-10-16), and recorded under **Type** in `design/README.md`
-  - [ ] Update the mocks' `--ui` to `ui-rounded, "SF Pro Rounded", -apple-system, sans-serif` (UX sketch and teaser site), and check them in Safari. Waiting for the token reset.
+  - [x] Mocks updated: an `--app` token (`ui-rounded, "SF Pro Rounded", -apple-system, sans-serif`) on the app examples in the UX sketch and teaser site; page chrome stays SF Pro
+  - [ ] Decide whether the teaser's headings stay in SF Pro Rounded (on trial: `h1`, `h2`, the name and the subhead; body copy stays SF Pro)
 
 ## Phase 2 · Platform spikes
 

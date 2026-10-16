@@ -33,7 +33,7 @@
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Type alternates</h1>
-    <p class="lede">The same panel in a few typefaces, sizes unchanged. A is what the mocks use today. E is yours to mix. Click a row to open it, as in the sketch.</p>
+    <p class="lede">The same panel in a few typefaces, sizes unchanged. A is SF Pro, the old default; B is what the mocks use now. E is yours to mix. Click a row to open it, as in the sketch.</p>
   </header>
   <div class="bar-top">
     <span class="seg" id="look"><button aria-pressed="true" data-v="dark">Dark</button><button aria-pressed="false" data-v="light">Light</button></span>
@@ -58,8 +58,8 @@ const MONO = {
   'Geist Mono':     '"Geist Mono", monospace',
 };
 const CANDIDATES = [
-  { id:'A', ui:'SF Pro', mono:'SF Mono', note:'Today. System fonts, nothing bundled.' },
-  { id:'B', ui:'SF Pro Rounded', mono:'SF Mono', note:'System, with rounded terminals.' },
+  { id:'A', ui:'SF Pro', mono:'SF Mono', note:'The old default. System fonts, nothing bundled.' },
+  { id:'B', ui:'SF Pro Rounded', mono:'SF Mono', note:'Picked. System, with rounded terminals.' },
   { id:'C', ui:'Inter', mono:'JetBrains Mono', note:'Bundled, OFL. Tall x-height for small sizes.' },
   { id:'D', ui:'IBM Plex Sans', mono:'IBM Plex Mono', note:'Bundled, OFL. One family, more character.' },
   { id:'E', ui:'Geist', mono:'Geist Mono', note:'Your mix.', mix:true },
@@ -107,6 +107,7 @@ async function main() {
     col.querySelectorAll('.open-demo').forEach(e => e.classList.add('open'));
     const apply = () => {
       col.style.setProperty('--ui', UI[c.ui]);
+      col.style.setProperty('--app', UI[c.ui]);
       col.style.setProperty('--mono', MONO[c.mono]);
       col.style.fontFamily = 'var(--ui)';
       const missing = [[c.ui, UI[c.ui]], [c.mono, MONO[c.mono]]].filter(([, s]) => s.startsWith('ui-') && !reachable(s)).map(([n]) => n);

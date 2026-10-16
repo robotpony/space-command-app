@@ -18,6 +18,8 @@
   --shadow:0 24px 60px rgba(80,60,30,.18);
   --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* The app's own face, used by the panel and, on trial, the headings. Body copy stays SF Pro for reading. */
+  --app: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --base:#292520; --surface:#322d27; --overlay:#3c3731; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
@@ -36,6 +38,7 @@ a { color:var(--sage); }
 a:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
 .wrap { max-width:1040px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-left, 0px)); }
 code { font-family:var(--mono); font-size:.88em; }
+h1, h2, .site-top b, .then { font-family:var(--app); }
 
 /* The mark is the favicon itself: white ␣⌘ on the bright Sage, in both modes, drawn as paths. */
 .badge { display:block; flex:none; }
@@ -77,7 +80,7 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.08; letter-spac
 .cta small { color:var(--faint); font-size:12.5px; }
 
 /* The panel, as the app draws it */
-.panel { background:var(--base); border:1px solid var(--edge); border-radius:18px; box-shadow:var(--shadow); padding:14px 12px 12px; display:grid; gap:12px; font-size:13px; max-width:380px; justify-self:end; width:100%; }
+.panel { font-family:var(--app); background:var(--base); border:1px solid var(--edge); border-radius:18px; box-shadow:var(--shadow); padding:14px 12px 12px; display:grid; gap:12px; font-size:13px; max-width:380px; justify-self:end; width:100%; }
 .top { display:flex; align-items:center; gap:8px; padding:0 4px; }
 .top .badge { width:24px; height:24px; }
 .scope { font-weight:650; font-size:16px; }

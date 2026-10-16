@@ -17,11 +17,14 @@
   --page:#efe9e1; --ink:#2f2a24; --ink-dim:#7a6b5c; --rule:#dcd2c5; --card:#fbf8f3;
   --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* The app's own face (design/README.md, Type). The page chrome stays SF Pro. */
+  --app: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page:#1f1c18; --ink:#e5c7a9; --ink-dim:#a8927c; --rule:#3c3731; --card:#292520; color-scheme: dark } }
 :root[data-theme="dark"] { --page:#1f1c18; --ink:#e5c7a9; --ink-dim:#a8927c; --rule:#3c3731; --card:#292520; color-scheme: dark }
 
 body { background:var(--page); color:var(--ink); font-family:var(--ui); line-height:1.45; }
+.sc, .tray, .win { font-family:var(--app); }
 .wrap { max-width:1080px; margin:0 auto; padding-block:40px 64px; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); display:grid; gap:48px; }
 h1 { font-size:28px; font-weight:650; letter-spacing:-.01em; margin:0; display:flex; align-items:center; gap:12px; }
 h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-dim); font-weight:600; margin:0 0 16px; }
@@ -340,7 +343,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .pv { display:block; position:relative; margin-top:6px; padding:7px 9px; border-radius:7px; background:var(--overlay); border-left:2px solid var(--sage); color:var(--text); font-size:12px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; cursor:pointer; }
 .pv.code { font-size:11px; }
 .pv.orig { border-left-color:var(--faint); color:var(--dim); padding-top:18px; }
-.pv.orig::before { content:"Original"; position:absolute; top:4px; left:9px; font-family:var(--ui); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); }
+.pv.orig::before { content:"Original"; position:absolute; top:4px; left:9px; font-family:var(--app); font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); }
 .cap { display:grid; gap:8px; margin-top:8px; }
 .cap .ttl-in { font-size:12.5px; font-weight:500; }
 .cap-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
@@ -911,15 +914,15 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~222</dd></div>
-      <div><dt>Claude Code sessions</dt><dd>13</dd></div>
-      <div><dt>Model turns</dt><dd>~760</dd></div>
-      <div><dt>Versions of this page</dt><dd>69</dd></div>
-      <div><dt>Commits</dt><dd>104</dd></div>
-      <div><dt>Tokens written</dt><dd>~725k</dd></div>
-      <div><dt>Tokens read</dt><dd>~143M</dd></div>
+      <div><dt>Prompts</dt><dd>~230</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>20</dd></div>
+      <div><dt>Model turns</dt><dd>~1,180</dd></div>
+      <div><dt>Versions of this page</dt><dd>70</dd></div>
+      <div><dt>Commits</dt><dd>125</dd></div>
+      <div><dt>Tokens written</dt><dd>~1.1M</dd></div>
+      <div><dt>Tokens read</dt><dd>~206M</dd></div>
     </dl>
-    <p>Architecture, design log, and every mock on this page, over about five hours in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
+    <p>Architecture, design log, and every mock on this page, over a few days in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
 </div>
 
