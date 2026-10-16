@@ -199,21 +199,24 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .fm { display:block; font-family:var(--mono); font-size:10.5px; line-height:1.5; background:var(--overlay); color:var(--dim); border-radius:6px; padding:6px 8px; margin-top:6px; white-space:pre; overflow-x:auto; }
 .add { margin-left:auto; color:var(--dim); font-size:17px; line-height:1; width:22px; height:22px; border-radius:6px; }
 .add:hover { background:var(--overlay); color:var(--text); }
-/* A running preview server: its port, on the site header. Click opens it; × stops it. */
-.live { margin-left:auto; display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:10.5px; color:var(--sage); }
-.live::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--sage); animation:live-pulse 2s ease-out infinite; }
+/* Preview, like a tape deck: ▶ starts the site's preview server, then a pulsing dot and its port (click to open) with ■ to stop. */
+.deck { margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:10.5px; color:var(--sage); }
+.deck .pp { width:20px; height:20px; border-radius:6px; display:grid; place-items:center; color:var(--faint); padding:0; }
+.deck .pp:hover { background:var(--overlay); color:var(--sage); }
+.deck[data-on] .pp:hover { color:var(--text); }
+.deck .pp svg { width:9px; height:9px; fill:currentColor; }
+.deck .port { display:inline-flex; align-items:center; gap:5px; }
+.deck .port i { width:6px; height:6px; border-radius:50%; background:var(--sage); animation:live-pulse 2s ease-out infinite; }
+.deck[data-on="starting"] .port i { animation-duration:.8s; }
+.deck .port button { color:inherit; padding:0; }
+.deck .port button:hover { text-decoration:underline; text-underline-offset:3px; }
 @keyframes live-pulse {
   0%   { box-shadow:0 0 0 0 color-mix(in srgb, var(--sage) 55%, transparent); }
   70%  { box-shadow:0 0 0 6px color-mix(in srgb, var(--sage) 0%, transparent); }
   100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--sage) 0%, transparent); }
 }
-@media (prefers-reduced-motion: reduce) { .live::before { animation:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--sage) 20%, transparent); } }
-.live button { color:inherit; padding:0; }
-.live button:first-of-type:hover { text-decoration:underline; text-underline-offset:3px; }
-.live .stop { color:var(--faint); font-family:var(--ui); font-size:13px; line-height:1; visibility:hidden; }
-.live:hover .stop, .live .stop:focus-visible { visibility:visible; }
-.live .stop:hover { color:var(--text); }
-.live + .add { margin-left:4px; }
+@media (prefers-reduced-motion: reduce) { .deck .port i { animation:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--sage) 20%, transparent); } }
+.deck + .add { margin-left:2px; }
 .compose { display:grid; gap:8px; padding:4px 12px 12px; }
 .ttl-in { font:inherit; font-size:14px; font-weight:600; color:var(--text); background:var(--overlay); border:0; border-radius:7px; padding:6px 9px; outline:0; }
 .ttl-in:focus { box-shadow:0 0 0 2px color-mix(in srgb, var(--sage) 60%, transparent); }
@@ -555,7 +558,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="sc" data-look="light" data-posts></div>
-        <figcaption>Click a post to read its opening section, with Read, Preview, and Publish (or View on site). A running preview shows its port on the site, beside a pulsing Sage dot; click it to open, or × to stop it. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
+        <figcaption>Click a post to read its opening section, with Read, Preview, and Publish (or View on site). Each site has a tape-deck control: ▶ starts its preview server, then a pulsing Sage dot and the port (click to open) with ■ to stop. Try both sites. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-compose></div>
@@ -690,11 +693,11 @@ html { scroll-behavior:smooth; }
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~68</dd></div>
+      <div><dt>Prompts</dt><dd>~69</dd></div>
       <div><dt>Claude Code sessions</dt><dd>7</dd></div>
-      <div><dt>Model turns</dt><dd>~260</dd></div>
-      <div><dt>Versions of this page</dt><dd>42</dd></div>
-      <div><dt>Commits</dt><dd>46</dd></div>
+      <div><dt>Model turns</dt><dd>~265</dd></div>
+      <div><dt>Versions of this page</dt><dd>43</dd></div>
+      <div><dt>Commits</dt><dd>47</dd></div>
       <div><dt>Tokens written</dt><dd>~305k</dd></div>
       <div><dt>Tokens read</dt><dd>~29M</dd></div>
     </dl>
@@ -850,7 +853,7 @@ html { scroll-behavior:smooth; }
 
 <template id="posts">
   <div class="proj">
-    <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><span class="live"><button title="Open the preview">:1313</button><button class="stop" title="Stop preview">×</button></span><button class="add" title="New post">+</button></header>
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">warpedvisions.org</span><span class="deck" data-on="true"><span class="port"><i></i><button title="Open the preview">:1313</button></span><button class="pp" title="Stop preview"><svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/></svg></button></span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
       <div class="post x open-demo"><span class="mark draft"></span><span><span class="ttl">Plain text is the database</span><span class="meta">posts (<span class="date" data-alt="Oct 12th, 2026">3 days ago</span>)</span><span class="more"><span class="intro">Every tool I have tried for tasks eventually wants to own my data. The files are already there, in folders I chose, readable by anything. What if the app just read them?</span><span class="do"><button>Read</button><button>Preview</button><button>Publish</button></span></span></span></div>
@@ -866,7 +869,7 @@ html { scroll-behavior:smooth; }
   </div>
 
   <div class="proj">
-    <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><button class="add" title="New post">+</button></header>
+    <header><span class="health" style="background:var(--moss)"></span><span class="name">eat.warpedvisions.org</span><span class="deck"><button class="pp" title="Start preview"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></button></span><button class="add" title="New post">+</button></header>
     <div class="sec">
       <h4>Drafts</h4>
       <div class="post x"><span class="mark draft"></span><span><span class="ttl">One-pan cheesy pasta</span><span class="meta">recipes (<span class="date" data-alt="Oct 10th, 2026">5 days ago</span>)</span><span class="more"><span class="intro">The pasta cooks in the sauce, so the starch does the thickening. One pan, twenty minutes, no colander.</span><span class="do"><button>Read</button><button>Preview</button><button>Publish</button></span></span></span></div>
@@ -1085,7 +1088,21 @@ html { scroll-behavior:smooth; }
     const slot = win.querySelector('[data-ignores]'), sel = win.querySelector('.row.fold.sel .wmono');
     if (slot && sel) slot.innerHTML = ignores[sel.textContent];
   };
-  document.addEventListener('click', e => { const st = e.target.closest('.live .stop'); if (st) { e.stopPropagation(); st.parentElement.remove(); } }, true);
+  // Preview deck: ▶ starts (a quick pulse while hugo comes up), ■ stops.
+  const deckIcons = { play: '<svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg>', stop: '<svg viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="7" height="7" rx="1"/></svg>' };
+  const setDeck = (d, on) => {
+    if (on) d.dataset.on = on; else delete d.dataset.on;
+    d.innerHTML = (on ? `<span class="port"><i></i>${on === 'true' ? '<button title="Open the preview">:1313</button>' : 'starting'}</span>` : '')
+      + `<button class="pp" title="${on ? 'Stop' : 'Start'} preview">${on ? deckIcons.stop : deckIcons.play}</button>`;
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.deck .pp'); if (!b) return;
+    e.stopPropagation();
+    const d = b.closest('.deck');
+    if (d.dataset.on) return setDeck(d, null);
+    setDeck(d, 'starting');
+    setTimeout(() => d.dataset.on === 'starting' && setDeck(d, 'true'), 1200);
+  }, true);
   for (const win of document.querySelectorAll('[data-settings]')) {
     win.innerHTML = `<div class="win-chrome"><div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title"></span><span></span></div>`
       + `<div class="wtabs" role="tablist">${Object.entries(tabs).map(([k, [name, svg]]) => `<button role="tab" data-tab="${k}"><svg viewBox="0 0 16 16">${svg}</svg>${name}</button>`).join('')}</div></div><div class="form"></div>`;
