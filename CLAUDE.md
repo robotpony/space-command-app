@@ -4,16 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Early build. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions), `design/` (the design log and UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `CHANGELOG.md`, `spikes/` (throwaway Phase 2 apps), `tools/` (the teaser site's scripts and the snapshot diff), and the Swift package. There's no Xcode project yet (Phase 6).
+Early build. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (decisions), `design/` (the design log and UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `CHANGELOG.md`, `spikes/` (throwaway Phase 2 apps), `tools/` (the teaser site's scripts and the snapshot diff), the Swift package, and the app (`project.yml` and `App/`, Phase 6).
 
 The Swift package (`Package.swift`, macOS 26, Swift 6) holds `SpaceCommandCore` (pure: parsers, mutations, model, anchors), `SpaceCommandIndex` (the GRDB cache, root access, FSEvents, the scanner, projects and health), their tests in `Tests/` (Swift Testing; Core's fixtures in `Fixtures/`, the index's on temporary folders), and the `sc-snapshot` developer tool.
 
 - Build: `swift build`
 - Test: `swift test`
 - One suite or test: `swift test --filter TaskFileTests` or `swift test --filter "TaskFileTests/plan()"`
+- App: `xcodegen generate` (the `.xcodeproj` is generated and ignored), then `xcodebuild -project SpaceCommand.xcodeproj -scheme SpaceCommand -derivedDataPath .build/xcode build`. The `SpaceCommandStore` scheme is the sandboxed build; build both after changing the app. Release signs the direct build with Developer ID.
 - Compare with warped-command: `swift run sc-snapshot <folder> [--projects ~/projects] > /tmp/sc.json`, then `tools/snapshot-diff.py <folder>/warped-command-snapshot.json /tmp/sc.json` (see `design/warped-command-snapshot.md`)
 
-The version lives in `SpaceCommandCore.version` (`Sources/SpaceCommandCore/SpaceCommandCore.swift`) until the app target exists.
+The version lives in `MARKETING_VERSION` in `project.yml` and in `SpaceCommandCore.version` (`Sources/SpaceCommandCore/SpaceCommandCore.swift`); keep both in step with the top `CHANGELOG.md` entry.
 
 The teaser site for space-command.ca previews with `tools/preview.sh` (or `/preview`), which serves the staged site at http://localhost:1314/, and deploys with `tools/deploy.sh` (or `/deploy`, also `/publish`): it stages `design/mocks/teaser-site.html` as `.build/site/index.html`, with the icons it links (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, plus `favicon.ico`, all in `design/mocks/`), and rsyncs it to the target in `tools/config.toml` (gitignored; copy `tools/config.toml.example`). `tools/deploy.sh dry-run` shows what would change. Deploys refuse uncommitted work, leave the host's own files (`.dh-diag`, `favicon.gif`) in place, and are tagged `deploy-YYYY-MM-DD`.
 

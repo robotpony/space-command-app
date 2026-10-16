@@ -76,7 +76,7 @@ Every write goes through one place, so it's built and attacked once.
 
 `SpaceCommandApp`: the frame every tab plugs into.
 
-- [ ] Xcode project: a direct configuration (Developer ID, hardened runtime, Sparkle) and a sandboxed one that keeps building, so the store stays possible. Menu bar icon with its right-click menu (Settings, About, Quit)
+- [x] Xcode project: a direct configuration (Developer ID, hardened runtime, Sparkle) and a sandboxed one that keeps building, so the store stays possible. Menu bar icon with its right-click menu (Settings, About, Quit)
 - [ ] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
 - [ ] Tray popover shell (content arrives with Focus, phase 9)
 - [ ] Palette as colour tokens, dark and light

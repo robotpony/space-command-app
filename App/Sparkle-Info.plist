@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The feed goes live near launch (Phase 19); until then nothing checks it on its own. -->
+	<key>SUFeedURL</key>
+	<string>https://space-command.ca/appcast.xml</string>
+	<!-- The public half of the `space-command` EdDSA key (ARCHITECTURE.md, Spike findings). -->
+	<key>SUPublicEDKey</key>
+	<string>Crt55RblGnXPetKWpBeT2D6TFL9r552Ey13SxjEZwZQ=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+</dict>
+</plist>

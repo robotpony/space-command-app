@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.4.0 — 2026-10-16
+
+### Added
+
+- The app target, generated with XcodeGen from `project.yml`: `SpaceCommand`, the direct build (Developer ID and the hardened runtime in Release, Sparkle 2.9.6, not sandboxed), and `SpaceCommandStore`, sandboxed and without Sparkle, which keeps building so the App Store stays possible. Both link Core and Index from the package.
+- The menu bar item: the ␣⌘ mark in the label colour, with room for the Terracotta `#p0` dot, and a right-click menu with About, Settings… and Quit. Left-click shows the same menu until the tray popover arrives. Settings and About open placeholder windows for now.
+- Sparkle points at `https://space-command.ca/appcast.xml` with automatic checks off until that feed exists.
+
 ## 0.3.1 — 2026-10-16
 
 ### Fixed
