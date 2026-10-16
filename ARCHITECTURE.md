@@ -153,7 +153,14 @@ Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through
 
 - **Hotkey:** transform the clipboard in place (e.g. reflow Markdown copied from a terminal), then paste.
 - **Services menu:** transform selected text in any app.
-- **Panel tool:** before/after preview in the sidebar, then copy.
+- **Panel tool:** a Clipboard tab, the fifth tab, set apart from the four file views with a divider (the scope menu hides on it). It holds the last few text copies as rows. Clicking one shows a before/after preview with the suggested transform, then copy.
+- **Watching:** only while the panel is open. Opening the panel picks up the current copy, and `NSPasteboard.changeCount` is polled while it stays open. Copies made while it's closed are missed, except the latest one. There's no clipboard-change notification on macOS.
+- **History:** the last few text copies (about 5–10), in memory only, cleared on quit. This is a tool for fixing what you just copied, not a clipboard manager. Text only in v1: no images or files.
+- **Sensitive copies:** anything marked `org.nspasteboard.ConcealedType` or `TransientType` (password managers) is never read or listed.
+- **Markdown is the working format.** Plain text is treated as Markdown, which covers it reasonably. Incoming rich text or HTML is converted to Markdown (lossy: tables and nested lists suffer). On copy, the app writes plain/Markdown, HTML and rich text together, so the app you paste into takes the format it understands.
+- **Transforms** (most important first): clean-up and reflow (un-wrap terminal hard-wrapping, remove the common indent, strip `$ ` prompts, trim trailing whitespace), format conversion to clean text or Markdown, ligatures and typography (and the reverse, straight quotes for code), and capture to `#todo` / `#idea` in a chosen file through the normal writer and undo journal.
+- **Suggest, never apply.** The app detects what was copied and suggests the likely transform in the preview. It never rewrites the clipboard on its own.
+- **Can't paste for you:** with no Accessibility API, every flow ends at "on your clipboard." Only the Services menu changes text in place.
 
 ## Modules
 
@@ -180,3 +187,4 @@ Testing is concentrated on Core, using a fixture corpus informed by warped-comma
 ## Open questions
 
 1. **Editor URL schemes:** check the schemes marked "to verify" in the profile table against each editor's current docs before building them.
+2. **Clipboard privacy:** macOS 15.4 previewed a prompt when an app reads the clipboard without a user paste, to be enforced in a later release. Confirm what macOS 26 enforces, whether `NSPasteboard.accessBehavior` and the `detect*` methods avoid it, and whether reading on panel open counts as user-initiated.
