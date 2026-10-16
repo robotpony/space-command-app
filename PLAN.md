@@ -24,7 +24,7 @@ Prove the platform risks on a signed build before building on them. The app ship
 - [x] Sparkle: an EdDSA-signed appcast, and an update from one build to the next (`spikes/sparkle/run.sh`, from a local feed; it moves to space-command.ca near launch)
 - [x] Running `hugo`: find it on the login shell `PATH`, run `hugo server -D` from the app, stop it on quit (`spikes/hugo`). Found: pick the port in the app, since hugo's check misses IPv6.
 - [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
-- [ ] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars
+- [x] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars (`spikes/menubar-dot`). Chosen: one combined image on an `NSStatusItem`, with lighter glyph strokes.
 - [x] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the app (including `xed -l` for Xcode). Found: never use iA Writer's URL scheme; Zed, Windsurf and VSCodium go through their CLIs.
 
 ## Phase 3 · Core
@@ -106,7 +106,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Moving focus asks first, names the item it replaces, and undoes as one change
 - [ ] Interrupted-write card under the focus card
 - [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row
-- [ ] Menu bar mark as a template image, with a Terracotta dot when any `#p0` exists
+- [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
 ## Phase 10 · Posts tab
 
@@ -169,7 +169,7 @@ Waits until the tabs have been playtested.
 
 - [ ] Long playtest on real roots across all tabs. Log findings in `BUGS.md`.
 - [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay
-- [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast
+- [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Writer under real editors saving at the same time (Obsidian, VS Code, iA Writer)
 
 ## Phase 17 · Review

@@ -74,7 +74,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
   background:color-mix(in srgb, var(--base) 75%, var(--overlay)); border:1px solid var(--edge); border-bottom:0; box-sizing:border-box; }
 .menubar .mb-icon { display:flex; align-items:center; gap:3px; padding:2px 5px; border-radius:5px; background:var(--overlay); color:var(--text); }
 .menubar .mb-icon svg { height:11px; width:auto; display:block; }
-/* The menu bar mark is the icon's glyph paths as a template image: monochrome, recoloured by macOS. A #p0 anywhere adds a Terracotta dot beside it, centred, not a count. */
+/* The menu bar mark is the icon's glyph paths with lighter strokes, in the label colour, drawn with the dot as one image. A #p0 anywhere adds a Terracotta dot beside it, centred, not a count. */
 .menubar .mb-icon i { width:5px; height:5px; border-radius:50%; background:var(--terracotta); align-self:center; margin-left:1px; }
 .pop { position:relative; width:300px; max-width:100%; margin-top:10px; margin-right:56px; padding:12px; gap:10px; }
 .pop::before { content:""; position:absolute; top:-7px; right:22px; width:12px; height:12px; background:var(--base); border-left:1px solid var(--edge); border-top:1px solid var(--edge); transform:rotate(45deg); }
@@ -905,13 +905,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~115</dd></div>
+      <div><dt>Prompts</dt><dd>~140</dd></div>
       <div><dt>Claude Code sessions</dt><dd>11</dd></div>
-      <div><dt>Model turns</dt><dd>~565</dd></div>
-      <div><dt>Versions of this page</dt><dd>63</dd></div>
-      <div><dt>Commits</dt><dd>81</dd></div>
-      <div><dt>Tokens written</dt><dd>~600k</dd></div>
-      <div><dt>Tokens read</dt><dd>~99M</dd></div>
+      <div><dt>Model turns</dt><dd>~645</dd></div>
+      <div><dt>Versions of this page</dt><dd>64</dd></div>
+      <div><dt>Commits</dt><dd>87</dd></div>
+      <div><dt>Tokens written</dt><dd>~660k</dd></div>
+      <div><dt>Tokens read</dt><dd>~118M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over about five hours in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -978,7 +978,7 @@ Tags in code, like `#todo`, are never items.</pre>
 </template>
 
 <template id="tray">
-  <div class="menubar"><span>Wed 15 Oct</span><span class="mb-icon" title="Any #p0 adds the dot"><svg viewBox="7 18 49 28" aria-label="␣⌘"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5v6.5h13v-6.5" stroke-width="3.6"/><path transform="translate(27 17) scale(1.25)" stroke-width="2.6" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg><i></i></span><span>11:24</span></div>
+  <div class="menubar"><span>Wed 15 Oct</span><span class="mb-icon" title="Any #p0 adds the dot"><svg viewBox="7 18 49 28" aria-label="␣⌘"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5v6.5h13v-6.5" stroke-width="2.3"/><path transform="translate(27 17) scale(1.25)" stroke-width="1.75" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg><i></i></span><span>11:24</span></div>
   <div class="sc pop">
     <div class="focus x">
       <span class="k">Focus</span>

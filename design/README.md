@@ -18,7 +18,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
   - Moss: done, progress, healthy.
   - Oak: quiet "ok" states, published posts.
   - Sage: the ␣⌘ mark, `#idea`, app suggestions and inferences, focus rings.
-- **No off-palette brand colour.** The mark is white `␣⌘` on Sage, drawn as paths in `mocks/favicon.svg`. Every mock uses that file for the mark, and the menu bar uses its glyph paths alone as the template image.
+- **No off-palette brand colour.** The mark is white `␣⌘` on Sage, drawn as paths in `mocks/favicon.svg`. Every mock uses that file for the mark, and the menu bar uses its glyph paths alone, with lighter strokes (2.3 and 1.75 instead of 3.6 and 2.6), drawn in the label colour with the Terracotta dot beside it as one image.
 - **Type:** SF Pro for UI, SF Mono for file names. No serif.
 - **Focus is most important.** When a scope has a `#focus` item, its focus card is the first thing under the header (panel, popover, project detail). No `#focus`, no card. A focus item isn't repeated in the lists below.
 - **Search is hidden until ⌘F.** It slides in under the header and Esc puts it away. Every view has it (scoped to that view), and none shows it at rest.

@@ -14,7 +14,7 @@ Early architecture decisions for Space Command (␣⌘). Nothing is built yet. T
 
 - **Distribution:** a direct download from space-command.ca. It's signed with a Developer ID, built with the hardened runtime, notarized, and updated through Sparkle. It isn't sandboxed. Decided after the Phase 2 spikes showed that the sandbox costs more than it gives this app: the command-line helper, quarantine marks on every file it writes, and no pasting into other apps. Pricing and licensing are open.
 - **The App Store stays possible.** The app is kept sandbox-compatible (see below), so a store build later is a second configuration, not a redesign.
-- **Minimum OS:** macOS 26. Swift 6 strict concurrency, Observation, current MenuBarExtra and window APIs, Liquid Glass. No back-compat code.
+- **Minimum OS:** macOS 26. Swift 6 strict concurrency, Observation, current window APIs, an AppKit `NSStatusItem` for the menu bar (see UI surface), Liquid Glass. No back-compat code.
 - **Scale target:** personal. A few roots, around 200 repos, a few thousand Markdown files. Optimise for an instant UI and quiet idle, not for huge monorepos.
 
 ## File access, and staying sandbox-compatible
@@ -103,10 +103,10 @@ Git working state (dirty, unpushed, branch) is out of scope for v1.
 
 These decisions are directional; mocks are needed to verify utility.
 
-- **Tray popover** (`MenuBarExtra`) for a quick glance.
+- **Tray popover** from the menu bar item for a quick glance. The item is an AppKit `NSStatusItem`, not SwiftUI's `MenuBarExtra`: left-click opens the tray and right-click opens Settings, About and Quit, which `MenuBarExtra` can't tell apart.
 - **Dockable panel:** a floating, non-activating panel that can attach to a screen edge, for working sessions. A hotkey toggles it.
 - **Hotkeys ship unbound.** Onboarding suggests ⌃⌥Space (⌘Space is Spotlight, and ⌥⌘Space is Finder search), with a recorder to change it.
-- **Notifications are off by default.** A Terracotta dot beside the menu bar mark carries the signal, shown when any `#p0` exists. The mark is a template image, so macOS recolours it; the dot is drawn separately (e.g. an attributed title) so it keeps its colour. No count. Each notification type is opt-in.
+- **Notifications are off by default.** A Terracotta dot beside the menu bar mark carries the signal, shown when any `#p0` exists. The mark and dot are one non-template image, drawn at display time: the glyph in the label colour and the dot in Terracotta (the bright tone on a dark menu bar, the deeper one on a light one). That's the look chosen in the menu bar spike, over a template mark with the dot as a separate view. No count. Each notification type is opt-in.
 - **Settings:** the native Settings window. Short and plain.
 
 ## Configuration
@@ -198,6 +198,8 @@ Phase 2 spikes live in `spikes/`, one folder each, generated with XcodeGen (`xco
 - **Sparkle updates (`spikes/sparkle/run.sh`):** Sparkle 2.9.6 through Swift Package Manager, in an unsandboxed, Developer ID–signed app. The EdDSA key was made with `generate_keys --account space-command`: the private key is in the login keychain under that account, and the public key (`SUPublicEDKey`, `Crt55RblGnXPetKWpBeT2D6TFL9r552Ey13SxjEZwZQ=`) is in the spike's `project.yml`. `generate_appcast --account space-command` signs the zipped build into `appcast.xml`. Build 0.0.1 (1), with `SUAutomaticallyUpdate` on, checked in the background against a local feed (`http://127.0.0.1:1317/appcast.xml`, allowed by `NSAllowsLocalNetworking`), downloaded 0.0.2 (2), installed it on quit, and left a valid Developer ID–signed 0.0.2 on disk. With the appcast signature altered, the same check stopped with "The update is improperly signed" and 0.0.1 stayed.
   - **Clean builds for releases.** An incremental build after a failed one left a `Sparkle.cstemp` inside the embedded framework, which broke its seal, and `generate_appcast` refused the archive. Release builds start clean.
   - **Before launch:** move the feed to `https://space-command.ca/appcast.xml`, notarize each release before it goes in the feed, and back up the EdDSA key (`generate_keys --account space-command -x <file>`; Sparkle's tools aren't on the `PATH`, they're in `spikes/sparkle/.build/SourcePackages/artifacts/sparkle/Sparkle/bin/` after a build, and `-f <file>` imports the key on another Mac). Losing it means existing installs can't verify updates any more.
+
+- **Menu bar mark (`spikes/menubar-dot`):** five builds of the mark side by side on a real menu bar. A template image can't carry a colour, and SwiftUI's `MenuBarExtra` drops the dot when the label is a template mark plus a dot image (it kept it when the label was one combined image). Chosen: one non-template image on an `NSStatusItem`, with the glyph drawn in `labelColor` and the dot in an appearance-aware Terracotta, both at display time. It keeps the dot in light, dark and highlighted states. The glyph needs lighter strokes than the app icon: at the icon's widths (3.6 and 2.6 in the 49×28 view box, about 2pt) the ⌘ filled in next to Wi-Fi and the battery, and 2.3 and 1.75 (about 1.3pt) matched them. A non-template image doesn't get the system's own treatment, so check it under Increase Contrast, Reduce Transparency and tinted wallpapers in Phase 16. Menu bar items aren't placed in creation order, so tests name each item rather than rely on position.
 
 ## Modules
 
