@@ -11,6 +11,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 ## Phase 1 · Design
 
 - [x] Design done (squashed; details in git history and `design/README.md`): architecture, palette and colour roles, every view mocked in dark and light (panel, tray, Tasks, Ideas, Posts, Projects review, project detail, Clipboard, item actions, Settings, About, onboarding), the scope menu, the menu bar dot, the affordance floor, and this replan.
+- [x] Mocks use the real icon: `favicon.svg` for the ␣⌘ mark (title, panel, About, Welcome, teaser), and its glyph paths as the menu bar's template mark, instead of the CSS-drawn badge
 
 ## Phase 2 · Platform spikes
 
