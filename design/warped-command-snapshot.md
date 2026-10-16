@@ -81,4 +81,6 @@ The rest are differences by design, so they stay:
 
 Space Command's side on `~/projects`: 36 repos (every `.git` on disk, including the nested `sites/w42/themes/w42`), 7 task files, 3 plans and 89 repo rows. The first scan took 2.6 s. The vault side is unchanged: 388 of warped's 391 rows on the same lines. The repo-side diff waits for a warped export with `~/projects` as its base folder.
 
-Index 0.2.1: nested repos are suggested rather than detected, so it's 35 repos (`sites/w42/themes/w42` is suggested). Task files, plans and repo rows are unchanged.
+Index 0.2.1: nested repos are suggested rather than detected, so it's 35 git repos (`sites/w42/themes/w42` is suggested). Task files, plans and repo rows are unchanged.
+
+Index 0.2.3: anything nested in another project, repo or Hugo site, is suggested. `~/projects` has 35 projects (35 repos, of which `sites/w42` is also a Hugo site) and 2 nested suggestions (`sites/w42/themes/w42`, `utilities/scorekeep/site`). Before this, `scorekeep/site` was a Hugo-only project, so the real total was 36. The snapshot lists git repos only, as warped does, so its counts are unchanged (35, 7, 3, 89). `sc-snapshot --projects` prints this summary to stderr.
