@@ -33,6 +33,7 @@ Prove the sandbox risks on a signed build before building on them. Each spike is
 - [ ] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch
 - [ ] Command-line helper: install through the save panel, run `hugo server -D`, find `hugo` on the login shell `PATH`, stop it on quit
 - [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
+- [ ] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars
 - [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the sandbox
 
 ## Phase 3 · Core
@@ -113,7 +114,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Moving focus asks first, names the item it replaces, and undoes as one change
 - [ ] Interrupted-write card under the focus card
 - [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row
-- [ ] Menu bar mark as a template image, with a dot when any `#p0` exists
+- [ ] Menu bar mark as a template image, with a Terracotta dot when any `#p0` exists
 
 ## Phase 10 · Posts tab
 
