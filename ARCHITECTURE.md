@@ -1,6 +1,6 @@
 # Space Command Architecture
 
-Architecture decisions for Space Command (␣⌘): what we've decided, why, and what's still open. `SpaceCommandCore` is built (Phase 3); the index, writer and app aren't yet.
+Architecture decisions for Space Command (␣⌘): what we've decided, why, and what's still open. `SpaceCommandCore` (Phase 3) and `SpaceCommandIndex` with its Writer (Phases 4 and 5) are built; the app isn't yet.
 
 ## Principles
 
@@ -37,7 +37,7 @@ The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCom
 - **Staged checks:** inode, mtime and size are compared against the index first. Hash only when they differ. Parse only when the hash differs.
 - **Pruning:** a global ignore list in Settings › Advanced, defaulting to dot folders (`.*`, which covers `.git` and `.obsidian` internals), `node_modules`, `.build` and `DerivedData`. Each root adds its own in its `.spacecommand.toml`. Honour `.gitignore` (a setting, on by default). Git submodules (from `.gitmodules`) are suggested as ignores, never ignored on their own. Only read text types we understand.
 - **Cloud placeholders:** iCloud and Dropbox files that have been evicted are never downloaded. They show as "not downloaded" and get indexed once they're local. Writes to them are refused.
-- **Own-write echoes:** the hash of every write we make is recorded, so the FSEvents event it causes isn't treated as a user change.
+- **Own-write echoes:** right after a write, the Writer re-indexes the file, which records the new hash. When the FSEvents echo arrives, the stat check finds nothing new, so it isn't treated as a user change. The watcher's `OwnEvent` flag isn't needed.
 - **Event IDs** are saved after every batch, as well as at quit.
 - **Ignores are absolute.** The global ignores and a root's `ignore` entries can't be brought back by a `.gitignore` `!` rule.
 - **Symlinks aren't followed**, so links can't loop and can't reach outside a grant. Settings › Folders counts the symlinked folders each root skips, and the user guide says so; to include one, grant its target as a root. Following links may come later as an explicit opt-in.
@@ -59,14 +59,19 @@ The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCom
 
 ## Writes
 
-Every mutation goes through one Writer, with a serial queue per file:
+Every mutation goes through one Writer. The index actor runs it, so writes are serial with each other and with scanning (not a queue per file). A change that touches several files, like moving focus, is one journal change: all of it is written or none of it, and it undoes as one step.
 
 1. **Re-read** the file and compare its hash with the hash we parsed.
 2. **Locate** the target by its anchor (content, not line number). If the file changed, re-parse and re-locate using the cascade below. If the target is missing or still ambiguous, **refuse** and say why.
 3. **Journal** the original bytes before writing.
 4. **Splice** the minimal change, keeping encoding, BOM, line endings (including CRLF) and the trailing newline exactly as they were.
-5. **Write in place**, keeping the same inode so hardlinks, xattrs and editors' file identity survive.
-6. **Record** the written hash for echo suppression.
+5. **Re-read again** just before writing. If another app saved in between, the attempt is dropped (anything it already wrote is rolled back) and starts over from a fresh read. After 3 tries it refuses with "changed during write".
+6. **Write in place**, keeping the same inode so hardlinks, xattrs and editors' file identity survive.
+7. **Re-index** the file at once, which records the new hash for echo suppression.
+
+**Exact bytes.** The file is decoded with its own encoding: UTF-8, UTF-8 with a BOM, or UTF-16 LE/BE with a BOM. If the decoded text wouldn't encode back to the same bytes, the write is refused, so the Writer can never touch bytes it didn't mean to.
+
+**New files** (a new post, a first `.spacecommand.toml`) are created with `O_EXCL` and never overwrite anything. Missing folders are made. Undo removes the file, and the folders it made, only if the file is unchanged.
 
 ### Anchor cascade
 
@@ -92,7 +97,13 @@ Mutations live in Core as text in, text out (`Mutator`), and touch only the char
 
 warped-command fixed files while scanning (adding `#todone` to a checked `[x]`, stripping `#idea` from a checked idea). Space Command never does: a mismatch between a box and a tag reads as done, and the file is left alone.
 
-The journal covers both undo (any action can be reversed from the app) and crash recovery. On launch, incomplete journal entries are checked against the file, and the user is offered a restore. The app never commits to git.
+### Undo and the journal
+
+The journal covers both undo (any action can be reversed from the app) and crash recovery. The app never commits to git.
+
+- **Undo:** if the file is still as we left it, its original bytes come back exactly. If it was edited since, only our lines go back, each found by its content plus one line of context either side and matched exactly once. Otherwise undo refuses with "changed since". The undo itself isn't on the ⌘Z stack.
+- **Retention:** the journal keeps the last 200 changes. Entries still waiting on the user are never pruned.
+- **Crash recovery** runs at launch, for each pending entry. If the file still matches the original, the entry is dropped silently. If it matches what we meant to write, it's marked written and stays undoable. Anything else is "interrupted" and waits for the user to choose Keep File or Restore Original. Entries on roots that aren't available stay pending until a later launch.
 
 ## Projects
 
@@ -207,7 +218,7 @@ Phase 2 spikes live in `spikes/`, one folder each, generated with XcodeGen (`xco
   - **Flags are hints, not facts.** They accumulate per path (a second write to a new file still says `Created,Modified`), a rename arrives as two unpaired events (old path and new), an editor's atomic save shows as a temp file renamed over the original, and replay merges each path's history into one event (`Created,Removed,Modified`). So every event path is stat-checked against the index, which is the staged check already planned, rather than trusting the flags.
   - **Replay isn't in ID order.** Sort by event ID, or treat the batch as a set of paths.
   - **Save the current ID for quiet roots too**, at quit, so their replay window doesn't grow forever.
-  - **The app's own writes are marked.** With `kFSEventStreamCreateFlagMarkSelf`, events from our process carry `OwnEvent`, and an outside write to the same file doesn't. That's a cheap first filter for echo suppression, alongside the written hash, since an editor can save the same file moments later.
+  - **The app's own writes are marked.** With `kFSEventStreamCreateFlagMarkSelf`, events from our process carry `OwnEvent`, and an outside write to the same file doesn't. That's a cheap first filter for echo suppression, alongside the written hash, since an editor can save the same file moments later. (Not used in the end: re-indexing right after each write is enough. See Writes.)
   - Not forced in the spike: `MustScanSubDirs`, dropped events, wrapped IDs and `RootChanged`. The watcher handles them with a full walk of that root, as planned.
 - **Every write is quarantined.** A file the sandboxed app writes gets `com.apple.quarantine` (`0082;…;<app name>`), including an existing file written in place: same inode, but the xattr is added. `LSFileQuarantineEnabled = false` doesn't change this for a sandboxed app, and the app can't remove the xattr itself (`removexattr` fails with `EPERM`). Markdown, TOML and plain text aren't executable, so Gatekeeper doesn't act on them, and git, Hugo and editors ignore the xattr. But it's a change to the user's file beyond the bytes we meant to write, and it also shows up as an `Xattr` event. This is a cost of the sandbox only: the same spike built without it (empty entitlements) left no quarantine on new or existing files. It's one of the reasons the app ships unsandboxed. A store build would accept it, and its helper script, which the app writes and then runs, would need testing against it.
 - **Running `hugo` (`spikes/hugo`):** an unsandboxed, hardened-runtime build runs `hugo server -D` with no extra entitlements. Launched with a Finder-like environment (`PATH=/usr/bin:/bin:…`), it finds `/opt/homebrew/bin/hugo` by asking the login shell from the directory service (`pw_shell`, fish here, not `$SHELL`) with `-l -i -c 'command -v hugo'`, between markers so greetings don't get in the way. That took about 65 ms with fish and 130 ms with zsh. The server was up and answering in about 0.9 s on `~/writing/not-a-chef` (546 pages).
@@ -241,7 +252,7 @@ SpaceCommandIndex     actors, file I/O
   Watcher             FSEvents per root, persisted event IDs, replay, MustScanSubDirs
   Scanner             prune → stat check → hash → parse → upsert
   Store               GRDB schema, queries, app-side state and overrides
-  Writer              per-file queue, verify → journal → in-place splice → echo suppression
+  Writer              serial on the index actor: verify → journal → splice → re-verify → write in place → re-index
   Health              recency, doc drift, conventions
 
 SpaceCommandApp       SwiftUI
