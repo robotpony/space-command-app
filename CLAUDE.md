@@ -8,6 +8,8 @@ Greenfield. The repo holds `README.md` (the product vision), `ARCHITECTURE.md` (
 
 The teaser site for space-command.ca previews with `tools/preview.sh` (or `/preview`), which serves the staged site at http://localhost:1314/, and deploys with `tools/deploy.sh` (or `/deploy`, also `/publish`): it stages `design/mocks/teaser-site.html` as `.build/site/index.html`, with the icons it links (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, plus `favicon.ico`, all in `design/mocks/`), and rsyncs it to the target in `tools/config.toml` (gitignored; copy `tools/config.toml.example`). `tools/deploy.sh dry-run` shows what would change. Deploys refuse uncommitted work, leave the host's own files (`.dh-diag`, `favicon.gif`) in place, and are tagged `deploy-YYYY-MM-DD`.
 
+The mocks open with `tools/preview-mocks.sh [page]` (or `/preview-mocks`): it serves `design/mocks/` as-is at http://localhost:1315/ and opens the UX sketch (or the named page) in Chrome. Reload to see edits.
+
 Read `ARCHITECTURE.md` before designing or building anything. Its key decisions: Mac App Store (sandboxed, security-scoped bookmarks), macOS 26 only, FSEvents with persisted event IDs, GRDB index as a disposable cache, hybrid state (meaningful state as tags in files, UI state app-side), and verified in-place writes with an undo journal.
 
 ## Core principle

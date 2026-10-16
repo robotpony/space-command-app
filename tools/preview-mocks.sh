@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Serve design/mocks/ locally and open a mock in Chrome (the UX sketch by default).
+# Served straight from the folder, so reloading the page shows edits; no restaging.
+#
+#   tools/preview-mocks.sh                    the UX sketch
+#   tools/preview-mocks.sh teaser-site.html   any other file in design/mocks/
+#
+# Port 1315, beside the site preview on 1314 and Hugo on 1313.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+PORT=1315
+PAGE="${1:-space-command-ux.html}"
+URL="http://localhost:$PORT/$PAGE"
+
+if [[ ! -f "design/mocks/$PAGE" ]]; then
+  echo "error: design/mocks/$PAGE not found. Mocks:" >&2
+  ls design/mocks/*.html | sed 's|design/mocks/|  |' >&2
+  exit 1
+fi
+
+# Restart, don't reuse: stop our own earlier server on the port; leave anything else alone.
+for pid in $(lsof -ti tcp:$PORT -sTCP:LISTEN 2>/dev/null || true); do
+  if ps -o command= -p "$pid" 2>/dev/null | grep -q 'http.server'; then
+    echo "Stopping the mock preview already on :$PORT (pid $pid)."
+    kill "$pid"
+  else
+    echo "error: something else is listening on :$PORT; not touching it." >&2
+    exit 1
+  fi
+done
+for _ in $(seq 1 20); do
+  lsof -ti tcp:$PORT -sTCP:LISTEN >/dev/null 2>&1 || break
+  sleep 0.25
+done
+
+open_browser() {
+  # Chrome specifically, since the Claude-in-Chrome extension only sees Chrome tabs.
+  for _ in $(seq 1 30); do
+    if curl -sf -o /dev/null "$URL"; then
+      open -a "Google Chrome" "$URL" 2>/dev/null || open "$URL" 2>/dev/null || true
+      return
+    fi
+    sleep 0.5
+  done
+}
+
+open_browser &
+
+echo "Previewing design/mocks at $URL (Ctrl-C to stop; reload the page after edits)."
+exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory design/mocks
