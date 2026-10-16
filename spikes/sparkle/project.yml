@@ -1,0 +1,45 @@
+name: SparkleSpike
+options:
+  deploymentTarget:
+    macOS: "26.0"
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.9.6
+settings:
+  base:
+    DEVELOPMENT_TEAM: 7J49PFSP65
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: Developer ID Application
+    OTHER_CODE_SIGN_FLAGS: --timestamp
+    CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  SparkleSpike:
+    type: application
+    platform: macOS
+    sources: [Sources]
+    dependencies:
+      - package: Sparkle
+    info:
+      path: Generated/Info.plist
+      properties:
+        LSUIElement: true
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Local test feed (spikes/sparkle/run.sh serves it); the real one moves to space-command.ca near launch.
+        SUFeedURL: http://127.0.0.1:1317/appcast.xml
+        SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
+        SUEnableAutomaticChecks: true
+        SUAutomaticallyUpdate: true
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ca.space-command.spike.sparkle
+        MARKETING_VERSION: "0.0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SPARKLE_PUBLIC_KEY: Crt55RblGnXPetKWpBeT2D6TFL9r552Ey13SxjEZwZQ=
+        CODE_SIGN_ENTITLEMENTS: SparkleSpike.entitlements

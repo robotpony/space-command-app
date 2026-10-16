@@ -21,7 +21,7 @@ Prove the platform risks on a signed build before building on them. The app ship
 - [x] Folder access: grant a root through the open panel, persist the security-scoped bookmark, restore it after relaunch, and accept a dropped folder (`spikes/folder-access`)
 - [x] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch (`spikes/fsevents`). Found: every sandboxed write adds `com.apple.quarantine`.
 - [x] Developer ID build: hardened runtime, notarized and stapled, opens cleanly through Gatekeeper after a download (`spikes/developer-id/notarize.sh`)
-- [ ] Sparkle: an EdDSA-signed appcast on space-command.ca, and an update from one build to the next
+- [x] Sparkle: an EdDSA-signed appcast, and an update from one build to the next (`spikes/sparkle/run.sh`, from a local feed; it moves to space-command.ca near launch)
 - [x] Running `hugo`: find it on the login shell `PATH`, run `hugo server -D` from the app, stop it on quit (`spikes/hugo`). Found: pick the port in the app, since hugo's check misses IPv6.
 - [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
 - [ ] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars
@@ -182,4 +182,4 @@ Waits until the tabs have been playtested.
 ## Phase 18 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
-- [ ] Add the download link and the appcast at launch
+- [ ] Add the download link, and move the appcast to `https://space-command.ca/appcast.xml`. Back up the Sparkle EdDSA key first.
