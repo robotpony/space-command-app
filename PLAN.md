@@ -25,7 +25,7 @@ Prove the platform risks on a signed build before building on them. The app ship
 - [x] Running `hugo`: find it on the login shell `PATH`, run `hugo server -D` from the app, stop it on quit (`spikes/hugo`). Found: pick the port in the app, since hugo's check misses IPv6.
 - [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
 - [ ] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars
-- [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the app (including `xed -l` for Xcode)
+- [x] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the app (including `xed -l` for Xcode). Found: never use iA Writer's URL scheme; Zed, Windsurf and VSCodium go through their CLIs.
 
 ## Phase 3 · Core
 

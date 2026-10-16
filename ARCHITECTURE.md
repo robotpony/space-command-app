@@ -144,15 +144,18 @@ The resolved editor is named on the Open button ("Open in Obsidian"), with an Op
 
 | Editor | Opens via | Line | Notes |
 |---|---|---|---|
-| VS Code | `vscode://file/<path>:<line>:<col>` | yes | |
-| Cursor, Windsurf, VSCodium | `<scheme>://file/<path>:<line>:<col>` | yes | Scheme names to verify |
-| Zed | `zed://file/<path>:<line>` | yes | To verify |
-| BBEdit | `x-bbedit://open?url=…&line=N` | yes | To verify |
-| Nova | `nova://open?path=…&line=N` | yes | To verify |
-| Obsidian | `obsidian://open?path=<abs path>` | no | Line needs the Advanced URI plugin |
-| Xcode | `xed -l <line> <path>` | yes | `xed` needs Xcode; a store build falls back to `NSWorkspace`, without the line |
-| iA Writer | app via `NSWorkspace` | no | Its URL scheme expects its own library locations |
+| VS Code | `vscode://file/<path>:<line>:<col>` | yes | Verified (1.142): lands on the line, with a space in the path (percent-encoded) |
+| Cursor | `cursor://file/<path>:<line>:<col>` | yes | VS Code's form under Cursor's scheme, from Cursor's forum; not tested |
+| Windsurf, VSCodium | `windsurf -g` / `codium -g <path>:<line>:<col>` | yes | Their URL schemes aren't documented, so use the CLI when it's on the login shell `PATH`, else open without a line |
+| Zed | `zed <path>:<line>:<col>` | yes | Zed documents line numbers for its CLI only, not for `zed://`; same `PATH` rule |
+| BBEdit | `x-bbedit://open?url=file://…&line=N&column=C` | yes | Documented since BBEdit 12.1.4; not tested |
+| Nova | `nova://open?path=…&line=L:C` | yes | Documented; column since Nova 13; not tested |
+| Obsidian | `obsidian://open?path=<abs path>` | no | Verified (1.13.7): opens the note in its vault. Line needs the Advanced URI plugin |
+| Xcode | `xed -l <line> <path>` | yes | Verified (Xcode 27). Always brings Xcode to the front. A store build uses `NSWorkspace`, without the line |
+| iA Writer | app via `NSWorkspace` | no | Verified (8.0.6). Never its URL scheme: `ia-writer://open?path=` with a path outside its library opened an empty, unsaved document instead |
 | Typora, MarkEdit | app via `NSWorkspace` | no | |
+
+Verified by opening a numbered test file at line 42 on 2026-10-15; the rest are from each editor's docs ([BBEdit 12.1.4 notes](https://www.barebones.com/support/bbedit/notes-12.1.4.html), [Nova URL schema](https://help.nova.app/projects/url-schema/), [Zed CLI](https://zed.dev/docs/reference/cli.md), [Cursor forum](https://forum.cursor.com/t/does-cursor-have-a-unique-open-scheme/3659)). Opening a file from a click brings the editor forward, which is what the user asked for. Anything that opens files without a click (none in v1) would use `open -g`-style background opening, since apps jumping in front are disruptive.
 
 Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through Open with…, built from `NSWorkspace.urlsForApplications(toOpen:)`. It opens the file, but can't jump to a line.
 
