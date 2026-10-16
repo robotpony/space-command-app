@@ -158,7 +158,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [x] Follow along points at https://warpedvisions.org/blog/space-command/, with its feed beside it
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [x] `favicon.ico` shipped; the host's `.dh-diag` and `favicon.gif` are left alone by `rsync --delete`
-- [ ] Swap the mock panel for real screenshots once the Tasks tab runs
+- [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned
 
 ## Phase 14 · Onboarding
 
