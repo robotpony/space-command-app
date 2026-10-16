@@ -92,7 +92,8 @@ The daily view, and the first tab worth playtesting.
 - [ ] Refused writes on the row, and the line picker for ambiguous matches
 - [ ] Keyboard: arrows, Space, 0–4, S, Return; taught by the right-click menu
 - [ ] Settings › Tasks: task files and their shapes
-- [ ] Playtest on real folders. Check the definition of Today.
+- [ ] Roll-off: record when each item is first seen done (app-side), fade finished items and fully done sections from Today and the tray after a delay; they stay in project detail and search
+- [ ] Playtest on real folders. Check the definition of Today, and settle the roll-off delay.
 
 ## Phase 8 · Ideas tab
 
