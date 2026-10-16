@@ -1,6 +1,10 @@
 # Plan
 
-Functionality first. The brochure starts as a teaser, and onboarding waits until the app has been playtested, just before the full launch.
+Functionality first. Build the major components underneath, then the app one tab at a time in priority order, then finish: teaser site, onboarding, docs, testing, review, and the launch site.
+
+- **Components (phases 2–6):** the engine and the shell, built without designing any tab's features. A phase is done when its tests pass, not when something shows on screen.
+- **Tabs (phases 7–12):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock.
+- **Finishing (phases 13–18):** in launch order.
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `design/README.md`, and architecture in `ARCHITECTURE.md`.
 
@@ -18,21 +22,164 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Clipboard tab mock: rows for recent copies, before/after preview, suggested transform, capture to `#todo` / `#idea`
 - [x] Review Settings: added per-folder and global ignores, Preview, and the command-line helper; moved set-once settings to a new Advanced tab.
 - [x] Scope menu: options per tab, Today defined, one-site Posts view
-- [ ] Ideas view
+- [x] Review the design and replan by component, then tab, then finishing
 
-## Phase 2 · Build
+## Phase 2 · Platform spikes
 
-- [ ] Scaffold `SpaceCommandCore`: parsers and a fixture corpus informed by warped-command's tests. Add build and test commands to `CLAUDE.md`.
-- [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs.
-- [ ] Test the Clipboard tab on a signed build with `EnablePasteboardPrivacyDeveloperPreview` on: both the allowed path and the ⌘V fallback.
-- [ ] Prototype the command-line helper on a signed, sandboxed build: install through the save panel, run `hugo server -D`, find `hugo` on the login shell `PATH`.
-- [ ] Playtest
+Prove the sandbox risks on a signed build before building on them. Each spike is throwaway code; its outcome goes into `ARCHITECTURE.md`.
 
-## Phase 3 · Brochure site
+- [ ] Signed, sandboxed scratch app with an App Store–style entitlements file
+- [ ] Folder access: grant a root through the open panel, persist the security-scoped bookmark, restore it after relaunch, and accept a dropped folder
+- [ ] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch
+- [ ] Command-line helper: install through the save panel, run `hugo server -D`, find `hugo` on the login shell `PATH`, stop it on quit
+- [ ] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback
+- [ ] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the sandbox
 
-- [ ] Teaser: value prop and early screenshots. The value prop at the top of the UX sketch is the starting draft.
+## Phase 3 · Core
+
+`SpaceCommandCore`: pure Swift, no I/O, and where most of the tests live.
+
+- [ ] Swift package scaffold. Add build, test and single-test commands to `CLAUDE.md`. Start `CHANGELOG.md` at `0.1.0`.
+- [ ] Fixture corpus, informed by warped-command's `src/__tests__/` (cases, not conformance)
+- [ ] Model: `Item`, `Project`, `Anchor`, `HealthSignal`
+- [ ] Tag extraction with code-block safety (fenced blocks and inline backticks)
+- [ ] Parsers: tagged `###` sections, tagged lines (strikethrough counts as done), `PLAN.md` phases, `header-report` (`BUGS.md`), `checkbox-list`, front-matter
+- [ ] Custom task formats: glob to shape, and the named-group regex escape hatch
+- [ ] Mutations, text in and text out: complete (`[x]` or `#todone`, matching the source), set and clear priority, snooze (and its aliases), focus, `draft:` toggle
+- [ ] Anchor and the location cascade: same text under the same heading, same text anywhere, same neighbours, then tie-break or refuse
+
+## Phase 4 · Index
+
+`SpaceCommandIndex`: the disposable cache and everything that reads the disk.
+
+- [ ] GRDB store: cache tables (roots, files, items, projects) apart from app-side state (overrides, dismissed suggestions, UI state, journal)
+- [ ] Root access: bookmarks, start and stop access around use
+- [ ] Watcher: FSEvents per root, replay from the persisted ID, full walk on `MustScanSubDirs` or wrapped IDs
+- [ ] Scanner: prune, stat check, hash, parse, upsert. Global ignores, `.gitignore`, per-root `.spacecommand.toml`, evicted cloud files left alone.
+- [ ] Projects: detection (`.git`, Hugo config), promotion, "Treat as project?" suggestions, tag linking by slug and its overrides
+- [ ] Health: recency from `.git/logs/HEAD`, doc drift against the threshold, missing setup files
+- [ ] Rebuild Index from scratch matches the incremental result
+
+## Phase 5 · Writer
+
+Every write goes through one place, so it's built and attacked once.
+
+- [ ] Per-file serial queue: re-read and compare hash, locate, journal, splice, write in place (same inode), record the hash for echo suppression
+- [ ] Keep encoding, BOM, line endings and the trailing newline exactly
+- [ ] Refusals: missing target, ambiguous match (candidates by line and section), evicted file
+- [ ] Undo from the journal, including two-line changes (moving focus) as one entry
+- [ ] Crash recovery: unfinished journal entries found on launch, with Keep File and Restore Original
+- [ ] File creation (new posts, the first `.spacecommand.toml`): never overwrite, and undo removes the file only if it's unchanged
+- [ ] Adversarial tests: concurrent edits, CRLF, BOM, file deleted or evicted mid-write, crash between journal and write
+
+## Phase 6 · App shell
+
+`SpaceCommandApp`: the frame every tab plugs into.
+
+- [ ] Xcode project, sandbox entitlements, menu bar icon with its right-click menu (Settings, About, Quit)
+- [ ] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
+- [ ] Tray popover shell (content arrives with Focus, phase 9)
+- [ ] Palette as colour tokens, dark and light
+- [ ] Tab bar (four file views, a divider, Clipboard), the title as the scope menu (⌘1, ⌘2), ⌘F search that slides in and Esc puts away
+- [ ] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
+- [ ] Opening files: editor resolution order, editor profiles, Open with…
+- [ ] Panel hotkey, unbound, with the recorder
+- [ ] Settings window with its toolbar tabs and the rows shared by all tabs: General, Folders, Open In, Advanced
+- [ ] About window
+
+## Phase 7 · Tasks tab
+
+The daily view, and the first tab worth playtesting.
+
+- [ ] Today scope: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
+- [ ] Progress line, health dot on project groups, the scope menu's All and per-project options
+- [ ] Item actions: the box completes, tier strip, Snooze, ⌘Z, completed rows stay until you leave
+- [ ] Refused writes on the row, and the line picker for ambiguous matches
+- [ ] Keyboard: arrows, Space, 0–4, S, Return; taught by the right-click menu
+- [ ] Settings › Tasks: task files and their shapes
+- [ ] Playtest on real folders. Check the definition of Today.
+
+## Phase 8 · Ideas tab
+
+- [ ] Design: mock the Ideas view (scope All, then each tag) and log its decisions
+- [ ] Build it from the mock
+- [ ] Capture an idea into a chosen file through the Writer, if the mock calls for it
+
+## Phase 9 · Focus and the tray
+
+Focus isn't a tab: it's the card that leads every view. This phase makes it real everywhere, and fills the tray, which is mostly a focus glance.
+
+- [ ] Focus card at the top of every scope that has one, the item left out of the lists below, project and source on click
+- [ ] Moving focus asks first, names the item it replaces, and undoes as one change
+- [ ] Interrupted-write card under the focus card
+- [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row
+- [ ] Menu bar badge counts `#p0` only
+
+## Phase 10 · Posts tab
+
+- [ ] Hugo site detection, turned on per site
+- [ ] All sites: drafts, then the most recent posts (Recent count), with More
+- [ ] One site: drafts, then by year, the year row, ⌘F within the site
+- [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
+- [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
+- [ ] Publish and Unpublish through the Writer
+- [ ] Preview: tape-deck control, `hugo server -D` through the helper, port and pulsing dot, ■ to stop, stop on quit
+- [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `design/README.md`)
+- [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
+
+## Phase 11 · Projects tab
+
+- [ ] Design: mock the Projects list (scope All, then each watched folder). Only project detail is mocked so far.
+- [ ] Projects list from the mock
+- [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
+- [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
+- [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
+- [ ] Project ⓘ and the name's right-click menu
+- [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions
+
+## Phase 12 · Clipboard tab
+
+- [ ] Watching while the panel is open: `changeCount`, history in memory only, concealed and transient types never read
+- [ ] Access behaviour: rows on their own when allowed, the ⌘V card otherwise
+- [ ] Detection and suggested transform
+- [ ] Transforms: Unwrap and clean-up, Markdown or Plain, Verbatim, Typography
+- [ ] Copy writes plain, HTML and rich text at once
+- [ ] Add as Item into the last-used file through the Writer
+- [ ] Services menu entries and Settings › Shortcuts › Clipboard. Decide which transforms earn a hotkey.
+
+## Phase 13 · Teaser site
+
+- [ ] Design the teaser. The value prop at the top of the UX sketch is the starting draft.
+- [ ] Build and publish it with early screenshots, and a way to hear about launch
+
+## Phase 14 · Onboarding
+
+Waits until the tabs have been playtested.
+
+- [ ] Design: mock the first run
+- [ ] First folder grant, first scan, first suggestions, hotkey suggestion (⌃⌥Space), helper install offered only when Posts is turned on
+
+## Phase 15 · Docs
+
+- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, the command-line helper
+- [ ] Privacy policy, matching the promise in About
+- [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
+
+## Phase 16 · Testing
+
+- [ ] Long playtest on real roots across all tabs. Log findings in `BUGS.md`.
+- [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay
+- [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast
+- [ ] Writer under real editors saving at the same time (Obsidian, VS Code, iA Writer)
+
+## Phase 17 · Review
+
+- [ ] Code review and security review of the whole app
+- [ ] Every inference visible and overridable, nothing written without the user's say
+- [ ] App Store readiness: entitlements, privacy manifest, review notes for the helper and clipboard, screenshots, listing copy
+- [ ] Submit, and resolve review feedback
+
+## Phase 18 · Launch site
+
+- [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Add the App Store link at launch
-
-## Phase 4 · Onboarding
-
-- [ ] First folder grant, first scan, first suggestions, hotkey suggestion
