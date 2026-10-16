@@ -81,7 +81,7 @@ The journal covers both undo (any action can be reversed from the app) and crash
 ## Project health (v1)
 
 - **Recency:** last commit (`.git/logs/HEAD`) or last file change. Flags stale projects.
-- **Doc drift:** a `reviewed:` or `updated:` front-matter date in the project's chosen doc, compared with activity. Flagged when activity is N days newer. The fix is to bump the date, and the app offers to do it.
+- **Doc drift:** a `reviewed:` or `updated:` front-matter date in the project's chosen doc, compared with activity. Flagged when activity is N days newer (Settings › General, default 30). The fix is to bump the date, and the app offers to do it.
 - **Setup conventions:** missing README, LICENSE, CHANGELOG, CLAUDE.md, etc. Shown as suggestions, not errors.
 
 Git working state (dirty, unpushed, branch) is out of scope for v1.
