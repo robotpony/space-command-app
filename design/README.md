@@ -163,5 +163,7 @@ The work queue lives in `PLAN.md` at the repo root.
 
 - Undo refusal out of view: switching to the row's view was decided 2026-10-16. Playtest it. If the jump feels abrupt or loses your place, try showing the refusal where you are, naming the file, with a way to go to the row.
 
+- Resizable panel: let the panel's width be dragged from its inner edge, the one away from the screen edge, and remember the width per Mac. A wider panel helps with long task text, post intros and file names. Questions to settle: the minimum width (the header has to fit the scope title, five tabs and the ⋮), whether there's a maximum, and whether the slide-in animation changes. Future (2026-10-16). #idea
+
 - Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Needs checking against real sites.
 
