@@ -74,6 +74,8 @@ Fills in the Tasks tab around Phase 7's slice.
 Focus isn't a tab: it's the card that leads every view. This phase makes it real everywhere. The tray is out of scope for now (2026-10-16): testing happens in the panel, and the tray comes back later (see Future).
 
 - [ ] Focus card at the top of every scope that has one, the item left out of the lists below, project and source on click (the card, moving focus and the interrupted-write card start in Phase 7)
+- [ ] Focus per group: a group (project, vault, or folder) can hold one or more `#focus` items; Today and All tasks show the focus from the most recently active group (see `design/README.md`)
+- [ ] No-focus prompt: a group without `#focus` shows "What is your focus today?" with Later and Select a #todo, once a day per group; Later hides it until tomorrow; Select a #todo makes the next clicked task the focus (Esc cancels); answered prompts kept app-side across launches
 - [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
 ## Phase 11 · Posts tab
