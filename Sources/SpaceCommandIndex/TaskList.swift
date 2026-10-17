@@ -3,12 +3,12 @@ import SpaceCommandCore
 
 /// The Tasks tab's content for a scope, from a snapshot: the focus item,
 /// then groups by project, each in sections by file and heading
-/// (design/README.md, Panel). Each group has its own focus; Today and All
+/// (docs/design/panel.md, Panel). Each group has its own focus; Today and All
 /// tasks lead with the top-ranking one. Pure, so it's tested without the app.
 public struct TaskList: Equatable, Sendable {
     public enum Scope: Hashable, Sendable {
         /// Focus, `#p0` and `#p1`, and items in files changed today or
-        /// yesterday, across every project (design/README.md, Today).
+        /// yesterday, across every project (docs/design/tasks.md, Today).
         case today
         case all
         case project(RootPath)
@@ -73,7 +73,7 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// What the card offers once its focus is finished: one candidate,
-    /// written only if it's taken (design/README.md, Finishing a focus
+    /// written only if it's taken (docs/design/focus.md, Finishing a focus
     /// offers the next one).
     public struct Offer: Equatable, Sendable {
         public var candidate: IndexedItem
@@ -84,6 +84,8 @@ public struct TaskList: Equatable, Sendable {
     /// The card: the scope's group's focus, or for Today and All tasks the
     /// top-ranking one across groups. nil while there's an offer.
     public var focus: IndexedItem?
+    /// The id of the group whose focus is on the card.
+    public var focusGroup: String?
     public var offer: Offer?
     public var groups: [Group]
     /// The daily prompt the card shows when there's no focus: "today",
@@ -223,7 +225,7 @@ public struct TaskList: Equatable, Sendable {
             return Self.card(candidates, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
         }
         let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
-        let focus: IndexedItem? = ranked.min { a, b in
+        let top = ranked.min { a, b in
             let (ta, tb) = (setToday.contains(Key(a.focus)), setToday.contains(Key(b.focus)))
             if ta != tb { return ta }
             let (ya, yb) = (carried == Key(a.focus), carried == Key(b.focus))
@@ -233,7 +235,12 @@ public struct TaskList: Equatable, Sendable {
             let (aa, ab) = (a.activity ?? .distantPast, b.activity ?? .distantPast)
             if aa != ab { return aa > ab }
             return a.index < b.index
-        }?.focus
+        }
+        let focus = top?.focus
+        func groupID(_ index: Int) -> String {
+            let entry = placed[index]
+            return (entry.project ?? entry.folder).map(Self.id) ?? "other/\(entry.title)"
+        }
 
         // The offer: another focus in the finished one's group, then for
         // Today and All tasks the next-ranked focus elsewhere, then the
@@ -251,22 +258,23 @@ public struct TaskList: Equatable, Sendable {
                     let (wa, wb) = (a.item.line < finished.item.line, b.item.line < finished.item.line)
                     return wa != wb ? wb : a.item.line < b.item.line
                 }
-            let entry = placed[at]
-            let group = (entry.project ?? entry.folder).map(Self.id) ?? "other/\(entry.title)"
-            offer = next.map { Offer(candidate: $0, group: group) }
+            offer = next.map { Offer(candidate: $0, group: groupID(at)) }
         }
 
+        // The candidate stays in its list while it's offered, since it
+        // hasn't moved.
         var groups: [Group] = []
         for (index, entry) in placed.enumerated() {
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
-                                         focus: offer?.candidate ?? focus, shown: shown)
+                                         focus: offer == nil ? focus : nil, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             let isVault = entry.folder.map { snapshot.vaults.contains($0) } ?? false
             groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder, isVault: isVault,
                                 health: health, focus: cards[index], sections: sections))
         }
-        return TaskList(focus: offer == nil ? focus : nil, offer: offer, groups: groups, promptID: Self.promptID(scope))
+        return TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
+                        offer: offer, groups: groups, promptID: Self.promptID(scope))
     }
 
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,

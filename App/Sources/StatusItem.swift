@@ -87,7 +87,7 @@ extension AppMenu {
 /// The menu bar item. Left-click goes to the panel; right-click opens the
 /// app's menu. The tray popover is out of scope until it comes back
 /// (PLAN.md, Future). An `NSStatusItem` rather than `MenuBarExtra`, which
-/// can't tell the two clicks apart (ARCHITECTURE.md, UI surface).
+/// can't tell the two clicks apart (docs/architecture.md, UI surface).
 @MainActor
 final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)

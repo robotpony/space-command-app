@@ -4,7 +4,7 @@ import Foundation
 /// One FSEvents stream on a root, with file-level events.
 ///
 /// Flags are hints, not facts: they accumulate per path, renames arrive as
-/// unpaired paths, and replay merges history (see ARCHITECTURE.md, Spike
+/// unpaired paths, and replay merges history (see docs/architecture.md, Spike
 /// findings). So a batch is just the set of paths to stat-check, plus
 /// whether history was lost and the root needs a full walk.
 public final class RootWatcher: @unchecked Sendable {

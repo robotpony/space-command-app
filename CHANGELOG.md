@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.15.0 — 2026-10-17
+
+### Added
+
+- Every tab leads with your focus: Ideas, Posts, Projects and Clipboard show Today's focus card, which you can check off there too.
+- Checking off a row that's its group's focus offers the next one, on that group's card, as checking off the card does.
+
+### Changed
+
+- An offered focus stays until you answer it, through leaving the view and between runs. ⌘Z or Reopen still takes it away.
+- The offered item stays in its list while it's offered, since it hasn't moved.
+- Code comments cite the docs at their new places under `docs/`.
+
 ## 0.14.1 — 2026-10-17
 
 ### Fixed

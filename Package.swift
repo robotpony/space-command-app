@@ -24,7 +24,7 @@ let package = Package(
         ),
 
         // Developer tool: walks a folder with Core's parsers and prints the
-        // warped-command snapshot shape, for diffing (design/warped-command-snapshot.md).
+        // warped-command snapshot shape, for diffing (docs/design/warped-command-snapshot.md).
         .executableTarget(name: "sc-snapshot", dependencies: ["SpaceCommandCore", "SpaceCommandIndex"]),
 
         .testTarget(

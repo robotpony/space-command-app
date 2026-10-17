@@ -1,7 +1,7 @@
 import Foundation
 import SpaceCommandIndex
 
-/// What a refused write says on its row (design/README.md, Write refusals):
+/// What a refused write says on its row (docs/design/writes.md, Write refusals):
 /// the reason, then "Nothing was changed.", naming the file by its name.
 struct RefusalText: Equatable {
     var message: String

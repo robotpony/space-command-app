@@ -211,7 +211,7 @@ import SpaceCommandCore
     }
 
     @Test func aFocusSetTodayLeadsYesterdays() async throws {
-        let (snapshot, _, _) = try await twoProjects([
+        let (snapshot, root, _) = try await twoProjects([
             "app/TODO.md": "- [ ] App focus #focus #p0\n",
             "site/TODO.md": "- [ ] Site focus #focus\n",
         ])
@@ -219,6 +219,7 @@ import SpaceCommandCore
         let site = try #require(snapshot.items.first { $0.item.displayText == "Site focus #focus" })
         let list = TaskList.build(snapshot, scope: .today, setToday: [TaskList.Key(site)], carried: TaskList.Key(app))
         #expect(list.focus?.item.displayText == "Site focus #focus")
+        #expect(list.focusGroup == "\(root)/site")
     }
 
     func offer(_ snapshot: IndexSnapshot, scope: TaskList.Scope, after done: String,
@@ -246,7 +247,8 @@ import SpaceCommandCore
         #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate.item.displayText == "Site focus #focus")
         let app = try offer(snapshot, scope: .project(RootPath(root: root, path: "app")), after: "Done #focus")
         #expect(app.offer?.candidate.item.displayText == "Next in line")
-        #expect(rows(app) == ["app|TODO.md|Done #focus"])
+        // The candidate stays in its list while it's offered.
+        #expect(rows(app) == ["app|TODO.md|Done #focus", "app|TODO.md|Next in line"])
     }
 
     @Test func thenTheNextOpenItemOnDownTheFile() async throws {
@@ -255,7 +257,7 @@ import SpaceCommandCore
         ])
         let list = try offer(snapshot, scope: .all, after: "Done #focus")
         #expect(list.offer?.candidate.item.displayText == "Next in line")
-        #expect(rows(list) == ["app|TODO.md|Before", "app|Now|Done #focus"])
+        #expect(rows(list) == ["app|TODO.md|Before", "app|Now|Done #focus", "app|Next|Next in line"])
     }
 
     @Test func thenFromTheTopWhenItWasTheLast() async throws {

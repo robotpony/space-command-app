@@ -6,7 +6,7 @@ import SwiftUI
 
 /// The app's own settings, kept in `UserDefaults`. What's meaningful lives
 /// in files as tags; these only change how the app reads and shows them
-/// (ARCHITECTURE.md, hybrid state).
+/// (docs/architecture.md, hybrid state).
 @MainActor @Observable
 final class Preferences {
     static let shared = Preferences()

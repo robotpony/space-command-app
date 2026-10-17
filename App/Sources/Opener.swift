@@ -2,7 +2,7 @@ import AppKit
 import SpaceCommandCore
 import SpaceCommandIndex
 
-/// Opens files in the editor that fits where they live (ARCHITECTURE.md,
+/// Opens files in the editor that fits where they live (docs/architecture.md,
 /// Opening files). Core decides which editor and how; this finds what's
 /// installed, looks at the folders around the file, and launches.
 @MainActor

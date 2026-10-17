@@ -1,7 +1,7 @@
 import Foundation
 
 /// The daily "What is your focus today?" prompts and yesterday's focus: UI
-/// state, kept app-side (design/README.md, No focus asks once a day). Days
+/// state, kept app-side (docs/design/focus.md, No focus asks once a day). Days
 /// are calendar days, like Today. Pure, so it's tested without the app,
 /// which stores it as JSON.
 public struct FocusPrompts: Codable, Equatable, Sendable {

@@ -1,5 +1,5 @@
 /// Which editor a file opens in, in the context it lives in rather than by
-/// whatever app owns its type (ARCHITECTURE.md, Opening files). First match
+/// whatever app owns its type (docs/architecture.md, Opening files). First match
 /// wins; the rules after it are the fallbacks, in order, if it can't open.
 public struct EditorResolver: Sendable {
     /// The user's choices, from Settings and the files.

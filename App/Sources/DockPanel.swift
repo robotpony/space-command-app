@@ -52,7 +52,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.hide = { [weak self] in self?.hide() }
         state.dockedLeft = edge == .left
         state.undo = { [state, tasks] in
-            tasks.undo(visible: tasks.visibleRows(in: tasks.scope(named: state.scope(of: .tasks)) ?? .today))
+            // Other tabs show only Today's card.
+            let onTasks = state.tab == .tasks
+            let scope = onTasks ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
+            tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onTasks))
         }
         let host = NSHostingView(rootView: WithPreferences { [state, tasks] in PanelView(state: state, tasks: tasks) })
         // The panel's frame is the dock's to set. Left to itself, the hosting

@@ -4,7 +4,7 @@ import SpaceCommandIndex
 import SwiftUI
 
 /// Settings is the native window: toolbar tabs, plain grouped rows, system
-/// greys, and Sage as the accent (design/README.md, Settings). Tasks, Posts
+/// greys, and Sage as the accent (docs/design/settings.md, Settings). Tasks, Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
     case general, folders, openIn = "open-in", advanced
@@ -298,7 +298,7 @@ private struct FolderRow: View {
 // MARK: Open In
 
 /// Which editors files open in, when where they live doesn't decide it
-/// (ARCHITECTURE.md, Opening files).
+/// (docs/architecture.md, Opening files).
 private struct OpenInSettings: View {
     @Bindable private var prefs = Preferences.shared
     private let installed = Set(Editor.allCases.filter(Opener.isInstalled))

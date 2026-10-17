@@ -2,7 +2,7 @@ import AppKit
 import SpaceCommandCore
 import SwiftUI
 
-/// About is the app's own window, in its palette (design/README.md, About).
+/// About is the app's own window, in its palette (docs/design/settings.md, About).
 /// Type sits on the panel's scale, a step up since it's read once.
 struct AboutView: View {
     @State private var copied = false

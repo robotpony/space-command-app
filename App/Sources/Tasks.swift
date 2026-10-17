@@ -22,10 +22,12 @@ final class TasksController {
     private(set) var confirmingFocus: TaskList.Key?
     /// The prompt whose Select a #todo is waiting for a click on a task.
     private(set) var picking: String?
-    /// A focus checked off on the card, by scope (the list's `promptID`):
-    /// its card offers the next one until that's answered, you leave, or
-    /// ⌘Z reopens it.
-    private var finishedFocus: [String: IndexedItem] = [:]
+    /// A focus checked off, by its group's id: the group's card offers the
+    /// next one until that's answered or ⌘Z reopens it. Kept across launches.
+    private var offers: [String: TaskList.Key]
+    /// The group whose focus was checked off on Today's or All tasks' card,
+    /// whose offer leads those two.
+    private var leadOffer: String?
     /// Focus items turned down with Not Now, kept off the cards until you leave.
     private var notNow: Set<TaskList.Key> = []
     /// Changed when a prompt is put away, so the card follows. The prompts
@@ -39,6 +41,8 @@ final class TasksController {
 
     private static let promptsKey = "focusPrompts"
     private static let openCardsKey = "focusCardsOpen"
+    private static let offersKey = "focusOffers"
+    private static let leadOfferKey = "focusOfferLeading"
 
     init(library: Library, opener: Opener) {
         self.library = library
@@ -46,6 +50,9 @@ final class TasksController {
         prompts = UserDefaults.standard.data(forKey: Self.promptsKey)
             .flatMap { try? JSONDecoder().decode(FocusPrompts.self, from: $0) } ?? FocusPrompts()
         openCards = Set(UserDefaults.standard.stringArray(forKey: Self.openCardsKey) ?? [])
+        offers = UserDefaults.standard.data(forKey: Self.offersKey)
+            .flatMap { try? JSONDecoder().decode([String: TaskList.Key].self, from: $0) } ?? [:]
+        leadOffer = UserDefaults.standard.string(forKey: Self.leadOfferKey)
     }
 
     func toggleCard(_ id: String) {
@@ -59,7 +66,6 @@ final class TasksController {
         refusal = nil
         confirmingFocus = nil
         picking = nil
-        finishedFocus = [:]
         notNow = []
     }
 
@@ -73,9 +79,11 @@ final class TasksController {
             $0.item.isFocus && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading
         }
         let setToday = seen.saw(Set(open.map(TaskList.Key.init)), on: day)
+        let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
+        let offered = group.flatMap { offers[$0] }.flatMap { key in snapshot.items.first { TaskList.Key($0) == key } }
         let list = TaskList.build(snapshot, scope: scope, keep: finished, setToday: setToday,
                                   carried: prompts.carried(on: day),
-                                  finished: finishedFocus[TaskList.promptID(scope)], notNow: notNow, now: now)
+                                  finished: offered, notNow: notNow, now: now)
         for group in list.groups where group.focus != nil && (group.project != nil || group.isVault) {
             seen.putAway(group.id, on: day)
         }
@@ -110,10 +118,12 @@ final class TasksController {
         library.snapshot.map { TaskList.scopes(in: $0).map(\.name) } ?? []
     }
 
-    /// The rows in view, for placing an undo's refusal.
-    func visibleRows(in scope: TaskList.Scope?) -> [IndexedItem] {
+    /// The rows in view, for placing an undo's refusal: the card's, then
+    /// the list's unless only the card is shown.
+    func visibleRows(in scope: TaskList.Scope?, cardOnly: Bool = false) -> [IndexedItem] {
         guard let scope, let list = list(scope) else { return [] }
-        return (list.focus.map { [$0] } ?? []) + list.groups.flatMap { $0.sections.flatMap(\.rows) }
+        let card = list.focus.map { [$0] } ?? []
+        return cardOnly ? card : card + list.groups.flatMap { $0.sections.flatMap(\.rows) }
     }
 
     // MARK: Actions
@@ -122,6 +132,7 @@ final class TasksController {
         let key = TaskList.Key(item)
         if item.item.isDone {
             finished.remove(key)
+            dropOffers { $0 == key }
             write("Reopen", item, .reopen)
         } else {
             finished.insert(key)
@@ -129,10 +140,36 @@ final class TasksController {
         }
     }
 
-    /// Checking off the card's focus, which then offers the next one.
+    /// Checking off the card's focus, which then offers the next one, on
+    /// its group's card and, from Today or All tasks, on theirs.
     func finishFocus(_ item: IndexedItem, in list: TaskList) {
-        if let id = list.promptID, !item.item.isDone { finishedFocus[id] = item }
+        if let group = list.focusGroup, !item.item.isDone {
+            offers[group] = TaskList.Key(item)
+            if list.promptID == "today" || list.promptID == "all" { leadOffer = group }
+            saveOffers()
+        }
         toggle(item)
+    }
+
+    /// Checking off a row that's its group's focus offers too, on the
+    /// group's card, as checking off the card does.
+    func finishRow(_ item: IndexedItem, in group: TaskList.Group) {
+        if let focus = group.focus, TaskList.Key(focus) == TaskList.Key(item), !item.item.isDone {
+            offers[group.id] = TaskList.Key(item)
+            saveOffers()
+        }
+        toggle(item)
+    }
+
+    private func dropOffers(where drop: (TaskList.Key) -> Bool) {
+        offers = offers.filter { !drop($0.value) }
+        if let lead = leadOffer, offers[lead] == nil { leadOffer = nil }
+        saveOffers()
+    }
+
+    private func saveOffers() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(offers), forKey: Self.offersKey)
+        UserDefaults.standard.set(leadOffer, forKey: Self.leadOfferKey)
     }
 
     func setPriority(_ item: IndexedItem, _ priority: Priority?) {
@@ -207,7 +244,9 @@ final class TasksController {
 
     private func answerOffer(_ list: TaskList) {
         guard let offer = list.offer, let id = list.promptID else { return }
-        finishedFocus[id] = nil
+        offers[offer.group] = nil
+        if leadOffer == offer.group { leadOffer = nil }
+        saveOffers()
         putAway(id)
         putAway(offer.group)
     }
@@ -253,7 +292,11 @@ final class TasksController {
     func undo(visible: [IndexedItem]) {
         refusal = nil
         Task {
-            guard let refused = await library.undoLast() else { return }
+            guard let refused = await library.undoLast() else {
+                // A focus reopened takes its offer away with it.
+                let open = Set(library.snapshot?.items.filter { !$0.item.isDone }.map(TaskList.Key.init) ?? [])
+                return dropOffers { open.contains($0) }
+            }
             let file: RootPath? = switch refused {
             case .changedSince(let file), .missing(let file), .evicted(let file), .unreadable(let file),
                  .changedDuringWrite(let file): file
@@ -333,13 +376,7 @@ struct TasksView: View {
         if let list = tasks.list(scope) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if let offer = list.offer {
-                        FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
-                    } else if let focus = list.focus {
-                        FocusCard(item: focus, list: list, tasks: tasks)
-                    } else if tasks.asksForFocus(list) {
-                        FocusPrompt(list: list, tasks: tasks)
-                    }
+                    FocusLead(list: list, tasks: tasks, asks: true)
                     ForEach(tasks.library.interrupted, id: \.id) { write in
                         InterruptedCard(write: write, tasks: tasks)
                     }
@@ -354,7 +391,7 @@ struct TasksView: View {
                                 ItemSection(title: section.title, source: section.source, done: section.isDone,
                                             onOpenSource: { tasks.open(section.file) }) {
                                     ForEach(section.rows, id: \.item.line) { item in
-                                        TaskRow(item: item, tasks: tasks, focus: group.focus)
+                                        TaskRow(item: item, tasks: tasks, group: group)
                                     }
                                 }
                             }
@@ -380,21 +417,54 @@ struct TasksView: View {
     }
 }
 
+/// The card that leads a view: the offer, the focus, or, where there are
+/// tasks below to pick from, the day's prompt.
+struct FocusLead: View {
+    let list: TaskList
+    let tasks: TasksController
+    let asks: Bool
+
+    var body: some View {
+        if let offer = list.offer {
+            FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
+        } else if let focus = list.focus {
+            FocusCard(item: focus, list: list, tasks: tasks)
+        } else if asks, tasks.asksForFocus(list) {
+            FocusPrompt(list: list, tasks: tasks)
+        }
+    }
+}
+
+/// Today's focus card, leading a tab that has no tasks of its own: the
+/// focus is what the app is for.
+struct TodaysFocus: View {
+    let tasks: TasksController
+
+    var body: some View {
+        if let list = tasks.list(.today) {
+            FocusLead(list: list, tasks: tasks, asks: false)
+        }
+    }
+}
+
 /// A row in Tasks: the box completes, a click opens the line, and the
 /// right-click menu holds the rest. While picking a focus, a click on the
 /// row picks it; the box still completes. A refusal or a focus confirmation
-/// sits under it. `focus` is the one on its group's card.
+/// sits under it. Checking off its group's focus offers the next one.
 private struct TaskRow: View {
     let item: IndexedItem
     let tasks: TasksController
-    let focus: IndexedItem?
+    let group: TaskList.Group
+
+    /// The one on its group's card.
+    private var focus: IndexedItem? { group.focus }
 
     var body: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
-            ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
+            ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group) }, onOpen: { tasks.open(item) },
                     onPick: tasks.picking == nil || item.item.isDone ? nil : { tasks.pick(item) })
-                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus) }
+                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group) }) }
             if let refusal = tasks.refusal, refusal.key == key {
                 RefusalLine(text: refusal.text, tasks: tasks)
             }
@@ -410,7 +480,7 @@ private struct ItemMenu: View {
     let item: IndexedItem
     let tasks: TasksController
     let focus: IndexedItem?
-    /// The card's box finishes its focus, which offers the next one.
+    /// Checking off a focus offers the next one.
     var toggle: (() -> Void)?
 
     var body: some View {

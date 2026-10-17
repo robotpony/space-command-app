@@ -2,14 +2,14 @@ import AppKit
 import SwiftUI
 
 /// The app's palette as tokens, each with a dark and a light value
-/// (design/README.md, Palette and Colour roles). Accents carry meaning,
+/// (docs/design/README.md, Palette and Colour roles). Accents carry meaning,
 /// never decoration. Settings doesn't use these: it's system UI.
 enum Palette {
     // Surfaces and text
     static let base = tone(dark: 0x292520, light: 0xf6f1ea)
     static let surface = tone(dark: 0x322d27, light: 0xfffdf9)
     static let overlay = tone(dark: 0x3c3731, light: 0xebe3d8)
-    /// The top card under focus: its own background (design/README.md).
+    /// The top card under focus: its own background (docs/design/README.md).
     static let raised = tone(dark: 0x3d362e, light: 0xfff7ea)
     static let text = tone(dark: 0xe5c7a9, light: 0x2f2a24)
     static let dim = tone(dark: 0xa8927c, light: 0x7a6b5c)
@@ -64,7 +64,7 @@ enum Palette {
     }
 }
 
-/// Type: SF Pro Rounded for the UI, SF Mono for file names (design/README.md,
+/// Type: SF Pro Rounded for the UI, SF Mono for file names (docs/design/README.md,
 /// Type). Both are system fonts, so nothing is bundled.
 enum Typeface {
     static func ui(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {

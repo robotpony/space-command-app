@@ -1,6 +1,6 @@
 import Foundation
 
-/// Dates as people say them (design/README.md, Dates): relative inside a
+/// Dates as people say them (docs/design/README.md, Dates): relative inside a
 /// window (`3 days ago`), absolute outside it (`Sep 4th, 2026`). A date is
 /// shown one way at a time; `alternate` is the other form, for click to
 /// reveal.

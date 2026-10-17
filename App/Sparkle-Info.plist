@@ -5,7 +5,7 @@
 	<!-- The feed goes live near launch (Phase 19); until then nothing checks it on its own. -->
 	<key>SUFeedURL</key>
 	<string>https://space-command.ca/appcast.xml</string>
-	<!-- The public half of the `space-command` EdDSA key (ARCHITECTURE.md, Spike findings). -->
+	<!-- The public half of the `space-command` EdDSA key (docs/architecture.md, Spike findings). -->
 	<key>SUPublicEDKey</key>
 	<string>Crt55RblGnXPetKWpBeT2D6TFL9r552Ey13SxjEZwZQ=</string>
 	<key>SUEnableAutomaticChecks</key>

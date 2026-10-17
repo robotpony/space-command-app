@@ -20,7 +20,7 @@ struct RevealText: View {
 }
 
 extension EnvironmentValues {
-    /// How dates read; Settings will set it (design/README.md, Dates).
+    /// How dates read; Settings will set it (docs/design/README.md, Dates).
     @Entry var friendlyDate = FriendlyDate()
 }
 

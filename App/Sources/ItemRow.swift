@@ -1,7 +1,7 @@
 import SpaceCommandCore
 import SwiftUI
 
-/// One item shape everywhere (design/README.md): the box or ring, the text at
+/// One item shape everywhere (docs/design/README.md): the box or ring, the text at
 /// full width with its tags as chips where they were written, and context on
 /// a faint line underneath. Clicking the row reveals `detail` in place; the
 /// box is its own control.
@@ -130,7 +130,7 @@ struct TaggedText: View {
 
     /// `#todo` and `#todone` are said by the box. `#focus` shows, since a
     /// group can hold several and the card shows one (on trial; see
-    /// design/playtest.md).
+    /// docs/design/playtest.md).
     nonisolated static func hidesLifecycle(_ role: TagRole) -> Bool {
         role == .todo || role == .todone
     }
@@ -200,7 +200,7 @@ private extension Array where Element == TaggedText.Segment {
     }
 }
 
-/// A tag's colour comes from its role (design/README.md, Colour roles).
+/// A tag's colour comes from its role (docs/design/README.md, Colour roles).
 enum TagChip {
     struct Look: TextAttribute {
         var fill: Color

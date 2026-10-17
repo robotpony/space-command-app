@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// What the panel is showing: the tab, each tab's scope, and search. UI state,
-/// so it lives app-side (ARCHITECTURE.md, hybrid state).
+/// so it lives app-side (docs/architecture.md, hybrid state).
 @MainActor @Observable
 final class PanelState {
     enum Tab: CaseIterable {
@@ -159,6 +159,10 @@ struct PanelView: View {
             }
             if state.tab == .tasks {
                 TasksView(state: state, tasks: tasks)
+            } else {
+                // Every tab leads with the focus. Until a tab's scopes name
+                // projects, its card is Today's.
+                TodaysFocus(tasks: tasks)
             }
             Spacer(minLength: 0)
         }
@@ -453,7 +457,7 @@ private struct SearchField: View {
     }
 }
 
-/// The ▾ on a menu: one drawn chevron, the same everywhere (design/README.md,
+/// The ▾ on a menu: one drawn chevron, the same everywhere (docs/design/README.md,
 /// affordances).
 struct Chevron: Shape {
     func path(in rect: CGRect) -> Path {

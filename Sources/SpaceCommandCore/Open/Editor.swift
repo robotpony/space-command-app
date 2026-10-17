@@ -1,6 +1,6 @@
 import Foundation
 
-/// An editor Space Command knows how to open files in (ARCHITECTURE.md,
+/// An editor Space Command knows how to open files in (docs/architecture.md,
 /// Built-in editor profiles). Any other app is reached through Open with…,
 /// which opens the file without a line.
 public enum Editor: String, Sendable, CaseIterable, Codable {

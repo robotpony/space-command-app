@@ -9,7 +9,7 @@ struct RootContext: Sendable {
     var config: RootConfig
     var configHash: Data?
     /// Other granted roots inside this one, root-relative. Each is indexed
-    /// once, as its own root, so this one skips them (design/README.md,
+    /// once, as its own root, so this one skips them (docs/design/settings.md,
     /// Adding folders).
     var nested: [String] = []
 

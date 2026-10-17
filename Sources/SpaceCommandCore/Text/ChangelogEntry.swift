@@ -1,5 +1,5 @@
 /// The top entry of a `CHANGELOG.md`, for About's What's New: its version
-/// and its list items, as plain text (design/README.md, About).
+/// and its list items, as plain text (docs/design/settings.md, About).
 public struct ChangelogEntry: Equatable, Sendable {
     public var version: String
     public var items: [String]
