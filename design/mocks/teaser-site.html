@@ -206,10 +206,10 @@ footer span:last-child { margin-left:auto; }
       <div>
         <h1>Your projects already live in plain text.</h1>
         <p class="then">Space Command reads them and shows you the one thing to do next.</p>
-        <p class="lede">A Mac sidebar and menu bar glance over the folders you already keep: code repos, notes, and blogs. There's no new app to move into and no database to feed. Your files stay yours, and they stay the source of truth.</p>
+        <p class="lede">A simple app that sits on the text files you already have, showing you what to do next. A single source of truth. Nothing leaves your machine.</p>
         <div class="cta">
           <a class="btn" href="https://warpedvisions.org/blog/space-command/">Follow along</a>
-          <small>For macOS 26. Dev notes and launch news, with a <a href="https://warpedvisions.org/blog/space-command/index.xml">feed</a>.</small>
+          <small>Subscribe to the <a href="https://warpedvisions.org/blog/space-command/index.xml">feed</a> for dev notes and launch news. Requires macOS 26 or later.</small>
         </div>
       </div>
 
@@ -270,13 +270,13 @@ footer span:last-child { margin-left:auto; }
               <header><span class="dot" style="background:var(--moss)"></span>crumb-notes.blog<span class="deck"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span><span class="plus">+</span></header>
               <div class="sec">
                 <h4>Drafts</h4>
-                <div class="item"><span class="mark draft"></span><span>What a starter actually is<span class="meta">posts (3 days ago)</span></span></div>
+                <div class="item"><span class="mark draft"></span><span>What a starter actually is<span class="meta">posts · 3 days ago</span></span></div>
               </div>
               <div class="sec" style="border-top:1px solid var(--edge);padding-top:8px">
                 <h4>Recent</h4>
-                <div class="item"><span class="mark pub"></span><span>Feeding schedules, simplified<span class="meta">posts (1 week ago)</span></span></div>
-                <div class="item"><span class="mark pub"></span><span>The weeknight loaf<span class="meta">recipes (2 weeks ago)</span></span></div>
-                <div class="item"><span class="mark pub"></span><span>Caring for a banneton<span class="meta">notes (Sep 14th, 2026)</span></span></div>
+                <div class="item"><span class="mark pub"></span><span>Feeding schedules, simplified<span class="meta">posts · 1 week ago</span></span></div>
+                <div class="item"><span class="mark pub"></span><span>The weeknight loaf<span class="meta">recipes · 2 weeks ago</span></span></div>
+                <div class="item"><span class="mark pub"></span><span>Caring for a banneton<span class="meta">notes · Sep 14th, 2026</span></span></div>
               </div>
             </div>
           </div>
@@ -305,12 +305,12 @@ $ hugo server -D</span><span class="meta">4 min ago · <span class="hint">Shell 
 
     <section class="does" aria-label="What it does">
       <div class="f">
-        <h2><span class="ic sage"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></span>Connect your projects</h2>
-        <p>Point it at <code>~/projects</code> and your notes. It finds repos, vaults, and Hugo sites, and suggests the rest. A tag in a daily note links to the repo with the same name.</p>
+        <h2><span class="ic sage"><svg viewBox="0 0 16 16"><path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/></svg></span>Finds your projects</h2>
+        <p>Point it at <code>~/projects</code> and your notes. It discovers your repos, vaults, and Hugo sites, and shows which docs have fallen behind. Tag a note <code>#starter-timer</code> and it links it to that repo if you choose.</p>
       </div>
       <div class="f">
         <h2><span class="ic moss"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></span>Plans and TODOs together</h2>
-        <p><code>PLAN.md</code> phases, <code>TODO.md</code>, <code>BUGS.md</code>, and tagged lines from your notes, gathered per project. Tick things off in the sidebar and the file changes too.</p>
+        <p><code>PLAN.md</code> phases, <code>TODO.md</code>, <code>BUGS.md</code>, and tagged lines from your notes, gathered per project. Tick one off and the file changes too.</p>
       </div>
       <div class="f">
         <h2><span class="ic leaf"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2"/></svg></span>One thing first</h2>
@@ -318,26 +318,26 @@ $ hugo server -D</span><span class="meta">4 min ago · <span class="hint">Shell 
       </div>
       <div class="f">
         <h2><span class="ic sage"><svg viewBox="0 0 16 16"><path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/></svg></span>Ideas, kept apart</h2>
-        <p>Tag a thought <code>#idea</code> wherever you are. When it's ready, make it a task in place. When it isn't, let it go.</p>
+        <p>Tag a thought <code>#idea</code> in any file. When it's ready, turn it into a task.</p>
       </div>
       <div class="f">
         <h2><span class="ic oak"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></span>Keep the blog moving</h2>
-        <p>Drafts and recent posts for every Hugo site, new posts from your archetypes, a local preview, and Publish without a terminal.</p>
+        <p>Drafts and recent posts for each Hugo site. Start a post from your archetypes, preview it, and publish it, no terminal needed.</p>
       </div>
       <div class="f">
         <h2><span class="ic amber"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></span>Fix what you just copied</h2>
-        <p>Unwrap text copied from a terminal, tidy Markdown, keep line art aligned, or turn a copy into a task.</p>
+        <p>Tidy and unwrap text copied from a terminal, clean Markdown, fix quotes and dashes, or turn a copy into a task.</p>
       </div>
     </section>
 
     <section class="promise">
       <div>
         <h2>Smart, but never presumptuous.</h2>
-        <p>It notices and suggests. Nothing is written, linked, or promoted without your say.</p>
+        <p>The app notices and suggests. Nothing in your files is written, linked, or changed without your say.</p>
       </div>
       <ul>
-        <li><span><b>Plain text stays the source of truth</b>Tasks, priorities, and focus are tags in your files, so they sync with everything else you keep.</span></li>
-        <li><span><b>Every change is careful</b>Each write checks the file first, changes only what it must, and can be undone.</span></li>
+        <li><span><b>Your files, your format</b>Tasks, priorities, and focus are tags in your files, so they sync with everything else you keep.</span></li>
+        <li><span><b>Safe edits</b>The app checks the file before each write, changes only that line, and can undo it.</span></li>
         <li><span><b>Nothing leaves your Mac</b>No account, no server, no tracking. It reads the folders you choose and nothing else.</span></li>
       </ul>
     </section>

@@ -1,27 +1,30 @@
 # ␣⌘ Space Command for macOS
 
-This is a sidebar-style utility for macOS that scans a set of configured folders for:
+Space Command is a macOS sidebar and menu bar app. It scans the folders you choose for project repos, notes vaults, and blogs, notices changes, and finds the tasks, ideas, and posts in their Markdown and text files.
 
-1. Finds project folders and documentation vaults and offers to manage TODOs, posts, and other things found in Markdown and text files.
-2. It monitors those files and folders for changes.
-3. It allows you to view and work through tasks, on a per project basis.
+**Smart, but never presumptuous.** The app notices and suggests. Nothing in your files is written, linked, or changed without your say.
 
-The tool is based on ~/projects/obsidian/warped-command, a similar tool for Obsidian. I realized the tool would be more useful outside of Obsidian, which is a relatively obscure tool for working with markdown.
+## Features
 
-## Mega Awesome Features
+1. **Focus.** Mark one line `#focus` and it leads every view. Priorities sort the rest, `#snooze` hides what can wait, and Today gathers your focus, your top priorities, and what changed recently.
+2. **Tasks, ideas, and principles in plain text.** Tags in your own files, gathered per project, with `PLAN.md`, `TODO.md`, and `BUGS.md` read as they are. Tick a task off and the file changes too.
+3. **Projects.** Finds repos, vaults, and Hugo sites in the folders you choose. A tag in a note can link to the repo of the same name, if you choose.
+4. **Project health.** Notices when a project's docs drift behind its code, and asks you to review them.
+5. **Blog posts for Hugo.** Drafts, front matter, archetypes, preview, and publish.
+6. **Clipboard fixes.** Unwrap text copied from a terminal, clean Markdown, fix quotes and dashes, or turn a copy into a task.
+7. **Good project setup.** Encourages common templates, starting with GitHub and LLM conventions.
 
-1. Manage ideas, tasks, goals, and focus, using plain text.
-2. Manage blog posts for text-based blogging systems, including front-matter, templates, and formatting.
-3. Manage tasks and content in other standard file types, including a projects view, website and blog view, and so on.
-4. Given knowledge of text things, manage text in the clipboard, including reformatting Markdown from the terminal, source code, etc. It can also format ligatures, which is a nerdy way to say that it makes tiny text things look neat.
-5. Summarizes changes in projects, detecting when project front-matter hasn't been updated (and reminding humans to review).
-6. FOCUS. Help humans focus on imporant things, next things, and occasionally tidying up projects. 
-7. Encourage great project setup, based on common templates. This will start out encouraging common Github and LLM conventions.
+The views are Today, Tasks, Ideas, Posts, Projects, and Clipboard, in a sidebar panel and a menu bar popover.
 
+### Your files stay yours
 
-### Ideas, tasks, etc.
+- **Plain text is the source of truth.** Tasks, priorities, and focus are tags in your files, so they sync with everything else you keep.
+- **Safe edits.** The app checks the file before each write, changes only that line, and can undo it.
+- **Nothing leaves your Mac.** No account, no server, no tracking. It reads the folders you choose and nothing else.
 
-Tasks can be organized into sections. These sections are managed as a thing, as a block of things that need to be done.
+## Tasks and ideas
+
+A tagged `###` heading makes every checkbox under it a task:
 
 ```
 ### This is a category or section #todo
@@ -32,10 +35,10 @@ Tasks can be organized into sections. These sections are managed as a thing, as 
 - [x] ~~This task is complete and is struck-through~~
 ```
 
-Tasks can also come from individual lines:
+A tag on its own line makes that line an item:
 
 ```
-There some text here, and more text.
+There's some text here, and more text.
 
 Oh, I randomly had an #idea
 
@@ -44,4 +47,22 @@ Oh, I randomly had an #idea
 And more text.
 ```
 
-And, for the older folks in the room, tasks can come from standard task files, like `PLAN.md`. These files do not need the standard decoration, though they can contain them. These files will be documented individually and it will be possible to configure your own custom format files, as we're all unique butterflies, and we tend to have our own systems for tracking things.
+Well-known files like `PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. You'll be able to add your own formats.
+
+### Tags
+
+| Tag | Meaning | Also read as |
+| --- | --- | --- |
+| `#todo` | An open task | `#todos` |
+| `#todone` | A completed task | `#todones` |
+| `#idea` | A captured idea | `#ideas`, `#ideation` |
+| `#principle` | A principle to keep in view | |
+| `#focus` | The top priority, first in every view | |
+| `#p0` – `#p4` | Priority tiers, `#p0` highest | |
+| `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
+
+Any other tag is a project or category. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
+
+## Background
+
+Space Command grew out of [warped-command](https://github.com/robotpony/warped-command), a similar plugin for Obsidian. It's more useful outside a single vault, across every folder you keep.
