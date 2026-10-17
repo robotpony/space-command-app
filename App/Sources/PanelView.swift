@@ -54,8 +54,15 @@ final class PanelState {
     }
 
     var tab: Tab = .tasks {
-        didSet { if tab != oldValue { endSearch() } }
+        didSet {
+            guard tab != oldValue else { return }
+            endSearch()
+            leaveView()
+        }
     }
+    /// Options after the fixed ones, per tab: each project, site or folder.
+    /// Read when the menu opens.
+    @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
     private var scopes: [Tab: String] = [:]
     private(set) var searching = false
     /// Bumped by ⌘F, so a second ⌘F puts the cursor back in the field.
@@ -65,6 +72,17 @@ final class PanelState {
     @ObservationIgnored var appMenu: () -> NSMenu = { NSMenu() }
     /// Opens About, for the mark.
     @ObservationIgnored var showAbout: () -> Void = {}
+    /// Opens Settings, for empty views that need a folder.
+    @ObservationIgnored var showSettings: () -> Void = {}
+    /// ⌘Z, while the panel is key.
+    @ObservationIgnored var undo: () -> Void = {}
+    /// Leaving the view: a tab, a scope, or the panel going away.
+    @ObservationIgnored var leaveView: () -> Void = {}
+
+    /// The scope menu: the fixed options, then the tab's own.
+    func scopeOptions(for tab: Tab) -> [String] {
+        tab.scopes + moreScopes(tab)
+    }
 
     var scope: String { scope(of: tab) }
 
@@ -73,7 +91,9 @@ final class PanelState {
     }
 
     func setScope(_ scope: String) {
+        guard scopes[tab] != scope else { return }
         scopes[tab] = scope
+        leaveView()
     }
 
     /// ⌘1 and ⌘2. False when this tab has no such option.
@@ -108,6 +128,9 @@ final class PanelState {
         case "f": return startSearch()
         case "1": return pickScope(0)
         case "2": return pickScope(1)
+        case "z" where !searching:
+            undo()
+            return true
         default: return false
         }
     }
@@ -115,6 +138,7 @@ final class PanelState {
 
 struct PanelView: View {
     let state: PanelState
+    let tasks: TasksController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -126,12 +150,9 @@ struct PanelView: View {
                     // Slides in from under the header (Reduce Motion: fades).
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
-            #if DEBUG
-            if SampleContent.enabled && state.tab == .tasks {
-                ScrollView { SampleContent() }
-                    .scrollIndicators(.never)
+            if state.tab == .tasks {
+                TasksView(state: state, tasks: tasks)
             }
-            #endif
             Spacer(minLength: 0)
         }
         .animation(.snappy(duration: 0.2), value: state.searching)
@@ -166,7 +187,7 @@ private struct ScopeTitle: View {
     @State private var hovering = false
 
     var body: some View {
-        let options = state.tab.scopes
+        let options = state.scopeOptions(for: state.tab)
         let label = HStack(spacing: 4) {
             Text(state.scope)
                 .font(Typeface.ui(16, weight: .semibold))
@@ -320,6 +341,7 @@ struct ClickTarget: NSViewRepresentable {
     }
 }
 
+@MainActor
 extension NSMenu {
     /// Opens just under `view`, left edges aligned, or right edges for a
     /// control at the trailing end, so the menu stays clear of the pointer.

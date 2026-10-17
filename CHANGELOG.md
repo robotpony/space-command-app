@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.9.0 — 2026-10-16
+
+### Added
+
+- The Tasks tab shows real items from your folders, in All tasks or one project, picked from the title. Items group by project with the health dot, in sections by heading with the source file. A note tagged with a project's name joins that project's group, and items outside every project group under their folder. Snoozed items, ideas and finished items stay out.
+- The box completes or reopens an item in its file, through the Writer. Items finished here stay, struck through, until you leave the view. ⌘Z undoes the last change.
+- The right-click menu sets the priority (#p0 to #p4, or none), snoozes, focuses, and opens the item, in its editor at its line, with another app, or in the Finder. A click on the row opens it at its line.
+- The focus card leads the list. A click shows where the item lives. Moving focus asks first and names the item it replaces, and ⌘Z undoes both lines at once.
+- A refused write says why on its row, in Terracotta, with Open when that helps.
+- A write left half done shows as a card under the focus card, with Open, Keep File and Restore Original.
+
+### Changed
+
+- About's Changelog and Privacy links go to space-command.ca, where those pages will live.
+- Today waits for the next step: until then it says so, or shows sample items with `--sample`.
+
 ## 0.8.6 — 2026-10-16
 
 ### Changed

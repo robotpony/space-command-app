@@ -1,0 +1,64 @@
+import Foundation
+import SpaceCommandIndex
+
+/// What a refused write says on its row (design/README.md, Write refusals):
+/// the reason, then "Nothing was changed.", naming the file by its name.
+struct RefusalText: Equatable {
+    var message: String
+    /// The system's reason, in Dim, for `failed`.
+    var detail: String?
+    /// The file to offer with Open, when opening it helps.
+    var open: RootPath?
+
+    /// Core's reasons a stale index can cause, said as written.
+    private static let staleReasons: Set<String> = [
+        "Already done.", "Already open.", "Already snoozed.", "Already the focus.",
+        "Its priority comes from its heading.", "Its heading is snoozed.",
+        "Complete the items under this heading one by one.",
+    ]
+
+    /// nil when there's nothing to say: the file already says what was asked
+    /// ("Nothing to change."), or ⌘Z had nothing to undo (that beeps).
+    init?(_ refusal: WriteRefusal, rootName: (RootID) -> String?) {
+        func name(_ file: RootPath) -> String { (file.path as NSString).lastPathComponent }
+        switch refusal {
+        case .missing(let file):
+            self.init(message: "No longer in \(name(file)). Nothing was changed.", open: file)
+        case .ambiguous(let file, let candidates):
+            // The line picker comes later; until then, open the file.
+            self.init(message: "Matches \(candidates.count) lines in \(name(file)). Nothing was changed.", open: file)
+        case .notApplicable(let file, let reason):
+            if reason == "Nothing to change." { return nil }
+            if Self.staleReasons.contains(reason) || (reason.hasPrefix("Already #p") && reason.hasSuffix(".")) {
+                self.init(message: reason)
+            } else {
+                NSLog("Refused on \(file.path): \(reason)")
+                self.init(message: "This item can't be changed that way.")
+            }
+        case .evicted(let file):
+            self.init(message: "\(name(file)) isn't downloaded. Nothing was changed.", open: file)
+        case .unreadable(let file):
+            self.init(message: "Can't change \(name(file)) without touching other text in it. Nothing was changed.", open: file)
+        case .exists(let file):
+            self.init(message: "\(file.path) already exists. Nothing was created.", open: file)
+        case .changedDuringWrite(let file):
+            self.init(message: "\(name(file)) kept changing while saving. Nothing was changed.")
+        case .changedSince(let file):
+            self.init(message: "\(name(file)) was edited since. Undoing would lose that edit, so nothing was changed.", open: file)
+        case .rootUnavailable(let root):
+            self.init(message: "\(rootName(root) ?? "Its folder") isn't available. Nothing was changed.")
+        case .interrupted(let files):
+            self.init(message: "Couldn't finish. \(files.first.map(name) ?? "A file") changed while this was being written.")
+        case .nothingToUndo:
+            return nil
+        case .failed(let reason):
+            self.init(message: "Couldn't save. Nothing was changed.", detail: reason)
+        }
+    }
+
+    init(message: String, detail: String? = nil, open: RootPath? = nil) {
+        self.message = message
+        self.detail = detail
+        self.open = open
+    }
+}

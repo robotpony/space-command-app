@@ -15,13 +15,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     private let panel: Panel
     private let state = PanelState()
+    private let tasks: TasksController
     private var edge: Edge {
         get { Edge(rawValue: UserDefaults.standard.string(forKey: Self.edgeKey) ?? "") ?? .right }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: Self.edgeKey) }
     }
     private var moving = false
 
-    override init() {
+    init(library: Library, opener: Opener) {
+        tasks = TasksController(library: library, opener: opener)
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: Self.width, height: 600),
                       styleMask: [.borderless, .nonactivatingPanel, .resizable], backing: .buffered, defer: true)
         super.init()
@@ -37,7 +39,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.delegate = self
         panel.keyHandler = { [state] in state.handleKey($0) }
         panel.cancelHandler = { [state] in state.endSearch() }
-        let host = NSHostingView(rootView: WithPreferences { PanelView(state: state) })
+        state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.projectNames : [] }
+        state.leaveView = { [tasks] in tasks.leave() }
+        state.undo = { [state, tasks] in
+            tasks.undo(visible: tasks.visibleRows(in: tasks.scope(named: state.scope(of: .tasks))))
+        }
+        let host = NSHostingView(rootView: WithPreferences { [state, tasks] in PanelView(state: state, tasks: tasks) })
         // The panel's frame is the dock's to set. Left to itself, the hosting
         // view sizes the window to its content, which floats it mid-screen.
         host.sizingOptions = []
@@ -56,6 +63,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         set { state.showAbout = newValue }
     }
 
+    /// Opens Settings, for a view with no folders yet.
+    var showSettings: () -> Void {
+        get { state.showSettings }
+        set { state.showSettings = newValue }
+    }
+
     var isShown: Bool { panel.isVisible }
 
     func toggle() {
@@ -72,6 +85,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     func hide() {
+        // Leaving the panel is leaving the view: finished rows go.
+        state.leaveView()
         guard panel.isVisible, let screen = panel.screen else { return panel.orderOut(nil) }
         animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false)
     }
@@ -79,7 +94,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
     #if DEBUG
     /// Draws the panel's views to a PNG, for checking layout where screen
     /// capture isn't allowed. `--search` opens search first.
+    /// `--scope <name>`: the Tasks tab's scope at launch.
+    func pick(scope: String) {
+        state.setScope(scope)
+    }
+
+    /// Never shown: it's laid out at its docked size and drawn off screen,
+    /// so a test run doesn't take the screen or the keyboard.
     func snapshot(to path: String, searching: Bool) {
+        if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
+        panel.contentView?.layoutSubtreeIfNeeded()
         if searching { _ = state.startSearch() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel] in
             guard let view = panel.contentView,

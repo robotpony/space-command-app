@@ -16,6 +16,10 @@ final class Library {
     }
 
     private(set) var roots: [Root] = []
+    /// Everything the index knows, refreshed after each scan and each write.
+    private(set) var snapshot: IndexSnapshot?
+    /// Writes a crash or a clash left half done, for the card under focus.
+    private(set) var interrupted: [InterruptedWrite] = []
     /// Folders being granted and scanned for the first time.
     private(set) var adding: [URL] = []
     private(set) var rebuilding = false
@@ -135,8 +139,51 @@ final class Library {
         }
     }
 
+    // MARK: Writing
+
+    /// Writes one undoable change through the Writer. Returns why nothing
+    /// was written, or nil when it was.
+    func perform(_ label: String, _ changes: [FileChange]) async -> WriteRefusal? {
+        guard let index else { return .failed("The index isn't open.") }
+        do {
+            try await index.perform(label, changes)
+            await refresh()
+            return nil
+        } catch {
+            // A refusal often means the index was behind the file.
+            await refresh()
+            return error
+        }
+    }
+
+    /// ⌘Z: takes back the last write.
+    func undoLast() async -> WriteRefusal? {
+        guard let index else { return .nothingToUndo }
+        do {
+            try await index.undoLast()
+            await refresh()
+            return nil
+        } catch {
+            return error
+        }
+    }
+
+    /// Keep File (`restore: false`) or Restore Original.
+    func resolveInterrupted(_ id: Int64, restore: Bool) async -> WriteRefusal? {
+        guard let index else { return nil }
+        do {
+            try await index.resolveInterrupted(id, restore: restore)
+            await refresh()
+            return nil
+        } catch {
+            return error
+        }
+    }
+
     private func refresh() async {
         guard let index, let snapshot = try? await index.snapshot() else { return }
+        self.snapshot = snapshot
+        interrupted = (try? await index.interruptedWrites()) ?? []
         roots = snapshot.roots.map { info in
             Root(info: info,
                  projects: snapshot.projects.count { $0.ref.root == info.id },

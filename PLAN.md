@@ -103,14 +103,14 @@ Something usable on real folders as early as possible, to test assumptions end t
 
 **Step 1: by project.** The Tasks tab shows real items, with All and one-project scopes only. Today stays blank or shows sample data until step 2.
 
-- [ ] Read path: the index's snapshot feeds a model the app observes, refreshed after each scan and each write. If a row lags its own write, add an optimistic update.
-- [ ] Real items in Tasks, grouped by project with the health dot and source file, snoozed items left out. The scope menu: All and each project.
-- [ ] The box completes through the Writer; completed rows stay until you leave; ⌘Z undoes
-- [ ] Priority (0–4) and Snooze from the right-click menu
-- [ ] Focus card at the top; moving focus asks first, names the item it replaces, and undoes as one change
-- [ ] Refused writes on the row in plain text, with Open (no line picker yet)
-- [ ] Interrupted-write card under the focus card, with Keep File and Restore Original
-- [ ] A click opens the item's line in the resolved editor
+- [x] Read path: the index's snapshot feeds a model the app observes, refreshed after each scan and each write. If a row lags its own write, add an optimistic update.
+- [x] Real items in Tasks, grouped by project with the health dot and source file, snoozed items left out. The scope menu: All and each project.
+- [x] The box completes through the Writer; completed rows stay until you leave; ⌘Z undoes
+- [x] Priority (0–4) and Snooze from the right-click menu
+- [x] Focus card at the top; moving focus asks first, names the item it replaces, and undoes as one change
+- [x] Refused writes on the row in plain text, with Open (no line picker yet)
+- [x] Interrupted-write card under the focus card, with Keep File and Restore Original
+- [x] A click opens the item's line in the resolved editor
 - [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `design/playtest.md`
 
 **Step 2: Today.**

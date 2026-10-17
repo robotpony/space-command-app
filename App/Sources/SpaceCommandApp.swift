@@ -20,8 +20,8 @@ enum SpaceCommandApp {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     private let updates = Updates()
-    private let panel = DockPanel()
     private let library = Library()
+    private lazy var panel = DockPanel(library: library, opener: opener)
     private lazy var settings = SettingsWindow(library: library, updates: updates)
     private lazy var opener = Opener(library: library)
     private var appKeys: Any?
@@ -48,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         appKeys = menu.appKeys()
         panel.appMenu = { menu.make(showPanelItem: false) }
         panel.showAbout = menu.showAbout
+        panel.showSettings = { [unowned self] in settings.show(.folders) }
         statusItem = StatusItemController(menu: menu, hidePanel: { [unowned self] in
             guard panel.isShown else { return false }
             panel.hide()
@@ -72,6 +73,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         if CommandLine.arguments.contains("--show-tray") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
+        }
+        if let flag = CommandLine.arguments.firstIndex(of: "--scope"), flag + 1 < CommandLine.arguments.count {
+            panel.pick(scope: CommandLine.arguments[flag + 1])
         }
         if CommandLine.arguments.contains("--show-panel") { panel.show() }
         if CommandLine.arguments.contains("--show-about") {
@@ -105,8 +109,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                       ? SettingsTab(rawValue: CommandLine.arguments[$0 + 1]) : nil }) {
             settings.snapshot(tab, to: CommandLine.arguments[flag + 1])
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
-            panel.show()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [panel] in
+            // Waits for the first scan of a --grant folder.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [panel] in
                 panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search"))
             }
         }

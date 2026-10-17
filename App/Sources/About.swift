@@ -43,10 +43,9 @@ struct AboutView: View {
                 WhatsNew(entry: whatsNew)
             }
             HStack(spacing: 18) {
-                AboutLink(title: "Website", url: URL(string: "https://space-command.ca")!)
-                if let changelog = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md") {
-                    AboutLink(title: "Changelog", url: changelog)
-                }
+                AboutLink(title: "Website", url: URL(string: "https://space-command.ca/")!)
+                AboutLink(title: "Changelog", url: URL(string: "https://space-command.ca/changelog/")!)
+                AboutLink(title: "Privacy", url: URL(string: "https://space-command.ca/privacy/")!)
             }
             acknowledgementsLine
             // The flag is drawn larger than the line so it reads, and
@@ -83,9 +82,10 @@ struct AboutView: View {
 
     /// From the site: the first sentence in Text, the rest in Dim.
     private var blurb: some View {
-        (Text("Your projects already live in plain text. ").fontWeight(.semibold).foregroundStyle(Palette.text)
-            + Text("Space Command reads them and shows you the one thing to do next. Nothing leaves your Mac. No account, no server, no tracking.")
-            .foregroundStyle(Palette.dim))
+        Text("""
+            \(Text("Your projects already live in plain text.").fontWeight(.semibold).foregroundStyle(Palette.text)) \
+            \(Text("Space Command reads them and shows you the one thing to do next. Nothing leaves your Mac. No account, no server, no tracking.").foregroundStyle(Palette.dim))
+            """)
             .font(Typeface.ui(13))
             .lineSpacing(13 * 0.45 - 3)
             // SwiftUI can't balance lines, so a narrower measure evens them

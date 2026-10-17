@@ -14,6 +14,8 @@ struct ItemRow<Detail: View>: View {
     var hides: (TagRole) -> Bool = TaggedText.hidesLifecycle
     /// Completes or reopens the item. Without it, the box is just a marker.
     var onToggle: (() -> Void)?
+    /// A click on a row without detail opens the item in its editor.
+    var onOpen: (() -> Void)?
     @ViewBuilder var detail: () -> Detail
 
     @State private var expanded = false
@@ -46,7 +48,7 @@ struct ItemRow<Detail: View>: View {
         .contentShape(.rect)
         .onHover { hovering = $0 }
         .onTapGesture {
-            guard Detail.self != EmptyView.self else { return }
+            guard Detail.self != EmptyView.self else { return onOpen?() ?? () }
             withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
         }
     }
@@ -54,8 +56,8 @@ struct ItemRow<Detail: View>: View {
 
 extension ItemRow where Detail == EmptyView {
     init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesLifecycle,
-         onToggle: (() -> Void)? = nil) {
-        self.init(item: item, context: context, hides: hides, onToggle: onToggle) { EmptyView() }
+         onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil) {
+        self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen) { EmptyView() }
     }
 }
 
