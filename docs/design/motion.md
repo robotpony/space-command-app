@@ -28,6 +28,6 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 | Items arriving from a file change | accordion in: the row's height opens from zero, like search (Reduce Motion: appear in place with a Sage tint that fades over about a second); reorders use the list's default move | decided, on trial |
 | Refused write | the box border turns Terracotta and the reason appears; no shake | proposed |
 | Moving focus | the focus card crossfades to the new item; the old one moves into its group | proposed |
-| Progress line | its fill animates to the new value | proposed |
+| Progress line | its fill and its count animate to the new value | built (0.28.0) |
 | Clipboard transform | the clip row updates in place; unread copies get a still dot | proposed |
 | Onboarding | steps crossfade; found folders appear as the scan finds them, no counters ticking up | proposed |
