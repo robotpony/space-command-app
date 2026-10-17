@@ -5,7 +5,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-SOURCE="docs/design/mocks/palette-social.html"
+SOURCE="marketing/palette-social.html"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 URL="file://$PWD/$SOURCE"
 

@@ -19,7 +19,7 @@ The version lives in `MARKETING_VERSION` in `project.yml` and in `SpaceCommandCo
 
 The teaser site for space-command.ca previews with `tools/preview.sh` (or `/preview`), which serves the staged site at http://localhost:1314/, and deploys with `tools/deploy.sh` (or `/deploy`, also `/publish`): it stages `docs/design/mocks/teaser-site.html` as `.build/site/index.html`, plus `docs/design/mocks/privacy.html` under its own name, with the icons they link (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, plus `favicon.ico`, all in `docs/design/mocks/`), and rsyncs it to the target in `tools/config.toml` (gitignored; copy `tools/config.toml.example`). `tools/deploy.sh dry-run` shows what would change. Deploys refuse uncommitted work, leave the host's own files (`.dh-diag`, `favicon.gif`) in place, and are tagged `deploy-YYYY-MM-DD`.
 
-The palette's social image (`docs/design/mocks/palette-social.html`, `?light` for the light version) exports as 1080×1080 PNGs beside it with `tools/social-png.sh`, through headless Chrome.
+Social images live in `marketing/`. The palette's (`marketing/palette-social.html`, with `?theme=light` and `?blurb=a|b|c` for its versions) exports every version as 1080×1080 PNGs beside it with `tools/social-png.sh`, through headless Chrome.
 
 The mocks open with `tools/preview-mocks.sh [page]` (or `/preview-mocks`): it serves `docs/design/mocks/` as-is at http://localhost:1315/ and opens the UX sketch (or the named page) in Chrome. Reload to see edits.
 
