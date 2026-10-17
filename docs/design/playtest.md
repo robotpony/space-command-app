@@ -5,7 +5,6 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 ## Waiting on the tabs
 
 - [ ] Undo refusal out of view: the app switches to the row's view. If the jump feels abrupt or loses your place, try showing the refusal where you are, naming the file, with a way to go to the row. Needs the Tasks tab (Phase 7).
-- [ ] Roll-off after a day: finished items fade from Today and the tray a day after they're first seen done. If that's wrong, try a few days, the end of the next working day, or the project's own pace.
 - [ ] Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Check them against real sites. Needs the Posts tab (Phase 11).
 - [ ] "Review Complete" on project review: check that the name reads well. Needs the Projects tab (Phase 12).
 - [ ] Menu bar click default: does a click on the mark more often want the tray's Today drop-down or the panel? The answer sets the default for the click setting (Future in `PLAN.md`). Waits for the tray, which is out of scope for now (Future in `PLAN.md`).
@@ -16,6 +15,8 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 - [ ] Projects tab scope menu: All projects, then each granted folder as a filter on the board. Too verbose, or does it match how you lay out your folders? Needs Phase 12.
 
 ## Ready now
+
+- [ ] Roll-off, as built (0.27.0): finished items stay in every list (Today, All tasks, each project) while they were first seen done today or yesterday, then drop out; older done work is found through ⌘F and the Since card. Check the delay feels right; if not, try a few days, the end of the next working day, or the project's own pace. Open: should rows that come back finished from yesterday sink to the bottom of their section? They stay in place, struck through, for now.
 
 - [ ] The daily focus prompt on every tab (Select a #todo jumps to Tasks › Today): the user wants to encourage as much focus as possible, so check it helps rather than nags.
 
