@@ -6,6 +6,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **Posts › a site leads with Today's focus, not the site's (2026-10-17, 0.31.0).** Switching Posts to not-a-chef kept Today's top focus on the card. A site is a project, so its scope should lead with that project's focus card (its focus, offer or daily prompt), as Tasks › not-a-chef does; All sites and Clipboard keep Today's card. `docs/design/focus.md` says a tab with no scope of its own shows Today's card; a site is a scope. Files: the Posts view and `FocusCard` in `App/Sources/Tasks.swift`.
+
 ## Fixed
 
 - 2026-10-17 (0.29.1): The ⓘ on a project's health card sat 4 pt right of the + and the sections' →. All three now end at the same 12 pt inset.
