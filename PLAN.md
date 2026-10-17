@@ -84,7 +84,7 @@ Ideas live in Tasks behind its Ideas filter since 0.18.0, with Sage rings in the
 Focus isn't a tab: it's the card that leads every view. This phase makes it real everywhere. The tray is out of scope for now (2026-10-16): testing happens in the panel, and the tray comes back later (see Future).
 
 - [x] Focus done (squashed; 0.12.0–0.17.0): the card on every tab and scope, source on click, focus per group with its ranking, Today and All tasks leading with the top focus, the daily no-focus prompt, and the offer of the next focus on completion (see `docs/design/focus.md`)
-- [ ] A focus set today leads its group's card, ahead of priority (`docs/design/focus.md`; to try)
+- [x] A focus set today leads its group's card, ahead of priority (`docs/design/focus.md`; to try)
 - [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
 ## Phase 11 · Posts tab
@@ -100,7 +100,7 @@ First slice (decided 2026-10-17): see your drafts and posts, and click one to ed
 
 Then, after the first slice in use (decided 2026-10-17, `docs/design/posts.md`):
 
-- [ ] A draft's note (and the intro when a post expands) at 12 pt, not the 10.5 pt meta size (`docs/design/README.md` › Prose is read)
+- [x] A draft's note (and the intro when a post expands) at 12 pt, not the 10.5 pt meta size (`docs/design/README.md` › Prose is read)
 - [ ] Sites that are projects show their posts without asking; only nested Hugo sites keep the Show Posts card
 - [ ] A click expands a post (intro, full note, date, folder, Open, Publish on drafts); a double-click opens it
 - [ ] One site's header: the name opens the live site, an ⓘ holds the site's details; Preview and + join it later

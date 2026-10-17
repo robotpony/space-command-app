@@ -6,12 +6,10 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **Posts › a site card's bottom corners are square (2026-10-17, 0.31.0).** The site card's top corners are rounded but its bottom edge ends square under the last row (seen in one site, under Mozza burger sauce). Every card should round all four corners, as Tasks' cards do. Files: the Posts card view.
-
-- **Posts › a site leads with Today's focus, not the site's (2026-10-17, 0.31.0).** Switching Posts to not-a-chef kept Today's top focus on the card. A site is a project, so its scope should lead with that project's focus card (its focus, offer or daily prompt), as Tasks › not-a-chef does; All sites and Clipboard keep Today's card. `docs/design/focus.md` says a tab with no scope of its own shows Today's card; a site is a scope. Files: the Posts view and `FocusCard` in `App/Sources/Tasks.swift`.
 
 ## Fixed
 
+- 2026-10-17 (0.31.2): Posts › a site led with Today's focus. It now leads with that project's own focus card, as Tasks does.
 - 2026-10-17 (0.29.1): The ⓘ on a project's health card sat 4 pt right of the + and the sections' →. All three now end at the same 12 pt inset.
 - 2026-10-17 (0.23.1): Rows showed raw Markdown. Bold, italic and code spans now render, with their markers hidden.
 - 2026-10-17 (0.21.1): A second click on the panel's ␣⌘ mark closes About instead of showing it again.
