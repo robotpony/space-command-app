@@ -95,6 +95,29 @@ import Testing
             == doc("# TODO", "", "- [ ] A", "- [ ] New #todo", "", "## Later", "- [ ] B"))
     }
 
+    @Test func underATaggedHeadingTheLineHasNoTodo() {
+        #expect(NewTask.line("Fix the build #p1", tagged: false) == "- [ ] Fix the build #p1")
+    }
+
+    @Test func inATaggedHeadingAfterItsLastOpenItem() {
+        let text = doc("# TODO", "", "### Methods #todo", "", "- [ ] A", "- [x] B", "", "### Later #idea", "- [ ] C")
+        #expect(NewTask.appending("- [ ] New", to: text, at: .heading(line: 2, text: "### Methods #todo"))
+            == doc("# TODO", "", "### Methods #todo", "", "- [ ] A", "- [ ] New", "- [x] B", "", "### Later #idea", "- [ ] C"))
+    }
+
+    @Test func anEmptyTaggedHeadingTakesItUnderneath() {
+        let text = doc("## Site", "### Methods #todo", "", "## Later")
+        #expect(NewTask.appending("- [ ] New", to: text, at: .heading(line: 1, text: "### Methods #todo"))
+            == doc("## Site", "### Methods #todo", "", "- [ ] New", "", "## Later"))
+    }
+
+    @Test func aTaggedHeadingThatMovedIsFoundByItsText() {
+        let text = doc("Intro", "", "### Methods #todo", "- [ ] A")
+        #expect(NewTask.appending("- [ ] New", to: text, at: .heading(line: 0, text: "### Methods #todo"))
+            == doc("Intro", "", "### Methods #todo", "- [ ] A", "- [ ] New"))
+        #expect(NewTask.appending("- [ ] New", to: text, at: .heading(line: 2, text: "### Gone #todo")) == nil)
+    }
+
     @Test func placementIsIgnoredWithoutSections() {
         #expect(NewTask.appending("- [ ] New #todo", to: doc("- [ ] A"), at: .section("Site")) == doc("- [ ] A", "- [ ] New #todo"))
     }

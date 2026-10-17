@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.30.1 — 2026-10-17
+
+### Fixed
+
+- Add Task Here on a tagged `###` section adds the task inside that section, after its last open item, or right under the heading when it has none. It's written as a plain `- [ ] text`, with no `#todo`, since the heading carries the tag; a typed `#p1` still stays. The line under the field names it ("to TODO.md › Methods"), and the list offers it beside the file's `##` sections. Before, it fell back to the file's default place. A section named only by its file keeps the file's default.
+
 ## 0.30.0 — 2026-10-17
 
 ### Added

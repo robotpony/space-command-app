@@ -49,7 +49,7 @@ final class TasksController {
     /// The group whose + is open, by id: its new-task row has the field.
     private(set) var adding: String?
     /// Add Task Here's section, which the row starts on.
-    private(set) var addingHere: (file: RootPath, section: String)?
+    private(set) var addingHere: TaskList.Section?
     /// Bumped each time a row opens, so it starts afresh.
     private(set) var addingSeed = 0
     /// The row the keys act on, picked with the arrow keys, and where it
@@ -502,7 +502,7 @@ final class TasksController {
     /// Right-click's Add Task Here: the group's row, on that section.
     func addHere(_ group: TaskList.Group, _ section: TaskList.Section) {
         refusal = nil
-        addingHere = (section.file, section.title)
+        addingHere = section
         addingSeed += 1
         adding = group.id
     }
@@ -514,10 +514,13 @@ final class TasksController {
     }
 
     private func remember(_ placement: NewTask.Placement, for file: RootPath) {
+        // Only Add Task Here reaches a tagged heading; the file's default stands.
+        if case .heading = placement { return }
         var used = UserDefaults.app.dictionary(forKey: Self.newTaskSectionsKey) as? [String: String] ?? [:]
         used["\(file.root)/\(file.path)"] = switch placement {
         case .top: ""
         case .section(let name): name
+        case .heading: nil
         }
         UserDefaults.app.set(used, forKey: Self.newTaskSectionsKey)
     }
@@ -558,8 +561,10 @@ final class TasksController {
 
     /// Writes `- [ ] text #todo` to the file, where `placement` says when
     /// it has sections, making it when `creating`. Nil when it was
-    /// written; otherwise why not. A section that's used is remembered.
-    func addTask(_ line: String, to file: RootPath, at placement: NewTask.Placement?, creating: Bool) async -> RefusalText? {
+    /// written; otherwise why not, naming the section as `named`. A
+    /// section that's used is remembered.
+    func addTask(_ line: String, to file: RootPath, at placement: NewTask.Placement?, named: String?,
+                 creating: Bool) async -> RefusalText? {
         refusal = nil
         let gone = "No such section."
         let change = creating
@@ -571,7 +576,7 @@ final class TasksController {
             if let placement { remember(placement, for: file) }
             return nil
         }
-        if case .notApplicable(_, gone) = refused, case .section(let name)? = placement {
+        if case .notApplicable(_, gone) = refused, let name = named {
             return RefusalText(message: "\((file.path as NSString).lastPathComponent) has no “\(name)” section now. Nothing was added.")
         }
         return RefusalText(refused, rootName: rootName)
@@ -1200,12 +1205,13 @@ private struct NewTaskRow: View {
     let group: TaskList.Group
     let target: TasksController.NewTaskTarget
     let tasks: TasksController
-    /// Add Task Here's file and section.
-    let here: (file: RootPath, section: String)?
+    /// Add Task Here's section.
+    let here: TaskList.Section?
     @State private var text = ""
     /// Another file, for the next task only.
     @State private var picked: RootPath?
-    /// The file's `##` sections, read when the file is picked.
+    /// The file's `##` sections, read when the file is picked. A tagged
+    /// `###` comes only from Add Task Here, and is offered beside them.
     @State private var sections: [String] = []
     @State private var placement: NewTask.Placement = .top
     @State private var choosing = false
@@ -1285,7 +1291,7 @@ private struct NewTaskRow: View {
             } label: {
                 HStack(spacing: 4) {
                     // The file in mono, as the section headings show it; the section as written.
-                    Text("\(Text(name(of: file)).font(Typeface.mono(10.5)))\(sections.isEmpty ? "" : " › " + label(placement))")
+                    Text("\(Text(name(of: file)).font(Typeface.mono(10.5)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
                         .font(Typeface.ui(11))
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -1312,8 +1318,8 @@ private struct NewTaskRow: View {
     /// Top of file and the file's sections, then the group's other files.
     private var choices: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !sections.isEmpty {
-                ForEach([NewTask.Placement.top] + sections.map { .section($0) }, id: \.self) { option in
+            if !places.isEmpty {
+                ForEach([NewTask.Placement.top] + places, id: \.self) { option in
                     FileChoice(name: label(option), mono: false, current: option == placement) {
                         placement = option
                         choosing = false
@@ -1322,7 +1328,7 @@ private struct NewTaskRow: View {
                 }
             }
             let files = ([target.file] + others).filter { $0 != file }
-            if !sections.isEmpty, !files.isEmpty {
+            if !places.isEmpty, !files.isEmpty {
                 Rectangle().fill(Palette.edge).frame(height: 1).padding(.vertical, 3)
             }
             ForEach(files, id: \.self) { choice in
@@ -1335,7 +1341,18 @@ private struct NewTaskRow: View {
         }
     }
 
-    private var canChoose: Bool { !sections.isEmpty || !others.isEmpty || picked != nil }
+    private var canChoose: Bool { !places.isEmpty || !others.isEmpty || picked != nil }
+
+    /// Add Task Here's tagged heading, when it's in the file being written.
+    private var hereHeading: NewTask.Placement? {
+        guard let here, here.file == file, let heading = here.heading else { return nil }
+        return .heading(line: heading.item.line, text: heading.item.text)
+    }
+
+    /// The places in the file besides the top.
+    private var places: [NewTask.Placement] {
+        (hereHeading.map { [$0] } ?? []) + sections.map { .section($0) }
+    }
 
     private var others: [RootPath] {
         tasks.taskFiles(group).filter { $0 != target.file }
@@ -1343,8 +1360,13 @@ private struct NewTaskRow: View {
 
     private func label(_ placement: NewTask.Placement) -> String {
         switch placement {
-        case .top: "Top of file"
-        case .section(let name): name
+        case .top: return sections.isEmpty ? "Not in a section" : "Top of file"
+        case .section(let name): return name
+        // The heading's label without its tags: "Methods", not "Methods #todo".
+        case .heading:
+            let title = here?.title ?? ""
+            let words = title.split(separator: " ").filter { !($0.hasPrefix("#") && $0.count > 1) }
+            return words.isEmpty ? title : words.joined(separator: " ")
         }
     }
 
@@ -1360,16 +1382,23 @@ private struct NewTaskRow: View {
     private func readSections() {
         let contents = tasks.url(of: file).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
         sections = contents.map(NewTask.sections) ?? []
-        let start: NewTask.Placement = if let here, here.file == file, sections.contains(here.section) {
-            .section(here.section)
+        let start: NewTask.Placement = if let hereHeading {
+            hereHeading
+        } else if let here, here.file == file, sections.contains(here.title) {
+            .section(here.title)
         } else {
             tasks.lastPlacement(file)
         }
         placement = if case .section(let name) = start, !sections.contains(name) { .top } else { start }
     }
 
+    /// Under a tagged heading the line needs no `#todo`: the heading has it.
+    private var isHeading: Bool {
+        if case .heading = placement { true } else { false }
+    }
+
     private func submit() {
-        guard let line = NewTask.line(text) else { return }
+        guard let line = NewTask.line(text, tagged: !isHeading) else { return }
         if file == target.file, !target.exists {
             asking = line
             return
@@ -1378,9 +1407,10 @@ private struct NewTaskRow: View {
     }
 
     private func write(_ line: String, to file: RootPath, creating: Bool) {
-        let placement = sections.isEmpty ? nil : placement
+        let placement = sections.isEmpty && !isHeading ? nil : placement
+        let named = placement.flatMap { $0 == .top ? nil : label($0) }
         Task {
-            if let refused = await tasks.addTask(line, to: file, at: placement, creating: creating) {
+            if let refused = await tasks.addTask(line, to: file, at: placement, named: named, creating: creating) {
                 refusal = refused
             } else {
                 text = ""

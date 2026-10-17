@@ -7,14 +7,19 @@ public enum NewTask {
         case top
         /// In the `##` section with this heading text.
         case section(String)
+        /// Under a tagged heading, found by the line as written; `line` is
+        /// where it was, which settles between two that read the same.
+        case heading(line: Int, text: String)
     }
 
     /// `- [ ] text #todo`, from what was typed. Tags stay as typed, so
     /// `#p1` is written as a tag; `#todo` is added unless the text already
-    /// says what it is. Nil when there's nothing but whitespace.
-    public static func line(_ typed: String) -> String? {
+    /// says what it is, or `tagged` is false because it goes under a tagged
+    /// heading. Nil when there's nothing but whitespace.
+    public static func line(_ typed: String, tagged: Bool = true) -> String? {
         let text = typed.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingWhitespace()
         guard !text.isEmpty else { return nil }
+        guard tagged else { return "- [ ] " + text }
         let kinds: [TagRole] = [.todo, .todone, .idea, .principle]
         let named = TagExtractor.tags(in: text).contains { kinds.contains($0.role) }
         return "- [ ] " + text + (named ? "" : " #todo")
@@ -33,8 +38,9 @@ public enum NewTask {
     /// task before the first `##`, or right after the title or front
     /// matter. A file without sections takes it after its last open task,
     /// so it joins the list rather than landing under a closing "Done", or
-    /// at the end. Line endings, the BOM and a missing final newline are
-    /// kept. Nil when the section isn't there any more.
+    /// at the end. A tagged heading takes it the way a section does, in any
+    /// file. Line endings, the BOM and a missing final newline are kept.
+    /// Nil when the section or heading isn't there any more.
     public static func appending(_ line: String, to text: String, at placement: Placement = .top) -> String? {
         var lines = TextLines(text)
         let document = MarkdownDocument(lines: lines.contents)
@@ -42,21 +48,24 @@ public enum NewTask {
         // Where it joins a list, the list's own spacing stands.
         let region: Range<Int>
         let otherwise: Int
-        if headings.isEmpty {
+        switch placement {
+        case .heading(let at, let written):
+            let found = at < document.count && document[at].isBody && document[at].text == written
+                ? document[at]
+                : document.lines.first { $0.isBody && $0.heading != nil && $0.text == written }
+            guard let heading = found, let level = heading.heading?.level else { return nil }
+            region = (heading.index + 1)..<sectionEnd(document, after: heading.index, level: level)
+            otherwise = heading.index + 1
+        case _ where headings.isEmpty:
             region = 0..<document.count
             otherwise = document.lines.last(where: { !$0.isBlank }).map { $0.index + 1 } ?? 0
-        } else {
-            switch placement {
-            case .top:
-                region = 0..<headings[0].index
-                otherwise = afterTitle(document, before: headings[0].index)
-            case .section(let name):
-                guard let heading = headings.first(where: { $0.heading?.text == name }) else { return nil }
-                let end = document.lines[(heading.index + 1)...].first { $0.isBody && ($0.heading?.level ?? 7) <= 2 }?.index
-                    ?? document.count
-                region = (heading.index + 1)..<end
-                otherwise = heading.index + 1
-            }
+        case .top:
+            region = 0..<headings[0].index
+            otherwise = afterTitle(document, before: headings[0].index)
+        case .section(let name):
+            guard let heading = headings.first(where: { $0.heading?.text == name }) else { return nil }
+            region = (heading.index + 1)..<sectionEnd(document, after: heading.index, level: 2)
+            otherwise = heading.index + 1
         }
         if let at = afterLastOpenTask(document, in: region) {
             lines.replace(at..<at, with: [line])
@@ -64,6 +73,11 @@ public enum NewTask {
             lines.replace(otherwise..<otherwise, with: spaced(line, at: otherwise, in: document))
         }
         return lines.text
+    }
+
+    /// The next heading at `level` or above, or the end.
+    private static func sectionEnd(_ document: MarkdownDocument, after index: Int, level: Int) -> Int {
+        document.lines[(index + 1)...].first { $0.isBody && ($0.heading?.level ?? 7) <= level }?.index ?? document.count
     }
 
     /// The line after the last open top-level task in `range`, and the
