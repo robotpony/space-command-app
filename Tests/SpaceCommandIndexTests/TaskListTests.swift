@@ -106,4 +106,107 @@ import SpaceCommandCore
         #expect(list.groups.first?.sections.first?.source == "daily/today.md")
         #expect(Set(list.groups.map(\.id)).count == list.groups.count)
     }
+
+    func twoProjects(_ files: [String: String], touched: [String: Double] = [:], now: Date = Date())
+        async throws -> (IndexSnapshot, RootID, TempTree) {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: now)
+        try tree.gitRepo("site", committed: now)
+        for (path, text) in files { try tree.write(path, text) }
+        for (path, days) in touched { try tree.touch(path, daysAgo: days, from: now) }
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        return (try await index.snapshot(), root, tree)
+    }
+
+    @Test func eachGroupHasItsOwnFocusAndTheMostActiveLeads() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] App focus #focus\n- [ ] App work\n",
+            "site/TODO.md": "- [ ] Site focus #focus\n- [ ] Site work\n",
+        ], touched: ["app/TODO.md": 3])
+        let all = TaskList.build(snapshot, scope: .all)
+        #expect(all.focus?.item.displayText == "Site focus #focus")
+        #expect(all.groups.map { $0.focus?.item.displayText } == ["App focus #focus", "Site focus #focus"])
+        #expect(rows(all) == ["app|TODO.md|App focus #focus", "app|TODO.md|App work", "site|TODO.md|Site work"])
+        #expect(all.promptID == "all")
+
+        let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        #expect(app.focus?.item.displayText == "App focus #focus")
+        #expect(rows(app) == ["app|TODO.md|App work"])
+        #expect(app.promptID == "\(root)/app")
+    }
+
+    @Test func theCardPicksByPriorityThenNewestFileThenOrder() async throws {
+        let (urgent, _, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] First #focus\n- [ ] Second #focus\n",
+            "app/old.md": "- Older but urgent #todo #focus #p1\n",
+        ], touched: ["app/old.md": 3])
+        #expect(TaskList.build(urgent, scope: .all).focus?.item.displayText == "Older but urgent #todo #focus #p1")
+
+        let (newest, _, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] First #focus\n- [ ] Second #focus\n",
+            "app/new.md": "- Newer #todo #focus\n",
+        ], touched: ["app/TODO.md": 3])
+        #expect(TaskList.build(newest, scope: .all).focus?.item.displayText == "Newer #todo #focus")
+
+        let (order, _, _) = try await twoProjects(["app/TODO.md": "- [ ] First #focus\n- [ ] Second #focus\n"])
+        let list = TaskList.build(order, scope: .all)
+        #expect(list.focus?.item.displayText == "First #focus")
+        #expect(rows(list) == ["app|TODO.md|Second #focus"])
+    }
+
+    @Test func aFocusHeadingMakesItsItemsFocusItems() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/notes.md": "### Launch #todo #focus\n- [ ] Write notes\n- [ ] Tag it #p0\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .all)
+        #expect(list.focus?.item.displayText == "Tag it #p0")
+        #expect(rows(list) == ["app|Launch #todo #focus|Write notes"])
+    }
+
+    @Test func todayListsNoFocusRowsButTheCard() async throws {
+        let (snapshot, _, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] App focus #focus #p0\n- [ ] Urgent #p0\n",
+            "site/TODO.md": "- [ ] Site focus #focus #p1\n",
+        ])
+        let today = TaskList.build(snapshot, scope: .today)
+        #expect(today.focus?.item.displayText == "App focus #focus #p0")
+        #expect(rows(today) == ["app|TODO.md|Urgent #p0"])
+        #expect(today.groups.first?.focus?.item.displayText == "App focus #focus #p0")
+        #expect(today.promptID == "today")
+    }
+
+    @Test func yesterdaysFocusLeadsWhileItsOpen() async throws {
+        let (snapshot, _, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] App focus #focus #p0\n",
+            "site/TODO.md": "- [ ] Site focus #focus\n",
+        ])
+        let site = try #require(snapshot.items.first { $0.item.displayText == "Site focus #focus" })
+        #expect(TaskList.build(snapshot, scope: .today, carried: TaskList.Key(site)).focus?.item.displayText == "Site focus #focus")
+        #expect(TaskList.build(snapshot, scope: .today).focus?.item.displayText == "App focus #focus #p0")
+    }
+
+    @Test func noFocusLeavesThePromptToTheScope() async throws {
+        let (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [ ] Work\n- [x] Old focus #focus\n"])
+        let list = TaskList.build(snapshot, scope: .all)
+        #expect(list.focus == nil)
+        #expect(list.groups.first?.focus == nil)
+    }
+
+    @Test func vaultsHaveTheirOwnScope() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "notes/.obsidian/app.json": "{}",
+            "notes/daily/today.md": "- Water plants #todo #focus\n- Call the bank #todo\n",
+            "app/TODO.md": "- [ ] In the app\n",
+            "loose.md": "- Loose #todo\n",
+        ])
+        let vault = RootPath(root: root, path: "notes")
+        #expect(TaskList.vaults(in: snapshot).map(\.name) == ["notes"])
+        let list = TaskList.build(snapshot, scope: .vault(vault))
+        #expect(list.focus?.item.displayText == "Water plants #todo #focus")
+        #expect(rows(list) == ["notes|today.md|Call the bank #todo"])
+        #expect(list.promptID == "\(root)/notes")
+        let all = TaskList.build(snapshot, scope: .all)
+        #expect(all.groups.map(\.isVault) == [false, true, false])
+    }
 }

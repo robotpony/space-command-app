@@ -95,7 +95,9 @@ public struct Item: Sendable, Equatable {
         Self.priority(in: tags) ?? Self.priority(in: inheritedTags)
     }
 
-    public var isFocus: Bool { tags.contains { $0.role == .focus } }
+    /// The focus itself, or under a `### heading #focus`, which makes every
+    /// item under it a focus item.
+    public var isFocus: Bool { (tags + inheritedTags).contains { $0.role == .focus } }
 
     /// Snoozed itself, or under a snoozed heading.
     public var isSnoozed: Bool { (tags + inheritedTags).contains { $0.role == .snooze } }

@@ -135,6 +135,14 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(try mutated(.unfocus, "#focus", in: "#focus Fix #todo\n") == "Fix #todo\n")
     }
 
+    @Test func focusFromAHeading() throws {
+        let text = doc("### Launch #todo #focus", "- [ ] Write notes")
+        let child = try #require(parse(text).first { $0.displayText == "Write notes" })
+        #expect(child.isFocus)
+        #expect(try refusal(.focus, "Write notes", in: text) == .notApplicable("Already the focus."))
+        #expect(try refusal(.unfocus, "Write notes", in: text) == .notApplicable("Its focus comes from its heading."))
+    }
+
     @Test func makeTask() throws {
         #expect(try mutated(.makeTask, "Desk", in: "- Desk #idea #p2\n") == "- Desk #todo #p2\n")
         #expect(try mutated(.makeTask, "Desk", in: "Desk #ideas\n") == "Desk #todos\n")

@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.12.0 — 2026-10-17
+
+### Added
+
+- Focus lives per group. Each project and vault has its own focus card, and Focus or Move Focus replaces only the one in that group, still asking first. A group with several `#focus` items shows one on the card: the highest priority, then the most recently changed file, then the first in the list.
+- Today and All tasks lead with one focus: yesterday's while it's still open, then by priority, then by the group with the most recent change to its task files. Today lists no other focus items as rows.
+- A `### heading #focus` counts: every item under it is a focus item. Remove Focus on one of them says its focus comes from its heading, and moving focus away from one takes `#focus` off the heading.
+- When a scope has no focus, the card asks "What is your focus today?" with Later and Select a #todo, at most once a day per project, vault, Today and All tasks. Later puts it away until tomorrow. Select a #todo makes the next task you click the focus; its box still completes it, and Esc or Cancel stops picking. A focus seen during the day also puts that day's prompt away. Kept across launches.
+- Vaults get their own entries in the Tasks scope menu, after the projects.
+
+### Changed
+
+- Rows show the `#focus` chip again, since the card shows only one of a group's focus items. On trial.
+
 ## 0.11.4 — 2026-10-16
 
 ### Changed

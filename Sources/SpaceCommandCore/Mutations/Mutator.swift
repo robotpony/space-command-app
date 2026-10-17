@@ -208,15 +208,15 @@ public enum Mutator {
     }
 
     static func focus(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
-        guard !line.tags.contains(where: { $0.role == .focus }) else {
-            return .failure(.notApplicable("Already the focus."))
-        }
+        guard !item.isFocus else { return .failure(.notApplicable("Already the focus.")) }
         return .success(LineEdit.appending(line.text, tag: "focus"))
     }
 
     static func unfocus(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
         let focus = line.tags.filter { $0.role == .focus }
-        guard !focus.isEmpty else { return .failure(.notApplicable("It isn't the focus.")) }
+        guard !focus.isEmpty else {
+            return .failure(.notApplicable(item.isFocus ? "Its focus comes from its heading." : "It isn't the focus."))
+        }
         return .success(LineEdit.removing(line.text, tags: focus))
     }
 

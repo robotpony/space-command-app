@@ -40,8 +40,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.isReleasedWhenClosed = false
         panel.delegate = self
         panel.keyHandler = { [state] in state.handleKey($0) }
-        panel.cancelHandler = { [state] in state.endSearch() }
-        state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.projectNames : [] }
+        panel.cancelHandler = { [state, tasks] in state.endSearch() || tasks.cancelPicking() }
+        state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.scopeNames : [] }
         state.leaveView = { [tasks] in tasks.leave() }
         state.undo = { [state, tasks] in
             tasks.undo(visible: tasks.visibleRows(in: tasks.scope(named: state.scope(of: .tasks)) ?? .today))
@@ -204,8 +204,8 @@ private final class Panel: NSPanel {
     }
 
     override func cancelOperation(_ sender: Any?) {
-        // Esc puts search away. Otherwise it leaves the panel open, since
-        // it's meant to stay while you work.
+        // Esc puts search away, or stops picking a focus. Otherwise it
+        // leaves the panel open, since it's meant to stay while you work.
         _ = cancelHandler()
     }
 }

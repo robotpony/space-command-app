@@ -48,11 +48,11 @@ import Testing
         #expect(desk.isSnoozed)
     }
 
-    @Test func childrenInheritPriorityAndSnoozeButNotFocus() throws {
+    @Test func childrenInheritPrioritySnoozeAndFocus() throws {
         let items = parse(doc("### Later #todo #p2 #snooze #focus", "- [ ] child", "- [ ] urgent child #p0"))
         #expect(items[1].priority == .p2)
         #expect(items[1].isSnoozed)
-        #expect(!items[1].isFocus)
+        #expect(items[1].isFocus)
         #expect(items[2].priority == .p0)
     }
 

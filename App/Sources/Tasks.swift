@@ -4,8 +4,10 @@ import SpaceCommandIndex
 import SwiftUI
 
 /// The Tasks tab's actions and what it remembers while you're in it: items
-/// finished here (they stay until you leave), refusals on rows, and a focus
-/// move waiting to be confirmed. Everything is written through the Writer.
+/// finished here (they stay until you leave), refusals on rows, a focus
+/// move waiting to be confirmed, and picking a focus from the list. The
+/// daily focus prompts are remembered across launches. Everything is written
+/// through the Writer.
 @MainActor @Observable
 final class TasksController {
     let library: Library
@@ -17,10 +19,21 @@ final class TasksController {
     private(set) var refusal: (key: TaskList.Key, text: RefusalText)?
     /// The item that would take focus, waiting for Move Focus.
     private(set) var confirmingFocus: TaskList.Key?
+    /// The prompt whose Select a #todo is waiting for a click on a task.
+    private(set) var picking: String?
+    /// Changed when a prompt is put away, so the card follows. The prompts
+    /// themselves are also marked while a list is built, which mustn't
+    /// redraw the view.
+    private var promptsChanged = 0
+    @ObservationIgnored private var prompts: FocusPrompts
+
+    private static let promptsKey = "focusPrompts"
 
     init(library: Library, opener: Opener) {
         self.library = library
         self.opener = opener
+        prompts = UserDefaults.standard.data(forKey: Self.promptsKey)
+            .flatMap { try? JSONDecoder().decode(FocusPrompts.self, from: $0) } ?? FocusPrompts()
     }
 
     /// Leaving the view: tab, scope, or the panel going away.
@@ -28,24 +41,55 @@ final class TasksController {
         finished = []
         refusal = nil
         confirmingFocus = nil
+        picking = nil
     }
 
-    func list(_ scope: TaskList.Scope) -> TaskList? {
-        library.snapshot.map { TaskList.build($0, scope: scope, keep: finished) }
+    /// A focus seen today puts its prompt away for the day, and the one
+    /// leading Today or All tasks is remembered, to lead again tomorrow.
+    func list(_ scope: TaskList.Scope, now: Date = Date()) -> TaskList? {
+        guard let snapshot = library.snapshot else { return nil }
+        let day = FocusPrompts.day(now)
+        let list = TaskList.build(snapshot, scope: scope, keep: finished, carried: prompts.carried(on: day), now: now)
+        var seen = prompts
+        for group in list.groups where group.focus != nil && (group.project != nil || group.isVault) {
+            seen.putAway(group.id, on: day)
+        }
+        if let focus = list.focus {
+            if let id = list.promptID { seen.putAway(id, on: day) }
+            if scope == .today || scope == .all { seen.led(by: TaskList.Key(focus), on: day) }
+        }
+        if seen != prompts {
+            prompts = seen
+            savePrompts()
+        }
+        return list
     }
 
-    /// The title's scope by name: Today, All tasks, or a project.
+    /// The card asks "What is your focus today?": no focus, tasks to pick
+    /// from, and not yet put away today.
+    func asksForFocus(_ list: TaskList) -> Bool {
+        _ = promptsChanged
+        guard list.focus == nil, !list.groups.isEmpty, let id = list.promptID else { return false }
+        return prompts.asks(id, on: FocusPrompts.day(Date()))
+    }
+
+    /// The title's scope by name: Today, All tasks, a project, or a vault.
     func scope(named name: String) -> TaskList.Scope? {
         if name == "Today" { return .today }
         if name == "All tasks" { return .all }
-        return library.snapshot.flatMap { snapshot in
-            TaskList.projects(in: snapshot).first { $0.project.name == name }
-        }.map { .project($0.ref) }
+        guard let snapshot = library.snapshot else { return nil }
+        if let project = TaskList.projects(in: snapshot).first(where: { $0.project.name == name }) {
+            return .project(project.ref)
+        }
+        return TaskList.vaults(in: snapshot).first { $0.name == name }.map { .vault($0.ref) }
     }
 
-    /// The scope menu's projects.
-    var projectNames: [String] {
-        library.snapshot.map { TaskList.projects(in: $0).map(\.project.name) } ?? []
+    /// The scope menu's projects, then its vaults. A vault named like a
+    /// project is left out, since the name picks the scope.
+    var scopeNames: [String] {
+        guard let snapshot = library.snapshot else { return [] }
+        let projects = TaskList.projects(in: snapshot).map(\.project.name)
+        return projects + TaskList.vaults(in: snapshot).map(\.name).filter { !projects.contains($0) }
     }
 
     /// The rows in view, for placing an undo's refusal.
@@ -75,7 +119,50 @@ final class TasksController {
         write("Snooze", item, .snooze)
     }
 
-    /// Focus asks first when it would replace another item's.
+    // MARK: The daily prompt
+
+    /// Later: the card goes away until tomorrow.
+    func later(_ list: TaskList) {
+        guard let id = list.promptID else { return }
+        putAway(id)
+    }
+
+    /// Select a #todo: the next task clicked becomes the focus.
+    func selectTodo(_ list: TaskList) {
+        refusal = nil
+        picking = list.promptID
+    }
+
+    /// Esc. False when nothing was being picked.
+    @discardableResult
+    func cancelPicking() -> Bool {
+        guard picking != nil else { return false }
+        picking = nil
+        return true
+    }
+
+    /// The prompt only shows when the task's group has no focus, so this
+    /// never replaces one.
+    func pick(_ item: IndexedItem) {
+        guard let id = picking else { return }
+        picking = nil
+        putAway(id)
+        write("Focus", item, .focus)
+    }
+
+    private func putAway(_ id: String) {
+        prompts.putAway(id, on: FocusPrompts.day(Date()))
+        promptsChanged += 1
+        savePrompts()
+    }
+
+    private func savePrompts() {
+        UserDefaults.standard.set(try? JSONEncoder().encode(prompts), forKey: Self.promptsKey)
+    }
+
+    // MARK: Focus
+
+    /// Focus asks first when it would replace the one on its group's card.
     func focus(_ item: IndexedItem, replacing current: IndexedItem?) {
         guard let current, TaskList.Key(current) != TaskList.Key(item) else {
             return write("Focus", item, .focus)
@@ -91,10 +178,20 @@ final class TasksController {
     /// Unfocus and focus as one change, so ⌘Z takes back both.
     func moveFocus(to item: IndexedItem, from current: IndexedItem) {
         confirmingFocus = nil
+        let current = focusSource(current)
         perform("Move Focus", key: TaskList.Key(item), [
             .item(current.item, in: current.root, .unfocus),
             .item(item.item, in: item.root, .focus),
         ])
+    }
+
+    /// Where an item's `#focus` is written: the item, or the `###` heading
+    /// it's under.
+    func focusSource(_ item: IndexedItem) -> IndexedItem {
+        guard !item.item.tags.contains(where: { $0.role == .focus }) else { return item }
+        return library.snapshot?.items.first { other in
+            other.file == item.file && other.item.source == .taggedHeading && other.item.childLines.contains(item.item.line)
+        } ?? item
     }
 
     func unfocus(_ item: IndexedItem) {
@@ -141,6 +238,7 @@ final class TasksController {
     private func perform(_ label: String, key: TaskList.Key, _ changes: [FileChange], onRefusal: (() -> Void)? = nil) {
         refusal = nil
         confirmingFocus = nil
+        picking = nil
         Task {
             guard let refused = await library.perform(label, changes) else { return }
             onRefusal?()
@@ -153,8 +251,8 @@ final class TasksController {
     }
 }
 
-/// The Tasks tab: the focus card, any interrupted writes, then the scope's
-/// groups by project.
+/// The Tasks tab: the focus card (or the day's prompt), any interrupted
+/// writes, then the scope's groups by project.
 struct TasksView: View {
     let state: PanelState
     let tasks: TasksController
@@ -186,7 +284,9 @@ struct TasksView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if let focus = list.focus {
-                        FocusCard(item: focus, tasks: tasks, current: list.focus)
+                        FocusCard(item: focus, tasks: tasks)
+                    } else if tasks.asksForFocus(list) {
+                        FocusPrompt(list: list, tasks: tasks)
                     }
                     ForEach(tasks.library.interrupted, id: \.id) { write in
                         InterruptedCard(write: write, tasks: tasks)
@@ -202,7 +302,7 @@ struct TasksView: View {
                                 ItemSection(title: section.title, source: section.source, done: section.isDone,
                                             onOpenSource: { tasks.open(section.file) }) {
                                     ForEach(section.rows, id: \.item.line) { item in
-                                        TaskRow(item: item, tasks: tasks, focus: list.focus)
+                                        TaskRow(item: item, tasks: tasks, focus: group.focus)
                                     }
                                 }
                             }
@@ -229,8 +329,9 @@ struct TasksView: View {
 }
 
 /// A row in Tasks: the box completes, a click opens the line, and the
-/// right-click menu holds the rest. A refusal or a focus confirmation sits
-/// under it.
+/// right-click menu holds the rest. While picking a focus, a click on the
+/// row picks it; the box still completes. A refusal or a focus confirmation
+/// sits under it. `focus` is the one on its group's card.
 private struct TaskRow: View {
     let item: IndexedItem
     let tasks: TasksController
@@ -239,13 +340,14 @@ private struct TaskRow: View {
     var body: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
-            ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) })
+            ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
+                    onPick: tasks.picking == nil || item.item.isDone ? nil : { tasks.pick(item) })
                 .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus) }
             if let refusal = tasks.refusal, refusal.key == key {
                 RefusalLine(text: refusal.text, tasks: tasks)
             }
             if tasks.confirmingFocus == key, let focus {
-                FocusConfirmation(item: item, current: focus, tasks: tasks)
+                FocusConfirmation(item: item, current: focus, source: tasks.focusSource(focus), tasks: tasks)
             }
         }
     }
@@ -302,7 +404,6 @@ struct OpenWithMenu: View {
 private struct FocusCard: View {
     let item: IndexedItem
     let tasks: TasksController
-    let current: IndexedItem?
     @State private var revealed = false
 
     var body: some View {
@@ -311,7 +412,8 @@ private struct FocusCard: View {
                 ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.toggle(item) })
                     .frame(width: 18, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
-                    TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold)
+                    TaggedText(text: item.item.displayText, done: item.item.isDone,
+                               hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold)
                     if revealed {
                         Button("\(projectName) · \(item.item.path):\(item.item.lineNumber)") { tasks.open(item) }
                             .buttonStyle(.plain)
@@ -331,7 +433,7 @@ private struct FocusCard: View {
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
-        .contextMenu { ItemMenu(item: item, tasks: tasks, focus: current) }
+        .contextMenu { ItemMenu(item: item, tasks: tasks, focus: item) }
     }
 
     private var projectName: String {
@@ -342,15 +444,45 @@ private struct FocusCard: View {
     }
 }
 
-/// Moving focus asks first and names the item it replaces.
+/// No focus in the scope yet today: the card asks, without the glow, which
+/// belongs to a real focus, and with a dashed Leaf edge. Select a #todo
+/// turns it into a hint while the next task clicked is picked.
+private struct FocusPrompt: View {
+    let list: TaskList
+    let tasks: TasksController
+
+    var body: some View {
+        let picking = tasks.picking != nil
+        VStack(alignment: .leading, spacing: 6) {
+            Text(picking ? "Click a task to make it the focus" : "What is your focus today?")
+                .font(Typeface.ui(13, weight: .semibold))
+                .foregroundStyle(Palette.dim)
+            if picking {
+                ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicking() }])
+            } else {
+                ChoiceRow(choices: [Choice(title: "Later") { tasks.later(list) },
+                                    Choice(title: "Select a #todo") { tasks.selectTodo(list) }])
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.raised, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12)
+            .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+    }
+}
+
+/// Moving focus asks first and names the focus it replaces: the item, or
+/// the `###` heading its focus comes from.
 private struct FocusConfirmation: View {
     let item: IndexedItem
     let current: IndexedItem
+    let source: IndexedItem
     let tasks: TasksController
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Replaces \(Text(current.item.anchor.text).fontWeight(.semibold)) as the focus.")
+            Text("Replaces \(Text(source.item.anchor.text).fontWeight(.semibold)) as the focus.")
                 .font(Typeface.ui(11.5))
                 .foregroundStyle(Palette.dim)
             ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelFocus() },

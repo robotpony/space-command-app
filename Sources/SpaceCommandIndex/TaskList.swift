@@ -3,7 +3,8 @@ import SpaceCommandCore
 
 /// The Tasks tab's content for a scope, from a snapshot: the focus item,
 /// then groups by project, each in sections by file and heading
-/// (design/README.md, Panel). Pure, so it's tested without the app.
+/// (design/README.md, Panel). Each group has its own focus; Today and All
+/// tasks lead with the top-ranking one. Pure, so it's tested without the app.
 public struct TaskList: Equatable, Sendable {
     public enum Scope: Hashable, Sendable {
         /// Focus, `#p0` and `#p1`, and items in files changed today or
@@ -11,15 +12,23 @@ public struct TaskList: Equatable, Sendable {
         case today
         case all
         case project(RootPath)
+        /// A vault's items outside every project, as its group in All tasks.
+        case vault(RootPath)
     }
 
     /// Identifies an item across rescans: its file and its anchor's text
     /// and heading. The anchor's neighbours are left out, since finishing
     /// the item next door changes them.
-    public struct Key: Hashable, Sendable {
+    public struct Key: Hashable, Sendable, Codable {
         public var file: RootPath
         public var text: String
         public var heading: String?
+
+        init(file: RootPath, text: String, heading: String?) {
+            self.file = file
+            self.text = text
+            self.heading = heading
+        }
 
         public init(_ item: IndexedItem) {
             file = item.file
@@ -49,17 +58,59 @@ public struct TaskList: Equatable, Sendable {
         public var project: RootPath?
         /// The vault or root a group outside every project comes from.
         public var folder: RootPath?
+        /// A vault's group gets a scope and the daily prompt; a folder's
+        /// loose items get neither.
+        public var isVault: Bool
         public var health: HealthSignal.Tone?
+        /// The one on the group's card, from its open `#focus` items.
+        public var focus: IndexedItem?
         public var sections: [Section]
 
         public var id: String {
             let ref = project ?? folder
-            return ref.map { "\($0.root)/\($0.path)" } ?? "other/\(title)"
+            return ref.map(TaskList.id) ?? "other/\(title)"
         }
     }
 
+    /// The card: the scope's group's focus, or for Today and All tasks the
+    /// top-ranking one across groups.
     public var focus: IndexedItem?
     public var groups: [Group]
+    /// The daily prompt the card shows when there's no focus: "today",
+    /// "all", or the group's id. Loose items have none.
+    public var promptID: String?
+
+    static func id(_ ref: RootPath) -> String { "\(ref.root)/\(ref.path)" }
+
+    /// The scope menu's vaults, by name: those outside every project. One
+    /// at a root's top is named after the root, as its group is.
+    public static func vaults(in snapshot: IndexSnapshot) -> [(name: String, ref: RootPath)] {
+        snapshot.vaults.filter { snapshot.project(containing: $0) == nil }.map { vault in
+            let name = vault.path.isEmpty
+                ? snapshot.roots.first { $0.id == vault.root }?.name ?? vault.root
+                : (vault.path as NSString).lastPathComponent
+            return (name, vault)
+        }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// How active a group is, for ranking Today's focus: the newest change
+    /// among its task files. It stands in for the measure the Projects
+    /// tab's momentum board will use.
+    static func activity(_ items: [IndexedItem], in snapshot: IndexSnapshot) -> Date? {
+        Set(items.map(\.file)).compactMap { snapshot.changed[$0] }.max()
+    }
+
+    /// The card's pick from a group's focus items: the highest priority,
+    /// then the most recently changed file, then the first in the list.
+    static func card(_ candidates: [IndexedItem], in snapshot: IndexSnapshot) -> IndexedItem? {
+        candidates.min { a, b in
+            let (pa, pb) = (a.item.priority?.rawValue ?? 5, b.item.priority?.rawValue ?? 5)
+            if pa != pb { return pa < pb }
+            let (ca, cb) = (snapshot.changed[a.file] ?? .distantPast, snapshot.changed[b.file] ?? .distantPast)
+            if ca != cb { return ca > cb }
+            return (a.file, a.item.line) < (b.file, b.item.line)
+        }
+    }
 
     /// The scope menu's projects, by name.
     public static func projects(in snapshot: IndexSnapshot) -> [ProjectInfo] {
@@ -67,23 +118,27 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// `keep` holds items finished while the view has been open: they stay,
-    /// struck through, until you leave it.
-    public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [],
+    /// struck through, until you leave it. `carried` is yesterday's focus,
+    /// which leads Today and All tasks again while it's still open.
+    public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [], carried: Key? = nil,
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
+        func isOpenFocus(_ item: Item) -> Bool { item.isFocus && !item.isDone && !item.isSnoozed }
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard item.kind == .todo || item.kind == .bug, !item.isSnoozed else { return false }
             guard !item.isDone || keep.contains(Key(indexed)) else { return false }
             guard scope == .today else { return true }
-            return item.isFocus || item.priority.map { $0 <= .p1 } == true
+            // Today shows one focus, on the card, and no others as rows.
+            guard !isOpenFocus(item) else { return false }
+            return item.priority.map { $0 <= .p1 } == true
                 || snapshot.changed[indexed.file].map { $0 >= since } == true
         }
 
         var placed: [(title: String, project: RootPath?, folder: RootPath?, items: [IndexedItem])] = []
         var claimed: Set<Key> = []
         let projects: [ProjectInfo] = switch scope {
-        case .today, .all: Self.projects(in: snapshot)
+        case .today, .all, .vault: Self.projects(in: snapshot)
         case .project(let ref): snapshot.project(ref).map { [$0] } ?? []
         }
         for project in projects {
@@ -92,7 +147,7 @@ public struct TaskList: Equatable, Sendable {
             claimed.formUnion(items.map(Key.init))
             placed.append((project.project.name, project.ref, nil, items))
         }
-        if scope == .all || scope == .today {
+        if case .project = scope {} else {
             // Items outside every project, by the vault they're in (named
             // after its folder), then by the root for the rest.
             let rest = snapshot.items.filter { !claimed.contains(Key($0)) && ($0.item.kind == .todo || $0.item.kind == .bug) }
@@ -108,20 +163,43 @@ public struct TaskList: Equatable, Sendable {
                 if let items = byVault[nil] { placed.append((root.name, nil, RootPath(root: root.id, path: ""), items)) }
             }
         }
+        if case .vault(let ref) = scope {
+            placed = placed.filter { $0.project == nil && $0.folder == ref }
+        }
 
-        let all = placed.flatMap(\.items)
-        let focus = all.filter { $0.item.isFocus && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading }
-            .min { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
+        // Each group's card, then the scope's: for Today and All tasks,
+        // yesterday's focus while it's open, then priority, then the
+        // group's activity, then the groups' order.
+        let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
+            let candidates = entry.items.filter { isOpenFocus($0.item) && $0.item.source != .taggedHeading }
+            return Self.card(candidates, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
+        }
+        let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
+        let focus: IndexedItem? = ranked.min { a, b in
+            let (ya, yb) = (carried == Key(a.focus), carried == Key(b.focus))
+            if ya != yb { return ya }
+            let (pa, pb) = (a.focus.item.priority?.rawValue ?? 5, b.focus.item.priority?.rawValue ?? 5)
+            if pa != pb { return pa < pb }
+            let (aa, ab) = (a.activity ?? .distantPast, b.activity ?? .distantPast)
+            if aa != ab { return aa > ab }
+            return a.index < b.index
+        }?.focus
 
         var groups: [Group] = []
-        for entry in placed {
+        for (index, entry) in placed.enumerated() {
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder, focus: focus, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
-            groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder, health: health,
-                                sections: sections))
+            let isVault = entry.folder.map { snapshot.vaults.contains($0) } ?? false
+            groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder, isVault: isVault,
+                                health: health, focus: cards[index], sections: sections))
         }
-        return TaskList(focus: focus, groups: groups)
+        let promptID: String = switch scope {
+        case .today: "today"
+        case .all: "all"
+        case .project(let ref), .vault(let ref): Self.id(ref)
+        }
+        return TaskList(focus: focus, groups: groups, promptID: promptID)
     }
 
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,

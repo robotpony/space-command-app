@@ -16,6 +16,9 @@ struct ItemRow<Detail: View>: View {
     var onToggle: (() -> Void)?
     /// A click on a row without detail opens the item in its editor.
     var onOpen: (() -> Void)?
+    /// While picking a focus, a click on the row picks it instead, and
+    /// hovering outlines it in Leaf. The box still completes.
+    var onPick: (() -> Void)?
     @ViewBuilder var detail: () -> Detail
 
     @State private var expanded = false
@@ -44,10 +47,16 @@ struct ItemRow<Detail: View>: View {
         }
         .padding(.vertical, 5)
         .padding(.horizontal, 4)
-        .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+        .background(hovering && onPick == nil ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+        .overlay {
+            if hovering, onPick != nil {
+                RoundedRectangle(cornerRadius: 7).strokeBorder(Palette.leaf.opacity(0.6))
+            }
+        }
         .contentShape(.rect)
         .onHover { hovering = $0 }
         .onTapGesture {
+            if let onPick { return onPick() }
             guard Detail.self != EmptyView.self else { return onOpen?() ?? () }
             withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
         }
@@ -56,8 +65,10 @@ struct ItemRow<Detail: View>: View {
 
 extension ItemRow where Detail == EmptyView {
     init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesLifecycle,
-         onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil) {
-        self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen) { EmptyView() }
+         onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil) {
+        self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen, onPick: onPick) {
+            EmptyView()
+        }
     }
 }
 
@@ -117,9 +128,11 @@ struct TaggedText: View {
     /// Section labels sit in Dim.
     var dim = false
 
-    /// `#todo` and `#todone` are said by the box, `#focus` by the focus card.
+    /// `#todo` and `#todone` are said by the box. `#focus` shows, since a
+    /// group can hold several and the card shows one (on trial; see
+    /// design/playtest.md).
     nonisolated static func hidesLifecycle(_ role: TagRole) -> Bool {
-        role == .todo || role == .todone || role == .focus
+        role == .todo || role == .todone
     }
 
     var body: some View {
