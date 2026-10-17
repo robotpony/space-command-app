@@ -1,7 +1,7 @@
 import AppKit
 
 /// The app's menu: Show Panel, About, Settings and Quit. Right-clicking the
-/// mark opens it, and so does the cog in the panel and the tray, so nobody
+/// mark opens it, and so does the ⋮ in the panel and the tray, so nobody
 /// needs to know about the right-click.
 @MainActor
 struct AppMenu {

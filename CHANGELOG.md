@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.6 — 2026-10-16
+
+### Changed
+
+- The cog is now a vertical ⋮ in the panel's and the tray's headers: narrower, and quieter beside the tabs. It opens the same menu.
+- The lines either side of Clipboard in the panel's header are gone; a little space sets Clipboard and the ⋮ apart from the file views instead.
+
 ## 0.6.5 — 2026-10-16
 
 ### Changed

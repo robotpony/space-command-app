@@ -8,7 +8,7 @@ import SwiftUI
 final class TrayPopover: NSObject, NSPopoverDelegate {
     private let popover = NSPopover()
 
-    /// `menu` makes the app's menu, for the cog.
+    /// `menu` makes the app's menu, for the ⋮ button.
     init(menu: @escaping () -> NSMenu) {
         super.init()
         popover.behavior = .transient
@@ -39,13 +39,13 @@ struct TrayView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // A slim header: the mark, and the cog for the app's menu.
+            // A slim header: the mark, and the ⋮ for the app's menu.
             HStack {
                 Image(nsImage: AppMark.image)
                     .resizable()
                     .frame(width: 24, height: 24)
                 Spacer()
-                CogButton(menu: menu)
+                MoreButton(menu: menu)
             }
             Text("Nothing in focus")
                 .font(Typeface.ui(12))

@@ -61,7 +61,7 @@ final class PanelState {
     /// Bumped by ⌘F, so a second ⌘F puts the cursor back in the field.
     private(set) var searchRequests = 0
     var query = ""
-    /// The app's menu, for the cog.
+    /// The app's menu, for the ⋮ button.
     @ObservationIgnored var appMenu: () -> NSMenu = { NSMenu() }
 
     var scope: String { scope(of: tab) }
@@ -216,7 +216,7 @@ private struct ScopeTitle: View {
     }
 }
 
-/// The four file views, a divider, then Clipboard.
+/// The four file views, a gap, then Clipboard, then the ⋮.
 private struct TabBar: View {
     let state: PanelState
 
@@ -225,26 +225,26 @@ private struct TabBar: View {
             ForEach([PanelState.Tab.tasks, .ideas, .posts, .projects], id: \.self) { tab in
                 TabButton(tab: tab, state: state)
             }
-            TabDivider()
+            TabGap()
             TabButton(tab: .clipboard, state: state)
-            TabDivider()
-            CogButton(menu: state.appMenu)
+            TabGap()
+            MoreButton(menu: state.appMenu)
         }
     }
 }
 
-private struct TabDivider: View {
+/// Sets Clipboard and the ⋮ apart from the file views by space alone, with
+/// no drawn line.
+private struct TabGap: View {
     var body: some View {
-        Rectangle()
-            .fill(Palette.overlay)
-            .frame(width: 1, height: 16)
-            .padding(.horizontal, 3)
+        Color.clear.frame(width: 6, height: 1)
     }
 }
 
-/// Opens the app's menu, the same one as right-clicking the mark. Never
-/// pressed, so it doesn't read as another tab.
-struct CogButton: View {
+/// Opens the app's menu, the same one as right-clicking the mark: a
+/// vertical ⋮, narrower than the tabs and never pressed, so it reads as
+/// secondary rather than as another tab.
+struct MoreButton: View {
     let menu: () -> NSMenu
     @State private var hovering = false
     @State private var frame = CGRect.zero
@@ -254,17 +254,21 @@ struct CogButton: View {
             guard let host = NSApp.keyWindow?.contentView else { return }
             menu().popUp(below: frame, in: host)
         } label: {
-            Image(systemName: "gearshape")
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(hovering ? Palette.text : Palette.dim)
-                .frame(width: 28, height: 28)
-                .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
-                .contentShape(.rect)
+            VStack(spacing: 2.5) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Circle().frame(width: 3, height: 3)
+                }
+            }
+            .foregroundStyle(hovering ? Palette.text : Palette.dim)
+            // The affordance floor: a 24pt-wide hit area, the tabs' height.
+            .frame(width: 24, height: 28)
+            .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
-        .help("Show Panel, About, Settings…, Quit")
+        .help("About, Settings…, Show Panel, Quit")
         .accessibilityLabel("Space Command menu")
     }
 }
