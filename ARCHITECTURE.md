@@ -165,7 +165,7 @@ Every item, post and project can be opened in its source file, in the editor tha
 1. **Per-project override** set in the UI (app-side).
 2. **Root `.spacecommand.toml`** editor setting.
 3. **Vault Markdown:** a Markdown file inside an Obsidian vault (an ancestor has `.obsidian/`) opens in Obsidian. Other file types in a vault fall through. This settles overlaps by file type: a `docs/` vault inside a repo, or a repo inside a vault, sends Markdown to Obsidian and everything else to the code editor.
-4. **Apple projects:** source files in a project with `.xcodeproj`, `.xcworkspace` or `Package.swift` open in Xcode. Markdown in those projects still goes to the code editor.
+4. **Apple projects:** source files (`.swift`, `.m`, `.h`, `.c`, `.cpp`, `.metal`) in a project with `.xcodeproj`, `.xcworkspace` or `Package.swift` open in Xcode. Everything else in those projects, Markdown, scripts and config (`.sh`, `.yml`, `.toml`, `.json`) included, goes to the code editor (narrowed 2026-10-16).
 5. **Project markers:** `.vscode/` points to VS Code (or the fork the user picked), and `.idea/` points to a JetBrains IDE. The marker is shown as the reason ("detected from .vscode/").
 6. **Code editor** from Settings, pre-filled from the installed editors and marked "detected" until the user confirms or changes it. A separate Markdown-editor setting (e.g. iA Writer, Typora) covers Markdown outside vaults.
 7. **System default** via `NSWorkspace`.
