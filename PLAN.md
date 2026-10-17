@@ -118,7 +118,7 @@ Something usable on real folders as early as possible, to test assumptions end t
 - [ ] Today scope, first cut: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
 - [ ] Use it for a few days; check the definition of Today against real use
 
-- [ ] Docs: update phase numbers in `ARCHITECTURE.md`, `design/README.md` and `design/playtest.md` for the renumbering (2026-10-16); leave `CHANGELOG.md` as history
+- [x] Docs: update phase numbers in `ARCHITECTURE.md`, `design/README.md` and `design/playtest.md` for the renumbering (2026-10-16); leave `CHANGELOG.md` as history
 
 Not in this phase: Ideas (their own tab, Phase 9), the Projects tab (built mostly in one pass in Phase 12; here projects show only as groups in Tasks, decided 2026-10-16), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
 
