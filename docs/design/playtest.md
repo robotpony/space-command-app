@@ -16,6 +16,8 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
+- [ ] Asking before creating TODO.md: does the question help, or should + just create it? Needs the + on group lines (Phase 8).
+
 - [ ] "Since Oct 8th · files changed": news with nothing to count still gets a line and Hide, so the board name can be cleared (0.28.1). Does it read well, or is it noise?
 
 - [ ] Tracked flags: once Add Task covers a missing file, should the flag stay as "tracked in TODO.md" or go away until the task is done? Ask again after trying it (2026-10-17). Needs Add Task on flags.
