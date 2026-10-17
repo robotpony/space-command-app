@@ -1,0 +1,225 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Merge</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  A playtest of fewer tabs (2026-10-17): Ideas as a filter inside Tasks, then Projects inside Tasks too.
+  Three live panels side by side at 380 pt; click a title to open its scope menu, click a tab to switch.
+  Borrows the UX sketch's stylesheet at load, so serve it with tools/preview-mocks.sh tab-merge.html.
+-->
+<style id="local">
+.wrap { max-width:1260px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:118px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.err-load { color:#c0392b; }
+
+/* The panel at the width under trial. */
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; position:relative; min-height:520px; }
+.top .scope { cursor:pointer; border-radius:6px; padding:0 4px; margin:0 -4px; display:flex; align-items:center; flex:0 1 auto; }
+.top .scope > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.top .scope small { flex:none; }
+.top .scope:hover { background:var(--overlay); }
+.top .tabs { margin-left:auto; flex:none; }
+.top .tabs button { width:24px; }
+.top .tabs + .cog { margin-left:-4px; }
+
+/* A native-looking menu under the title. */
+.menu { position:absolute; top:46px; left:44px; z-index:5; min-width:190px; padding:5px; border-radius:9px; font-family:var(--ui); font-size:13px;
+  background:color-mix(in srgb, var(--base) 82%, var(--overlay)); border:1px solid var(--edge); box-shadow:0 10px 30px rgba(0,0,0,.25); display:grid; }
+.menu button { text-align:left; padding:3px 10px 3px 22px; border-radius:5px; position:relative; display:flex; justify-content:space-between; gap:18px; }
+.menu button:hover { background:var(--sage); color:#fff; }
+.menu button[aria-checked="true"]::before { content:"✓"; position:absolute; left:7px; font-size:12px; }
+.menu kbd { font-family:var(--ui); color:var(--dim); font-size:12px; }
+.menu button:hover kbd { color:#fff; }
+.menu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; width:auto; }
+.menu .lbl { padding:4px 10px 2px; font-family:var(--app); }
+
+/* Body pieces not in the sketch. */
+.ring-i { box-sizing:border-box; width:12px; height:12px; border-radius:50%; border:1.5px solid var(--sage); margin:3.5px 1px 0; flex:none; }
+.board { display:grid; gap:8px; }
+.card { background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:9px 12px; display:grid; gap:4px; cursor:pointer; }
+.card:hover { border-color:var(--faint); }
+.card .row { display:flex; align-items:center; gap:8px; }
+.card .name { font-weight:600; }
+.card .sub { font-size:11.5px; color:var(--dim); }
+.card .bars { margin-left:auto; display:flex; align-items:flex-end; gap:2px; height:14px; }
+.card .bars i { width:4px; background:var(--moss); border-radius:1px; opacity:.75; }
+.healthrow { background:var(--raised); border:1px solid var(--raised-edge); border-radius:10px; padding:7px 10px; display:flex; gap:8px; align-items:center; font-size:12px; color:var(--dim); }
+.healthrow b { color:var(--text); font-weight:600; }
+.planrow { font-size:12px; color:var(--dim); padding:0 4px; }
+.empty { color:var(--dim); font-size:12px; padding:8px 4px; }
+.note { font-size:11.5px; color:var(--ink-dim); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Tab merge</h1>
+    <p class="lede">A playtest of fewer tabs. Today's five, then four with Ideas as a filter inside Tasks, then three with Projects inside Tasks too. Click a title to open its menu, a tab to switch, a project card to open it.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  </div>
+  <div class="cols" id="cols"></div>
+</div>
+
+<script>
+const ICONS = {
+  Tasks:'<rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/>',
+  Ideas:'<path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/>',
+  Posts:'<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/>',
+  Projects:'<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
+  Clipboard:'<path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/>',
+};
+
+// Sample data: projects with tasks and ideas, by section.
+const PROJECTS = [
+  { name:'warped-space-command', health:'moss', phase:'Phase 7 · First light', done:4, of:12, bars:[3,5,8,6,9,12,10,14],
+    secs:[
+      { h:'Scanner', kind:'task', items:[['Persist FSEvents IDs per root','p0'],['Skip evicted iCloud placeholders','p1'],['Decide editor resolution order','',true]] },
+      { h:'Ideas', kind:'idea', items:[['Ligature formatter as a Services menu item'],['A dot on the menu bar mark for #p0']] },
+    ] },
+  { name:'warpedvisions.org', health:'amber', phase:'Active 3 days ago', bars:[6,4,2,5,3,1,2,4], warn:'README.md may be out of date',
+    secs:[
+      { h:'Site', kind:'task', items:[['Fix broken archetype date','p0'],['Add reading time to the post list']] },
+      { h:'Post ideas', kind:'idea', items:[['History of the menu bar'],['Why plain text keeps winning']] },
+    ] },
+  { name:'recipes', health:'moss', phase:'Active last week', bars:[1,0,2,1,0,3,1,2],
+    secs:[
+      { h:'Recipe hunt', kind:'task', items:[['Cornmeal-breaded chicken patty','p2'],['Toasting methods: dry, oil, whole vs. surface']] },
+      { h:'Ideas', kind:'idea', items:[['A pantry list that follows the season']] },
+    ] },
+];
+const TODAY_TAGS = ['p0','p1'];
+
+const tag = t => t ? ` <span class="tag ${t}">#${t}</span>` : '';
+const row = (it, kind) => kind === 'idea'
+  ? `<div class="item"><span class="ring-i"></span><span class="txt">${it[0]}</span></div>`
+  : `<div class="item${it[2] ? ' done' : ''}"><span class="box"></span><span class="txt">${it[0]}${tag(it[1])}</span></div>`;
+const focus = '<div class="focus"><span class="k">Focus</span><span class="t">Scaffold the Xcode project and FSEvents watcher</span></div>';
+
+// Groups for a scope, with the kinds asked for. Today keeps tasks to #p0/#p1 plus one recent file; ideas show in full.
+function groups(scope, kinds) {
+  const list = scope === 'Today' || scope === 'All tasks' || scope === 'All ideas' ? PROJECTS : PROJECTS.filter(p => p.name === scope);
+  return list.map(p => {
+    const secs = p.secs.filter(s => kinds.includes(s.kind)).map(s => {
+      const items = scope === 'Today' && s.kind === 'task' ? s.items.filter((it, i) => TODAY_TAGS.includes(it[1]) || (p.name === 'recipes' && i === 0)) : s.items;
+      return items.length ? `<div class="sec"><h4>${s.h} <button class="go">→</button></h4>${items.map(it => row(it, s.kind)).join('')}</div>` : '';
+    }).join('');
+    return secs ? `<div class="proj"><header><span class="health" style="background:var(--${p.health})"></span><span class="name">${p.name}</span></header>${secs}</div>` : '';
+  }).join('') || '<div class="empty">Nothing here.</div>';
+}
+const bars = b => `<span class="bars">${b.map(h => `<i style="height:${Math.max(1, h)}px"></i>`).join('')}</span>`;
+const board = () => `<div class="board">${PROJECTS.map(p => `<div class="card" data-open="${p.name}"><div class="row"><span class="health" style="background:var(--${p.health})"></span><span class="name">${p.name}</span>${bars(p.bars)}</div><div class="sub">${p.of ? `${p.phase} · ${p.done} / ${p.of}` : p.phase}</div></div>`).join('')}</div>`;
+const projectHead = p => `${p.warn ? `<div class="healthrow"><span class="health" style="background:var(--amber)"></span><b>${p.warn}</b></div>` : `<div class="healthrow"><span class="health" style="background:var(--moss)"></span><b>Active</b></div>`}${p.of ? `<div class="planrow">${p.phase} · ${p.done} / ${p.of}</div>` : ''}`;
+
+// Each layout: its tabs, each tab's scope menu (sections of options), and how a scope draws.
+const LAYOUTS = [
+  { id:'now', title:'Now · five tabs',
+    notes:['As built, at 380 pt.', 'Ideas and Projects are tabs of their own.'],
+    tabs:['Tasks','Ideas','Posts','Projects','Clipboard'],
+    menus:{ Tasks:[['Today','All tasks',...PROJECTS.map(p => p.name)]], Ideas:[['All ideas',...PROJECTS.map(p => p.name)]], Projects:[['All projects','~/projects','~/writing']], Posts:[['All sites']] },
+    draw(s) {
+      if (s.tab === 'Tasks') return (s.scope === 'Today' ? focus : '') + groups(s.scope, ['task']);
+      if (s.tab === 'Ideas') return groups(s.scope === 'All ideas' ? 'All ideas' : s.scope, ['idea']);
+      if (s.tab === 'Projects') return board();
+      return `<div class="empty">${s.tab} as in the UX sketch.</div>`;
+    } },
+  { id:'four', title:'Four · Ideas as a filter in Tasks',
+    notes:['Ideas sit in their groups, with Sage rings.', 'The menu\'s lower half picks the kinds: Tasks, Ideas, or both.', 'With one kind off, the title says which kind is showing.'],
+    tabs:['Tasks','Posts','Projects','Clipboard'], kinds:true,
+    menus:{ Tasks:[['Today','All tasks',...PROJECTS.map(p => p.name)]], Projects:[['All projects','~/projects','~/writing']], Posts:[['All sites']] },
+    draw(s) {
+      if (s.tab === 'Tasks') return (s.scope === 'Today' && s.kinds.includes('task') ? focus : '') + groups(s.scope, s.kinds);
+      if (s.tab === 'Projects') return board();
+      return `<div class="empty">${s.tab} as in the UX sketch.</div>`;
+    } },
+  { id:'three', title:'Three · Projects in Tasks too',
+    notes:['All projects is the board, as a scope of Tasks.', 'A project\'s scope opens with its health and plan above its items.', 'Granted-folder filters on the board are left out; they\'d need a place.'],
+    tabs:['Tasks','Posts','Clipboard'], kinds:true,
+    menus:{ Tasks:[['Today','All tasks','All projects',...PROJECTS.map(p => p.name)]], Posts:[['All sites']] },
+    draw(s) {
+      if (s.tab !== 'Tasks') return `<div class="empty">${s.tab} as in the UX sketch.</div>`;
+      if (s.scope === 'All projects') return board();
+      const p = PROJECTS.find(x => x.name === s.scope);
+      return (p ? projectHead(p) : '') + (s.scope === 'Today' && s.kinds.includes('task') ? focus : '') + groups(s.scope, s.kinds);
+    } },
+];
+
+const KIND_NAMES = { task:'Tasks', idea:'Ideas' };
+function title(l, s) {
+  if (!l.kinds || s.tab !== 'Tasks' || s.scope === 'All projects' || s.kinds.length === 2) return s.scope;
+  return `${s.scope} · ${KIND_NAMES[s.kinds[0]]}`;
+}
+
+function panel(l, look) {
+  const s = { tab:'Tasks', scope:'Today', kinds:['task','idea'], menu:false };
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = look;
+  const paint = () => {
+    const opts = l.menus[s.tab];
+    const tabs = l.tabs.map(t => `<button aria-pressed="${t === s.tab}" title="${t}" data-tab="${t}"><svg viewBox="0 0 16 16">${ICONS[t]}</svg></button>`).join('');
+    const menu = s.menu && opts ? `<div class="menu">${opts.map((sec, si) => sec.map((o, i) =>
+        `<button role="menuitemradio" aria-checked="${o === s.scope}" data-scope="${o}">${o}${si === 0 && i < 2 ? `<kbd>⌘${i + 1}</kbd>` : ''}</button>`).join('')).join('<hr>')}${
+        l.kinds && s.tab === 'Tasks' ? `<hr>${Object.entries(KIND_NAMES).map(([k, n]) => `<button role="menuitemcheckbox" aria-checked="${s.kinds.includes(k)}" data-kind="${k}">${n}</button>`).join('')}` : ''}</div>` : '';
+    el.innerHTML = `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope"${opts ? ' data-menu' : ''}><span>${opts ? title(l, s) : s.tab}</span>${opts ? '<small>▾</small>' : ''}</span>
+      <div class="tabs" role="toolbar">${tabs}</div><button class="cog" title="Hide Panel, About, Settings…, Quit"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></button></div>
+      ${menu}${l.draw(s)}`;
+  };
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab],[data-menu],[data-scope],[data-kind],[data-open]');
+    if (!t) { if (s.menu) { s.menu = false; paint(); } return; }
+    if (t.dataset.tab) { s.tab = t.dataset.tab; s.scope = l.menus[s.tab]?.[0][0] ?? s.tab; s.menu = false; }
+    else if ('menu' in t.dataset) s.menu = !s.menu;
+    else if (t.dataset.scope) { s.scope = t.dataset.scope; s.menu = false; }
+    else if (t.dataset.kind) {
+      const k = t.dataset.kind, on = s.kinds.includes(k);
+      // At least one kind stays on: turning off the last one switches to the other.
+      s.kinds = on ? (s.kinds.length > 1 ? s.kinds.filter(x => x !== k) : [k === 'task' ? 'idea' : 'task']) : [...s.kinds, k];
+      s.menu = false;
+    }
+    else if (t.dataset.open) { if (l.id === 'three') s.scope = t.dataset.open; }
+    paint();
+  });
+  paint();
+  return el;
+}
+
+let look = 'light';
+async function main() {
+  let html;
+  try { html = await (await fetch('space-command-ux.html')).text(); }
+  catch { document.getElementById('cols').innerHTML = '<p class="err-load">Couldn’t load the UX sketch. Open this page with tools/preview-mocks.sh tab-merge.html.</p>'; return; }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const style = document.createElement('style');
+  style.textContent = doc.querySelector('style').textContent;
+  document.head.insertBefore(style, document.getElementById('local'));
+  render();
+}
+function render() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(panel(l, look));
+    cols.append(col);
+  }
+}
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+main();
+</script>

@@ -41,6 +41,8 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
 - [x] Easier to hide the panel, all of these (decided 2026-10-17): a small › at the header's screen-edge end, a double-click on the header's empty space, ⌘M (Minimize, in Mac terms) and ⌘W (Close). All hide, never quit; ⌘W still closes Settings and About when they're in front. If these don't work out, the fallback is window stoplights, which the user would rather avoid
 - [ ] Header room for the scope name (decided 2026-10-17, `design/mocks/header-alternates.html` B): take out the ›, put Hide Panel (⌘W) at the top of the ⋮ menu, and narrow the tabs to 24×28 (glyphs unchanged, 2 pt apart). Double-click, ⌘W and ⌘M still hide
+- [ ] Header tune-up (2026-10-17): panel about 380 pt wide, more room for the scope title, the ⋮'s dots lined up with the cards' right edge
+- [ ] An open focus card stays open across launches (2026-10-17)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
