@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.13.4 — 2026-10-17
+
+### Fixed
+
+- The focus card and the "What is your focus today?" card lead with "FOCUS" in small Leaf capitals again, as designed.
+
 ## 0.13.3 — 2026-10-17
 
 ### Changed

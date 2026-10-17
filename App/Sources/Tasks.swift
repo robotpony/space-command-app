@@ -418,6 +418,9 @@ private struct FocusCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
+            // Over the task's text, so the box sits beside the task.
+            FocusLabel()
+                .padding(.leading, 26)
             HStack(alignment: .top, spacing: 8) {
                 ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.toggle(item) })
                     .frame(width: 18, alignment: .leading)
@@ -454,6 +457,18 @@ private struct FocusCard: View {
     }
 }
 
+/// "FOCUS" in small Leaf capitals, the kicker on the focus card and the
+/// prompt that stands in for it.
+private struct FocusLabel: View {
+    var body: some View {
+        Text("FOCUS")
+            .font(Typeface.ui(10, weight: .bold))
+            .tracking(0.8)
+            .foregroundStyle(Palette.leaf)
+            .accessibilityHidden(true)
+    }
+}
+
 /// No focus in the scope yet today: the card asks, without the glow, which
 /// belongs to a real focus, and with a dashed Leaf edge. Select a #todo
 /// turns it into a hint while the next task clicked is picked.
@@ -464,6 +479,7 @@ private struct FocusPrompt: View {
     var body: some View {
         let picking = tasks.picking != nil
         VStack(alignment: .leading, spacing: 6) {
+            FocusLabel()
             Text(picking ? "Click a task to make it the focus" : "What is your focus today?")
                 .font(Typeface.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.dim)
