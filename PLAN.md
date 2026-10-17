@@ -61,6 +61,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] Progress line, and the scope menu's polish (0.28.0)
 - [x] Tier strip on the row (0.28.0)
 - [ ] The line picker for ambiguous matches
+- [ ] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions)
 - [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
 - [x] Keyboard: arrows, Space, 0–4, F, S, Return; taught by the right-click menu (0.26.0)
 - [ ] Settings › Tasks: task files and their shapes
@@ -202,7 +203,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 An optional download for Obsidian: warped-command cut down to authoring help (tags, dates, checklists), replacing `warped-todo` in place. Design in `docs/design/obsidian-command.md`. Not on the launch path.
 
-- [ ] Settle the keep/drop list, the name and plugin id, and mentions
+- [ ] Settle the keep/drop list against the code
 - [ ] Fork this plan into the warped-command repo for an agent working there
 - [ ] Strip what Space Command does: sidebars, scanning, focus, projects, posts, the converters
 - [ ] Match Space Command's tag rules: `#todone` with no date stamp, no `#moved` or `#today`

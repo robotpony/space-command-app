@@ -33,7 +33,8 @@ Drop (Space Command does these, or they only served the sidebar):
 - Tab lock and clickable links in lists
 - The Slack and Notion converters
 
-Open:
+- `@me` / `@handle` mentions and the team file: the team file goes. Space Command gathers handles from the tasks it collects (`tasks.md` › Mentions). The helper's `@` suggestions offer handles already used in the vault's tasks, found when suggesting, with no team file and no sidebar.
 
-- `@me` / `@handle` mentions and the team file. They're authoring help, but Space Command doesn't read mentions yet. Keep them, or drop them until Space Command does?
-- The name and plugin id. Obsidian's guidelines keep "obsidian" out of a plugin id, which matters only if it's ever listed.
+## Name (decided 2026-10-17)
+
+- Plugin id `space-command`, display name "␣⌘ Space Command for Obsidian". Obsidian's guidelines keep "obsidian" out of a plugin id. It replaces `warped-todo`, so the old plugin folder is removed when the new one is installed. "obsidian-command" stays the working name in this plan.
