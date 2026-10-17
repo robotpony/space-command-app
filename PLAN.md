@@ -42,6 +42,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
 - [x] About's What's New shows features, not tweaks (0.24.1) (2026-10-17). Today it lists the top `CHANGELOG.md` entry's items, whatever they are, so after a patch it reads "The panel's ⋮ sits a little further in". Draw it from `### Added` items instead, reaching back through recent entries until it has up to four, titled "Recently added". When no recent entry has Added items, fall back to the top entry's items, titled "What's new in <version>", as now (decided 2026-10-17)
 - [x] A fade at the panel's bottom edge where a long card is cut off (`docs/design/panel.md`) (0.32.1)
+- [ ] A click on the open Tasks tab cycles Tasks and Ideas, Tasks, Ideas (`docs/design/panel.md`)
 - [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
