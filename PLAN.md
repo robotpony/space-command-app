@@ -106,7 +106,7 @@ The daily view, and the first tab worth playtesting.
 - [ ] Keyboard: arrows, Space, 0–4, S, Return; taught by the right-click menu
 - [ ] Settings › Tasks: task files and their shapes
 - [ ] Roll-off: record when each item is first seen done (app-side), fade finished items and fully done sections from Today and the tray after a delay; they stay in project detail and search
-- [ ] Playtest on real folders. Check the definition of Today, and settle the roll-off delay.
+- [ ] Playtest on real folders. Check the definition of Today, and try the one-day roll-off delay (see `design/playtest.md`).
 
 ## Phase 8 · Ideas tab
 
@@ -140,12 +140,14 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 - [x] Design: mock the Projects tab as project review
 - [ ] Momentum board: busiest first, eight weeks of activity, current phase, news shown by the name
-- [ ] Since you last looked: done, new, health flags; Mark as Read kept app-side
+- [ ] Since you last looked: done, new, health flags; Review Complete kept app-side
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 - [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
 - [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
 - [ ] Project ⓘ and the name's right-click menu
-- [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions
+- [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant)
+- [ ] Settings: "Treat microsites as projects" (off by default)
+- [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope
 
 ## Phase 12 · Clipboard tab
 
@@ -155,7 +157,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Transforms: Unwrap and clean-up, Markdown or Plain, Verbatim, Typography
 - [ ] Copy writes plain, HTML and rich text at once
 - [ ] Add as Item into the last-used file through the Writer
-- [ ] Services menu entries and Settings › Shortcuts › Clipboard. Decide which transforms earn a hotkey.
+- [ ] Services menu entries and Settings › Shortcuts › Clipboard: every transform can take a hotkey. Default the obvious ones after playtesting; ⌘V may paste the barest form (plain) by default.
 - [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decide where it lives and how it's found again before designing.
 
 ## Phase 13 · Teaser site
@@ -177,13 +179,13 @@ Waits until the tabs have been playtested.
 
 ## Phase 15 · Docs
 
-- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and that symlinked folders aren't followed (grant the target instead)
+- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and following symlinked folders (offered per link, never on its own)
 - [ ] Privacy policy, matching the promise in About
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
 
 ## Phase 16 · Testing
 
-- [ ] Long playtest on real roots across all tabs. Log findings in `BUGS.md`.
+- [ ] Long playtest on real roots across all tabs. Work through `design/playtest.md`, and log findings in `BUGS.md`.
 - [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Writer under real editors saving at the same time (Obsidian, VS Code, iA Writer)
@@ -195,7 +197,8 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
 - [ ] Research: the key and how it's checked. Hybrid, with offline as the base: a key signed with Ed25519 (name, email, edition, date) that the app checks with the public key it ships with, and needs no network. On top of that, an optional online check, and what it would add (refunded or shared keys, a device count) against the cost to "Nothing leaves this Mac". Any failure or no network falls back to the offline check, never to demo.
 - [ ] Research: the demo's limit. Candidates: one folder, a few projects, or one tab's worth of features. It must leave the app useful, and reaching it must never hide or lock anything already shown.
-- [ ] Decide pricing: one-time, paid upgrades, or a subscription, and what a key covers (major versions, number of Macs)
+- [x] Pricing direction: one-time, $10 for one person and $50 for a team (decided 2026-10-16). Maybe education or kid pricing.
+- [ ] Pricing details: the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
 - [ ] Design: mock Settings › Licence (paste a key, who it's licensed to, Buy…, Find My Key), and how the demo's limit shows where you reach it, in the app's voice
 - [ ] Licence mechanism: verify the key, store it, unlock at once with no relaunch. Sandbox-compatible, and kept apart from a future App Store build, which wouldn't use keys.
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today.

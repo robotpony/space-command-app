@@ -699,11 +699,11 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="sc" data-look="light" data-projects="open"></div>
-        <figcaption>Click a project to see what changed since you last looked: what got done, what's new, and anything that needs a look. Mark as Read resets "since" and quiets the name. It's kept on this Mac, not written to the project. Click a name to open project detail.</figcaption>
+        <figcaption>Click a project to see what changed since you last looked: what got done, what's new, and anything that needs a look. Review Complete resets "since" and quiets the name. It's kept on this Mac, not written to the project. Click a name to open project detail.</figcaption>
       </figure>
       <figure>
-        <div class="menu" data-look="dark"><span class="hl">Open Project <small>↩</small></span><span>Open in Xcode <small>⌘O</small></span><span>Mark as Read <small>R</small></span><hr><span>Show in Finder</span><span>Project Info</span></div>
-        <figcaption>Right-click for the rest. Mark as Read is separate from Mark Reviewed on a health row, which writes the doc's <code>reviewed:</code> date.</figcaption>
+        <div class="menu" data-look="dark"><span class="hl">Open Project <small>↩</small></span><span>Open in Xcode <small>⌘O</small></span><span>Review Complete <small>R</small></span><hr><span>Show in Finder</span><span>Project Info</span></div>
+        <figcaption>Right-click for the rest. Review Complete is separate from Mark Reviewed on a health row, which writes the doc's <code>reviewed:</code> date.</figcaption>
       </figure>
     </div>
   </section>
@@ -1328,7 +1328,7 @@ Tags in code, like `#todo`, are never items.</pre>
       + (p.done ? `<span class="rv"><span class="lbl">Done</span>${p.done.map(t => `<span class="ri done"><span class="box"></span>${t}</span>`).join('')}${p.doneMore ? `<button class="more-n">${p.doneMore} more</button>` : ''}</span>` : '')
       + (p.fresh ? `<span class="rv"><span class="lbl">New</span>${p.fresh.map(ri).join('')}${p.freshMore ? `<button class="more-n">${p.freshMore} more</button>` : ''}</span>` : '')
       + (p.flag ? `<span class="rh"><span class="health" style="background:var(--${p.flag[0]})"></span>${p.flag[1]}</span>` : '')
-      + `<span class="do"><button>Open Project</button><button data-read>Mark as Read</button></span>`;
+      + `<span class="do"><button>Open Project</button><button data-read>Review Complete</button></span>`;
   };
   const tmax = Math.max(...projects.flatMap(p => p.trail));
   const trail = t => `<span class="trail" title="Activity, last 8 weeks">${t.map(v => `<i${v ? '' : ' class="z"'} style="height:${v ? 3 + Math.round(v / tmax * 11) : 2}px"></i>`).join('')}</span>`;

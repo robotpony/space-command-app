@@ -41,7 +41,7 @@ The direct build isn't sandboxed, but nothing in `SpaceCommandCore` or `SpaceCom
 - **Own-write echoes:** right after a write, the Writer re-indexes the file, which records the new hash. When the FSEvents echo arrives, the stat check finds nothing new, so it isn't treated as a user change. The watcher's `OwnEvent` flag isn't needed.
 - **Event IDs** are saved after every batch, as well as at quit.
 - **Ignores are absolute.** The global ignores and a root's `ignore` entries can't be brought back by a `.gitignore` `!` rule.
-- **Symlinks aren't followed**, so links can't loop and can't reach outside a grant. Settings › Folders counts the symlinked folders each root skips, and the user guide says so; to include one, grant its target as a root. Following links may come later as an explicit opt-in.
+- **Symlinks aren't followed**, so links can't loop and can't reach outside a grant. Settings › Folders counts the symlinked folders each root skips, and the user guide says so; to include one, grant its target as a root. The root's line offers to follow them, approved per link; a target outside the grant is requested in the open panel, so following it is a grant (decided 2026-10-16).
 - **Text types:** `.md`, `.markdown` and `.txt`, plus whatever a custom format's glob names. Read as UTF-8, or as UTF-16 when it has a BOM.
 - **Evicted files keep their items** if they were read before: eviction doesn't change the text.
 
@@ -110,11 +110,11 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 **A project is a folder that was detected or promoted.**
 
-- **Detected:** `.git` directory, Hugo config, and other conventions. A repo nested inside another project (a theme inside a site, say) isn't a project by itself: it gets a "Treat as project?" suggestion, and promoting it makes it a project. The same goes for a Hugo site nested in a repo (a `docs/` site). These may become settings later ("Treat microsites as projects?").
+- **Detected:** `.git` directory, Hugo config, and other conventions. A repo nested inside another project (a theme inside a site, say) isn't a project by itself: it gets a "Treat as project?" suggestion, and promoting it makes it a project. The same goes for a Hugo site nested in a repo (a `docs/` site). A setting, "Treat microsites as projects" (off by default), promotes nested Hugo sites without the suggestion step; turning it on is the user's say (decided 2026-10-16).
 - **Promoted:** any folder the user marks as a project, including a vault or a folder inside one (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
 - **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic. Folders inside a project aren't suggested. Chapter-numbered means 3 or more `.md` or `.txt` files named like `01 …`, `Chapter 3` or `ch2…`; date-named notes don't count.
 - **Vaults are sources by default.** Their items go to projects through tags.
-- **Tag linking:** a tag whose slug exactly matches a project folder name links to that project automatically. The link shows as a chip on the project, and the user can unlink or redirect it (stored app-side). Tags that match no project become lightweight tag-only groups. A slug that matches two or more project folders links to neither: it stays a tag-only group, with a Sage suggestion to pick the project. Dismissing that suggestion is stored app-side, keyed by the tag. A redirect to a project that no longer exists falls back to slug matching.
+- **Tag linking:** a tag whose slug exactly matches a project folder name links to that project automatically. The link shows as a chip on the project, and the user can unlink or redirect it (stored app-side). Tags that match no project become lightweight tag-only groups. A slug that matches two or more project folders links to neither: it stays a tag-only group, with a Sage suggestion to pick the project. The suggestion infers the likeliest project from scope (where the note lives, which root it's in) and leads with it, but nothing links until the user picks (decided 2026-10-16). Dismissing that suggestion is stored app-side, keyed by the tag. A redirect to a project that no longer exists falls back to slug matching.
 
 ## Project health (v1)
 
