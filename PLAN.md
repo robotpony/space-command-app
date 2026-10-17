@@ -37,7 +37,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [ ] Per-project editor overrides, with Project ⓘ (Phase 12)
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
-- [ ] About's blurb follows the site's new lede, once the content session is done editing the site copy
+- [x] About's blurb follows the site's final hero copy (0.11.2)
 
 ## Phase 7 · First light
 
