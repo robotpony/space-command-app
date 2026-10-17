@@ -411,7 +411,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 @media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition:none; } }
 
 /* ===== About: the app's own palette ===== */
-.about { width:380px; max-width:100%; padding:38px 22px 18px; gap:14px; text-align:center; align-items:center; overflow:hidden; }
+.about { box-sizing:border-box; width:380px; max-width:100%; padding:38px 22px 18px; gap:14px; text-align:center; align-items:center; overflow:hidden; }
 /* The teaser site's stripe across the top, 16px thick: always the bright tones, lifted toward the window in light mode. */
 .about::before { content:""; position:absolute; top:0; left:0; right:0; height:16px; --b:24px; --soft:100%;
   --s-moss:color-mix(in srgb, #85c54c var(--soft), var(--base)); --s-amber:color-mix(in srgb, #f5ae2e var(--soft), var(--base));
