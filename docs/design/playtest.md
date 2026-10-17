@@ -6,7 +6,7 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 - [ ] Undo refusal out of view: the app switches to the row's view. If the jump feels abrupt or loses your place, try showing the refusal where you are, naming the file, with a way to go to the row. Needs the Tasks tab (Phase 7).
 - [ ] Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Check them against real sites. Needs the Posts tab (Phase 11).
-- [ ] "Review Complete" on project review: check that the name reads well. Needs the Projects tab (Phase 12).
+- [x] "Review Complete" on project review: renamed Hide (2026-10-17). Nothing better came up.
 - [ ] Menu bar click default: does a click on the mark more often want the tray's Today drop-down or the panel? The answer sets the default for the click setting (Future in `PLAN.md`). Waits for the tray, which is out of scope for now (Future in `PLAN.md`).
 - [ ] Clipboard hotkeys: which transforms get a default, and whether ⌘V should paste the barest form (plain). Needs the Clipboard tab (Phase 13).
 - [ ] `#focus` chips on rows: shown again since focus went per group (2026-10-17). Does the chip help find a group's other focus items, or is it noise beside the card? Needs Phase 10.
