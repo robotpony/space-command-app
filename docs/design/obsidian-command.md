@@ -1,0 +1,39 @@
+# obsidian-command
+
+An optional helper for Obsidian, offered as a download from space-command.ca. It makes writing tasks in a vault easier: inserting tags, dates and checklists. Space Command does the finding, tracking and writing back, so the helper doesn't scan or show a sidebar. Part of the [design log](README.md).
+
+Planned here because the site offers it. When the plan is ready, a copy goes to the warped-command repo for an agent working there (decided 2026-10-17).
+
+## Decisions (2026-10-17)
+
+- **It's warped-command, cut down, and it replaces `warped-todo` in place.** The user is its only user, so there's nothing to migrate. Renaming the plugin to match Space Command is open (see below).
+- **Space Command's tag rules, not warped-command's.** Completing writes `#todone` with no date stamp, and a box under a tagged `###` section gets `[x]` only, as in `CLAUDE.md` › Tag system. warped-command's `#todone @YYYY-MM-DD` was a workaround for Obsidian's limits. The "Completion date format" setting goes, along with `#moved` and `#today`.
+- **The Slack and Notion converters are dropped.** The Slack one may come back as a Clipboard transform in Space Command (`PLAN.md` › Phase 13), since Slack's format is poor enough that it was handy daily.
+- **Distribution:** a zip (`main.js`, `manifest.json`, `styles.css`) downloaded from space-command.ca, with instructions one step per line. It's not listed in Obsidian's community plugins. Settings › Advanced in Space Command may link to it.
+
+## Keep, drop, first cut
+
+Keep (authoring help):
+
+- Slash commands: `/todo`, `/todos`, `/idea`, `/ideas`, `/today`, `/tomorrow`, `/callout`
+- `@` suggestions for dates (`@today`, `@date`, `@tomorrow`, `@yesterday`), with the insert-date format setting
+- Quick Add TODO
+- Header checklists and header sorting (`HeaderChecklistExtension`, `HeaderSortExtension`)
+- Moving a line or `###` block to another file (`HeaderBlockMover`, Move TODO to another file)
+- The editor's right-click menu entries
+- The help note, rewritten to point at Space Command
+
+Drop (Space Command does these, or they only served the sidebar):
+
+- The TODO and Projects sidebars, Stats, and the scanner behind them
+- Focus mode
+- Projects, project sync and Send to project
+- Hugo posts and New post
+- Export scan snapshot (Space Command's diff is done, `warped-command-snapshot.md`)
+- Tab lock and clickable links in lists
+- The Slack and Notion converters
+
+Open:
+
+- `@me` / `@handle` mentions and the team file. They're authoring help, but Space Command doesn't read mentions yet. Keep them, or drop them until Space Command does?
+- The name and plugin id. Obsidian's guidelines keep "obsidian" out of a plugin id, which matters only if it's ever listed.

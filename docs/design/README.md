@@ -25,6 +25,7 @@ One file per area, so each stays short enough to read whole:
 - [`motion.md`](motion.md): motion rules and moments
 - [`site.md`](site.md): the teaser site and privacy page
 - [`playtest.md`](playtest.md): decisions to try in the running app
+- [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
 - [`warped-command-snapshot.md`](warped-command-snapshot.md): diffing against warped-command
 
 Architecture lives in [`../architecture.md`](../architecture.md), and the work queue in `PLAN.md` at the repo root.
