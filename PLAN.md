@@ -46,6 +46,11 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Finishing a focus offers the next one (2026-10-17, design log): another `#focus` in the group, the next-ranked focus elsewhere (Today, All tasks), then the next open item after it; Not Now or Make It the Focus
 - [ ] Scopes persist across launches, per tab, falling back to the tab's first option when the saved one is gone (2026-10-17)
 - [ ] Debug `--reset-state`: clear the app-side UI state before launch, leaving folders, editor settings and the index (2026-10-17)
+- [ ] The open tab persists across launches (2026-10-17)
+- [ ] Settings › Advanced: Reset Panel State…, with a confirmation naming what goes and what stays (2026-10-17)
+- [ ] Debug `--reset-all`: also removes granted folders and editor settings; explicit and separate, never part of the panel reset (2026-10-17)
+- [ ] Focus offer, from 0.14 in use (2026-10-17): completing a `#focus` row in a list offers too; the offer stays until answered, not dropped on leaving the view; the candidate stays in its list
+- [ ] Every tab leads with the focus card, Posts and Clipboard included (Today's top focus on a tab with no scope of its own) (2026-10-17)
 - [ ] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
@@ -168,14 +173,14 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Licence mechanism: verify the key, store it, unlock at once with no relaunch. Sandbox-compatible, and kept apart from a future App Store build, which wouldn't use keys.
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today.
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
-- [ ] Beta mode (future, 2026-10-17): a beta build lasts 30 days, then asks for a newer one. Leaning: count from the build date stamped into the app (not first launch, so reinstalling doesn't reset it), and have Sparkle's beta feed offer the newer build well before the end. Open: what an expired beta still does, given the promise that nothing is locked or lost (read-only, or just a full-panel "Download the new beta"); when the warning starts; whether betas need a key at all
+- [ ] Beta mode (future, 2026-10-17): a beta build lasts 30 days, then asks for a newer one. Leaning: count from the build date stamped into the app (not first launch, so reinstalling doesn't reset it), and have Sparkle's beta feed offer the newer build well before the end. Decided 2026-10-17: an expired beta goes read-only, still showing everything, with a banner offering the update; the warning starts 3 days before; betas need a special beta key, so the beta also tests how keys work
 
 ## Phase 19 · Review
 
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
-- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`design/mocks/privacy.html`, staged beside the teaser; awaiting the user's sign-off and the contact address), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
+- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`design/mocks/privacy.html`, staged beside the teaser; awaiting the user's sign-off; contact support@space-command.ca, confirmed 2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
 ## Phase 20 · Launch site
 
