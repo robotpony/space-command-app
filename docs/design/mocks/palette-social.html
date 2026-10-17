@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Space Command palette</title>
+<style>
+/* A square social image of the palette, 1080×1080. Dark by default; ?light draws the warm-paper version.
+   Export: tools/social-png.sh writes palette-social-dark.png and palette-social-light.png beside this file. */
+/* Chrome doesn't map ui-rounded or the name to the system font, so name the file itself. Not bundled: it's a system font. */
+@font-face { font-family:"Space Command Rounded"; src:url("file:///System/Library/Fonts/SFNSRounded.ttf"); font-weight:100 900; }
+@font-face { font-family:"Space Command Mono"; src:url("file:///System/Library/Fonts/SFNSMono.ttf"); font-weight:100 900; }
+:root {
+  --page:#1f1c18; --base:#292520; --surface:#322d27; --overlay:#3c3731; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255;
+  --edge:rgba(255,235,210,.08);
+  --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; --leaf:#98e036; --moss:#85c54c; --oak:#509552; --sage:#1398b9;
+  --app: "Space Command Rounded", "SF Pro Rounded", ui-rounded, -apple-system, sans-serif;
+  --mono: "Space Command Mono", "SF Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme="light"] {
+  --page:#efe9e1; --base:#f6f1ea; --surface:#fffdf9; --overlay:#ebe3d8; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594;
+  --edge:rgba(60,40,20,.10);
+  --terracotta:#d63a31; --clay:#b04e2b; --amber:#b57609; --leaf:#5f9a12; --moss:#5c9a2a; --oak:#3d7a3f; --sage:#0d7895;
+}
+* { box-sizing:border-box; }
+html, body { margin:0; }
+body { width:1080px; height:1080px; overflow:hidden; background:var(--base); color:var(--text); font-family:var(--app); -webkit-font-smoothing:antialiased; }
+.card { height:100%; padding:72px; display:flex; flex-direction:column; }
+.name { display:flex; align-items:center; gap:22px; }
+.name img { width:76px; height:76px; }
+.name b { font-size:60px; font-weight:650; letter-spacing:-.01em; }
+.line { margin:44px 0 0; font-size:46px; line-height:1.12; font-weight:600; letter-spacing:-.015em; text-wrap:balance; }
+/* The accents, warm to cool, each with the tag or state it marks. */
+.accents { flex:1; margin-top:64px; display:grid; grid-template-rows:1fr; grid-template-columns:repeat(7, 1fr); gap:14px; }
+.sw { display:grid; grid-template-rows:1fr auto auto; gap:12px; }
+.sw i { display:block; border-radius:18px; background:var(--c); }
+.sw b { font-size:21px; font-weight:600; }
+.sw span { font:500 16px var(--mono); color:var(--dim); margin-top:-6px; }
+/* The neutrals as one bar, page to text. */
+.neutrals { margin-top:36px; display:grid; grid-template-columns:repeat(6, 1fr); height:44px; border-radius:12px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--edge); }
+.neutrals i:nth-child(1) { background:var(--page); } .neutrals i:nth-child(2) { background:var(--surface); }
+.neutrals i:nth-child(3) { background:var(--overlay); } .neutrals i:nth-child(4) { background:var(--faint); }
+.neutrals i:nth-child(5) { background:var(--dim); } .neutrals i:nth-child(6) { background:var(--text); }
+.foot { margin-top:26px; display:flex; justify-content:space-between; font-size:22px; color:var(--dim); font-weight:500; }
+</style>
+<script>if (location.search.includes('light')) document.documentElement.dataset.theme = 'light';</script>
+</head>
+<body>
+<div class="card">
+  <div class="name"><img src="favicon.svg" alt="␣⌘"><b>Space Command</b></div>
+  <p class="line">Your projects already live in plain text.</p>
+
+  <div class="accents">
+    <div class="sw" style="--c:var(--terracotta)"><i></i><b>Terracotta</b><span>#p0</span></div>
+    <div class="sw" style="--c:var(--clay)"><i></i><b>Clay</b><span>#p1</span></div>
+    <div class="sw" style="--c:var(--amber)"><i></i><b>Amber</b><span>#p2</span></div>
+    <div class="sw" style="--c:var(--leaf)"><i></i><b>Leaf</b><span>#focus</span></div>
+    <div class="sw" style="--c:var(--moss)"><i></i><b>Moss</b><span>done</span></div>
+    <div class="sw" style="--c:var(--oak)"><i></i><b>Oak</b><span>published</span></div>
+    <div class="sw" style="--c:var(--sage)"><i></i><b>Sage</b><span>#idea</span></div>
+  </div>
+  <div class="neutrals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <div class="foot"><span>space-command.ca</span><span>Coming soon for macOS 26</span></div>
+</div>
+</body>
+</html>
