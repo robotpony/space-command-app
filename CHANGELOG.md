@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.8.1 — 2026-10-16
+
+### Changed
+
+- In an Xcode project or Swift package, only source files (`.swift`, `.m`, `.h`, `.c`, `.cpp`, `.metal`) open in Xcode. Scripts, YAML, TOML, JSON and the rest go to the code editor, as Markdown already did.
+
 ## 0.8.0 — 2026-10-16
 
 ### Added

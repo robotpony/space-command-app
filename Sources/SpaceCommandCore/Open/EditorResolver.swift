@@ -69,7 +69,7 @@ public struct EditorResolver: Sendable {
         if markdown, choices.vaultMarkdownInObsidian, markers.contains(".obsidian") {
             add(.obsidian, .vault)
         }
-        if !markdown, let apple = markers.sorted().first(where: Self.isAppleMarker) {
+        if Self.isAppleSource(path), let apple = markers.sorted().first(where: Self.isAppleMarker) {
             add(.xcode, .appleProject(marker: apple))
         }
         if markers.contains(".vscode") {
@@ -89,6 +89,13 @@ public struct EditorResolver: Sendable {
     public static func isMarkdown(_ path: String) -> Bool {
         let ext = path.split(separator: ".").last.map { $0.lowercased() } ?? ""
         return path.contains(".") && ["md", "markdown", "mdown", "mkd"].contains(ext)
+    }
+
+    /// Source files Xcode is for. Everything else in an Apple project
+    /// (Markdown, scripts, YAML, TOML, JSON) goes to the code editor.
+    public static func isAppleSource(_ path: String) -> Bool {
+        let ext = path.split(separator: "/").last?.split(separator: ".").last.map { $0.lowercased() } ?? ""
+        return path.contains(".") && ["swift", "m", "h", "c", "cpp", "metal"].contains(ext)
     }
 
     static func isAppleMarker(_ name: String) -> Bool {

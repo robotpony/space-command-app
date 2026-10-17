@@ -39,6 +39,16 @@ import Testing
         #expect(first("README.md", ["Package.swift"]) == .init(editor: .vscode, reason: .codeEditor))
     }
 
+    @Test(arguments: ["a.swift", "b.m", "c.h", "d.c", "e.cpp", "f.metal", "G.SWIFT"])
+    func appleSourceOpensInXcode(path: String) {
+        #expect(first(path, ["Package.swift"]).editor == .xcode)
+    }
+
+    @Test(arguments: ["tools/deploy.sh", "project.yml", "Package.resolved", "config.toml", "data.json", "Makefile"])
+    func otherFilesInAnAppleProjectGoToTheCodeEditor(path: String) {
+        #expect(first(path, ["App.xcodeproj"]) == .init(editor: .vscode, reason: .codeEditor))
+    }
+
     @Test func vscodeMarkerUsesThePickedFork() {
         let r = resolver(.init(codeEditor: .cursor))
         #expect(first("a.ts", [".vscode"], r) == .init(editor: .cursor, reason: .marker(".vscode")))
