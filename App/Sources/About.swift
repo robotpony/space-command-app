@@ -90,7 +90,7 @@ struct AboutView: View {
             .lineSpacing(13 * 0.45 - 3)
             // SwiftUI can't balance lines, so a narrower measure evens them
             // out instead of leaving one word on the last.
-            .frame(maxWidth: 300)
+            .frame(maxWidth: 336)
             .fixedSize(horizontal: false, vertical: true)
     }
 

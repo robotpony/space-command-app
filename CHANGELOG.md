@@ -6,7 +6,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- About's blurb says what Space Command reads: "your notes, plans, and TODO lists" instead of "them".
+- About's blurb now names what Space Command reads. It says "your notes, plans, and TODO lists" instead of "them", on a wider measure so it still fits four lines.
 
 ## 0.11.1 — 2026-10-16
 
