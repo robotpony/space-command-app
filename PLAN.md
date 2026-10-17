@@ -182,4 +182,4 @@ Ideas past launch, not yet scheduled.
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `design/README.md`.
 
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
-- [ ] A setting for what a click on the menu bar mark opens: the tray's Today drop-down (as now) or the panel. The panel may turn out more useful as the default; playtesting decides (see `design/playtest.md`)
+- [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `design/playtest.md`)
