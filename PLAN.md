@@ -37,14 +37,10 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Per-project editor overrides, with Project ⓘ (Phase 12) (0.20.0, 0.22.0)
 - [x] One running copy at a time, so two copies never index or write the same folders at once (2026-10-17). A second launch brings the running copy's panel forward and quits. It covers both builds, since the direct (`ca.space-command.SpaceCommand`) and Store (`….store`) builds have different bundle IDs but share your folders. Debug runs with `--store` are exempt, so test runs can sit beside the dogfooding copy
 - [x] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
-- [ ] Panel hotkey, unbound, with the recorder
 - [x] Remember the panel's width across launches
-- [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
 - [x] About's What's New shows features, not tweaks (0.24.1) (2026-10-17). Today it lists the top `CHANGELOG.md` entry's items, whatever they are, so after a patch it reads "The panel's ⋮ sits a little further in". Draw it from `### Added` items instead, reaching back through recent entries until it has up to four, titled "Recently added". When no recent entry has Added items, fall back to the top entry's items, titled "What's new in <version>", as now (decided 2026-10-17)
 - [x] A fade at the panel's bottom edge where a long card is cut off (`docs/design/panel.md`) (0.32.1)
 - [x] A click on the open Tasks tab cycles Tasks and Ideas, Tasks, Ideas (`docs/design/panel.md`) (0.32.2)
-- [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
-- [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
 
@@ -62,11 +58,7 @@ Fills in the Tasks tab around Phase 7's slice.
 
 - [x] Progress line, and the scope menu's polish (0.28.0)
 - [x] Tier strip on the row (0.28.0)
-- [ ] The line picker for ambiguous matches
-- [ ] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions)
-- [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
 - [x] Keyboard: arrows, Space, 0–4, F, S, Return; taught by the right-click menu (0.26.0)
-- [ ] Settings › Tasks: task files and their shapes
 - [x] A + on each group line adds a task: a row at the group's top, Return writes `- [ ] text #todo` to the project's `TODO.md` (asking before creating it); lined up with the sections' →; no + yet on vault or loose-folder groups without a TODO.md (deferred); plus Settings › Tasks › "Add new tasks to" (default `TODO.md`) (decided 2026-10-17, `docs/design/mocks/add-task.html`) (0.29.0)
 - [x] Add Task picks the section: "to PLAN.md › Methods ▾" under the field, a menu of "Top of file" then the file's `##` headings; the line goes after the section's last open task; defaults to the last section used in that file; right-click a section line for Add Task Here (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.0)
 - [x] Add Task Here on a tagged `###` section adds the task inside that section, after its last open item, as a plain `- [ ]` checkbox (the heading carries the tag); file-name sections keep the file's default (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.1)
@@ -87,7 +79,6 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 - [x] Focus done (squashed; 0.12.0–0.17.0): the card on every tab and scope, source on click, focus per group with its ranking, Today and All tasks leading with the top focus, the daily no-focus prompt, and the offer of the next focus on completion (see `docs/design/focus.md`)
 - [x] A focus set today leads its group's card, ahead of priority (`docs/design/focus.md`; to try)
-- [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
 ## Phase 11 · Posts tab
 
@@ -111,39 +102,25 @@ Then, after the first slice in use (decided 2026-10-17, `docs/design/posts.md`):
 Later:
 
 - [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
-- [ ] The year row in one site
 - [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
 - [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
-- [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `docs/design/posts.md`)
-- [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
-- [ ] A setting for the draft note's front-matter field. `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
 
 ## Phase 12 · Projects
 
 Projects live in Tasks since 0.18.0: All projects is the board, and each project is a scope.
 
-
 - [x] Nested repos are projects (now; found in not-a-chef, 2026-10-17): a submodule or nested clone gets its own scope, group and focus card, and leaves the parent's group (`docs/architecture.md` › Projects) (0.33.0)
 - [x] Someone else's nested repo: remote owner or local commits decide; health checks off; the ⓘ says why and can flip it (0.33.0)
-- [ ] Test folders: a one-time "Leave test folders out?" suggestion, written to `.spacecommand.toml` on Yes
-- [ ] Posts: one Show Posts card per nested site, only in its project's scope; no card for a site with no posts (`docs/design/posts.md`)
-- [ ] Tagged for another project: editable in the tagged project, read-only where the line lives (done state shown), and a click there switches to the tagged project with the item in view (`docs/architecture.md` › Projects)
-- [ ] Granted folders that are themselves a repo or vault count as projects, with scope entries
-- [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
 - [x] Designed as project review; the first board (busiest first, health dot, current phase or "Quiet since") and project scopes with health and plan progress (0.18.0–0.18.1)
 - [x] All projects board: the eight weekly bars and the news by the name (0.21.0)
 - [x] All projects board: "Since Oct 8th", once a row click's job is decided (2026-10-17) (0.23.0)
 - [x] Since you last looked: a board row switches to the project's scope, which leads with "Since Oct 8th" (done, new, health flags) until Review Complete, kept app-side (decided 2026-10-17) (0.23.0)
 - [x] Since as one line: the top row of the health and plan card ("Since Oct 8th · 5 done · 2 new · 1 flag", new flags in Amber, Hide), opening in place on a click; the scope runs focus, progress line, health card, tasks; Open Project goes; Review Complete is renamed Hide (decided 2026-10-17, `docs/design/mocks/since-row.html`) (0.28.1)
-- [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
-- [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
-- [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
 - [x] Project ⓘ on the project's health and plan card, plus Project Info in the name's right-click menu (decided 2026-10-17, `docs/design/projects.md`)
-- [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant)
-- [ ] Settings: "Treat microsites as projects" (off by default)
-- [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope
 
 ## Phase 13 · Clipboard tab
+
+Scheduled next (2026-10-17), after Phase 12's nested-repo work, ahead of the small work below. The teaser's Clipboard shot waits on it.
 
 - [ ] Watching while the panel is open: `changeCount`, history in memory only, concealed and transient types never read
 - [ ] Access behaviour: rows on their own when allowed, the ⌘V card otherwise
@@ -154,6 +131,54 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [ ] Services menu entries and Settings › Shortcuts › Clipboard: every transform can take a hotkey. Default the obvious ones after playtesting; ⌘V may paste the barest form (plain) by default.
 - [ ] Consider: a Slack transform, from warped-command's Copy as Slack Markdown (headings to bold, `**` to `*`, links to `<url|text>`). Slack's own format is poor enough that this was handy daily. Also consider its Notion clean-up (strips wiki links, embeds and tags). Both are dropped from obsidian-command (2026-10-17).
 - [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decide where it lives and how it's found again before designing.
+
+## Small work, by area
+
+Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17) so each group can be built and tested together. Bigger features stay in their phases: Preview, New post and Post detail (Phase 11), and the Clipboard tab (Phase 13). Playtests stay in their phases and in `docs/design/playtest.md`.
+
+**Panel and menu bar**
+
+- [ ] Panel hotkey, unbound, with the recorder
+- [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
+- [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
+- [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
+- [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
+
+**Rows and writes**
+
+- [ ] The line picker for ambiguous matches
+- [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
+- [ ] Tagged for another project: editable in the tagged project, read-only where the line lives (done state shown), and a click there switches to the tagged project with the item in view (`docs/architecture.md` › Projects)
+- [ ] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions)
+
+**Projects: what's detected**
+
+- [ ] Test folders: a one-time "Leave test folders out?" suggestion, written to `.spacecommand.toml` on Yes (in progress, with the minimal ignore editor from Settings › Folders below)
+- [ ] Posts: one Show Posts card per nested site, only in its project's scope; no card for a site with no posts (`docs/design/posts.md`) (in progress)
+- [ ] Granted folders that are themselves a repo or vault count as projects, with scope entries
+- [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
+- [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope
+
+Open bug: a submodule's git facts refresh only on the next full walk, not live (`BUGS.md`).
+
+**Projects: review**
+
+- [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
+- [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
+- [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
+
+**Posts**
+
+- [ ] The year row in one site
+- [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `docs/design/posts.md`)
+
+**Settings**
+
+- [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant)
+- [ ] Settings › Tasks: task files and their shapes
+- [ ] Settings: "Treat microsites as projects" (off by default)
+- [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
+- [ ] A setting for the draft note's front-matter field. `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
 
 ## Phase 14 · Teaser site
 
