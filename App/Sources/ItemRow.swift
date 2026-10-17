@@ -22,6 +22,8 @@ struct ItemRow<Detail: View>: View {
     /// Picked with the arrow keys: a Sage ring, or Leaf while picking a
     /// focus, since Return then picks it.
     var selected = false
+    /// A click selects the row too, before it expands or opens.
+    var onSelect: (() -> Void)?
     @ViewBuilder var detail: () -> Detail
 
     @State private var expanded = false
@@ -60,6 +62,7 @@ struct ItemRow<Detail: View>: View {
         .onHover { hovering = $0 }
         .onTapGesture {
             if let onPick { return onPick() }
+            onSelect?()
             guard Detail.self != EmptyView.self else { return onOpen?() ?? () }
             withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
         }
@@ -68,9 +71,10 @@ struct ItemRow<Detail: View>: View {
 
 extension ItemRow where Detail == EmptyView {
     init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesLifecycle,
-         onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil, selected: Bool = false) {
+         onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil, selected: Bool = false,
+         onSelect: (() -> Void)? = nil) {
         self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen, onPick: onPick,
-                  selected: selected) {
+                  selected: selected, onSelect: onSelect) {
             EmptyView()
         }
     }

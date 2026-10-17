@@ -405,6 +405,27 @@ final class TasksController {
         return (index, rows[index])
     }
 
+    /// A click on a row selects it, as the arrow keys do.
+    func select(_ item: IndexedItem, in group: TaskList.Group, of list: TaskList) {
+        let row = Row(item, in: group)
+        selectedIndex = rows(of: list).firstIndex { Row($0.item, in: $0.group) == row } ?? selectedIndex
+        selected = row
+    }
+
+    /// The progress line's counts: tasks in the list and on its cards, each once, done over
+    /// all. Ideas aren't progress, and snoozed items are set aside. Finished
+    /// rows count until they roll off.
+    static func progress(of list: TaskList) -> (done: Int, total: Int) {
+        var seen = Set<TaskList.Key>()
+        var done = 0
+        let cards = ([list.focus] + list.groups.map(\.focus)).compactMap(\.self)
+        for item in cards + list.groups.flatMap({ $0.sections.flatMap(\.rows) })
+        where item.item.kind != .idea && !item.item.isSnoozed && seen.insert(TaskList.Key(item)).inserted {
+            if item.item.isDone { done += 1 }
+        }
+        return (done, seen.count)
+    }
+
     /// Esc. False when nothing was selected.
     @discardableResult
     func clearSelection() -> Bool {
@@ -538,6 +559,9 @@ struct TasksView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         FocusLead(list: list, tasks: tasks)
+                        if state.showsTasks {
+                            ProgressLine(progress: TasksController.progress(of: list))
+                        }
                         if case .project(let ref) = scope {
                             SinceCard(project: ref, tasks: tasks)
                             ProjectSummary(project: ref, tasks: tasks)
@@ -625,10 +649,34 @@ struct TodaysFocus: View {
     }
 }
 
-/// A row in Tasks: the box completes, a click opens the line, and the
-/// right-click menu holds the rest. While picking a focus, a click on the
-/// row picks it; the box still completes. A refusal or a focus confirmation
-/// sits under it. Checking off its group's focus offers the next one.
+/// "3 / 9" beside a thin Moss bar: progress through what's in scope, not
+/// tied to the day. Hidden when the scope has no tasks.
+private struct ProgressLine: View {
+    let progress: (done: Int, total: Int)
+
+    var body: some View {
+        if progress.total > 0 {
+            HStack(spacing: 10) {
+                ProgressBar(fraction: Double(progress.done) / Double(progress.total))
+                Text("\(progress.done) / \(progress.total)")
+                    .font(Typeface.ui(11))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.dim)
+                    .contentTransition(.numericText())
+                    .animation(.snappy(duration: 0.3), value: progress.done)
+            }
+            .padding(.horizontal, 4)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(progress.done) of \(progress.total) done")
+        }
+    }
+}
+
+/// A row in Tasks: the box completes, a click selects the row and shows its
+/// actions (a finished row opens instead), and the right-click menu holds
+/// the rest. While picking a focus, a click on the row picks it; the box
+/// still completes. A refusal or a focus confirmation sits under it.
+/// Checking off its group's focus offers the next one.
 private struct TaskRow: View {
     let item: IndexedItem
     let tasks: TasksController
@@ -646,17 +694,32 @@ private struct TaskRow: View {
             if item.item.kind == .idea && !item.item.isDone {
                 // An open idea's click shows its choices; Let Go is the same
                 // write as completing, matching the file.
-                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, selected: selected) {
-                    ChoiceRow(choices: [Choice(title: "Snooze") { tasks.snooze(item) },
-                                        Choice(title: "Let Go") { tasks.toggle(item) },
-                                        Choice(title: "Make a Task") { tasks.makeTask(item) }])
+                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, selected: selected, onSelect: select) {
+                    RowActions(item: item, tasks: tasks, choices: [
+                        Choice(title: "Snooze") { tasks.snooze(item) },
+                        Choice(title: "Let Go") { tasks.toggle(item) },
+                        Choice(title: "Make a Task") { tasks.makeTask(item) },
+                    ])
                 }
                 .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus) }
-            } else {
+            } else if item.item.isDone {
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
-                        onPick: tasks.picking == nil || item.item.isDone || item.item.kind == .idea ? nil : { tasks.pick(item) },
-                        selected: selected)
+                        selected: selected, onSelect: select)
                     .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
+            } else {
+                ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) },
+                        onPick: tasks.picking == nil ? nil : { tasks.pick(item) },
+                        selected: selected, onSelect: select) {
+                    // The focus question takes the actions' place while it's asked.
+                    if tasks.confirmingFocus != key {
+                        RowActions(item: item, tasks: tasks, choices: [
+                            Choice(title: "Snooze") { tasks.snooze(item) },
+                            item.item.isFocus ? Choice(title: "Remove Focus") { tasks.unfocus(item) }
+                                              : Choice(title: "Focus") { tasks.focus(item, replacing: focus) },
+                        ])
+                    }
+                }
+                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
             }
             if let refusal = tasks.refusal, refusal.key == key {
                 RefusalLine(text: refusal.text, tasks: tasks)
@@ -665,6 +728,80 @@ private struct TaskRow: View {
                 FocusConfirmation(item: item, current: focus, source: tasks.focusSource(focus), tasks: tasks)
             }
         }
+    }
+
+    private func select() {
+        tasks.select(item, in: group, of: list)
+    }
+}
+
+/// An expanded row's actions: the tier strip, then the choices, the last
+/// one primary. They wrap under the strip when they don't fit beside it.
+private struct RowActions: View {
+    let item: IndexedItem
+    let tasks: TasksController
+    let choices: [Choice]
+
+    var body: some View {
+        let strip = TierStrip(current: item.item.priority) { tasks.setPriority(item, $0) }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                strip
+                ChoiceRow(choices: choices)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                strip
+                ChoiceRow(choices: choices)
+            }
+        }
+    }
+}
+
+/// `p0`–`p4` as a strip of chips. The current tier wears its colour; a
+/// click sets a tier, and a click on the current one clears it.
+struct TierStrip: View {
+    let current: Priority?
+    let set: (Priority?) -> Void
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(Priority.allCases, id: \.self) { priority in
+                TierButton(priority: priority, on: priority == current) {
+                    set(priority == current ? nil : priority)
+                }
+            }
+        }
+    }
+}
+
+private struct TierButton: View {
+    let priority: Priority
+    let on: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        let (ink, look) = TagChip.colours(.priority(priority), done: false)
+        Button(action: action) {
+            Text("p\(priority.rawValue)")
+                .font(Typeface.ui(10.5, weight: .semibold))
+                .foregroundStyle(on ? ink : hovering ? Palette.text : Palette.faint)
+                .padding(.horizontal, 6)
+                .frame(height: 17)
+                .background(on ? look.fill : .clear, in: .rect(cornerRadius: 5))
+                .overlay {
+                    if !on { RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay) }
+                }
+                // A 24pt tall hit area around the 17pt chip.
+                .padding(.vertical, 3.5)
+                .contentShape(.rect)
+                .padding(.vertical, -3.5)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(on ? "Clear #p\(priority.rawValue)" : "Set #p\(priority.rawValue)")
+        .accessibilityLabel("#p\(priority.rawValue)")
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

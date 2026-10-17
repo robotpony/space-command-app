@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.28.0 — 2026-10-17
+
+### Added
+
+- A click on a task shows its actions: the tier strip (`p0`–`p4`), Snooze, and Focus (Remove Focus on the focus). Clicking a tier sets it, and clicking the current tier clears it. Ideas get the strip too, before Snooze, Let Go and Make a Task. A click also selects the row, as the arrow keys do. A finished task still opens on click.
+- The progress line: "3 / 9" beside a thin Moss bar, under the focus card. It counts the tasks in scope, the focus card's included, and finished ones count until they roll off. Ideas and snoozed items are left out. It hides when the Tasks filter is off or the scope has no tasks, and its fill moves to each new value.
+
 ## 0.27.0 — 2026-10-17
 
 ### Added

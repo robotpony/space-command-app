@@ -58,8 +58,8 @@ Not in this phase: Ideas (Phase 9), projects beyond groups in Tasks (Phase 12), 
 
 Fills in the Tasks tab around Phase 7's slice.
 
-- [ ] Progress line, and the scope menu's polish
-- [ ] Tier strip on the row
+- [x] Progress line, and the scope menu's polish (0.28.0)
+- [x] Tier strip on the row (0.28.0)
 - [ ] The line picker for ambiguous matches
 - [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
 - [x] Keyboard: arrows, Space, 0–4, F, S, Return; taught by the right-click menu (0.26.0)

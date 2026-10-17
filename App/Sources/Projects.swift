@@ -448,8 +448,9 @@ private extension String {
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
 
-/// A thin Moss bar, for plan progress.
-private struct ProgressBar: View {
+/// A thin Moss bar, for plan progress and the progress line. The fill
+/// moves to a new value rather than jumping.
+struct ProgressBar: View {
     let fraction: Double
 
     var body: some View {
@@ -458,6 +459,7 @@ private struct ProgressBar: View {
                 Capsule().fill(Palette.overlay)
                 Capsule().fill(Palette.moss).frame(width: proxy.size.width * min(max(fraction, 0), 1))
             }
+            .animation(.snappy(duration: 0.3), value: fraction)
         }
         .frame(height: 4)
         .accessibilityElement()
