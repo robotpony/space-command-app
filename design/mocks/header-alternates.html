@@ -1,0 +1,137 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Header Alternates</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The panel header at its real width (360 pt, 12 pt padding, as in App/Sources/PanelView.swift), in a few layouts,
+  each with a short, a medium and a long scope title. Serve with tools/preview-mocks.sh header-alternates.html.
+-->
+<style>
+:root {
+  --d-base:#292520; --d-overlay:#3c3731; --d-text:#e5c7a9; --d-dim:#a8927c; --d-faint:#6f6255; --d-sage:#1398b9;
+  --l-base:#f6f1ea; --l-overlay:#ebe3d8; --l-text:#2f2a24; --l-dim:#7a6b5c; --l-faint:#b3a594; --l-sage:#0d7895;
+  --page:#efe9e1; --ink:#2f2a24; --ink-dim:#7a6b5c; --rule:#dcd2c5; --card:#fbf8f3;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  --app: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page:#1f1c18; --ink:#e5c7a9; --ink-dim:#a8927c; --rule:#3c3731; --card:#292520; color-scheme:dark } }
+:root[data-theme="dark"] { --page:#1f1c18; --ink:#e5c7a9; --ink-dim:#a8927c; --rule:#3c3731; --card:#292520; color-scheme:dark }
+
+body { margin:0; background:var(--page); color:var(--ink); font-family:var(--ui); line-height:1.45; }
+.wrap { max-width:1180px; margin:0 auto; padding:40px 16px 64px; display:grid; gap:32px; }
+h1 { font-size:26px; font-weight:650; margin:0; display:flex; align-items:center; gap:12px; }
+h1 img { width:30px; height:30px; }
+p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:64ch; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:32px 28px; }
+.col { display:grid; gap:12px; align-content:start; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col ul { margin:0; padding-left:18px; }
+
+[data-look="dark"] { --base:var(--d-base); --overlay:var(--d-overlay); --text:var(--d-text); --dim:var(--d-dim); --faint:var(--d-faint); --sage:var(--d-sage); --edge:rgba(255,235,210,.07); }
+[data-look="light"] { --base:var(--l-base); --overlay:var(--l-overlay); --text:var(--l-text); --dim:var(--l-dim); --faint:var(--l-faint); --sage:var(--l-sage); --edge:rgba(60,40,20,.09); }
+
+/* The panel's top, at the app's own sizes: 360 wide, 12 padding, the header's own 4. */
+.sc { width:360px; max-width:100%; box-sizing:border-box; background:var(--base); color:var(--text); border:1px solid var(--edge); border-radius:18px;
+  padding:14px 12px 12px; font-family:var(--app); font-size:13px; display:grid; gap:10px; }
+.sc button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+.top { display:flex; align-items:center; gap:8px; padding:0 4px; min-width:0; }
+.badge { width:24px; height:24px; flex:none; display:block; }
+.scope { font-weight:600; font-size:16px; display:flex; align-items:center; gap:4px; min-width:0; flex:0 1 auto; }
+.scope span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.chev { width:12px; height:12px; flex:none; background:var(--dim);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.space { flex:1 1 8px; min-width:8px; align-self:stretch; }
+.tabs { display:flex; gap:var(--tab-gap, 2px); flex:none; }
+.tabs button { width:var(--tab, 28px); height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
+.tabs button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+.tabs svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.more { width:24px; height:28px; display:grid; place-items:center; color:var(--dim); flex:none; }
+.tabs + .more { margin-left:-4px; }
+.more svg { width:16px; height:16px; fill:currentColor; }
+.hide { width:24px; height:28px; display:grid; place-items:center; flex:none; }
+.hide .chev { transform:rotate(-90deg); }
+
+/* C: tabs on their own row, spread across the panel. */
+.tabrow { display:flex; justify-content:space-between; padding:0 4px; }
+.tabrow button { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
+.tabrow button[aria-pressed="true"] { background:var(--overlay); color:var(--text); }
+.tabrow svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+.room { font-size:11.5px; color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img src="favicon.svg" alt="␣⌘">Header alternates</h1>
+    <p class="lede">The panel's header at its real width, 360 pt. Each layout shows a short, a medium and a long scope name. Under each one is the room left for the name, in points. "Today" needs about 48.</p>
+  </header>
+  <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  <div class="cols" id="cols"></div>
+</div>
+
+<script>
+const ICONS = {
+  Tasks:'<rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/>',
+  Ideas:'<path d="M6 12.5h4M6.5 14.5h3M8 1.8a4.2 4.2 0 0 0-2.5 7.6c.5.4.8 1 .8 1.6h3.4c0-.6.3-1.2.8-1.6A4.2 4.2 0 0 0 8 1.8z"/>',
+  Posts:'<path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/>',
+  Projects:'<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
+  Clipboard:'<path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/>',
+};
+const tabButtons = () => Object.entries(ICONS).map(([t, d], i) =>
+  `<button aria-pressed="${i === 0}" title="${t}"><svg viewBox="0 0 16 16">${d}</svg></button>`).join('');
+const more = '<button class="more" title="Space Command menu"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></button>';
+const hide = '<button class="hide" title="Hide Panel (⌘W)"><i class="chev"></i></button>';
+const badge = '<img class="badge" src="favicon.svg" alt="␣⌘">';
+const scope = name => `<span class="scope"><span>${name}</span><i class="chev"></i></span>`;
+
+const NAMES = ['Today', 'All tasks', 'warped-space-command'];
+
+const LAYOUTS = [
+  { id:'0', title:'As built (0.13.1)', vars:'',
+    notes:['The › takes 32 pt from the name.', 'Even "Today" is cut off.'],
+    top: n => `<div class="top">${badge}${scope(n)}<span class="space"></span><div class="tabs">${tabButtons()}</div>${more}${hide}</div>` },
+  { id:'A', title:'A · No ›', vars:'',
+    notes:['The header from before 0.13.0.', 'Hide Panel (⌘W) leads the ⋮ menu.', 'Double-click, ⌘W, ⌘M and the menu bar mark still hide the panel.'],
+    top: n => `<div class="top">${badge}${scope(n)}<span class="space"></span><div class="tabs">${tabButtons()}</div>${more}</div>` },
+  { id:'B', title:'B · No ›, tighter tabs', vars:'--tab:24px; --tab-gap:2px;',
+    notes:['As A, with 24 pt tab hit areas (the affordance floor) instead of 28.', 'The glyphs stay 15 pt, so the icons sit closer together.', 'The pressed tab\'s box is narrower.'],
+    top: n => `<div class="top">${badge}${scope(n)}<span class="space"></span><div class="tabs">${tabButtons()}</div>${more}</div>` },
+  { id:'C', title:'C · Tabs on their own row', vars:'',
+    notes:['The name gets the whole first row; the › fits beside the ⋮.', 'The tabs spread across a second row.', 'Costs about 38 pt of height.'],
+    top: n => `<div class="top">${badge}${scope(n)}<span class="space"></span>${more}${hide}</div><div class="tabrow">${tabButtons()}</div>` },
+];
+
+function render(look) {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = LAYOUTS.map(l => `<section class="col">
+      <header><b>${l.title}</b><ul>${l.notes.map(x => `<li>${x}</li>`).join('')}</ul></header>
+      ${NAMES.map(n => `<div class="sc" data-look="${look}" style="${l.vars}">${l.top(n)}</div>`).join('')}
+      <div class="room" data-room></div>
+    </section>`).join('');
+  // Room for the name: the header's width less everything else, with the name allowed to shrink to nothing.
+  cols.querySelectorAll('.col').forEach(col => {
+    const sc = col.querySelector('.sc'), top = sc.querySelector('.top');
+    const label = sc.querySelector('.scope span');
+    const saved = label.textContent; label.textContent = '';
+    const free = top.clientWidth - 8 - [...top.children].reduce((w, c) => w + (c.classList.contains('space') ? 8 : c.offsetWidth), 0) - 8 * (top.children.length - 1);
+    label.textContent = saved;
+    col.querySelector('[data-room]').textContent = `Room for the name: about ${Math.max(0, free)} pt.`;
+  });
+}
+
+let look = 'light';
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render(look);
+});
+document.fonts.ready.then(() => render(look));
+</script>
