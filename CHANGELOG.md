@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.28.1 — 2026-10-17
+
+### Changed
+
+- "Since" is one line now, the top row of a project's health card: "Since Oct 8th · 5 done · 2 new · 1 flag", with new flags in Amber and Hide trailing. Its height stays the same as the news grows. A click opens the done, new and flag lists in place, and they're closed again on the next visit. With news but nothing to count, it reads "files changed". A project's scope now runs focus card, progress line, health card, then tasks.
+- Review Complete is renamed Hide. It's the same action, with the same app-side baseline.
+
 ## 0.28.0 — 2026-10-17
 
 ### Added

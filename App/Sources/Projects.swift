@@ -94,9 +94,9 @@ enum HealthPhrase {
     }
 }
 
-/// When you last reviewed each project, by its folder: Review Complete on
-/// its "Since" card. A project with activity since shows its name in full
-/// on the board, and its scope leads with the card. Opening a project
+/// When you last reviewed each project, by its folder: Hide on its "Since"
+/// line. A project with activity since shows its name in full on the
+/// board, and its health card leads with the line. Opening a project
 /// doesn't count. Until one is reviewed, the first launch with this
 /// stands in, so nothing is news on day one.
 enum ProjectLooks {
@@ -114,7 +114,7 @@ enum ProjectLooks {
         return Date(timeIntervalSince1970: defaults.double(forKey: sinceKey))
     }
 
-    /// Review Complete: the review's time, and the health flags it saw.
+    /// Hide: the review's time, and the health flags it saw.
     static func look(_ folder: String, flags: [HealthSignal] = [], at date: Date = .now) {
         var looked = UserDefaults.app.dictionary(forKey: lookedKey) as? [String: Double] ?? [:]
         looked[folder] = date.timeIntervalSince1970
@@ -153,15 +153,18 @@ enum ProjectLooks {
     }
 }
 
-/// "Since Oct 8th": what got done and what's new in a project since you last
-/// reviewed it, up to three each, and any health flag, with Review Complete.
-/// It leads the project's scope while there's news.
-struct SinceCard: View {
+/// "Since Oct 8th · 5 done · 2 new · 1 flag": the top row of a project's
+/// health card while there's news since you last hid it. Its height stays
+/// put as the news grows; only the counts change, with new flags in Amber.
+/// A click opens the done, new and flag lists in place, up to three each;
+/// Hide sets the baseline.
+struct SinceLine: View {
     let project: RootPath
     let tasks: TasksController
     @Environment(\.friendlyDate) private var dates
-    /// Bumped by Review Complete, since the review date isn't observed.
+    /// Bumped by Hide, since the baseline isn't observed.
     @State private var reviews = 0
+    @State private var open = false
     @State private var showsAll = false
 
     var body: some View {
@@ -174,57 +177,133 @@ struct SinceCard: View {
             let items = located + tagged
             let done = items.filter { !$0.doneBeforeFirstRead && ($0.doneSince.map { $0 > since } ?? false) }
             let fresh = items.filter { $0.openSince.map { $0 > since } ?? false }
-            // Only flags new since the review: the rest stay on the health card.
+            // Only flags new since the last Hide: the rest stay on the card below.
             let flagged = (health?.signals ?? []).filter { $0.tone != .healthy }
             let flags = ProjectLooks.newFlags(folder, flagged)
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Since \(dates.absolute(since, withYear: !Calendar.current.isDate(since, equalTo: .now, toGranularity: .year)))")
-                    .font(Typeface.ui(13, weight: .semibold))
-                    .foregroundStyle(Palette.text)
-                if done.isEmpty, fresh.isEmpty, flags.isEmpty {
-                    Text("Its files changed, with nothing new or finished.")
-                        .font(Typeface.ui(12))
-                        .foregroundStyle(Palette.dim)
-                }
-                list("Done", done)
-                list("New", fresh)
-                ForEach(flags, id: \.self) { signal in
-                    HStack(spacing: 7) {
-                        Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
-                        Text(HealthPhrase.text(signal, dates: dates))
-                            .font(Typeface.ui(12))
-                            .foregroundStyle(Palette.text)
+            let opens = !(done.isEmpty && fresh.isEmpty && flags.isEmpty)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 4) {
+                    HStack(spacing: 6) {
+                        if opens {
+                            Chevron()
+                                .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                                .frame(width: 12, height: 12)
+                                .rotationEffect(.degrees(open ? 0 : -90))
+                        }
+                        summary(since: since, done: done.count, fresh: fresh.count, flags: flags.count)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        Spacer(minLength: 0)
                     }
+                    .frame(minHeight: 28)
+                    .contentShape(.rect)
+                    .onTapGesture {
+                        guard opens else { return }
+                        withAnimation(.snappy(duration: 0.2)) { open.toggle() }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(opens ? .isButton : [])
+                    Button("Hide") {
+                        ProjectLooks.look(folder, flags: flagged)
+                        open = false
+                        reviews += 1
+                    }
+                    .buttonStyle(.plain)
+                    .font(Typeface.ui(11, weight: .semibold))
+                    .foregroundStyle(Palette.sage)
+                    .frame(minWidth: 24, minHeight: 24)
+                    .padding(.horizontal, 8)
+                    .contentShape(.rect)
                 }
-                ChoiceRow(choices: [Choice(title: "Review Complete") {
-                    ProjectLooks.look(folder, flags: flagged)
-                    reviews += 1
-                }])
+                .padding(.leading, 12)
+                .padding(.trailing, 4)
+                .frame(minHeight: 34)
+                if open, opens {
+                    VStack(alignment: .leading, spacing: 8) {
+                        list("Done", done.map { ($0, Palette.moss) }, marker: .done)
+                        list("New", fresh.map { ($0, Palette.faint) }, marker: .new)
+                        if !flags.isEmpty {
+                            heading("Needs a look")
+                            ForEach(flags, id: \.self) { signal in
+                                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                    Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
+                                        .frame(width: 12)
+                                    Text(HealthPhrase.text(signal, dates: dates))
+                                        .font(Typeface.ui(12))
+                                        .foregroundStyle(Palette.text)
+                                }
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.top, 2)
+                    .padding(.bottom, 10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                Rectangle().fill(Palette.edge).frame(height: 1)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.raised, in: .rect(cornerRadius: 12))
         }
     }
 
+    /// "**Since Oct 8th** · 5 done · 2 new · 1 flag", the flags in Amber.
+    /// With news but nothing to count, its files changed.
+    private func summary(since: Date, done: Int, fresh: Int, flags: Int) -> Text {
+        let year = !Calendar.current.isDate(since, equalTo: .now, toGranularity: .year)
+        var parts: [Text] = []
+        if done > 0 { parts.append(Text("\(done) done")) }
+        if fresh > 0 { parts.append(Text("\(fresh) new")) }
+        if flags > 0 {
+            parts.append(Text("\(flags) flag\(flags == 1 ? "" : "s")")
+                .font(Typeface.ui(12, weight: .semibold))
+                .foregroundStyle(Palette.amber))
+        }
+        if parts.isEmpty { parts.append(Text("files changed")) }
+        var line = Text("Since \(dates.absolute(since, withYear: year))")
+            .font(Typeface.ui(12, weight: .semibold))
+            .foregroundStyle(Palette.text)
+        for part in parts { line = Text("\(line) · \(part)") }
+        return line
+            .font(Typeface.ui(12))
+            .foregroundStyle(Palette.dim)
+            .monospacedDigit()
+    }
+
+    private enum Marker { case done, new }
+
+    private func heading(_ title: String) -> some View {
+        Text(title.uppercased())
+            .font(Typeface.ui(10.5, weight: .semibold))
+            .tracking(0.6)
+            .foregroundStyle(Palette.faint)
+    }
+
     /// Up to three, then "N more", which shows the rest.
-    @ViewBuilder private func list(_ label: String, _ items: [IndexedItem]) -> some View {
+    @ViewBuilder private func list(_ title: String, _ items: [(IndexedItem, Color)], marker: Marker) -> some View {
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(label)
-                    .font(Typeface.ui(11, weight: .semibold))
-                    .foregroundStyle(Palette.dim)
-                ForEach(Array((showsAll ? items : Array(items.prefix(3))).enumerated()), id: \.offset) { _, indexed in
-                    TaggedText(text: indexed.item.displayText, done: indexed.item.isDone, size: 12)
-                        .lineLimit(2)
-                        .contentShape(.rect)
-                        .onTapGesture { tasks.opener.open(indexed.file, line: indexed.item.line) }
+            VStack(alignment: .leading, spacing: 2) {
+                heading(title)
+                ForEach(Array((showsAll ? items : Array(items.prefix(3))).enumerated()), id: \.offset) { _, entry in
+                    let (indexed, colour) = entry
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Group {
+                            switch marker {
+                            case .done: RoundedRectangle(cornerRadius: 2).fill(colour).frame(width: 7, height: 7)
+                            case .new: RoundedRectangle(cornerRadius: 2).stroke(colour, lineWidth: 1.5).frame(width: 7, height: 7)
+                            }
+                        }
+                        .frame(width: 12)
+                        TaggedText(text: indexed.item.displayText, done: indexed.item.isDone, size: 12)
+                            .lineLimit(2)
+                    }
+                    .contentShape(.rect)
+                    .onTapGesture { tasks.opener.open(indexed.file, line: indexed.item.line) }
                 }
                 if items.count > 3, !showsAll {
                     Button("\(items.count - 3) more") { showsAll = true }
                         .buttonStyle(.plain)
                         .font(Typeface.ui(11, weight: .semibold))
-                        .foregroundStyle(Palette.dim)
+                        .foregroundStyle(Palette.faint)
+                        .padding(.leading, 20)
                 }
             }
         }
@@ -232,7 +311,8 @@ struct SinceCard: View {
 }
 
 /// A project's scope opens with its health and plan progress, on a raised
-/// card, above its items. Its ⓘ opens Project Info.
+/// card, above its items, with the news since you last hid it as its top
+/// row. Its ⓘ opens Project Info.
 struct ProjectSummary: View {
     let project: RootPath
     let tasks: TasksController
@@ -241,40 +321,43 @@ struct ProjectSummary: View {
     var body: some View {
         let health = tasks.library.snapshot?.health[project]
         let plan = tasks.plan(of: project)
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(health?.signals ?? [], id: \.self) { signal in
-                    HStack(spacing: 7) {
-                        Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
-                        Text(HealthPhrase.text(signal, dates: dates))
-                            .font(Typeface.ui(12))
-                            .foregroundStyle(Palette.text)
+        VStack(alignment: .leading, spacing: 0) {
+            SinceLine(project: project, tasks: tasks)
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(health?.signals ?? [], id: \.self) { signal in
+                        HStack(spacing: 7) {
+                            Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
+                            Text(HealthPhrase.text(signal, dates: dates))
+                                .font(Typeface.ui(12))
+                                .foregroundStyle(Palette.text)
+                        }
                     }
-                }
-                if let plan {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(HealthPhrase.plan(plan))
+                    if let plan {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(HealthPhrase.plan(plan))
+                                .font(Typeface.ui(12))
+                                .foregroundStyle(Palette.dim)
+                            ProgressBar(fraction: plan.currentPhase.map { Double($0.done) / Double($0.total) } ?? 1)
+                        }
+                    }
+                    if health?.signals.isEmpty ?? true, plan == nil {
+                        Text("No health or plan yet")
                             .font(Typeface.ui(12))
                             .foregroundStyle(Palette.dim)
-                        ProgressBar(fraction: plan.currentPhase.map { Double($0.done) / Double($0.total) } ?? 1)
                     }
                 }
-                if health?.signals.isEmpty ?? true, plan == nil {
-                    Text("No health or plan yet")
-                        .font(Typeface.ui(12))
-                        .foregroundStyle(Palette.dim)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                InfoButton { tasks.infoProject = project }
+                    .popover(isPresented: Binding(get: { tasks.infoProject == project },
+                                                  set: { if !$0 { tasks.infoProject = nil } }),
+                             arrowEdge: .bottom) {
+                        ProjectInfoView(project: project, tasks: tasks)
+                    }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            InfoButton { tasks.infoProject = project }
-                .popover(isPresented: Binding(get: { tasks.infoProject == project },
-                                              set: { if !$0 { tasks.infoProject = nil } }),
-                         arrowEdge: .bottom) {
-                    ProjectInfoView(project: project, tasks: tasks)
-                }
+            .padding(12)
+            .padding(.trailing, -4)
         }
-        .padding(12)
-        .padding(.trailing, -4)
         .background(Palette.raised, in: .rect(cornerRadius: 12))
     }
 }

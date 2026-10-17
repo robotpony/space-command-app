@@ -563,8 +563,9 @@ struct TasksView: View {
                             ProgressLine(progress: TasksController.progress(of: list))
                         }
                         if case .project(let ref) = scope {
-                            SinceCard(project: ref, tasks: tasks)
+                            // Its own identity per project, so the news line is closed on each visit.
                             ProjectSummary(project: ref, tasks: tasks)
+                                .id(ref)
                         }
                         ForEach(tasks.library.interrupted, id: \.id) { write in
                             InterruptedCard(write: write, tasks: tasks)
