@@ -16,6 +16,10 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
+- [ ] Double-click opens (0.32.0): on tasks and ideas, the first click shows the row's actions for a moment and the second closes them as the file opens. Is the flash fine, or should a single click wait briefly? Also check an expanded post and the site's ⓘ (Site Info) by eye; snapshots can't click.
+
+- [ ] Nested Hugo sites on one card per project (0.32.0), not one card each: does the list of paths read well?
+
 - [ ] Asking before creating TODO.md: does the question help, or should + just create it? Needs the + on group lines (Phase 8).
 
 - [ ] "Since Oct 8th · files changed": news with nothing to count still gets a line and Hide, so the board name can be cleared (0.28.1). Does it read well, or is it noise?

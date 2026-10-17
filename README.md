@@ -20,7 +20,9 @@ In the Tasks tab's scope menu, the Tasks and Ideas filters show either kind or b
 
 Items open at their line in the editor that fits where they live: Obsidian for vault notes, Xcode for Swift, the editor a project's `.vscode` folder names, or your code editor. Settings › Open In › Project overrides gives a project or vault its own editor, ahead of all of those. A project's ⓘ, on its health card, sets the same override and shows where the project lives and what it was detected as.
 
-The Posts tab offers each Hugo site it finds, and shows its posts once you click Show Posts. Each site lists its drafts, then its three most recent posts, with More for the whole site by year. A draft's `working_on:` note, when it has one, shows in place of its section and date. Click a post to open it in your editor; right-click to publish or unpublish it, and ⌘Z undoes that. Right-click a site's name to Hide Posts. A site whose config lives in `config/_default/` counts too.
+The Posts tab lists the posts of every Hugo site that's a project: its drafts, then its three most recent posts, with More for the whole site by year. Sites nested inside a project (a theme's example site, say) wait on one card per project, where you can show each. A draft's `working_on:` note, when it has one, shows in place of its section and date. Click a post to see its intro, note, date and file, with Open and, for a draft, Publish; double-click to open it in your editor. Right-click to unpublish, and ⌘Z undoes either. In one site, its name opens the live site and its ⓘ shows the site's folder, config and address; right-click the name to Hide Posts. A site whose config lives in `config/_default/` counts too.
+
+Double-click any task or idea to open it at its line.
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on.
 
