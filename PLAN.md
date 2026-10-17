@@ -18,7 +18,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
   - Still no serif. A bundled face needs its OFL licence in Acknowledgements and must hold up at the panel's small sizes and in the tray.
   - [x] Picked B, SF Pro Rounded with SF Mono (2026-10-16), and recorded under **Type** in `design/README.md`
   - [x] Mocks updated: an `--app` token (`ui-rounded, "SF Pro Rounded", -apple-system, sans-serif`) on the app examples in the UX sketch and teaser site; page chrome stays SF Pro
-  - [ ] Decide whether the teaser's headings stay in SF Pro Rounded (on trial: `h1`, `h2`, the name and the subhead; body copy stays SF Pro)
+  - [x] The teaser's headings went back to SF Pro (2026-10-16), after a trial in SF Pro Rounded; Rounded stays on the app examples only
 
 ## Phase 2 · Platform spikes
 
