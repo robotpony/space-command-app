@@ -208,3 +208,10 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Add the download link, and move the appcast to `https://space-command.ca/appcast.xml`. Back up the Sparkle EdDSA key first.
+
+## Future
+
+Ideas past launch, not yet scheduled.
+
+- [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
+- [ ] To consider: double-clicking the menu bar mark (the tray's drop-down) opens the panel. A single click would then wait out the double-click interval before the tray drops, so try it before deciding
