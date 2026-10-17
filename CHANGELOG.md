@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.8.3 — 2026-10-16
+
+### Fixed
+
+- While a nested folder is unavailable, the folder around it covers its files, so they don't drop out of the index. When access returns (a volume is mounted, or Settings opens), the nested folder takes them back.
+
 ## 0.8.2 — 2026-10-16
 
 ### Fixed

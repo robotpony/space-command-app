@@ -82,6 +82,36 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    @Test func anOuterRootCoversAnUnavailableNestedRootUntilItComesBack() async throws {
+        let tree = try makeTree()
+        let store = try Store()
+        let first = IndexService(store: store, latency: 0.05)
+        let outer = try await first.addRoot(tree.url)
+        let inner = try await first.addRoot(tree.url.appending(path: "space-command"))
+        await first.stop()
+
+        // The inner bookmark stops resolving while the app is closed.
+        var grant = try #require(try store.grants().first { $0.rootID == inner })
+        let bookmark = grant.bookmark
+        grant.bookmark = Data("not a bookmark".utf8)
+        try store.save(grant)
+
+        let index = IndexService(store: store, latency: 0.05)
+        try await index.start()
+        func roots(of text: String) async throws -> [RootID] {
+            try await index.snapshot().items.filter { $0.item.displayText == text }.map(\.root)
+        }
+        #expect(try await index.snapshot().roots.first { $0.id == inner }?.unavailable != nil)
+        #expect(try await roots(of: "Build") == [outer])
+        #expect(try await index.retryUnavailable() == false)
+
+        grant.bookmark = bookmark
+        try store.save(grant)
+        #expect(try await index.retryUnavailable())
+        #expect(try await roots(of: "Build") == [inner])
+        await index.stop()
+    }
+
     @Test func changesArriveThroughFSEvents() async throws {
         let tree = try makeTree()
         let index = IndexService(store: try Store(), latency: 0.05)

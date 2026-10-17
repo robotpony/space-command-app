@@ -77,30 +77,69 @@ public actor IndexService {
         }
     }
 
-    /// The real paths of every granted root but `id`.
+    /// The real paths of every granted root but `id`, leaving out the
+    /// unavailable ones, whose files the outer root covers meanwhile.
     private func otherRoots(than id: RootID) -> [String] {
-        ((try? store.grants()) ?? []).filter { $0.rootID != id }.map { live[$0.rootID]?.context.path ?? URL(filePath: $0.path).realPath.path }
+        ((try? store.grants()) ?? []).filter { $0.rootID != id && unavailable[$0.rootID] == nil }.map { live[$0.rootID]?.context.path ?? URL(filePath: $0.path).realPath.path }
     }
 
     /// At launch: resolves every grant, catches up on what changed while
     /// the app was closed (replaying FSEvents from the saved ID, or walking
     /// when history can't be trusted), and starts watching.
     public func start() throws {
+        // Resolve every grant before opening any, so an outer root knows
+        // which nested roots are unavailable and covers their files.
+        var resolved: [(RootID, URL)] = []
         for grant in try store.grants() where live[grant.rootID] == nil {
+            if let url = resolve(grant) { resolved.append((grant.rootID, url)) }
+        }
+        for (id, url) in resolved {
             do {
-                let resolved = try RootAccess.resolve(grant.bookmark)
-                var updated = grant
-                updated.path = resolved.url.path
-                if let refreshed = resolved.refreshed { updated.bookmark = refreshed }
-                if updated.path != grant.path || updated.bookmark != grant.bookmark { try store.save(updated) }
-                unavailable[grant.rootID] = nil
-                try open(grant.rootID, url: resolved.url)
+                try open(id, url: url)
             } catch {
-                unavailable[grant.rootID] = "\(error)"
+                unavailable[id] = "\(error)"
             }
         }
         // Writes a crash cut short, now that their roots are open.
         try? writer.recover()
+    }
+
+    /// Tries the unavailable roots again (a volume was mounted, or Settings
+    /// opened). One that resolves takes its files back from an outer root.
+    /// Returns true when any came back.
+    @discardableResult
+    public func retryUnavailable() throws -> Bool {
+        let waiting = try store.grants().filter { unavailable[$0.rootID] != nil && live[$0.rootID] == nil }
+        var back = false
+        for grant in waiting {
+            guard let url = resolve(grant) else { continue }
+            do {
+                try open(grant.rootID, url: url)
+                try rewalkRoots(containing: url.realPath.path, except: grant.rootID)
+                changed.yield(grant.rootID)
+                back = true
+            } catch {
+                unavailable[grant.rootID] = "\(error)"
+            }
+        }
+        return back
+    }
+
+    /// Resolves a grant's bookmark, saving a refreshed one, or marks the
+    /// root unavailable.
+    private func resolve(_ grant: GrantRecord) -> URL? {
+        do {
+            let resolved = try RootAccess.resolve(grant.bookmark)
+            var updated = grant
+            updated.path = resolved.url.path
+            if let refreshed = resolved.refreshed { updated.bookmark = refreshed }
+            if updated.path != grant.path || updated.bookmark != grant.bookmark { try store.save(updated) }
+            unavailable[grant.rootID] = nil
+            return resolved.url
+        } catch {
+            unavailable[grant.rootID] = "\(error)"
+            return nil
+        }
     }
 
     /// At quit: saves where each root's history was left, so the next
@@ -353,9 +392,14 @@ public actor IndexService {
 
     public func snapshot(now: Date = Date()) throws -> IndexSnapshot {
         let grants = try store.grants()
-        let files = try store.allFiles()
-        let folders = try store.allFolders()
-        let projectRecords = try store.projectRecords()
+        // An unavailable root inside a live one: the outer root covers its
+        // files meanwhile, so its cached rows would show them twice.
+        let covered = Set(grants.filter { grant in
+            unavailable[grant.rootID] != nil && live.values.contains { $0.context.contains(URL(filePath: grant.path).realPath.path) }
+        }.map(\.rootID))
+        let files = try store.allFiles().filter { !covered.contains($0.rootID) }
+        let folders = try store.allFolders().filter { !covered.contains($0.rootID) }
+        let projectRecords = try store.projectRecords().filter { !covered.contains($0.rootID) }
         let projects = projectRecords.map { record in
             ProjectInfo(ref: RootPath(root: record.rootID, path: record.path),
                         project: Project(name: record.name, path: record.path,
@@ -376,7 +420,7 @@ public actor IndexService {
 
         let doneSeen = try store.doneSeen()
         let items = try store.itemRecords().compactMap { record -> IndexedItem? in
-            guard let item = record.payload.item(path: record.path) else { return nil }
+            guard !covered.contains(record.rootID), let item = record.payload.item(path: record.path) else { return nil }
             let seen = item.isDone ? try doneSeen[Store.anchorKey(item.anchor)] : nil
             return IndexedItem(root: record.rootID, item: item,
                                project: IndexSnapshot.deepest(refs, containing: RootPath(root: record.rootID, path: record.path)),

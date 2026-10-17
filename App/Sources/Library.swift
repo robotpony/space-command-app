@@ -87,6 +87,15 @@ final class Library {
         }
     }
 
+    /// Tries unavailable folders again: a volume was mounted, or Settings
+    /// opened. Each one that's back is scanned and watched.
+    func retryUnavailable() {
+        guard let index, roots.contains(where: { $0.info.unavailable != nil }) else { return }
+        Task {
+            if (try? await index.retryUnavailable()) == true { await refresh() }
+        }
+    }
+
     /// Stops watching a folder and forgets it. Nothing in the folder changes.
     func remove(_ id: RootID) {
         guard let index else { return }

@@ -31,6 +31,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         prefs.applyAppearance()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
         library.start(settings: prefs.indexSettings)
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil,
+                                                          queue: .main) { [library] _ in
+            MainActor.assumeIsolated { library.retryUnavailable() }
+        }
         // The panel and the tray are never open together: a click on the
         // mark puts the panel away first, and showing the panel closes the tray.
         let menu = AppMenu(showPanel: { [unowned self] in

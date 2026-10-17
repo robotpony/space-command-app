@@ -62,6 +62,7 @@ final class SettingsWindow {
             self.window = window
             self.tabs = tabs
         }
+        library.retryUnavailable()
         if let tab, let index = SettingsTab.allCases.firstIndex(of: tab) {
             tabs?.selectedTabViewItemIndex = index
         }
