@@ -132,6 +132,8 @@ public struct IndexSnapshot: Sendable {
     /// Every Hugo site, with its posts, whether or not the user has turned
     /// its posts on.
     public var sites: [HugoSite] = []
+    /// Projects with tasks in their test folders, offered out once.
+    public var testFolders: [TestFolderSuggestion] = []
 
     /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
     public var tagChoices: [String] {
@@ -224,5 +226,32 @@ enum HealthCheck {
         let parts = day.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+}
+
+/// "3 tasks are in tests/. Leave test folders out?": a project whose test
+/// folders hold tagged lines (fixtures look like real notes). Shown once,
+/// until Yes writes the ignore or Not Now puts it away.
+public struct TestFolderSuggestion: Hashable, Sendable {
+    public var project: RootPath
+    /// Open items in them.
+    public var count: Int
+    /// The folder names found, as written (`tests`, `Fixtures`).
+    public var folders: [String]
+
+    public static let names: Set<String> = ["tests", "Tests", "fixtures", "Fixtures"]
+    static let dismissalKind = "testFolders"
+
+    /// From a project's own items, paths root-relative.
+    static func find(project: RootPath, items: [IndexedItem]) -> TestFolderSuggestion? {
+        var folders: Set<String> = []
+        var count = 0
+        for indexed in items where !indexed.item.isDone {
+            let inside = project.path.isEmpty ? indexed.item.path : String(indexed.item.path.dropFirst(project.path.count + 1))
+            guard let name = inside.split(separator: "/").dropLast().first(where: { names.contains(String($0)) }) else { continue }
+            folders.insert(String(name))
+            count += 1
+        }
+        return count == 0 ? nil : TestFolderSuggestion(project: project, count: count, folders: folders.sorted())
     }
 }

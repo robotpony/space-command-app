@@ -153,8 +153,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Projects: what's detected**
 
-- [ ] Test folders: a one-time "Leave test folders out?" suggestion, written to `.spacecommand.toml` on Yes (in progress, with the minimal ignore editor from Settings › Folders below)
-- [ ] Posts: one Show Posts card per nested site, only in its project's scope; no card for a site with no posts (`docs/design/posts.md`) (in progress)
+- [x] Test folders: a one-time "Leave test folders out?" suggestion, written to `.spacecommand.toml` on Yes (0.34.0; the minimal ignore editor, adding entries only)
+- [x] Posts: one Show Posts card per nested site, only in its project's scope; no card for a site with no posts (`docs/design/posts.md`) (0.34.0)
 - [ ] Granted folders that are themselves a repo or vault count as projects, with scope entries
 - [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
 - [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope

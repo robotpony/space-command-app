@@ -58,9 +58,33 @@ import SpaceCommandCore
         let sites = try await index.snapshot().sites
         #expect(sites.map(\.ref.path) == ["cookbook", "cookbook/themes/fugu/exampleSite"])
         #expect(sites.map(\.nestedIn) == [nil, RootPath(root: root, path: "cookbook")])
-        #expect(sites.last?.name == "exampleSite")
+        #expect(sites.last?.name == "exampleSite (in cookbook)")
         #expect(sites.last?.baseURL == URL(string: "https://demo.example/"))
         #expect(sites.last?.posts.map(\.title) == ["Hello"])
+        await index.stop()
+    }
+
+    @Test func testFoldersAreOfferedOutAndLeftOutOnYes() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("site", committed: Date())
+        try tree.gitRepo("site/themes/fugu", committed: Date())
+        try tree.write("site/themes/fugu/PLAN.md", "## Phase 1\n\n- [ ] Real work\n")
+        try tree.write("site/themes/fugu/tests/sites/a/log.md", "- Fixture task #todo\n")
+        try tree.write("site/themes/fugu/tests/sites/b/log.md", "- Another #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let fugu = RootPath(root: root, path: "site/themes/fugu")
+        var snapshot = try await index.snapshot()
+        // The nested repo is its own project, and holds its tasks.
+        #expect(snapshot.items.filter { $0.project == fugu }.count == 3)
+        let found = try #require(snapshot.testFolders.first)
+        #expect(found == TestFolderSuggestion(project: fugu, count: 2, folders: ["tests"]))
+
+        try await index.perform("Leave Test Folders Out", FileChange(RootPath(root: root, path: "site/themes/fugu/.spacecommand.toml"),
+                                                                     .create(ConfigEditor.newFile(ignoring: ["tests/"]))))
+        snapshot = try await index.snapshot()
+        #expect(snapshot.items.map(\.item.path) == ["site/themes/fugu/PLAN.md"])
+        #expect(snapshot.testFolders.isEmpty)
         await index.stop()
     }
 }

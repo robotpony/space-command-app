@@ -106,6 +106,7 @@ struct RootScanner {
                let text = read(root.absolute(join(current, ".gitignore"))) {
                 rules.addGitignore(text, base: current)
             }
+            if !current.isEmpty, names.contains(Self.configName) { addProjectIgnores(in: current, to: &rules, root) }
             try store.save(folderRecord(current, names: names, root: root, rules: rules))
 
             for name in names.sorted().reversed() {
@@ -159,6 +160,11 @@ struct RootScanner {
             let name = parts.last ?? relative
             if relative == ".spacecommand.toml" {
                 report.needsFullWalk = (true, "the root's .spacecommand.toml changed")
+                return report
+            }
+            if name == Self.configName {
+                // A nested project's own ignores: everything under it may change.
+                report.needsFullWalk = (false, "\(relative) changed")
                 return report
             }
             if name == ".gitignore", settings.honourGitignore {
@@ -303,16 +309,27 @@ struct RootScanner {
     /// it (and its own, with `including`).
     func rulesAbove(_ folder: String, _ root: RootContext, including: Bool = false) -> IgnoreRules {
         var rules = baseRules(root)
-        guard settings.honourGitignore else { return rules }
         let parts = folder.split(separator: "/").map(String.init)
         let depth = including ? parts.count : parts.count - 1
         for end in stride(from: 0, through: max(depth, -1), by: 1) where end >= 0 {
             let base = parts.prefix(end).joined(separator: "/")
-            if let text = read(root.absolute(join(base, ".gitignore"))) {
+            if settings.honourGitignore, let text = read(root.absolute(join(base, ".gitignore"))) {
                 rules.addGitignore(text, base: base)
             }
+            if !base.isEmpty { addProjectIgnores(in: base, to: &rules, root) }
         }
         return rules
+    }
+
+    /// The root's own config is read once, as the root's; a folder inside it
+    /// (a nested project) can have one too, whose `ignore` entries apply
+    /// under that folder, like a `.gitignore` there.
+    static let configName = ".spacecommand.toml"
+
+    func addProjectIgnores(in folder: String, to rules: inout IgnoreRules, _ root: RootContext) {
+        guard let text = read(root.absolute(join(folder, Self.configName))) else { return }
+        let ignore = RootConfig(toml: text).ignore
+        if !ignore.isEmpty { rules.addGitignore(ignore.joined(separator: "\n"), base: folder) }
     }
 
     func read(_ absolute: String) -> String? {

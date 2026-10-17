@@ -59,14 +59,30 @@ final class PostsController {
         return site.nestedIn == nil ? !hidden.contains(folder) : shown.contains(folder)
     }
 
-    var shownSites: [HugoSite] { sites.filter(isShown) }
-    var offeredSites: [HugoSite] { sites.filter { !isShown($0) } }
+    /// Sites with posts that show: All sites lists these. A site with no
+    /// posts at all (a theme's own config) shows nothing.
+    var shownSites: [HugoSite] { sites.filter { isShown($0) && !$0.posts.isEmpty } }
+
+    /// A project site you hid, offered again in All sites.
+    var hiddenSites: [HugoSite] { sites.filter { $0.nestedIn == nil && !isShown($0) && !$0.posts.isEmpty } }
+
+    /// Nested sites with posts you haven't turned on, offered only in the
+    /// scope of the site they sit in.
+    func nestedOffers(in site: HugoSite) -> [HugoSite] {
+        sites.filter { $0.nestedIn == site.ref && !isShown($0) && !$0.posts.isEmpty }
+    }
+
+    /// Sites with a scope: those that show, and a project site with no posts
+    /// of its own that holds nested sites to offer (a theme and its demo).
+    var scopeSites: [HugoSite] {
+        sites.filter { isShown($0) && (!$0.posts.isEmpty || !nestedOffers(in: $0).isEmpty) }
+    }
 
     /// The scope menu's sites, after All sites.
-    var scopeNames: [String] { shownSites.map(\.name) }
+    var scopeNames: [String] { scopeSites.map(\.name) }
 
     func site(named name: String) -> HugoSite? {
-        shownSites.first { $0.name == name }
+        scopeSites.first { $0.name == name }
     }
 
     func show(_ site: HugoSite) {
@@ -200,27 +216,33 @@ struct PostsView: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    // A site is a project: its scope leads with the project's focus.
-                    TodaysFocus(state: state, tasks: tasks, project: posts.site(named: state.scope(of: .posts))?.ref)
+                    // A site that's a project leads with the project's focus; a
+                    // nested site isn't one, so it leads with Today's.
+                    TodaysFocus(state: state, tasks: tasks,
+                                project: posts.site(named: state.scope(of: .posts)).flatMap { $0.nestedIn == nil ? $0.ref : nil })
                     if let site = posts.site(named: state.scope(of: .posts)) {
-                        SiteCard(site: site, posts: posts, state: state, everything: true)
+                        if !site.posts.isEmpty {
+                            SiteCard(site: site, posts: posts, state: state, everything: true)
+                        }
+                        if state.query.isEmpty {
+                            ForEach(posts.nestedOffers(in: site), id: \.ref) { nested in
+                                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a Hugo site inside \(Self.folderName(site))"),
+                                               why: "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
+                                               choices: [Choice(title: "Show Posts") { posts.show(nested) }])
+                            }
+                        }
                     } else {
-                        if posts.sites.isEmpty {
-                            EmptyNote(text: "No Hugo sites in your folders.")
+                        if posts.shownSites.isEmpty && posts.hiddenSites.isEmpty {
+                            EmptyNote(text: "No Hugo sites with posts in your folders.")
                         }
                         ForEach(posts.shownSites, id: \.ref) { site in
                             SiteCard(site: site, posts: posts, state: state, everything: false)
                         }
                         if state.query.isEmpty {
-                            // Hidden sites one by one; nested ones together, by
-                            // the project they're in, so theme demos stay quiet.
-                            ForEach(posts.offeredSites.filter { $0.nestedIn == nil }, id: \.ref) { site in
+                            ForEach(posts.hiddenSites, id: \.ref) { site in
                                 SuggestionCard(text: .suggestion("**\(site.name)** is a Hugo site"),
                                                why: "You hid its posts. They can show here again.",
                                                choices: [Choice(title: "Show Posts") { posts.show(site) }])
-                            }
-                            ForEach(Self.nested(posts.offeredSites) { posts.library.url(of: $0)?.lastPathComponent }, id: \.outer) { group in
-                                NestedSitesCard(outer: group.name, sites: group.sites, posts: posts)
                             }
                         }
                     }
@@ -236,64 +258,12 @@ struct PostsView: View {
 }
 
 extension PostsView {
-    /// Nested sites not shown, by the project they're in.
-    /// `rootName` names a project that's a granted folder itself.
-    static func nested(_ sites: [HugoSite], rootName: (RootID) -> String?) -> [(outer: RootPath, name: String, sites: [HugoSite])] {
-        let byOuter = Dictionary(grouping: sites.filter { $0.nestedIn != nil }) { $0.nestedIn! }
-        return byOuter.keys.sorted().map { outer in
-            let name = outer.path.isEmpty ? rootName(outer.root) ?? "This folder" : (outer.path as NSString).lastPathComponent
-            return (outer, name, byOuter[outer] ?? [])
-        }
-    }
-}
-
-/// Hugo sites inside a project (a theme's demo, a docs site), offered
-/// together on one dashed card. A click lists them, each with Show Posts.
-private struct NestedSitesCard: View {
-    let outer: String
-    let sites: [HugoSite]
-    let posts: PostsController
-    @State private var open = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(AttributedString.suggestion(sites.count == 1
-                ? "**\(outer)** has a Hugo site inside it"
-                : "**\(outer)** has \(sites.count) Hugo sites inside it"))
-                .font(Typeface.ui(12))
-                .foregroundStyle(Palette.dim)
-            if open {
-                Text("A theme's demo or a docs site, most likely, so their posts wait until you ask.")
-                    .font(Typeface.ui(11))
-                    .foregroundStyle(Palette.faint)
-                ForEach(sites, id: \.ref) { site in
-                    HStack(spacing: 8) {
-                        Text(Self.inside(site))
-                            .font(Typeface.mono(11))
-                            .foregroundStyle(Palette.dim)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer(minLength: 8)
-                        Button("Show Posts") { posts.show(site) }
-                            .buttonStyle(.plain)
-                            .font(Typeface.ui(11, weight: .semibold))
-                            .foregroundStyle(Palette.sage)
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background {
-            DashedCard(radius: 12)
-                .stroke(Palette.sage.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
-        }
-        .contentShape(.rect)
-        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { open.toggle() } }
+    /// A site's folder name: `fugu` for "fugu (in not-a-chef)".
+    static func folderName(_ site: HugoSite) -> String {
+        site.ref.path.isEmpty ? site.name : (site.ref.path as NSString).lastPathComponent
     }
 
-    /// The site's path inside the project: `themes/fugu/exampleSite`.
+    /// A nested site's path inside its project: `exampleSite`, `tests/sites/everything`.
     static func inside(_ site: HugoSite) -> String {
         guard let outer = site.nestedIn, !outer.path.isEmpty else { return site.ref.path }
         return String(site.ref.path.dropFirst(outer.path.count + 1))

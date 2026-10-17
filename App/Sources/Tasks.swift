@@ -44,6 +44,8 @@ final class TasksController {
     /// Focus cards showing where their item lives, by scope (the list's
     /// `promptID`), so a card opened once stays open.
     private(set) var openCards: Set<String>
+    /// Why "Leave test folders out?" couldn't write, if it couldn't.
+    private(set) var testFoldersRefusal: RefusalText?
     /// The project whose ⓘ popover is open, from its card or Project Info.
     var infoProject: RootPath?
     /// The group whose + is open, by id: its new-task row has the field.
@@ -594,6 +596,23 @@ final class TasksController {
             ?? RefusalText(message: "Couldn't add it to \((file.path as NSString).lastPathComponent).", open: file)
     }
 
+    /// Yes on "Leave test folders out?": the folders go in the project's
+    /// `.spacecommand.toml` ignores, made if it isn't there, through the
+    /// Writer. A refusal shows in place of the card's choices.
+    func leaveOut(_ suggestion: TestFolderSuggestion) {
+        let ref = suggestion.project
+        let file = RootPath(root: ref.root, path: ref.path.isEmpty ? ".spacecommand.toml" : ref.path + "/.spacecommand.toml")
+        let entries = suggestion.folders.map { $0 + "/" }
+        let exists = url(of: file).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        let kind: FileChange.Kind = exists ? .edit { ConfigEditor.addIgnores(entries, to: $0) }
+                                           : .create(ConfigEditor.newFile(ignoring: entries))
+        testFoldersRefusal = nil
+        Task {
+            guard let refused = await library.perform("Leave Test Folders Out", [FileChange(file, kind)]) else { return }
+            testFoldersRefusal = RefusalText(refused, rootName: rootName)
+        }
+    }
+
     func open(_ item: IndexedItem) {
         opener.open(item.file, line: item.item.lineNumber)
     }
@@ -683,6 +702,9 @@ struct TasksView: View {
                             // Its own identity per project, so the news line is closed on each visit.
                             ProjectSummary(project: ref, tasks: tasks)
                                 .id(ref)
+                            if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == ref }) {
+                                TestFoldersCard(suggestion: found, tasks: tasks)
+                            }
                         }
                         ForEach(tasks.library.interrupted, id: \.id) { write in
                             InterruptedCard(write: write, tasks: tasks)
@@ -1483,6 +1505,31 @@ private struct InterruptedCard: View {
         .padding(12)
         .background(Palette.surface, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.terracotta.opacity(0.6)))
+    }
+}
+
+/// "3 tasks are in tests/. Leave test folders out?", once per project.
+/// Nothing is left out until you say so.
+private struct TestFoldersCard: View {
+    let suggestion: TestFolderSuggestion
+    let tasks: TasksController
+
+    var body: some View {
+        let folders = ListFormatter.localizedString(byJoining: suggestion.folders.map { $0 + "/" })
+        let count = suggestion.count == 1 ? "1 task is" : "\(suggestion.count) tasks are"
+        VStack(alignment: .leading, spacing: 4) {
+            SuggestionCard(text: .suggestion("**\(count) in \(folders)**. Leave test folders out?"),
+                           why: "Test fixtures often hold tagged lines that look like real notes. "
+                               + "Leave Out adds \(folders) to this project's .spacecommand.toml ignores.",
+                           choices: [Choice(title: "Not Now") { tasks.library.dismissTestFolders(suggestion.project) },
+                                     Choice(title: "Leave Out") { tasks.leaveOut(suggestion) }])
+            if let refusal = tasks.testFoldersRefusal {
+                Text(refusal.message)
+                    .font(Typeface.ui(11.5))
+                    .foregroundStyle(Palette.terracotta)
+                    .padding(.horizontal, 12)
+            }
+        }
     }
 }
 

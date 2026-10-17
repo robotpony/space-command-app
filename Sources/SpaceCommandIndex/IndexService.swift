@@ -343,6 +343,12 @@ public actor IndexService {
         changed.yield(folder.root)
     }
 
+    /// Not Now on "Leave test folders out?".
+    public func setTestFoldersDismissed(_ project: RootPath, _ dismissed: Bool) throws {
+        try store.dismiss(project, kind: TestFolderSuggestion.dismissalKind, dismissed: dismissed)
+        changed.yield(project.root)
+    }
+
     /// Points a tag at a project, or (nil) unlinks it.
     public func setTagLink(_ tag: String, to project: RootPath?) throws {
         try store.save(TagLinkRecord(tag: tag.lowercased(), rootID: project?.root, path: project?.path))
@@ -546,14 +552,28 @@ public actor IndexService {
             snapshot.changed[file.rootPath] = Date(timeIntervalSince1970: file.mtime)
         }
         snapshot.dismissedTagChoices = Set(dismissed.filter { $0.kind == TagLink.dismissalKind }.map(\.path))
+        let dismissedTests = Set(dismissed.filter { $0.kind == TestFolderSuggestion.dismissalKind }
+            .map { RootPath(root: $0.rootID, path: $0.path) })
+        for project in projects where !dismissedTests.contains(project.ref) {
+            if let found = TestFolderSuggestion.find(project: project.ref, items: snapshot.items(in: project.ref).located) {
+                snapshot.testFolders.append(found)
+            }
+        }
         // Sites that are projects, then Hugo sites nested inside one.
-        var sites = projects.filter(\.project.isHugoSite).map { ($0.ref, $0.project.name, RootPath?.none) }
+        // A site that's a nested repo is named as its scope in Tasks is.
+        let names = Dictionary(projects.map { ($0.ref, $0.project.name) }, uniquingKeysWith: { first, _ in first })
+        var sites = projects.filter(\.project.isHugoSite).map { project in
+            let name = project.parent.flatMap { names[$0] }.map { "\(project.project.name) (in \($0))" } ?? project.project.name
+            return (project.ref, name, RootPath?.none)
+        }
         for grant in grants {
             let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
             for (path, outer) in nestedByRoot[grant.rootID] ?? [:]
             where ProjectDetector.signals(of: path, in: markers).contains(.hugo) {
-                sites.append((RootPath(root: grant.rootID, path: path), (path as NSString).lastPathComponent,
-                              RootPath(root: grant.rootID, path: outer)))
+                let outerRef = RootPath(root: grant.rootID, path: outer)
+                let outerName = projects.first { $0.ref == outerRef }?.project.name ?? grant.path
+                sites.append((RootPath(root: grant.rootID, path: path),
+                              "\((path as NSString).lastPathComponent) (in \(outerName))", outerRef))
             }
         }
         for (ref, name, outer) in sites.sorted(by: { $0.0 < $1.0 }) {

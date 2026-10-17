@@ -153,6 +153,15 @@ final class Library {
         }
     }
 
+    /// Not Now on "Leave test folders out?", kept app-side.
+    func dismissTestFolders(_ project: RootPath) {
+        guard let index else { return }
+        Task {
+            try? await index.setTestFoldersDismissed(project, true)
+            await refresh()
+        }
+    }
+
     // MARK: Writing
 
     /// Writes one undoable change through the Writer. Returns why nothing

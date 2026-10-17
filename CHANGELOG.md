@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.34.0 — 2026-10-17
+
+### Added
+
+- Test folders are offered out. A project with open tasks under `tests/`, `Tests/`, `fixtures/` or `Fixtures/` gets a one-time card in its Tasks scope: "3 tasks are in tests/. Leave test folders out?" Leave Out adds those folders to the project's own `.spacecommand.toml` ignores (made if it isn't there) through the Writer, with undo; Not Now is kept app-side. Nothing is left out until you say so.
+- A `.spacecommand.toml` inside a granted folder (a nested project's own) now counts for its `ignore` entries, which apply under that folder like a `.gitignore` there. Its other keys are still read only from the granted folder's own file.
+- Debug's `--panel-size 380x720` fixes the panel's size for `--snapshot`, whatever the display.
+
+### Changed
+
+- Posts: each Hugo site nested in a project gets its own Show Posts card, shown only in that project's site scope, never in All sites (replacing one card per project, 0.32.0). A site with no posts at all (a theme's own config) shows nothing, and isn't listed in All sites; a project site with no posts keeps a scope while it has nested sites to offer. Sites in nested repos are named as in Tasks ("fugu (in not-a-chef)"), and nested sites by where they are ("exampleSite (in fugu)").
+
 ## 0.33.0 — 2026-10-17
 
 ### Added

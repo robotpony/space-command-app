@@ -209,8 +209,25 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     // MARK: Docking
 
+    #if DEBUG
+    /// `--panel-size 380x720`: a fixed size, whatever the display, for
+    /// snapshots that match from one machine to the next.
+    private static let fixedSize: NSSize? = {
+        let args = CommandLine.arguments
+        guard let flag = args.firstIndex(of: "--panel-size"), flag + 1 < args.count else { return nil }
+        let parts = args[flag + 1].lowercased().split(separator: "x").compactMap { Double($0) }
+        return parts.count == 2 ? NSSize(width: parts[0], height: parts[1]) : nil
+    }()
+    #endif
+
     private func frame(on screen: NSScreen, edge: Edge) -> NSRect {
         let visible = screen.visibleFrame.insetBy(dx: Self.gap, dy: Self.gap)
+        #if DEBUG
+        if let size = Self.fixedSize {
+            let x = edge == .left ? visible.minX : visible.maxX - size.width
+            return NSRect(x: x, y: visible.maxY - size.height, width: size.width, height: size.height)
+        }
+        #endif
         let width = min(max(panel.frame.width, Self.width), visible.width)
         let x = edge == .left ? visible.minX : visible.maxX - width
         return NSRect(x: x, y: visible.minY, width: width, height: visible.height)
