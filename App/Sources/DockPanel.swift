@@ -9,7 +9,7 @@ import SwiftUI
 final class DockPanel: NSObject, NSWindowDelegate {
     enum Edge: String { case left, right }
 
-    private static let width: CGFloat = 360
+    private static let width: CGFloat = 380
     private static let gap: CGFloat = 8
     private static let edgeKey = "panel.edge"
 

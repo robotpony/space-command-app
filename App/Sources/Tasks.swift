@@ -6,7 +6,8 @@ import SwiftUI
 /// The Tasks tab's actions and what it remembers while you're in it: items
 /// finished here (they stay until you leave), refusals on rows, a focus
 /// move waiting to be confirmed, and picking a focus from the list. The
-/// daily focus prompts are remembered across launches. Everything is written
+/// daily focus prompts and which focus cards are open are remembered
+/// across launches. Everything is written
 /// through the Writer.
 @MainActor @Observable
 final class TasksController {
@@ -26,14 +27,24 @@ final class TasksController {
     /// redraw the view.
     private var promptsChanged = 0
     @ObservationIgnored private var prompts: FocusPrompts
+    /// Focus cards showing where their item lives, by scope (the list's
+    /// `promptID`), so a card opened once stays open.
+    private(set) var openCards: Set<String>
 
     private static let promptsKey = "focusPrompts"
+    private static let openCardsKey = "focusCardsOpen"
 
     init(library: Library, opener: Opener) {
         self.library = library
         self.opener = opener
         prompts = UserDefaults.standard.data(forKey: Self.promptsKey)
             .flatMap { try? JSONDecoder().decode(FocusPrompts.self, from: $0) } ?? FocusPrompts()
+        openCards = Set(UserDefaults.standard.stringArray(forKey: Self.openCardsKey) ?? [])
+    }
+
+    func toggleCard(_ id: String) {
+        openCards.formSymmetricDifference([id])
+        UserDefaults.standard.set(openCards.sorted(), forKey: Self.openCardsKey)
     }
 
     /// Leaving the view: tab, scope, or the panel going away.
@@ -282,7 +293,7 @@ struct TasksView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if let focus = list.focus {
-                        FocusCard(item: focus, tasks: tasks)
+                        FocusCard(item: focus, id: list.promptID ?? "", tasks: tasks)
                     } else if tasks.asksForFocus(list) {
                         FocusPrompt(list: list, tasks: tasks)
                     }
@@ -398,11 +409,12 @@ struct OpenWithMenu: View {
 }
 
 /// The focus item, first under the header, on a raised card with a Leaf
-/// edge. A click shows where it lives; the box completes it.
+/// edge. A click shows where it lives, and it stays shown for the scope
+/// until clicked again; the box completes it.
 private struct FocusCard: View {
     let item: IndexedItem
+    let id: String
     let tasks: TasksController
-    @State private var revealed = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -412,7 +424,7 @@ private struct FocusCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     TaggedText(text: item.item.displayText, done: item.item.isDone,
                                hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold)
-                    if revealed {
+                    if tasks.openCards.contains(id) {
                         Button("\(projectName) · \(item.item.path):\(item.item.lineNumber)") { tasks.open(item) }
                             .buttonStyle(.plain)
                             .font(Typeface.ui(10.5))
@@ -421,7 +433,7 @@ private struct FocusCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
-                .onTapGesture { withAnimation(.snappy(duration: 0.2)) { revealed.toggle() } }
+                .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard(id) } }
             }
             if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
                 RefusalLine(text: refusal.text, tasks: tasks)

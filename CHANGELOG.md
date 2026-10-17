@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.13.3 — 2026-10-17
+
+### Changed
+
+- The panel is a little wider, 380 pt from 360. The tabs sit further right, so the ⋮'s dots line up with the cards' right edge, and the scope name gets the room.
+- An open focus card, showing where its item lives, stays open between runs, per scope, until you click it closed.
+
 ## 0.13.2 — 2026-10-17
 
 ### Changed

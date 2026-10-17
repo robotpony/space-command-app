@@ -187,7 +187,10 @@ private struct PanelHeader: View {
                 .overlay(HeaderSpace { state.hide() })
             TabBar(state: state)
         }
-        .padding(.horizontal, 4)
+        // The ⋮'s box overhangs the content edge, so its dots line up with
+        // the cards' right edge below.
+        .padding(.leading, 4)
+        .padding(.trailing, -10)
         .background(Palette.base)
     }
 }
