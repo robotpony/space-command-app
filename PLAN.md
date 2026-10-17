@@ -1,10 +1,11 @@
 # Plan
 
-Functionality first. Build the major components underneath, then the app one tab at a time in priority order, then finish: teaser site, onboarding, docs, testing, review, and the launch site.
+Functionality first. Build the major components underneath, then a first usable slice, then the app one tab at a time in priority order, then finish: teaser site, onboarding, docs, testing, review, and the launch site.
 
 - **Components (phases 2–6):** the engine and the shell, built without designing any tab's features. A phase is done when its tests pass, not when something shows on screen.
-- **Tabs (phases 7–12):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock.
-- **Finishing (phases 13–19):** in launch order.
+- **First light (phase 7):** a wide, rough slice through the engine and the shell on real folders, to test assumptions end to end before the tabs are finished.
+- **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock.
+- **Finishing (phases 14–20):** in launch order.
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `design/README.md`, and architecture in `ARCHITECTURE.md`.
 
@@ -79,13 +80,13 @@ Every write goes through one place, so it's built and attacked once.
 
 - [x] Xcode project: a direct configuration (Developer ID, hardened runtime, Sparkle) and a sandboxed one that keeps building, so the store stays possible. Menu bar icon with its right-click menu (Settings, About, Quit)
 - [x] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
-- [x] Tray popover shell (content arrives with Focus, phase 9)
+- [x] Tray popover shell (content arrives with Focus, phase 10)
 - [x] Palette as colour tokens, dark and light
 - [x] Tab bar (four file views, a divider, Clipboard), the title as the scope menu (⌘1, ⌘2), ⌘F search that slides in and Esc puts away
 - [x] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
 - [ ] Opening files: editor resolution order, editor profiles, Open with…
   - [x] Resolution order, built-in profiles, the root's `editor` key, and Settings › Open In (0.8.0)
-  - [ ] Open with… and the resolved editor on rows, with the Tasks tab's rows (Phase 7); per-project overrides with Project ⓘ (Phase 11)
+  - [ ] Open with… and the resolved editor on rows, with the Tasks tab's rows (Phase 8); per-project overrides with Project ⓘ (Phase 12)
 - [ ] Panel hotkey, unbound, with the recorder
 - [x] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover). The user is retesting it
 - [x] The header cog in the panel (after the tabs, past a divider) and the tray popover (a slim header: the badge, then the cog), opening the right-click menu (see the design log's cog decision)
@@ -95,36 +96,56 @@ Every write goes through one place, so it's built and attacked once.
 - [x] About window
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
-## Phase 7 · Tasks tab
+## Phase 7 · First light
 
-The daily view, and the first tab worth playtesting.
+Something usable on real folders as early as possible, to test assumptions end to end: scanning, the read path, writes, undo and refusals. Wide and deliberately rough; the tab phases fill in around it. It writes to real files, so start with folders in git. Two steps, with a `/clear` between them (decided 2026-10-16).
 
-- [ ] Today scope: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
-- [ ] Progress line, health dot on project groups, the scope menu's All and per-project options
-- [ ] Item actions: the box completes, tier strip, Snooze, ⌘Z, completed rows stay until you leave
-- [ ] Refused writes on the row, and the line picker for ambiguous matches
+**Step 1: by project.** The Tasks tab shows real items, with All and one-project scopes only. Today stays blank or shows sample data until step 2.
+
+- [ ] Read path: the index's snapshot feeds a model the app observes, refreshed after each scan and each write. If a row lags its own write, add an optimistic update.
+- [ ] Real items in Tasks, grouped by project with the health dot and source file, snoozed items left out. The scope menu: All and each project.
+- [ ] The box completes through the Writer; completed rows stay until you leave; ⌘Z undoes
+- [ ] Priority (0–4) and Snooze from the right-click menu
+- [ ] Focus card at the top; moving focus asks first, names the item it replaces, and undoes as one change
+- [ ] Refused writes on the row in plain text, with Open (no line picker yet)
+- [ ] Interrupted-write card under the focus card, with Keep File and Restore Original
+- [ ] A click opens the item's line in the resolved editor
+- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `design/playtest.md`
+
+**Step 2: Today.**
+
+- [ ] Today scope, first cut: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
+- [ ] Use it for a few days; check the definition of Today against real use
+
+Not in this phase: Ideas (their own tab, Phase 9), the Projects tab's list (open: a plain list now, or groups in Tasks only), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
+
+## Phase 8 · Tasks tab
+
+Fills in the Tasks tab around Phase 7's slice.
+
+- [ ] Progress line, and the scope menu's polish
+- [ ] Tier strip on the row
+- [ ] The line picker for ambiguous matches
 - [ ] Keyboard: arrows, Space, 0–4, S, Return; taught by the right-click menu
 - [ ] Settings › Tasks: task files and their shapes
 - [ ] Roll-off: record when each item is first seen done (app-side), fade finished items and fully done sections from Today and the tray after a delay; they stay in project detail and search
-- [ ] Playtest on real folders. Check the definition of Today, and try the one-day roll-off delay (see `design/playtest.md`).
+- [ ] Playtest on real folders. Try the one-day roll-off delay (see `design/playtest.md`).
 
-## Phase 8 · Ideas tab
+## Phase 9 · Ideas tab
 
 - [x] Design: mock the Ideas view and log its decisions
 - [ ] Groups by project, unlinked tag, and vault; ordered by priority, section, then date
 - [ ] Make a Task (`#idea` to `#todo` in place), Let Go, priority, and Snooze through the Writer
 
-## Phase 9 · Focus and the tray
+## Phase 10 · Focus and the tray
 
 Focus isn't a tab: it's the card that leads every view. This phase makes it real everywhere, and fills the tray, which is mostly a focus glance.
 
-- [ ] Focus card at the top of every scope that has one, the item left out of the lists below, project and source on click
-- [ ] Moving focus asks first, names the item it replaces, and undoes as one change
-- [ ] Interrupted-write card under the focus card
+- [ ] Focus card at the top of every scope that has one, the item left out of the lists below, project and source on click (the card, moving focus and the interrupted-write card start in Phase 7)
 - [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row, and the header cog (built with the panel's, in Phase 6)
 - [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
-## Phase 10 · Posts tab
+## Phase 11 · Posts tab
 
 - [ ] Hugo site detection, turned on per site
 - [ ] All sites: drafts, then the most recent posts (Recent count), with More
@@ -136,7 +157,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `design/README.md`)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
 
-## Phase 11 · Projects tab
+## Phase 12 · Projects tab
 
 - [x] Design: mock the Projects tab as project review
 - [ ] Momentum board: busiest first, eight weeks of activity, current phase, news shown by the name
@@ -149,7 +170,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Settings: "Treat microsites as projects" (off by default)
 - [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope
 
-## Phase 12 · Clipboard tab
+## Phase 13 · Clipboard tab
 
 - [ ] Watching while the panel is open: `changeCount`, history in memory only, concealed and transient types never read
 - [ ] Access behaviour: rows on their own when allowed, the ⌘V card otherwise
@@ -160,7 +181,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Services menu entries and Settings › Shortcuts › Clipboard: every transform can take a hotkey. Default the obvious ones after playtesting; ⌘V may paste the barest form (plain) by default.
 - [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decide where it lives and how it's found again before designing.
 
-## Phase 13 · Teaser site
+## Phase 14 · Teaser site
 
 - [x] Teaser designed, deployed to space-command.ca with `/preview` and `/deploy`, and a Space Command series set up on warpedvisions.org (`/blog/space-command/`, not live yet) (squashed)
 - [x] Follow along points at https://warpedvisions.org/blog/space-command/, with its feed beside it
@@ -168,7 +189,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [x] `favicon.ico` shipped; the host's `.dh-diag` and `favicon.gif` are left alone by `rsync --delete`
 - [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned
 
-## Phase 14 · Onboarding
+## Phase 15 · Onboarding
 
 Waits until the tabs have been playtested.
 
@@ -177,20 +198,20 @@ Waits until the tabs have been playtested.
 - [ ] Tour note, offered and written through the Writer, never recreated
 - [ ] Later, after review: consider onboarding inside the panel
 
-## Phase 15 · Docs
+## Phase 16 · Docs
 
 - [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and following symlinked folders (offered per link, never on its own)
 - [ ] Privacy policy, matching the promise in About
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
 
-## Phase 16 · Testing
+## Phase 17 · Testing
 
 - [ ] Long playtest on real roots across all tabs. Work through `design/playtest.md`, and log findings in `BUGS.md`.
 - [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Writer under real editors saving at the same time (Obsidian, VS Code, iA Writer)
 
-## Phase 17 · Licensing
+## Phase 18 · Licensing
 
 The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings. Keep it as standard as possible, so it works the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (see Principles in `ARCHITECTURE.md`). The research items are for the agent and the user alike.
 
@@ -204,14 +225,14 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today.
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
 
-## Phase 18 · Review
+## Phase 19 · Review
 
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, privacy manifest, screenshots, download page copy
 
-## Phase 19 · Launch site
+## Phase 20 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Add the download link, and move the appcast to `https://space-command.ca/appcast.xml`. Back up the Sparkle EdDSA key first.
