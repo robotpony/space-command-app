@@ -51,7 +51,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.showSettings = { [unowned self] in settings.show(.folders) }
         statusItem = StatusItemController(menu: menu, hidePanel: { [unowned self] in
             guard panel.isShown else { return false }
-            panel.hide()
+            // A covered panel comes forward; one already in front goes away.
+            if panel.isInFront { panel.hide() } else { panel.bringForward() }
             return true
         })
         updates.start()

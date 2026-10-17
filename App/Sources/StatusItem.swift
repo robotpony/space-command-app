@@ -90,7 +90,8 @@ final class StatusItemController: NSObject {
         didSet { item.button?.image = MenuBarMark.image(dot: showsDot) }
     }
 
-    /// `hidePanel` puts the panel away and says whether it was open.
+    /// `hidePanel` handles a click while the panel is open (bringing it
+    /// forward when covered, else putting it away) and says whether it was.
     init(menu: AppMenu, hidePanel: @escaping () -> Bool) {
         self.menu = menu
         self.hidePanel = hidePanel
@@ -115,8 +116,9 @@ final class StatusItemController: NSObject {
             button.performClick(nil)
             item.menu = nil
         } else if !tray.isShown, hidePanel() {
-            // With the panel open, a click puts it away; the next one opens
-            // the tray (on trial, design/README.md, Tray popover).
+            // With the panel open, a click brings it forward if it's covered
+            // or puts it away; the next one opens the tray (on trial,
+            // design/README.md, Tray popover).
         } else {
             tray.toggle(from: button)
         }

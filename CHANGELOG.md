@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.9.1 — 2026-10-16
+
+### Fixed
+
+- The panel no longer stays above every other window. It comes to the front when it's shown, still without activating the app, and then other windows can cover it like any window left open. Clicking the menu bar mark brings a covered panel forward, and puts it away when it's already in front.
+
 ## 0.9.0 — 2026-10-16
 
 ### Added

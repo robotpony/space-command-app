@@ -27,8 +27,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: Self.width, height: 600),
                       styleMask: [.borderless, .nonactivatingPanel, .resizable], backing: .buffered, defer: true)
         super.init()
-        panel.level = .floating
-        panel.isFloatingPanel = true
+        // An ordinary window level: it comes to the front when shown, then
+        // other windows can cover it, as for any window you leave open.
+        panel.level = .normal
+        panel.isFloatingPanel = false
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.isMovableByWindowBackground = true
@@ -75,12 +77,25 @@ final class DockPanel: NSObject, NSWindowDelegate {
         isShown ? hide() : show()
     }
 
+    /// The panel has the keyboard, so nothing has been put in front of it
+    /// since: another app taking a click takes key from it.
+    var isInFront: Bool { panel.isVisible && panel.isKeyWindow }
+
+    /// Brings a covered panel back over other apps' windows, without
+    /// activating the app.
+    func bringForward() {
+        panel.orderFrontRegardless()
+        panel.makeKey()
+    }
+
     func show() {
-        guard !panel.isVisible else { return panel.makeKey() }
+        guard !panel.isVisible else { return bringForward() }
         let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
         guard let screen else { return }
         let docked = frame(on: screen, edge: edge)
         panel.makeKeyAndOrderFront(nil)
+        // Over the frontmost app's windows, though the app isn't active.
+        panel.orderFrontRegardless()
         animate(to: docked, from: offscreen(docked, on: screen), appearing: true)
     }
 
