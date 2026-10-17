@@ -8,6 +8,7 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 - [ ] Roll-off after a day: finished items fade from Today and the tray a day after they're first seen done. If that's wrong, try a few days, the end of the next working day, or the project's own pace.
 - [ ] Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Check them against real sites. Needs the Posts tab (Phase 10).
 - [ ] "Review Complete" on project review: check that the name reads well. Needs the Projects tab (Phase 11).
+- [ ] Menu bar click default: does a click on the mark more often want the tray's Today drop-down or the panel? The answer sets the default for the click setting (Future in `PLAN.md`). Needs the tray's content (Phase 9).
 - [ ] Clipboard hotkeys: which transforms get a default, and whether ⌘V should paste the barest form (plain). Needs the Clipboard tab (Phase 12).
 
 ## Ready now
