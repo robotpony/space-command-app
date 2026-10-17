@@ -75,12 +75,11 @@ Fills in the Tasks tab around Phase 7's slice.
 - [ ] Groups by project, unlinked tag, and vault; ordered by priority, section, then date
 - [ ] Make a Task (`#idea` to `#todo` in place), Let Go, priority, and Snooze through the Writer
 
-## Phase 10 · Focus and the tray
+## Phase 10 · Focus
 
-Focus isn't a tab: it's the card that leads every view. This phase makes it real everywhere, and fills the tray, which is mostly a focus glance.
+Focus isn't a tab: it's the card that leads every view. This phase makes it real everywhere. The tray is out of scope for now (2026-10-16): testing happens in the panel, and the tray comes back later (see Future).
 
 - [ ] Focus card at the top of every scope that has one, the item left out of the lists below, project and source on click (the card, moving focus and the interrupted-write card start in Phase 7)
-- [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row, and the header cog (built with the panel's, in Phase 6)
 - [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
 ## Phase 11 · Posts tab
@@ -179,6 +178,8 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 ## Future
 
 Ideas past launch, not yet scheduled.
+
+- [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `design/README.md`.
 
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] A setting for what a click on the menu bar mark opens: the tray's Today drop-down (as now) or the panel. The panel may turn out more useful as the default; playtesting decides (see `design/playtest.md`)
