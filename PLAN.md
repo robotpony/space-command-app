@@ -168,7 +168,7 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
   - [ ] Coder: a Debug `--panel-size` flag, so every shot has the same height (it's the screen's height now)
   - [x] Built as mocked: Today, All projects (its phase line reads "4. Translation · 0 of 3", not the mock's "4 of 9"), a project's health and plan card, Posts with Drafts and Recent. Clipboard isn't built.
   - [x] Fresh `--reset-all` store: the focus card follows the files, the focus offer never shows, the width is the 380 pt default. The daily prompt shows in a scope with tasks and no focus, so the demo world carries a `#focus` (Today's shot shows one anyway).
-  - [ ] `tools/demo-world.sh` and its templates in `marketing/demo-world/`, dates relative to the run
+  - [x] `tools/demo-world.sh` and its templates in `marketing/demo-world/`, dates relative to the run
   - [ ] `tools/screenshots.sh`, writing `docs/design/mocks/shots/`, and `tools/deploy.sh` staging it
   - [ ] The site's views become `<picture>` shots, mode by mode as each is built; then retire `--sample`
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
