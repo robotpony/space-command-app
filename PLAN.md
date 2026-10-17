@@ -94,6 +94,7 @@ Every write goes through one place, so it's built and attacked once.
   - [x] General, Folders (granted roots, +/−, drop) and Advanced (global ignores, Honour `.gitignore`, Rebuild Index), with the index started at launch and stopped at quit (0.7.0)
   - [x] Open In (0.8.0)
 - [x] About window
+  - [ ] Changelog and Privacy link to their planned pages, https://space-command.ca/changelog/ and https://space-command.ca/privacy/, which don't exist yet (Phase 14)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
@@ -116,6 +117,8 @@ Something usable on real folders as early as possible, to test assumptions end t
 
 - [ ] Today scope, first cut: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
 - [ ] Use it for a few days; check the definition of Today against real use
+
+- [ ] Docs: update phase numbers in `ARCHITECTURE.md`, `design/README.md` and `design/playtest.md` for the renumbering (2026-10-16); leave `CHANGELOG.md` as history
 
 Not in this phase: Ideas (their own tab, Phase 9), the Projects tab's list (open: a plain list now, or groups in Tasks only), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
 
@@ -187,6 +190,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [x] Follow along points at https://warpedvisions.org/blog/space-command/, with its feed beside it
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [x] `favicon.ico` shipped; the host's `.dh-diag` and `favicon.gif` are left alone by `rsync --delete`
+- [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
 - [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned
 
 ## Phase 15 · Onboarding
