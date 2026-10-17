@@ -161,7 +161,16 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
-- [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
+- [ ] Swap the mock panel for real screenshots (proposed 2026-10-17, see Real screenshots in `docs/design/site.md`). Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
+  - [ ] Decide: light and dark shots, or light only (recommended: both)
+  - [ ] Decide: the shots just cycle, with no clickable tabs (recommended)
+  - [ ] Coder: a Debug-only clipboard fixture flag (e.g. `--clipboard-fixture <file>`), ages relative to launch
+  - [ ] Coder: confirm `--snapshot` draws at 2x, and whether it draws the panel's corners and material
+  - [ ] Coder: which of the five modes are built as the mock shows them (All projects board, a project's health and plan card, Posts' Drafts and Recent)
+  - [ ] Coder: a fresh `--reset-all` store shows no focus card, daily prompt or focus offer unprompted
+  - [ ] `tools/demo-world.sh` and its templates in `marketing/demo-world/`, dates relative to the run
+  - [ ] `tools/screenshots.sh`, writing `docs/design/mocks/shots/`, and `tools/deploy.sh` staging it
+  - [ ] The site's views become `<picture>` shots, mode by mode as each is built; then retire `--sample`
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
 
 ## Phase 15 · Onboarding
