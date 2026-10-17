@@ -17,7 +17,7 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 | Moment | Motion | Status |
 |---|---|---|
 | Search on ⌘F | slides in under the header; Esc reverses it | decided |
-| Completing an item | box fills and the text strikes through; the row stays until you leave the view | decided |
+| Completing an item | box fills and the text strikes through; the row stays until it rolls off (see `tasks.md` › Roll-off) | decided |
 | ⌘Z | the same change, reversed; no toast | decided |
 | Item leaving a view | fades out | decided (mock) |
 | Idea → task | the ring morphs into a box | decided (mock) |
