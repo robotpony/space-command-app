@@ -222,4 +222,3 @@ Ideas past launch, not yet scheduled.
 
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] A setting for what a click on the menu bar mark opens: the tray's Today drop-down (as now) or the panel. The panel may turn out more useful as the default; playtesting decides (see `design/playtest.md`)
-- [ ] To consider: double-clicking the menu bar mark (the tray's drop-down) opens the panel. A single click would then wait out the double-click interval before the tray drops, so try it before deciding
