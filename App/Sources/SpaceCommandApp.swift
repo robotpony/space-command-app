@@ -21,10 +21,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     private let updates = Updates()
     private let panel = DockPanel()
-    private lazy var settings = WindowPresenter(title: "Settings") { SettingsView() }
+    private let library = Library()
+    private lazy var settings = SettingsWindow(library: library, updates: updates)
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let prefs = Preferences.shared
+        prefs.applyAppearance()
+        prefs.onIndexSettingsChange = { [library] in library.update($0) }
+        library.start(settings: prefs.indexSettings)
         // The panel and the tray are never open together: a click on the
         // mark puts the panel away first, and showing the panel closes the tray.
         let menu = AppMenu(showPanel: { [unowned self] in
@@ -42,6 +47,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         })
         updates.start()
         #if DEBUG
+        if let flag = CommandLine.arguments.firstIndex(of: "--grant"), flag + 1 < CommandLine.arguments.count {
+            library.add([URL(filePath: CommandLine.arguments[flag + 1])])
+        }
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         if CommandLine.arguments.contains("--show-tray") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
@@ -50,6 +58,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
            CommandLine.arguments.contains("--about") {
             about.snapshot(to: CommandLine.arguments[flag + 1])
+        } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
+                  let tab = CommandLine.arguments.firstIndex(of: "--settings").flatMap({ $0 + 1 < CommandLine.arguments.count
+                      ? SettingsTab(rawValue: CommandLine.arguments[$0 + 1]) : nil }) {
+            settings.snapshot(tab, to: CommandLine.arguments[flag + 1])
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
             panel.show()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [panel] in
@@ -57,6 +69,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         #endif
+    }
+
+    /// Saves where each folder's history was left before quitting, so the
+    /// next launch catches up from there.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        Task { [library] in
+            await library.stop()
+            NSApp.reply(toApplicationShouldTerminate: true)
+        }
+        return .terminateLater
     }
 }
 
@@ -136,17 +158,6 @@ private final class TransientWindow: NSWindow {
     override func resignKey() {
         super.resignKey()
         close()
-    }
-}
-
-// Placeholders until their own Phase 6 items: Settings with its toolbar tabs,
-// and About in the app's palette.
-
-struct SettingsView: View {
-    var body: some View {
-        Text("Settings")
-            .foregroundStyle(.secondary)
-            .frame(width: 480, height: 300)
     }
 }
 

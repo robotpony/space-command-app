@@ -1,0 +1,417 @@
+import AppKit
+import SpaceCommandCore
+import SpaceCommandIndex
+import SwiftUI
+
+/// Settings is the native window: toolbar tabs, plain grouped rows, system
+/// greys, and Sage as the accent (design/README.md, Settings). Tasks, Posts,
+/// Shortcuts and Open In join as the features they set arrive.
+enum SettingsTab: String, CaseIterable {
+    case general, folders, advanced
+
+    var title: String {
+        switch self {
+        case .general: "General"
+        case .folders: "Folders"
+        case .advanced: "Advanced"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .general: "gearshape"
+        case .folders: "folder"
+        case .advanced: "slider.horizontal.3"
+        }
+    }
+}
+
+/// One Settings window, brought back to the front when asked again.
+@MainActor
+final class SettingsWindow {
+    private let library: Library
+    private let updates: Updates
+    private var window: NSWindow?
+    private var tabs: NSTabViewController?
+
+    init(library: Library, updates: Updates) {
+        self.library = library
+        self.updates = updates
+    }
+
+    func show(_ tab: SettingsTab? = nil) {
+        if window == nil {
+            let tabs = SettingsTabs()
+            tabs.tabStyle = .toolbar
+            for tab in SettingsTab.allCases {
+                let host = NSHostingController(rootView: view(for: tab))
+                host.sizingOptions = [.preferredContentSize]
+                let item = NSTabViewItem(viewController: host)
+                item.label = tab.title
+                item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
+                item.identifier = tab.rawValue
+                tabs.addTabViewItem(item)
+            }
+            let window = SettingsNSWindow(contentViewController: tabs)
+            window.styleMask = [.titled, .closable]
+            window.toolbarStyle = .preference
+            window.isReleasedWhenClosed = false
+            window.center()
+            self.window = window
+            self.tabs = tabs
+        }
+        if let tab, let index = SettingsTab.allCases.firstIndex(of: tab) {
+            tabs?.selectedTabViewItemIndex = index
+        }
+        NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
+    }
+
+    private func view(for tab: SettingsTab) -> AnyView {
+        let content: AnyView = switch tab {
+        case .general: AnyView(GeneralSettings(updates: updates))
+        case .folders: AnyView(FoldersSettings(library: library))
+        case .advanced: AnyView(AdvancedSettings(library: library))
+        }
+        return AnyView(content.tint(Palette.sage).frame(width: 520))
+    }
+
+    #if DEBUG
+    /// Draws a tab to a PNG, like the panel's `--snapshot`. The toolbar
+    /// isn't part of the content view, so only the form is drawn.
+    func snapshot(_ tab: SettingsTab, to path: String) {
+        show(tab)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [window] in
+            guard let view = window?.contentView,
+                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+        }
+    }
+    #endif
+}
+
+/// Fits the window to each tab, keeping its top edge where it is.
+private final class SettingsTabs: NSTabViewController {
+    override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
+        super.tabView(tabView, didSelect: item)
+        guard let size = item?.viewController?.preferredContentSize, size != .zero,
+              let window = view.window else { return }
+        let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        var frame = window.frame
+        frame.origin.y += frame.height - content.height
+        frame.size = content.size
+        window.setFrame(frame, display: true, animate: window.isVisible)
+    }
+}
+
+/// The app has no main menu to carry ⌘W and the editing keys, so the
+/// window handles them itself.
+private final class SettingsNSWindow: NSWindow {
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+              let key = event.charactersIgnoringModifiers else { return super.performKeyEquivalent(with: event) }
+        let action: Selector? = switch key {
+        case "w": #selector(NSWindow.performClose(_:))
+        case "x": #selector(NSText.cut(_:))
+        case "c": #selector(NSText.copy(_:))
+        case "v": #selector(NSText.paste(_:))
+        case "a": #selector(NSText.selectAll(_:))
+        case "z": Selector(("undo:"))
+        default: nil
+        }
+        if let action, NSApp.sendAction(action, to: nil, from: self) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+}
+
+// MARK: General
+
+private struct GeneralSettings: View {
+    let updates: Updates
+    @Bindable private var prefs = Preferences.shared
+
+    /// Sep 4th, 2026: the date the design log uses for its examples.
+    private static let example = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 9, day: 4))!
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Launch at login", isOn: Binding(get: { prefs.launchAtLogin }, set: { prefs.setLaunchAtLogin($0) }))
+                Picker("Appearance", selection: $prefs.appearance) {
+                    ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
+                }
+            }
+            Section("Dates") {
+                Picker("Format", selection: $prefs.dateStyle) {
+                    ForEach(FriendlyDate.Style.allCases, id: \.self) { style in
+                        Text(FriendlyDate(style: style, relativeWithin: nil).string(for: Self.example))
+                    }
+                }
+                Picker("Relative dates", selection: $prefs.relativeWithin) {
+                    ForEach([7, 14, 30, 60, 90], id: \.self) { Text("Within \($0) days").tag(Int?.some($0)) }
+                    Divider()
+                    Text("Always absolute").tag(Int?.none)
+                }
+            }
+            Section("Health") {
+                Picker("Stale after", selection: $prefs.staleDays) {
+                    ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
+                }
+                Picker("Docs may be out of date", selection: $prefs.driftDays) {
+                    ForEach(Self.dayChoices(prefs.driftDays), id: \.self) { Text("After \($0) days of activity") }
+                }
+            }
+            if updates.isAvailable {
+                Section {
+                    Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks },
+                                                                           set: { updates.automaticallyChecks = $0 }))
+                    LabeledContent(Self.version) {
+                        Button("Check Now") { updates.checkNow() }
+                    }
+                } header: {
+                    Text("Updates")
+                } footer: {
+                    Text("Signed updates from space-command.ca.")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(height: updates.isAvailable ? 520 : 400)
+    }
+
+    /// The presets, plus the current value if it was set some other way.
+    private static func dayChoices(_ current: Int) -> [Int] {
+        Array(Set([14, 30, 60, 90, current])).sorted()
+    }
+
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        return "Version \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+    }
+}
+
+// MARK: Folders
+
+/// Which folders are watched, and (with Phase 11) what each one skips.
+private struct FoldersSettings: View {
+    let library: Library
+    @State private var selection: RootID?
+
+    var body: some View {
+        Form {
+            Section {
+                if library.roots.isEmpty && library.adding.isEmpty {
+                    Text("No folders yet. Click + or drop a folder here.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(library.roots) { root in
+                    FolderRow(root: root, selected: root.id == selection)
+                        .contentShape(Rectangle())
+                        .onTapGesture { selection = root.id }
+                }
+                ForEach(library.adding, id: \.self) { url in
+                    LabeledContent {
+                        ProgressView().controlSize(.small)
+                    } label: {
+                        Text(abbreviated(url)).font(.body.monospaced())
+                        Text("Scanning…")
+                    }
+                }
+            } header: {
+                Text("Watched folders")
+            } footer: {
+                VStack(alignment: .leading, spacing: 8) {
+                    PlusMinus(add: chooseFolders, remove: removeSelected, canRemove: selection != nil)
+                    if let problem = library.problem {
+                        Text(problem).foregroundStyle(.red)
+                    }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(height: 360)
+        .dropDestination(for: URL.self) { urls, _ in
+            let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+            library.add(folders)
+            return !folders.isEmpty
+        }
+    }
+
+    private func chooseFolders() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        panel.directoryURL = URL.homeDirectory
+        panel.prompt = "Add"
+        panel.message = "Choose folders for Space Command to watch."
+        if panel.runModal() == .OK { library.add(panel.urls) }
+    }
+
+    private func removeSelected() {
+        guard let selection else { return }
+        library.remove(selection)
+        self.selection = nil
+    }
+}
+
+private struct FolderRow: View {
+    let root: Library.Root
+    let selected: Bool
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(abbreviated(root.info.url))
+                    .font(.body.monospaced())
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                details
+                    .font(.caption)
+            }
+            Spacer()
+            if root.info.hasConfig {
+                Button(".spacecommand.toml") {
+                    NSWorkspace.shared.open(root.info.url.appending(path: ".spacecommand.toml"))
+                }
+                .buttonStyle(.link)
+                .font(.caption.monospaced())
+                .help("Open this folder's settings file")
+            }
+        }
+        .padding(.vertical, 2)
+        .padding(.horizontal, 6)
+        .background(selected ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+        .padding(.horizontal, -6)
+    }
+
+    /// What was found, in grey; anything that needs a look, in Amber.
+    @ViewBuilder private var details: some View {
+        let info = root.info
+        if let unavailable = info.unavailable {
+            Text("Isn't available").foregroundStyle(Palette.amber).help(unavailable)
+        } else {
+            let found = [root.isVault ? "Obsidian vault" : nil,
+                         root.projects > 0 || !root.isVault ? count(root.projects, "project") : nil,
+                         info.skippedSymlinks > 0 ? "\(count(info.skippedSymlinks, "symlinked folder")) not followed" : nil]
+            let warnings = [info.evictedFiles > 0 ? "\(count(info.evictedFiles, "file")) not downloaded" : nil,
+                            info.configProblems.isEmpty ? nil : "\(count(info.configProblems.count, "problem")) in .spacecommand.toml"]
+            HStack(spacing: 0) {
+                Text(found.compactMap(\.self).joined(separator: " · ")).foregroundStyle(.secondary)
+                let shown = warnings.compactMap(\.self)
+                if !shown.isEmpty {
+                    Text(" · " + shown.joined(separator: " · "))
+                        .foregroundStyle(Palette.amber)
+                        .help(info.configProblems.joined(separator: "\n"))
+                }
+            }
+        }
+    }
+}
+
+// MARK: Advanced
+
+/// What you set once.
+private struct AdvancedSettings: View {
+    let library: Library
+    @Bindable private var prefs = Preferences.shared
+    @State private var selection: String?
+    @State private var newIgnore: String?
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(prefs.globalIgnores, id: \.self) { pattern in
+                    HStack {
+                        Text(pattern).font(.body.monospaced())
+                        if pattern == ".*" { Text("Dot folders").foregroundStyle(.secondary) }
+                        Spacer()
+                    }
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 6)
+                    .background(pattern == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    .padding(.horizontal, -6)
+                    .contentShape(Rectangle())
+                    .onTapGesture { selection = pattern }
+                }
+                if newIgnore != nil {
+                    TextField("Folder name or pattern", text: Binding(get: { newIgnore ?? "" }, set: { newIgnore = $0 }))
+                        .font(.body.monospaced())
+                        .labelsHidden()
+                        .focused($editing)
+                        .onSubmit(commitIgnore)
+                        .onExitCommand { newIgnore = nil }
+                }
+            } header: {
+                Text("Ignored in every folder")
+            } footer: {
+                PlusMinus(add: { newIgnore = ""; editing = true },
+                          remove: removeIgnore, canRemove: selection != nil)
+            }
+            Section {
+                Toggle("Honour .gitignore", isOn: $prefs.honourGitignore)
+            }
+            Section {
+                LabeledContent {
+                    if library.rebuilding {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Button("Rebuild") { library.rebuild() }
+                    }
+                } label: {
+                    Text("Rebuild index")
+                    Text("Rescans every folder. Settings and history are kept.")
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(height: 420)
+    }
+
+    private func commitIgnore() {
+        let pattern = (newIgnore ?? "").trimmingCharacters(in: .whitespaces)
+        newIgnore = nil
+        guard !pattern.isEmpty, !prefs.globalIgnores.contains(pattern) else { return }
+        prefs.globalIgnores.append(pattern)
+    }
+
+    private func removeIgnore() {
+        guard let selection else { return }
+        prefs.globalIgnores.removeAll { $0 == selection }
+        self.selection = nil
+    }
+}
+
+// MARK: Shared
+
+/// The + and − under a list, at AppKit's own small size.
+private struct PlusMinus: View {
+    let add: () -> Void
+    let remove: () -> Void
+    let canRemove: Bool
+
+    var body: some View {
+        HStack(spacing: 2) {
+            Button(action: add) { Image(systemName: "plus").frame(width: 16, height: 16) }
+                .help("Add")
+            Button(action: remove) { Image(systemName: "minus").frame(width: 16, height: 16) }
+                .help("Remove")
+                .disabled(!canRemove)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+    }
+}
+
+/// `~/projects` rather than `/Users/…/projects`.
+private func abbreviated(_ url: URL) -> String {
+    (url.path as NSString).abbreviatingWithTildeInPath
+}
+
+private func count(_ n: Int, _ noun: String) -> String {
+    "\(n) \(noun)\(n == 1 ? "" : "s")"
+}

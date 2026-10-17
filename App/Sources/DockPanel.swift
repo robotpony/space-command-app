@@ -37,7 +37,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.delegate = self
         panel.keyHandler = { [state] in state.handleKey($0) }
         panel.cancelHandler = { [state] in state.endSearch() }
-        let host = NSHostingView(rootView: PanelView(state: state))
+        let host = NSHostingView(rootView: WithPreferences { PanelView(state: state) })
         // The panel's frame is the dock's to set. Left to itself, the hosting
         // view sizes the window to its content, which floats it mid-screen.
         host.sizingOptions = []

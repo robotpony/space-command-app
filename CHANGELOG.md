@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.7.0 — 2026-10-16
+
+### Added
+
+- Settings is a native window with toolbar tabs: General, Folders and Advanced.
+- Folders lists the watched folders, with what each one holds: projects, an Obsidian vault, skipped symlinked folders, files not downloaded, and problems in its `.spacecommand.toml`, which opens on a click. + or a drop adds folders, and − stops watching one, leaving its files untouched.
+- The app opens its index at launch, scans and watches the granted folders, and saves where each one's history was left when it quits.
+- General: Launch at login, Appearance, the date format and when dates read as relative, the Health thresholds, and (in the direct build) Updates.
+- Advanced: the folders ignored everywhere, Honour `.gitignore`, and Rebuild Index.
+
 ## 0.6.11 — 2026-10-16
 
 ### Changed

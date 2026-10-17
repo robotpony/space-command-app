@@ -12,7 +12,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 - [x] Design done (squashed; details in git history and `design/README.md`): architecture, palette and colour roles, every view mocked in dark and light (panel, tray, Tasks, Ideas, Posts, Projects review, project detail, Clipboard, item actions, Settings, About, onboarding), the scope menu, the menu bar dot, the affordance floor, and this replan.
 - [x] Mocks use the real icon: `favicon.svg` for the ␣⌘ mark (title, panel, About, Welcome, teaser), and its glyph paths as the menu bar's template mark, instead of the CSS-drawn badge
-- [ ] Font tuning pass, before Phase 6 sets the type tokens. Sizes stay as they are; only the faces change. Build a mocks page that shows the same panel (Tasks, a focus card, a refused row, file names) in a few alternates side by side, in dark and light, the way scorekeep's prototypes compared looks before settling on one:
+- [x] Font tuning pass, before Phase 6 sets the type tokens. Sizes stay as they are; only the faces change. Build a mocks page that shows the same panel (Tasks, a focus card, a refused row, file names) in a few alternates side by side, in dark and light, the way scorekeep's prototypes compared looks before settling on one:
   - UI: SF Pro (today), SF Pro Rounded, and one or two bundled OFL faces (e.g. Inter, IBM Plex Sans)
   - File names and code: SF Mono (today) against one or two bundled OFL monos (e.g. JetBrains Mono, IBM Plex Mono)
   - Still no serif. A bundled face needs its OFL licence in Acknowledgements and must hold up at the panel's small sizes and in the tray.
@@ -88,7 +88,9 @@ Every write goes through one place, so it's built and attacked once.
 - [x] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover). The user is retesting it
 - [x] The header cog in the panel (after the tabs, past a divider) and the tray popover (a slim header: the badge, then the cog), opening the right-click menu (see the design log's cog decision)
 - [ ] Settings window with its toolbar tabs and the rows shared by all tabs: General, Folders, Open In, Advanced
-- [ ] About window
+  - [x] General, Folders (granted roots, +/−, drop) and Advanced (global ignores, Honour `.gitignore`, Rebuild Index), with the index started at launch and stopped at quit (0.7.0)
+  - [ ] Open In, with Opening files
+- [x] About window
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · Tasks tab
