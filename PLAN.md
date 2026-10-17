@@ -94,6 +94,8 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 12 · Projects tab
 
+- [ ] Tagged for another project: editable in the tagged project, read-only where the line lives (done state shown), and a click there switches to the tagged project with the item in view (`ARCHITECTURE.md` › Projects)
+- [ ] Granted folders that are themselves a repo or vault count as projects, with scope entries
 - [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
 - [x] Design: mock the Projects tab as project review
 - [ ] Momentum board: busiest first, eight weeks of activity, current phase, news shown by the name
