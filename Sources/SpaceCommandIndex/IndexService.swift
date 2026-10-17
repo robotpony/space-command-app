@@ -476,6 +476,10 @@ public actor IndexService {
             roots: roots, projects: projects,
             vaults: folders.filter { $0.markers.contains(".obsidian") }.map { RootPath(root: $0.rootID, path: $0.path) },
             items: items, plans: plans, tagLinks: tagLinks, suggestions: suggestions, health: health)
+        let itemFiles = Set(items.map(\.file))
+        for file in files where itemFiles.contains(file.rootPath) {
+            snapshot.changed[file.rootPath] = Date(timeIntervalSince1970: file.mtime)
+        }
         snapshot.dismissedTagChoices = Set(dismissed.filter { $0.kind == TagLink.dismissalKind }.map(\.path))
         return snapshot
     }

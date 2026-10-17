@@ -34,9 +34,9 @@ final class TasksController {
         library.snapshot.map { TaskList.build($0, scope: scope, keep: finished) }
     }
 
-    /// The title's scope by name: All tasks or a project. nil for Today,
-    /// which comes in step 2.
+    /// The title's scope by name: Today, All tasks, or a project.
     func scope(named name: String) -> TaskList.Scope? {
+        if name == "Today" { return .today }
         if name == "All tasks" { return .all }
         return library.snapshot.flatMap { snapshot in
             TaskList.projects(in: snapshot).first { $0.project.name == name }
@@ -163,27 +163,22 @@ struct TasksView: View {
         let library = tasks.library
         if library.roots.isEmpty, library.adding.isEmpty {
             EmptyNote(text: "Add a folder to see its tasks.", action: ("Open Settings…", state.showSettings))
-        } else if let scope = scope {
+        } else {
+            #if DEBUG
+            if scope == .today, SampleContent.enabled {
+                ScrollView { SampleContent() }.scrollIndicators(.never)
+            } else {
+                content(scope)
+            }
+            #else
             content(scope)
-        } else {
-            today
+            #endif
         }
     }
 
-    private var scope: TaskList.Scope? {
-        tasks.scope(named: state.scope(of: .tasks))
-    }
-
-    @ViewBuilder private var today: some View {
-        #if DEBUG
-        if SampleContent.enabled {
-            ScrollView { SampleContent() }.scrollIndicators(.never)
-        } else {
-            EmptyNote(text: "Today comes next. Pick All tasks or a project from the title.")
-        }
-        #else
-        EmptyNote(text: "Today comes next. Pick All tasks or a project from the title.")
-        #endif
+    /// A project that's gone falls back to Today.
+    private var scope: TaskList.Scope {
+        tasks.scope(named: state.scope(of: .tasks)) ?? .today
     }
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
@@ -197,7 +192,7 @@ struct TasksView: View {
                         InterruptedCard(write: write, tasks: tasks)
                     }
                     if list.groups.isEmpty {
-                        EmptyNote(text: "Nothing to do here.")
+                        EmptyNote(text: scope == .today ? "Nothing for today." : "Nothing to do here.")
                     }
                     ForEach(list.groups) { group in
                         GroupCard {

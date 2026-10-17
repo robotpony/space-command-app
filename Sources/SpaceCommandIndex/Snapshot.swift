@@ -70,6 +70,8 @@ public struct IndexSnapshot: Sendable {
     /// "Treat as project?" suggestions not yet dismissed.
     public var suggestions: [ProjectSuggestion]
     public var health: [RootPath: ProjectHealth]
+    /// When each file holding items last changed, for Today.
+    public var changed: [RootPath: Date] = [:]
 
     /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
     public var tagChoices: [String] {

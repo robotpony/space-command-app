@@ -44,7 +44,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.projectNames : [] }
         state.leaveView = { [tasks] in tasks.leave() }
         state.undo = { [state, tasks] in
-            tasks.undo(visible: tasks.visibleRows(in: tasks.scope(named: state.scope(of: .tasks))))
+            tasks.undo(visible: tasks.visibleRows(in: tasks.scope(named: state.scope(of: .tasks)) ?? .today))
         }
         let host = NSHostingView(rootView: WithPreferences { [state, tasks] in PanelView(state: state, tasks: tasks) })
         // The panel's frame is the dock's to set. Left to itself, the hosting

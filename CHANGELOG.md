@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.10.0 — 2026-10-16
+
+### Added
+
+- Today shows real items: your focus, every `#p0` and `#p1`, and items in files changed today or yesterday, grouped by project like All tasks. Snoozed items stay out. With nothing to show, it says "Nothing for today." `--sample` still fills it with sample items in Debug builds.
+
 ## 0.9.1 — 2026-10-16
 
 ### Fixed

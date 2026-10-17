@@ -70,4 +70,28 @@ import SpaceCommandCore
         #expect(section.rows.map(\.item.displayText) == ["Swap the font"])
         #expect(!section.isDone)
     }
+
+    @Test func todayHoldsFocusTopPrioritiesAndRecentFiles() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/TODO.md", "- [ ] Urgent #p0\n- [ ] Soon #p1\n- [ ] Someday #p3\n- [ ] The one #focus\n")
+        try tree.write("app/notes.md", "- Fresh #todo\n- Fresh but snoozed #todo #snooze\n")
+        try tree.write("app/old.md", "- Stale #todo\n")
+        try tree.write("app/edge.md", "- Day before yesterday #todo\n")
+        let now = Date()
+        try tree.touch("app/TODO.md", daysAgo: 10, from: now)
+        try tree.touch("app/old.md", daysAgo: 10, from: now)
+        let calendar = Calendar.current
+        let dayBefore = calendar.date(byAdding: .second, value: -1,
+                                      to: calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now))!)!
+        try FileManager.default.setAttributes([.modificationDate: dayBefore], ofItemAtPath: tree.absolute("app/edge.md"))
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+
+        let list = TaskList.build(snapshot, scope: .today, now: now)
+        #expect(list.focus?.item.displayText == "The one #focus")
+        #expect(rows(list) == ["app|TODO.md|Urgent #p0", "app|TODO.md|Soon #p1", "app|notes.md|Fresh #todo"])
+        #expect(rows(TaskList.build(snapshot, scope: .all, now: now)).count == 6)
+    }
 }

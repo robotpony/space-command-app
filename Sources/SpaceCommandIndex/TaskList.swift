@@ -6,6 +6,9 @@ import SpaceCommandCore
 /// (design/README.md, Panel). Pure, so it's tested without the app.
 public struct TaskList: Equatable, Sendable {
     public enum Scope: Hashable, Sendable {
+        /// Focus, `#p0` and `#p1`, and items in files changed today or
+        /// yesterday, across every project (design/README.md, Today).
+        case today
         case all
         case project(RootPath)
     }
@@ -60,17 +63,22 @@ public struct TaskList: Equatable, Sendable {
 
     /// `keep` holds items finished while the view has been open: they stay,
     /// struck through, until you leave it.
-    public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = []) -> TaskList {
+    public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [],
+                             now: Date = Date(), calendar: Calendar = .current) -> TaskList {
+        let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard item.kind == .todo || item.kind == .bug, !item.isSnoozed else { return false }
-            return !item.isDone || keep.contains(Key(indexed))
+            guard !item.isDone || keep.contains(Key(indexed)) else { return false }
+            guard scope == .today else { return true }
+            return item.isFocus || item.priority.map { $0 <= .p1 } == true
+                || snapshot.changed[indexed.file].map { $0 >= since } == true
         }
 
         var placed: [(title: String, project: RootPath?, items: [IndexedItem])] = []
         var claimed: Set<Key> = []
         let projects: [ProjectInfo] = switch scope {
-        case .all: Self.projects(in: snapshot)
+        case .today, .all: Self.projects(in: snapshot)
         case .project(let ref): snapshot.project(ref).map { [$0] } ?? []
         }
         for project in projects {
@@ -79,7 +87,7 @@ public struct TaskList: Equatable, Sendable {
             claimed.formUnion(items.map(Key.init))
             placed.append((project.project.name, project.ref, items))
         }
-        if scope == .all {
+        if scope == .all || scope == .today {
             // Items outside every project, by the root they're in.
             let rest = snapshot.items.filter { !claimed.contains(Key($0)) && ($0.item.kind == .todo || $0.item.kind == .bug) }
             for root in snapshot.roots {

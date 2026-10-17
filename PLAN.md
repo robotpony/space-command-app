@@ -49,7 +49,7 @@ Something usable on real folders as early as possible, to test assumptions end t
 
 **Step 2: Today.**
 
-- [ ] Today scope, first cut: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
+- [x] Today scope, first cut (0.10.0): `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
 - [ ] Use it for a few days; check the definition of Today against real use
 
 - [x] Docs: update phase numbers in `ARCHITECTURE.md`, `design/README.md` and `design/playtest.md` for the renumbering (2026-10-16); leave `CHANGELOG.md` as history
