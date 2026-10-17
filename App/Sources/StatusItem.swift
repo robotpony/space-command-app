@@ -1,7 +1,7 @@
 import AppKit
 
-/// The app's menu: Show Panel, About, Settings and Quit. Clicking the mark
-/// opens it, and so does the ⋮ in the panel.
+/// The app's menu: Show Panel, About, Settings and Quit. Right-clicking the
+/// mark opens it, and so does the ⋮ in the panel.
 @MainActor
 struct AppMenu {
     let showPanel: () -> Void
@@ -73,23 +73,48 @@ extension AppMenu {
     }
 }
 
-/// The menu bar item. Either click opens the app's menu; the tray popover
-/// is out of scope until it comes back (PLAN.md, Future). An
-/// `NSStatusItem` rather than `MenuBarExtra`, for the dot drawn beside the
-/// mark (ARCHITECTURE.md, UI surface).
+/// The menu bar item. Left-click goes to the panel; right-click opens the
+/// app's menu. The tray popover is out of scope until it comes back
+/// (PLAN.md, Future). An `NSStatusItem` rather than `MenuBarExtra`, which
+/// can't tell the two clicks apart (ARCHITECTURE.md, UI surface).
 @MainActor
-final class StatusItemController {
+final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let menu: AppMenu
+    private let panelClick: () -> Void
 
     /// The Terracotta dot beside the mark, when any `#p0` exists.
     var showsDot = false {
         didSet { item.button?.image = MenuBarMark.image(dot: showsDot) }
     }
 
-    init(menu: AppMenu) {
-        item.button?.image = MenuBarMark.image(dot: false)
-        item.button?.setAccessibilityLabel("Space Command")
-        item.menu = menu.make()
+    /// `panelClick` shows the panel, brings it forward when it's covered,
+    /// or puts it away when it's in front.
+    init(menu: AppMenu, panelClick: @escaping () -> Void) {
+        self.menu = menu
+        self.panelClick = panelClick
+        super.init()
+
+        if let button = item.button {
+            button.image = MenuBarMark.image(dot: false)
+            button.setAccessibilityLabel("Space Command")
+            button.target = self
+            button.action = #selector(clicked)
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
+    }
+
+    @objc private func clicked() {
+        guard let button = item.button else { return }
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
+            // Attached only for this click, so left-clicks keep the action.
+            item.menu = menu.make()
+            button.performClick(nil)
+            item.menu = nil
+        } else {
+            panelClick()
+        }
     }
 }
 

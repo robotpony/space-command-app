@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.11.1 — 2026-10-16
+
+### Fixed
+
+- A left-click on the menu bar mark goes to the panel again: it shows the panel, brings it forward when it's covered, or puts it away when it's in front. A right-click opens the app's menu. 0.11.0 had both clicks open the menu, which misread the decision.
+
 ## 0.11.0 — 2026-10-16
 
 ### Removed

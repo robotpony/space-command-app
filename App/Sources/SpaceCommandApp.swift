@@ -44,7 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.appMenu = { menu.make(showPanelItem: false) }
         panel.showAbout = menu.showAbout
         panel.showSettings = { [unowned self] in settings.show(.folders) }
-        statusItem = StatusItemController(menu: menu)
+        statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
+            if !panel.isShown { panel.show() } else if panel.isInFront { panel.hide() } else { panel.bringForward() }
+        })
         updates.start()
         #if DEBUG
         if let flag = CommandLine.arguments.firstIndex(of: "--grant"), flag + 1 < CommandLine.arguments.count {
