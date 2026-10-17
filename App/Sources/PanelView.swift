@@ -216,7 +216,8 @@ private struct ScopeTitle: View {
     }
 }
 
-/// The four file views, a gap, then Clipboard, then the ⋮.
+/// The four file views, Clipboard, then the ⋮, evenly spaced: the header's
+/// width goes to the title.
 private struct TabBar: View {
     let state: PanelState
 
@@ -225,21 +226,12 @@ private struct TabBar: View {
             ForEach([PanelState.Tab.tasks, .ideas, .posts, .projects], id: \.self) { tab in
                 TabButton(tab: tab, state: state)
             }
-            TabGap()
             TabButton(tab: .clipboard, state: state)
             // Its dots are thin in a narrower box, so it sits 4pt closer
             // than a tab would, to look evenly spaced.
             MoreButton(menu: state.appMenu)
                 .padding(.leading, -4)
         }
-    }
-}
-
-/// Sets Clipboard apart from the file views by space alone, with
-/// no drawn line.
-private struct TabGap: View {
-    var body: some View {
-        Color.clear.frame(width: 6, height: 1)
     }
 }
 

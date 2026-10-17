@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.9 — 2026-10-16
+
+### Changed
+
+- The panel's header no longer leaves extra space before Clipboard: the tabs and the ⋮ are evenly spaced, leaving more room for the title.
+
 ## 0.6.8 — 2026-10-16
 
 ### Changed
