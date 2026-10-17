@@ -190,7 +190,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] Decided (2026-10-17): light and dark shots, following the page's theme; the shots cycle on their own and the tabs in them are clickable too
   - [ ] Coder: a Debug-only clipboard fixture flag (e.g. `--clipboard-fixture <file>`), ages relative to launch. Waits for the Clipboard tab (Phase 13); until then the Clipboard view stays HTML.
   - [x] `--snapshot` draws at the backing scale (2x on Retina, 760 px wide) with the panel's 18 pt corners and hairline, transparent outside; no shadow, and the panel is solid Base, not glass
-  - [ ] Coder: a Debug `--panel-size` flag, so every shot has the same height (it's the screen's height now)
+  - [x] Debug `--panel-size 380x720` fixes the panel's frame, for a 760×1440 PNG on Retina (0.34.0)
   - [x] Built as mocked: Today, All projects (its phase line reads "4. Translation · 0 of 3", not the mock's "4 of 9"), a project's health and plan card, Posts with Drafts and Recent. Clipboard isn't built.
   - [x] Fresh `--reset-all` store: the focus card follows the files, the focus offer never shows, the width is the 380 pt default. The daily prompt shows in a scope with tasks and no focus, so the demo world carries a `#focus` (Today's shot shows one anyway).
   - [x] `tools/demo-world.sh` and its templates in `marketing/demo-world/`, dates relative to the run
