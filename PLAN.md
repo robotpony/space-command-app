@@ -194,7 +194,9 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] Built as mocked: Today, All projects (its phase line reads "4. Translation · 0 of 3", not the mock's "4 of 9"), a project's health and plan card, Posts with Drafts and Recent. Clipboard isn't built.
   - [x] Fresh `--reset-all` store: the focus card follows the files, the focus offer never shows, the width is the 380 pt default. The daily prompt shows in a scope with tasks and no focus, so the demo world carries a `#focus` (Today's shot shows one anyway).
   - [x] `tools/demo-world.sh` and its templates in `marketing/demo-world/`, dates relative to the run
-  - [ ] `tools/screenshots.sh`, writing `docs/design/mocks/shots/`, and `tools/deploy.sh` staging it
+  - [x] `tools/screenshots.sh` (2026-10-17): builds the Debug app without touching a running copy, rebuilds the demo world, and draws Today, All projects, sourdough-book and Posts in light and dark at `--panel-size 380x720` from a throwaway store. Not run yet: it launches a test copy, which needs the user's OK.
+  - [ ] Coder: a Debug `--light` flag, the mirror of `--dark`, so a light shot comes out light while the system is in dark mode (the script already passes it)
+  - [ ] `tools/deploy.sh` stages `shots/` (content session, once the first shots exist)
   - [ ] The site's views become `<picture>` shots, mode by mode as each is built; then retire `--sample`
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
 
