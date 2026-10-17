@@ -171,22 +171,21 @@ struct PanelView: View {
     }
 }
 
-/// The mark, the title as the scope menu, and the tabs, with the › that
-/// hides the panel at the screen-edge end. A double-click on the empty
-/// space hides it too; a drag there still moves the panel.
+/// The mark, the title as the scope menu, and the tabs. A double-click on
+/// the empty space hides the panel; a drag there still moves it.
 private struct PanelHeader: View {
     let state: PanelState
 
     var body: some View {
         HStack(spacing: 8) {
-            if state.dockedLeft { HideButton(state: state) }
             MarkButton(action: { state.showAbout() })
+            // The title takes the room it needs before the empty space does.
             ScopeTitle(state: state)
+                .layoutPriority(1)
             Color.clear
                 .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
                 .overlay(HeaderSpace { state.hide() })
             TabBar(state: state)
-            if !state.dockedLeft { HideButton(state: state) }
         }
         .padding(.horizontal, 4)
         .background(Palette.base)
@@ -254,7 +253,7 @@ private struct TabBar: View {
                 TabButton(tab: tab, state: state)
             }
             TabButton(tab: .clipboard, state: state)
-            // Its dots are thin in a narrower box, so it sits 4pt closer
+            // Its dots are thinner than a tab's glyph, so it sits 4pt closer
             // than a tab would, to look evenly spaced.
             // Read when clicked: the app sets these after the panel is built,
             // and they aren't observed.
@@ -295,29 +294,10 @@ struct MoreButton: View {
         .foregroundStyle(Palette.dim)
         // The affordance floor: a 24pt-wide hit area, the tabs' height.
         .frame(width: 24, height: 28)
-        .overlay(ClickTarget(toolTip: "About, Settings…, Show Panel, Quit", opensMenu: true) { menu().popUp(below: $0, trailing: true) })
+        .overlay(ClickTarget(toolTip: "Hide Panel, About, Settings…, Quit", opensMenu: true) { menu().popUp(below: $0, trailing: true) })
         .accessibilityElement()
         .accessibilityLabel("Space Command menu")
         .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// Hides the panel: a chevron pointing at the edge it slides away to, Dim,
-/// in a 24pt hit area.
-private struct HideButton: View {
-    let state: PanelState
-
-    var body: some View {
-        Chevron()
-            .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
-            .frame(width: 12, height: 12)
-            .rotationEffect(.degrees(state.dockedLeft ? 90 : -90))
-            .frame(width: 24, height: 28)
-            .overlay(ClickTarget(toolTip: "Hide Panel (⌘W)") { _ in state.hide() })
-            .accessibilityElement()
-            .accessibilityLabel("Hide Panel")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { state.hide() }
     }
 }
 
@@ -420,7 +400,7 @@ private struct TabButton: View {
             Image(systemName: tab.symbol)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(selected ? Palette.text : Palette.dim)
-                .frame(width: 28, height: 28)
+                .frame(width: 24, height: 28)
                 .background(selected ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
                 .contentShape(.rect)
         }

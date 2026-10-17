@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                            showSettings: { [unowned self] in settings.show() })
         NSApp.mainMenu = menu.makeMain()
         appKeys = menu.appKeys()
-        panel.appMenu = { menu.make(showPanelItem: false) }
+        panel.appMenu = { [unowned self] in menu.make(hidePanel: { self.panel.hide() }) }
         panel.showAbout = menu.showAbout
         panel.showSettings = { [unowned self] in settings.show(.folders) }
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in

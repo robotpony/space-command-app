@@ -1,20 +1,25 @@
 import AppKit
 
-/// The app's menu: Show Panel, About, Settings and Quit. Right-clicking the
-/// mark opens it, and so does the ⋮ in the panel.
+/// The app's menu: About, Settings, Show Panel and Quit. Right-clicking the
+/// mark opens it, and so does the ⋮ in the panel, which leads with Hide
+/// Panel instead of Show Panel.
 @MainActor
 struct AppMenu {
     let showPanel: () -> Void
     let showAbout: () -> Void
     let showSettings: () -> Void
 
-    /// In alphabetical order, with Quit last. The panel's copy leaves out
-    /// Show Panel.
-    func make(showPanelItem: Bool = true) -> NSMenu {
+    /// In alphabetical order, with Quit last. The panel's copy, given
+    /// `hidePanel`, puts Hide Panel first and leaves out Show Panel.
+    func make(hidePanel: (() -> Void)? = nil) -> NSMenu {
         let menu = NSMenu()
+        if let hidePanel {
+            menu.addItem(ClosureMenuItem(title: "Hide Panel", keyEquivalent: "w", handler: hidePanel))
+            menu.addItem(.separator())
+        }
         menu.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
         menu.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
-        if showPanelItem {
+        if hidePanel == nil {
             // A standard way to the panel, alongside the hotkey (which ships unbound).
             menu.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
         }
@@ -25,10 +30,10 @@ struct AppMenu {
 }
 
 extension AppMenu {
-    /// The main menu, never shown, for the editing keys in text fields and
-    /// ⌘W. It holds nothing the app's menu does: a pop-up menu sharing key
-    /// equivalents with the main menu closed as soon as it opened. ⌘Q and
-    /// ⌘, are answered by `appKeys()` instead.
+    /// The main menu, never shown, for the editing keys in text fields. It
+    /// holds nothing the app's menu does: a pop-up menu sharing key
+    /// equivalents with the main menu closed as soon as it opened. ⌘Q, ⌘,
+    /// and ⌘W are answered by `appKeys()` instead.
     func makeMain() -> NSMenu {
         let main = NSMenu()
         let app = NSMenu(title: "Space Command")
@@ -43,10 +48,7 @@ extension AppMenu {
         edit.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
         edit.addItem(NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
 
-        let window = NSMenu(title: "Window")
-        window.addItem(NSMenuItem(title: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
-
-        for submenu in [app, edit, window] {
+        for submenu in [app, edit] {
             let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
             item.submenu = submenu
             main.addItem(item)
@@ -55,7 +57,8 @@ extension AppMenu {
     }
 
     /// ⌘Q and ⌘, wherever the app has the keyboard: the panel, Settings,
-    /// About. Returns the monitor, to keep.
+    /// About. ⌘W closes a window with a close button, such as Settings; the
+    /// panel and About answer it themselves. Returns the monitor, to keep.
     func appKeys() -> Any? {
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return event }
@@ -66,6 +69,14 @@ extension AppMenu {
             case ",":
                 MainActor.assumeIsolated { showSettings() }
                 return nil
+            case "w":
+                let closed = MainActor.assumeIsolated {
+                    guard let window = NSApp.keyWindow,
+                          window.standardWindowButton(.closeButton)?.isHidden == false else { return false }
+                    window.performClose(nil)
+                    return true
+                }
+                return closed ? nil : event
             default:
                 return event
             }

@@ -35,7 +35,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.level = .normal
         panel.isFloatingPanel = false
         panel.hidesOnDeactivate = false
-        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        // It follows you across desktops, but not into a full-screen app's
+        // Space: without `.fullScreenAuxiliary` it stays off those, so it
+        // doesn't sit over the app.
+        panel.collectionBehavior = [.canJoinAllSpaces]
         panel.isMovableByWindowBackground = true
         panel.backgroundColor = .clear
         panel.isOpaque = false

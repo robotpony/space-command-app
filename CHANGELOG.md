@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.13.2 — 2026-10-17
+
+### Changed
+
+- The header's › is gone, so the scope name has room: "Today" and "All tasks" no longer get cut off. Hide Panel (⌘W) now leads the ⋮ menu, and a double-click on the header's empty space, ⌘M and ⌘W still hide the panel. The tabs are a little narrower.
+
+### Fixed
+
+- The panel no longer stays in front of a full-screen app. It still follows you across desktops, but it stays off a full-screen app's Space.
+
 ## 0.13.1 — 2026-10-17
 
 ### Fixed
