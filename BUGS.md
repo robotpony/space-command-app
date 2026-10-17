@@ -6,19 +6,6 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-## Fixed`, trimmed to the date, the version, and one line on what changed. The full write-up belongs in `CHANGELOG.md`.
-
-Keep the `## Open` and `## Fixed` headings as they are. They double as completion markers for Space Command's own task-file parser.
-
-## Open
-
-### The panel stays pinned in front again #focus
-
-- **Found:** 2026-10-17, by the user. The panel seems forced to stay in front. It should come to the front when shown, then let other windows cover it, as fixed in 0.9.1.
-- **Why it matters:** a pinned panel blocks the windows below it.
-- **Fix idea:** find what put it back (0.12–0.13 changed the panel's key handling and header), restore the normal window level, and test that another app's window can cover it. A setting to keep it in front is a separate plan item.
-- **Files:** the panel window setup and `PanelState`.
-
 ## Fixed
 
 - 2026-10-17 (0.13.2): The panel stayed in front of full-screen apps. It now follows you across desktops but stays off a full-screen app's Space.
