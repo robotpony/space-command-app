@@ -36,6 +36,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] App shell done (squashed; 0.6.0–0.9.1 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About, with a blurb that follows the site's hero (0.11.2).
 - [ ] Per-project editor overrides, with Project ⓘ (Phase 12)
 - [ ] Panel hotkey, unbound, with the recorder
+- [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
