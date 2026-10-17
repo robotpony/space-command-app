@@ -33,30 +33,14 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 `SpaceCommandApp`: the frame every tab plugs into.
 
-- [x] App shell done (squashed; 0.6.0–0.9.1 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About, with a blurb that follows the site's hero (0.11.2).
+- [x] App shell done (squashed; 0.6.0–0.18.2 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level, off full-screen Spaces), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About, with a blurb that follows the site's hero. Since then: hiding the panel (double-click, ⌘M, ⌘W, Hide Panel atop the ⋮), the header tune-up (380 pt, 24×28 tabs, the ⋮ 18 pt in), three tabs (Tasks with Ideas and Projects inside it, Posts, Clipboard; 0.18.0), the panel remembering its tab, scopes and open focus cards, Reset Panel State with Debug `--reset-state` and `--reset-all`, the focus offer and its follow-ups, the focus card on every tab, and stale projects reading "Quiet since".
 - [ ] Per-project editor overrides, with Project ⓘ (Phase 12) #focus
+- [ ] One running copy at a time, so two copies never index or write the same folders at once (2026-10-17). A second launch brings the running copy's panel forward and quits. It covers both builds, since the direct (`ca.space-command.SpaceCommand`) and Store (`….store`) builds have different bundle IDs but share your folders. Debug runs with `--store` are exempt, so test runs can sit beside the dogfooding copy
+- [ ] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
 - [ ] Panel hotkey, unbound, with the recorder
-- [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Remember the panel's width across launches
 - [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
-- [x] Easier to hide the panel, all of these (decided 2026-10-17): a small › at the header's screen-edge end, a double-click on the header's empty space, ⌘M (Minimize, in Mac terms) and ⌘W (Close). All hide, never quit; ⌘W still closes Settings and About when they're in front. If these don't work out, the fallback is window stoplights, which the user would rather avoid
-- [x] Header room for the scope name (decided 2026-10-17, `docs/design/mocks/header-alternates.html` B): take out the ›, put Hide Panel (⌘W) at the top of the ⋮ menu, and narrow the tabs to 24×28 (glyphs unchanged, 2 pt apart). Double-click, ⌘W and ⌘M still hide
-- [x] Header tune-up (2026-10-17): panel about 380 pt wide, more room for the scope title, the ⋮'s dots lined up with the cards' right edge
-- [x] An open focus card stays open across launches (2026-10-17)
-- [x] Finishing a focus offers the next one (2026-10-17, design log): another `#focus` in the group, the next-ranked focus elsewhere (Today, All tasks), then the next open item after it; Not Now or Make It the Focus
-- [ ] Scopes persist across launches, per tab, falling back to the tab's first option when the saved one is gone (2026-10-17)
-- [ ] Debug `--reset-state`: clear the app-side UI state before launch, leaving folders, editor settings and the index (2026-10-17)
-- [ ] The open tab persists across launches (2026-10-17)
-- [ ] Settings › Advanced: Reset Panel State…, with a confirmation naming what goes and what stays (2026-10-17)
-- [ ] Debug `--reset-all`: also removes granted folders and editor settings; explicit and separate, never part of the panel reset (2026-10-17)
-- [ ] Focus offer, from 0.14 in use (2026-10-17): completing a `#focus` row in a list offers too; the offer stays until answered, not dropped on leaving the view; the candidate stays in its list
-- [ ] Every tab leads with the focus card, Posts and Clipboard included (Today's top focus on a tab with no scope of its own) (2026-10-17)
-- [ ] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
-- [ ] Focus offer follow-ups (2026-10-17): show the offer in All tasks when another group's focus is checked off there; the daily prompt on every tab, with Select a #todo jumping to Tasks › Today
-- [x] Three tabs: Tasks (with Ideas as a filter and Projects as scopes), Posts, Clipboard (decided 2026-10-17; spec in `docs/design/panel.md`, Three tabs; 0.18.0)
-- [x] Stale projects read "Quiet since Aug 3rd" (Amber), not "Active 2 months ago", on the board and in a project's health card (2026-10-17; 0.18.1)
-- [ ] All projects board, the rest of its mock: the eight weekly bars, the news by the name, and "Since Oct 8th" (2026-10-17)
-- [ ] One running copy at a time, so two copies never index or write the same folders at once (2026-10-17). A second launch brings the running copy's panel forward and quits. It covers both builds, since the direct (`ca.space-command.SpaceCommand`) and Store (`….store`) builds have different bundle IDs but share your folders. Debug runs with `--store` are exempt, so test runs can sit beside the dogfooding copy
+- [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
@@ -67,7 +51,7 @@ Something usable on real folders as early as possible, to test assumptions end t
 - [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md`
 - [ ] Check the definition of Today against real use
 
-Not in this phase: Ideas (their own tab, Phase 9), the Projects tab (built mostly in one pass in Phase 12; here projects show only as groups in Tasks, decided 2026-10-16), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
+Not in this phase: Ideas (Phase 9), projects beyond groups in Tasks (Phase 12), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
 
 ## Phase 8 · Tasks tab
 
@@ -82,20 +66,19 @@ Fills in the Tasks tab around Phase 7's slice.
 - [ ] Roll-off: record when each item is first seen done (app-side), fade finished items and fully done sections from Today and the tray after a delay; they stay in project detail and search
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
 
-## Phase 9 · Ideas tab
+## Phase 9 · Ideas
 
-- [x] Design: mock the Ideas view and log its decisions
-- [ ] Groups by project, unlinked tag, and vault; ordered by priority, section, then date
+Ideas live in Tasks behind its Ideas filter since 0.18.0, with Sage rings in their groups.
+
+- [x] Designed, and shown in Tasks' groups (0.18.0)
+- [ ] Ideas tagged with a tag no project claims get their own group; within a group, ordered by priority, section, then date
 - [ ] Make a Task (`#idea` to `#todo` in place), Let Go, priority, and Snooze through the Writer
 
 ## Phase 10 · Focus
 
 Focus isn't a tab: it's the card that leads every view. This phase makes it real everywhere. The tray is out of scope for now (2026-10-16): testing happens in the panel, and the tray comes back later (see Future).
 
-- [ ] Focus card at the top of every scope that has one, the item left out of the lists below, project and source on click (the card, moving focus and the interrupted-write card start in Phase 7)
-- [x] Focus per group: projects and vaults hold one or more `#focus` items (a tagged `###` heading counts for every item under it); the card shows one, by priority, then newest file, then list order; rows keep the `#focus` chip; moving focus replaces only within the group (see `design/README.md`)
-- [x] Today and All tasks show only the top-ranking focus (yesterday's focus, priority, group activity), with no other focus rows in Today
-- [x] No-focus prompt: "What is your focus today?" with Later and Select a #todo, at most once a day per group and in Today and All tasks; gone for the day once answered or once the day's focus is done; Select a #todo makes the next clicked task the focus (Esc cancels); prompt state kept app-side across launches
+- [x] Focus done (squashed; 0.12.0–0.17.0): the card on every tab and scope, source on click, focus per group with its ranking, Today and All tasks leading with the top focus, the daily no-focus prompt, and the offer of the next focus on completion (see `docs/design/focus.md`)
 - [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
 ## Phase 11 · Posts tab
@@ -110,13 +93,16 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `docs/design/posts.md`)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
 
-## Phase 12 · Projects tab
+## Phase 12 · Projects
+
+Projects live in Tasks since 0.18.0: All projects is the board, and each project is a scope.
+
 
 - [ ] Tagged for another project: editable in the tagged project, read-only where the line lives (done state shown), and a click there switches to the tagged project with the item in view (`docs/architecture.md` › Projects)
 - [ ] Granted folders that are themselves a repo or vault count as projects, with scope entries
 - [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
-- [x] Design: mock the Projects tab as project review
-- [ ] Momentum board: busiest first, eight weeks of activity, current phase, news shown by the name
+- [x] Designed as project review; the first board (busiest first, health dot, current phase or "Quiet since") and project scopes with health and plan progress (0.18.0–0.18.1)
+- [ ] All projects board, the rest of its mock: the eight weekly bars, the news by the name, and "Since Oct 8th" (2026-10-17)
 - [ ] Since you last looked: done, new, health flags; Review Complete kept app-side
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 - [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
@@ -139,30 +125,25 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 14 · Teaser site
 
-- [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, `favicon.ico` shipped with the host's `.dh-diag` and `favicon.gif` left alone, and Follow along pointing at the Space Command series on warpedvisions.org (`/blog/space-command/`, not live yet) with its feed beside it
+- [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, `favicon.ico` shipped with the host's `.dh-diag` and `favicon.gif` left alone, Follow along pointing at the Space Command series on warpedvisions.org (`/blog/space-command/`, not live yet) with its feed beside it, and the palette's social image (source and PNGs in `marketing/`, exported by `tools/social-png.sh`)
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
-- [x] Social media snapshot of the palette (2026-10-17): approved ("overall it looks fab"), revised without colour names and with shorter swatches; source and PNGs in `marketing/`, exported by `tools/social-png.sh`
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
-- [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned. Until the screenshots, the mock panel follows the design: if the three-tab merge lands (`docs/design/playtest.md`), its tabs change with it (2026-10-17)
+- [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
+- [ ] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
 
 ## Phase 15 · Onboarding
 
 Waits until the tabs have been playtested.
 
-- [x] Design: mock the first run
+- [x] Designed: the first run is mocked
 - [ ] Welcome window: folders, what was found (Hugo sites, suggestions), hotkey and Open at login
 - [ ] Tour note, offered and written through the Writer, never recreated
 - [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
 
-- [x] Reorganise the project docs (done 2026-10-17). The design log has grown to ~9,400 words in one list, so split it by area, and move the docs into `docs/`:
-  - `docs/architecture.md` → `docs/architecture.md`; `design/` → `docs/design/`, mocks included.
-  - The design log becomes `docs/design/README.md` (principles, palette, type, terms, links), plus `panel.md` (shell, header, tabs, scope menu, search, hiding), `focus.md`, `tasks.md`, `ideas.md`, `posts.md`, `projects.md`, `clipboard.md`, `settings.md` (Settings, About, onboarding), `writes.md`, `motion.md` and `site.md` (teaser and privacy page). `playtest.md` and `warped-command-snapshot.md` move as they are.
-  - `README.md`, `CLAUDE.md`, `CHANGELOG.md`, `PLAN.md` and `BUGS.md` stay at the root: convention, and the app reads PLAN and BUGS as this repo's task files.
-  - In the same commit, update every path: `tools/preview-mocks.sh`, `tools/deploy.sh`, `CLAUDE.md`, the `/preview-mocks` skill, cross-links in the docs, and the commander's memory notes.
-  - Before starting, ask the coder and content sessions to push and pause; after, tell them to pull. Confirm the split with the user first (open questions 39–41).
+- [x] Docs reorganised into `docs/` (squashed; 2026-10-17): the design log split by area under `docs/design/`, `docs/architecture.md`, task files left at the root, every path updated
 - [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and following symlinked folders (offered per link, never on its own)
 - [ ] Privacy policy, matching the promise in About
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
