@@ -150,6 +150,12 @@ Waits until the tabs have been playtested.
 
 ## Phase 16 · Docs
 
+- [ ] Reorganise the project docs, at the next quiet point (proposed 2026-10-17; the commander does it). The design log has grown to ~9,400 words in one list, so split it by area, and move the docs into `docs/`:
+  - `ARCHITECTURE.md` → `docs/architecture.md`; `design/` → `docs/design/`, mocks included.
+  - The design log becomes `docs/design/README.md` (principles, palette, type, terms, links), plus `panel.md` (shell, header, tabs, scope menu, search, hiding), `focus.md`, `tasks.md`, `ideas.md`, `posts.md`, `projects.md`, `clipboard.md`, `settings.md` (Settings, About, onboarding), `writes.md`, `motion.md` and `site.md` (teaser and privacy page). `playtest.md` and `warped-command-snapshot.md` move as they are.
+  - `README.md`, `CLAUDE.md`, `CHANGELOG.md`, `PLAN.md` and `BUGS.md` stay at the root: convention, and the app reads PLAN and BUGS as this repo's task files.
+  - In the same commit, update every path: `tools/preview-mocks.sh`, `tools/deploy.sh`, `CLAUDE.md`, the `/preview-mocks` skill, cross-links in the docs, and the commander's memory notes.
+  - Before starting, ask the coder and content sessions to push and pause; after, tell them to pull. Confirm the split with the user first (open questions 39–41).
 - [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and following symlinked folders (offered per link, never on its own)
 - [ ] Privacy policy, matching the promise in About
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
