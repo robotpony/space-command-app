@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.8.2 — 2026-10-16
+
+### Fixed
+
+- A folder granted inside another granted folder was indexed twice. It stays its own folder, so a submodule or microsite can be managed on its own, and its files are indexed once, under it; the outer folder skips it. Granting or removing the inner folder hands its files over or back.
+
 ## 0.8.1 — 2026-10-16
 
 ### Changed

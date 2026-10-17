@@ -8,17 +8,41 @@ struct RootContext: Sendable {
     var url: URL
     var config: RootConfig
     var configHash: Data?
+    /// Other granted roots inside this one, root-relative. Each is indexed
+    /// once, as its own root, so this one skips them (design/README.md,
+    /// Adding folders).
+    var nested: [String] = []
 
     var path: String { url.path }
 
-    /// Reads the root's `.spacecommand.toml`, if it has one.
-    static func load(id: RootID, url: URL) -> RootContext {
+    /// What a saved event ID was recorded against: the config, and which
+    /// folders are left to nested roots. When it differs, the root is walked.
+    var walkKey: Data? {
+        guard !nested.isEmpty else { return configHash }
+        return FileText.sha256((configHash ?? Data()) + Data(nested.joined(separator: "\n").utf8))
+    }
+
+    /// Reads the root's `.spacecommand.toml`, if it has one. `others` are
+    /// the real paths of the other granted roots.
+    static func load(id: RootID, url: URL, others: [String] = []) -> RootContext {
         let real = url.realPath
+        var context = RootContext(id: id, url: real, config: RootConfig(), configHash: nil)
+        context.nested = others.compactMap { context.relative($0) }.filter { !$0.isEmpty }.sorted()
         let configURL = real.appending(path: ".spacecommand.toml")
-        guard let data = try? Data(contentsOf: configURL), let text = FileText.decode(data) else {
-            return RootContext(id: id, url: real, config: RootConfig(), configHash: nil)
-        }
-        return RootContext(id: id, url: real, config: RootConfig(toml: text), configHash: FileText.sha256(data))
+        guard let data = try? Data(contentsOf: configURL), let text = FileText.decode(data) else { return context }
+        context.config = RootConfig(toml: text)
+        context.configHash = FileText.sha256(data)
+        return context
+    }
+
+    /// True when `relative` is a nested root or inside one.
+    func isNested(_ relative: String) -> Bool {
+        nested.contains { relative == $0 || relative.hasPrefix($0 + "/") }
+    }
+
+    /// True when `absolute` is this root or somewhere inside it.
+    func contains(_ absolute: String) -> Bool {
+        relative(absolute) != nil
     }
 
     func absolute(_ relative: String) -> String {
@@ -89,7 +113,7 @@ struct RootScanner {
                 guard let stat = FileStat(path: root.absolute(child)) else { continue }
                 switch stat.kind {
                 case .directory:
-                    if !rules.ignores(child, isDirectory: true) { pending.append(child) }
+                    if !rules.ignores(child, isDirectory: true), !root.isNested(child) { pending.append(child) }
                 case .file:
                     guard !rules.ignores(child, isDirectory: false), indexable(child, root) else { continue }
                     seenFiles.insert(child)
@@ -123,7 +147,7 @@ struct RootScanner {
         }
 
         for absolute in paths.sorted() {
-            guard let relative = root.relative(absolute), !relative.isEmpty else { continue }
+            guard let relative = root.relative(absolute), !relative.isEmpty, !root.isNested(relative) else { continue }
             let parts = relative.split(separator: "/").map(String.init)
             if let git = parts.firstIndex(of: ".git") {
                 let project = parts[..<git].joined(separator: "/")

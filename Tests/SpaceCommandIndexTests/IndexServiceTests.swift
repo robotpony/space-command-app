@@ -42,6 +42,46 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    @Test func aNestedRootIndexesItsFilesOnceAndTheOuterRootSkipsThem() async throws {
+        let tree = try makeTree()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let outer = try await index.addRoot(tree.url)
+        func roots(of text: String) async throws -> [RootID] {
+            try await index.snapshot().items.filter { $0.item.displayText == text }.map(\.root)
+        }
+        #expect(try await roots(of: "Build") == [outer])
+
+        let inner = try await index.addRoot(tree.url.appending(path: "space-command"))
+        #expect(try await roots(of: "Build") == [inner])
+        #expect(try await roots(of: "Water plants #todo #garden") == [outer])
+        let projects = try await index.snapshot().projects.map(\.ref)
+        #expect(projects == [RootPath(root: inner, path: "")])
+
+        // Changes inside the nested root reach it alone.
+        try await Task.sleep(for: .milliseconds(200))
+        try tree.write("space-command/TODO.md", "- [ ] Ship #todo\n")
+        let arrived = try await eventually { try await roots(of: "Ship #todo") == [inner] }
+        #expect(arrived)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(try await roots(of: "Ship #todo") == [inner])
+
+        try await index.removeRoot(inner)
+        #expect(try await roots(of: "Build") == [outer])
+        #expect(try await roots(of: "Ship #todo") == [outer])
+        await index.stop()
+    }
+
+    @Test func anOuterRootGrantedLaterSkipsTheOneInside() async throws {
+        let tree = try makeTree()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let inner = try await index.addRoot(tree.url.appending(path: "vault"))
+        let outer = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.items.filter { $0.item.path == "today.md" }.allSatisfy { $0.root == inner })
+        #expect(!snapshot.items.contains { $0.root == outer && $0.item.path.hasPrefix("vault/") })
+        await index.stop()
+    }
+
     @Test func changesArriveThroughFSEvents() async throws {
         let tree = try makeTree()
         let index = IndexService(store: try Store(), latency: 0.05)

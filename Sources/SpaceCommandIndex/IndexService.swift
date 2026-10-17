@@ -54,14 +54,32 @@ public actor IndexService {
         try store.save(GrantRecord(rootID: id, bookmark: bookmark, path: url.path,
                                    position: try store.nextGrantPosition(), addedAt: Date()))
         try open(id, url: url)
+        try rewalkRoots(containing: url.realPath.path, except: id)
         return id
     }
 
     public func removeRoot(_ id: RootID) throws {
+        let grant = try store.grants().first { $0.rootID == id }
+        let path = live[id]?.context.path ?? grant.map { URL(filePath: $0.path).realPath.path }
         close(id, saving: false)
         unavailable[id] = nil
         try store.removeRoot(id)
         changed.yield(id)
+        if let path { try rewalkRoots(containing: path, except: id) }
+    }
+
+    /// A root inside another was granted or removed: the outer roots walk
+    /// again, to hand its files over or take them back.
+    private func rewalkRoots(containing path: String, except id: RootID) throws {
+        for (other, root) in live where other != id && root.context.contains(path) && root.context.path != path {
+            try fullWalk(other, reparse: false)
+            try saveState(other, eventID: RootWatcher.currentEventID)
+        }
+    }
+
+    /// The real paths of every granted root but `id`.
+    private func otherRoots(than id: RootID) -> [String] {
+        ((try? store.grants()) ?? []).filter { $0.rootID != id }.map { live[$0.rootID]?.context.path ?? URL(filePath: $0.path).realPath.path }
     }
 
     /// At launch: resolves every grant, catches up on what changed while
@@ -118,17 +136,17 @@ public actor IndexService {
 
     private func open(_ id: RootID, url: URL) throws {
         let access = HeldAccess(url)
-        let context = RootContext.load(id: id, url: url)
+        let context = RootContext.load(id: id, url: url, others: otherRoots(than: id))
         live[id] = Live(context: context, access: access)
 
         let state = try store.rootState(id)
         let device = RootWatcher.deviceUUID(forPath: context.path)
         let since: UInt64
-        if let saved = state?.eventID, saved > 0, state?.deviceUUID == device, state?.configHash == context.configHash {
+        if let saved = state?.eventID, saved > 0, state?.deviceUUID == device, state?.configHash == context.walkKey {
             since = UInt64(saved)
         } else {
-            // First grant, another volume, or a config that changed while
-            // closed: walk, and replay from before the walk began.
+            // First grant, another volume, or a config or nested roots that
+            // changed while closed: walk, and replay from before the walk began.
             since = RootWatcher.currentEventID
             try fullWalk(id, reparse: state != nil)
             try saveState(id, eventID: since)
@@ -190,7 +208,7 @@ public actor IndexService {
 
     private func fullWalk(_ id: RootID, reparse: Bool) throws {
         guard let root = live[id] else { return }
-        let context = RootContext.load(id: id, url: root.context.url)
+        let context = RootContext.load(id: id, url: root.context.url, others: otherRoots(than: id))
         live[id]?.context = context
         try scanner.walk(context, reparse: reparse)
         try refreshProjects(id, gitChanged: nil)
@@ -201,7 +219,7 @@ public actor IndexService {
         guard let context = live[id]?.context else { return }
         try store.save(RootStateRecord(rootID: id, eventID: Int64(bitPattern: eventID),
                                        deviceUUID: RootWatcher.deviceUUID(forPath: context.path),
-                                       configHash: context.configHash, configProblems: context.config.problems,
+                                       configHash: context.walkKey, configProblems: context.config.problems,
                                        scannedAt: Date()))
     }
 
