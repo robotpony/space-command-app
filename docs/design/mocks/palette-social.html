@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <title>Space Command palette</title>
 <style>
-/* A square social image of the palette, 1080×1080. Dark by default; ?light draws the warm-paper version.
-   Export: tools/social-png.sh writes palette-social-dark.png and palette-social-light.png beside this file. */
+/* A square social image of the palette, 1080×1080. Dark by default; ?theme=light draws the warm-paper version,
+   and ?blurb=a|b|c swaps the teaser line for that post's blurb.
+   Export: tools/social-png.sh writes every version as palette-social[-blurb]-<theme>.png beside this file. */
 /* Chrome doesn't map ui-rounded or the name to the system font, so name the file itself. Not bundled: it's a system font. */
 @font-face { font-family:"Space Command Rounded"; src:url("file:///System/Library/Fonts/SFNSRounded.ttf"); font-weight:100 900; }
 @font-face { font-family:"Space Command Mono"; src:url("file:///System/Library/Fonts/SFNSMono.ttf"); font-weight:100 900; }
@@ -41,13 +42,26 @@ body { width:1080px; height:1080px; overflow:hidden; background:var(--base); col
 .neutrals i:nth-child(3) { background:var(--overlay); } .neutrals i:nth-child(4) { background:var(--faint); }
 .neutrals i:nth-child(5) { background:var(--dim); } .neutrals i:nth-child(6) { background:var(--text); }
 .foot { margin-top:40px; display:flex; justify-content:space-between; font-size:22px; color:var(--dim); font-weight:500; }
+/* A blurb is longer than the line: smaller type, 8–12 words a line, and shorter swatches to make room. */
+.blurb { display:none; margin:40px 0 0; font-size:38px; line-height:1.24; font-weight:600; letter-spacing:-.01em; max-width:23em; text-wrap:pretty; }
+.blurb code { font:inherit; color:var(--leaf); }
+[data-blurb] .line { display:none; }
+[data-blurb="a"] .blurb.a, [data-blurb="b"] .blurb.b, [data-blurb="c"] .blurb.c { display:block; }
+[data-blurb] .sw i { height:300px; }
 </style>
-<script>if (location.search.includes('light')) document.documentElement.dataset.theme = 'light';</script>
+<script>
+  const q = new URLSearchParams(location.search);
+  if (q.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+  if (q.get('blurb')) document.documentElement.dataset.blurb = q.get('blurb');
+</script>
 </head>
 <body>
 <div class="card">
   <div class="name"><img src="favicon.svg" alt="␣⌘"><b>Space Command</b></div>
   <p class="line">Your projects already live in plain text.</p>
+  <p class="blurb a">Mark one thing <code>#focus</code> and Space&nbsp;Command puts it at the top of every view. It reads the notes, plans, and TODO lists you already keep, so there’s nothing new to set up. Just the next thing to do.</p>
+  <p class="blurb b">Every colour in Space&nbsp;Command means something. Red is urgent, amber can wait, blue is an idea. Leaf&nbsp;green is <code>#focus</code>, and it shows up once per screen, on the thing you’re already working on.</p>
+  <p class="blurb c">Your projects already live in plain text. Space&nbsp;Command finds them and puts your <code>#focus</code> first, ahead of everything else.</p>
 
   <div class="accents">
     <div class="sw" style="--c:var(--terracotta)"><i></i><span>#p0</span></div>
