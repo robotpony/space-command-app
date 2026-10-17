@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.2 — 2026-10-16
+
+### Changed
+
+- With the panel open, clicking the menu bar mark puts the panel away instead of opening the tray. The next click opens the tray as usual. Right-click is unchanged. On trial.
+
 ## 0.6.1 — 2026-10-16
 
 ### Changed

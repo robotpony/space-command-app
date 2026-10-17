@@ -1,7 +1,8 @@
 import AppKit
 
-/// The menu bar item. Left-click opens the tray popover; right-click opens
-/// Settings, About and Quit. An `NSStatusItem` rather than `MenuBarExtra`,
+/// The menu bar item. Left-click opens the tray popover, or puts the panel
+/// away when it's open; right-click opens Show Panel, About, Settings and
+/// Quit. An `NSStatusItem` rather than `MenuBarExtra`,
 /// which can't tell the two clicks apart (ARCHITECTURE.md, UI surface).
 @MainActor
 final class StatusItemController: NSObject {
@@ -11,16 +12,20 @@ final class StatusItemController: NSObject {
     private let showSettings: () -> Void
     private let showAbout: () -> Void
     private let togglePanel: () -> Void
+    private let hidePanel: () -> Bool
 
     /// The Terracotta dot beside the mark, when any `#p0` exists.
     var showsDot = false {
         didSet { item.button?.image = MenuBarMark.image(dot: showsDot) }
     }
 
-    init(showSettings: @escaping () -> Void, showAbout: @escaping () -> Void, togglePanel: @escaping () -> Void) {
+    /// `hidePanel` puts the panel away and says whether it was open.
+    init(showSettings: @escaping () -> Void, showAbout: @escaping () -> Void, togglePanel: @escaping () -> Void,
+         hidePanel: @escaping () -> Bool) {
         self.showSettings = showSettings
         self.showAbout = showAbout
         self.togglePanel = togglePanel
+        self.hidePanel = hidePanel
         super.init()
 
         // A standard way to the panel, alongside the hotkey (which ships unbound).
@@ -49,6 +54,9 @@ final class StatusItemController: NSObject {
             item.menu = menu
             button.performClick(nil)
             item.menu = nil
+        } else if !tray.isShown, hidePanel() {
+            // With the panel open, a click puts it away; the next one opens
+            // the tray (on trial, design/README.md, Tray popover).
         } else {
             tray.toggle(from: button)
         }

@@ -28,7 +28,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = StatusItemController(
             showSettings: { [unowned self] in settings.show() },
             showAbout: { [unowned self] in about.show() },
-            togglePanel: { [unowned self] in panel.toggle() })
+            togglePanel: { [unowned self] in panel.toggle() },
+            hidePanel: { [unowned self] in
+                guard panel.isShown else { return false }
+                panel.hide()
+                return true
+            })
         updates.start()
         #if DEBUG
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }

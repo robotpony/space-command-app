@@ -85,7 +85,7 @@ Every write goes through one place, so it's built and attacked once.
 - [x] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
 - [ ] Opening files: editor resolution order, editor profiles, Open with…
 - [ ] Panel hotkey, unbound, with the recorder
-- [ ] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover)
+- [x] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover)
 - [ ] Settings window with its toolbar tabs and the rows shared by all tabs: General, Folders, Open In, Advanced
 - [ ] About window
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
