@@ -55,6 +55,8 @@ And more text.
 
 Well-known files like `PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. You'll be able to add your own formats.
 
+The + on a group's line adds a task there. Type it and press Return: it's written as `- [ ] text #todo` to the project's `TODO.md`, and the field stays open for the next one. Click the file name under the field to send one task to another of the group's files. If the project has no `TODO.md`, you're asked before it's made. Settings › Tasks › "Add new tasks to" names a different file. Vaults and loose folders get the + only when they already have that file.
+
 ### Tags
 
 | Tag | Meaning | Also read as |

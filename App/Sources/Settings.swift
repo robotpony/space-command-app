@@ -4,16 +4,17 @@ import SpaceCommandIndex
 import SwiftUI
 
 /// Settings is the native window: toolbar tabs, plain grouped rows, system
-/// greys, and Sage as the accent (docs/design/settings.md, Settings). Tasks, Posts
+/// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, folders, openIn = "open-in", advanced
+    case general, folders, openIn = "open-in", tasks, advanced
 
     var title: String {
         switch self {
         case .general: "General"
         case .folders: "Folders"
         case .openIn: "Open In"
+        case .tasks: "Tasks"
         case .advanced: "Advanced"
         }
     }
@@ -23,6 +24,7 @@ enum SettingsTab: String, CaseIterable {
         case .general: "gearshape"
         case .folders: "folder"
         case .openIn: "arrow.up.forward.app"
+        case .tasks: "checklist"
         case .advanced: "slider.horizontal.3"
         }
     }
@@ -79,6 +81,7 @@ final class SettingsWindow {
         case .general: AnyView(GeneralSettings(updates: updates))
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
+        case .tasks: AnyView(TasksSettings())
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         }
         return AnyView(content.tint(Palette.sage).frame(width: 520))
@@ -175,6 +178,32 @@ private struct GeneralSettings: View {
     private static var version: String {
         let info = Bundle.main.infoDictionary
         return "Version \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+    }
+}
+
+// MARK: Tasks
+
+/// Where new tasks go.
+private struct TasksSettings: View {
+    @Bindable private var prefs = Preferences.shared
+
+    var body: some View {
+        Form {
+            Section("New tasks") {
+                LabeledContent {
+                    TextField("Add new tasks to", text: $prefs.newTasksFile, prompt: Text(Preferences.defaultNewTasksFile))
+                        .labelsHidden()
+                        .font(.body.monospaced())
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 180)
+                } label: {
+                    Text("Add new tasks to")
+                    Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.")
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(height: 160)
     }
 }
 

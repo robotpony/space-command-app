@@ -65,6 +65,23 @@ final class Preferences {
 
     /// Settings › Open In › Code editor: nil until the user picks one, when
     /// the detected editor is used. `.system` is the system default.
+    /// Where the group line's + writes a project's tasks: a file in each
+    /// project's top folder. Blank reads as the default.
+    var newTasksFile: String {
+        didSet { defaults.set(newTasksFile, forKey: Key.newTasksFile) }
+    }
+
+    /// The file name to write to, made safe: no folders climbing out.
+    var newTasksName: String {
+        let name = newTasksFile.trimmingCharacters(in: .whitespaces)
+        let parts = name.split(separator: "/", omittingEmptySubsequences: false)
+        guard !name.isEmpty, !name.hasPrefix("/"), !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." })
+        else { return Self.defaultNewTasksFile }
+        return name
+    }
+
+    static let defaultNewTasksFile = "TODO.md"
+
     var codeEditor: EditorSetting? {
         didSet { defaults.set(codeEditor?.rawValue, forKey: Key.codeEditor) }
     }
@@ -111,6 +128,7 @@ final class Preferences {
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
         static let changelogProjects = "changelogProjects"
+        static let newTasksFile = "newTasksFile"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
         static let vaultMarkdownInObsidian = "vaultMarkdownInObsidian"
@@ -129,6 +147,7 @@ final class Preferences {
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
+        newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))
         vaultMarkdownInObsidian = defaults.object(forKey: Key.vaultMarkdownInObsidian) as? Bool ?? true

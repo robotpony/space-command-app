@@ -64,7 +64,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
 - [x] Keyboard: arrows, Space, 0–4, F, S, Return; taught by the right-click menu (0.26.0)
 - [ ] Settings › Tasks: task files and their shapes
-- [ ] A + on each group line adds a task: a row at the group's top, Return writes `- [ ] text #todo` to the project's `TODO.md` (asking before creating it); lined up with the sections' →; no + yet on vault or loose-folder groups without a TODO.md (deferred); plus Settings › Tasks › "Add new tasks to" (default `TODO.md`) (decided 2026-10-17, `docs/design/mocks/add-task.html`)
+- [x] A + on each group line adds a task: a row at the group's top, Return writes `- [ ] text #todo` to the project's `TODO.md` (asking before creating it); lined up with the sections' →; no + yet on vault or loose-folder groups without a TODO.md (deferred); plus Settings › Tasks › "Add new tasks to" (default `TODO.md`) (decided 2026-10-17, `docs/design/mocks/add-task.html`) (0.29.0)
 - [x] Roll-off: every list keeps items first seen done today or yesterday, then drops them; done-before-first-read items never show (0.27.0). Decided 2026-10-17: the same rule in project scopes, rather than keeping all done there
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
 

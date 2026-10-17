@@ -3,8 +3,10 @@ import SwiftUI
 
 /// A group of sections on a card: a project, an unlinked tag, a vault or a
 /// site. Sections are divided by hairlines.
-struct GroupCard<Header: View, Content: View>: View {
+struct GroupCard<Header: View, Lead: View, Content: View>: View {
     @ViewBuilder var header: () -> Header
+    /// Above the sections, with no rule under it: the new-task row.
+    @ViewBuilder var lead: () -> Lead
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -12,6 +14,7 @@ struct GroupCard<Header: View, Content: View>: View {
             HStack(spacing: 8) { header() }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
+            lead()
             Group(subviews: content()) { sections in
                 ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                     if index > 0 {
@@ -24,6 +27,12 @@ struct GroupCard<Header: View, Content: View>: View {
         }
         .background(Palette.surface, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
+    }
+}
+
+extension GroupCard where Lead == EmptyView {
+    init(@ViewBuilder header: @escaping () -> Header, @ViewBuilder content: @escaping () -> Content) {
+        self.init(header: header, lead: { EmptyView() }, content: content)
     }
 }
 

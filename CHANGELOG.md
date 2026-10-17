@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.29.0 — 2026-10-17
+
+### Added
+
+- A + on each group line adds a task. It opens a row at the top of the group with the field ready. Return writes `- [ ] text #todo` and leaves the field open for the next one, and Esc closes it. A typed `#p0`–`#p4` is written as a tag and shows as the chip. The file shows under the field, and a click picks another of the group's files for one task. The new line goes after the file's last open task, or at its end. ⌘Z takes it back.
+- A project's new tasks go to its `TODO.md`. If it has none, you're asked first: "demo has no TODO.md. Create it, with this task?" A vault or a folder's loose items get the + only when they already have one.
+- Settings › Tasks, with "Add new tasks to" (default `TODO.md`).
+
 ## 0.28.1 — 2026-10-17
 
 ### Changed

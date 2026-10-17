@@ -46,6 +46,8 @@ final class TasksController {
     private(set) var openCards: Set<String>
     /// The project whose ⓘ popover is open, from its card or Project Info.
     var infoProject: RootPath?
+    /// The group whose + is open, by id: its new-task row has the field.
+    private(set) var adding: String?
     /// The row the keys act on, picked with the arrow keys, and where it
     /// sat, so a row that leaves the list hands on to the one in its place.
     private var selected: Row?
@@ -106,6 +108,7 @@ final class TasksController {
         picking = nil
         notNow = []
         selected = nil
+        adding = nil
     }
 
     /// A focus seen today puts its prompt away for the day, and the one
@@ -480,6 +483,59 @@ final class TasksController {
         return true
     }
 
+    // MARK: Adding
+
+    /// The + on a group line opens its new-task row, or closes it.
+    func toggleAdding(_ group: TaskList.Group) {
+        refusal = nil
+        adding = adding == group.id ? nil : group.id
+    }
+
+    /// Esc. False when no row was open.
+    @discardableResult
+    func stopAdding() -> Bool {
+        guard adding != nil else { return false }
+        adding = nil
+        return true
+    }
+
+    /// Where a group's + writes, and whether the file is there yet.
+    struct NewTaskTarget: Equatable {
+        var file: RootPath
+        var exists: Bool
+        var name: String { (file.path as NSString).lastPathComponent }
+    }
+
+    /// A project's tasks go to the file the setting names, in its top
+    /// folder, made only once you say so. A vault or a folder's loose items
+    /// get the + only when that file is already there; a tag's group, never.
+    func newTaskTarget(_ group: TaskList.Group) -> NewTaskTarget? {
+        guard let folder = group.project ?? group.folder else { return nil }
+        let name = Preferences.shared.newTasksName
+        let file = RootPath(root: folder.root, path: folder.path.isEmpty ? name : folder.path + "/" + name)
+        let exists = url(of: file).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        guard exists || group.project != nil else { return nil }
+        return NewTaskTarget(file: file, exists: exists)
+    }
+
+    /// The files a group's tasks come from, for sending one task elsewhere.
+    func taskFiles(_ group: TaskList.Group) -> [RootPath] {
+        var seen = Set<RootPath>()
+        return group.sections.map(\.file).filter { seen.insert($0).inserted }
+    }
+
+    /// Writes `- [ ] text #todo` to the file, making it when `creating`.
+    /// Nil when it was written; otherwise why not.
+    func addTask(_ line: String, to file: RootPath, creating: Bool) async -> RefusalText? {
+        refusal = nil
+        let change = creating
+            ? FileChange(file, .create(NewTask.appending(line, to: "")))
+            : FileChange(file, .edit { .success(NewTask.appending(line, to: $0)) })
+        guard let refused = await library.perform("Add Task", [change]) else { return nil }
+        return RefusalText(refused, rootName: rootName)
+            ?? RefusalText(message: "Couldn't add it to \((file.path as NSString).lastPathComponent).", open: file)
+    }
+
     func open(_ item: IndexedItem) {
         opener.open(item.file, line: item.item.lineNumber)
     }
@@ -574,8 +630,19 @@ struct TasksView: View {
                             EmptyNote(text: scope == .today ? "Nothing for today." : "Nothing to do here.")
                         }
                         ForEach(list.groups) { group in
+                            let target = tasks.newTaskTarget(group)
                             GroupCard {
                                 GroupName(name: group.title, health: group.health.map(Self.colour))
+                                if target != nil {
+                                    Spacer(minLength: 0)
+                                    AddTaskButton(group: group.title, open: tasks.adding == group.id) {
+                                        tasks.toggleAdding(group)
+                                    }
+                                }
+                            } lead: {
+                                if let target, tasks.adding == group.id {
+                                    NewTaskRow(group: group, target: target, tasks: tasks)
+                                }
                             } content: {
                                 ForEach(group.sections) { section in
                                     ItemSection(title: section.title, source: section.source, done: section.isDone,
@@ -1027,6 +1094,208 @@ private struct RefusalLine: View {
         }
         .padding(.leading, 30)
         .padding(.bottom, 4)
+    }
+}
+
+/// The + at the end of a group line: Dim, its glyph drawn at 10 pt in a
+/// 24×24 hit area that lines up with the sections' →.
+private struct AddTaskButton: View {
+    let group: String
+    let open: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Plus()
+                .stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+                .frame(width: 10, height: 10)
+                .foregroundStyle(open || hovering ? Palette.text : Palette.dim)
+                .frame(width: 24, height: 24)
+                .background(open || hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -6)
+        .onHover { hovering = $0 }
+        .help("New Task in \(group)")
+        .accessibilityLabel("New Task in \(group)")
+    }
+
+    private struct Plus: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+            return path
+        }
+    }
+}
+
+/// A new task at the top of its group: a dashed box and the field. Return
+/// writes it and leaves the field open for the next; Esc closes. The file
+/// shows underneath, and a click on it picks another of the group's files
+/// for this one task. A file that isn't there yet is made only once you say so.
+private struct NewTaskRow: View {
+    let group: TaskList.Group
+    let target: TasksController.NewTaskTarget
+    let tasks: TasksController
+    @State private var text = ""
+    /// Another file, for the next task only.
+    @State private var picked: RootPath?
+    @State private var choosing = false
+    /// The line waiting on "has no TODO.md. Create it?"
+    @State private var asking: String?
+    @State private var refusal: RefusalText?
+    @FocusState private var focused: Bool
+
+    private var file: RootPath { picked ?? target.file }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
+                .frame(width: 14, height: 14)
+                .padding(.top, 5)
+                .frame(width: 18, alignment: .leading)
+            VStack(alignment: .leading, spacing: 4) {
+                TextField("New task", text: $text)
+                    .textFieldStyle(.plain)
+                    .font(Typeface.ui(13))
+                    .foregroundStyle(Palette.text)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Palette.overlay, in: .rect(cornerRadius: 6))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 6)
+                            .strokeBorder(Palette.sage.opacity(focused ? 0.6 : 0), lineWidth: 2)
+                    }
+                    .padding(.leading, -7)
+                    .focused($focused)
+                    .onSubmit(submit)
+                    .onExitCommand { tasks.stopAdding() }
+                    .onChange(of: text) { asking = nil; refusal = nil }
+                    .accessibilityLabel("New task in \(group.title)")
+                if let asking {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("\(group.title) has no \(target.name). Create it, with this task?")
+                            .font(Typeface.ui(11.5))
+                            .foregroundStyle(Palette.dim)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…") {
+                            self.asking = nil
+                            choosing = true
+                        }]) + [Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
+                    }
+                } else if choosing {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(choices, id: \.self) { choice in
+                            FileChoice(name: name(of: choice), current: choice == file) {
+                                picked = choice == target.file ? nil : choice
+                                choosing = false
+                                focused = true
+                            }
+                        }
+                    }
+                } else {
+                    destination
+                }
+                if let refusal {
+                    Text(refusal.message)
+                        .font(Typeface.ui(11.5))
+                        .foregroundStyle(Palette.terracotta)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 2)
+        .padding(.bottom, 8)
+        .onAppear { focused = true }
+    }
+
+    /// "to TODO.md", the file a click away from the others, and the keys.
+    private var destination: some View {
+        HStack(spacing: 6) {
+            Text("to")
+            Button(name(of: file)) {
+                choosing = true
+            }
+            .buttonStyle(.plain)
+            .font(Typeface.mono(10.5))
+            .foregroundStyle(Palette.dim)
+            .help(choices.count > 1 ? "Choose another file" : "")
+            .disabled(choices.count < 2)
+            Spacer(minLength: 0)
+            Text("↩ add · esc done")
+        }
+        .font(Typeface.ui(11))
+        .foregroundStyle(Palette.faint)
+    }
+
+    /// The setting's file first, then where the group's tasks already live.
+    private var choices: [RootPath] {
+        [target.file] + others
+    }
+
+    private var others: [RootPath] {
+        tasks.taskFiles(group).filter { $0 != target.file }
+    }
+
+    /// The path within the group's folder.
+    private func name(of file: RootPath) -> String {
+        guard let folder = group.project ?? group.folder, !folder.path.isEmpty,
+              file.root == folder.root, file.path.hasPrefix(folder.path + "/") else { return file.path }
+        return String(file.path.dropFirst(folder.path.count + 1))
+    }
+
+    private func submit() {
+        guard let line = NewTask.line(text) else { return }
+        if file == target.file, !target.exists {
+            asking = line
+            return
+        }
+        write(line, to: file, creating: false)
+    }
+
+    private func write(_ line: String, to file: RootPath, creating: Bool) {
+        Task {
+            if let refused = await tasks.addTask(line, to: file, creating: creating) {
+                refusal = refused
+            } else {
+                text = ""
+                picked = nil
+                asking = nil
+                refusal = nil
+            }
+            focused = true
+        }
+    }
+}
+
+/// One of a group's files, to send a task to.
+private struct FileChoice: View {
+    let name: String
+    let current: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(name)
+                .font(Typeface.mono(11))
+                .foregroundStyle(hovering ? Palette.base : current ? Palette.text : Palette.dim)
+                .padding(.horizontal, 6)
+                .frame(minHeight: 22)
+                .background(hovering ? Palette.sage : .clear, in: .rect(cornerRadius: 5))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.leading, -6)
+        .onHover { hovering = $0 }
     }
 }
 
