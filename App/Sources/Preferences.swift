@@ -55,6 +55,14 @@ final class Preferences {
         didSet { defaults.set(honourGitignore, forKey: Key.honourGitignore); indexSettingsChanged() }
     }
 
+    /// Projects whose changelogs are read for tasks, turned on in their ⓘ.
+    var changelogProjects: Set<RootPath> {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(changelogProjects), forKey: Key.changelogProjects)
+            indexSettingsChanged()
+        }
+    }
+
     /// Settings › Open In › Code editor: nil until the user picks one, when
     /// the detected editor is used. `.system` is the system default.
     var codeEditor: EditorSetting? {
@@ -86,7 +94,7 @@ final class Preferences {
 
     var indexSettings: IndexSettings {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
-                      staleDays: staleDays, driftDays: driftDays)
+                      staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects)
     }
 
     private let defaults = UserDefaults.app
@@ -102,6 +110,7 @@ final class Preferences {
         static let driftDays = "driftDays"
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
+        static let changelogProjects = "changelogProjects"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
         static let vaultMarkdownInObsidian = "vaultMarkdownInObsidian"
@@ -118,6 +127,8 @@ final class Preferences {
         driftDays = defaults.object(forKey: Key.driftDays) as? Int ?? Health.defaultDriftDays
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
+        changelogProjects = defaults.data(forKey: Key.changelogProjects)
+            .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))
         vaultMarkdownInObsidian = defaults.object(forKey: Key.vaultMarkdownInObsidian) as? Bool ?? true

@@ -49,6 +49,19 @@ public struct TaskFormat: Sendable {
         named("IDEAS.md", kind: .idea),
     ]
 
+    /// Changelogs describe tags in running prose ("Select a #todo goes to
+    /// Tasks › Today") rather than track work, so their tagged lines aren't
+    /// items unless a project turns them on (docs/design/tasks.md).
+    public static let changelogNames = ["CHANGELOG.md", "CHANGES.md", "HISTORY.md"]
+
+    /// A changelog read as tagged lines: by name in any folder, ignoring
+    /// case, and not claimed by one of the root's own formats.
+    public static func isChangelog(_ path: String, custom: [TaskFormat] = []) -> Bool {
+        guard !custom.contains(where: { $0.glob.matches(path) }) else { return false }
+        let name = path.split(separator: "/").last.map(String.init) ?? path
+        return changelogNames.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+    }
+
     /// The format for a root-relative path: the root's own formats first, in
     /// order, then the built-in names, then tagged lines.
     public static func resolve(path: String, custom: [TaskFormat] = []) -> TaskFormat {

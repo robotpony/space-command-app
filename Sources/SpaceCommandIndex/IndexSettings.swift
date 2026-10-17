@@ -11,13 +11,23 @@ public struct IndexSettings: Sendable, Equatable {
     public var staleDays: Int
     /// Settings › General › Health: docs may be out of date after this many days of activity.
     public var driftDays: Int
+    /// Projects whose changelogs are read for tagged lines, turned on in
+    /// their ⓘ. Changelogs elsewhere aren't task sources.
+    public var changelogProjects: Set<RootPath>
 
     public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
-                staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays) {
+                staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
+                changelogProjects: Set<RootPath> = []) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
         self.driftDays = driftDays
+        self.changelogProjects = changelogProjects
+    }
+
+    /// Whether a changelog at this path is read for tagged lines.
+    public func readsChangelog(_ file: RootPath) -> Bool {
+        changelogProjects.contains { $0.contains(file) }
     }
 }
 

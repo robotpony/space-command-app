@@ -240,7 +240,10 @@ struct RootScanner {
             if existing != nil { try store.forget(root.id, under: path) }
             return existing != nil
         }
-        let parsed = DocumentParser.parse(text, path: path, formats: root.config.tasks)
+        var parsed = DocumentParser.parse(text, path: path, formats: root.config.tasks)
+        if TaskFormat.isChangelog(path, custom: root.config.tasks), !settings.readsChangelog(RootPath(root: root.id, path: path)) {
+            parsed.items = []
+        }
         let reviewedKey = ["reviewed", "updated"].first { parsed.frontMatter?.day($0) != nil }
         let reviewedDay = reviewedKey.flatMap { parsed.frontMatter?.day($0) }.map { day in
             String(format: "%04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)

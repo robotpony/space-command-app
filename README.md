@@ -20,6 +20,8 @@ In the Tasks tab's scope menu, the Tasks and Ideas filters show either kind or b
 
 Items open at their line in the editor that fits where they live: Obsidian for vault notes, Xcode for Swift, the editor a project's `.vscode` folder names, or your code editor. Settings › Open In › Project overrides gives a project or vault its own editor, ahead of all of those. A project's ⓘ, on its health card, sets the same override and shows where the project lives and what it was detected as.
 
+Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on.
+
 ### Your files stay yours
 
 - **Plain text is the source of truth.** Tasks, priorities, and focus are tags in your files, so they sync with everything else you keep.

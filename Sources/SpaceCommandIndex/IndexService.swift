@@ -111,6 +111,9 @@ public actor IndexService {
                 unavailable[id] = "\(error)"
             }
         }
+        // Changelogs indexed before they stopped being task sources, or
+        // while their project's setting was different, read again.
+        try? reparseChangelogs()
         // Writes a crash cut short, now that their roots are open.
         try? writer.recover()
     }
@@ -177,10 +180,29 @@ public actor IndexService {
     /// New global settings. Changing what's ignored walks every root again.
     public func update(settings new: IndexSettings) throws {
         let rewalk = new.globalIgnores != settings.globalIgnores || new.honourGitignore != settings.honourGitignore
+        let changelogs = new.changelogProjects != settings.changelogProjects
         settings = new
-        guard rewalk else { return }
+        if rewalk {
+            for id in live.keys.sorted() {
+                try fullWalk(id, reparse: false)
+            }
+        } else if changelogs {
+            try reparseChangelogs()
+        }
+    }
+
+    /// Reads every changelog again, after a project's ⓘ turned its
+    /// changelogs on or off.
+    private func reparseChangelogs() throws {
         for id in live.keys.sorted() {
-            try fullWalk(id, reparse: false)
+            guard let context = live[id]?.context else { continue }
+            var changed = false
+            for (path, record) in try store.files(in: id)
+            where TaskFormat.isChangelog(path, custom: context.config.tasks) {
+                guard let stat = FileStat(path: context.absolute(path)) else { continue }
+                changed = try scanner.process(path, stat: stat, existing: record, root: context, reparse: true) || changed
+            }
+            if changed { self.changed.yield(id) }
         }
     }
 

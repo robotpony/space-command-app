@@ -19,6 +19,23 @@ import SpaceCommandCore
         return tree
     }
 
+    @Test func changelogsArentTaskSourcesUntilAProjectTurnsThemOn() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/CHANGELOG.md", "## 0.1\n\n- Select a #todo goes to Today.\n")
+        try tree.write("app/docs/notes.md", "- Kept #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        func paths() async throws -> [String] { try await index.snapshot().items.map(\.item.path).sorted() }
+        #expect(try await paths() == ["app/docs/notes.md"])
+        try await index.update(settings: IndexSettings(changelogProjects: [RootPath(root: root, path: "app")]))
+        #expect(try await paths() == ["app/CHANGELOG.md", "app/docs/notes.md"])
+        try await index.update(settings: IndexSettings())
+        let after = try await paths()
+        #expect(after == ["app/docs/notes.md"])
+        await index.stop()
+    }
+
     @Test func grantingARootIndexesIt() async throws {
         let tree = try makeTree()
         let index = IndexService(store: try Store(), latency: 0.05)

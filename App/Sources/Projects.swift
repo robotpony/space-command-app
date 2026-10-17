@@ -314,6 +314,15 @@ private struct ProjectInfoView: View {
                 .buttonStyle(.plain)
                 .fixedSize()
             }
+            if let changelog = Self.changelog(in: url) {
+                row("Changelog", context: readsChangelog.wrappedValue
+                    ? "Its tagged lines show as tasks."
+                    : "Not read for tasks: changelogs mention tags in passing.") {
+                    Toggle("Read \(changelog) for tasks", isOn: readsChangelog)
+                        .toggleStyle(.checkbox)
+                        .font(Typeface.ui(12))
+                }
+            }
             let tags = linkedTags
             if !tags.isEmpty {
                 row("Tags", context: "Items tagged with \(tags.count == 1 ? "it" : "these") anywhere show up here.") {
@@ -351,6 +360,19 @@ private struct ProjectInfoView: View {
                 }
             }
         }
+    }
+
+    private var readsChangelog: Binding<Bool> {
+        Binding(get: { prefs.changelogProjects.contains(project) },
+                set: { on in
+                    if on { prefs.changelogProjects.insert(project) } else { prefs.changelogProjects.remove(project) }
+                })
+    }
+
+    /// The project's own changelog, at its top, by name.
+    static func changelog(in folder: URL) -> String? {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.sorted().first { TaskFormat.isChangelog($0) }
     }
 
     private func override(_ folder: String) -> Binding<Editor?> {

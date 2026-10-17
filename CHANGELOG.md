@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.25.0 — 2026-10-17
+
+### Added
+
+- A project's ⓘ shows when its changelog isn't read for tasks, with a checkbox to read it after all.
+
+### Changed
+
+- `CHANGELOG.md`, `CHANGES.md` and `HISTORY.md` aren't read for tagged lines, since they mention tags in passing rather than track work. A format in the folder's `.spacecommand.toml` still reads one as it says.
+
 ## 0.24.1 — 2026-10-17
 
 ### Changed
