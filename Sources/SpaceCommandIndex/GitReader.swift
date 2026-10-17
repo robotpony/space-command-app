@@ -11,6 +11,9 @@ enum GitReader {
         var commits: [Date] = []
         var branch: String?
         var remote: String?
+        /// Reflog entries that are commits made in this clone (`commit:`,
+        /// `commit (amend):`, ...), not pulls or checkouts.
+        var localCommits = 0
     }
 
     static func facts(project url: URL) -> Facts {
@@ -23,7 +26,7 @@ enum GitReader {
         let config = (try? String(contentsOf: common.appending(path: "config"), encoding: .utf8)) ?? ""
         let reflog = tail(of: gitDir.appending(path: "logs/HEAD"))
         return Facts(lastCommit: lastCommit(reflog: reflog), commits: commits(reflog: reflog),
-                     branch: branch, remote: originURL(config: config))
+                     branch: branch, remote: originURL(config: config), localCommits: localCommits(reflog: reflog))
     }
 
     /// `.git` is a folder, or (worktrees, submodules) a file saying `gitdir: <path>`.
@@ -66,6 +69,13 @@ enum GitReader {
         reflog.split(whereSeparator: \.isNewline).compactMap(workTime)
     }
 
+    /// Entries whose message starts `commit`: work done in this clone.
+    static func localCommits(reflog: String) -> Int {
+        reflog.split(whereSeparator: \.isNewline).count { line in
+            line.split(separator: "\t", maxSplits: 1).dropFirst().first?.hasPrefix("commit") == true
+        }
+    }
+
     private static func workTime(_ line: Substring) -> Date? {
         let parts = line.split(separator: "\t", maxSplits: 1)
         guard parts.count == 2, !parts[1].hasPrefix("checkout:") else { return nil }
@@ -87,5 +97,27 @@ enum GitReader {
             return line[line.index(after: equals)...].trimmingCharacters(in: .whitespaces)
         }
         return nil
+    }
+
+    /// Who a remote belongs to, as host and owner: `github.com/robotpony`
+    /// for `git@github.com:robotpony/fugu.git` or
+    /// `https://github.com/robotpony/fugu`. Lowercased; nil for a local path.
+    static func owner(remote: String) -> String? {
+        var rest = remote.trimmingCharacters(in: .whitespaces)
+        // A local path or file URL has no owner.
+        if rest.hasPrefix("/") || rest.hasPrefix(".") || rest.hasPrefix("~") || rest.hasPrefix("file:") { return nil }
+        if let scheme = rest.range(of: "://") {
+            rest = String(rest[scheme.upperBound...])
+        } else if let colon = rest.firstIndex(of: ":"), !rest[..<colon].contains("/") {
+            // scp-like: user@host:owner/repo
+            rest = rest[..<colon] + "/" + rest[rest.index(after: colon)...]
+        }
+        if let at = rest.firstIndex(of: "@"), rest[..<at].firstIndex(of: "/") == nil {
+            rest = String(rest[rest.index(after: at)...])
+        }
+        let parts = rest.split(separator: "/").map(String.init)
+        guard parts.count >= 2 else { return nil }
+        let host = parts[0].split(separator: ":").first.map(String.init) ?? parts[0]
+        return "\(host)/\(parts[1])".lowercased()
     }
 }

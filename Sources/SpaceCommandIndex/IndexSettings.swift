@@ -14,15 +14,19 @@ public struct IndexSettings: Sendable, Equatable {
     /// Projects whose changelogs are read for tagged lines, turned on in
     /// their ⓘ. Changelogs elsewhere aren't task sources.
     public var changelogProjects: Set<RootPath>
+    /// Nested repos the user called theirs (true) or someone else's (false)
+    /// in the ⓘ, over what the app works out.
+    public var ownership: [RootPath: Bool]
 
     public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
                 staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
-                changelogProjects: Set<RootPath> = []) {
+                changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:]) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
         self.driftDays = driftDays
         self.changelogProjects = changelogProjects
+        self.ownership = ownership
     }
 
     /// Whether a changelog at this path is read for tagged lines.

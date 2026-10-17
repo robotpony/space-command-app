@@ -181,7 +181,9 @@ public actor IndexService {
     public func update(settings new: IndexSettings) throws {
         let rewalk = new.globalIgnores != settings.globalIgnores || new.honourGitignore != settings.honourGitignore
         let changelogs = new.changelogProjects != settings.changelogProjects
+        let ownership = new.ownership != settings.ownership
         settings = new
+        if ownership { changed.yield("") }
         if rewalk {
             for id in live.keys.sorted() {
                 try fullWalk(id, reparse: false)
@@ -309,13 +311,17 @@ public actor IndexService {
             // A record from before commits were kept reads its reflog again.
             let reuse = existing[project.path].flatMap { old in
                 gitChanged.map { !$0.contains(project.path) } ?? false ? old : nil
-            }.flatMap { $0.commits.isEmpty && $0.lastCommit != nil ? nil : $0 }
+            }.flatMap { ($0.commits.isEmpty && $0.lastCommit != nil) || $0.localCommits == nil ? nil : $0 }
             if let reuse {
                 (record.lastCommit, record.commits, record.branch, record.remote) = (reuse.lastCommit, reuse.commits, reuse.branch, reuse.remote)
+                record.localCommits = reuse.localCommits
             } else if project.signals.contains(.git) {
                 let facts = GitReader.facts(project: context.url.appending(path: project.path))
                 (record.lastCommit, record.branch, record.remote) = (facts.lastCommit, facts.branch, facts.remote)
                 record.commits = facts.commits.map(\.timeIntervalSince1970)
+                record.localCommits = facts.localCommits
+            } else {
+                record.localCommits = 0
             }
             return record
         }
@@ -435,14 +441,28 @@ public actor IndexService {
         let files = try store.allFiles().filter { !covered.contains($0.rootID) }
         let folders = try store.allFolders().filter { !covered.contains($0.rootID) }
         let projectRecords = try store.projectRecords().filter { !covered.contains($0.rootID) }
-        let projects = projectRecords.map { record in
+        var projects = projectRecords.map { record in
             ProjectInfo(ref: RootPath(root: record.rootID, path: record.path),
                         project: Project(name: record.name, path: record.path,
                                          signals: Set(record.signals.compactMap(Project.Signal.init(rawValue:)))),
                         lastCommit: record.lastCommit, commits: record.commits.map(Date.init(timeIntervalSince1970:)),
-                        branch: record.branch, remote: record.remote)
+                        branch: record.branch, remote: record.remote, localCommits: record.localCommits ?? 0)
         }
         let refs = projects.map(\.ref)
+        // Nested repos: their parent, and whose they are.
+        for index in projects.indices {
+            let ref = projects[index].ref
+            guard let parent = IndexSnapshot.deepest(refs.filter { $0 != ref }, containing: ref) else { continue }
+            projects[index].parent = parent
+            let parentRemote = projects.first { $0.ref == parent }?.remote
+            var ownership = Ownership.infer(remote: projects[index].remote, parentRemote: parentRemote,
+                                            localCommits: projects[index].localCommits)
+            if let said = settings.ownership[ref], said != ownership.isYours {
+                ownership.isYours = said
+                ownership.overridden = true
+            }
+            projects[index].ownership = ownership
+        }
 
         let roots = grants.map { grant -> RootInfo in
             let context = live[grant.rootID]?.context
@@ -509,7 +529,9 @@ public actor IndexService {
         }
         var health: [RootPath: ProjectHealth] = [:]
         for project in projects {
-            let hiddenChecks = Set(hidden.filter { $0.project == project.ref }.map(\.check))
+            // Someone else's repo gets no health checks: nothing to maintain.
+            let hiddenChecks = project.isYours ? Set(hidden.filter { $0.project == project.ref }.map(\.check))
+                                               : Set(ProjectHealth.Check.allCases.map(\.rawValue))
             health[project.ref] = HealthCheck.evaluate(
                 project: project, folder: folderByRef[project.ref], files: filesByProject[project.ref] ?? [],
                 driftDoc: driftDocs[project.ref], hidden: hiddenChecks, settings: settings, now: now)

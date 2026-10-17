@@ -91,6 +91,8 @@ struct ProjectRecord: Codable, FetchableRecord, PersistableRecord {
     var commits: [Double] = []
     var branch: String?
     var remote: String?
+    /// Commits made in this clone; nil for a record from before they were counted.
+    var localCommits: Int? = nil
 }
 
 // MARK: - App-side: can't be rebuilt from files, never cleared by a rebuild

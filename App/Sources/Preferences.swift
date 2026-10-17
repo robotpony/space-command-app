@@ -63,6 +63,14 @@ final class Preferences {
         }
     }
 
+    /// Nested repos called yours (true) or someone else's (false) in their ⓘ.
+    var ownership: [RootPath: Bool] {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(ownership), forKey: Key.ownership)
+            indexSettingsChanged()
+        }
+    }
+
     /// Settings › Open In › Code editor: nil until the user picks one, when
     /// the detected editor is used. `.system` is the system default.
     /// Where the group line's + writes a project's tasks: a file in each
@@ -111,7 +119,8 @@ final class Preferences {
 
     var indexSettings: IndexSettings {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
-                      staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects)
+                      staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects,
+                      ownership: ownership)
     }
 
     private let defaults = UserDefaults.app
@@ -128,6 +137,7 @@ final class Preferences {
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
         static let changelogProjects = "changelogProjects"
+        static let ownership = "ownership"
         static let newTasksFile = "newTasksFile"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
@@ -147,6 +157,8 @@ final class Preferences {
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
+        ownership = defaults.data(forKey: Key.ownership)
+            .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))

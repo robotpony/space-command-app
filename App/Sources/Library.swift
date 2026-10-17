@@ -149,6 +149,7 @@ final class Library {
             } catch {
                 problem = "Couldn't apply the new settings: \(error.localizedDescription)"
             }
+            await refresh()
         }
     }
 

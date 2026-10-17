@@ -48,10 +48,10 @@ enum ProjectDetector {
 
     /// - Parameters:
     ///   - promoted: folders the user marked, from the UI and the root's `.spacecommand.toml`.
-    /// - Returns: the projects, and the folders detected inside one of them
-    ///   (a theme repo or a docs site inside a site), which aren't projects
-    ///   by themselves and are only suggested, unless promoted. Each maps
-    ///   to the project it's in.
+    /// - Returns: the projects, nested repos included, and the other folders
+    ///   detected inside one of them (a docs site inside a repo), which
+    ///   aren't projects by themselves and are only suggested, unless
+    ///   promoted. Each maps to the project it's in.
     static func detect(folders: [FolderRecord], promoted: Set<String>,
                        rootName: String) -> (projects: [Project], nested: [String: String]) {
         var projects: [Project] = []
@@ -61,7 +61,10 @@ enum ProjectDetector {
             var signals = signals(of: folder.path, in: markers)
             if promoted.contains(folder.path) { signals.insert(.promoted) }
             guard !signals.isEmpty else { continue }
-            if !signals.contains(.promoted), let outer = projects.last(where: { contains($0.path, folder.path) }) {
+            // A repo inside a project (a submodule, a theme's clone) is a
+            // project of its own; anything else inside one is only suggested.
+            if !signals.contains(.promoted), !signals.contains(.git),
+               let outer = projects.last(where: { contains($0.path, folder.path) }) {
                 nested[folder.path] = outer.path
                 continue
             }

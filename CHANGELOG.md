@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.33.0 — 2026-10-17
+
+### Added
+
+- A repo inside a project (a submodule, or a theme cloned into a site) is a project of its own, without a "Treat as project?" step. It gets its own scope, listed right under its parent as "fugu (in not-a-chef)", its own group and focus card, and its tasks leave the parent's group. A Hugo site nested in a repo (a docs site, a theme's example site) is still only suggested.
+- Someone else's repo. A nested repo is yours when its remote has the same owner as its parent's (`github.com/robotpony`), when it has commits made in it here, or when it has no remote. Otherwise it's someone else's (a vendored theme): its health checks are off, and it's listed in Tasks only while it has tasks. The project's ⓘ says which and why ("Someone else's, so no health checks. nunocoracao on GitHub, no commits here.") and can flip it, kept app-side.
+
 ## 0.32.2 — 2026-10-17
 
 ### Changed

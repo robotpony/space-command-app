@@ -43,22 +43,51 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(projects[1].isPromoted)
     }
 
-    @Test func aRepoOrSiteInsideAProjectIsOnlySuggested() {
+    @Test func aRepoInsideAProjectIsAProjectButASiteIsOnlySuggested() {
         let folders = [
             folder("sites/w42", [".git", "hugo.toml"]),
             folder("sites/w42/themes/w42", [".git"]),
-            folder("sites/w42/themes/kept", [".git"]),
+            folder("sites/w42/themes/w42/exampleSite", ["hugo.toml"]),
             folder("sites/w42/docs", ["hugo.toml"]),
         ]
-        let detected = ProjectDetector.detect(folders: folders, promoted: ["sites/w42/themes/kept"], rootName: "projects")
-        #expect(detected.projects.map(\.path) == ["sites/w42", "sites/w42/themes/kept"])
-        #expect(detected.nested == ["sites/w42/themes/w42": "sites/w42", "sites/w42/docs": "sites/w42"])
+        let detected = ProjectDetector.detect(folders: folders, promoted: [], rootName: "projects")
+        #expect(detected.projects.map(\.path) == ["sites/w42", "sites/w42/themes/w42"])
+        // A nested site belongs to the deepest project it's in.
+        #expect(detected.nested == ["sites/w42/docs": "sites/w42", "sites/w42/themes/w42/exampleSite": "sites/w42/themes/w42"])
 
         let suggestions = ProjectDetector.suggestions(root: "r", folders: folders, files: [],
                                                       projects: detected.projects.map { RootPath(root: "r", path: $0.path) },
                                                       nested: detected.nested)
-        #expect(suggestions.map(\.folder.path) == ["sites/w42/docs", "sites/w42/themes/w42"])
-        #expect(suggestions.map(\.reasons) == [[.nested(inside: "sites/w42")], [.nested(inside: "sites/w42")]])
+        #expect(suggestions.map(\.folder.path) == ["sites/w42/docs", "sites/w42/themes/w42/exampleSite"])
+        #expect(suggestions.map(\.reasons) == [[.nested(inside: "sites/w42")], [.nested(inside: "sites/w42/themes/w42")]])
+    }
+
+    @Test func ownersFromRemotes() {
+        #expect(GitReader.owner(remote: "git@github.com:robotpony/fugu.git") == "github.com/robotpony")
+        #expect(GitReader.owner(remote: "https://github.com/nunocoracao/blowfish") == "github.com/nunocoracao")
+        #expect(GitReader.owner(remote: "ssh://git@GitHub.com:22/RobotPony/x.git") == "github.com/robotpony")
+        #expect(GitReader.owner(remote: "/local/path") == nil)
+    }
+
+    @Test func localCommitsCountOnlyCommitsMadeHere() {
+        let reflog = """
+        0 1 Me <m@x> 1700000000 -0700\tclone: from github.com:x/y
+        1 2 Me <m@x> 1700000500 -0700\tcommit: More
+        2 3 Me <m@x> 1700000600 -0700\tcommit (amend): More
+        3 4 Me <m@x> 1700000700 -0700\tpull: Fast-forward
+        """
+        #expect(GitReader.localCommits(reflog: reflog) == 2)
+    }
+
+    @Test func whoseANestedRepoIs() {
+        let parent = "git@github.com:robotpony/not-a-chef.git"
+        #expect(Ownership.infer(remote: "git@github.com:robotpony/fugu.git", parentRemote: parent, localCommits: 0)
+            == Ownership(isYours: true, reason: .sameOwner("github.com/robotpony")))
+        #expect(Ownership.infer(remote: "https://github.com/nunocoracao/blowfish", parentRemote: parent, localCommits: 0)
+            == Ownership(isYours: false, reason: .otherOwner("github.com/nunocoracao")))
+        #expect(Ownership.infer(remote: "https://github.com/nunocoracao/blowfish", parentRemote: parent, localCommits: 3)
+            == Ownership(isYours: true, reason: .commitsHere(3)))
+        #expect(Ownership.infer(remote: nil, parentRemote: parent, localCommits: 0) == Ownership(isYours: true, reason: .noRemote))
     }
 
     @Test func suggestionsComeFromProjectSignals() {
@@ -130,7 +159,7 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         let facts = GitReader.facts(project: tree.url.appending(path: "app"))
         #expect(facts == GitReader.Facts(lastCommit: Date(timeIntervalSince1970: 1_700_000_000),
                                          commits: [Date(timeIntervalSince1970: 1_700_000_000)], branch: "trunk",
-                                         remote: "git@example.com:me/app.git"))
+                                         remote: "git@example.com:me/app.git", localCommits: 1))
     }
 
     @Test func gitFileFollowsItsGitdir() throws {

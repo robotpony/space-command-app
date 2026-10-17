@@ -10,6 +10,49 @@ public struct ProjectInfo: Hashable, Sendable {
     public var commits: [Date] = []
     public var branch: String?
     public var remote: String?
+    /// The project it sits inside, for a nested repo (a theme in a site).
+    public var parent: RootPath?
+    /// Commits made in this clone, from its reflog.
+    public var localCommits = 0
+    /// Whether it's yours or someone else's, and why.
+    public var ownership = Ownership.top
+
+    public var isYours: Bool { ownership.isYours }
+}
+
+/// Whose a project is. A nested repo is yours if its remote's owner matches
+/// its parent's, if it has commits made here, or if it has no remote;
+/// otherwise it's someone else's (a vendored theme), and its health checks
+/// are off. You can say otherwise in its ⓘ, kept app-side.
+public struct Ownership: Hashable, Sendable {
+    public enum Reason: Hashable, Sendable {
+        /// Not inside another project.
+        case topLevel
+        case noRemote
+        /// Its remote's owner matches its parent's (`github.com/robotpony`).
+        case sameOwner(String)
+        case commitsHere(Int)
+        /// Its remote's owner, which isn't its parent's, and no commits here.
+        case otherOwner(String?)
+    }
+
+    public var isYours: Bool
+    public var reason: Reason
+    /// The user said so in the ⓘ, over what the app worked out.
+    public var overridden = false
+
+    public static let top = Ownership(isYours: true, reason: .topLevel)
+
+    /// What the app works out for a project inside `parentRemote`'s repo.
+    static func infer(remote: String?, parentRemote: String?, localCommits: Int) -> Ownership {
+        guard let remote else { return Ownership(isYours: true, reason: .noRemote) }
+        let owner = GitReader.owner(remote: remote)
+        if let owner, owner == parentRemote.flatMap(GitReader.owner) {
+            return Ownership(isYours: true, reason: .sameOwner(owner))
+        }
+        if localCommits > 0 { return Ownership(isYours: true, reason: .commitsHere(localCommits)) }
+        return Ownership(isYours: false, reason: .otherOwner(owner))
+    }
 }
 
 /// An item with where it was found.

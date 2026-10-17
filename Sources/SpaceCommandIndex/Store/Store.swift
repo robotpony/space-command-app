@@ -213,6 +213,11 @@ public final class Store: Sendable {
             // Every root walks and reads its files again at launch, to fill it in.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v9: local commits") { db in
+            try db.alter(table: "project") { t in
+                t.add(column: "localCommits", .integer)
+            }
+        }
         return migrator
     }
 

@@ -123,8 +123,8 @@ Later:
 Projects live in Tasks since 0.18.0: All projects is the board, and each project is a scope.
 
 
-- [ ] Nested repos are projects (now; found in not-a-chef, 2026-10-17): a submodule or nested clone gets its own scope, group and focus card, and leaves the parent's group (`docs/architecture.md` › Projects)
-- [ ] Someone else's nested repo: remote owner or local commits decide; health checks off; the ⓘ says why and can flip it
+- [x] Nested repos are projects (now; found in not-a-chef, 2026-10-17): a submodule or nested clone gets its own scope, group and focus card, and leaves the parent's group (`docs/architecture.md` › Projects) (0.33.0)
+- [x] Someone else's nested repo: remote owner or local commits decide; health checks off; the ⓘ says why and can flip it (0.33.0)
 - [ ] Test folders: a one-time "Leave test folders out?" suggestion, written to `.spacecommand.toml` on Yes
 - [ ] Posts: one Show Posts card per nested site, only in its project's scope; no card for a site with no posts (`docs/design/posts.md`)
 - [ ] Tagged for another project: editable in the tagged project, read-only where the line lives (done state shown), and a click there switches to the tagged project with the item in view (`docs/architecture.md` › Projects)

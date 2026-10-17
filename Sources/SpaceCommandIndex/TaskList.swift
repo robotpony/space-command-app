@@ -114,12 +114,19 @@ public struct TaskList: Equatable, Sendable {
         }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    /// The scope menu's projects, then its vaults, by name. Names two
-    /// share are told apart: a vault by "(vault)", and any still alike by
+    /// The scope menu's projects, then its vaults, by name, a nested repo
+    /// named by its parent ("fugu (in not-a-chef)"). Names two share are
+    /// told apart: a vault by "(vault)", and any still alike by
     /// where they are instead ("app (projects/work)").
     public static func scopes(in snapshot: IndexSnapshot) -> [(name: String, scope: Scope)] {
+        // Someone else's repo is listed only while it has items.
+        let listed = projects(in: snapshot).filter { $0.isYours || !snapshot.items(in: $0.ref).located.isEmpty }
+        func name(_ project: ProjectInfo) -> String {
+            guard let ref = project.parent, let parent = snapshot.project(ref) else { return project.project.name }
+            return "\(project.project.name) (in \(parent.project.name))"
+        }
         var entries: [(name: String, scope: Scope, ref: RootPath, plain: String)] =
-            projects(in: snapshot).map { ($0.project.name, .project($0.ref), $0.ref, $0.project.name) }
+            listed.map { (name($0), .project($0.ref), $0.ref, name($0)) }
             + vaults(in: snapshot).map { ($0.name, .vault($0.ref), $0.ref, $0.name) }
         func clashes() -> [String: Int] { Dictionary(entries.map { ($0.name, 1) }, uniquingKeysWith: +) }
         var counts = clashes()
@@ -158,9 +165,18 @@ public struct TaskList: Equatable, Sendable {
         }
     }
 
-    /// The scope menu's projects, by name.
+    /// The scope menu's projects, by name, each nested repo right after its
+    /// parent.
     public static func projects(in snapshot: IndexSnapshot) -> [ProjectInfo] {
-        snapshot.projects.sorted { $0.project.name.localizedStandardCompare($1.project.name) == .orderedAscending }
+        let byName = snapshot.projects.sorted { $0.project.name.localizedStandardCompare($1.project.name) == .orderedAscending }
+        let children = Dictionary(grouping: byName.filter { $0.parent != nil }) { $0.parent! }
+        var ordered: [ProjectInfo] = []
+        func add(_ project: ProjectInfo) {
+            ordered.append(project)
+            for child in children[project.ref] ?? [] { add(child) }
+        }
+        for project in byName where project.parent == nil { add(project) }
+        return ordered
     }
 
     /// Finished items roll off: each list keeps those first seen done today

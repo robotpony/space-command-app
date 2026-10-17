@@ -413,6 +413,16 @@ private struct ProjectInfoView: View {
                     Text(ListFormatter.localizedString(byJoining: detected.found).capitalizedFirst)
                 }
             }
+            if let info, info.parent != nil {
+                row("Whose", context: Self.whose(info, parent: info.parent.flatMap { library.snapshot?.project($0) })) {
+                    Button(info.isYours ? "Treat as Someone Else's" : "Treat as Yours") {
+                        // Back to what's detected when that's what you're choosing.
+                        prefs.ownership[project] = info.ownership.overridden ? nil : !info.isYours
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Palette.sage)
+                }
+            }
             row("Opens in", context: opensInContext(folder)) {
                 Menu {
                     Picker("Opens in", selection: override(folder)) {
@@ -449,6 +459,26 @@ private struct ProjectInfoView: View {
         .foregroundStyle(Palette.text)
         .padding(14)
         .frame(width: 300, alignment: .leading)
+    }
+
+    /// "Someone else's: nunocoracao on GitHub, no commits here", and that
+    /// its health checks are off.
+    static func whose(_ info: ProjectInfo, parent: ProjectInfo?) -> String {
+        func owner(_ owner: String) -> String {
+            let parts = owner.split(separator: "/", maxSplits: 1)
+            guard parts.count == 2 else { return owner }
+            let host = parts[0] == "github.com" ? "GitHub" : parts[0] == "gitlab.com" ? "GitLab" : String(parts[0])
+            return "\(parts[1]) on \(host)"
+        }
+        let why: String = switch info.ownership.reason {
+        case .topLevel: ""
+        case .noRemote: "no remote"
+        case .sameOwner(let id): "\(owner(id)), as \(parent?.project.name ?? "its parent") is"
+        case .commitsHere(let count): "\(count) commit\(count == 1 ? "" : "s") here"
+        case .otherOwner(let id): "\(id.map(owner) ?? "another remote"), no commits here"
+        }
+        let detected = info.ownership.overridden ? "You said so; detected as the other, from \(why)." : "\(why.capitalizedFirst)."
+        return (info.isYours ? "Yours. " : "Someone else's, so no health checks. ") + detected
     }
 
     private var info: ProjectInfo? {
