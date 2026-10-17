@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.18.2 — 2026-10-17
+
+### Changed
+
+- The panel's ⋮ sits a little further in, where the window's corner curve starts, so it reads as inside the panel.
+
 ## 0.18.1 — 2026-10-17
 
 ### Changed
