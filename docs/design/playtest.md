@@ -1,6 +1,6 @@
 # Playtest checklist
 
-Decisions to try in the running app before they're settled. Tick one once it's been tried, and note what changed. Findings that are bugs go in `BUGS.md`; design changes go in `README.md` here.
+Decisions to try in the running app before they're settled. Tick one once it's been tried, and note what changed. Findings that are bugs go in `BUGS.md`; design changes go in the [design log](README.md), in the file for their area.
 
 ## Waiting on the tabs
 

@@ -2,7 +2,7 @@
 
 Deploy the space-command.ca site (the teaser page) to the server.
 
-1. Run: `tools/deploy.sh` (stages `design/mocks/teaser-site.html` as `.build/site/index.html` with its icons, checks it, rsyncs it, and tags the deploy `deploy-YYYY-MM-DD`).
+1. Run: `tools/deploy.sh` (stages `docs/design/mocks/teaser-site.html` as `.build/site/index.html` with its icons, checks it, rsyncs it, and tags the deploy `deploy-YYYY-MM-DD`).
 2. Report the rsync output and the tag. Remind the user to `git push --tags` if they want the tag on the remote.
 
 To see what would change on the server without deploying, run `tools/deploy.sh dry-run` instead. `tools/deploy.sh help` lists all subcommands.

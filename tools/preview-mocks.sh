@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Serve design/mocks/ locally and open a mock in Chrome (the UX sketch by default).
+# Serve docs/design/mocks/ locally and open a mock in Chrome (the UX sketch by default).
 # Served straight from the folder, so reloading the page shows edits; no restaging.
 #
 #   tools/preview-mocks.sh                    the UX sketch
-#   tools/preview-mocks.sh teaser-site.html   any other file in design/mocks/
+#   tools/preview-mocks.sh teaser-site.html   any other file in docs/design/mocks/
 #
 # Port 1315, beside the site preview on 1314 and Hugo on 1313.
 set -euo pipefail
@@ -14,9 +14,9 @@ PORT=1315
 PAGE="${1:-space-command-ux.html}"
 URL="http://localhost:$PORT/$PAGE"
 
-if [[ ! -f "design/mocks/$PAGE" ]]; then
-  echo "error: design/mocks/$PAGE not found. Mocks:" >&2
-  ls design/mocks/*.html | sed 's|design/mocks/|  |' >&2
+if [[ ! -f "docs/design/mocks/$PAGE" ]]; then
+  echo "error: docs/design/mocks/$PAGE not found. Mocks:" >&2
+  ls docs/design/mocks/*.html | sed 's|docs/design/mocks/|  |' >&2
   exit 1
 fi
 
@@ -48,5 +48,5 @@ open_browser() {
 
 open_browser &
 
-echo "Previewing design/mocks at $URL (Ctrl-C to stop; reload the page after edits)."
-exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory design/mocks
+echo "Previewing docs/design/mocks at $URL (Ctrl-C to stop; reload the page after edits)."
+exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory docs/design/mocks

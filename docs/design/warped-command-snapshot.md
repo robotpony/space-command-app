@@ -42,7 +42,7 @@ From warped-command's side:
 - Ideas and principles are always `open`.
 - `section` is always `null` for structured items.
 
-From Space Command's design (`ARCHITECTURE.md`):
+From Space Command's design ([`architecture.md`](../architecture.md)):
 
 - Snooze is independent of priority: a snoozed `#p1` stays `p1`, where `#future` replaced the priority in warped-command.
 - Space Command scans several roots, not one vault plus one Projects folder, so `root` and `file` need mapping to a root-relative path.

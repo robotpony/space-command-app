@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build and deploy the space-command.ca site with rsync.
-# The home page's source is design/mocks/teaser-site.html, staged as index.html
+# The home page's source is docs/design/mocks/teaser-site.html, staged as index.html
 # in .build/site/; the other pages keep their names. The icons they link go
 # beside them, and the site ships from there.
 #
@@ -14,11 +14,11 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-SOURCE="design/mocks/teaser-site.html"
+SOURCE="docs/design/mocks/teaser-site.html"
 # Further pages, staged under their own names.
-PAGES=(design/mocks/privacy.html)
+PAGES=(docs/design/mocks/privacy.html)
 # Files the pages link (and favicon.ico, which browsers fetch on their own), copied beside it.
-ASSETS=(design/mocks/favicon.svg design/mocks/favicon-32.png design/mocks/apple-touch-icon.png design/mocks/favicon.ico)
+ASSETS=(docs/design/mocks/favicon.svg docs/design/mocks/favicon-32.png docs/design/mocks/apple-touch-icon.png docs/design/mocks/favicon.ico)
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
 HOST_FILES=(.dh-diag favicon.gif)

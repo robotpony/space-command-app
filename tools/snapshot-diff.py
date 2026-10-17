@@ -10,7 +10,7 @@ ignored (each side trims differently). What's left is printed grouped by
 kind of disagreement, with a few examples each. Projects are matched by
 path, and their branch, remote, tag and linked items compared; task files
 by file, and plans by project. Neither side is the truth: check each case
-against the file. See design/warped-command-snapshot.md.
+against the file. See docs/design/warped-command-snapshot.md.
 """
 
 import json
