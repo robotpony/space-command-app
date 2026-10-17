@@ -94,6 +94,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 12 · Projects tab
 
+- [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
 - [x] Design: mock the Projects tab as project review
 - [ ] Momentum board: busiest first, eight weeks of activity, current phase, news shown by the name
 - [ ] Since you last looked: done, new, health flags; Review Complete kept app-side
