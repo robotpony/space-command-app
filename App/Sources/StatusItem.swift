@@ -9,16 +9,16 @@ struct AppMenu {
     let showAbout: () -> Void
     let showSettings: () -> Void
 
-    /// The panel's copy leaves out Show Panel.
+    /// In alphabetical order, with Quit last. The panel's copy leaves out
+    /// Show Panel.
     func make(showPanelItem: Bool = true) -> NSMenu {
         let menu = NSMenu()
+        menu.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
+        menu.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
         if showPanelItem {
             // A standard way to the panel, alongside the hotkey (which ships unbound).
             menu.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
-            menu.addItem(.separator())
         }
-        menu.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
-        menu.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Quit Space Command", keyEquivalent: "q") { NSApp.terminate(nil) })
         return menu

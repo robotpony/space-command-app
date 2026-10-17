@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.5 — 2026-10-16
+
+### Changed
+
+- The app's menu (right-click on the mark, and the cogs) is in alphabetical order: About Space Command, Settings…, Show Panel, then Quit Space Command last.
+
 ## 0.6.4 — 2026-10-16
 
 ### Fixed
