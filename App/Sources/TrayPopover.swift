@@ -13,7 +13,12 @@ final class TrayPopover: NSObject, NSPopoverDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
-        popover.contentViewController = NSHostingController(rootView: TrayView())
+        let host = NSHostingController(rootView: TrayView())
+        // The popover takes its size from the view before it's placed.
+        // Otherwise it's placed at a default size and then shrinks, which
+        // keeps its bottom edge and leaves it hanging far below the icon.
+        host.sizingOptions = .preferredContentSize
+        popover.contentViewController = host
     }
 
     var isShown: Bool { popover.isShown }

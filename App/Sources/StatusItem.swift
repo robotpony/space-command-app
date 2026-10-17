@@ -54,6 +54,12 @@ final class StatusItemController: NSObject {
         }
     }
 
+    /// Opens the tray as a click would, for checking its placement from a
+    /// shell (`--show-tray`, Debug builds only).
+    func showTray() {
+        if let button = item.button, !tray.isShown { tray.toggle(from: button) }
+    }
+
     @objc private func settings() { showSettings() }
     @objc private func about() { showAbout() }
     @objc private func panel() { togglePanel() }

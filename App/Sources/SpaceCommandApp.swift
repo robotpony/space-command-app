@@ -30,6 +30,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             showAbout: { [unowned self] in about.show() },
             togglePanel: { [unowned self] in panel.toggle() })
         updates.start()
+        #if DEBUG
+        if CommandLine.arguments.contains("--show-tray") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
+        }
+        if CommandLine.arguments.contains("--show-panel") { panel.show() }
+        #endif
     }
 }
 
