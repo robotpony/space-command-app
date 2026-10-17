@@ -6,7 +6,12 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-_None._
+### ⌘F doesn't put search away
+
+- **Found:** 2026-10-17, by the user. A second ⌘F while search is open should hide it, the way it shows it. Only Esc hides it now.
+- **Why it matters:** ⌘F is a toggle elsewhere on the Mac, and reaching for Esc breaks the flow.
+- **Fix idea:** make ⌘F toggle search in the panel's key handling. Keep Esc as the second way, as built.
+- **Files:** `PanelState.handleKey`, and the search field's `onExitCommand`.
 
 ## Fixed
 
