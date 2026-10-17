@@ -38,6 +38,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Remember the panel's width across launches
+- [ ] Easier to hide the panel: a small › at the header's screen-edge end, or a double-click on the header's empty space (pick one, or both, with the user; today only the menu bar mark hides it)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
