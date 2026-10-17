@@ -12,6 +12,9 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
     var leadDay: String?
     /// The lead from the last day before `leadDay`.
     var previous: TaskList.Key?
+    /// The day each open focus was first seen. nil before the first look,
+    /// when the focus items already there count as set earlier.
+    var firstSeen: [TaskList.Key: String]?
 
     public init() {}
 
@@ -37,6 +40,16 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
     /// today.
     public func carried(on day: String) -> TaskList.Key? {
         leadDay == day ? previous : lead
+    }
+
+    /// Notes the open focus items, and returns those set today: first seen
+    /// today, whether from the app or typed in an editor.
+    public mutating func saw(_ focus: Set<TaskList.Key>, on day: String) -> Set<TaskList.Key> {
+        let earlier = firstSeen == nil
+        var seen = (firstSeen ?? [:]).filter { focus.contains($0.key) }
+        for key in focus where seen[key] == nil { seen[key] = earlier ? "" : day }
+        firstSeen = seen
+        return Set(seen.filter { $0.value == day }.keys)
     }
 
     /// The focus leading Today or All tasks now.

@@ -18,7 +18,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private let tasks: TasksController
     private var edge: Edge {
         get { Edge(rawValue: UserDefaults.standard.string(forKey: Self.edgeKey) ?? "") ?? .right }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: Self.edgeKey) }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: Self.edgeKey)
+            state.dockedLeft = newValue == .left
+        }
     }
     private var moving = false
 
@@ -43,6 +46,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.cancelHandler = { [state, tasks] in state.endSearch() || tasks.cancelPicking() }
         state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.scopeNames : [] }
         state.leaveView = { [tasks] in tasks.leave() }
+        state.hide = { [weak self] in self?.hide() }
+        state.dockedLeft = edge == .left
         state.undo = { [state, tasks] in
             tasks.undo(visible: tasks.visibleRows(in: tasks.scope(named: state.scope(of: .tasks)) ?? .today))
         }

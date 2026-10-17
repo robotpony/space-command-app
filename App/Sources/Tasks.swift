@@ -49,8 +49,13 @@ final class TasksController {
     func list(_ scope: TaskList.Scope, now: Date = Date()) -> TaskList? {
         guard let snapshot = library.snapshot else { return nil }
         let day = FocusPrompts.day(now)
-        let list = TaskList.build(snapshot, scope: scope, keep: finished, carried: prompts.carried(on: day), now: now)
         var seen = prompts
+        let open = snapshot.items.filter {
+            $0.item.isFocus && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading
+        }
+        let setToday = seen.saw(Set(open.map(TaskList.Key.init)), on: day)
+        let list = TaskList.build(snapshot, scope: scope, keep: finished, setToday: setToday,
+                                  carried: prompts.carried(on: day), now: now)
         for group in list.groups where group.focus != nil && (group.project != nil || group.isVault) {
             seen.putAway(group.id, on: day)
         }
@@ -77,19 +82,12 @@ final class TasksController {
     func scope(named name: String) -> TaskList.Scope? {
         if name == "Today" { return .today }
         if name == "All tasks" { return .all }
-        guard let snapshot = library.snapshot else { return nil }
-        if let project = TaskList.projects(in: snapshot).first(where: { $0.project.name == name }) {
-            return .project(project.ref)
-        }
-        return TaskList.vaults(in: snapshot).first { $0.name == name }.map { .vault($0.ref) }
+        return library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.name == name }?.scope }
     }
 
-    /// The scope menu's projects, then its vaults. A vault named like a
-    /// project is left out, since the name picks the scope.
+    /// The scope menu's projects, then its vaults, each name unique.
     var scopeNames: [String] {
-        guard let snapshot = library.snapshot else { return [] }
-        let projects = TaskList.projects(in: snapshot).map(\.project.name)
-        return projects + TaskList.vaults(in: snapshot).map(\.name).filter { !projects.contains($0) }
+        library.snapshot.map { TaskList.scopes(in: $0).map(\.name) } ?? []
     }
 
     /// The rows in view, for placing an undo's refusal.

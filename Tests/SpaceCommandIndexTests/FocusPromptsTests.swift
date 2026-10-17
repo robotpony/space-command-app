@@ -47,4 +47,12 @@ import Testing
         let data = try JSONEncoder().encode(prompts)
         #expect(try JSONDecoder().decode(FocusPrompts.self, from: data) == prompts)
     }
+
+    @Test func focusSetTodayIsFirstSeenToday() {
+        var prompts = FocusPrompts()
+        #expect(prompts.saw([key("Already there")], on: "2026-10-17").isEmpty)
+        #expect(prompts.saw([key("Already there"), key("New")], on: "2026-10-17") == [key("New")])
+        #expect(prompts.saw([key("New")], on: "2026-10-18").isEmpty)
+        #expect(prompts.saw([key("New"), key("Already there")], on: "2026-10-18") == [key("Already there")])
+    }
 }

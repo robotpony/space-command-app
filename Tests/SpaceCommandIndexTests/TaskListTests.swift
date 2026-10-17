@@ -209,4 +209,29 @@ import SpaceCommandCore
         let all = TaskList.build(snapshot, scope: .all)
         #expect(all.groups.map(\.isVault) == [false, true, false])
     }
+
+    @Test func aFocusSetTodayLeadsYesterdays() async throws {
+        let (snapshot, _, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] App focus #focus #p0\n",
+            "site/TODO.md": "- [ ] Site focus #focus\n",
+        ])
+        let app = try #require(snapshot.items.first { $0.item.displayText == "App focus #focus #p0" })
+        let site = try #require(snapshot.items.first { $0.item.displayText == "Site focus #focus" })
+        let list = TaskList.build(snapshot, scope: .today, setToday: [TaskList.Key(site)], carried: TaskList.Key(app))
+        #expect(list.focus?.item.displayText == "Site focus #focus")
+    }
+
+    @Test func scopeNamesTwoShareAreToldApart() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [ ] In the app\n",
+            "notes/app/.obsidian/app.json": "{}",
+            "notes/app/today.md": "- Vault work #todo\n",
+            "work/app/.obsidian/app.json": "{}",
+            "work/app/today.md": "- Other vault #todo\n",
+        ])
+        let root = snapshot.roots[0].name
+        let names = TaskList.scopes(in: snapshot).map(\.name)
+        #expect(names == ["app", "app (\(root)/notes)", "app (\(root)/work)"])
+        #expect(Set(names).count == names.count)
+    }
 }

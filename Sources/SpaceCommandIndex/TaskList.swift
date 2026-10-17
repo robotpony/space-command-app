@@ -93,6 +93,28 @@ public struct TaskList: Equatable, Sendable {
         }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
+    /// The scope menu's projects, then its vaults, by name. Names two
+    /// share are told apart: a vault by "(vault)", and any still alike by
+    /// where they are instead ("app (projects/work)").
+    public static func scopes(in snapshot: IndexSnapshot) -> [(name: String, scope: Scope)] {
+        var entries: [(name: String, scope: Scope, ref: RootPath, plain: String)] =
+            projects(in: snapshot).map { ($0.project.name, .project($0.ref), $0.ref, $0.project.name) }
+            + vaults(in: snapshot).map { ($0.name, .vault($0.ref), $0.ref, $0.name) }
+        func clashes() -> [String: Int] { Dictionary(entries.map { ($0.name, 1) }, uniquingKeysWith: +) }
+        var counts = clashes()
+        for index in entries.indices where counts[entries[index].name, default: 0] > 1 {
+            if case .vault = entries[index].scope { entries[index].name += " (vault)" }
+        }
+        counts = clashes()
+        for index in entries.indices where counts[entries[index].name, default: 0] > 1 {
+            let ref = entries[index].ref
+            let root = snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root
+            let parent = (ref.path as NSString).deletingLastPathComponent
+            entries[index].name = "\(entries[index].plain) (\(parent.isEmpty ? root : "\(root)/\(parent)"))"
+        }
+        return entries.map { ($0.name, $0.scope) }
+    }
+
     /// How active a group is, for ranking Today's focus: the newest change
     /// among its task files. It stands in for the measure the Projects
     /// tab's momentum board will use.
@@ -118,9 +140,10 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// `keep` holds items finished while the view has been open: they stay,
-    /// struck through, until you leave it. `carried` is yesterday's focus,
-    /// which leads Today and All tasks again while it's still open.
-    public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [], carried: Key? = nil,
+    /// struck through, until you leave it. For Today and All tasks, a focus
+    /// in `setToday` leads, then `carried`, yesterday's, while it's open.
+    public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [],
+                             setToday: Set<Key> = [], carried: Key? = nil,
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
         func isOpenFocus(_ item: Item) -> Bool { item.isFocus && !item.isDone && !item.isSnoozed }
@@ -167,15 +190,17 @@ public struct TaskList: Equatable, Sendable {
             placed = placed.filter { $0.project == nil && $0.folder == ref }
         }
 
-        // Each group's card, then the scope's: for Today and All tasks,
-        // yesterday's focus while it's open, then priority, then the
-        // group's activity, then the groups' order.
+        // Each group's card, then the scope's: for Today and All tasks, a
+        // focus set today, then yesterday's while it's open, then priority,
+        // then the group's activity, then the groups' order.
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
             let candidates = entry.items.filter { isOpenFocus($0.item) && $0.item.source != .taggedHeading }
             return Self.card(candidates, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
         }
         let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
         let focus: IndexedItem? = ranked.min { a, b in
+            let (ta, tb) = (setToday.contains(Key(a.focus)), setToday.contains(Key(b.focus)))
+            if ta != tb { return ta }
             let (ya, yb) = (carried == Key(a.focus), carried == Key(b.focus))
             if ya != yb { return ya }
             let (pa, pb) = (a.focus.item.priority?.rawValue ?? 5, b.focus.item.priority?.rawValue ?? 5)

@@ -76,6 +76,11 @@ final class PanelState {
     @ObservationIgnored var undo: () -> Void = {}
     /// Leaving the view: a tab, a scope, or the panel going away.
     @ObservationIgnored var leaveView: () -> Void = {}
+    /// Puts the panel away: the ›, a double-click on the header, ⌘M and ⌘W.
+    /// None of them quits.
+    @ObservationIgnored var hide: () -> Void = {}
+    /// Docked to the screen's left edge, so the › sits at the header's left.
+    var dockedLeft = false
 
     /// The scope menu: the fixed options, then the tab's own.
     func scopeOptions(for tab: Tab) -> [String] {
@@ -129,6 +134,10 @@ final class PanelState {
         case "z" where !searching:
             undo()
             return true
+        // Minimize and Close, in Mac terms: both just hide the panel.
+        case "m", "w":
+            hide()
+            return true
         default: return false
         }
     }
@@ -162,16 +171,22 @@ struct PanelView: View {
     }
 }
 
-/// The mark, the title as the scope menu, and the tabs.
+/// The mark, the title as the scope menu, and the tabs, with the › that
+/// hides the panel at the screen-edge end. A double-click on the empty
+/// space hides it too; a drag there still moves the panel.
 private struct PanelHeader: View {
     let state: PanelState
 
     var body: some View {
         HStack(spacing: 8) {
+            if state.dockedLeft { HideButton(state: state) }
             MarkButton(action: { state.showAbout() })
             ScopeTitle(state: state)
-            Spacer(minLength: 8)
+            Color.clear
+                .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
+                .overlay(HeaderSpace { state.hide() })
             TabBar(state: state)
+            if !state.dockedLeft { HideButton(state: state) }
         }
         .padding(.horizontal, 4)
         .background(Palette.base)
@@ -284,6 +299,49 @@ struct MoreButton: View {
         .accessibilityElement()
         .accessibilityLabel("Space Command menu")
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Hides the panel: a chevron pointing at the edge it slides away to, Dim,
+/// in a 24pt hit area.
+private struct HideButton: View {
+    let state: PanelState
+
+    var body: some View {
+        Chevron()
+            .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+            .frame(width: 12, height: 12)
+            .rotationEffect(.degrees(state.dockedLeft ? 90 : -90))
+            .frame(width: 24, height: 28)
+            .overlay(ClickTarget(toolTip: "Hide Panel (⌘W)") { _ in state.hide() })
+            .accessibilityElement()
+            .accessibilityLabel("Hide Panel")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { state.hide() }
+    }
+}
+
+/// The header's empty space: a double-click hides the panel, and a drag
+/// moves it, as the window background does elsewhere.
+private struct HeaderSpace: NSViewRepresentable {
+    let action: () -> Void
+
+    final class Space: NSView {
+        var action: () -> Void = {}
+
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            if event.clickCount == 2 { return action() }
+            window?.performDrag(with: event)
+        }
+    }
+
+    func makeNSView(context: Context) -> Space { Space() }
+
+    func updateNSView(_ view: Space, context: Context) {
+        view.action = action
     }
 }
 

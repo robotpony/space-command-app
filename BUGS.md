@@ -6,15 +6,9 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-### A vault named like a project is missing from the scope menu
-
-- **Found:** 2026-10-17, by the coder while building focus per group (0.12.0).
-- **Why it matters:** scopes are picked by name, so a vault with the same name as a project is left out, and its focus and prompt can't be reached.
-- **Fix idea:** key scopes by group id, not name; show both, with the vault marked as one where the names clash.
-- **Files:** the Tasks scope menu and `TaskList` scope resolution.
-
 ## Fixed
 
+- 2026-10-17 (0.13.0): A vault named like a project was missing from the scope menu. Names two scopes share are now told apart, a vault by "(vault)" and others by their folder.
 - 2026-10-17 (0.12.2): A second ⌘F puts search away, as Esc does.
 - 2026-10-16 (0.10.1): A folder granted twice (through Debug `--grant` with a reused store) showed every item twice. The index now returns the existing root.
 - 2026-10-16 (0.9.1): The panel no longer stays above every other window. It comes to the front when shown, other windows can cover it, and clicking the mark brings a covered panel forward.

@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.13.0 — 2026-10-17
+
+### Added
+
+- Four ways to hide the panel, none of which quits: a › at the header's screen-edge end, a double-click on the header's empty space (a drag there still moves the panel), ⌘M and ⌘W. ⌘W still closes Settings and About when one of them is in front.
+
+### Changed
+
+- Today and All tasks lead with a focus set today, from the app or typed in an editor, ahead of yesterday's focus. Then yesterday's while it's open, then priority and group activity, as before.
+
+### Fixed
+
+- A vault named like a project was missing from the Tasks scope menu. Names two scopes share are told apart: a vault by "(vault)", and any still alike by their folder ("app (projects/work)").
+
 ## 0.12.2 — 2026-10-17
 
 ### Fixed
