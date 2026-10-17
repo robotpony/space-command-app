@@ -32,7 +32,7 @@
 /* The + on a group line: Dim, 24×24, always there. */
 .proj > header .add { margin-left:auto; width:24px; height:24px; margin-block:-4px; margin-right:-6px; display:grid; place-items:center; border-radius:6px; color:var(--dim); }
 .proj > header .add:hover, .proj > header .add[aria-expanded="true"] { background:var(--overlay); color:var(--text); }
-.proj > header .add svg { width:12px; height:12px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; fill:none; }
+.proj > header .add svg { width:10px; height:10px; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; fill:none; }
 
 /* The new-task row: a hollow box, the field, and where it'll go. */
 .newrow { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:2px 16px 8px; }
@@ -43,6 +43,13 @@
 .newrow .to button { font-family:var(--mono); font-size:10.5px; color:var(--dim); padding:2px 4px; margin:-2px -4px; border-radius:5px; min-height:20px; }
 .newrow .to button:hover { background:var(--overlay); color:var(--text); }
 .newrow .to .keys { margin-left:auto; }
+.newrow .to button.pick { color:var(--amber); font-family:var(--app); }
+.newrow .ask { grid-column:2; display:grid; gap:4px; font-size:11.5px; color:var(--dim); margin-top:4px; }
+.newrow .ask .do { margin:0; }
+.newrow .ask .do button { min-height:24px; padding:0 6px; border-radius:6px; }
+.newrow .menu { margin-top:4px; width:auto; justify-self:start; }
+.newrow .menu button { text-align:left; padding:3px 10px; border-radius:5px; font-family:var(--mono); font-size:11px; }
+.newrow .menu button:hover { background:var(--sage); color:var(--base); }
 .item.fresh { animation:fresh 1.4s ease-out; }
 @keyframes fresh { from { background:color-mix(in srgb, var(--sage) 22%, transparent); } to { background:transparent; } }
 @media (prefers-reduced-motion: reduce) { .item.fresh { animation:none; } }
@@ -86,26 +93,34 @@ const parse = raw => { const m = raw.match(/\s*#(p[0-4])\b/); return [raw.replac
 const GROUPS0 = [
   { name:'warped-space-command', health:'moss', files:['TODO.md','BUGS.md','PLAN.md · Phase 8'],
     secs:[ { h:'PLAN.md · Phase 8', items:[['The line picker for ambiguous matches','p1']] }, { h:'BUGS.md', items:[['Panel width resets after a display change','p0']] } ] },
-  { name:'warpedvisions.org', health:'amber', files:['TODO.md','content/ideas.md'],
-    secs:[ { h:'TODO.md', items:[['Fix broken archetype date','p0']] } ] },
-  { name:'recipes', health:'moss', files:['TODO.md','Recipe hunt.md'],
+  { name:'warpedvisions.org', health:'amber', project:true, noTodo:true, files:['BUGS.md','content/ideas.md'],
+    secs:[ { h:'BUGS.md', items:[['Fix broken archetype date','p0']] } ] },
+  { name:'recipes', health:'moss', vault:true, files:['Recipe hunt.md','Pantry.md','daily/2026-10-17.md'],
     secs:[ { h:'Recipe hunt.md', items:[['Cornmeal-breaded chicken patty','p1']] } ] },
 ];
 
 // Panel 1: Tasks › Today, a + on every group line.
 function todayPanel(look) {
   const groups = structuredClone(GROUPS0);
-  const s = { adding:null, file:{} };
+  const s = { adding:null, file:{}, asking:null, picking:null };
   const el = document.createElement('div');
   el.className = 'sc'; el.dataset.look = look;
+  // A project's tasks go to TODO.md (the setting); a vault or loose folder with no TODO.md has no clear file, so it asks.
+  const target = (g, gi) => s.file[gi] ?? (g.project ? 'TODO.md' : g.files.includes('TODO.md') ? 'TODO.md' : null);
+  let pending = '';
   const sec = (g, f) => g.secs.find(x => x.h === f) || (g.secs.push({ h:f, items:[] }), g.secs.at(-1));
   const paint = keepFocus => {
     el.innerHTML = `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope"><span>Today</span> <small>▾</small></span></div>`
       + `<div class="focus"><span class="k">Focus</span><span class="t">Scaffold the line picker</span></div>`
       + `<div class="progress"><div class="bar"><i style="width:30%"></i></div>3 / 10</div>`
       + groups.map((g, gi) => {
-          const f = s.file[gi] ?? g.files[0];
-          const row = s.adding === gi ? `<div class="newrow"><span class="box"></span><input data-in="${gi}" placeholder="New task" aria-label="New task in ${g.name}"><div class="to">to <button data-file="${gi}" title="Choose another file">${f}</button><span class="keys">↩ add · esc done</span></div></div>` : '';
+          const f = target(g, gi);
+          const to = s.asking === gi
+            ? `<div class="ask"><span>${g.name} has no TODO.md. Create it, with this task?</span><span class="do"><button data-choose="${gi}">Choose Another File…</button><button data-create="${gi}">Create TODO.md</button></span></div>`
+            : s.picking === gi
+            ? `<div class="to">to</div><div class="menu" style="grid-column:2">${g.files.map(x => `<button data-pick="${gi}" data-v="${x}">${x}</button>`).join('')}</div>`
+            : `<div class="to">to ${f ? `<button data-file="${gi}" title="Choose another file">${f}</button>` : `<button class="pick" data-file="${gi}">Choose a file…</button>`}<span class="keys">↩ add · esc done</span></div>`;
+          const row = s.adding === gi ? `<div class="newrow"><span class="box"></span><input data-in="${gi}" placeholder="New task" aria-label="New task in ${g.name}">${to}</div>` : '';
           return `<div class="proj"><header><span class="health" style="background:var(--${g.health})"></span><span class="name">${g.name}</span><button class="add" data-add="${gi}" aria-expanded="${s.adding === gi}" title="New Task in ${g.name}">${plus}</button></header>${row}`
             + g.secs.filter(x => x.items.length).map(x => `<div class="sec"><h4>${x.h} <button class="go">→</button></h4>${x.items.map(it => item(it[0], it[1], it[2])).join('')}</div>`).join('') + `</div>`;
         }).join('');
@@ -114,18 +129,25 @@ function todayPanel(look) {
   };
   el.addEventListener('click', e => {
     const a = e.target.closest('[data-add]'), f = e.target.closest('[data-file]');
-    if (a) { const gi = +a.dataset.add; s.adding = s.adding === gi ? null : gi; paint(true); }
-    else if (f) { const gi = +f.dataset.file, g = groups[gi], cur = s.file[gi] ?? g.files[0]; s.file[gi] = g.files[(g.files.indexOf(cur) + 1) % g.files.length]; const v = el.querySelector('[data-in]').value; paint(true); el.querySelector('[data-in]').value = v; }
+    const keep = () => { const v = el.querySelector('[data-in]')?.value ?? pending; paint(true); const i = el.querySelector('[data-in]'); if (i) i.value = v; };
+    const pk = e.target.closest('[data-pick]'), cr = e.target.closest('[data-create]'), ch = e.target.closest('[data-choose]');
+    if (a) { const gi = +a.dataset.add; s.adding = s.adding === gi ? null : gi; s.asking = s.picking = null; paint(true); }
+    else if (f) { s.picking = +f.dataset.file; keep(); }
+    else if (pk) { s.file[+pk.dataset.pick] = pk.dataset.v; s.picking = null; keep(); }
+    else if (ch) { s.asking = null; s.picking = +ch.dataset.choose; keep(); }
+    else if (cr) { const gi = +cr.dataset.create, g = groups[gi]; g.noTodo = false; g.files.unshift('TODO.md'); s.asking = null; add(gi, pending); pending = ''; paint(true); }
   });
   el.addEventListener('keydown', e => {
     const i = e.target.closest('[data-in]'); if (!i) return;
     if (e.key === 'Escape') { s.adding = null; paint(); }
     if (e.key === 'Enter' && i.value.trim()) {
-      const gi = +i.dataset.in, g = groups[gi], [t, p] = parse(i.value);
-      sec(g, (s.file[gi] ?? g.files[0])).items.push([t, p, true]);
-      paint(true);
+      const gi = +i.dataset.in, g = groups[gi], f = target(g, gi);
+      if (!f) { s.picking = gi; pending = i.value; paint(true); el.querySelector('[data-in]').value = pending; return; }
+      if (f === 'TODO.md' && g.noTodo) { s.asking = gi; pending = i.value; paint(true); el.querySelector('[data-in]').value = pending; return; }
+      add(gi, i.value); paint(true);
     }
   });
+  const add = (gi, raw) => { const g = groups[gi], [t, p] = parse(raw); sec(g, target(g, gi)).items.push([t, p, true]); };
   paint();
   return el;
 }
@@ -172,7 +194,7 @@ function projectPanel(look) {
 
 const LAYOUTS = [
   { title:'A + on every group line',
-    notes:['Click + on a group: a new row opens at its top, with the field ready.', 'Return adds it and leaves the field open for the next; Esc closes.', 'It goes to TODO.md (the setting). Click the file to send this one elsewhere.', 'Type #p1 and it becomes the chip.'],
+    notes:['Click + on a group: a new row opens at its top, with the field ready.', 'Return adds it and leaves the field open for the next; Esc closes.', 'A project\'s go to TODO.md (the setting); click the file to send this one elsewhere. warpedvisions.org has none, so it asks before creating it.', 'recipes is a vault: no clear file, so it asks which.', 'Type #p1 and it becomes the chip.'],
     make: todayPanel },
   { title:'Add Task on health flags',
     notes:['Click a flag for its actions. Add Task writes a #todo to TODO.md, and the flag reads as tracked.', 'Drift keeps Mark Reviewed as the primary; Add Task sits left of it.', 'Missing files: Add Task is the primary, with Ignore.', 'Quiet for 3 weeks: there\'s little to write, so probably not.'],
