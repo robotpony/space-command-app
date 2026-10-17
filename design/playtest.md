@@ -13,6 +13,7 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 - [ ] `#focus` chips on rows: shown again since focus went per group (2026-10-17). Does the chip help find a group's other focus items, or is it noise beside the card? Needs Phase 10.
 - [ ] Today's focus ranking: yesterday's focus, priority, and group activity. Check the order picks what you'd pick. Needs Phase 10.
 - [ ] The once-a-day focus prompt: helpful or nagging, per group and in Today. Needs Phase 10.
+- [ ] Projects tab scope menu: All projects, then each granted folder as a filter on the board. Too verbose, or does it match how you lay out your folders? Needs Phase 12.
 
 ## Ready now
 
