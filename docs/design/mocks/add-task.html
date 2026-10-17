@@ -1,0 +1,213 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Task</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Adding tasks from the panel (2026-10-17): a + on each group line, and Add Task on health flags.
+  New tasks go to TODO.md by default (a setting). Two live panels at 380 pt.
+  Borrows the UX sketch's stylesheet at load, so serve it with tools/preview-mocks.sh add-task.html.
+-->
+<style id="local">
+.wrap { max-width:1260px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.act:hover { color:var(--ink); }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:112px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.err-load { color:#c0392b; }
+
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+.top .scope { display:flex; align-items:center; gap:4px; font-weight:600; }
+.top .scope small { color:var(--dim); font-size:12px; }
+.top .back { color:var(--dim); width:24px; height:24px; display:grid; place-items:center; }
+
+/* The + on a group line: Dim, 24×24, always there. */
+.proj > header .add { margin-left:auto; width:24px; height:24px; margin-block:-4px; margin-right:-6px; display:grid; place-items:center; border-radius:6px; color:var(--dim); }
+.proj > header .add:hover, .proj > header .add[aria-expanded="true"] { background:var(--overlay); color:var(--text); }
+.proj > header .add svg { width:12px; height:12px; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; fill:none; }
+
+/* The new-task row: a hollow box, the field, and where it'll go. */
+.newrow { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:2px 16px 8px; }
+.newrow .box { border-style:dashed; }
+.newrow input { font:inherit; color:var(--text); background:var(--overlay); border:0; border-radius:6px; padding:3px 7px; margin:-2px 0 0 -7px; outline:0; width:100%; box-sizing:border-box; }
+.newrow input:focus { box-shadow:0 0 0 2px color-mix(in srgb, var(--sage) 60%, transparent); }
+.newrow .to { grid-column:2; display:flex; gap:6px; align-items:center; font-size:11px; color:var(--faint); margin-top:3px; }
+.newrow .to button { font-family:var(--mono); font-size:10.5px; color:var(--dim); padding:2px 4px; margin:-2px -4px; border-radius:5px; min-height:20px; }
+.newrow .to button:hover { background:var(--overlay); color:var(--text); }
+.newrow .to .keys { margin-left:auto; }
+.item.fresh { animation:fresh 1.4s ease-out; }
+@keyframes fresh { from { background:color-mix(in srgb, var(--sage) 22%, transparent); } to { background:transparent; } }
+@media (prefers-reduced-motion: reduce) { .item.fresh { animation:none; } }
+
+/* The health card, with flags that open to their actions. */
+.hcard { background:var(--raised); border:1px solid var(--raised-edge); border-radius:12px; box-shadow:var(--raised-shadow); display:grid; overflow:hidden; }
+.flag + .flag { border-top:1px solid var(--edge); }
+.flag > .hl { display:grid; grid-template-columns:7px 1fr; gap:10px; align-items:center; padding:8px 12px; font-size:12px; color:var(--dim); cursor:pointer; }
+.flag > .hl:hover { background:color-mix(in srgb, var(--text) 4%, transparent); }
+.flag > .hl b { color:var(--text); font-weight:600; }
+.flag .det { display:none; padding:0 12px 8px 29px; font-size:11.5px; color:var(--faint); }
+.flag.open .det { display:grid; gap:2px; }
+.flag .do { margin-top:4px; }
+.flag .do button { min-height:24px; padding:0 6px; border-radius:6px; }
+.flag .do button:hover { background:var(--overlay); }
+.flag .tracked { color:var(--dim); }
+.flag.maybe .hl::after { content:"probably not"; grid-column:2; font-size:10.5px; color:var(--faint); font-style:italic; }
+
+.note { font-size:11.5px; color:var(--ink-dim); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Add Task</h1>
+    <p class="lede">Two ways to add a task from the panel. A + on each group line opens a new row at the top of the group, written to <code>TODO.md</code> by default (a setting). And health flags offer Add Task, to deal with them later. Type a task and press Return; click a flag to see its actions.</p>
+  </header>
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <button class="act" id="reset">Reset</button>
+  </div>
+  <div class="cols" id="cols"></div>
+</div>
+
+<script>
+const plus = '<svg viewBox="0 0 12 12"><path d="M6 1.5v9M1.5 6h9"/></svg>';
+const tag = t => t ? ` <span class="tag ${t}">#${t}</span>` : '';
+const item = (t, p, fresh) => `<div class="item${fresh ? ' fresh' : ''}"><span class="box"></span><span class="txt">${t}${tag(p)}</span></div>`;
+// "#p1" typed in the field becomes the row's chip; any other #tag stays in the text.
+const parse = raw => { const m = raw.match(/\s*#(p[0-4])\b/); return [raw.replace(/\s*#p[0-4]\b/, '').trim(), m ? m[1] : '']; };
+
+const GROUPS0 = [
+  { name:'warped-space-command', health:'moss', files:['TODO.md','BUGS.md','PLAN.md · Phase 8'],
+    secs:[ { h:'PLAN.md · Phase 8', items:[['The line picker for ambiguous matches','p1']] }, { h:'BUGS.md', items:[['Panel width resets after a display change','p0']] } ] },
+  { name:'warpedvisions.org', health:'amber', files:['TODO.md','content/ideas.md'],
+    secs:[ { h:'TODO.md', items:[['Fix broken archetype date','p0']] } ] },
+  { name:'recipes', health:'moss', files:['TODO.md','Recipe hunt.md'],
+    secs:[ { h:'Recipe hunt.md', items:[['Cornmeal-breaded chicken patty','p1']] } ] },
+];
+
+// Panel 1: Tasks › Today, a + on every group line.
+function todayPanel(look) {
+  const groups = structuredClone(GROUPS0);
+  const s = { adding:null, file:{} };
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = look;
+  const sec = (g, f) => g.secs.find(x => x.h === f) || (g.secs.push({ h:f, items:[] }), g.secs.at(-1));
+  const paint = keepFocus => {
+    el.innerHTML = `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope"><span>Today</span> <small>▾</small></span></div>`
+      + `<div class="focus"><span class="k">Focus</span><span class="t">Scaffold the line picker</span></div>`
+      + `<div class="progress"><div class="bar"><i style="width:30%"></i></div>3 / 10</div>`
+      + groups.map((g, gi) => {
+          const f = s.file[gi] ?? g.files[0];
+          const row = s.adding === gi ? `<div class="newrow"><span class="box"></span><input data-in="${gi}" placeholder="New task" aria-label="New task in ${g.name}"><div class="to">to <button data-file="${gi}" title="Choose another file">${f}</button><span class="keys">↩ add · esc done</span></div></div>` : '';
+          return `<div class="proj"><header><span class="health" style="background:var(--${g.health})"></span><span class="name">${g.name}</span><button class="add" data-add="${gi}" aria-expanded="${s.adding === gi}" title="New Task in ${g.name}">${plus}</button></header>${row}`
+            + g.secs.filter(x => x.items.length).map(x => `<div class="sec"><h4>${x.h} <button class="go">→</button></h4>${x.items.map(it => item(it[0], it[1], it[2])).join('')}</div>`).join('') + `</div>`;
+        }).join('');
+    if (keepFocus) el.querySelector('[data-in]')?.focus();
+    groups.forEach(g => g.secs.forEach(x => x.items.forEach(it => it[2] = false)));
+  };
+  el.addEventListener('click', e => {
+    const a = e.target.closest('[data-add]'), f = e.target.closest('[data-file]');
+    if (a) { const gi = +a.dataset.add; s.adding = s.adding === gi ? null : gi; paint(true); }
+    else if (f) { const gi = +f.dataset.file, g = groups[gi], cur = s.file[gi] ?? g.files[0]; s.file[gi] = g.files[(g.files.indexOf(cur) + 1) % g.files.length]; const v = el.querySelector('[data-in]').value; paint(true); el.querySelector('[data-in]').value = v; }
+  });
+  el.addEventListener('keydown', e => {
+    const i = e.target.closest('[data-in]'); if (!i) return;
+    if (e.key === 'Escape') { s.adding = null; paint(); }
+    if (e.key === 'Enter' && i.value.trim()) {
+      const gi = +i.dataset.in, g = groups[gi], [t, p] = parse(i.value);
+      sec(g, (s.file[gi] ?? g.files[0])).items.push([t, p, true]);
+      paint(true);
+    }
+  });
+  paint();
+  return el;
+}
+
+// Panel 2: a project's health card, every flag with Add Task.
+const FLAGS = [
+  { id:'drift', dot:'amber', label:'README.md may be out of date', det:'Reviewed Sep 4th · 9 commits since', acts:['Open README.md'], primary:'Mark Reviewed', task:'Review README.md' },
+  { id:'license', dot:'sage', label:'No LICENSE', det:'Most projects here have one', acts:['Ignore'], primary:'Add Task', task:'Add a LICENSE' },
+  { id:'changelog', dot:'sage', label:'No CHANGELOG.md', det:'', acts:['Ignore'], primary:'Add Task', task:'Start a CHANGELOG.md' },
+  { id:'quiet', dot:'amber', label:'Quiet for 3 weeks', det:'Last change Sep 26th', acts:[], primary:'Add Task', task:'Decide what’s next for warped-space-command', maybe:true },
+];
+function projectPanel(look) {
+  const s = { open:new Set(['drift','license']), added:new Set(), done:new Set() };
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = look;
+  const paint = () => {
+    const flags = FLAGS.filter(f => !s.done.has(f.id)).map(f => {
+      const added = s.added.has(f.id);
+      // Add Task is the primary where there's nothing better; beside Mark Reviewed it's the alternative, left of it.
+      const acts = added ? '' : [...f.acts, ...(f.primary === 'Add Task' ? [] : ['Add Task']), f.primary].map(a => `<button data-act="${a}" data-f="${f.id}"${a === 'Add Task' ? ` title="Adds “- [ ] ${f.task} #todo” to TODO.md"` : ''}>${a}</button>`).join('');
+      return `<div class="flag${s.open.has(f.id) ? ' open' : ''}${f.maybe ? ' maybe' : ''}"><div class="hl" data-t="${f.id}"><span class="health" style="background:var(--${f.dot})"></span><span>${added ? `<span class="tracked">${f.label} · task in TODO.md</span>` : `<b>${f.label}</b>`}</span></div>`
+        + `<div class="det">${f.det ? `<span>${f.det}</span>` : ''}${added ? `<span class="do"><button>Open TODO.md</button></span>` : `<span class="do">${acts}</span>`}</div></div>`;
+    }).join('');
+    const tasks = [...s.added].map(id => FLAGS.find(f => f.id === id)).map(f => item(f.task, '', s.fresh === f.id)).join('');
+    s.fresh = null;
+    el.innerHTML = `<div class="top"><button class="back" title="All projects">‹</button><span class="scope"><span class="health" style="background:var(--amber)"></span> warped-space-command <small>▾</small></span></div>`
+      + `<div class="focus"><span class="k">Focus</span><span class="t">Scaffold the line picker</span></div>`
+      + `<div class="progress"><div class="bar"><i style="width:36%"></i></div>4 / 11</div>`
+      + `<div class="hcard">${flags}<div class="flag"><div class="hl" style="cursor:default"><span></span><span>Phase 8 · Tasks tab · 4 / 8</span></div></div></div>`
+      + `<div class="proj"><div class="sec"><h4>PLAN.md · Phase 8 <button class="go">→</button></h4>${item('The line picker for ambiguous matches','p1')}</div>${tasks ? `<div class="sec"><h4>TODO.md <button class="go">→</button></h4>${tasks}</div>` : ''}</div>`;
+  };
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-t]'), a = e.target.closest('[data-act]');
+    if (a) {
+      const id = a.dataset.f, act = a.dataset.act;
+      if (act === 'Add Task') { s.added.add(id); s.fresh = id; }
+      else if (act === 'Ignore' || act === 'Mark Reviewed') s.done.add(id);
+      paint();
+    } else if (t) { const id = t.dataset.t; s.open.has(id) ? s.open.delete(id) : s.open.add(id); paint(); }
+  });
+  paint();
+  return el;
+}
+
+const LAYOUTS = [
+  { title:'A + on every group line',
+    notes:['Click + on a group: a new row opens at its top, with the field ready.', 'Return adds it and leaves the field open for the next; Esc closes.', 'It goes to TODO.md (the setting). Click the file to send this one elsewhere.', 'Type #p1 and it becomes the chip.'],
+    make: todayPanel },
+  { title:'Add Task on health flags',
+    notes:['Click a flag for its actions. Add Task writes a #todo to TODO.md, and the flag reads as tracked.', 'Drift keeps Mark Reviewed as the primary; Add Task sits left of it.', 'Missing files: Add Task is the primary, with Ignore.', 'Quiet for 3 weeks: there\'s little to write, so probably not.'],
+    make: projectPanel },
+];
+
+let look = 'light';
+function render() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(l.make(look));
+    cols.append(col);
+  }
+}
+document.getElementById('reset').addEventListener('click', render);
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+
+async function main() {
+  let html;
+  try { html = await (await fetch('space-command-ux.html')).text(); }
+  catch { document.getElementById('cols').innerHTML = '<p class="err-load">Couldn’t load the UX sketch. Open this page with tools/preview-mocks.sh add-task.html.</p>'; return; }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const style = document.createElement('style');
+  style.textContent = doc.querySelector('style').textContent;
+  document.head.insertBefore(style, document.getElementById('local'));
+  render();
+}
+main();
+</script>
