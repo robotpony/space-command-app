@@ -106,6 +106,7 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [x] All projects board: the eight weekly bars and the news by the name (0.21.0)
 - [x] All projects board: "Since Oct 8th", once a row click's job is decided (2026-10-17) (0.23.0)
 - [x] Since you last looked: a board row switches to the project's scope, which leads with "Since Oct 8th" (done, new, health flags) until Review Complete, kept app-side (decided 2026-10-17) (0.23.0)
+- [ ] Since as one line: the top row of the health and plan card ("Since Oct 8th · 5 done · 2 new · 1 flag", new flags in Amber, Hide), opening in place on a click; the scope runs focus, progress line, health card, tasks; Open Project goes; Review Complete is renamed Hide (decided 2026-10-17, `docs/design/mocks/since-row.html`)
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 - [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
 - [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
