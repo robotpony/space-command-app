@@ -128,11 +128,11 @@ struct TaggedText: View {
     /// Section labels sit in Dim.
     var dim = false
 
-    /// `#todo` and `#todone` are said by the box. `#focus` shows, since a
-    /// group can hold several and the card shows one (on trial; see
-    /// docs/design/playtest.md).
+    /// `#todo` and `#todone` are said by the box, and `#idea` by the Sage
+    /// ring. `#focus` shows, since a group can hold several and the card
+    /// shows one (on trial; see docs/design/playtest.md).
     nonisolated static func hidesLifecycle(_ role: TagRole) -> Bool {
-        role == .todo || role == .todone
+        role == .todo || role == .todone || role == .idea
     }
 
     var body: some View {

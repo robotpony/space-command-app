@@ -149,6 +149,19 @@ struct DoneSeenRecord: Codable, FetchableRecord, PersistableRecord {
     var onFirstRead: Bool
 }
 
+/// When the app first saw an open idea, for Today's new ideas. Per Mac,
+/// never written to the file.
+struct IdeaSeenRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "ideaSeen"
+    var rootID: RootID
+    var path: String
+    var key: String
+    var firstSeen: Date
+    /// There the first time the app read its file (or before ideas were
+    /// tracked), so it isn't new.
+    var onFirstRead: Bool
+}
+
 /// UI state keyed by an item's anchor (collapsed, ordering, dismissed).
 struct UIStateRecord: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "uiState"

@@ -174,6 +174,24 @@ public final class Store: Sendable {
             }
             try db.create(index: "journalByChange", on: "journal", columns: ["change"])
         }
+        migrator.registerMigration("v5: ideas seen") { db in
+            // App-side: survives Rebuild Index.
+            try db.create(table: "ideaSeen") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("key", .text).notNull()
+                t.column("firstSeen", .datetime).notNull()
+                t.column("onFirstRead", .boolean).notNull()
+                t.primaryKey(["rootID", "path", "key"])
+            }
+            // Ideas already indexed count as older.
+            let now = Date()
+            for record in try ItemRecord.filter(Column("kind") == ItemKind.idea.rawValue).fetchAll(db) {
+                guard let item = record.payload.item(path: record.path), !item.isDone else { continue }
+                try IdeaSeenRecord(rootID: record.rootID, path: record.path, key: Self.ideaKey(item.anchor),
+                                   firstSeen: now, onFirstRead: true).insert(db, onConflict: .ignore)
+            }
+        }
         return migrator
     }
 
@@ -217,7 +235,8 @@ extension Store {
     /// state keyed by the root is dropped too, since the root is gone.
     func removeRoot(_ root: RootID) throws {
         try db.write { db in
-            for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth", "doneSeen"] {
+            for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth", "doneSeen",
+                                             "ideaSeen"] {
                 try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
             }
         }
@@ -257,11 +276,15 @@ extension Store {
     }
 
     /// Stores a file read from disk, with the items parsed from it, and
-    /// notes when each done item was first seen done. A reopened or vanished
-    /// item loses its note, so finishing it again restarts the clock.
+    /// notes when each done item was first seen done, and each open idea
+    /// first seen. A reopened or vanished item loses its note, so finishing
+    /// it again restarts the clock; an idea that goes and comes back is new.
     func save(_ file: FileRecord, items: [Item]?, now: Date = Date()) throws {
         let doneKeys = try items.map { items in
             try Set(items.filter(\.isDone).map { try Self.anchorKey($0.anchor) })
+        }
+        let ideaKeys = items.map { items in
+            Set(items.filter { $0.kind == .idea && !$0.isDone }.map { Self.ideaKey($0.anchor) })
         }
         try db.write { db in
             let firstRead = try FileRecord.fetchOne(db, key: ["rootID": file.rootID, "path": file.path]) == nil
@@ -275,6 +298,16 @@ extension Store {
             for key in doneKeys.subtracting(knownKeys) {
                 try DoneSeenRecord(anchor: key, rootID: file.rootID, path: file.path, firstSeen: now,
                                    onFirstRead: firstRead).insert(db, onConflict: .ignore)
+            }
+            if let ideaKeys {
+                let ideas = try IdeaSeenRecord.filter(Column("rootID") == file.rootID && Column("path") == file.path).fetchAll(db)
+                for record in ideas where !ideaKeys.contains(record.key) {
+                    try record.delete(db)
+                }
+                for key in ideaKeys.subtracting(ideas.map(\.key)) {
+                    try IdeaSeenRecord(rootID: file.rootID, path: file.path, key: key, firstSeen: now,
+                                       onFirstRead: firstRead).insert(db, onConflict: .ignore)
+                }
             }
             try db.execute(sql: "DELETE FROM item WHERE rootID = ? AND path = ?", arguments: [file.rootID, file.path])
             for item in items {
@@ -294,7 +327,7 @@ extension Store {
     /// Forgets a file, or a folder and everything under it.
     func forget(_ root: RootID, under path: String) throws {
         try db.write { db in
-            for table in ["file", "item", "folder", "doneSeen"] {
+            for table in ["file", "item", "folder", "doneSeen", "ideaSeen"] {
                 if path.isEmpty {
                     try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
                 } else {
@@ -312,7 +345,7 @@ extension Store {
         let staleFolders = try folders(in: root).map(\.path).filter { scope.contains(RootPath(root: root, path: $0)) && !seenFolders.contains($0) }
         try db.write { db in
             for file in staleFiles {
-                for table in ["file", "item", "doneSeen"] {
+                for table in ["file", "item", "doneSeen", "ideaSeen"] {
                     try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ? AND path = ?", arguments: [root, file])
                 }
             }
@@ -422,6 +455,19 @@ extension Store {
     func doneSeen() throws -> [String: DoneSeenRecord] {
         let rows = try db.read { try DoneSeenRecord.fetchAll($0) }
         return Dictionary(uniqueKeysWithValues: rows.map { ($0.anchor, $0) })
+    }
+
+    /// When each open idea was first seen, by file, then by `ideaKey`.
+    func ideasSeen() throws -> [RootPath: [String: IdeaSeenRecord]] {
+        let rows = try db.read { try IdeaSeenRecord.fetchAll($0) }
+        return Dictionary(grouping: rows) { RootPath(root: $0.rootID, path: $0.path) }
+            .mapValues { Dictionary($0.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a }) }
+    }
+
+    /// An idea by its text and heading, without its neighbours: a line
+    /// added beside an old idea doesn't make it new.
+    static func ideaKey(_ anchor: Anchor) -> String {
+        "\(anchor.heading ?? "")\u{1F}\(anchor.text)"
     }
 
     static func anchorKey(_ anchor: Anchor) throws -> String {

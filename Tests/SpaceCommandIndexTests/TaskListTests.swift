@@ -36,6 +36,31 @@ import SpaceCommandCore
         #expect(list.groups.first?.health == .healthy)
     }
 
+    @Test func theIdeasFilterAddsIdeasToTheirGroups() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/notes.md": "- Ship it #todo\n- Ligatures as a service #idea\n- Old thought #idea #snooze\n",
+        ])
+        #expect(rows(TaskList.build(snapshot, scope: .all, ideas: true)) == [
+            "app|notes.md|Ship it #todo", "app|notes.md|Ligatures as a service #idea",
+        ])
+        #expect(rows(TaskList.build(snapshot, scope: .all, tasks: false, ideas: true)) == [
+            "app|notes.md|Ligatures as a service #idea",
+        ])
+    }
+
+    @Test func todaysIdeasArePrioritisedOrNewByTheLine() async throws {
+        var (snapshot, _, _) = try await snapshot([
+            "app/notes.md": "- Old thought #idea\n- Big one #idea #p1\n- Fresh #idea\n- A focus #idea #focus\n",
+        ])
+        let fresh = try #require(snapshot.items.firstIndex { $0.item.displayText == "Fresh #idea" })
+        snapshot.items[fresh].ideaSince = Date()
+        let list = TaskList.build(snapshot, scope: .today, tasks: false, ideas: true)
+        // The file changed today, but that doesn't make its old ideas new.
+        #expect(rows(list) == ["app|notes.md|Big one #idea #p1", "app|notes.md|Fresh #idea"])
+        // An idea is never the focus card.
+        #expect(list.focus == nil)
+    }
+
     @Test func oneProjectScope() async throws {
         let (snapshot, root, _) = try await snapshot([
             "app/TODO.md": "- [ ] In the app\n",

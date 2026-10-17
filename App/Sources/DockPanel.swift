@@ -57,14 +57,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.keyHandler = { [state] in state.handleKey($0) }
         panel.cancelHandler = { [state, tasks] in state.endSearch() || tasks.cancelPicking() }
         state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.scopeNames : [] }
+        state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
         state.leaveView = { [tasks] in tasks.leave() }
         state.hide = { [weak self] in self?.hide() }
         state.dockedLeft = edge == .left
         state.undo = { [state, tasks] in
             // Other tabs show only Today's card.
-            let onTasks = state.tab == .tasks
-            let scope = onTasks ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
-            tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onTasks))
+            let onList = state.tab == .tasks && state.scope(of: .tasks) != PanelState.allProjects
+            let scope = onList ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
+            tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks,
+                                                  ideas: state.showsIdeas))
         }
         let host = NSHostingView(rootView: WithPreferences { [state, tasks] in PanelView(state: state, tasks: tasks) })
         // The panel's frame is the dock's to set. Left to itself, the hosting

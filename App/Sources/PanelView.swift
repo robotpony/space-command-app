@@ -6,15 +6,15 @@ import SwiftUI
 /// scopes are kept across launches.
 @MainActor @Observable
 final class PanelState {
+    /// Three tabs: Ideas are a filter in Tasks, and projects are its
+    /// scopes (docs/design/panel.md, Three tabs).
     enum Tab: String, CaseIterable {
-        case tasks, ideas, posts, projects, clipboard
+        case tasks, posts, clipboard
 
         var title: String {
             switch self {
             case .tasks: "Tasks"
-            case .ideas: "Ideas"
             case .posts: "Posts"
-            case .projects: "Projects"
             case .clipboard: "Clipboard"
             }
         }
@@ -22,22 +22,17 @@ final class PanelState {
         var symbol: String {
             switch self {
             case .tasks: "checkmark.square"
-            case .ideas: "lightbulb"
             case .posts: "doc.text"
-            case .projects: "folder"
             case .clipboard: "clipboard"
             }
         }
 
         /// The scope menu's fixed options; the first two get ⌘1 and ⌘2. Each
-        /// project, group, site or folder follows them once the tab has its
-        /// content. Clipboard has no scope menu.
+        /// project or site follows them. Clipboard has no scope menu.
         var scopes: [String] {
             switch self {
-            case .tasks: ["Today", "All tasks"]
-            case .ideas: ["All ideas"]
+            case .tasks: [PanelState.today, PanelState.allTasks, PanelState.allProjects]
             case .posts: ["All sites"]
-            case .projects: ["All projects"]
             case .clipboard: []
             }
         }
@@ -46,12 +41,24 @@ final class PanelState {
         var searchPrompt: String? {
             switch self {
             case .tasks: "Search tasks, tags, files"
-            case .ideas: "Search ideas"
             case .posts: "Search posts"
-            case .projects: "Search projects"
             case .clipboard: nil
             }
         }
+    }
+
+    nonisolated static let today = "Today"
+    nonisolated static let allTasks = "All tasks"
+    /// The momentum board.
+    nonisolated static let allProjects = "All projects"
+
+    /// The Tasks scope menu's filters: what kinds of item the lists show.
+    /// Both on by default, and never both off.
+    enum Filter: String, CaseIterable {
+        case tasks, ideas
+
+        var title: String { self == .tasks ? "Tasks" : "Ideas" }
+        var symbol: String { self == .tasks ? "checkmark.square" : "lightbulb" }
     }
 
     var tab: Tab {
@@ -62,9 +69,15 @@ final class PanelState {
             leaveView()
         }
     }
-    /// Options after the fixed ones, per tab: each project, site or folder.
+    /// Options after the fixed ones, per tab: each project or site.
     /// Read when the menu opens.
     @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
+    /// A scope's image in the menu: a project's health dot.
+    @ObservationIgnored var scopeImage: (String) -> NSImage? = { _ in nil }
+    /// The Tasks tab's filters, kept with its scope.
+    private(set) var filters: Set<Filter> {
+        didSet { UserDefaults.app.set(filters.map(\.rawValue).sorted(), forKey: Self.filtersKey) }
+    }
     /// Each tab's scope by name, as picked.
     private var scopes: [Tab: String] {
         didSet {
@@ -92,20 +105,51 @@ final class PanelState {
 
     private static let tabKey = "panel.tab"
     private static let scopesKey = "panel.scopes"
+    private static let filtersKey = "panel.filters"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey]
+    static let keys = [tabKey, scopesKey, filtersKey]
 
     init() {
         let defaults = UserDefaults.app
         tab = defaults.string(forKey: Self.tabKey).flatMap(Tab.init(rawValue:)) ?? .tasks
         let saved = defaults.dictionary(forKey: Self.scopesKey) as? [String: String] ?? [:]
         scopes = Dictionary(uniqueKeysWithValues: saved.compactMap { key, value in Tab(rawValue: key).map { ($0, value) } })
+        let kept = Set((defaults.stringArray(forKey: Self.filtersKey) ?? []).compactMap(Filter.init(rawValue:)))
+        filters = kept.isEmpty ? Set(Filter.allCases) : kept
     }
 
-    /// Reset Panel State…: the first tab, each at its first scope.
+    /// Reset Panel State…: the first tab, each at its first scope, with
+    /// both filters on.
     func reset() {
         tab = .tasks
         scopes = [:]
+        filters = Set(Filter.allCases)
+    }
+
+    var showsTasks: Bool { filters.contains(.tasks) }
+    var showsIdeas: Bool { filters.contains(.ideas) }
+
+    /// Turns a filter on or off, but never the last one off.
+    func toggle(_ filter: Filter) {
+        if filters.contains(filter) {
+            guard filters.count > 1 else { return }
+            filters.remove(filter)
+        } else {
+            filters.insert(filter)
+        }
+        leaveView()
+    }
+
+    /// The header's title: the scope, and the filter that's on when the
+    /// other is off ("Today · Ideas").
+    var title: String {
+        guard tab == .tasks, filters.count == 1, let only = filters.first else { return scope }
+        return "\(scope) · \(only.title)"
+    }
+
+    /// The board has its own search, for a project or a folder.
+    var searchPrompt: String? {
+        tab == .tasks && scope == Self.allProjects ? "Search projects and folders" : tab.searchPrompt
     }
 
     /// The scope menu: the fixed options, then the tab's own.
@@ -138,7 +182,7 @@ final class PanelState {
 
     /// ⌘F. False on a tab without search.
     func startSearch() -> Bool {
-        guard tab.searchPrompt != nil else { return false }
+        guard searchPrompt != nil else { return false }
         searching = true
         return true
     }
@@ -182,7 +226,7 @@ struct PanelView: View {
         VStack(alignment: .leading, spacing: 12) {
             PanelHeader(state: state)
                 .zIndex(1)
-            if state.searching, let prompt = state.tab.searchPrompt {
+            if state.searching, let prompt = state.searchPrompt {
                 SearchField(state: state, prompt: prompt)
                     // Slides in from under the header (Reduce Motion: fades).
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
@@ -238,7 +282,7 @@ private struct ScopeTitle: View {
     var body: some View {
         let options = state.scopeOptions(for: state.tab)
         let label = HStack(spacing: 4) {
-            Text(state.scope)
+            Text(state.title)
                 .font(Typeface.ui(16, weight: .semibold))
                 .foregroundStyle(Palette.text)
                 .lineLimit(1)
@@ -259,34 +303,61 @@ private struct ScopeTitle: View {
                 .padding(.horizontal, -4)
                 .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 }) { showMenu(options, from: $0) })
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("Scope: \(state.scope)")
+                .accessibilityLabel("Scope: \(state.title)")
                 .accessibilityAddTraits(.isButton)
         }
     }
 
     /// A native menu under the title, with a check by the current scope and
-    /// ⌘1 and ⌘2 shown against the first two options.
+    /// ⌘1 and ⌘2 shown against the first two options. Each option has an
+    /// image, to tell places from filters: a sun for Today, a list for All
+    /// tasks, a folder for All projects, and a project's health dot. In
+    /// Tasks, the filters follow a separator.
     private func showMenu(_ options: [String], from view: NSView) {
         let menu = NSMenu()
+        menu.autoenablesItems = false
         for (index, option) in options.enumerated() {
             let item = ClosureMenuItem(title: option, keyEquivalent: index < 2 ? "\(index + 1)" : "") { [state] in
                 state.setScope(option)
             }
             item.state = option == state.scope ? .on : .off
+            item.image = Self.symbol(for: option) ?? state.scopeImage(option)
             menu.addItem(item)
+        }
+        if state.tab == .tasks {
+            menu.addItem(.separator())
+            for filter in PanelState.Filter.allCases {
+                let item = ClosureMenuItem(title: filter.title) { [state] in state.toggle(filter) }
+                let on = state.filters.contains(filter)
+                item.state = on ? .on : .off
+                item.image = NSImage(systemSymbolName: filter.symbol, accessibilityDescription: nil)
+                // At least one stays on.
+                item.isEnabled = !on || state.filters.count > 1
+                menu.addItem(item)
+            }
         }
         menu.popUp(below: view)
     }
+
+    private static func symbol(for option: String) -> NSImage? {
+        let name: String? = switch option {
+        case PanelState.today: "sun.max"
+        case PanelState.allTasks: "list.bullet"
+        case PanelState.allProjects: "folder"
+        default: nil
+        }
+        return name.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+    }
 }
 
-/// The four file views, Clipboard, then the ⋮, evenly spaced: the header's
+/// The file views, Clipboard, then the ⋮, evenly spaced: the header's
 /// width goes to the title.
 private struct TabBar: View {
     let state: PanelState
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach([PanelState.Tab.tasks, .ideas, .posts, .projects], id: \.self) { tab in
+            ForEach([PanelState.Tab.tasks, .posts], id: \.self) { tab in
                 TabButton(tab: tab, state: state)
             }
             TabButton(tab: .clipboard, state: state)

@@ -2,6 +2,24 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.18.0 — 2026-10-17
+
+### Added
+
+- Three tabs: Tasks, Posts and Clipboard. Ideas and projects now live in Tasks.
+- Tasks' scope menu reads Today, All tasks, All projects, then each project, each with an icon, and a project's health dot. Below a separator, Tasks and Ideas filters choose what the lists show: both on at first, and one always stays on. With one off, the title names the other ("Today · Ideas"). The filters are kept between runs.
+- Ideas sit in their groups with Sage rings. Today shows `#p0` and `#p1` ideas, and ideas first seen in the last two days, judged by the line rather than the file. Ideas you already had count as older.
+- All projects is a first board: every project, busiest first, with its health dot and its plan's current phase or when it was last active. Clicking one opens it. ⌘F finds a project by name or folder.
+- A project's scope opens with its health and its plan's progress above its items.
+
+### Removed
+
+- The Ideas and Projects tabs.
+
+### Changed
+
+- The `#idea` chip is gone from idea rows, since the ring says it.
+
 ## 0.17.0 — 2026-10-17
 
 ### Added

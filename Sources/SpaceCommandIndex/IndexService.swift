@@ -430,12 +430,16 @@ public actor IndexService {
         }
 
         let doneSeen = try store.doneSeen()
+        let ideasSeen = try store.ideasSeen()
         let items = try store.itemRecords().compactMap { record -> IndexedItem? in
             guard !covered.contains(record.rootID), let item = record.payload.item(path: record.path) else { return nil }
             let seen = item.isDone ? try doneSeen[Store.anchorKey(item.anchor)] : nil
+            let file = RootPath(root: record.rootID, path: record.path)
+            let idea = item.kind == .idea && !item.isDone ? ideasSeen[file]?[Store.ideaKey(item.anchor)] : nil
             return IndexedItem(root: record.rootID, item: item,
-                               project: IndexSnapshot.deepest(refs, containing: RootPath(root: record.rootID, path: record.path)),
-                               doneSince: seen?.firstSeen, doneBeforeFirstRead: seen?.onFirstRead ?? false)
+                               project: IndexSnapshot.deepest(refs, containing: file),
+                               doneSince: seen?.firstSeen, doneBeforeFirstRead: seen?.onFirstRead ?? false,
+                               ideaSince: idea.flatMap { $0.onFirstRead ? nil : $0.firstSeen })
         }
 
         var plans: [RootPath: Plan] = [:]

@@ -167,22 +167,30 @@ public struct TaskList: Equatable, Sendable {
     /// once it reads as done, the card offers the next one. `fromRow` is a
     /// focus checked off as a row instead, while the card showed another,
     /// so the next-ranked focus elsewhere (that one) isn't offered. Focus
-    /// items in `notNow` were turned down, and stay off the cards.
-    public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [],
+    /// items in `notNow` were turned down, and stay off the cards. `tasks`
+    /// and `ideas` are the scope menu's filters: ideas sit in their groups
+    /// beside tasks, and Today's are `#p0`/`#p1` or first seen in the last
+    /// two days. The focus card stays a task's either way.
+    public static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
+                             keep: Set<Key> = [],
                              setToday: Set<Key> = [], carried: Key? = nil,
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
-        func isOpenFocus(_ item: Item) -> Bool { item.isFocus && !item.isDone && !item.isSnoozed }
+        func isTask(_ item: Item) -> Bool { item.kind == .todo || item.kind == .bug }
+        func isListed(_ item: Item) -> Bool { isTask(item) || item.kind == .idea }
+        func isOpenFocus(_ item: Item) -> Bool { isTask(item) && item.isFocus && !item.isDone && !item.isSnoozed }
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
-            guard item.kind == .todo || item.kind == .bug, !item.isSnoozed else { return false }
+            guard isTask(item) ? tasks : item.kind == .idea && ideas, !item.isSnoozed else { return false }
             guard !item.isDone || keep.contains(Key(indexed)) else { return false }
             guard scope == .today else { return true }
             // Today shows one focus, on the card, and no others as rows.
             guard !isOpenFocus(item) else { return false }
-            return item.priority.map { $0 <= .p1 } == true
-                || snapshot.changed[indexed.file].map { $0 >= since } == true
+            if item.priority.map({ $0 <= .p1 }) == true { return true }
+            // An idea is judged by its line, a task by its file.
+            if item.kind == .idea { return indexed.ideaSince.map { $0 >= since } == true || keep.contains(Key(indexed)) }
+            return snapshot.changed[indexed.file].map { $0 >= since } == true
         }
 
         var placed: [(title: String, project: RootPath?, folder: RootPath?, items: [IndexedItem])] = []
@@ -193,14 +201,14 @@ public struct TaskList: Equatable, Sendable {
         }
         for project in projects {
             let (located, tagged) = snapshot.items(in: project.ref)
-            let items = (located + tagged).filter { $0.item.kind == .todo || $0.item.kind == .bug }
+            let items = (located + tagged).filter { isListed($0.item) }
             claimed.formUnion(items.map(Key.init))
             placed.append((project.project.name, project.ref, nil, items))
         }
         if case .project = scope {} else {
             // Items outside every project, by the vault they're in (named
             // after its folder), then by the root for the rest.
-            let rest = snapshot.items.filter { !claimed.contains(Key($0)) && ($0.item.kind == .todo || $0.item.kind == .bug) }
+            let rest = snapshot.items.filter { !claimed.contains(Key($0)) && isListed($0.item) }
             for root in snapshot.roots {
                 let here = rest.filter { $0.root == root.id }
                 let vaults = snapshot.vaults.filter { $0.root == root.id && !$0.path.isEmpty }
@@ -252,7 +260,7 @@ public struct TaskList: Equatable, Sendable {
            let at = placed.firstIndex(where: { $0.items.contains { Key($0) == Key(finished) } }) {
             let open = snapshot.items.filter {
                 $0.file == finished.file && Key($0) != Key(finished) && !$0.item.isDone
-                    && !$0.item.isSnoozed && ($0.item.kind == .todo || $0.item.kind == .bug)
+                    && !$0.item.isSnoozed && isTask($0.item)
                     && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
             }
             let next = cards[at] ?? ((scope == .today || scope == .all) && !fromRow ? focus : nil)
@@ -311,7 +319,7 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// Amber when anything needs a look, otherwise Moss.
-    static func tone(_ health: ProjectHealth) -> HealthSignal.Tone {
+    public static func tone(_ health: ProjectHealth) -> HealthSignal.Tone {
         health.signals.contains { $0.tone == .attention } ? .attention : .healthy
     }
 }

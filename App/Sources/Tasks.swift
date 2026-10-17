@@ -89,7 +89,8 @@ final class TasksController {
 
     /// A focus seen today puts its prompt away for the day, and the one
     /// leading Today or All tasks is remembered, to lead again tomorrow.
-    func list(_ scope: TaskList.Scope, now: Date = Date()) -> TaskList? {
+    /// `tasks` and `ideas` are the scope menu's filters.
+    func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, now: Date = Date()) -> TaskList? {
         guard let snapshot = library.snapshot else { return nil }
         let day = FocusPrompts.day(now)
         var seen = prompts
@@ -100,7 +101,7 @@ final class TasksController {
         let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
         let offer = group.flatMap { offers[$0] }
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
-        let list = TaskList.build(snapshot, scope: scope, keep: finished, setToday: setToday,
+        let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, keep: finished, setToday: setToday,
                                   carried: prompts.carried(on: day), finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow, now: now)
         for group in list.groups where group.focus != nil && (group.project != nil || group.isVault) {
@@ -126,9 +127,10 @@ final class TasksController {
     }
 
     /// The title's scope by name: Today, All tasks, a project, or a vault.
+    /// All projects is the board, not a list.
     func scope(named name: String) -> TaskList.Scope? {
-        if name == "Today" { return .today }
-        if name == "All tasks" { return .all }
+        if name == PanelState.today { return .today }
+        if name == PanelState.allTasks { return .all }
         return library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.name == name }?.scope }
     }
 
@@ -139,8 +141,9 @@ final class TasksController {
 
     /// The rows in view, for placing an undo's refusal: the card's, then
     /// the list's unless only the card is shown.
-    func visibleRows(in scope: TaskList.Scope?, cardOnly: Bool = false) -> [IndexedItem] {
-        guard let scope, let list = list(scope) else { return [] }
+    func visibleRows(in scope: TaskList.Scope?, cardOnly: Bool = false, tasks: Bool = true,
+                     ideas: Bool = false) -> [IndexedItem] {
+        guard let scope, let list = list(scope, tasks: tasks, ideas: ideas) else { return [] }
         let card = list.focus.map { [$0] } ?? []
         return cardOnly ? card : card + list.groups.flatMap { $0.sections.flatMap(\.rows) }
     }
@@ -380,11 +383,19 @@ struct TasksView: View {
             if scope == .today, SampleContent.enabled {
                 ScrollView { SampleContent() }.scrollIndicators(.never)
             } else {
-                content(scope)
+                chosen
             }
             #else
-            content(scope)
+            chosen
             #endif
+        }
+    }
+
+    @ViewBuilder private var chosen: some View {
+        if state.scope(of: .tasks) == PanelState.allProjects {
+            ProjectBoard(state: state, tasks: tasks)
+        } else {
+            content(scope)
         }
     }
 
@@ -394,10 +405,13 @@ struct TasksView: View {
     }
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
-        if let list = tasks.list(scope) {
+        if let list = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     FocusLead(list: list, tasks: tasks)
+                    if case .project(let ref) = scope {
+                        ProjectSummary(project: ref, tasks: tasks)
+                    }
                     ForEach(tasks.library.interrupted, id: \.id) { write in
                         InterruptedCard(write: write, tasks: tasks)
                     }
@@ -490,7 +504,7 @@ private struct TaskRow: View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
             ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
-                    onPick: tasks.picking == nil || item.item.isDone ? nil : { tasks.pick(item) })
+                    onPick: tasks.picking == nil || item.item.isDone || item.item.kind == .idea ? nil : { tasks.pick(item) })
                 .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
             if let refusal = tasks.refusal, refusal.key == key {
                 RefusalLine(text: refusal.text, tasks: tasks)
