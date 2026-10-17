@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.8 — 2026-10-16
+
+### Changed
+
+- About has no title bar buttons and closes like a popover: on Esc, ⌘W, or a click outside it.
+
 ## 0.6.7 — 2026-10-16
 
 ### Changed

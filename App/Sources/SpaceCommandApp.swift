@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let updates = Updates()
     private let panel = DockPanel()
     private lazy var settings = WindowPresenter(title: "Settings") { SettingsView() }
-    private lazy var about = WindowPresenter(title: "About Space Command", underTitlebar: true) { AboutView() }
+    private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = AppMenu(showPanel: { [unowned self] in panel.show() },
@@ -60,28 +60,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 final class WindowPresenter<Content: View> {
     private let title: String
     private let content: () -> Content
-    private let underTitlebar: Bool
+    private let transient: Bool
     private var window: NSWindow?
 
-    /// `underTitlebar` runs the content up to the window's top edge, under
-    /// a transparent title bar.
-    init(title: String, underTitlebar: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+    /// A `transient` window runs its content up to the top edge, with no
+    /// title bar buttons, and closes like a popover.
+    init(title: String, transient: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.title = title
-        self.underTitlebar = underTitlebar
+        self.transient = transient
         self.content = content
     }
 
     func show() {
         if window == nil {
             let host = NSHostingController(rootView: content())
-            if underTitlebar { host.safeAreaRegions = [] }
-            let window = NSWindow(contentViewController: host)
+            if transient { host.safeAreaRegions = [] }
+            let window = transient ? TransientWindow(contentViewController: host) : NSWindow(contentViewController: host)
             window.title = title
             window.styleMask = [.titled, .closable]
-            if underTitlebar {
+            if transient {
                 window.styleMask.insert(.fullSizeContentView)
                 window.titlebarAppearsTransparent = true
                 window.titleVisibility = .hidden
+                for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                    window.standardWindowButton(button)?.isHidden = true
+                }
             }
             window.isReleasedWhenClosed = false
             window.center()
@@ -105,6 +108,29 @@ final class WindowPresenter<Content: View> {
         }
     }
     #endif
+}
+
+/// Closes like a popover: on Esc, on ⌘W (the app has no main menu to carry
+/// it), or when a click elsewhere takes key away. Clicks inside don't close
+/// it, since its controls take them.
+private final class TransientWindow: NSWindow {
+    override func cancelOperation(_ sender: Any?) {
+        close()
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           event.charactersIgnoringModifiers == "w" {
+            close()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
+
+    override func resignKey() {
+        super.resignKey()
+        close()
+    }
 }
 
 // Placeholders until their own Phase 6 items: Settings with its toolbar tabs,
