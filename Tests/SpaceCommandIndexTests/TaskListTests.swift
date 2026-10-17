@@ -293,6 +293,18 @@ import SpaceCommandCore
         #expect(all.groups.map(\.isVault) == [false, true, false])
     }
 
+    @Test func aFocusSetTodayLeadsItsGroupsCardAheadOfPriority() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] Older urgent #focus #p0\n- [ ] Just set #focus\n",
+        ])
+        let new = try #require(snapshot.items.first { $0.item.displayText == "Just set #focus" })
+        let scope = TaskList.Scope.project(RootPath(root: root, path: "app"))
+        #expect(TaskList.build(snapshot, scope: scope).focus?.item.displayText == "Older urgent #focus #p0")
+        let list = TaskList.build(snapshot, scope: scope, setToday: [TaskList.Key(new)])
+        #expect(list.focus?.item.displayText == "Just set #focus")
+        #expect(rows(list) == ["app|TODO.md|Older urgent #focus #p0"])
+    }
+
     @Test func aFocusSetTodayLeadsYesterdays() async throws {
         let (snapshot, root, _) = try await twoProjects([
             "app/TODO.md": "- [ ] App focus #focus #p0\n",

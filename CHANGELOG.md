@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.31.2 — 2026-10-17
+
+### Fixed
+
+- Posts › a site leads with that site's own focus card (its focus, offer or daily prompt), the card Tasks shows for the project. Before, every Posts scope led with Today's focus. All sites keeps Today's card.
+
+### Changed
+
+- A group's focus card ranks a focus first seen today first, then priority, then the most recently changed file, then list order, as Today does. Before, a `#focus` just added sat behind an older `#p0` focus.
+- A draft's `working_on:` note on a Posts row is 12 pt in Dim, so it reads as prose; the section and date stay small.
+
 ## 0.31.1 — 2026-10-17
 
 ### Fixed

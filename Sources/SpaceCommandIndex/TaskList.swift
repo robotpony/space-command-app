@@ -143,10 +143,13 @@ public struct TaskList: Equatable, Sendable {
         Set(items.map(\.file)).compactMap { snapshot.changed[$0] }.max()
     }
 
-    /// The card's pick from a group's focus items: the highest priority,
-    /// then the most recently changed file, then the first in the list.
-    static func card(_ candidates: [IndexedItem], in snapshot: IndexSnapshot) -> IndexedItem? {
+    /// The card's pick from a group's focus items, ranked as Today ranks:
+    /// a focus set today (`setToday`), then the highest priority, then the
+    /// most recently changed file, then the first in the list.
+    static func card(_ candidates: [IndexedItem], setToday: Set<Key> = [], in snapshot: IndexSnapshot) -> IndexedItem? {
         candidates.min { a, b in
+            let (ta, tb) = (setToday.contains(Key(a)), setToday.contains(Key(b)))
+            if ta != tb { return ta }
             let (pa, pb) = (a.item.priority?.rawValue ?? 5, b.item.priority?.rawValue ?? 5)
             if pa != pb { return pa < pb }
             let (ca, cb) = (snapshot.changed[a.file] ?? .distantPast, snapshot.changed[b.file] ?? .distantPast)
@@ -255,7 +258,7 @@ public struct TaskList: Equatable, Sendable {
             let candidates = entry.items.filter {
                 isOpenFocus($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
             }
-            return Self.card(candidates, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
+            return Self.card(candidates, setToday: setToday, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
         }
         let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
         let top = ranked.min { a, b in

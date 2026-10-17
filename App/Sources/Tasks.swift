@@ -164,6 +164,15 @@ final class TasksController {
         return library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.name == name }?.scope }
     }
 
+    /// The name a scope has in the Tasks scope menu.
+    func scopeName(_ scope: TaskList.Scope) -> String? {
+        switch scope {
+        case .today: PanelState.today
+        case .all: PanelState.allTasks
+        default: library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.scope == scope }?.name }
+        }
+    }
+
     /// The scope menu's projects, then its vaults, each name unique.
     var scopeNames: [String] {
         library.snapshot.map { TaskList.scopes(in: $0).map(\.name) } ?? []
@@ -763,17 +772,21 @@ struct FocusLead: View {
     }
 }
 
-/// Today's focus card, leading a tab that has no tasks of its own: the
-/// focus is what the app is for. Select a #todo goes to Tasks › Today to pick.
+/// The focus card leading a tab that has no tasks of its own: the focus is
+/// what the app is for. Today's, or a project's when the tab is scoped to
+/// one (a site in Posts), the same card Tasks shows for it. Select a #todo
+/// goes to that scope in Tasks to pick.
 struct TodaysFocus: View {
     let state: PanelState
     let tasks: TasksController
+    var project: RootPath?
 
     var body: some View {
-        if let list = tasks.list(.today) {
+        let scope: TaskList.Scope = project.map { .project($0) } ?? .today
+        if let list = tasks.list(scope) {
             FocusLead(list: list, tasks: tasks) {
                 state.tab = .tasks
-                state.setScope("Today")
+                state.setScope(tasks.scopeName(scope) ?? PanelState.today)
                 tasks.selectTodo(list)
             }
         }

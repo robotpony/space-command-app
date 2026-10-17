@@ -174,7 +174,8 @@ struct PostsView: View {
         } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    TodaysFocus(state: state, tasks: tasks)
+                    // A site is a project: its scope leads with the project's focus.
+                    TodaysFocus(state: state, tasks: tasks, project: posts.site(named: state.scope(of: .posts))?.ref)
                     if let site = posts.site(named: state.scope(of: .posts)) {
                         SiteCard(site: site, posts: posts, state: state, everything: true)
                     } else {
@@ -323,12 +324,18 @@ private struct PostRow: View {
                         .font(Typeface.ui(13, weight: .medium))
                         .foregroundStyle(Palette.text)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let meta {
+                    // Prose is read; metadata is scanned (docs/design/README.md).
+                    if let note = post.note {
+                        Text(note)
+                            .font(Typeface.ui(12))
+                            .foregroundStyle(Palette.dim)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if let meta {
                         Text(meta)
                             .font(Typeface.ui(10.5))
-                            .foregroundStyle(post.note == nil ? Palette.faint : Palette.dim)
+                            .foregroundStyle(Palette.faint)
                             .monospacedDigit()
-                            .lineLimit(2)
+                            .lineLimit(1)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -357,9 +364,8 @@ private struct PostRow: View {
         }
     }
 
-    /// The note, for a draft that has one; otherwise `section (date)`.
+    /// `section (date)`, for a post without a note.
     private var meta: String? {
-        if let note = post.note { return note }
         let date = post.date.map { dates.string(for: $0, withYear: withYear) }
         switch (post.section, date) {
         case let (section?, date?): return "\(section) (\(date))"
