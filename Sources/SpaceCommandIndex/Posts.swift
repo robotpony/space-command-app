@@ -1,13 +1,20 @@
 import Foundation
 import SpaceCommandCore
 
-/// A Hugo site the index found, with every post in its content folder.
-/// Whether the app shows them is the user's say, kept app-side.
+/// A Hugo site the index found, with every post in its content folder. A
+/// site that's a project shows its posts unless hidden; one nested inside
+/// another project waits for the user's Show Posts. Both are kept app-side.
 public struct HugoSite: Hashable, Sendable {
     public var ref: RootPath
     public var name: String
+    /// The project it sits inside, for a nested site (a theme's `exampleSite`).
+    public var nestedIn: RootPath?
     /// Relative to the site: `contentDir`, or `content`.
     public var contentDir: String
+    /// The config file read first, relative to the site.
+    public var configFile: String?
+    /// Where it's published, from `baseURL`.
+    public var baseURL: URL?
     /// Newest first; undated posts last, by title.
     public var posts: [Post]
 
@@ -29,27 +36,27 @@ public struct Post: Hashable, Sendable {
 
 enum PostIndex {
     /// The site's config, from the files Hugo reads: a top-level file wins
-    /// over the config folder's, key by key.
-    static func config(site: URL) -> HugoConfig {
-        HugoConfig.candidates.reduce(HugoConfig()) { config, name in
+    /// over the config folder's, key by key. Also returns the first file read.
+    static func config(site: URL) -> (config: HugoConfig, file: String?) {
+        HugoConfig.candidates.reduce((HugoConfig(), nil)) { found, name in
             guard let data = try? Data(contentsOf: site.appending(path: name)), let text = FileText.decode(data) else {
-                return config
+                return found
             }
-            return config.merged(with: HugoConfig(text: text, name: name))
+            return (found.config.merged(with: HugoConfig(text: text, name: name)), found.file ?? name)
         }
     }
 
     /// The site's posts, from the indexed files under its content folder.
     /// `absolute` gives a file's full path, which `ignoreFiles` is matched
     /// against, as Hugo does.
-    static func site(_ project: ProjectInfo, config: HugoConfig, files: [FileRecord],
-                     absolute: (String) -> String) -> HugoSite {
+    static func site(_ ref: RootPath, name: String, nestedIn: RootPath? = nil, config: HugoConfig,
+                     configFile: String? = nil, files: [FileRecord], absolute: (String) -> String) -> HugoSite {
         let configured = config.contentDir?.trimmingCharacters(in: CharacterSet(charactersIn: "/")) ?? ""
         let contentDir = configured.isEmpty ? "content" : configured
-        let prefix = (project.ref.path.isEmpty ? "" : project.ref.path + "/") + contentDir + "/"
+        let prefix = (ref.path.isEmpty ? "" : ref.path + "/") + contentDir + "/"
         let ignores = (config.ignoreFiles ?? []).compactMap { try? Regex($0) }
         let posts = files.compactMap { file -> Post? in
-            guard file.rootID == project.ref.root, file.path.hasPrefix(prefix) else { return nil }
+            guard file.rootID == ref.root, file.path.hasPrefix(prefix) else { return nil }
             let inside = String(file.path.dropFirst(prefix.count))
             guard HugoContent.isPost(inside) else { return nil }
             if !ignores.isEmpty {
@@ -61,8 +68,9 @@ enum PostIndex {
                         date: facts.date.flatMap(HealthCheck.date), isDraft: facts.draft,
                         note: facts.draft ? facts.note : nil, section: HugoContent.section(of: inside))
         }
-        return HugoSite(ref: project.ref, name: project.project.name, contentDir: contentDir,
-                        posts: posts.sorted(by: newestFirst))
+        let baseURL = config.baseURL.flatMap(URL.init(string:)).flatMap { $0.scheme?.hasPrefix("http") == true ? $0 : nil }
+        return HugoSite(ref: ref, name: name, nestedIn: nestedIn, contentDir: contentDir, configFile: configFile,
+                        baseURL: baseURL, posts: posts.sorted(by: newestFirst))
     }
 
     static func newestFirst(_ a: Post, _ b: Post) -> Bool {

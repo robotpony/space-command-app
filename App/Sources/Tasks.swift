@@ -838,7 +838,8 @@ private struct TaskRow: View {
             if item.item.kind == .idea && !item.item.isDone {
                 // An open idea's click shows its choices; Let Go is the same
                 // write as completing, matching the file.
-                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, selected: selected, onSelect: select) {
+                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
+                        selected: selected, onSelect: select) {
                     RowActions(item: item, tasks: tasks, choices: [
                         Choice(title: "Snooze") { tasks.snooze(item) },
                         Choice(title: "Let Go") { tasks.toggle(item) },
@@ -851,7 +852,7 @@ private struct TaskRow: View {
                         selected: selected, onSelect: select)
                     .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
             } else {
-                ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) },
+                ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
                         onPick: tasks.picking == nil ? nil : { tasks.pick(item) },
                         selected: selected, onSelect: select) {
                     // The focus question takes the actions' place while it's asked.

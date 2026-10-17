@@ -21,6 +21,7 @@ import Testing
     @Test func configReadsTOMLTopLevelOnly() {
         let config = HugoConfig(text: """
             baseURL = "https://example.com/"
+            baseURL = "https://example.com/"
             contentDir = "posts" # where they live
             ignoreFiles = ['/[A-Z][A-Z0-9_-]*\\.md$', "\\\\.draft$"]
 
@@ -28,6 +29,7 @@ import Testing
               contentDir = "nope"
             """, name: "hugo.toml")
         #expect(config.contentDir == "posts")
+        #expect(config.baseURL == "https://example.com/")
         #expect(config.ignoreFiles == ["/[A-Z][A-Z0-9_-]*\\.md$", "\\.draft$"])
     }
 
@@ -56,5 +58,26 @@ import Testing
         #expect(HugoContent.section(of: "about.md") == nil)
         #expect(HugoContent.fallbackTitle(of: "recipes/quick-relish.md") == "Quick relish")
         #expect(HugoContent.fallbackTitle(of: "posts/plain_text/index.md") == "Plain text")
+    }
+
+    @Test func introIsTheFirstParagraphOfProse() {
+        let text = """
+            ---
+            title: Stew
+            ---
+
+            # Stew
+
+            ![A pot](pot.jpg)
+            {{< figure src="x" >}}
+
+            I like to tell people that I'm
+            proactively lazy.
+
+            Second paragraph.
+            """
+        #expect(HugoContent.intro(of: text) == "I like to tell people that I'm proactively lazy.")
+        #expect(HugoContent.intro(of: "---\ntitle: x\n---\n## Only a heading\n") == nil)
+        #expect(HugoContent.intro(of: "```\ncode\n```\nAfter the code.\n") == "After the code.")
     }
 }

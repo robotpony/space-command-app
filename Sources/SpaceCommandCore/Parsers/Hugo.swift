@@ -29,16 +29,19 @@ public struct PostFacts: Codable, Sendable, Equatable {
     }
 }
 
-/// Where a Hugo site keeps things, from the top of its config: `contentDir`
-/// and `ignoreFiles`. Not a config parser: top-level scalars and lists only,
-/// which is where Hugo reads these two.
+/// Where a Hugo site keeps things, from the top of its config: `contentDir`,
+/// `baseURL` and `ignoreFiles`. Not a config parser: top-level scalars and
+/// lists only, which is where Hugo reads these.
 public struct HugoConfig: Sendable, Equatable {
     public var contentDir: String?
+    /// Where the site is published.
+    public var baseURL: String?
     /// Regular expressions, matched against a file's full path.
     public var ignoreFiles: [String]?
 
-    public init(contentDir: String? = nil, ignoreFiles: [String]? = nil) {
+    public init(contentDir: String? = nil, baseURL: String? = nil, ignoreFiles: [String]? = nil) {
         self.contentDir = contentDir
+        self.baseURL = baseURL
         self.ignoreFiles = ignoreFiles
     }
 
@@ -53,7 +56,8 @@ public struct HugoConfig: Sendable, Equatable {
         switch (name as NSString).pathExtension.lowercased() {
         case "json":
             let object = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
-            self.init(contentDir: object?["contentDir"] as? String, ignoreFiles: object?["ignoreFiles"] as? [String])
+            self.init(contentDir: object?["contentDir"] as? String, baseURL: object?["baseURL"] as? String,
+                      ignoreFiles: object?["ignoreFiles"] as? [String])
         case "yaml", "yml":
             self.init(lines: text, separator: ":", stopsAtTable: false)
         default:
@@ -100,12 +104,14 @@ public struct HugoConfig: Sendable, Equatable {
             }
         }
         contentDir = values["contentDir"]
+        baseURL = values["baseURL"]
         ignoreFiles = lists["ignoreFiles"]
     }
 
     /// Fills what this config leaves out from `other`, read later.
     public func merged(with other: HugoConfig) -> HugoConfig {
-        HugoConfig(contentDir: contentDir ?? other.contentDir, ignoreFiles: ignoreFiles ?? other.ignoreFiles)
+        HugoConfig(contentDir: contentDir ?? other.contentDir, baseURL: baseURL ?? other.baseURL,
+                   ignoreFiles: ignoreFiles ?? other.ignoreFiles)
     }
 
     private static func closes(_ raw: String) -> Bool {
@@ -194,6 +200,33 @@ public enum HugoContent {
         var folders = path.split(separator: "/").dropLast().map(String.init)
         if isBundle(path) { folders = Array(folders.dropLast()) }
         return folders.last
+    }
+
+    /// The post's opening paragraph: the first run of text lines after the
+    /// front-matter, past headings, images, shortcodes and comments, joined
+    /// into one line. Nil when the post has none.
+    public static func intro(of text: String) -> String? {
+        let document = MarkdownDocument(text)
+        let start = document.frontMatterRange?.upperBound ?? 0
+        var lines: [String] = []
+        var fence = false
+        for index in start..<document.lines.count {
+            let line = document[index].text.trimmingWhitespace()
+            if line.hasPrefix("```") || line.hasPrefix("~~~") { fence.toggle(); continue }
+            if fence { continue }
+            if line.isEmpty {
+                if !lines.isEmpty { break }
+                continue
+            }
+            let skipped = line.hasPrefix("#") || line.hasPrefix("![") || line.hasPrefix("{{") || line.hasPrefix("<")
+                || line.hasPrefix("|") || line.hasPrefix("---")
+            if skipped {
+                if !lines.isEmpty { break }
+                continue
+            }
+            lines.append(line)
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
     }
 
     /// A title for a post without one, from its file or bundle name:

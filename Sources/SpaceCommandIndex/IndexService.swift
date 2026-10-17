@@ -484,12 +484,14 @@ public actor IndexService {
         let dismissedFolders = Set(dismissed.filter { $0.kind == ProjectSuggestion.dismissalKind }
             .map { RootPath(root: $0.rootID, path: $0.path) })
         var suggestions: [ProjectSuggestion] = []
+        var nestedByRoot: [RootID: [String: String]] = [:]
         for grant in grants {
             let rootFolders = folders.filter { $0.rootID == grant.rootID }
             let promoted = Set(live[grant.rootID]?.context.config.promote ?? [])
                 .union(try store.promotions().filter { $0.rootID == grant.rootID }.map(\.path))
             let nested = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
                                                 rootName: URL(filePath: grant.path).lastPathComponent).nested
+            nestedByRoot[grant.rootID] = nested
             suggestions += ProjectDetector.suggestions(
                 root: grant.rootID, folders: rootFolders,
                 files: files.filter { $0.rootID == grant.rootID }, projects: refs, nested: nested)
@@ -522,11 +524,21 @@ public actor IndexService {
             snapshot.changed[file.rootPath] = Date(timeIntervalSince1970: file.mtime)
         }
         snapshot.dismissedTagChoices = Set(dismissed.filter { $0.kind == TagLink.dismissalKind }.map(\.path))
-        for project in projects where project.project.isHugoSite {
-            guard let context = live[project.ref.root]?.context else { continue }
-            let folder = context.url.appending(path: project.ref.path)
-            snapshot.sites.append(PostIndex.site(project, config: PostIndex.config(site: folder), files: files,
-                                                 absolute: context.absolute))
+        // Sites that are projects, then Hugo sites nested inside one.
+        var sites = projects.filter(\.project.isHugoSite).map { ($0.ref, $0.project.name, RootPath?.none) }
+        for grant in grants {
+            let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
+            for (path, outer) in nestedByRoot[grant.rootID] ?? [:]
+            where ProjectDetector.signals(of: path, in: markers).contains(.hugo) {
+                sites.append((RootPath(root: grant.rootID, path: path), (path as NSString).lastPathComponent,
+                              RootPath(root: grant.rootID, path: outer)))
+            }
+        }
+        for (ref, name, outer) in sites.sorted(by: { $0.0 < $1.0 }) {
+            guard let context = live[ref.root]?.context else { continue }
+            let (config, file) = PostIndex.config(site: context.url.appending(path: ref.path))
+            snapshot.sites.append(PostIndex.site(ref, name: name, nestedIn: outer, config: config, configFile: file,
+                                                 files: files, absolute: context.absolute))
         }
         return snapshot
     }

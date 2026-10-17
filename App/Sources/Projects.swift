@@ -363,7 +363,8 @@ struct ProjectSummary: View {
 }
 
 /// ⓘ: a circled i in Dim, with a 24pt hit area.
-private struct InfoButton: View {
+struct InfoButton: View {
+    var label = "Project Info"
     let action: () -> Void
     @State private var hovering = false
 
@@ -376,9 +377,9 @@ private struct InfoButton: View {
             .contentShape(.rect)
             .onHover { hovering = $0 }
             .onTapGesture(perform: action)
-            .help("Project Info")
+            .help(label)
             .accessibilityElement()
-            .accessibilityLabel("Project Info")
+            .accessibilityLabel(label)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
     }

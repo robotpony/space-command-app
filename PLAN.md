@@ -102,10 +102,10 @@ First slice (decided 2026-10-17): see your drafts and posts, and click one to ed
 Then, after the first slice in use (decided 2026-10-17, `docs/design/posts.md`):
 
 - [x] A draft's note (and the intro when a post expands) at 12 pt, not the 10.5 pt meta size (`docs/design/README.md` › Prose is read)
-- [ ] Sites that are projects show their posts without asking; only nested Hugo sites keep the Show Posts card
-- [ ] A click expands a post (intro, full note, date, folder, Open, Publish on drafts); a double-click opens it
-- [ ] One site's header: the name opens the live site, an ⓘ holds the site's details; Preview and + join it later
-- [ ] Double-click opens the file on every row, Tasks included (playtest)
+- [x] Sites that are projects show their posts without asking; only nested Hugo sites keep the Show Posts card
+- [x] A click expands a post (intro, full note, date, folder, Open, Publish on drafts); a double-click opens it
+- [x] One site's header: the name opens the live site, an ⓘ holds the site's details; Preview and + join it later
+- [x] Double-click opens the file on every row, Tasks included (playtest)
 
 Later:
 

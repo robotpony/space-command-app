@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.32.0 — 2026-10-17
+
+### Added
+
+- A Hugo site that's a project shows its posts without asking; Hide Posts in its name's right-click menu still hides them, and a hidden site is offered again with Show Posts. Hugo sites inside another project (a theme repo, its example site, a theme's test sites) are offered together on one dashed card per project ("not-a-chef has 8 Hugo sites inside it"); a click lists them, each with Show Posts.
+- A click on a post shows it in place: its opening paragraph, the full `working_on:` note, the section and full date, and its path, with Open, plus Publish on a draft. A double-click opens it in its editor. Unpublish stays in the right-click menu.
+- A double-click on any Tasks row (a task or an idea) opens its file at its line. The first click still shows the row's actions for a moment.
+- One site's card header is its control row: the name opens the live site (`baseURL`), and an ⓘ holds Site Info (folder, config file, content folder, live address, Recent count). In All sites the name still opens the site's scope. The name's right-click menu also opens the live site.
+
+### Fixed
+
+- A Hugo environment config folder (`config/production`, `config/development`) isn't counted as a site of its own.
+
 ## 0.31.2 — 2026-10-17
 
 ### Fixed

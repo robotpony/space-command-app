@@ -26,6 +26,8 @@ import SpaceCommandCore
         let site = try #require(try await index.snapshot().sites.first)
         #expect(site.ref == RootPath(root: root, path: "cookbook"))
         #expect(site.contentDir == "writing")
+        #expect(site.configFile == "config/_default/hugo.toml")
+        #expect(site.nestedIn == nil)
         #expect(site.posts.map(\.title) == ["Condensed stew", "Patty", "Relish", "Undated"])
         #expect(site.posts.map(\.section) == ["technique-essays", "recipes", "recipes", "recipes"])
         #expect(site.drafts.map(\.title) == ["Condensed stew"])
@@ -44,6 +46,21 @@ import SpaceCommandCore
         #expect(try String(contentsOfFile: tree.absolute(stew.path), encoding: .utf8).contains("draft: false"))
         try await index.undoLast()
         #expect(try await index.snapshot().sites.first?.drafts.map(\.file) == [stew])
+        await index.stop()
+    }
+
+    @Test func aSiteInsideAProjectIsListedAsNested() async throws {
+        let tree = try makeSite()
+        try tree.write("cookbook/themes/fugu/exampleSite/hugo.toml", "baseURL = 'https://demo.example/'\n")
+        try tree.write("cookbook/themes/fugu/exampleSite/content/hello.md", "---\ntitle: Hello\n---\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let sites = try await index.snapshot().sites
+        #expect(sites.map(\.ref.path) == ["cookbook", "cookbook/themes/fugu/exampleSite"])
+        #expect(sites.map(\.nestedIn) == [nil, RootPath(root: root, path: "cookbook")])
+        #expect(sites.last?.name == "exampleSite")
+        #expect(sites.last?.baseURL == URL(string: "https://demo.example/"))
+        #expect(sites.last?.posts.map(\.title) == ["Hello"])
         await index.stop()
     }
 }

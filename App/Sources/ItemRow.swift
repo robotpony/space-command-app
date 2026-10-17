@@ -14,7 +14,8 @@ struct ItemRow<Detail: View>: View {
     var hides: (TagRole) -> Bool = TaggedText.hidesLifecycle
     /// Completes or reopens the item. Without it, the box is just a marker.
     var onToggle: (() -> Void)?
-    /// A click on a row without detail opens the item in its editor.
+    /// Opens the item in its editor: a click on a row without detail, a
+    /// double-click on one with it.
     var onOpen: (() -> Void)?
     /// While picking a focus, a click on the row picks it instead, and
     /// hovering outlines it in Leaf. The box still completes.
@@ -66,6 +67,12 @@ struct ItemRow<Detail: View>: View {
             guard Detail.self != EmptyView.self else { return onOpen?() ?? () }
             withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
         }
+        // The first click of the pair shows the actions for a moment and
+        // the second puts them away, as it opens (docs/design/tasks.md).
+        .simultaneousGesture(TapGesture(count: 2).onEnded {
+            guard onPick == nil, Detail.self != EmptyView.self else { return }
+            onOpen?()
+        })
     }
 }
 

@@ -27,9 +27,23 @@ enum ProjectDetector {
         return signals
     }
 
-    /// True for a site's config folder, which isn't a site of its own.
+    static func markersByFolder(_ folders: [FolderRecord]) -> [String: [String]] {
+        Dictionary(folders.map { ($0.path, $0.markers) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    /// A folder's signals, its config folder's included (`markers` holds
+    /// every folder's, by path).
+    static func signals(of path: String, in markers: [String: [String]]) -> Set<Project.Signal> {
+        let own = markers[path] ?? []
+        if isConfigFolder(path) { return signals(markers: own.filter { $0 == ".git" }) }
+        return signals(markers: own, configFolder: markers[path.isEmpty ? configFolder : path + "/" + configFolder] ?? [])
+    }
+
+    /// True for one of a site's config folders (`config/_default`, or an
+    /// environment's, `config/production`), which isn't a site of its own.
     static func isConfigFolder(_ path: String) -> Bool {
-        path == configFolder || path.hasSuffix("/" + configFolder)
+        let parts = path.split(separator: "/")
+        return parts.count >= 2 && parts[parts.count - 2] == "config"
     }
 
     /// - Parameters:
@@ -42,11 +56,9 @@ enum ProjectDetector {
                        rootName: String) -> (projects: [Project], nested: [String: String]) {
         var projects: [Project] = []
         var nested: [String: String] = [:]
-        let markers = Dictionary(folders.map { ($0.path, $0.markers) }, uniquingKeysWith: { first, _ in first })
+        let markers = markersByFolder(folders)
         for folder in folders.sorted(by: { $0.path < $1.path }) {
-            let config = markers[folder.path.isEmpty ? configFolder : folder.path + "/" + configFolder] ?? []
-            var signals = isConfigFolder(folder.path) ? signals(markers: folder.markers.filter { $0 == ".git" })
-                                                      : signals(markers: folder.markers, configFolder: config)
+            var signals = signals(of: folder.path, in: markers)
             if promoted.contains(folder.path) { signals.insert(.promoted) }
             guard !signals.isEmpty else { continue }
             if !signals.contains(.promoted), let outer = projects.last(where: { contains($0.path, folder.path) }) {

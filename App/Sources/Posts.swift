@@ -3,28 +3,36 @@ import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI
 
-/// The Posts tab's actions and the sites you've turned on. Every Hugo site
-/// the index finds is offered ("Show Posts"); none shows posts until you
-/// say so, so theme and demo repos stay quiet. Publish and Unpublish go
-/// through the Writer.
+/// The Posts tab's actions and which sites show. A Hugo site that's a
+/// project shows its posts, as Tasks shows every project's items, until you
+/// Hide Posts. One nested inside another project (a theme's `exampleSite`)
+/// is offered instead ("Show Posts"), so demo sites stay quiet. Publish and
+/// Unpublish go through the Writer.
 @MainActor @Observable
 final class PostsController {
     let library: Library
     let opener: Opener
 
-    /// Sites whose posts show, by folder path. Kept across launches, and
-    /// by Reset Panel State…: it's your say, not panel state.
+    /// Nested sites you've turned on, by folder path. Kept across launches,
+    /// and by Reset Panel State…: it's your say, not panel state.
     private(set) var shown: Set<String> {
         didSet { UserDefaults.app.set(shown.sorted(), forKey: Self.shownKey) }
     }
+    /// Project sites you've hidden, by folder path.
+    private(set) var hidden: Set<String> {
+        didSet { UserDefaults.app.set(hidden.sorted(), forKey: Self.hiddenKey) }
+    }
     /// One refusal at a time, on its post's row; cleared by the next action.
     private(set) var refusal: (file: RootPath, text: RefusalText)?
+    /// The post expanded in place, by a single click.
+    var expanded: RootPath?
 
     /// The most recent posts each site shows in All sites.
     static let recentCount = 3
     private static let shownKey = "posts.sites"
+    private static let hiddenKey = "posts.hidden"
     /// Cleared by `--reset-all`, with the folders.
-    static let keys = [shownKey]
+    static let keys = [shownKey, hiddenKey]
 
     #if DEBUG
     /// `--show-posts`: every site's posts show, without saving that.
@@ -35,6 +43,7 @@ final class PostsController {
         self.library = library
         self.opener = opener
         shown = Set(UserDefaults.app.stringArray(forKey: Self.shownKey) ?? [])
+        hidden = Set(UserDefaults.app.stringArray(forKey: Self.hiddenKey) ?? [])
     }
 
     /// Every site the index found, by name.
@@ -46,7 +55,8 @@ final class PostsController {
         #if DEBUG
         if Self.showsAll { return true }
         #endif
-        return shown.contains(library.folder(of: site.ref))
+        let folder = library.folder(of: site.ref)
+        return site.nestedIn == nil ? !hidden.contains(folder) : shown.contains(folder)
     }
 
     var shownSites: [HugoSite] { sites.filter(isShown) }
@@ -60,16 +70,32 @@ final class PostsController {
     }
 
     func show(_ site: HugoSite) {
-        shown.insert(library.folder(of: site.ref))
+        let folder = library.folder(of: site.ref)
+        if site.nestedIn == nil { hidden.remove(folder) } else { shown.insert(folder) }
     }
 
     /// Hide Posts: the site goes back to being offered.
     func hide(_ site: HugoSite) {
-        shown.remove(library.folder(of: site.ref))
+        let folder = library.folder(of: site.ref)
+        if site.nestedIn == nil { hidden.insert(folder) } else { shown.remove(folder) }
     }
 
     func leave() {
         refusal = nil
+        expanded = nil
+    }
+
+    /// A single click shows the post in place, or puts it away.
+    func toggle(_ post: Post) {
+        refusal = nil
+        expanded = expanded == post.file ? nil : post.file
+    }
+
+    /// The post's opening paragraph, read when it's expanded.
+    func intro(of post: Post) -> String? {
+        guard let url = url(of: post.file), let data = try? Data(contentsOf: url),
+              let text = String(data: data, encoding: .utf8) else { return nil }
+        return HugoContent.intro(of: text)
     }
 
     /// The right-click menu on a site scope's name: open its folder, or
@@ -186,10 +212,15 @@ struct PostsView: View {
                             SiteCard(site: site, posts: posts, state: state, everything: false)
                         }
                         if state.query.isEmpty {
-                            ForEach(posts.offeredSites, id: \.ref) { site in
+                            // Hidden sites one by one; nested ones together, by
+                            // the project they're in, so theme demos stay quiet.
+                            ForEach(posts.offeredSites.filter { $0.nestedIn == nil }, id: \.ref) { site in
                                 SuggestionCard(text: .suggestion("**\(site.name)** is a Hugo site"),
-                                               why: "Its drafts and recent posts can show here.",
+                                               why: "You hid its posts. They can show here again.",
                                                choices: [Choice(title: "Show Posts") { posts.show(site) }])
+                            }
+                            ForEach(Self.nested(posts.offeredSites) { posts.library.url(of: $0)?.lastPathComponent }, id: \.outer) { group in
+                                NestedSitesCard(outer: group.name, sites: group.sites, posts: posts)
                             }
                         }
                     }
@@ -203,6 +234,71 @@ struct PostsView: View {
     }
 }
 
+extension PostsView {
+    /// Nested sites not shown, by the project they're in.
+    /// `rootName` names a project that's a granted folder itself.
+    static func nested(_ sites: [HugoSite], rootName: (RootID) -> String?) -> [(outer: RootPath, name: String, sites: [HugoSite])] {
+        let byOuter = Dictionary(grouping: sites.filter { $0.nestedIn != nil }) { $0.nestedIn! }
+        return byOuter.keys.sorted().map { outer in
+            let name = outer.path.isEmpty ? rootName(outer.root) ?? "This folder" : (outer.path as NSString).lastPathComponent
+            return (outer, name, byOuter[outer] ?? [])
+        }
+    }
+}
+
+/// Hugo sites inside a project (a theme's demo, a docs site), offered
+/// together on one dashed card. A click lists them, each with Show Posts.
+private struct NestedSitesCard: View {
+    let outer: String
+    let sites: [HugoSite]
+    let posts: PostsController
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(AttributedString.suggestion(sites.count == 1
+                ? "**\(outer)** has a Hugo site inside it"
+                : "**\(outer)** has \(sites.count) Hugo sites inside it"))
+                .font(Typeface.ui(12))
+                .foregroundStyle(Palette.dim)
+            if open {
+                Text("A theme's demo or a docs site, most likely, so their posts wait until you ask.")
+                    .font(Typeface.ui(11))
+                    .foregroundStyle(Palette.faint)
+                ForEach(sites, id: \.ref) { site in
+                    HStack(spacing: 8) {
+                        Text(Self.inside(site))
+                            .font(Typeface.mono(11))
+                            .foregroundStyle(Palette.dim)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: 8)
+                        Button("Show Posts") { posts.show(site) }
+                            .buttonStyle(.plain)
+                            .font(Typeface.ui(11, weight: .semibold))
+                            .foregroundStyle(Palette.sage)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background {
+            DashedCard(radius: 12)
+                .stroke(Palette.sage.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+        }
+        .contentShape(.rect)
+        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { open.toggle() } }
+    }
+
+    /// The site's path inside the project: `themes/fugu/exampleSite`.
+    static func inside(_ site: HugoSite) -> String {
+        guard let outer = site.nestedIn, !outer.path.isEmpty else { return site.ref.path }
+        return String(site.ref.path.dropFirst(outer.path.count + 1))
+    }
+}
+
 /// One site's card. In All sites (`everything` off): drafts, then the
 /// most recent posts, with More opening the site. In its own scope: drafts,
 /// then every post by year, newest first. A search shows every match.
@@ -211,6 +307,7 @@ private struct SiteCard: View {
     let posts: PostsController
     let state: PanelState
     let everything: Bool
+    @State private var showsInfo = false
 
     var body: some View {
         let searching = !state.query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -218,8 +315,17 @@ private struct SiteCard: View {
         let published = PostsController.matching(site.published, state.query)
         let recent = everything || searching ? published : Array(published.prefix(PostsController.recentCount))
         GroupCard {
-            SiteName(site: site, posts: posts, state: state, opens: !everything)
+            SiteName(site: site, posts: posts, state: state, inScope: everything)
             Spacer(minLength: 0)
+            // One site's header is its control row; Preview and + join it later.
+            if everything {
+                InfoButton(label: "Site Info") { showsInfo = true }
+                    .padding(.top, 5)
+                    .padding(.vertical, -6)
+                    .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
+                        SiteInfoView(site: site, posts: posts)
+                    }
+            }
         } content: {
             if !drafts.isEmpty {
                 ItemSection(title: "Drafts") {
@@ -264,30 +370,40 @@ private struct SiteCard: View {
     }
 }
 
-/// The site's name on its card: in All sites, a click opens the site's
-/// scope. The right-click menu opens the site's folder, or hides its posts.
+/// The site's name on its card. In All sites a click opens the site's
+/// scope; in its own scope, the live site (`baseURL`). The right-click menu
+/// opens the site's folder, or hides its posts.
 private struct SiteName: View {
     let site: HugoSite
     let posts: PostsController
     let state: PanelState
-    let opens: Bool
+    let inScope: Bool
     @State private var hovering = false
+
+    private var link: URL? { inScope ? site.baseURL : nil }
+    private var clickable: Bool { !inScope || link != nil }
 
     var body: some View {
         Text(site.name)
             .font(Typeface.ui(13, weight: .semibold))
             .foregroundStyle(Palette.text)
             .lineLimit(1)
-            .underline(opens && hovering, color: Palette.faint)
+            .underline(clickable && hovering, color: Palette.faint)
             .contentShape(.rect)
             .onHover { hovering = $0 }
-            .onTapGesture { if opens { state.setScope(site.name) } }
+            .onTapGesture {
+                if let link { NSWorkspace.shared.open(link) } else if !inScope { state.setScope(site.name) }
+            }
+            .help(link.map { "Open \($0.absoluteString)" } ?? (inScope ? "" : "Show every post"))
             .contextMenu {
                 if let root = posts.library.url(of: site.ref.root) {
                     let folder = URL(filePath: posts.library.folder(of: site.ref))
                     Button("Open") { posts.opener.open(folder: folder, root: root) }
                     OpenWithMenu(url: folder, opener: posts.opener)
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
+                    if let url = site.baseURL {
+                        Button("Open \(url.host() ?? url.absoluteString)") { NSWorkspace.shared.open(url) }
+                    }
                     Divider()
                 }
                 Button("Hide Posts") {
@@ -295,13 +411,80 @@ private struct SiteName: View {
                     posts.hide(site)
                 }
             }
-            .accessibilityAddTraits(opens ? .isButton : [])
+            .accessibilityAddTraits(clickable ? .isButton : [])
+    }
+}
+
+/// Site Info: what you need once about a site, not daily.
+private struct SiteInfoView: View {
+    let site: HugoSite
+    let posts: PostsController
+
+    var body: some View {
+        let folder = posts.library.folder(of: site.ref)
+        VStack(alignment: .leading, spacing: 10) {
+            row("Folder") {
+                Button((folder as NSString).abbreviatingWithTildeInPath) {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: folder)])
+                }
+                .buttonStyle(.plain)
+                .font(Typeface.mono(11.5))
+                .help("Show in Finder")
+            }
+            if let config = site.configFile {
+                row("Config") {
+                    Button(config) {
+                        posts.opener.open(URL(filePath: folder).appending(path: config),
+                                          root: posts.library.url(of: site.ref.root))
+                    }
+                    .buttonStyle(.plain)
+                    .font(Typeface.mono(11.5))
+                    .help("Open \(config)")
+                }
+            }
+            row("Content") {
+                Text(site.contentDir + "/").font(Typeface.mono(11.5))
+            }
+            if let url = site.baseURL {
+                row("Live") {
+                    Button(url.absoluteString) { NSWorkspace.shared.open(url) }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Palette.sage)
+                }
+            }
+            row("Recent", context: "In All sites, after the drafts.") {
+                Text("\(PostsController.recentCount) posts")
+            }
+        }
+        .font(Typeface.ui(12))
+        .foregroundStyle(Palette.text)
+        .padding(14)
+        .frame(width: 300, alignment: .leading)
+    }
+
+    private func row(_ label: String, context: String? = nil, @ViewBuilder value: () -> some View) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(label)
+                .foregroundStyle(Palette.dim)
+                .frame(width: 64, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                value()
+                if let context {
+                    Text(context)
+                        .font(Typeface.ui(10.5))
+                        .foregroundStyle(Palette.faint)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 }
 
 /// A post: a Sage dot for a draft, Oak once published, then its title over
-/// `section (3 days ago)`, or a draft's `working_on:` note. A click opens
-/// it in its editor; Publish and Unpublish are in the right-click menu.
+/// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
+/// the post in place: its intro, the full note, the full date and its path,
+/// with Open, and Publish on a draft. A double-click opens it in its editor.
+/// Unpublish is in the right-click menu.
 private struct PostRow: View {
     let post: Post
     let posts: PostsController
@@ -309,6 +492,9 @@ private struct PostRow: View {
     var withYear: Bool
     @Environment(\.friendlyDate) private var dates
     @State private var hovering = false
+    @State private var intro: String?
+
+    private var expanded: Bool { posts.expanded == post.file }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -329,8 +515,14 @@ private struct PostRow: View {
                         Text(note)
                             .font(Typeface.ui(12))
                             .foregroundStyle(Palette.dim)
+                            .lineLimit(expanded ? nil : 2)
                             .fixedSize(horizontal: false, vertical: true)
-                    } else if let meta {
+                    }
+                    if expanded {
+                        details
+                            .padding(.top, 4)
+                            .transition(.opacity)
+                    } else if post.note == nil, let meta {
                         Text(meta)
                             .font(Typeface.ui(10.5))
                             .foregroundStyle(Palette.faint)
@@ -345,7 +537,11 @@ private struct PostRow: View {
             .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
             .contentShape(.rect)
             .onHover { hovering = $0 }
-            .onTapGesture { posts.open(post.file) }
+            // The first click of a double-click shows the post for a moment
+            // and the second puts it away, as it opens (docs/design/tasks.md).
+            .onTapGesture { withAnimation(.snappy(duration: 0.2)) { posts.toggle(post) } }
+            .simultaneousGesture(TapGesture(count: 2).onEnded { posts.open(post.file) })
+            .task(id: expanded) { if expanded { intro = posts.intro(of: post) } }
             .contextMenu {
                 Button(post.isDraft ? "Publish" : "Unpublish") { posts.publish(post) }
                 Divider()
@@ -364,6 +560,36 @@ private struct PostRow: View {
         }
     }
 
+    /// The expanded post: its intro, then the section and full date, then
+    /// its path, then the choices.
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let intro {
+                Text(intro)
+                    .font(Typeface.ui(12))
+                    .italic()
+                    .foregroundStyle(Palette.dim)
+                    .lineLimit(6)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            let date = post.date.map { dates.absolute($0) }
+            if let line = [post.section, date].compactMap(\.self).joined(separator: " · ").nilIfBlank {
+                Text(line)
+                    .font(Typeface.ui(10.5))
+                    .foregroundStyle(Palette.faint)
+                    .monospacedDigit()
+            }
+            Text(post.file.path)
+                .font(Typeface.mono(10.5))
+                .foregroundStyle(Palette.faint)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+            ChoiceRow(choices: [Choice(title: "Open") { posts.open(post.file) }]
+                + (post.isDraft ? [Choice(title: "Publish") { posts.publish(post) }] : []))
+                .padding(.top, 2)
+        }
+    }
+
     /// `section (date)`, for a post without a note.
     private var meta: String? {
         let date = post.date.map { dates.string(for: $0, withYear: withYear) }
@@ -374,6 +600,10 @@ private struct PostRow: View {
         default: return nil
         }
     }
+}
+
+private extension String {
+    var nilIfBlank: String? { isEmpty ? nil : self }
 }
 
 private struct PostRefusal: View {
