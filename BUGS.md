@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Fixed
 
+- 2026-10-17 (0.29.1): The ⓘ on a project's health card sat 4 pt right of the + and the sections' →. All three now end at the same 12 pt inset.
 - 2026-10-17 (0.23.1): Rows showed raw Markdown. Bold, italic and code spans now render, with their markers hidden.
 - 2026-10-17 (0.21.1): A second click on the panel's ␣⌘ mark closes About instead of showing it again.
 - 2026-10-17 (0.13.2): The panel stayed in front of full-screen apps. It now follows you across desktops but stays off a full-screen app's Space.

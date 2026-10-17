@@ -355,8 +355,8 @@ struct ProjectSummary: View {
                         ProjectInfoView(project: project, tasks: tasks)
                     }
             }
+            // The ⓘ's 24pt box ends at the same 12pt inset as the + and the sections' →.
             .padding(12)
-            .padding(.trailing, -4)
         }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
     }

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.29.1 — 2026-10-17
+
+### Fixed
+
+- The ⓘ on a project's health card lines up with the + on the group line and the sections' → below it. It sat 4 pt further right.
+
 ## 0.29.0 — 2026-10-17
 
 ### Added
