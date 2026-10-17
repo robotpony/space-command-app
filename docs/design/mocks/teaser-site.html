@@ -59,11 +59,12 @@ code { font-family:var(--mono); font-size:.88em; }
 @media (max-width: 520px) { .stripe { --b:12px; height:6px; } }
 
 /* The mark and name at the UX sketch's title size: big, as the page's signature. The name's box is trimmed to its
-   cap height (top of the capitals to the baseline), and the mark and the pill take that same height, so all three
-   share one band whatever the face's metrics. */
+   cap height (top of the capitals to the baseline), so centring lines everything up on the capitals. The mark is
+   sized like a tab's favicon beside its title: the tile stands a little taller than the text, so the ␣⌘ inside
+   it comes out near the lowercase height. */
 .site-top { display:flex; flex-wrap:wrap; align-items:center; gap:12px 14px; padding:36px 0 12px; }
 .site-top b { font-weight:650; font-size:34px; letter-spacing:-.01em; line-height:1.1; text-box:trim-both cap alphabetic; }
-.site-top .badge { font:650 34px var(--app); width:1cap; height:1cap; }
+.site-top .badge { width:1.3em; height:1.3em; font-size:34px; }
 .soon { margin-left:auto; align-self:stretch; display:inline-flex; align-items:center; min-height:20px; font-size:12.5px; line-height:1; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:0 12px; white-space:nowrap; }
 
 /* Hero: the promise beside the panel */
