@@ -57,7 +57,7 @@ import SpaceCommandCore
             "app|notes.md|Urgent idea #idea #p0", "app|notes.md|An idea #idea",
         ])
         let sections = TaskList.build(snapshot, scope: .all, ideas: true).groups.first?.sections ?? []
-        #expect(Set(sections.map(\.id)).count == sections.count)
+        #expect(sections.map(\.title) == ["notes.md"])
     }
 
     @Test func aTagNoProjectClaimsIsItsOwnGroup() async throws {

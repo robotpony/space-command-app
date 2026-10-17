@@ -46,10 +46,8 @@ public struct TaskList: Equatable, Sendable {
         /// For a tagged `###` section: its heading, which is a label, not a row.
         public var heading: IndexedItem?
         public var rows: [IndexedItem]
-        /// Ideas follow tasks, so a section holding both is listed twice.
-        public var ideas = false
 
-        public var id: String { "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)\(ideas ? "#ideas" : "")" }
+        public var id: String { "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)" }
         /// A tagged section strikes through once its items are all done.
         public var isDone: Bool { heading != nil && rows.allSatisfy(\.item.isDone) }
     }
@@ -304,25 +302,26 @@ public struct TaskList: Equatable, Sendable {
                         offer: offer, groups: groups, promptID: Self.promptID(scope))
     }
 
-    /// Tasks first, then ideas (Principles › Tasks before ideas), so a
-    /// section holding both appears twice. Within each, sections lead by
-    /// their highest priority, then keep their order in the file; rows go
-    /// by priority, then newest first, then their place in the file.
+    /// Tasks first, then ideas (Principles › Tasks before ideas): sections
+    /// with tasks lead, by their top task's priority, then those holding
+    /// only ideas, by theirs; each keeps its order in the file otherwise.
+    /// In a section, tasks come before ideas, each by priority, then newest
+    /// first, then their place in the file.
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,
                                  shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
-        var result: [Section] = []
-        for ideas in [false, true] {
-            let kind = items.filter { $0.item.source != .taggedHeading && ($0.item.kind == .idea) == ideas }
-            var built = sections(kind, headings: headings, project: project, focus: focus, shown: shown)
-            for index in built.indices {
-                built[index].ideas = ideas
-                built[index].rows.sort(by: rowOrder)
-            }
-            let ranked = built.enumerated().map { (section: $0.element, best: $0.element.rows.map(rank).min() ?? 5, at: $0.offset) }
-            result += ranked.sorted { $0.best != $1.best ? $0.best < $1.best : $0.at < $1.at }.map(\.section)
+        var built = sections(items, headings: headings, project: project, focus: focus, shown: shown)
+        for index in built.indices {
+            built[index].rows.sort(by: rowOrder)
         }
-        return result
+        let ranked = built.enumerated().map { at, section in
+            let tasks = section.rows.filter { $0.item.kind != .idea }
+            return (section: section, ideasOnly: tasks.isEmpty, best: (tasks.isEmpty ? section.rows : tasks).map(rank).min() ?? 5, at: at)
+        }
+        return ranked.sorted { a, b in
+            if a.ideasOnly != b.ideasOnly { return !a.ideasOnly }
+            return a.best != b.best ? a.best < b.best : a.at < b.at
+        }.map(\.section)
     }
 
     private static func rank(_ indexed: IndexedItem) -> Int {
@@ -330,6 +329,8 @@ public struct TaskList: Equatable, Sendable {
     }
 
     private static func rowOrder(_ a: IndexedItem, _ b: IndexedItem) -> Bool {
+        let (ia, ib) = (a.item.kind == .idea, b.item.kind == .idea)
+        if ia != ib { return ib }
         if rank(a) != rank(b) { return rank(a) < rank(b) }
         let (na, nb) = (a.openSince ?? .distantPast, b.openSince ?? .distantPast)
         if na != nb { return na > nb }
@@ -347,7 +348,7 @@ public struct TaskList: Equatable, Sendable {
                 ? headings.first { $0.file == indexed.file && $0.item.childLines.contains(indexed.item.line) }
                 : nil
             let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
-            let key = "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)#\(indexed.item.kind == .idea)"
+            let key = "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"
             if let at = index[key] {
                 sections[at].rows.append(indexed)
             } else {

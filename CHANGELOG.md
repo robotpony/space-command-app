@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.25.1 — 2026-10-17
+
+### Changed
+
+- A file holding both tasks and ideas shows its heading once, with its tasks first and its ideas below them, instead of the heading twice.
+
 ## 0.25.0 — 2026-10-17
 
 ### Added
