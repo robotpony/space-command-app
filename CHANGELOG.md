@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.4 — 2026-10-16
+
+### Fixed
+
+- A chip that wrapped onto its own line squashed that line to the chip's smaller height. Every line now keeps the text's height, and a wrapping chip takes the word before it along.
+- The suggestion card's dashes no longer shift as it opens: each edge starts its dashes from a fixed corner.
+
 ## 0.6.3 — 2026-10-16
 
 ### Changed

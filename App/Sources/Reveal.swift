@@ -90,8 +90,8 @@ struct SuggestionCard: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background {
-            RoundedRectangle(cornerRadius: 12)
-                .strokeBorder(Palette.sage.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            DashedCard(radius: 12)
+                .stroke(Palette.sage.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
         }
         .contentShape(.rect)
         .onTapGesture { withAnimation(.snappy(duration: 0.2)) { open.toggle() } }
@@ -108,5 +108,34 @@ extension AttributedString {
             string[run.range].font = Typeface.ui(12, weight: .semibold)
         }
         return string
+    }
+}
+
+/// A rounded rectangle drawn as four edges, each its own subpath, so dashes
+/// start afresh at a fixed corner. Growing the card only lengthens its sides
+/// at the bottom; drawn as one path, every dash below the top would shift.
+struct DashedCard: Shape {
+    let radius: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let r = rect.insetBy(dx: 0.5, dy: 0.5)
+        let radius = min(radius, r.width / 2, r.height / 2)
+        var path = Path()
+        // Top, left to right, with both upper corners.
+        path.move(to: CGPoint(x: r.minX, y: r.minY + radius))
+        path.addArc(tangent1End: CGPoint(x: r.minX, y: r.minY), tangent2End: CGPoint(x: r.minX + radius, y: r.minY), radius: radius)
+        path.addLine(to: CGPoint(x: r.maxX - radius, y: r.minY))
+        path.addArc(tangent1End: CGPoint(x: r.maxX, y: r.minY), tangent2End: CGPoint(x: r.maxX, y: r.minY + radius), radius: radius)
+        // Sides, top down.
+        path.move(to: CGPoint(x: r.minX, y: r.minY + radius))
+        path.addLine(to: CGPoint(x: r.minX, y: r.maxY - radius))
+        path.move(to: CGPoint(x: r.maxX, y: r.minY + radius))
+        path.addLine(to: CGPoint(x: r.maxX, y: r.maxY - radius))
+        // Bottom, left to right, with both lower corners.
+        path.move(to: CGPoint(x: r.minX, y: r.maxY - radius))
+        path.addArc(tangent1End: CGPoint(x: r.minX, y: r.maxY), tangent2End: CGPoint(x: r.minX + radius, y: r.maxY), radius: radius)
+        path.addLine(to: CGPoint(x: r.maxX - radius, y: r.maxY))
+        path.addArc(tangent1End: CGPoint(x: r.maxX, y: r.maxY), tangent2End: CGPoint(x: r.maxX, y: r.maxY - radius), radius: radius)
+        return path
     }
 }

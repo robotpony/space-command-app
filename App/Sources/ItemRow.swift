@@ -132,7 +132,10 @@ struct TaggedText: View {
                     .strikethrough(done, color: Palette.faint)
                     + Text(words.dropFirst(trimmed.count)).font(Typeface.ui(size, weight: weight))
             case .tag(let tag):
-                return line + TagChip.text(tag, done: done)
+                // A word joiner in the body font, so a line holding only a
+                // chip keeps the text's line height, and the chip can't wrap
+                // apart from it.
+                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight)) + TagChip.text(tag, done: done)
             }
         }
         .textRenderer(ChipRenderer())
