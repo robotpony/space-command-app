@@ -28,6 +28,8 @@ final class Library {
 
     private var index: IndexService?
     private var watch: Task<Void, Never>?
+    /// Forgetting every folder at launch, which a grant waits for.
+    private var forgetting: Task<Void, Never>?
 
     /// The database, in Application Support (the container, for the store build).
     /// Debug builds take `--store <path>`, so a test run leaves the real one alone.
@@ -41,11 +43,15 @@ final class Library {
         return URL.applicationSupportDirectory.appending(path: "Space Command/index.sqlite")
     }
 
-    func start(settings: IndexSettings) {
+    /// `forgettingFolders` removes every granted folder first: `--reset-all`.
+    func start(settings: IndexSettings, forgettingFolders: Bool = false) {
         do {
             let index = IndexService(store: try Store(url: Self.storeURL), settings: settings)
             self.index = index
+            let forgetting: Task<Void, Never>? = forgettingFolders ? Task { _ = try? await index.removeAllRoots() } : nil
+            self.forgetting = forgetting
             watch = Task { [weak self] in
+                await forgetting?.value
                 do {
                     try await index.start()
                 } catch {
@@ -77,7 +83,8 @@ final class Library {
         let granted = Set(roots.map { $0.info.url.standardizedFileURL.path })
         let new = urls.filter { !granted.contains($0.standardizedFileURL.path) && !adding.contains($0) }
         adding += new
-        Task {
+        Task { [forgetting] in
+            await forgetting?.value
             for url in new {
                 do {
                     try await index.addRoot(url)

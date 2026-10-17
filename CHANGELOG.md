@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.16.0 — 2026-10-17
+
+### Added
+
+- The panel opens where you left it: the same tab, and each tab's scope. A scope that's gone, such as a removed project, falls back to the tab's first option.
+- Settings › Advanced › Reset panel state starts the panel over, after a confirmation that says what goes and what stays. It clears the tabs' scopes, the open tab, focus prompts, offers, open focus cards and the panel's side. Folders, editor settings, other settings and the index stay.
+- Debug builds take `--reset-state`, the same reset at launch, and `--reset-all`, which also forgets every granted folder and the editor settings. Neither one implies the other.
+
 ## 0.15.0 — 2026-10-17
 
 ### Added

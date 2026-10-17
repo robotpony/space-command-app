@@ -12,6 +12,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private static let width: CGFloat = 380
     private static let gap: CGFloat = 8
     private static let edgeKey = "panel.edge"
+    /// The panel's state kept across launches: its side, the tab and
+    /// scopes, the focus prompts, open cards and offers. Folders, editor
+    /// settings and the index aren't part of it.
+    static let stateKeys = [edgeKey] + PanelState.keys + TasksController.keys
+
+    /// Clears the panel's state before it's built: `--reset-state`.
+    static func forgetState() {
+        for key in stateKeys { UserDefaults.standard.removeObject(forKey: key) }
+    }
 
     private let panel: Panel
     private let state = PanelState()
@@ -83,6 +92,20 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     var isShown: Bool { panel.isVisible }
+
+    /// Reset Panel State…: back to the right edge, the first tab and
+    /// scopes, and focus prompts, cards and offers as new.
+    func resetState() {
+        Self.forgetState()
+        state.reset()
+        tasks.reset()
+        state.dockedLeft = false
+        if panel.isVisible, let screen = panel.screen {
+            moving = true
+            panel.setFrame(frame(on: screen, edge: .right), display: true, animate: true)
+            moving = false
+        }
+    }
 
     func toggle() {
         isShown ? hide() : show()

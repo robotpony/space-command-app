@@ -85,6 +85,9 @@ final class Preferences {
 
     private let defaults = UserDefaults.standard
 
+    /// Editor settings: kept by Reset Panel State…, cleared by `--reset-all`.
+    static let editorKeys = [Key.codeEditor, Key.markdownEditor, Key.vaultMarkdownInObsidian]
+
     private enum Key {
         static let appearance = "appearance"
         static let dateStyle = "dateStyle"

@@ -205,6 +205,16 @@ import SpaceCommandCore
         #expect(snapshot.roots.isEmpty && snapshot.items.isEmpty && snapshot.projects.isEmpty)
     }
 
+    @Test func removingAllRootsForgetsEveryFolder() async throws {
+        let (one, two) = (try makeTree(), try makeTree())
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(one.url)
+        _ = try await index.addRoot(two.url)
+        try await index.removeAllRoots()
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.roots.isEmpty && snapshot.items.isEmpty)
+    }
+
     @Test func grantingAFolderTwiceKeepsOneRoot() async throws {
         let tree = try TempTree()
         try tree.write("TODO.md", "- [ ] Once\n")

@@ -33,12 +33,14 @@ enum SettingsTab: String, CaseIterable {
 final class SettingsWindow {
     private let library: Library
     private let updates: Updates
+    private let resetPanel: () -> Void
     private var window: NSWindow?
     private var tabs: NSTabViewController?
 
-    init(library: Library, updates: Updates) {
+    init(library: Library, updates: Updates, resetPanel: @escaping () -> Void) {
         self.library = library
         self.updates = updates
+        self.resetPanel = resetPanel
     }
 
     func show(_ tab: SettingsTab? = nil) {
@@ -77,7 +79,7 @@ final class SettingsWindow {
         case .general: AnyView(GeneralSettings(updates: updates))
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings())
-        case .advanced: AnyView(AdvancedSettings(library: library))
+        case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         }
         return AnyView(content.tint(Palette.sage).frame(width: 520))
     }
@@ -359,7 +361,9 @@ private struct OpenInSettings: View {
 /// What you set once.
 private struct AdvancedSettings: View {
     let library: Library
+    let resetPanel: () -> Void
     @Bindable private var prefs = Preferences.shared
+    @State private var confirmingReset = false
     @State private var selection: String?
     @State private var newIgnore: String?
     @FocusState private var editing: Bool
@@ -408,7 +412,23 @@ private struct AdvancedSettings: View {
                     Text("Rebuild index")
                     Text("Rescans every folder. Settings and history are kept.")
                 }
+                LabeledContent {
+                    Button("Reset…") { confirmingReset = true }
+                } label: {
+                    Text("Reset panel state")
+                    Text("Starts the panel over, as on first launch. Folders and settings are kept.")
+                }
             }
+        }
+        .confirmationDialog("Reset panel state?", isPresented: $confirmingReset) {
+            Button("Reset Panel State", role: .destructive, action: resetPanel)
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("""
+            Clears each tab's scope, the open tab, the daily focus prompts, focus offers, open focus cards, \
+            and the panel's side.
+            Your folders, editor settings and other settings stay, and so does the index.
+            """)
         }
         .formStyle(.grouped)
         .frame(height: 420)

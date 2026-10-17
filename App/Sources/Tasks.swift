@@ -43,6 +43,8 @@ final class TasksController {
     private static let openCardsKey = "focusCardsOpen"
     private static let offersKey = "focusOffers"
     private static let leadOfferKey = "focusOfferLeading"
+    /// What's kept across launches, for the panel's reset.
+    static let keys = [promptsKey, openCardsKey, offersKey, leadOfferKey]
 
     init(library: Library, opener: Opener) {
         self.library = library
@@ -58,6 +60,16 @@ final class TasksController {
     func toggleCard(_ id: String) {
         openCards.formSymmetricDifference([id])
         UserDefaults.standard.set(openCards.sorted(), forKey: Self.openCardsKey)
+    }
+
+    /// Reset Panel State…: the daily prompts, open cards and offers start over.
+    func reset() {
+        leave()
+        prompts = FocusPrompts()
+        promptsChanged += 1
+        openCards = []
+        offers = [:]
+        leadOffer = nil
     }
 
     /// Leaving the view: tab, scope, or the panel going away.

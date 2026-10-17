@@ -22,16 +22,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let updates = Updates()
     private let library = Library()
     private lazy var panel = DockPanel(library: library, opener: opener)
-    private lazy var settings = SettingsWindow(library: library, updates: updates)
+    private lazy var settings = SettingsWindow(library: library, updates: updates,
+                                               resetPanel: { [unowned self] in panel.resetState() })
     private lazy var opener = Opener(library: library)
     private var appKeys: Any?
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Before anything reads what they clear. --reset-all is the only
+        // one that touches folders and editor settings, and is never implied.
+        var forgettingFolders = false
+        #if DEBUG
+        let resetAll = CommandLine.arguments.contains("--reset-all")
+        if resetAll || CommandLine.arguments.contains("--reset-state") { DockPanel.forgetState() }
+        if resetAll {
+            for key in Preferences.editorKeys { UserDefaults.standard.removeObject(forKey: key) }
+            forgettingFolders = true
+        }
+        #endif
         let prefs = Preferences.shared
         prefs.applyAppearance()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
-        library.start(settings: prefs.indexSettings)
+        library.start(settings: prefs.indexSettings, forgettingFolders: forgettingFolders)
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil,
                                                           queue: .main) { [library] _ in
             MainActor.assumeIsolated { library.retryUnavailable() }

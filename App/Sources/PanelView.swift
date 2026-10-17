@@ -2,10 +2,11 @@ import AppKit
 import SwiftUI
 
 /// What the panel is showing: the tab, each tab's scope, and search. UI state,
-/// so it lives app-side (docs/architecture.md, hybrid state).
+/// so it lives app-side (docs/architecture.md, hybrid state). The tab and the
+/// scopes are kept across launches.
 @MainActor @Observable
 final class PanelState {
-    enum Tab: CaseIterable {
+    enum Tab: String, CaseIterable {
         case tasks, ideas, posts, projects, clipboard
 
         var title: String {
@@ -53,9 +54,10 @@ final class PanelState {
         }
     }
 
-    var tab: Tab = .tasks {
+    var tab: Tab {
         didSet {
             guard tab != oldValue else { return }
+            UserDefaults.standard.set(tab.rawValue, forKey: Self.tabKey)
             endSearch()
             leaveView()
         }
@@ -63,7 +65,13 @@ final class PanelState {
     /// Options after the fixed ones, per tab: each project, site or folder.
     /// Read when the menu opens.
     @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
-    private var scopes: [Tab: String] = [:]
+    /// Each tab's scope by name, as picked.
+    private var scopes: [Tab: String] {
+        didSet {
+            let saved = Dictionary(uniqueKeysWithValues: scopes.map { ($0.key.rawValue, $0.value) })
+            UserDefaults.standard.set(saved, forKey: Self.scopesKey)
+        }
+    }
     private(set) var searching = false
     var query = ""
     /// The app's menu, for the ⋮ button.
@@ -82,6 +90,24 @@ final class PanelState {
     /// Docked to the screen's left edge, so the › sits at the header's left.
     var dockedLeft = false
 
+    private static let tabKey = "panel.tab"
+    private static let scopesKey = "panel.scopes"
+    /// What's kept across launches, for the panel's reset.
+    static let keys = [tabKey, scopesKey]
+
+    init() {
+        let defaults = UserDefaults.standard
+        tab = defaults.string(forKey: Self.tabKey).flatMap(Tab.init(rawValue:)) ?? .tasks
+        let saved = defaults.dictionary(forKey: Self.scopesKey) as? [String: String] ?? [:]
+        scopes = Dictionary(uniqueKeysWithValues: saved.compactMap { key, value in Tab(rawValue: key).map { ($0, value) } })
+    }
+
+    /// Reset Panel State…: the first tab, each at its first scope.
+    func reset() {
+        tab = .tasks
+        scopes = [:]
+    }
+
     /// The scope menu: the fixed options, then the tab's own.
     func scopeOptions(for tab: Tab) -> [String] {
         tab.scopes + moreScopes(tab)
@@ -89,8 +115,12 @@ final class PanelState {
 
     var scope: String { scope(of: tab) }
 
+    /// A saved scope that's gone (a project removed or renamed) falls back
+    /// to the tab's first option, and comes back if it does.
     func scope(of tab: Tab) -> String {
-        scopes[tab] ?? tab.scopes.first ?? tab.title
+        let options = scopeOptions(for: tab)
+        if let saved = scopes[tab], options.contains(saved) { return saved }
+        return options.first ?? tab.title
     }
 
     func setScope(_ scope: String) {

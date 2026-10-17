@@ -73,6 +73,12 @@ public actor IndexService {
         if let path { try rewalkRoots(containing: path, except: id) }
     }
 
+    /// Forgets every granted folder, before `start`: Debug's `--reset-all`.
+    /// Nothing in the folders changes.
+    public func removeAllRoots() throws {
+        for grant in try store.grants() { try removeRoot(grant.rootID) }
+    }
+
     /// A root inside another was granted or removed: the outer roots walk
     /// again, to hand its files over or take them back.
     private func rewalkRoots(containing path: String, except id: RootID) throws {
