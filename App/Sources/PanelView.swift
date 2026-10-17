@@ -122,7 +122,13 @@ struct PanelView: View {
                     // Slides in from under the header (Reduce Motion: fades).
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
-            Spacer()
+            #if DEBUG
+            if SampleContent.enabled && state.tab == .tasks {
+                ScrollView { SampleContent() }
+                    .scrollIndicators(.never)
+            }
+            #endif
+            Spacer(minLength: 0)
         }
         .animation(.snappy(duration: 0.2), value: state.searching)
         .padding(EdgeInsets(top: 14, leading: 12, bottom: 12, trailing: 12))

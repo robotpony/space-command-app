@@ -82,7 +82,7 @@ Every write goes through one place, so it's built and attacked once.
 - [x] Tray popover shell (content arrives with Focus, phase 9)
 - [x] Palette as colour tokens, dark and light
 - [x] Tab bar (four file views, a divider, Clipboard), the title as the scope menu (⌘1, ⌘2), ⌘F search that slides in and Esc puts away
-- [ ] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
+- [x] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
 - [ ] Opening files: editor resolution order, editor profiles, Open with…
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover)

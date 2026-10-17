@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.1 — 2026-10-16
+
+### Changed
+
+- The pieces every tab is built from, ready for the Tasks tab:
+  - The item row: a box for tasks, a Sage ring for ideas, and the text at full width with its tags as chips where they were written. Context goes on a faint line underneath. Done fills the box with Moss, strikes the words through and takes the colour out of the chips. `#todo`, `#todone` and `#focus` aren't shown as chips, since the box and the focus card already say them.
+  - Section headings, with the source file trailing in mono. A tagged heading is a label with its chips, and it strikes through when all its items are done.
+  - Group cards for a project, with its health dot.
+  - Click to reveal, with a dotted underline on hover.
+  - Friendly dates (`Sep 4th, 2026`; relative within 30 days, `3 days ago`), in Core as `FriendlyDate` with its presets. Clicking a date shows the other form.
+  - The dashed Sage suggestion card, which opens to show why and the choices, in HIG order with the primary in Sage.
+- Debug builds take `--sample`, which fills the Tasks tab with sample items to review these pieces, and `--dark` for dark mode.
+
 ## 0.6.0 — 2026-10-16
 
 ### Added

@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             togglePanel: { [unowned self] in panel.toggle() })
         updates.start()
         #if DEBUG
+        if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         if CommandLine.arguments.contains("--show-tray") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
         }

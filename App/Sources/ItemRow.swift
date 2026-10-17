@@ -1,0 +1,239 @@
+import SpaceCommandCore
+import SwiftUI
+
+/// One item shape everywhere (design/README.md): the box or ring, the text at
+/// full width with its tags as chips where they were written, and context on
+/// a faint line underneath. Clicking the row reveals `detail` in place; the
+/// box is its own control.
+struct ItemRow<Detail: View>: View {
+    let item: Item
+    /// Project and source, when the row isn't already under them.
+    var context: String?
+    /// Tags the view already says (the box says `#todo`; the Ideas tab drops
+    /// `#idea`).
+    var hides: (TagRole) -> Bool = TaggedText.hidesLifecycle
+    /// Completes or reopens the item. Without it, the box is just a marker.
+    var onToggle: (() -> Void)?
+    @ViewBuilder var detail: () -> Detail
+
+    @State private var expanded = false
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ItemMarker(kind: item.kind, done: item.isDone, onToggle: onToggle)
+                .frame(width: 18, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                TaggedText(text: item.displayText, done: item.isDone, hides: hides)
+                if let context {
+                    Text(context)
+                        .font(Typeface.ui(10.5))
+                        .foregroundStyle(Palette.faint)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                if expanded {
+                    detail()
+                        .padding(.top, 6)
+                        .transition(.opacity)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 5)
+        .padding(.horizontal, 4)
+        .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+        .contentShape(.rect)
+        .onHover { hovering = $0 }
+        .onTapGesture {
+            guard Detail.self != EmptyView.self else { return }
+            withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
+        }
+    }
+}
+
+extension ItemRow where Detail == EmptyView {
+    init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesLifecycle,
+         onToggle: (() -> Void)? = nil) {
+        self.init(item: item, context: context, hides: hides, onToggle: onToggle) { EmptyView() }
+    }
+}
+
+/// A box for tasks, a Sage ring for ideas. Done fills the box with Moss.
+struct ItemMarker: View {
+    let kind: ItemKind
+    let done: Bool
+    var onToggle: (() -> Void)?
+    @State private var hovering = false
+
+    var body: some View {
+        if kind == .idea && !done {
+            Circle()
+                .strokeBorder(Palette.sage, lineWidth: 1.5)
+                .frame(width: 12, height: 12)
+                .padding(.top, 3.5)
+                .padding(.leading, 1)
+        } else if let onToggle {
+            Button(action: onToggle) { box }
+                .buttonStyle(.plain)
+                .onHover { hovering = $0 }
+                .accessibilityLabel(done ? "Reopen" : "Complete")
+        } else {
+            box
+        }
+    }
+
+    private var box: some View {
+        RoundedRectangle(cornerRadius: 4)
+            .strokeBorder(done ? Palette.moss : hovering ? Palette.moss : Palette.faint, lineWidth: 1.5)
+            .background(done ? Palette.moss : .clear, in: .rect(cornerRadius: 4))
+            .overlay {
+                if done {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 8, weight: .heavy))
+                        .foregroundStyle(Palette.base)
+                }
+            }
+            .frame(width: 14, height: 14)
+            // A 24pt hit area around the 14pt box.
+            .padding(5)
+            .contentShape(.rect)
+            .padding(-5)
+            .padding(.top, 2.5)
+    }
+}
+
+/// An item's text with its tags drawn as chips, in place. Hidden tags are
+/// taken out with their space. Done strikes the words through and takes the
+/// colour out of the chips: done isn't a current priority.
+struct TaggedText: View {
+    let text: String
+    var done = false
+    var hides: (TagRole) -> Bool = Self.hidesLifecycle
+    var size: CGFloat = 13
+    var weight: Font.Weight = .regular
+    /// Section labels sit in Dim.
+    var dim = false
+
+    /// `#todo` and `#todone` are said by the box, `#focus` by the focus card.
+    nonisolated static func hidesLifecycle(_ role: TagRole) -> Bool {
+        role == .todo || role == .todone || role == .focus
+    }
+
+    var body: some View {
+        segments.reduce(Text("")) { line, segment in
+            switch segment {
+            case .words(let words):
+                // The space before a chip isn't struck through.
+                let trimmed = String(words.reversed().drop { $0 == " " }.reversed())
+                return line + Text(trimmed)
+                    .font(Typeface.ui(size, weight: weight))
+                    .foregroundStyle(done ? Palette.faint : dim ? Palette.dim : Palette.text)
+                    .strikethrough(done, color: Palette.faint)
+                    + Text(words.dropFirst(trimmed.count)).font(Typeface.ui(size, weight: weight))
+            case .tag(let tag):
+                return line + TagChip.text(tag, done: done)
+            }
+        }
+        .textRenderer(ChipRenderer())
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    fileprivate enum Segment {
+        case words(String)
+        case tag(Tag)
+    }
+
+    private var segments: [Segment] {
+        let utf16 = Array(text.utf16)
+        var segments: [Segment] = []
+        var position = 0
+        var words = ""
+        for tag in TagExtractor.tags(in: text) {
+            words += String(decoding: utf16[position..<tag.range.lowerBound], as: UTF16.self)
+            position = tag.range.upperBound
+            if hides(tag.role) { continue }
+            segments.append(.words(words))
+            words = ""
+            segments.append(.tag(tag))
+        }
+        words += String(decoding: utf16[position...], as: UTF16.self)
+        segments.append(.words(words))
+        // Spaces left behind by hidden tags.
+        return segments.compactMap { segment in
+            guard case .words(let words) = segment else { return segment }
+            let collapsed = words.replacing(/\s+/, with: " ")
+            return collapsed.isEmpty ? nil : .words(collapsed)
+        }.trimmingTrailingSpace()
+    }
+}
+
+private extension Array where Element == TaggedText.Segment {
+    func trimmingTrailingSpace() -> Self {
+        var segments = self
+        if case .words(let words) = segments.last {
+            let trimmed = String(words.reversed().drop { $0 == " " }.reversed())
+            segments[segments.count - 1] = .words(trimmed)
+        }
+        if case .words(let words) = segments.first {
+            segments[0] = .words(String(words.drop { $0 == " " }))
+        }
+        return segments
+    }
+}
+
+/// A tag's colour comes from its role (design/README.md, Colour roles).
+enum TagChip {
+    struct Look: TextAttribute {
+        var fill: Color
+        var dashed = false
+    }
+
+    static func text(_ tag: Tag, done: Bool) -> Text {
+        let (ink, look) = colours(tag.role, done: done)
+        // Figure spaces pad its background without letting a line break
+        // inside the chip.
+        return Text("\u{2007}#\(tag.raw)\u{2007}")
+            .font(Typeface.ui(10.5, weight: .semibold))
+            .foregroundStyle(ink)
+            .customAttribute(look)
+    }
+
+    static func colours(_ role: TagRole, done: Bool) -> (Color, Look) {
+        if done { return (Palette.faint, Look(fill: Palette.overlay)) }
+        switch role {
+        case .priority(.p0): return tinted(Palette.terracotta)
+        case .priority(.p1): return tinted(Palette.clay)
+        case .priority(.p2): return tinted(Palette.amber)
+        case .priority(.p3): return tinted(Palette.dim)
+        case .priority(.p4): return tinted(Palette.faint)
+        case .idea: return tinted(Palette.sage)
+        case .snooze: return (Palette.dim, Look(fill: Palette.faint, dashed: true))
+        default: return (Palette.dim, Look(fill: Palette.overlay))
+        }
+    }
+
+    private static func tinted(_ colour: Color) -> (Color, Look) {
+        (colour, Look(fill: colour.opacity(0.14)))
+    }
+}
+
+/// Draws a rounded background behind each chip run, then the text.
+struct ChipRenderer: TextRenderer {
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        for line in layout {
+            for run in line {
+                if let look = run[TagChip.Look.self] {
+                    let bounds = run.typographicBounds.rect.insetBy(dx: 0, dy: -1.5)
+                    let shape = RoundedRectangle(cornerRadius: 5).path(in: bounds)
+                    if look.dashed {
+                        context.stroke(shape, with: .color(look.fill), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                    } else {
+                        context.fill(shape, with: .color(look.fill))
+                    }
+                }
+                context.draw(run)
+            }
+        }
+    }
+}
