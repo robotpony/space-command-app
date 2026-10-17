@@ -120,7 +120,7 @@ Something usable on real folders as early as possible, to test assumptions end t
 
 - [ ] Docs: update phase numbers in `ARCHITECTURE.md`, `design/README.md` and `design/playtest.md` for the renumbering (2026-10-16); leave `CHANGELOG.md` as history
 
-Not in this phase: Ideas (their own tab, Phase 9), the Projects tab's list (open: a plain list now, or groups in Tasks only), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
+Not in this phase: Ideas (their own tab, Phase 9), the Projects tab (built mostly in one pass in Phase 12; here projects show only as groups in Tasks, decided 2026-10-16), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
 
 ## Phase 8 · Tasks tab
 
