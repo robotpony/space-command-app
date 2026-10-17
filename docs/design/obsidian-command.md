@@ -35,7 +35,7 @@ Drop (Space Command does these, or they only served the sidebar):
 
 Changed:
 
-- `@me` / `@handle` mentions and the team file: the team file goes. Space Command gathers handles from the tasks it collects (`tasks.md` › Mentions). The helper's `@` suggestions offer handles already used in the vault's tasks, found when suggesting, with no team file and no sidebar.
+- `@me` / `@handle` mentions and the team file: the team file goes. Space Command gathers handles from the tasks it collects (`tasks.md` › Mentions). The helper's `@` suggestions offer handles already used in the vault's tasks, with no sidebar. It may keep its own `teams.md` in the vault as a cache of those handles, since Obsidian gave plugins no good cache when warped-command was written (decided 2026-10-17). Space Command doesn't read that file.
 
 ## Name (decided 2026-10-17)
 
