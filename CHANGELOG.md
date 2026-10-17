@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.11 — 2026-10-16
+
+### Changed
+
+- The tray's header says Today beside the ␣⌘ mark, styled like the panel's title.
+
 ## 0.6.10 — 2026-10-16
 
 ### Changed

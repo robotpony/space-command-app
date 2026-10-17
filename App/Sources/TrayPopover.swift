@@ -45,10 +45,17 @@ struct TrayView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // A slim header: the mark (About), and the ⋮ for the app's menu.
-            HStack {
+            // A slim header like the panel's: the mark (About), the title,
+            // and the ⋮ for the app's menu. The title is fixed, since the
+            // tray has no scope menu: its glance is closest to Today.
+            HStack(spacing: 8) {
                 MarkButton(action: showAbout)
-                Spacer()
+                Text("Today")
+                    .font(Typeface.ui(16, weight: .semibold))
+                    .foregroundStyle(Palette.text)
+                    .lineLimit(1)
+                    .padding(.horizontal, 4)
+                Spacer(minLength: 8)
                 MoreButton(menu: menu)
             }
             Text("Nothing in focus")
