@@ -108,12 +108,12 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 ## Projects
 
-**A project is a folder that was detected or promoted.**
+**A project is a folder that was detected or promoted: a repo, an Obsidian vault, or a plain collection of files.** A granted folder (a root, like `~/projects`) is never a project itself; it's a handy way to add many projects at once (decided 2026-10-17).
 
-- **Detected:** `.git` directory, Hugo config, and other conventions. A repo nested inside another project (a theme inside a site, say) isn't a project by itself: it gets a "Treat as project?" suggestion, and promoting it makes it a project. The same goes for a Hugo site nested in a repo (a `docs/` site). A setting, "Treat microsites as projects" (off by default), promotes nested Hugo sites without the suggestion step; turning it on is the user's say (decided 2026-10-16).
-- **Promoted:** any folder the user marks as a project, including a vault or a folder inside one (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
+- **Detected:** `.git` directory, `.obsidian/` (a vault is an Obsidian project), Hugo config, and other conventions. A repo nested inside another project (a theme inside a site, say) isn't a project by itself: it gets a "Treat as project?" suggestion, and promoting it makes it a project. The same goes for a Hugo site nested in a repo (a `docs/` site). A setting, "Treat microsites as projects" (off by default), promotes nested Hugo sites without the suggestion step; turning it on is the user's say (decided 2026-10-16).
+- **Promoted:** any folder the user marks as a project, such as Markdown files that predate source control, Obsidian or Hugo, or a folder inside a vault (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
 - **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic. Folders inside a project aren't suggested. Chapter-numbered means 3 or more `.md` or `.txt` files named like `01 …`, `Chapter 3` or `ch2…`; date-named notes don't count.
-- **Vaults are sources by default.** Their items go to projects through tags.
+- **Vaults are projects (decided 2026-10-17).** Until then they were only sources; their tagged items still go to other projects through tags.
 - **Tag linking:** a tag whose slug exactly matches a project folder name links to that project automatically. The link shows as a chip on the project, and the user can unlink or redirect it (stored app-side). Tags that match no project become lightweight tag-only groups. A slug that matches two or more project folders links to neither: it stays a tag-only group, with a Sage suggestion to pick the project. The suggestion infers the likeliest project from scope (where the note lives, which root it's in) and leads with it, but nothing links until the user picks (decided 2026-10-16). Dismissing that suggestion is stored app-side, keyed by the tag. A redirect to a project that no longer exists falls back to slug matching.
 
 ## Project health (v1)

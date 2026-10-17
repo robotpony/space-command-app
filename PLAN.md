@@ -38,7 +38,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Remember the panel's width across launches
-- [ ] Easier to hide the panel: a small › at the header's screen-edge end, or a double-click on the header's empty space (pick one, or both, with the user; today only the menu bar mark hides it). Keys too: ⌘M hides the panel (Minimize, in Mac terms), and probably ⌘W (Close). Both are hide, never quit; check Close against the Settings and About windows, which ⌘W should still close
+- [ ] Easier to hide the panel, all of these (decided 2026-10-17): a small › at the header's screen-edge end, a double-click on the header's empty space, ⌘M (Minimize, in Mac terms) and ⌘W (Close). All hide, never quit; ⌘W still closes Settings and About when they're in front. If these don't work out, the fallback is window stoplights, which the user would rather avoid
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
