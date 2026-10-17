@@ -102,7 +102,8 @@ enum HealthPhrase {
 enum ProjectLooks {
     private static let lookedKey = "projects.looked"
     private static let sinceKey = "projects.lookedSince"
-    static let keys = [lookedKey, sinceKey]
+    private static let flagsKey = "projects.reviewedFlags"
+    static let keys = [lookedKey, sinceKey, flagsKey]
 
     static func lastLooked(_ folder: String) -> Date {
         let defaults = UserDefaults.app
@@ -113,10 +114,37 @@ enum ProjectLooks {
         return Date(timeIntervalSince1970: defaults.double(forKey: sinceKey))
     }
 
-    static func look(_ folder: String, at date: Date = .now) {
+    /// Review Complete: the review's time, and the health flags it saw.
+    static func look(_ folder: String, flags: [HealthSignal] = [], at date: Date = .now) {
         var looked = UserDefaults.app.dictionary(forKey: lookedKey) as? [String: Double] ?? [:]
         looked[folder] = date.timeIntervalSince1970
         UserDefaults.app.set(looked, forKey: lookedKey)
+        var seen = UserDefaults.app.dictionary(forKey: flagsKey) as? [String: [String]] ?? [:]
+        seen[folder] = flags.flatMap(flagKeys)
+        UserDefaults.app.set(seen, forKey: flagsKey)
+    }
+
+    /// The flags that weren't there at the last review. A project never
+    /// reviewed starts from the flags it has when first seen, so nothing
+    /// is new on day one.
+    static func newFlags(_ folder: String, _ flags: [HealthSignal]) -> [HealthSignal] {
+        var seen = UserDefaults.app.dictionary(forKey: flagsKey) as? [String: [String]] ?? [:]
+        guard let known = seen[folder].map(Set.init) else {
+            seen[folder] = flags.flatMap(flagKeys)
+            UserDefaults.app.set(seen, forKey: flagsKey)
+            return []
+        }
+        return flags.filter { !known.isSuperset(of: flagKeys($0)) }
+    }
+
+    /// What makes a flag the same flag later: its kind and subject, not
+    /// its dates. A missing file counts on its own, so adding one isn't news.
+    private static func flagKeys(_ signal: HealthSignal) -> [String] {
+        switch signal {
+        case .recency: ["stale"]
+        case .docDrift(let doc, _, _): ["drift:" + doc]
+        case .missingSetup(let files): files.map { "missing:" + $0 }
+        }
     }
 
     static func hasNews(_ folder: String, health: ProjectHealth?) -> Bool {
@@ -146,7 +174,9 @@ struct SinceCard: View {
             let items = located + tagged
             let done = items.filter { !$0.doneBeforeFirstRead && ($0.doneSince.map { $0 > since } ?? false) }
             let fresh = items.filter { $0.openSince.map { $0 > since } ?? false }
-            let flags = (health?.signals ?? []).filter { $0.tone != .healthy }
+            // Only flags new since the review: the rest stay on the health card.
+            let flagged = (health?.signals ?? []).filter { $0.tone != .healthy }
+            let flags = ProjectLooks.newFlags(folder, flagged)
             VStack(alignment: .leading, spacing: 10) {
                 Text("Since \(dates.absolute(since, withYear: !Calendar.current.isDate(since, equalTo: .now, toGranularity: .year)))")
                     .font(Typeface.ui(13, weight: .semibold))
@@ -167,7 +197,7 @@ struct SinceCard: View {
                     }
                 }
                 ChoiceRow(choices: [Choice(title: "Review Complete") {
-                    ProjectLooks.look(folder)
+                    ProjectLooks.look(folder, flags: flagged)
                     reviews += 1
                 }])
             }

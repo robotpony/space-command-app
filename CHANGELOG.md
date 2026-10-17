@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.25.2 — 2026-10-17
+
+### Changed
+
+- The "Since" card lists only health flags that are new since the last Review Complete. Flags that were already there stay on the health card, so none shows twice.
+
 ## 0.25.1 — 2026-10-17
 
 ### Changed
