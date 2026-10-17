@@ -33,7 +33,7 @@
 .top .tabs + .cog { margin-left:-4px; }
 
 /* A native-looking menu under the title. */
-.menu { position:absolute; top:46px; left:44px; z-index:5; min-width:190px; padding:5px; border-radius:9px; font-family:var(--ui); font-size:13px;
+.menu { position:absolute; top:46px; left:44px; z-index:5; min-width:200px; width:max-content; padding:5px; border-radius:9px; font-family:var(--ui); font-size:13px;
   background:color-mix(in srgb, var(--base) 82%, var(--overlay)); border:1px solid var(--edge); box-shadow:0 10px 30px rgba(0,0,0,.25); display:grid; }
 .menu button { text-align:left; padding:3px 10px 3px 22px; border-radius:5px; position:relative; display:flex; justify-content:space-between; gap:18px; }
 .menu button:hover { background:var(--sage); color:#fff; }
@@ -41,6 +41,12 @@
 .menu kbd { font-family:var(--ui); color:var(--dim); font-size:12px; }
 .menu button:hover kbd { color:#fff; }
 .menu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; width:auto; }
+.menu .ic { width:16px; height:16px; flex:none; display:grid; place-items:center; color:var(--dim); }
+.menu .ic svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.menu .ic .health { display:block; width:7px !important; height:7px !important; min-width:0; margin:0; border-radius:50%; flex:none; }
+.menu button { white-space:nowrap; }
+.menu button .lab { display:flex; align-items:center; gap:7px; }
+.menu button:hover .ic { color:#fff; }
 .menu .lbl { padding:4px 10px 2px; font-family:var(--app); }
 
 /* Body pieces not in the sketch. */
@@ -134,7 +140,7 @@ const LAYOUTS = [
       return `<div class="empty">${s.tab} as in the UX sketch.</div>`;
     } },
   { id:'four', title:'Four · Ideas as a filter in Tasks',
-    notes:['Ideas sit in their groups, with Sage rings.', 'The menu\'s lower half picks the kinds: Tasks, Ideas, or both.', 'With one kind off, the title says which kind is showing.'],
+    notes:['Ideas sit in their groups, with Sage rings.', 'The menu\'s lower half picks the kinds: Tasks, Ideas, or both, each with its old tab icon.', 'With one kind off, the title says which kind is showing.'],
     tabs:['Tasks','Posts','Projects','Clipboard'], kinds:true,
     menus:{ Tasks:[['Today','All tasks',...PROJECTS.map(p => p.name)]], Projects:[['All projects','~/projects','~/writing']], Posts:[['All sites']] },
     draw(s) {
@@ -143,7 +149,7 @@ const LAYOUTS = [
       return `<div class="empty">${s.tab} as in the UX sketch.</div>`;
     } },
   { id:'three', title:'Three · Projects in Tasks too',
-    notes:['All projects is the board, as a scope of Tasks.', 'A project\'s scope opens with its health and plan above its items.', 'Granted-folder filters on the board are left out; they\'d need a place.'],
+    notes:['All projects is the board, as a scope of Tasks, with the old folder icon.', 'Projects in the menu carry their health dot; the kinds carry ☑ and the bulb.', 'A project\'s scope opens with its health and plan above its items.', 'Granted-folder filters on the board are left out; they\'d need a place.'],
     tabs:['Tasks','Posts','Clipboard'], kinds:true,
     menus:{ Tasks:[['Today','All tasks','All projects',...PROJECTS.map(p => p.name)]], Posts:[['All sites']] },
     draw(s) {
@@ -155,6 +161,17 @@ const LAYOUTS = [
 ];
 
 const KIND_NAMES = { task:'Tasks', idea:'Ideas' };
+// The old tab icons anchor the menu: ☑ and the bulb on the filters, the folder on All projects, a health dot on each project.
+function menuIcon(l, o) {
+  if (!l.kinds) return '';
+  const svg = d => `<span class="ic"><svg viewBox="0 0 16 16">${d}</svg></span>`;
+  if (o === 'task') return svg(ICONS.Tasks);
+  if (o === 'idea') return svg(ICONS.Ideas);
+  if (o === 'All projects') return svg(ICONS.Projects);
+  const p = PROJECTS.find(x => x.name === o);
+  if (p) return `<span class="ic"><svg viewBox="0 0 16 16" style="stroke:none"><circle cx="8" cy="8" r="3.5" fill="var(--${p.health})"/></svg></span>`;
+  return '<span class="ic"></span>';
+}
 function title(l, s) {
   if (!l.kinds || s.tab !== 'Tasks' || s.scope === 'All projects' || s.kinds.length === 2) return s.scope;
   return `${s.scope} · ${KIND_NAMES[s.kinds[0]]}`;
@@ -168,8 +185,8 @@ function panel(l, look) {
     const opts = l.menus[s.tab];
     const tabs = l.tabs.map(t => `<button aria-pressed="${t === s.tab}" title="${t}" data-tab="${t}"><svg viewBox="0 0 16 16">${ICONS[t]}</svg></button>`).join('');
     const menu = s.menu && opts ? `<div class="menu">${opts.map((sec, si) => sec.map((o, i) =>
-        `<button role="menuitemradio" aria-checked="${o === s.scope}" data-scope="${o}">${o}${si === 0 && i < 2 ? `<kbd>⌘${i + 1}</kbd>` : ''}</button>`).join('')).join('<hr>')}${
-        l.kinds && s.tab === 'Tasks' ? `<hr>${Object.entries(KIND_NAMES).map(([k, n]) => `<button role="menuitemcheckbox" aria-checked="${s.kinds.includes(k)}" data-kind="${k}">${n}</button>`).join('')}` : ''}</div>` : '';
+        `<button role="menuitemradio" aria-checked="${o === s.scope}" data-scope="${o}"><span class="lab">${menuIcon(l, o)}${o}</span>${si === 0 && i < 2 ? `<kbd>⌘${i + 1}</kbd>` : ''}</button>`).join('')).join('<hr>')}${
+        l.kinds && s.tab === 'Tasks' ? `<hr>${Object.entries(KIND_NAMES).map(([k, n]) => `<button role="menuitemcheckbox" aria-checked="${s.kinds.includes(k)}" data-kind="${k}"><span class="lab">${menuIcon(l, k)}${n}</span></button>`).join('')}` : ''}</div>` : '';
     el.innerHTML = `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope"${opts ? ' data-menu' : ''}><span>${opts ? title(l, s) : s.tab}</span>${opts ? '<small>▾</small>' : ''}</span>
       <div class="tabs" role="toolbar">${tabs}</div><button class="cog" title="Hide Panel, About, Settings…, Quit"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></button></div>
       ${menu}${l.draw(s)}`;

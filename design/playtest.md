@@ -17,6 +17,6 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
-- [ ] Fewer tabs (`mocks/tab-merge.html`, 2026-10-17): Ideas as a filter inside Tasks (the scope menu's lower half picks Tasks, Ideas or both), then Projects inside Tasks too (All projects is the board, as a Tasks scope). It would free header room for the scope name. Open questions: where the Projects board's granted-folder filters go, and whether Today's ideas need their own recency rule. Try the mock first; deferred for the app until playtest.
+- [ ] Fewer tabs (`mocks/tab-merge.html`, 2026-10-17): Ideas as a filter inside Tasks (the scope menu's lower half picks Tasks, Ideas or both), then Projects inside Tasks too (All projects is the board, as a Tasks scope). It would free header room for the scope name. Open questions: where the Projects board's granted-folder filters go, and whether Today's ideas need their own recency rule. The user prefers three tabs (Tasks, Posts, Clipboard) as cleaner (2026-10-17). The Tasks menu carries the old tab icons, to tell groups from filters: the folder on All projects, a health dot on each project, ☑ and the bulb on the Tasks and Ideas filters. Try the mock first; deferred for the app until playtest.
 
 - [ ] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray.
