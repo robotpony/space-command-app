@@ -16,7 +16,9 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
-- [ ] Roll-off, as built (0.27.0): finished items stay in every list (Today, All tasks, each project) while they were first seen done today or yesterday, then drop out; older done work is found through ⌘F and the Since card. Check the delay feels right; if not, try a few days, the end of the next working day, or the project's own pace. Open: should rows that come back finished from yesterday sink to the bottom of their section? They stay in place, struck through, for now.
+- [ ] Roll-off, as built (0.27.0): finished items stay in every list (Today, All tasks, each project) while they were first seen done today or yesterday, then drop out; older done work is found through ⌘F and the Since card. Check the delay feels right; if not, try a few days, the end of the next working day, or the project's own pace.
+
+- [ ] Finished rows from yesterday: should they sink to the bottom of their section, or stay in place? Undecided; needs more playtesting. As built (0.27.0), they stay in place, struck through.
 
 - [ ] The daily focus prompt on every tab (Select a #todo jumps to Tasks › Today): the user wants to encourage as much focus as possible, so check it helps rather than nags.
 
