@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.10 — 2026-10-16
+
+### Changed
+
+- Clicking the ␣⌘ mark in the panel's or the tray's header opens About.
+- The panel and the tray are never open together: Show Panel closes the tray first.
+
 ## 0.6.9 — 2026-10-16
 
 ### Changed

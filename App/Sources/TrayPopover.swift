@@ -8,13 +8,14 @@ import SwiftUI
 final class TrayPopover: NSObject, NSPopoverDelegate {
     private let popover = NSPopover()
 
-    /// `menu` makes the app's menu, for the ⋮ button.
-    init(menu: @escaping () -> NSMenu) {
+    /// `menu` makes the app's menu, for the ⋮ button; `showAbout` is for
+    /// the mark.
+    init(menu: @escaping () -> NSMenu, showAbout: @escaping () -> Void) {
         super.init()
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
-        let host = NSHostingController(rootView: TrayView(menu: menu))
+        let host = NSHostingController(rootView: TrayView(menu: menu, showAbout: showAbout))
         // The popover takes its size from the view before it's placed.
         // Otherwise it's placed at a default size and then shrinks, which
         // keeps its bottom edge and leaves it hanging far below the icon.
@@ -23,6 +24,10 @@ final class TrayPopover: NSObject, NSPopoverDelegate {
     }
 
     var isShown: Bool { popover.isShown }
+
+    func close() {
+        if popover.isShown { popover.performClose(nil) }
+    }
 
     func toggle(from button: NSStatusBarButton) {
         if popover.isShown {
@@ -36,14 +41,13 @@ final class TrayPopover: NSObject, NSPopoverDelegate {
 
 struct TrayView: View {
     let menu: () -> NSMenu
+    let showAbout: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // A slim header: the mark, and the ⋮ for the app's menu.
+            // A slim header: the mark (About), and the ⋮ for the app's menu.
             HStack {
-                Image(nsImage: AppMark.image)
-                    .resizable()
-                    .frame(width: 24, height: 24)
+                MarkButton(action: showAbout)
                 Spacer()
                 MoreButton(menu: menu)
             }

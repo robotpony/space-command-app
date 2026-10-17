@@ -50,6 +50,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         set { state.appMenu = newValue }
     }
 
+    /// Opens About, for the mark in the header.
+    var showAbout: () -> Void {
+        get { state.showAbout }
+        set { state.showAbout = newValue }
+    }
+
     var isShown: Bool { panel.isVisible }
 
     func toggle() {

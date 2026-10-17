@@ -25,10 +25,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let menu = AppMenu(showPanel: { [unowned self] in panel.show() },
+        // The panel and the tray are never open together: a click on the
+        // mark puts the panel away first, and showing the panel closes the tray.
+        let menu = AppMenu(showPanel: { [unowned self] in
+                               statusItem?.hideTray()
+                               panel.show()
+                           },
                            showAbout: { [unowned self] in about.show() },
                            showSettings: { [unowned self] in settings.show() })
         panel.appMenu = { menu.make(showPanelItem: false) }
+        panel.showAbout = menu.showAbout
         statusItem = StatusItemController(menu: menu, hidePanel: { [unowned self] in
             guard panel.isShown else { return false }
             panel.hide()

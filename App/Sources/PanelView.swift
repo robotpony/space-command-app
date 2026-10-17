@@ -63,6 +63,8 @@ final class PanelState {
     var query = ""
     /// The app's menu, for the ⋮ button.
     @ObservationIgnored var appMenu: () -> NSMenu = { NSMenu() }
+    /// Opens About, for the mark.
+    @ObservationIgnored var showAbout: () -> Void = {}
 
     var scope: String { scope(of: tab) }
 
@@ -147,9 +149,7 @@ private struct PanelHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(nsImage: AppMark.image)
-                .resizable()
-                .frame(width: 24, height: 24)
+            MarkButton(action: state.showAbout)
             ScopeTitle(state: state)
             Spacer(minLength: 8)
             TabBar(state: state)
@@ -232,6 +232,23 @@ private struct TabBar: View {
             MoreButton(menu: state.appMenu)
                 .padding(.leading, -4)
         }
+    }
+}
+
+/// The ␣⌘ mark at the start of a header. Clicking it opens About.
+struct MarkButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(nsImage: AppMark.image)
+                .resizable()
+                .frame(width: 24, height: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help("About Space Command")
+        .accessibilityLabel("About Space Command")
     }
 }
 

@@ -45,7 +45,7 @@ final class StatusItemController: NSObject {
     init(menu: AppMenu, hidePanel: @escaping () -> Bool) {
         self.menu = menu
         self.hidePanel = hidePanel
-        tray = TrayPopover(menu: { menu.make() })
+        tray = TrayPopover(menu: { menu.make() }, showAbout: menu.showAbout)
         super.init()
 
         if let button = item.button {
@@ -71,6 +71,11 @@ final class StatusItemController: NSObject {
         } else {
             tray.toggle(from: button)
         }
+    }
+
+    /// Puts the tray away, so it's never open at the same time as the panel.
+    func hideTray() {
+        tray.close()
     }
 
     /// Opens the tray as a click would, for checking its placement from a
