@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.12.1 — 2026-10-17
+
+### Changed
+
+- While picking a focus, the card's Cancel is Dim, not Sage: cancelling is never the primary action.
+
 ## 0.12.0 — 2026-10-17
 
 ### Added

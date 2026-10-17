@@ -458,7 +458,7 @@ private struct FocusPrompt: View {
                 .font(Typeface.ui(13, weight: .semibold))
                 .foregroundStyle(Palette.dim)
             if picking {
-                ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicking() }])
+                ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicking() }], hasPrimary: false)
             } else {
                 ChoiceRow(choices: [Choice(title: "Later") { tasks.later(list) },
                                     Choice(title: "Select a #todo") { tasks.selectTodo(list) }])

@@ -47,9 +47,10 @@ struct Choice: Identifiable {
 
 /// Choices in HIG order: alternatives, then the dismiss choice, then the
 /// primary trailing, in Sage. The rest sit in Dim. Labels are specific verbs,
-/// never OK.
+/// never OK. A row with only a dismiss choice has no primary, so it's all Dim.
 struct ChoiceRow: View {
     let choices: [Choice]
+    var hasPrimary = true
 
     var body: some View {
         HStack(spacing: 14) {
@@ -58,7 +59,7 @@ struct ChoiceRow: View {
                 Button(choice.title, action: choice.action)
                     .buttonStyle(.plain)
                     .font(Typeface.ui(11, weight: .semibold))
-                    .foregroundStyle(choice.id == choices.last?.id ? Palette.sage : Palette.dim)
+                    .foregroundStyle(hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
             }
         }
     }
