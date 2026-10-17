@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.3 — 2026-10-16
+
+### Changed
+
+- A cog at the end of the panel's header, after the tabs and a divider, and in a slim header on the tray popover beside the ␣⌘ badge. It opens the same menu as right-clicking the menu bar mark; the panel's copy leaves out Show Panel. On trial.
+- Show Panel in that menu now only shows the panel; it no longer hides it when it's already open.
+
 ## 0.6.2 — 2026-10-16
 
 ### Changed

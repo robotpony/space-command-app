@@ -44,6 +44,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.contentView = host
     }
 
+    /// The app's menu, for the cog in the header.
+    var appMenu: () -> NSMenu {
+        get { state.appMenu }
+        set { state.appMenu = newValue }
+    }
+
     var isShown: Bool { panel.isVisible }
 
     func toggle() {

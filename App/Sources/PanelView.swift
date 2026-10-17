@@ -61,6 +61,8 @@ final class PanelState {
     /// Bumped by ⌘F, so a second ⌘F puts the cursor back in the field.
     private(set) var searchRequests = 0
     var query = ""
+    /// The app's menu, for the cog.
+    @ObservationIgnored var appMenu: () -> NSMenu = { NSMenu() }
 
     var scope: String { scope(of: tab) }
 
@@ -210,9 +212,7 @@ private struct ScopeTitle: View {
             item.state = option == state.scope ? .on : .off
             menu.addItem(item)
         }
-        // The hosting view is flipped, so SwiftUI's global frame is in its
-        // coordinates as they are.
-        menu.popUp(positioning: nil, at: NSPoint(x: frame.minX, y: frame.maxY + 4), in: host)
+        menu.popUp(below: frame, in: host)
     }
 }
 
@@ -225,12 +225,55 @@ private struct TabBar: View {
             ForEach([PanelState.Tab.tasks, .ideas, .posts, .projects], id: \.self) { tab in
                 TabButton(tab: tab, state: state)
             }
-            Rectangle()
-                .fill(Palette.overlay)
-                .frame(width: 1, height: 16)
-                .padding(.horizontal, 3)
+            TabDivider()
             TabButton(tab: .clipboard, state: state)
+            TabDivider()
+            CogButton(menu: state.appMenu)
         }
+    }
+}
+
+private struct TabDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Palette.overlay)
+            .frame(width: 1, height: 16)
+            .padding(.horizontal, 3)
+    }
+}
+
+/// Opens the app's menu, the same one as right-clicking the mark. Never
+/// pressed, so it doesn't read as another tab.
+struct CogButton: View {
+    let menu: () -> NSMenu
+    @State private var hovering = false
+    @State private var frame = CGRect.zero
+
+    var body: some View {
+        Button {
+            guard let host = NSApp.keyWindow?.contentView else { return }
+            menu().popUp(below: frame, in: host)
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 14, weight: .medium))
+                .foregroundStyle(hovering ? Palette.text : Palette.dim)
+                .frame(width: 28, height: 28)
+                .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
+        .help("Show Panel, About, Settings…, Quit")
+        .accessibilityLabel("Space Command menu")
+    }
+}
+
+extension NSMenu {
+    /// Opens under a SwiftUI frame. The hosting view is flipped, so the
+    /// frame's global coordinates are already in its space.
+    func popUp(below frame: CGRect, in host: NSView) {
+        popUp(positioning: nil, at: NSPoint(x: frame.minX, y: frame.maxY + 4), in: host)
     }
 }
 

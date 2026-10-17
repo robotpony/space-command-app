@@ -86,7 +86,7 @@ Every write goes through one place, so it's built and attacked once.
 - [ ] Opening files: editor resolution order, editor profiles, Open with…
 - [ ] Panel hotkey, unbound, with the recorder
 - [x] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover). The user is retesting it
-- [ ] The header cog in the panel (after the tabs, past a divider) and the tray popover (a slim header: the badge, then the cog), opening the right-click menu (see the design log's cog decision)
+- [x] The header cog in the panel (after the tabs, past a divider) and the tray popover (a slim header: the badge, then the cog), opening the right-click menu (see the design log's cog decision)
 - [ ] Settings window with its toolbar tabs and the rows shared by all tabs: General, Folders, Open In, Advanced
 - [ ] About window
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one

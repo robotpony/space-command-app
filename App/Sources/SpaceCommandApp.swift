@@ -25,15 +25,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var about = WindowPresenter(title: "About Space Command") { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        statusItem = StatusItemController(
-            showSettings: { [unowned self] in settings.show() },
-            showAbout: { [unowned self] in about.show() },
-            togglePanel: { [unowned self] in panel.toggle() },
-            hidePanel: { [unowned self] in
-                guard panel.isShown else { return false }
-                panel.hide()
-                return true
-            })
+        let menu = AppMenu(showPanel: { [unowned self] in panel.show() },
+                           showAbout: { [unowned self] in about.show() },
+                           showSettings: { [unowned self] in settings.show() })
+        panel.appMenu = { menu.make(showPanelItem: false) }
+        statusItem = StatusItemController(menu: menu, hidePanel: { [unowned self] in
+            guard panel.isShown else { return false }
+            panel.hide()
+            return true
+        })
         updates.start()
         #if DEBUG
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }

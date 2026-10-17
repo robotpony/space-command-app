@@ -1,17 +1,39 @@
 import AppKit
 
+/// The app's menu: Show Panel, About, Settings and Quit. Right-clicking the
+/// mark opens it, and so does the cog in the panel and the tray, so nobody
+/// needs to know about the right-click.
+@MainActor
+struct AppMenu {
+    let showPanel: () -> Void
+    let showAbout: () -> Void
+    let showSettings: () -> Void
+
+    /// The panel's copy leaves out Show Panel.
+    func make(showPanelItem: Bool = true) -> NSMenu {
+        let menu = NSMenu()
+        if showPanelItem {
+            // A standard way to the panel, alongside the hotkey (which ships unbound).
+            menu.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
+            menu.addItem(.separator())
+        }
+        menu.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
+        menu.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(title: "Quit Space Command", keyEquivalent: "q") { NSApp.terminate(nil) })
+        return menu
+    }
+}
+
 /// The menu bar item. Left-click opens the tray popover, or puts the panel
-/// away when it's open; right-click opens Show Panel, About, Settings and
-/// Quit. An `NSStatusItem` rather than `MenuBarExtra`,
-/// which can't tell the two clicks apart (ARCHITECTURE.md, UI surface).
+/// away when it's open; right-click opens the app's menu. An `NSStatusItem`
+/// rather than `MenuBarExtra`, which can't tell the two clicks apart
+/// (ARCHITECTURE.md, UI surface).
 @MainActor
 final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let menu = NSMenu()
-    private let tray = TrayPopover()
-    private let showSettings: () -> Void
-    private let showAbout: () -> Void
-    private let togglePanel: () -> Void
+    private let menu: AppMenu
+    private let tray: TrayPopover
     private let hidePanel: () -> Bool
 
     /// The Terracotta dot beside the mark, when any `#p0` exists.
@@ -20,22 +42,11 @@ final class StatusItemController: NSObject {
     }
 
     /// `hidePanel` puts the panel away and says whether it was open.
-    init(showSettings: @escaping () -> Void, showAbout: @escaping () -> Void, togglePanel: @escaping () -> Void,
-         hidePanel: @escaping () -> Bool) {
-        self.showSettings = showSettings
-        self.showAbout = showAbout
-        self.togglePanel = togglePanel
+    init(menu: AppMenu, hidePanel: @escaping () -> Bool) {
+        self.menu = menu
         self.hidePanel = hidePanel
+        tray = TrayPopover(menu: { menu.make() })
         super.init()
-
-        // A standard way to the panel, alongside the hotkey (which ships unbound).
-        menu.addItem(withTitle: "Show Panel", action: #selector(panel), keyEquivalent: "").target = self
-        menu.addItem(.separator())
-
-        menu.addItem(withTitle: "About Space Command", action: #selector(about), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "Settings…", action: #selector(settings), keyEquivalent: ",").target = self
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Space Command", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         if let button = item.button {
             button.image = MenuBarMark.image(dot: false)
@@ -51,7 +62,7 @@ final class StatusItemController: NSObject {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             // Attached only for this click, so left-clicks keep the action.
-            item.menu = menu
+            item.menu = menu.make()
             button.performClick(nil)
             item.menu = nil
         } else if !tray.isShown, hidePanel() {
@@ -67,10 +78,6 @@ final class StatusItemController: NSObject {
     func showTray() {
         if let button = item.button, !tray.isShown { tray.toggle(from: button) }
     }
-
-    @objc private func settings() { showSettings() }
-    @objc private func about() { showAbout() }
-    @objc private func panel() { togglePanel() }
 }
 
 /// The ␣⌘ glyph from `favicon.svg`, smaller, with lighter strokes and a

@@ -8,12 +8,13 @@ import SwiftUI
 final class TrayPopover: NSObject, NSPopoverDelegate {
     private let popover = NSPopover()
 
-    override init() {
+    /// `menu` makes the app's menu, for the cog.
+    init(menu: @escaping () -> NSMenu) {
         super.init()
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
-        let host = NSHostingController(rootView: TrayView())
+        let host = NSHostingController(rootView: TrayView(menu: menu))
         // The popover takes its size from the view before it's placed.
         // Otherwise it's placed at a default size and then shrinks, which
         // keeps its bottom edge and leaves it hanging far below the icon.
@@ -34,8 +35,18 @@ final class TrayPopover: NSObject, NSPopoverDelegate {
 }
 
 struct TrayView: View {
+    let menu: () -> NSMenu
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            // A slim header: the mark, and the cog for the app's menu.
+            HStack {
+                Image(nsImage: AppMark.image)
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                Spacer()
+                CogButton(menu: menu)
+            }
             Text("Nothing in focus")
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.faint)
