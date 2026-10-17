@@ -195,7 +195,7 @@ Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through
 
 - **Hotkey:** transform the clipboard in place (e.g. reflow Markdown copied from a terminal), then paste.
 - **Services menu:** transform selected text in any app.
-- **Panel tool:** a Clipboard tab, the fifth tab, set apart from the four file views by a gap (the scope menu hides on it). It holds the last few text copies as rows. Clicking one shows a before/after preview with the suggested transform, then copy.
+- **Panel tool:** a Clipboard tab, the fifth tab, after the four file views (the scope menu hides on it). It holds the last few text copies as rows. Clicking one shows a before/after preview with the suggested transform, then copy.
 - **Watching:** only while the panel is open. Opening the panel picks up the current copy, and `NSPasteboard.changeCount` is polled while it stays open. Copies made while it's closed are missed, except the latest one. There's no clipboard-change notification on macOS.
 - **History:** the last few text copies (about 5–10), in memory only, cleared on quit. This is a tool for fixing what you just copied, not a clipboard manager. Text only in v1: no images or files.
 - **Clipboard privacy:** macOS 15.4 added a prompt for reading the clipboard without a user paste. On macOS 26 it's still an opt-in developer preview, but Apple will enforce it, and reading on panel open isn't a paste. So the tab checks `NSPasteboard.accessBehavior`:
