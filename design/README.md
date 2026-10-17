@@ -162,3 +162,6 @@ The work queue lives in `PLAN.md` at the repo root.
 
 - Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Needs checking against real sites.
 
+- Tray popover while the panel is open: the popover mostly repeats what the panel already shows. One idea is that the first click on the menu bar mark hides the panel and a second click shows the popover. The user is collecting examples from other apps. To discuss (2026-10-16).
+- A cog in the tray popover that opens the right-click menu (Show Panel, About, Settings…, Quit), so you don't need to know about the right-click. This is a common pattern in menu bar apps. Bottom-left is the first candidate for where it goes. To discuss (2026-10-16).
+
