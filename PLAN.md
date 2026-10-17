@@ -56,6 +56,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Three tabs: Tasks (with Ideas as a filter and Projects as scopes), Posts, Clipboard (decided 2026-10-17; spec in `docs/design/panel.md`, Three tabs; 0.18.0)
 - [x] Stale projects read "Quiet since Aug 3rd" (Amber), not "Active 2 months ago", on the board and in a project's health card (2026-10-17; 0.18.1)
 - [ ] All projects board, the rest of its mock: the eight weekly bars, the news by the name, and "Since Oct 8th" (2026-10-17)
+- [ ] One running copy at a time, so two copies never index or write the same folders at once (2026-10-17). A second launch brings the running copy's panel forward and quits. It covers both builds, since the direct (`ca.space-command.SpaceCommand`) and Store (`….store`) builds have different bundle IDs but share your folders. Debug runs with `--store` are exempt, so test runs can sit beside the dogfooding copy
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
