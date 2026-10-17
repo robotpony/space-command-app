@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.11.3 — 2026-10-16
+
+### Changed
+
+- An Obsidian vault inside a granted folder gets its own group in Tasks, named after the vault's folder, with sources shown from the vault. Items outside every project and every vault still group under the granted folder's name.
+- `/debug` (`tools/debug.sh`) runs the app on your real folders, without `--sample`, so Today shows your own items. `--sample` stays for snapshots.
+
 ## 0.11.2 — 2026-10-16
 
 ### Changed

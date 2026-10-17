@@ -29,7 +29,7 @@ import SpaceCommandCore
             "app|Scanner|Persist IDs #p0",
             "app|notes.md|Ship it #todo",
             "app|today.md|Fix the #app icon #todo",
-            "\(snapshot.roots[0].name)|today.md|Water plants #todo",
+            "vault|today.md|Water plants #todo",
         ])
         #expect(list.groups.first?.sections.first?.source == "TODO.md")
         #expect(list.groups.first?.sections.last?.source == "vault/today.md")
@@ -93,5 +93,17 @@ import SpaceCommandCore
         #expect(list.focus?.item.displayText == "The one #focus")
         #expect(rows(list) == ["app|TODO.md|Urgent #p0", "app|TODO.md|Soon #p1", "app|notes.md|Fresh #todo"])
         #expect(rows(TaskList.build(snapshot, scope: .all, now: now)).count == 6)
+    }
+
+    @Test func vaultsGetTheirOwnGroupAndLooseItemsTheRoots() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "notes/.obsidian/app.json": "{}",
+            "notes/daily/today.md": "- Water plants #todo\n",
+            "loose.md": "- Call the bank #todo\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .all)
+        #expect(rows(list) == ["notes|today.md|Water plants #todo", "\(snapshot.roots[0].name)|loose.md|Call the bank #todo"])
+        #expect(list.groups.first?.sections.first?.source == "daily/today.md")
+        #expect(Set(list.groups.map(\.id)).count == list.groups.count)
     }
 }

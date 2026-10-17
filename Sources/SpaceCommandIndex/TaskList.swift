@@ -47,10 +47,15 @@ public struct TaskList: Equatable, Sendable {
         public var title: String
         /// nil for a group of items outside any project (a vault or a root).
         public var project: RootPath?
+        /// The vault or root a group outside every project comes from.
+        public var folder: RootPath?
         public var health: HealthSignal.Tone?
         public var sections: [Section]
 
-        public var id: String { project.map { "\($0.root)/\($0.path)" } ?? "other/\(title)" }
+        public var id: String {
+            let ref = project ?? folder
+            return ref.map { "\($0.root)/\($0.path)" } ?? "other/\(title)"
+        }
     }
 
     public var focus: IndexedItem?
@@ -75,7 +80,7 @@ public struct TaskList: Equatable, Sendable {
                 || snapshot.changed[indexed.file].map { $0 >= since } == true
         }
 
-        var placed: [(title: String, project: RootPath?, items: [IndexedItem])] = []
+        var placed: [(title: String, project: RootPath?, folder: RootPath?, items: [IndexedItem])] = []
         var claimed: Set<Key> = []
         let projects: [ProjectInfo] = switch scope {
         case .today, .all: Self.projects(in: snapshot)
@@ -85,14 +90,22 @@ public struct TaskList: Equatable, Sendable {
             let (located, tagged) = snapshot.items(in: project.ref)
             let items = (located + tagged).filter { $0.item.kind == .todo || $0.item.kind == .bug }
             claimed.formUnion(items.map(Key.init))
-            placed.append((project.project.name, project.ref, items))
+            placed.append((project.project.name, project.ref, nil, items))
         }
         if scope == .all || scope == .today {
-            // Items outside every project, by the root they're in.
+            // Items outside every project, by the vault they're in (named
+            // after its folder), then by the root for the rest.
             let rest = snapshot.items.filter { !claimed.contains(Key($0)) && ($0.item.kind == .todo || $0.item.kind == .bug) }
             for root in snapshot.roots {
-                let items = rest.filter { $0.root == root.id }
-                if !items.isEmpty { placed.append((root.name, nil, items)) }
+                let here = rest.filter { $0.root == root.id }
+                let vaults = snapshot.vaults.filter { $0.root == root.id && !$0.path.isEmpty }
+                let byVault = Dictionary(grouping: here) { IndexSnapshot.deepest(vaults, containing: $0.file) }
+                let named = vaults.map { ($0, ($0.path as NSString).lastPathComponent) }
+                    .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+                for (vault, name) in named {
+                    if let items = byVault[vault] { placed.append((name, nil, vault, items)) }
+                }
+                if let items = byVault[nil] { placed.append((root.name, nil, RootPath(root: root.id, path: ""), items)) }
             }
         }
 
@@ -102,10 +115,11 @@ public struct TaskList: Equatable, Sendable {
 
         var groups: [Group] = []
         for entry in placed {
-            let sections = Self.sections(entry.items, project: entry.project, focus: focus, shown: shown)
+            let sections = Self.sections(entry.items, project: entry.project ?? entry.folder, focus: focus, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
-            groups.append(Group(title: entry.title, project: entry.project, health: health, sections: sections))
+            groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder, health: health,
+                                sections: sections))
         }
         return TaskList(focus: focus, groups: groups)
     }
