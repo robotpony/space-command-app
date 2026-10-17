@@ -6,6 +6,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **A second click on the icon re-shows About instead of hiding it** (2026-10-17). With About open, clicking the icon again should close it, as a popover does: the click that dismisses About currently reaches the icon too and opens it again. Fix idea: treat a click on the icon while About is up as a toggle, so it closes and stays closed. Files: `App/Sources/About.swift`, `App/Sources/SpaceCommandApp.swift`.
+
 ## Fixed
 
 - 2026-10-17 (0.13.2): The panel stayed in front of full-screen apps. It now follows you across desktops but stays off a full-screen app's Space.

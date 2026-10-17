@@ -72,7 +72,7 @@ Fills in the Tasks tab around Phase 7's slice.
 Ideas live in Tasks behind its Ideas filter since 0.18.0, with Sage rings in their groups.
 
 - [x] Designed, and shown in Tasks' groups (0.18.0)
-- [ ] Ideas tagged with a tag no project claims get their own group; within a group, ordered by priority, section, then date
+- [ ] A tag no project claims gets its own group, for tasks and ideas alike; within a group, tasks first, then ideas, each ordered by priority, section, then date (decided 2026-10-17, Principles › Tasks before ideas)
 - [ ] Make a Task (`#idea` to `#todo` in place), Let Go, priority, and Snooze through the Writer
 
 ## Phase 10 · Focus
@@ -108,7 +108,7 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 - [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
 - [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
-- [ ] Project ⓘ and the name's right-click menu
+- [ ] Project ⓘ on the project's health and plan card, plus Project Info in the name's right-click menu (decided 2026-10-17, `docs/design/projects.md`)
 - [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant)
 - [ ] Settings: "Treat microsites as projects" (off by default)
 - [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope

@@ -10,6 +10,7 @@ Architecture decisions for Space Command (␣⌘): what we've decided, why, and 
 4. **Cheap at rest.** Near-zero idle CPU. Use macOS change tracking instead of polling or rescanning.
 5. **Convention first, configuration second.** Detect by the patterns people already use (`.git`, `PLAN.md`, Hugo config, front-matter). Configuration exists for exceptions and overrides.
 6. **A kind demo.** Without a licence the app is still useful, limited in scope rather than time. Reaching the limit never hides, locks or loses anything, it says plainly what a licence adds, and it doesn't nag.
+7. **Tasks before ideas.** Ideas usually wait until the tasks are done, so wherever both appear, tasks lead and ideas follow. Ideas are kept in view, never ranked above the work (2026-10-17).
 
 ## Platform
 
