@@ -332,7 +332,15 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .recover { display:flex; gap:8px; align-items:baseline; padding:8px 10px; border-radius:10px; font-size:12px; color:var(--dim); background:color-mix(in srgb, var(--terracotta) 9%, transparent); }
 .recover b { color:var(--text); font-weight:600; font-family:var(--mono); font-size:11.5px; }
 .recover .health { align-self:flex-start; margin-top:5px; }
-@media (prefers-reduced-motion: reduce) { .item.leaving { transition:none; } }
+/* No focus in this group today: the card asks once, without the glow, which belongs to a real focus. */
+.focus.ask { border-style:dashed; box-shadow:none; }
+.focus.ask .t { font-weight:600; color:var(--dim); }
+.focus.ask .do { margin-top:2px; }
+.focus.leaving { opacity:0; transition:opacity .25s ease; }
+/* Picking: the next task clicked becomes the focus. Esc cancels. */
+.sc.picking .item { cursor:pointer; }
+.sc.picking .item:hover { background:none; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--leaf) 60%, transparent); }
+@media (prefers-reduced-motion: reduce) { .item.leaving, .focus.leaving { transition:none; } }
 
 /* ===== Clipboard: a tool tab, set apart from the file views ===== */
 .clips { display:grid; padding:4px; }
@@ -708,7 +716,7 @@ html { scroll-behavior:smooth; }
     <div class="board">
       <figure>
         <div class="sc" data-look="dark" data-detail></div>
-        <figcaption>Opened from a project row. Focus first, only when the project has a #focus, then health on a raised card.</figcaption>
+        <figcaption>Opened from a project row. Focus first (or, once a day, the prompt when the project has none), then health on a raised card.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-detail></div>
@@ -768,7 +776,15 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="sc" data-look="dark" data-act="confirm"></div>
-        <figcaption>There's only one focus. Moving it changes two lines, possibly in two files, so it's the one action that asks first and names what it replaces. Both lines are journalled as one change, so ⌘Z undoes both.</figcaption>
+        <figcaption>Each group (a project or a vault) has its own focus. Focusing a task in a group that already has one replaces it, so it's the one action that asks first and names what it replaces. Both lines are journalled as one change, so ⌘Z undoes both. Other groups' focus items stay put.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-prompt></div>
+        <figcaption>No focus in a group yet today: the card asks, once a day per group. Later puts it away until tomorrow. Select a #todo lets you pick from the tasks below. No glow, since nothing is the focus yet. Try either.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-prompt="picking"></div>
+        <figcaption>Picking: the next task clicked becomes the focus, and Esc cancels. There's no separate picker. Once the day's prompt is answered, or the day's focus is done, adding another is up to you: right-click a task and choose Focus, or type <code>#focus</code> in your editor.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-refused></div>
@@ -776,7 +792,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="menu" data-look="dark"><span class="hl">Complete <small>Space</small></span><span>Priority <small>0–4 ▸</small></span><span>Focus <small>F</small></span><span>Snooze <small>S</small></span><hr><span>Open TODO.md <small>↩</small></span><span>Show in Finder</span><hr><span>Copy Text</span></div>
-        <figcaption>Right-click shows the same actions. The menu is where the keys are taught, since the row shows none: arrows move between items, and the keys act on the selected one.</figcaption>
+        <figcaption>Right-click shows the same actions. The menu is where the keys are taught, since the row shows none: arrows move between items, and the keys act on the selected one. Focus here works on any task, loose items included, and is how you set a focus once the day's prompt has gone.</figcaption>
       </figure>
       <figure>
         <div class="sc" data-look="light" data-recover></div>
@@ -941,13 +957,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~295</dd></div>
-      <div><dt>Claude Code sessions</dt><dd>33</dd></div>
-      <div><dt>Model turns</dt><dd>~2,040</dd></div>
-      <div><dt>Versions of this page</dt><dd>76</dd></div>
-      <div><dt>Commits</dt><dd>217</dd></div>
+      <div><dt>Prompts</dt><dd>~310</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>39</dd></div>
+      <div><dt>Model turns</dt><dd>~2,170</dd></div>
+      <div><dt>Versions of this page</dt><dd>77</dd></div>
+      <div><dt>Commits</dt><dd>235</dd></div>
       <div><dt>Tokens written</dt><dd>~1.7M</dd></div>
-      <div><dt>Tokens read</dt><dd>~327M</dd></div>
+      <div><dt>Tokens read</dt><dd>~341M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over a few days in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -1483,6 +1499,53 @@ Tags in code, like `#todo`, are never items.</pre>
     else if (b.hasAttribute('data-cancel')) it.classList.remove('confirming');
     else if (b.hasAttribute('data-move')) { it.closest('.sc').querySelector('.focus .t').textContent = it.querySelector('.txt').firstChild.textContent.trim(); leave(it); }
   }, true);
+
+  // Focus prompt: Later puts the card away; Select a #todo picks the next task clicked; Esc cancels.
+  const askCard = () => {
+    const c = document.createElement('div');
+    c.className = 'focus ask';
+    c.innerHTML = '<span class="k">Focus</span><span class="t">What is your focus today?</span><span class="do"><button data-later>Later</button><button data-select>Select a #todo</button></span>';
+    return c;
+  };
+  const startPick = sc => {
+    sc.classList.add('picking');
+    const c = sc.querySelector('.focus.ask');
+    c.querySelector('.t').textContent = 'Click a task to make it the focus';
+    c.querySelector('.do').innerHTML = '<button data-unpick>Cancel</button>';
+  };
+  const stopPick = sc => { sc.classList.remove('picking'); sc.querySelector('.focus.ask').replaceWith(askCard()); };
+  for (const el of document.querySelectorAll('[data-prompt]')) {
+    el.append(panelTop.cloneNode(true), document.getElementById('act').content.cloneNode(true));
+    el.querySelector('.focus').replaceWith(askCard());
+    el.querySelectorAll('.item.act').forEach(it => it.classList.remove('x', 'open-demo'));
+    el.querySelectorAll('.item.act .more').forEach(m => m.remove());
+    progress(el);
+    if (el.dataset.prompt === 'picking') startPick(el);
+  }
+  window.addEventListener('click', e => {
+    const sc = e.target.closest('[data-prompt]');
+    if (!sc) return;
+    const b = e.target.closest('.focus.ask button');
+    const it = e.target.closest('.item');
+    if (b) {
+      e.stopImmediatePropagation();
+      if (b.hasAttribute('data-later')) { const c = sc.querySelector('.focus'); c.classList.add('leaving'); setTimeout(() => c.remove(), 250); }
+      else if (b.hasAttribute('data-select')) startPick(sc);
+      else if (b.hasAttribute('data-unpick')) stopPick(sc);
+    } else if (it && sc.classList.contains('picking')) {
+      e.stopImmediatePropagation();
+      sc.classList.remove('picking');
+      const c = document.createElement('div');
+      c.className = 'focus x';
+      c.innerHTML = '<span class="k">Focus</span><span class="t"></span>';
+      c.querySelector('.t').textContent = it.querySelector('.txt').firstChild.textContent.trim();
+      sc.querySelector('.focus.ask').replaceWith(c);
+      leave(it);
+    }
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('[data-prompt].picking').forEach(stopPick);
+  });
 
   // Settings: native tabs, each a few grouped rows.
   const chev = '<svg viewBox="0 0 8 12"><path d="M1.5 4.5L4 2l2.5 2.5M1.5 7.5L4 10l2.5-2.5"/></svg>';
