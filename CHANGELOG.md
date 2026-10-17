@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.11.2 — 2026-10-16
+
+### Changed
+
+- About's blurb says what Space Command reads: "your notes, plans, and TODO lists" instead of "them".
+
 ## 0.11.1 — 2026-10-16
 
 ### Fixed

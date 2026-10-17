@@ -84,7 +84,7 @@ struct AboutView: View {
     private var blurb: some View {
         Text("""
             \(Text("Your projects already live in plain text.").fontWeight(.semibold).foregroundStyle(Palette.text)) \
-            \(Text("Space Command reads them and shows you the one thing to do next. Nothing leaves your Mac. No account, no server, no tracking.").foregroundStyle(Palette.dim))
+            \(Text("Space Command reads your notes, plans, and TODO lists, then shows you the one thing to do next. Nothing leaves your Mac. No account, no server, no tracking.").foregroundStyle(Palette.dim))
             """)
             .font(Typeface.ui(13))
             .lineSpacing(13 * 0.45 - 3)
