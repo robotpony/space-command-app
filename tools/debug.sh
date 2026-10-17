@@ -19,8 +19,11 @@ BUNDLE=".build/xcode/Build/Products/Debug/$APP.app"
 
 xcodegen generate --quiet
 echo "Building ${SCHEME}…"
+# -skipPackageUpdates: after the first build, resolve packages from the
+# cached clones in .build/xcode instead of asking GitHub every time (the
+# Package.resolved reset below would otherwise send it there).
 if ! xcodebuild -project SpaceCommand.xcodeproj -scheme "$SCHEME" -configuration Debug \
-     -derivedDataPath .build/xcode build >.build/xcode-build.log 2>&1; then
+     -derivedDataPath .build/xcode -skipPackageUpdates build >.build/xcode-build.log 2>&1; then
   grep -E "error:" .build/xcode-build.log | sort -u >&2 || true
   echo "error: build failed; the full log is .build/xcode-build.log" >&2
   exit 1

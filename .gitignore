@@ -2,3 +2,4 @@
 tools/config.toml
 .DS_Store
 /SpaceCommand.xcodeproj/
+/.swiftpm/
