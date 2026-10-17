@@ -87,15 +87,24 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 11 · Posts tab
 
-- [ ] Hugo site detection, turned on per site
-- [ ] All sites: drafts, then the most recent posts (Recent count), with More
-- [ ] One site: drafts, then by year, the year row, ⌘F within the site
+First slice (decided 2026-10-17): see your drafts and posts, and click one to edit it in your editor. That's enough to review the cookbook's drafts (`~/writing/not-a-chef`) and get basic productivity going; Preview comes next, and until then you run `hugo server` yourself.
+
+- [ ] Detection also finds a config folder: `config/_default/hugo.*` (or `config.*` there), as the cookbook uses. Today it's missed.
+- [ ] Turned on per site: the Posts tab offers each detected site ("Show posts") and shows nothing for a site until you accept
+- [ ] All sites: drafts, then the most recent posts (Recent count, 3), with More
+- [ ] One site: drafts, then by year, newest first, ⌘F within the site
+- [ ] Rows: title over the section and date. The section is the post's last folder (`technique-essays`, not `essays/technique-essays`). A draft with a `working_on:` note shows the note instead.
+- [ ] A click opens the post in your editor (the usual resolution order). Publish and Unpublish sit in the right-click menu, through the Writer.
+
+Then:
+
+- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
+- [ ] The year row in one site
 - [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
 - [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
-- [ ] Publish and Unpublish through the Writer
-- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
 - [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `docs/design/posts.md`)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
+- [ ] A setting for the draft note's front-matter field. `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
 
 ## Phase 12 · Projects
 
@@ -127,6 +136,7 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [ ] Copy writes plain, HTML and rich text at once
 - [ ] Add as Item into the last-used file through the Writer
 - [ ] Services menu entries and Settings › Shortcuts › Clipboard: every transform can take a hotkey. Default the obvious ones after playtesting; ⌘V may paste the barest form (plain) by default.
+- [ ] Consider: a Slack transform, from warped-command's Copy as Slack Markdown (headings to bold, `**` to `*`, links to `<url|text>`). Slack's own format is poor enough that this was handy daily. Also consider its Notion clean-up (strips wiki links, embeds and tags). Both are dropped from obsidian-command (2026-10-17).
 - [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decide where it lives and how it's found again before designing.
 
 ## Phase 14 · Teaser site
