@@ -57,6 +57,11 @@ final class Library {
         }
     }
 
+    /// Where a granted folder is now.
+    func url(of root: RootID) -> URL? {
+        roots.first { $0.id == root }?.info.url
+    }
+
     func stop() async {
         watch?.cancel()
         await index?.stop()

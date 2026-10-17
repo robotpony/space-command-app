@@ -1,5 +1,5 @@
-/// A root's `.spacecommand.toml`, as far as Core needs it: ignores and
-/// custom task formats.
+/// A root's `.spacecommand.toml`, as far as Core needs it: ignores, custom
+/// task formats, promoted folders, and the editor its files open in.
 ///
 /// Reads the TOML subset these files use: `key = value` with basic or
 /// literal strings and string arrays (multi-line arrays too), `[[tasks]]`
@@ -10,6 +10,8 @@ public struct RootConfig: Sendable {
     public var tasks: [TaskFormat] = []
     /// Folders marked as projects (`promote = ["books/novel"]`).
     public var promote: [String] = []
+    /// The editor the root's files open in (`editor = "zed"`).
+    public var editor: Editor?
     /// One line each, for Settings: "tasks #2: shape \"lists\" isn't a shape".
     public var problems: [String] = []
 
@@ -100,6 +102,12 @@ public struct RootConfig: Sendable {
             ignore = items
         case ("", "promote", .array(let items)):
             promote = items
+        case ("", "editor", .string(let name)):
+            if let known = Editor(rawValue: name) {
+                editor = known
+            } else {
+                problems.append("editor \"\(name)\" isn't one of \(Editor.allCases.map(\.rawValue).joined(separator: ", "))")
+            }
         default:
             break
         }

@@ -4,15 +4,16 @@ import SpaceCommandIndex
 import SwiftUI
 
 /// Settings is the native window: toolbar tabs, plain grouped rows, system
-/// greys, and Sage as the accent (design/README.md, Settings). Tasks, Posts,
-/// Shortcuts and Open In join as the features they set arrive.
+/// greys, and Sage as the accent (design/README.md, Settings). Tasks, Posts
+/// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, folders, advanced
+    case general, folders, openIn = "open-in", advanced
 
     var title: String {
         switch self {
         case .general: "General"
         case .folders: "Folders"
+        case .openIn: "Open In"
         case .advanced: "Advanced"
         }
     }
@@ -21,6 +22,7 @@ enum SettingsTab: String, CaseIterable {
         switch self {
         case .general: "gearshape"
         case .folders: "folder"
+        case .openIn: "arrow.up.forward.app"
         case .advanced: "slider.horizontal.3"
         }
     }
@@ -71,6 +73,7 @@ final class SettingsWindow {
         let content: AnyView = switch tab {
         case .general: AnyView(GeneralSettings(updates: updates))
         case .folders: AnyView(FoldersSettings(library: library))
+        case .openIn: AnyView(OpenInSettings())
         case .advanced: AnyView(AdvancedSettings(library: library))
         }
         return AnyView(content.tint(Palette.sage).frame(width: 520))
@@ -309,6 +312,65 @@ private struct FolderRow: View {
                 }
             }
         }
+    }
+}
+
+// MARK: Open In
+
+/// Which editors files open in, when where they live doesn't decide it
+/// (ARCHITECTURE.md, Opening files).
+private struct OpenInSettings: View {
+    @Bindable private var prefs = Preferences.shared
+    private let installed = Set(Editor.allCases.filter(Opener.isInstalled))
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(selection: codeEditor) {
+                    ForEach(Editor.codeEditors.filter(installed.contains), id: \.self) {
+                        Text($0.name).tag(EditorSetting.editor($0))
+                    }
+                    Divider()
+                    Text("System default").tag(EditorSetting.system)
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("Code editor")
+                        if prefs.codeEditor == nil {
+                            Text("Detected")
+                                .font(.caption)
+                                .foregroundStyle(Palette.sage)
+                                .help("Picked from the editors installed. Choose one to keep it.")
+                        }
+                    }
+                }
+                Picker("Markdown editor", selection: $prefs.markdownEditor) {
+                    Text("Same as code editor").tag(Editor?.none)
+                    Divider()
+                    ForEach(markdownChoices, id: \.self) { Text($0.name).tag(Editor?.some($0)) }
+                }
+                if installed.contains(.obsidian) {
+                    Toggle("Vault Markdown opens in Obsidian", isOn: $prefs.vaultMarkdownInObsidian)
+                }
+            } footer: {
+                Text("Xcode projects, .vscode folders, and a folder’s .spacecommand.toml choose their own editor first.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .formStyle(.grouped)
+        .frame(height: 260)
+    }
+
+    /// The detected editor until one is picked.
+    private var codeEditor: Binding<EditorSetting> {
+        Binding(get: { prefs.codeEditor ?? Opener.detectedCodeEditor.map(EditorSetting.editor) ?? .system },
+                set: { prefs.codeEditor = $0 })
+    }
+
+    /// Markdown apps first, then the code editors. Obsidian opens only
+    /// notes in its vaults, so it isn't offered for Markdown elsewhere.
+    private var markdownChoices: [Editor] {
+        (Editor.markdownEditors.filter { $0 != .obsidian } + Editor.codeEditors).filter(installed.contains)
     }
 }
 

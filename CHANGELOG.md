@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.8.0 — 2026-10-16
+
+### Added
+
+- Files open in the editor that fits where they live, at the item's line when the editor can jump to one. The first match wins: the folder's `.spacecommand.toml` (`editor = "zed"`), Obsidian for Markdown in a vault, Xcode for source in an Xcode project or Swift package, the VS Code family for a project with `.vscode/`, a JetBrains IDE for `.idea/`, then the Markdown and code editors from Settings, then the system default. When one can't open the file, the next is tried.
+- Profiles for VS Code, Cursor, Windsurf, VSCodium, Zed, BBEdit, Nova, Xcode, Obsidian, iA Writer, Typora, MarkEdit and JetBrains IDEs. Zed, Windsurf and VSCodium jump to the line through their command-line tools, found on the login shell's `PATH`.
+- Settings › Open In: the code editor (marked Detected until you pick one), the Markdown editor, and Vault Markdown opens in Obsidian.
+
 ## 0.7.0 — 2026-10-16
 
 ### Added

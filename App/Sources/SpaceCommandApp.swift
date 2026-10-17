@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let panel = DockPanel()
     private let library = Library()
     private lazy var settings = SettingsWindow(library: library, updates: updates)
+    private lazy var opener = Opener(library: library)
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -50,6 +51,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let flag = CommandLine.arguments.firstIndex(of: "--grant"), flag + 1 < CommandLine.arguments.count {
             library.add([URL(filePath: CommandLine.arguments[flag + 1])])
         }
+        if let flag = CommandLine.arguments.firstIndex(of: "--resolve"), flag + 1 < CommandLine.arguments.count {
+            let file = URL(filePath: CommandLine.arguments[flag + 1])
+            for choice in opener.resolve(file, root: nil) {
+                print(choice.editor?.name ?? "System default", "·", choice.reason)
+            }
+            exit(0)
+        }
+        if let flag = CommandLine.arguments.firstIndex(of: "--open"), flag + 1 < CommandLine.arguments.count {
+            let (path, line) = Self.pathAndLine(CommandLine.arguments[flag + 1])
+            opener.open(URL(filePath: path), root: nil, line: line)
+        }
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
         if CommandLine.arguments.contains("--show-tray") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
@@ -70,6 +82,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         #endif
     }
+
+    #if DEBUG
+    /// `path/to/file.md:42` as the path and the line.
+    private static func pathAndLine(_ argument: String) -> (String, Int?) {
+        guard let colon = argument.lastIndex(of: ":"), let line = Int(argument[argument.index(after: colon)...]) else {
+            return (argument, nil)
+        }
+        return (String(argument[..<colon]), line)
+    }
+    #endif
 
     /// Saves where each folder's history was left before quitting, so the
     /// next launch catches up from there.

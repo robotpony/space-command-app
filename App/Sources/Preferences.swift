@@ -55,6 +55,21 @@ final class Preferences {
         didSet { defaults.set(honourGitignore, forKey: Key.honourGitignore); indexSettingsChanged() }
     }
 
+    /// Settings › Open In › Code editor: nil until the user picks one, when
+    /// the detected editor is used. `.system` is the system default.
+    var codeEditor: EditorSetting? {
+        didSet { defaults.set(codeEditor?.rawValue, forKey: Key.codeEditor) }
+    }
+
+    /// Settings › Open In › Markdown editor; nil is the code editor.
+    var markdownEditor: Editor? {
+        didSet { defaults.set(markdownEditor?.rawValue, forKey: Key.markdownEditor) }
+    }
+
+    var vaultMarkdownInObsidian: Bool {
+        didSet { defaults.set(vaultMarkdownInObsidian, forKey: Key.vaultMarkdownInObsidian) }
+    }
+
     /// Mirrors the login item's state, which System Settings can change too.
     private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
 
@@ -78,6 +93,9 @@ final class Preferences {
         static let driftDays = "driftDays"
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
+        static let codeEditor = "codeEditor"
+        static let markdownEditor = "markdownEditor"
+        static let vaultMarkdownInObsidian = "vaultMarkdownInObsidian"
     }
 
     private init() {
@@ -90,6 +108,9 @@ final class Preferences {
         driftDays = defaults.object(forKey: Key.driftDays) as? Int ?? Health.defaultDriftDays
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
+        codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
+        markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))
+        vaultMarkdownInObsidian = defaults.object(forKey: Key.vaultMarkdownInObsidian) as? Bool ?? true
     }
 
     func applyAppearance() {
@@ -114,6 +135,23 @@ final class Preferences {
 
     private func indexSettingsChanged() {
         onIndexSettingsChange?(indexSettings)
+    }
+}
+
+/// A code editor choice: one of the profiles, or the system default.
+enum EditorSetting: Hashable {
+    case editor(Editor)
+    case system
+
+    init?(rawValue: String) {
+        if rawValue == "system" { self = .system } else if let editor = Editor(rawValue: rawValue) { self = .editor(editor) } else { return nil }
+    }
+
+    var rawValue: String {
+        switch self {
+        case .editor(let editor): editor.rawValue
+        case .system: "system"
+        }
     }
 }
 
