@@ -1,0 +1,9 @@
+import Foundation
+
+/// When the starter next needs feeding.
+struct Reminder {
+    var lastFed: Date
+    var interval: TimeInterval = 12 * 3600
+
+    var due: Date { lastFed.addingTimeInterval(interval) }
+}

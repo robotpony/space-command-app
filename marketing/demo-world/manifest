@@ -1,0 +1,35 @@
+# The demo world's ages, in days before the run. tools/demo-world.sh reads this.
+#
+#   mtime <path> <days>         a file, or a folder for every file in it; later lines win
+#   commits <project> <days>…   one commit per day listed; the oldest adds the files
+#
+# Today counts files changed today or yesterday, so only what a shot should
+# show is younger than 2 days. The board sorts by activity in the last four
+# weeks (commits plus file changes), which gives the mock's order:
+# sourdough-book, kitchen-notes, starter-timer, crumb-notes.blog, dotfiles.
+
+mtime sourdough-book 6
+mtime sourdough-book/chapters/03-starters.md 3
+mtime sourdough-book/ideas.md 0
+commits sourdough-book 0 1 2 4 5 7 9 11 13 16 19 22 26 30 37 44 51
+
+# "Active today" from a commit, with every note older, so none of its items reach Today.
+mtime kitchen-notes 5
+commits kitchen-notes 0 2 3 6 8 12 15 20 27 34
+
+# Amber from README.md's drift: reviewed 60 days ago, worked on since.
+mtime starter-timer 40
+mtime starter-timer/README.md 60
+mtime starter-timer/PLAN.md 2
+commits starter-timer 1 2 3 5 6 9 11 14 18 25 33 40 48
+
+mtime crumb-notes.blog 40
+mtime crumb-notes.blog/content/posts/what-a-starter-actually-is.md 3
+mtime crumb-notes.blog/content/posts/feeding-schedules-simplified.md 7
+mtime crumb-notes.blog/content/recipes/the-weeknight-loaf.md 14
+mtime crumb-notes.blog/content/notes/caring-for-a-banneton.md 33
+commits crumb-notes.blog 3 10 17 24 31 38 45 52
+
+# "Quiet since Aug 3rd" when run on 2026-10-17; 75 days back from any other day.
+mtime dotfiles 75
+commits dotfiles 75 90 120 200

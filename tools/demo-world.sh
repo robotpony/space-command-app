@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Build the demo world, the invented projects the teaser's screenshots show, into .build/demo-world/.
+# Templates live in marketing/demo-world/world/ as *.tmpl, so scanning this repo never reads them as tasks or projects.
+# Dates are relative to the run: @DAY-N@ in a template becomes the day N days ago, and marketing/demo-world/manifest
+# sets each file's mtime and each repo's commit dates. Rebuild it before every round of screenshots.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+SOURCE="marketing/demo-world"
+OUT="${1:-.build/demo-world}"
+NOW=$(date +%s)
+
+# N days ago, ten minutes back so "today" stays today.
+ago() { echo $((NOW - $1 * 86400 - 600)); }
+
+rm -rf "$OUT"
+mkdir -p "$OUT"
+cp -R "$SOURCE/world/." "$OUT/"
+find "$OUT" -type f -name '*.tmpl' | while read -r f; do mv "$f" "${f%.tmpl}"; done
+find "$OUT" -type f -exec perl -pi -e \
+  'BEGIN { use POSIX "strftime" } s/\@DAY-(\d+)\@/strftime("%Y-%m-%d", localtime(time - $1 * 86400))/ge' {} +
+chmod +x "$OUT/dotfiles/install.sh"
+
+git_demo() {
+  git -c user.name="Demo Baker" -c user.email=demo@example.com -c commit.gpgsign=false \
+      -c core.hooksPath=/dev/null "$@"
+}
+
+# Comments and blank lines aside, each line is a directive.
+while read -r kind path rest; do
+  case "$kind" in
+    commits)
+      days=$(tr ' ' '\n' <<<"$rest" | sort -rn)
+      git_demo -C "$OUT/$path" init -q -b main
+      first=1
+      for d in $days; do
+        stamp="@$(ago "$d") $(date +%z)"
+        if [[ $first == 1 ]]; then
+          git_demo -C "$OUT/$path" add -A
+          GIT_AUTHOR_DATE="$stamp" GIT_COMMITTER_DATE="$stamp" git_demo -C "$OUT/$path" commit -q -m "Start $path"
+          first=0
+        else
+          GIT_AUTHOR_DATE="$stamp" GIT_COMMITTER_DATE="$stamp" git_demo -C "$OUT/$path" commit -q --allow-empty -m "Work on $path"
+        fi
+      done
+      ;;
+  esac
+done < <(grep -v '^\s*\(#\|$\)' "$SOURCE/manifest")
+
+# Mtimes last, after anything that writes files.
+while read -r kind path rest; do
+  [[ $kind == mtime ]] || continue
+  stamp=$(date -r "$(ago "$rest")" +%Y%m%d%H%M.%S)
+  find "$OUT/$path" -type f -not -path '*/.git/*' -exec touch -t "$stamp" {} +
+done < <(grep -v '^\s*\(#\|$\)' "$SOURCE/manifest")
+
+echo "Built the demo world in $OUT"
