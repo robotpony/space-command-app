@@ -144,3 +144,32 @@ private struct OpenArrow: View {
         .accessibilityLabel("Open \(path)")
     }
 }
+
+extension View {
+    /// On a scroll view: the list fades into the panel over its last few
+    /// points while there's more below, so a card cut off at the bottom
+    /// reads as continuing. No fade once the end is in view.
+    func fadesWhereCutOff() -> some View {
+        modifier(CutOffFade())
+    }
+}
+
+private struct CutOffFade: ViewModifier {
+    @State private var more = false
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.containerSize.height < geometry.contentSize.height - 1
+            } action: { _, more in
+                self.more = more
+            }
+            .overlay(alignment: .bottom) {
+                LinearGradient(colors: [Palette.base.opacity(0), Palette.base], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28)
+                    .opacity(more ? 1 : 0)
+                    .animation(.easeOut(duration: 0.15), value: more)
+                    .allowsHitTesting(false)
+            }
+    }
+}

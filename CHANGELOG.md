@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.32.1 — 2026-10-17
+
+### Changed
+
+- Where a list runs past the bottom of the panel, it fades into the panel over its last few points, so a card cut off there reads as continuing rather than ending square. No fade once the end of the list is in view. Tasks, the All projects board and Posts all do it; Clipboard doesn't scroll.
+
 ## 0.32.0 — 2026-10-17
 
 ### Added

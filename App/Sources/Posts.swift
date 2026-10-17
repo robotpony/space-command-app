@@ -229,6 +229,7 @@ struct PostsView: View {
                 .padding(.vertical, 8)
             }
             .scrollIndicators(.never)
+            .fadesWhereCutOff()
             .padding(.top, -8)
         }
     }

@@ -725,6 +725,7 @@ struct TasksView: View {
                     .padding(.vertical, 8)
                 }
                 .scrollIndicators(.never)
+                .fadesWhereCutOff()
                 .padding(.top, -8)
                 #if DEBUG
                 // --add-task opens the first group's new-task row, for --snapshot.
