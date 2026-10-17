@@ -11,90 +11,31 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 ## Phase 1 · Design
 
-- [x] Design done (squashed; details in git history and `design/README.md`): architecture, palette and colour roles, every view mocked in dark and light (panel, tray, Tasks, Ideas, Posts, Projects review, project detail, Clipboard, item actions, Settings, About, onboarding), the scope menu, the menu bar dot, the affordance floor, and this replan.
-- [x] Mocks use the real icon: `favicon.svg` for the ␣⌘ mark (title, panel, About, Welcome, teaser), and its glyph paths as the menu bar's template mark, instead of the CSS-drawn badge
-- [x] Font tuning pass, before Phase 6 sets the type tokens. Sizes stay as they are; only the faces change. Build a mocks page that shows the same panel (Tasks, a focus card, a refused row, file names) in a few alternates side by side, in dark and light, the way scorekeep's prototypes compared looks before settling on one:
-  - UI: SF Pro (today), SF Pro Rounded, and one or two bundled OFL faces (e.g. Inter, IBM Plex Sans)
-  - File names and code: SF Mono (today) against one or two bundled OFL monos (e.g. JetBrains Mono, IBM Plex Mono)
-  - Still no serif. A bundled face needs its OFL licence in Acknowledgements and must hold up at the panel's small sizes and in the tray.
-  - [x] Picked B, SF Pro Rounded with SF Mono (2026-10-16), and recorded under **Type** in `design/README.md`
-  - [x] Mocks updated: an `--app` token (`ui-rounded, "SF Pro Rounded", -apple-system, sans-serif`) on the app examples in the UX sketch and teaser site; page chrome stays SF Pro
-  - [x] The teaser's headings went back to SF Pro (2026-10-16), after a trial in SF Pro Rounded; Rounded stays on the app examples only
+- [x] Design done (squashed; details in git history and `design/README.md`): architecture, palette and colour roles, every view mocked in dark and light, the scope menu, the menu bar dot, the affordance floor, the real ␣⌘ icon in the mocks, and type (SF Pro Rounded for the UI, SF Mono for files, picked 2026-10-16).
 
 ## Phase 2 · Platform spikes
 
-Prove the platform risks on a signed build before building on them. The app ships as a direct download, unsandboxed but kept sandbox-compatible (decided after the first three spikes; see `ARCHITECTURE.md`). Each spike is throwaway code; its outcome goes into `ARCHITECTURE.md`.
-
-- [x] Signed, sandboxed scratch app with an App Store–style entitlements file (`spikes/sandbox-app`)
-- [x] Folder access: grant a root through the open panel, persist the security-scoped bookmark, restore it after relaunch, and accept a dropped folder (`spikes/folder-access`)
-- [x] FSEvents on a granted root: file-level events, persisted event ID, replay after relaunch (`spikes/fsevents`). Found: every sandboxed write adds `com.apple.quarantine`.
-- [x] Developer ID build: hardened runtime, notarized and stapled, opens cleanly through Gatekeeper after a download (`spikes/developer-id/notarize.sh`)
-- [x] Sparkle: an EdDSA-signed appcast, and an update from one build to the next (`spikes/sparkle/run.sh`, from a local feed; it moves to space-command.ca near launch)
-- [x] Running `hugo`: find it on the login shell `PATH`, run `hugo server -D` from the app, stop it on quit (`spikes/hugo`). Found: pick the port in the app, since hugo's check misses IPv6.
-- [x] Clipboard privacy with `EnablePasteboardPrivacyDeveloperPreview` on: the allowed path and the ⌘V fallback (`spikes/clipboard`). Found: under the preview even ⌘V prompts; detection and types don't. Re-test on each macOS update.
-- [x] Menu bar dot: a template mark plus a coloured dot, checked on light, dark, tinted and highlighted menu bars (`spikes/menubar-dot`). Chosen: one combined image on an `NSStatusItem`, with lighter glyph strokes.
-- [x] Verify the editor URL schemes marked "to verify" in `ARCHITECTURE.md` against each editor's current docs, and open a file at a line from the app (including `xed -l` for Xcode). Found: never use iA Writer's URL scheme; Zed, Windsurf and VSCodium go through their CLIs.
+- [x] Platform spikes done (squashed; outcomes in `ARCHITECTURE.md`, code in `spikes/`): sandboxed and Developer ID builds (notarized), folder grants with bookmarks, FSEvents replay, Sparkle updates, running `hugo`, clipboard privacy, the menu bar dot, and the editor URL schemes. Re-test clipboard privacy on each macOS update.
 
 ## Phase 3 · Core
 
-`SpaceCommandCore`: pure Swift, no I/O, and where most of the tests live.
-
-- [x] Swift package scaffold. Add build, test and single-test commands to `CLAUDE.md`. Start `CHANGELOG.md` at `0.1.0`.
-- [x] Fixture corpus, informed by warped-command's `src/__tests__/` (cases, not conformance)
-- [x] Snapshot diff against warped-command 0.55.0+ on real folders: emit its JSON shape and compare, as a second opinion rather than the truth (`design/warped-command-snapshot.md`). Done on `~/writing/me` and `~/writing/not-a-chef`; the repo side waits for a vault that points at `~/projects` and for Phase 4's project detection.
-- [x] Model: `Item`, `Project`, `Anchor`, `HealthSignal`
-- [x] Tag extraction with code-block safety (fenced blocks and inline backticks)
-- [x] Parsers: tagged `###` sections, tagged lines (strikethrough counts as done), `PLAN.md` phases, `header-report` (`BUGS.md`), `checkbox-list`, front-matter
-- [x] Custom task formats: glob to shape, and the named-group regex escape hatch
-- [x] Mutations, text in and text out: complete (`[x]` or `#todone`, matching the source), set and clear priority, snooze (and its aliases), focus, `draft:` toggle
-- [x] Anchor and the location cascade: same text under the same heading, same text anywhere, same neighbours, then tie-break or refuse
+- [x] `SpaceCommandCore` done (squashed): the package scaffold, fixtures, the snapshot diff against warped-command, the model, tag extraction with code-block safety, the parsers, custom task formats, mutations, and the anchor cascade.
 
 ## Phase 4 · Index
 
-`SpaceCommandIndex`: the disposable cache and everything that reads the disk.
-
-- [x] GRDB store: cache tables (roots, files, items, projects) apart from app-side state (overrides, dismissed suggestions, UI state, journal)
-- [x] Root access: bookmarks, start and stop access around use
-- [x] Watcher: FSEvents per root, replay from the persisted ID, full walk on `MustScanSubDirs` or wrapped IDs
-- [x] Scanner: prune, stat check, hash, parse, upsert. Global ignores, `.gitignore`, per-root `.spacecommand.toml`, evicted cloud files left alone.
-- [x] Projects: detection (`.git`, Hugo config), promotion, "Treat as project?" suggestions, tag linking by slug and its overrides
-  - [x] `sc-snapshot` emits projects, taskFiles and linkedItems from a projects root, for the repo-side diff against warped-command (needs a warped vault whose Projects base folder is `~/projects`)
-- [x] Health: recency from `.git/logs/HEAD`, doc drift against the threshold, missing setup files
-- [x] Rebuild Index from scratch matches the incremental result
+- [x] `SpaceCommandIndex` done (squashed): the GRDB store, root access, the FSEvents watcher, the scanner with its ignores, projects and suggestions, tag linking, health, and Rebuild Index. `sc-snapshot` emits projects for the repo-side diff.
 
 ## Phase 5 · Writer
 
-Every write goes through one place, so it's built and attacked once.
-
-- [x] Per-file serial queue: re-read and compare hash, locate, journal, splice, write in place (same inode), record the hash for echo suppression
-- [x] Keep encoding, BOM, line endings and the trailing newline exactly
-- [x] Refusals: missing target, ambiguous match (candidates by line and section), evicted file
-- [x] Undo from the journal, including two-line changes (moving focus) as one entry
-- [x] Crash recovery: unfinished journal entries found on launch, with Keep File and Restore Original
-- [x] File creation (new posts, the first `.spacecommand.toml`): never overwrite, and undo removes the file only if it's unchanged
-- [x] Adversarial tests: concurrent edits, CRLF, BOM, file deleted or evicted mid-write, crash between journal and write
+- [x] The Writer done (squashed): per-file serial writes in place, encodings and line endings kept, refusals, undo from the journal (two-line changes as one), crash recovery, file creation, and adversarial tests.
 
 ## Phase 6 · App shell
 
 `SpaceCommandApp`: the frame every tab plugs into.
 
-- [x] Xcode project: a direct configuration (Developer ID, hardened runtime, Sparkle) and a sandboxed one that keeps building, so the store stays possible. Menu bar icon with its right-click menu (Settings, About, Quit)
-- [x] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
-- [x] Tray popover shell (content arrives with Focus, phase 10)
-- [x] Palette as colour tokens, dark and light
-- [x] Tab bar (four file views, a divider, Clipboard), the title as the scope menu (⌘1, ⌘2), ⌘F search that slides in and Esc puts away
-- [x] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
-- [ ] Opening files: editor resolution order, editor profiles, Open with…
-  - [x] Resolution order, built-in profiles, the root's `editor` key, and Settings › Open In (0.8.0)
-  - [ ] Open with… and the resolved editor on rows, with the Tasks tab's rows (Phase 8); per-project overrides with Project ⓘ (Phase 12)
+- [x] App shell done (squashed; 0.6.0–0.9.1 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About.
+- [ ] Per-project editor overrides, with Project ⓘ (Phase 12)
 - [ ] Panel hotkey, unbound, with the recorder
-- [x] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover). The user is retesting it
-- [x] The header cog in the panel (after the tabs, past a divider) and the tray popover (a slim header: the badge, then the cog), opening the right-click menu (see the design log's cog decision)
-- [ ] Settings window with its toolbar tabs and the rows shared by all tabs: General, Folders, Open In, Advanced
-  - [x] General, Folders (granted roots, +/−, drop) and Advanced (global ignores, Honour `.gitignore`, Rebuild Index), with the index started at launch and stopped at quit (0.7.0)
-  - [x] Open In (0.8.0)
-- [x] About window
-  - [ ] Changelog and Privacy link to their planned pages, https://space-command.ca/changelog/ and https://space-command.ca/privacy/, which don't exist yet (Phase 14)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
@@ -103,14 +44,7 @@ Something usable on real folders as early as possible, to test assumptions end t
 
 **Step 1: by project.** The Tasks tab shows real items, with All and one-project scopes only. Today stays blank or shows sample data until step 2.
 
-- [x] Read path: the index's snapshot feeds a model the app observes, refreshed after each scan and each write. If a row lags its own write, add an optimistic update.
-- [x] Real items in Tasks, grouped by project with the health dot and source file, snoozed items left out. The scope menu: All and each project.
-- [x] The box completes through the Writer; completed rows stay until you leave; ⌘Z undoes
-- [x] Priority (0–4) and Snooze from the right-click menu
-- [x] Focus card at the top; moving focus asks first, names the item it replaces, and undoes as one change
-- [x] Refused writes on the row in plain text, with Open (no line picker yet)
-- [x] Interrupted-write card under the focus card, with Keep File and Restore Original
-- [x] A click opens the item's line in the resolved editor
+- [x] Built (0.9.0, squashed): the read path, real items grouped by project, complete with ⌘Z, priority and snooze from the right-click menu, the focus card and moving focus, refusals on the row, the interrupted-write card, and opening an item at its line.
 - [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `design/playtest.md`
 
 **Step 2: Today.**
@@ -129,6 +63,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [ ] Progress line, and the scope menu's polish
 - [ ] Tier strip on the row
 - [ ] The line picker for ambiguous matches
+- [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
 - [ ] Keyboard: arrows, Space, 0–4, S, Return; taught by the right-click menu
 - [ ] Settings › Tasks: task files and their shapes
 - [ ] Roll-off: record when each item is first seen done (app-side), fade finished items and fully done sections from Today and the tray after a delay; they stay in project detail and search
