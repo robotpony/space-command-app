@@ -60,43 +60,64 @@ struct ItemSection<Rows: View>: View {
     }
 }
 
-/// A section's title with its source file trailing in mono. A tagged heading
-/// is a label, not an item: its tags show as chips, and it strikes through
-/// once all its items are done. Clicking the file opens it.
+/// A section's title, ending with a → that opens its source file. The path
+/// stays hidden: a click on the heading reveals it underneath in mono, the
+/// way the focus card reveals its source. A tagged heading is a label, not
+/// an item: its tags show as chips, and it strikes through once all its
+/// items are done.
 struct SectionHeading: View {
     /// As written, tags included: `Theme refresh #p1`.
     let title: String
     var source: String?
     var done = false
     var onOpenSource: (() -> Void)?
+    @State private var revealed = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            TaggedText(text: title, done: done, size: 11.5, weight: .semibold, dim: true)
-                .layoutPriority(1)
-            if let source {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 8) {
+                TaggedText(text: title, done: done, size: 11.5, weight: .semibold, dim: true)
+                    .layoutPriority(1)
                 Spacer(minLength: 0)
-                SourceLink(path: source, open: onOpenSource)
+                if let source, let onOpenSource {
+                    OpenArrow(path: source, open: onOpenSource)
+                }
             }
+            if revealed, let source {
+                Text(source)
+                    .font(Typeface.mono(10.5))
+                    .foregroundStyle(Palette.faint)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+        }
+        .contentShape(.rect)
+        .onTapGesture {
+            guard source != nil else { return }
+            withAnimation(.snappy(duration: 0.2)) { revealed.toggle() }
         }
     }
 }
 
-/// A file name in mono, Faint, that opens the file. Long paths lose their
-/// middle, so the file name stays.
-struct SourceLink: View {
+/// The → that opens a section's file: Dim, brighter on hover, in a 24×24
+/// hit area that doesn't add to the heading's height.
+private struct OpenArrow: View {
     let path: String
-    var open: (() -> Void)?
+    let open: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        Text(path)
-            .font(Typeface.mono(10.5))
-            .foregroundStyle(hovering && open != nil ? Palette.dim : Palette.faint)
-            .lineLimit(1)
-            .truncationMode(.middle)
-            .onHover { hovering = $0 }
-            .onTapGesture { open?() }
-            .help(path)
+        Button(action: open) {
+            Text("→")
+                .font(Typeface.ui(13))
+                .foregroundStyle(hovering ? Palette.text : Palette.dim)
+                .frame(width: 24, height: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -6)
+        .onHover { hovering = $0 }
+        .help("Open \(path)")
+        .accessibilityLabel("Open \(path)")
     }
 }

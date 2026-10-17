@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.11.4 — 2026-10-16
+
+### Changed
+
+- A section heading ends with a → that opens its file, in place of the file's path. The path stays hidden until you click the heading, which shows it underneath in mono; another click hides it.
+
 ## 0.11.3 — 2026-10-16
 
 ### Changed
