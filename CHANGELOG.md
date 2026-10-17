@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.8.5 — 2026-10-16
+
+### Fixed
+
+- The ⋮ in the panel opens the app's menu. It had kept an empty placeholder menu, set before the app handed the panel its own.
+- The ␣⌘ badge in the panel opens About, for the same reason.
+- About opens in front of other apps' windows and takes the keyboard, without activating the app.
+- Menus from the ⋮ and the title open on the first click, instead of flickering closed the first time.
+- The ⋮ and the badge no longer fire twice per click.
+- The app's menu no longer closes as it opens: the hidden main menu holds only the editing keys and ⌘W, and ⌘Q and ⌘, are answered separately.
+
+### Changed
+
+- The ⋮'s menu lines up with its right edge, as for a control at the end of the header.
+
 ## 0.8.4 — 2026-10-16
 
 ### Fixed

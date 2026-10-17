@@ -26,19 +26,13 @@ struct AppMenu {
 }
 
 extension AppMenu {
-    /// The main menu. A menu bar app never shows it, but it carries the
-    /// standard keys while the app is active: ⌘Q, ⌘, , ⌘W, and the editing
-    /// keys in text fields.
+    /// The main menu, never shown, for the editing keys in text fields and
+    /// ⌘W. It holds nothing the app's menu does: a pop-up menu sharing key
+    /// equivalents with the main menu closed as soon as it opened. ⌘Q and
+    /// ⌘, are answered by `appKeys()` instead.
     func makeMain() -> NSMenu {
         let main = NSMenu()
         let app = NSMenu(title: "Space Command")
-        app.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
-        app.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
-        app.addItem(.separator())
-        app.addItem(NSMenuItem(title: "Hide Space Command", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"))
-        app.addItem(.separator())
-        app.addItem(ClosureMenuItem(title: "Quit Space Command", keyEquivalent: "q") { NSApp.terminate(nil) })
-
         let edit = NSMenu(title: "Edit")
         edit.addItem(NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z"))
         let redo = NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
@@ -59,6 +53,24 @@ extension AppMenu {
             main.addItem(item)
         }
         return main
+    }
+
+    /// ⌘Q and ⌘, wherever the app has the keyboard: the panel, Settings,
+    /// About. Returns the monitor, to keep.
+    func appKeys() -> Any? {
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return event }
+            switch event.charactersIgnoringModifiers {
+            case "q":
+                NSApp.terminate(nil)
+                return nil
+            case ",":
+                MainActor.assumeIsolated { showSettings() }
+                return nil
+            default:
+                return event
+            }
+        }
     }
 }
 

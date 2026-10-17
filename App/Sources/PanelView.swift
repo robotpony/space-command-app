@@ -149,7 +149,7 @@ private struct PanelHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            MarkButton(action: state.showAbout)
+            MarkButton(action: { state.showAbout() })
             ScopeTitle(state: state)
             Spacer(minLength: 8)
             TabBar(state: state)
@@ -164,7 +164,6 @@ private struct PanelHeader: View {
 private struct ScopeTitle: View {
     let state: PanelState
     @State private var hovering = false
-    @State private var frame = CGRect.zero
 
     var body: some View {
         let options = state.tab.scopes
@@ -185,25 +184,19 @@ private struct ScopeTitle: View {
         if options.isEmpty {
             label
         } else {
-            Button {
-                showMenu(options)
-            } label: {
-                label
-                    .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, -4)
-            .onHover { hovering = $0 }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
-            .accessibilityLabel("Scope: \(state.scope)")
+            label
+                .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+                .padding(.horizontal, -4)
+                .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 }) { showMenu(options, from: $0) })
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Scope: \(state.scope)")
+                .accessibilityAddTraits(.isButton)
         }
     }
 
     /// A native menu under the title, with a check by the current scope and
     /// ⌘1 and ⌘2 shown against the first two options.
-    private func showMenu(_ options: [String]) {
-        guard let host = NSApp.keyWindow?.contentView else { return }
+    private func showMenu(_ options: [String], from view: NSView) {
         let menu = NSMenu()
         for (index, option) in options.enumerated() {
             let item = ClosureMenuItem(title: option, keyEquivalent: index < 2 ? "\(index + 1)" : "") { [state] in
@@ -212,7 +205,7 @@ private struct ScopeTitle: View {
             item.state = option == state.scope ? .on : .off
             menu.addItem(item)
         }
-        menu.popUp(below: frame, in: host)
+        menu.popUp(below: view)
     }
 }
 
@@ -229,7 +222,9 @@ private struct TabBar: View {
             TabButton(tab: .clipboard, state: state)
             // Its dots are thin in a narrower box, so it sits 4pt closer
             // than a tab would, to look evenly spaced.
-            MoreButton(menu: state.appMenu)
+            // Read when clicked: the app sets these after the panel is built,
+            // and they aren't observed.
+            MoreButton(menu: { state.appMenu() })
                 .padding(.leading, -4)
         }
     }
@@ -240,15 +235,14 @@ struct MarkButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            Image(nsImage: AppMark.image)
-                .resizable()
-                .frame(width: 24, height: 24)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .help("About Space Command")
-        .accessibilityLabel("About Space Command")
+        Image(nsImage: AppMark.image)
+            .resizable()
+            .frame(width: 24, height: 24)
+            .overlay(ClickTarget(toolTip: "About Space Command") { _ in action() })
+            .accessibilityElement()
+            .accessibilityLabel("About Space Command")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
     }
 }
 
@@ -257,35 +251,82 @@ struct MarkButton: View {
 /// secondary rather than as another tab. Like the tabs, it has no hover state.
 struct MoreButton: View {
     let menu: () -> NSMenu
-    @State private var frame = CGRect.zero
 
     var body: some View {
-        Button {
-            guard let host = NSApp.keyWindow?.contentView else { return }
-            menu().popUp(below: frame, in: host)
-        } label: {
-            VStack(spacing: 2.5) {
-                ForEach(0..<3, id: \.self) { _ in
-                    Circle().frame(width: 3, height: 3)
-                }
+        VStack(spacing: 2.5) {
+            ForEach(0..<3, id: \.self) { _ in
+                Circle().frame(width: 3, height: 3)
             }
-            .foregroundStyle(Palette.dim)
-            // The affordance floor: a 24pt-wide hit area, the tabs' height.
-            .frame(width: 24, height: 28)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
-        .help("About, Settings…, Show Panel, Quit")
+        .foregroundStyle(Palette.dim)
+        // The affordance floor: a 24pt-wide hit area, the tabs' height.
+        .frame(width: 24, height: 28)
+        .overlay(ClickTarget(toolTip: "About, Settings…, Show Panel, Quit", opensMenu: true) { menu().popUp(below: $0, trailing: true) })
+        .accessibilityElement()
         .accessibilityLabel("Space Command menu")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The click target for a header control, in AppKit. In the panel, which
+/// never activates the app, SwiftUI's buttons fired twice with a tooltip.
+/// This takes the first click without the panel being key, opens a menu on
+/// mouse-down as a pop-up button does, and acts on mouse-up otherwise.
+struct ClickTarget: NSViewRepresentable {
+    var toolTip: String?
+    var opensMenu = false
+    var onHover: ((Bool) -> Void)?
+    let action: (NSView) -> Void
+
+    final class Target: NSView {
+        var opensMenu = false
+        var onHover: ((Bool) -> Void)?
+        var action: (NSView) -> Void = { _ in }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func mouseDown(with event: NSEvent) {
+            guard opensMenu else { return }
+            // Never activate the app here: activating cancels a menu that's
+            // opening, so the first click would only flicker.
+            action(self)
+            onHover?(false)
+        }
+
+        override func mouseUp(with event: NSEvent) {
+            guard !opensMenu, bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
+            action(self)
+        }
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            guard onHover != nil else { return }
+            addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                           owner: self))
+        }
+
+        override func mouseEntered(with event: NSEvent) { onHover?(true) }
+        override func mouseExited(with event: NSEvent) { onHover?(false) }
+    }
+
+    func makeNSView(context: Context) -> Target { Target() }
+
+    func updateNSView(_ view: Target, context: Context) {
+        view.toolTip = toolTip
+        view.opensMenu = opensMenu
+        view.onHover = onHover
+        view.action = action
     }
 }
 
 extension NSMenu {
-    /// Opens under a SwiftUI frame. The hosting view is flipped, so the
-    /// frame's global coordinates are already in its space.
-    func popUp(below frame: CGRect, in host: NSView) {
-        popUp(positioning: nil, at: NSPoint(x: frame.minX, y: frame.maxY + 4), in: host)
+    /// Opens just under `view`, left edges aligned, or right edges for a
+    /// control at the trailing end, so the menu stays clear of the pointer.
+    func popUp(below view: NSView, trailing: Bool = false) {
+        let below = view.isFlipped ? view.bounds.maxY + 4 : view.bounds.minY - 4
+        let x = trailing ? view.bounds.maxX - size.width : view.bounds.minX
+        popUp(positioning: nil, at: NSPoint(x: x, y: below), in: view)
     }
 }
 
@@ -380,3 +421,4 @@ final class ClosureMenuItem: NSMenuItem {
 
     @objc private func run() { handler() }
 }
+
