@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.30.0 — 2026-10-17
+
+### Added
+
+- Add Task picks the section. Under the field, "to PLAN.md › Methods ▾" says where the line goes. Its list holds "Top of file", the file's `##` headings in order, then the group's other files. In a section, the line goes after the section's last open task, or right under the heading when it has none. "Top of file" puts it before the first `##`, after any title or front matter. The section last used in a file is picked next time; the first time, it's the top. A file with no `##` headings works as before.
+- Right-clicking a section's heading offers Add Task Here, which opens the row with that section picked.
+
 ## 0.29.1 — 2026-10-17
 
 ### Fixed

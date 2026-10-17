@@ -53,4 +53,49 @@ import Testing
         #expect(NewTask.appending("- [ ] New #todo", to: "- [ ] A #todo\r\n") == "- [ ] A #todo\r\n- [ ] New #todo\r\n")
         #expect(NewTask.appending("- [ ] New #todo", to: "- [ ] A #todo") == "- [ ] A #todo\n- [ ] New #todo")
     }
+
+    @Test func sectionsAreTheLevelTwoHeadings() {
+        let text = doc("# Plan", "## Site", "### Detail", "```", "## Not one", "```", "## Methods")
+        #expect(NewTask.sections(in: text) == ["Site", "Methods"])
+    }
+
+    @Test func inASectionAfterItsLastOpenTask() {
+        let text = doc("# Plan", "", "## Site", "", "- [ ] A", "- [x] B", "", "## Methods", "", "- [ ] C")
+        #expect(NewTask.appending("- [ ] New #todo", to: text, at: .section("Site"))
+            == doc("# Plan", "", "## Site", "", "- [ ] A", "- [ ] New #todo", "- [x] B", "", "## Methods", "", "- [ ] C"))
+    }
+
+    @Test func aSubsectionBelongsToItsSection() {
+        let text = doc("## Site", "### Pages", "- [ ] A", "## Methods", "- [ ] C")
+        #expect(NewTask.appending("- [ ] New #todo", to: text, at: .section("Site"))
+            == doc("## Site", "### Pages", "- [ ] A", "- [ ] New #todo", "## Methods", "- [ ] C"))
+    }
+
+    @Test func anEmptySectionTakesItUnderItsHeading() {
+        let text = doc("## Site", "", "## Methods", "- [x] Done")
+        #expect(NewTask.appending("- [ ] New #todo", to: text, at: .section("Site"))
+            == doc("## Site", "", "- [ ] New #todo", "", "## Methods", "- [x] Done"))
+        #expect(NewTask.appending("- [ ] New #todo", to: text, at: .section("Methods"))
+            == doc("## Site", "", "## Methods", "", "- [ ] New #todo", "- [x] Done"))
+    }
+
+    @Test func aMissingSectionIsNil() {
+        #expect(NewTask.appending("- [ ] New #todo", to: doc("## Site"), at: .section("Gone")) == nil)
+    }
+
+    @Test func topGoesAfterTheTitleAndBeforeTheFirstSection() {
+        let text = doc("---", "title: Plan", "---", "# Plan", "", "Intro.", "", "## Site", "- [ ] A")
+        #expect(NewTask.appending("- [ ] New #todo", to: text, at: .top)
+            == doc("---", "title: Plan", "---", "# Plan", "", "- [ ] New #todo", "", "Intro.", "", "## Site", "- [ ] A"))
+    }
+
+    @Test func topJoinsOpenTasksAboveTheFirstSection() {
+        let text = doc("# TODO", "", "- [ ] A", "", "## Later", "- [ ] B")
+        #expect(NewTask.appending("- [ ] New #todo", to: text, at: .top)
+            == doc("# TODO", "", "- [ ] A", "- [ ] New #todo", "", "## Later", "- [ ] B"))
+    }
+
+    @Test func placementIsIgnoredWithoutSections() {
+        #expect(NewTask.appending("- [ ] New #todo", to: doc("- [ ] A"), at: .section("Site")) == doc("- [ ] A", "- [ ] New #todo"))
+    }
 }

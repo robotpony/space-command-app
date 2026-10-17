@@ -64,11 +64,13 @@ struct ItemSection<Rows: View>: View {
     var source: String?
     var done = false
     var onOpenSource: (() -> Void)?
+    /// Right-click's Add Task Here, where the group takes new tasks.
+    var onAddHere: (() -> Void)?
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource)
+            SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource, onAddHere: onAddHere)
                 .padding(.bottom, 2)
             rows()
         }
@@ -86,6 +88,7 @@ struct SectionHeading: View {
     var source: String?
     var done = false
     var onOpenSource: (() -> Void)?
+    var onAddHere: (() -> Void)?
     @State private var revealed = false
 
     var body: some View {
@@ -110,6 +113,11 @@ struct SectionHeading: View {
         .onTapGesture {
             guard source != nil else { return }
             withAnimation(.snappy(duration: 0.2)) { revealed.toggle() }
+        }
+        .contextMenu {
+            if let onAddHere {
+                Button("Add Task Here", action: onAddHere)
+            }
         }
     }
 }

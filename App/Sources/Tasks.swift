@@ -48,6 +48,10 @@ final class TasksController {
     var infoProject: RootPath?
     /// The group whose + is open, by id: its new-task row has the field.
     private(set) var adding: String?
+    /// Add Task Here's section, which the row starts on.
+    private(set) var addingHere: (file: RootPath, section: String)?
+    /// Bumped each time a row opens, so it starts afresh.
+    private(set) var addingSeed = 0
     /// The row the keys act on, picked with the arrow keys, and where it
     /// sat, so a row that leaves the list hands on to the one in its place.
     private var selected: Row?
@@ -71,8 +75,9 @@ final class TasksController {
     private static let openCardsKey = "focusCardsOpen"
     private static let offersKey = "focusOffers"
     private static let leadOfferKey = "focusOfferLeading"
+    private static let newTaskSectionsKey = "newTaskSections"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [promptsKey, openCardsKey, offersKey, leadOfferKey]
+    static let keys = [promptsKey, openCardsKey, offersKey, leadOfferKey, newTaskSectionsKey]
 
     init(library: Library, opener: Opener) {
         self.library = library
@@ -109,6 +114,7 @@ final class TasksController {
         notNow = []
         selected = nil
         adding = nil
+        addingHere = nil
     }
 
     /// A focus seen today puts its prompt away for the day, and the one
@@ -488,7 +494,32 @@ final class TasksController {
     /// The + on a group line opens its new-task row, or closes it.
     func toggleAdding(_ group: TaskList.Group) {
         refusal = nil
+        addingHere = nil
+        addingSeed += 1
         adding = adding == group.id ? nil : group.id
+    }
+
+    /// Right-click's Add Task Here: the group's row, on that section.
+    func addHere(_ group: TaskList.Group, _ section: TaskList.Section) {
+        refusal = nil
+        addingHere = (section.file, section.title)
+        addingSeed += 1
+        adding = group.id
+    }
+
+    /// The section last used in a file, by its heading; `.top` the first time.
+    func lastPlacement(_ file: RootPath) -> NewTask.Placement {
+        let used = UserDefaults.app.dictionary(forKey: Self.newTaskSectionsKey) as? [String: String] ?? [:]
+        return used["\(file.root)/\(file.path)"].map { $0.isEmpty ? .top : .section($0) } ?? .top
+    }
+
+    private func remember(_ placement: NewTask.Placement, for file: RootPath) {
+        var used = UserDefaults.app.dictionary(forKey: Self.newTaskSectionsKey) as? [String: String] ?? [:]
+        used["\(file.root)/\(file.path)"] = switch placement {
+        case .top: ""
+        case .section(let name): name
+        }
+        UserDefaults.app.set(used, forKey: Self.newTaskSectionsKey)
     }
 
     /// Esc. False when no row was open.
@@ -496,6 +527,7 @@ final class TasksController {
     func stopAdding() -> Bool {
         guard adding != nil else { return false }
         adding = nil
+        addingHere = nil
         return true
     }
 
@@ -524,14 +556,24 @@ final class TasksController {
         return group.sections.map(\.file).filter { seen.insert($0).inserted }
     }
 
-    /// Writes `- [ ] text #todo` to the file, making it when `creating`.
-    /// Nil when it was written; otherwise why not.
-    func addTask(_ line: String, to file: RootPath, creating: Bool) async -> RefusalText? {
+    /// Writes `- [ ] text #todo` to the file, where `placement` says when
+    /// it has sections, making it when `creating`. Nil when it was
+    /// written; otherwise why not. A section that's used is remembered.
+    func addTask(_ line: String, to file: RootPath, at placement: NewTask.Placement?, creating: Bool) async -> RefusalText? {
         refusal = nil
+        let gone = "No such section."
         let change = creating
-            ? FileChange(file, .create(NewTask.appending(line, to: "")))
-            : FileChange(file, .edit { .success(NewTask.appending(line, to: $0)) })
-        guard let refused = await library.perform("Add Task", [change]) else { return nil }
+            ? FileChange(file, .create(NewTask.appending(line, to: "") ?? line + "\n"))
+            : FileChange(file, .edit { text in
+                NewTask.appending(line, to: text, at: placement ?? .top).map { .success($0) } ?? .failure(.notApplicable(gone))
+            })
+        guard let refused = await library.perform("Add Task", [change]) else {
+            if let placement { remember(placement, for: file) }
+            return nil
+        }
+        if case .notApplicable(_, gone) = refused, case .section(let name)? = placement {
+            return RefusalText(message: "\((file.path as NSString).lastPathComponent) has no “\(name)” section now. Nothing was added.")
+        }
         return RefusalText(refused, rootName: rootName)
             ?? RefusalText(message: "Couldn't add it to \((file.path as NSString).lastPathComponent).", open: file)
     }
@@ -577,6 +619,9 @@ final class TasksController {
 struct TasksView: View {
     let state: PanelState
     let tasks: TasksController
+    #if DEBUG
+    @MainActor private static var openedAddTask = false
+    #endif
 
     var body: some View {
         let library = tasks.library
@@ -641,12 +686,14 @@ struct TasksView: View {
                                 }
                             } lead: {
                                 if let target, tasks.adding == group.id {
-                                    NewTaskRow(group: group, target: target, tasks: tasks)
+                                    NewTaskRow(group: group, target: target, tasks: tasks, here: tasks.addingHere)
+                                        .id(tasks.addingSeed)
                                 }
                             } content: {
                                 ForEach(group.sections) { section in
                                     ItemSection(title: section.title, source: section.source, done: section.isDone,
-                                                onOpenSource: { tasks.open(section.file) }) {
+                                                onOpenSource: { tasks.open(section.file) },
+                                                onAddHere: target == nil ? nil : { tasks.addHere(group, section) }) {
                                         ForEach(section.rows, id: \.item.line) { item in
                                             let row = TasksController.Row(item, in: group)
                                             TaskRow(item: item, tasks: tasks, group: group, list: list,
@@ -663,6 +710,15 @@ struct TasksView: View {
                 }
                 .scrollIndicators(.never)
                 .padding(.top, -8)
+                #if DEBUG
+                // --add-task opens the first group's new-task row, for --snapshot.
+                .task {
+                    guard CommandLine.arguments.contains("--add-task"), !Self.openedAddTask,
+                          let group = list.groups.first(where: { tasks.newTaskTarget($0) != nil }) else { return }
+                    Self.openedAddTask = true
+                    tasks.toggleAdding(group)
+                }
+                #endif
                 // Only as far as it takes to show the selected row.
                 .onChange(of: selection) { _, row in
                     if let row { scroller.scrollTo(row) }
@@ -1135,16 +1191,23 @@ private struct AddTaskButton: View {
 }
 
 /// A new task at the top of its group: a dashed box and the field. Return
-/// writes it and leaves the field open for the next; Esc closes. The file
-/// shows underneath, and a click on it picks another of the group's files
-/// for this one task. A file that isn't there yet is made only once you say so.
+/// writes it and leaves the field open for the next; Esc closes. Underneath,
+/// where it goes: "to PLAN.md › Methods ▾". A click lists the top of the
+/// file, its `##` sections and the group's other files; another file is for
+/// this one task, and a section is remembered for the file. A file that
+/// isn't there yet is made only once you say so.
 private struct NewTaskRow: View {
     let group: TaskList.Group
     let target: TasksController.NewTaskTarget
     let tasks: TasksController
+    /// Add Task Here's file and section.
+    let here: (file: RootPath, section: String)?
     @State private var text = ""
     /// Another file, for the next task only.
     @State private var picked: RootPath?
+    /// The file's `##` sections, read when the file is picked.
+    @State private var sections: [String] = []
+    @State private var placement: NewTask.Placement = .top
     @State private var choosing = false
     /// The line waiting on "has no TODO.md. Create it?"
     @State private var asking: String?
@@ -1190,15 +1253,7 @@ private struct NewTaskRow: View {
                         }]) + [Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
                     }
                 } else if choosing {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(choices, id: \.self) { choice in
-                            FileChoice(name: name(of: choice), current: choice == file) {
-                                picked = choice == target.file ? nil : choice
-                                choosing = false
-                                focused = true
-                            }
-                        }
-                    }
+                    choices
                 } else {
                     destination
                 }
@@ -1214,35 +1269,83 @@ private struct NewTaskRow: View {
         .padding(.horizontal, 16)
         .padding(.top, 2)
         .padding(.bottom, 8)
-        .onAppear { focused = true }
+        .onAppear {
+            if let here, here.file != target.file { picked = here.file }
+            focused = true
+        }
+        .task(id: file) { readSections() }
     }
 
-    /// "to TODO.md", the file a click away from the others, and the keys.
+    /// "to PLAN.md › Methods ▾", and the keys.
     private var destination: some View {
         HStack(spacing: 6) {
             Text("to")
-            Button(name(of: file)) {
+            Button {
                 choosing = true
+            } label: {
+                HStack(spacing: 4) {
+                    // The file in mono, as the section headings show it; the section as written.
+                    Text("\(Text(name(of: file)).font(Typeface.mono(10.5)))\(sections.isEmpty ? "" : " › " + label(placement))")
+                        .font(Typeface.ui(11))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    if canChoose {
+                        Chevron()
+                            .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                            .frame(width: 12, height: 12)
+                    }
+                }
+                .foregroundStyle(Palette.dim)
+                .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .font(Typeface.mono(10.5))
-            .foregroundStyle(Palette.dim)
-            .help(choices.count > 1 ? "Choose another file" : "")
-            .disabled(choices.count < 2)
+            .disabled(!canChoose)
+            .help(canChoose ? "Choose where it goes" : "")
             Spacer(minLength: 0)
             Text("↩ add · esc done")
+                .fixedSize()
         }
         .font(Typeface.ui(11))
         .foregroundStyle(Palette.faint)
     }
 
-    /// The setting's file first, then where the group's tasks already live.
-    private var choices: [RootPath] {
-        [target.file] + others
+    /// Top of file and the file's sections, then the group's other files.
+    private var choices: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !sections.isEmpty {
+                ForEach([NewTask.Placement.top] + sections.map { .section($0) }, id: \.self) { option in
+                    FileChoice(name: label(option), mono: false, current: option == placement) {
+                        placement = option
+                        choosing = false
+                        focused = true
+                    }
+                }
+            }
+            let files = ([target.file] + others).filter { $0 != file }
+            if !sections.isEmpty, !files.isEmpty {
+                Rectangle().fill(Palette.edge).frame(height: 1).padding(.vertical, 3)
+            }
+            ForEach(files, id: \.self) { choice in
+                FileChoice(name: name(of: choice), current: false) {
+                    picked = choice == target.file ? nil : choice
+                    choosing = false
+                    focused = true
+                }
+            }
+        }
     }
+
+    private var canChoose: Bool { !sections.isEmpty || !others.isEmpty || picked != nil }
 
     private var others: [RootPath] {
         tasks.taskFiles(group).filter { $0 != target.file }
+    }
+
+    private func label(_ placement: NewTask.Placement) -> String {
+        switch placement {
+        case .top: "Top of file"
+        case .section(let name): name
+        }
     }
 
     /// The path within the group's folder.
@@ -1250,6 +1353,19 @@ private struct NewTaskRow: View {
         guard let folder = group.project ?? group.folder, !folder.path.isEmpty,
               file.root == folder.root, file.path.hasPrefix(folder.path + "/") else { return file.path }
         return String(file.path.dropFirst(folder.path.count + 1))
+    }
+
+    /// The picked file's sections, and where to start: Add Task Here's
+    /// section, else the one last used in the file, else the top.
+    private func readSections() {
+        let contents = tasks.url(of: file).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+        sections = contents.map(NewTask.sections) ?? []
+        let start: NewTask.Placement = if let here, here.file == file, sections.contains(here.section) {
+            .section(here.section)
+        } else {
+            tasks.lastPlacement(file)
+        }
+        placement = if case .section(let name) = start, !sections.contains(name) { .top } else { start }
     }
 
     private func submit() {
@@ -1262,23 +1378,25 @@ private struct NewTaskRow: View {
     }
 
     private func write(_ line: String, to file: RootPath, creating: Bool) {
+        let placement = sections.isEmpty ? nil : placement
         Task {
-            if let refused = await tasks.addTask(line, to: file, creating: creating) {
+            if let refused = await tasks.addTask(line, to: file, at: placement, creating: creating) {
                 refusal = refused
             } else {
                 text = ""
-                picked = nil
                 asking = nil
                 refusal = nil
+                if picked != nil { picked = nil } else { readSections() }
             }
             focused = true
         }
     }
 }
 
-/// One of a group's files, to send a task to.
+/// A place to send a task: a section of the file, or another file.
 private struct FileChoice: View {
     let name: String
+    var mono = true
     let current: Bool
     let action: () -> Void
     @State private var hovering = false
@@ -1286,7 +1404,7 @@ private struct FileChoice: View {
     var body: some View {
         Button(action: action) {
             Text(name)
-                .font(Typeface.mono(11))
+                .font(mono ? Typeface.mono(11) : Typeface.ui(11.5))
                 .foregroundStyle(hovering ? Palette.base : current ? Palette.text : Palette.dim)
                 .padding(.horizontal, 6)
                 .frame(minHeight: 22)
