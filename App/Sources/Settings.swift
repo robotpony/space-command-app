@@ -88,11 +88,12 @@ final class SettingsWindow {
     }
 
     #if DEBUG
-    /// Draws a tab to a PNG, like the panel's `--snapshot`. The toolbar
-    /// isn't part of the content view, so only the form is drawn.
-    func snapshot(_ tab: SettingsTab, to path: String) {
+    /// Draws a tab to a PNG, like the panel's `--snapshot`, then runs `done`.
+    /// The toolbar isn't part of the content view, so only the form is drawn.
+    func snapshot(_ tab: SettingsTab, to path: String, done: @escaping () -> Void = {}) {
         show(tab)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [window] in
+            defer { done() }
             guard let view = window?.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)

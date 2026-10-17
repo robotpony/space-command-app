@@ -180,7 +180,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     #if DEBUG
     /// Draws the panel's views to a PNG, for checking layout where screen
-    /// capture isn't allowed. `--search` opens search first.
+    /// capture isn't allowed, then runs `done`. `--search` opens search first.
     /// `--scope <name>`: the Tasks tab's scope at launch.
     func pick(scope: String) {
         state.setScope(scope)
@@ -193,11 +193,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     /// Never shown: it's laid out at its docked size and drawn off screen,
     /// so a test run doesn't take the screen or the keyboard.
-    func snapshot(to path: String, searching: Bool) {
+    func snapshot(to path: String, searching: Bool, done: @escaping () -> Void = {}) {
         if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
         panel.contentView?.layoutSubtreeIfNeeded()
         if searching { _ = state.startSearch() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel] in
+            defer { done() }
             guard let view = panel.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)

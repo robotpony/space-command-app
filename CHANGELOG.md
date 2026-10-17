@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.31.1 — 2026-10-17
+
+### Fixed
+
+- Debug's `--snapshot` waits for the first scan of a `--grant` folder (up to a minute) instead of a fixed two seconds, so a fresh test store no longer draws "Reading your folders…". Every `--snapshot` (the panel, `--about`, `--settings`) now quits once the PNG is written; before, the copy kept running.
+
 ## 0.31.0 — 2026-10-17
 
 ### Added

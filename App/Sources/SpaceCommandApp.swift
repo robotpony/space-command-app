@@ -115,21 +115,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
            CommandLine.arguments.contains("--about") {
-            about.snapshot(to: CommandLine.arguments[flag + 1])
+            about.snapshot(to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
                   let tab = CommandLine.arguments.firstIndex(of: "--settings").flatMap({ $0 + 1 < CommandLine.arguments.count
                       ? SettingsTab(rawValue: CommandLine.arguments[$0 + 1]) : nil }) {
-            settings.snapshot(tab, to: CommandLine.arguments[flag + 1])
+            settings.snapshot(tab, to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
-            // Waits for the first scan of a --grant folder.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [panel] in
-                panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search"))
+            // Waits for the first scan of a --grant folder, then quits once it's drawn.
+            waitForFirstScan { [panel] in
+                panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search")) {
+                    Self.quitAfterSnapshot()
+                }
             }
         }
         #endif
     }
 
     #if DEBUG
+    /// Quits once a snapshot is written. From the run loop, not the main
+    /// queue: quitting waits for the index to stop, on the main actor,
+    /// which a quit from inside a main-queue block would never let run.
+    private static func quitAfterSnapshot() {
+        NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0)
+    }
+
+    /// Runs `then` once the index has read every folder, `--grant` ones
+    /// included: two seconds at least, and a minute at most.
+    private func waitForFirstScan(since start: Date = .now, then: @escaping () -> Void) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in
+            let waited = Date.now.timeIntervalSince(start)
+            let scanned = library.snapshot != nil && library.adding.isEmpty
+            if waited >= 60 || (waited >= 2 && scanned) { return then() }
+            waitForFirstScan(since: start, then: then)
+        }
+    }
+
     /// `path/to/file.md:42` as the path and the line.
     private static func pathAndLine(_ argument: String) -> (String, Int?) {
         guard let colon = argument.lastIndex(of: ":"), let line = Int(argument[argument.index(after: colon)...]) else {
@@ -220,10 +240,12 @@ final class WindowPresenter<Content: View> {
     }
 
     #if DEBUG
-    /// Draws the window's content to a PNG, like the panel's `--snapshot`.
-    func snapshot(to path: String) {
+    /// Draws the window's content to a PNG, like the panel's `--snapshot`,
+    /// then runs `done`.
+    func snapshot(to path: String, done: @escaping () -> Void = {}) {
         show()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [window] in
+            defer { done() }
             guard let view = window?.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)
