@@ -65,21 +65,22 @@ final class StatusItemController: NSObject {
     @objc private func panel() { togglePanel() }
 }
 
-/// The ␣⌘ glyph from `favicon.svg`, with lighter strokes for the menu bar,
-/// drawn in the label colour with an optional Terracotta dot, as one
-/// non-template image (the look chosen in `spikes/menubar-dot`).
+/// The ␣⌘ glyph from `favicon.svg`, smaller, with lighter strokes and a
+/// tighter gap for the menu bar, drawn in the label colour with an optional
+/// Terracotta dot, as one non-template image (the look chosen in
+/// `spikes/menubar-dot`).
 enum MenuBarMark {
     private static let svg = """
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="7 18 49 28" width="28" height="16">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="8.5 18 48 28" width="24" height="14">
     <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9.5 36.5v6.5h13v-6.5" stroke-width="2.3"/>
-    <path transform="translate(27 17) scale(1.25)" stroke-width="1.75" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>
+    <path d="M12 36.5v6.5h13v-6.5" stroke-width="2.6"/>
+    <path transform="translate(27 17) scale(1.25)" stroke-width="2" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>
     </g></svg>
     """
 
     private static let glyph: NSImage = {
         let image = NSImage(data: Data(svg.utf8)) ?? NSImage()
-        image.size = NSSize(width: 28, height: 16)
+        image.size = NSSize(width: 24, height: 14)
         return image
     }()
 
@@ -88,14 +89,14 @@ enum MenuBarMark {
 
     /// Drawn at display time, so both colours follow the menu bar's appearance.
     static func image(dot: Bool) -> NSImage {
-        let image = NSImage(size: NSSize(width: dot ? 36 : 28, height: 16), flipped: false) { _ in
-            let rect = NSRect(x: 0, y: 0, width: 28, height: 16)
+        let image = NSImage(size: NSSize(width: dot ? 32 : 24, height: 14), flipped: false) { _ in
+            let rect = NSRect(x: 0, y: 0, width: 24, height: 14)
             glyph.draw(in: rect)
             NSColor.labelColor.set()
             rect.fill(using: .sourceAtop)
             if dot {
                 terracotta.setFill()
-                NSBezierPath(ovalIn: NSRect(x: 30, y: 5, width: 6, height: 6)).fill()
+                NSBezierPath(ovalIn: NSRect(x: 26, y: 4, width: 6, height: 6)).fill()
             }
             return true
         }

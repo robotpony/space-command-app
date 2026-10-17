@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.5.1 — 2026-10-16
+
+### Changed
+
+- The menu bar mark is about an eighth smaller, with ␣ closer to ⌘. The stroke weight is unchanged.
+
 ## 0.5.0 — 2026-10-16
 
 ### Added
