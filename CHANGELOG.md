@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.14.1 — 2026-10-17
+
+### Fixed
+
+- Checking off a focus that was the last open item in its file now offers the first open item from the top of the file, instead of leaving no card.
+
 ## 0.14.0 — 2026-10-17
 
 ### Added

@@ -237,17 +237,20 @@ public struct TaskList: Equatable, Sendable {
 
         // The offer: another focus in the finished one's group, then for
         // Today and All tasks the next-ranked focus elsewhere, then the
-        // next open item after it, on down its file.
+        // next open item after it, on down its file and then from the top.
         var offer: Offer?
         if let finished, snapshot.items.contains(where: { Key($0) == Key(finished) && $0.item.isDone }),
            let at = placed.firstIndex(where: { $0.items.contains { Key($0) == Key(finished) } }) {
-            let after = snapshot.items.filter {
-                $0.file == finished.file && $0.item.line > finished.item.line && !$0.item.isDone
+            let open = snapshot.items.filter {
+                $0.file == finished.file && Key($0) != Key(finished) && !$0.item.isDone
                     && !$0.item.isSnoozed && ($0.item.kind == .todo || $0.item.kind == .bug)
                     && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
             }
             let next = cards[at] ?? (scope == .today || scope == .all ? focus : nil)
-                ?? after.min { $0.item.line < $1.item.line }
+                ?? open.min { a, b in
+                    let (wa, wb) = (a.item.line < finished.item.line, b.item.line < finished.item.line)
+                    return wa != wb ? wb : a.item.line < b.item.line
+                }
             let entry = placed[at]
             let group = (entry.project ?? entry.folder).map(Self.id) ?? "other/\(entry.title)"
             offer = next.map { Offer(candidate: $0, group: group) }

@@ -258,11 +258,18 @@ import SpaceCommandCore
         #expect(rows(list) == ["app|TODO.md|Before", "app|Now|Done #focus"])
     }
 
+    @Test func thenFromTheTopWhenItWasTheLast() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [x] Finished already\n- [ ] First open\n- [ ] Second open\n- [x] Done #focus\n",
+        ])
+        #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate.item.displayText == "First open")
+    }
+
     @Test func noOfferWithoutACandidateOrBeforeItReadsAsDone() async throws {
-        let (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [ ] Before\n- [x] Done #focus\n- [ ] Open focus #focus\n"])
+        let (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [x] Before\n- [x] Done #focus\n- [ ] Open focus #focus\n"])
         let open = try #require(snapshot.items.first { $0.item.displayText == "Open focus #focus" })
         #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate == open)
-        // Turned down, and nothing after it: no offer, and no focus.
+        // Turned down, and nothing else open: no offer, and no focus.
         let none = try offer(snapshot, scope: .all, after: "Done #focus", notNow: [TaskList.Key(open)])
         #expect(none.offer == nil)
         #expect(none.focus == nil)
