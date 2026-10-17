@@ -20,9 +20,9 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 - [ ] Finished rows from yesterday: should they sink to the bottom of their section, or stay in place? Undecided; needs more playtesting. As built (0.27.0), they stay in place, struck through.
 
-- [ ] Progress line in project scopes: a project's scope shows its `PLAN.md` progress, then the task line under the focus card. Keep both, or is that one bar too many? Shown in both for now (0.28.0, tried on real folders 2026-10-17).
+- [ ] Progress line in project scopes: kept (decided 2026-10-17). It sits under the focus card, above the health and `PLAN.md` card. Check whether the two bars read clearly together, and adjust the order, spacing or styling if they don't.
 
-- [ ] A click on an open task selects it and expands the tier strip; it no longer opens the file (Return does, and clicking the section heading). Is that OK, or should a click still open the file? (0.28.0, tried on real folders 2026-10-17.)
+- [x] A click on an open task shows its actions (the tier strip), not the file. Confirmed 2026-10-17: it tests well. Return, the right-click menu's Open and the section's → still open the file.
 
 - [ ] The daily focus prompt on every tab (Select a #todo jumps to Tasks › Today): the user wants to encourage as much focus as possible, so check it helps rather than nags.
 
