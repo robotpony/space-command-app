@@ -107,6 +107,41 @@ import SpaceCommandCore
         #expect(rows(list) == ["app|TODO.md|Just now"])
     }
 
+    @Test func finishedItemsRollOffAfterYesterday() async throws {
+        var (snapshot, root, _) = try await snapshot([
+            "app/TODO.md": "- [x] This morning\n- [x] Last night\n- [x] Two days ago\n- [x] Before the app\n- [ ] Open\n",
+        ])
+        let calendar = Calendar.current
+        let now = try #require(calendar.date(bySettingHour: 12, minute: 0, second: 0, of: Date()))
+        func finished(_ text: String, daysAgo: Int, hour: Int, beforeFirstRead: Bool = false) throws {
+            let at = try #require(snapshot.items.firstIndex { $0.item.displayText == text })
+            let day = try #require(calendar.date(byAdding: .day, value: -daysAgo, to: now))
+            snapshot.items[at].doneSince = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day)
+            snapshot.items[at].doneBeforeFirstRead = beforeFirstRead
+        }
+        try finished("This morning", daysAgo: 0, hour: 9)
+        try finished("Last night", daysAgo: 1, hour: 1)
+        try finished("Two days ago", daysAgo: 2, hour: 23)
+        try finished("Before the app", daysAgo: 0, hour: 8, beforeFirstRead: true)
+        let expected = ["app|TODO.md|This morning", "app|TODO.md|Last night", "app|TODO.md|Open"]
+        // The same rule in every list, Today included.
+        for scope in [TaskList.Scope.all, .project(RootPath(root: root, path: "app")), .today] {
+            #expect(rows(TaskList.build(snapshot, scope: scope, now: now)) == expected)
+        }
+    }
+
+    @Test func aTaggedSectionGoesOnceAllItsItemsRollOff() async throws {
+        var (snapshot, _, _) = try await snapshot(["notes.md": "### Errands #todo\n- [x] Bank\n- [x] Post\n"])
+        let bank = try #require(snapshot.items.firstIndex { $0.item.displayText == "Bank" })
+        snapshot.items[bank].doneSince = Date()
+        snapshot.items[bank].doneBeforeFirstRead = false
+        let list = TaskList.build(snapshot, scope: .all)
+        #expect(rows(list).count == 1)
+        #expect(list.groups.first?.sections.first?.isDone == true)
+        snapshot.items[bank].doneSince = Date.distantPast
+        #expect(TaskList.build(snapshot, scope: .all).groups.isEmpty)
+    }
+
     @Test func taggedSectionIsALabelOverItsItems() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/notes.md": "### Theme refresh #todo #p1\n- [ ] Swap the font\n- [x] Pick colours\n",

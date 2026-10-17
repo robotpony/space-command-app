@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.27.0 — 2026-10-17
+
+### Added
+
+- Finished items roll off. Every Tasks list, Today and project scopes included, keeps items finished today or yesterday, struck through, then drops them. Items already done when the app first read them stay out, as before. A tagged section goes once all its items have.
+
 ## 0.26.0 — 2026-10-17
 
 ### Added

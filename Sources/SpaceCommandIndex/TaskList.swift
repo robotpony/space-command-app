@@ -160,6 +160,8 @@ public struct TaskList: Equatable, Sendable {
         snapshot.projects.sorted { $0.project.name.localizedStandardCompare($1.project.name) == .orderedAscending }
     }
 
+    /// Finished items roll off: each list keeps those first seen done today
+    /// or yesterday, struck through (docs/design/tasks.md, Roll-off).
     /// `keep` holds items finished while the view has been open: they stay,
     /// struck through, until you leave it. For Today and All tasks, a focus
     /// in `setToday` leads, then `carried`, yesterday's, while it's open.
@@ -180,10 +182,16 @@ public struct TaskList: Equatable, Sendable {
         func isTask(_ item: Item) -> Bool { item.kind == .todo || item.kind == .bug }
         func isListed(_ item: Item) -> Bool { isTask(item) || item.kind == .idea }
         func isOpenFocus(_ item: Item) -> Bool { isTask(item) && item.isFocus && !item.isDone && !item.isSnoozed }
+        // Roll-off: finished items stay, struck through, through the day
+        // after they're first seen done. Those already done when the app
+        // first read them have no real finish time, so they're gone at once.
+        func isRecentlyDone(_ indexed: IndexedItem) -> Bool {
+            !indexed.doneBeforeFirstRead && indexed.doneSince.map { $0 >= since } == true
+        }
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard isTask(item) ? tasks : item.kind == .idea && ideas, !item.isSnoozed else { return false }
-            guard !item.isDone || keep.contains(Key(indexed)) else { return false }
+            guard !item.isDone || keep.contains(Key(indexed)) || isRecentlyDone(indexed) else { return false }
             guard scope == .today else { return true }
             // Today shows one focus, on the card, and no others as rows.
             guard !isOpenFocus(item) else { return false }
