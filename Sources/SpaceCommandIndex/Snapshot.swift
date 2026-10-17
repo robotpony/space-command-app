@@ -86,6 +86,9 @@ public struct IndexSnapshot: Sendable {
     public var health: [RootPath: ProjectHealth]
     /// When each file holding items last changed, for Today.
     public var changed: [RootPath: Date] = [:]
+    /// Every Hugo site, with its posts, whether or not the user has turned
+    /// its posts on.
+    public var sites: [HugoSite] = []
 
     /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
     public var tagChoices: [String] {

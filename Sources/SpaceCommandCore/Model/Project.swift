@@ -7,7 +7,7 @@ public struct Project: Hashable, Sendable, Codable {
     public enum Signal: String, Hashable, Sendable, Codable {
         /// A `.git` directory.
         case git
-        /// A Hugo config (`hugo.*` or `config.*`).
+        /// A Hugo config (`hugo.*` or `config.*`, at the top or in `config/_default/`).
         case hugo
         /// Marked by the user, in the UI or the root's `.spacecommand.toml`.
         case promoted

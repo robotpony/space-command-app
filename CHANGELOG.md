@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.31.0 — 2026-10-17
+
+### Added
+
+- The Posts tab. It offers each Hugo site it finds ("**not-a-chef** is a Hugo site"; click for Show Posts), and shows nothing for a site until you accept. All sites shows each site's drafts, then its 3 most recent posts, with More opening the site. A site (from the scope menu, its name, or More) shows its drafts, then every post by year, newest first. ⌘F searches titles, sections and notes, in the site or across all of them.
+- Each post is its title over its section and date (`technique-essays (3 days ago)`), with a Sage dot for a draft and Oak once published. A draft with a `working_on:` note shows the note instead. A click opens the post in its editor, by the usual order. The right-click menu has Publish or Unpublish (flipping `draft:` through the Writer, undone with ⌘Z), Open, Open With and Show in Finder. Right-click a site's name to open its folder or Hide Posts.
+- Posts come from the site's `contentDir` (`content` by default). `_index.md` section pages are left out, a leaf bundle's `index.md` counts, and files the site's `ignoreFiles` matches are skipped, as Hugo skips them.
+
+### Fixed
+
+- A Hugo site configured only by its config folder (`config/_default/hugo.toml`, or `config.*` there) is detected. Before, only a top-level `hugo.*` or `config.*` counted.
+
 ## 0.30.1 — 2026-10-17
 
 ### Fixed

@@ -20,6 +20,21 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(projects.map(\.signals) == [[.git], [.hugo], [.hugo]])
     }
 
+    @Test func aConfigFolderMakesASite() {
+        let detected = ProjectDetector.detect(folders: [
+            folder("cookbook", ["config", "content"]),
+            folder("cookbook/config", ["_default"]),
+            folder("cookbook/config/_default", ["hugo.toml"]),
+            folder("legacy", ["config"]),
+            folder("legacy/config/_default", ["config.yaml"]),
+            folder("app/config/_default", ["settings.toml"]),
+        ], promoted: [], rootName: "writing")
+        #expect(detected.projects.map(\.path) == ["cookbook", "legacy"])
+        #expect(detected.projects.map(\.signals) == [[.hugo], [.hugo]])
+        // The config folder isn't a site inside the site.
+        #expect(detected.nested.isEmpty)
+    }
+
     @Test func promotedFoldersAndTheRootItself() {
         let projects = ProjectDetector.detect(folders: [folder("", [".git"]), folder("books/novel", [])],
                                               promoted: ["books/novel"], rootName: "writing").projects

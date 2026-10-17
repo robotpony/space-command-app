@@ -351,11 +351,7 @@ final class TasksController {
     func undo(visible: [IndexedItem]) {
         refusal = nil
         Task {
-            guard let refused = await library.undoLast() else {
-                // A focus reopened takes its offer away with it.
-                let open = Set(library.snapshot?.items.filter { !$0.item.isDone }.map(TaskList.Key.init) ?? [])
-                return dropOffers { open.contains($0) }
-            }
+            guard let refused = await library.undoLast() else { return undid() }
             let file: RootPath? = switch refused {
             case .changedSince(let file), .missing(let file), .evicted(let file), .unreadable(let file),
                  .changedDuringWrite(let file): file
@@ -365,6 +361,12 @@ final class TasksController {
                   let row = visible.first(where: { $0.file == file }) else { return NSSound.beep() }
             refusal = (TaskList.Key(row), text)
         }
+    }
+
+    /// After any undo: a focus reopened takes its offer away with it.
+    func undid() {
+        let open = Set(library.snapshot?.items.filter { !$0.item.isDone }.map(TaskList.Key.init) ?? [])
+        dropOffers { open.contains($0) }
     }
 
     // MARK: Keys

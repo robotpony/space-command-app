@@ -522,6 +522,12 @@ public actor IndexService {
             snapshot.changed[file.rootPath] = Date(timeIntervalSince1970: file.mtime)
         }
         snapshot.dismissedTagChoices = Set(dismissed.filter { $0.kind == TagLink.dismissalKind }.map(\.path))
+        for project in projects where project.project.isHugoSite {
+            guard let context = live[project.ref.root]?.context else { continue }
+            let folder = context.url.appending(path: project.ref.path)
+            snapshot.sites.append(PostIndex.site(project, config: PostIndex.config(site: folder), files: files,
+                                                 absolute: context.absolute))
+        }
         return snapshot
     }
 }

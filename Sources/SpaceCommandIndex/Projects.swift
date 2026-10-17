@@ -9,17 +9,27 @@ enum ProjectDetector {
     static let legacyConfigs: Set<String> = ["config.toml", "config.yaml", "config.yml", "config.json"]
     static let hugoFolders: Set<String> = ["content", "archetypes", "themes"]
 
-    /// The signals a folder carries on its own. `config.*` is common outside
-    /// Hugo, so it counts only with a Hugo folder beside it.
-    static func signals(markers: [String]) -> Set<Project.Signal> {
+    /// Hugo's config folder, whose files configure the folder above `config/`.
+    static let configFolder = "config/_default"
+
+    /// The signals a folder carries. `config.*` is common outside Hugo, so
+    /// at the top it counts only with a Hugo folder beside it; in the config
+    /// folder (`configFolder`), either name counts.
+    static func signals(markers: [String], configFolder: [String] = []) -> Set<Project.Signal> {
         let markers = Set(markers)
         var signals: Set<Project.Signal> = []
         if markers.contains(".git") { signals.insert(.git) }
         if !markers.isDisjoint(with: hugoConfigs)
-            || (!markers.isDisjoint(with: legacyConfigs) && !markers.isDisjoint(with: hugoFolders)) {
+            || (!markers.isDisjoint(with: legacyConfigs) && !markers.isDisjoint(with: hugoFolders))
+            || !Set(configFolder).isDisjoint(with: hugoConfigs.union(legacyConfigs)) {
             signals.insert(.hugo)
         }
         return signals
+    }
+
+    /// True for a site's config folder, which isn't a site of its own.
+    static func isConfigFolder(_ path: String) -> Bool {
+        path == configFolder || path.hasSuffix("/" + configFolder)
     }
 
     /// - Parameters:
@@ -32,8 +42,11 @@ enum ProjectDetector {
                        rootName: String) -> (projects: [Project], nested: [String: String]) {
         var projects: [Project] = []
         var nested: [String: String] = [:]
+        let markers = Dictionary(folders.map { ($0.path, $0.markers) }, uniquingKeysWith: { first, _ in first })
         for folder in folders.sorted(by: { $0.path < $1.path }) {
-            var signals = signals(markers: folder.markers)
+            let config = markers[folder.path.isEmpty ? configFolder : folder.path + "/" + configFolder] ?? []
+            var signals = isConfigFolder(folder.path) ? signals(markers: folder.markers.filter { $0 == ".git" })
+                                                      : signals(markers: folder.markers, configFolder: config)
             if promoted.contains(folder.path) { signals.insert(.promoted) }
             guard !signals.isEmpty else { continue }
             if !signals.contains(.promoted), let outer = projects.last(where: { contains($0.path, folder.path) }) {

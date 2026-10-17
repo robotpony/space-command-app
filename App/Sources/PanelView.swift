@@ -32,7 +32,7 @@ final class PanelState {
         var scopes: [String] {
             switch self {
             case .tasks: [PanelState.today, PanelState.allTasks, PanelState.allProjects]
-            case .posts: ["All sites"]
+            case .posts: [PanelState.allSites]
             case .clipboard: []
             }
         }
@@ -51,6 +51,7 @@ final class PanelState {
     nonisolated static let allTasks = "All tasks"
     /// The momentum board.
     nonisolated static let allProjects = "All projects"
+    nonisolated static let allSites = "All sites"
 
     /// The Tasks scope menu's filters: what kinds of item the lists show.
     /// Both on by default, and never both off.
@@ -74,7 +75,8 @@ final class PanelState {
     @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
     /// A scope's image in the menu: a project's health dot.
     @ObservationIgnored var scopeImage: (String) -> NSImage? = { _ in nil }
-    /// The right-click menu on a scope's name: a project's Open and Project Info.
+    /// The right-click menu on a scope's name: a project's Open and Project
+    /// Info, or a site's Open and Hide Posts.
     @ObservationIgnored var scopeMenu: (String) -> NSMenu? = { _ in nil }
     /// The Tasks tab's filters, kept with its scope.
     private(set) var filters: Set<Filter> {
@@ -222,6 +224,7 @@ final class PanelState {
 struct PanelView: View {
     let state: PanelState
     let tasks: TasksController
+    let posts: PostsController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -235,6 +238,8 @@ struct PanelView: View {
             }
             if state.tab == .tasks {
                 TasksView(state: state, tasks: tasks)
+            } else if state.tab == .posts {
+                PostsView(state: state, posts: posts, tasks: tasks)
             } else {
                 // Every tab leads with the focus. Until a tab's scopes name
                 // projects, its card is Today's.
@@ -304,7 +309,7 @@ private struct ScopeTitle: View {
                 .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
                 .padding(.horizontal, -4)
                 .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 },
-                                     contextMenu: { [state] in state.tab == .tasks ? state.scopeMenu(state.scope) : nil }) {
+                                     contextMenu: { [state] in state.scopeMenu(state.scope) }) {
                     showMenu(options, from: $0)
                 })
                 .accessibilityElement(children: .combine)
@@ -349,6 +354,7 @@ private struct ScopeTitle: View {
         case PanelState.today: "sun.max"
         case PanelState.allTasks: "list.bullet"
         case PanelState.allProjects: "folder"
+        case PanelState.allSites: "doc.on.doc"
         default: nil
         }
         return name.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }

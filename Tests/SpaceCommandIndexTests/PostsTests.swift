@@ -1,0 +1,49 @@
+import Foundation
+import Testing
+@testable import SpaceCommandIndex
+import SpaceCommandCore
+
+@Suite(.serialized) struct PostsTests {
+    func makeSite() throws -> TempTree {
+        let tree = try TempTree()
+        try tree.write("cookbook/config/_default/hugo.toml",
+                       "contentDir = \"writing\"\nignoreFiles = ['/[A-Z][A-Z0-9_-]*\\.md$']\n[params]\n")
+        try tree.write("cookbook/writing/_index.md", "---\ntitle: Home\n---\n")
+        try tree.write("cookbook/writing/essays/technique-essays/stew.md",
+                       "---\ntitle: \"Condensed stew\"\ndate: 2026-10-17\ndraft: true\nworking_on: \"Needs a pass\"\n---\nBody\n")
+        try tree.write("cookbook/writing/essays/IDEAS.md", "- More stews #idea\n")
+        try tree.write("cookbook/writing/recipes/relish.md", "---\ntitle: Relish\ndate: 2025-03-18\n---\n")
+        try tree.write("cookbook/writing/recipes/patty/index.md", "---\ntitle: Patty\ndate: 2026-01-02\nworking_on: done\n---\n")
+        try tree.write("cookbook/writing/recipes/undated.md", "---\ndraft: false\n---\n")
+        try tree.write("cookbook/content/stray.md", "---\ntitle: Not in contentDir\n---\n")
+        return tree
+    }
+
+    @Test func aSiteListsItsPostsNewestFirst() async throws {
+        let tree = try makeSite()
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let site = try #require(try await index.snapshot().sites.first)
+        #expect(site.ref == RootPath(root: root, path: "cookbook"))
+        #expect(site.contentDir == "writing")
+        #expect(site.posts.map(\.title) == ["Condensed stew", "Patty", "Relish", "Undated"])
+        #expect(site.posts.map(\.section) == ["technique-essays", "recipes", "recipes", "recipes"])
+        #expect(site.drafts.map(\.title) == ["Condensed stew"])
+        #expect(site.posts.map(\.note) == ["Needs a pass", nil, nil, nil])
+        #expect(site.posts.last?.date == nil)
+        await index.stop()
+    }
+
+    @Test func publishFlipsDraftAndTheListFollows() async throws {
+        let tree = try makeSite()
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let stew = RootPath(root: root, path: "cookbook/writing/essays/technique-essays/stew.md")
+        try await index.perform("Publish", FileChange(stew, .publish))
+        #expect(try await index.snapshot().sites.first?.drafts.isEmpty == true)
+        #expect(try String(contentsOfFile: tree.absolute(stew.path), encoding: .utf8).contains("draft: false"))
+        try await index.undoLast()
+        #expect(try await index.snapshot().sites.first?.drafts.map(\.file) == [stew])
+        await index.stop()
+    }
+}

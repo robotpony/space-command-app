@@ -49,6 +49,8 @@ struct FileRecord: Codable, FetchableRecord, PersistableRecord {
     /// Front-matter with a `project:` key, a "Treat as project?" signal.
     var declaresProject: Bool
     var plan: [PlanPhaseRecord]?
+    /// What front-matter says about a post, for files that could be one.
+    var post: PostFacts? = nil
 
     var rootPath: RootPath { RootPath(root: rootID, path: path) }
 }

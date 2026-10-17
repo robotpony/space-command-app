@@ -206,6 +206,13 @@ public final class Store: Sendable {
                                    firstSeen: now, onFirstRead: true).insert(db, onConflict: .ignore)
             }
         }
+        migrator.registerMigration("v8: posts") { db in
+            try db.alter(table: "file") { t in
+                t.add(column: "post", .text)
+            }
+            // Every root walks and reads its files again at launch, to fill it in.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

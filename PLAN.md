@@ -90,12 +90,12 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 First slice (decided 2026-10-17): see your drafts and posts, and click one to edit it in your editor. That's enough to review the cookbook's drafts (`~/writing/not-a-chef`) and get basic productivity going; Preview comes next, and until then you run `hugo server` yourself.
 
-- [ ] Detection also finds a config folder: `config/_default/hugo.*` (or `config.*` there), as the cookbook uses. Today it's missed.
-- [ ] Turned on per site: the Posts tab offers each detected site ("Show posts") and shows nothing for a site until you accept
-- [ ] All sites: drafts, then the most recent posts (Recent count, 3), with More
-- [ ] One site: drafts, then by year, newest first, ⌘F within the site
-- [ ] Rows: title over the section and date. The section is the post's last folder (`technique-essays`, not `essays/technique-essays`). A draft with a `working_on:` note shows the note instead.
-- [ ] A click opens the post in your editor (the usual resolution order). Publish and Unpublish sit in the right-click menu, through the Writer.
+- [x] Detection also finds a config folder: `config/_default/hugo.*` (or `config.*` there), as the cookbook uses. Today it's missed.
+- [x] Turned on per site: the Posts tab offers each detected site ("Show posts") and shows nothing for a site until you accept
+- [x] All sites: drafts, then the most recent posts (Recent count, 3), with More
+- [x] One site: drafts, then by year, newest first, ⌘F within the site
+- [x] Rows: title over the section and date. The section is the post's last folder (`technique-essays`, not `essays/technique-essays`). A draft with a `working_on:` note shows the note instead.
+- [x] A click opens the post in your editor (the usual resolution order). Publish and Unpublish sit in the right-click menu, through the Writer. (0.31.0)
 
 Then:
 

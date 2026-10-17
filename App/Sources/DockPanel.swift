@@ -26,6 +26,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private let panel: Panel
     private let state = PanelState()
     private let tasks: TasksController
+    private let posts: PostsController
     private var edge: Edge {
         get { Edge(rawValue: UserDefaults.app.string(forKey: Self.edgeKey) ?? "") ?? .right }
         set {
@@ -37,6 +38,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     init(library: Library, opener: Opener) {
         tasks = TasksController(library: library, opener: opener)
+        posts = PostsController(library: library, opener: opener)
         // The width you last dragged it to, never narrower than the default.
         let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
@@ -67,20 +69,39 @@ final class DockPanel: NSObject, NSWindowDelegate {
                                         tasks: state.showsTasks, ideas: state.showsIdeas) else { return false }
             return tasks.press(key, in: list)
         }
-        state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.scopeNames : [] }
+        state.moreScopes = { [tasks, posts] tab in
+            switch tab {
+            case .tasks: tasks.scopeNames
+            case .posts: posts.scopeNames
+            case .clipboard: []
+            }
+        }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
-        state.scopeMenu = { [tasks] in tasks.projectMenu(scope: $0) }
-        state.leaveView = { [tasks] in tasks.leave() }
+        state.scopeMenu = { [state, tasks, posts] name in
+            switch state.tab {
+            case .tasks: tasks.projectMenu(scope: name)
+            case .posts: posts.siteMenu(scope: name, state: state)
+            case .clipboard: nil
+            }
+        }
+        state.leaveView = { [tasks, posts] in
+            tasks.leave()
+            posts.leave()
+        }
         state.hide = { [weak self] in self?.hide() }
         state.dockedLeft = edge == .left
-        state.undo = { [state, tasks] in
+        state.undo = { [state, tasks, posts] in
+            if state.tab == .posts {
+                return posts.undo(visible: posts.visiblePosts(scope: state.scope(of: .posts), query: state.query),
+                                  undid: tasks.undid)
+            }
             // Other tabs show only Today's card.
             let onList = state.tab == .tasks && state.scope(of: .tasks) != PanelState.allProjects
             let scope = onList ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
             tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks,
                                                   ideas: state.showsIdeas))
         }
-        let host = NSHostingView(rootView: WithPreferences { [state, tasks] in PanelView(state: state, tasks: tasks) })
+        let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts] in PanelView(state: state, tasks: tasks, posts: posts) })
         // The panel's frame is the dock's to set. Left to itself, the hosting
         // view sizes the window to its content, which floats it mid-screen.
         host.sizingOptions = []

@@ -253,7 +253,8 @@ struct RootScanner {
             hash: hash, evicted: false, shape: parsed.shape.rawValue,
             reviewedKey: reviewedKey, reviewedDay: reviewedDay,
             declaresProject: parsed.frontMatter?["project"] != nil,
-            plan: parsed.plan.map { $0.phases.map { PlanPhaseRecord(name: $0.name, line: $0.line, done: $0.done, total: $0.total) } })
+            plan: parsed.plan.map { $0.phases.map { PlanPhaseRecord(name: $0.name, line: $0.line, done: $0.done, total: $0.total) } },
+            post: parsed.frontMatter.flatMap(PostFacts.init))
         try store.save(record, items: parsed.items)
         return true
     }
