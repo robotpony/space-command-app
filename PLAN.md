@@ -33,27 +33,18 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 `SpaceCommandApp`: the frame every tab plugs into.
 
-- [x] App shell done (squashed; 0.6.0–0.9.1 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About.
+- [x] App shell done (squashed; 0.6.0–0.9.1 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About, with a blurb that follows the site's hero (0.11.2).
 - [ ] Per-project editor overrides, with Project ⓘ (Phase 12)
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
-- [x] About's blurb follows the site's final hero copy (0.11.2)
 
 ## Phase 7 · First light
 
 Something usable on real folders as early as possible, to test assumptions end to end: scanning, the read path, writes, undo and refusals. Wide and deliberately rough; the tab phases fill in around it. It writes to real files, so start with folders in git. Two steps, with a `/clear` between them (decided 2026-10-16).
 
-**Step 1: by project.** The Tasks tab shows real items, with All and one-project scopes only. Today stays blank or shows sample data until step 2.
-
-- [x] Built (0.9.0, squashed): the read path, real items grouped by project, complete with ⌘Z, priority and snooze from the right-click menu, the focus card and moving focus, refusals on the row, the interrupted-write card, and opening an item at its line.
+- [x] Built (squashed; 0.9.0–0.11.4): step 1, by project: the read path, real items grouped by project, complete with ⌘Z, priority and snooze from the right-click menu, the focus card and moving focus, refusals on the row, the interrupted-write card, and opening an item at its line. Step 2, Today: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out. Since then, from use: vaults get their own group (0.11.3), and a section's file is a → that opens it (0.11.4). The docs follow the phase renumbering.
 - [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `design/playtest.md`
-
-**Step 2: Today.**
-
-- [x] Today scope, first cut (0.10.0): `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out
-- [ ] Use it for a few days; check the definition of Today against real use
-
-- [x] Docs: update phase numbers in `ARCHITECTURE.md`, `design/README.md` and `design/playtest.md` for the renumbering (2026-10-16); leave `CHANGELOG.md` as history
+- [ ] Check the definition of Today against real use
 
 Not in this phase: Ideas (their own tab, Phase 9), the Projects tab (built mostly in one pass in Phase 12; here projects show only as groups in Tasks, decided 2026-10-16), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
 
@@ -121,10 +112,8 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 ## Phase 14 · Teaser site
 
-- [x] Teaser designed, deployed to space-command.ca with `/preview` and `/deploy`, and a Space Command series set up on warpedvisions.org (`/blog/space-command/`, not live yet) (squashed)
-- [x] Follow along points at https://warpedvisions.org/blog/space-command/, with its feed beside it
+- [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, `favicon.ico` shipped with the host's `.dh-diag` and `favicon.gif` left alone, and Follow along pointing at the Space Command series on warpedvisions.org (`/blog/space-command/`, not live yet) with its feed beside it
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
-- [x] `favicon.ico` shipped; the host's `.dh-diag` and `favicon.gif` are left alone by `rsync --delete`
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
 - [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned
 
@@ -157,8 +146,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
 - [ ] Research: the key and how it's checked. Hybrid, with offline as the base: a key signed with Ed25519 (name, email, edition, date) that the app checks with the public key it ships with, and needs no network. On top of that, an optional online check, and what it would add (refunded or shared keys, a device count) against the cost to "Nothing leaves this Mac". Any failure or no network falls back to the offline check, never to demo.
 - [ ] Research: the demo's limit. Candidates: one folder, a few projects, or one tab's worth of features. It must leave the app useful, and reaching it must never hide or lock anything already shown.
-- [x] Pricing direction: one-time, $10 for one person and $50 for a team (decided 2026-10-16). Maybe education or kid pricing.
-- [ ] Pricing details: the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
+- [ ] Pricing details, within the direction (one-time, $10 for one person and $50 for a team, decided 2026-10-16): the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
 - [ ] Design: mock Settings › Licence (paste a key, who it's licensed to, Buy…, Find My Key), and how the demo's limit shows where you reach it, in the app's voice
 - [ ] Licence mechanism: verify the key, store it, unlock at once with no relaunch. Sandbox-compatible, and kept apart from a future App Store build, which wouldn't use keys.
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today.
@@ -181,6 +169,5 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 Ideas past launch, not yet scheduled.
 
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `design/README.md`.
-
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `design/playtest.md`)
