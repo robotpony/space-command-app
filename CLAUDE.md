@@ -12,7 +12,7 @@ The Swift package (`Package.swift`, macOS 26, Swift 6) holds `SpaceCommandCore` 
 - Test: `swift test`
 - One suite or test: `swift test --filter TaskFileTests` or `swift test --filter "TaskFileTests/plan()"`
 - App: `xcodegen generate` (the `.xcodeproj` is generated and ignored), then `xcodebuild -project SpaceCommand.xcodeproj -scheme SpaceCommand -derivedDataPath .build/xcode build`. The `SpaceCommandStore` scheme is the sandboxed build; build both after changing the app. Release signs the direct build with Developer ID. `tools/debug.sh [store]` (or `/debug`) does all of that and runs the result, replacing a running copy.
-- Checking the app without screen capture: Debug builds take `--snapshot <png> [--search]`, which draws the panel to a PNG (`--search` opens search first), and `--show-tray`, which opens the tray popover. Run the binary inside the built `.app` with those arguments.
+- Checking the app without screen capture: Debug builds take `--snapshot <png> [--search]`, which draws the panel to a PNG (`--search` opens search first), and `--show-tray`, which opens the tray popover. Temporary, for testing until real folders are wired up: `--sample` fills the Tasks tab with sample items and `--dark` forces dark mode; both work with `--snapshot`. Run the binary inside the built `.app` with those arguments.
 - Compare with warped-command: `swift run sc-snapshot <folder> [--projects ~/projects] > /tmp/sc.json`, then `tools/snapshot-diff.py <folder>/warped-command-snapshot.json /tmp/sc.json` (see `design/warped-command-snapshot.md`)
 
 The version lives in `MARKETING_VERSION` in `project.yml` and in `SpaceCommandCore.version` (`Sources/SpaceCommandCore/SpaceCommandCore.swift`); keep both in step with the top `CHANGELOG.md` entry.
