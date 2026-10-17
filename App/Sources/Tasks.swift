@@ -412,6 +412,7 @@ struct TasksView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     FocusLead(list: list, tasks: tasks)
                     if case .project(let ref) = scope {
+                        SinceCard(project: ref, tasks: tasks)
                         ProjectSummary(project: ref, tasks: tasks)
                     }
                     ForEach(tasks.library.interrupted, id: \.id) { write in

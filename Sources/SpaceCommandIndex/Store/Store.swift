@@ -197,6 +197,15 @@ public final class Store: Sendable {
                 t.add(column: "commits", .text).notNull().defaults(to: "[]")
             }
         }
+        migrator.registerMigration("v7: open items seen") { db in
+            // Open tasks join ideas in the table; those already indexed count as older.
+            let now = Date()
+            for record in try ItemRecord.filter(Column("kind") != ItemKind.idea.rawValue).fetchAll(db) {
+                guard let item = record.payload.item(path: record.path), !item.isDone else { continue }
+                try IdeaSeenRecord(rootID: record.rootID, path: record.path, key: Self.ideaKey(item.anchor),
+                                   firstSeen: now, onFirstRead: true).insert(db, onConflict: .ignore)
+            }
+        }
         return migrator
     }
 
@@ -281,28 +290,37 @@ extension Store {
     }
 
     /// Stores a file read from disk, with the items parsed from it, and
-    /// notes when each done item was first seen done, and each open idea
+    /// notes when each done item was first seen done, and each open item
     /// first seen. A reopened or vanished item loses its note, so finishing
-    /// it again restarts the clock; an idea that goes and comes back is new.
+    /// it again restarts the clock; an item that goes and comes back is new.
     func save(_ file: FileRecord, items: [Item]?, now: Date = Date()) throws {
         let doneKeys = try items.map { items in
             try Set(items.filter(\.isDone).map { try Self.anchorKey($0.anchor) })
         }
         let ideaKeys = items.map { items in
-            Set(items.filter { $0.kind == .idea && !$0.isDone }.map { Self.ideaKey($0.anchor) })
+            Set(items.filter { !$0.isDone }.map { Self.ideaKey($0.anchor) })
         }
         try db.write { db in
             let firstRead = try FileRecord.fetchOne(db, key: ["rootID": file.rootID, "path": file.path]) == nil
             try file.save(db)
             guard let items, let doneKeys else { return }
             let known = try DoneSeenRecord.filter(Column("rootID") == file.rootID && Column("path") == file.path).fetchAll(db)
+            // An edit nearby changes a done item's anchor but not the item:
+            // one with the same text and heading keeps when it was first seen done.
+            var moved: [String: DoneSeenRecord] = [:]
             for record in known where !doneKeys.contains(record.anchor) {
+                if let anchor = try? JSONDecoder().decode(Anchor.self, from: Data(record.anchor.utf8)) {
+                    moved[Self.ideaKey(anchor)] = record
+                }
                 try record.delete(db)
             }
             let knownKeys = Set(known.map(\.anchor))
+            let doneItems = items.filter(\.isDone)
             for key in doneKeys.subtracting(knownKeys) {
-                try DoneSeenRecord(anchor: key, rootID: file.rootID, path: file.path, firstSeen: now,
-                                   onFirstRead: firstRead).insert(db, onConflict: .ignore)
+                let item = doneItems.first { (try? Self.anchorKey($0.anchor)) == key }
+                let earlier = item.flatMap { moved[Self.ideaKey($0.anchor)] }
+                try DoneSeenRecord(anchor: key, rootID: file.rootID, path: file.path, firstSeen: earlier?.firstSeen ?? now,
+                                   onFirstRead: earlier?.onFirstRead ?? firstRead).insert(db, onConflict: .ignore)
             }
             if let ideaKeys {
                 let ideas = try IdeaSeenRecord.filter(Column("rootID") == file.rootID && Column("path") == file.path).fetchAll(db)
@@ -462,15 +480,15 @@ extension Store {
         return Dictionary(uniqueKeysWithValues: rows.map { ($0.anchor, $0) })
     }
 
-    /// When each open idea was first seen, by file, then by `ideaKey`.
+    /// When each open item was first seen, by file, then by `ideaKey`.
     func ideasSeen() throws -> [RootPath: [String: IdeaSeenRecord]] {
         let rows = try db.read { try IdeaSeenRecord.fetchAll($0) }
         return Dictionary(grouping: rows) { RootPath(root: $0.rootID, path: $0.path) }
             .mapValues { Dictionary($0.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a }) }
     }
 
-    /// An idea by its text and heading, without its neighbours: a line
-    /// added beside an old idea doesn't make it new.
+    /// An open item by its text and heading, without its neighbours: a line
+    /// added beside an old one doesn't make it new.
     static func ideaKey(_ anchor: Anchor) -> String {
         "\(anchor.heading ?? "")\u{1F}\(anchor.text)"
     }

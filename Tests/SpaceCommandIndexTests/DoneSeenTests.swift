@@ -33,6 +33,19 @@ import SpaceCommandCore
         #expect(record.firstSeen >= before.addingTimeInterval(-1))
     }
 
+    @Test func anEditNearbyKeepsWhenItWasSeenDone() throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [x] Old #todone\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        let first = try #require(try seen(harness.store, "Old"))
+        try tree.write("a.md", "- [ ] New neighbour #todo\n- [x] Old #todone\n- [ ] Another #todo\n")
+        try harness.apply("a.md")
+        let after = try #require(try seen(harness.store, "Old"))
+        #expect(after.firstSeen == first.firstSeen)
+        #expect(after.onFirstRead)
+    }
+
     @Test func reopeningRestartsTheClock() throws {
         let tree = try TempTree()
         try tree.write("a.md", "- [x] Ship #todone\n")

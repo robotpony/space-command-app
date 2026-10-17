@@ -438,11 +438,12 @@ public actor IndexService {
             guard !covered.contains(record.rootID), let item = record.payload.item(path: record.path) else { return nil }
             let seen = item.isDone ? try doneSeen[Store.anchorKey(item.anchor)] : nil
             let file = RootPath(root: record.rootID, path: record.path)
-            let idea = item.kind == .idea && !item.isDone ? ideasSeen[file]?[Store.ideaKey(item.anchor)] : nil
+            let open = item.isDone ? nil : ideasSeen[file]?[Store.ideaKey(item.anchor)]
+            let openSince = open.flatMap { $0.onFirstRead ? nil : $0.firstSeen }
             return IndexedItem(root: record.rootID, item: item,
                                project: IndexSnapshot.deepest(refs, containing: file),
                                doneSince: seen?.firstSeen, doneBeforeFirstRead: seen?.onFirstRead ?? false,
-                               ideaSince: idea.flatMap { $0.onFirstRead ? nil : $0.firstSeen })
+                               ideaSince: item.kind == .idea ? openSince : nil, openSince: openSince)
         }
 
         var plans: [RootPath: Plan] = [:]

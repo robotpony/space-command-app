@@ -26,6 +26,9 @@ public struct IndexedItem: Equatable, Sendable {
     /// When an open idea was first seen, if that was after the app first
     /// read its file; nil for ideas that were already there.
     public var ideaSince: Date?
+    /// When any open item was first seen, if after the app first read its
+    /// file: what's new since a project was last reviewed.
+    public var openSince: Date?
 
     public var file: RootPath { RootPath(root: root, path: item.path) }
 }

@@ -94,10 +94,11 @@ enum HealthPhrase {
     }
 }
 
-/// When you last looked at each project, by its folder: when you last
-/// opened or left its scope. A project with activity since shows its name
-/// in full on the board. Until a project has been looked at, the first
-/// launch with this stands in, so nothing is news on day one.
+/// When you last reviewed each project, by its folder: Review Complete on
+/// its "Since" card. A project with activity since shows its name in full
+/// on the board, and its scope leads with the card. Opening a project
+/// doesn't count. Until one is reviewed, the first launch with this
+/// stands in, so nothing is news on day one.
 enum ProjectLooks {
     private static let lookedKey = "projects.looked"
     private static let sinceKey = "projects.lookedSince"
@@ -121,6 +122,82 @@ enum ProjectLooks {
     static func hasNews(_ folder: String, health: ProjectHealth?) -> Bool {
         guard let last = health?.lastActivity else { return false }
         return last > lastLooked(folder)
+    }
+}
+
+/// "Since Oct 8th": what got done and what's new in a project since you last
+/// reviewed it, up to three each, and any health flag, with Review Complete.
+/// It leads the project's scope while there's news.
+struct SinceCard: View {
+    let project: RootPath
+    let tasks: TasksController
+    @Environment(\.friendlyDate) private var dates
+    /// Bumped by Review Complete, since the review date isn't observed.
+    @State private var reviews = 0
+    @State private var showsAll = false
+
+    var body: some View {
+        let _ = reviews
+        let folder = tasks.library.folder(of: project)
+        let health = tasks.library.snapshot?.health[project]
+        if let snapshot = tasks.library.snapshot, ProjectLooks.hasNews(folder, health: health) {
+            let since = ProjectLooks.lastLooked(folder)
+            let (located, tagged) = snapshot.items(in: project)
+            let items = located + tagged
+            let done = items.filter { !$0.doneBeforeFirstRead && ($0.doneSince.map { $0 > since } ?? false) }
+            let fresh = items.filter { $0.openSince.map { $0 > since } ?? false }
+            let flags = (health?.signals ?? []).filter { $0.tone != .healthy }
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Since \(dates.absolute(since, withYear: !Calendar.current.isDate(since, equalTo: .now, toGranularity: .year)))")
+                    .font(Typeface.ui(13, weight: .semibold))
+                    .foregroundStyle(Palette.text)
+                if done.isEmpty, fresh.isEmpty, flags.isEmpty {
+                    Text("Its files changed, with nothing new or finished.")
+                        .font(Typeface.ui(12))
+                        .foregroundStyle(Palette.dim)
+                }
+                list("Done", done)
+                list("New", fresh)
+                ForEach(flags, id: \.self) { signal in
+                    HStack(spacing: 7) {
+                        Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
+                        Text(HealthPhrase.text(signal, dates: dates))
+                            .font(Typeface.ui(12))
+                            .foregroundStyle(Palette.text)
+                    }
+                }
+                ChoiceRow(choices: [Choice(title: "Review Complete") {
+                    ProjectLooks.look(folder)
+                    reviews += 1
+                }])
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.raised, in: .rect(cornerRadius: 12))
+        }
+    }
+
+    /// Up to three, then "N more", which shows the rest.
+    @ViewBuilder private func list(_ label: String, _ items: [IndexedItem]) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(label)
+                    .font(Typeface.ui(11, weight: .semibold))
+                    .foregroundStyle(Palette.dim)
+                ForEach(Array((showsAll ? items : Array(items.prefix(3))).enumerated()), id: \.offset) { _, indexed in
+                    TaggedText(text: indexed.item.displayText, done: indexed.item.isDone, size: 12)
+                        .lineLimit(2)
+                        .contentShape(.rect)
+                        .onTapGesture { tasks.opener.open(indexed.file, line: indexed.item.line) }
+                }
+                if items.count > 3, !showsAll {
+                    Button("\(items.count - 3) more") { showsAll = true }
+                        .buttonStyle(.plain)
+                        .font(Typeface.ui(11, weight: .semibold))
+                        .foregroundStyle(Palette.dim)
+                }
+            }
+        }
     }
 }
 

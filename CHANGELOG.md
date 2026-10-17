@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.23.0 — 2026-10-17
+
+### Added
+
+- A project with news leads its scope with "Since Oct 14th": what got done and what's new since you last reviewed it, up to three of each with "N more", and any health flag. Review Complete puts it away until there's news again. Opening the project doesn't count as reviewing it.
+- New tasks are now tracked from when they're first seen, as ideas already were, so a review can list them. Tasks already in your files count as older.
+
+### Changed
+
+- A project's name on All projects stays in full until you review it, rather than until you open it.
+
+### Fixed
+
+- Editing a line near a finished item no longer makes it look newly finished.
+
 ## 0.22.0 — 2026-10-17
 
 ### Added

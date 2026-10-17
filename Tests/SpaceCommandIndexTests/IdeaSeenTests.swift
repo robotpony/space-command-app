@@ -29,6 +29,8 @@ import SpaceCommandCore
         #expect(try await since(index, "Old")?.ideaSince == nil)
         #expect(try await since(index, "Fresh")?.ideaSince != nil)
         #expect(try await since(index, "A task")?.ideaSince == nil)
+        #expect(try await since(index, "A task")?.openSince != nil)
+        #expect(try await since(index, "Old")?.openSince == nil)
         await index.stop()
     }
 
@@ -37,7 +39,7 @@ import SpaceCommandCore
         try tree.write("a.md", "- Old #idea\n")
         let harness = try Harness(tree)
         try harness.walk()
-        try tree.write("a.md", "- Old #todo\n")
+        try tree.write("a.md", "- Something else #todone\n")
         try harness.apply("a.md")
         #expect(try harness.store.ideasSeen().isEmpty)
         try tree.write("a.md", "- Old #idea\n")
