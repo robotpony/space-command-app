@@ -35,6 +35,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
         }
         if CommandLine.arguments.contains("--show-panel") { panel.show() }
+        if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
+            panel.show()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [panel] in
+                panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search"))
+            }
+        }
         #endif
     }
 }

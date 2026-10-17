@@ -14,6 +14,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private static let edgeKey = "panel.edge"
 
     private let panel: Panel
+    private let state = PanelState()
     private var edge: Edge {
         get { Edge(rawValue: UserDefaults.standard.string(forKey: Self.edgeKey) ?? "") ?? .right }
         set { UserDefaults.standard.set(newValue.rawValue, forKey: Self.edgeKey) }
@@ -34,7 +35,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.hasShadow = true
         panel.isReleasedWhenClosed = false
         panel.delegate = self
-        let host = NSHostingView(rootView: PanelView())
+        panel.keyHandler = { [state] in state.handleKey($0) }
+        panel.cancelHandler = { [state] in state.endSearch() }
+        let host = NSHostingView(rootView: PanelView(state: state))
         // The panel's frame is the dock's to set. Left to itself, the hosting
         // view sizes the window to its content, which floats it mid-screen.
         host.sizingOptions = []
@@ -60,6 +63,20 @@ final class DockPanel: NSObject, NSWindowDelegate {
         guard panel.isVisible, let screen = panel.screen else { return panel.orderOut(nil) }
         animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false)
     }
+
+    #if DEBUG
+    /// Draws the panel's views to a PNG, for checking layout where screen
+    /// capture isn't allowed. `--search` opens search first.
+    func snapshot(to path: String, searching: Bool) {
+        if searching { _ = state.startSearch() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel] in
+            guard let view = panel.contentView,
+                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+        }
+    }
+    #endif
 
     // MARK: Docking
 
@@ -125,34 +142,19 @@ final class DockPanel: NSObject, NSWindowDelegate {
 /// A borderless panel that can still be key, for ⌘F search and the
 /// keyboard, without activating the app.
 private final class Panel: NSPanel {
+    var keyHandler: (NSEvent) -> Bool = { _ in false }
+    var cancelHandler: () -> Bool = { false }
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    override func cancelOperation(_ sender: Any?) {
-        // Esc puts search away first, once there's search; until then it
-        // leaves the panel open, since it's meant to stay while you work.
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        keyHandler(event) || super.performKeyEquivalent(with: event)
     }
-}
 
-struct PanelView: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(nsImage: AppMark.image)
-                    .resizable()
-                    .frame(width: 24, height: 24)
-                Text("Today")
-                    .font(Typeface.ui(16, weight: .semibold))
-                    .foregroundStyle(Palette.text)
-                Spacer()
-            }
-            .padding(.horizontal, 4)
-            Spacer()
-        }
-        .padding(EdgeInsets(top: 14, leading: 12, bottom: 12, trailing: 12))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // Solid charcoal, not Liquid Glass: an anchor, not a toy.
-        .background(Palette.base, in: .rect(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.edge))
+    override func cancelOperation(_ sender: Any?) {
+        // Esc puts search away. Otherwise it leaves the panel open, since
+        // it's meant to stay while you work.
+        _ = cancelHandler()
     }
 }

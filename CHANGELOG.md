@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.0 — 2026-10-16
+
+### Added
+
+- The panel's header: the mark, the title as the scope menu, and the tabs (Tasks, Ideas, Posts, Projects, a divider, then Clipboard). Each tab remembers its scope. For now the scope menu holds only each tab's fixed options (Today and All tasks, All ideas, All sites, All projects); projects, groups, sites and folders join it as each tab gets its content. ⌘1 and ⌘2 pick the first two options. Clipboard has no scope menu.
+- Search, hidden until ⌘F: it slides in under the header (Reduce Motion: fades), scoped to the tab, and Esc puts it away. Clipboard has none. It doesn't filter anything yet.
+
 ## 0.5.1 — 2026-10-16
 
 ### Changed

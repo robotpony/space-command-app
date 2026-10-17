@@ -81,7 +81,7 @@ Every write goes through one place, so it's built and attacked once.
 - [x] Dockable panel: floating, non-activating, attaches to a screen edge, opaque charcoal
 - [x] Tray popover shell (content arrives with Focus, phase 9)
 - [x] Palette as colour tokens, dark and light
-- [ ] Tab bar (four file views, a divider, Clipboard), the title as the scope menu (⌘1, ⌘2), ⌘F search that slides in and Esc puts away
+- [x] Tab bar (four file views, a divider, Clipboard), the title as the scope menu (⌘1, ⌘2), ⌘F search that slides in and Esc puts away
 - [ ] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
 - [ ] Opening files: editor resolution order, editor profiles, Open with…
 - [ ] Panel hotkey, unbound, with the recorder
