@@ -6,7 +6,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **A second click on the icon re-shows About instead of hiding it** (2026-10-17). With About open, clicking the icon again should close it, as a popover does: the click that dismisses About currently reaches the icon too and opens it again. Fix idea: treat a click on the icon while About is up as a toggle, so it closes and stays closed. Files: `App/Sources/About.swift`, `App/Sources/SpaceCommandApp.swift`.
+- **A second click on the panel's ␣⌘ mark re-shows About instead of hiding it** (2026-10-17). With About open, clicking the header's mark again should close it, as a popover does: the click that dismisses About (a click outside it) also reaches the mark and opens it again. Fix idea: make the mark a toggle, so a click while About is up closes it and it stays closed. Files: `App/Sources/PanelView.swift` (`MarkButton`), `App/Sources/About.swift`, `App/Sources/DockPanel.swift`.
 
 ## Fixed
 
