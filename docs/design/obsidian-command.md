@@ -33,6 +33,8 @@ Drop (Space Command does these, or they only served the sidebar):
 - Tab lock and clickable links in lists
 - The Slack and Notion converters
 
+Changed:
+
 - `@me` / `@handle` mentions and the team file: the team file goes. Space Command gathers handles from the tasks it collects (`tasks.md` › Mentions). The helper's `@` suggestions offer handles already used in the vault's tasks, found when suggesting, with no team file and no sidebar.
 
 ## Name (decided 2026-10-17)
