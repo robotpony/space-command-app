@@ -85,6 +85,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .pop .focus .t { font-size:13px; }
 .sc .cog { width:24px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); flex:none; }
 .sc .cog.end { margin-left:auto; }
+/* The kebab is narrower and its dots are thin, so it sits closer than a tab would to look evenly spaced. */
+.sc .tabs + .cog { margin-left:-4px; }
 .sc .cog:hover { background:var(--overlay); color:var(--text); }
 .cog svg { width:16px; height:16px; fill:currentColor; }
 .lbl { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; padding:0 4px; }
@@ -408,7 +410,17 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 @media (prefers-reduced-motion: reduce) { .tg, .tg::after { transition:none; } }
 
 /* ===== About: the app's own palette ===== */
-.about { width:320px; max-width:100%; padding:22px 20px 16px; gap:14px; text-align:center; align-items:center; }
+.about { width:320px; max-width:100%; padding:38px 20px 16px; gap:14px; text-align:center; align-items:center; overflow:hidden; }
+/* The teaser site's stripe across the top, 16px thick: always the bright tones, lifted toward the window in light mode. */
+.about::before { content:""; position:absolute; top:0; left:0; right:0; height:16px; --b:24px; --soft:100%;
+  --s-moss:color-mix(in srgb, #85c54c var(--soft), var(--base)); --s-amber:color-mix(in srgb, #f5ae2e var(--soft), var(--base));
+  --s-clay:color-mix(in srgb, #d0633d var(--soft), var(--base)); --s-terracotta:color-mix(in srgb, #ff645a var(--soft), var(--base));
+  --s-sage:color-mix(in srgb, #1398b9 var(--soft), var(--base));
+  background:linear-gradient(to right,
+  var(--s-moss) 0 var(--b), var(--s-amber) 0 calc(var(--b) * 2), var(--s-clay) 0 calc(var(--b) * 3), var(--s-terracotta) 0 calc(var(--b) * 4),
+  var(--s-sage) 0 calc(100% - var(--b) * 4),
+  var(--s-terracotta) 0 calc(100% - var(--b) * 3), var(--s-clay) 0 calc(100% - var(--b) * 2), var(--s-amber) 0 calc(100% - var(--b)), var(--s-moss) 0); }
+.about[data-look="light"]::before { --soft:85%; }
 .about .badge.big { width:56px; height:56px; justify-self:center; }
 .about .name { font-size:17px; font-weight:650; margin-top:-2px; }
 .ver { font-size:11.5px !important; color:var(--dim) !important; font-variant-numeric:tabular-nums; margin-top:-10px; }
@@ -422,6 +434,7 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .ack .more { text-align:left; font-size:11px; }
 .ack .more span { display:flex; justify-content:space-between; gap:16px; }
 .copy { font-size:10.5px; color:var(--faint); }
+.copy .flag { font-size:16px; line-height:0; vertical-align:-2px; margin-left:2px; }
 
 /* ===== Ideas: a Sage ring, not a box. Make a Task turns the ring into one. ===== */
 .ring { box-sizing:border-box; width:12px; height:12px; border-radius:50%; border:1.5px solid var(--sage); margin:3.5px 0 0 1px; cursor:default; transition:border-radius .2s ease, border-color .2s ease; }
@@ -841,7 +854,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="menu" data-look="light"><span>About Space Command</span><span class="hl">Settings… <small>⌘,</small></span><span>Show Panel</span><hr><span>Quit Space Command <small>⌘Q</small></span></div>
-        <figcaption>Right-click the menu bar icon, or click a cog, to reach both. The menu is alphabetical, with Quit last. ⌘, also opens Settings from the panel.</figcaption>
+        <figcaption>Right-click the menu bar icon, or click the ⋮ in a header, to reach both. The menu is alphabetical, with Quit last. ⌘, also opens Settings from the panel.</figcaption>
       </figure>
     </div>
   </section>
@@ -942,7 +955,7 @@ Tags in code, like `#todo`, are never items.</pre>
       <span class="tab-sep"></span>
       <button aria-pressed="false" title="Clipboard"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></button>
     </div>
-    <span class="tab-sep"></span><button class="cog" title="About, Settings…, Quit" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></button>
+    <button class="cog" title="About, Settings…, Quit" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></button>
   </div>
 
   <div class="focus x">
@@ -1556,7 +1569,7 @@ Tags in code, like `#todo`, are never items.</pre>
       + `<div class="card"><h4>What’s new in 0.1.0</h4><ul><li>Today panel and tray glance</li><li>Projects with health and plans</li><li>Hugo posts: drafts, recent, new posts</li></ul></div>`
       + `<div class="ab-links"><button>Website</button><button>Changelog</button><button>Privacy</button></div>`
       + `<div class="ack x${el.dataset.look === 'light' ? ' open' : ''}">Acknowledgements<span class="more"><span><b>GRDB.swift</b> MIT</span></span></div>`
-      + `<span class="copy">© 2026 Bruce Alderson · Built in Canada 🇨🇦</span>`;
+      + `<span class="copy">© 2026 Bruce Alderson · Built in Canada <span class="flag">🇨🇦</span></span>`;
     const v = el.querySelector('.ver');
     v.addEventListener('click', () => { const t = v.textContent; v.textContent = 'Copied'; setTimeout(() => v.textContent = t, 1200); });
   }
