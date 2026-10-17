@@ -6,6 +6,8 @@ public struct ProjectInfo: Hashable, Sendable {
     public var ref: RootPath
     public var project: Project
     public var lastCommit: Date?
+    /// Recent work from the reflog, oldest first.
+    public var commits: [Date] = []
     public var branch: String?
     public var remote: String?
 }
@@ -51,6 +53,12 @@ public struct ProjectHealth: Equatable, Sendable {
     /// The latest commit or file change.
     public var lastActivity: Date?
     public var signals: [HealthSignal]
+    /// Commits and file changes in each of the last eight weeks, oldest
+    /// first: the board's bars. A file counts once, in the week it last changed.
+    public var weeks: [Int] = []
+
+    /// Activity in the last four weeks, which ranks the board.
+    public var recentActivity: Int { weeks.suffix(4).reduce(0, +) }
 
     /// Names for the checks, to hide one (Hidden in Settings › Advanced).
     public enum Check: String, Sendable, CaseIterable {
@@ -146,7 +154,20 @@ enum HealthCheck {
            let signal = Health.missingSetup(fileNames: folder?.markers ?? []) {
             signals.append(signal)
         }
-        return ProjectHealth(project: project.ref, lastActivity: lastActivity, signals: signals)
+        let changes = project.commits + files.filter { !$0.evicted }.map { Date(timeIntervalSince1970: $0.mtime) }
+        return ProjectHealth(project: project.ref, lastActivity: lastActivity, signals: signals,
+                             weeks: weeks(changes, now: now))
+    }
+
+    /// Counts per week for the last eight, oldest first, the last ending now.
+    static func weeks(_ dates: [Date], now: Date, count: Int = 8) -> [Int] {
+        var weeks = Array(repeating: 0, count: count)
+        let week: TimeInterval = 7 * 24 * 3600
+        for date in dates {
+            let ago = Int(now.timeIntervalSince(date) / week)
+            if date <= now, ago < count { weeks[count - 1 - ago] += 1 }
+        }
+        return weeks
     }
 
     /// The start of a `YYYY-MM-DD` day, in the user's calendar.

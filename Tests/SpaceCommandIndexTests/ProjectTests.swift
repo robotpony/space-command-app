@@ -104,13 +104,16 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         """
         #expect(GitReader.lastCommit(reflog: reflog) == Date(timeIntervalSince1970: 1_700_000_500))
         #expect(GitReader.lastCommit(reflog: "") == nil)
+        #expect(GitReader.commits(reflog: reflog) == [Date(timeIntervalSince1970: 1_700_000_000),
+                                                      Date(timeIntervalSince1970: 1_700_000_500)])
     }
 
     @Test func factsFromARepo() throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date(timeIntervalSince1970: 1_700_000_000), branch: "trunk")
         let facts = GitReader.facts(project: tree.url.appending(path: "app"))
-        #expect(facts == GitReader.Facts(lastCommit: Date(timeIntervalSince1970: 1_700_000_000), branch: "trunk",
+        #expect(facts == GitReader.Facts(lastCommit: Date(timeIntervalSince1970: 1_700_000_000),
+                                         commits: [Date(timeIntervalSince1970: 1_700_000_000)], branch: "trunk",
                                          remote: "git@example.com:me/app.git"))
     }
 

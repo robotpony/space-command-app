@@ -85,6 +85,8 @@ struct ProjectRecord: Codable, FetchableRecord, PersistableRecord {
     var name: String
     var signals: [String]
     var lastCommit: Date?
+    /// Recent work from the reflog, as Unix times.
+    var commits: [Double] = []
     var branch: String?
     var remote: String?
 }

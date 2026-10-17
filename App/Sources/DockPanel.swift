@@ -16,7 +16,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// The panel's state kept across launches: its side, the tab and
     /// scopes, the focus prompts, open cards and offers. Folders, editor
     /// settings and the index aren't part of it.
-    static let stateKeys = [edgeKey, widthKey] + PanelState.keys + TasksController.keys
+    static let stateKeys = [edgeKey, widthKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
 
     /// Clears the panel's state before it's built: `--reset-state`.
     static func forgetState() {

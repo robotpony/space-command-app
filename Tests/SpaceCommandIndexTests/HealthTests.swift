@@ -30,6 +30,15 @@ import SpaceCommandCore
         #expect(health.signals == [.recency(lastActivity: now.addingTimeInterval(-10 * day), stale: false)])
     }
 
+    @Test func weeksCountCommitsAndFileChangesOldestFirst() {
+        var app = project(commit: now.addingTimeInterval(-day))
+        app.commits = [now.addingTimeInterval(-day), now.addingTimeInterval(-2 * day), now.addingTimeInterval(-20 * day),
+                       now.addingTimeInterval(-90 * day)]
+        let health = evaluate(app, files: [file("app/a.md", daysAgo: 3), file("app/b.md", daysAgo: 50)])
+        #expect(health.weeks == [1, 0, 0, 0, 0, 1, 0, 3])
+        #expect(health.recentActivity == 4)
+    }
+
     @Test func staleAfterTheThreshold() {
         let quiet = evaluate(project(commit: now.addingTimeInterval(-31 * day)), files: [])
         #expect(quiet.signals == [.recency(lastActivity: now.addingTimeInterval(-31 * day), stale: true)])

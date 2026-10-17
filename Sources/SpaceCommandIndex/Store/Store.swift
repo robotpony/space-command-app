@@ -192,6 +192,11 @@ public final class Store: Sendable {
                                    firstSeen: now, onFirstRead: true).insert(db, onConflict: .ignore)
             }
         }
+        migrator.registerMigration("v6: commits") { db in
+            try db.alter(table: "project") { t in
+                t.add(column: "commits", .text).notNull().defaults(to: "[]")
+            }
+        }
         return migrator
     }
 

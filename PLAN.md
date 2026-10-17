@@ -103,7 +103,8 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [ ] Granted folders that are themselves a repo or vault count as projects, with scope entries
 - [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
 - [x] Designed as project review; the first board (busiest first, health dot, current phase or "Quiet since") and project scopes with health and plan progress (0.18.0–0.18.1)
-- [ ] All projects board, the rest of its mock: the eight weekly bars, the news by the name, and "Since Oct 8th" (2026-10-17)
+- [x] All projects board: the eight weekly bars and the news by the name (0.21.0)
+- [ ] All projects board: "Since Oct 8th", once a row click's job is decided (2026-10-17)
 - [ ] Since you last looked: a board row switches to the project's scope, which leads with "Since Oct 8th" (done, new, health flags) until Review Complete, kept app-side (decided 2026-10-17)
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 - [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer

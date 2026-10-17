@@ -1,11 +1,14 @@
 import Foundation
 
 /// Reads what the index needs from a repo's `.git` folder directly, with no
-/// `git` binary: the last commit from `logs/HEAD`, the branch from `HEAD`,
-/// and the origin remote from `config`.
+/// `git` binary: the commits from `logs/HEAD`, the branch from `HEAD`, and
+/// the origin remote from `config`.
 enum GitReader {
     struct Facts: Equatable, Sendable {
         var lastCommit: Date?
+        /// When each recent piece of work happened, oldest first, for the
+        /// board's weekly bars.
+        var commits: [Date] = []
         var branch: String?
         var remote: String?
     }
@@ -18,7 +21,8 @@ enum GitReader {
             : nil
         let common = commonDirectory(gitDir)
         let config = (try? String(contentsOf: common.appending(path: "config"), encoding: .utf8)) ?? ""
-        return Facts(lastCommit: lastCommit(reflog: tail(of: gitDir.appending(path: "logs/HEAD"))),
+        let reflog = tail(of: gitDir.appending(path: "logs/HEAD"))
+        return Facts(lastCommit: lastCommit(reflog: reflog), commits: commits(reflog: reflog),
                      branch: branch, remote: originURL(config: config))
     }
 
@@ -54,14 +58,20 @@ enum GitReader {
     ///
     /// An entry is `<old> <new> <name> <<email>> <unix time> <zone>\t<message>`.
     static func lastCommit(reflog: String) -> Date? {
-        for line in reflog.split(whereSeparator: \.isNewline).reversed() {
-            let parts = line.split(separator: "\t", maxSplits: 1)
-            guard parts.count == 2, !parts[1].hasPrefix("checkout:") else { continue }
-            let fields = parts[0].split(separator: " ")
-            guard fields.count >= 2, let seconds = TimeInterval(fields[fields.count - 2]) else { continue }
-            return Date(timeIntervalSince1970: seconds)
-        }
-        return nil
+        reflog.split(whereSeparator: \.isNewline).reversed().lazy.compactMap(workTime).first
+    }
+
+    /// Every work entry's time, oldest first.
+    static func commits(reflog: String) -> [Date] {
+        reflog.split(whereSeparator: \.isNewline).compactMap(workTime)
+    }
+
+    private static func workTime(_ line: Substring) -> Date? {
+        let parts = line.split(separator: "\t", maxSplits: 1)
+        guard parts.count == 2, !parts[1].hasPrefix("checkout:") else { return nil }
+        let fields = parts[0].split(separator: " ")
+        guard fields.count >= 2, let seconds = TimeInterval(fields[fields.count - 2]) else { return nil }
+        return Date(timeIntervalSince1970: seconds)
     }
 
     static func originURL(config: String) -> String? {

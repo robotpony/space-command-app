@@ -61,6 +61,36 @@ enum HealthPhrase {
     }
 }
 
+/// When you last looked at each project, by its folder: when you last
+/// opened or left its scope. A project with activity since shows its name
+/// in full on the board. Until a project has been looked at, the first
+/// launch with this stands in, so nothing is news on day one.
+enum ProjectLooks {
+    private static let lookedKey = "projects.looked"
+    private static let sinceKey = "projects.lookedSince"
+    static let keys = [lookedKey, sinceKey]
+
+    static func lastLooked(_ folder: String) -> Date {
+        let defaults = UserDefaults.app
+        if let seconds = (defaults.dictionary(forKey: lookedKey) as? [String: Double])?[folder] {
+            return Date(timeIntervalSince1970: seconds)
+        }
+        if defaults.object(forKey: sinceKey) == nil { defaults.set(Date.now.timeIntervalSince1970, forKey: sinceKey) }
+        return Date(timeIntervalSince1970: defaults.double(forKey: sinceKey))
+    }
+
+    static func look(_ folder: String, at date: Date = .now) {
+        var looked = UserDefaults.app.dictionary(forKey: lookedKey) as? [String: Double] ?? [:]
+        looked[folder] = date.timeIntervalSince1970
+        UserDefaults.app.set(looked, forKey: lookedKey)
+    }
+
+    static func hasNews(_ folder: String, health: ProjectHealth?) -> Bool {
+        guard let last = health?.lastActivity else { return false }
+        return last > lastLooked(folder)
+    }
+}
+
 /// A project's scope opens with its health and plan progress, on a raised
 /// card, above its items.
 struct ProjectSummary: View {
@@ -93,7 +123,13 @@ struct ProjectSummary: View {
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Palette.raised, in: .rect(cornerRadius: 12))
+            .onAppear(perform: look)
+            .onDisappear(perform: look)
         }
+    }
+
+    private func look() {
+        ProjectLooks.look(tasks.library.folder(of: project))
     }
 }
 
@@ -128,6 +164,7 @@ struct ProjectBoard: View {
         var folder: String
         var health: ProjectHealth?
         var plan: Plan?
+        var news: Bool
         var id: String { "\(ref.root)/\(ref.path)" }
     }
 
@@ -140,9 +177,11 @@ struct ProjectBoard: View {
                     if rows.isEmpty {
                         EmptyNote(text: state.query.isEmpty ? "No projects yet." : "No projects match.")
                     } else {
+                        // The bars share one scale, so a busy week reads as busy beside the others.
+                        let tallest = max(rows.flatMap { $0.health?.weeks ?? [] }.max() ?? 0, 1)
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
-                                BoardRow(row: row, dates: dates) { state.setScope(row.name) }
+                                BoardRow(row: row, tallest: tallest, dates: dates) { state.setScope(row.name) }
                             }
                         }
                         .padding(.vertical, 4)
@@ -165,39 +204,55 @@ struct ProjectBoard: View {
             guard case .project(let ref) = entry.scope else { return nil }
             let root = snapshot.roots.first { $0.id == ref.root }?.name ?? ""
             let folder = ref.path.isEmpty ? root : "\(root)/\(ref.path)"
-            return Row(name: entry.name, ref: ref, folder: folder, health: snapshot.health[ref], plan: tasks.plan(of: ref))
+            let health = snapshot.health[ref]
+            return Row(name: entry.name, ref: ref, folder: folder, health: health, plan: tasks.plan(of: ref),
+                       news: ProjectLooks.hasNews(tasks.library.folder(of: ref), health: health))
         }
+        // Busiest first: activity in the last four weeks, then the latest.
         return rows
             .filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.folder.localizedCaseInsensitiveContains(query) }
-            .sorted { ($0.health?.lastActivity ?? .distantPast) > ($1.health?.lastActivity ?? .distantPast) }
+            .sorted { a, b in
+                let (ra, rb) = (a.health?.recentActivity ?? 0, b.health?.recentActivity ?? 0)
+                if ra != rb { return ra > rb }
+                return (a.health?.lastActivity ?? .distantPast) > (b.health?.lastActivity ?? .distantPast)
+            }
     }
 }
 
+/// The dot, the name over its plan or recency, and the weekly bars. The
+/// name is dim unless there's been activity since you last looked.
 private struct BoardRow: View {
     let row: ProjectBoard.Row
+    let tallest: Int
     let dates: FriendlyDate
     let open: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(alignment: .top, spacing: 10) {
             Circle()
                 .fill(row.health.map { TasksView.colour(TaskList.tone($0)) } ?? .clear)
                 .frame(width: 7, height: 7)
-            Text(row.name)
-                .font(Typeface.ui(13, weight: .semibold))
-                .foregroundStyle(Palette.text)
-                .lineLimit(1)
+                .padding(.top, 6)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.name)
+                    .font(Typeface.ui(13, weight: row.news ? .semibold : .medium))
+                    .foregroundStyle(row.news ? Palette.text : Palette.dim)
+                    .lineLimit(1)
+                Text(detail)
+                    .font(Typeface.ui(10.5))
+                    .monospacedDigit()
+                    .foregroundStyle(row.plan == nil && stale ? Palette.amber : Palette.faint)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
             Spacer(minLength: 8)
-            Text(detail)
-                .font(Typeface.ui(11.5))
-                .foregroundStyle(Palette.dim)
-                .lineLimit(1)
-                .truncationMode(.middle)
+            WeekBars(weeks: row.health?.weeks ?? [], tallest: tallest)
+                .padding(.top, 3)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(hovering ? Palette.overlay : .clear)
+        .padding(8)
+        .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 8))
+        .padding(.horizontal, 4)
         .contentShape(.rect)
         .onHover { hovering = $0 }
         .onTapGesture(perform: open)
@@ -206,10 +261,34 @@ private struct BoardRow: View {
         .accessibilityAction { open() }
     }
 
+    private var stale: Bool {
+        row.health?.signals.contains { if case .recency(_, true) = $0 { true } else { false } } ?? false
+    }
+
     private var detail: String {
         if let plan = row.plan { return HealthPhrase.plan(plan) }
-        let stale = row.health?.signals.contains { if case .recency(_, true) = $0 { true } else { false } } ?? false
         if let last = row.health?.lastActivity { return HealthPhrase.recency(last, stale: stale, dates: dates) }
         return ""
+    }
+}
+
+/// Eight weeks of activity, oldest first: Moss bars on a shared scale, a
+/// short Overlay stub for a quiet week.
+private struct WeekBars: View {
+    let weeks: [Int]
+    let tallest: Int
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            ForEach(Array(weeks.enumerated()), id: \.offset) { _, count in
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(count > 0 ? Palette.moss : Palette.overlay)
+                    .frame(width: 3, height: count > 0 ? 3 + (11 * Double(count) / Double(tallest)).rounded() : 2)
+            }
+        }
+        .frame(height: 14, alignment: .bottom)
+        .help("Activity, last 8 weeks")
+        .accessibilityLabel("Activity, last 8 weeks")
+        .accessibilityValue(weeks.map(String.init).joined(separator: ", "))
     }
 }

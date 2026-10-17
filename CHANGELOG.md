@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.21.0 — 2026-10-17
+
+### Added
+
+- All projects shows eight weeks of activity beside each project, as small Moss bars on one scale: commits, plus files in the week they last changed. Projects sort by the last four weeks' activity, busiest first.
+- A project with activity since you last opened its scope shows its name in full; the rest are dim. Nothing counts as news on the first run.
+
+### Changed
+
+- Board rows put the plan or "Active 3 days ago" under the name, as in the mock.
+
 ## 0.20.0 — 2026-10-17
 
 ### Added
