@@ -131,6 +131,11 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .sec + .sec { border-top:1px solid var(--edge); padding-top:8px; }
 .sec h4 { margin:0 0 2px; font-size:11.5px; font-weight:600; color:var(--dim); display:flex; align-items:baseline; gap:8px; min-width:0; }
 .sec h4 .src { margin-left:auto; }
+/* The section's file stays out of the way: → opens it, and a click on the heading reveals its path underneath. */
+.sec h4[data-src] { flex-wrap:wrap; cursor:pointer; }
+.sec h4 .go { margin-left:auto; width:24px; height:24px; margin-block:-6px; display:grid; place-items:center; border:0; padding:0; background:none; color:var(--dim); font:400 13px var(--app, inherit); cursor:pointer; border-radius:6px; }
+.sec h4 .go:hover { color:var(--text); }
+.sec h4.open::after { content:attr(data-src); flex-basis:100%; font-family:var(--mono); font-size:10.5px; font-weight:400; color:var(--faint); overflow-wrap:anywhere; }
 /* A tagged ### heading is a label over its items, never a box. It strikes through once they're all done. */
 .sec.all-done h4 .t { color:var(--faint); text-decoration:line-through; }
 /* Done means it's no longer a current priority: the chip stays as a reminder, without its colour. */
@@ -973,13 +978,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
     <div class="sec">
-      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
+      <h4 data-src="TODO.md">Scanner <button class="go" title="Open TODO.md" aria-label="Open TODO.md">→</button></h4>
       <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
       <div class="item done"><span class="box"></span><span class="txt">Decide editor resolution order</span></div>
     </div>
     <div class="sec">
-      <h4>Ideas <span class="src"><span>notes/2026-October.md</span></span></h4>
+      <h4 data-src="notes/2026-October.md">Ideas <button class="go" title="Open notes/2026-October.md" aria-label="Open notes/2026-October.md">→</button></h4>
       <div class="item"><span class="box"></span><span class="txt">Ligature formatter as a Services menu item <span class="tag idea">#idea</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">A dot on the menu bar mark for #p0 <span class="tag idea">#idea</span></span></div>
     </div>
@@ -988,12 +993,12 @@ Tags in code, like `#todo`, are never items.</pre>
   <div class="proj">
     <header><span class="health" style="background:var(--amber)"></span><span class="name">warpedvisions.org</span></header>
     <div class="sec">
-      <h4>Site <span class="src"><span>TODO.md</span></span></h4>
+      <h4 data-src="TODO.md">Site <button class="go" title="Open TODO.md" aria-label="Open TODO.md">→</button></h4>
       <div class="item"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Add reading time to the post list</span></div>
     </div>
     <div class="sec">
-      <h4><span class="t">Theme refresh</span> <span class="tag p1">#p1</span> <span class="src"><span>notes/2026-October.md</span></span></h4>
+      <h4 data-src="notes/2026-October.md"><span class="t">Theme refresh</span> <span class="tag p1">#p1</span> <button class="go" title="Open notes/2026-October.md" aria-label="Open notes/2026-October.md">→</button></h4>
       <div class="item"><span class="box"></span><span class="txt">Swap the header font</span></div>
       <div class="item done"><span class="box"></span><span class="txt">Pick the code block palette</span></div>
     </div>
@@ -1001,12 +1006,12 @@ Tags in code, like `#todo`, are never items.</pre>
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">recipes</span></header>
     <div class="sec">
-      <h4>Recipe hunt <span class="src"><span>2026-September.md</span></span></h4>
+      <h4 data-src="2026-September.md">Recipe hunt <button class="go" title="Open 2026-September.md" aria-label="Open 2026-September.md">→</button></h4>
       <div class="item"><span class="box"></span><span class="txt">Cornmeal-breaded chicken patty <span class="tag p2">#p2</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Toasting methods: dry, oil, whole vs. surface</span></div>
     </div>
     <div class="sec all-done">
-      <h4><span class="t">Pantry restock</span> <span class="tag p2">#p2</span> <span class="src"><span>2026-October.md</span></span></h4>
+      <h4 data-src="2026-October.md"><span class="t">Pantry restock</span> <span class="tag p2">#p2</span> <button class="go" title="Open 2026-October.md" aria-label="Open 2026-October.md">→</button></h4>
       <div class="item done"><span class="box"></span><span class="txt">Cornmeal, fine and medium</span></div>
       <div class="item done"><span class="box"></span><span class="txt">Smoked paprika</span></div>
     </div>
@@ -1061,14 +1066,14 @@ Tags in code, like `#todo`, are never items.</pre>
 
   <div class="proj">
     <div class="sec">
-      <h4>Plan <span class="src"><span>PLAN.md</span></span></h4>
+      <h4 data-src="PLAN.md">Plan <button class="go" title="Open PLAN.md" aria-label="Open PLAN.md">→</button></h4>
       <div class="phase now"><span>Phase 1 · Scaffold</span><span class="bar"><i style="--w:43%"></i></span><span>3 / 7</span></div>
       <div class="item"><span class="box"></span><span class="txt">GRDB schema for roots, files and items</span></div>
       <div class="phase"><span>Phase 2 · Tasks UI</span><span class="bar"><i style="--w:0%"></i></span><span>0 / 9</span></div>
       <div class="phase"><span>Phase 3 · Posts</span><span class="bar"><i style="--w:0%"></i></span><span>0 / 5</span></div>
     </div>
     <div class="sec">
-      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
+      <h4 data-src="TODO.md">Scanner <button class="go" title="Open TODO.md" aria-label="Open TODO.md">→</button></h4>
       <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
     </div>
@@ -1162,7 +1167,7 @@ Tags in code, like `#todo`, are never items.</pre>
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
     <div class="sec">
-      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
+      <h4 data-src="TODO.md">Scanner <button class="go" title="Open TODO.md" aria-label="Open TODO.md">→</button></h4>
       <div class="item act done"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span></span></div>
       <div class="item act x open-demo"><span class="box"></span><span class="txt">Skip evicted iCloud placeholders <span class="tag p1">#p1</span></span></div>
       <div class="item act x"><span class="box"></span><span class="txt">Coalesce event bursts from git checkout</span></div>
@@ -1171,7 +1176,7 @@ Tags in code, like `#todo`, are never items.</pre>
   <div class="proj">
     <header><span class="health" style="background:var(--amber)"></span><span class="name">warpedvisions.org</span></header>
     <div class="sec">
-      <h4>Site <span class="src"><span>TODO.md</span></span></h4>
+      <h4 data-src="TODO.md">Site <button class="go" title="Open TODO.md" aria-label="Open TODO.md">→</button></h4>
       <div class="item act x"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span></span></div>
       <div class="item act x"><span class="box"></span><span class="txt">Add reading time to the post list</span></div>
     </div>
@@ -1182,7 +1187,7 @@ Tags in code, like `#todo`, are never items.</pre>
   <div class="proj">
     <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
     <div class="sec">
-      <h4>Scanner <span class="src"><span>TODO.md</span></span></h4>
+      <h4 data-src="TODO.md">Scanner <button class="go" title="Open TODO.md" aria-label="Open TODO.md">→</button></h4>
       <div class="item refused x open"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span><span class="more"><span class="err">No longer in TODO.md. Nothing was changed.</span><span class="do"><button>Open TODO.md</button></span></span></span></div>
       <div class="item refused x open"><span class="box"></span><span class="txt">Update the fixture corpus<span class="more"><span class="err">Matches 2 lines in TODO.md.</span><span class="pick"><button><span class="ln">12</span>under Scanner</button><button><span class="ln">40</span>under Later</button></span><span class="do"><button class="dismiss">Cancel</button></span></span></span></div>
     </div>
@@ -1274,7 +1279,7 @@ Tags in code, like `#todo`, are never items.</pre>
     + `<span class="do"><button data-snooze>${state === 'snooze' ? 'Unsnooze' : 'Snooze'}</button><button data-letgo>Let Go</button><button data-task>Make a Task</button></span></span></span></span></div>`;
   const ideaGroup = g => `<div class="proj" data-group="${g.group}"><header>`
     + (g.tag ? `<span class="tag cat">${g.group}</span>` : `${g.health ? `<span class="health" style="background:var(--${g.health})"></span>` : ''}<span class="name${g.health ? '' : ' vault'}">${g.group}</span>`)
-    + `</header>${g.secs.map(s => `<div class="sec">${s.h ? `<h4>${s.h} <span class="src"><span>${s.src}</span></span></h4>` : ''}${s.items.map(ideaRow).join('')}</div>`).join('')}</div>`;
+    + `</header>${g.secs.map(s => `<div class="sec">${s.h ? `<h4 data-src="${s.src}">${s.h} <button class="go" title="Open ${s.src}" aria-label="Open ${s.src}">→</button></h4>` : ''}${s.items.map(ideaRow).join('')}</div>`).join('')}</div>`;
   for (const el of document.querySelectorAll('[data-ideas]')) {
     el.append(headFor('Ideas', 'All ideas'), focus0.cloneNode(true));
     el.insertAdjacentHTML('beforeend', ideas.map(ideaGroup).join(''));
@@ -1935,4 +1940,6 @@ Tags in code, like `#todo`, are never items.</pre>
   for (const el of document.querySelectorAll('[data-site]')) setScope(el, el.dataset.site);
   const darkPosts = document.querySelector('[data-look="dark"][data-posts]:not([data-site])');
   if (darkPosts) openMenu(darkPosts);
+// Section headings: a click reveals the file's path; → opens it (a no-op here).
+document.addEventListener('click', e => { if (e.target.closest('.sec h4 .go')) return; const h = e.target.closest('.sec h4[data-src]'); if (h) h.classList.toggle('open'); });
 </script>
