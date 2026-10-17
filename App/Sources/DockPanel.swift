@@ -77,10 +77,6 @@ final class DockPanel: NSObject, NSWindowDelegate {
         isShown ? hide() : show()
     }
 
-    /// The panel has the keyboard, so nothing has been put in front of it
-    /// since: another app taking a click takes key from it.
-    var isInFront: Bool { panel.isVisible && panel.isKeyWindow }
-
     /// Brings a covered panel back over other apps' windows, without
     /// activating the app.
     func bringForward() {

@@ -155,7 +155,7 @@ enum EditorSetting: Hashable {
     }
 }
 
-/// Hands the panel and the tray the date format from Settings.
+/// Hands the panel the date format from Settings.
 struct WithPreferences<Content: View>: View {
     @ViewBuilder let content: Content
 

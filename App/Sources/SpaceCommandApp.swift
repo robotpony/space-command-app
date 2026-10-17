@@ -36,12 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                           queue: .main) { [library] _ in
             MainActor.assumeIsolated { library.retryUnavailable() }
         }
-        // The panel and the tray are never open together: a click on the
-        // mark puts the panel away first, and showing the panel closes the tray.
-        let menu = AppMenu(showPanel: { [unowned self] in
-                               statusItem?.hideTray()
-                               panel.show()
-                           },
+        let menu = AppMenu(showPanel: { [unowned self] in panel.show() },
                            showAbout: { [unowned self] in about.show() },
                            showSettings: { [unowned self] in settings.show() })
         NSApp.mainMenu = menu.makeMain()
@@ -49,12 +44,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.appMenu = { menu.make(showPanelItem: false) }
         panel.showAbout = menu.showAbout
         panel.showSettings = { [unowned self] in settings.show(.folders) }
-        statusItem = StatusItemController(menu: menu, hidePanel: { [unowned self] in
-            guard panel.isShown else { return false }
-            // A covered panel comes forward; one already in front goes away.
-            if panel.isInFront { panel.hide() } else { panel.bringForward() }
-            return true
-        })
+        statusItem = StatusItemController(menu: menu)
         updates.start()
         #if DEBUG
         if let flag = CommandLine.arguments.firstIndex(of: "--grant"), flag + 1 < CommandLine.arguments.count {
@@ -72,9 +62,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             opener.open(URL(filePath: path), root: nil, line: line)
         }
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
-        if CommandLine.arguments.contains("--show-tray") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
-        }
         if let flag = CommandLine.arguments.firstIndex(of: "--scope"), flag + 1 < CommandLine.arguments.count {
             panel.pick(scope: CommandLine.arguments[flag + 1])
         }

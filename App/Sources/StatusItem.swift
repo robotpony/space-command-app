@@ -1,8 +1,7 @@
 import AppKit
 
-/// The app's menu: Show Panel, About, Settings and Quit. Right-clicking the
-/// mark opens it, and so does the ⋮ in the panel and the tray, so nobody
-/// needs to know about the right-click.
+/// The app's menu: Show Panel, About, Settings and Quit. Clicking the mark
+/// opens it, and so does the ⋮ in the panel.
 @MainActor
 struct AppMenu {
     let showPanel: () -> Void
@@ -74,65 +73,23 @@ extension AppMenu {
     }
 }
 
-/// The menu bar item. Left-click opens the tray popover, or puts the panel
-/// away when it's open; right-click opens the app's menu. An `NSStatusItem`
-/// rather than `MenuBarExtra`, which can't tell the two clicks apart
-/// (ARCHITECTURE.md, UI surface).
+/// The menu bar item. Either click opens the app's menu; the tray popover
+/// is out of scope until it comes back (PLAN.md, Future). An
+/// `NSStatusItem` rather than `MenuBarExtra`, for the dot drawn beside the
+/// mark (ARCHITECTURE.md, UI surface).
 @MainActor
-final class StatusItemController: NSObject {
+final class StatusItemController {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    private let menu: AppMenu
-    private let tray: TrayPopover
-    private let hidePanel: () -> Bool
 
     /// The Terracotta dot beside the mark, when any `#p0` exists.
     var showsDot = false {
         didSet { item.button?.image = MenuBarMark.image(dot: showsDot) }
     }
 
-    /// `hidePanel` handles a click while the panel is open (bringing it
-    /// forward when covered, else putting it away) and says whether it was.
-    init(menu: AppMenu, hidePanel: @escaping () -> Bool) {
-        self.menu = menu
-        self.hidePanel = hidePanel
-        tray = TrayPopover(menu: { menu.make() }, showAbout: menu.showAbout)
-        super.init()
-
-        if let button = item.button {
-            button.image = MenuBarMark.image(dot: false)
-            button.setAccessibilityLabel("Space Command")
-            button.target = self
-            button.action = #selector(clicked)
-            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-        }
-    }
-
-    @objc private func clicked() {
-        guard let button = item.button else { return }
-        let event = NSApp.currentEvent
-        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
-            // Attached only for this click, so left-clicks keep the action.
-            item.menu = menu.make()
-            button.performClick(nil)
-            item.menu = nil
-        } else if !tray.isShown, hidePanel() {
-            // With the panel open, a click brings it forward if it's covered
-            // or puts it away; the next one opens the tray (on trial,
-            // design/README.md, Tray popover).
-        } else {
-            tray.toggle(from: button)
-        }
-    }
-
-    /// Puts the tray away, so it's never open at the same time as the panel.
-    func hideTray() {
-        tray.close()
-    }
-
-    /// Opens the tray as a click would, for checking its placement from a
-    /// shell (`--show-tray`, Debug builds only).
-    func showTray() {
-        if let button = item.button, !tray.isShown { tray.toggle(from: button) }
+    init(menu: AppMenu) {
+        item.button?.image = MenuBarMark.image(dot: false)
+        item.button?.setAccessibilityLabel("Space Command")
+        item.menu = menu.make()
     }
 }
 

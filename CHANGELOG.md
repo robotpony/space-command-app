@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.11.0 — 2026-10-16
+
+### Removed
+
+- The tray popover, for now. Testing happens in the panel, and the tray comes back later (PLAN.md, Future). The Debug `--show-tray` flag went with it.
+
+### Changed
+
+- A left-click on the menu bar mark opens the same menu as a right-click: About Space Command, Settings…, Show Panel and Quit Space Command. The mark no longer shows, hides or brings forward the panel; Show Panel opens it, or brings it forward when it's covered.
+
 ## 0.10.1 — 2026-10-16
 
 ### Fixed
