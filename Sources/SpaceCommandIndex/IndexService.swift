@@ -49,6 +49,11 @@ public actor IndexService {
     /// starts watching it.
     @discardableResult
     public func addRoot(_ url: URL) throws -> RootID {
+        // A folder granted twice would show every item twice.
+        let path = url.realPath.path
+        if let existing = try store.grants().first(where: { URL(filePath: $0.path).realPath.path == path }) {
+            return existing.rootID
+        }
         let bookmark = try RootAccess.bookmark(for: url)
         let id = UUID().uuidString
         try store.save(GrantRecord(rootID: id, bookmark: bookmark, path: url.path,

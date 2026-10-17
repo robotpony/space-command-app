@@ -204,4 +204,16 @@ import SpaceCommandCore
         let snapshot = try await index.snapshot()
         #expect(snapshot.roots.isEmpty && snapshot.items.isEmpty && snapshot.projects.isEmpty)
     }
+
+    @Test func grantingAFolderTwiceKeepsOneRoot() async throws {
+        let tree = try TempTree()
+        try tree.write("TODO.md", "- [ ] Once\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let first = try await index.addRoot(tree.url)
+        let again = try await index.addRoot(tree.url.appending(path: "."))
+        #expect(again == first)
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.roots.count == 1)
+        #expect(snapshot.items.count == 1)
+    }
 }

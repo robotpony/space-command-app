@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.10.1 — 2026-10-16
+
+### Fixed
+
+- Adding a folder that's already granted no longer adds it a second time, which showed every item in it twice. It was reachable through the Debug `--grant` flag, which runs before the saved folders load.
+
 ## 0.10.0 — 2026-10-16
 
 ### Added
