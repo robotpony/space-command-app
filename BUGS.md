@@ -6,10 +6,9 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **A second click on the panel's ␣⌘ mark re-shows About instead of hiding it** (2026-10-17). With About open, clicking the header's mark again should close it, as a popover does: the click that dismisses About (a click outside it) also reaches the mark and opens it again. Fix idea: make the mark a toggle, so a click while About is up closes it and it stays closed. Files: `App/Sources/PanelView.swift` (`MarkButton`), `App/Sources/About.swift`, `App/Sources/DockPanel.swift`.
-
 ## Fixed
 
+- 2026-10-17 (0.21.1): A second click on the panel's ␣⌘ mark closes About instead of showing it again.
 - 2026-10-17 (0.13.2): The panel stayed in front of full-screen apps. It now follows you across desktops but stays off a full-screen app's Space.
 - 2026-10-17 (0.13.0): A vault named like a project was missing from the scope menu. Names two scopes share are now told apart, a vault by "(vault)" and others by their folder.
 - 2026-10-17 (0.12.2): A second ⌘F puts search away, as Esc does.

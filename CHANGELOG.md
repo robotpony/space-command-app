@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.21.1 — 2026-10-17
+
+### Fixed
+
+- A second click on the ␣⌘ mark in the panel's header closes About, as a popover's button does, instead of showing it again.
+
 ## 0.21.0 — 2026-10-17
 
 ### Added

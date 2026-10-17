@@ -59,7 +59,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = menu.makeMain()
         appKeys = menu.appKeys()
         panel.appMenu = { [unowned self] in menu.make(hidePanel: { self.panel.hide() }) }
-        panel.showAbout = menu.showAbout
+        // The header's mark toggles About, as a popover's button does.
+        panel.showAbout = { [unowned self] in about.toggle() }
         panel.showSettings = { [unowned self] in settings.show(.folders) }
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
             if !panel.isShown { panel.show() } else if panel.isInFront { panel.hide() } else { panel.bringForward() }
@@ -157,6 +158,9 @@ final class WindowPresenter<Content: View> {
     private let content: () -> Content
     private let transient: Bool
     private var window: NSWindow?
+    /// When a transient window last closed, so the click that closed it
+    /// doesn't open it again straight away.
+    private var closedAt: Date = .distantPast
 
     /// A `transient` window runs its content up to the top edge, with no
     /// title bar buttons, and closes like a popover.
@@ -172,7 +176,14 @@ final class WindowPresenter<Content: View> {
             if transient { host.safeAreaRegions = [] }
             // The window follows its content, as About's Acknowledgements open.
             host.sizingOptions = [.preferredContentSize]
-            let window = transient ? TransientWindow(contentViewController: host) : NSWindow(contentViewController: host)
+            let window: NSWindow
+            if transient {
+                let panel = TransientWindow(contentViewController: host)
+                panel.onClose = { [weak self] in self?.closedAt = .now }
+                window = panel
+            } else {
+                window = NSWindow(contentViewController: host)
+            }
             window.title = title
             window.styleMask = [.titled, .closable]
             if transient {
@@ -197,6 +208,17 @@ final class WindowPresenter<Content: View> {
         window?.orderFrontRegardless()
     }
 
+    /// Closes the window if it's up, or shows it. A click outside a
+    /// transient window closes it before the click lands, so a click on its
+    /// own button finds it just closed, and leaves it closed.
+    func toggle() {
+        if window?.isVisible == true {
+            window?.close()
+        } else if Date.now.timeIntervalSince(closedAt) > 0.4 {
+            show()
+        }
+    }
+
     #if DEBUG
     /// Draws the window's content to a PNG, like the panel's `--snapshot`.
     func snapshot(to path: String) {
@@ -216,6 +238,7 @@ final class WindowPresenter<Content: View> {
 /// controls take them.
 private final class TransientWindow: NSPanel {
     private var outsideClicks: Any?
+    var onClose: () -> Void = {}
 
     override var canBecomeKey: Bool { true }
 
@@ -254,6 +277,7 @@ private final class TransientWindow: NSPanel {
     override func close() {
         if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
         outsideClicks = nil
+        if isVisible { onClose() }
         super.close()
     }
 }
