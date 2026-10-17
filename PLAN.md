@@ -174,7 +174,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
-- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, privacy manifest, screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
+- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`design/mocks/privacy.html`, staged beside the teaser; awaiting the user's sign-off and the contact address), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
 ## Phase 20 · Launch site
 
