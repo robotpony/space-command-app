@@ -61,6 +61,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.cancelHandler = { [state, tasks] in state.endSearch() || tasks.cancelPicking() }
         state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.scopeNames : [] }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
+        state.scopeMenu = { [tasks] in tasks.projectMenu(scope: $0) }
         state.leaveView = { [tasks] in tasks.leave() }
         state.hide = { [weak self] in self?.hide() }
         state.dockedLeft = edge == .left

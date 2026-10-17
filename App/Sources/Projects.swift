@@ -26,6 +26,39 @@ extension TasksController {
         return image
     }
 
+    /// The right-click menu on a project scope's name: open it in its
+    /// editor or another app, show it in the Finder, or Project Info.
+    func projectMenu(scope name: String) -> NSMenu? {
+        guard let snapshot = library.snapshot,
+              case .project(let ref)? = TaskList.scopes(in: snapshot).first(where: { $0.name == name })?.scope,
+              let root = library.url(of: ref.root) else { return nil }
+        let folder = URL(filePath: library.folder(of: ref))
+        let menu = NSMenu()
+        let editor = opener.resolve(folder: folder, root: root).first?.editor
+        menu.addItem(ClosureMenuItem(title: editor.map { "Open in \($0.name)" } ?? "Open") { [opener] in
+            opener.open(folder: folder, root: root)
+        })
+        let with = NSMenuItem(title: "Open With", action: nil, keyEquivalent: "")
+        let apps = NSMenu()
+        for app in opener.apps(for: folder) {
+            let item = ClosureMenuItem(title: FileManager.default.displayName(atPath: app.path)) { [opener] in
+                opener.open(folder, with: app)
+            }
+            item.image = NSWorkspace.shared.icon(forFile: app.path)
+            item.image?.size = NSSize(width: 16, height: 16)
+            apps.addItem(item)
+        }
+        with.submenu = apps
+        with.isEnabled = !apps.items.isEmpty
+        menu.addItem(with)
+        menu.addItem(ClosureMenuItem(title: "Show in Finder") {
+            NSWorkspace.shared.activateFileViewerSelecting([folder])
+        })
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(title: "Project Info") { [weak self] in self?.infoProject = ref })
+        return menu
+    }
+
     /// A project's `PLAN.md`, at its top.
     func plan(of project: RootPath) -> Plan? {
         let path = project.path.isEmpty ? "PLAN.md" : "\(project.path)/PLAN.md"
@@ -92,7 +125,7 @@ enum ProjectLooks {
 }
 
 /// A project's scope opens with its health and plan progress, on a raised
-/// card, above its items.
+/// card, above its items. Its ⓘ opens Project Info.
 struct ProjectSummary: View {
     let project: RootPath
     let tasks: TasksController
@@ -101,7 +134,7 @@ struct ProjectSummary: View {
     var body: some View {
         let health = tasks.library.snapshot?.health[project]
         let plan = tasks.plan(of: project)
-        if health != nil || plan != nil {
+        HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(health?.signals ?? [], id: \.self) { signal in
                     HStack(spacing: 7) {
@@ -119,18 +152,171 @@ struct ProjectSummary: View {
                         ProgressBar(fraction: plan.currentPhase.map { Double($0.done) / Double($0.total) } ?? 1)
                     }
                 }
+                if health?.signals.isEmpty ?? true, plan == nil {
+                    Text("No health or plan yet")
+                        .font(Typeface.ui(12))
+                        .foregroundStyle(Palette.dim)
+                }
             }
-            .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.raised, in: .rect(cornerRadius: 12))
-            .onAppear(perform: look)
-            .onDisappear(perform: look)
+            InfoButton { tasks.infoProject = project }
+                .popover(isPresented: Binding(get: { tasks.infoProject == project },
+                                              set: { if !$0 { tasks.infoProject = nil } }),
+                         arrowEdge: .bottom) {
+                    ProjectInfoView(project: project, tasks: tasks)
+                }
+        }
+        .padding(12)
+        .padding(.trailing, -4)
+        .background(Palette.raised, in: .rect(cornerRadius: 12))
+    }
+}
+
+/// ⓘ: a circled i in Dim, with a 24pt hit area.
+private struct InfoButton: View {
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Image(systemName: "info.circle")
+            .font(.system(size: 13))
+            .foregroundStyle(hovering ? Palette.text : Palette.dim)
+            .frame(width: 24, height: 24)
+            .padding(.top, -5)
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .onTapGesture(perform: action)
+            .help("Project Info")
+            .accessibilityElement()
+            .accessibilityLabel("Project Info")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
+    }
+}
+
+/// Project Info: what you need once, not daily (docs/design/projects.md).
+/// The folder shows in the Finder; the editor is a picker that sets the
+/// project's override, which Settings › Open In lists too.
+private struct ProjectInfoView: View {
+    let project: RootPath
+    let tasks: TasksController
+    @Bindable private var prefs = Preferences.shared
+
+    var body: some View {
+        let library = tasks.library
+        let folder = library.folder(of: project)
+        let url = URL(filePath: folder)
+        VStack(alignment: .leading, spacing: 10) {
+            row("Folder") {
+                Button((folder as NSString).abbreviatingWithTildeInPath) {
+                    NSWorkspace.shared.activateFileViewerSelecting([url])
+                }
+                .buttonStyle(.plain)
+                .font(Typeface.mono(11.5))
+                .foregroundStyle(Palette.text)
+                .help("Show in Finder")
+            }
+            let detected = Self.detected(project: info, folder: url)
+            if !detected.found.isEmpty {
+                row("Detected", context: detected.from.isEmpty ? nil : "from " + ListFormatter.localizedString(byJoining: detected.from)) {
+                    Text(ListFormatter.localizedString(byJoining: detected.found).capitalizedFirst)
+                }
+            }
+            row("Opens in", context: opensInContext(folder)) {
+                Menu {
+                    Picker("Opens in", selection: override(folder)) {
+                        Text("Automatic").tag(Editor?.none)
+                        Divider()
+                        ForEach(Editor.allCases.filter(Opener.isInstalled), id: \.self) { Text($0.name).tag(Editor?.some($0)) }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Text(opensIn(url, root: library.url(of: project.root)))
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .fixedSize()
+            }
+            let tags = linkedTags
+            if !tags.isEmpty {
+                row("Tags", context: "Items tagged with \(tags.count == 1 ? "it" : "these") anywhere show up here.") {
+                    Text(tags.map { "#" + $0 }.joined(separator: " "))
+                        .foregroundStyle(Palette.sage)
+                }
+            }
+        }
+        .font(Typeface.ui(12))
+        .foregroundStyle(Palette.text)
+        .padding(14)
+        .frame(width: 300, alignment: .leading)
+    }
+
+    private var info: ProjectInfo? {
+        tasks.library.snapshot?.projects.first { $0.ref == project }
+    }
+
+    private var linkedTags: [String] {
+        (tasks.library.snapshot?.tagLinks ?? [:]).compactMap { $0.value.project == project ? $0.key : nil }.sorted()
+    }
+
+    private func row(_ label: String, context: String? = nil, @ViewBuilder value: () -> some View) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(label)
+                .foregroundStyle(Palette.dim)
+                .frame(width: 64, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                value()
+                if let context {
+                    Text(context)
+                        .font(Typeface.ui(10.5))
+                        .foregroundStyle(Palette.faint)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
     }
 
-    private func look() {
-        ProjectLooks.look(tasks.library.folder(of: project))
+    private func override(_ folder: String) -> Binding<Editor?> {
+        Binding(get: { prefs.projectEditors[folder] }, set: { prefs.projectEditors[folder] = $0 })
     }
+
+    /// "Xcode for Swift, Zed for Markdown", or the one editor when that's all.
+    private func opensIn(_ folder: URL, root: URL?) -> String {
+        let opener = tasks.opener
+        let markdown = opener.resolve(folder.appending(path: "README.md"), root: root).first?.editor
+        let swift = opener.resolve(folder.appending(path: "main.swift"), root: root).first?.editor
+        let name = { (editor: Editor?) in editor?.name ?? "System default" }
+        guard Self.isApple(folder), swift != markdown else { return name(markdown) }
+        return "\(name(swift)) for Swift, \(name(markdown)) for Markdown"
+    }
+
+    private func opensInContext(_ folder: String) -> String {
+        prefs.projectEditors[folder] != nil ? "Set for this project" : "Click to choose one for this project"
+    }
+
+    static func isApple(_ folder: URL) -> Bool {
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        return names.contains { $0 == "Package.swift" || $0.hasSuffix(".xcodeproj") || $0.hasSuffix(".xcworkspace") }
+    }
+
+    /// What the project is, and what said so.
+    static func detected(project: ProjectInfo?, folder: URL) -> (found: [String], from: [String]) {
+        let names = Set((try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? [])
+        var found: [String] = []
+        var from: [String] = []
+        let signals = project?.project.signals ?? []
+        if signals.contains(.git) { found.append("Git repo"); from.append(".git/") }
+        if signals.contains(.hugo) { found.append("Hugo site"); from.append("its Hugo config") }
+        if names.contains("Package.swift") { found.append("Swift package"); from.append("Package.swift") }
+        if let xcode = names.sorted().first(where: { $0.hasSuffix(".xcodeproj") }) { found.append("Xcode project"); from.append(xcode) }
+        if names.contains("package.json") { found.append("Node package"); from.append("package.json") }
+        if signals.contains(.promoted) { found.append("marked as a project") }
+        return (found, from)
+    }
+}
+
+private extension String {
+    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
 }
 
 /// A thin Moss bar, for plan progress.

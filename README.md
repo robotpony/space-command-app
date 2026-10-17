@@ -18,7 +18,7 @@ The panel has three tabs: Tasks (Today, all tasks, every project, and the projec
 
 In the Tasks tab's scope menu, the Tasks and Ideas filters show either kind or both. All projects lists every project, busiest first, with its health, plan progress and eight weeks of activity; a name in full has changed since you last opened it. Click one to open it. Press ⌘F there to find a project by name or folder.
 
-Items open at their line in the editor that fits where they live: Obsidian for vault notes, Xcode for Swift, the editor a project's `.vscode` folder names, or your code editor. Settings › Open In › Project overrides gives a project or vault its own editor, ahead of all of those.
+Items open at their line in the editor that fits where they live: Obsidian for vault notes, Xcode for Swift, the editor a project's `.vscode` folder names, or your code editor. Settings › Open In › Project overrides gives a project or vault its own editor, ahead of all of those. A project's ⓘ, on its health card, sets the same override and shows where the project lives and what it was detected as.
 
 ### Your files stay yours
 

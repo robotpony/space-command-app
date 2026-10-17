@@ -55,6 +55,22 @@ final class Opener {
         return resolver.resolve(path: file.path, markers: Self.markers(around: file, root: root))
     }
 
+    /// The editors to try for a project's folder: its override, the root's
+    /// editor, its own `.vscode` or `.idea`, then the code editor.
+    func resolve(folder: URL, root: URL?) -> [EditorResolver.Choice] {
+        // A name inside the folder, so the folder's own entries count as markers.
+        resolve(folder.appending(path: ".spacecommand-folder"), root: root)
+    }
+
+    func open(folder: URL, root: URL?) {
+        let choices = resolve(folder: folder, root: root)
+        Task {
+            for choice in choices where await launch(choice.editor, file: folder, line: nil) {
+                return
+            }
+        }
+    }
+
     /// "Open in Obsidian", for the button that opens a file.
     func title(for file: URL, root: URL?) -> String {
         guard let editor = resolve(file, root: root).first?.editor else { return "Open" }

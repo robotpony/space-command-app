@@ -44,6 +44,8 @@ final class TasksController {
     /// Focus cards showing where their item lives, by scope (the list's
     /// `promptID`), so a card opened once stays open.
     private(set) var openCards: Set<String>
+    /// The project whose ⓘ popover is open, from its card or Project Info.
+    var infoProject: RootPath?
 
     private static let promptsKey = "focusPrompts"
     private static let openCardsKey = "focusCardsOpen"

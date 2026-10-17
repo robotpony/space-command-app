@@ -34,7 +34,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 `SpaceCommandApp`: the frame every tab plugs into.
 
 - [x] App shell done (squashed; 0.6.0–0.18.2 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level, off full-screen Spaces), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About, with a blurb that follows the site's hero. Since then: hiding the panel (double-click, ⌘M, ⌘W, Hide Panel atop the ⋮), the header tune-up (380 pt, 24×28 tabs, the ⋮ 18 pt in), three tabs (Tasks with Ideas and Projects inside it, Posts, Clipboard; 0.18.0), the panel remembering its tab, scopes and open focus cards, Reset Panel State with Debug `--reset-state` and `--reset-all`, the focus offer and its follow-ups, the focus card on every tab, and stale projects reading "Quiet since".
-- [ ] Per-project editor overrides, with Project ⓘ (Phase 12) #focus
+- [x] Per-project editor overrides, with Project ⓘ (Phase 12) (0.20.0, 0.22.0)
 - [x] One running copy at a time, so two copies never index or write the same folders at once (2026-10-17). A second launch brings the running copy's panel forward and quits. It covers both builds, since the direct (`ca.space-command.SpaceCommand`) and Store (`….store`) builds have different bundle IDs but share your folders. Debug runs with `--store` are exempt, so test runs can sit beside the dogfooding copy
 - [x] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
 - [ ] Panel hotkey, unbound, with the recorder
@@ -109,7 +109,7 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 - [ ] Health rows that expand to evidence and choices; Mark Reviewed through the Writer
 - [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
-- [ ] Project ⓘ on the project's health and plan card, plus Project Info in the name's right-click menu (decided 2026-10-17, `docs/design/projects.md`)
+- [x] Project ⓘ on the project's health and plan card, plus Project Info in the name's right-click menu (decided 2026-10-17, `docs/design/projects.md`)
 - [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant)
 - [ ] Settings: "Treat microsites as projects" (off by default)
 - [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope

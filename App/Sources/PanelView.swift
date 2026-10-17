@@ -74,6 +74,8 @@ final class PanelState {
     @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
     /// A scope's image in the menu: a project's health dot.
     @ObservationIgnored var scopeImage: (String) -> NSImage? = { _ in nil }
+    /// The right-click menu on a scope's name: a project's Open and Project Info.
+    @ObservationIgnored var scopeMenu: (String) -> NSMenu? = { _ in nil }
     /// The Tasks tab's filters, kept with its scope.
     private(set) var filters: Set<Filter> {
         didSet { UserDefaults.app.set(filters.map(\.rawValue).sorted(), forKey: Self.filtersKey) }
@@ -301,7 +303,10 @@ private struct ScopeTitle: View {
             label
                 .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
                 .padding(.horizontal, -4)
-                .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 }) { showMenu(options, from: $0) })
+                .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 },
+                                     contextMenu: { [state] in state.tab == .tasks ? state.scopeMenu(state.scope) : nil }) {
+                    showMenu(options, from: $0)
+                })
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("Scope: \(state.title)")
                 .accessibilityAddTraits(.isButton)
@@ -441,14 +446,21 @@ struct ClickTarget: NSViewRepresentable {
     var toolTip: String?
     var opensMenu = false
     var onHover: ((Bool) -> Void)?
+    /// The right-click menu, if any.
+    var contextMenu: (() -> NSMenu?)?
     let action: (NSView) -> Void
 
     final class Target: NSView {
         var opensMenu = false
         var onHover: ((Bool) -> Void)?
+        var contextMenu: (() -> NSMenu?)?
         var action: (NSView) -> Void = { _ in }
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func menu(for event: NSEvent) -> NSMenu? {
+            contextMenu?()
+        }
 
         override func mouseDown(with event: NSEvent) {
             guard opensMenu else { return }
@@ -481,6 +493,7 @@ struct ClickTarget: NSViewRepresentable {
         view.toolTip = toolTip
         view.opensMenu = opensMenu
         view.onHover = onHover
+        view.contextMenu = contextMenu
         view.action = action
     }
 }

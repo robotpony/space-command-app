@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.22.0 — 2026-10-17
+
+### Added
+
+- Project Info: an ⓘ on a project's health and plan card, and Project Info in the right-click menu on the project's name, open a popover with its folder (click to show it in the Finder), what it was detected as and from what, the editor it opens in, and its linked tags. Clicking the editor picks one for the project, the same override Settings › Open In lists.
+- Right-clicking a project's name in the header also offers Open in its editor, Open With and Show in Finder.
+
 ## 0.21.1 — 2026-10-17
 
 ### Fixed
