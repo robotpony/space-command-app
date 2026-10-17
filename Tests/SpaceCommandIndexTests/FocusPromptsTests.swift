@@ -23,6 +23,13 @@ import Testing
         #expect(prompts.done == ["today": "2026-10-18"])
     }
 
+    @Test func aFocusTakenFromTheCardCountsAsSetToday() {
+        var prompts = FocusPrompts()
+        _ = prompts.saw([key("Old")], on: "2026-10-16")
+        prompts.chose(key("Old"), on: "2026-10-17")
+        #expect(prompts.saw([key("Old")], on: "2026-10-17") == [key("Old")])
+    }
+
     @Test func carriesTheLastDaysLead() {
         var prompts = FocusPrompts()
         prompts.led(by: key("Morning"), on: "2026-10-17")

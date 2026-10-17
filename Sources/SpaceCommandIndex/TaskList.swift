@@ -72,15 +72,34 @@ public struct TaskList: Equatable, Sendable {
         }
     }
 
+    /// What the card offers once its focus is finished: one candidate,
+    /// written only if it's taken (design/README.md, Finishing a focus
+    /// offers the next one).
+    public struct Offer: Equatable, Sendable {
+        public var candidate: IndexedItem
+        /// The finished focus's group, whose prompt is put away with it.
+        public var group: String
+    }
+
     /// The card: the scope's group's focus, or for Today and All tasks the
-    /// top-ranking one across groups.
+    /// top-ranking one across groups. nil while there's an offer.
     public var focus: IndexedItem?
+    public var offer: Offer?
     public var groups: [Group]
     /// The daily prompt the card shows when there's no focus: "today",
     /// "all", or the group's id. Loose items have none.
     public var promptID: String?
 
     static func id(_ ref: RootPath) -> String { "\(ref.root)/\(ref.path)" }
+
+    /// The scope's daily prompt, as `promptID`.
+    public static func promptID(_ scope: Scope) -> String {
+        switch scope {
+        case .today: "today"
+        case .all: "all"
+        case .project(let ref), .vault(let ref): id(ref)
+        }
+    }
 
     /// The scope menu's vaults, by name: those outside every project. One
     /// at a root's top is named after the root, as its group is.
@@ -142,8 +161,12 @@ public struct TaskList: Equatable, Sendable {
     /// `keep` holds items finished while the view has been open: they stay,
     /// struck through, until you leave it. For Today and All tasks, a focus
     /// in `setToday` leads, then `carried`, yesterday's, while it's open.
+    /// `finished` is a focus checked off on the card, as it was before:
+    /// once it reads as done, the card offers the next one. Focus items in
+    /// `notNow` were turned down, and stay off the cards.
     public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [],
                              setToday: Set<Key> = [], carried: Key? = nil,
+                             finished: IndexedItem? = nil, notNow: Set<Key> = [],
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
         func isOpenFocus(_ item: Item) -> Bool { item.isFocus && !item.isDone && !item.isSnoozed }
@@ -194,7 +217,9 @@ public struct TaskList: Equatable, Sendable {
         // focus set today, then yesterday's while it's open, then priority,
         // then the group's activity, then the groups' order.
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
-            let candidates = entry.items.filter { isOpenFocus($0.item) && $0.item.source != .taggedHeading }
+            let candidates = entry.items.filter {
+                isOpenFocus($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
+            }
             return Self.card(candidates, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
         }
         let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
@@ -210,21 +235,35 @@ public struct TaskList: Equatable, Sendable {
             return a.index < b.index
         }?.focus
 
+        // The offer: another focus in the finished one's group, then for
+        // Today and All tasks the next-ranked focus elsewhere, then the
+        // next open item after it, on down its file.
+        var offer: Offer?
+        if let finished, snapshot.items.contains(where: { Key($0) == Key(finished) && $0.item.isDone }),
+           let at = placed.firstIndex(where: { $0.items.contains { Key($0) == Key(finished) } }) {
+            let after = snapshot.items.filter {
+                $0.file == finished.file && $0.item.line > finished.item.line && !$0.item.isDone
+                    && !$0.item.isSnoozed && ($0.item.kind == .todo || $0.item.kind == .bug)
+                    && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
+            }
+            let next = cards[at] ?? (scope == .today || scope == .all ? focus : nil)
+                ?? after.min { $0.item.line < $1.item.line }
+            let entry = placed[at]
+            let group = (entry.project ?? entry.folder).map(Self.id) ?? "other/\(entry.title)"
+            offer = next.map { Offer(candidate: $0, group: group) }
+        }
+
         var groups: [Group] = []
         for (index, entry) in placed.enumerated() {
-            let sections = Self.sections(entry.items, project: entry.project ?? entry.folder, focus: focus, shown: shown)
+            let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
+                                         focus: offer?.candidate ?? focus, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             let isVault = entry.folder.map { snapshot.vaults.contains($0) } ?? false
             groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder, isVault: isVault,
                                 health: health, focus: cards[index], sections: sections))
         }
-        let promptID: String = switch scope {
-        case .today: "today"
-        case .all: "all"
-        case .project(let ref), .vault(let ref): Self.id(ref)
-        }
-        return TaskList(focus: focus, groups: groups, promptID: promptID)
+        return TaskList(focus: offer == nil ? focus : nil, offer: offer, groups: groups, promptID: Self.promptID(scope))
     }
 
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,

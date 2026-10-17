@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.14.0 — 2026-10-17
+
+### Added
+
+- Checking off the focus card offers the next focus, and never picks it: another `#focus` in the same group, then, in Today and All tasks, the next focus elsewhere, then the next open item after the finished one in its file. Make It the Focus takes it, writing `#focus` to its line if it doesn't have one. Not Now leaves the group without a focus, and the daily prompt stays away that day. ⌘Z on the completion takes the offer away too.
+
 ## 0.13.4 — 2026-10-17
 
 ### Fixed

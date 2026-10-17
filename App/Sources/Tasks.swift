@@ -22,6 +22,12 @@ final class TasksController {
     private(set) var confirmingFocus: TaskList.Key?
     /// The prompt whose Select a #todo is waiting for a click on a task.
     private(set) var picking: String?
+    /// A focus checked off on the card, by scope (the list's `promptID`):
+    /// its card offers the next one until that's answered, you leave, or
+    /// ⌘Z reopens it.
+    private var finishedFocus: [String: IndexedItem] = [:]
+    /// Focus items turned down with Not Now, kept off the cards until you leave.
+    private var notNow: Set<TaskList.Key> = []
     /// Changed when a prompt is put away, so the card follows. The prompts
     /// themselves are also marked while a list is built, which mustn't
     /// redraw the view.
@@ -53,6 +59,8 @@ final class TasksController {
         refusal = nil
         confirmingFocus = nil
         picking = nil
+        finishedFocus = [:]
+        notNow = []
     }
 
     /// A focus seen today puts its prompt away for the day, and the one
@@ -66,7 +74,8 @@ final class TasksController {
         }
         let setToday = seen.saw(Set(open.map(TaskList.Key.init)), on: day)
         let list = TaskList.build(snapshot, scope: scope, keep: finished, setToday: setToday,
-                                  carried: prompts.carried(on: day), now: now)
+                                  carried: prompts.carried(on: day),
+                                  finished: finishedFocus[TaskList.promptID(scope)], notNow: notNow, now: now)
         for group in list.groups where group.focus != nil && (group.project != nil || group.isVault) {
             seen.putAway(group.id, on: day)
         }
@@ -120,6 +129,12 @@ final class TasksController {
         }
     }
 
+    /// Checking off the card's focus, which then offers the next one.
+    func finishFocus(_ item: IndexedItem, in list: TaskList) {
+        if let id = list.promptID, !item.item.isDone { finishedFocus[id] = item }
+        toggle(item)
+    }
+
     func setPriority(_ item: IndexedItem, _ priority: Priority?) {
         write("Set Priority", item, .setPriority(priority))
     }
@@ -170,6 +185,32 @@ final class TasksController {
     }
 
     // MARK: Focus
+
+    /// Make It the Focus: an untagged candidate gets `#focus`, one write
+    /// with no confirmation, since its group has none. Either way it leads.
+    func takeOffer(_ list: TaskList) {
+        guard let offer = list.offer else { return }
+        answerOffer(list)
+        prompts.chose(TaskList.Key(offer.candidate), on: FocusPrompts.day(Date()))
+        savePrompts()
+        if !offer.candidate.item.isFocus { write("Focus", offer.candidate, .focus) }
+    }
+
+    /// Not Now: nothing is written, the group is left without a focus, and
+    /// its prompt doesn't come back today. One already tagged stays off the
+    /// cards until you leave.
+    func declineOffer(_ list: TaskList) {
+        guard let offer = list.offer else { return }
+        answerOffer(list)
+        if offer.candidate.item.isFocus { notNow.insert(TaskList.Key(offer.candidate)) }
+    }
+
+    private func answerOffer(_ list: TaskList) {
+        guard let offer = list.offer, let id = list.promptID else { return }
+        finishedFocus[id] = nil
+        putAway(id)
+        putAway(offer.group)
+    }
 
     /// Focus asks first when it would replace the one on its group's card.
     func focus(_ item: IndexedItem, replacing current: IndexedItem?) {
@@ -292,8 +333,10 @@ struct TasksView: View {
         if let list = tasks.list(scope) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if let focus = list.focus {
-                        FocusCard(item: focus, id: list.promptID ?? "", tasks: tasks)
+                    if let offer = list.offer {
+                        FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
+                    } else if let focus = list.focus {
+                        FocusCard(item: focus, list: list, tasks: tasks)
                     } else if tasks.asksForFocus(list) {
                         FocusPrompt(list: list, tasks: tasks)
                     }
@@ -367,9 +410,11 @@ private struct ItemMenu: View {
     let item: IndexedItem
     let tasks: TasksController
     let focus: IndexedItem?
+    /// The card's box finishes its focus, which offers the next one.
+    var toggle: (() -> Void)?
 
     var body: some View {
-        Button(item.item.isDone ? "Reopen" : "Complete") { tasks.toggle(item) }
+        Button(item.item.isDone ? "Reopen" : "Complete") { (toggle ?? { tasks.toggle(item) })() }
         Menu("Priority") {
             ForEach(Priority.allCases, id: \.self) { priority in
                 Toggle("#p\(priority.rawValue)", isOn: Binding(get: { item.item.priority == priority },
@@ -413,16 +458,17 @@ struct OpenWithMenu: View {
 /// until clicked again; the box completes it.
 private struct FocusCard: View {
     let item: IndexedItem
-    let id: String
+    let list: TaskList
     let tasks: TasksController
 
     var body: some View {
+        let id = list.promptID ?? ""
         VStack(alignment: .leading, spacing: 4) {
             // Over the task's text, so the box sits beside the task.
             FocusLabel()
                 .padding(.leading, 26)
             HStack(alignment: .top, spacing: 8) {
-                ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.toggle(item) })
+                ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.finishFocus(item, in: list) })
                     .frame(width: 18, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     TaggedText(text: item.item.displayText, done: item.item.isDone,
@@ -446,7 +492,7 @@ private struct FocusCard: View {
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
-        .contextMenu { ItemMenu(item: item, tasks: tasks, focus: item) }
+        .contextMenu { ItemMenu(item: item, tasks: tasks, focus: item, toggle: { tasks.finishFocus(item, in: list) }) }
     }
 
     private var projectName: String {
@@ -489,6 +535,30 @@ private struct FocusPrompt: View {
                 ChoiceRow(choices: [Choice(title: "Later") { tasks.later(list) },
                                     Choice(title: "Select a #todo") { tasks.selectTodo(list) }])
             }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.raised, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12)
+            .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+    }
+}
+
+/// The card once its focus is finished: the next one, offered, never
+/// picked. A dashed Leaf edge like the prompt's, since nothing is the focus
+/// until it's taken.
+private struct FocusOffer: View {
+    let list: TaskList
+    let candidate: IndexedItem
+    let tasks: TasksController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            FocusLabel()
+            TaggedText(text: candidate.item.displayText,
+                       hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold)
+            ChoiceRow(choices: [Choice(title: "Not Now") { tasks.declineOffer(list) },
+                                Choice(title: "Make It the Focus") { tasks.takeOffer(list) }])
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)

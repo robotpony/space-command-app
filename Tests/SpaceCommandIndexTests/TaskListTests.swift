@@ -221,6 +221,57 @@ import SpaceCommandCore
         #expect(list.focus?.item.displayText == "Site focus #focus")
     }
 
+    func offer(_ snapshot: IndexSnapshot, scope: TaskList.Scope, after done: String,
+               notNow: Set<TaskList.Key> = []) throws -> TaskList {
+        let finished = try #require(snapshot.items.first { $0.item.displayText == done })
+        return TaskList.build(snapshot, scope: scope, keep: [TaskList.Key(finished)], finished: finished, notNow: notNow)
+    }
+
+    @Test func aFinishedFocusOffersAnotherInItsGroupFirst() async throws {
+        let (snapshot, _, _) = try await twoProjects([
+            "app/TODO.md": "- [x] Done #focus\n- [ ] Next in line\n- [ ] Also focus #focus\n",
+            "site/TODO.md": "- [ ] Site focus #focus #p0\n",
+        ])
+        let list = try offer(snapshot, scope: .today, after: "Done #focus")
+        #expect(list.offer?.candidate.item.displayText == "Also focus #focus")
+        #expect(list.offer?.group == list.groups.first?.id)
+        #expect(list.focus == nil)
+    }
+
+    @Test func thenTheNextRankedFocusElsewhereInTodayAndAll() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "- [x] Done #focus\n- [ ] Next in line\n",
+            "site/TODO.md": "- [ ] Site focus #focus\n",
+        ])
+        #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate.item.displayText == "Site focus #focus")
+        let app = try offer(snapshot, scope: .project(RootPath(root: root, path: "app")), after: "Done #focus")
+        #expect(app.offer?.candidate.item.displayText == "Next in line")
+        #expect(rows(app) == ["app|TODO.md|Done #focus"])
+    }
+
+    @Test func thenTheNextOpenItemOnDownTheFile() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [ ] Before\n## Now\n- [x] Done #focus\n- [x] Finished already\n- [ ] Later #snooze\n## Next\n- [ ] Next in line\n",
+        ])
+        let list = try offer(snapshot, scope: .all, after: "Done #focus")
+        #expect(list.offer?.candidate.item.displayText == "Next in line")
+        #expect(rows(list) == ["app|TODO.md|Before", "app|Now|Done #focus"])
+    }
+
+    @Test func noOfferWithoutACandidateOrBeforeItReadsAsDone() async throws {
+        let (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [ ] Before\n- [x] Done #focus\n- [ ] Open focus #focus\n"])
+        let open = try #require(snapshot.items.first { $0.item.displayText == "Open focus #focus" })
+        #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate == open)
+        // Turned down, and nothing after it: no offer, and no focus.
+        let none = try offer(snapshot, scope: .all, after: "Done #focus", notNow: [TaskList.Key(open)])
+        #expect(none.offer == nil)
+        #expect(none.focus == nil)
+        // Undone (⌘Z): open again, so it's the card, not an offer.
+        let undone = TaskList.build(snapshot, scope: .all, finished: open)
+        #expect(undone.offer == nil)
+        #expect(undone.focus == open)
+    }
+
     @Test func scopeNamesTwoShareAreToldApart() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] In the app\n",

@@ -52,6 +52,11 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
         return Set(seen.filter { $0.value == day }.keys)
     }
 
+    /// A focus taken from the card's offer counts as set today, so it leads.
+    public mutating func chose(_ key: TaskList.Key, on day: String) {
+        firstSeen?[key] = day
+    }
+
     /// The focus leading Today or All tasks now.
     public mutating func led(by key: TaskList.Key, on day: String) {
         if leadDay != day {
