@@ -6,6 +6,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **Rows show raw Markdown** (2026-10-17). A row's text shows its `**` and backticks as typed, e.g. the About bug below reads "**A second click…**" with literal asterisks, and its file names in backticks. Rows should render inline Markdown: bold, italic, and backtick spans as code in SF Mono, with the markers hidden. Tags and links keep their own handling. Found on the Tasks tab, reading `BUGS.md`'s Open section. Files: the shared row text in `App/Sources/` (wherever a row's title is drawn).
+
 ## Fixed
 
 - 2026-10-17 (0.21.1): A second click on the panel's ␣⌘ mark closes About instead of showing it again.
