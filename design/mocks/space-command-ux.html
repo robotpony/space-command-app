@@ -83,9 +83,9 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .pop::before { content:""; position:absolute; top:-7px; right:22px; width:12px; height:12px; background:var(--base); border-left:1px solid var(--edge); border-top:1px solid var(--edge); transform:rotate(45deg); }
 .pop .focus { padding:8px 10px; }
 .pop .focus .t { font-size:13px; }
-.cog { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); flex:none; }
-.cog.end { margin-left:auto; }
-.cog:hover { background:var(--overlay); color:var(--text); }
+.sc .cog { width:28px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); flex:none; }
+.sc .cog.end { margin-left:auto; }
+.sc .cog:hover { background:var(--overlay); color:var(--text); }
 .cog svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.4; stroke-linejoin:round; }
 .lbl { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; padding:0 4px; }
 .next { display:grid; gap:1px; }
@@ -840,8 +840,8 @@ html { scroll-behavior:smooth; }
         <figcaption>Acknowledgements are one quiet line that opens in place (shown open).</figcaption>
       </figure>
       <figure>
-        <div class="menu" data-look="light"><span>Show Panel</span><hr><span>About Space Command</span><span class="hl">Settings… <small>⌘,</small></span><hr><span>Quit Space Command <small>⌘Q</small></span></div>
-        <figcaption>Right-click the menu bar icon to reach both, with Show Panel first. ⌘, also opens Settings from the panel.</figcaption>
+        <div class="menu" data-look="light"><span>About Space Command</span><span class="hl">Settings… <small>⌘,</small></span><span>Show Panel</span><hr><span>Quit Space Command <small>⌘Q</small></span></div>
+        <figcaption>Right-click the menu bar icon, or click a cog, to reach both. The menu is alphabetical, with Quit last. ⌘, also opens Settings from the panel.</figcaption>
       </figure>
     </div>
   </section>
@@ -942,7 +942,7 @@ Tags in code, like `#todo`, are never items.</pre>
       <span class="tab-sep"></span>
       <button aria-pressed="false" title="Clipboard"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></button>
     </div>
-    <span class="tab-sep"></span><button class="cog" title="Show Panel, About, Settings…, Quit" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><path d="M12.88 6.91 L14.53 7.01 L14.53 8.99 L12.88 9.09 L12.22 10.68 L13.31 11.92 L11.92 13.31 L10.68 12.22 L9.09 12.88 L8.99 14.53 L7.01 14.53 L6.91 12.88 L5.32 12.22 L4.08 13.31 L2.69 11.92 L3.78 10.68 L3.12 9.09 L1.47 8.99 L1.47 7.01 L3.12 6.91 L3.78 5.32 L2.69 4.08 L4.08 2.69 L5.32 3.78 L6.91 3.12 L7.01 1.47 L8.99 1.47 L9.09 3.12 L10.68 3.78 L11.92 2.69 L13.31 4.08 L12.22 5.32Z"/><circle cx="8" cy="8" r="2.1"/></svg></button>
+    <span class="tab-sep"></span><button class="cog" title="About, Settings…, Quit" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><path d="M12.86 6.81 L14.35 7.17 L14.35 8.83 L12.86 9.19 L12.27 10.59 L13.07 11.90 L11.90 13.07 L10.59 12.27 L9.19 12.86 L8.83 14.35 L7.17 14.35 L6.81 12.86 L5.41 12.27 L4.10 13.07 L2.93 11.90 L3.73 10.59 L3.14 9.19 L1.65 8.83 L1.65 7.17 L3.14 6.81 L3.73 5.41 L2.93 4.10 L4.10 2.93 L5.41 3.73 L6.81 3.14 L7.17 1.65 L8.83 1.65 L9.19 3.14 L10.59 3.73 L11.90 2.93 L13.07 4.10 L12.27 5.41Z"/><circle cx="8" cy="8" r="1.8"/></svg></button>
   </div>
 
   <div class="focus x">
@@ -1004,7 +1004,7 @@ Tags in code, like `#todo`, are never items.</pre>
 <template id="tray">
   <div class="menubar"><span>Wed 15 Oct</span><span class="mb-icon" title="Any #p0 adds the dot"><svg viewBox="7 18 49 28" aria-label="␣⌘"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5v6.5h13v-6.5" stroke-width="2.3"/><path transform="translate(27 17) scale(1.25)" stroke-width="1.75" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg><i></i></span><span>11:24</span></div>
   <div class="sc pop">
-    <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><button class="cog end" title="Show Panel, About, Settings…, Quit" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><path d="M12.88 6.91 L14.53 7.01 L14.53 8.99 L12.88 9.09 L12.22 10.68 L13.31 11.92 L11.92 13.31 L10.68 12.22 L9.09 12.88 L8.99 14.53 L7.01 14.53 L6.91 12.88 L5.32 12.22 L4.08 13.31 L2.69 11.92 L3.78 10.68 L3.12 9.09 L1.47 8.99 L1.47 7.01 L3.12 6.91 L3.78 5.32 L2.69 4.08 L4.08 2.69 L5.32 3.78 L6.91 3.12 L7.01 1.47 L8.99 1.47 L9.09 3.12 L10.68 3.78 L11.92 2.69 L13.31 4.08 L12.22 5.32Z"/><circle cx="8" cy="8" r="2.1"/></svg></button></div>
+    <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><button class="cog end" title="About, Settings…, Show Panel, Quit" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><path d="M12.86 6.81 L14.35 7.17 L14.35 8.83 L12.86 9.19 L12.27 10.59 L13.07 11.90 L11.90 13.07 L10.59 12.27 L9.19 12.86 L8.83 14.35 L7.17 14.35 L6.81 12.86 L5.41 12.27 L4.10 13.07 L2.93 11.90 L3.73 10.59 L3.14 9.19 L1.65 8.83 L1.65 7.17 L3.14 6.81 L3.73 5.41 L2.93 4.10 L4.10 2.93 L5.41 3.73 L6.81 3.14 L7.17 1.65 L8.83 1.65 L9.19 3.14 L10.59 3.73 L11.90 2.93 L13.07 4.10 L12.27 5.41Z"/><circle cx="8" cy="8" r="1.8"/></svg></button></div>
     <div class="focus x">
       <span class="k">Focus</span>
       <span class="t">Scaffold the Xcode project and FSEvents watcher</span>
