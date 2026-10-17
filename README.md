@@ -6,7 +6,7 @@ Space Command is a macOS sidebar and menu bar app. It scans the folders you choo
 
 ## Features
 
-1. **Focus.** Mark one line `#focus` and it leads every view. Priorities sort the rest, `#snooze` hides what can wait, and Today gathers your focus, your top priorities, and what changed recently.
+1. **Focus.** Mark one line `#focus` and it leads every view. Tick it off and the app offers what's next, without picking for you. Priorities sort the rest, `#snooze` hides what can wait, and Today gathers your focus, your top priorities, and what changed recently.
 2. **Tasks, ideas, and principles in plain text.** Tags in your own files, gathered per project, with `PLAN.md`, `TODO.md`, and `BUGS.md` read as they are. Tick a task off and the file changes too.
 3. **Projects.** Finds repos, vaults, and Hugo sites in the folders you choose. A tag in a note can link to the repo of the same name, if you choose.
 4. **Project health.** Notices when a project's docs drift behind its code, and asks you to review them.
@@ -14,7 +14,7 @@ Space Command is a macOS sidebar and menu bar app. It scans the folders you choo
 6. **Clipboard fixes.** Unwrap text copied from a terminal, clean Markdown, fix quotes and dashes, or turn a copy into a task.
 7. **Good project setup.** Encourages common templates, starting with GitHub and LLM conventions.
 
-The views are Today, Tasks, Ideas, Posts, Projects, and Clipboard, in a sidebar panel and a menu bar popover.
+The panel has three tabs: Tasks (Today, all tasks, every project, and the projects board, with ideas shown or filtered), Posts, and Clipboard. Each tab remembers where you left it, and Settings › Advanced can reset the panel's state without touching your folders.
 
 ### Your files stay yours
 

@@ -52,6 +52,8 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [ ] Focus offer, from 0.14 in use (2026-10-17): completing a `#focus` row in a list offers too; the offer stays until answered, not dropped on leaving the view; the candidate stays in its list
 - [ ] Every tab leads with the focus card, Posts and Clipboard included (Today's top focus on a tab with no scope of its own) (2026-10-17)
 - [ ] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
+- [ ] Focus offer follow-ups (2026-10-17): show the offer in All tasks when another group's focus is checked off there; the daily prompt on every tab, with Select a #todo jumping to Tasks › Today
+- [ ] Three tabs: Tasks (with Ideas as a filter and Projects as scopes), Posts, Clipboard (decided 2026-10-17; spec in `docs/design/panel.md`, Three tabs)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
