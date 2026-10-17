@@ -10,6 +10,9 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 - [ ] "Review Complete" on project review: check that the name reads well. Needs the Projects tab (Phase 12).
 - [ ] Menu bar click default: does a click on the mark more often want the tray's Today drop-down or the panel? The answer sets the default for the click setting (Future in `PLAN.md`). Waits for the tray, which is out of scope for now (Future in `PLAN.md`).
 - [ ] Clipboard hotkeys: which transforms get a default, and whether ⌘V should paste the barest form (plain). Needs the Clipboard tab (Phase 13).
+- [ ] `#focus` chips on rows: shown again since focus went per group (2026-10-17). Does the chip help find a group's other focus items, or is it noise beside the card? Needs Phase 10.
+- [ ] Today's focus ranking: yesterday's focus, priority, and group activity. Check the order picks what you'd pick. Needs Phase 10.
+- [ ] The once-a-day focus prompt: helpful or nagging, per group and in Today. Needs Phase 10.
 
 ## Ready now
 
