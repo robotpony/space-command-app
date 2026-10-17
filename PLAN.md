@@ -190,6 +190,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
+- [ ] Name check (the user's own research, 2026-10-17): the name may become "Warped Space Command" to avoid a clash with other projects. Nothing changes until the user decides. If it does, it touches the bundle and display name, About, the site and domain (space-command.ca), the social images, the Sparkle feed URL and the README; the content session updates the site and images, and the coder the app
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
 ## Phase 20 · Launch site
