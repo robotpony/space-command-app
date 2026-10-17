@@ -37,15 +37,21 @@ extension TasksController {
 enum HealthPhrase {
     static func text(_ signal: HealthSignal, dates: FriendlyDate) -> String {
         switch signal {
-        case .recency(let last, _): active(last, dates: dates)
+        case .recency(let last, let stale): recency(last, stale: stale, dates: dates)
         case .docDrift(let doc, _, _): "\(doc) may be out of date"
         case .missingSetup(let files): "No " + ListFormatter.localizedString(byJoining: files).replacingOccurrences(of: " and ", with: " or ")
         }
     }
 
     /// "Active 3 days ago", or "Active on Mar 18th" past the relative range.
-    static func active(_ date: Date, dates: FriendlyDate) -> String {
-        dates.isRelative(date) ? "Active \(dates.relative(date))" : "Active on \(dates.absolute(date))"
+    /// Past the stale threshold, "Quiet since Aug 3rd", with the year only
+    /// when it isn't this one.
+    static func recency(_ date: Date, stale: Bool, dates: FriendlyDate, now: Date = .now) -> String {
+        if stale {
+            let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+            return "Quiet since \(dates.absolute(date, withYear: !thisYear))"
+        }
+        return dates.isRelative(date, now: now) ? "Active \(dates.relative(date, now: now))" : "Active on \(dates.absolute(date))"
     }
 
     /// The current phase and its progress, or that the plan is done.
@@ -202,7 +208,8 @@ private struct BoardRow: View {
 
     private var detail: String {
         if let plan = row.plan { return HealthPhrase.plan(plan) }
-        if let last = row.health?.lastActivity { return HealthPhrase.active(last, dates: dates) }
+        let stale = row.health?.signals.contains { if case .recency(_, true) = $0 { true } else { false } } ?? false
+        if let last = row.health?.lastActivity { return HealthPhrase.recency(last, stale: stale, dates: dates) }
         return ""
     }
 }

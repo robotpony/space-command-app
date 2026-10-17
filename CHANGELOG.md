@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.18.1 — 2026-10-17
+
+### Changed
+
+- A project past the stale threshold reads "Quiet since Aug 3rd", still in Amber, instead of "Active 2 months ago", on the All projects board and in its health card.
+
 ## 0.18.0 — 2026-10-17
 
 ### Added
