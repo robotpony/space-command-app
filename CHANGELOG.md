@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.12.2 — 2026-10-17
+
+### Fixed
+
+- A second ⌘F puts search away, the way the first shows it. Esc still does too.
+
 ## 0.12.1 — 2026-10-17
 
 ### Changed

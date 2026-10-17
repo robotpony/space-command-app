@@ -65,8 +65,6 @@ final class PanelState {
     @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
     private var scopes: [Tab: String] = [:]
     private(set) var searching = false
-    /// Bumped by ⌘F, so a second ⌘F puts the cursor back in the field.
-    private(set) var searchRequests = 0
     var query = ""
     /// The app's menu, for the ⋮ button.
     @ObservationIgnored var appMenu: () -> NSMenu = { NSMenu() }
@@ -107,7 +105,6 @@ final class PanelState {
     func startSearch() -> Bool {
         guard tab.searchPrompt != nil else { return false }
         searching = true
-        searchRequests += 1
         return true
     }
 
@@ -125,7 +122,8 @@ final class PanelState {
     func handleKey(_ event: NSEvent) -> Bool {
         guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return false }
         switch event.charactersIgnoringModifiers {
-        case "f": return startSearch()
+        // A second ⌘F puts search away, as Esc does.
+        case "f": return searching ? endSearch() : startSearch()
         case "1": return pickScope(0)
         case "2": return pickScope(1)
         case "z" where !searching:
@@ -375,7 +373,7 @@ private struct TabButton: View {
     }
 }
 
-/// Search, scoped to the tab. Hidden until ⌘F; Esc puts it away.
+/// Search, scoped to the tab. Hidden until ⌘F; Esc or a second ⌘F puts it away.
 private struct SearchField: View {
     let state: PanelState
     let prompt: String
@@ -411,7 +409,6 @@ private struct SearchField: View {
                 .stroke(Palette.sage.opacity(focused ? 0.6 : 0), lineWidth: 2)
         }
         .onAppear { focused = true }
-        .onChange(of: state.searchRequests) { focused = true }
     }
 }
 
