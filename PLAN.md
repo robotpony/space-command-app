@@ -35,11 +35,12 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 
 - [x] App shell done (squashed; 0.6.0–0.18.2 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level, off full-screen Spaces), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About, with a blurb that follows the site's hero. Since then: hiding the panel (double-click, ⌘M, ⌘W, Hide Panel atop the ⋮), the header tune-up (380 pt, 24×28 tabs, the ⋮ 18 pt in), three tabs (Tasks with Ideas and Projects inside it, Posts, Clipboard; 0.18.0), the panel remembering its tab, scopes and open focus cards, Reset Panel State with Debug `--reset-state` and `--reset-all`, the focus offer and its follow-ups, the focus card on every tab, and stale projects reading "Quiet since".
 - [ ] Per-project editor overrides, with Project ⓘ (Phase 12) #focus
-- [ ] One running copy at a time, so two copies never index or write the same folders at once (2026-10-17). A second launch brings the running copy's panel forward and quits. It covers both builds, since the direct (`ca.space-command.SpaceCommand`) and Store (`….store`) builds have different bundle IDs but share your folders. Debug runs with `--store` are exempt, so test runs can sit beside the dogfooding copy
-- [ ] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
+- [x] One running copy at a time, so two copies never index or write the same folders at once (2026-10-17). A second launch brings the running copy's panel forward and quits. It covers both builds, since the direct (`ca.space-command.SpaceCommand`) and Store (`….store`) builds have different bundle IDs but share your folders. Debug runs with `--store` are exempt, so test runs can sit beside the dogfooding copy
+- [x] Settings › Folders sorted by folder path, case-insensitive (2026-10-17, for now)
 - [ ] Panel hotkey, unbound, with the recorder
-- [ ] Remember the panel's width across launches
+- [x] Remember the panel's width across launches
 - [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
+- [ ] About's What's New shows features, not tweaks (2026-10-17). Today it lists the top `CHANGELOG.md` entry's items, whatever they are, so after a patch it reads "The panel's ⋮ sits a little further in". Draw it from `### Added` items instead, reaching back through recent entries until it has up to four, and title it with the newest version they came from
 - [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
