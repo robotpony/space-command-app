@@ -78,7 +78,7 @@ final class SettingsWindow {
         let content: AnyView = switch tab {
         case .general: AnyView(GeneralSettings(updates: updates))
         case .folders: AnyView(FoldersSettings(library: library))
-        case .openIn: AnyView(OpenInSettings())
+        case .openIn: AnyView(OpenInSettings(library: library))
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         }
         return AnyView(content.tint(Palette.sage).frame(width: 520))
@@ -302,7 +302,9 @@ private struct FolderRow: View {
 /// Which editors files open in, when where they live doesn't decide it
 /// (docs/architecture.md, Opening files).
 private struct OpenInSettings: View {
+    let library: Library
     @Bindable private var prefs = Preferences.shared
+    @State private var selection: String?
     private let installed = Set(Editor.allCases.filter(Opener.isInstalled))
 
     var body: some View {
@@ -338,9 +340,112 @@ private struct OpenInSettings: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Section {
+                let names = projectNames
+                ForEach(overridden(names), id: \.self) { folder in
+                    HStack {
+                        Text(names[folder] ?? (folder as NSString).lastPathComponent)
+                            .font(.body.monospaced())
+                            .foregroundStyle(names[folder] == nil ? .secondary : .primary)
+                            .help((folder as NSString).abbreviatingWithTildeInPath)
+                        Spacer()
+                        Picker("Editor", selection: editor(for: folder)) {
+                            ForEach(overrideChoices, id: \.self) { Text($0.name).tag($0) }
+                        }
+                        .labelsHidden()
+                        .fixedSize()
+                    }
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 6)
+                    .background(folder == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    .padding(.horizontal, -6)
+                    .contentShape(Rectangle())
+                    .onTapGesture { selection = folder }
+                }
+            } header: {
+                Text("Project overrides")
+            } footer: {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 2) {
+                        Menu {
+                            ForEach(addable, id: \.folder) { project in
+                                Button(project.name) { addOverride(project.folder) }
+                            }
+                        } label: {
+                            Image(systemName: "plus").frame(width: 16, height: 16)
+                        }
+                        .menuIndicator(.hidden)
+                        .help("Add")
+                        Button(action: removeOverride) { Image(systemName: "minus").frame(width: 16, height: 16) }
+                            .help("Remove")
+                            .disabled(selection == nil)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .fixedSize()
+                    Text("A project’s own editor, for every file in it, ahead of everything above.")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
         .formStyle(.grouped)
-        .frame(height: 260)
+        .frame(height: 420)
+    }
+
+    /// Every project and vault by its folder, named as the scope menu names them.
+    private var projectNames: [String: String] {
+        guard let snapshot = library.snapshot else { return [:] }
+        var names: [String: String] = [:]
+        for entry in TaskList.scopes(in: snapshot) {
+            switch entry.scope {
+            case .project(let ref), .vault(let ref): names[library.folder(of: ref)] = entry.name
+            default: break
+            }
+        }
+        return names
+    }
+
+    /// The folders with an override, by name.
+    private func overridden(_ names: [String: String]) -> [String] {
+        prefs.projectEditors.keys.sorted { a, b in
+            (names[a] ?? a).localizedStandardCompare(names[b] ?? b) == .orderedAscending
+        }
+    }
+
+    /// The projects and vaults without one yet, for +.
+    private var addable: [(folder: String, name: String)] {
+        projectNames.filter { prefs.projectEditors[$0.key] == nil }
+            .map { (folder: $0.key, name: $0.value) }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    /// Any installed editor can be a project's, Obsidian and Xcode included.
+    private var overrideChoices: [Editor] {
+        Editor.allCases.filter(installed.contains)
+    }
+
+    private func editor(for folder: String) -> Binding<Editor> {
+        Binding(get: { prefs.projectEditors[folder] ?? overrideChoices.first ?? .vscode },
+                set: { prefs.projectEditors[folder] = $0 })
+    }
+
+    /// Starts from the code editor in use; the row's picker changes it.
+    private func addOverride(_ folder: String) {
+        let current: Editor? = switch prefs.codeEditor {
+        case .editor(let editor): editor
+        case .system: nil
+        case nil: Opener.detectedCodeEditor
+        }
+        guard let editor = current ?? overrideChoices.first else { return }
+        prefs.projectEditors[folder] = editor
+        selection = folder
+    }
+
+    private func removeOverride() {
+        guard let selection else { return }
+        prefs.projectEditors[selection] = nil
+        self.selection = nil
     }
 
     /// The detected editor until one is picked.

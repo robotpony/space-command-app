@@ -70,6 +70,12 @@ final class Preferences {
         didSet { defaults.set(vaultMarkdownInObsidian, forKey: Key.vaultMarkdownInObsidian) }
     }
 
+    /// Settings › Open In › Project overrides: an editor per project or
+    /// vault, by its folder's path, which comes first in the resolution order.
+    var projectEditors: [String: Editor] {
+        didSet { defaults.set(projectEditors.mapValues(\.rawValue), forKey: Key.projectEditors) }
+    }
+
     /// Mirrors the login item's state, which System Settings can change too.
     private(set) var launchAtLogin = SMAppService.mainApp.status == .enabled
 
@@ -86,7 +92,7 @@ final class Preferences {
     private let defaults = UserDefaults.app
 
     /// Editor settings: kept by Reset Panel State…, cleared by `--reset-all`.
-    static let editorKeys = [Key.codeEditor, Key.markdownEditor, Key.vaultMarkdownInObsidian]
+    static let editorKeys = [Key.codeEditor, Key.markdownEditor, Key.vaultMarkdownInObsidian, Key.projectEditors]
 
     private enum Key {
         static let appearance = "appearance"
@@ -99,6 +105,7 @@ final class Preferences {
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
         static let vaultMarkdownInObsidian = "vaultMarkdownInObsidian"
+        static let projectEditors = "projectEditors"
     }
 
     private init() {
@@ -114,6 +121,8 @@ final class Preferences {
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))
         vaultMarkdownInObsidian = defaults.object(forKey: Key.vaultMarkdownInObsidian) as? Bool ?? true
+        let stored = defaults.dictionary(forKey: Key.projectEditors) as? [String: String] ?? [:]
+        projectEditors = stored.compactMapValues(Editor.init(rawValue:))
     }
 
     func applyAppearance() {

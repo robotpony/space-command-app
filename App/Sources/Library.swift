@@ -72,6 +72,12 @@ final class Library {
         roots.first { $0.id == root }?.info.url
     }
 
+    /// A project's or vault's folder as a path, which keys its editor override.
+    func folder(of ref: RootPath) -> String {
+        let root = url(of: ref.root)?.standardizedFileURL.path ?? ""
+        return ref.path.isEmpty ? root : "\(root)/\(ref.path)"
+    }
+
     func stop() async {
         watch?.cancel()
         await index?.stop()

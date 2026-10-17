@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.20.0 — 2026-10-17
+
+### Added
+
+- Settings › Open In › Project overrides: give a project or vault its own editor. Its files open there ahead of every other rule, the folder's `.spacecommand.toml` included. + lists the projects and vaults, the row's menu changes the editor, and − takes the override away. Overrides go with `--reset-all`, like the other editor settings.
+
 ## 0.19.0 — 2026-10-17
 
 ### Added

@@ -44,10 +44,11 @@ final class Opener {
     }
 
     /// The editors to try for a file, best first, ending with the system default.
-    func resolve(_ file: URL, root: URL?, project: RootPath? = nil) -> [EditorResolver.Choice] {
+    func resolve(_ file: URL, root: URL?) -> [EditorResolver.Choice] {
         let rootConfig = root.flatMap { try? String(contentsOf: $0.appending(path: ".spacecommand.toml"), encoding: .utf8) }
             .map(RootConfig.init(toml:))
-        let choices = EditorResolver.Choices(rootEditor: rootConfig?.editor,
+        let choices = EditorResolver.Choices(projectOverride: projectFolder(of: file).flatMap { prefs.projectEditors[$0] },
+                                             rootEditor: rootConfig?.editor,
                                              vaultMarkdownInObsidian: prefs.vaultMarkdownInObsidian,
                                              codeEditor: codeEditor, markdownEditor: prefs.markdownEditor)
         let resolver = EditorResolver(choices: choices, installed: Self.isInstalled)
@@ -113,6 +114,22 @@ final class Opener {
     }
 
     // MARK: Looking around
+
+    /// The folder of the project or vault a file belongs to, for its
+    /// override: the deepest project holding it, else the deepest vault.
+    func projectFolder(of file: URL) -> String? {
+        let path = file.standardizedFileURL.path
+        guard let snapshot = library.snapshot,
+              let root = library.roots.first(where: { path.hasPrefix($0.info.url.standardizedFileURL.path + "/") }) else {
+            return nil
+        }
+        let top = root.info.url.standardizedFileURL.path
+        let relative = RootPath(root: root.id, path: String(path.dropFirst(top.count + 1)))
+        let owner = snapshot.project(containing: relative)
+            ?? snapshot.vaults.filter { $0.contains(relative) }.max { $0.path.count < $1.path.count }
+        return owner.map { library.folder(of: $0) }
+    }
+
 
     /// What the folders from the file's own up to its root hold, as far as
     /// choosing an editor goes. The home folder never counts: its `.vscode`
