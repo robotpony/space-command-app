@@ -72,6 +72,6 @@ Architecture lives in [`../architecture.md`](../architecture.md), and the work q
 
 - Onboarding inside the panel (a Sage card per step) once the app has been reviewed; the welcome window comes first.
 - Per-project clipboard: keep saved clips with a project, for reuse later. This reverses a v1 decision (history is in memory only, cleared on quit, and the tab is "not a clipboard manager"), so it needs its own pass: where clips live (app-side or in the repo), what's sensitive, and how a clip finds its project. Future, not v1. #idea
-- Double-click a row (task, idea, post, clip) to open its file. Matches Finder and most Mac lists, and is faster than expand-then-Open. The catch: a single click already expands the row, so the first click of a double-click would expand it too. Either accept the brief expand or delay single clicks slightly; check how it feels in playtesting. Return already opens, so keyboard users have it now. Future. #idea
+- Double-click a row to open its file: decided 2026-10-17 for every row, to playtest (`tasks.md` › Double-click opens).
 
 - Resizable panel: let the panel's width be dragged from its inner edge, the one away from the screen edge, and remember the width per Mac. A wider panel helps with long task text, post intros and file names. Questions to settle: the minimum width (the header has to fit the scope title, five tabs and the ⋮), whether there's a maximum, and whether the slide-in animation changes. Future (2026-10-16). #idea

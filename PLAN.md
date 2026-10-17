@@ -98,7 +98,14 @@ First slice (decided 2026-10-17): see your drafts and posts, and click one to ed
 - [x] Rows: title over the section and date. The section is the post's last folder (`technique-essays`, not `essays/technique-essays`). A draft with a `working_on:` note shows the note instead.
 - [x] A click opens the post in your editor (the usual resolution order). Publish and Unpublish sit in the right-click menu, through the Writer. (0.31.0)
 
-Then:
+Then, after the first slice in use (decided 2026-10-17, `docs/design/posts.md`):
+
+- [ ] Sites that are projects show their posts without asking; only nested Hugo sites keep the Show Posts card
+- [ ] A click expands a post (intro, full note, date, folder, Open, Publish on drafts); a double-click opens it
+- [ ] One site's header: the name opens the live site, an ⓘ holds the site's details; Preview and + join it later
+- [ ] Double-click opens the file on every row, Tasks included (playtest)
+
+Later:
 
 - [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
 - [ ] The year row in one site
