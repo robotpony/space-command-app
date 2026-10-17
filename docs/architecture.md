@@ -180,7 +180,8 @@ As built (0.8.0):
 - **The home folder's own entries are never project markers.** `~/.vscode` is VS Code's settings folder; counting it sent every file to VS Code.
 - **The detected code editor** is the first installed of VS Code, Cursor, Zed, Windsurf, VSCodium, Nova, BBEdit and Xcode. System default is a choice too.
 - **The Markdown editor** defaults to "Same as code editor" and isn't detected, so it can't presume. Obsidian isn't offered for Markdown outside vaults, since it only opens notes in its own vaults.
-- **Not yet wired:** per-project overrides (rule 1) are in the order but have no storage or UI until Project ⓘ (Phase 12). Open with… is a helper waiting for Phase 7's rows.
+- **Per-project overrides (rule 1, 0.20.0):** set in Settings › Open In and in Project ⓘ (0.22.0). They're UI state, stored app-side in UserDefaults (`projectEditors`, keyed by folder path), not written to files. They cover vaults as well as projects, and `--reset-all` clears them.
+- **Not yet wired:** Open with… is a helper waiting for Phase 7's rows.
 
 ### Built-in editor profiles
 
