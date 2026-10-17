@@ -34,7 +34,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 `SpaceCommandApp`: the frame every tab plugs into.
 
 - [x] App shell done (squashed; 0.6.0–0.9.1 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel (non-activating, at the normal window level), the tray shell, palette tokens, the tab bar and scope menu, ⌘F search, the shared row pieces, the header ⋮ and badge, opening files (resolution order, profiles, the root's `editor` key, Open With), Settings (General, Folders, Open In, Advanced), and About, with a blurb that follows the site's hero (0.11.2).
-- [ ] Per-project editor overrides, with Project ⓘ (Phase 12)
+- [ ] Per-project editor overrides, with Project ⓘ (Phase 12) #focus
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Remember the panel's width across launches
@@ -43,6 +43,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Header room for the scope name (decided 2026-10-17, `design/mocks/header-alternates.html` B): take out the ›, put Hide Panel (⌘W) at the top of the ⋮ menu, and narrow the tabs to 24×28 (glyphs unchanged, 2 pt apart). Double-click, ⌘W and ⌘M still hide
 - [x] Header tune-up (2026-10-17): panel about 380 pt wide, more room for the scope title, the ⋮'s dots lined up with the cards' right edge
 - [x] An open focus card stays open across launches (2026-10-17)
+- [ ] Finishing a focus offers the next one (2026-10-17, design log): another `#focus` in the group, the next-ranked focus elsewhere (Today, All tasks), then the next open item after it; Not Now or Make It the Focus
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
