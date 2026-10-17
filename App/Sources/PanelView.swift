@@ -144,6 +144,17 @@ final class PanelState {
         leaveView()
     }
 
+    /// A click on the Tasks tab while it's open: both filters, then Tasks
+    /// only, then Ideas only, then both again.
+    func cycleFilters() {
+        filters = switch filters {
+        case [.tasks]: [.ideas]
+        case [.ideas]: Set(Filter.allCases)
+        default: [.tasks]
+        }
+        leaveView()
+    }
+
     /// The header's title: the scope, and the filter that's on when the
     /// other is off ("Today · Ideas").
     var title: String {
@@ -522,7 +533,9 @@ private struct TabButton: View {
     var body: some View {
         let selected = state.tab == tab
         Button {
-            state.tab = tab
+            // Clicking Tasks again cycles its filters; coming from another
+            // tab only switches.
+            if selected, tab == .tasks { state.cycleFilters() } else { state.tab = tab }
         } label: {
             Image(systemName: tab.symbol)
                 .font(.system(size: 14, weight: .medium))

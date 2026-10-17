@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.32.2 — 2026-10-17
+
+### Changed
+
+- Clicking the Tasks tab while it's open cycles its filters: both, then Tasks only, then Ideas only, then both. The title follows ("Today · Ideas"), as it does from the scope menu, whose filters stay. Coming from another tab, a click only switches; a second click on Posts or Clipboard does nothing.
+
 ## 0.32.1 — 2026-10-17
 
 ### Changed
