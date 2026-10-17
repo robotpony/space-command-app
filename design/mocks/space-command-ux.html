@@ -423,7 +423,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .about .badge.big { width:56px; height:56px; justify-self:center; }
 .about .name { font-size:20px; font-weight:650; margin-top:-2px; }
 .ver { font-size:12px !important; color:var(--dim) !important; font-variant-numeric:tabular-nums; margin-top:-10px; }
-.tagline { margin:0; color:var(--dim); font-size:13px; text-wrap:balance; }
+.tagline { margin:0; color:var(--dim); font-size:13px; line-height:1.45; text-wrap:balance; }
+.tagline b { color:var(--text); font-weight:600; }
 /* What's New in SF Mono, like a changelog, with room between entries. */
 .about .card { align-self:stretch; text-align:left; padding:12px 14px; display:grid; gap:6px; }
 .about .card h4 { margin:0; font-size:12px; font-weight:600; color:var(--dim); }
@@ -931,11 +932,11 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~248</dd></div>
+      <div><dt>Prompts</dt><dd>~249</dd></div>
       <div><dt>Claude Code sessions</dt><dd>23</dd></div>
       <div><dt>Model turns</dt><dd>~1,375</dd></div>
-      <div><dt>Versions of this page</dt><dd>73</dd></div>
-      <div><dt>Commits</dt><dd>187</dd></div>
+      <div><dt>Versions of this page</dt><dd>74</dd></div>
+      <div><dt>Commits</dt><dd>188</dd></div>
       <div><dt>Tokens written</dt><dd>~1.2M</dd></div>
       <div><dt>Tokens read</dt><dd>~226M</dd></div>
     </dl>
@@ -1563,7 +1564,7 @@ Tags in code, like `#todo`, are never items.</pre>
   for (const el of document.querySelectorAll('[data-about]')) {
     el.innerHTML = `<img class="badge big" src="favicon.svg" alt="␣⌘"><span class="name">Space Command</span>`
       + `<button class="ver" title="Copy version">Version 0.1.0 (1)</button>`
-      + `<p class="tagline">Nothing leaves your Mac. No account, no server, no tracking.</p>`
+      + `<p class="tagline"><b>Your projects already live in plain text.</b> Space Command reads them and shows you the one thing to do next. Nothing leaves your Mac. No account, no server, no tracking.</p>`
       + `<div class="card"><h4>What’s new in 0.1.0</h4><ul><li>Today panel and tray glance</li><li>Projects with health and plans</li><li>Hugo posts: drafts, recent, new posts</li></ul></div>`
       + `<div class="ab-links"><button>Website</button><button>Changelog</button><button>Privacy</button></div>`
       + `<div class="ack x${el.dataset.look === 'light' ? ' open' : ''}">Acknowledgements<span class="more"><span><b>GRDB.swift</b> MIT</span></span></div>`
