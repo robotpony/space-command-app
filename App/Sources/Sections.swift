@@ -36,10 +36,16 @@ struct GroupName: View {
         if let health {
             Circle().fill(health).frame(width: 7, height: 7)
         }
-        Text(name)
-            .font(Typeface.ui(13, weight: .semibold))
-            .foregroundStyle(Palette.text)
-            .lineLimit(1)
+        if name.hasPrefix("#") {
+            // A tag no project claims: its chip is the header.
+            TaggedText(text: name, hides: { _ in false })
+                .lineLimit(1)
+        } else {
+            Text(name)
+                .font(Typeface.ui(13, weight: .semibold))
+                .foregroundStyle(Palette.text)
+                .lineLimit(1)
+        }
     }
 }
 

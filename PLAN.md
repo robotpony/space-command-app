@@ -72,8 +72,8 @@ Fills in the Tasks tab around Phase 7's slice.
 Ideas live in Tasks behind its Ideas filter since 0.18.0, with Sage rings in their groups.
 
 - [x] Designed, and shown in Tasks' groups (0.18.0)
-- [ ] A tag no project claims gets its own group, for tasks and ideas alike; within a group, tasks first, then ideas, each ordered by priority, section, then date (decided 2026-10-17, Principles › Tasks before ideas)
-- [ ] Make a Task (`#idea` to `#todo` in place), Let Go, priority, and Snooze through the Writer
+- [x] A tag no project claims gets its own group, for tasks and ideas alike; within a group, tasks first, then ideas, each ordered by priority, section, then date (decided 2026-10-17, Principles › Tasks before ideas; 0.24.0)
+- [x] Make a Task (`#idea` to `#todo` in place), Let Go, priority, and Snooze through the Writer (0.24.0; the tier strip comes with Phase 8)
 
 ## Phase 10 · Focus
 

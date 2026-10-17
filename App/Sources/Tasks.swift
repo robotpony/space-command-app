@@ -206,6 +206,11 @@ final class TasksController {
         write("Snooze", item, .snooze)
     }
 
+    /// Make a Task: `#idea` becomes `#todo` in place, and the ring a box.
+    func makeTask(_ item: IndexedItem) {
+        write("Make a Task", item, .makeTask)
+    }
+
     // MARK: The daily prompt
 
     /// Later: the card goes away until tomorrow.
@@ -506,9 +511,20 @@ private struct TaskRow: View {
     var body: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
-            ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
-                    onPick: tasks.picking == nil || item.item.isDone || item.item.kind == .idea ? nil : { tasks.pick(item) })
-                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
+            if item.item.kind == .idea && !item.item.isDone {
+                // An open idea's click shows its choices; Let Go is the same
+                // write as completing, matching the file.
+                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }) {
+                    ChoiceRow(choices: [Choice(title: "Snooze") { tasks.snooze(item) },
+                                        Choice(title: "Let Go") { tasks.toggle(item) },
+                                        Choice(title: "Make a Task") { tasks.makeTask(item) }])
+                }
+                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus) }
+            } else {
+                ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
+                        onPick: tasks.picking == nil || item.item.isDone || item.item.kind == .idea ? nil : { tasks.pick(item) })
+                    .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
+            }
             if let refusal = tasks.refusal, refusal.key == key {
                 RefusalLine(text: refusal.text, tasks: tasks)
             }
@@ -527,8 +543,15 @@ private struct ItemMenu: View {
     /// Checking off a focus offers the next one.
     var toggle: (() -> Void)?
 
+    private var isIdea: Bool { item.item.kind == .idea }
+
     var body: some View {
-        Button(item.item.isDone ? "Reopen" : "Complete") { (toggle ?? { tasks.toggle(item) })() }
+        if isIdea && !item.item.isDone {
+            Button("Make a Task") { tasks.makeTask(item) }
+            Button("Let Go") { tasks.toggle(item) }
+        } else {
+            Button(item.item.isDone ? "Reopen" : "Complete") { (toggle ?? { tasks.toggle(item) })() }
+        }
         Menu("Priority") {
             ForEach(Priority.allCases, id: \.self) { priority in
                 Toggle("#p\(priority.rawValue)", isOn: Binding(get: { item.item.priority == priority },
@@ -539,9 +562,10 @@ private struct ItemMenu: View {
                 .disabled(item.item.priority == nil)
         }
         Button("Snooze") { tasks.snooze(item) }
+        // An idea is never the focus; make it a task first.
         if item.item.isFocus {
             Button("Remove Focus") { tasks.unfocus(item) }
-        } else {
+        } else if !isIdea {
             Button("Focus") { tasks.focus(item, replacing: focus) }
         }
         Divider()

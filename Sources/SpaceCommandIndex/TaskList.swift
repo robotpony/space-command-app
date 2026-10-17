@@ -46,8 +46,10 @@ public struct TaskList: Equatable, Sendable {
         /// For a tagged `###` section: its heading, which is a label, not a row.
         public var heading: IndexedItem?
         public var rows: [IndexedItem]
+        /// Ideas follow tasks, so a section holding both is listed twice.
+        public var ideas = false
 
-        public var id: String { "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)" }
+        public var id: String { "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)\(ideas ? "#ideas" : "")" }
         /// A tagged section strikes through once its items are all done.
         public var isDone: Bool { heading != nil && rows.allSatisfy(\.item.isDone) }
     }
@@ -206,9 +208,24 @@ public struct TaskList: Equatable, Sendable {
             placed.append((project.project.name, project.ref, nil, items))
         }
         if case .project = scope {} else {
-            // Items outside every project, by the vault they're in (named
-            // after its folder), then by the root for the rest.
-            let rest = snapshot.items.filter { !claimed.contains(Key($0)) && isListed($0.item) }
+            var rest = snapshot.items.filter { !claimed.contains(Key($0)) && isListed($0.item) }
+            if case .vault = scope {} else {
+                // A tag no project claims is its own group, for tasks and
+                // ideas alike, named by the tag: by its first such tag.
+                let unclaimed = Set(snapshot.tagLinks.compactMap { tag, link -> String? in
+                    switch link {
+                    case .unmatched, .unlinked: tag
+                    default: nil
+                    }
+                })
+                let byTag = Dictionary(grouping: rest) { $0.item.categoryTags.first(where: unclaimed.contains) }
+                for tag in byTag.keys.compactMap(\.self).sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
+                    placed.append(("#" + tag, nil, nil, byTag[tag] ?? []))
+                }
+                rest = byTag[nil] ?? []
+            }
+            // The rest by the vault they're in (named after its folder),
+            // then by the root.
             for root in snapshot.roots {
                 let here = rest.filter { $0.root == root.id }
                 let vaults = snapshot.vaults.filter { $0.root == root.id && !$0.path.isEmpty }
@@ -287,9 +304,40 @@ public struct TaskList: Equatable, Sendable {
                         offer: offer, groups: groups, promptID: Self.promptID(scope))
     }
 
+    /// Tasks first, then ideas (Principles › Tasks before ideas), so a
+    /// section holding both appears twice. Within each, sections lead by
+    /// their highest priority, then keep their order in the file; rows go
+    /// by priority, then newest first, then their place in the file.
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,
                                  shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
+        var result: [Section] = []
+        for ideas in [false, true] {
+            let kind = items.filter { $0.item.source != .taggedHeading && ($0.item.kind == .idea) == ideas }
+            var built = sections(kind, headings: headings, project: project, focus: focus, shown: shown)
+            for index in built.indices {
+                built[index].ideas = ideas
+                built[index].rows.sort(by: rowOrder)
+            }
+            let ranked = built.enumerated().map { (section: $0.element, best: $0.element.rows.map(rank).min() ?? 5, at: $0.offset) }
+            result += ranked.sorted { $0.best != $1.best ? $0.best < $1.best : $0.at < $1.at }.map(\.section)
+        }
+        return result
+    }
+
+    private static func rank(_ indexed: IndexedItem) -> Int {
+        indexed.item.priority?.rawValue ?? 5
+    }
+
+    private static func rowOrder(_ a: IndexedItem, _ b: IndexedItem) -> Bool {
+        if rank(a) != rank(b) { return rank(a) < rank(b) }
+        let (na, nb) = (a.openSince ?? .distantPast, b.openSince ?? .distantPast)
+        if na != nb { return na > nb }
+        return a.item.line < b.item.line
+    }
+
+    private static func sections(_ items: [IndexedItem], headings: [IndexedItem], project: RootPath?,
+                                 focus: IndexedItem?, shown: (IndexedItem) -> Bool) -> [Section] {
         var sections: [Section] = []
         var index: [String: Int] = [:]
         let ordered = items.sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
@@ -299,7 +347,7 @@ public struct TaskList: Equatable, Sendable {
                 ? headings.first { $0.file == indexed.file && $0.item.childLines.contains(indexed.item.line) }
                 : nil
             let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
-            let key = "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"
+            let key = "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)#\(indexed.item.kind == .idea)"
             if let at = index[key] {
                 sections[at].rows.append(indexed)
             } else {

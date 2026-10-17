@@ -48,6 +48,29 @@ import SpaceCommandCore
         ])
     }
 
+    @Test func tasksComeBeforeIdeasEachByPriority() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/notes.md": "- An idea #idea\n- Plain task #todo\n- Urgent idea #idea #p0\n- Urgent task #todo #p1\n",
+        ])
+        #expect(rows(TaskList.build(snapshot, scope: .all, ideas: true)) == [
+            "app|notes.md|Urgent task #todo #p1", "app|notes.md|Plain task #todo",
+            "app|notes.md|Urgent idea #idea #p0", "app|notes.md|An idea #idea",
+        ])
+        let sections = TaskList.build(snapshot, scope: .all, ideas: true).groups.first?.sections ?? []
+        #expect(Set(sections.map(\.id)).count == sections.count)
+    }
+
+    @Test func aTagNoProjectClaimsIsItsOwnGroup() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [ ] In the app\n",
+            "notes.md": "- Buy seeds #garden #todo\n- Raised beds #garden #idea\n- Loose #todo\n",
+        ])
+        #expect(rows(TaskList.build(snapshot, scope: .all, ideas: true)).filter { !$0.hasPrefix("app|") } == [
+            "#garden|notes.md|Buy seeds #garden #todo", "#garden|notes.md|Raised beds #garden #idea",
+            "\(snapshot.roots[0].name)|notes.md|Loose #todo",
+        ])
+    }
+
     @Test func todaysIdeasArePrioritisedOrNewByTheLine() async throws {
         var (snapshot, _, _) = try await snapshot([
             "app/notes.md": "- Old thought #idea\n- Big one #idea #p1\n- Fresh #idea\n- A focus #idea #focus\n",

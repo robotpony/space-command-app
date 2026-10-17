@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.24.0 — 2026-10-17
+
+### Added
+
+- Click an idea for Snooze, Let Go and Make a Task. Make a Task turns `#idea` into `#todo` in place, and Let Go finishes it the way completing does. Its right-click menu has the same, and no longer offers Focus: an idea becomes a task first.
+- A tag no project claims gets its own group in Today and All tasks, for tasks and ideas alike, with its chip as the header.
+
+### Changed
+
+- Within a group, tasks come first and ideas follow, each by priority. A file holding both lists its tasks and its ideas separately.
+
 ## 0.23.1 — 2026-10-17
 
 ### Fixed
