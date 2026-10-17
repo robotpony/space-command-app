@@ -6,7 +6,6 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-
 ## Fixed
 
 - 2026-10-17 (0.31.2): Posts › a site led with Today's focus. It now leads with that project's own focus card, as Tasks does.
