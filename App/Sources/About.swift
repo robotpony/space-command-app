@@ -15,7 +15,7 @@ struct AboutView: View {
     /// The top CHANGELOG entry, bundled with the app.
     private static let whatsNew: ChangelogEntry? = Bundle.main.url(forResource: "CHANGELOG", withExtension: "md")
         .flatMap { try? String(contentsOf: $0, encoding: .utf8) }
-        .flatMap(ChangelogEntry.latest(in:))
+        .flatMap { ChangelogEntry.whatsNew(in: $0) }
 
     /// What the app is built on, with their licences.
     private static let acknowledgements: [(name: String, licence: String)] = {
@@ -119,14 +119,14 @@ struct AboutView: View {
     }
 }
 
-/// The top CHANGELOG entry on a card, its items in SF Mono like the
-/// changelog itself.
+/// Recently added features, or the top CHANGELOG entry, on a card, its
+/// items in SF Mono like the changelog itself.
 private struct WhatsNew: View {
     let entry: ChangelogEntry
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("What’s new in \(entry.version)")
+            Text(entry.title)
                 .font(Typeface.ui(12, weight: .semibold))
                 .foregroundStyle(Palette.dim)
             VStack(alignment: .leading, spacing: 5) {

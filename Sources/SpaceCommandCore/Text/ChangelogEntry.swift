@@ -1,12 +1,42 @@
-/// The top entry of a `CHANGELOG.md`, for About's What's New: its version
-/// and its list items, as plain text (docs/design/settings.md, About).
+/// About's What's New, from a `CHANGELOG.md`: recent `### Added` items, or
+/// the top entry's, as plain text (docs/design/settings.md, About).
 public struct ChangelogEntry: Equatable, Sendable {
     public var version: String
     public var items: [String]
+    /// Drawn from several entries' Added items, rather than the top entry.
+    public var recentlyAdded = false
 
-    public init(version: String, items: [String]) {
+    public init(version: String, items: [String], recentlyAdded: Bool = false) {
         self.version = version
         self.items = items
+        self.recentlyAdded = recentlyAdded
+    }
+
+    public var title: String {
+        recentlyAdded ? "Recently added" : "What’s new in \(version)"
+    }
+
+    /// Features, not tweaks: up to `count` `### Added` items, newest first,
+    /// reaching back through the last `reach` entries. With none, the top
+    /// entry's items, as `latest(in:)` reads them.
+    public static func whatsNew(in markdown: String, count: Int = 4, reach: Int = 10) -> ChangelogEntry? {
+        guard let top = latest(in: markdown) else { return nil }
+        var added: [String] = []
+        var entries = 0
+        var inAdded = false
+        for line in TextLines(markdown).contents {
+            if line.hasPrefix("## ") {
+                entries += 1
+                if entries > reach { break }
+                inAdded = false
+            } else if line.hasPrefix("### ") {
+                inAdded = line.dropFirst(4).trimmingCharacters(in: .whitespaces) == "Added"
+            } else if inAdded, entries > 0, line.hasPrefix("- ") {
+                added.append(gist(String(line.dropFirst(2))))
+                if added.count == count { break }
+            }
+        }
+        return added.isEmpty ? top : ChangelogEntry(version: top.version, items: added, recentlyAdded: true)
     }
 
     /// Reads the first `## <version> — <date>` section. Each `- ` item

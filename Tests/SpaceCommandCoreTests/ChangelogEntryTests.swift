@@ -28,6 +28,42 @@ import Testing
                                 "tools/debug.sh opens with sample items"])
     }
 
+    @Test func whatsNewReachesBackForAddedItems() throws {
+        let changelog = """
+        # Changelog
+
+        ## 0.3.1 — 2026-10-17
+
+        ### Fixed
+
+        - A tweak.
+
+        ## 0.3.0 — 2026-10-16
+
+        ### Added
+
+        - Feature C. With more.
+        - Feature B.
+
+        ### Changed
+
+        - Not this.
+
+        ## 0.2.0 — 2026-10-15
+
+        ### Added
+
+        - Feature A.
+        """
+        let entry = try #require(ChangelogEntry.whatsNew(in: changelog, count: 2))
+        #expect(entry.items == ["Feature C.", "Feature B."])
+        #expect(entry.title == "Recently added")
+        #expect(try #require(ChangelogEntry.whatsNew(in: changelog)).items == ["Feature C.", "Feature B.", "Feature A."])
+        let tweaks = try #require(ChangelogEntry.whatsNew(in: changelog, reach: 1))
+        #expect(tweaks.items == ["A tweak."])
+        #expect(tweaks.title == "What’s new in 0.3.1")
+    }
+
     @Test func noEntry() {
         #expect(ChangelogEntry.latest(in: "# Changelog\n\nNothing yet.\n") == nil)
     }

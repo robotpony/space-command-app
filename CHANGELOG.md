@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.24.1 — 2026-10-17
+
+### Changed
+
+- About's What's New shows features rather than tweaks: up to four recently added items, titled "Recently added". With none in the last ten releases, it shows the latest release's changes, as before.
+
 ## 0.24.0 — 2026-10-17
 
 ### Added
