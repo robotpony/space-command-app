@@ -16,6 +16,8 @@ Space Command is a macOS sidebar and menu bar app. It scans the folders you choo
 
 The panel has three tabs: Tasks (Today, all tasks, every project, and the projects board, with ideas shown or filtered), Posts, and Clipboard. Each tab remembers where you left it, and Settings › Advanced can reset the panel's state without touching your folders.
 
+In the Tasks tab's scope menu, the Tasks and Ideas filters show either kind or both. All projects lists every project, busiest first, with its health and plan progress; click one to open it. Press ⌘F there to find a project by name or folder.
+
 ### Your files stay yours
 
 - **Plain text is the source of truth.** Tasks, priorities, and focus are tags in your files, so they sync with everything else you keep.
