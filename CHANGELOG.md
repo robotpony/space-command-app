@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.8.6 — 2026-10-16
+
+### Changed
+
+- About is laid out as designed. The mark, the name and the version, which copies on click. The site's blurb. What's New from this changelog. Website and Changelog links. Acknowledgements, which open in place. Then the copyright line.
+- About is 380 wide, grows to fit, and its type follows the panel's scale a step up.
+
 ## 0.8.5 — 2026-10-16
 
 ### Fixed

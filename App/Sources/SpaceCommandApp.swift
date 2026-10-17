@@ -155,6 +155,8 @@ final class WindowPresenter<Content: View> {
         if window == nil {
             let host = NSHostingController(rootView: content())
             if transient { host.safeAreaRegions = [] }
+            // The window follows its content, as About's Acknowledgements open.
+            host.sizingOptions = [.preferredContentSize]
             let window = transient ? TransientWindow(contentViewController: host) : NSWindow(contentViewController: host)
             window.title = title
             window.styleMask = [.titled, .closable]
@@ -238,44 +240,5 @@ private final class TransientWindow: NSPanel {
         if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
         outsideClicks = nil
         super.close()
-    }
-}
-
-struct AboutView: View {
-    private var version: String {
-        let info = Bundle.main.infoDictionary
-        return "Version \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
-    }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Text("Space Command").font(.headline)
-            Text(version).font(.caption).foregroundStyle(.secondary)
-            Spacer().frame(height: 8)
-            // The flag is drawn larger than the line so it reads, and
-            // nudged down onto the baseline.
-            Text("© 2026 Bruce Alderson · Built in Canada \(Text("🇨🇦").font(.system(size: 16)).baselineOffset(-2))")
-                .font(Typeface.ui(10.5))
-                .foregroundStyle(Palette.faint)
-        }
-        // Clears the stripe and the title bar's close button.
-        .padding(.top, 38)
-        .frame(width: 320, height: 200)
-        .overlay(alignment: .top) { AboutStripe() }
-        .background(Palette.base)
-    }
-}
-
-/// The teaser site's stripe across About's top edge, 16pt thick: Moss,
-/// Amber, Clay and Terracotta blocks at each end of a long Sage bar.
-private struct AboutStripe: View {
-    var body: some View {
-        let ends = [Palette.stripe.moss, Palette.stripe.amber, Palette.stripe.clay, Palette.stripe.terracotta]
-        HStack(spacing: 0) {
-            ForEach(ends.indices, id: \.self) { ends[$0].frame(width: 24) }
-            Palette.stripe.sage
-            ForEach(ends.indices.reversed(), id: \.self) { ends[$0].frame(width: 24) }
-        }
-        .frame(height: 16)
     }
 }

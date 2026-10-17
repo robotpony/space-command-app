@@ -23,13 +23,18 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     ENABLE_HARDENED_RUNTIME: YES
     # Kept in step with SpaceCommandCore.version and the top of CHANGELOG.md.
-    MARKETING_VERSION: 0.8.5
+    MARKETING_VERSION: 0.8.6
     CURRENT_PROJECT_VERSION: "1"
 targetTemplates:
   App:
     type: application
     platform: macOS
-    sources: [App/Sources, App/Resources]
+    sources:
+      - App/Sources
+      - App/Resources
+      # About's What's New reads the top entry.
+      - path: CHANGELOG.md
+        buildPhase: resources
     dependencies:
       - package: SpaceCommand
         product: SpaceCommandCore
