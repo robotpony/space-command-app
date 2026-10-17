@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.13.1 — 2026-10-17
+
+### Fixed
+
+- Scanning this repo no longer picks up the test fixtures' tasks. A fixture's `#focus` `#p0` line had become the repo's focus card, and the fixture `PLAN.md` put a `#p1` item in Today. The vault note now lives in its test, and the other fixtures end in `.fixture`, which the scanner skips.
+
 ## 0.13.0 — 2026-10-17
 
 ### Added

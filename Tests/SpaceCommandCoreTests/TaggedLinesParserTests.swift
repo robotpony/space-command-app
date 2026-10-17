@@ -1,9 +1,63 @@
 import Testing
 @testable import SpaceCommandCore
 
+/// A vault note with every tagged-line case, kept here rather than as a
+/// fixture file, so scanning this repo doesn't pick up its tasks.
+let vaultNote = """
+---
+title: Weekly log
+tags: [log, todo]
+---
+
+# Week of Oct 12th
+
+Some notes about the week. Nothing here is a task.
+
+### Website refresh #todo #warped
+
+- [ ] Swap the hero image #p1
+- [x] Fix the footer links
+- [ ] ~~Old idea we dropped~~
+- [ ] Write the about page #idea
+- Check the analytics
+  - a note on the item above, not a task
+  - [ ] a nested checkbox is still a task
+- [ ] #todo
+
+### Reading #idea
+
+- Finish the Le Guin collection
+- [x] Started Dune again
+
+### Shipped last week #todone
+
+- [ ] not tracked: its heading is done
+
+## Loose ends
+
+Call the bank about the card #todo #p0 #focus
+~~Return the library books #todo~~
+Renew the passport #todone
+Maybe a standing desk #idea #snooze
+Keep commits small #principle
+
+**Tuesday** #weekly
+
+- [ ] Plain checkbox, no tag, not under a tagged heading
+- [ ] Buy stamps #todo
+
+```markdown
+- [ ] Inside a fence #todo
+### Fenced heading #todo
+```
+
+Inline code is safe: `#todo` and ``a #todo with `ticks` `` aren't tags.
+An issue number #123 and a link https://example.com/#todo aren't tags.
+"""
+
 @Suite struct TaggedLinesParserTests {
     @Test func vaultNoteFixture() throws {
-        let items = parse(try Fixture.text("vault-note.md"), path: "log/week.md")
+        let items = parse(vaultNote, path: "log/week.md")
         let rows = items.map { "\($0.lineNumber) \($0.kind.rawValue) \($0.status.rawValue) \($0.source) \($0.summary)" }
         #expect(rows == [
             "10 todo open taggedHeading Website refresh #todo #warped",
@@ -27,7 +81,7 @@ import Testing
     }
 
     @Test func sectionsAndInheritance() throws {
-        let items = parse(try Fixture.text("vault-note.md"))
+        let items = parse(vaultNote)
         let hero = try #require(items.first { $0.summary.hasPrefix("Swap") })
         #expect(hero.section == "Website refresh")
         #expect(hero.categoryTags == ["warped"])

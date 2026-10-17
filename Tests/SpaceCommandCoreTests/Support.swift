@@ -2,9 +2,11 @@ import Foundation
 import Testing
 @testable import SpaceCommandCore
 
+/// Fixture files end in `.fixture`, so the app doesn't read them as tasks
+/// when it scans this repo.
 enum Fixture {
     static func text(_ name: String) throws -> String {
-        let url = try #require(Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "Fixtures"))
+        let url = try #require(Bundle.module.url(forResource: name, withExtension: "fixture", subdirectory: "Fixtures"))
         return try String(contentsOf: url, encoding: .utf8)
     }
 }
