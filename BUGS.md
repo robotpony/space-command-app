@@ -6,6 +6,13 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+### The panel stays pinned in front again
+
+- **Found:** 2026-10-17, by the user. The panel seems forced to stay in front. It should come to the front when shown, then let other windows cover it, as fixed in 0.9.1.
+- **Why it matters:** a pinned panel blocks the windows below it.
+- **Fix idea:** find what put it back (0.12–0.13 changed the panel's key handling and header), restore the normal window level, and test that another app's window can cover it. A setting to keep it in front is a separate plan item.
+- **Files:** the panel window setup and `PanelState`.
+
 ## Fixed
 
 - 2026-10-17 (0.13.0): A vault named like a project was missing from the scope menu. Names two scopes share are now told apart, a vault by "(vault)" and others by their folder.
