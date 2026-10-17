@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let resetAll = CommandLine.arguments.contains("--reset-all")
         if resetAll || CommandLine.arguments.contains("--reset-state") { DockPanel.forgetState() }
         if resetAll {
-            for key in Preferences.editorKeys { UserDefaults.standard.removeObject(forKey: key) }
+            for key in Preferences.editorKeys { UserDefaults.app.removeObject(forKey: key) }
             forgettingFolders = true
         }
         #endif
@@ -76,6 +76,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             opener.open(URL(filePath: path), root: nil, line: line)
         }
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        if let flag = CommandLine.arguments.firstIndex(of: "--tab"), flag + 1 < CommandLine.arguments.count {
+            panel.pick(tab: CommandLine.arguments[flag + 1])
+        }
         if let flag = CommandLine.arguments.firstIndex(of: "--scope"), flag + 1 < CommandLine.arguments.count {
             panel.pick(scope: CommandLine.arguments[flag + 1])
         }

@@ -251,6 +251,16 @@ import SpaceCommandCore
         #expect(rows(app) == ["app|TODO.md|Done #focus", "app|TODO.md|Next in line"])
     }
 
+    @Test func aFocusRowOffersItsOwnGroupsNextNotTheCards() async throws {
+        let (snapshot, _, _) = try await twoProjects([
+            "app/TODO.md": "- [x] Done #focus\n- [ ] Next in line\n",
+            "site/TODO.md": "- [ ] Site focus #focus\n",
+        ])
+        let finished = try #require(snapshot.items.first { $0.item.displayText == "Done #focus" })
+        let list = TaskList.build(snapshot, scope: .all, keep: [TaskList.Key(finished)], finished: finished, fromRow: true)
+        #expect(list.offer?.candidate.item.displayText == "Next in line")
+    }
+
     @Test func thenTheNextOpenItemOnDownTheFile() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Before\n## Now\n- [x] Done #focus\n- [x] Finished already\n- [ ] Later #snooze\n## Next\n- [ ] Next in line\n",

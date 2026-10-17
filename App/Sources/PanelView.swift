@@ -57,7 +57,7 @@ final class PanelState {
     var tab: Tab {
         didSet {
             guard tab != oldValue else { return }
-            UserDefaults.standard.set(tab.rawValue, forKey: Self.tabKey)
+            UserDefaults.app.set(tab.rawValue, forKey: Self.tabKey)
             endSearch()
             leaveView()
         }
@@ -69,7 +69,7 @@ final class PanelState {
     private var scopes: [Tab: String] {
         didSet {
             let saved = Dictionary(uniqueKeysWithValues: scopes.map { ($0.key.rawValue, $0.value) })
-            UserDefaults.standard.set(saved, forKey: Self.scopesKey)
+            UserDefaults.app.set(saved, forKey: Self.scopesKey)
         }
     }
     private(set) var searching = false
@@ -96,7 +96,7 @@ final class PanelState {
     static let keys = [tabKey, scopesKey]
 
     init() {
-        let defaults = UserDefaults.standard
+        let defaults = UserDefaults.app
         tab = defaults.string(forKey: Self.tabKey).flatMap(Tab.init(rawValue:)) ?? .tasks
         let saved = defaults.dictionary(forKey: Self.scopesKey) as? [String: String] ?? [:]
         scopes = Dictionary(uniqueKeysWithValues: saved.compactMap { key, value in Tab(rawValue: key).map { ($0, value) } })
@@ -192,7 +192,7 @@ struct PanelView: View {
             } else {
                 // Every tab leads with the focus. Until a tab's scopes name
                 // projects, its card is Today's.
-                TodaysFocus(tasks: tasks)
+                TodaysFocus(state: state, tasks: tasks)
             }
             Spacer(minLength: 0)
         }

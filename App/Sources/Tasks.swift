@@ -22,9 +22,15 @@ final class TasksController {
     private(set) var confirmingFocus: TaskList.Key?
     /// The prompt whose Select a #todo is waiting for a click on a task.
     private(set) var picking: String?
+    /// A focus checked off, and whether it was a row rather than a card.
+    struct Finished: Codable {
+        var key: TaskList.Key
+        var fromRow: Bool
+    }
+
     /// A focus checked off, by its group's id: the group's card offers the
     /// next one until that's answered or ⌘Z reopens it. Kept across launches.
-    private var offers: [String: TaskList.Key]
+    private var offers: [String: Finished]
     /// The group whose focus was checked off on Today's or All tasks' card,
     /// whose offer leads those two.
     private var leadOffer: String?
@@ -49,17 +55,17 @@ final class TasksController {
     init(library: Library, opener: Opener) {
         self.library = library
         self.opener = opener
-        prompts = UserDefaults.standard.data(forKey: Self.promptsKey)
+        prompts = UserDefaults.app.data(forKey: Self.promptsKey)
             .flatMap { try? JSONDecoder().decode(FocusPrompts.self, from: $0) } ?? FocusPrompts()
-        openCards = Set(UserDefaults.standard.stringArray(forKey: Self.openCardsKey) ?? [])
-        offers = UserDefaults.standard.data(forKey: Self.offersKey)
-            .flatMap { try? JSONDecoder().decode([String: TaskList.Key].self, from: $0) } ?? [:]
-        leadOffer = UserDefaults.standard.string(forKey: Self.leadOfferKey)
+        openCards = Set(UserDefaults.app.stringArray(forKey: Self.openCardsKey) ?? [])
+        offers = UserDefaults.app.data(forKey: Self.offersKey)
+            .flatMap { try? JSONDecoder().decode([String: Finished].self, from: $0) } ?? [:]
+        leadOffer = UserDefaults.app.string(forKey: Self.leadOfferKey)
     }
 
     func toggleCard(_ id: String) {
         openCards.formSymmetricDifference([id])
-        UserDefaults.standard.set(openCards.sorted(), forKey: Self.openCardsKey)
+        UserDefaults.app.set(openCards.sorted(), forKey: Self.openCardsKey)
     }
 
     /// Reset Panel State…: the daily prompts, open cards and offers start over.
@@ -92,10 +98,11 @@ final class TasksController {
         }
         let setToday = seen.saw(Set(open.map(TaskList.Key.init)), on: day)
         let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
-        let offered = group.flatMap { offers[$0] }.flatMap { key in snapshot.items.first { TaskList.Key($0) == key } }
+        let offer = group.flatMap { offers[$0] }
+        let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
         let list = TaskList.build(snapshot, scope: scope, keep: finished, setToday: setToday,
-                                  carried: prompts.carried(on: day),
-                                  finished: offered, notNow: notNow, now: now)
+                                  carried: prompts.carried(on: day), finished: offered,
+                                  fromRow: offer?.fromRow ?? false, notNow: notNow, now: now)
         for group in list.groups where group.focus != nil && (group.project != nil || group.isVault) {
             seen.putAway(group.id, on: day)
         }
@@ -156,7 +163,7 @@ final class TasksController {
     /// its group's card and, from Today or All tasks, on theirs.
     func finishFocus(_ item: IndexedItem, in list: TaskList) {
         if let group = list.focusGroup, !item.item.isDone {
-            offers[group] = TaskList.Key(item)
+            offers[group] = Finished(key: TaskList.Key(item), fromRow: false)
             if list.promptID == "today" || list.promptID == "all" { leadOffer = group }
             saveOffers()
         }
@@ -164,24 +171,26 @@ final class TasksController {
     }
 
     /// Checking off a row that's its group's focus offers too, on the
-    /// group's card, as checking off the card does.
-    func finishRow(_ item: IndexedItem, in group: TaskList.Group) {
+    /// group's card, as checking off the card does, and in All tasks on
+    /// its card. A second focus offers nothing, since the card has one.
+    func finishRow(_ item: IndexedItem, in group: TaskList.Group, of list: TaskList) {
         if let focus = group.focus, TaskList.Key(focus) == TaskList.Key(item), !item.item.isDone {
-            offers[group.id] = TaskList.Key(item)
+            offers[group.id] = Finished(key: TaskList.Key(item), fromRow: true)
+            if list.promptID == "all" { leadOffer = group.id }
             saveOffers()
         }
         toggle(item)
     }
 
     private func dropOffers(where drop: (TaskList.Key) -> Bool) {
-        offers = offers.filter { !drop($0.value) }
+        offers = offers.filter { !drop($0.value.key) }
         if let lead = leadOffer, offers[lead] == nil { leadOffer = nil }
         saveOffers()
     }
 
     private func saveOffers() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(offers), forKey: Self.offersKey)
-        UserDefaults.standard.set(leadOffer, forKey: Self.leadOfferKey)
+        UserDefaults.app.set(try? JSONEncoder().encode(offers), forKey: Self.offersKey)
+        UserDefaults.app.set(leadOffer, forKey: Self.leadOfferKey)
     }
 
     func setPriority(_ item: IndexedItem, _ priority: Priority?) {
@@ -230,7 +239,7 @@ final class TasksController {
     }
 
     private func savePrompts() {
-        UserDefaults.standard.set(try? JSONEncoder().encode(prompts), forKey: Self.promptsKey)
+        UserDefaults.app.set(try? JSONEncoder().encode(prompts), forKey: Self.promptsKey)
     }
 
     // MARK: Focus
@@ -388,7 +397,7 @@ struct TasksView: View {
         if let list = tasks.list(scope) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    FocusLead(list: list, tasks: tasks, asks: true)
+                    FocusLead(list: list, tasks: tasks)
                     ForEach(tasks.library.interrupted, id: \.id) { write in
                         InterruptedCard(write: write, tasks: tasks)
                     }
@@ -403,7 +412,7 @@ struct TasksView: View {
                                 ItemSection(title: section.title, source: section.source, done: section.isDone,
                                             onOpenSource: { tasks.open(section.file) }) {
                                     ForEach(section.rows, id: \.item.line) { item in
-                                        TaskRow(item: item, tasks: tasks, group: group)
+                                        TaskRow(item: item, tasks: tasks, group: group, list: list)
                                     }
                                 }
                             }
@@ -429,32 +438,37 @@ struct TasksView: View {
     }
 }
 
-/// The card that leads a view: the offer, the focus, or, where there are
-/// tasks below to pick from, the day's prompt.
+/// The card that leads a view: the offer, the focus, or the day's prompt.
+/// `selectTodo` replaces picking from the list below, for a view without one.
 struct FocusLead: View {
     let list: TaskList
     let tasks: TasksController
-    let asks: Bool
+    var selectTodo: (() -> Void)?
 
     var body: some View {
         if let offer = list.offer {
             FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
         } else if let focus = list.focus {
             FocusCard(item: focus, list: list, tasks: tasks)
-        } else if asks, tasks.asksForFocus(list) {
-            FocusPrompt(list: list, tasks: tasks)
+        } else if tasks.asksForFocus(list) {
+            FocusPrompt(list: list, tasks: tasks, selectTodo: selectTodo)
         }
     }
 }
 
 /// Today's focus card, leading a tab that has no tasks of its own: the
-/// focus is what the app is for.
+/// focus is what the app is for. Select a #todo goes to Tasks › Today to pick.
 struct TodaysFocus: View {
+    let state: PanelState
     let tasks: TasksController
 
     var body: some View {
         if let list = tasks.list(.today) {
-            FocusLead(list: list, tasks: tasks, asks: false)
+            FocusLead(list: list, tasks: tasks) {
+                state.tab = .tasks
+                state.setScope("Today")
+                tasks.selectTodo(list)
+            }
         }
     }
 }
@@ -467,6 +481,7 @@ private struct TaskRow: View {
     let item: IndexedItem
     let tasks: TasksController
     let group: TaskList.Group
+    let list: TaskList
 
     /// The one on its group's card.
     private var focus: IndexedItem? { group.focus }
@@ -474,9 +489,9 @@ private struct TaskRow: View {
     var body: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
-            ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group) }, onOpen: { tasks.open(item) },
+            ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
                     onPick: tasks.picking == nil || item.item.isDone ? nil : { tasks.pick(item) })
-                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group) }) }
+                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
             if let refusal = tasks.refusal, refusal.key == key {
                 RefusalLine(text: refusal.text, tasks: tasks)
             }
@@ -603,6 +618,7 @@ private struct FocusLabel: View {
 private struct FocusPrompt: View {
     let list: TaskList
     let tasks: TasksController
+    var selectTodo: (() -> Void)?
 
     var body: some View {
         let picking = tasks.picking != nil
@@ -615,7 +631,7 @@ private struct FocusPrompt: View {
                 ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicking() }], hasPrimary: false)
             } else {
                 ChoiceRow(choices: [Choice(title: "Later") { tasks.later(list) },
-                                    Choice(title: "Select a #todo") { tasks.selectTodo(list) }])
+                                    Choice(title: "Select a #todo") { (selectTodo ?? { tasks.selectTodo(list) })() }])
             }
         }
         .padding(12)

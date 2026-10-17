@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.17.0 — 2026-10-17
+
+### Added
+
+- Every tab asks "What is your focus today?" when there's no focus, and Select a #todo goes to Tasks › Today to pick one.
+- Checking off another project's focus in All tasks shows its offer right there. The offer is that project's next `#focus`, or the next item in its file, never the focus already on the card.
+- Debug builds take `--tab <name>`, the open tab at launch.
+
+### Changed
+
+- A Debug run with `--store` keeps its settings and panel state apart from yours, so a test run, `--reset-all` included, leaves your own alone.
+
 ## 0.16.0 — 2026-10-17
 
 ### Added

@@ -83,7 +83,7 @@ final class Preferences {
                       staleDays: staleDays, driftDays: driftDays)
     }
 
-    private let defaults = UserDefaults.standard
+    private let defaults = UserDefaults.app
 
     /// Editor settings: kept by Reset Panel State…, cleared by `--reset-all`.
     static let editorKeys = [Key.codeEditor, Key.markdownEditor, Key.vaultMarkdownInObsidian]
@@ -102,7 +102,7 @@ final class Preferences {
     }
 
     private init() {
-        let defaults = UserDefaults.standard
+        let defaults = UserDefaults.app
         appearance = defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .system
         dateStyle = defaults.string(forKey: Key.dateStyle).flatMap(FriendlyDate.Style.init(rawValue:)) ?? .ordinal
         let within = defaults.object(forKey: Key.relativeWithin) as? Int ?? 30
@@ -165,4 +165,19 @@ struct WithPreferences<Content: View>: View {
     var body: some View {
         content.environment(\.friendlyDate, Preferences.shared.friendlyDate)
     }
+}
+
+extension UserDefaults {
+    /// Where the app keeps its settings and panel state. A Debug run with
+    /// `--store` keeps them apart as well as the index, so a test run, and
+    /// its `--reset-all`, leave your own alone. UserDefaults is thread-safe.
+    nonisolated(unsafe) static let app: UserDefaults = {
+        #if DEBUG
+        if CommandLine.arguments.contains("--store"),
+           let test = UserDefaults(suiteName: "ca.space-command.SpaceCommand.test") {
+            return test
+        }
+        #endif
+        return .standard
+    }()
 }

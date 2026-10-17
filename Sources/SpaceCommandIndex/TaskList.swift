@@ -164,11 +164,13 @@ public struct TaskList: Equatable, Sendable {
     /// struck through, until you leave it. For Today and All tasks, a focus
     /// in `setToday` leads, then `carried`, yesterday's, while it's open.
     /// `finished` is a focus checked off on the card, as it was before:
-    /// once it reads as done, the card offers the next one. Focus items in
-    /// `notNow` were turned down, and stay off the cards.
+    /// once it reads as done, the card offers the next one. `fromRow` is a
+    /// focus checked off as a row instead, while the card showed another,
+    /// so the next-ranked focus elsewhere (that one) isn't offered. Focus
+    /// items in `notNow` were turned down, and stay off the cards.
     public static func build(_ snapshot: IndexSnapshot, scope: Scope, keep: Set<Key> = [],
                              setToday: Set<Key> = [], carried: Key? = nil,
-                             finished: IndexedItem? = nil, notNow: Set<Key> = [],
+                             finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
         func isOpenFocus(_ item: Item) -> Bool { item.isFocus && !item.isDone && !item.isSnoozed }
@@ -253,7 +255,7 @@ public struct TaskList: Equatable, Sendable {
                     && !$0.item.isSnoozed && ($0.item.kind == .todo || $0.item.kind == .bug)
                     && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
             }
-            let next = cards[at] ?? (scope == .today || scope == .all ? focus : nil)
+            let next = cards[at] ?? ((scope == .today || scope == .all) && !fromRow ? focus : nil)
                 ?? open.min { a, b in
                     let (wa, wb) = (a.item.line < finished.item.line, b.item.line < finished.item.line)
                     return wa != wb ? wb : a.item.line < b.item.line

@@ -19,16 +19,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     /// Clears the panel's state before it's built: `--reset-state`.
     static func forgetState() {
-        for key in stateKeys { UserDefaults.standard.removeObject(forKey: key) }
+        for key in stateKeys { UserDefaults.app.removeObject(forKey: key) }
     }
 
     private let panel: Panel
     private let state = PanelState()
     private let tasks: TasksController
     private var edge: Edge {
-        get { Edge(rawValue: UserDefaults.standard.string(forKey: Self.edgeKey) ?? "") ?? .right }
+        get { Edge(rawValue: UserDefaults.app.string(forKey: Self.edgeKey) ?? "") ?? .right }
         set {
-            UserDefaults.standard.set(newValue.rawValue, forKey: Self.edgeKey)
+            UserDefaults.app.set(newValue.rawValue, forKey: Self.edgeKey)
             state.dockedLeft = newValue == .left
         }
     }
@@ -146,6 +146,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// `--scope <name>`: the Tasks tab's scope at launch.
     func pick(scope: String) {
         state.setScope(scope)
+    }
+
+    /// `--tab <name>`: the open tab at launch, by its title.
+    func pick(tab: String) {
+        if let tab = PanelState.Tab.allCases.first(where: { $0.title.lowercased() == tab.lowercased() }) { state.tab = tab }
     }
 
     /// Never shown: it's laid out at its docked size and drawn off screen,
