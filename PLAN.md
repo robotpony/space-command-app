@@ -44,6 +44,8 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 - [x] Header tune-up (2026-10-17): panel about 380 pt wide, more room for the scope title, the ⋮'s dots lined up with the cards' right edge
 - [x] An open focus card stays open across launches (2026-10-17)
 - [x] Finishing a focus offers the next one (2026-10-17, design log): another `#focus` in the group, the next-ranked focus elsewhere (Today, All tasks), then the next open item after it; Not Now or Make It the Focus
+- [ ] Scopes persist across launches, per tab, falling back to the tab's first option when the saved one is gone (2026-10-17)
+- [ ] Debug `--reset-state`: clear the app-side UI state before launch, leaving folders, editor settings and the index (2026-10-17)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 ## Phase 7 · First light
