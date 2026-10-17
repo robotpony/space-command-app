@@ -172,6 +172,14 @@ Every item, post and project can be opened in its source file, in the editor tha
 
 The resolved editor is named on the Open button ("Open in Obsidian"), with an Open with… menu to override it. Opening through a URL scheme, or with a specific app, works in both builds. If a URL scheme fails (e.g. Obsidian doesn't know the vault), the app falls back to the next rule.
 
+As built (0.8.0):
+
+- **The root's key** is `editor = "<id>"` in `.spacecommand.toml`. The ids are `vscode`, `cursor`, `windsurf`, `vscodium`, `zed`, `bbedit`, `nova`, `xcode`, `obsidian`, `ia-writer`, `typora`, `markedit` and `jetbrains`. An unknown id is a config problem, shown on the root's row in Settings › Folders.
+- **The home folder's own entries are never project markers.** `~/.vscode` is VS Code's settings folder; counting it sent every file to VS Code.
+- **The detected code editor** is the first installed of VS Code, Cursor, Zed, Windsurf, VSCodium, Nova, BBEdit and Xcode. System default is a choice too.
+- **The Markdown editor** defaults to "Same as code editor" and isn't detected, so it can't presume. Obsidian isn't offered for Markdown outside vaults, since it only opens notes in its own vaults.
+- **Not yet wired:** per-project overrides (rule 1) are in the order but have no storage or UI until Project ⓘ (Phase 11). Open with… is a helper waiting for Phase 7's rows.
+
 ### Built-in editor profiles
 
 | Editor | Opens via | Line | Notes |
