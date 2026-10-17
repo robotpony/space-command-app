@@ -45,6 +45,7 @@ body { width:1080px; height:1080px; overflow:hidden; background:var(--base); col
 /* A blurb is longer than the line: smaller type, 8–12 words a line, and shorter swatches to make room. */
 .blurb { display:none; margin:40px 0 0; font-size:38px; line-height:1.24; font-weight:600; letter-spacing:-.01em; max-width:23em; text-wrap:pretty; }
 .blurb code { font:inherit; color:var(--leaf); }
+.blurb em { font-style:normal; color:var(--c); }
 [data-blurb] .line { display:none; }
 [data-blurb="a"] .blurb.a, [data-blurb="b"] .blurb.b, [data-blurb="c"] .blurb.c { display:block; }
 [data-blurb] .sw i { height:300px; }
@@ -60,7 +61,7 @@ body { width:1080px; height:1080px; overflow:hidden; background:var(--base); col
   <div class="name"><img src="favicon.svg" alt="␣⌘"><b>Space Command</b></div>
   <p class="line">Your projects already live in plain text.</p>
   <p class="blurb a">Mark one thing <code>#focus</code> and Space&nbsp;Command puts it at the top of every view. It reads the notes, plans, and TODO lists you already keep, so there’s nothing new to set up. Just the next thing to do.</p>
-  <p class="blurb b">Every colour in Space&nbsp;Command means something. Red is urgent, amber can wait, blue is an idea. Leaf&nbsp;green is <code>#focus</code>, and it shows up once per screen, on the thing you’re already working on.</p>
+  <p class="blurb b">Every colour in Space&nbsp;Command means something. <em style="--c:var(--terracotta)">Red</em> is urgent, <em style="--c:var(--amber)">amber</em> can wait, <em style="--c:var(--sage)">blue</em> is an idea. Leaf&nbsp;green is <code>#focus</code>, and it shows up once per screen, on the thing you’re already working on.</p>
   <p class="blurb c">Your projects already live in plain text. Space&nbsp;Command finds them and puts your <code>#focus</code> first, ahead of everything else.</p>
 
   <div class="accents">
