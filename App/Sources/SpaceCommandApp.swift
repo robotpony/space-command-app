@@ -22,7 +22,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let updates = Updates()
     private let panel = DockPanel()
     private lazy var settings = WindowPresenter(title: "Settings") { SettingsView() }
-    private lazy var about = WindowPresenter(title: "About Space Command") { AboutView() }
+    private lazy var about = WindowPresenter(title: "About Space Command", underTitlebar: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = AppMenu(showPanel: { [unowned self] in panel.show() },
@@ -41,7 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.statusItem?.showTray() }
         }
         if CommandLine.arguments.contains("--show-panel") { panel.show() }
-        if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
+        if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
+           CommandLine.arguments.contains("--about") {
+            about.snapshot(to: CommandLine.arguments[flag + 1])
+        } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
             panel.show()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [panel] in
                 panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search"))
@@ -57,18 +60,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 final class WindowPresenter<Content: View> {
     private let title: String
     private let content: () -> Content
+    private let underTitlebar: Bool
     private var window: NSWindow?
 
-    init(title: String, @ViewBuilder content: @escaping () -> Content) {
+    /// `underTitlebar` runs the content up to the window's top edge, under
+    /// a transparent title bar.
+    init(title: String, underTitlebar: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.title = title
+        self.underTitlebar = underTitlebar
         self.content = content
     }
 
     func show() {
         if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: content()))
+            let host = NSHostingController(rootView: content())
+            if underTitlebar { host.safeAreaRegions = [] }
+            let window = NSWindow(contentViewController: host)
             window.title = title
             window.styleMask = [.titled, .closable]
+            if underTitlebar {
+                window.styleMask.insert(.fullSizeContentView)
+                window.titlebarAppearsTransparent = true
+                window.titleVisibility = .hidden
+            }
             window.isReleasedWhenClosed = false
             window.center()
             self.window = window
@@ -78,6 +92,19 @@ final class WindowPresenter<Content: View> {
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
     }
+
+    #if DEBUG
+    /// Draws the window's content to a PNG, like the panel's `--snapshot`.
+    func snapshot(to path: String) {
+        show()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [window] in
+            guard let view = window?.contentView,
+                  let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+        }
+    }
+    #endif
 }
 
 // Placeholders until their own Phase 6 items: Settings with its toolbar tabs,
@@ -101,7 +128,31 @@ struct AboutView: View {
         VStack(spacing: 6) {
             Text("Space Command").font(.headline)
             Text(version).font(.caption).foregroundStyle(.secondary)
+            Spacer().frame(height: 8)
+            // The flag is drawn larger than the line so it reads, and
+            // nudged down onto the baseline.
+            Text("© 2026 Bruce Alderson · Built in Canada \(Text("🇨🇦").font(.system(size: 16)).baselineOffset(-2))")
+                .font(Typeface.ui(10.5))
+                .foregroundStyle(Palette.faint)
         }
-        .frame(width: 320, height: 160)
+        // Clears the stripe and the title bar's close button.
+        .padding(.top, 38)
+        .frame(width: 320, height: 200)
+        .overlay(alignment: .top) { AboutStripe() }
+        .background(Palette.base)
+    }
+}
+
+/// The teaser site's stripe across About's top edge, 16pt thick: Moss,
+/// Amber, Clay and Terracotta blocks at each end of a long Sage bar.
+private struct AboutStripe: View {
+    var body: some View {
+        let ends = [Palette.stripe.moss, Palette.stripe.amber, Palette.stripe.clay, Palette.stripe.terracotta]
+        HStack(spacing: 0) {
+            ForEach(ends.indices, id: \.self) { ends[$0].frame(width: 24) }
+            Palette.stripe.sage
+            ForEach(ends.indices.reversed(), id: \.self) { ends[$0].frame(width: 24) }
+        }
+        .frame(height: 16)
     }
 }

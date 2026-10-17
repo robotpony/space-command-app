@@ -34,6 +34,11 @@ enum Palette {
     /// `#focus` only, once per screen.
     static let leaf = tone(dark: 0x98e036, light: 0x5f9a12)
 
+    /// The teaser site's stripe across the top of About: decoration, not a
+    /// role. Always the bright tones; in light mode, mixed 85% with Base.
+    static let stripe = (moss: bright(0x85c54c), amber: bright(0xf5ae2e), clay: bright(0xd0633d),
+                         terracotta: bright(0xff645a), sage: bright(0x1398b9))
+
     /// The same token for AppKit, where SwiftUI's `Color` doesn't reach
     /// (window backgrounds, the menu bar dot).
     static func ns(_ color: Color) -> NSColor { NSColor(color) }
@@ -42,6 +47,14 @@ enum Palette {
         Color(nsColor: NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
                 ? rgb(dark, darkAlpha) : rgb(light, lightAlpha)
+        })
+    }
+
+    private static func bright(_ hex: UInt32) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let tone = rgb(hex, 1)
+            guard appearance.bestMatch(from: [.darkAqua, .aqua]) == .aqua else { return tone }
+            return tone.blended(withFraction: 0.15, of: rgb(0xf6f1ea, 1)) ?? tone
         })
     }
 

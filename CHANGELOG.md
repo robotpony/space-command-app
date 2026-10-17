@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.6.7 — 2026-10-16
+
+### Changed
+
+- The ⋮ in the panel's header sits closer to the tabs, so it looks evenly spaced beside them.
+- About has the teaser site's colour stripe across its top edge, and a "Built in Canada 🇨🇦" line with the flag drawn larger.
+
 ## 0.6.6 — 2026-10-16
 
 ### Changed

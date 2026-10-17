@@ -227,13 +227,15 @@ private struct TabBar: View {
             }
             TabGap()
             TabButton(tab: .clipboard, state: state)
-            TabGap()
+            // Its dots are thin in a narrower box, so it sits 4pt closer
+            // than a tab would, to look evenly spaced.
             MoreButton(menu: state.appMenu)
+                .padding(.leading, -4)
         }
     }
 }
 
-/// Sets Clipboard and the ⋮ apart from the file views by space alone, with
+/// Sets Clipboard apart from the file views by space alone, with
 /// no drawn line.
 private struct TabGap: View {
     var body: some View {
