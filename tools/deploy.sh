@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build and deploy the space-command.ca site with rsync.
-# The page's one source is design/mocks/teaser-site.html; it's staged as
-# index.html in .build/site/, with the icons it links, and shipped from there.
+# The home page's source is design/mocks/teaser-site.html, staged as index.html
+# in .build/site/; the other pages keep their names. The icons they link go
+# beside them, and the site ships from there.
 #
 #   tools/deploy.sh            build, check, deploy, tag the deploy
 #   tools/deploy.sh build      stage .build/site/ only
@@ -14,7 +15,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SOURCE="design/mocks/teaser-site.html"
-# Files the page links (and favicon.ico, which browsers fetch on their own), copied beside it.
+# Further pages, staged under their own names.
+PAGES=(design/mocks/privacy.html)
+# Files the pages link (and favicon.ico, which browsers fetch on their own), copied beside it.
 ASSETS=(design/mocks/favicon.svg design/mocks/favicon-32.png design/mocks/apple-touch-icon.png design/mocks/favicon.ico)
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
@@ -30,8 +33,8 @@ build() {
   rm -rf "$OUT"
   mkdir -p "$OUT"
   cp "$SOURCE" "$OUT/index.html"
-  cp "${ASSETS[@]}" "$OUT/"
-  echo "Staged $SOURCE as $OUT/index.html, with ${#ASSETS[@]} icons."
+  cp "${PAGES[@]}" "${ASSETS[@]}" "$OUT/"
+  echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages and ${#ASSETS[@]} icons."
 }
 
 # Refuse to ship a page that's missing, empty, or still points at a local server.
@@ -47,13 +50,15 @@ check() {
     echo "$hits" | sed 's/^/  /' >&2
     exit 1
   fi
-  # Every icon the page links must have shipped with it.
-  local ref
-  for ref in $(grep -oE 'href="[^":/]+\.(svg|png|ico)"' "$OUT/index.html" | sed -E 's/href="(.*)"/\1/'); do
-    if [[ ! -s "$OUT/$ref" ]]; then
-      echo "error: index.html links $ref, but it isn't in $OUT." >&2
-      exit 1
-    fi
+  # Every icon or page a page links must have shipped with it.
+  local page ref
+  for page in "$OUT"/*.html; do
+    for ref in $(grep -oE '(href|src)="[^":/]+\.(svg|png|ico|html)"' "$page" | sed -E 's/^[a-z]+="(.*)"/\1/'); do
+      if [[ ! -s "$OUT/$ref" ]]; then
+        echo "error: $(basename "$page") links $ref, but it isn't in $OUT." >&2
+        exit 1
+      fi
+    done
   done
   echo "Checked $OUT: ok."
 }

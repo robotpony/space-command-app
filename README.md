@@ -20,7 +20,7 @@ The views are Today, Tasks, Ideas, Posts, Projects, and Clipboard, in a sidebar 
 
 - **Plain text is the source of truth.** Tasks, priorities, and focus are tags in your files, so they sync with everything else you keep.
 - **Safe edits.** The app checks the file before each write, changes only that line, and can undo it.
-- **Nothing leaves your Mac.** No account, no server, no tracking. It reads the folders you choose and nothing else.
+- **Nothing leaves your Mac.** No account, no cloud, no tracking. It reads the folders you choose and, while the panel is open, what you copy. The one exception: if you allow it, the app checks for updates, sending only its version.
 
 ## Tasks and ideas
 

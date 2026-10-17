@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Space Command</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1398b9">
+<meta name="description" content="Space Command collects nothing. Your files stay on your Mac.">
+<style>
+/* The privacy page for space-command.ca: the teaser's palette, header, stripe and footer, around one column of prose. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --app: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); line-height:1.5; -webkit-font-smoothing:antialiased; }
+a { color:var(--sage); }
+a:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
+.wrap { max-width:1040px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-left, 0px)); }
+code { font-family:var(--mono); font-size:.88em; overflow-wrap:anywhere; }
+.badge { display:block; flex:none; }
+/* The stripe, as on the teaser: bright tones, lifted toward the page in light mode. */
+.stripe { --b:18px; --soft:85%; height:8px;
+  --s-moss:color-mix(in srgb, #85c54c var(--soft), var(--page)); --s-amber:color-mix(in srgb, #f5ae2e var(--soft), var(--page));
+  --s-clay:color-mix(in srgb, #d0633d var(--soft), var(--page)); --s-terracotta:color-mix(in srgb, #ff645a var(--soft), var(--page));
+  --s-sage:color-mix(in srgb, #1398b9 var(--soft), var(--page));
+  background:linear-gradient(to right,
+  var(--s-moss) 0 var(--b), var(--s-amber) 0 calc(var(--b) * 2), var(--s-clay) 0 calc(var(--b) * 3), var(--s-terracotta) 0 calc(var(--b) * 4),
+  var(--s-sage) 0 calc(100% - var(--b) * 4),
+  var(--s-terracotta) 0 calc(100% - var(--b) * 3), var(--s-clay) 0 calc(100% - var(--b) * 2), var(--s-amber) 0 calc(100% - var(--b)), var(--s-moss) 0); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stripe { --soft:100%; } }
+:root[data-theme="dark"] .stripe { --soft:100%; }
+@media (max-width: 520px) { .stripe { --b:12px; height:6px; } }
+.stripe.thin { --b:12px; height:4px; border-radius:2px; }
+/* The mark and name, smaller than the teaser's, and a link home. */
+.site-top { display:flex; align-items:center; gap:10px; padding:28px 0 8px; color:inherit; text-decoration:none; width:max-content; }
+.site-top b { font-weight:650; font-size:22px; letter-spacing:-.01em; line-height:1.1; text-box:trim-both cap alphabetic; }
+.site-top .badge { font:650 22px var(--app); width:1cap; height:1cap; }
+/* One column of prose, 12–14 words a line. */
+main { max-width:38em; padding:40px 0 64px; }
+h1 { margin:0; font-size:clamp(30px, 4.4vw, 40px); line-height:1.1; letter-spacing:-.02em; font-weight:700; }
+.dated { margin:10px 0 0; font-size:13px; color:var(--faint); }
+.short { margin:18px 0 0; font-size:clamp(17px, 2vw, 19px); line-height:1.35; color:var(--dim); font-weight:500; }
+h2 { margin:36px 0 0; font-size:18px; font-weight:650; }
+p, ul { margin:10px 0 0; color:var(--dim); }
+ul { padding-left:1.2em; }
+li + li { margin-top:4px; }
+p b, li b { color:var(--text); font-weight:600; }
+footer { padding:22px 0 36px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--faint); }
+footer a { color:inherit; }
+footer span:last-child { margin-left:auto; }
+@media (max-width: 860px) { footer span:last-child { margin-left:0; } }
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<div class="wrap">
+  <a class="site-top" href="./">
+    <img class="badge" src="favicon.svg" alt="␣⌘">
+    <b>Space Command</b>
+  </a>
+
+  <main>
+    <h1>Privacy policy</h1>
+    <p class="dated">Updated October 17, 2026</p>
+    <p class="short">Space Command collects nothing. Your files stay on your Mac.</p>
+
+    <h2>What the app reads</h2>
+    <p>The folders you choose in Settings › Folders, and nothing else on your disk.</p>
+    <p>While the panel is open, the Clipboard tab reads the text you copy, so it can offer to fix it. Copies that a password manager marks as private are never read. macOS may ask you before the app reads the clipboard.</p>
+
+    <h2>What the app stores</h2>
+    <p>An index of your folders, your settings, and an undo journal. They live in <code>~/Library/Application Support/Space Command/</code> and the app’s preferences.</p>
+    <ul>
+      <li><b>The index</b> is a cache of what the app found in your files. It can be rebuilt from them at any time.</li>
+      <li><b>The undo journal</b> keeps the lines the app changed, as they were before, so it can put them back.</li>
+      <li><b>Clipboard rows</b> are kept in memory only, and are gone when you quit.</li>
+    </ul>
+
+    <h2>What the app writes</h2>
+    <p>Your files change only when you act: ticking off a task, moving your focus, or starting a post. The app checks each file before writing to it, changes only the lines it needs to, and can undo the change.</p>
+
+    <h2>Network</h2>
+    <p>There are no accounts, analytics, ads or crash reporting, and no cloud copy of anything.</p>
+    <p>If you allow it, the app checks space-command.ca for updates. The check sends the app’s version, plus your IP address, as any web request does. It sends nothing about your files or your Mac. The app asks before the first check, and you can turn checking off again.</p>
+
+    <h2>Backups</h2>
+    <p>If your Mac backs up with Time Machine or another tool, the app’s data is included like any other app’s.</p>
+
+    <h2>Deleting your data</h2>
+    <p>Quit the app and move it to the Trash. Then delete <code>~/Library/Application Support/Space Command/</code> and <code>~/Library/Preferences/ca.space-command.SpaceCommand.plist</code>. Your own files are untouched.</p>
+
+    <h2>This website</h2>
+    <p>No cookies, analytics or tracking scripts. The web host keeps standard server logs (IP address, page, time and browser) to keep the site running.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or suggestions: <a href="mailto:space-command@warpedvisions.org">space-command@warpedvisions.org</a>. If you write, I’ll see your name and email address. I use them only to reply, never for a mailing list, and I’ll delete the thread if you ask.</p>
+
+    <h2>Changes</h2>
+    <p>If this policy changes, the new version goes on this page with a new date at the top. If the app ever starts collecting anything, this page will say so before that version ships.</p>
+  </main>
+
+  <div class="stripe thin" aria-hidden="true"></div>
+  <footer>
+    <span>© 2026 Bruce Alderson</span>
+    <span><a href="./">space-command.ca</a></span>
+    <span>Built in Canada 🇨🇦</span>
+    <span>No cookies, no tracking. <a href="privacy.html">Privacy policy</a></span>
+  </footer>
+</div>
+</body>
+</html>
