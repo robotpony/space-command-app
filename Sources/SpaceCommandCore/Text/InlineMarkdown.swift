@@ -1,0 +1,93 @@
+/// A row's inline Markdown: bold, italic and code spans, with their markers
+/// taken out (docs/design/tasks.md, Rows render inline Markdown). Strike-through
+/// is left as written, since `~~` means done. Anything unclosed stays as typed.
+public enum InlineMarkdown {
+    public struct Span: Equatable, Sendable {
+        public var text: String
+        public var bold = false
+        public var italic = false
+        public var code = false
+
+        public init(_ text: String, bold: Bool = false, italic: Bool = false, code: Bool = false) {
+            self.text = text
+            self.bold = bold
+            self.italic = italic
+            self.code = code
+        }
+    }
+
+    public static func spans(_ text: String) -> [Span] {
+        var spans: [Span] = []
+        parse(Array(text), bold: false, italic: false, into: &spans)
+        return spans
+    }
+
+    private static func parse(_ chars: [Character], bold: Bool, italic: Bool, into spans: inout [Span]) {
+        var plain = ""
+        func flush() {
+            guard !plain.isEmpty else { return }
+            if let last = spans.last, !last.code, last.bold == bold, last.italic == italic {
+                spans[spans.count - 1].text += plain
+            } else {
+                spans.append(Span(plain, bold: bold, italic: italic))
+            }
+            plain = ""
+        }
+        var i = 0
+        while i < chars.count {
+            let c = chars[i]
+            if c == "\\", i + 1 < chars.count, "*_`\\".contains(chars[i + 1]) {
+                plain.append(chars[i + 1])
+                i += 2
+                continue
+            }
+            if c == "`", let close = chars[(i + 1)...].firstIndex(of: "`"), close > i + 1 {
+                flush()
+                spans.append(Span(String(chars[(i + 1)..<close]), bold: bold, italic: italic, code: true))
+                i = close + 1
+                continue
+            }
+            if c == "*" || c == "_" {
+                let doubled = i + 1 < chars.count && chars[i + 1] == c
+                let width = doubled ? 2 : 1
+                if !(doubled ? bold : italic), opens(chars, at: i, width: width),
+                   let close = closing(chars, from: i + width, marker: c, width: width) {
+                    flush()
+                    parse(Array(chars[(i + width)..<close]), bold: bold || doubled, italic: italic || !doubled, into: &spans)
+                    i = close + width
+                    continue
+                }
+            }
+            plain.append(c)
+            i += 1
+        }
+        flush()
+    }
+
+    /// A marker opens before a non-space, and `_` only at a word's start,
+    /// so `snake_case` stays as it is.
+    private static func opens(_ chars: [Character], at i: Int, width: Int) -> Bool {
+        guard i + width < chars.count, !chars[i + width].isWhitespace else { return false }
+        return chars[i] == "*" || i == 0 || !(chars[i - 1].isLetter || chars[i - 1].isNumber)
+    }
+
+    /// The matching marker after a non-space, and for `_` at a word's end.
+    /// Markers inside a code span don't count.
+    private static func closing(_ chars: [Character], from start: Int, marker: Character, width: Int) -> Int? {
+        var j = start
+        while j + width <= chars.count {
+            if chars[j] == "`", let close = chars[(j + 1)...].firstIndex(of: "`") {
+                j = close + 1
+                continue
+            }
+            if j > start, chars[j..<(j + width)].allSatisfy({ $0 == marker }),
+               !(j + width < chars.count && chars[j + width] == marker),
+               !chars[j - 1].isWhitespace, chars[j - 1] != marker {
+                let after = j + width < chars.count ? chars[j + width] : " "
+                if marker == "*" || !(after.isLetter || after.isNumber) { return j }
+            }
+            j += 1
+        }
+        return nil
+    }
+}

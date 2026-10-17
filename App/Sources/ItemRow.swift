@@ -116,7 +116,8 @@ struct ItemMarker: View {
     }
 }
 
-/// An item's text with its tags drawn as chips, in place. Hidden tags are
+/// An item's text with its tags drawn as chips, in place, and its inline
+/// Markdown drawn as bold, italic and SF Mono code. Hidden tags are
 /// taken out with their space. Done strikes the words through and takes the
 /// colour out of the chips: done isn't a current priority.
 struct TaggedText: View {
@@ -141,8 +142,13 @@ struct TaggedText: View {
             case .words(let words):
                 // The space before a chip isn't struck through.
                 let trimmed = String(words.reversed().drop { $0 == " " }.reversed())
-                return line + Text(trimmed)
-                    .font(Typeface.ui(size, weight: weight))
+                let styled = InlineMarkdown.spans(trimmed).reduce(Text("")) { text, span in
+                    text + Text(span.text)
+                        .font(span.code ? Typeface.mono(size - 1, weight: weight)
+                                        : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
+                        .italic(span.italic)
+                }
+                return line + styled
                     .foregroundStyle(done ? Palette.faint : dim ? Palette.dim : Palette.text)
                     .strikethrough(done, color: Palette.faint)
                     + Text(words.dropFirst(trimmed.count)).font(Typeface.ui(size, weight: weight))

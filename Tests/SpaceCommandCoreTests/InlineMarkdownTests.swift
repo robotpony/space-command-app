@@ -1,0 +1,37 @@
+import Testing
+@testable import SpaceCommandCore
+
+@Suite struct InlineMarkdownTests {
+    typealias Span = InlineMarkdown.Span
+
+    @Test func boldItalicAndCodeLoseTheirMarkers() {
+        #expect(InlineMarkdown.spans("**Rows show raw Markdown** (today)") ==
+                [Span("Rows show raw Markdown", bold: true), Span(" (today)")])
+        #expect(InlineMarkdown.spans("reading `BUGS.md`'s Open section") ==
+                [Span("reading "), Span("BUGS.md", code: true), Span("'s Open section")])
+        #expect(InlineMarkdown.spans("an *aside* and _another_") ==
+                [Span("an "), Span("aside", italic: true), Span(" and "), Span("another", italic: true)])
+        #expect(InlineMarkdown.spans("__strong__") == [Span("strong", bold: true)])
+    }
+
+    @Test func nestedSpans() {
+        #expect(InlineMarkdown.spans("**fix `a.md` *now* please**") ==
+                [Span("fix ", bold: true), Span("a.md", bold: true, code: true), Span(" ", bold: true),
+                 Span("now", bold: true, italic: true), Span(" please", bold: true)])
+    }
+
+    @Test func plainTextStaysAsTyped() {
+        #expect(InlineMarkdown.spans("snake_case_name stays") == [Span("snake_case_name stays")])
+        #expect(InlineMarkdown.spans("2 * 3 * 4") == [Span("2 * 3 * 4")])
+        #expect(InlineMarkdown.spans("an **unclosed bold") == [Span("an **unclosed bold")])
+        #expect(InlineMarkdown.spans("a lone ` backtick") == [Span("a lone ` backtick")])
+        #expect(InlineMarkdown.spans("~~struck~~ stays") == [Span("~~struck~~ stays")])
+        #expect(InlineMarkdown.spans("escaped \\*stars\\*") == [Span("escaped *stars*")])
+        #expect(InlineMarkdown.spans("") == [])
+    }
+
+    @Test func markersInsideCodeDontClose() {
+        #expect(InlineMarkdown.spans("*see `a*b` here*") ==
+                [Span("see ", italic: true), Span("a*b", italic: true, code: true), Span(" here", italic: true)])
+    }
+}

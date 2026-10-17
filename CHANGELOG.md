@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.23.1 — 2026-10-17
+
+### Fixed
+
+- Rows render their inline Markdown: `**bold**`, `*italic*` and backtick code (in SF Mono) show formatted, with the markers hidden. Strike-through still means done, and text that isn't closed stays as typed.
+
 ## 0.23.0 — 2026-10-17
 
 ### Added
