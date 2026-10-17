@@ -168,6 +168,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Licence mechanism: verify the key, store it, unlock at once with no relaunch. Sandbox-compatible, and kept apart from a future App Store build, which wouldn't use keys.
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today.
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
+- [ ] Beta mode (future, 2026-10-17): a beta build lasts 30 days, then asks for a newer one. Leaning: count from the build date stamped into the app (not first launch, so reinstalling doesn't reset it), and have Sparkle's beta feed offer the newer build well before the end. Open: what an expired beta still does, given the promise that nothing is locked or lost (read-only, or just a full-panel "Download the new beta"); when the warning starts; whether betas need a key at all
 
 ## Phase 19 · Review
 
