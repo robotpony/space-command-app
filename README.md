@@ -69,6 +69,22 @@ Well-known files like `PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. You'll b
 
 Any other tag is a project or category. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
 
+### Keys
+
+In a Tasks list, with the panel in front:
+
+| Key | Does |
+| --- | --- |
+| ↑ ↓ | Select the previous or next item |
+| Space | Complete or reopen it |
+| 0 – 4 | Set its priority; the same number again clears it |
+| F | Make it the focus, or take its focus away |
+| S | Snooze it |
+| Return | Open it at its line |
+| Esc | Clear the selection |
+
+The right-click menu shows each item's keys.
+
 ## Background
 
 Space Command grew out of [warped-command](https://github.com/robotpony/warped-command), a similar plugin for Obsidian. It's more useful outside a single vault, across every folder you keep.

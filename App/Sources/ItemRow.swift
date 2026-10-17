@@ -19,6 +19,9 @@ struct ItemRow<Detail: View>: View {
     /// While picking a focus, a click on the row picks it instead, and
     /// hovering outlines it in Leaf. The box still completes.
     var onPick: (() -> Void)?
+    /// Picked with the arrow keys: a Sage ring, or Leaf while picking a
+    /// focus, since Return then picks it.
+    var selected = false
     @ViewBuilder var detail: () -> Detail
 
     @State private var expanded = false
@@ -49,8 +52,8 @@ struct ItemRow<Detail: View>: View {
         .padding(.horizontal, 4)
         .background(hovering && onPick == nil ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
         .overlay {
-            if hovering, onPick != nil {
-                RoundedRectangle(cornerRadius: 7).strokeBorder(Palette.leaf.opacity(0.6))
+            if hovering && onPick != nil || selected {
+                RoundedRectangle(cornerRadius: 7).strokeBorder((onPick != nil ? Palette.leaf : Palette.sage).opacity(0.6))
             }
         }
         .contentShape(.rect)
@@ -65,8 +68,9 @@ struct ItemRow<Detail: View>: View {
 
 extension ItemRow where Detail == EmptyView {
     init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesLifecycle,
-         onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil) {
-        self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen, onPick: onPick) {
+         onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil, selected: Bool = false) {
+        self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen, onPick: onPick,
+                  selected: selected) {
             EmptyView()
         }
     }

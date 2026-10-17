@@ -62,7 +62,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [ ] Tier strip on the row
 - [ ] The line picker for ambiguous matches
 - [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
-- [ ] Keyboard: arrows, Space, 0–4, S, Return; taught by the right-click menu
+- [x] Keyboard: arrows, Space, 0–4, F, S, Return; taught by the right-click menu (0.26.0)
 - [ ] Settings › Tasks: task files and their shapes
 - [ ] Roll-off: record when each item is first seen done (app-side), fade finished items and fully done sections from Today and the tray after a delay; they stay in project detail and search
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).

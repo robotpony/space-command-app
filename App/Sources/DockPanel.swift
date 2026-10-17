@@ -58,7 +58,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.isReleasedWhenClosed = false
         panel.delegate = self
         panel.keyHandler = { [state] in state.handleKey($0) }
-        panel.cancelHandler = { [state, tasks] in state.endSearch() || tasks.cancelPicking() }
+        panel.cancelHandler = { [state, tasks] in state.endSearch() || tasks.cancelPicking() || tasks.clearSelection() }
+        panel.listKeyHandler = { [state, tasks] event in
+            // The board isn't a list of items.
+            guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects,
+                  let key = TasksController.ListKey(event),
+                  let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today,
+                                        tasks: state.showsTasks, ideas: state.showsIdeas) else { return false }
+            return tasks.press(key, in: list)
+        }
         state.moreScopes = { [tasks] tab in tab == .tasks ? tasks.scopeNames : [] }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
         state.scopeMenu = { [tasks] in tasks.projectMenu(scope: $0) }
@@ -244,9 +252,18 @@ final class DockPanel: NSObject, NSWindowDelegate {
 private final class Panel: NSPanel {
     var keyHandler: (NSEvent) -> Bool = { _ in false }
     var cancelHandler: () -> Bool = { false }
+    /// The list's plain keys: arrows, Space, 0–4, F, S and Return.
+    var listKeyHandler: (NSEvent) -> Bool = { _ in false }
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    override func sendEvent(_ event: NSEvent) {
+        // Ahead of the views, so the scroll view doesn't take the arrows,
+        // but never while search's field has the keyboard.
+        if event.type == .keyDown, !(firstResponder is NSText), listKeyHandler(event) { return }
+        super.sendEvent(event)
+    }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         keyHandler(event) || super.performKeyEquivalent(with: event)

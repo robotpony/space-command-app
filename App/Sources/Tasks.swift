@@ -46,6 +46,24 @@ final class TasksController {
     private(set) var openCards: Set<String>
     /// The project whose ⓘ popover is open, from its card or Project Info.
     var infoProject: RootPath?
+    /// The row the keys act on, picked with the arrow keys, and where it
+    /// sat, so a row that leaves the list hands on to the one in its place.
+    private var selected: Row?
+    private var selectedIndex = 0
+
+    /// A row by where it lives, not its text, which a priority or focus
+    /// changes. An item tagged for two projects has a row in each group.
+    struct Row: Hashable {
+        var group: String
+        var file: RootPath
+        var line: Int
+
+        init(_ item: IndexedItem, in group: TaskList.Group) {
+            self.group = group.id
+            file = item.file
+            line = item.item.line
+        }
+    }
 
     private static let promptsKey = "focusPrompts"
     private static let openCardsKey = "focusCardsOpen"
@@ -87,6 +105,7 @@ final class TasksController {
         confirmingFocus = nil
         picking = nil
         notNow = []
+        selected = nil
     }
 
     /// A focus seen today puts its prompt away for the day, and the one
@@ -339,6 +358,107 @@ final class TasksController {
         }
     }
 
+    // MARK: Keys
+
+    /// The list's keys, taught by the right-click menu, not shown on rows.
+    enum ListKey {
+        case up, down, complete, priority(Priority), focus, snooze, open
+
+        /// Plain keys only: anything with ⌘, ⌥, ⌃ or ⇧ is the panel's or the app's.
+        init?(_ event: NSEvent) {
+            let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+                .subtracting([.numericPad, .function, .capsLock])
+            guard modifiers.isEmpty else { return nil }
+            switch event.keyCode {
+            case 126: self = .up
+            case 125: self = .down
+            case 49: self = .complete
+            case 36, 76: self = .open
+            default:
+                switch event.charactersIgnoringModifiers?.lowercased() {
+                case "f": self = .focus
+                case "s": self = .snooze
+                case let digit?:
+                    guard let priority = Int(digit).flatMap(Priority.init(rawValue:)) else { return nil }
+                    self = .priority(priority)
+                case nil: return nil
+                }
+            }
+        }
+    }
+
+    /// The list's rows in order, each with its group.
+    private func rows(of list: TaskList) -> [(item: IndexedItem, group: TaskList.Group)] {
+        list.groups.flatMap { group in group.sections.flatMap(\.rows).map { ($0, group) } }
+    }
+
+    /// The selected row, or the one now in its place when it has left the
+    /// list (snoozed, or out of Today).
+    func selection(in list: TaskList) -> Row? {
+        selectedRow(in: rows(of: list)).map { Row($0.row.item, in: $0.row.group) }
+    }
+
+    private func selectedRow(in rows: [(item: IndexedItem, group: TaskList.Group)])
+        -> (index: Int, row: (item: IndexedItem, group: TaskList.Group))? {
+        guard let selected, !rows.isEmpty else { return nil }
+        let index = rows.firstIndex { Row($0.item, in: $0.group) == selected } ?? min(selectedIndex, rows.count - 1)
+        return (index, rows[index])
+    }
+
+    /// Esc. False when nothing was selected.
+    @discardableResult
+    func clearSelection() -> Bool {
+        guard selected != nil else { return false }
+        selected = nil
+        return true
+    }
+
+    /// Arrows move, starting from the top or the bottom; Space completes;
+    /// 0–4 set priority, and the current one clears it; F focuses or takes
+    /// focus away; S snoozes; Return opens, or picks while picking a focus.
+    /// False leaves the key to the panel, which beeps.
+    func press(_ key: ListKey, in list: TaskList) -> Bool {
+        let rows = rows(of: list)
+        let current = selectedRow(in: rows)
+        switch key {
+        case .up, .down:
+            guard !rows.isEmpty else { return false }
+            let next = switch (key, current?.index) {
+            case (.up, let index?): max(index - 1, 0)
+            case (_, let index?): min(index + 1, rows.count - 1)
+            case (.up, nil): rows.count - 1
+            default: 0
+            }
+            selectedIndex = next
+            selected = Row(rows[next].item, in: rows[next].group)
+            return true
+        default:
+            break
+        }
+        guard let (index, (item, group)) = current else { return false }
+        selectedIndex = index
+        selected = Row(item, in: group)
+        let isIdea = item.item.kind == .idea
+        switch key {
+        case .complete:
+            isIdea && !item.item.isDone ? toggle(item) : finishRow(item, in: group, of: list)
+        case .priority(let priority):
+            setPriority(item, item.item.priority == priority ? nil : priority)
+        case .focus:
+            // An idea is never the focus; make it a task first.
+            guard !isIdea else { return false }
+            item.item.isFocus ? unfocus(item) : focus(item, replacing: group.focus)
+        case .snooze:
+            guard !item.item.isSnoozed else { return false }
+            snooze(item)
+        case .open:
+            if picking != nil, !isIdea, !item.item.isDone { pick(item) } else { open(item) }
+        case .up, .down:
+            break
+        }
+        return true
+    }
+
     func open(_ item: IndexedItem) {
         opener.open(item.file, line: item.item.lineNumber)
     }
@@ -413,39 +533,49 @@ struct TasksView: View {
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
         if let list = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    FocusLead(list: list, tasks: tasks)
-                    if case .project(let ref) = scope {
-                        SinceCard(project: ref, tasks: tasks)
-                        ProjectSummary(project: ref, tasks: tasks)
-                    }
-                    ForEach(tasks.library.interrupted, id: \.id) { write in
-                        InterruptedCard(write: write, tasks: tasks)
-                    }
-                    if list.groups.isEmpty {
-                        EmptyNote(text: scope == .today ? "Nothing for today." : "Nothing to do here.")
-                    }
-                    ForEach(list.groups) { group in
-                        GroupCard {
-                            GroupName(name: group.title, health: group.health.map(Self.colour))
-                        } content: {
-                            ForEach(group.sections) { section in
-                                ItemSection(title: section.title, source: section.source, done: section.isDone,
-                                            onOpenSource: { tasks.open(section.file) }) {
-                                    ForEach(section.rows, id: \.item.line) { item in
-                                        TaskRow(item: item, tasks: tasks, group: group, list: list)
+            let selection = tasks.selection(in: list)
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        FocusLead(list: list, tasks: tasks)
+                        if case .project(let ref) = scope {
+                            SinceCard(project: ref, tasks: tasks)
+                            ProjectSummary(project: ref, tasks: tasks)
+                        }
+                        ForEach(tasks.library.interrupted, id: \.id) { write in
+                            InterruptedCard(write: write, tasks: tasks)
+                        }
+                        if list.groups.isEmpty {
+                            EmptyNote(text: scope == .today ? "Nothing for today." : "Nothing to do here.")
+                        }
+                        ForEach(list.groups) { group in
+                            GroupCard {
+                                GroupName(name: group.title, health: group.health.map(Self.colour))
+                            } content: {
+                                ForEach(group.sections) { section in
+                                    ItemSection(title: section.title, source: section.source, done: section.isDone,
+                                                onOpenSource: { tasks.open(section.file) }) {
+                                        ForEach(section.rows, id: \.item.line) { item in
+                                            let row = TasksController.Row(item, in: group)
+                                            TaskRow(item: item, tasks: tasks, group: group, list: list,
+                                                    selected: row == selection)
+                                                .id(row)
+                                        }
                                     }
                                 }
                             }
                         }
                     }
+                    // Room for the focus card's glow, which the scroll view clips.
+                    .padding(.vertical, 8)
                 }
-                // Room for the focus card's glow, which the scroll view clips.
-                .padding(.vertical, 8)
+                .scrollIndicators(.never)
+                .padding(.top, -8)
+                // Only as far as it takes to show the selected row.
+                .onChange(of: selection) { _, row in
+                    if let row { scroller.scrollTo(row) }
+                }
             }
-            .scrollIndicators(.never)
-            .padding(.top, -8)
         } else {
             EmptyNote(text: "Reading your folders…")
         }
@@ -504,6 +634,8 @@ private struct TaskRow: View {
     let tasks: TasksController
     let group: TaskList.Group
     let list: TaskList
+    /// Picked with the arrow keys.
+    var selected = false
 
     /// The one on its group's card.
     private var focus: IndexedItem? { group.focus }
@@ -514,7 +646,7 @@ private struct TaskRow: View {
             if item.item.kind == .idea && !item.item.isDone {
                 // An open idea's click shows its choices; Let Go is the same
                 // write as completing, matching the file.
-                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }) {
+                ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, selected: selected) {
                     ChoiceRow(choices: [Choice(title: "Snooze") { tasks.snooze(item) },
                                         Choice(title: "Let Go") { tasks.toggle(item) },
                                         Choice(title: "Make a Task") { tasks.makeTask(item) }])
@@ -522,7 +654,8 @@ private struct TaskRow: View {
                 .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus) }
             } else {
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
-                        onPick: tasks.picking == nil || item.item.isDone || item.item.kind == .idea ? nil : { tasks.pick(item) })
+                        onPick: tasks.picking == nil || item.item.isDone || item.item.kind == .idea ? nil : { tasks.pick(item) },
+                        selected: selected)
                     .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
             }
             if let refusal = tasks.refusal, refusal.key == key {
@@ -535,7 +668,8 @@ private struct TaskRow: View {
     }
 }
 
-/// The right-click menu, which also teaches what each action does.
+/// The right-click menu, which also teaches what each action does and,
+/// beside each, its key.
 private struct ItemMenu: View {
     let item: IndexedItem
     let tasks: TasksController
@@ -549,27 +683,34 @@ private struct ItemMenu: View {
         if isIdea && !item.item.isDone {
             Button("Make a Task") { tasks.makeTask(item) }
             Button("Let Go") { tasks.toggle(item) }
+                .keyboardShortcut(.space, modifiers: [])
         } else {
             Button(item.item.isDone ? "Reopen" : "Complete") { (toggle ?? { tasks.toggle(item) })() }
+                .keyboardShortcut(.space, modifiers: [])
         }
         Menu("Priority") {
             ForEach(Priority.allCases, id: \.self) { priority in
                 Toggle("#p\(priority.rawValue)", isOn: Binding(get: { item.item.priority == priority },
                                                                set: { _ in tasks.setPriority(item, priority) }))
+                    .keyboardShortcut(KeyEquivalent(Character("\(priority.rawValue)")), modifiers: [])
             }
             Divider()
             Button("None") { tasks.setPriority(item, nil) }
                 .disabled(item.item.priority == nil)
         }
         Button("Snooze") { tasks.snooze(item) }
+            .keyboardShortcut("s", modifiers: [])
         // An idea is never the focus; make it a task first.
         if item.item.isFocus {
             Button("Remove Focus") { tasks.unfocus(item) }
+                .keyboardShortcut("f", modifiers: [])
         } else if !isIdea {
             Button("Focus") { tasks.focus(item, replacing: focus) }
+                .keyboardShortcut("f", modifiers: [])
         }
         Divider()
         Button("Open") { tasks.open(item) }
+            .keyboardShortcut(.return, modifiers: [])
         if let url = tasks.url(of: item.file) {
             OpenWithMenu(url: url, opener: tasks.opener)
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }

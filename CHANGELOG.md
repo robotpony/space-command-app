@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.26.0 — 2026-10-17
+
+### Added
+
+- Tasks lists take the keyboard. ↑ and ↓ select an item, with a Sage ring. Space completes it, 0–4 set its priority (the same number again clears it), F focuses it, S snoozes it, and Return opens it, or picks it while choosing a focus. Esc clears the selection. The right-click menu shows each key.
+
 ## 0.25.2 — 2026-10-17
 
 ### Changed
