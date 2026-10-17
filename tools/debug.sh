@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the app as it stands and run it, replacing a copy that's already running.
+# Build the app as it stands and run it, replacing a copy of either build that's already running.
 #
 #   tools/debug.sh          the direct build (SpaceCommand), Debug
 #   tools/debug.sh store    the sandboxed build (SpaceCommandStore)
@@ -33,9 +33,13 @@ fi
 # so the churn never gets committed.
 git checkout -q -- Package.resolved 2>/dev/null || true
 
-if pkill -f "$APP.app/Contents/MacOS/" 2>/dev/null; then
-  echo "Stopped the running $APP."
-  sleep 0.5
-fi
+# Either build: only one copy runs at a time, so a copy of the other build
+# left running would take this launch's place.
+for RUNNING in "Space Command" "Space Command Store"; do
+  if pkill -f "$RUNNING.app/Contents/MacOS/" 2>/dev/null; then
+    echo "Stopped the running $RUNNING."
+    sleep 0.5
+  fi
+done
 open "$BUNDLE"
 echo "Running $BUNDLE"

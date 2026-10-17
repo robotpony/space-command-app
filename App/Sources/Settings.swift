@@ -426,7 +426,7 @@ private struct AdvancedSettings: View {
         } message: {
             Text("""
             Clears each tab's scope, the open tab, the daily focus prompts, focus offers, open focus cards, \
-            and the panel's side.
+            and the panel's side and width.
             Your folders, editor settings and other settings stay, and so does the index.
             """)
         }

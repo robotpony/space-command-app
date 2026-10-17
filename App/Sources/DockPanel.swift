@@ -12,10 +12,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private static let width: CGFloat = 380
     private static let gap: CGFloat = 8
     private static let edgeKey = "panel.edge"
+    private static let widthKey = "panel.width"
     /// The panel's state kept across launches: its side, the tab and
     /// scopes, the focus prompts, open cards and offers. Folders, editor
     /// settings and the index aren't part of it.
-    static let stateKeys = [edgeKey] + PanelState.keys + TasksController.keys
+    static let stateKeys = [edgeKey, widthKey] + PanelState.keys + TasksController.keys
 
     /// Clears the panel's state before it's built: `--reset-state`.
     static func forgetState() {
@@ -36,7 +37,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     init(library: Library, opener: Opener) {
         tasks = TasksController(library: library, opener: opener)
-        panel = Panel(contentRect: NSRect(x: 0, y: 0, width: Self.width, height: 600),
+        // The width you last dragged it to, never narrower than the default.
+        let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
+        panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
                       styleMask: [.borderless, .nonactivatingPanel, .resizable], backing: .buffered, defer: true)
         super.init()
         // An ordinary window level: it comes to the front when shown, then
@@ -95,13 +98,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     var isShown: Bool { panel.isVisible }
 
-    /// Reset Panel State…: back to the right edge, the first tab and
-    /// scopes, and focus prompts, cards and offers as new.
+    /// Reset Panel State…: back to the right edge at the default width, the
+    /// first tab and scopes, and focus prompts, cards and offers as new.
     func resetState() {
         Self.forgetState()
         state.reset()
         tasks.reset()
         state.dockedLeft = false
+        var narrowed = panel.frame
+        narrowed.size.width = Self.width
+        panel.setFrame(narrowed, display: false)
         if panel.isVisible, let screen = panel.screen {
             moving = true
             panel.setFrame(frame(on: screen, edge: .right), display: true, animate: true)
@@ -228,6 +234,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func windowDidEndLiveResize(_ notification: Notification) {
         guard let screen = panel.screen else { return }
         panel.setFrame(frame(on: screen, edge: edge), display: true)
+        UserDefaults.app.set(Double(panel.frame.width), forKey: Self.widthKey)
     }
 }
 

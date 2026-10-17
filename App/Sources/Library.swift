@@ -196,5 +196,7 @@ final class Library {
                  projects: snapshot.projects.count { $0.ref.root == info.id },
                  isVault: snapshot.vaults.contains(RootPath(root: info.id, path: "")))
         }
+        // By folder path, case-insensitive, as Settings › Folders lists them.
+        .sorted { $0.info.url.path.caseInsensitiveCompare($1.info.url.path) == .orderedAscending }
     }
 }

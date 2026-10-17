@@ -29,6 +29,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Before anything else: a second copy hands over to the running one.
+        SingleCopy.claim { [self] in launch() }
+    }
+
+    private func launch() {
         // Before anything reads what they clear. --reset-all is the only
         // one that touches folders and editor settings, and is never implied.
         var forgettingFolders = false
@@ -59,6 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
             if !panel.isShown { panel.show() } else if panel.isInFront { panel.hide() } else { panel.bringForward() }
         })
+        SingleCopy.answer { [unowned self] in panel.show() }
         updates.start()
         #if DEBUG
         if let flag = CommandLine.arguments.firstIndex(of: "--grant"), flag + 1 < CommandLine.arguments.count {

@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.19.0 — 2026-10-17
+
+### Added
+
+- Only one copy of Space Command runs at a time, so two copies never index or write the same folders at once. Opening it again, from either the direct or the Store build, brings the running copy's panel forward instead.
+- The panel keeps the width you drag it to between runs. Reset panel state puts it back to the default.
+
+### Changed
+
+- Settings › Folders lists folders by path, ignoring case.
+
 ## 0.18.2 — 2026-10-17
 
 ### Changed
