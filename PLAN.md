@@ -129,7 +129,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, `favicon.ico` shipped with the host's `.dh-diag` and `favicon.gif` left alone, and Follow along pointing at the Space Command series on warpedvisions.org (`/blog/space-command/`, not live yet) with its feed beside it
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
-- [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned
+- [ ] Swap the mock panel for real screenshots once the Tasks tab runs. Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned. Until the screenshots, the mock panel follows the design: if the three-tab merge lands (`design/playtest.md`), its tabs change with it (2026-10-17)
 
 ## Phase 15 · Onboarding
 
@@ -171,7 +171,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
-- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, privacy manifest, screenshots, download page copy
+- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, privacy manifest, screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
 ## Phase 20 · Launch site
 
