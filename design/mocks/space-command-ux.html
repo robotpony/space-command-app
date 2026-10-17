@@ -83,6 +83,8 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .pop::before { content:""; position:absolute; top:-7px; right:22px; width:12px; height:12px; background:var(--base); border-left:1px solid var(--edge); border-top:1px solid var(--edge); transform:rotate(45deg); }
 .pop .focus { padding:8px 10px; }
 .pop .focus .t { font-size:13px; }
+.lbl-row { display:flex; align-items:center; justify-content:space-between; margin:-4px 0; }
+.lbl-row .icon-btn { background:none; width:24px; }
 .lbl { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; padding:0 4px; }
 .next { display:grid; gap:1px; }
 .next .proj-chip { display:block; margin-top:1px; font-size:10.5px; color:var(--faint); }
@@ -647,7 +649,7 @@ html { scroll-behavior:smooth; }
       </figure>
       <figure>
         <div class="tray" data-tray="light"></div>
-        <figcaption>Items share the panel's shape: tags inline at the end of the text, the project on a faint line underneath, so the task gets the full width. Search covers everything; Return opens the match in the panel. The health row is shown clicked open.</figcaption>
+        <figcaption>Items share the panel's shape: tags inline at the end of the text, the project on a faint line underneath, so the task gets the full width. Search covers everything; Return opens the match in the panel. The health row is shown clicked open. The cog at the end of the Next row opens the same menu as a right-click on the mark. The popover has no header, so search doesn't look like it's waiting to be shown.</figcaption>
       </figure>
     </div>
   </section>
@@ -914,13 +916,13 @@ Tags in code, like `#todo`, are never items.</pre>
   <footer class="process">
     <h2>How this got made</h2>
     <dl class="stats">
-      <div><dt>Prompts</dt><dd>~230</dd></div>
-      <div><dt>Claude Code sessions</dt><dd>20</dd></div>
-      <div><dt>Model turns</dt><dd>~1,180</dd></div>
-      <div><dt>Versions of this page</dt><dd>70</dd></div>
-      <div><dt>Commits</dt><dd>125</dd></div>
-      <div><dt>Tokens written</dt><dd>~1.1M</dd></div>
-      <div><dt>Tokens read</dt><dd>~206M</dd></div>
+      <div><dt>Prompts</dt><dd>~245</dd></div>
+      <div><dt>Claude Code sessions</dt><dd>23</dd></div>
+      <div><dt>Model turns</dt><dd>~1,360</dd></div>
+      <div><dt>Versions of this page</dt><dd>71</dd></div>
+      <div><dt>Commits</dt><dd>145</dd></div>
+      <div><dt>Tokens written</dt><dd>~1.2M</dd></div>
+      <div><dt>Tokens read</dt><dd>~226M</dd></div>
     </dl>
     <p>Architecture, design log, and every mock on this page, over a few days in mid-October 2026, with Claude Code (Opus 5.5). Counts come from the session transcripts and git history. Prompts include mid-task notes and question answers. Tokens read are mostly cached context re-read on each turn, which is why they dwarf tokens written.</p>
   </footer>
@@ -1005,7 +1007,7 @@ Tags in code, like `#todo`, are never items.</pre>
       <span class="src more"><span>warped-space-command · PLAN.md › Phase 1</span></span>
     </div>
 
-    <span class="lbl">Next</span>
+    <div class="lbl-row"><span class="lbl">Next</span><button class="icon-btn cog" title="Show Panel, About, Settings…, Quit" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3"/><circle cx="8" cy="8" r="4.4"/></svg></button></div>
     <div class="next">
       <div class="item"><span class="box"></span><span class="txt">Persist FSEvents IDs per root <span class="tag p0">#p0</span><span class="proj-chip">warped-space-command</span></span></div>
       <div class="item"><span class="box"></span><span class="txt">Fix broken archetype date <span class="tag p0">#p0</span><span class="proj-chip">warpedvisions.org</span></span></div>

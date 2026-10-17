@@ -85,6 +85,7 @@ Every write goes through one place, so it's built and attacked once.
 - [ ] Shared pieces: the item row (one shape everywhere), section heading with its source file, click-to-reveal, friendly dates, Sage suggestion card
 - [ ] Opening files: editor resolution order, editor profiles, Open with…
 - [ ] Panel hotkey, unbound, with the recorder
+- [ ] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray popover (on trial, see the design log's Tray popover)
 - [ ] Settings window with its toolbar tabs and the rows shared by all tabs: General, Folders, Open In, Advanced
 - [ ] About window
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
@@ -115,7 +116,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 - [ ] Focus card at the top of every scope that has one, the item left out of the lists below, project and source on click
 - [ ] Moving focus asks first, names the item it replaces, and undoes as one change
 - [ ] Interrupted-write card under the focus card
-- [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row
+- [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row, and a cog at the end of the Next row that opens the right-click menu
 - [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
 
 ## Phase 10 · Posts tab
