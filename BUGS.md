@@ -6,6 +6,13 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+### A vault named like a project is missing from the scope menu
+
+- **Found:** 2026-10-17, by the coder while building focus per group (0.12.0).
+- **Why it matters:** scopes are picked by name, so a vault with the same name as a project is left out, and its focus and prompt can't be reached.
+- **Fix idea:** key scopes by group id, not name; show both, with the vault marked as one where the names clash.
+- **Files:** the Tasks scope menu and `TaskList` scope resolution.
+
 ### ⌘F doesn't put search away
 
 - **Found:** 2026-10-17, by the user. A second ⌘F while search is open should hide it, the way it shows it. Only Esc hides it now.
