@@ -101,7 +101,7 @@ final class PanelState {
     }
 
     /// The panel's own keys, which work whenever it's key. They're answered
-    /// here rather than by a main menu, since a menu bar app has none.
+    /// here, ahead of the main menu, which holds only the app-wide keys.
     func handleKey(_ event: NSEvent) -> Bool {
         guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return false }
         switch event.charactersIgnoringModifiers {
@@ -254,10 +254,9 @@ struct MarkButton: View {
 
 /// Opens the app's menu, the same one as right-clicking the mark: a
 /// vertical ⋮, narrower than the tabs and never pressed, so it reads as
-/// secondary rather than as another tab.
+/// secondary rather than as another tab. Like the tabs, it has no hover state.
 struct MoreButton: View {
     let menu: () -> NSMenu
-    @State private var hovering = false
     @State private var frame = CGRect.zero
 
     var body: some View {
@@ -270,14 +269,12 @@ struct MoreButton: View {
                     Circle().frame(width: 3, height: 3)
                 }
             }
-            .foregroundStyle(hovering ? Palette.text : Palette.dim)
+            .foregroundStyle(Palette.dim)
             // The affordance floor: a 24pt-wide hit area, the tabs' height.
             .frame(width: 24, height: 28)
-            .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
         .help("About, Settings…, Show Panel, Quit")
         .accessibilityLabel("Space Command menu")

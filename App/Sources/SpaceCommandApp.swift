@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// A menu bar app: no Dock icon and no main menu (`LSUIElement`). The menu
-/// bar item is the way in, so the app is AppKit at the top, with SwiftUI
+/// A menu bar app: no Dock icon and no visible main menu (`LSUIElement`).
+/// The menu bar item is the way in, so the app is AppKit at the top, with SwiftUI
 /// inside its windows.
 @main
 enum SpaceCommandApp {
@@ -43,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                            },
                            showAbout: { [unowned self] in about.show() },
                            showSettings: { [unowned self] in settings.show() })
+        NSApp.mainMenu = menu.makeMain()
         panel.appMenu = { menu.make(showPanelItem: false) }
         panel.showAbout = menu.showAbout
         statusItem = StatusItemController(menu: menu, hidePanel: { [unowned self] in
@@ -164,14 +165,16 @@ final class WindowPresenter<Content: View> {
     #endif
 }
 
-/// Closes like a popover: on Esc, on ⌘W (the app has no main menu to carry
-/// it), or when a click elsewhere takes key away. Clicks inside don't close
+/// Closes like a popover: on Esc, on ⌘W, or when a click elsewhere takes
+/// key away. Clicks inside don't close
 /// it, since its controls take them.
 private final class TransientWindow: NSWindow {
     override func cancelOperation(_ sender: Any?) {
         close()
     }
 
+    /// ⌘W here rather than through the main menu's Close, since the
+    /// window's close button is hidden.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
            event.charactersIgnoringModifiers == "w" {

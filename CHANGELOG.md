@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.8.4 — 2026-10-16
+
+### Fixed
+
+- ⌘Q quits the app. A main menu, never shown, now carries ⌘Q, ⌘, , ⌘W and the editing keys while the app is active.
+- The Settings window is titled with its tab instead of "Untitled".
+
+### Changed
+
+- The note about signed updates sits under the version in Settings › General, instead of as a footer below the group.
+- The ⋮ in the header has no hover state, like the tabs beside it.
+- `tools/debug.sh` (`/debug`) opens the app with sample items in the Tasks tab, until the tabs read real folders.
+
 ## 0.8.3 — 2026-10-16
 
 ### Fixed

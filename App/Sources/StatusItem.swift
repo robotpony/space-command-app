@@ -25,6 +25,43 @@ struct AppMenu {
     }
 }
 
+extension AppMenu {
+    /// The main menu. A menu bar app never shows it, but it carries the
+    /// standard keys while the app is active: ⌘Q, ⌘, , ⌘W, and the editing
+    /// keys in text fields.
+    func makeMain() -> NSMenu {
+        let main = NSMenu()
+        let app = NSMenu(title: "Space Command")
+        app.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
+        app.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
+        app.addItem(.separator())
+        app.addItem(NSMenuItem(title: "Hide Space Command", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"))
+        app.addItem(.separator())
+        app.addItem(ClosureMenuItem(title: "Quit Space Command", keyEquivalent: "q") { NSApp.terminate(nil) })
+
+        let edit = NSMenu(title: "Edit")
+        edit.addItem(NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z"))
+        let redo = NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        edit.addItem(redo)
+        edit.addItem(.separator())
+        edit.addItem(NSMenuItem(title: "Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        edit.addItem(NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        edit.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        edit.addItem(NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+
+        let window = NSMenu(title: "Window")
+        window.addItem(NSMenuItem(title: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
+
+        for submenu in [app, edit, window] {
+            let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
+            item.submenu = submenu
+            main.addItem(item)
+        }
+        return main
+    }
+}
+
 /// The menu bar item. Left-click opens the tray popover, or puts the panel
 /// away when it's open; right-click opens the app's menu. An `NSStatusItem`
 /// rather than `MenuBarExtra`, which can't tell the two clicks apart

@@ -37,5 +37,6 @@ if pkill -f "$APP.app/Contents/MacOS/" 2>/dev/null; then
   echo "Stopped the running $APP."
   sleep 0.5
 fi
-open "$BUNDLE"
+# Sample items in the Tasks tab until the tabs read real folders (Phase 7).
+open "$BUNDLE" --args --sample
 echo "Running $BUNDLE"

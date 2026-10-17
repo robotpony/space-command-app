@@ -48,13 +48,15 @@ final class SettingsWindow {
             for tab in SettingsTab.allCases {
                 let host = NSHostingController(rootView: view(for: tab))
                 host.sizingOptions = [.preferredContentSize]
+                // The window takes its title from the selected tab's controller.
+                host.title = tab.title
                 let item = NSTabViewItem(viewController: host)
                 item.label = tab.title
                 item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
                 item.identifier = tab.rawValue
                 tabs.addTabViewItem(item)
             }
-            let window = SettingsNSWindow(contentViewController: tabs)
+            let window = NSWindow(contentViewController: tabs)
             window.styleMask = [.titled, .closable]
             window.toolbarStyle = .preference
             window.isReleasedWhenClosed = false
@@ -109,26 +111,6 @@ private final class SettingsTabs: NSTabViewController {
     }
 }
 
-/// The app has no main menu to carry ⌘W and the editing keys, so the
-/// window handles them itself.
-private final class SettingsNSWindow: NSWindow {
-    override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-              let key = event.charactersIgnoringModifiers else { return super.performKeyEquivalent(with: event) }
-        let action: Selector? = switch key {
-        case "w": #selector(NSWindow.performClose(_:))
-        case "x": #selector(NSText.cut(_:))
-        case "c": #selector(NSText.copy(_:))
-        case "v": #selector(NSText.paste(_:))
-        case "a": #selector(NSText.selectAll(_:))
-        case "z": Selector(("undo:"))
-        default: nil
-        }
-        if let action, NSApp.sendAction(action, to: nil, from: self) { return true }
-        return super.performKeyEquivalent(with: event)
-    }
-}
-
 // MARK: General
 
 private struct GeneralSettings: View {
@@ -167,23 +149,20 @@ private struct GeneralSettings: View {
                 }
             }
             if updates.isAvailable {
-                Section {
+                Section("Updates") {
                     Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks },
                                                                            set: { updates.automaticallyChecks = $0 }))
-                    LabeledContent(Self.version) {
+                    LabeledContent {
                         Button("Check Now") { updates.checkNow() }
+                    } label: {
+                        Text(Self.version)
+                        Text("Updates come from space-command.ca, signed.")
                     }
-                } header: {
-                    Text("Updates")
-                } footer: {
-                    Text("Signed updates from space-command.ca.")
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
         .formStyle(.grouped)
-        .frame(height: updates.isAvailable ? 520 : 400)
+        .frame(height: updates.isAvailable ? 530 : 400)
     }
 
     /// The presets, plus the current value if it was set some other way.
