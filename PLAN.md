@@ -176,7 +176,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Code review and security review of the whole app
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
-- [ ] Name check (the user's own research, 2026-10-17): the name may change to avoid a clash with other projects. Candidates: "Warped Space Command" or "Text Space Command". Nothing changes until the user decides. If it does, it touches the bundle and display name, About, the site and domain (space-command.ca), the social images (`marketing/`), the Sparkle feed URL and the README; the content session updates the site and images, and the coder the app
+- [ ] Name check: keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
 ## Phase 20 · Launch site
