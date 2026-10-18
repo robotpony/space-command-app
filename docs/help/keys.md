@@ -12,29 +12,35 @@ Space Command's keys, by where they work. The panel's keys work while it has the
 
 ## Your own hotkeys
 
-These are unbound until you set them in Settings › Shortcuts. They work from any app.
+These are unbound until you set them in **Settings › Shortcuts**. They work from any app.
 
 | Setting | Does |
 | --- | --- |
-| Panel › Show or hide the panel | Shows the panel, brings it forward when it's covered, and hides it when it's in front. <kbd>⌃⌥Space</kbd> is free on most Macs. |
-| Clipboard › one per clean-up | Changes what's on the clipboard in place, ready to paste |
+| **Panel › Show or hide the panel** | Shows the panel, brings it forward when it's covered, and hides it when it's in front |
+| **Clipboard**, one per clean-up | Changes what's on the clipboard in place, ready to paste |
 
 To set one:
 
-1. Click its recorder.
-2. Press the keys. A shortcut needs <kbd>⌘</kbd>, <kbd>⌃</kbd>, or <kbd>⌥</kbd>.
+1. Open **Settings › Shortcuts**.
+2. Click the hotkey's recorder.
+3. Press the keys. A shortcut needs <kbd>⌘</kbd>, <kbd>⌃</kbd>, or <kbd>⌥</kbd>. <kbd>⌃⌥Space</kbd> is free on most Macs.
 
-<kbd>Esc</kbd> cancels a recording, and <kbd>Delete</kbd> clears a shortcut. One that another app already holds is turned down with "In use elsewhere".
+| Key | While recording |
+| --- | --- |
+| <kbd>Esc</kbd> | Cancel the recording |
+| <kbd>Delete</kbd> | Clear the shortcut |
+
+A shortcut that another app already holds is turned down with "In use elsewhere".
 
 ## In the panel
 
 | Keys | Does |
 | --- | --- |
 | <kbd>⌘1</kbd> | Pick the first scope in the menu: Today, All sites, or All copies |
-| <kbd>⌘2</kbd> | Pick the second scope: All tasks on the Tasks tab |
+| <kbd>⌘2</kbd> | Pick the second scope: All tasks, on the Tasks tab |
 | <kbd>⌘F</kbd> | Show search, or put it away |
 | <kbd>Esc</kbd> | Put search away |
-| <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, or a cleared or removed copy, on the Clipboard tab |
+| <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, or a cleared or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 
 Search finds a project by name or folder on the All projects board, and a post by title, section, or note on the Posts tab. It covers only the tab and scope you're in.
@@ -45,19 +51,24 @@ Search finds a project by name or folder on the All projects board, and a post b
 | --- | --- |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Select the previous or next item |
 | <kbd>Space</kbd> | Complete or reopen it (on an idea, Let Go) |
-| <kbd>0</kbd> – <kbd>4</kbd> | Set its priority, `#p0` to `#p4`. The same number again clears it. |
+| <kbd>0</kbd> to <kbd>4</kbd> | Set its priority, `#p0` to `#p4`. The same number again clears it. |
 | <kbd>F</kbd> | Make it the focus, or take its focus away |
 | <kbd>S</kbd> | Snooze it |
 | <kbd>Return</kbd> | Open it at its line in your editor |
-| <kbd>Esc</kbd> | Clear the selection |
+| <kbd>Esc</kbd> | Fold an opened row, or clear the selection |
 
 The selected item gets a Sage ring. The keys don't work on the All projects board, or while you're typing in search. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 
-While you're picking a focus (after Select a `#todo`), <kbd>Return</kbd> picks the selected item and <kbd>Esc</kbd> cancels.
+While you're picking a focus, after **Select a `#todo`**:
+
+| Key | Does |
+| --- | --- |
+| <kbd>Return</kbd> | Pick the selected item |
+| <kbd>Esc</kbd> | Cancel |
 
 ## Adding a task
 
-After clicking the + on a group's line:
+After clicking the **+** on a group's line:
 
 | Key | Does |
 | --- | --- |

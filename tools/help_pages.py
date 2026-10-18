@@ -29,6 +29,24 @@ def rewrite_links(body: str) -> str:
     return re.sub(r'(href=)"([A-Za-z0-9_-]+)\.md(#[^"]*)?"', replace, body)
 
 
+# The app's chip colours by tag role (TagChip.colours in App/Sources/ItemRow.swift).
+TAG_ROLES = {"p0": "p0", "p1": "p1", "p2": "p2", "p3": "p3", "p4": "p4",
+             "idea": "idea", "ideas": "idea", "ideation": "idea",
+             "snooze": "snooze", "snoozed": "snooze", "future": "snooze"}
+
+
+def tag_chips(body: str) -> str:
+    """`#p0` in prose becomes a chip drawn as the app draws it. Code blocks
+    keep their tags as written, since they show a file's text."""
+    def replace(match: re.Match) -> str:
+        tag = match.group(1)
+        return f'<span class="tag {TAG_ROLES.get(tag.lower(), "category")}">#{tag}</span>'
+    body = re.sub(r"(?<!<pre>)<code>#([A-Za-z][\w-]*)</code>", replace, body)
+    # An @handle is a chip too, Dim on Overlay; @today and friends are dates, not people.
+    return re.sub(r"(?<!<pre>)<code>(@(?!today|tomorrow|yesterday)[A-Za-z][\w.-]*)</code>",
+                  r'<span class="tag category">\1</span>', body)
+
+
 def plain(fragment: str) -> str:
     """Text without tags or entities, on one line."""
     text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
@@ -49,7 +67,7 @@ def page(source: Path, template: str, has_index: bool) -> tuple[str, str]:
     topic = source.stem
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"],
                                   extension_configs={"toc": {"permalink": False}})
-    body = rewrite_links(converter.convert(source.read_text(encoding="utf-8")))
+    body = tag_chips(rewrite_links(converter.convert(source.read_text(encoding="utf-8"))))
     heading = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
     name = plain(heading.group(1)) if heading else topic.replace("-", " ").capitalize()
     title = f"{SITE} help" if topic == "index" else f"{name} · {SITE} help"

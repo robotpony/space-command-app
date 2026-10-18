@@ -15,16 +15,17 @@
 :root {
   --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
   --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895;
+  --overlay:#ebe3d8; --terracotta:#d63a31; --clay:#b04e2b; --amber:#b57609;
   --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
   --app: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
-  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; color-scheme:dark; } }
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; color-scheme:dark; } }
 :root[data-theme="dark"] {
   --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
-  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; color-scheme:dark; }
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; --overlay:#3c3731; --terracotta:#ff645a; --clay:#d0633d; --amber:#f5ae2e; color-scheme:dark; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); line-height:1.5; -webkit-font-smoothing:antialiased; }
 a { color:var(--sage); }
@@ -39,6 +40,14 @@ kbd { display:inline-block; min-width:1.7em; padding:0 .4em; font-family:"Key Sy
   background:color-mix(in srgb, var(--sage) 11%, var(--surface));
   border:1px solid color-mix(in srgb, var(--sage) 28%, transparent); border-bottom-width:2px; border-radius:6px; }
 td kbd + kbd { margin-left:2px; }
+/* Tags, as the app's chips draw them (TagChip in ItemRow.swift): the UI font a size down, priorities and ideas
+   in their role colour on a 14% tint, #snooze dashed, every other tag Dim on Overlay. */
+.tag { --ink:var(--dim); display:inline-block; padding:0 .38em; font-family:var(--ui); font-size:.86em; line-height:1.5;
+  white-space:nowrap; color:var(--ink); background:var(--overlay); border-radius:5px; }
+.tag.p0 { --ink:var(--terracotta); } .tag.p1 { --ink:var(--clay); } .tag.p2 { --ink:var(--amber); }
+.tag.p3 { --ink:var(--dim); } .tag.p4 { --ink:var(--faint); } .tag.idea { --ink:var(--sage); }
+.tag.p0, .tag.p1, .tag.p2, .tag.p3, .tag.p4, .tag.idea { background:color-mix(in srgb, var(--ink) 14%, transparent); }
+.tag.snooze { background:none; border:1px dashed var(--faint); padding:0 calc(.38em - 1px); }
 .badge { display:block; flex:none; }
 /* The stripe, as on the teaser: bright tones, lifted toward the page in light mode. */
 .stripe { --b:18px; --soft:85%; height:8px;

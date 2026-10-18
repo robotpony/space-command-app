@@ -6,22 +6,38 @@ The Posts tab lists the posts of every Hugo site among your projects, drafts fir
 
 A Hugo site that's a project shows its posts straight away. Space Command reads its config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`.
 
-A Hugo site inside another project, such as a theme's example site, waits on a dashed card in that project's site scope, such as "**exampleSite** is a Hugo site inside fugu". Click it for Show Posts.
+A Hugo site inside another project, such as a theme's example site, waits on a dashed card in that project's site scope, such as "**exampleSite** is a Hugo site inside fugu".
 
-To hide a site's posts, right-click its name and choose Hide Posts. Its card offers Show Posts again.
+To show a nested site's posts:
 
-Settings › Folders › "Treat microsites as projects" makes a Hugo site inside a project, like a `docs/` site, a project of its own.
+1. Choose the project's site from the Posts tab's scope menu.
+2. Click the dashed card.
+3. Click **Show Posts**.
+
+To hide a site's posts:
+
+1. Right-click the site's name.
+2. Choose **Hide Posts**.
+
+Its dashed card offers **Show Posts** again.
+
+To make a Hugo site inside a project, like a `docs/` site, a project of its own, turn on **Settings › Folders › Treat microsites as projects**.
 
 ## All sites and one site
 
-The scope menu offers All sites, then each site.
+The scope menu offers **All sites**, then each site.
 
-- **All sites** shows each site's drafts, then its three most recent posts, under Published. More opens the whole site.
-- **One site** shows every post: drafts, then by year, newest first. A row of years over the list jumps to a year's posts.
+| Scope | Shows |
+| --- | --- |
+| **All sites** | Each site's drafts, then its three most recent posts, under Published. **More** opens the whole site. |
+| One site | Every post: drafts, then by year, newest first |
 
 A hollow Sage ring marks a draft, and a filled Oak dot a published post. Each row shows the post's section and date.
 
-Press <kbd>⌘F</kbd> to find a post by its title, section, or note, within the scope you're in.
+| To | Do this |
+| --- | --- |
+| Jump to a year's posts, in one site | Click the year in the row of years over the list. |
+| Find a post by its title, section, or note | Press <kbd>⌘F</kbd>, then type. |
 
 ### Draft notes
 
@@ -35,20 +51,33 @@ working_on: "needs the photos from Sunday"
 ---
 ```
 
-If a site keeps its notes under another field, such as `status`, name it in the site's ⓘ, under Draft note.
+To read notes from another field, such as `status`:
+
+1. Choose the site from the scope menu.
+2. Click the ⓘ in the site's header.
+3. Enter the field's name under **Draft note**.
 
 ## Opening and publishing
 
-- Click a post to see its opening paragraph, its note, its date, and its file, with Open, and Publish on a draft.
-- Double-click a post to open it in your editor.
-- Right-click a post for Publish or Unpublish, Open, Open With, and Show in Finder.
+| To | Do this |
+| --- | --- |
+| See a post's opening paragraph, note, date, and file | Click the post. |
+| Open a post in your editor | Double-click the post, or click it and click **Open**. |
+| Publish a draft | Click the draft, then click **Publish**. |
+| Unpublish a post | Right-click the post, and choose **Unpublish**. |
 
-Publish sets `draft: false` in the post's front matter, and Unpublish sets `draft: true`. <kbd>⌘Z</kbd> undoes either.
+**Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either.
+
+The right-click menu also has **Open**, **Open With**, and **Show in Finder**.
 
 ## A site's header
 
-In one site's scope, the card's header is the site's own control row:
+In one site's scope, the card's header is the site's own control row.
 
-- Click the site's name to open the live site, from its `baseURL`.
-- Right-click it for Open with the site's address, and Hide Posts.
-- The ⓘ shows Site Info: its folder, its config file (click to open it), its content folder, its live address, how many posts Recent shows in All sites, and the Draft note field.
+| To | Do this |
+| --- | --- |
+| Open the live site, from its `baseURL` | Click the site's name. |
+| Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
+| See Site Info | Click the ⓘ. |
+
+Site Info shows the site's folder, its config file (click it to open it), its content folder, its live address, how many posts Recent shows in All sites, and the Draft note field.

@@ -11,12 +11,12 @@ macOS asks every time an app reads the clipboard, until you allow it. Space Comm
 1. Copy some text.
 2. Click the copy in the Clipboard tab.
 3. Answer macOS's alert.
-4. Click Open System Settings on the card that appears. Not Now puts the card away.
-5. In Privacy & Security › Paste from Other Apps, set Space Command to Allow.
+4. Click **Open System Settings** on the card that appears.
+5. In **Privacy & Security › Paste from Other Apps**, set Space Command to **Allow**.
 
-The tab notices the change right away, with no relaunch. Until you allow it, each copy is read only when you click it.
+The tab notices the change right away, with no relaunch. Until you allow it, each copy is read only when you click it. **Not Now** puts the card away.
 
-If Space Command is set to Deny, the tab can't list what you copy, and a card says so. Click Open System Settings on it to change the setting.
+If Space Command is set to Deny, the tab can't list what you copy, and a card says so. Click **Open System Settings** on it to change the setting.
 
 Passwords and other concealed copies are never read.
 
@@ -25,42 +25,49 @@ Passwords and other concealed copies are never read.
 Each copy shows its first lines, its age, and, in Sage, what Space Command noticed, such as "Shell prompts" or "Hard-wrapped Markdown".
 
 1. Click a copy to open it.
-2. Turn clean-ups on or off. The suggested one is already on.
-3. Click Copy.
+2. Click clean-ups to turn them on or off. The suggested one is already on.
+3. Check the preview. Click it to see the original.
+4. Click **Copy**.
 
-The preview shows the result. Click it to see the original. Nothing changes until you click Copy, which puts plain text, HTML, and rich text on the clipboard at once, so the copy pastes well anywhere.
+Nothing changes until you click **Copy**, which puts plain text, HTML, and rich text on the clipboard at once, so the copy pastes well anywhere.
 
 | Clean-up | Does |
 | --- | --- |
-| Unwrap | Joins hard-wrapped lines, and starts each paragraph at the margin |
-| Strip prompts | Drops `$ ` from the start of each line |
-| Markdown | Turns copied rich text into Markdown, links kept |
-| Plain | Takes Markdown's marks out |
-| Smart Punctuation | Curly quotes, dashes, arrows, and ellipses, outside code |
-| Verbatim | Keeps every character, as a fenced code block |
-| Slack | Slack's format: bold headings, `*bold*`, `_italic_` |
-| Notion | Makes Obsidian's links, embeds, and callouts plain, and removes Space Command's tags |
+| **Unwrap** | Joins hard-wrapped lines, and starts each paragraph at the margin |
+| **Strip prompts** | Drops `$ ` from the start of each line |
+| **Markdown** | Turns copied rich text into Markdown, links kept |
+| **Plain** | Takes Markdown's marks out |
+| **Smart Punctuation** | Curly quotes, dashes, arrows, and ellipses, outside code |
+| **Verbatim** | Keeps every character, as a fenced code block |
+| **Slack** | Slack's format: bold headings, `*bold*`, `_italic_` |
+| **Notion** | Makes Obsidian's links, embeds, and callouts plain, and removes Space Command's tags |
 
 Markdown and Plain are either-or. Verbatim keeps every space, so it can't be combined with Unwrap, Plain, or Smart Punctuation.
 
 ### Markdown styles
 
-Click the Markdown chip while it's on to step through its styles. The chip names the one in use:
+To change how Markdown is written:
 
-- **Markdown**: `## Heading`, `-` bullets, `*` emphasis, inline links.
-- **Markdown · Bold headings**: a `**Heading**` line.
-- **Markdown · Stars**: `*` bullets.
-- **Markdown · Plain links**: plain heading lines, `_` emphasis, and bare URLs.
+1. Turn on the **Markdown** chip.
+2. Click it again to step to the next style. The chip names the one in use.
+
+| Style | Writes |
+| --- | --- |
+| **Markdown** | `## Heading`, `-` bullets, `*` emphasis, inline links |
+| **Markdown · Bold headings** | A `**Heading**` line |
+| **Markdown · Stars** | `*` bullets |
+| **Markdown · Plain links** | Plain heading lines, `_` emphasis, and bare URLs |
 
 The style is remembered, and every clean-up that writes Markdown uses it.
 
 ## Turning a copy into a task
 
-1. Open a copy.
-2. Click Add as Item.
-3. Edit the line, and pick `#todo` or `#idea`.
-4. Click the file to pick another, if you like.
-5. Click Add Task, or Add Idea.
+1. Click a copy to open it.
+2. Click **Add as Item**.
+3. Edit the line.
+4. Pick `#todo` or `#idea`.
+5. To use another file, click the file's name and pick one.
+6. Click **Add Task**, or **Add Idea**.
 
 The file you used last is picked next time.
 
@@ -68,28 +75,57 @@ The file you used last is picked next time.
 
 Save as Reference keeps a copy in a project's `REFERENCE.md`, for text you reach for often: links, snippets, a list of commands.
 
-1. Open a copy.
-2. Click Save as Reference.
-3. Edit the title. It starts as the copy's first line.
-4. Click Save.
+1. Click a copy to open it.
+2. Click **Save as Reference**.
+3. In All copies, choose a project.
+4. Edit the title. It starts as the copy's first line.
+5. Click **Save**.
 
-In All copies, choose a project first. If the project has no `REFERENCE.md`, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. <kbd>⌘Z</kbd> undoes the save.
+If the project has no `REFERENCE.md`, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. Press <kbd>⌘Z</kbd> to undo the save.
 
-A project's scope lists its references under Saved. Click one to copy it, or click → to open the file. Settings › Tasks › "Save references to" names a different file. It's never read for tasks.
+A project's scope lists its references under Saved.
+
+| To | Do this |
+| --- | --- |
+| Copy a reference again | Click it under Saved. |
+| Open `REFERENCE.md` | Click the → beside Saved. |
+
+**Settings › Tasks › Save references to** names a different file. It's never read for tasks.
 
 ## Copies by project
 
-The scope menu offers All copies, then each project. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it.
+The scope menu offers **All copies**, then each project. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it.
 
 ## Clearing copies
 
-- Choose Clear Clipboard History from the ⋮ menu to empty the list in view: a project's copies in its scope, or every copy in All copies.
-- Right-click a copy and choose Remove to take just that one off the list.
+To empty the list in view:
 
-The system clipboard keeps what you copied, but after a clear, opening the panel again doesn't list it until you copy something new. <kbd>⌘Z</kbd> brings back the last clear or removal, one step at a time, until the panel is hidden.
+1. Click the ⋮ at the end of the panel's header.
+2. Choose **Clear Clipboard History**.
+
+In a project's scope, that clears the project's copies. In All copies, it clears every copy.
+
+To remove one copy:
+
+1. Right-click the copy.
+2. Choose **Remove**.
+
+The system clipboard keeps what you copied, but after a clear, opening the panel again doesn't list it until you copy something new. Press <kbd>⌘Z</kbd> to bring back the last clear or removal, one step at a time, until the panel is hidden.
 
 ## From any app
 
-Each clean-up is also in the Services menu, as "Space Command: Unwrap" and so on, and changes the selected text in place.
+To clean up selected text in any app:
 
-Settings › Shortcuts › Clipboard can give each clean-up a hotkey. It changes what's on the clipboard in place, ready to paste. None is set until you set one.
+1. Select the text.
+2. Choose the app's menu › **Services**.
+3. Choose a clean-up, such as **Space Command: Unwrap**.
+
+The selected text changes in place.
+
+To give a clean-up a hotkey:
+
+1. Open **Settings › Shortcuts**.
+2. Under **Clipboard**, click the recorder beside the clean-up.
+3. Press the keys you want.
+
+The hotkey changes what's on the clipboard in place, ready to paste. None is set until you set one.

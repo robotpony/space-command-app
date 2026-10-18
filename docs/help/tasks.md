@@ -37,11 +37,19 @@ A struck-through line reads as done.
 
 `PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows every phase with its progress, and the current phase's tasks listed under it.
 
-Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on, with "Read CHANGELOG.md for tasks".
+Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for tasks, since they mention tags in passing.
 
-Tags inside fenced code blocks or inline backticks are never items, so you can write about `#todo` without making one.
+To read a project's changelog for tasks:
+
+1. Open the project's scope.
+2. Click the ⓘ on its health card.
+3. Turn on **Read CHANGELOG.md for tasks**.
+
+Tags inside fenced code blocks or inline backticks are never items, so you can write about a tag without making one.
 
 ## Tags
+
+The tags look in these pages as they do in the panel.
 
 | Tag | Meaning | Also read as |
 | --- | --- | --- |
@@ -49,10 +57,10 @@ Tags inside fenced code blocks or inline backticks are never items, so you can w
 | `#todone` | A completed task | `#todones` |
 | `#idea` | A captured idea | `#ideas`, `#ideation` |
 | `#focus` | The top priority, first in every view | |
-| `#p0` – `#p4` | Priority tiers, `#p0` highest | |
+| `#p0` `#p1` `#p2` `#p3` `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
 
-Any other tag names a project or a category. A line tagged with a project's name (`#starter-timer`) belongs to that project, wherever the line lives:
+Any other tag names a project or a category. A line tagged with a project's name, such as `#starter-timer`, belongs to that project, wherever the line lives:
 
 - In that project, it's an ordinary row you can tick off.
 - Where the line lives, it shows read-only, and a click takes you to it.
@@ -60,7 +68,12 @@ Any other tag names a project or a category. A line tagged with a project's name
 
 A tag no project claims gets a group of its own.
 
-When a tag matches two projects, it links to neither until you choose. Today and All tasks show a card: "`#app` matches 2 projects. Which does it mean?" Pick a project, or Not Now.
+When a tag matches two projects, it links to neither until you choose. Today and All tasks show a card: "`#app` matches 2 projects. Which does it mean?"
+
+To link the tag:
+
+1. Find the card in Today or All tasks.
+2. Click the project it means, or **Not Now**.
 
 ### People
 
@@ -76,12 +89,14 @@ There's no team list to keep: the people come from your tasks. Email addresses, 
 
 The title at the top of the panel is the scope menu. Click it to choose what the tab shows:
 
-- **Today**: your focus, every `#p0` and `#p1`, tasks in files changed today or yesterday, and ideas first seen in the last two days.
-- **All tasks**: everything open, grouped by project.
-- **All projects**: the projects board. See [Projects](projects.md).
-- **A project**: just that project, with its health and plan above its tasks.
+| Scope | Shows |
+| --- | --- |
+| **Today** | Your focus, every `#p0` and `#p1`, tasks in files changed today or yesterday, and ideas first seen in the last two days |
+| **All tasks** | Everything open, grouped by project |
+| **All projects** | The projects board (see [Projects and health](projects.md)) |
+| A project | Just that project, with its health and plan above its tasks |
 
-Under a separator, the Tasks and Ideas filters show either kind or both. With one off, the title says so ("Today · Ideas").
+Under a separator, the **Tasks** and **Ideas** filters show either kind or both. With one off, the title says so, as in "Today · Ideas".
 
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow.
 
@@ -89,21 +104,25 @@ Snoozed items stay out of Today. They show, dimmed, in their project's scope.
 
 ## Changing an item
 
-Click an open task to select it and show its actions:
+To complete a task, click its box. Click it again to reopen it.
 
-- `p0` to `p4` set its priority. Clicking the current one clears it.
-- Snooze hides it from Today.
-- Focus makes it the focus. On the focus itself, it reads Remove Focus.
+To change a task:
 
-Click the box to complete the task, or to reopen it.
+1. Click the task. Its actions open under it.
+2. Click one:
+   - `p0` to `p4` set its priority. Clicking the current one clears it.
+   - **Snooze** hides it from Today.
+   - **Focus** makes it the focus. On the focus itself, it reads **Remove Focus**.
 
-Click an idea for its own actions:
+To change an idea:
 
-- Snooze hides it.
-- Let Go finishes it, the way completing a task does.
-- Make a Task turns `#idea` into `#todo` on the same line.
+1. Click the idea.
+2. Click one:
+   - **Snooze** hides it.
+   - **Let Go** finishes it, the way completing a task does.
+   - **Make a Task** turns `#idea` into `#todo` on the same line.
 
-The right-click menu has all of these, plus Open, Open With, and Show in Finder.
+The right-click menu has all of these, plus **Open**, **Open With**, and **Show in Finder**.
 
 A row longer than two lines is cut short with "…", with its tags at the end of the second line. Clicking it shows the full text, along with its actions. To fold it again, click it a second time, press <kbd>Esc</kbd>, or pick another row. A finished task, or a line tracked in another project, opens its file instead.
 
@@ -116,7 +135,7 @@ Every change goes to the line in your file:
 - Completing a `BUGS.md` report moves it to the end of its `## Fixed` section.
 - Priorities, snoozes, and focus add or remove the tag.
 
-No dates are added. Before writing, Space Command checks that the file hasn't changed since it was read, and only that line changes. <kbd>⌘Z</kbd> undoes the last change while the panel has the keyboard.
+No dates are added. Before writing, Space Command checks that the file hasn't changed since it was read, and only that line changes. Press <kbd>⌘Z</kbd> to undo the last change while the panel has the keyboard.
 
 Scanning never writes. If a box and a tag disagree, the item reads as done.
 
@@ -124,62 +143,86 @@ Scanning never writes. If a box and a tag disagree, the item reads as done.
 
 A task you finish stays in the list, struck through, through the next day, so a misclick is easy to undo. Then it rolls off.
 
-To clear finished tasks sooner, use Squash Done:
+To clear one section's or group's finished tasks sooner:
 
-- Right-click a section's heading or a group's line, and choose Squash Done, for that block.
-- Choose Squash Done from the ⋮ menu for the whole list ("Squash Done in Today").
+1. Right-click the section's heading, or the group's line.
+2. Choose **Squash Done**.
 
-Your files aren't changed, and <kbd>⌘Z</kbd> brings the rows back.
+To clear the whole list's finished tasks:
+
+1. Click the ⋮ at the end of the panel's header.
+2. Choose **Squash Done**, as in "Squash Done in Today".
+
+Your files aren't changed. Press <kbd>⌘Z</kbd> to bring the rows back.
 
 Tasks that were already done the first time Space Command read their file never show, so your lists start clean.
 
 ## Adding a task
 
-1. Click the + at the end of a group's line.
+1. Click the **+** at the end of a group's line.
 2. Type the task. Add `#p0` to `#p4` to set its priority.
 3. Press <kbd>Return</kbd>.
 
 The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the field stays open for the next one. Press <kbd>Esc</kbd> to close it.
 
-Under the field, a line such as "to TODO.md › Methods" says where the task goes. Click it to pick:
+To choose where the task goes:
 
-- Top of file.
-- One of the file's `##` sections.
-- Another of the group's task files, for this one task.
+1. Under the field, click the line that says where it goes, such as "to TODO.md › Methods".
+2. Pick **Top of file**, one of the file's `##` sections, or another of the group's task files.
 
 The section you last used in a file is picked next time.
 
-To add a task to a particular section, right-click its heading and choose Add Task Here. Under a tagged `###` heading, the task goes in as a plain `- [ ] text`, since the heading carries the tag.
+To add a task to a particular section:
 
-If the project has no `TODO.md`, you're asked before it's made. Settings › Tasks › "Add new tasks to" names a different file. Vaults and folders that aren't projects get a + only when they already have that file.
+1. Right-click the section's heading.
+2. Choose **Add Task Here**.
+3. Type the task, and press <kbd>Return</kbd>.
+
+Under a tagged `###` heading, the task goes in as a plain `- [ ] text`, since the heading carries the tag.
+
+If the project has no `TODO.md`, you're asked before it's made. **Settings › Tasks › Add new tasks to** names a different file. Vaults and folders that aren't projects get a **+** only when they already have that file.
 
 ## Focus
 
-`#focus` marks what you're working on now. A project can hold more than one, but its focus card shows one at a time: one set today first, then the highest priority, then the most recently changed file.
+`#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time: one set today first, then the highest priority, then the most recently changed file.
 
-The focus card leads every tab. Click it to see where the item lives, and click that line to open it. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
+The focus card leads every tab. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
 
 Today shows one focus across all your projects: the one you set most recently, then yesterday's, then by priority and how busy its project is.
 
+To open the focus at its line:
+
+1. Click the focus card. It shows where the item lives.
+2. Click that line.
+
 ### Setting a focus
 
-Choose Focus on a task, press F, or type `#focus` in any editor.
+To focus a task in the panel:
+
+1. Click the task.
+2. Click **Focus**, or press <kbd>F</kbd>.
+
+You can also type `#focus` on the task's line in any editor.
 
 If the project already has a focus, Space Command asks before replacing it, and names the one it replaces. Both lines change together, and <kbd>⌘Z</kbd> undoes both.
 
 ### When there's no focus
 
-The card asks "What is your focus today?", at most once a day for each project:
+The card asks "What is your focus today?", at most once a day for each project.
 
-- Later puts the question away until tomorrow.
-- Select a `#todo` makes the next task you click the focus. <kbd>Esc</kbd> cancels.
+To pick a focus:
+
+1. Click **Select a `#todo`**.
+2. Click the task you want. Press <kbd>Esc</kbd> to cancel.
+
+**Later** puts the question away until tomorrow.
 
 ### When you finish the focus
 
 Tick off the focus and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
 
-- Make It the Focus takes the suggestion and writes `#focus` to its line.
-- Not Now leaves the project without a focus for the day.
+- **Make It the Focus** takes the suggestion and writes `#focus` to its line.
+- **Not Now** leaves the project without a focus for the day.
 
 The offer stays until you answer it.
 

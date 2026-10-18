@@ -4,22 +4,32 @@ Space Command finds the projects in the folders you choose: Git repos, Obsidian 
 
 ## The projects board
 
-Choose All projects from the Tasks tab's scope menu. Every project is listed, busiest first, with:
+To open the board:
+
+1. Click the Tasks tab.
+2. Choose **All projects** from the scope menu.
+
+Every project is listed, busiest first, with:
 
 - Its health dot.
-- Its `PLAN.md` phase and progress, such as "2. Drafting · 6 of 9", or when it was last active ("Active 3 days ago").
+- Its `PLAN.md` phase and progress, such as "2. Drafting · 6 of 9", or when it was last active, such as "Active 3 days ago".
 - Eight weeks of activity, from commits and file changes.
 
 A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A name in full has news since you last reviewed it, and the rest are dim.
 
-Click a project to open its scope. Press <kbd>⌘F</kbd> to find one by name or folder.
+| To | Do this |
+| --- | --- |
+| Open a project's scope | Click the project. |
+| Find a project by name or folder | Press <kbd>⌘F</kbd>, then type. |
 
 ### Suggested projects
 
-Folders that look like projects are suggested under the board, such as "**essays** looks like a project". Click one to see why: a `PLAN.md`, numbered chapters, a `project:` note, or a Hugo site inside another project.
+Folders that look like projects are suggested under the board, such as "**essays** looks like a project".
 
-- Treat as Project makes it a project.
-- Not Now puts the suggestion away.
+To answer a suggestion:
+
+1. Click it. It says why it looks like a project: a `PLAN.md`, numbered chapters, a `project:` note, or a Hugo site inside another project.
+2. Click **Treat as Project** to make it a project, or **Not Now** to put it away.
 
 ## A project's scope
 
@@ -27,45 +37,69 @@ A project's scope leads with its focus card, then its health card, then its task
 
 ### What's new
 
-When a project has news, the health card's top line says so: "Since Oct 8th · 5 done · 2 new · 1 flag". Click it to see what got done, what's new, and any new health flag. Hide clears the news and dims the project's name on the board until there's more.
+When a project has news, the health card's top line says so: "Since Oct 8th · 5 done · 2 new · 1 flag".
+
+To review the news:
+
+1. Click the "Since" line. It opens to what got done, what's new, and any new health flag.
+2. Click **Hide** when you're done.
+
+Hide clears the news, and dims the project's name on the board until there's more.
 
 ### Health flags
 
-Each flag on the health card is a row. Click it for the evidence and your choices.
+Each flag on the health card is a row.
+
+To act on a flag:
+
+1. Click the flag. It opens to its evidence.
+2. Click one of its choices.
 
 | Flag | Opens to | Choices |
 | --- | --- | --- |
-| A doc may be out of date | When it was reviewed, and how many commits came since | Open, Add Task, Mark Reviewed |
-| A setup file is missing, such as a LICENSE | The missing file | Add Task, Ignore |
+| A doc may be out of date | When it was reviewed, and how many commits came since | **Open**, **Add Task**, **Mark Reviewed** |
+| A setup file is missing, such as a LICENSE | The missing file | **Add Task**, **Ignore** |
 | Quiet | When it last changed | None |
 
-- Mark Reviewed writes today's date to the doc's `reviewed:` field.
-- Add Task writes a task for the fix, such as "Add a LICENSE", to the project's `TODO.md`. The flag then reads "· task in TODO.md".
-- Ignore drops that file from the project's checks.
+- **Mark Reviewed** writes today's date to the doc's `reviewed:` field.
+- **Add Task** writes a task for the fix, such as "Add a LICENSE", to the project's `TODO.md`. The flag then reads "· task in TODO.md".
+- **Ignore** drops that file from the project's checks.
 
-Settings › General › Health sets when a project reads as stale and when its docs may be out of date.
+**Settings › General › Health** sets when a project reads as stale, and when its docs may be out of date.
 
 ### Project Info
 
-The ⓘ on the health card opens Project Info. Right-clicking the project's name in the header opens it too. It shows:
+To open Project Info, click the ⓘ on the health card, or right-click the project's name in the header and choose **Project Info**.
+
+It shows:
 
 - The project's folder. Click it to show the folder in the Finder.
 - What it was detected as, and from what.
 - The editor it opens in, which you can change.
-- The tags linked to it. Click one to Unlink it, or to send it to another project with Redirect to.
-- Its changelog, with "Read CHANGELOG.md for tasks".
+- The tags linked to it.
+- Its changelog, with **Read CHANGELOG.md for tasks**.
 
-A repo inside another project, like a vendored theme, can be someone else's. Its health checks are off. Treat as Yours and Treat as Someone Else's switch it.
+To unlink a tag, or send it to another project:
+
+1. In Project Info, click the tag.
+2. Choose **Unlink**, or pick a project from **Redirect to**.
+
+A repo inside another project, like a vendored theme, can be someone else's, and its health checks are off. To change that, click **Treat as Yours** or **Treat as Someone Else's** in its Project Info.
 
 ### Test folders
 
-A project with open tasks under `tests/` or `fixtures/` gets a one-time card, such as "3 tasks are in tests/. Leave test folders out?" Leave Out adds those folders to the project's `.spacecommand.toml` ignores.
+A project with open tasks under `tests/` or `fixtures/` gets a one-time card, such as "3 tasks are in tests/. Leave test folders out?"
+
+- **Leave Out** adds those folders to the project's `.spacecommand.toml` ignores.
+- **Not Now** puts the card away.
 
 ## Bringing things back
 
-Settings › Advanced › Hidden lists everything you put away, each with a way back:
+**Settings › Advanced › Hidden** lists everything you put away, each with a way back.
 
-- Suggestions you answered Not Now: Show Again.
-- Cards you answered Not Now, about test folders or a tag matching two projects: Ask Again.
-- Hidden health checks and ignored setup files: Show Again.
-- Unlinked tags: Link Again.
+| Put away | Bring back with |
+| --- | --- |
+| A suggestion you answered Not Now | **Show Again** |
+| A test-folder card, or a tag matching two projects, answered Not Now | **Ask Again** |
+| A hidden health check, or an ignored setup file | **Show Again** |
+| An unlinked tag | **Link Again** |
