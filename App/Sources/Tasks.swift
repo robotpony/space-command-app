@@ -116,7 +116,7 @@ final class TasksController {
         UserDefaults.app.removeObject(forKey: Self.oldOpenCardsKey)
     }
 
-    /// Esc: folds an open focus card back. False when it was closed.
+    /// Esc: folds an open focus card, or offer, back. False when it was closed.
     func closeCard() -> Bool {
         guard cardOpen else { return false }
         withAnimation(.snappy(duration: 0.2)) { toggleCard() }
@@ -1320,7 +1320,9 @@ private struct FocusPrompt: View {
 
 /// The card once its focus is finished: the next one, offered, never
 /// picked. A dashed Leaf edge like the prompt's, since nothing is the focus
-/// until it's taken.
+/// until it's taken. Its text folds as the focus card's does, with the
+/// card's open state: a click shows all of it, and a second click or Esc
+/// folds it back.
 private struct FocusOffer: View {
     let list: TaskList
     let candidate: IndexedItem
@@ -1330,7 +1332,11 @@ private struct FocusOffer: View {
         VStack(alignment: .leading, spacing: 6) {
             FocusLabel()
             TaggedText(text: candidate.item.displayText,
-                       hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold)
+                       hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold,
+                       lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+                .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
             ChoiceRow(choices: [Choice(title: "Not Now") { tasks.declineOffer(list) },
                                 Choice(title: "Make It the Focus") { tasks.takeOffer(list) }])
         }

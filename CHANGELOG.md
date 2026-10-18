@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.4 — 2026-10-18
+
+### Changed
+
+- The focus offer, the next `#focus` offered once one is done, folds long text to two lines as the focus card does: a click shows all of it, and a second click or Esc folds it back. It shares the card's open state.
+
 ## 0.61.3 — 2026-10-18
 
 ### Changed
