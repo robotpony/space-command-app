@@ -69,10 +69,10 @@ td kbd + kbd { margin-left:2px; }
 :root[data-theme="dark"] .stripe { --soft:100%; }
 @media (max-width: 520px) { .stripe { --b:12px; height:6px; } }
 .stripe.thin { --b:12px; height:4px; border-radius:2px; }
-/* The mark and name, smaller than the teaser's, and a link home. */
+/* The mark and name, smaller than the teaser's but in the same proportion (the tile 1.3 times the name's size), and a link home. */
 .site-top { display:flex; align-items:center; gap:10px; padding:28px 0 8px; color:inherit; text-decoration:none; width:max-content; }
 .site-top b { font-weight:650; font-size:22px; letter-spacing:-.01em; line-height:1.1; text-box:trim-both cap alphabetic; }
-.site-top .badge { font:650 22px var(--app); width:1cap; height:1cap; }
+.site-top .badge { width:1.3em; height:1.3em; font-size:22px; }
 /* One column of prose, 12–14 words a line. */
 main { max-width:38em; padding:40px 0 64px; }
 h1 { margin:0; font-size:clamp(30px, 4.4vw, 40px); line-height:1.1; letter-spacing:-.02em; font-weight:700; }
