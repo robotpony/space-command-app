@@ -138,6 +138,16 @@ Next after the Posts marks (2026-10-17, the user): the project scope, then Save 
 
 Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17) so each group can be built and tested together. Bigger features stay in their phases: Preview, New post and Post detail (Phase 11), and the Clipboard tab (Phase 13). Playtests stay in their phases and in `docs/design/playtest.md`.
 
+**Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
+
+- [ ] 23. View on site: build it? The URL comes from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks), and the button shows only when the page exists in the site's `public/` (not-a-chef publishes drafts, so `public/` decides, not draft status). See the Posts item below.
+- [ ] 24. Group line to its project's scope: a single click on the project's name (underline on hover, plus Go to Project in its right-click menu; recommended), or a double-click on the header row?
+- [ ] 25. In a project scope, should the project's name in the header lead back to Today or All tasks?
+- [ ] 27. ⌘F filtering Today and All tasks: add it to the plan?
+- [ ] 29. A download link in the setup help at launch (assumed yes)
+- [ ] 39. Focus card: show the queue count ("1 of 5")?
+- [ ] Playtests: 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
+
 **Panel and menu bar**
 
 - [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
