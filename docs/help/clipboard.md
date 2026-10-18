@@ -9,7 +9,7 @@ The tab only watches while the panel is open. Copies are kept in memory only, an
 macOS asks every time an app reads the clipboard. The first time you open the tab, a card offers to stop that:
 
 1. Click Open System Settings on the card.
-2. Set Space Command to Always Allow.
+2. In Paste from Other Apps, set Space Command to Allow.
 
 Until then, a new copy shows what kind it is ("a link", "text") without being read. Clicking it reads it, with macOS's prompt. Passwords and other concealed copies are never read.
 

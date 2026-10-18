@@ -100,7 +100,7 @@ The Clipboard tab cleans up what you copy. macOS asks every time an app reads th
 
 1. Open the Clipboard tab.
 2. Click Open System Settings on the card.
-3. Set Space Command to Always Allow.
+3. In Paste from Other Apps, set Space Command to Allow.
 
 Until then, a new copy shows what kind it is ("a link", "text") without being read, and clicking it reads it, with macOS's prompt. The tab only watches while the panel is open.
 
