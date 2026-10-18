@@ -198,7 +198,8 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] Coder: a Debug `--light` flag, the mirror of `--dark`, so a light shot comes out light while the system is in dark mode (the script already passes it) (0.35.0)
   - [x] `tools/deploy.sh` stages `shots/` (46ad701)
   - [x] Today, All projects, sourdough-book and Posts are `<picture>` shots, with clickable tabs (46ad701)
-  - [ ] Clipboard's shot, from `--clipboard-fixture`, now that the tab is built (0.35.0); then retire `--sample`
+  - [x] Clipboard's shot, from `marketing/demo-world/clipboard.json` through `--clipboard-fixture`; all five views are shots now
+  - [ ] Coder: retire `--sample` (`SampleContent.swift`), which the demo world supersedes
   - [ ] Deploy the shots (needs the user's OK)
   - [x] Today showed no ideas: deliberate, since ideas already there at a file's first read never count as new (`docs/design/tasks.md` › Today). The demo world tags an idea `#p1` to show one.
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
