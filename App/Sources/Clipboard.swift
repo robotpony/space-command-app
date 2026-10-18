@@ -57,9 +57,14 @@ final class ClipboardController {
     @ObservationIgnored var currentProject: () -> RootPath? = { nil }
     private(set) var entries: [Entry] = []
     private(set) var waiting: Waiting?
-    /// The row opened by a click; the capture form when adding it as an item.
+    /// The row opened by a click; the capture form when adding it as an
+    /// item; the save form when saving it as a reference.
     var expanded: UUID?
     var capturing: UUID?
+    var saving: UUID?
+    /// A saved item just copied, by its file and line, for "Copied".
+    private(set) var copiedSaved: String?
+    @ObservationIgnored private var savedCache: [RootPath: (date: Date, items: [ReferenceFile.Item])] = [:]
     var showsOriginal: Set<UUID> = []
     /// Shown once, when macOS asks before reads.
     private(set) var accessCardSeen: Bool {
@@ -200,6 +205,7 @@ final class ClipboardController {
     func toggleRow(_ entry: Entry) {
         refusal = nil
         capturing = nil
+        saving = nil
         expanded = expanded == entry.id ? nil : entry.id
     }
 
@@ -239,7 +245,82 @@ final class ClipboardController {
 
     func startCapture(_ entry: Entry) {
         refusal = nil
+        saving = nil
         capturing = entry.id
+    }
+
+    // MARK: Saved references
+
+    func startSave(_ entry: Entry) {
+        refusal = nil
+        capturing = nil
+        saving = entry.id
+    }
+
+    /// A project's reference file: Settings › Tasks › Save references to,
+    /// in its top folder.
+    func referenceFile(for project: RootPath) -> RootPath {
+        let name = Preferences.shared.referencesName
+        return RootPath(root: project.root, path: project.path.isEmpty ? name : project.path + "/" + name)
+    }
+
+    func url(of file: RootPath) -> URL? {
+        library.url(of: file.root).map { $0.appending(path: file.path) }
+    }
+
+    func exists(_ file: RootPath) -> Bool {
+        url(of: file).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+    }
+
+    /// Save as Reference: the copy as a `##` section at the end of the
+    /// project's reference file, through the Writer. `creating` makes the
+    /// file, which the form asks about first.
+    func save(title: String, from entry: Entry, to project: RootPath) {
+        let file = referenceFile(for: project)
+        let text = entry.result
+        let change = exists(file)
+            ? FileChange(file, .edit { .success(ReferenceFile.appending(title: title, text: text, to: $0)) })
+            : FileChange(file, .create(ReferenceFile.newFile(title: title, text: text)))
+        refusal = nil
+        Task {
+            guard let refused = await library.perform("Save as Reference", [change]) else {
+                saving = nil
+                return
+            }
+            if let message = RefusalText(refused, rootName: { _ in nil }) { refusal = (entry.id, message) }
+        }
+    }
+
+    /// The items saved for a project, read again only when the file changes.
+    func saved(in project: RootPath) -> [ReferenceFile.Item] {
+        let file = referenceFile(for: project)
+        guard let url = url(of: file),
+              let date = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date
+        else { return [] }
+        if let cached = savedCache[file], cached.date == date { return cached.items }
+        guard let data = FileManager.default.contents(atPath: url.path), let text = String(data: data, encoding: .utf8)
+        else { return [] }
+        let items = ReferenceFile.items(in: text)
+        savedCache[file] = (date, items)
+        return items
+    }
+
+    /// A click on a saved item copies its text, as Copy writes it.
+    func copy(_ item: ReferenceFile.Item, from project: RootPath) {
+        let pasteboard = NSPasteboard.general
+        Self.write(item.text, to: pasteboard)
+        ownChange = pasteboard.changeCount
+        lastChange = ownChange ?? lastChange
+        let key = "\(referenceFile(for: project).path):\(item.line)"
+        copiedSaved = key
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if copiedSaved == key { copiedSaved = nil }
+        }
+    }
+
+    func isCopied(_ item: ReferenceFile.Item, in project: RootPath) -> Bool {
+        copiedSaved == "\(referenceFile(for: project).path):\(item.line)"
     }
 
     /// Add as Item: the copy as a `#todo` or `#idea` in the file picked,
@@ -347,6 +428,9 @@ struct ClipboardView: View {
                 if !clipboard.canRead, !clipboard.accessCardSeen {
                     AccessCard(clipboard: clipboard)
                 }
+                if let project, !clipboard.saved(in: project).isEmpty {
+                    SavedCard(project: project, clipboard: clipboard, tasks: tasks)
+                }
                 if entries.isEmpty, clipboard.waiting == nil {
                     EmptyNote(text: project == nil ? "Copy some text and it shows here, to fix up before you paste."
                                                    : "Copies made while this project is in view show here.")
@@ -359,7 +443,7 @@ struct ClipboardView: View {
                             if index > 0 || clipboard.waiting != nil {
                                 Rectangle().fill(Palette.edge).frame(height: 1).padding(.horizontal, 8)
                             }
-                            ClipRow(entry: entry, clipboard: clipboard)
+                            ClipRow(entry: entry, clipboard: clipboard, tasks: tasks, scope: project)
                         }
                     }
                     .padding(4)
@@ -427,6 +511,9 @@ private struct WaitingRow: View {
 private struct ClipRow: View {
     let entry: ClipboardController.Entry
     let clipboard: ClipboardController
+    let tasks: TasksController
+    /// The project the tab is scoped to, which a save goes to.
+    let scope: RootPath?
     @Environment(\.friendlyDate) private var dates
 
     private var open: Bool { clipboard.expanded == entry.id }
@@ -450,6 +537,9 @@ private struct ClipRow: View {
             if open {
                 if clipboard.capturing == entry.id {
                     CaptureForm(entry: entry, clipboard: clipboard)
+                        .padding(.top, 10)
+                } else if clipboard.saving == entry.id {
+                    SaveForm(entry: entry, clipboard: clipboard, tasks: tasks, scope: scope)
                         .padding(.top, 10)
                 } else {
                     details
@@ -493,7 +583,8 @@ private struct ClipRow: View {
             }
             .padding(.top, 10)
         }
-        ChoiceRow(choices: [Choice(title: "Add as Item") { clipboard.startCapture(entry) },
+        ChoiceRow(choices: [Choice(title: "Save as Reference") { clipboard.startSave(entry) },
+                            Choice(title: "Add as Item") { clipboard.startCapture(entry) },
                             Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }])
             .padding(.top, 10)
     }
@@ -610,5 +701,138 @@ private struct CaptureForm: View {
     private func add() {
         guard let target = file ?? clipboard.targetFiles.first else { return }
         clipboard.add(text, idea: idea, to: target, from: entry)
+    }
+}
+
+/// Save as Reference: a title (the copy's first line, to edit), the project
+/// it goes to (picked here in All copies), then Save. Asks before making the
+/// project's reference file, as Add Task asks before making TODO.md.
+private struct SaveForm: View {
+    let entry: ClipboardController.Entry
+    let clipboard: ClipboardController
+    let tasks: TasksController
+    let scope: RootPath?
+    @State private var title = ""
+    @State private var chosen: RootPath?
+
+    private var projects: [(name: String, ref: RootPath)] {
+        tasks.projectScopeNames.compactMap { name in
+            guard case .project(let ref)? = tasks.scope(named: name) else { return nil }
+            return (name, ref)
+        }
+    }
+
+    private var project: RootPath? { scope ?? chosen }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Title", text: $title)
+                .textFieldStyle(.plain)
+                .font(Typeface.body(.medium))
+                .foregroundStyle(Palette.text)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 6)
+                .background(Palette.overlay, in: .rect(cornerRadius: 7))
+                .onSubmit(save)
+            HStack(spacing: 6) {
+                Text("to")
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                if scope == nil {
+                    // All copies: which project first.
+                    Menu {
+                        ForEach(projects, id: \.ref) { candidate in
+                            Button(candidate.name) { chosen = candidate.ref }
+                        }
+                    } label: {
+                        Text(projects.first { $0.ref == chosen }?.name ?? "Choose a project")
+                            .font(Typeface.meta())
+                            .foregroundStyle(chosen == nil ? Palette.sage : Palette.dim)
+                    }
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .fixedSize()
+                }
+                if let project {
+                    Text(clipboard.referenceFile(for: project).path)
+                        .font(Typeface.code(byMeta: true))
+                        .foregroundStyle(Palette.dim)
+                        .lineLimit(1)
+                        .truncationMode(.head)
+                }
+            }
+            if let project, !clipboard.exists(clipboard.referenceFile(for: project)) {
+                let name = (clipboard.referenceFile(for: project).path as NSString).lastPathComponent
+                Text("\(projects.first { $0.ref == project }?.name ?? "This project") has no \(name). Create it, with this item?")
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+                ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.saving = nil },
+                                    Choice(title: "Create \(name)", action: save)])
+            } else {
+                ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.saving = nil },
+                                    Choice(title: "Save", action: save)])
+                    .opacity(project == nil ? 0.5 : 1)
+                    .disabled(project == nil)
+            }
+        }
+        .onAppear { title = ReferenceFile.defaultTitle(for: entry.result) }
+    }
+
+    private func save() {
+        guard let project else { return }
+        clipboard.save(title: title, from: entry, to: project)
+    }
+}
+
+/// A project's saved references, above its copies: each item's title over
+/// its first line. A click copies it; the → opens the file.
+private struct SavedCard: View {
+    let project: RootPath
+    let clipboard: ClipboardController
+    let tasks: TasksController
+
+    var body: some View {
+        let file = clipboard.referenceFile(for: project)
+        VStack(alignment: .leading, spacing: 0) {
+            ItemSection(title: "Saved", source: file.path, onOpenSource: { tasks.open(file) }) {
+                ForEach(clipboard.saved(in: project), id: \.line) { item in
+                    SavedRow(item: item, copied: clipboard.isCopied(item, in: project)) {
+                        clipboard.copy(item, from: project)
+                    }
+                }
+            }
+            .padding(EdgeInsets(top: 8, leading: 12, bottom: 10, trailing: 12))
+        }
+        .background(Palette.surface, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
+    }
+}
+
+private struct SavedRow: View {
+    let item: ReferenceFile.Item
+    let copied: Bool
+    let copy: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(item.title)
+                .font(Typeface.body())
+                .foregroundStyle(Palette.text)
+            Text(copied ? "Copied" : item.text.split(whereSeparator: \.isNewline).first { !$0.allSatisfy(\.isWhitespace) }.map(String.init) ?? "")
+                .font(Typeface.meta())
+                .foregroundStyle(copied ? Palette.moss : Palette.faint)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 5)
+        .padding(.horizontal, 4)
+        .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+        .contentShape(.rect)
+        .onHover { hovering = $0 }
+        .onTapGesture(perform: copy)
+        .help("Copy")
+        .accessibilityAddTraits(.isButton)
     }
 }

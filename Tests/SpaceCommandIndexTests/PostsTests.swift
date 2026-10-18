@@ -89,4 +89,17 @@ import SpaceCommandCore
         #expect(snapshot.testFolders.isEmpty)
         await index.stop()
     }
+
+    @Test func theReferenceFileHoldsNoTasks() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/REFERENCE.md", "# References\n\n## Agents\n\n- claude #todo\n")
+        try tree.write("app/TODO.md", "- [ ] Real #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        #expect(try await index.snapshot().items.map(\.item.path) == ["app/TODO.md"])
+        try await index.update(settings: IndexSettings(referenceFile: "SNIPPETS.md"))
+        #expect(try await index.snapshot().items.map(\.item.path).sorted() == ["app/REFERENCE.md", "app/TODO.md"])
+        await index.stop()
+    }
 }

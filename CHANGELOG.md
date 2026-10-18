@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.41.0 — 2026-10-17
+
+### Added
+
+- Save as Reference, on an opened copy in the Clipboard tab: the copy becomes a `##` section at the end of the project's `REFERENCE.md`, with a title you can edit (the copy's first line, to start). In a project scope it goes to that project; in All copies you pick the project first. It writes through the Writer, with undo, and asks before making the file.
+- A project's Clipboard scope lists its saved references under Saved, above its copies: each item's title over its first line. A click copies the item, and the → opens the file.
+- Settings › Tasks › Clipboard › Save references to: the file's name, `REFERENCE.md` by default. That file is never read for tasks, as changelogs aren't.
+
 ## 0.40.0 — 2026-10-17
 
 ### Added

@@ -182,11 +182,13 @@ public actor IndexService {
         let rewalk = new.globalIgnores != settings.globalIgnores || new.honourGitignore != settings.honourGitignore
         let changelogs = new.changelogProjects != settings.changelogProjects
         let ownership = new.ownership != settings.ownership
+        let references = new.referenceFile.caseInsensitiveCompare(settings.referenceFile) != .orderedSame
         settings = new
         if ownership { changed.yield("") }
-        if rewalk {
+        if rewalk || references {
+            // A new reference file name reads every file again, as either name may hold tasks.
             for id in live.keys.sorted() {
-                try fullWalk(id, reparse: false)
+                try fullWalk(id, reparse: references)
             }
         } else if changelogs {
             try reparseChangelogs()

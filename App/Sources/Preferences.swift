@@ -90,6 +90,25 @@ final class Preferences {
 
     static let defaultNewTasksFile = "TODO.md"
 
+    /// Settings › Tasks › Save references to: where Save as Reference keeps
+    /// a project's saved clipboard items, in its top folder. Never read for
+    /// tasks. Blank reads as the default.
+    var referencesFile: String {
+        didSet {
+            defaults.set(referencesFile, forKey: Key.referencesFile)
+            indexSettingsChanged()
+        }
+    }
+
+    /// The file name to write to, made safe as `newTasksName` is.
+    var referencesName: String {
+        let name = referencesFile.trimmingCharacters(in: .whitespaces)
+        let parts = name.split(separator: "/", omittingEmptySubsequences: false)
+        guard !name.isEmpty, !name.hasPrefix("/"), !parts.contains(where: { $0.isEmpty || $0 == "." || $0 == ".." })
+        else { return IndexSettings.defaultReferenceFile }
+        return name
+    }
+
     var codeEditor: EditorSetting? {
         didSet { defaults.set(codeEditor?.rawValue, forKey: Key.codeEditor) }
     }
@@ -131,7 +150,7 @@ final class Preferences {
     var indexSettings: IndexSettings {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
                       staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects,
-                      ownership: ownership)
+                      ownership: ownership, referenceFile: referencesName)
     }
 
     private let defaults = UserDefaults.app
@@ -151,6 +170,7 @@ final class Preferences {
         static let ownership = "ownership"
         static let keepPanelInFront = "keepPanelInFront"
         static let newTasksFile = "newTasksFile"
+        static let referencesFile = "referencesFile"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
         static let vaultMarkdownInObsidian = "vaultMarkdownInObsidian"
@@ -173,6 +193,7 @@ final class Preferences {
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
+        referencesFile = defaults.string(forKey: Key.referencesFile) ?? IndexSettings.defaultReferenceFile
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))
         vaultMarkdownInObsidian = defaults.object(forKey: Key.vaultMarkdownInObsidian) as? Bool ?? true

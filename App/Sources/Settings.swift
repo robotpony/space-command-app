@@ -209,9 +209,21 @@ private struct TasksSettings: View {
                     Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.")
                 }
             }
+            Section("Clipboard") {
+                LabeledContent {
+                    TextField("Save references to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
+                        .labelsHidden()
+                        .font(.body.monospaced())
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 180)
+                } label: {
+                    Text("Save references to")
+                    Text("A file in each project's top folder, for Save as Reference. It's never read for tasks. You're asked before it's made.")
+                }
+            }
         }
         .formStyle(.grouped)
-        .frame(height: 160)
+        .frame(height: 270)
     }
 }
 

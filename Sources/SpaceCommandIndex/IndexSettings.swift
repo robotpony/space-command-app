@@ -1,3 +1,4 @@
+import Foundation
 import SpaceCommandCore
 
 /// The global settings the index reads. They live in the app's Settings
@@ -17,16 +18,28 @@ public struct IndexSettings: Sendable, Equatable {
     /// Nested repos the user called theirs (true) or someone else's (false)
     /// in the ⓘ, over what the app works out.
     public var ownership: [RootPath: Bool]
+    /// Settings › Tasks › Save references to: each project's saved
+    /// clipboard items. Never read for tasks, like a changelog.
+    public var referenceFile: String
+
+    public static let defaultReferenceFile = "REFERENCE.md"
 
     public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
                 staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
-                changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:]) {
+                changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:],
+                referenceFile: String = IndexSettings.defaultReferenceFile) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
         self.driftDays = driftDays
         self.changelogProjects = changelogProjects
         self.ownership = ownership
+        self.referenceFile = referenceFile
+    }
+
+    /// Whether `path` is a project's reference file, which holds no tasks.
+    public func isReferenceFile(_ path: String) -> Bool {
+        (path as NSString).lastPathComponent.caseInsensitiveCompare(referenceFile) == .orderedSame
     }
 
     /// Whether a changelog at this path is read for tagged lines.
