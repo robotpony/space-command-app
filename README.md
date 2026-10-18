@@ -85,7 +85,7 @@ The + on a group's line adds a task there. Type it and press Return: it's writte
 | `#p0` – `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
 
-Any other tag is a project or category. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
+Any other tag is a project or category. A line in one project tagged with another's name (`#b`) belongs to that project: you tick it off there, and where the line lives it shows read-only, with a click taking you to it. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
 
 ### Keys
 

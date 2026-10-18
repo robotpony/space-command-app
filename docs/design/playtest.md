@@ -15,6 +15,8 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
+- [ ] Tagged for another project (0.44.0): in a scratch file in project A, add a `#todo` tagged with project B's name. In A's group the row should be read-only: the box doesn't tick, there's no tier strip, and a click or Return goes to Tasks › B with the row selected. In B it's an ordinary row. Is it clear enough that the row is read-only in A, or should it look different (Dim text, say)? Then `git status` and revert.
+
 - [ ] Undo refused out of view (0.43.1): in a scratch file in git, complete a task from the panel, edit that line in your editor, switch to another tab (try Clipboard), then press ⌘Z. The panel should jump to the row and show the refusal there. Try a Publish undo on Posts the same way. Does the jump feel abrupt or lose your place? If so, try showing the refusal where you are, naming the file, with a way to go to the row. Then `git status` and revert.
 
 - [ ] The line picker (0.43.0): make two identical task lines with identical neighbours in a scratch file in git, then complete one from the panel. Do the "Line 12 · Methods" choices tell the lines apart? Then `git status` and revert.
