@@ -140,9 +140,18 @@ deploy() {
   fi
   # Each deploy is tagged deploy-YYYY-MM-DD (-2, -3 for later ones that day),
   # so the tag has to match what ships: refuse uncommitted work.
-  if [[ -n "$(git status --porcelain)" ]]; then
+  # Package.resolved is let through when only its originHash changed:
+  # swift build and xcodebuild fingerprint different dependency lists
+  # (Sparkle is Xcode-only), so it flips with no version change.
+  local dirty
+  dirty="$(git status --porcelain)"
+  if [[ "$dirty" == *" M Package.resolved"* ]] &&
+     ! git diff -U0 -- Package.resolved | grep -E '^[-+][^-+]' | grep -qv '"originHash"'; then
+    dirty="$(grep -v '^ M Package.resolved$' <<<"$dirty" || true)"
+  fi
+  if [[ -n "$dirty" ]]; then
     echo "error: uncommitted changes; commit them before deploying." >&2
-    git status --short >&2
+    printf '%s\n' "$dirty" >&2
     exit 1
   fi
   local tag="deploy-$(date +%F)" n=1
