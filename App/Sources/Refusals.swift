@@ -1,4 +1,5 @@
 import Foundation
+import SpaceCommandCore
 import SpaceCommandIndex
 
 /// What a refused write says on its row (docs/design/writes.md, Write refusals):
@@ -9,6 +10,8 @@ struct RefusalText: Equatable {
     var detail: String?
     /// The file to offer with Open, when opening it helps.
     var open: RootPath?
+    /// The lines an item could mean, for the row's picker.
+    var candidates: [Candidate] = []
 
     /// Core's reasons a stale index can cause, said as written.
     private static let staleReasons: Set<String> = [
@@ -25,8 +28,9 @@ struct RefusalText: Equatable {
         case .missing(let file):
             self.init(message: "No longer in \(name(file)). Nothing was changed.", open: file)
         case .ambiguous(let file, let candidates):
-            // The line picker comes later; until then, open the file.
-            self.init(message: "Matches \(candidates.count) lines in \(name(file)). Nothing was changed.", open: file)
+            // The row lists them to pick from; Open is the fallback where it can't.
+            self.init(message: "Matches \(candidates.count) lines in \(name(file)).", open: file)
+            self.candidates = candidates
         case .notApplicable(let file, let reason):
             if reason == "Nothing to change." { return nil }
             if Self.staleReasons.contains(reason) || (reason.hasPrefix("Already #p") && reason.hasSuffix(".")) {

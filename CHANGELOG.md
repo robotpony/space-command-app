@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.43.0 — 2026-10-17
+
+### Added
+
+- The line picker. When a change to a task matches several lines in its file and nothing tells them apart, the row says "Matches 2 lines in TODO.md." and lists each line by number and section ("Line 12 · Methods"), then Cancel. A pick makes the same change on that line, with undo as usual; Cancel writes nothing. A change to two files at once (moving focus) still offers Open instead.
+
 ## 0.42.0 — 2026-10-17
 
 ### Added

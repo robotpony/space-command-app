@@ -149,7 +149,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Rows and writes**
 
-- [ ] The line picker for ambiguous matches
+- [x] The line picker for ambiguous matches (0.43.0)
 - [ ] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now)
 - [ ] Tagged for another project: editable in the tagged project, read-only where the line lives (done state shown), and a click there switches to the tagged project with the item in view (`docs/architecture.md` › Projects)
 - [ ] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions)

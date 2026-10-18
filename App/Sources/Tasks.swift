@@ -18,6 +18,9 @@ final class TasksController {
     private(set) var finished: Set<TaskList.Key> = []
     /// One refusal at a time, on its row; cleared by the next action.
     private(set) var refusal: (key: TaskList.Key, text: RefusalText)?
+    /// For a refusal over several matching lines: the change again, on the
+    /// line picked. Nil where a pick can't help (a change to two files).
+    private(set) var retryOnLine: ((Int) -> Void)?
     /// The item that would take focus, waiting for Move Focus.
     private(set) var confirmingFocus: TaskList.Key?
     /// The prompt whose Select a #todo is waiting for a click on a task.
@@ -116,6 +119,7 @@ final class TasksController {
     func leave() {
         finished = []
         refusal = nil
+        retryOnLine = nil
         confirmingFocus = nil
         picking = nil
         notNow = []
@@ -373,6 +377,7 @@ final class TasksController {
     /// when one is in view; otherwise, and with nothing to undo, it beeps.
     func undo(visible: [IndexedItem]) {
         refusal = nil
+        retryOnLine = nil
         Task {
             guard let refused = await library.undoLast() else { return undid() }
             let file: RootPath? = switch refused {
@@ -642,17 +647,41 @@ final class TasksController {
     }
 
     private func write(_ label: String, _ item: IndexedItem, _ mutation: Mutation, onRefusal: (() -> Void)? = nil) {
-        perform(label, key: TaskList.Key(item), [.item(item.item, in: item.root, mutation)], onRefusal: onRefusal)
+        let key = TaskList.Key(item)
+        perform(label, key: key, [.item(item.item, in: item.root, mutation)], onRefusal: onRefusal) { [weak self] line in
+            // The same change, on the line picked.
+            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation))], onRefusal: onRefusal)
+        }
     }
 
-    private func perform(_ label: String, key: TaskList.Key, _ changes: [FileChange], onRefusal: (() -> Void)? = nil) {
+    /// The row's picker, after a refusal for several matching lines.
+    func pickLine(_ line: Int) {
+        let retry = retryOnLine
+        retryOnLine = nil
+        retry?(line)
+    }
+
+    /// Cancel on the picker: nothing is written.
+    func cancelPicker() {
         refusal = nil
+        retryOnLine = nil
+    }
+
+    /// `onLine` re-runs a one-item change on a line the user picks, when
+    /// it's refused for matching several.
+    private func perform(_ label: String, key: TaskList.Key, _ changes: [FileChange], onRefusal: (() -> Void)? = nil,
+                         onLine: ((Int) -> Void)? = nil) {
+        refusal = nil
+        retryOnLine = nil
         confirmingFocus = nil
         picking = nil
         Task {
             guard let refused = await library.perform(label, changes) else { return }
             onRefusal?()
-            if let text = RefusalText(refused, rootName: rootName) { refusal = (key, text) }
+            if let text = RefusalText(refused, rootName: rootName) {
+                refusal = (key, text)
+                if !text.candidates.isEmpty { retryOnLine = onLine }
+            }
         }
     }
 
@@ -1191,7 +1220,22 @@ private struct RefusalLine: View {
             if let detail = text.detail {
                 Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
             }
-            if let file = text.open {
+            if !text.candidates.isEmpty, tasks.retryOnLine != nil {
+                // A line per candidate, by number and section, then Cancel.
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(text.candidates, id: \.line) { candidate in
+                        Button {
+                            tasks.pickLine(candidate.line)
+                        } label: {
+                            Text(["Line \(candidate.lineNumber)", candidate.section].compactMap(\.self).joined(separator: " · "))
+                                .font(Typeface.control())
+                                .foregroundStyle(Palette.sage)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicker() }], hasPrimary: false)
+            } else if let file = text.open {
                 ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { tasks.open(file) }])
             }
         }
