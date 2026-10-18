@@ -47,6 +47,11 @@ td kbd + kbd { margin-left:2px; }
 .tag.p0 { --ink:var(--terracotta); } .tag.p1 { --ink:var(--clay); } .tag.p2 { --ink:var(--amber); }
 .tag.p3 { --ink:var(--dim); } .tag.p4 { --ink:var(--faint); } .tag.idea { --ink:var(--sage); }
 .tag.p0, .tag.p1, .tag.p2, .tag.p3, .tag.p4, .tag.idea { background:color-mix(in srgb, var(--ink) 14%, transparent); }
+/* The menu bar mark, on a menu-bar-like pill, and the header's badge, at text size. */
+.mark { display:inline-flex; align-items:center; padding:.18em .42em; vertical-align:-.2em; color:var(--text);
+  background:var(--overlay); border-radius:5px; }
+.mark svg { height:.95em; width:auto; display:block; }
+.badge-inline { height:1.15em; width:1.15em; vertical-align:-.22em; border-radius:.26em; }
 .tag.version { font-family:var(--mono); font-size:.84em; font-variant-numeric:tabular-nums; }
 .tag.snooze { background:none; border:1px dashed var(--faint); padding:0 calc(.38em - 1px); }
 .badge { display:block; flex:none; }

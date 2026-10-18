@@ -49,6 +49,22 @@ def tag_chips(body: str) -> str:
                   r'<span class="tag category">\1</span>', body)
 
 
+# The menu bar mark, drawn from favicon.svg's paths in the text colour, as the menu bar draws it.
+MARK = ('<span class="mark" role="img" aria-label="␣⌘"><svg viewBox="7 18 49 28" aria-hidden="true">'
+        '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M9.5 36.5v6.5h13v-6.5" stroke-width="3.6"/>'
+        '<path transform="translate(27 17) scale(1.25)" stroke-width="2.6" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 '
+        '3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 '
+        '3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg></span>')
+# The panel header's badge: the app icon itself.
+BADGE = '<img class="badge-inline" src="/favicon.svg" alt="␣⌘">'
+
+
+def marks(body: str) -> str:
+    """␣⌘ in prose is drawn as it looks: the badge in the panel's header, the bare mark in the menu bar."""
+    return body.replace("␣⌘ badge", BADGE + " badge").replace("␣⌘", MARK)
+
+
 def plain(fragment: str) -> str:
     """Text without tags or entities, on one line."""
     text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
@@ -69,7 +85,7 @@ def page(source: Path, template: str, has_index: bool) -> tuple[str, str]:
     topic = source.stem
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"],
                                   extension_configs={"toc": {"permalink": False}})
-    body = tag_chips(rewrite_links(converter.convert(source.read_text(encoding="utf-8"))))
+    body = marks(tag_chips(rewrite_links(converter.convert(source.read_text(encoding="utf-8")))))
     heading = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
     name = plain(heading.group(1)) if heading else topic.replace("-", " ").capitalize()
     title = f"{SITE} help" if topic == "index" else f"{name} · {SITE} help"
