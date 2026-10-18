@@ -50,7 +50,7 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | <kbd>⌥⌘2</kbd> | Pick the second scope: All tasks, on the Tasks tab |
 | <kbd>⌘F</kbd> | Show search, or put it away |
 | <kbd>Esc</kbd> | Put search away |
-| <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, or a cleared or removed copy |
+| <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, a promotion or its stop, or a cleared or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 
 Search finds a project by name or folder on the All projects board, and a post by title, section, or note on the Posts tab. It covers only the tab and scope you're in.

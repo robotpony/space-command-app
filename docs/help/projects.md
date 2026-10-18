@@ -31,6 +31,21 @@ To answer a suggestion:
 1. Click it. It says why it looks like a project: a `PLAN.md`, numbered chapters, a `project:` note, or a Hugo site inside another project.
 2. Click **Treat as Project** to make it a project, or **Not Now** to put it away.
 
+Press <kbd>⌘Z</kbd> to take back a promotion you just made.
+
+### Stop treating a folder as a project
+
+A folder you made a project can go back to what it was: a site inside its project, a suggestion, or a test site in Hidden. Your files aren't changed.
+
+To stop treating a folder as a project:
+
+1. Right-click the project's name in the header, or open its Project Info.
+2. Choose **Stop Treating as Project**.
+
+Press <kbd>⌘Z</kbd> to make it a project again.
+
+A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has no Stop item. Its Project Info says it's marked in that file, so edit the file to take it back.
+
 ## A project's scope
 
 A project's scope leads with its focus card, then its health card, then its tasks. Its `PLAN.md` is one Plan section, with every phase's progress and the current phase's tasks listed under it. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
@@ -75,6 +90,7 @@ It shows:
 
 - The project's folder. Click it to show the folder in the Finder.
 - What it was detected as, and from what.
+- Whether you made it a project, with **Stop Treating as Project**.
 - The editor it opens in, which you can change.
 - The tags linked to it.
 - Its changelog, with **Read CHANGELOG.md for tasks**.

@@ -58,6 +58,8 @@ To answer a suggestion:
 2. Find the suggestion under the board, such as "**essays** looks like a project".
 3. Click **Treat as Project** to make it one, or **Not Now** to put it away.
 
+Press <kbd>⌘Z</kbd> to take back a promotion you just made. Later, a project's right-click menu offers **Stop Treating as Project**.
+
 **Settings › Advanced › Hidden** brings back a suggestion you put away.
 
 ### Leaving folders out

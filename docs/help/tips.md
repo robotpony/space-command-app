@@ -52,7 +52,7 @@ The panel remembers its side and width. Hiding it never quits the app.
 | An idea | **Snooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, and **Show in Finder** |
 | A section's heading | **Add Task Here**, and **Squash Done** when it has finished tasks |
 | A group's line | **Go to Project**, and **Squash Done** when it has finished tasks |
-| The project's name in the header | **Open**, **Open With**, **Show in Finder**, and **Project Info** |
+| The project's name in the header | **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
 | A copy, on the Clipboard tab | **Remove** |
 
 ## Projects
@@ -102,7 +102,7 @@ About links to the Website, Help, the Changelog, and Privacy.
 - **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue.
 - **Snooze rather than delete.** `#snooze` keeps an item out of Today without losing it, and it shows, dimmed, in its project's scope.
 - **Tag notes for a project.** A line in your vault tagged with a project's name, such as `#starter-timer`, shows up in that project, under "Tagged `#starter-timer`".
-- **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, or cleared copy while the panel has the keyboard.
+- **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or cleared copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd> to <kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).
 - **Set a hotkey.** **Settings › Shortcuts › Panel** puts the panel a keystroke away.
 - **Squash at the end of the day.** **Squash Done** clears finished tasks from the list without touching your files.

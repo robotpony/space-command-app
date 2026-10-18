@@ -47,9 +47,11 @@ To make a skipped site a project after all:
 2. Find the site, marked "A test site, not a project".
 3. Click **Treat as Project**.
 
+Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Project** (see [Projects](projects.md)).
+
 ## All sites and one site
 
-The scope menu offers **All sites**, then each site.
+The scope menu offers **All sites**, then each site, with a nested site indented under its project.
 
 | Scope | Shows |
 | --- | --- |
