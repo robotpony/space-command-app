@@ -437,7 +437,7 @@ struct MarkButton: View {
     let action: () -> Void
 
     var body: some View {
-        Image(nsImage: AppMark.image)
+        Image(nsImage: AppMark.icon)
             .resizable()
             .frame(width: 24, height: 24)
             .overlay(ClickTarget(toolTip: "About Space Command") { _ in action() })

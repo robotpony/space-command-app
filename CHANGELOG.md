@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.6 — 2026-10-18
+
+### Changed
+
+- The panel header's badge follows the app icon too: the charcoal tile, as in About. The menu bar mark is unchanged.
+
 ## 0.61.5 — 2026-10-18
 
 ### Changed
