@@ -12,7 +12,7 @@ Choose All projects from the Tasks tab's scope menu. Every project is listed, bu
 
 A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A name in full has news since you last reviewed it, and the rest are dim.
 
-Click a project to open its scope. Press ⌘F to find one by name or folder.
+Click a project to open its scope. Press <kbd>⌘F</kbd> to find one by name or folder.
 
 ### Suggested projects
 

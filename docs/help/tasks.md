@@ -105,7 +105,7 @@ Click an idea for its own actions:
 
 The right-click menu has all of these, plus Open, Open With, and Show in Finder.
 
-A row longer than two lines is cut short with "…", with its tags at the end of the second line. Clicking it shows the full text, along with its actions. To fold it again, click it a second time, press Esc, or pick another row. A finished task, or a line tracked in another project, opens its file instead.
+A row longer than two lines is cut short with "…", with its tags at the end of the second line. Clicking it shows the full text, along with its actions. To fold it again, click it a second time, press <kbd>Esc</kbd>, or pick another row. A finished task, or a line tracked in another project, opens its file instead.
 
 ### What gets written
 
@@ -116,7 +116,7 @@ Every change goes to the line in your file:
 - Completing a `BUGS.md` report moves it to the end of its `## Fixed` section.
 - Priorities, snoozes, and focus add or remove the tag.
 
-No dates are added. Before writing, Space Command checks that the file hasn't changed since it was read, and only that line changes. ⌘Z undoes the last change while the panel has the keyboard.
+No dates are added. Before writing, Space Command checks that the file hasn't changed since it was read, and only that line changes. <kbd>⌘Z</kbd> undoes the last change while the panel has the keyboard.
 
 Scanning never writes. If a box and a tag disagree, the item reads as done.
 
@@ -129,7 +129,7 @@ To clear finished tasks sooner, use Squash Done:
 - Right-click a section's heading or a group's line, and choose Squash Done, for that block.
 - Choose Squash Done from the ⋮ menu for the whole list ("Squash Done in Today").
 
-Your files aren't changed, and ⌘Z brings the rows back.
+Your files aren't changed, and <kbd>⌘Z</kbd> brings the rows back.
 
 Tasks that were already done the first time Space Command read their file never show, so your lists start clean.
 
@@ -137,9 +137,9 @@ Tasks that were already done the first time Space Command read their file never 
 
 1. Click the + at the end of a group's line.
 2. Type the task. Add `#p0` to `#p4` to set its priority.
-3. Press Return.
+3. Press <kbd>Return</kbd>.
 
-The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the field stays open for the next one. Press Esc to close it.
+The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the field stays open for the next one. Press <kbd>Esc</kbd> to close it.
 
 Under the field, a line such as "to TODO.md › Methods" says where the task goes. Click it to pick:
 
@@ -165,14 +165,14 @@ Today shows one focus across all your projects: the one you set most recently, t
 
 Choose Focus on a task, press F, or type `#focus` in any editor.
 
-If the project already has a focus, Space Command asks before replacing it, and names the one it replaces. Both lines change together, and ⌘Z undoes both.
+If the project already has a focus, Space Command asks before replacing it, and names the one it replaces. Both lines change together, and <kbd>⌘Z</kbd> undoes both.
 
 ### When there's no focus
 
 The card asks "What is your focus today?", at most once a day for each project:
 
 - Later puts the question away until tomorrow.
-- Select a #todo makes the next task you click the focus. Esc cancels.
+- Select a #todo makes the next task you click the focus. <kbd>Esc</kbd> cancels.
 
 ### When you finish the focus
 

@@ -31,6 +31,14 @@ a { color:var(--sage); }
 a:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
 .wrap { max-width:1040px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-left, 0px)); }
 code { font-family:var(--mono); font-size:.88em; overflow-wrap:anywhere; }
+/* Keys, as a chip: mono, on a Sage tint, so they read apart from prose and from code. */
+/* Mono fonts draw ⌘ ⌃ ⌥ ⇧ and the arrows small; take just those glyphs from a font that draws them at full size. */
+@font-face { font-family:"Key Symbols"; src:local("Lucida Grande"), local("Apple Symbols"); unicode-range:U+2190-2193, U+21E7, U+2303, U+2318, U+2325, U+238B, U+232B; }
+kbd { display:inline-block; min-width:1.7em; padding:0 .4em; font-family:"Key Symbols", var(--mono); font-size:.86em; line-height:1.55;
+  text-align:center; white-space:nowrap; color:var(--text);
+  background:color-mix(in srgb, var(--sage) 11%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--sage) 28%, transparent); border-bottom-width:2px; border-radius:6px; }
+td kbd + kbd { margin-left:2px; }
 .badge { display:block; flex:none; }
 /* The stripe, as on the teaser: bright tones, lifted toward the page in light mode. */
 .stripe { --b:18px; --soft:85%; height:8px;
@@ -99,6 +107,7 @@ h2[id], h3[id] { scroll-margin-top:16px; }
   <footer>
     <span>© 2026 Bruce Alderson</span>
     <span><a href="/">space-command.ca</a></span>
+    <span><a href="/help/">Help</a></span>
     <span>Built in Canada 🇨🇦</span>
     <span>No cookies, no tracking. <a href="/privacy.html">Privacy policy</a></span>
   </footer>

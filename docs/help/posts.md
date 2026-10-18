@@ -21,7 +21,7 @@ The scope menu offers All sites, then each site.
 
 A hollow Sage ring marks a draft, and a filled Oak dot a published post. Each row shows the post's section and date.
 
-Press ⌘F to find a post by its title, section, or note, within the scope you're in.
+Press <kbd>⌘F</kbd> to find a post by its title, section, or note, within the scope you're in.
 
 ### Draft notes
 
@@ -43,7 +43,7 @@ If a site keeps its notes under another field, such as `status`, name it in the 
 - Double-click a post to open it in your editor.
 - Right-click a post for Publish or Unpublish, Open, Open With, and Show in Finder.
 
-Publish sets `draft: false` in the post's front matter, and Unpublish sets `draft: true`. ⌘Z undoes either.
+Publish sets `draft: false` in the post's front matter, and Unpublish sets `draft: true`. <kbd>⌘Z</kbd> undoes either.
 
 ## A site's header
 

@@ -15,7 +15,7 @@ The ␣⌘ mark appears in the menu bar. Click it to show the panel, and click i
 
 Space Command reads nothing until you choose a folder. Until you do, the panel says "Add a folder to see its tasks."
 
-1. Click Open Settings… in the panel, or press ⌘, (Command-comma).
+1. Click Open Settings… in the panel, or press <kbd>⌘,</kbd> (Command-comma).
 2. Open the Folders tab.
 3. Click +, or drop a folder from the Finder onto the list.
 4. Choose the folders you keep your work in, such as `~/projects`, `~/writing`, or an Obsidian vault.
@@ -75,7 +75,7 @@ The panel has no hotkey until you set one.
 
 1. Open Settings › Shortcuts.
 2. Under Panel, click the recorder beside "Show or hide the panel".
-3. Press the keys you want. ⌃⌥Space (Control-Option-Space) is free on most Macs.
+3. Press the keys you want. <kbd>⌃⌥Space</kbd> (Control-Option-Space) is free on most Macs.
 
 The hotkey shows the panel, brings it forward when other windows cover it, and hides it when it's in front.
 
@@ -96,13 +96,15 @@ See [Tasks](tasks.md) for the tags Space Command reads.
 
 ## 6. Allow the clipboard (optional)
 
-The Clipboard tab cleans up what you copy. macOS asks every time an app reads the clipboard, so the first time you open the tab, a card offers to stop that:
+The Clipboard tab cleans up what you copy. macOS asks every time an app reads the clipboard, until you allow it. Space Command only appears in macOS's list after the first time it asks, so start with a copy:
 
-1. Open the Clipboard tab.
-2. Click Open System Settings on the card.
-3. In Paste from Other Apps, set Space Command to Allow.
+1. Copy some text.
+2. Open the Clipboard tab, and click the copy.
+3. Answer macOS's alert.
+4. Click Open System Settings on the card that appears.
+5. Under Paste from Other Apps, set Space Command to Allow.
 
-Until then, a new copy shows what kind it is ("a link", "text") without being read, and clicking it reads it, with macOS's prompt. The tab only watches while the panel is open.
+The tab notices the change right away. Until you allow it, each copy is read only when you click it, and the tab only watches while the panel is open.
 
 ## Other settings to know
 
@@ -115,6 +117,6 @@ Until then, a new copy shows what kind it is ("a link", "text") without being re
 
 ## Your files stay yours
 
-Space Command reads your folders and never writes to them on its own. When you tick off a task or set a priority, it checks that the file hasn't changed since it read it, changes only that line, and lets you undo with ⌘Z.
+Space Command reads your folders and never writes to them on its own. When you tick off a task or set a priority, it checks that the file hasn't changed since it read it, changes only that line, and lets you undo with <kbd>⌘Z</kbd>.
 
 Nothing leaves your Mac. There's no account, no cloud, and no tracking. If you allow it, the app checks space-command.ca for updates, sending only its version number.

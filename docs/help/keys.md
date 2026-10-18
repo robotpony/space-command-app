@@ -6,9 +6,9 @@ Space Command's keys, by where they work. The panel's keys work while it has the
 
 | Keys | Does |
 | --- | --- |
-| ⌘, | Open Settings |
-| ⌘W | Close Settings or About, or hide the panel |
-| ⌘Q | Quit Space Command |
+| <kbd>⌘,</kbd> | Open Settings |
+| <kbd>⌘W</kbd> | Close Settings or About, or hide the panel |
+| <kbd>⌘Q</kbd> | Quit Space Command |
 
 ## Your own hotkeys
 
@@ -16,26 +16,26 @@ These are unbound until you set them in Settings › Shortcuts. They work from a
 
 | Setting | Does |
 | --- | --- |
-| Panel › Show or hide the panel | Shows the panel, brings it forward when it's covered, and hides it when it's in front. ⌃⌥Space is free on most Macs. |
+| Panel › Show or hide the panel | Shows the panel, brings it forward when it's covered, and hides it when it's in front. <kbd>⌃⌥Space</kbd> is free on most Macs. |
 | Clipboard › one per clean-up | Changes what's on the clipboard in place, ready to paste |
 
 To set one:
 
 1. Click its recorder.
-2. Press the keys. A shortcut needs ⌘, ⌃, or ⌥.
+2. Press the keys. A shortcut needs <kbd>⌘</kbd>, <kbd>⌃</kbd>, or <kbd>⌥</kbd>.
 
-Esc cancels a recording, and Delete clears a shortcut. One that another app already holds is turned down with "In use elsewhere".
+<kbd>Esc</kbd> cancels a recording, and <kbd>Delete</kbd> clears a shortcut. One that another app already holds is turned down with "In use elsewhere".
 
 ## In the panel
 
 | Keys | Does |
 | --- | --- |
-| ⌘1 | Pick the first scope in the menu: Today, All sites, or All copies |
-| ⌘2 | Pick the second scope: All tasks on the Tasks tab |
-| ⌘F | Show search, or put it away |
-| Esc | Put search away |
-| ⌘Z | Undo the last change: a tick, a priority, a publish, a Squash Done, or a cleared or removed copy, on the Clipboard tab |
-| ⌘M or ⌘W | Hide the panel |
+| <kbd>⌘1</kbd> | Pick the first scope in the menu: Today, All sites, or All copies |
+| <kbd>⌘2</kbd> | Pick the second scope: All tasks on the Tasks tab |
+| <kbd>⌘F</kbd> | Show search, or put it away |
+| <kbd>Esc</kbd> | Put search away |
+| <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, or a cleared or removed copy, on the Clipboard tab |
+| <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 
 Search finds a project by name or folder on the All projects board, and a post by title, section, or note on the Posts tab. It covers only the tab and scope you're in.
 
@@ -43,17 +43,17 @@ Search finds a project by name or folder on the All projects board, and a post b
 
 | Key | Does |
 | --- | --- |
-| ↑ ↓ | Select the previous or next item |
-| Space | Complete or reopen it (on an idea, Let Go) |
-| 0 – 4 | Set its priority, `#p0` to `#p4`. The same number again clears it. |
-| F | Make it the focus, or take its focus away |
-| S | Snooze it |
-| Return | Open it at its line in your editor |
-| Esc | Clear the selection |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Select the previous or next item |
+| <kbd>Space</kbd> | Complete or reopen it (on an idea, Let Go) |
+| <kbd>0</kbd> – <kbd>4</kbd> | Set its priority, `#p0` to `#p4`. The same number again clears it. |
+| <kbd>F</kbd> | Make it the focus, or take its focus away |
+| <kbd>S</kbd> | Snooze it |
+| <kbd>Return</kbd> | Open it at its line in your editor |
+| <kbd>Esc</kbd> | Clear the selection |
 
 The selected item gets a Sage ring. The keys don't work on the All projects board, or while you're typing in search. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 
-While you're picking a focus (after Select a #todo), Return picks the selected item and Esc cancels.
+While you're picking a focus (after Select a #todo), <kbd>Return</kbd> picks the selected item and <kbd>Esc</kbd> cancels.
 
 ## Adding a task
 
@@ -61,8 +61,8 @@ After clicking the + on a group's line:
 
 | Key | Does |
 | --- | --- |
-| Return | Write the task, and leave the field open for the next one |
-| Esc | Close the field |
+| <kbd>Return</kbd> | Write the task, and leave the field open for the next one |
+| <kbd>Esc</kbd> | Close the field |
 
 Type `#p0` to `#p4` in the text to set its priority as you go.
 
@@ -70,6 +70,6 @@ Type `#p0` to `#p4` in the text to set its priority as you go.
 
 | Keys | Does |
 | --- | --- |
-| Esc or ⌘W | Close About |
+| <kbd>Esc</kbd> or <kbd>⌘W</kbd> | Close About |
 
 A click anywhere outside About closes it too.

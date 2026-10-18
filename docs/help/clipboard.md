@@ -6,12 +6,19 @@ The tab only watches while the panel is open. Copies are kept in memory only, an
 
 ## Allowing access
 
-macOS asks every time an app reads the clipboard. The first time you open the tab, a card offers to stop that:
+macOS asks every time an app reads the clipboard, until you allow it. Space Command only appears in macOS's list after the first time it asks, so start with a copy:
 
-1. Click Open System Settings on the card.
-2. In Paste from Other Apps, set Space Command to Allow.
+1. Copy some text.
+2. Click the copy in the Clipboard tab.
+3. Answer macOS's alert.
+4. Click Open System Settings on the card that appears. Not Now puts the card away.
+5. Under Paste from Other Apps, set Space Command to Allow.
 
-Until then, a new copy shows what kind it is ("a link", "text") without being read. Clicking it reads it, with macOS's prompt. Passwords and other concealed copies are never read.
+The tab notices the change right away, with no relaunch. Until you allow it, each copy is read only when you click it.
+
+If Space Command is set to Deny, the tab can't list what you copy, and a card says so. Click Open System Settings on it to change the setting.
+
+Passwords and other concealed copies are never read.
 
 ## Cleaning up a copy
 
@@ -66,7 +73,7 @@ Save as Reference keeps a copy in a project's `REFERENCE.md`, for text you reach
 3. Edit the title. It starts as the copy's first line.
 4. Click Save.
 
-In All copies, choose a project first. If the project has no `REFERENCE.md`, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. ⌘Z undoes the save.
+In All copies, choose a project first. If the project has no `REFERENCE.md`, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. <kbd>⌘Z</kbd> undoes the save.
 
 A project's scope lists its references under Saved. Click one to copy it, or click → to open the file. Settings › Tasks › "Save references to" names a different file. It's never read for tasks.
 
@@ -79,7 +86,7 @@ The scope menu offers All copies, then each project. A copy belongs to the proje
 - Choose Clear Clipboard History from the ⋮ menu to empty the list in view: a project's copies in its scope, or every copy in All copies.
 - Right-click a copy and choose Remove to take just that one off the list.
 
-The system clipboard keeps what you copied, but after a clear, opening the panel again doesn't list it until you copy something new. ⌘Z brings back the last clear or removal, one step at a time, until the panel is hidden.
+The system clipboard keeps what you copied, but after a clear, opening the panel again doesn't list it until you copy something new. <kbd>⌘Z</kbd> brings back the last clear or removal, one step at a time, until the panel is hidden.
 
 ## From any app
 
