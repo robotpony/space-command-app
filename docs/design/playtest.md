@@ -15,7 +15,7 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
-- [ ] Tagged for another project (0.44.0): in a scratch file in project A, add a `#todo` tagged with project B's name. In A's group the row should be read-only: the box doesn't tick, there's no tier strip, and a click or Return goes to Tasks › B with the row selected. In B it's an ordinary row. Is it clear enough that the row is read-only in A, or should it look different (Dim text, say)? Then `git status` and revert.
+- [ ] Tagged for another project (0.44.0, 0.44.1): in a scratch file in project A, add a `#todo` tagged with project B's name. In A's group the row should be read-only, its text in Dim: the box doesn't tick, there's no tier strip, and a click or Return goes to Tasks › B with the row selected. In B it's an ordinary row. Is the Dim text enough to tell it's tracked elsewhere? Then add `#focus` to the line: it should lead B's card (and Today's, if B ranks first), and A's card should leave it out. Then `git status` and revert.
 
 - [ ] Undo refused out of view (0.43.1): in a scratch file in git, complete a task from the panel, edit that line in your editor, switch to another tab (try Clipboard), then press ⌘Z. The panel should jump to the row and show the refusal there. Try a Publish undo on Posts the same way. Does the jump feel abrupt or lose your place? If so, try showing the refusal where you are, naming the file, with a way to go to the row. Then `git status` and revert.
 
