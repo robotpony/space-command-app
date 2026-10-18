@@ -353,12 +353,18 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     /// Never shown: it's laid out at its docked size and drawn off screen,
     /// so a test run doesn't take the screen or the keyboard.
-    func snapshot(to path: String, searching: Bool, done: @escaping () -> Void = {}) {
+    /// `scopeMenu` draws the open tab's scope menu instead of the panel.
+    func snapshot(to path: String, searching: Bool, scopeMenu: Bool = false, done: @escaping () -> Void = {}) {
         if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
         panel.contentView?.layoutSubtreeIfNeeded()
         if searching { _ = state.startSearch() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel, state] in
             defer { done() }
+            if scopeMenu {
+                try? scopeMenuImage(state: state)?.representation(using: .png, properties: [:])?
+                    .write(to: URL(fileURLWithPath: path))
+                return
+            }
             guard let view = panel.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)

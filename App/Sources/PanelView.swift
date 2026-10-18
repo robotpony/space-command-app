@@ -375,6 +375,10 @@ private struct ScopeTitle: View {
     /// nested project is indented under its parent. In Tasks, the filters
     /// follow a separator.
     private func showMenu(_ options: [String], from view: NSView) {
+        Self.menu(options, state: state).popUp(below: view)
+    }
+
+    static func menu(_ options: [String], state: PanelState) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         for (index, option) in options.enumerated() {
@@ -399,7 +403,7 @@ private struct ScopeTitle: View {
                 menu.addItem(item)
             }
         }
-        menu.popUp(below: view)
+        return menu
     }
 
     private static func symbol(for option: String) -> NSImage? {
@@ -689,3 +693,76 @@ final class ClosureMenuItem: NSMenuItem {
     @objc private func run() { handler() }
 }
 
+
+#if DEBUG
+/// `--snapshot <png> --scope-menu`: the open tab's scope menu, drawn from the
+/// same NSMenu the title pops up (its items, indents, checks, images and
+/// shortcuts), since a real menu can't be drawn off screen. The system's
+/// chrome is approximated.
+@MainActor
+func scopeMenuImage(state: PanelState) -> NSBitmapImageRep? {
+    let menu = ScopeTitle.menu(state.scopeOptions(for: state.tab), state: state)
+    var image: NSBitmapImageRep?
+    let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+    NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
+        let renderer = ImageRenderer(content: MenuDrawing(items: menu.items, dark: dark)
+            .environment(\.colorScheme, dark ? .dark : .light))
+        renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
+        image = renderer.cgImage.map { NSBitmapImageRep(cgImage: $0) }
+    }
+    return image
+}
+
+private struct MenuDrawing: View {
+    let items: [NSMenuItem]
+    let dark: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(items.indices, id: \.self) { index in
+                let item = items[index]
+                if item.isSeparatorItem {
+                    Rectangle().fill(.primary.opacity(0.12)).frame(height: 1)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                } else {
+                    row(item)
+                }
+            }
+        }
+        .padding(5)
+        .frame(minWidth: 220)
+        .fixedSize()
+        .background(Color(white: dark ? 0.17 : 0.98), in: .rect(cornerRadius: 10))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
+        .padding(1)
+    }
+
+    private func row(_ item: NSMenuItem) -> some View {
+        return HStack(spacing: 6) {
+            Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold))
+                .opacity(item.state == .on ? 1 : 0)
+                .frame(width: 12)
+            Spacer().frame(width: CGFloat(item.indentationLevel) * 12)
+            if let image = item.image {
+                Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
+                    .frame(width: 16, height: 16)
+            }
+            Text(item.title)
+            Spacer(minLength: 24)
+            if !item.keyEquivalent.isEmpty {
+                Text(shortcut(item)).foregroundStyle(.secondary)
+            }
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(item.isEnabled ? .primary : .tertiary)
+        .padding(.horizontal, 8)
+        .frame(height: 22)
+    }
+
+    private func shortcut(_ item: NSMenuItem) -> String {
+        let mask = item.keyEquivalentModifierMask
+        return (mask.contains(.control) ? "⌃" : "") + (mask.contains(.option) ? "⌥" : "")
+            + (mask.contains(.shift) ? "⇧" : "") + (mask.contains(.command) ? "⌘" : "") + item.keyEquivalent.uppercased()
+    }
+}
+#endif

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.62.2 — 2026-10-18
+
+### Changed
+
+- Debug builds draw the scope menu with `--snapshot <png> --scope-menu`, from the same menu the title pops up, so the menu can be checked without opening it on screen.
+
 ## 0.62.1 — 2026-10-18
 
 ### Changed
