@@ -178,7 +178,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 **Posts**
 
 - [x] Published posts set apart from drafts: a hollow Sage ring (10 pt) for a draft, a filled Oak dot for published, "Recent" renamed "Published" (signed off 2026-10-17, `mocks/posts-published.html`) (0.39.1)
-- [ ] The year row in one site
+- [x] The year row in one site (0.47.0)
 - [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `docs/design/posts.md`)
 
 **Settings**

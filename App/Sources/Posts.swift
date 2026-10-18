@@ -215,6 +215,7 @@ struct PostsView: View {
     let state: PanelState
     let posts: PostsController
     let tasks: TasksController
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let library = posts.library
@@ -223,46 +224,143 @@ struct PostsView: View {
         } else if library.snapshot == nil {
             EmptyNote(text: "Reading your folders…")
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    // A site that's a project leads with the project's focus; a
-                    // nested site isn't one, so it leads with Today's.
-                    TodaysFocus(state: state, tasks: tasks,
-                                project: posts.site(named: state.scope(of: .posts)).flatMap { $0.nestedIn == nil ? $0.ref : nil })
-                    if let site = posts.site(named: state.scope(of: .posts)) {
-                        if !site.posts.isEmpty {
-                            SiteCard(site: site, posts: posts, state: state, everything: true)
-                        }
-                        if state.query.isEmpty {
-                            ForEach(posts.nestedOffers(in: site), id: \.ref) { nested in
-                                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a Hugo site inside \(Self.folderName(site))"),
-                                               why: "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
-                                               choices: [Choice(title: "Show Posts") { posts.show(nested) }])
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        // A site that's a project leads with the project's focus; a
+                        // nested site isn't one, so it leads with Today's.
+                        TodaysFocus(state: state, tasks: tasks,
+                                    project: posts.site(named: state.scope(of: .posts)).flatMap { $0.nestedIn == nil ? $0.ref : nil })
+                        if let site = posts.site(named: state.scope(of: .posts)) {
+                            if !site.posts.isEmpty {
+                                let years = SiteCard.years(PostsController.matching(site.published, state.query)).map(\.title)
+                                if years.count > 1 {
+                                    YearRow(years: years) { year in
+                                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
+                                            scroller.scrollTo(SiteCard.yearID(year), anchor: .top)
+                                        }
+                                    }
+                                    .id(site.ref)
+                                }
+                                SiteCard(site: site, posts: posts, state: state, everything: true)
                             }
-                        }
-                    } else {
-                        if posts.shownSites.isEmpty && posts.hiddenSites.isEmpty {
-                            EmptyNote(text: "No Hugo sites with posts in your folders.")
-                        }
-                        ForEach(posts.shownSites, id: \.ref) { site in
-                            SiteCard(site: site, posts: posts, state: state, everything: false)
-                        }
-                        if state.query.isEmpty {
-                            ForEach(posts.hiddenSites, id: \.ref) { site in
-                                SuggestionCard(text: .suggestion("**\(site.name)** is a Hugo site"),
-                                               why: "You hid its posts. They can show here again.",
-                                               choices: [Choice(title: "Show Posts") { posts.show(site) }])
+                            if state.query.isEmpty {
+                                ForEach(posts.nestedOffers(in: site), id: \.ref) { nested in
+                                    SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a Hugo site inside \(Self.folderName(site))"),
+                                                   why: "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
+                                                   choices: [Choice(title: "Show Posts") { posts.show(nested) }])
+                                }
+                            }
+                        } else {
+                            if posts.shownSites.isEmpty && posts.hiddenSites.isEmpty {
+                                EmptyNote(text: "No Hugo sites with posts in your folders.")
+                            }
+                            ForEach(posts.shownSites, id: \.ref) { site in
+                                SiteCard(site: site, posts: posts, state: state, everything: false)
+                            }
+                            if state.query.isEmpty {
+                                ForEach(posts.hiddenSites, id: \.ref) { site in
+                                    SuggestionCard(text: .suggestion("**\(site.name)** is a Hugo site"),
+                                                   why: "You hid its posts. They can show here again.",
+                                                   choices: [Choice(title: "Show Posts") { posts.show(site) }])
+                                }
                             }
                         }
                     }
+                    // Room for the focus card's glow, which the scroll view clips.
+                    .padding(.vertical, 8)
                 }
-                // Room for the focus card's glow, which the scroll view clips.
-                .padding(.vertical, 8)
+                .scrollIndicators(.never)
+                .fadesWhereCutOff()
+                .padding(.top, -8)
             }
-            .scrollIndicators(.never)
-            .fadesWhereCutOff()
-            .padding(.top, -8)
         }
+    }
+}
+
+/// One site's years, newest first, over its card: a click jumps to that
+/// year's posts, and the year picked stays lit. Shown once a site's posts
+/// span more than one year (docs/design/posts.md, Posts scope).
+private struct YearRow: View {
+    let years: [String]
+    let jump: (String) -> Void
+    @State private var picked: String?
+
+    var body: some View {
+        WrappingRow(spacing: 2) {
+            ForEach(years, id: \.self) { year in
+                YearButton(year: year, current: year == picked) {
+                    picked = year
+                    jump(year)
+                }
+            }
+        }
+        .padding(.horizontal, 8)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Jump to year")
+    }
+}
+
+private struct YearButton: View {
+    let year: String
+    let current: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(year)
+                .font(Typeface.code())
+                .foregroundStyle(current || hovering ? Palette.text : Palette.dim)
+                .padding(.horizontal, 4)
+                .frame(minWidth: 24, minHeight: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Jump to \(year)")
+    }
+}
+
+/// Lays its views out left to right, wrapping onto new lines as needed.
+private struct WrappingRow: Layout {
+    var spacing: CGFloat = 0
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = rows(width: proposal.width ?? .infinity, subviews: subviews)
+        let width = rows.map { $0.reduce(0) { $0 + $1.width } + spacing * CGFloat(max($0.count - 1, 0)) }.max() ?? 0
+        let height = rows.map { $0.map(\.height).max() ?? 0 }.reduce(0, +)
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var index = 0
+        var y = bounds.minY
+        for row in rows(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            let height = row.map(\.height).max() ?? 0
+            for size in row {
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+                index += 1
+            }
+            y += height
+        }
+    }
+
+    private func rows(width: CGFloat, subviews: Subviews) -> [[CGSize]] {
+        var rows: [[CGSize]] = [[]]
+        var used: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if !rows[rows.count - 1].isEmpty, used + spacing + size.width > width {
+                rows.append([])
+                used = 0
+            }
+            used += (rows[rows.count - 1].isEmpty ? 0 : spacing) + size.width
+            rows[rows.count - 1].append(size)
+        }
+        return rows
     }
 }
 
@@ -282,7 +380,7 @@ extension PostsView {
 /// One site's card. In All sites (`everything` off): drafts, then the
 /// most recent published posts, with More opening the site. In its own scope: drafts,
 /// then every post by year, newest first. A search shows every match.
-private struct SiteCard: View {
+struct SiteCard: View {
     let site: HugoSite
     let posts: PostsController
     let state: PanelState
@@ -317,6 +415,7 @@ private struct SiteCard: View {
                     ItemSection(title: year.title) {
                         ForEach(year.posts, id: \.file) { PostRow(post: $0, posts: posts, withYear: year.posts.first?.date == nil) }
                     }
+                    .id(Self.yearID(year.title))
                 }
             } else if !recent.isEmpty {
                 ItemSection(title: "Published") {
@@ -338,6 +437,9 @@ private struct SiteCard: View {
             }
         }
     }
+
+    /// A year's section, for the year row's jumps.
+    static func yearID(_ year: String) -> String { "year-\(year)" }
 
     /// Posts by the year of their date, newest first; undated ones last.
     static func years(_ posts: [Post]) -> [(title: String, posts: [Post])] {

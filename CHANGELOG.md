@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.47.0 — 2026-10-17
+
+### Added
+
+- The year row. In one site's Posts scope, its years sit over the list, newest first, in mono, wrapping as needed. A click scrolls to that year's posts, and the year picked stays lit. It shows once the posts span more than one year, and while searching it lists only the years with matches.
+
 ## 0.46.0 — 2026-10-17
 
 ### Added
