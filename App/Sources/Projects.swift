@@ -720,7 +720,7 @@ struct ProjectBoard: View {
     }
 
     private func rows(_ snapshot: IndexSnapshot) -> [Row] {
-        let query = state.query.trimmingCharacters(in: .whitespaces)
+        let search = SearchQuery(state.query)
         let rows = TaskList.scopes(in: snapshot).compactMap { entry -> Row? in
             guard case .project(let ref) = entry.scope else { return nil }
             let root = snapshot.roots.first { $0.id == ref.root }?.name ?? ""
@@ -731,7 +731,7 @@ struct ProjectBoard: View {
         }
         // Busiest first: activity in the last four weeks, then the latest.
         return rows
-            .filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || $0.folder.localizedCaseInsensitiveContains(query) }
+            .filter { search.isEmpty || search.matches([$0.name, $0.folder]) }
             .sorted { a, b in
                 let (ra, rb) = (a.health?.recentActivity ?? 0, b.health?.recentActivity ?? 0)
                 if ra != rb { return ra > rb }
@@ -747,6 +747,7 @@ private struct BoardRow: View {
     let tallest: Int
     let dates: FriendlyDate
     let open: () -> Void
+    @Environment(\.search) private var search
     @State private var hovering = false
 
     var body: some View {
@@ -756,7 +757,8 @@ private struct BoardRow: View {
                 .frame(width: 7, height: 7)
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: 1) {
-                Text(row.name)
+                Text(row.name, marking: search)
+                    .textRenderer(ChipRenderer())
                     .font(Typeface.body(row.news ? .semibold : .medium))
                     .foregroundStyle(row.news ? Palette.text : Palette.dim)
                     .lineLimit(1)

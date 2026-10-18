@@ -789,4 +789,56 @@ import SpaceCommandCore
         #expect(names == ["app", "app (\(root)/notes)", "app (\(root)/work)"])
         #expect(Set(names).count == names.count)
     }
+
+    // MARK: Search
+
+    @Test func searchReachesPastRollOffSnoozeAndTodaysWindow() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "## Scanner\n- [ ] Persist IDs #p0\n- [x] Old persistence work\n- [ ] Persist later #snooze\n- [ ] Unrelated\n",
+            "app/notes.md": "- Persistence idea #idea\n",
+        ])
+        let search = SearchQuery("persist")
+        // Done before the app first read it, so it has rolled off; snoozed; and Today
+        // would leave out a file not changed in two days. Search finds them all.
+        #expect(rows(TaskList.build(snapshot, scope: .all, search: search)) == [
+            "app|Scanner|Persist IDs #p0", "app|Scanner|Old persistence work", "app|Scanner|Persist later #snooze",
+        ])
+        #expect(rows(TaskList.build(snapshot, scope: .today, search: search, now: Date().addingTimeInterval(9 * 86_400))).count == 3)
+        // The filters still apply.
+        #expect(rows(TaskList.build(snapshot, scope: .all, tasks: false, ideas: true, search: search)) == [
+            "app|notes.md|Persistence idea #idea",
+        ])
+        #expect(TaskList.build(snapshot, scope: .all, search: SearchQuery("nothing-like-it")).groups.isEmpty)
+    }
+
+    @Test func searchMatchesTagsHandlesHeadingsAndFileNamesWithEveryWord() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "## Scanner\n- [ ] Persist IDs #p0\n- [ ] Ask @dana about **FSEvents**\n",
+            "app/notes.md": "- Ship it #todo\n- Café menu #todo #api\n",
+        ])
+        func found(_ text: String) -> [String] { rows(TaskList.build(snapshot, scope: .all, search: SearchQuery(text))) }
+        #expect(found("#p0") == ["app|Scanner|Persist IDs #p0"])
+        #expect(found("@dana") == ["app|Scanner|Ask @dana about **FSEvents**"])
+        // Markdown as shown: "about FSEvents" reads across the bold markers.
+        #expect(found("about fsevents").count == 1)
+        // A heading or a file name brings in all it holds.
+        #expect(found("scanner").count == 2)
+        #expect(found("notes.md").count == 2)
+        // Accents and case are ignored, and every word must match.
+        #expect(found("CAFE api") == ["app|notes.md|Café menu #todo #api"])
+        #expect(found("cafe scanner").isEmpty)
+        // The tags a row never shows aren't read, though TODO.md's name is.
+        #expect(found("todo").allSatisfy { $0.contains("|Scanner|") })
+    }
+
+    @Test func searchListsPlanMatchesUnderTheirPhase() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/PLAN.md": "# Plan\n## Phase 1: Start\n- [x] Begin search\n## Phase 2: Next\n- [ ] Search tasks\n## Phase 3: Later\n- [ ] Search posts\n",
+        ])
+        let ref = try #require(snapshot.projects.first?.ref)
+        let list = TaskList.build(snapshot, scope: .project(ref), search: SearchQuery("search"))
+        let sections = list.groups.flatMap(\.sections)
+        #expect(sections.allSatisfy { $0.phases == nil })
+        #expect(sections.flatMap(\.rows).count == 3)
+    }
 }

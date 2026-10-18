@@ -1,4 +1,5 @@
 import AppKit
+import SpaceCommandCore
 import SwiftUI
 
 /// What the panel is showing: the tab, each tab's scope, and search. UI state,
@@ -96,6 +97,13 @@ final class PanelState {
     }
     private(set) var searching = false
     var query = ""
+    /// Search's field has the keyboard. Off while search is open, the list
+    /// has it, so the row keys work on what was found (BUGS.md, search keeps
+    /// the keyboard).
+    var searchFocused = false
+    /// ↓ from search's field: the list takes the keyboard, its first row
+    /// selected unless one already is. False where there's no list.
+    @ObservationIgnored var enterList: () -> Bool = { false }
     /// The app's menu, for the ⋮ button.
     @ObservationIgnored var appMenu: () -> NSMenu = { NSMenu() }
     /// Opens About, for the mark.
@@ -219,6 +227,21 @@ final class PanelState {
     func startSearch() -> Bool {
         guard searchPrompt != nil else { return false }
         searching = true
+        searchFocused = true
+        return true
+    }
+
+    /// A click on a result, or ↓ from the field: search stays open, and
+    /// the list has the keyboard.
+    func leaveSearchField() {
+        searchFocused = false
+    }
+
+    /// Esc while the list has the keyboard: back to search's field, the
+    /// first of two steps out. False when search isn't open there.
+    func returnToSearchField() -> Bool {
+        guard searching, !searchFocused else { return false }
+        searchFocused = true
         return true
     }
 
@@ -227,6 +250,7 @@ final class PanelState {
     func endSearch() -> Bool {
         guard searching else { return false }
         searching = false
+        searchFocused = false
         query = ""
         return true
     }
@@ -245,13 +269,14 @@ final class PanelState {
         }
         guard flags == .command else { return false }
         switch event.charactersIgnoringModifiers {
-        // A second ⌘F puts search away, as Esc does.
-        case "f": return searching ? endSearch() : startSearch()
+        // ⌘F from the list hands the keyboard back to search; from the
+        // field, it puts search away, as Esc does.
+        case "f": return !searching ? startSearch() : searchFocused ? endSearch() : returnToSearchField()
         // ⌘1–⌘3: the tabs, in the View menu's order.
         case "1", "2", "3":
             tab = Tab.allCases[Int(event.charactersIgnoringModifiers ?? "")! - 1]
             return true
-        case "z" where !searching:
+        case "z" where !searchFocused:
             undo()
             return true
         // Minimize and Close, in Mac terms: both just hide the panel.
@@ -291,6 +316,8 @@ struct PanelView: View {
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            // What search found is marked wherever it shows.
+            .environment(\.search, SearchQuery(state.query))
         }
         .animation(.snappy(duration: 0.2), value: state.searching)
         .padding(EdgeInsets(top: 14, leading: 12, bottom: 0, trailing: 12))
@@ -642,7 +669,9 @@ private struct TabButton: View {
     }
 }
 
-/// Search, scoped to the tab. Hidden until ⌘F; Esc or a second ⌘F puts it away.
+/// Search, scoped to the tab. Hidden until ⌘F; Esc or a second ⌘F puts it
+/// away. It hands the keyboard to the list and takes it back as
+/// `PanelState.searchFocused` says.
 private struct SearchField: View {
     let state: PanelState
     let prompt: String
@@ -677,7 +706,9 @@ private struct SearchField: View {
             RoundedRectangle(cornerRadius: 8)
                 .stroke(Palette.sage.opacity(focused ? 0.6 : 0), lineWidth: 2)
         }
-        .onAppear { focused = true }
+        .onAppear { focused = state.searchFocused }
+        .onChange(of: state.searchFocused) { _, now in focused = now }
+        .onChange(of: focused) { _, now in state.searchFocused = now }
     }
 }
 

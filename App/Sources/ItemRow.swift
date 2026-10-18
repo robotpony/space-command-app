@@ -25,7 +25,8 @@ struct ItemRow<Detail: View>: View {
     var selected = false
     /// A click selects the row too, before it expands or opens.
     var onSelect: (() -> Void)?
-    /// Text in Dim: a row tracked in another project, read-only here.
+    /// Text in Dim: a row tracked in another project, read-only here, or a
+    /// snoozed one search found.
     var dim = false
     @ViewBuilder var detail: () -> Detail
 
@@ -155,8 +156,10 @@ struct TaggedText: View {
     /// (docs/design/tasks.md, Long items). Only the words are cut: the
     /// chips move to the end of the last line. nil shows it all.
     var lineLimit: Int?
+    @Environment(\.search) private var search
     @State private var fullHeight: CGFloat = 0
     @State private var limitHeight: CGFloat = .infinity
+    @State private var width: CGFloat = 0
 
     /// Debug `--unfold`: every row, and the focus card, shows its whole
     /// text, for `--snapshot`.
@@ -179,12 +182,14 @@ struct TaggedText: View {
         Group {
             if let lineLimit, fullHeight > limitHeight + 1 {
                 let chips = segments.filter { if case .words = $0 { false } else { true } }
+                let words = segments.filter { if case .words = $0 { true } else { false } }
+                let start = leadIn(words, lines: lineLimit)
                 if chips.isEmpty {
-                    styled(compose(segments)).lineLimit(lineLimit)
+                    styled(compose(segments, from: start)).lineLimit(lineLimit)
                 } else {
                     // The words take what's left beside the chips.
                     HStack(alignment: .lastTextBaseline, spacing: 4) {
-                        styled(compose(segments.filter { if case .words = $0 { true } else { false } })).lineLimit(lineLimit)
+                        styled(compose(words, from: start)).lineLimit(lineLimit)
                         styled(compose(chips)).fixedSize()
                     }
                 }
@@ -198,7 +203,10 @@ struct TaggedText: View {
                 ZStack(alignment: .topLeading) {
                     compose(segments)
                         .fixedSize(horizontal: false, vertical: true)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+                        .onGeometryChange(for: CGSize.self) { $0.size } action: {
+                            fullHeight = $0.height
+                            width = $0.width
+                        }
                     Text(Array(repeating: "X", count: lineLimit).joined(separator: "\n"))
                         .font(Typeface.ui(size, weight: weight))
                         .fixedSize()
@@ -209,15 +217,58 @@ struct TaggedText: View {
         }
     }
 
-    /// The words, with their inline Markdown, and the chips, as one Text.
-    private func compose(_ segments: [Segment]) -> Text {
-        segments.reduce(Text("")) { line, segment in
+    /// Where folded words start while searching: a match past what two
+    /// lines hold leads them, after "…" and a few words before it, so the
+    /// row shows why it's there (docs/design/tasks.md, Search on Tasks).
+    /// In characters of the words as shown; 0 leaves them as they are.
+    private func leadIn(_ words: [Segment], lines: Int) -> Int {
+        guard !search.isEmpty, width > 0 else { return 0 }
+        let shown = words.map { segment -> String in
+            guard case .words(let words) = segment else { return "" }
+            return InlineMarkdown.spans(Self.trimmed(words)).map(\.text).joined()
+        }.joined()
+        guard let first = search.offsets(in: shown).first else { return 0 }
+        // About half an em a character, less a margin for the "…".
+        let fits = Int(width / (size * 0.5)) * lines - 12
+        guard first.upperBound > fits else { return 0 }
+        // A few words back, from the start of a word.
+        let characters = Array(shown)
+        var start = max(first.lowerBound - 16, 0)
+        while start > 0, characters[start - 1] != " " { start -= 1 }
+        return start
+    }
+
+    private static func trimmed(_ words: String) -> String {
+        String(words.reversed().drop { $0 == " " }.reversed())
+    }
+
+    /// The words, with their inline Markdown, and the chips, as one Text,
+    /// with what search found marked. `start` drops that many characters of
+    /// the words as shown, for a "…" instead.
+    private func compose(_ segments: [Segment], from start: Int = 0) -> Text {
+        var skip = start
+        return segments.reduce(start > 0 ? Text("…").font(Typeface.ui(size, weight: weight)) : Text("")) { line, segment in
             switch segment {
             case .words(let words):
                 // The space before a chip isn't struck through.
-                let trimmed = String(words.reversed().drop { $0 == " " }.reversed())
-                let styled = InlineMarkdown.spans(trimmed).reduce(Text("")) { text, span in
-                    text + Self.text(span)
+                let trimmed = Self.trimmed(words)
+                var spans = InlineMarkdown.spans(trimmed)
+                while skip > 0, !spans.isEmpty {
+                    let count = spans[0].text.count
+                    if count <= skip {
+                        skip -= count
+                        spans.removeFirst()
+                    } else {
+                        spans[0].text = String(spans[0].text.dropFirst(skip))
+                        skip = 0
+                    }
+                }
+                guard !spans.isEmpty else { return line }
+                let found = search.offsets(in: spans.map(\.text).joined())
+                var offset = 0
+                let styled = spans.reduce(Text("")) { text, span in
+                    defer { offset += span.text.count }
+                    return text + Self.text(span, found: found, at: offset)
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
                         .italic(span.italic)
@@ -230,9 +281,11 @@ struct TaggedText: View {
                 // A word joiner in the body font, so a line holding only a
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
-                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight)) + TagChip.text(tag, done: done)
+                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
+                    + TagChip.text(tag, done: done, found: search.matches(["#" + tag.raw]))
             case .mention(let handle):
-                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight)) + TagChip.text(mention: handle, done: done)
+                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
+                    + TagChip.text(mention: handle, done: done, found: search.matches(["@" + handle]))
             }
         }
     }
@@ -251,12 +304,28 @@ struct TaggedText: View {
             .help(links.joined(separator: "\n"))
     }
 
-    /// A span as text: a link carries its URL, so a click opens it.
-    private static func text(_ span: InlineMarkdown.Span) -> Text {
-        guard let link = span.link, let url = URL(string: link) else { return Text(span.text) }
-        var attributed = AttributedString(span.text)
-        attributed.link = url
-        return Text(attributed).underline(color: Palette.faint)
+    /// A span as text, the runs in `found` marked (character offsets in the
+    /// words, the span starting `at` one): a link carries its URL, so a
+    /// click opens it.
+    private static func text(_ span: InlineMarkdown.Span, found: [Range<Int>], at offset: Int) -> Text {
+        let url = span.link.flatMap(URL.init(string:))
+        let characters = Array(span.text)
+        // Each run of the span, cut where a mark starts or stops.
+        var cuts = Set([0, characters.count])
+        for range in found {
+            for bound in [range.lowerBound - offset, range.upperBound - offset] where (0...characters.count).contains(bound) {
+                cuts.insert(bound)
+            }
+        }
+        let bounds = cuts.sorted()
+        return zip(bounds, bounds.dropFirst()).reduce(Text("")) { text, piece in
+            var attributed = AttributedString(String(characters[piece.0..<piece.1]))
+            attributed.link = url
+            let marked = found.contains { $0.contains(piece.0 + offset) }
+            var run = Text(attributed)
+            if url != nil { run = run.underline(color: Palette.faint) }
+            return text + (marked ? run.customAttribute(SearchMark()) : run)
+        }
     }
 
     /// Where the text's links go, for the tooltip.
@@ -321,10 +390,13 @@ enum TagChip {
     struct Look: TextAttribute {
         var fill: Color
         var dashed = false
+        /// Search found it: a Sage tint over the fill.
+        var found = false
     }
 
-    static func text(_ tag: Tag, done: Bool) -> Text {
-        let (ink, look) = colours(tag.role, done: done)
+    static func text(_ tag: Tag, done: Bool, found: Bool = false) -> Text {
+        var (ink, look) = colours(tag.role, done: done)
+        look.found = found
         // Figure spaces pad its background without letting a line break
         // inside the chip.
         return Text("\u{2007}#\(tag.raw)\u{2007}")
@@ -334,8 +406,9 @@ enum TagChip {
     }
 
     /// An `@handle`, in Dim on Overlay like a category tag. Not a control yet.
-    static func text(mention handle: String, done: Bool) -> Text {
-        let (ink, look) = colours(.category, done: done)
+    static func text(mention handle: String, done: Bool, found: Bool = false) -> Text {
+        var (ink, look) = colours(.category, done: done)
+        look.found = found
         return Text("\u{2007}@\(handle)\u{2007}")
             .font(Typeface.control())
             .foregroundStyle(ink)
@@ -361,8 +434,30 @@ enum TagChip {
     }
 }
 
-/// Draws a rounded background behind each chip run, then the text.
+/// Text search found, marked with a Sage tint behind it, as Mail and Xcode
+/// mark found text. Drawn by `ChipRenderer`.
+struct SearchMark: TextAttribute {}
+
+extension EnvironmentValues {
+    /// What search is looking for, so the text it found is marked.
+    @Entry var search = SearchQuery("")
+}
+
+extension Text {
+    /// Plain text with what `search` found marked; draw it through
+    /// `ChipRenderer`.
+    init(_ text: String, marking search: SearchQuery) {
+        self = search.pieces(of: text).reduce(Text("")) { line, piece in
+            line + (piece.found ? Text(piece.text).customAttribute(SearchMark()) : Text(piece.text))
+        }
+    }
+}
+
+/// Draws a rounded background behind each chip run, and a Sage tint behind
+/// what search found, then the text.
 struct ChipRenderer: TextRenderer {
+    static let found = Palette.sage.opacity(0.32)
+
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         for line in layout {
             for run in line {
@@ -374,6 +469,10 @@ struct ChipRenderer: TextRenderer {
                     } else {
                         context.fill(shape, with: .color(look.fill))
                     }
+                    if look.found { context.fill(shape, with: .color(Self.found)) }
+                } else if run[SearchMark.self] != nil {
+                    let bounds = run.typographicBounds.rect.insetBy(dx: -1, dy: -1)
+                    context.fill(RoundedRectangle(cornerRadius: 3).path(in: bounds), with: .color(Self.found))
                 }
                 context.draw(run)
             }

@@ -205,9 +205,13 @@ public struct TaskList: Equatable, Sendable {
     /// items in `notNow` were turned down, and stay off the cards. `tasks`
     /// and `ideas` are the scope menu's filters: ideas sit in their groups
     /// beside tasks, and Today's are `#p0`/`#p1` or first seen in the last
-    /// two days. The focus card stays a task's either way.
+    /// two days. The focus card stays a task's either way. A `search`
+    /// reaches the scope's items at any age: it passes over Today's window,
+    /// roll-off, Squash Done and snooze, and lists only the items it
+    /// matches, by their text, tags, handles, section heading or file name
+    /// (docs/design/tasks.md, Search on Tasks). The filters still apply.
     public static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
-                             keep: Set<Key> = [],
+                             search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
                              setToday: Set<Key> = [], carried: Key? = nil,
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
@@ -221,9 +225,12 @@ public struct TaskList: Equatable, Sendable {
         func isRecentlyDone(_ indexed: IndexedItem) -> Bool {
             !indexed.doneBeforeFirstRead && indexed.doneSince.map { $0 >= since } == true
         }
+        let matched = search.isEmpty ? [] : Self.matching(snapshot, search)
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
-            guard isTask(item) ? tasks : item.kind == .idea && ideas, !item.isSnoozed else { return false }
+            guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
+            if !search.isEmpty { return matched.contains(Key(indexed)) }
+            guard !item.isSnoozed else { return false }
             // Squash Done rolls it off now, even one finished in this view.
             guard !item.isDone || !indexed.squashed && (keep.contains(Key(indexed)) || isRecentlyDone(indexed))
             else { return false }
@@ -331,10 +338,13 @@ public struct TaskList: Equatable, Sendable {
             var layout = Layout()
             if case .project(let ref) = scope, tasks {
                 layout = Layout(project: ref, in: snapshot)
+                // A search lists the plan's matches under their phase's
+                // heading, as any file's, since its other phases are folded.
+                if !search.isEmpty { (layout.planFile, layout.plan) = (nil, nil) }
             }
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
                                          focus: offer == nil ? focus : nil, raising: cards[index],
-                                         keepsHeading: tasks, layout: layout, shown: shown)
+                                         keepsHeading: tasks && search.isEmpty, layout: layout, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder,
@@ -348,6 +358,25 @@ public struct TaskList: Equatable, Sendable {
         }
         return TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
                         offer: offer, groups: groups, promptID: Self.promptID(scope))
+    }
+
+    /// The items `search` finds, by key: every word turns up in the item's
+    /// text, tags or handles, its tagged heading's, its section's name, or
+    /// its file's name. A heading or file that matches brings in all it holds.
+    static func matching(_ snapshot: IndexSnapshot, _ search: SearchQuery) -> Set<Key> {
+        let headings = Dictionary(grouping: snapshot.items.filter { $0.item.source == .taggedHeading }, by: \.file)
+        var found = Set<Key>()
+        for indexed in snapshot.items where indexed.item.source != .taggedHeading {
+            var fields = SearchQuery.fields(of: indexed.item.displayText)
+            if let heading = heading(of: indexed, among: headings[indexed.file] ?? []) {
+                fields += SearchQuery.fields(of: heading.item.displayText)
+            } else if let section = indexed.item.section {
+                fields += SearchQuery.fields(of: section)
+            }
+            fields.append((indexed.item.path as NSString).lastPathComponent)
+            if search.matches(fields) { found.insert(Key(indexed)) }
+        }
+        return found
     }
 
     /// Tasks first, then ideas (Principles › Tasks before ideas): sections

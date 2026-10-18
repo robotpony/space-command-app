@@ -152,8 +152,10 @@ final class TasksController {
 
     /// A focus seen today puts its prompt away for the day, and the one
     /// leading Today or All tasks is remembered, to lead again tomorrow.
-    /// `tasks` and `ideas` are the scope menu's filters.
-    func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, now: Date = Date()) -> TaskList? {
+    /// `tasks` and `ideas` are the scope menu's filters, and `search` what's
+    /// typed in search.
+    func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, search: SearchQuery = SearchQuery(""),
+              now: Date = Date()) -> TaskList? {
         guard let snapshot = library.snapshot else { return nil }
         let day = FocusPrompts.day(now)
         var seen = prompts
@@ -164,7 +166,7 @@ final class TasksController {
         let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
         let offer = group.flatMap { offers[$0] }
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
-        let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, keep: finished, setToday: setToday,
+        let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished, setToday: setToday,
                                   carried: prompts.carried(on: day), finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow, now: now)
         for group in list.groups where group.focus != nil && group.project != nil {
@@ -267,8 +269,8 @@ final class TasksController {
     /// The rows in view, for placing an undo's refusal: the card's, then
     /// the list's unless only the card is shown.
     func visibleRows(in scope: TaskList.Scope?, cardOnly: Bool = false, tasks: Bool = true,
-                     ideas: Bool = false) -> [IndexedItem] {
-        guard let scope, let list = list(scope, tasks: tasks, ideas: ideas) else { return [] }
+                     ideas: Bool = false, search: SearchQuery = SearchQuery("")) -> [IndexedItem] {
+        guard let scope, let list = list(scope, tasks: tasks, ideas: ideas, search: search) else { return [] }
         let card = list.focus.map { [$0] } ?? []
         return cardOnly ? card : card + list.groups.flatMap { $0.sections.flatMap(\.rows) }
     }
@@ -822,13 +824,15 @@ struct TasksView: View {
     }
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
-        if let list = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas) {
+        let search = SearchQuery(state.query)
+        if let list = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search) {
             let selection = tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        FocusLead(list: list, tasks: tasks)
-                        if state.showsTasks {
+                        FocusLead(list: list, tasks: tasks).unmarked()
+                        // It counts the scope, not what search found.
+                        if state.showsTasks, search.isEmpty {
                             ProgressLine(progress: TasksController.progress(of: list))
                         }
                         if case .project(let ref) = scope {
@@ -848,7 +852,8 @@ struct TasksView: View {
                             }
                         }
                         if list.groups.isEmpty {
-                            EmptyNote(text: scope == .today ? "Nothing for today." : "Nothing to do here.")
+                            EmptyNote(text: !search.isEmpty ? "No matching tasks."
+                                          : scope == .today ? "Nothing for today." : "Nothing to do here.")
                         }
                         ForEach(list.groups) { group in
                             let target = tasks.newTaskTarget(group)
@@ -910,6 +915,9 @@ struct TasksView: View {
                     }
                     // Room for the focus card's glow, which the scroll view clips.
                     .padding(.vertical, 8)
+                    // A click on a result gives the list the keyboard, with
+                    // search left open, so the row keys act on the row.
+                    .simultaneousGesture(TapGesture().onEnded { state.leaveSearchField() }, isEnabled: state.searchFocused)
                 }
                 .scrollIndicators(.never)
                 .fadesWhereCutOff()
@@ -986,6 +994,11 @@ struct FocusLead: View {
     }
 }
 
+private extension FocusLead {
+    /// Search leaves the card alone, so nothing on it is marked as found.
+    func unmarked() -> some View { environment(\.search, SearchQuery("")) }
+}
+
 /// The focus card leading a tab that has no tasks of its own: the focus is
 /// what the app is for. Today's, or a project's when the tab is scoped to
 /// one (a site in Posts), the same card Tasks shows for it. Select a #todo
@@ -1003,6 +1016,7 @@ struct TodaysFocus: View {
                 state.setScope(tasks.scopeName(scope) ?? PanelState.today)
                 tasks.selectTodo(list)
             }
+            .unmarked()
         }
     }
 }
@@ -1047,6 +1061,8 @@ private struct TaskRow: View {
 
     /// The one on its group's card.
     private var focus: IndexedItem? { group.focus }
+    /// Only search lists a snoozed row, which reads as set aside.
+    private var snoozed: Bool { item.item.isSnoozed }
 
     var body: some View {
         let key = TaskList.Key(item)
@@ -1071,7 +1087,7 @@ private struct TaskRow: View {
                 // An open idea's click shows its choices; Let Go is the same
                 // write as completing, matching the file.
                 ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
-                        selected: selected, onSelect: select) {
+                        selected: selected, onSelect: select, dim: snoozed) {
                     RowActions(item: item, tasks: tasks, choices: [
                         Choice(title: "Snooze") { tasks.snooze(item) },
                         Choice(title: "Let Go") { tasks.toggle(item) },
@@ -1081,12 +1097,12 @@ private struct TaskRow: View {
                 .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus) }
             } else if item.item.isDone {
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
-                        selected: selected, onSelect: select)
+                        selected: selected, onSelect: select, dim: snoozed)
                     .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
             } else {
                 ItemRow(item: item.item, onToggle: { tasks.finishRow(item, in: group, of: list) }, onOpen: { tasks.open(item) },
                         onPick: tasks.picking == nil ? nil : { tasks.pick(item) },
-                        selected: selected, onSelect: select) {
+                        selected: selected, onSelect: select, dim: snoozed) {
                     // The focus question takes the actions' place while it's asked.
                     if tasks.confirmingFocus != key {
                         RowActions(item: item, tasks: tasks, choices: [

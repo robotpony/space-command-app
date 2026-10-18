@@ -210,13 +210,11 @@ final class PostsController {
 
     // MARK: What's in view
 
-    /// The posts a search leaves: by title, section or note.
+    /// The posts a search leaves: each word in the title, section or note.
     static func matching(_ posts: [Post], _ query: String) -> [Post] {
-        let query = query.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return posts }
-        return posts.filter { post in
-            [post.title, post.section, post.note].contains { $0?.localizedStandardContains(query) == true }
-        }
+        let search = SearchQuery(query)
+        guard !search.isEmpty else { return posts }
+        return posts.filter { post in search.matches([post.title, post.section, post.note].compactMap(\.self)) }
     }
 
     /// Every row the view shows, for placing an undo's refusal.
@@ -623,6 +621,7 @@ private struct PostRow: View {
     /// Off under a year heading, which already says it.
     var withYear: Bool
     @Environment(\.friendlyDate) private var dates
+    @Environment(\.search) private var search
     @State private var hovering = false
     @State private var intro: String?
     @State private var live: URL?
@@ -635,13 +634,15 @@ private struct PostRow: View {
                 PostMark(draft: post.isDraft)
                     .frame(width: 18, alignment: .leading)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(post.title)
+                    Text(post.title, marking: search)
+                        .textRenderer(ChipRenderer())
                         .font(Typeface.body(.medium))
                         .foregroundStyle(Palette.text)
                         .fixedSize(horizontal: false, vertical: true)
                     // Prose is read; metadata is scanned (docs/design/README.md).
                     if let note = post.note {
-                        Text(note)
+                        Text(note, marking: search)
+                            .textRenderer(ChipRenderer())
                             .font(Typeface.prose())
                             .foregroundStyle(Palette.dim)
                             .lineLimit(expanded ? nil : 2)
@@ -652,7 +653,8 @@ private struct PostRow: View {
                             .padding(.top, 4)
                             .transition(.opacity)
                     } else if post.note == nil, let meta {
-                        Text(meta)
+                        Text(meta, marking: search)
+                            .textRenderer(ChipRenderer())
                             .font(Typeface.meta())
                             .foregroundStyle(Palette.faint)
                             .monospacedDigit()

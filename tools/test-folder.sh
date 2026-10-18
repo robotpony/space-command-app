@@ -130,6 +130,17 @@ mkdir -p "$T/notes"
 printf '# Loose notes\n\n- [ ] Follow up on the second pass #repo-with-plan\n' > "$T/notes/loose.md"
 printf '# Fenced example\n\nAn example, not a task:\n\n```\n- [ ] Not a real task #todo\n```\n\n- A real tagged line #todo\n' > "$T/notes/fenced.md"
 
+# search: one word in done, snoozed and long rows.
+mkdir -p "$T/search"
+cat > "$T/search/marmalade.md" <<'EOF'
+# Search
+
+- [ ] Make Seville marmalade before the oranges go #todo #p1
+- [x] Buy jars for the marmalade #todo
+- [ ] Label the marmalade jars #todo #snooze
+- [ ] This is a long task that keeps going well past the two lines a folded row shows, and only near its end does it mention marmalade #todo
+EOF
+
 # clipboard: text to copy.
 mkdir -p "$T/clipboard"
 cat > "$T/clipboard/unwrap.txt" <<'EOF'
@@ -157,6 +168,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0). Click "A published post": expect Open, then View on Site, which opens https://example.org/posts/published/. "A renamed post" opens https://example.org/posts/a-new-name/, from its \`slug:\`. "A post not built yet" has no page in \`public/\`, so it shows Open only (0.59.0).
 - Group names (0.59.0): in Tasks › All tasks, hover repo-with-plan's group name. Expect an underline; a click goes to repo-with-plan's scope. Right-click the group line: expect Go to Project, then Squash Done when it has finished rows. In repo-with-plan's own scope, the name isn't a link and Go to Project is gone. Expect a ‹ before the title there: from All tasks it goes back to All tasks, and from Today to Today (0.60.0).
 - App mode (0.61.0): with Settings › General › Show in Dock and app switcher on, Space Command is in the Dock and ⌘-Tab. Hide the panel, then ⌘-Tab to Space Command: expect the panel to slide in. Cover it with another app's window, then click the Dock icon: expect it in front. Click into the panel and type in search: expect Space Command's menus in the menu bar (Space Command, Edit, View, Window, Help). Expect ⌘1–⌘3 to switch tabs and ⌥⌘1 and ⌥⌘2 to pick the scope menu's first two options, shown there. Expect the ⋮ and a right-click on the menu bar mark to open their menus and stay open. Press ⌘W: expect the panel to hide and the app you came from to take the keyboard. Turn the setting off: expect the Dock icon to go at once, and the panel to open without taking the menu bar.
+- \`search/\` (0.64.0): in Tasks › All tasks, press ⌘F and type \`marmalade\`. Expect all four tasks, the finished one struck through and the snoozed one dimmed, each with "marmalade" marked in Sage, and the long one starting with "…" a few words before its match. Expect no progress line, and "No matching tasks." for \`zzz\`. Then the keyboard: with \`marmalade\` typed, press ↓. Expect the first row selected; press 2 and expect \`#p2\` on it, not a "2" in the field. Click another row, then press F: expect it to become the focus. Press Esc: expect the field to take the keyboard, with the query kept. Press Esc again: expect search to close. Open it again, click a row, then press ⌘F: expect the field back. Press 2 again on the first task to put back \`#p1\`.
 - \`notes/\`: loose notes that tag other cases, and \`fenced.md\`, whose only checkbox is in a fence.
 - \`clipboard/unwrap.txt\`: copy the whole file, then pick Unwrap in the Clipboard tab. Expect three paragraphs, each on one line, none starting with spaces (0.56.1).
 - Add as Item (0.58.1): copy a line, then on the Clipboard tab in repo-with-plan's scope, pick Add as Item. Expect its PLAN.md near the top of the file list, after the last file used. Adding to \`notes/fenced.md\` should write a tagged bullet, not a checkbox. A copy with blank lines holding spaces should join with single spaces.

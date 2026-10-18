@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.64.0 — 2026-10-18
+
+### Added
+
+- Search on the Tasks tab finds items on Today, All tasks and each project, at any age: done and rolled-off, squashed, and snoozed items too. It matches an item's text as shown, its tags, its `@handles`, its section heading, and its file's name, ignoring case and accents. With several words, an item must match them all. Results keep the usual groups and sections, a heading or file name that matches brings in its whole section, and the Tasks and Ideas filters still apply. While there's a query, the progress line hides; with nothing found, the list reads "No matching tasks."
+- What search matched is marked with a Sage tint, in a row's words, its chips, and section headings, and on the Posts tab and the All projects board too. A long row whose match falls past its two lines starts a few words before the match, after "…".
+- Debug `--query <text>` types into search for `--snapshot --search`.
+
+### Changed
+
+- Posts and the All projects board read several words as Tasks does: each word must match, anywhere.
+
+### Fixed
+
+- The row keys work on what search found. A click on a result, or ↓ from the field, gives the list the keyboard with search left open; a click in the field or ⌘F hands it back, and Esc goes to the field first, then closes search.
+
 ## 0.63.5 — 2026-10-18
 
 ### Fixed

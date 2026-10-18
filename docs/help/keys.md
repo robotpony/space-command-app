@@ -48,12 +48,18 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | <kbd>⌘3</kbd> | Show the Clipboard tab |
 | <kbd>⌥⌘1</kbd> | Pick the first scope in the menu: Today, All sites, or All copies |
 | <kbd>⌥⌘2</kbd> | Pick the second scope: All tasks, on the Tasks tab |
-| <kbd>⌘F</kbd> | Show search, or put it away |
-| <kbd>Esc</kbd> | Put search away |
+| <kbd>⌘F</kbd> | Show search, or put it away. From the list, go back to search's field. |
+| <kbd>Esc</kbd> | Put search away. From the list, go back to search's field first. |
 | <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, a promotion or its stop, or a cleared or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 
-Search finds a project by name or folder on the All projects board, and a post by title, section, or note on the Posts tab. It covers only the tab and scope you're in.
+Search covers only the tab and scope you're in:
+
+- On Today, All tasks, or a project, it finds items by their text, tags, `@handles`, section heading, or file name, at any age: done, rolled-off, and snoozed items too.
+- On the All projects board, it finds a project by name or folder.
+- On the Posts tab, it finds a post by title, section, or note.
+
+With several words, an item must match them all. Case and accents don't matter, and what matched is marked in Sage.
 
 ## In a Tasks list
 
@@ -67,7 +73,7 @@ Search finds a project by name or folder on the All projects board, and a post b
 | <kbd>Return</kbd> | Open it at its line in your editor |
 | <kbd>Esc</kbd> | Fold an opened row, or clear the selection |
 
-The selected item gets a Sage ring. The keys don't work on the All projects board, or while you're typing in search. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
+The selected item gets a Sage ring. The keys don't work on the All projects board, or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 
 While you're picking a focus, after **Select a `#todo`**:
 

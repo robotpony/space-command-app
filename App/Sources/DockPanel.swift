@@ -1,4 +1,5 @@
 import AppKit
+import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI
 
@@ -77,15 +78,26 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.isReleasedWhenClosed = false
         panel.delegate = self
         panel.keyHandler = { [state] in state.handleKey($0) }
-        panel.cancelHandler = { [state, tasks] in state.endSearch() || tasks.stopAdding() || tasks.cancelPicking() || tasks.clearSelection()
+        panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelPicking() || tasks.clearSelection()
             || tasks.closeCard() }
         panel.listKeyHandler = { [state, tasks] event in
             // The board isn't a list of items.
             guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects,
                   let key = TasksController.ListKey(event),
                   let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today,
-                                        tasks: state.showsTasks, ideas: state.showsIdeas) else { return false }
+                                        tasks: state.showsTasks, ideas: state.showsIdeas,
+                                        search: SearchQuery(state.query)) else { return false }
             return tasks.press(key, in: list)
+        }
+        panel.searchDownHandler = { [state] in state.searchFocused && state.enterList() }
+        state.enterList = { [state, tasks] in
+            guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects,
+                  let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today,
+                                        tasks: state.showsTasks, ideas: state.showsIdeas,
+                                        search: SearchQuery(state.query)) else { return false }
+            state.leaveSearchField()
+            if tasks.selection(in: list) == nil { _ = tasks.press(.down, in: list) }
+            return true
         }
         state.moreScopes = { [tasks, posts] tab in
             switch tab {
@@ -141,8 +153,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
             // Other tabs show only Today's card.
             let onList = state.tab == .tasks && state.scope(of: .tasks) != PanelState.allProjects
             let scope = onList ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
-            tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks,
-                                                  ideas: state.showsIdeas), elsewhere: elsewhere)
+            tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks, ideas: state.showsIdeas,
+                                                  search: onList ? SearchQuery(state.query) : SearchQuery("")),
+                       elsewhere: elsewhere)
         }
         let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts, clipboard] in
             PanelView(state: state, tasks: tasks, posts: posts, clipboard: clipboard)
@@ -199,7 +212,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects else { return }
         let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
-        let finished = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas)?.finished ?? []
+        let finished = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas,
+                                  search: SearchQuery(state.query))?.finished ?? []
         let squash = ClosureMenuItem(title: "Squash Done in \(state.scope(of: .tasks))") { [tasks] in tasks.squash(finished) }
         squash.isEnabled = !finished.isEmpty
         // Otherwise AppKit enables it, since it has a target.
@@ -340,7 +354,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     #if DEBUG
     /// Draws the panel's views to a PNG, for checking layout where screen
-    /// capture isn't allowed, then runs `done`. `--search` opens search first.
+    /// capture isn't allowed, then runs `done`. `--search` opens search first,
+    /// with `--query <text>` typed in it.
     /// `--scope <name>`: the Tasks tab's scope at launch.
     func pick(scope: String) {
         state.setScope(scope)
@@ -357,7 +372,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func snapshot(to path: String, searching: Bool, scopeMenu: Bool = false, done: @escaping () -> Void = {}) {
         if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
         panel.contentView?.layoutSubtreeIfNeeded()
-        if searching { _ = state.startSearch() }
+        if searching {
+            _ = state.startSearch()
+            // `--query <text>`: what's typed in it.
+            let args = CommandLine.arguments
+            if let at = args.firstIndex(of: "--query"), at + 1 < args.count { state.query = args[at + 1] }
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel, state] in
             defer { done() }
             if scopeMenu {
@@ -460,6 +480,8 @@ private final class Panel: NSPanel {
     var cancelHandler: () -> Bool = { false }
     /// The list's plain keys: arrows, Space, 0–4, F, S and Return.
     var listKeyHandler: (NSEvent) -> Bool = { _ in false }
+    /// ↓ in search's field, which hands the keyboard to the list.
+    var searchDownHandler: () -> Bool = { false }
     /// App mode: a click brings the app forward, in case the window server
     /// still treats the panel as non-activating after its style changed.
     var activatesOnClick = false
@@ -487,6 +509,9 @@ private final class Panel: NSPanel {
         // Ahead of the views, so the scroll view doesn't take the arrows,
         // but never while search's field has the keyboard.
         if event.type == .keyDown, !(firstResponder is NSText), listKeyHandler(event) { return }
+        // Ahead of the field editor, which would take ↓ to the line's end.
+        if event.type == .keyDown, event.keyCode == 125, firstResponder is NSText,
+           event.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty, searchDownHandler() { return }
         super.sendEvent(event)
     }
 
