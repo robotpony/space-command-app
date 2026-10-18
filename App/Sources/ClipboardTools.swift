@@ -324,7 +324,7 @@ struct ShortcutsSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 600)
+        .fitsContent()
     }
 
     static func detail(_ transform: ClipTransform) -> String {

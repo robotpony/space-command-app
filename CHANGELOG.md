@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.63.1 — 2026-10-18
+
+### Fixed
+
+- Settings tabs fit their content instead of scrolling. The window takes each tab's height as it opens, and follows it when a tab grows, as when the microsites switch shows Not sites. Only the lists inside scroll (watched folders, Not sites, Hidden), past a set height, and a tab taller than the screen scrolls past the screen's height.
+
 ## 0.63.0 — 2026-10-18
 
 ### Added

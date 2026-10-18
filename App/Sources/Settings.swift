@@ -120,9 +120,23 @@ private final class SettingsTabs: NSTabViewController {
 
     override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
         super.tabView(tabView, didSelect: item)
-        guard let size = item?.viewController?.preferredContentSize, size != .zero,
+        fit(item?.viewController)
+    }
+
+    /// The open tab grew or shrank (a switch showed a section, an update
+    /// arrived), so the window follows it.
+    override func preferredContentSizeDidChange(for viewController: NSViewController) {
+        super.preferredContentSizeDidChange(for: viewController)
+        guard tabViewItems.indices.contains(selectedTabViewItemIndex),
+              viewController === tabViewItems[selectedTabViewItemIndex].viewController else { return }
+        fit(viewController)
+    }
+
+    private func fit(_ controller: NSViewController?) {
+        guard let size = controller?.preferredContentSize, size != .zero,
               let window = view.window else { return }
         let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
+        guard content.size != window.frame.size else { return }
         var frame = window.frame
         frame.origin.y += frame.height - content.height
         frame.size = content.size
@@ -189,7 +203,7 @@ private struct GeneralSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: updates.isAvailable ? 580 : 450)
+        .fitsContent()
     }
 
     /// The presets, plus the current value if it was set some other way.
@@ -237,7 +251,7 @@ private struct TasksSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 270)
+        .fitsContent()
     }
 }
 
@@ -256,17 +270,21 @@ private struct FoldersSettings: View {
                     Text("No folders yet. Click + or drop a folder here.")
                         .foregroundStyle(.secondary)
                 }
-                ForEach(library.roots) { root in
-                    FolderRow(root: root, selected: root.id == selection)
-                        .contentShape(Rectangle())
-                        .onTapGesture { selection = root.id }
-                }
-                ForEach(library.adding, id: \.self) { url in
-                    LabeledContent {
-                        ProgressView().controlSize(.small)
-                    } label: {
-                        Text(abbreviated(url)).font(.body.monospaced())
-                        Text("Scanning…")
+                if !library.roots.isEmpty || !library.adding.isEmpty {
+                    CappedList(maxHeight: 220) {
+                        ForEach(library.roots) { root in
+                            FolderRow(root: root, selected: root.id == selection)
+                                .contentShape(Rectangle())
+                                .onTapGesture { selection = root.id }
+                        }
+                        ForEach(library.adding, id: \.self) { url in
+                            LabeledContent {
+                                ProgressView().controlSize(.small)
+                            } label: {
+                                Text(abbreviated(url)).font(.body.monospaced())
+                                Text("Scanning…")
+                            }
+                        }
                     }
                 }
             } header: {
@@ -298,7 +316,7 @@ private struct FoldersSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 520)
+        .fitsContent()
         #if DEBUG
         // A --snapshot of this tab shows the first folder selected, with its ignores.
         .onChange(of: library.roots.first?.id, initial: true) { _, first in
@@ -344,16 +362,17 @@ private struct NotSitesSection: View {
 
     var body: some View {
         Section {
-            ForEach(prefs.notSites, id: \.self) { entry in
-                Text(entry)
-                    .font(.body.monospaced())
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, 6)
-                    .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                    .padding(.horizontal, -6)
-                    .contentShape(Rectangle())
-                    .onTapGesture { selection = entry }
+            CappedList(maxHeight: 160) {
+                ForEach(prefs.notSites, id: \.self) { entry in
+                    Text(entry)
+                        .font(.body.monospaced())
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, 6)
+                        .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                        .contentShape(Rectangle())
+                        .onTapGesture { selection = entry }
+                }
             }
             if newEntry != nil {
                 TextField("Folder name or pattern", text: Binding(get: { newEntry ?? "" }, set: { newEntry = $0 }))
@@ -673,7 +692,7 @@ private struct OpenInSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 420)
+        .fitsContent()
     }
 
     /// Every project and vault by its folder, named as the scope menu names them.
@@ -757,7 +776,18 @@ private struct HiddenSection: View {
         Section {
             if hidden.isEmpty {
                 Text("Nothing hidden.").foregroundStyle(.secondary)
+            } else {
+                CappedList(maxHeight: 220) { entries(hidden) }
             }
+        } header: {
+            Text("Hidden")
+        } footer: {
+            Text("Suggestions, health checks and tag links you put away, and sites kept inside their project.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private func entries(_ hidden: HiddenItems) -> some View {
             ForEach(hidden.suggestions, id: \.folder) { suggestion in
                 entry(library.snapshot.map { ProjectSuggestionCard.name(suggestion.folder, in: $0) } ?? suggestion.folder.path,
                       "Treat as project?", "Show Again") { library.dismissSuggestion(suggestion.folder, false) }
@@ -780,12 +810,6 @@ private struct HiddenSection: View {
             ForEach(hidden.unlinkedTags, id: \.self) { tag in
                 entry("#" + tag, "Unlinked from its project", "Link Again") { library.relinkTag(tag) }
             }
-        } header: {
-            Text("Hidden")
-        } footer: {
-            Text("Suggestions, health checks and tag links you put away, and sites kept inside their project.")
-                .foregroundStyle(.secondary)
-        }
     }
 
     private func entry(_ title: String, _ detail: String, _ action: String, _ run: @escaping () -> Void) -> some View {
@@ -893,7 +917,7 @@ private struct AdvancedSettings: View {
             """)
         }
         .formStyle(.grouped)
-        .frame(height: 420)
+        .fitsContent()
     }
 
     private func commitIgnore() {
@@ -911,6 +935,44 @@ private struct AdvancedSettings: View {
 }
 
 // MARK: Shared
+
+/// A tab at its content's height, so the form doesn't scroll, up to the
+/// screen's visible height (less the title bar and toolbar), past which it does.
+private struct FitsContent: ViewModifier {
+    @State private var height: CGFloat = 300
+
+    func body(content: Content) -> some View {
+        content
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom }
+                action: { _, new in height = new.rounded(.up) }
+            .frame(height: min(height, Self.cap))
+    }
+
+    static var cap: CGFloat { (NSScreen.main?.visibleFrame.height ?? 800) - 90 }
+}
+
+extension View {
+    /// Settings: the tab at its content's height (`FitsContent`).
+    func fitsContent() -> some View { modifier(FitsContent()) }
+}
+
+/// A list inside a form row that grows with its rows up to `maxHeight`,
+/// then scrolls, so a long list doesn't make the whole tab scroll.
+private struct CappedList<Content: View>: View {
+    let maxHeight: CGFloat
+    @ViewBuilder let content: Content
+    @State private var height: CGFloat = 0
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 8) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, new in height = new }
+        .frame(height: min(max(height, 1), maxHeight))
+    }
+}
 
 /// The + and − under a list, at AppKit's own small size.
 private struct PlusMinus: View {
