@@ -47,7 +47,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 Something usable on real folders as early as possible, to test assumptions end to end: scanning, the read path, writes, undo and refusals. Wide and deliberately rough; the tab phases fill in around it. It writes to real files, so start with folders in git. Two steps, with a `/clear` between them (decided 2026-10-16).
 
 - [x] Built (squashed; 0.9.0–0.11.4): step 1, by project: the read path, real items grouped by project, complete with ⌘Z, priority and snooze from the right-click menu, the focus card and moving focus, refusals on the row, the interrupted-write card, and opening an item at its line. Step 2, Today: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out. Since then, from use: vaults get their own group (0.11.3), and a section's file is a → that opens it (0.11.4). The docs follow the phase renumbering.
-- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md`
+- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md` #focus
 - [ ] Check the definition of Today against real use
 
 Not in this phase: Ideas (Phase 9), projects beyond groups in Tasks (Phase 12), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
@@ -320,4 +320,4 @@ Ideas past launch, not yet scheduled.
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
-- [ ] Rename a project: a name option when adding a folder (and later in Settings › Folders), so a project shows under a name other than its folder's (`warped-space-command` as `space-command`), without renaming the folder. To decide: whether the name is kept app-side or in the folder's `.spacecommand.toml`, and whether its `#tag` follows the new name, with the old one still read as an alias
+- [ ] Rename a project: a name option when adding a folder (and later in Settings › Folders), so a project shows under a name other than its folder's (`warped-space-command` as `space-command`), without renaming the folder. The name is kept app-side (decided 2026-10-18). Proposed: both `#tag`s are read, the old as an alias, and new tags use the new name; files are never rewritten
