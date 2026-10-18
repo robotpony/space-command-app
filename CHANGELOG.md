@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.45.1 — 2026-10-17
+
+### Changed
+
+- A list now runs down to the panel's bottom edge, and the fade where it's cut off is taller (44 pt, about two rows), so a cut-off row dissolves rather than being clipped with empty panel below it. Scrolled to the end, the list stops a small margin above the edge, and there's still no fade once the end is in view. Tasks, the All projects board, Posts and Clipboard all do it.
+
 ## 0.45.0 — 2026-10-17
 
 ### Added

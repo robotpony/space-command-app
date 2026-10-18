@@ -250,20 +250,26 @@ struct PanelView: View {
                     // Slides in from under the header (Reduce Motion: fades).
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
-            if state.tab == .tasks {
-                TasksView(state: state, tasks: tasks)
-            } else if state.tab == .posts {
-                PostsView(state: state, posts: posts, tasks: tasks)
-            } else {
-                ClipboardView(state: state, clipboard: clipboard, tasks: tasks)
+            // The list runs down to the panel's bottom edge, so a cut-off
+            // row fades out there; its scroll view keeps a margin at the end.
+            Group {
+                if state.tab == .tasks {
+                    TasksView(state: state, tasks: tasks)
+                } else if state.tab == .posts {
+                    PostsView(state: state, posts: posts, tasks: tasks)
+                } else {
+                    ClipboardView(state: state, clipboard: clipboard, tasks: tasks)
+                }
             }
-            Spacer(minLength: 0)
+            .frame(maxHeight: .infinity, alignment: .top)
         }
         .animation(.snappy(duration: 0.2), value: state.searching)
-        .padding(EdgeInsets(top: 14, leading: 12, bottom: 12, trailing: 12))
+        .padding(EdgeInsets(top: 14, leading: 12, bottom: 0, trailing: 12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Solid charcoal, not Liquid Glass: an anchor, not a toy.
-        .background(Palette.base, in: .rect(cornerRadius: 18))
+        .background(Palette.base)
+        // The fade reaches the bottom corners, so it's kept inside them.
+        .clipShape(.rect(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.edge))
     }
 }
