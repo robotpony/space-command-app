@@ -10,6 +10,9 @@ public struct RootConfig: Sendable {
     public var tasks: [TaskFormat] = []
     /// Folders marked as projects (`promote = ["books/novel"]`).
     public var promote: [String] = []
+    /// Symlinked folders the user chose to follow (`follow = ["shared/"]`).
+    /// The target is watched as a granted folder of its own.
+    public var follow: [String] = []
     /// The editor the root's files open in (`editor = "zed"`).
     public var editor: Editor?
     /// One line each, for Settings: "tasks #2: shape \"lists\" isn't a shape".
@@ -102,6 +105,8 @@ public struct RootConfig: Sendable {
             ignore = items
         case ("", "promote", .array(let items)):
             promote = items
+        case ("", "follow", .array(let items)):
+            follow = items
         case ("", "editor", .string(let name)):
             if let known = Editor(rawValue: name) {
                 editor = known

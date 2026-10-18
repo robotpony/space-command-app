@@ -408,6 +408,34 @@ import SpaceCommandCore
         #expect(snapshot.tagCandidates("nope").isEmpty)
     }
 
+    @Test func symlinkedFoldersAreWatchedFollowedOrOffered() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("projects/app", committed: Date())
+        try tree.write("elsewhere/shared/today.md", "- Shared #todo\n")
+        try tree.write("elsewhere/other/today.md", "- Other #todo\n")
+        let fm = FileManager.default
+        try fm.createSymbolicLink(at: tree.url.appending(path: "projects/shared"), withDestinationURL: tree.url.appending(path: "elsewhere/shared"))
+        try fm.createSymbolicLink(at: tree.url.appending(path: "projects/other"), withDestinationURL: tree.url.appending(path: "elsewhere/other"))
+        try fm.createSymbolicLink(at: tree.url.appending(path: "projects/app-link"), withDestinationURL: tree.url.appending(path: "projects/app"))
+        try tree.write("projects/.spacecommand.toml", "follow = [\"shared/\"]\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let projects = try await index.addRoot(tree.url.appending(path: "projects"))
+        func states() async throws -> [String: FolderLink.State] {
+            let root = try #require(try await index.snapshot().roots.first { $0.id == projects })
+            return Dictionary(uniqueKeysWithValues: root.links.map { ($0.path, $0.state) })
+        }
+        // Followed, but its target isn't granted yet; never read either way.
+        #expect(try await states() == ["app-link": .watched, "other": .notFollowed, "shared": .followedNotGranted])
+        #expect(try await index.snapshot().items.map(\.item.displayText).isEmpty)
+
+        let shared = try await index.addRoot(tree.url.appending(path: "elsewhere/shared"))
+        #expect(try await states()["shared"] == .followed(shared))
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.roots.first { $0.id == shared }?.followedFrom?.lastPathComponent == "shared")
+        #expect(snapshot.roots.first { $0.id == projects }?.skippedSymlinks == 1)
+        #expect(snapshot.items.map(\.item.displayText) == ["Shared #todo"])
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

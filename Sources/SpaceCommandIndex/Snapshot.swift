@@ -131,6 +131,34 @@ public struct RootInfo: Hashable, Sendable {
     /// Submodules its `.gitmodules` files name that it doesn't ignore yet,
     /// root-relative, for Settings › Folders' "Ignore" suggestion.
     public var submodules: [String] = []
+    /// Its symlinked folders, for Settings › Folders' Follow.
+    public var links: [FolderLink] = []
+    /// For a folder granted by following a link: the link, as an absolute
+    /// path ("/Users/me/projects/shared").
+    public var followedFrom: URL?
+}
+
+/// A symlinked folder inside a granted one. The scanner never follows a
+/// link: following one grants its target as a folder of its own, since
+/// changes there are only reported for its real path.
+public struct FolderLink: Hashable, Sendable {
+    public enum State: Hashable, Sendable {
+        /// Its target is inside a granted folder, so it's watched already.
+        case watched
+        /// Followed: its target is granted, and the root's `follow` names it.
+        case followed(RootID)
+        /// The root's `follow` names it, but its target isn't granted (the
+        /// grant was removed), so it can be followed again.
+        case followedNotGranted
+        /// Not followed; its files aren't read.
+        case notFollowed
+    }
+
+    /// Root-relative.
+    public var path: String
+    /// Where it points, symlinks resolved.
+    public var target: URL
+    public var state: State
 }
 
 /// What the app noticed about a project, after the user's hides.

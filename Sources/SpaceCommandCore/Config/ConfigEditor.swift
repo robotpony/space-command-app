@@ -1,36 +1,44 @@
 import Foundation
 
 /// Changes to a `.spacecommand.toml`, made the way a person would: only the
-/// `ignore` array changes, and comments and layout stay as written.
+/// arrays it's asked about change (`ignore`, `follow`), and comments and
+/// layout stay as written.
 public enum ConfigEditor {
     /// A new file holding just these ignores.
     public static func newFile(ignoring entries: [String]) -> String {
-        "ignore = [\(entries.map(quoted).joined(separator: ", "))]\n"
+        newFile("ignore", entries)
     }
 
     /// Adds `entries` to the top-level `ignore` array, leaving any already
     /// there alone. A file without one gets it above its first table.
     public static func addIgnores(_ entries: [String], to text: String) -> Result<String, Refusal> {
-        let existing = Set(RootConfig(toml: text).ignore)
+        add(entries, to: "ignore", in: text)
+    }
+
+    /// Takes `entries` out of the top-level `ignore` array.
+    public static func removeIgnores(_ entries: [String], from text: String) -> Result<String, Refusal> {
+        remove(entries, from: "ignore", in: text)
+    }
+
+    /// A new file holding just these entries in the `key` array.
+    public static func newFile(_ key: String, _ entries: [String]) -> String {
+        "\(key) = [\(entries.map(quoted).joined(separator: ", "))]\n"
+    }
+
+    /// Adds `entries` to the top-level `key` array (`ignore`, `follow`),
+    /// leaving any already there alone. A file without one gets it above
+    /// its first table.
+    public static func add(_ entries: [String], to key: String, in text: String) -> Result<String, Refusal> {
+        let existing = Set(values(key, in: text))
         let adding = entries.filter { !existing.contains($0) }
         guard !adding.isEmpty else { return .failure(.notApplicable("Nothing to change.")) }
         var lines = TextLines(text)
         let contents = lines.contents
 
-        // The top-level `ignore = [` line, before any table.
-        var start: Int?
-        for (index, raw) in contents.enumerated() {
-            let line = RootConfig.stripComment(raw).trimmingWhitespace()
-            if line.hasPrefix("[") { break }
-            if let equals = line.firstIndex(of: "="),
-               line[..<equals].trimmingWhitespace().trimmingCharacters(in: CharacterSet(charactersIn: "\"'")) == "ignore" {
-                start = index
-                break
-            }
-        }
+        let start = keyLine(key, contents)
 
         guard let start else {
-            let line = TextLines.Line("ignore = [\(adding.map(quoted).joined(separator: ", "))]", terminator: lines.newline)
+            let line = TextLines.Line("\(key) = [\(adding.map(quoted).joined(separator: ", "))]", terminator: lines.newline)
             let firstTable = contents.firstIndex { RootConfig.stripComment($0).trimmingWhitespace().hasPrefix("[") }
             if let firstTable {
                 lines.lines.insert(contentsOf: [line, TextLines.Line("", terminator: lines.newline)], at: firstTable)
@@ -51,7 +59,7 @@ public enum ConfigEditor {
             joined += " " + RootConfig.stripComment(contents[end])
         }
         let closing = contents[end]
-        guard let bracket = closing.lastIndex(of: "]") else { return .failure(.notApplicable("Couldn't read ignore.")) }
+        guard let bracket = closing.lastIndex(of: "]") else { return .failure(.notApplicable("Couldn't read \(key).")) }
         let before = closing[..<bracket]
         let inside = before.trimmingWhitespace()
         if start == end {
@@ -75,15 +83,15 @@ public enum ConfigEditor {
         return .success(lines.text)
     }
 
-    /// Takes `entries` out of the top-level `ignore` array. An entry on a
-    /// line of its own takes the line with it; one sharing a line leaves the
-    /// rest of the line as written.
-    public static func removeIgnores(_ entries: [String], from text: String) -> Result<String, Refusal> {
-        let removing = Set(entries).intersection(RootConfig(toml: text).ignore)
+    /// Takes `entries` out of the top-level `key` array. An entry on a line
+    /// of its own takes the line with it; one sharing a line leaves the rest
+    /// of the line as written.
+    public static func remove(_ entries: [String], from key: String, in text: String) -> Result<String, Refusal> {
+        let removing = Set(entries).intersection(values(key, in: text))
         guard !removing.isEmpty else { return .failure(.notApplicable("Nothing to change.")) }
         var lines = TextLines(text)
         let contents = lines.contents
-        guard let start = ignoreLine(contents) else { return .failure(.notApplicable("Couldn't read ignore.")) }
+        guard let start = keyLine(key, contents) else { return .failure(.notApplicable("Couldn't read \(key).")) }
         var end = start
         var joined = RootConfig.stripComment(contents[start])
         while !RootConfig.bracketsClosed(String(joined.drop { $0 != "[" })), end + 1 < contents.count {
@@ -121,13 +129,19 @@ public enum ConfigEditor {
         return .success(lines.text)
     }
 
-    /// The top-level `ignore = [` line, before any table.
-    private static func ignoreLine(_ contents: [String]) -> Int? {
+    /// The arrays this editor changes, as the file has them.
+    private static func values(_ key: String, in text: String) -> [String] {
+        let config = RootConfig(toml: text)
+        return key == "follow" ? config.follow : key == "promote" ? config.promote : config.ignore
+    }
+
+    /// The top-level `key = [` line, before any table.
+    private static func keyLine(_ key: String, _ contents: [String]) -> Int? {
         for (index, raw) in contents.enumerated() {
             let line = RootConfig.stripComment(raw).trimmingWhitespace()
             if line.hasPrefix("[") { return nil }
             if let equals = line.firstIndex(of: "="),
-               line[..<equals].trimmingWhitespace().trimmingCharacters(in: CharacterSet(charactersIn: "\"'")) == "ignore" {
+               line[..<equals].trimmingWhitespace().trimmingCharacters(in: CharacterSet(charactersIn: "\"'")) == key {
                 return index
             }
         }

@@ -409,6 +409,29 @@ public actor IndexService {
         try perform(label, [change])
     }
 
+    /// A root's symlinked folders and whether each is watched, followed or
+    /// neither. A target inside a granted folder is watched already; the
+    /// root's `follow` entries mark the ones the user followed, whose
+    /// targets were granted for it.
+    static func links(in url: URL, folders: [FolderRecord], follow: [String],
+                      granted: [(id: RootID, url: URL)]) -> [FolderLink] {
+        let followed = Set(follow.map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 })
+        return folders.sorted { $0.path < $1.path }.flatMap { folder in
+            folder.symlinks.map { name -> FolderLink in
+                let path = folder.path.isEmpty ? name : folder.path + "/" + name
+                let target = url.appending(path: path).realPath
+                let inside = granted.first { target.path == $0.url.path || target.path.hasPrefix($0.url.path + "/") }
+                let state: FolderLink.State = switch (followed.contains(path), inside) {
+                case (true, let root?): .followed(root.id)
+                case (true, nil): .followedNotGranted
+                case (false, _?): .watched
+                case (false, nil): .notFollowed
+                }
+                return FolderLink(path: path, target: target, state: state)
+            }
+        }
+    }
+
     /// The submodules each `.gitmodules` under a root names, root-relative,
     /// leaving out those its `ignore` entries already name.
     static func submodules(in url: URL, folders: [FolderRecord], ignoring ignores: [String]) -> [String] {
@@ -493,18 +516,27 @@ public actor IndexService {
             projects[index].ownership = ownership
         }
 
-        let roots = grants.map { grant -> RootInfo in
+        let granted = grants.map { (id: $0.rootID, url: (live[$0.rootID]?.context.url ?? URL(filePath: $0.path)).realPath) }
+        var roots = grants.map { grant -> RootInfo in
             let context = live[grant.rootID]?.context
             let ignores = context?.config.ignore ?? []
+            let mine = folders.filter { $0.rootID == grant.rootID }
+            let links = context.map { Self.links(in: $0.url, folders: mine, follow: $0.config.follow, granted: granted) } ?? []
             return RootInfo(id: grant.rootID, url: context?.url ?? URL(filePath: grant.path),
                             configProblems: context?.config.problems ?? [],
                             hasConfig: context?.configHash != nil,
                             evictedFiles: files.count { $0.rootID == grant.rootID && $0.evicted },
-                            skippedSymlinks: folders.filter { $0.rootID == grant.rootID }.reduce(0) { $0 + $1.symlinkedFolders },
+                            skippedSymlinks: links.count { $0.state == .notFollowed || $0.state == .followedNotGranted },
                             unavailable: unavailable[grant.rootID],
                             ignores: ignores,
-                            submodules: context.map { Self.submodules(in: $0.url, folders: folders.filter { $0.rootID == grant.rootID },
-                                                                      ignoring: ignores) } ?? [])
+                            submodules: context.map { Self.submodules(in: $0.url, folders: mine, ignoring: ignores) } ?? [],
+                            links: links)
+        }
+        for index in roots.indices {
+            for link in roots[index].links {
+                guard case .followed(let target) = link.state, let at = roots.firstIndex(where: { $0.id == target }) else { continue }
+                roots[at].followedFrom = roots[index].url.appending(path: link.path)
+            }
         }
 
         let doneSeen = try store.doneSeen()

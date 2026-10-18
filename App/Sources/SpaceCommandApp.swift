@@ -83,9 +83,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SingleCopy.answer { [unowned self] in panel.show() }
         updates.start()
         #if DEBUG
-        if let flag = CommandLine.arguments.firstIndex(of: "--grant"), flag + 1 < CommandLine.arguments.count {
-            library.add([URL(filePath: CommandLine.arguments[flag + 1])])
-        }
+        // Each --grant adds a folder; it can be given more than once.
+        let args = CommandLine.arguments
+        let grants = args.indices.filter { args[$0] == "--grant" && $0 + 1 < args.count }.map { URL(filePath: args[$0 + 1]) }
+        if !grants.isEmpty { library.add(grants) }
         if let flag = CommandLine.arguments.firstIndex(of: "--resolve"), flag + 1 < CommandLine.arguments.count {
             let file = URL(filePath: CommandLine.arguments[flag + 1])
             for choice in opener.resolve(file, root: nil) {

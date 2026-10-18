@@ -223,6 +223,13 @@ public final class Store: Sendable {
                 t.add(column: "squashed", .boolean).notNull().defaults(to: false)
             }
         }
+        migrator.registerMigration("v11: symlink names") { db in
+            try db.alter(table: "folder") { t in
+                t.add(column: "symlinks", .text).notNull().defaults(to: "[]")
+            }
+            // Every root walks again at launch, to fill it in.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

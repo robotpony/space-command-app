@@ -121,7 +121,7 @@ extension URL {
     /// The path as FSEvents reports it: symlinks resolved by `realpath`.
     /// `resolvingSymlinksInPath()` maps `/private/var` back to `/var`,
     /// which FSEvents never reports.
-    var realPath: URL {
+    public var realPath: URL {
         guard let resolved = Darwin.realpath(path, nil) else { return standardizedFileURL }
         defer { free(resolved) }
         return URL(filePath: String(cString: resolved), directoryHint: .isDirectory)

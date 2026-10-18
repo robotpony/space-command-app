@@ -293,16 +293,16 @@ struct RootScanner {
     }
 
     func folderRecord(_ folder: String, names: [String], root: RootContext, rules: IgnoreRules) -> FolderRecord {
-        let links = names.count { name in
+        let links = names.filter { name in
             let child = join(folder, name)
             let absolute = root.absolute(child)
             return FileStat(path: absolute)?.kind == .symlink && !rules.ignores(child, isDirectory: true)
                 && FileStat.linksToFolder(absolute)
-        }
+        }.sorted()
         return FolderRecord(rootID: root.id, path: folder,
                             markers: names.filter(Self.isMarker).sorted(),
                             chapterFiles: names.count(where: Self.isChapterFile),
-                            symlinkedFolders: links)
+                            symlinkedFolders: links.count, symlinks: links)
     }
 
     // MARK: Helpers

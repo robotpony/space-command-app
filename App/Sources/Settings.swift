@@ -267,6 +267,10 @@ private struct FoldersSettings: View {
             if let root = library.roots.first(where: { $0.id == selection }) {
                 IgnoresSection(root: root, library: library)
                     .id(root.id)
+                if !root.info.links.isEmpty {
+                    LinksSection(root: root, library: library)
+                        .id("links-\(root.id)")
+                }
             }
         }
         .formStyle(.grouped)
@@ -379,6 +383,54 @@ private struct IgnoresSection: View {
     }
 }
 
+/// The selected folder's symlinked folders. The scanner doesn't follow a
+/// link: Follow watches its target as a folder of its own, and the folder's
+/// `.spacecommand.toml` notes it. A target inside a watched folder is
+/// watched already.
+private struct LinksSection: View {
+    let root: Library.Root
+    let library: Library
+    @State private var refusal: String?
+
+    var body: some View {
+        Section {
+            ForEach(root.info.links, id: \.path) { link in
+                LabeledContent {
+                    switch link.state {
+                    case .watched:
+                        Text("Already watched").foregroundStyle(.secondary)
+                    case .followed:
+                        Button("Unfollow") { run { await library.unfollow(link, in: root) } }
+                    case .followedNotGranted, .notFollowed:
+                        Button("Follow") { run { await library.follow(link, in: root) } }
+                    }
+                } label: {
+                    Text(link.path + "/").font(.body.monospaced())
+                    Text("→ " + abbreviated(link.target))
+                        .font(.caption.monospaced())
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+            }
+        } header: {
+            Text("Symlinked folders in \(root.info.name)")
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Links aren't followed on their own. Follow watches where one points as a folder of its own.")
+                    .foregroundStyle(.secondary)
+                if let refusal {
+                    Text(refusal).foregroundStyle(.red)
+                }
+            }
+        }
+    }
+
+    private func run(_ action: @escaping () async -> String?) {
+        Task { refusal = await action() }
+    }
+}
+
 private struct FolderRow: View {
     let root: Library.Root
     let selected: Bool
@@ -386,10 +438,26 @@ private struct FolderRow: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(abbreviated(root.info.url))
-                    .font(.body.monospaced())
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                HStack(spacing: 5) {
+                    if root.info.followedFrom != nil {
+                        // A folder watched because a link was followed.
+                        Image(systemName: "link")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Palette.dim)
+                            .accessibilityLabel("Followed link")
+                    }
+                    Text(abbreviated(root.info.url))
+                        .font(.body.monospaced())
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                if let from = root.info.followedFrom {
+                    Text("Followed from \(abbreviated(from))/")
+                        .font(.caption)
+                        .foregroundStyle(Palette.dim)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
                 details
                     .font(.caption)
             }

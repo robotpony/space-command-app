@@ -206,15 +206,50 @@ final class Library {
     /// through the Writer, so ⌘Z takes it back. Adding to a root without a
     /// `.spacecommand.toml` creates one.
     func editIgnores(_ root: Root, adding: [String] = [], removing: [String] = []) async -> WriteRefusal? {
+        await edit("ignore", in: root, adding: adding, removing: removing,
+                   label: adding.isEmpty ? "Remove Ignore" : "Add Ignore")
+    }
+
+    /// An array in a root's `.spacecommand.toml` (`ignore`, `follow`).
+    private func edit(_ key: String, in root: Root, adding: [String], removing: [String], label: String) async -> WriteRefusal? {
         let file = RootPath(root: root.id, path: ".spacecommand.toml")
         let exists = FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
         let kind: FileChange.Kind
         if !adding.isEmpty {
-            kind = exists ? .edit { ConfigEditor.addIgnores(adding, to: $0) } : .create(ConfigEditor.newFile(ignoring: adding))
+            kind = exists ? .edit { ConfigEditor.add(adding, to: key, in: $0) } : .create(ConfigEditor.newFile(key, adding))
         } else {
-            kind = .edit { ConfigEditor.removeIgnores(removing, from: $0) }
+            kind = .edit { ConfigEditor.remove(removing, from: key, in: $0) }
         }
-        return await perform(adding.isEmpty ? "Remove Ignore" : "Add Ignore", [FileChange(file, kind)])
+        return await perform(label, [FileChange(file, kind)])
+    }
+
+    /// Follow on a symlinked folder: its target, approved in the open
+    /// panel, becomes a granted folder of its own, and the root's `follow`
+    /// notes the link. A pick other than the target is refused.
+    func follow(_ link: FolderLink, in root: Root) async -> String? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.directoryURL = link.target
+        panel.prompt = "Follow"
+        panel.message = "\(link.path)/ points here. Follow it to watch this folder too."
+        guard panel.runModal() == .OK, let picked = panel.url else { return nil }
+        guard picked.realPath == link.target.realPath else {
+            return "That isn't where \(link.path)/ points. Choose \((link.target.path as NSString).abbreviatingWithTildeInPath)."
+        }
+        add([picked])
+        guard link.state != .followedNotGranted else { return nil }
+        return await edit("follow", in: root, adding: [link.path + "/"], removing: [], label: "Follow Link").map { _ in
+            "Couldn't note it in .spacecommand.toml."
+        }
+    }
+
+    /// Unfollow: the target stops being watched, and `follow` forgets the link.
+    func unfollow(_ link: FolderLink, in root: Root) async -> String? {
+        if case .followed(let target) = link.state { remove(target) }
+        return await edit("follow", in: root, adding: [], removing: [link.path + "/", link.path], label: "Unfollow Link").map { _ in
+            "Couldn't change .spacecommand.toml."
+        }
     }
 
     /// Squash Done: finished items roll off now. App-side, and undone with ⌘Z.

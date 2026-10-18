@@ -28,6 +28,16 @@ import Testing
         #expect(remove(["tests/"], "editor = \"zed\"\n") == nil)
     }
 
+    @Test func followIsEditedBesideIgnore() throws {
+        let text = "ignore = [\"old/\"]\n\n[[tasks]]\nglob = \"*.md\"\n"
+        let added = try ConfigEditor.add(["shared/"], to: "follow", in: text).get()
+        #expect(RootConfig(toml: added).follow == ["shared/"])
+        #expect(RootConfig(toml: added).ignore == ["old/"])
+        let removed = try ConfigEditor.remove(["shared/"], from: "follow", in: added).get()
+        #expect(RootConfig(toml: removed).follow.isEmpty)
+        #expect(ConfigEditor.newFile("follow", ["a/"]) == "follow = [\"a/\"]\n")
+    }
+
     @Test func gitmodulesGiveEachPath() {
         let text = "[submodule \"themes/fugu\"]\n\tpath = themes/fugu\n\turl = git@github.com:me/fugu.git\n[submodule \"x\"]\n\tpath = \"vendor/x\"\n"
         #expect(GitModules.paths(in: text) == ["themes/fugu", "vendor/x"])
