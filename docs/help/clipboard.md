@@ -2,7 +2,7 @@
 
 The Clipboard tab keeps your last few copies while the panel is open, and suggests a clean-up for each. Text from a terminal comes out unwrapped, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
-The tab only watches while the panel is open. Copies are kept in memory, never written to disk, and gone when you quit.
+The tab only watches while the panel is open. Copies are kept in memory only, and gone when you quit, unless you save one as a reference.
 
 ## Allowing access
 

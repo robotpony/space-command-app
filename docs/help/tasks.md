@@ -153,7 +153,7 @@ If the project has no `TODO.md`, you're asked before it's made. Settings › Tas
 
 ## Focus
 
-`#focus` marks what you're working on now. A project can hold more than one, but its focus card shows one at a time: the newest, then the highest priority.
+`#focus` marks what you're working on now. A project can hold more than one, but its focus card shows one at a time: one set today first, then the highest priority, then the most recently changed file.
 
 The focus card leads every tab. Click it to see where the item lives, and click that line to open it. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
 
