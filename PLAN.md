@@ -159,6 +159,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
 - [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope
 
+- [ ] Example folders join test folders in the leave-out card: `exampleSite/` and `examples/`, with the card's wording naming what it found (decided 2026-10-17, `docs/architecture.md` › Projects)
+
 Open bug: a submodule's git facts refresh only on the next full walk, not live (`BUGS.md`).
 
 **Projects: review**
