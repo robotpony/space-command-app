@@ -192,7 +192,7 @@ footer span:last-child { margin-left:auto; }
         </div>
         <div class="shot" role="tabpanel" data-tab="tasks" data-scope="sourdough-book" data-w="150">
           <picture><source srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
-            alt="Tasks, the sourdough-book project: its health and plan card, Active today and Drafting 6 of 9, then its #p1 task, the plan’s open chapters and an idea."></picture>
+            alt="Tasks, the sourdough-book project: its health and plan card, Active today and Drafting 6 of 9, then its #p1 task, the plan’s open chapters and its ideas."></picture>
         </div>
         <div class="shot" role="tabpanel" data-tab="posts" data-scope="All sites" data-w="84">
           <picture><source srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
@@ -299,7 +299,8 @@ footer span:last-child { margin-left:auto; }
 
   // The header's other controls work as the app's do. The ␣⌘ is About, which here scrolls to what the app does. The
   // scope name opens the open tab's scope menu, listing the views shot for it. The ⋮ opens the app's menu: Hide Panel
-  // puts the panel away until its ␣⌘ brings it back, and Settings and Quit are there, greyed, so it matches the app's.
+  // puts the panel away until its ␣⌘ brings it back, and Squash Done (on a Tasks list), Settings and Quit are there, greyed,
+  // so it matches the app's.
   const toAbout = () => document.querySelector('.does').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
   const close = () => {
     if (!opener) return;
@@ -333,6 +334,8 @@ footer span:last-child { margin-left:auto; }
   more.addEventListener('click', () => open(more, 'more', [
     { label: 'Hide Panel', key: '⌘W', run: () => { panel.classList.add('away'); restore.hidden = false; restore.focus(); } },
     '-',
+    ...(views[current].dataset.tab === 'tasks' && views[current].dataset.scope !== 'All projects'
+      ? [{ label: `Squash Done in ${views[current].dataset.scope}` }, '-'] : []),
     { label: 'About Space Command', run: toAbout },
     { label: 'Settings…', key: '⌘,' },
     '-',
