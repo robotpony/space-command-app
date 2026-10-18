@@ -67,7 +67,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 
 ## Habits that help
 
-- **Keep one focus per project.** Tick it off and the card offers the next one, so a day can run from focus to focus.
+- **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue.
 - **Snooze rather than delete.** `#snooze` keeps an item out of Today without losing it, and it shows, dimmed, in its project's scope.
 - **Tag notes for a project.** A line in your vault tagged with a project's name (`#starter-timer`) shows up in that project, under "Tagged #starter-timer".
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, or cleared copy while the panel has the keyboard.
