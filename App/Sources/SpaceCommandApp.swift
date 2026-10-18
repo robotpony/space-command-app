@@ -295,6 +295,11 @@ final class WindowPresenter<Content: View> {
     /// transient window closes it before the click lands, so a click on its
     /// own button finds it just closed, and leaves it closed.
     func toggle() {
+        #if DEBUG
+        if CommandLine.arguments.contains("--trace-windows") {
+            NSLog("[windows] %@ toggle, visible %@", title, "\(window?.isVisible == true)")
+        }
+        #endif
         if window?.isVisible == true {
             window?.close()
         } else if Date.now.timeIntervalSince(closedAt) > 0.4 {

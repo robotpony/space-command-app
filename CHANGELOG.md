@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.62.3 — 2026-10-18
+
+### Fixed
+
+- About no longer shows, then hides, on the first click of the ␣⌘ badge after launch or after switching apps. A click that brings the app forward could arrive twice, so the badge opened About and closed it again. Each click now counts once.
+
 ## 0.62.2 — 2026-10-18
 
 ### Changed

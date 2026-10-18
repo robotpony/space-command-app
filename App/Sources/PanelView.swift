@@ -542,6 +542,9 @@ struct ClickTarget: NSViewRepresentable {
         var onHover: ((Bool) -> Void)?
         var contextMenu: (() -> NSMenu?)?
         var action: (NSView) -> Void = { _ in }
+        /// A press began here. A click that activates the app can deliver
+        /// its mouse-up twice, so only the first one after a press acts.
+        private var pressed = false
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
@@ -550,6 +553,7 @@ struct ClickTarget: NSViewRepresentable {
         }
 
         override func mouseDown(with event: NSEvent) {
+            pressed = true
             guard opensMenu else { return }
             // Never activate the app here: activating cancels a menu that's
             // opening, so the first click would only flicker.
@@ -558,6 +562,8 @@ struct ClickTarget: NSViewRepresentable {
         }
 
         override func mouseUp(with event: NSEvent) {
+            guard pressed else { return }
+            pressed = false
             guard !opensMenu, bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
             action(self)
         }
