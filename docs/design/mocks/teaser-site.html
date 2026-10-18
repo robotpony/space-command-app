@@ -70,6 +70,7 @@ code { font-family:var(--mono); font-size:.88em; }
 h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spacing:-.02em; font-weight:700; text-wrap:balance; }
 .then { margin:14px 0 0; font-size:clamp(17px, 2vw, 20px); line-height:1.3; color:var(--dim); font-weight:500; text-wrap:pretty; }
 .lede { margin:22px 0 0; max-width:60ch; color:var(--dim); text-wrap:pretty; }
+.lede.fits { margin-top:12px; }
 .cta { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:28px; }
 /* Bright Sage with white text, like the mark. White on this Sage is 3.4:1, under WCAG AA's 4.5:1 for text this size;
    chosen to match the mark. A slightly deeper Sage (#0e809e) would pass if that's ever needed. */
@@ -175,6 +176,7 @@ footer span:last-child { margin-left:auto; }
         <h1>Your projects already live in plain text.</h1>
         <p class="then">Space Command reads your notes, plans, and TODO lists, then shows you the one thing to do next.</p>
         <p class="lede">It sits at the edge of your screen, a click from the menu bar, and works on your files where they are. Nothing to import, no second copy to keep in sync, and nothing leaves your Mac.</p>
+        <p class="lede fits">Made for people who work in Markdown and plain text, with tools like Obsidian, Hugo, VS Code, and Git.</p>
         <div class="cta">
           <a class="btn" href="https://warpedvisions.org/blog/space-command/">Follow along</a>
           <small>Subscribe to the <a href="https://warpedvisions.org/blog/space-command/index.xml">feed</a> for dev notes and launch news.</small>
