@@ -32,12 +32,23 @@ struct ItemRow<Detail: View>: View {
     @State private var expanded = false
     @State private var hovering = false
 
+    /// Debug `--unfold`: every row shows its whole text, for `--snapshot`.
+    private static var unfolds: Bool {
+        #if DEBUG
+        CommandLine.arguments.contains("--unfold")
+        #else
+        false
+        #endif
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             ItemMarker(kind: item.kind, done: item.isDone, onToggle: onToggle)
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
-                TaggedText(text: item.displayText, done: item.isDone, hides: hides, dim: dim)
+                // Folded to two lines until the row is opened.
+                TaggedText(text: item.displayText, done: item.isDone, hides: hides, dim: dim,
+                           lineLimit: expanded || Self.unfolds ? nil : 2)
                 if let context {
                     Text(context)
                         .font(Typeface.meta())
@@ -63,6 +74,10 @@ struct ItemRow<Detail: View>: View {
         }
         .contentShape(.rect)
         .onHover { hovering = $0 }
+        // Esc, or another row picked, folds it back.
+        .onChange(of: selected) { _, now in
+            if !now, expanded { withAnimation(.snappy(duration: 0.2)) { expanded = false } }
+        }
         .onTapGesture {
             if let onPick { return onPick() }
             onSelect?()
@@ -145,6 +160,12 @@ struct TaggedText: View {
     var weight: Font.Weight = .regular
     /// Section labels sit in Dim.
     var dim = false
+    /// At most this many lines, ending in "…", while the row is folded
+    /// (docs/design/tasks.md, Long items). Only the words are cut: the
+    /// chips move to the end of the last line. nil shows it all.
+    var lineLimit: Int?
+    @State private var fullHeight: CGFloat = 0
+    @State private var limitHeight: CGFloat = .infinity
 
     /// `#todo` and `#todone` are said by the box, and `#idea` by the Sage
     /// ring. `#focus` shows, since a group can hold several and the card
@@ -154,6 +175,41 @@ struct TaggedText: View {
     }
 
     var body: some View {
+        Group {
+            if let lineLimit, fullHeight > limitHeight + 1 {
+                let chips = segments.filter { if case .words = $0 { false } else { true } }
+                if chips.isEmpty {
+                    styled(compose(segments)).lineLimit(lineLimit)
+                } else {
+                    // The words take what's left beside the chips.
+                    HStack(alignment: .lastTextBaseline, spacing: 4) {
+                        styled(compose(segments.filter { if case .words = $0 { true } else { false } })).lineLimit(lineLimit)
+                        styled(compose(chips)).fixedSize()
+                    }
+                }
+            } else {
+                styled(compose(segments))
+            }
+        }
+        .background(alignment: .topLeading) {
+            // How tall it all is, and how tall the limit is, measured unseen.
+            if let lineLimit {
+                ZStack(alignment: .topLeading) {
+                    compose(segments)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+                    Text(Array(repeating: "X", count: lineLimit).joined(separator: "\n"))
+                        .font(Typeface.ui(size, weight: weight))
+                        .fixedSize()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { limitHeight = $0 }
+                }
+                .hidden()
+            }
+        }
+    }
+
+    /// The words, with their inline Markdown, and the chips, as one Text.
+    private func compose(_ segments: [Segment]) -> Text {
         segments.reduce(Text("")) { line, segment in
             switch segment {
             case .words(let words):
@@ -178,16 +234,20 @@ struct TaggedText: View {
                 return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight)) + TagChip.text(mention: handle, done: done)
             }
         }
-        .textRenderer(ChipRenderer())
-        .fixedSize(horizontal: false, vertical: true)
-        // Links keep the text's colour, underlined; a click on one opens it,
-        // and a click anywhere else is the row's.
-        .tint(done ? Palette.faint : dim ? Palette.dim : Palette.text)
-        .environment(\.openURL, OpenURLAction { url in
-            NSWorkspace.shared.open(url)
-            return .handled
-        })
-        .help(links.joined(separator: "\n"))
+    }
+
+    private func styled(_ text: Text) -> some View {
+        text
+            .textRenderer(ChipRenderer())
+            .fixedSize(horizontal: false, vertical: true)
+            // Links keep the text's colour, underlined; a click on one opens
+            // it, and a click anywhere else is the row's.
+            .tint(done ? Palette.faint : dim ? Palette.dim : Palette.text)
+            .environment(\.openURL, OpenURLAction { url in
+                NSWorkspace.shared.open(url)
+                return .handled
+            })
+            .help(links.joined(separator: "\n"))
     }
 
     /// A span as text: a link carries its URL, so a click opens it.

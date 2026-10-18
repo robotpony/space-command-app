@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.57.2 — 2026-10-18
+
+### Changed
+
+- Long items fold to two lines, ending in "…", so a full `BUGS.md` entry no longer fills its section. Only the words are cut: tags and the priority chip sit at the end of the second line. Clicking the row, which opens its details, shows the whole text; a second click, Esc, or picking another row folds it back. Short rows look as before.
+- Debug: `--unfold` shows every row's whole text, for `--snapshot`.
+
 ## 0.57.1 — 2026-10-18
 
 ### Changed
