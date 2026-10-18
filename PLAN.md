@@ -149,6 +149,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Panel and menu bar**
 
+- [ ] `tools/deploy.sh` deploys from a temporary clean worktree at HEAD, so other sessions' uncommitted app work in the shared checkout doesn't block a site deploy; it still ships only committed files (2026-10-17, content session; moved up 2026-10-18, after three deploys waited on app work)
+- [ ] A faint ring stands in for the health dot on a menu row that has none (someone else's repo like blowfish, or a site that isn't a project), so rows line up (decided 2026-10-18, `docs/design/projects.md`)
 - [x] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); B, Charcoal, chosen 2026-10-18 from `docs/design/mocks/app-icon.html`: warm charcoal, ␣ in Sage, ⌘ in cream Text (next, decided 2026-10-18; directions in `docs/design/mocks/app-icon.html`) (0.61.3)
 - [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
 - [x] Panel hotkey, unbound, with the recorder (0.37.0)
@@ -216,7 +218,6 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, `favicon.ico` shipped with the host's `.dh-diag` and `favicon.gif` left alone, Follow along pointing at the Space Command series on warpedvisions.org (`/blog/space-command/`, not live yet) with its feed beside it, and the palette's social image (source and PNGs in `marketing/`, exported by `tools/social-png.sh`)
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
-- [ ] `tools/deploy.sh` deploys from a temporary clean worktree at HEAD, so other sessions' uncommitted app work in the shared checkout doesn't block a site deploy; it still ships only committed files (2026-10-17, content session)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [x] Swap the mock panel for real screenshots (live 2026-10-17, deploy-2026-10-17-3; see Real screenshots in `docs/design/site.md`). Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
   - [x] Decided (2026-10-17): light and dark shots, following the page's theme; the shots cycle on their own and the tabs in them are clickable too
@@ -276,7 +277,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 ## Phase 19 · Review
 
-- [ ] Code review and security review of the whole app
+- [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; today's work had its own review)
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
 - [ ] Name check: keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42
