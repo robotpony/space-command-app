@@ -16,6 +16,8 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
+- [ ] Save as Reference (0.41.0): save a copy in a project with no `REFERENCE.md` (it asks first), then another; save one from All copies (it asks which project); click a Saved item to copy it; ⌘Z a save. Then `git status` the project.
+
 - [ ] Clipboard by project (0.40.0): copy with a project in view, then switch scopes. Does tying a copy to the scope in view match how you work, or do copies land in the wrong project?
 
 - [ ] The menu bar's `#p0` dot (0.39.0): add a `#p0`, check the dot appears; finish or snooze it, check the dot clears. Also look at the mark under Increase Contrast, Reduce Transparency and a tinted wallpaper (Phase 17).
