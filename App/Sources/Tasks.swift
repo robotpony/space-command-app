@@ -1763,8 +1763,10 @@ private struct PlanSection<Rows: View>: View {
         VStack(alignment: .leading, spacing: 2) {
             SectionHeading(title: section.title, source: section.source, onOpenSource: onOpen, onSquash: onSquash)
                 .padding(.bottom, 2)
+            // Every count takes the widest count's room, so the bars line up.
+            let widest = phases.map(PhaseLine.count).max { $0.count < $1.count } ?? ""
             ForEach(Array(phases.enumerated()), id: \.offset) { index, phase in
-                PhaseLine(phase: phase, current: index == section.currentPhase)
+                PhaseLine(phase: phase, current: index == section.currentPhase, widest: widest)
                 if index == section.currentPhase {
                     rows().padding(.leading, 10)
                 }
@@ -1776,6 +1778,10 @@ private struct PlanSection<Rows: View>: View {
 private struct PhaseLine: View {
     let phase: Plan.Phase
     let current: Bool
+    /// The section's widest count, which sets the count column's width.
+    var widest = ""
+
+    static func count(_ phase: Plan.Phase) -> String { "\(phase.done) / \(phase.total)" }
 
     var body: some View {
         HStack(spacing: 8) {
@@ -1786,10 +1792,15 @@ private struct PhaseLine: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             ProgressBar(fraction: phase.total == 0 ? 1 : Double(phase.done) / Double(phase.total))
                 .frame(width: 54)
-            Text("\(phase.done) / \(phase.total)")
-                .font(Typeface.meta())
-                .monospacedDigit()
-                .foregroundStyle(Palette.dim)
+            // Right-aligned in a column as wide as the widest count, digits
+            // monospaced, so "1 / 1" and "11 / 14" put their bars at one x.
+            ZStack(alignment: .trailing) {
+                Text(widest).hidden()
+                Text(Self.count(phase))
+            }
+            .font(Typeface.meta())
+            .monospacedDigit()
+            .foregroundStyle(Palette.dim)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)

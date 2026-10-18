@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.57.1 — 2026-10-18
+
+### Changed
+
+- A project's Plan lines up its phase bars: the counts share one right-aligned column, as wide as the widest, in monospaced digits, so "1 / 1" and "11 / 14" no longer push their bars to different places.
+
 ## 0.57.0 — 2026-10-18
 
 ### Added
