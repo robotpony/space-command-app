@@ -26,7 +26,7 @@ The Posts tab lists the posts of every Hugo site that's a project: its drafts, t
 
 Double-click any task or idea to open it at its line.
 
-The Clipboard tab keeps your last few copies while the panel is open and suggests a clean-up for each: unwrap, strip shell prompts, Markdown, plain text, smart punctuation (curly quotes and dashes), a code block, or Slack and Notion formats. Each one is also in the Services menu, and Settings › Shortcuts › Clipboard can give it a hotkey (all unbound by default).
+The Clipboard tab keeps your last few copies while the panel is open and suggests a clean-up for each: unwrap, strip shell prompts, Markdown, plain text, smart punctuation (curly quotes and dashes), a code block, or Slack and Notion formats. Each one is also in the Services menu, and Settings › Shortcuts › Clipboard can give it a hotkey (all unbound by default). Right-click a copy to Remove it, or choose Clear Clipboard History from the ⋮ to empty the list; what you last copied still pastes, and ⌘Z brings the list back while the panel is open.
 
 Settings › Shortcuts › Panel: a hotkey to show or hide the panel, unbound by default.
 

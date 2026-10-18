@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.57.0 — 2026-10-18
+
+### Added
+
+- Clear Clipboard History, in the header ⋮ on the Clipboard tab, empties the list in view (a project's copies, or All copies). The system clipboard keeps what you copied, but opening the panel again doesn't list it until you copy something new. A copy's right-click menu has Remove. ⌘Z brings back the last clear or removal while the panel is open. An empty list reads as on a fresh launch.
+
 ## 0.56.2 — 2026-10-18
 
 ### Changed

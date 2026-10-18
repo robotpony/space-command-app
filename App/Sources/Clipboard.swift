@@ -96,6 +96,11 @@ final class ClipboardController {
     private(set) var copied: UUID?
     private(set) var refusal: (id: UUID, text: RefusalText)?
 
+    /// Clears and removals, newest last, for ⌘Z while the panel is open.
+    @ObservationIgnored private var removed: [[Entry]] = []
+    /// Cleared since the last new copy: opening the panel doesn't pick the
+    /// current copy up again, as it does on a fresh launch.
+    @ObservationIgnored private var cleared = false
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var lastChange = NSPasteboard.general.changeCount
     /// Our own Copy, which isn't a new copy to list.
@@ -132,15 +137,50 @@ final class ClipboardController {
     /// The panel opened: pick up the current copy, then poll while it's open.
     func start() {
         guard timer == nil, !fixture else { return }
-        check(force: entries.isEmpty)
+        check(force: entries.isEmpty && !cleared)
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.check() }
         }
     }
 
+    /// The panel went away: ⌘Z can't bring cleared copies back after this.
     func stop() {
         timer?.invalidate()
         timer = nil
+        removed = []
+    }
+
+    // MARK: Clearing
+
+    /// Clear Clipboard History: the list in view goes (a project scope's
+    /// copies, or all of them). The system clipboard keeps what was copied.
+    func clear(in project: RootPath?) {
+        let going = entries(in: project)
+        guard !going.isEmpty || waiting != nil else { return }
+        if !going.isEmpty { removed.append(going) }
+        let ids = Set(going.map(\.id))
+        entries.removeAll { ids.contains($0.id) }
+        if project == nil || waiting?.project == project { waiting = nil }
+        cleared = true
+        expanded = nil
+    }
+
+    /// Remove, on one copy's right-click menu.
+    func remove(_ entry: Entry) {
+        guard entries.contains(where: { $0.id == entry.id }) else { return }
+        removed.append([entry])
+        entries.removeAll { $0.id == entry.id }
+        if expanded == entry.id { expanded = nil }
+    }
+
+    /// ⌘Z on the Clipboard tab: the last clear or removal comes back, in
+    /// its place by when it was copied. False when there's none to undo.
+    func undo() -> Bool {
+        guard let back = removed.popLast() else { return false }
+        let present = Set(entries.map(\.original))
+        entries = (entries + back.filter { !present.contains($0.original) }).sorted { $0.date > $1.date }
+        if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
+        return true
     }
 
     private func check(force: Bool = false) {
@@ -193,6 +233,7 @@ final class ClipboardController {
             entry = Entry(text: plain, project: project)
         }
         guard let entry else { return }
+        cleared = false
         add(entry)
     }
 
@@ -586,6 +627,9 @@ private struct ClipRow: View {
         .background(open ? Palette.text.opacity(0.04) : .clear, in: .rect(cornerRadius: 8))
         .contentShape(.rect)
         .onTapGesture { withAnimation(.snappy(duration: 0.2)) { clipboard.toggleRow(entry) } }
+        .contextMenu {
+            Button("Remove") { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
+        }
     }
 
     private var age: String {

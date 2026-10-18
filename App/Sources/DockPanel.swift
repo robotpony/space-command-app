@@ -129,7 +129,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 NSSound.beep()
             }
         }
-        state.undo = { [state, tasks, posts] in
+        state.undo = { [state, tasks, posts, clipboard] in
+            // On Clipboard, a clear or removal comes back first.
+            if state.tab == .clipboard, clipboard.undo() { return }
             if state.tab == .posts {
                 return posts.undo(visible: posts.visiblePosts(scope: state.scope(of: .posts), query: state.query),
                                   undid: tasks.undid, elsewhere: elsewhere)
@@ -171,6 +173,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// Squash Done in the scope ("Squash Done in Today"), after Hide Panel,
     /// greyed out when nothing in view is finished.
     private func addListItems(to menu: NSMenu) {
+        if state.tab == .clipboard {
+            // The list in view: a project scope's copies, or all of them.
+            let project: RootPath? = if case .project(let ref)? = tasks.scope(named: state.scope(of: .clipboard)) { ref } else { nil }
+            let clear = ClosureMenuItem(title: "Clear Clipboard History") { [clipboard] in clipboard.clear(in: project) }
+            clear.isEnabled = !clipboard.entries(in: project).isEmpty
+            menu.autoenablesItems = false
+            let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0
+            menu.insertItem(clear, at: at)
+            menu.insertItem(.separator(), at: at + 1)
+            return
+        }
         guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects else { return }
         let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
         let finished = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas)?.finished ?? []
