@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.52.1 — 2026-10-18
+
+### Changed
+
+- About matches the site's copy: "No account, no cloud, and no tracking.", and the who-it's-for paragraph ends "If your to-do list is already a text file, this is for you."
+
 ## 0.52.0 — 2026-10-18
 
 ### Added
@@ -13,7 +19,10 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Added
 
 - Following symlinked folders. Settings › Folders lists a selected folder's symlinked folders with where each points. One pointing inside a watched folder reads "Already watched". Follow on another opens the open panel at its target; approving it watches the target as a folder of its own and adds the link to the folder's `.spacecommand.toml` (`follow = ["shared/"]`) through the Writer. A followed folder's row has a link mark in Dim and "Followed from ~/projects/shared/". Unfollow removes the folder and the entry. Removing the folder alone keeps the entry, so the link offers Follow again. The "not followed" count leaves out links that are watched or followed.
-- Debug: `--grant` can be given more than once.
+
+### Changed
+
+- Debug builds take `--grant` more than once.
 
 ## 0.50.2 — 2026-10-18
 

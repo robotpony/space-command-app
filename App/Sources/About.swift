@@ -86,9 +86,9 @@ struct AboutView: View {
         VStack(spacing: 8) {
             Text("""
                 \(Text("Your projects already live in plain text.").fontWeight(.semibold).foregroundStyle(Palette.text)) \
-                \(Text("Space Command reads your notes, plans, and TODO lists, then shows you the one thing to do next. Nothing leaves your Mac. No account, no server, no tracking.").foregroundStyle(Palette.dim))
+                \(Text("Space Command reads your notes, plans, and TODO lists, then shows you the one thing to do next. Nothing leaves your Mac. No account, no cloud, and no tracking.").foregroundStyle(Palette.dim))
                 """)
-            Text("Made for people who work in Markdown and plain text, with tools like Obsidian, Hugo, VS Code, and Git.")
+            Text("Made for people who work in Markdown and plain text, with tools like Obsidian, Hugo, VS Code, and Git. If your to-do list is already a text file, this is for you.")
                 .foregroundStyle(Palette.dim)
         }
         .font(Typeface.ui(13))
