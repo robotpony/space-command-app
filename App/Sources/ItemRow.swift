@@ -158,7 +158,7 @@ struct TaggedText: View {
                 // The space before a chip isn't struck through.
                 let trimmed = String(words.reversed().drop { $0 == " " }.reversed())
                 let styled = InlineMarkdown.spans(trimmed).reduce(Text("")) { text, span in
-                    text + Text(span.text)
+                    text + Self.text(span)
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
                         .italic(span.italic)
@@ -176,6 +176,30 @@ struct TaggedText: View {
         }
         .textRenderer(ChipRenderer())
         .fixedSize(horizontal: false, vertical: true)
+        // Links keep the text's colour, underlined; a click on one opens it,
+        // and a click anywhere else is the row's.
+        .tint(done ? Palette.faint : dim ? Palette.dim : Palette.text)
+        .environment(\.openURL, OpenURLAction { url in
+            NSWorkspace.shared.open(url)
+            return .handled
+        })
+        .help(links.joined(separator: "\n"))
+    }
+
+    /// A span as text: a link carries its URL, so a click opens it.
+    private static func text(_ span: InlineMarkdown.Span) -> Text {
+        guard let link = span.link, let url = URL(string: link) else { return Text(span.text) }
+        var attributed = AttributedString(span.text)
+        attributed.link = url
+        return Text(attributed).underline(color: Palette.faint)
+    }
+
+    /// Where the text's links go, for the tooltip.
+    private var links: [String] {
+        segments.flatMap { segment -> [String] in
+            guard case .words(let words) = segment else { return [] }
+            return InlineMarkdown.spans(words).compactMap(\.link)
+        }
     }
 
     fileprivate enum Segment {

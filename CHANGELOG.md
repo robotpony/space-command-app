@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.36.1 — 2026-10-17
+
+### Fixed
+
+- Links in task, idea and focus rows show as their text, underlined, instead of every bracket and URL: `[Coconut lentils](http://…)` reads "Coconut lentils". `<https://…>` autolinks and bare `https://` URLs are links too. A click on a link opens it, the URL shows when you hover, and a click anywhere else on the row still shows its actions. Copy on the Clipboard tab links bare URLs in its HTML too.
+
+### Removed
+
+- Debug's `--sample` and the sample Today it drew, now that the teaser's demo world gives real screenshots.
+
 ## 0.36.0 — 2026-10-17
 
 ### Added

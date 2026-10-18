@@ -34,4 +34,16 @@ import Testing
         #expect(InlineMarkdown.spans("*see `a*b` here*") ==
                 [Span("see ", italic: true), Span("a*b", italic: true, code: true), Span(" here", italic: true)])
     }
+
+    @Test func linksShowTheirText() {
+        #expect(InlineMarkdown.spans("Lentils: [Coconut lentils](http://localhost:1313/recipes/coconut-lentils/) (1:3)") == [
+            Span("Lentils: "), Span("Coconut lentils", link: "http://localhost:1313/recipes/coconut-lentils/"), Span(" (1:3)"),
+        ])
+        #expect(InlineMarkdown.spans("[**bold** link](https://a.b)") == [
+            Span("bold", bold: true, link: "https://a.b"), Span(" link", link: "https://a.b"),
+        ])
+        #expect(InlineMarkdown.spans("see <https://a.b/c> now") == [Span("see "), Span("https://a.b/c", link: "https://a.b/c"), Span(" now")])
+        #expect(InlineMarkdown.spans("at https://a.b/c, then") == [Span("at "), Span("https://a.b/c", link: "https://a.b/c"), Span(", then")])
+        #expect(InlineMarkdown.spans("not [a link] (here) or `[x](y)`") == [Span("not [a link] (here) or "), Span("[x](y)", code: true)])
+    }
 }

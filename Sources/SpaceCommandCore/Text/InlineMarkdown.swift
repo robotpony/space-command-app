@@ -1,35 +1,40 @@
-/// A row's inline Markdown: bold, italic and code spans, with their markers
-/// taken out (docs/design/tasks.md, Rows render inline Markdown). Strike-through
-/// is left as written, since `~~` means done. Anything unclosed stays as typed.
+/// A row's inline Markdown: bold, italic and code spans, and links, with
+/// their markers taken out (docs/design/tasks.md, Rows render inline
+/// Markdown). A link is `[text](url)`, `<url>`, or a bare `https://` URL;
+/// its span is the text, with the URL beside it. Strike-through is left as
+/// written, since `~~` means done. Anything unclosed stays as typed.
 public enum InlineMarkdown {
     public struct Span: Equatable, Sendable {
         public var text: String
         public var bold = false
         public var italic = false
         public var code = false
+        /// Where a link goes.
+        public var link: String?
 
-        public init(_ text: String, bold: Bool = false, italic: Bool = false, code: Bool = false) {
+        public init(_ text: String, bold: Bool = false, italic: Bool = false, code: Bool = false, link: String? = nil) {
             self.text = text
             self.bold = bold
             self.italic = italic
             self.code = code
+            self.link = link
         }
     }
 
     public static func spans(_ text: String) -> [Span] {
         var spans: [Span] = []
-        parse(Array(text), bold: false, italic: false, into: &spans)
+        parse(Array(text), bold: false, italic: false, link: nil, into: &spans)
         return spans
     }
 
-    private static func parse(_ chars: [Character], bold: Bool, italic: Bool, into spans: inout [Span]) {
+    private static func parse(_ chars: [Character], bold: Bool, italic: Bool, link: String?, into spans: inout [Span]) {
         var plain = ""
         func flush() {
             guard !plain.isEmpty else { return }
-            if let last = spans.last, !last.code, last.bold == bold, last.italic == italic {
+            if let last = spans.last, !last.code, last.bold == bold, last.italic == italic, last.link == link {
                 spans[spans.count - 1].text += plain
             } else {
-                spans.append(Span(plain, bold: bold, italic: italic))
+                spans.append(Span(plain, bold: bold, italic: italic, link: link))
             }
             plain = ""
         }
@@ -41,9 +46,19 @@ public enum InlineMarkdown {
                 i += 2
                 continue
             }
+            if link == nil, let found = Self.link(in: chars, at: i) {
+                flush()
+                if found.label.isEmpty {
+                    spans.append(Span(found.url, bold: bold, italic: italic, link: found.url))
+                } else {
+                    parse(Array(found.label), bold: bold, italic: italic, link: found.url, into: &spans)
+                }
+                i = found.end
+                continue
+            }
             if c == "`", let close = chars[(i + 1)...].firstIndex(of: "`"), close > i + 1 {
                 flush()
-                spans.append(Span(String(chars[(i + 1)..<close]), bold: bold, italic: italic, code: true))
+                spans.append(Span(String(chars[(i + 1)..<close]), bold: bold, italic: italic, code: true, link: link))
                 i = close + 1
                 continue
             }
@@ -53,7 +68,8 @@ public enum InlineMarkdown {
                 if !(doubled ? bold : italic), opens(chars, at: i, width: width),
                    let close = closing(chars, from: i + width, marker: c, width: width) {
                     flush()
-                    parse(Array(chars[(i + width)..<close]), bold: bold || doubled, italic: italic || !doubled, into: &spans)
+                    parse(Array(chars[(i + width)..<close]), bold: bold || doubled, italic: italic || !doubled, link: link,
+                          into: &spans)
                     i = close + width
                     continue
                 }
@@ -62,6 +78,33 @@ public enum InlineMarkdown {
             i += 1
         }
         flush()
+    }
+
+    /// A link starting at `i`: `[label](url)`, `<url>` (label empty), or a
+    /// bare `http(s)://` URL at a word's start, which leaves out trailing
+    /// punctuation. `end` is just past it.
+    private static func link(in chars: [Character], at i: Int) -> (label: String, url: String, end: Int)? {
+        let c = chars[i]
+        if c == "[", let close = chars[(i + 1)...].firstIndex(of: "]"), close + 1 < chars.count, chars[close + 1] == "(",
+           let end = chars[(close + 2)...].firstIndex(of: ")"), end > close + 2 {
+            let url = String(chars[(close + 2)..<end])
+            guard !url.contains(" "), close > i + 1 else { return nil }
+            return (String(chars[(i + 1)..<close]), url, end + 1)
+        }
+        if c == "<", let end = chars[(i + 1)...].firstIndex(of: ">") {
+            let url = String(chars[(i + 1)..<end])
+            guard url.hasPrefix("http://") || url.hasPrefix("https://") || url.hasPrefix("mailto:"), !url.contains(" ") else { return nil }
+            return ("", url, end + 1)
+        }
+        if c == "h", i == 0 || chars[i - 1].isWhitespace || chars[i - 1] == "(" {
+            let rest = String(chars[i...])
+            guard rest.hasPrefix("http://") || rest.hasPrefix("https://") else { return nil }
+            var end = i
+            while end < chars.count, !chars[end].isWhitespace { end += 1 }
+            while end > i, ".,;:!?)'\"".contains(chars[end - 1]) { end -= 1 }
+            return ("", String(chars[i..<end]), end)
+        }
+        return nil
     }
 
     /// A marker opens before a non-space, and `_` only at a word's start,

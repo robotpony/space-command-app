@@ -663,15 +663,7 @@ struct TasksView: View {
         if library.roots.isEmpty, library.adding.isEmpty {
             EmptyNote(text: "Add a folder to see its tasks.", action: ("Open Settings…", state.showSettings))
         } else {
-            #if DEBUG
-            if scope == .today, SampleContent.enabled {
-                ScrollView { SampleContent() }.scrollIndicators(.never)
-            } else {
-                chosen
-            }
-            #else
             chosen
-            #endif
         }
     }
 

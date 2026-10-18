@@ -91,23 +91,12 @@ public enum ClipFormats {
     }
 
     static func inline(_ text: String) -> String {
-        // Links first, so their text still takes emphasis.
-        var out = ""
-        var rest = Substring(text)
-        while let match = rest.firstMatch(of: /\[([^\]]+)\]\(([^)\s]+)\)/) {
-            out += spans(String(rest[..<match.range.lowerBound]))
-            out += "<a href=\"\(escape(String(match.output.2)))\">\(spans(String(match.output.1)))</a>"
-            rest = rest[match.range.upperBound...]
-        }
-        return out + spans(String(rest))
-    }
-
-    static func spans(_ text: String) -> String {
         InlineMarkdown.spans(text).map { span in
             var html = escape(span.text)
-            if span.code { return "<code>\(html)</code>" }
+            if span.code { html = "<code>\(html)</code>" }
             if span.italic { html = "<em>\(html)</em>" }
             if span.bold { html = "<strong>\(html)</strong>" }
+            if let link = span.link { html = "<a href=\"\(escape(link))\">\(html)</a>" }
             return html
         }.joined()
     }
