@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.58.0 — 2026-10-18
+
+### Added
+
+- Space Command Help opens the help pages (space-command.ca/help/) in your browser. It's in the menu bar mark's right-click menu (About Space Command, Settings…, Show Panel, Space Command Help, then Quit) and in the panel's ⋮, and About's links are now Website, Help, Changelog and Privacy.
+
 ## 0.57.4 — 2026-10-18
 
 ### Fixed

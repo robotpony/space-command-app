@@ -432,7 +432,7 @@ struct MoreButton: View {
         .foregroundStyle(Palette.dim)
         // The affordance floor: a 24pt-wide hit area, the tabs' height.
         .frame(width: 24, height: 28)
-        .overlay(ClickTarget(toolTip: "Hide Panel, About, Settings…, Quit", opensMenu: true) { menu().popUp(below: $0, trailing: true) })
+        .overlay(ClickTarget(toolTip: "Hide Panel, About, Settings…, Help, Quit", opensMenu: true) { menu().popUp(below: $0, trailing: true) })
         .accessibilityElement()
         .accessibilityLabel("Space Command menu")
         .accessibilityAddTraits(.isButton)

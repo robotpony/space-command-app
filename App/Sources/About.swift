@@ -44,6 +44,7 @@ struct AboutView: View {
             }
             HStack(spacing: 18) {
                 AboutLink(title: "Website", url: URL(string: "https://space-command.ca/")!)
+                AboutLink(title: "Help", url: AppMenu.helpURL)
                 AboutLink(title: "Changelog", url: URL(string: "https://space-command.ca/changelog/")!)
                 AboutLink(title: "Privacy", url: URL(string: "https://space-command.ca/privacy/")!)
             }

@@ -1,6 +1,6 @@
 import AppKit
 
-/// The app's menu: About, Settings, Show Panel and Quit. Right-clicking the
+/// The app's menu: About, Settings, Show Panel, Space Command Help and Quit. Right-clicking the
 /// mark opens it, and so does the ⋮ in the panel, which leads with Hide
 /// Panel instead of Show Panel.
 @MainActor
@@ -8,6 +8,9 @@ struct AppMenu {
     let showPanel: () -> Void
     let showAbout: () -> Void
     let showSettings: () -> Void
+
+    /// The help pages on space-command.ca, in the browser.
+    static let helpURL = URL(string: "https://space-command.ca/help/")!
 
     /// In alphabetical order, with Quit last. The panel's copy, given
     /// `hidePanel`, puts Hide Panel first and leaves out Show Panel.
@@ -23,6 +26,7 @@ struct AppMenu {
             // A standard way to the panel, alongside the hotkey (which ships unbound).
             menu.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
         }
+        menu.addItem(ClosureMenuItem(title: "Space Command Help") { NSWorkspace.shared.open(Self.helpURL) })
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Quit Space Command", keyEquivalent: "q") { NSApp.terminate(nil) })
         return menu

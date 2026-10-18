@@ -32,6 +32,8 @@ Settings › Shortcuts › Panel: a hotkey to show or hide the panel, unbound by
 
 Settings › General › Keep panel in front (off by default): the panel floats over other windows.
 
+Space Command Help, in the menu bar mark's right-click menu and the panel's ⋮, opens the help pages on space-command.ca. About links to them too.
+
 Settings › Folders: select a folder to see what it ignores, kept in its `.spacecommand.toml`. + picks folders inside it to leave out, and − takes one back. Submodules its `.gitmodules` names are offered in Sage, with Ignore. Symlinked folders aren't followed on their own: Follow watches where one points as a folder of its own, marked with a link and "Followed from" in the list, and the folder's `.spacecommand.toml` notes it (`follow = ["shared/"]`). Unfollow takes both back. "Treat microsites as projects" (off by default) makes a Hugo site inside a project, like a `docs/` site, a project of its own instead of a suggestion.
 
 The Clipboard tab's scope menu: All copies, or one project's copies, which are those made while it was in view.
