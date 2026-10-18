@@ -186,6 +186,41 @@ final class Library {
         }
     }
 
+    /// An app-side change through the index, then a refresh.
+    private func change(_ body: @escaping @Sendable (IndexService) async throws -> Void) {
+        guard let index else { return }
+        Task {
+            try? await body(index)
+            await refresh()
+        }
+    }
+
+    /// Treat as Project on a suggestion, kept app-side.
+    func promote(_ folder: RootPath) { change { try await $0.setPromoted(folder, true) } }
+
+    /// Not Now on "Treat as project?", or (false) back from Hidden.
+    func dismissSuggestion(_ folder: RootPath, _ dismissed: Bool = true) {
+        change { try await $0.setSuggestionDismissed(folder, dismissed) }
+    }
+
+    /// Unlink on a tag chip: the tag stops filing items with the project.
+    func unlinkTag(_ tag: String) { change { try await $0.setTagLink(tag, to: nil) } }
+
+    /// Redirect on a tag chip: the tag files items with another project.
+    func redirectTag(_ tag: String, to project: RootPath) { change { try await $0.setTagLink(tag, to: project) } }
+
+    /// Back to linking by name: Hidden's Link Again.
+    func relinkTag(_ tag: String) { change { try await $0.clearTagLink(tag) } }
+
+    /// A hidden health check or setup file, back from Hidden.
+    func showHealthCheck(_ check: String, for project: RootPath) {
+        change { try await $0.showHealthCheck(check, for: project) }
+    }
+
+    /// "#app matches 2 projects" or "Leave test folders out?", back from Hidden.
+    func showTagChoice(_ tag: String) { change { try await $0.setTagChoiceDismissed(tag, false) } }
+    func showTestFolders(_ project: RootPath) { change { try await $0.setTestFoldersDismissed(project, false) } }
+
     /// Not Now on "#app matches 2 projects", kept app-side by the tag.
     func dismissTagChoice(_ tag: String) {
         guard let index else { return }

@@ -442,9 +442,12 @@ private struct ProjectInfoView: View {
             }
             let tags = linkedTags
             if !tags.isEmpty {
-                row("Tags", context: "Items tagged with \(tags.count == 1 ? "it" : "these") anywhere show up here.") {
-                    Text(tags.map { "#" + $0 }.joined(separator: " "))
-                        .foregroundStyle(Palette.sage)
+                row("Tags", context: "Items tagged with \(tags.count == 1 ? "it" : "these") anywhere show up here. Click one to unlink or redirect it.") {
+                    HStack(spacing: 6) {
+                        ForEach(tags, id: \.self) { tag in
+                            TagLinkChip(tag: tag, project: project, tasks: tasks)
+                        }
+                    }
                 }
             }
         }
@@ -578,6 +581,76 @@ struct ProgressBar: View {
 /// All projects: every project in one card, busiest first, each with its
 /// health dot and its plan's current phase, or when it was last active.
 /// Clicking one opens its scope. ⌘F matches a name or a folder.
+/// A tag linked to the project, in its ⓘ: a menu to unlink it, or send its
+/// items to another project instead. Both are kept app-side; Settings ›
+/// Advanced › Hidden links an unlinked tag again.
+private struct TagLinkChip: View {
+    let tag: String
+    let project: RootPath
+    let tasks: TasksController
+
+    var body: some View {
+        let others = tasks.library.snapshot.map { snapshot in
+            TaskList.scopes(in: snapshot).compactMap { entry -> (name: String, ref: RootPath)? in
+                guard case .project(let ref) = entry.scope, ref != project,
+                      snapshot.project(ref)?.project.isVaultOnly == false else { return nil }
+                return (entry.name, ref)
+            }
+        } ?? []
+        Menu {
+            Button("Unlink #\(tag)") { tasks.library.unlinkTag(tag) }
+            if !others.isEmpty {
+                Menu("Redirect to") {
+                    ForEach(others, id: \.ref) { other in
+                        Button(other.name) { tasks.library.redirectTag(tag, to: other.ref) }
+                    }
+                }
+            }
+        } label: {
+            Text("#" + tag)
+                .foregroundStyle(Palette.sage)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Unlink or redirect #\(tag)")
+    }
+}
+
+/// "Treat as project?" under the board: a folder that looks like a project
+/// but wasn't detected. Nothing changes until Treat as Project; Not Now is
+/// kept app-side, and Settings › Advanced › Hidden brings it back.
+struct ProjectSuggestionCard: View {
+    let suggestion: ProjectSuggestion
+    let snapshot: IndexSnapshot
+    let library: Library
+
+    var body: some View {
+        SuggestionCard(text: .suggestion("**\(Self.name(suggestion.folder, in: snapshot))** looks like a project"),
+                       why: Self.why(suggestion, in: snapshot),
+                       choices: [Choice(title: "Not Now") { library.dismissSuggestion(suggestion.folder) },
+                                 Choice(title: "Treat as Project") { library.promote(suggestion.folder) }])
+    }
+
+    /// Its path in its folder, or the folder's name for the folder itself.
+    static func name(_ folder: RootPath, in snapshot: IndexSnapshot) -> String {
+        folder.path.isEmpty ? snapshot.roots.first { $0.id == folder.root }?.name ?? folder.root : folder.path
+    }
+
+    static func why(_ suggestion: ProjectSuggestion, in snapshot: IndexSnapshot) -> String {
+        suggestion.reasons.map { reason in
+            switch reason {
+            case .planFile: "It has a PLAN.md."
+            case .chapterFiles(let count): "It has \(count) numbered chapters."
+            case .projectNote(let path): "\((path as NSString).lastPathComponent) says project: in its front-matter."
+            case .nested(let outer):
+                "A Hugo site inside \(snapshot.project(RootPath(root: suggestion.folder.root, path: outer))?.project.name ?? outer)."
+            }
+        }.joined(separator: " ")
+    }
+}
+
 struct ProjectBoard: View {
     let state: PanelState
     let tasks: TasksController
@@ -611,6 +684,11 @@ struct ProjectBoard: View {
                         }
                         .padding(.vertical, 4)
                         .background(Palette.surface, in: .rect(cornerRadius: 12))
+                    }
+                    if state.query.isEmpty {
+                        ForEach(snapshot.suggestions, id: \.folder) { suggestion in
+                            ProjectSuggestionCard(suggestion: suggestion, snapshot: snapshot, library: tasks.library)
+                        }
                     }
                 } else {
                     EmptyNote(text: "Reading your folders…")

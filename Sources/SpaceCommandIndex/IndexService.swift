@@ -397,6 +397,13 @@ public actor IndexService {
         changed.yield(project.root)
     }
 
+    /// Shows a hidden check (or one setup file, "missingSetup:LICENSE") again,
+    /// from Settings › Advanced › Hidden, by the key `HiddenItems` lists.
+    public func showHealthCheck(_ check: String, for project: RootPath) throws {
+        try store.setHidden(HiddenHealthKey(project: project, check: check), false)
+        changed.yield(project.root)
+    }
+
     /// Ignore on one missing setup file's row ("No LICENSE"), or undo it.
     public func setSetupFileHidden(_ file: String, for project: RootPath, _ hidden: Bool) throws {
         try store.setHidden(HiddenHealthKey(project: project, check: ProjectHealth.hiddenKey(setupFile: file)), hidden)
@@ -597,6 +604,7 @@ public actor IndexService {
                 root: grant.rootID, folders: rootFolders,
                 files: files.filter { $0.rootID == grant.rootID }, projects: refs, nested: nested)
         }
+        let notNow = suggestions.filter { dismissedFolders.contains($0.folder) }
         suggestions.removeAll { dismissedFolders.contains($0.folder) }
 
         let driftDocs = try store.driftDocs()
@@ -635,6 +643,15 @@ public actor IndexService {
                 snapshot.testFolders.append(found)
             }
         }
+        // What the user put away, for Settings › Advanced › Hidden.
+        let known = Set(projects.map(\.ref))
+        snapshot.hidden = HiddenItems(
+            suggestions: notNow,
+            healthChecks: hidden.filter { known.contains($0.project) }.map { ($0.project, $0.check) }
+                .sorted { ($0.0, $0.1) < ($1.0, $1.1) },
+            unlinkedTags: tagLinks.filter { $0.value == .unlinked }.map(\.key).sorted(),
+            tagChoices: snapshot.dismissedTagChoices.filter { if case .ambiguous? = tagLinks[$0] { true } else { false } }.sorted(),
+            testFolders: projects.map(\.ref).filter { dismissedTests.contains($0) }.sorted())
         // Sites that are projects, then Hugo sites nested inside one.
         // A site that's a nested repo is named as its scope in Tasks is.
         let names = Dictionary(projects.map { ($0.ref, $0.project.name) }, uniquingKeysWith: { first, _ in first })

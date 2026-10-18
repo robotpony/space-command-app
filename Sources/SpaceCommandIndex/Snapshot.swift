@@ -55,6 +55,37 @@ public struct Ownership: Hashable, Sendable {
     }
 }
 
+/// Suggestions, checks and links the user put away, for Settings ›
+/// Advanced › Hidden. Each can be brought back.
+public struct HiddenItems: Sendable {
+    /// "Treat as project?" answered Not Now, while the folder still looks like one.
+    public var suggestions: [ProjectSuggestion] = []
+    /// A project's hidden health check, by `ProjectHealth.Check` raw value,
+    /// or one missing setup file ("missingSetup:LICENSE").
+    public var healthChecks: [(project: RootPath, check: String)] = []
+    /// Tags unlinked from the project their name matches.
+    public var unlinkedTags: [String] = []
+    /// "#app matches 2 projects" answered Not Now, while it still does.
+    public var tagChoices: [String] = []
+    /// "Leave test folders out?" answered Not Now.
+    public var testFolders: [RootPath] = []
+
+    public init() {}
+
+    init(suggestions: [ProjectSuggestion], healthChecks: [(project: RootPath, check: String)],
+         unlinkedTags: [String], tagChoices: [String], testFolders: [RootPath]) {
+        self.suggestions = suggestions
+        self.healthChecks = healthChecks
+        self.unlinkedTags = unlinkedTags
+        self.tagChoices = tagChoices
+        self.testFolders = testFolders
+    }
+
+    public var isEmpty: Bool {
+        suggestions.isEmpty && healthChecks.isEmpty && unlinkedTags.isEmpty && tagChoices.isEmpty && testFolders.isEmpty
+    }
+}
+
 /// A handle the tasks name. Handles match ignoring case; the spelling is
 /// the one written most often.
 public struct Mention: Equatable, Sendable {
@@ -222,6 +253,8 @@ public struct IndexSnapshot: Sendable {
     }
 
     var dismissedTagChoices: Set<String> = []
+    /// What the user put away, which Settings › Advanced › Hidden brings back.
+    public var hidden = HiddenItems()
 
     /// The projects an ambiguous tag could mean, likeliest first: the one
     /// holding most of the tag's lines, then the one in the root holding

@@ -172,7 +172,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 **Projects: review**
 
 - [x] Health rows that expand to evidence and choices; Mark Reviewed through the Writer (0.53.0)
-- [ ] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back
+- [x] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back (0.54.0)
 - [ ] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections
 
 **Posts**

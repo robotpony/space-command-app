@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.54.0 — 2026-10-18
+
+### Added
+
+- "Treat as project?" suggestions show under the All projects board: "**essays** looks like a project", and a click says why (a PLAN.md, numbered chapters, a `project:` note, or a Hugo site inside another project), with Not Now and Treat as Project. Both are kept app-side.
+- Tag-link chips in a project's ⓘ: click a linked tag to Unlink it or Redirect it to another project (vaults aren't offered).
+- Settings › Advanced › Hidden lists what you put away, each with a way back: suggestions answered Not Now (Show Again), "Leave test folders out?" and "#app matches 2 projects" answered Not Now (Ask Again), hidden health checks and ignored setup files (Show Again), and unlinked tags (Link Again).
+
 ## 0.53.0 — 2026-10-18
 
 ### Added

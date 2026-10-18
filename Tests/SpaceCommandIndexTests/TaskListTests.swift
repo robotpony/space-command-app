@@ -470,6 +470,28 @@ import SpaceCommandCore
         #expect(try await missing().isEmpty)
     }
 
+    @Test func whatsPutAwayIsListedToBringBack() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("essays/PLAN.md", "## One\n- [ ] Draft\n")
+        try tree.write("notes.md", "- Fix the #app icon #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let app = RootPath(root: root, path: "app"), essays = RootPath(root: root, path: "essays")
+        #expect(try await index.snapshot().hidden.isEmpty)
+        try await index.setSuggestionDismissed(essays, true)
+        try await index.setSetupFileHidden("LICENSE", for: app, true)
+        try await index.setTagLink("app", to: nil)
+        let hidden = try await index.snapshot().hidden
+        #expect(hidden.suggestions.map(\.folder) == [essays])
+        #expect(hidden.healthChecks.map(\.check) == ["missingSetup:LICENSE"])
+        #expect(hidden.unlinkedTags == ["app"])
+        try await index.setSuggestionDismissed(essays, false)
+        try await index.showHealthCheck("missingSetup:LICENSE", for: app)
+        try await index.clearTagLink("app")
+        #expect(try await index.snapshot().hidden.isEmpty)
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

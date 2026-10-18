@@ -685,6 +685,71 @@ private struct OpenInSettings: View {
 // MARK: Advanced
 
 /// What you set once.
+/// What you put away, each with a way back: suggestions answered Not Now,
+/// hidden health checks and ignored setup files, and unlinked tags.
+private struct HiddenSection: View {
+    let library: Library
+
+    var body: some View {
+        let hidden = library.snapshot?.hidden ?? HiddenItems()
+        Section {
+            if hidden.isEmpty {
+                Text("Nothing hidden.").foregroundStyle(.secondary)
+            }
+            ForEach(hidden.suggestions, id: \.folder) { suggestion in
+                entry(library.snapshot.map { ProjectSuggestionCard.name(suggestion.folder, in: $0) } ?? suggestion.folder.path,
+                      "Treat as project?", "Show Again") { library.dismissSuggestion(suggestion.folder, false) }
+            }
+            ForEach(hidden.testFolders, id: \.self) { project in
+                entry(name(project), "Leave test folders out?", "Ask Again") { library.showTestFolders(project) }
+            }
+            ForEach(hidden.healthChecks.map { (id: "\($0.project.root)/\($0.project.path)|\($0.check)", project: $0.project, check: $0.check) },
+                    id: \.id) { hidden in
+                entry(name(hidden.project), Self.check(hidden.check), "Show Again") {
+                    library.showHealthCheck(hidden.check, for: hidden.project)
+                }
+            }
+            ForEach(hidden.tagChoices, id: \.self) { tag in
+                entry("#" + tag, "Which project it means", "Ask Again") { library.showTagChoice(tag) }
+            }
+            ForEach(hidden.unlinkedTags, id: \.self) { tag in
+                entry("#" + tag, "Unlinked from its project", "Link Again") { library.relinkTag(tag) }
+            }
+        } header: {
+            Text("Hidden")
+        } footer: {
+            Text("Suggestions, health checks and tag links you put away.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func entry(_ title: String, _ detail: String, _ action: String, _ run: @escaping () -> Void) -> some View {
+        LabeledContent {
+            Button(action, action: run)
+        } label: {
+            Text(title)
+            Text(detail)
+        }
+    }
+
+    private func name(_ project: RootPath) -> String {
+        library.snapshot?.project(project)?.project.name ?? (project.path as NSString).lastPathComponent
+    }
+
+    /// "Docs may be out of date", or "No LICENSE" for one file.
+    static func check(_ key: String) -> String {
+        if key.hasPrefix("missingSetup:") {
+            return "No " + HealthFlag.display(setupFile: String(key.dropFirst("missingSetup:".count)))
+        }
+        return switch ProjectHealth.Check(rawValue: key) {
+        case .recency: "Activity"
+        case .docDrift: "Docs may be out of date"
+        case .missingSetup: "Missing setup files"
+        case nil: key
+        }
+    }
+}
+
 private struct AdvancedSettings: View {
     let library: Library
     let resetPanel: () -> Void
@@ -727,6 +792,7 @@ private struct AdvancedSettings: View {
             Section {
                 Toggle("Honour .gitignore", isOn: $prefs.honourGitignore)
             }
+            HiddenSection(library: library)
             Section {
                 LabeledContent {
                     if library.rebuilding {
