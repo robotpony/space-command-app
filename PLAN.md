@@ -147,6 +147,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
 - [x] 39. Focus card: show the queue count ("1 of 5"): yes, to try (2026-10-18; Rows and writes)
 - [ ] 40. Search on Tasks (0.64.0): hide the other cards while there's a query (project summary, tag choices, test folders, interrupted writes), leaving the focus card and the results? Recommended: yes. After the user's playtest of search (asked 2026-10-18)
+- [ ] 41. Playtest the focus queue (0.65.0): focus a second item, and try Focus Now, Cancel and Focus Next (Return), then tick off the front item and check that the offer is the one queued behind it. The three-choice row hasn't been clicked through by hand (`focus-queue/` in the playtest folder)
 - [x] Playtests, all passed (2026-10-18): 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
 
 **Panel and menu bar**
