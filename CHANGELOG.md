@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.45.3 — 2026-10-17
+
+### Changed
+
+- Demo world: sourdough-book's chapter 3 focus now sits in the chapter's `### Chapter 3 · Starters #todo` block rather than under the file's title, so the project view shows that block once, at the top, instead of an empty heading over a second one with the same name. The teaser's screenshots are to be redrawn.
+
 ## 0.45.2 — 2026-10-17
 
 ### Changed
