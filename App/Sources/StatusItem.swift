@@ -1,6 +1,6 @@
 import AppKit
 
-/// The app's menu: About, Settings, Show Panel, Space Command Help and Quit. Right-clicking the
+/// The app's menu: Show Panel, Settings, About, Space Command Help and Quit. Right-clicking the
 /// mark opens it, and so does the ⋮ in the panel, which leads with Hide
 /// Panel instead of Show Panel.
 @MainActor
@@ -12,20 +12,24 @@ struct AppMenu {
     /// The help pages on space-command.ca, in the browser.
     static let helpURL = URL(string: "https://space-command.ca/help/")!
 
-    /// In alphabetical order, with Quit last. The panel's copy, given
-    /// `hidePanel`, puts Hide Panel first and leaves out Show Panel.
+    /// By use, in groups (docs/design/settings.md, Menu order): the panel,
+    /// then Settings…, then About and Help, then Quit. The panel's copy,
+    /// given `hidePanel`, has Hide Panel where Show Panel is; its tab's list
+    /// items go in their own group after it (`DockPanel.addListItems`).
+    /// When an item comes or goes, check the order and groups again rather
+    /// than slotting it in.
     func make(hidePanel: (() -> Void)? = nil) -> NSMenu {
         let menu = NSMenu()
         if let hidePanel {
             menu.addItem(ClosureMenuItem(title: "Hide Panel", keyEquivalent: "w", handler: hidePanel))
-            menu.addItem(.separator())
-        }
-        menu.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
-        menu.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
-        if hidePanel == nil {
+        } else {
             // A standard way to the panel, alongside the hotkey (which ships unbound).
             menu.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
         }
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
         menu.addItem(ClosureMenuItem(title: "Space Command Help") { NSWorkspace.shared.open(Self.helpURL) })
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Quit Space Command", keyEquivalent: "q") { NSApp.terminate(nil) })

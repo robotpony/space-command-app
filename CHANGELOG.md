@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.58.3 — 2026-10-18
+
+### Changed
+
+- The menus go by use, in groups, rather than alphabetically. The menu bar mark's right-click menu: Show Panel; Settings…; About Space Command and Space Command Help; Quit Space Command. The panel's ⋮: Hide Panel; the tab's list items (Squash Done, Clear Clipboard History); Settings…; About and Help; Quit.
+
 ## 0.58.2 — 2026-10-18
 
 ### Changed
