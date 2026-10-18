@@ -1,1 +1,2 @@
 - [ ] Add a LICENSE #todo
+- [ ] Set up Google Search Console and Bing Webmaster Tools for space-command.ca: verify the domain with a DNS TXT record, then submit the sitemap once it exists (PLAN Phase 20) #todo
