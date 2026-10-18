@@ -155,7 +155,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Tab bar hover: brighten the hovered tab's icon (no background highlight) (0.38.1)
 - [x] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists (0.39.0; the image was built in 0.4.0, the dot now follows #p0)
 - [ ] The `#p0` dot needs explaining (user feedback 2026-10-18): at launch nothing says what it refers to, and a red dot that points at nothing annoys people. Mock first: Today may get its own block for `#p0` items, so the panel answers the dot. Plus the Settings › General switch to turn the dot off, which the design log promised but wasn't built
-- [ ] Nested project names show the folder they sit in: "w42 (in w42/themes)", not "w42 (in w42)", in the Tasks scope menu and the Posts site menu (user feedback 2026-10-18, `docs/design/tasks.md`)
+- [ ] Nested projects are named by their path from the parent project: "w42/themes/w42", not "w42 (in w42)", in the Tasks scope menu and the Posts site menu (user feedback 2026-10-18, `docs/design/tasks.md`)
 - [ ] App mode: "Show in Dock and app switcher" in Settings › General, on by default for now, so ⌘-Tab finds the app; a real main menu; opening the panel brings the app forward; no traffic lights (decided 2026-10-18, `docs/design/panel.md`)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
