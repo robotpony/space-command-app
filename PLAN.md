@@ -200,7 +200,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] Today, All projects, sourdough-book and Posts are `<picture>` shots, with clickable tabs (46ad701)
   - [ ] Clipboard's shot, from `--clipboard-fixture`, now that the tab is built (0.35.0); then retire `--sample`
   - [ ] Deploy the shots (needs the user's OK)
-  - [ ] Coder: Today showed no ideas from the demo world's `ideas.md`, though the rule includes ideas first seen in the last two days. A bug, or are ideas seen at the first scan treated as old?
+  - [x] Today showed no ideas: deliberate, since ideas already there at a file's first read never count as new (`docs/design/tasks.md` › Today). The demo world tags an idea `#p1` to show one.
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
 
 ## Phase 15 · Onboarding
