@@ -16,6 +16,8 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
+- [ ] The line picker (0.43.0): make two identical task lines with identical neighbours in a scratch file in git, then complete one from the panel. Do the "Line 12 · Methods" choices tell the lines apart? Then `git status` and revert.
+
 - [ ] Markdown styles (0.42.0): step the chip through its four styles on a rich copy and on copied Markdown. Are the names clear, and is the order right for how often you'd use each? Does the remembered style surprise you on a later copy?
 
 - [ ] Save as Reference (0.41.0): save a copy in a project with no `REFERENCE.md` (it asks first), then another; save one from All copies (it asks which project); click a Saved item to copy it; ⌘Z a save. Then `git status` the project.
