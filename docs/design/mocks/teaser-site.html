@@ -79,7 +79,7 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spac
 
 /* The panel: real shots of the app, drawn from the demo world by tools/screenshots.sh, one per view in one grid
    cell. Each PNG carries the panel's corners and hairline on a transparent ground, so the page adds only the shadow. */
-.shots { position:relative; display:grid; max-width:380px; width:100%; justify-self:end; aspect-ratio:380 / 660; border-radius:18px; box-shadow:var(--shadow); container-type:inline-size; }
+.shots { position:relative; display:grid; max-width:380px; width:100%; justify-self:end; aspect-ratio:380 / 520; border-radius:18px; box-shadow:var(--shadow); container-type:inline-size; }
 .shot { grid-area:1 / 1; min-height:0; opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity .4s ease, transform .4s ease, visibility .4s; }
 .shot.on { opacity:1; visibility:visible; transform:none; }
 .shot img { display:block; width:100%; height:auto; }
@@ -155,23 +155,23 @@ footer span:last-child { margin-left:auto; }
 
       <div class="shots" role="group" aria-label="The Space Command panel, showing its views in turn">
         <div class="shot on" role="tabpanel" data-tab="tasks">
-          <picture><source srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="660"
+          <picture><source srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
             alt="Tasks, Today: the focus, Finish the chapter on sourdough starters, then a #p1 task in sourdough-book and a #p0 bug in starter-timer’s Release phase."></picture>
         </div>
         <div class="shot" role="tabpanel" data-tab="tasks">
-          <picture><source srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="660"
+          <picture><source srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
             alt="Tasks, All projects: five projects, busiest first, each with its plan’s phase or when it was last active and eight weeks of activity. dotfiles has gone quiet."></picture>
         </div>
         <div class="shot" role="tabpanel" data-tab="tasks">
-          <picture><source srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="660"
+          <picture><source srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
             alt="Tasks, the sourdough-book project: its health and plan card, Active today and Drafting 4 of 9, then its chapter tasks, the plan’s open chapters and two ideas."></picture>
         </div>
         <div class="shot" role="tabpanel" data-tab="posts">
-          <picture><source srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="660"
+          <picture><source srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
             alt="Posts: crumb-notes.blog with one draft and three recent posts, each with its section and date."></picture>
         </div>
         <div class="shot" role="tabpanel" data-tab="clipboard">
-          <picture><source srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="660"
+          <picture><source srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="520"
             alt="Clipboard: four recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Unwrap showing it as one line."></picture>
         </div>
         <span class="hits" role="tablist" aria-label="Views">
