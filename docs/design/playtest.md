@@ -4,7 +4,6 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Waiting on the tabs
 
-- [ ] Undo refusal out of view: the app switches to the row's view. If the jump feels abrupt or loses your place, try showing the refusal where you are, naming the file, with a way to go to the row. Needs the Tasks tab (Phase 7).
 - [ ] Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Check them against real sites. Needs the Posts tab (Phase 11).
 - [x] "Review Complete" on project review: renamed Hide (2026-10-17). Nothing better came up.
 - [ ] Menu bar click default: does a click on the mark more often want the tray's Today drop-down or the panel? The answer sets the default for the click setting (Future in `PLAN.md`). Waits for the tray, which is out of scope for now (Future in `PLAN.md`).
@@ -15,6 +14,8 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 - [ ] Projects tab scope menu: All projects, then each granted folder as a filter on the board. Too verbose, or does it match how you lay out your folders? Needs Phase 12.
 
 ## Ready now
+
+- [ ] Undo refused out of view (0.43.1): in a scratch file in git, complete a task from the panel, edit that line in your editor, switch to another tab (try Clipboard), then press ⌘Z. The panel should jump to the row and show the refusal there. Try a Publish undo on Posts the same way. Does the jump feel abrupt or lose your place? If so, try showing the refusal where you are, naming the file, with a way to go to the row. Then `git status` and revert.
 
 - [ ] The line picker (0.43.0): make two identical task lines with identical neighbours in a scratch file in git, then complete one from the panel. Do the "Line 12 · Methods" choices tell the lines apart? Then `git status` and revert.
 
