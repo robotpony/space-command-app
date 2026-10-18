@@ -1,4 +1,5 @@
 import AppKit
+import SpaceCommandIndex
 import SwiftUI
 
 /// The dockable panel: floating, non-activating, attached to the left or
@@ -98,16 +99,33 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         state.hide = { [weak self] in self?.hide() }
         state.dockedLeft = edge == .left
+        // An undo refused for a row out of view: switch to the row's view,
+        // then show it there. Switching clears refusals, so it goes first.
+        let elsewhere: (RootPath, RefusalText) -> Void = { [state, tasks, posts] file, text in
+            if let (scope, item) = tasks.rowForRefusal(in: file) {
+                state.endSearch()
+                state.tab = .tasks
+                state.setScope(scope)
+                tasks.show(text, on: item)
+            } else if let site = posts.scopeForRefusal(in: file) {
+                state.endSearch()
+                state.tab = .posts
+                state.setScope(site)
+                posts.show(text, on: file)
+            } else {
+                NSSound.beep()
+            }
+        }
         state.undo = { [state, tasks, posts] in
             if state.tab == .posts {
                 return posts.undo(visible: posts.visiblePosts(scope: state.scope(of: .posts), query: state.query),
-                                  undid: tasks.undid)
+                                  undid: tasks.undid, elsewhere: elsewhere)
             }
             // Other tabs show only Today's card.
             let onList = state.tab == .tasks && state.scope(of: .tasks) != PanelState.allProjects
             let scope = onList ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
             tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks,
-                                                  ideas: state.showsIdeas))
+                                                  ideas: state.showsIdeas), elsewhere: elsewhere)
         }
         let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts, clipboard] in
             PanelView(state: state, tasks: tasks, posts: posts, clipboard: clipboard)

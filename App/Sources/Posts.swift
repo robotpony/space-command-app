@@ -150,21 +150,30 @@ final class PostsController {
     }
 
     /// ⌘Z. A refusal shows on the row of the file it would have changed,
-    /// when one is in view; otherwise it beeps. `undid` follows an undo
+    /// when one is in view; otherwise `elsewhere` takes it to that row's
+    /// view, and with nowhere to show it, it beeps. `undid` follows an undo
     /// that worked, which may have been a task's.
-    func undo(visible: [Post], undid: @escaping () -> Void) {
+    func undo(visible: [Post], undid: @escaping () -> Void, elsewhere: @escaping (RootPath, RefusalText) -> Void) {
         refusal = nil
         Task {
             guard let refused = await library.undoLast() else { return undid() }
-            let file: RootPath? = switch refused {
-            case .changedSince(let file), .missing(let file), .evicted(let file), .unreadable(let file),
-                 .changedDuringWrite(let file): file
-            default: nil
+            guard let text = RefusalText(refused, rootName: rootName), let file = refused.file else { return NSSound.beep() }
+            if visible.contains(where: { $0.file == file }) {
+                refusal = (file, text)
+            } else {
+                elsewhere(file, text)
             }
-            guard let file, visible.contains(where: { $0.file == file }),
-                  let text = RefusalText(refused, rootName: rootName) else { return NSSound.beep() }
-            refusal = (file, text)
         }
+    }
+
+    /// The site scope that lists the post at `file`, if any.
+    func scopeForRefusal(in file: RootPath) -> String? {
+        scopeSites.first { $0.posts.contains { $0.file == file } }?.name
+    }
+
+    /// Shows a refusal on a post's row, after the view has switched to it.
+    func show(_ text: RefusalText, on file: RootPath) {
+        refusal = (file, text)
     }
 
     private func perform(_ label: String, _ file: RootPath, _ kind: FileChange.Kind) {

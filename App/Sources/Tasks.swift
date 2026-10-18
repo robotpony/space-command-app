@@ -375,20 +375,36 @@ final class TasksController {
 
     /// ⌘Z. A refusal shows on a row from the file it would have changed,
     /// when one is in view; otherwise, and with nothing to undo, it beeps.
-    func undo(visible: [IndexedItem]) {
+    /// ⌘Z. A refusal shows on a row from the file it would have changed,
+    /// when one is in view; otherwise `elsewhere` takes it to the row's
+    /// view, and with nowhere to show it, it beeps.
+    func undo(visible: [IndexedItem], elsewhere: @escaping (RootPath, RefusalText) -> Void) {
         refusal = nil
         retryOnLine = nil
         Task {
             guard let refused = await library.undoLast() else { return undid() }
-            let file: RootPath? = switch refused {
-            case .changedSince(let file), .missing(let file), .evicted(let file), .unreadable(let file),
-                 .changedDuringWrite(let file): file
-            default: nil
+            guard let text = RefusalText(refused, rootName: rootName), let file = refused.file else { return NSSound.beep() }
+            if let row = visible.first(where: { $0.file == file }) {
+                refusal = (TaskList.Key(row), text)
+            } else {
+                elsewhere(file, text)
             }
-            guard let text = RefusalText(refused, rootName: rootName),
-                  let row = visible.first(where: { $0.file == file }) else { return NSSound.beep() }
-            refusal = (TaskList.Key(row), text)
         }
+    }
+
+    /// Where a refusal for `file` can show: an open row from it (a done one
+    /// otherwise), and the scope that lists it.
+    func rowForRefusal(in file: RootPath) -> (scope: String, item: IndexedItem)? {
+        guard let snapshot = library.snapshot else { return nil }
+        let rows = snapshot.items.filter { $0.file == file && $0.item.kind != .principle }
+        guard let item = rows.first(where: { !$0.item.isDone }) ?? rows.first else { return nil }
+        let scope: TaskList.Scope = item.project.map { .project($0) } ?? .all
+        return (scopeName(scope) ?? PanelState.allTasks, item)
+    }
+
+    /// Shows a refusal on a row, after the view has switched to it.
+    func show(_ text: RefusalText, on item: IndexedItem) {
+        refusal = (TaskList.Key(item), text)
     }
 
     /// After any undo: a focus reopened takes its offer away with it.

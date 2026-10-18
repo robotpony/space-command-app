@@ -66,3 +66,14 @@ struct RefusalText: Equatable {
         self.open = open
     }
 }
+
+extension WriteRefusal {
+    /// The file a refused write would have changed, where it names one.
+    var file: RootPath? {
+        switch self {
+        case .changedSince(let file), .missing(let file), .evicted(let file), .unreadable(let file),
+             .changedDuringWrite(let file), .ambiguous(let file, _), .notApplicable(let file, _), .exists(let file): file
+        default: nil
+        }
+    }
+}

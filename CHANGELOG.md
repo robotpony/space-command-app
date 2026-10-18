@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.43.1 — 2026-10-17
+
+### Changed
+
+- When ⌘Z is refused for a row that isn't in view (the file was edited since, or is gone), the panel switches to that row's view, its project in Tasks or its site in Posts, and shows the refusal there. Before, it beeped. It still beeps when no row from that file is listed anywhere.
+
 ## 0.43.0 — 2026-10-17
 
 ### Added
