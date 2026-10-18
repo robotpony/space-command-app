@@ -250,9 +250,11 @@ final class Library {
         onRefresh(snapshot)
         interrupted = (try? await index.interruptedWrites()) ?? []
         roots = snapshot.roots.map { info in
-            Root(info: info,
-                 projects: snapshot.projects.count { $0.ref.root == info.id },
-                 isVault: snapshot.vaults.contains(RootPath(root: info.id, path: "")))
+            let isVault = snapshot.vaults.contains(RootPath(root: info.id, path: ""))
+            // A folder that is a vault says so; its own project isn't counted again.
+            return Root(info: info,
+                        projects: snapshot.projects.count { $0.ref.root == info.id && !(isVault && $0.ref.path.isEmpty) },
+                        isVault: isVault)
         }
         // By folder path, case-insensitive, as Settings › Folders lists them.
         .sorted { $0.info.url.path.caseInsensitiveCompare($1.info.url.path) == .orderedAscending }

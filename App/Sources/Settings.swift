@@ -535,7 +535,7 @@ private struct OpenInSettings: View {
         var names: [String: String] = [:]
         for entry in TaskList.scopes(in: snapshot) {
             switch entry.scope {
-            case .project(let ref), .vault(let ref): names[library.folder(of: ref)] = entry.name
+            case .project(let ref): names[library.folder(of: ref)] = entry.name
             default: break
             }
         }

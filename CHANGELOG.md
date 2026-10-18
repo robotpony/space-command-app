@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.49.0 — 2026-10-17
+
+### Added
+
+- Obsidian vaults are projects. Each vault outside a project joins the projects list, sorted in by name (named "notes (vault)" only when a name clashes), and gets the All projects board's row, health (recency and doc drift; no setup-file flags), the daily focus prompt and its ⓘ, which says "Obsidian vault". A vault inside a project stays part of that project. A granted folder that is a vault is a project, as a granted repo already was.
+
+### Changed
+
+- Vaults never take part in tag linking: a tag matching a vault's name stays an ordinary tag, and a redirect can't point at one. A vault's group lists a line tagged for another project read-only, as every project does. A vault still gets the + only when it already has the new-tasks file.
+- Projects are worked out again from the folders already recorded each time a folder opens, so a change in what counts as a project applies without a rescan.
+
 ## 0.48.0 — 2026-10-17
 
 ### Added

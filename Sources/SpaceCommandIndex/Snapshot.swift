@@ -245,7 +245,9 @@ enum HealthCheck {
                 signals.append(signal)
             }
         }
-        if project.project.signals.contains(.git), !hidden.contains(ProjectHealth.Check.missingSetup.rawValue),
+        // Setup files are a repo's conventions, and a vault has none.
+        if project.project.signals.contains(.git), !project.project.signals.contains(.vault),
+           !hidden.contains(ProjectHealth.Check.missingSetup.rawValue),
            let signal = Health.missingSetup(fileNames: folder?.markers ?? []) {
             signals.append(signal)
         }

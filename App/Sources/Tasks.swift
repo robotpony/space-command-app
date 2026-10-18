@@ -155,7 +155,7 @@ final class TasksController {
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, keep: finished, setToday: setToday,
                                   carried: prompts.carried(on: day), finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow, now: now)
-        for group in list.groups where group.focus != nil && (group.project != nil || group.isVault) {
+        for group in list.groups where group.focus != nil && group.project != nil {
             seen.putAway(group.id, on: day)
         }
         if let focus = list.focus {
@@ -177,7 +177,7 @@ final class TasksController {
         return prompts.asks(id, on: FocusPrompts.day(Date()))
     }
 
-    /// The title's scope by name: Today, All tasks, a project, or a vault.
+    /// The title's scope by name: Today, All tasks, or a project (vaults included).
     /// All projects is the board, not a list.
     func scope(named name: String) -> TaskList.Scope? {
         if name == PanelState.today { return .today }
@@ -225,7 +225,7 @@ final class TasksController {
         } } ?? []
     }
 
-    /// The scope menu's projects, then its vaults, each name unique.
+    /// The scope menu's projects, vaults among them, each name unique.
     var scopeNames: [String] {
         library.snapshot.map { TaskList.scopes(in: $0).map(\.name) } ?? []
     }
@@ -643,7 +643,8 @@ final class TasksController {
         let name = Preferences.shared.newTasksName
         let file = RootPath(root: folder.root, path: folder.path.isEmpty ? name : folder.path + "/" + name)
         let exists = url(of: file).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
-        guard exists || group.project != nil else { return nil }
+        let isVault = group.project.flatMap { library.snapshot?.project($0) }?.project.isVaultOnly ?? false
+        guard exists || group.project != nil && !isVault else { return nil }
         return NewTaskTarget(file: file, exists: exists)
     }
 

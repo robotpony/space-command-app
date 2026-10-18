@@ -42,8 +42,11 @@ import SpaceCommandCore
         let root = try await index.addRoot(tree.url)
         let snapshot = try await index.snapshot()
         #expect(snapshot.roots.map(\.id) == [root])
-        #expect(snapshot.projects.map(\.ref.path) == ["space-command"])
-        #expect(snapshot.projects.first?.branch == "main")
+        #expect(snapshot.projects.map(\.ref.path).sorted() == ["space-command", "vault"])
+        #expect(snapshot.project(RootPath(root: root, path: "space-command"))?.branch == "main")
+        // A vault is a project with recency and drift, never setup flags.
+        #expect(snapshot.project(RootPath(root: root, path: "vault"))?.project.signals == [.vault])
+        #expect(snapshot.health[RootPath(root: root, path: "vault")]?.signals.contains { if case .missingSetup = $0 { true } else { false } } == false)
         #expect(snapshot.vaults == [RootPath(root: root, path: "vault")])
         #expect(snapshot.plans[RootPath(root: root, path: "space-command/PLAN.md")]?.done == 1)
 
@@ -72,7 +75,7 @@ import SpaceCommandCore
         #expect(try await roots(of: "Build") == [inner])
         #expect(try await roots(of: "Water plants #todo #garden") == [outer])
         let projects = try await index.snapshot().projects.map(\.ref)
-        #expect(projects == [RootPath(root: inner, path: "")])
+        #expect(Set(projects) == [RootPath(root: inner, path: ""), RootPath(root: outer, path: "vault")])
 
         // Changes inside the nested root reach it alone.
         try await Task.sleep(for: .milliseconds(200))

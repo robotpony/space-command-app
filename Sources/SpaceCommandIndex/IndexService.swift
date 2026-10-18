@@ -220,6 +220,9 @@ public actor IndexService {
         let since: UInt64
         if let saved = state?.eventID, saved > 0, state?.deviceUUID == device, state?.configHash == context.walkKey {
             since = UInt64(saved)
+            // From the folders already recorded, so a change in what counts
+            // as a project (vaults, 0.49.0) applies without a walk.
+            try refreshProjects(id, gitChanged: [])
         } else {
             // First grant, another volume, or a config or nested roots that
             // changed while closed: walk, and replay from before the walk began.

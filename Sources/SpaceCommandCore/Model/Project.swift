@@ -11,6 +11,8 @@ public struct Project: Hashable, Sendable, Codable {
         case hugo
         /// Marked by the user, in the UI or the root's `.spacecommand.toml`.
         case promoted
+        /// An Obsidian vault (`.obsidian/`).
+        case vault
     }
 
     /// The folder's name, which is also what tags link by.
@@ -27,6 +29,8 @@ public struct Project: Hashable, Sendable, Codable {
 
     public var isPromoted: Bool { signals.contains(.promoted) }
     public var isHugoSite: Bool { signals.contains(.hugo) }
+    /// A vault and nothing else: not a repo, a site or a folder the user marked.
+    public var isVaultOnly: Bool { signals == [.vault] }
 
     /// The tag that links to this project without asking: its folder name as
     /// a slug (`Space Command` and `space_command` both give `space-command`).

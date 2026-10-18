@@ -19,6 +19,7 @@ enum ProjectDetector {
         let markers = Set(markers)
         var signals: Set<Project.Signal> = []
         if markers.contains(".git") { signals.insert(.git) }
+        if markers.contains(".obsidian") { signals.insert(.vault) }
         if !markers.isDisjoint(with: hugoConfigs)
             || (!markers.isDisjoint(with: legacyConfigs) && !markers.isDisjoint(with: hugoFolders))
             || !Set(configFolder).isDisjoint(with: hugoConfigs.union(legacyConfigs)) {
@@ -62,10 +63,11 @@ enum ProjectDetector {
             if promoted.contains(folder.path) { signals.insert(.promoted) }
             guard !signals.isEmpty else { continue }
             // A repo inside a project (a submodule, a theme's clone) is a
-            // project of its own; anything else inside one is only suggested.
+            // project of its own; a vault inside one stays part of it; anything
+            // else inside one is only suggested.
             if !signals.contains(.promoted), !signals.contains(.git),
                let outer = projects.last(where: { contains($0.path, folder.path) }) {
-                nested[folder.path] = outer.path
+                if signals != [.vault] { nested[folder.path] = outer.path }
                 continue
             }
             let name = folder.path.isEmpty ? rootName : (folder.path as NSString).lastPathComponent
@@ -150,12 +152,15 @@ public enum TagLink: Hashable, Sendable {
 
     static func resolve(tag: String, projects: [ProjectInfo], override: TagLinkRecord?) -> TagLink {
         let slug = Project.slug(tag)
-        let matches = projects.filter { $0.project.tagSlug == slug }.map(\.ref)
+        // Vaults never take tags: they're projects for scopes, the board
+        // and health only (docs/architecture.md, Projects).
+        let linkable = projects.filter { !$0.project.isVaultOnly }
+        let matches = linkable.filter { $0.project.tagSlug == slug }.map(\.ref)
         if let override {
             guard let root = override.rootID, let path = override.path else { return .unlinked }
             let target = RootPath(root: root, path: path)
-            // A redirect to a project that's gone falls back to matching.
-            if projects.contains(where: { $0.ref == target }) { return .redirected(target) }
+            // A redirect to a project that's gone, or to a vault, falls back to matching.
+            if linkable.contains(where: { $0.ref == target }) { return .redirected(target) }
         }
         switch matches.count {
         case 0: return .unmatched

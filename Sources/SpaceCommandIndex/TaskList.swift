@@ -11,9 +11,8 @@ public struct TaskList: Equatable, Sendable {
         /// yesterday, across every project (docs/design/tasks.md, Today).
         case today
         case all
+        /// A project's, vaults included.
         case project(RootPath)
-        /// A vault's items outside every project, as its group in All tasks.
-        case vault(RootPath)
     }
 
     /// Identifies an item across rescans: its file and its anchor's text
@@ -57,13 +56,11 @@ public struct TaskList: Equatable, Sendable {
 
     public struct Group: Equatable, Sendable, Identifiable {
         public var title: String
-        /// nil for a group of items outside any project (a vault or a root).
+        /// nil for a group of items outside every project.
         public var project: RootPath?
-        /// The vault or root a group outside every project comes from.
+        /// The root a group of loose items comes from. Loose items get no
+        /// scope and no daily prompt.
         public var folder: RootPath?
-        /// A vault's group gets a scope and the daily prompt; a folder's
-        /// loose items get neither.
-        public var isVault: Bool
         public var health: HealthSignal.Tone?
         /// The one on the group's card, from its open `#focus` items.
         public var focus: IndexedItem?
@@ -111,22 +108,11 @@ public struct TaskList: Equatable, Sendable {
         switch scope {
         case .today: "today"
         case .all: "all"
-        case .project(let ref), .vault(let ref): id(ref)
+        case .project(let ref): id(ref)
         }
     }
 
-    /// The scope menu's vaults, by name: those outside every project. One
-    /// at a root's top is named after the root, as its group is.
-    public static func vaults(in snapshot: IndexSnapshot) -> [(name: String, ref: RootPath)] {
-        snapshot.vaults.filter { snapshot.project(containing: $0) == nil }.map { vault in
-            let name = vault.path.isEmpty
-                ? snapshot.roots.first { $0.id == vault.root }?.name ?? vault.root
-                : (vault.path as NSString).lastPathComponent
-            return (name, vault)
-        }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-
-    /// The scope menu's projects, then its vaults, by name, a nested repo
+    /// The scope menu's projects, vaults among them, by name, a nested repo
     /// named by its parent ("fugu (in not-a-chef)"). Names two share are
     /// told apart: a vault by "(vault)", and any still alike by
     /// where they are instead ("app (projects/work)").
@@ -137,13 +123,12 @@ public struct TaskList: Equatable, Sendable {
             guard let ref = project.parent, let parent = snapshot.project(ref) else { return project.project.name }
             return "\(project.project.name) (in \(parent.project.name))"
         }
-        var entries: [(name: String, scope: Scope, ref: RootPath, plain: String)] =
-            listed.map { (name($0), .project($0.ref), $0.ref, name($0)) }
-            + vaults(in: snapshot).map { ($0.name, .vault($0.ref), $0.ref, $0.name) }
+        var entries: [(name: String, scope: Scope, ref: RootPath, plain: String, isVault: Bool)] =
+            listed.map { (name($0), .project($0.ref), $0.ref, name($0), $0.project.isVaultOnly) }
         func clashes() -> [String: Int] { Dictionary(entries.map { ($0.name, 1) }, uniquingKeysWith: +) }
         var counts = clashes()
-        for index in entries.indices where counts[entries[index].name, default: 0] > 1 {
-            if case .vault = entries[index].scope { entries[index].name += " (vault)" }
+        for index in entries.indices where counts[entries[index].name, default: 0] > 1 && entries[index].isVault {
+            entries[index].name += " (vault)"
         }
         counts = clashes()
         for index in entries.indices where counts[entries[index].name, default: 0] > 1 {
@@ -180,7 +165,10 @@ public struct TaskList: Equatable, Sendable {
     /// The scope menu's projects, by name, each nested repo right after its
     /// parent.
     public static func projects(in snapshot: IndexSnapshot) -> [ProjectInfo] {
-        let byName = snapshot.projects.sorted { $0.project.name.localizedStandardCompare($1.project.name) == .orderedAscending }
+        let byName = snapshot.projects.sorted { a, b in
+            let order = a.project.name.localizedStandardCompare(b.project.name)
+            return order == .orderedSame ? a.ref < b.ref : order == .orderedAscending
+        }
         let children = Dictionary(grouping: byName.filter { $0.parent != nil }) { $0.parent! }
         var ordered: [ProjectInfo] = []
         func add(_ project: ProjectInfo) {
@@ -237,7 +225,7 @@ public struct TaskList: Equatable, Sendable {
         var placed: [(title: String, project: RootPath?, folder: RootPath?, items: [IndexedItem])] = []
         var claimed: Set<Key> = []
         let projects: [ProjectInfo] = switch scope {
-        case .today, .all, .vault: Self.projects(in: snapshot)
+        case .today, .all: Self.projects(in: snapshot)
         case .project(let ref): snapshot.project(ref).map { [$0] } ?? []
         }
         for project in projects {
@@ -247,38 +235,24 @@ public struct TaskList: Equatable, Sendable {
             placed.append((project.project.name, project.ref, nil, items))
         }
         if case .project = scope {} else {
-            var rest = snapshot.items.filter { !claimed.contains(Key($0)) && isListed($0.item) }
-            if case .vault = scope {} else {
-                // A tag no project claims is its own group, for tasks and
-                // ideas alike, named by the tag: by its first such tag.
-                let unclaimed = Set(snapshot.tagLinks.compactMap { tag, link -> String? in
-                    switch link {
-                    case .unmatched, .unlinked: tag
-                    default: nil
-                    }
-                })
-                let byTag = Dictionary(grouping: rest) { $0.item.categoryTags.first(where: unclaimed.contains) }
-                for tag in byTag.keys.compactMap(\.self).sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
-                    placed.append(("#" + tag, nil, nil, byTag[tag] ?? []))
+            // A tag no project claims is its own group, for tasks and ideas
+            // alike, named by the tag: by its first such tag.
+            let rest = snapshot.items.filter { !claimed.contains(Key($0)) && isListed($0.item) }
+            let unclaimed = Set(snapshot.tagLinks.compactMap { tag, link -> String? in
+                switch link {
+                case .unmatched, .unlinked: tag
+                default: nil
                 }
-                rest = byTag[nil] ?? []
+            })
+            let byTag = Dictionary(grouping: rest) { $0.item.categoryTags.first(where: unclaimed.contains) }
+            for tag in byTag.keys.compactMap(\.self).sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
+                placed.append(("#" + tag, nil, nil, byTag[tag] ?? []))
             }
-            // The rest by the vault they're in (named after its folder),
-            // then by the root.
+            // The rest are loose items, by the root they're in.
             for root in snapshot.roots {
-                let here = rest.filter { $0.root == root.id }
-                let vaults = snapshot.vaults.filter { $0.root == root.id && !$0.path.isEmpty }
-                let byVault = Dictionary(grouping: here) { IndexSnapshot.deepest(vaults, containing: $0.file) }
-                let named = vaults.map { ($0, ($0.path as NSString).lastPathComponent) }
-                    .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
-                for (vault, name) in named {
-                    if let items = byVault[vault] { placed.append((name, nil, vault, items)) }
-                }
-                if let items = byVault[nil] { placed.append((root.name, nil, RootPath(root: root.id, path: ""), items)) }
+                let here = (byTag[nil] ?? []).filter { $0.root == root.id }
+                if !here.isEmpty { placed.append((root.name, nil, RootPath(root: root.id, path: ""), here)) }
             }
-        }
-        if case .vault(let ref) = scope {
-            placed = placed.filter { $0.project == nil && $0.folder == ref }
         }
 
         // Each group's card, then the scope's: for Today and All tasks, a
@@ -345,8 +319,7 @@ public struct TaskList: Equatable, Sendable {
                                          keepsHeading: tasks, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
-            let isVault = entry.folder.map { snapshot.vaults.contains($0) } ?? false
-            groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder, isVault: isVault,
+            groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder,
                                 health: health, focus: cards[index], sections: sections))
         }
         // In Today and All tasks, the card's group leads the list, until

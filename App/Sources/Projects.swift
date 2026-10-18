@@ -9,7 +9,7 @@ import SwiftUI
 
 extension TasksController {
     /// A project's health dot for the scope menu: Moss, or Amber when
-    /// anything needs a look. Vaults have no health yet, so no dot.
+    /// anything needs a look.
     func healthImage(scope name: String) -> NSImage? {
         guard let snapshot = library.snapshot,
               case .project(let ref)? = TaskList.scopes(in: snapshot).first(where: { $0.name == name })?.scope,
@@ -550,6 +550,7 @@ private struct ProjectInfoView: View {
         let signals = project?.project.signals ?? []
         if signals.contains(.git) { found.append("Git repo"); from.append(".git/") }
         if signals.contains(.hugo) { found.append("Hugo site"); from.append("its Hugo config") }
+        if signals.contains(.vault) { found.append("Obsidian vault"); from.append(".obsidian/") }
         if names.contains("Package.swift") { found.append("Swift package"); from.append("Package.swift") }
         if let xcode = names.sorted().first(where: { $0.hasSuffix(".xcodeproj") }) { found.append("Xcode project"); from.append(xcode) }
         if names.contains("package.json") { found.append("Node package"); from.append("package.json") }

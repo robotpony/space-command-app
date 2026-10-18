@@ -29,7 +29,10 @@ import SpaceCommandCore
             "app|Scanner|Persist IDs #p0",
             "app|notes.md|Ship it #todo",
             "app|today.md|Fix the #app icon #todo",
+            // The vault is a project too: the line tagged for app shows
+            // where it lives as well, read-only there.
             "vault|today.md|Water plants #todo",
+            "vault|today.md|Fix the #app icon #todo",
         ])
         #expect(list.groups.first?.sections.first?.source == "TODO.md")
         #expect(list.groups.first?.sections.last?.source == "vault/today.md")
@@ -178,7 +181,7 @@ import SpaceCommandCore
         #expect(rows(TaskList.build(snapshot, scope: .all, now: now)).count == 6)
     }
 
-    @Test func vaultsGetTheirOwnGroupAndLooseItemsTheRoots() async throws {
+    @Test func vaultsAreProjectsAndLooseItemsGroupByRoot() async throws {
         let (snapshot, _, _) = try await snapshot([
             "notes/.obsidian/app.json": "{}",
             "notes/daily/today.md": "- Water plants #todo\n",
@@ -285,14 +288,15 @@ import SpaceCommandCore
             "loose.md": "- Loose #todo\n",
         ])
         let vault = RootPath(root: root, path: "notes")
-        #expect(TaskList.vaults(in: snapshot).map(\.name) == ["notes"])
-        let list = TaskList.build(snapshot, scope: .vault(vault))
+        #expect(TaskList.scopes(in: snapshot).map(\.name) == ["app", "notes"])
+        let list = TaskList.build(snapshot, scope: .project(vault))
         #expect(list.focus?.item.displayText == "Water plants #todo #focus")
         #expect(rows(list) == ["notes|today.md|Call the bank #todo"])
         #expect(list.promptID == "\(root)/notes")
         let all = TaskList.build(snapshot, scope: .all)
         // The vault's focus is the card's, so its group leads.
-        #expect(all.groups.map(\.isVault) == [true, false, false])
+        #expect(all.groups.map(\.title) == ["notes", "app", snapshot.roots[0].name])
+        #expect(all.groups.first?.project == vault)
     }
 
     @Test func aFocusRaisesItsSectionInItsGroup() async throws {
@@ -358,6 +362,36 @@ import SpaceCommandCore
         let root = try #require(try await index.snapshot().roots.first)
         #expect(root.ignores == ["themes/b/", "old/"])
         #expect(root.submodules == ["themes/a"])
+    }
+
+    @Test func aVaultInsideAProjectStaysPartOfIt() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/docs/.obsidian/app.json": "{}",
+            "app/docs/notes.md": "- Document it #todo\n",
+        ])
+        #expect(snapshot.projects.map(\.ref.path) == ["app"])
+        #expect(snapshot.suggestions.isEmpty)
+        #expect(rows(TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))) == ["app|notes.md|Document it #todo"])
+    }
+
+    @Test func tagsDontLinkToAVault() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "notes/.obsidian/app.json": "{}",
+            "notes/today.md": "- Plain #todo\n",
+            "app/TODO.md": "- [ ] Write #notes up\n",
+        ])
+        #expect(snapshot.tagLinks["notes"] == .unmatched)
+    }
+
+    @Test func aGrantedFolderThatIsAVaultIsAProject() async throws {
+        let tree = try TempTree()
+        try tree.write(".obsidian/app.json", "{}")
+        try tree.write("daily/today.md", "- Water plants #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.projects.map(\.ref) == [RootPath(root: root, path: "")])
+        #expect(TaskList.scopes(in: snapshot).map(\.name) == [snapshot.roots[0].name])
     }
 
     @Test func mentionsAreGatheredFromTheTasks() async throws {
