@@ -91,7 +91,35 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spac
 .hits button:nth-child(3) { left:calc(32750cqw / 380); }
 .hits button:hover { background:color-mix(in srgb, var(--text) 7%, transparent); }
 .hits button:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
-@media (prefers-reduced-motion: reduce) { .shot, .hits button { transition:none; transform:none; } }
+/* The header's other controls, over the shots: the ␣⌘ (About), the scope name and its ▾ (that tab's scope menu, its
+   width set per shot), and the ⋮ (the app's menu). Like the app's, none has a hover state. */
+.ctl button { position:absolute; top:calc(1400cqw / 380); height:calc(2800cqw / 380); padding:0; border:0; border-radius:7px; background:none; cursor:pointer; }
+.ctl .about { top:calc(1600cqw / 380); left:calc(1600cqw / 380); width:calc(2400cqw / 380); height:calc(2400cqw / 380); }
+.ctl .scope { left:calc(4400cqw / 380); width:calc(var(--w, 70) * 100cqw / 380); }
+.ctl .more { left:calc(35000cqw / 380); width:calc(2400cqw / 380); }
+.ctl button:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
+/* A menu as macOS draws one: the scope's opens under the title, the ⋮'s lines up with its right edge. */
+.menu { position:absolute; z-index:2; top:calc(4400cqw / 380); display:grid; min-width:180px; padding:5px; border-radius:8px; font:13px/1.25 -apple-system, BlinkMacSystemFont, sans-serif;
+  color:var(--text); background:color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter:blur(24px); backdrop-filter:blur(24px);
+  border:1px solid var(--edge); box-shadow:0 10px 30px rgba(0,0,0,.2), 0 0 0 .5px rgba(0,0,0,.1); }
+.menu[hidden] { display:none; }
+.menu.scope { left:calc(4400cqw / 380); }
+.menu.more { right:calc(600cqw / 380); }
+.menu button { position:relative; display:flex; justify-content:space-between; gap:28px; padding:3px 10px 3px 22px; border:0; border-radius:4px; background:none; font:inherit; color:inherit; text-align:left; white-space:nowrap; cursor:default; }
+.menu button:not(:disabled):hover, .menu button:focus-visible { background:var(--sage); color:#fff; outline:none; }
+.menu button:disabled { color:var(--faint); }
+.menu button[aria-checked="true"]::before { content:"✓"; position:absolute; left:8px; }
+.menu kbd { font:inherit; opacity:.6; }
+.menu hr { margin:5px 10px; border:0; border-top:1px solid var(--rule); }
+/* Hide Panel puts the panel away, leaving the ␣⌘ to bring it back. */
+.shots { transition:box-shadow .4s; }
+.shots.away { box-shadow:none; }
+.shots.away > :not(.restore) { opacity:0; visibility:hidden; }
+.restore { position:absolute; inset:0; margin:auto; width:56px; height:56px; padding:0; border:0; border-radius:14px; background:none; cursor:pointer; }
+.restore[hidden] { display:none; }
+.restore img { display:block; width:100%; height:100%; }
+.restore:focus-visible { outline:2px solid var(--sage); outline-offset:3px; }
+@media (prefers-reduced-motion: reduce) { .shot, .hits button, .shots { transition:none; transform:none; } }
 
 /* What it does */
 .does { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; padding:48px 0; margin-bottom:72px;
@@ -154,31 +182,38 @@ footer span:last-child { margin-left:auto; }
       </div>
 
       <div class="shots" role="group" aria-label="The Space Command panel, showing its views in turn">
-        <div class="shot on" role="tabpanel" data-tab="tasks">
+        <div class="shot on" role="tabpanel" data-tab="tasks" data-scope="Today" data-w="70">
           <picture><source srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
             alt="Tasks, Today: the focus, Finish the chapter on sourdough starters, then a #p1 task in sourdough-book and a #p0 bug in starter-timer’s Release phase."></picture>
         </div>
-        <div class="shot" role="tabpanel" data-tab="tasks">
+        <div class="shot" role="tabpanel" data-tab="tasks" data-scope="All projects" data-w="108">
           <picture><source srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
             alt="Tasks, All projects: five projects, busiest first, each with its plan’s phase or when it was last active and eight weeks of activity. dotfiles has gone quiet."></picture>
         </div>
-        <div class="shot" role="tabpanel" data-tab="tasks">
+        <div class="shot" role="tabpanel" data-tab="tasks" data-scope="sourdough-book" data-w="150">
           <picture><source srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
-            alt="Tasks, the sourdough-book project: its health and plan card, Active today and Drafting 4 of 9, then its chapter tasks, the plan’s open chapters and two ideas."></picture>
+            alt="Tasks, the sourdough-book project: its health and plan card, Active today and Drafting 6 of 9, then its #p1 task, the plan’s open chapters and an idea."></picture>
         </div>
-        <div class="shot" role="tabpanel" data-tab="posts">
+        <div class="shot" role="tabpanel" data-tab="posts" data-scope="All sites" data-w="84">
           <picture><source srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="520"
-            alt="Posts: crumb-notes.blog with one draft and three recent posts, each with its section and date."></picture>
+            alt="Posts, All sites: crumb-notes.blog with one draft and three published posts, each with its section and date."></picture>
         </div>
-        <div class="shot" role="tabpanel" data-tab="clipboard">
+        <div class="shot" role="tabpanel" data-tab="clipboard" data-scope="All copies" data-w="98">
           <picture><source srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="520"
-            alt="Clipboard: four recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Unwrap showing it as one line."></picture>
+            alt="Clipboard, All copies: four recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Unwrap showing it as one line."></picture>
         </div>
         <span class="hits" role="tablist" aria-label="Views">
           <button role="tab" aria-selected="true" data-tab="tasks" title="Tasks"></button>
           <button role="tab" aria-selected="false" data-tab="posts" title="Posts"></button>
           <button role="tab" aria-selected="false" data-tab="clipboard" title="Clipboard"></button>
         </span>
+        <span class="ctl">
+          <button class="about" title="About Space Command"></button>
+          <button class="scope" aria-haspopup="menu" aria-expanded="false" aria-label="Scope: Today"></button>
+          <button class="more" aria-haspopup="menu" aria-expanded="false" aria-label="Menu"></button>
+        </span>
+        <div class="menu" role="menu" hidden></div>
+        <button class="restore" title="Show Panel" hidden><img src="favicon.svg" alt="Show Panel"></button>
       </div>
     </section>
 
@@ -238,12 +273,16 @@ footer span:last-child { margin-left:auto; }
   const tabs = [...panel.querySelectorAll('.hits button')];
   const views = [...panel.querySelectorAll('.shot')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let current = 0, held = false, picked = false;
+  const about = panel.querySelector('.ctl .about'), scope = panel.querySelector('.ctl .scope'), more = panel.querySelector('.ctl .more');
+  const menu = panel.querySelector('.menu'), restore = panel.querySelector('.restore');
+  let current = 0, held = false, picked = false, opener = null;
   const show = i => {
     current = i;
     const v = views[i];
     views.forEach(x => x.classList.toggle('on', x === v));
     tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === v.dataset.tab));
+    scope.style.setProperty('--w', v.dataset.w);
+    scope.setAttribute('aria-label', 'Scope: ' + v.dataset.scope);
   };
   tabs.forEach(t => t.addEventListener('click', () => {
     picked = true;
@@ -255,8 +294,61 @@ footer span:last-child { margin-left:auto; }
   panel.addEventListener('focusin', () => held = true);
   panel.addEventListener('focusout', () => held = false);
   setInterval(() => {
-    if (!held && !picked && !reduce.matches && !document.hidden) show((current + 1) % views.length);
+    if (!held && !picked && !opener && !reduce.matches && !document.hidden) show((current + 1) % views.length);
   }, 3600);
+
+  // The header's other controls work as the app's do. The ␣⌘ is About, which here scrolls to what the app does. The
+  // scope name opens the open tab's scope menu, listing the views shot for it. The ⋮ opens the app's menu: Hide Panel
+  // puts the panel away until its ␣⌘ brings it back, and Settings and Quit are there, greyed, so it matches the app's.
+  const toAbout = () => document.querySelector('.does').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth' });
+  const close = () => {
+    if (!opener) return;
+    menu.hidden = true;
+    opener.setAttribute('aria-expanded', 'false');
+    opener = null;
+  };
+  const entry = ({ label, key, checked, run }) => {
+    const b = document.createElement('button');
+    b.setAttribute('role', checked === undefined ? 'menuitem' : 'menuitemradio');
+    if (checked !== undefined) b.setAttribute('aria-checked', checked);
+    b.disabled = !run;
+    b.append(label);
+    if (key) b.append(Object.assign(document.createElement('kbd'), { textContent: key }));
+    if (run) b.addEventListener('click', () => { close(); run(); });
+    return b;
+  };
+  const open = (button, side, items) => {
+    if (opener === button) return close();
+    close();
+    menu.replaceChildren(...items.map(i => i === '-' ? document.createElement('hr') : entry(i)));
+    menu.className = 'menu ' + side;
+    menu.hidden = false;
+    opener = button;
+    button.setAttribute('aria-expanded', 'true');
+    menu.querySelector('button:not(:disabled)').focus();
+  };
+  about.addEventListener('click', toAbout);
+  scope.addEventListener('click', () => open(scope, 'scope', views.filter(v => v.dataset.tab === views[current].dataset.tab)
+    .map(v => ({ label: v.dataset.scope, checked: v === views[current], run: () => { picked = true; show(views.indexOf(v)); } }))));
+  more.addEventListener('click', () => open(more, 'more', [
+    { label: 'Hide Panel', key: '⌘W', run: () => { panel.classList.add('away'); restore.hidden = false; restore.focus(); } },
+    '-',
+    { label: 'About Space Command', run: toAbout },
+    { label: 'Settings…', key: '⌘,' },
+    '-',
+    { label: 'Quit', key: '⌘Q' },
+  ]));
+  restore.addEventListener('click', () => { panel.classList.remove('away'); restore.hidden = true; more.focus(); });
+  document.addEventListener('pointerdown', e => { if (opener && !menu.contains(e.target) && e.target !== opener) close(); });
+  document.addEventListener('keydown', e => {
+    if (!opener) return;
+    const items = [...menu.querySelectorAll('button:not(:disabled)')], at = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { const back = opener; close(); back.focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+    }
+  });
 </script>
 </body>
 </html>
