@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.44.0 — 2026-10-17
+
+### Changed
+
+- A line tagged for another project is changed only in that project. In project A, a line tagged `#b` (B being a project) belongs to B: there it's an ordinary row, and in A, or in a vault, it shows read-only. Its box shows whether it's done but can't be clicked, it has no actions, and a click (or Return) switches to B with the row selected. Its right-click menu offers Go to B, Open, Open With and Show in Finder. Before, it could be changed in both places.
+
 ## 0.43.1 — 2026-10-17
 
 ### Changed

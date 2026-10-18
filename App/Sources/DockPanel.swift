@@ -93,6 +93,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
             case .clipboard: tasks.projectMenu(scope: name)
             }
         }
+        tasks.showScope = { [state] scope in
+            state.endSearch()
+            state.tab = .tasks
+            state.setScope(scope)
+        }
         state.leaveView = { [tasks, posts] in
             tasks.leave()
             posts.leave()

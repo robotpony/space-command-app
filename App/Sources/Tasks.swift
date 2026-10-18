@@ -75,7 +75,17 @@ final class TasksController {
             file = item.file
             line = item.item.line
         }
+
+        /// In a project's group, before its list is built.
+        init(_ item: IndexedItem, inProject project: RootPath) {
+            group = "\(project.root)/\(project.path)"
+            file = item.file
+            line = item.item.line
+        }
     }
+
+    /// Switches the Tasks tab to a scope, for a row tracked in another project.
+    @ObservationIgnored var showScope: (String) -> Void = { _ in }
 
     private static let promptsKey = "focusPrompts"
     private static let openCardsKey = "focusCardOpen"
@@ -173,6 +183,30 @@ final class TasksController {
         if name == PanelState.today { return .today }
         if name == PanelState.allTasks { return .all }
         return library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.name == name }?.scope }
+    }
+
+    /// The project a row is filed with by its tag, when it's shown in a
+    /// group that isn't that project's: there it's read-only, since it's
+    /// tracked in the other project (docs/architecture.md, Projects). Nil
+    /// where it can be changed.
+    func trackedElsewhere(_ item: IndexedItem, in group: TaskList.Group) -> RootPath? {
+        guard let snapshot = library.snapshot else { return nil }
+        let linked = item.item.categoryTags.compactMap { snapshot.tagLinks[$0]?.project }
+        guard let first = linked.first else { return nil }
+        if let project = group.project, linked.contains(project) { return nil }
+        return first
+    }
+
+    /// A click on a row tracked in another project: that project's scope,
+    /// with the row selected and scrolled to.
+    func goTo(_ item: IndexedItem, in project: RootPath) {
+        guard let name = scopeName(.project(project)) else { return }
+        showScope(name)
+        selected = Row(item, inProject: project)
+    }
+
+    func projectName(_ project: RootPath) -> String {
+        library.snapshot?.project(project)?.project.name ?? (project.path as NSString).lastPathComponent
     }
 
     /// The name a scope has in the Tasks scope menu.
@@ -514,6 +548,12 @@ final class TasksController {
         guard let (index, (item, group)) = current else { return false }
         selectedIndex = index
         selected = Row(item, in: group)
+        // Tracked in another project: Return goes there; nothing changes here.
+        if let project = trackedElsewhere(item, in: group) {
+            guard case .open = key else { return false }
+            goTo(item, in: project)
+            return true
+        }
         let isIdea = item.item.kind == .idea
         switch key {
         case .complete:
@@ -907,7 +947,22 @@ private struct TaskRow: View {
     var body: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
-            if item.item.kind == .idea && !item.item.isDone {
+            if let project = tasks.trackedElsewhere(item, in: group) {
+                // Filed with another project by its tag: read-only here, with
+                // its done state shown, and a click goes to where it's tracked.
+                let name = tasks.projectName(project)
+                ItemRow(item: item.item, onOpen: { tasks.goTo(item, in: project) }, selected: selected, onSelect: select)
+                    .help("Tracked in \(name). Click to go there.")
+                    .contextMenu {
+                        Button("Go to \(name)") { tasks.goTo(item, in: project) }
+                        Divider()
+                        Button("Open") { tasks.open(item) }
+                        if let url = tasks.url(of: item.file) {
+                            OpenWithMenu(url: url, opener: tasks.opener)
+                            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                        }
+                    }
+            } else if item.item.kind == .idea && !item.item.isDone {
                 // An open idea's click shows its choices; Let Go is the same
                 // write as completing, matching the file.
                 ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
