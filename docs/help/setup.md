@@ -9,7 +9,7 @@ You need macOS 26 or later.
 1. Move Space Command to your Applications folder.
 2. Open it.
 
-The ␣⌘ mark appears in the menu bar. Click it to show the panel, and click it again to put the panel away. Right-click it for About Space Command, Settings…, Show Panel, and Quit Space Command.
+The ␣⌘ mark appears in the menu bar. Click it to show the panel, and click it again to put the panel away. Right-click it for About Space Command, Settings…, Show Panel, Space Command Help, and Quit Space Command. Space Command Help opens these pages.
 
 ## 2. Choose your folders
 
@@ -90,7 +90,7 @@ Space Command is built around one thing at a time. Add `#focus` to any task line
 It leads every view, on the focus card at the top of the panel. If nothing has a focus, the card asks "What is your focus today?" once a day, with two choices:
 
 - Later puts the question away until tomorrow.
-- Select a #todo makes the next task you click the focus.
+- Select a `#todo` makes the next task you click the focus.
 
 See [Tasks](tasks.md) for the tags Space Command reads.
 

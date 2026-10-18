@@ -56,11 +56,11 @@ Any other tag names a project or a category. A line tagged with a project's name
 
 - In that project, it's an ordinary row you can tick off.
 - Where the line lives, it shows read-only, and a click takes you to it.
-- In the project's own scope, it's listed under "Tagged #starter-timer", with its file.
+- In the project's own scope, it's listed under "Tagged `#starter-timer`", with its file.
 
 A tag no project claims gets a group of its own.
 
-When a tag matches two projects, it links to neither until you choose. Today and All tasks show a card: "#app matches 2 projects. Which does it mean?" Pick a project, or Not Now.
+When a tag matches two projects, it links to neither until you choose. Today and All tasks show a card: "`#app` matches 2 projects. Which does it mean?" Pick a project, or Not Now.
 
 ### People
 
@@ -172,7 +172,7 @@ If the project already has a focus, Space Command asks before replacing it, and 
 The card asks "What is your focus today?", at most once a day for each project:
 
 - Later puts the question away until tomorrow.
-- Select a #todo makes the next task you click the focus. <kbd>Esc</kbd> cancels.
+- Select a `#todo` makes the next task you click the focus. <kbd>Esc</kbd> cancels.
 
 ### When you finish the focus
 

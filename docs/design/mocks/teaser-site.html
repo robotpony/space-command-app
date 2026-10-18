@@ -340,8 +340,8 @@ footer span:last-child { margin-left:auto; }
     ...(views[current].dataset.tab === 'tasks' && views[current].dataset.scope !== 'All projects'
       ? [{ label: `Squash Done in ${views[current].dataset.scope}` }, '-'] : []),
     { label: 'About Space Command', run: toAbout },
-    { label: 'Space Command Help', run: () => { location.href = 'help/'; } },
     { label: 'Settings…', key: '⌘,' },
+    { label: 'Space Command Help', run: () => { location.href = 'help/'; } },
     '-',
     { label: 'Quit', key: '⌘Q' },
   ]));

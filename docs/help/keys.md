@@ -53,7 +53,7 @@ Search finds a project by name or folder on the All projects board, and a post b
 
 The selected item gets a Sage ring. The keys don't work on the All projects board, or while you're typing in search. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 
-While you're picking a focus (after Select a #todo), <kbd>Return</kbd> picks the selected item and <kbd>Esc</kbd> cancels.
+While you're picking a focus (after Select a `#todo`), <kbd>Return</kbd> picks the selected item and <kbd>Esc</kbd> cancels.
 
 ## Adding a task
 

@@ -5,7 +5,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 ## The menu bar mark
 
 - Click the ␣⌘ mark to show the panel. If other windows cover it, the click brings it forward, and if it's in front, the click hides it.
-- Right-click the mark for About Space Command, Settings…, Show Panel, and Quit Space Command.
+- Right-click the mark for About Space Command, Settings…, Show Panel, Space Command Help, and Quit Space Command.
 - A Terracotta dot beside the mark means there's an open `#p0` somewhere.
 
 ## The panel
@@ -14,6 +14,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 - Drag the panel's inner edge to make it wider or narrower. It remembers the width.
 - Double-click the header's empty space to hide the panel. <kbd>⌘W</kbd> and <kbd>⌘M</kbd> hide it too, and Hide Panel is in the ⋮ menu. None of them quits.
 - Click the ␣⌘ badge at the left of the header to open About.
+- Choose Space Command Help from the ⋮ menu to open these pages.
 - Click the scope name for the scope menu. <kbd>⌘1</kbd> and <kbd>⌘2</kbd> pick its first two options.
 - Opening Space Command again, when it's already running, brings its panel forward.
 
@@ -63,13 +64,14 @@ Space Command keeps its controls out of the way, so some of what it does is only
 - Drop folders from the Finder onto Settings › Folders to add them.
 - Click a folder's `.spacecommand.toml` in Settings › Folders to open it.
 - Click the version in About to copy it.
+- About links to the Website, Help, the Changelog, and Privacy.
 - Press <kbd>Esc</kbd>, press <kbd>⌘W</kbd>, or click outside About to close it.
 
 ## Habits that help
 
 - **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue.
 - **Snooze rather than delete.** `#snooze` keeps an item out of Today without losing it, and it shows, dimmed, in its project's scope.
-- **Tag notes for a project.** A line in your vault tagged with a project's name (`#starter-timer`) shows up in that project, under "Tagged #starter-timer".
+- **Tag notes for a project.** A line in your vault tagged with a project's name (`#starter-timer`) shows up in that project, under "Tagged `#starter-timer`".
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, or cleared copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd>–<kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).
 - **Set a hotkey.** Settings › Shortcuts › Panel puts the panel a keystroke away.

@@ -23,7 +23,7 @@ Folders that look like projects are suggested under the board, such as "**essays
 
 ## A project's scope
 
-A project's scope leads with its focus card, then its health card, then its tasks. Its `PLAN.md` is one Plan section, with every phase's progress and the current phase's tasks listed under it. Lines tagged with the project's name in other folders gather under "Tagged #name".
+A project's scope leads with its focus card, then its health card, then its tasks. Its `PLAN.md` is one Plan section, with every phase's progress and the current phase's tasks listed under it. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
 
 ### What's new
 
