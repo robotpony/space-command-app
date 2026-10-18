@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.38.0 — 2026-10-17
+
+### Added
+
+- Settings › General › Keep panel in front: the panel floats over other apps' windows. Off by default, when it's covered like any window you leave open.
+
 ## 0.37.0 — 2026-10-17
 
 ### Added

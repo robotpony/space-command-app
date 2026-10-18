@@ -136,6 +136,10 @@ private struct GeneralSettings: View {
                 Picker("Appearance", selection: $prefs.appearance) {
                     ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
                 }
+                Toggle(isOn: $prefs.keepPanelInFront) {
+                    Text("Keep panel in front")
+                    Text("The panel floats over other apps' windows. Off, it's covered like any window you leave open.")
+                }
             }
             Section("Dates") {
                 Picker("Format", selection: $prefs.dateStyle) {
@@ -171,7 +175,7 @@ private struct GeneralSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: updates.isAvailable ? 530 : 400)
+        .frame(height: updates.isAvailable ? 580 : 450)
     }
 
     /// The presets, plus the current value if it was set some other way.

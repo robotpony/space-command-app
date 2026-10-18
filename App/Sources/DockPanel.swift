@@ -49,8 +49,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         super.init()
         // An ordinary window level: it comes to the front when shown, then
         // other windows can cover it, as for any window you leave open.
-        panel.level = .normal
-        panel.isFloatingPanel = false
+        // Keep panel in front floats it instead.
+        keepInFront(Preferences.shared.keepPanelInFront)
         panel.hidesOnDeactivate = false
         // It follows you across desktops, but not into a full-screen app's
         // Space: without `.fullScreenAuxiliary` it stays off those, so it
@@ -111,6 +111,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // view sizes the window to its content, which floats it mid-screen.
         host.sizingOptions = []
         panel.contentView = host
+    }
+
+    /// Settings › General › Keep panel in front.
+    func keepInFront(_ on: Bool) {
+        panel.level = on ? .floating : .normal
+        panel.isFloatingPanel = on
     }
 
     /// The app's menu, for the ⋮ in the header.

@@ -56,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HotKeys.shared.togglePanel = { [unowned self] in panel.isInFront ? panel.hide() : panel.show() }
         HotKeys.shared.start()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
+        prefs.onPanelLevelChange = { [unowned self] in panel.keepInFront($0) }
         library.start(settings: prefs.indexSettings, forgettingFolders: forgettingFolders)
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil,
                                                           queue: .main) { [library] _ in

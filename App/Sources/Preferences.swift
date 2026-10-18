@@ -115,6 +115,17 @@ final class Preferences {
     /// Told when anything the index reads changes.
     var onIndexSettingsChange: ((IndexSettings) -> Void)?
 
+    /// Settings › General › Keep panel in front: the panel floats over other
+    /// apps' windows. Off by default, so it's covered like any window you leave open.
+    var keepPanelInFront: Bool {
+        didSet {
+            defaults.set(keepPanelInFront, forKey: Key.keepPanelInFront)
+            onPanelLevelChange?(keepPanelInFront)
+        }
+    }
+
+    var onPanelLevelChange: ((Bool) -> Void)?
+
     var friendlyDate: FriendlyDate { FriendlyDate(style: dateStyle, relativeWithin: relativeWithin) }
 
     var indexSettings: IndexSettings {
@@ -138,6 +149,7 @@ final class Preferences {
         static let honourGitignore = "honourGitignore"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
+        static let keepPanelInFront = "keepPanelInFront"
         static let newTasksFile = "newTasksFile"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
@@ -157,6 +169,7 @@ final class Preferences {
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
+        keepPanelInFront = defaults.bool(forKey: Key.keepPanelInFront)
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
