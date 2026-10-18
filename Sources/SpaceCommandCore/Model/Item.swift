@@ -102,6 +102,12 @@ public struct Item: Sendable, Equatable {
     /// Snoozed itself, or under a snoozed heading.
     public var isSnoozed: Bool { (tags + inheritedTags).contains { $0.role == .snooze } }
 
+    /// The `@handle`s on the item's line, each once, as first written.
+    public var mentions: [String] {
+        var seen: Set<String> = []
+        return MentionExtractor.mentions(in: text).filter { seen.insert($0.lowercased()).inserted }
+    }
+
     /// Project and category tags, own first, without repeats.
     public var categoryTags: [String] {
         var seen: Set<String> = []

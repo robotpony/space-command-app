@@ -55,6 +55,39 @@ public struct Ownership: Hashable, Sendable {
     }
 }
 
+/// A handle the tasks name. Handles match ignoring case; the spelling is
+/// the one written most often.
+public struct Mention: Equatable, Sendable {
+    public var handle: String
+    /// Open tasks and ideas mentioning it.
+    public var open: Int
+    /// Every item mentioning it, finished ones included.
+    public var total: Int
+
+    /// From the items, most open first, then most in all, then by handle.
+    static func gather(_ items: [IndexedItem]) -> [Mention] {
+        var spellings: [String: [String: Int]] = [:]
+        var open: [String: Int] = [:]
+        var total: [String: Int] = [:]
+        for indexed in items where indexed.item.kind != .principle {
+            for handle in indexed.item.mentions {
+                let key = handle.lowercased()
+                spellings[key, default: [:]][handle, default: 0] += 1
+                total[key, default: 0] += 1
+                if !indexed.item.isDone { open[key, default: 0] += 1 }
+            }
+        }
+        return spellings.map { key, written in
+            let handle = written.max { a, b in a.value != b.value ? a.value < b.value : a.key > b.key }!.key
+            return Mention(handle: handle, open: open[key] ?? 0, total: total[key] ?? 0)
+        }.sorted { a, b in
+            if a.open != b.open { return a.open > b.open }
+            if a.total != b.total { return a.total > b.total }
+            return a.handle.localizedStandardCompare(b.handle) == .orderedAscending
+        }
+    }
+}
+
 /// An item with where it was found.
 public struct IndexedItem: Equatable, Sendable {
     public var root: RootID
@@ -136,6 +169,10 @@ public struct IndexSnapshot: Sendable {
     public var sites: [HugoSite] = []
     /// Projects with tasks in their test folders, offered out once.
     public var testFolders: [TestFolderSuggestion] = []
+    /// Every `@handle` on a task or idea, with how many open items mention
+    /// it, most first: the people the tasks name, in place of a team file
+    /// (docs/design/tasks.md, Mentions).
+    public var mentions: [Mention] = []
 
     /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
     public var tagChoices: [String] {

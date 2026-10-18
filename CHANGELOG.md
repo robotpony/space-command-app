@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.45.4 — 2026-10-17
+
+### Changed
+
+- The index gathers the `@handle`s your tasks and ideas mention, with how many open items name each, in place of a team file. Nothing shows them yet; how they show is still to be designed. An email address, a URL's `/@user`, a date such as `@2026-10-17`, `@today`, `@tomorrow`, `@yesterday`, and anything in backticks aren't handles.
+
 ## 0.45.3 — 2026-10-17
 
 ### Changed

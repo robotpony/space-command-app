@@ -561,6 +561,7 @@ public actor IndexService {
         for file in files where itemFiles.contains(file.rootPath) {
             snapshot.changed[file.rootPath] = Date(timeIntervalSince1970: file.mtime)
         }
+        snapshot.mentions = Mention.gather(items)
         snapshot.dismissedTagChoices = Set(dismissed.filter { $0.kind == TagLink.dismissalKind }.map(\.path))
         let dismissedTests = Set(dismissed.filter { $0.kind == TestFolderSuggestion.dismissalKind }
             .map { RootPath(root: $0.rootID, path: $0.path) })

@@ -331,6 +331,17 @@ import SpaceCommandCore
         #expect(ideas.groups.isEmpty)
     }
 
+    @Test func mentionsAreGatheredFromTheTasks() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",
+            "notes.md": "- Pair with @kim and @sarah #todo\n- Mail bruce@example.com #todo\n",
+        ])
+        #expect(snapshot.mentions == [
+            Mention(handle: "sarah", open: 2, total: 3),
+            Mention(handle: "kim", open: 2, total: 2),
+        ])
+    }
+
     @Test func noGroupLeadsWithoutAFocusOnTheCard() async throws {
         let (snapshot, _, _) = try await twoProjects([
             "app/TODO.md": "- [ ] App work\n",
