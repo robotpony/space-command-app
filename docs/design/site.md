@@ -31,5 +31,5 @@ For the teaser site, the About window, social images and any other marketing cop
 - **Claims match the app at launch.** The site is a teaser until then, so planned features may appear, on the privacy page too (the blog card's preview, "starting a post"); at launch, the copy describes only what's built.
 - **Line measure:** 8–12 words a line for headings, cards and the hero, 12–14 for longer prose (see [Principles](README.md)).
 - **Canadian spelling** (colour, -ize), curly quotes and apostrophes, and few dashes.
-- **Oxford comma** in every list of three or more ("analytics, ads, or crash reporting"). When unsure about a punctuation or usage call, ask.
+- **Oxford comma** in every list of three or more ("analytics, ads, or crash reporting"). No comma before a closing "too" ("Any copy can become a task too."), unless the pause is wanted for emphasis. When unsure about a punctuation or usage call, ask.
 - **About follows the site.** A teaser copy change gets a matching About window change.
