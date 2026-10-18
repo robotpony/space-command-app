@@ -6,6 +6,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **Clipboard › Unwrap leaves leading spaces on paragraphs (0.56.0).** Found while copying prose. Unwrap strips only the indent every line shares (the smallest), so when one line sits at the margin, an indented paragraph keeps its leading spaces on its first line (later lines join with their spaces trimmed). Copies from terminals and from documents with first-line indents both do this, and the result can't be pasted as clean prose. Fix idea: drop a paragraph's own leading spaces too, while list items, quotes and fenced code keep their lines. Watch for Markdown's 4-space indented code. Add a case to the transform tests. Files: `Sources/SpaceCommandCore/Clipboard/ClipTransform.swift` (`unwrap`), its tests.
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
