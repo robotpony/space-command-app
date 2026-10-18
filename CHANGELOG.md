@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.56.1 — 2026-10-18
+
+### Fixed
+
+- Clipboard › Unwrap starts each paragraph at the margin. Before, an indented paragraph (a first-line indent, or a terminal's) kept its leading spaces when another line sat at the margin. A block indented four spaces on every line is still kept as code.
+
 ## 0.56.0 — 2026-10-18
 
 ### Added

@@ -77,15 +77,21 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     /// Terminal hard-wrapping undone: the common indent goes, the lines of
     /// each paragraph join, and trailing spaces go. List items, headings,
     /// quotes and fenced code keep their own lines.
+    /// A paragraph starts at the margin, whatever its own indent was (a
+    /// first-line indent, or a terminal's): its lines join, trimmed. List
+    /// items, quotes, headings and tables keep their lines and indents, and
+    /// so does code: fenced, or a block whose every line is indented four
+    /// spaces past the rest, as Markdown reads it.
     static func unwrap(_ text: String) -> String {
         let all = lines(text)
-        let indent = all.filter { !$0.trimmingWhitespace().isEmpty }
-            .map { $0.prefix { $0 == " " || $0 == "\t" }.count }.min() ?? 0
+        func indentOf(_ line: String) -> Int { line.prefix { $0 == " " || $0 == "\t" }.count }
+        let indent = all.filter { !$0.trimmingWhitespace().isEmpty }.map(indentOf).min() ?? 0
+        let shifted = all.map { trimTrailing(String($0.dropFirst(min(indent, indentOf($0))))) }
         var out: [String] = []
         var fence = false
         var joinable = false
-        for raw in all {
-            let line = trimTrailing(String(raw.dropFirst(min(indent, raw.prefix { $0 == " " || $0 == "\t" }.count))))
+        var code = false
+        for (at, line) in shifted.enumerated() {
             let trimmed = line.trimmingWhitespace()
             if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
                 fence.toggle()
@@ -95,16 +101,28 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
             }
             if fence || trimmed.isEmpty {
                 out.append(line)
-                joinable = false
+                (joinable, code) = (false, false)
                 continue
             }
             let starts = trimmed.prefixMatch(of: /([-*+] |\d+[.)] |#|>|\|)/) != nil
-            if joinable, !starts {
-                out[out.count - 1] += " " + trimmed
-            } else {
+            if code {
                 out.append(line)
+            } else if joinable, !starts {
+                out[out.count - 1] += " " + trimmed
+            } else if starts {
+                out.append(line)
+            } else {
+                // A new paragraph: indented code if every line to the next
+                // blank sits four or more in; otherwise it starts at the margin.
+                let block = shifted[at...].prefix { !$0.trimmingWhitespace().isEmpty }
+                if block.allSatisfy({ indentOf($0) >= 4 }) {
+                    code = true
+                    out.append(line)
+                } else {
+                    out.append(trimmed)
+                }
             }
-            joinable = true
+            joinable = !code
         }
         return out.joined(separator: "\n")
     }

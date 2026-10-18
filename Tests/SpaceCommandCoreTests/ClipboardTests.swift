@@ -20,6 +20,19 @@ import Testing
         #expect(ClipTransform.unwrap(text) == "One line goes on.\n\n- item\n- item two\n```\nkeep\nthis\n```")
     }
 
+    @Test func unwrapStartsEachParagraphAtTheMargin() {
+        // An indented paragraph beside one at the margin, as a terminal or a
+        // first-line indent leaves them.
+        let text = "At the margin,\nwrapped.\n\n  Indented by two,\n  wrapped too.\n\n    First-line indent,\nthen the margin."
+        #expect(ClipTransform.unwrap(text)
+                == "At the margin, wrapped.\n\nIndented by two, wrapped too.\n\nFirst-line indent, then the margin.")
+    }
+
+    @Test func unwrapKeepsIndentedCode() {
+        let text = "Run this:\n\n    let a = 1\n    let b = 2\n\nThen it\nworks."
+        #expect(ClipTransform.unwrap(text) == "Run this:\n\n    let a = 1\n    let b = 2\n\nThen it works.")
+    }
+
     @Test func plainDropsMarks() {
         #expect(ClipTransform.plain("# Title\nSee **this** and *that*, [docs](https://x.y), `code`, snake_case_name.")
             == "Title\nSee this and that, docs, code, snake_case_name.")

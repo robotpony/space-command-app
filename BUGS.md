@@ -6,11 +6,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **Clipboard › Unwrap leaves leading spaces on paragraphs (0.56.0).** Found while copying prose. Unwrap strips only the indent every line shares (the smallest), so when one line sits at the margin, an indented paragraph keeps its leading spaces on its first line (later lines join with their spaces trimmed). Copies from terminals and from documents with first-line indents both do this, and the result can't be pasted as clean prose. Fix idea: drop a paragraph's own leading spaces too, while list items, quotes and fenced code keep their lines. Watch for Markdown's 4-space indented code. Add a case to the transform tests. Files: `Sources/SpaceCommandCore/Clipboard/ClipTransform.swift` (`unwrap`), its tests.
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
 
+- 2026-10-18 (0.56.1): Clipboard › Unwrap left leading spaces on an indented paragraph when another line sat at the margin, since it stripped only the indent every line shared. Each paragraph now starts at the margin. List items, quotes and fenced code keep their lines, and so does a block indented four spaces throughout, as Markdown reads code.
 - 2026-10-18 (0.52.3): Settings could open behind other windows. Every route (the menu bar menu, ⌘, and Open Settings… in the panel) activates the app, which macOS may decline for a menu bar app; the window is now also put in front regardless, as About is.
 - 2026-10-18 (0.52.3): Settings' title changed a moment after a tab switch. It's now set as the tab is picked, in the same update.
 - 2026-10-18 (0.50.1): The menu bar icon opened the panel only on the desktop the app started on (seemingly after sleep). Joining every desktop made the panel count as visible everywhere, so a click elsewhere only brought it forward where it was. A click now checks the panel is on this desktop and display, and otherwise brings it here; the Spaces behaviour is also set afresh on wake and on display changes.
