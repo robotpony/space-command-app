@@ -7,3 +7,4 @@
 - [ ] Once the coder's icon round 2 lands, check the icon in the Dock and ⌘-Tab, in light and dark mode #todo @bruce
 - [ ] Look at space-command.ca's favicon and badge in light and dark mode (Paper and Charcoal) #todo @bruce
 - [ ] After /debug, run git status in your real folders and revert anything you didn't mean to write #todo @bruce
+- [ ] Click the panel's ␣⌘ badge right after launch: About should open once, with no flicker (0.61.10), and the Dock icon's ␣ should be solid, with round ⌘ loops (0.61.9) #todo @bruce
