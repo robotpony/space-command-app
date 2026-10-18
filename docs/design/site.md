@@ -17,3 +17,18 @@ The teaser site at space-command.ca and its privacy page. Part of the [design lo
   - **Live (2026-10-17, deploy-2026-10-17-3).** Checked live: the page serves the shots and Today renders. The shots are images, so their relative dates are fixed when they're taken. Retake them with `tools/screenshots.sh` whenever the app's look changes, and before a deploy that carries new shots. Also retake when the year turns: Posts shows an absolute date ("Sep 14th, 2026") that would date the shot.
   - **A working header (2026-10-17, the user's choice; live as deploy-2026-10-17-4).** The ⋮ opens a macOS-style menu lined up with its right edge: Hide Panel ⌘W, About Space Command, Settings… ⌘, (greyed), Quit ⌘Q (greyed). Hide Panel fades the panel, leaving the ␣⌘ in its place, and a click brings it back; About scrolls to "What it does". The scope name and ▾ open the open tab's scope menu, listing only views with shots, with a checkmark on the current one (Tasks: Today, All projects, sourdough-book; Posts: All sites; Clipboard: All copies); picking one shows it and stops the cycle. The ␣⌘ badge is About, scrolling to the features, as in the app. No hover states, as in the app. Menus close on Escape or a click outside, ↑ and ↓ move through them, and the cycle pauses while one is open. Posts and Clipboard are retaken (draft rings and "Published"; "All copies ▾" with Save as Reference on the open copy), and the alt text is updated.
   - The demo world supersedes `--sample`, which can retire once it lands.
+
+## Copy style (2026-10-18, a start; adjust as we learn)
+
+For the teaser site, the About window, social images and any other marketing copy. Blog posts follow the user's blog-writing rules instead; these borrow from them.
+
+- **Set expectations, don't widen the net.** Space Command is a tool for people who work in Markdown and plain text, with tools like Obsidian, Hugo, VS Code and Git. It isn't another to-do app, and the copy says who it's for plainly, so the wrong visitor leaves early rather than disappointed.
+- **Third person, as "the app" or "Space Command".** Not "it" as the subject of a sentence, and not the maker's "I" (the blog carries that voice). The reader is "you".
+- **Feature headings are noun phrases, in sentence case** ("Projects, found", "One thing first", "Copies, cleaned up"). The H1 and the promise are full sentences.
+- **Vary list lengths.** Two to four items; don't stack lists of three. A real list of files or tools stays as long as it is.
+- **Specific over general.** Name the files and tags (`PLAN.md`, `#focus`, `~/projects`) rather than describing them. No superlatives ("powerful", "seamless"), no jargon, and no "not X, but Y" setups.
+- **Say each promise once,** except a deliberate echo: "Nothing leaves your Mac" sits in both the lede and the promise for now (under review).
+- **Claims match the app.** Before launch, a planned feature may appear (the blog card's preview); at launch, the copy describes only what's built.
+- **Line measure:** 8–12 words a line for headings, cards and the hero, 12–14 for longer prose (see [Principles](README.md)).
+- **Canadian spelling** (colour, -ize), curly quotes and apostrophes, and few dashes.
+- **About follows the site.** A teaser copy change gets a matching About window change.
