@@ -143,9 +143,9 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
-- [ ] 29. A download link in the setup help at launch (assumed yes)
-- [ ] 39. Focus card: show the queue count ("1 of 5")?
-- [ ] Playtests: 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
+- [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
+- [x] 39. Focus card: show the queue count ("1 of 5"): yes, to try (2026-10-18; Rows and writes)
+- [x] Playtests, all passed (2026-10-18): 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
 
 **Panel and menu bar**
 
@@ -165,6 +165,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Tagged for another project, follow-up: the read-only row's text is Dim, and a `#focus` line tagged for another project is B's focus, not A's (`docs/architecture.md` › Projects) (0.44.1)
 - [x] Squash Done: roll off finished rows now, app-side, from a section or group line's right-click menu (that block) and the header ⋮ (the whole list); ⌘Z brings them back (decided 2026-10-17, `docs/design/tasks.md` › Squash Done) (0.45.0)
 - [x] Focus raises its block: the focused task's section leads its group, and its group leads Today and All tasks; ordering only, back in place when the focus goes (decided 2026-10-17, `docs/design/focus.md`) (0.45.0)
+- [ ] Focus card shows its queue: "1 of 5" when more `#focus` items wait behind it in the same scope; nothing with only one (decided 2026-10-18, question 39, to try; `docs/design/focus.md`)
+- [ ] Wiki links in rows: `[[note]]` shows as its text, like a Markdown link (`BUGS.md`)
 - [x] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions) (gathered in 0.45.4; a chip on the row in 0.46.0)
 
 **Projects: what's detected**
@@ -273,7 +275,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 ## Phase 20 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
-- [ ] Add the download link, and move the appcast to `https://space-command.ca/appcast.xml`. Back up the Sparkle EdDSA key first.
+- [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29), and move the appcast to `https://space-command.ca/appcast.xml`. Back up the Sparkle EdDSA key first.
 
 ## Helper · obsidian-command
 

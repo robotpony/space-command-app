@@ -6,6 +6,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **Wiki links show raw (0.59.0).** An idea in a vault reading "work on comic tools again [[robotpony2]]" shows the brackets, while Markdown links have shown as their text since 0.36.1. Vaults are full of these, so rows look broken there. Fix idea: render `[[note]]` as `note`, `[[note|alias]]` as `alias`, and `[[note#heading]]` as `note › heading`, styled like a Markdown link; a click opens the note when it resolves to one file in the same root (by name, as Obsidian does), and otherwise the text is plain, never a guess. `![[embed]]` hides. Writes keep the line as it is. Files: the row's inline Markdown rendering (`App/`), with the parsing in `SpaceCommandCore`.
+
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
