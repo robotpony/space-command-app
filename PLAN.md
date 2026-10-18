@@ -201,7 +201,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] Today, All projects, sourdough-book and Posts are `<picture>` shots, with clickable tabs (46ad701)
   - [x] Clipboard's shot, from `marketing/demo-world/clipboard.json` through `--clipboard-fixture`; all five views are shots now
   - [x] Coder: retire `--sample` (`SampleContent.swift`), which the demo world supersedes (0.36.1)
-  - [ ] Before deploying (2026-10-17): retake every shot once the new type scale lands and the user has tested it, and make the panel 3–4 cm shorter on the page (about 110–150 px), so it fits its area
+  - [x] Before deploying (2026-10-17): retake every shot once the new type scale lands and the user has tested it, and make the panel 3–4 cm shorter on the page (about 110–150 px), so it fits its area
   - [ ] Deploy the shots (needs the user's OK)
   - [x] Today showed no ideas: deliberate, since ideas already there at a file's first read never count as new (`docs/design/tasks.md` › Today). The demo world tags an idea `#p1` to show one.
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
