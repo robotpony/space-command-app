@@ -10,7 +10,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 | Hide the panel, when it's in front | Click the ␣⌘ mark. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **About Space Command**, **Settings…**, **Show Panel**, **Space Command Help**, and **Quit Space Command**.
+The app's menu has **Show Panel**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**.
 
 A Terracotta dot beside the mark means there's an open `#p0` somewhere.
 

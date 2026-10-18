@@ -19,7 +19,7 @@ The ␣⌘ mark appears in the menu bar.
 | Hide the panel | Click the ␣⌘ mark again. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **About Space Command**, **Settings…**, **Show Panel**, **Space Command Help** (these pages), and **Quit Space Command**.
+The app's menu has **Show Panel**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**.
 
 ## 2. Choose your folders
 
