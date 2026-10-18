@@ -58,7 +58,7 @@ struct ChoiceRow: View {
             ForEach(choices) { choice in
                 Button(choice.title, action: choice.action)
                     .buttonStyle(.plain)
-                    .font(Typeface.ui(11, weight: .semibold))
+                    .font(Typeface.control())
                     .foregroundStyle(hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
             }
         }
@@ -77,11 +77,11 @@ struct SuggestionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(text)
-                .font(Typeface.ui(12))
+                .font(Typeface.prose())
                 .foregroundStyle(Palette.dim)
             if open {
                 Text(why)
-                    .font(Typeface.ui(11))
+                    .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
                 ChoiceRow(choices: choices)
                     .padding(.top, 3)
@@ -106,7 +106,7 @@ extension AttributedString {
         var string = (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
         for run in string.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
             string[run.range].foregroundColor = Palette.text
-            string[run.range].font = Typeface.ui(12, weight: .semibold)
+            string[run.range].font = Typeface.prose(.semibold)
         }
         return string
     }

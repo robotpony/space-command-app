@@ -315,7 +315,7 @@ private struct SiteCard: View {
                     if !searching, published.count > recent.count {
                         Button("More") { state.setScope(site.name) }
                             .buttonStyle(.plain)
-                            .font(Typeface.ui(11))
+                            .font(Typeface.control())
                             .foregroundStyle(Palette.faint)
                             .padding(.leading, 30)
                             .padding(.top, 3)
@@ -324,7 +324,7 @@ private struct SiteCard: View {
             }
             if drafts.isEmpty && recent.isEmpty {
                 Text(searching ? "No matching posts." : "No posts yet.")
-                    .font(Typeface.ui(12))
+                    .font(Typeface.prose())
                     .foregroundStyle(Palette.faint)
             }
         }
@@ -356,7 +356,7 @@ private struct SiteName: View {
 
     var body: some View {
         Text(site.name)
-            .font(Typeface.ui(13, weight: .semibold))
+            .font(Typeface.body(.semibold))
             .foregroundStyle(Palette.text)
             .lineLimit(1)
             .underline(clickable && hovering, color: Palette.faint)
@@ -399,7 +399,7 @@ private struct SiteInfoView: View {
                     NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: folder)])
                 }
                 .buttonStyle(.plain)
-                .font(Typeface.mono(11.5))
+                .font(Typeface.code(byMeta: true))
                 .help("Show in Finder")
             }
             if let config = site.configFile {
@@ -409,12 +409,12 @@ private struct SiteInfoView: View {
                                           root: posts.library.url(of: site.ref.root))
                     }
                     .buttonStyle(.plain)
-                    .font(Typeface.mono(11.5))
+                    .font(Typeface.code(byMeta: true))
                     .help("Open \(config)")
                 }
             }
             row("Content") {
-                Text(site.contentDir + "/").font(Typeface.mono(11.5))
+                Text(site.contentDir + "/").font(Typeface.code(byMeta: true))
             }
             if let url = site.baseURL {
                 row("Live") {
@@ -427,7 +427,7 @@ private struct SiteInfoView: View {
                 Text("\(PostsController.recentCount) posts")
             }
         }
-        .font(Typeface.ui(12))
+        .font(Typeface.prose())
         .foregroundStyle(Palette.text)
         .padding(14)
         .frame(width: 300, alignment: .leading)
@@ -442,7 +442,7 @@ private struct SiteInfoView: View {
                 value()
                 if let context {
                     Text(context)
-                        .font(Typeface.ui(10.5))
+                        .font(Typeface.meta())
                         .foregroundStyle(Palette.faint)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -478,13 +478,13 @@ private struct PostRow: View {
                     .frame(width: 18, alignment: .leading)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(post.title)
-                        .font(Typeface.ui(13, weight: .medium))
+                        .font(Typeface.body(.medium))
                         .foregroundStyle(Palette.text)
                         .fixedSize(horizontal: false, vertical: true)
                     // Prose is read; metadata is scanned (docs/design/README.md).
                     if let note = post.note {
                         Text(note)
-                            .font(Typeface.ui(12))
+                            .font(Typeface.prose())
                             .foregroundStyle(Palette.dim)
                             .lineLimit(expanded ? nil : 2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -495,7 +495,7 @@ private struct PostRow: View {
                             .transition(.opacity)
                     } else if post.note == nil, let meta {
                         Text(meta)
-                            .font(Typeface.ui(10.5))
+                            .font(Typeface.meta())
                             .foregroundStyle(Palette.faint)
                             .monospacedDigit()
                             .lineLimit(1)
@@ -537,7 +537,7 @@ private struct PostRow: View {
         VStack(alignment: .leading, spacing: 4) {
             if let intro {
                 Text(intro)
-                    .font(Typeface.ui(12))
+                    .font(Typeface.prose())
                     .italic()
                     .foregroundStyle(Palette.dim)
                     .lineLimit(6)
@@ -546,12 +546,12 @@ private struct PostRow: View {
             let date = post.date.map { dates.absolute($0) }
             if let line = [post.section, date].compactMap(\.self).joined(separator: " · ").nilIfBlank {
                 Text(line)
-                    .font(Typeface.ui(10.5))
+                    .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
                     .monospacedDigit()
             }
             Text(post.file.path)
-                .font(Typeface.mono(10.5))
+                .font(Typeface.code(byMeta: true))
                 .foregroundStyle(Palette.faint)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
@@ -584,11 +584,11 @@ private struct PostRefusal: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(text.message)
-                .font(Typeface.ui(11.5))
+                .font(Typeface.prose())
                 .foregroundStyle(Palette.terracotta)
                 .fixedSize(horizontal: false, vertical: true)
             if let detail = text.detail {
-                Text(detail).font(Typeface.ui(10.5)).foregroundStyle(Palette.dim)
+                Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
             }
             if let file = text.open {
                 ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { posts.open(file) }])

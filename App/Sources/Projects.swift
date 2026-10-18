@@ -209,7 +209,7 @@ struct SinceLine: View {
                         reviews += 1
                     }
                     .buttonStyle(.plain)
-                    .font(Typeface.ui(11, weight: .semibold))
+                    .font(Typeface.control())
                     .foregroundStyle(Palette.sage)
                     .frame(minWidth: 24, minHeight: 24)
                     .padding(.horizontal, 8)
@@ -229,7 +229,7 @@ struct SinceLine: View {
                                     Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
                                         .frame(width: 12)
                                     Text(HealthPhrase.text(signal, dates: dates))
-                                        .font(Typeface.ui(12))
+                                        .font(Typeface.prose())
                                         .foregroundStyle(Palette.text)
                                 }
                             }
@@ -254,16 +254,16 @@ struct SinceLine: View {
         if fresh > 0 { parts.append(Text("\(fresh) new")) }
         if flags > 0 {
             parts.append(Text("\(flags) flag\(flags == 1 ? "" : "s")")
-                .font(Typeface.ui(12, weight: .semibold))
+                .font(Typeface.prose(.semibold))
                 .foregroundStyle(Palette.amber))
         }
         if parts.isEmpty { parts.append(Text("files changed")) }
         var line = Text("Since \(dates.absolute(since, withYear: year))")
-            .font(Typeface.ui(12, weight: .semibold))
+            .font(Typeface.prose(.semibold))
             .foregroundStyle(Palette.text)
         for part in parts { line = Text("\(line) · \(part)") }
         return line
-            .font(Typeface.ui(12))
+            .font(Typeface.prose())
             .foregroundStyle(Palette.dim)
             .monospacedDigit()
     }
@@ -272,7 +272,7 @@ struct SinceLine: View {
 
     private func heading(_ title: String) -> some View {
         Text(title.uppercased())
-            .font(Typeface.ui(10.5, weight: .semibold))
+            .font(Typeface.meta(.semibold))
             .tracking(0.6)
             .foregroundStyle(Palette.faint)
     }
@@ -292,7 +292,7 @@ struct SinceLine: View {
                             }
                         }
                         .frame(width: 12)
-                        TaggedText(text: indexed.item.displayText, done: indexed.item.isDone, size: 12)
+                        TaggedText(text: indexed.item.displayText, done: indexed.item.isDone, size: Typeface.bodySize)
                             .lineLimit(2)
                     }
                     .contentShape(.rect)
@@ -301,7 +301,7 @@ struct SinceLine: View {
                 if items.count > 3, !showsAll {
                     Button("\(items.count - 3) more") { showsAll = true }
                         .buttonStyle(.plain)
-                        .font(Typeface.ui(11, weight: .semibold))
+                        .font(Typeface.control())
                         .foregroundStyle(Palette.faint)
                         .padding(.leading, 20)
                 }
@@ -329,21 +329,21 @@ struct ProjectSummary: View {
                         HStack(spacing: 7) {
                             Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
                             Text(HealthPhrase.text(signal, dates: dates))
-                                .font(Typeface.ui(12))
+                                .font(Typeface.prose())
                                 .foregroundStyle(Palette.text)
                         }
                     }
                     if let plan {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(HealthPhrase.plan(plan))
-                                .font(Typeface.ui(12))
+                                .font(Typeface.prose())
                                 .foregroundStyle(Palette.dim)
                             ProgressBar(fraction: plan.currentPhase.map { Double($0.done) / Double($0.total) } ?? 1)
                         }
                     }
                     if health?.signals.isEmpty ?? true, plan == nil {
                         Text("No health or plan yet")
-                            .font(Typeface.ui(12))
+                            .font(Typeface.prose())
                             .foregroundStyle(Palette.dim)
                     }
                 }
@@ -403,7 +403,7 @@ private struct ProjectInfoView: View {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
                 }
                 .buttonStyle(.plain)
-                .font(Typeface.mono(11.5))
+                .font(Typeface.code(byMeta: true))
                 .foregroundStyle(Palette.text)
                 .help("Show in Finder")
             }
@@ -444,7 +444,7 @@ private struct ProjectInfoView: View {
                     : "Not read for tasks: changelogs mention tags in passing.") {
                     Toggle("Read \(changelog) for tasks", isOn: readsChangelog)
                         .toggleStyle(.checkbox)
-                        .font(Typeface.ui(12))
+                        .font(Typeface.prose())
                 }
             }
             let tags = linkedTags
@@ -455,7 +455,7 @@ private struct ProjectInfoView: View {
                 }
             }
         }
-        .font(Typeface.ui(12))
+        .font(Typeface.prose())
         .foregroundStyle(Palette.text)
         .padding(14)
         .frame(width: 300, alignment: .leading)
@@ -498,7 +498,7 @@ private struct ProjectInfoView: View {
                 value()
                 if let context {
                     Text(context)
-                        .font(Typeface.ui(10.5))
+                        .font(Typeface.meta())
                         .foregroundStyle(Palette.faint)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -668,11 +668,11 @@ private struct BoardRow: View {
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: 1) {
                 Text(row.name)
-                    .font(Typeface.ui(13, weight: row.news ? .semibold : .medium))
+                    .font(Typeface.body(row.news ? .semibold : .medium))
                     .foregroundStyle(row.news ? Palette.text : Palette.dim)
                     .lineLimit(1)
                 Text(detail)
-                    .font(Typeface.ui(10.5))
+                    .font(Typeface.meta())
                     .monospacedDigit()
                     .foregroundStyle(row.plan == nil && stale ? Palette.amber : Palette.faint)
                     .lineLimit(1)

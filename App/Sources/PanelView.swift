@@ -300,7 +300,7 @@ private struct ScopeTitle: View {
         let options = state.scopeOptions(for: state.tab)
         let label = HStack(spacing: 4) {
             Text(state.title)
-                .font(Typeface.ui(16, weight: .semibold))
+                .font(Typeface.title())
                 .foregroundStyle(Palette.text)
                 .lineLimit(1)
             if !options.isEmpty {
@@ -564,12 +564,12 @@ private struct SearchField: View {
                 .foregroundStyle(Palette.faint)
             TextField(prompt, text: $state.query, prompt: Text(prompt).foregroundStyle(Palette.faint))
                 .textFieldStyle(.plain)
-                .font(Typeface.ui(12.5))
+                .font(Typeface.body())
                 .foregroundStyle(Palette.text)
                 .focused($focused)
                 .onExitCommand { state.endSearch() }
             Text("esc")
-                .font(Typeface.mono(10))
+                .font(Typeface.code(byMeta: true))
                 .foregroundStyle(Palette.faint)
                 .padding(.horizontal, 4)
                 .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.faint))

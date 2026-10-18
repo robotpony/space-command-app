@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.36.2 — 2026-10-17
+
+### Changed
+
+- One type scale on every tab, in five steps: the title at 16 semibold; every row's main text at 13 (tasks, ideas, posts, board names, clipboard copies and previews, the new-item fields); sentences under a row at 12; chips, text buttons and section labels at 12 medium; and ages, dates, file names and kinds at 11, up from 10.5. Mono sits a step under the text beside it (12 by body, 11 by meta), so the 10, 10.5 and 11.5 sizes are gone. About keeps its own sizes.
+- The Clipboard tab has more room: rows have 8 pt above and below, chips are larger and 6 pt apart, the preview has more padding and line spacing, and 10 pt separates the chips, the preview and the buttons. The preview's "Original" label is gone; the original shows in Dim with a Faint edge.
+
 ## 0.36.1 — 2026-10-17
 
 ### Fixed

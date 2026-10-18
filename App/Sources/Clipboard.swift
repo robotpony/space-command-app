@@ -356,7 +356,7 @@ private struct AccessCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(AttributedString.suggestion("**macOS asks every time an app reads what you copy.** Always Allow stops that for Space Command."))
-                .font(Typeface.ui(12))
+                .font(Typeface.prose())
                 .foregroundStyle(Palette.dim)
                 .fixedSize(horizontal: false, vertical: true)
             ChoiceRow(choices: [Choice(title: "Not Now") { clipboard.dismissAccessCard(openSettings: false) },
@@ -379,10 +379,10 @@ private struct WaitingRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("New copy, \(waiting.kind)")
-                .font(Typeface.ui(12.5))
+                .font(Typeface.body())
                 .foregroundStyle(Palette.sage)
             Text("Click to read it. macOS asks first.")
-                .font(Typeface.ui(10.5))
+                .font(Typeface.meta())
                 .foregroundStyle(Palette.faint)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -406,9 +406,9 @@ private struct ClipRow: View {
     private var open: Bool { clipboard.expanded == entry.id }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(entry.original)
-                .font(entry.analysis.looksLikeCode ? Typeface.mono(11.5) : Typeface.ui(12.5))
+                .font(entry.analysis.looksLikeCode ? Typeface.code() : Typeface.body())
                 .foregroundStyle(Palette.text)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -420,24 +420,24 @@ private struct ClipRow: View {
                     Text(hint).foregroundStyle(Palette.sage)
                 }
             }
-            .font(Typeface.ui(10.5))
+            .font(Typeface.meta())
             if open {
                 if clipboard.capturing == entry.id {
                     CaptureForm(entry: entry, clipboard: clipboard)
-                        .padding(.top, 6)
+                        .padding(.top, 10)
                 } else {
                     details
                 }
                 if let refusal = clipboard.refusal, refusal.id == entry.id {
                     Text(refusal.text.message)
-                        .font(Typeface.ui(11.5))
+                        .font(Typeface.prose())
                         .foregroundStyle(Palette.terracotta)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 7)
+        .padding(.vertical, 8)
         .background(open ? Palette.text.opacity(0.04) : .clear, in: .rect(cornerRadius: 8))
         .contentShape(.rect)
         .onTapGesture { withAnimation(.snappy(duration: 0.2)) { clipboard.toggleRow(entry) } }
@@ -452,24 +452,24 @@ private struct ClipRow: View {
 
     @ViewBuilder private var details: some View {
         if !entry.analysis.offered.isEmpty {
-            HStack(spacing: 3) {
+            HStack(spacing: 6) {
                 ForEach(entry.analysis.offered, id: \.self) { transform in
                     Chip(title: transform.title, on: entry.on.contains(transform)) {
                         clipboard.toggle(transform, on: entry)
                     }
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, 10)
             let original = clipboard.showsOriginal.contains(entry.id)
             Preview(text: original ? entry.original : entry.result, original: original,
                     mono: entry.analysis.looksLikeCode || (!original && entry.on.contains(.verbatim))) {
                 clipboard.showsOriginal.formSymmetricDifference([entry.id])
             }
-            .padding(.top, 6)
+            .padding(.top, 10)
         }
         ChoiceRow(choices: [Choice(title: "Add as Item") { clipboard.startCapture(entry) },
                             Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }])
-            .padding(.top, 8)
+            .padding(.top, 10)
     }
 }
 
@@ -483,15 +483,13 @@ private struct Chip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(Typeface.ui(10.5, weight: .semibold))
+                .font(Typeface.control())
                 .foregroundStyle(on ? Palette.sage : hovering ? Palette.text : Palette.faint)
-                .padding(.horizontal, 7)
-                .frame(height: 18)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
                 .background(on ? Palette.sage.opacity(0.14) : .clear, in: .rect(cornerRadius: 5))
                 .overlay { if !on { RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay) } }
-                .padding(.vertical, 3)
                 .contentShape(.rect)
-                .padding(.vertical, -3)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -499,7 +497,7 @@ private struct Chip: View {
     }
 }
 
-/// The result, with a Sage edge; the original, marked, with a Faint one.
+/// The result, with a Sage edge; the original, in Dim, with a Faint one.
 private struct Preview: View {
     let text: String
     let original: Bool
@@ -507,23 +505,16 @@ private struct Preview: View {
     let toggle: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if original {
-                Text("ORIGINAL")
-                    .font(Typeface.ui(9, weight: .bold))
-                    .tracking(0.7)
-                    .foregroundStyle(Palette.faint)
-            }
-            Text(text)
-                .font(mono ? Typeface.mono(11) : Typeface.ui(12))
-                .foregroundStyle(original ? Palette.dim : Palette.text)
-                .lineSpacing(2)
-                .lineLimit(12)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 7)
+        // The original reads Dim with a Faint edge; the result, Text with Sage.
+        Text(text)
+            .font(mono ? Typeface.code() : Typeface.body())
+            .foregroundStyle(original ? Palette.dim : Palette.text)
+            .lineSpacing(4)
+            .lineLimit(12)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         .background(Palette.overlay, in: .rect(cornerRadius: 7))
         .overlay(alignment: .leading) {
             UnevenRoundedRectangle(topLeadingRadius: 7, bottomLeadingRadius: 7)
@@ -549,7 +540,7 @@ private struct CaptureForm: View {
         VStack(alignment: .leading, spacing: 8) {
             TextField("Item text", text: $text)
                 .textFieldStyle(.plain)
-                .font(Typeface.ui(12.5, weight: .medium))
+                .font(Typeface.body(.medium))
                 .foregroundStyle(Palette.text)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 6)
@@ -570,7 +561,7 @@ private struct CaptureForm: View {
                     }
                 } label: {
                     Text((file ?? files.first).map(clipboard.label) ?? "No task files yet")
-                        .font(Typeface.mono(10.5))
+                        .font(Typeface.code(byMeta: true))
                         .foregroundStyle(Palette.dim)
                         .lineLimit(1)
                         .truncationMode(.head)

@@ -51,7 +51,7 @@ struct GroupName: View {
                 .lineLimit(1)
         } else {
             Text(name)
-                .font(Typeface.ui(13, weight: .semibold))
+                .font(Typeface.body(.semibold))
                 .foregroundStyle(Palette.text)
                 .lineLimit(1)
         }
@@ -94,7 +94,7 @@ struct SectionHeading: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 8) {
-                TaggedText(text: title, done: done, size: 11.5, weight: .semibold, dim: true)
+                TaggedText(text: title, done: done, size: Typeface.controlSize, weight: .medium, dim: true)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
                 if let source, let onOpenSource {
@@ -103,7 +103,7 @@ struct SectionHeading: View {
             }
             if revealed, let source {
                 Text(source)
-                    .font(Typeface.mono(10.5))
+                    .font(Typeface.code(byMeta: true))
                     .foregroundStyle(Palette.faint)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
@@ -132,7 +132,7 @@ private struct OpenArrow: View {
     var body: some View {
         Button(action: open) {
             Text("→")
-                .font(Typeface.ui(13))
+                .font(Typeface.body())
                 .foregroundStyle(hovering ? Palette.text : Palette.dim)
                 .frame(width: 24, height: 24)
                 .contentShape(.rect)

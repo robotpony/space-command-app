@@ -38,7 +38,7 @@ struct ItemRow<Detail: View>: View {
                 TaggedText(text: item.displayText, done: item.isDone, hides: hides)
                 if let context {
                     Text(context)
-                        .font(Typeface.ui(10.5))
+                        .font(Typeface.meta())
                         .foregroundStyle(Palette.faint)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -139,7 +139,7 @@ struct TaggedText: View {
     let text: String
     var done = false
     var hides: (TagRole) -> Bool = Self.hidesLifecycle
-    var size: CGFloat = 13
+    var size: CGFloat = Typeface.bodySize
     var weight: Font.Weight = .regular
     /// Section labels sit in Dim.
     var dim = false
@@ -257,7 +257,7 @@ enum TagChip {
         // Figure spaces pad its background without letting a line break
         // inside the chip.
         return Text("\u{2007}#\(tag.raw)\u{2007}")
-            .font(Typeface.ui(10.5, weight: .semibold))
+            .font(Typeface.control())
             .foregroundStyle(ink)
             .customAttribute(look)
     }

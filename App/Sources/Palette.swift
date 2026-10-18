@@ -67,6 +67,25 @@ enum Palette {
 /// Type: SF Pro Rounded for the UI, SF Mono for file names (docs/design/README.md,
 /// Type). Both are system fonts, so nothing is bundled.
 enum Typeface {
+    // The panel's five steps (docs/design/README.md, One type scale). Use
+    // these, not sizes, so they can't drift. About keeps its own.
+
+    /// The header's scope title.
+    static func title() -> Font { ui(16, weight: .semibold) }
+    /// Every row's main text: tasks, ideas, posts, board names, copies.
+    static func body(_ weight: Font.Weight = .regular) -> Font { ui(bodySize, weight: weight) }
+    /// Sentences under a row: a draft's note, an intro, a refusal.
+    static func prose(_ weight: Font.Weight = .regular) -> Font { ui(12, weight: weight) }
+    /// Chips, text buttons and section labels.
+    static func control(_ weight: Font.Weight = .medium) -> Font { ui(controlSize, weight: weight) }
+    /// Ages, dates, file names and kinds.
+    static func meta(_ weight: Font.Weight = .regular) -> Font { ui(11, weight: weight) }
+    /// SF Mono, one step under the text beside it: 12 by body, 11 by meta.
+    static func code(byMeta: Bool = false, weight: Font.Weight = .regular) -> Font { mono(byMeta ? 11 : 12, weight: weight) }
+
+    static let bodySize: CGFloat = 13
+    static let controlSize: CGFloat = 12
+
     static func ui(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .system(size: size, weight: weight, design: .rounded)
     }

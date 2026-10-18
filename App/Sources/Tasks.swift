@@ -818,7 +818,7 @@ private struct ProgressLine: View {
             HStack(spacing: 10) {
                 ProgressBar(fraction: Double(progress.done) / Double(progress.total))
                 Text("\(progress.done) / \(progress.total)")
-                    .font(Typeface.ui(11))
+                    .font(Typeface.meta())
                     .monospacedDigit()
                     .foregroundStyle(Palette.dim)
                     .contentTransition(.numericText())
@@ -944,7 +944,7 @@ private struct TierButton: View {
         let (ink, look) = TagChip.colours(.priority(priority), done: false)
         Button(action: action) {
             Text("p\(priority.rawValue)")
-                .font(Typeface.ui(10.5, weight: .semibold))
+                .font(Typeface.control())
                 .foregroundStyle(on ? ink : hovering ? Palette.text : Palette.faint)
                 .padding(.horizontal, 6)
                 .frame(height: 17)
@@ -1052,7 +1052,7 @@ private struct FocusCard: View {
                     if tasks.openCards.contains(id) {
                         Button("\(projectName) · \(item.item.path):\(item.item.lineNumber)") { tasks.open(item) }
                             .buttonStyle(.plain)
-                            .font(Typeface.ui(10.5))
+                            .font(Typeface.meta())
                             .foregroundStyle(Palette.dim)
                     }
                 }
@@ -1084,7 +1084,7 @@ private struct FocusCard: View {
 private struct FocusLabel: View {
     var body: some View {
         Text("FOCUS")
-            .font(Typeface.ui(10, weight: .bold))
+            .font(Typeface.meta(.bold))
             .tracking(0.8)
             .foregroundStyle(Palette.leaf)
             .accessibilityHidden(true)
@@ -1104,7 +1104,7 @@ private struct FocusPrompt: View {
         VStack(alignment: .leading, spacing: 6) {
             FocusLabel()
             Text(picking ? "Click a task to make it the focus" : "What is your focus today?")
-                .font(Typeface.ui(13, weight: .semibold))
+                .font(Typeface.body(.semibold))
                 .foregroundStyle(Palette.dim)
             if picking {
                 ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicking() }], hasPrimary: false)
@@ -1156,7 +1156,7 @@ private struct FocusConfirmation: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Replaces \(Text(source.item.anchor.text).fontWeight(.semibold)) as the focus.")
-                .font(Typeface.ui(11.5))
+                .font(Typeface.prose())
                 .foregroundStyle(Palette.dim)
             ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelFocus() },
                                 Choice(title: "Move Focus") { tasks.moveFocus(to: item, from: current) }])
@@ -1174,11 +1174,11 @@ private struct RefusalLine: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(text.message)
-                .font(Typeface.ui(11.5))
+                .font(Typeface.prose())
                 .foregroundStyle(Palette.terracotta)
                 .fixedSize(horizontal: false, vertical: true)
             if let detail = text.detail {
-                Text(detail).font(Typeface.ui(10.5)).foregroundStyle(Palette.dim)
+                Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
             }
             if let file = text.open {
                 ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { tasks.open(file) }])
@@ -1263,7 +1263,7 @@ private struct NewTaskRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 TextField("New task", text: $text)
                     .textFieldStyle(.plain)
-                    .font(Typeface.ui(13))
+                    .font(Typeface.body())
                     .foregroundStyle(Palette.text)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 3)
@@ -1281,7 +1281,7 @@ private struct NewTaskRow: View {
                 if let asking {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(group.title) has no \(target.name). Create it, with this task?")
-                            .font(Typeface.ui(11.5))
+                            .font(Typeface.prose())
                             .foregroundStyle(Palette.dim)
                             .fixedSize(horizontal: false, vertical: true)
                         ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…") {
@@ -1296,7 +1296,7 @@ private struct NewTaskRow: View {
                 }
                 if let refusal {
                     Text(refusal.message)
-                        .font(Typeface.ui(11.5))
+                        .font(Typeface.prose())
                         .foregroundStyle(Palette.terracotta)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1322,8 +1322,8 @@ private struct NewTaskRow: View {
             } label: {
                 HStack(spacing: 4) {
                     // The file in mono, as the section headings show it; the section as written.
-                    Text("\(Text(name(of: file)).font(Typeface.mono(10.5)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
-                        .font(Typeface.ui(11))
+                    Text("\(Text(name(of: file)).font(Typeface.code(byMeta: true)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
+                        .font(Typeface.meta())
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if canChoose {
@@ -1342,7 +1342,7 @@ private struct NewTaskRow: View {
             Text("↩ add · esc done")
                 .fixedSize()
         }
-        .font(Typeface.ui(11))
+        .font(Typeface.meta())
         .foregroundStyle(Palette.faint)
     }
 
@@ -1465,7 +1465,7 @@ private struct FileChoice: View {
     var body: some View {
         Button(action: action) {
             Text(name)
-                .font(mono ? Typeface.mono(11) : Typeface.ui(11.5))
+                .font(mono ? Typeface.code(byMeta: true) : Typeface.meta())
                 .foregroundStyle(hovering ? Palette.base : current ? Palette.text : Palette.dim)
                 .padding(.horizontal, 6)
                 .frame(minHeight: 22)
@@ -1488,7 +1488,7 @@ private struct InterruptedCard: View {
         let name = (write.file.path as NSString).lastPathComponent
         VStack(alignment: .leading, spacing: 6) {
             Text("\(name) may be half-written")
-                .font(Typeface.ui(13, weight: .semibold))
+                .font(Typeface.body(.semibold))
                 .foregroundStyle(Palette.terracotta)
             ChoiceRow(choices: [Choice(title: "Open \(name)") { tasks.open(write.file) },
                                 Choice(title: "Keep File") { tasks.resolveInterrupted(write, restore: false) },
@@ -1519,7 +1519,7 @@ private struct TestFoldersCard: View {
                                      Choice(title: "Leave Out") { tasks.leaveOut(suggestion) }])
             if let refusal = tasks.testFoldersRefusal {
                 Text(refusal.message)
-                    .font(Typeface.ui(11.5))
+                    .font(Typeface.prose())
                     .foregroundStyle(Palette.terracotta)
                     .padding(.horizontal, 12)
             }
@@ -1535,12 +1535,12 @@ struct EmptyNote: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(text)
-                .font(Typeface.ui(12))
+                .font(Typeface.prose())
                 .foregroundStyle(Palette.faint)
             if let action {
                 Button(action.title, action: action.run)
                     .buttonStyle(.plain)
-                    .font(Typeface.ui(12, weight: .semibold))
+                    .font(Typeface.control())
                     .foregroundStyle(Palette.sage)
             }
         }

@@ -136,7 +136,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Panel and menu bar**
 
-- [ ] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`)
+- [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
 - [ ] Panel hotkey, unbound, with the recorder
 - [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
 - [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
@@ -200,7 +200,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] `tools/deploy.sh` stages `shots/` (46ad701)
   - [x] Today, All projects, sourdough-book and Posts are `<picture>` shots, with clickable tabs (46ad701)
   - [x] Clipboard's shot, from `marketing/demo-world/clipboard.json` through `--clipboard-fixture`; all five views are shots now
-  - [ ] Coder: retire `--sample` (`SampleContent.swift`), which the demo world supersedes
+  - [x] Coder: retire `--sample` (`SampleContent.swift`), which the demo world supersedes (0.36.1)
   - [ ] Before deploying (2026-10-17): retake every shot once the new type scale lands and the user has tested it, and make the panel 3–4 cm shorter on the page (about 110–150 px), so it fits its area
   - [ ] Deploy the shots (needs the user's OK)
   - [x] Today showed no ideas: deliberate, since ideas already there at a file's first read never count as new (`docs/design/tasks.md` › Today). The demo world tags an idea `#p1` to show one.
