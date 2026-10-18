@@ -33,6 +33,12 @@ fi
 # so the churn never gets committed.
 git checkout -q -- Package.resolved 2>/dev/null || true
 
+# Every Debug build lands at the same path with the same build number, so
+# Icon Services keeps serving the icon it cached for this path. Re-registering
+# makes it read the bundle's icon again; the Dock picks it up on its next
+# restart (killall Dock).
+/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$BUNDLE"
+
 # Either build: only one copy runs at a time, so a copy of the other build
 # left running would take this launch's place.
 for RUNNING in "Space Command" "Space Command Store"; do
