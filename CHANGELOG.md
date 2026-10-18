@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.48.0 — 2026-10-17
+
+### Added
+
+- Settings › Folders: selecting a folder shows "Ignored in" it, the `ignore` entries of its `.spacecommand.toml`. + chooses folders inside it to leave out, and − removes the selected entry; both write through the Writer, keeping the file's comments and layout, and adding to a folder without the file creates it. Submodules named in its `.gitmodules` files that it doesn't ignore yet are listed in Sage with an Ignore button. Following symlinked folders is still to come.
+
 ## 0.47.0 — 2026-10-17
 
 ### Added

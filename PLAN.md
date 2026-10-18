@@ -183,7 +183,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 
 **Settings**
 
-- [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant)
+- [ ] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant) (ignores and submodules in 0.48.0; symlinks open)
 - [ ] Settings › Tasks: task files and their shapes
 - [ ] Settings: "Treat microsites as projects" (off by default)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ

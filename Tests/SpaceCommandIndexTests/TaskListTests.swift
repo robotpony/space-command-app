@@ -347,6 +347,19 @@ import SpaceCommandCore
         #expect(rows(top) == ["\(name)|TODO.md|At the top"])
     }
 
+    @Test func aRootListsItsIgnoresAndTheSubmodulesItDoesntIgnoreYet() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("", committed: Date())
+        try tree.write(".gitmodules", "[submodule \"a\"]\n\tpath = themes/a\n[submodule \"b\"]\n\tpath = themes/b\n")
+        try tree.write(".spacecommand.toml", "ignore = [\"themes/b/\", \"old/\"]\n")
+        try tree.gitRepo("themes/a", committed: Date())
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        let root = try #require(try await index.snapshot().roots.first)
+        #expect(root.ignores == ["themes/b/", "old/"])
+        #expect(root.submodules == ["themes/a"])
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

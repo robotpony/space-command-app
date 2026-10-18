@@ -30,6 +30,8 @@ Settings › Shortcuts › Panel: a hotkey to show or hide the panel, unbound by
 
 Settings › General › Keep panel in front (off by default): the panel floats over other windows.
 
+Settings › Folders: select a folder to see what it ignores, kept in its `.spacecommand.toml`. + picks folders inside it to leave out, and − takes one back. Submodules its `.gitmodules` names are offered in Sage, with Ignore.
+
 The Clipboard tab's scope menu: All copies, or one project's copies, which are those made while it was in view.
 
 Save as Reference keeps a copy in the project's `REFERENCE.md` (Settings › Tasks › Save references to), listed under Saved in the project's Clipboard scope.

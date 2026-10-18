@@ -184,6 +184,21 @@ final class Library {
         }
     }
 
+    /// Settings › Folders: adds or removes entries in a root's own `ignore`,
+    /// through the Writer, so ⌘Z takes it back. Adding to a root without a
+    /// `.spacecommand.toml` creates one.
+    func editIgnores(_ root: Root, adding: [String] = [], removing: [String] = []) async -> WriteRefusal? {
+        let file = RootPath(root: root.id, path: ".spacecommand.toml")
+        let exists = FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
+        let kind: FileChange.Kind
+        if !adding.isEmpty {
+            kind = exists ? .edit { ConfigEditor.addIgnores(adding, to: $0) } : .create(ConfigEditor.newFile(ignoring: adding))
+        } else {
+            kind = .edit { ConfigEditor.removeIgnores(removing, from: $0) }
+        }
+        return await perform(adding.isEmpty ? "Remove Ignore" : "Add Ignore", [FileChange(file, kind)])
+    }
+
     /// Squash Done: finished items roll off now. App-side, and undone with ⌘Z.
     func squash(_ items: [IndexedItem]) async {
         guard let index, !items.isEmpty else { return }

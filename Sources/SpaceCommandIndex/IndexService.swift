@@ -406,6 +406,17 @@ public actor IndexService {
         try perform(label, [change])
     }
 
+    /// The submodules each `.gitmodules` under a root names, root-relative,
+    /// leaving out those its `ignore` entries already name.
+    static func submodules(in url: URL, folders: [FolderRecord], ignoring ignores: [String]) -> [String] {
+        let ignored = Set(ignores.map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 })
+        return folders.filter { $0.markers.contains(".gitmodules") }.sorted { $0.path < $1.path }.flatMap { folder in
+            let file = url.appending(path: folder.path.isEmpty ? ".gitmodules" : folder.path + "/.gitmodules")
+            let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            return GitModules.paths(in: text).map { folder.path.isEmpty ? $0 : folder.path + "/" + $0 }
+        }.filter { !ignored.contains($0) }
+    }
+
     /// What ⌘Z would take back, if anything.
     public func lastUndoable() throws(WriteRefusal) -> UndoableChange? {
         try writer.lastUndoable()
@@ -481,12 +492,16 @@ public actor IndexService {
 
         let roots = grants.map { grant -> RootInfo in
             let context = live[grant.rootID]?.context
+            let ignores = context?.config.ignore ?? []
             return RootInfo(id: grant.rootID, url: context?.url ?? URL(filePath: grant.path),
                             configProblems: context?.config.problems ?? [],
                             hasConfig: context?.configHash != nil,
                             evictedFiles: files.count { $0.rootID == grant.rootID && $0.evicted },
                             skippedSymlinks: folders.filter { $0.rootID == grant.rootID }.reduce(0) { $0 + $1.symlinkedFolders },
-                            unavailable: unavailable[grant.rootID])
+                            unavailable: unavailable[grant.rootID],
+                            ignores: ignores,
+                            submodules: context.map { Self.submodules(in: $0.url, folders: folders.filter { $0.rootID == grant.rootID },
+                                                                      ignoring: ignores) } ?? [])
         }
 
         let doneSeen = try store.doneSeen()

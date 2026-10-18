@@ -6,6 +6,33 @@ import Testing
         try? ConfigEditor.addIgnores(entries, to: text).get()
     }
 
+    private func remove(_ entries: [String], _ text: String) -> String? {
+        try? ConfigEditor.removeIgnores(entries, from: text).get()
+    }
+
+    @Test func removingFromOneLineKeepsTheRest() {
+        #expect(remove(["tests/"], "# Mine\nignore = [\"drafts/\", \"tests/\"] # keep\neditor = \"zed\"\n")
+            == "# Mine\nignore = [\"drafts/\"] # keep\neditor = \"zed\"\n")
+        #expect(remove(["tests/"], "ignore = [\"tests/\"]\n") == "ignore = []\n")
+    }
+
+    @Test func removingFromSeveralLinesTakesTheEntrysLine() {
+        let text = "ignore = [\n  \"drafts/\", # old work\n  \"tests/\",\n  \"a\", \"b\",\n]\n"
+        #expect(remove(["tests/"], text) == "ignore = [\n  \"drafts/\", # old work\n  \"a\", \"b\",\n]\n")
+        #expect(remove(["a"], text) == "ignore = [\n  \"drafts/\", # old work\n  \"tests/\",\n  \"b\",\n]\n")
+        #expect(RootConfig(toml: remove(["drafts/", "b"], text) ?? "").ignore == ["tests/", "a"])
+    }
+
+    @Test func removingWhatIsntThereChangesNothing() {
+        #expect(remove(["nope/"], "ignore = [\"tests/\"]\n") == nil)
+        #expect(remove(["tests/"], "editor = \"zed\"\n") == nil)
+    }
+
+    @Test func gitmodulesGiveEachPath() {
+        let text = "[submodule \"themes/fugu\"]\n\tpath = themes/fugu\n\turl = git@github.com:me/fugu.git\n[submodule \"x\"]\n\tpath = \"vendor/x\"\n"
+        #expect(GitModules.paths(in: text) == ["themes/fugu", "vendor/x"])
+    }
+
     @Test func aNewFileHoldsJustTheIgnores() {
         #expect(ConfigEditor.newFile(ignoring: ["tests/", "Fixtures/"]) == "ignore = [\"tests/\", \"Fixtures/\"]\n")
         #expect(RootConfig(toml: ConfigEditor.newFile(ignoring: ["tests/"])).ignore == ["tests/"])

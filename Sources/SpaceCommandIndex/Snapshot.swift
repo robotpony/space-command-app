@@ -126,6 +126,11 @@ public struct RootInfo: Hashable, Sendable {
     /// Why the root can't be read right now (its bookmark didn't resolve:
     /// the folder is gone, or its volume isn't mounted).
     public var unavailable: String?
+    /// The root's own `ignore` entries, from its `.spacecommand.toml`.
+    public var ignores: [String] = []
+    /// Submodules its `.gitmodules` files name that it doesn't ignore yet,
+    /// root-relative, for Settings › Folders' "Ignore" suggestion.
+    public var submodules: [String] = []
 }
 
 /// What the app noticed about a project, after the user's hides.

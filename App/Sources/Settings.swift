@@ -264,9 +264,19 @@ private struct FoldersSettings: View {
                     }
                 }
             }
+            if let root = library.roots.first(where: { $0.id == selection }) {
+                IgnoresSection(root: root, library: library)
+                    .id(root.id)
+            }
         }
         .formStyle(.grouped)
-        .frame(height: 360)
+        .frame(height: 520)
+        #if DEBUG
+        // A --snapshot of this tab shows the first folder selected, with its ignores.
+        .onChange(of: library.roots.first?.id, initial: true) { _, first in
+            if selection == nil, CommandLine.arguments.contains("--snapshot") { selection = first }
+        }
+        #endif
         .dropDestination(for: URL.self) { urls, _ in
             let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
             library.add(folders)
@@ -289,6 +299,83 @@ private struct FoldersSettings: View {
         guard let selection else { return }
         library.remove(selection)
         self.selection = nil
+    }
+}
+
+/// The selected folder's own ignores, saved in its `.spacecommand.toml`,
+/// and its submodules, each offered as an ignore in Sage. Nothing is
+/// ignored until it's added.
+private struct IgnoresSection: View {
+    let root: Library.Root
+    let library: Library
+    @State private var selection: String?
+    @State private var refusal: String?
+
+    var body: some View {
+        Section {
+            if root.info.ignores.isEmpty && root.info.submodules.isEmpty {
+                Text("Nothing ignored here yet.")
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(root.info.ignores, id: \.self) { entry in
+                Text(entry)
+                    .font(.body.monospaced())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 6)
+                    .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    .padding(.horizontal, -6)
+                    .contentShape(Rectangle())
+                    .onTapGesture { selection = entry }
+            }
+            ForEach(root.info.submodules, id: \.self) { path in
+                LabeledContent {
+                    Button("Ignore") { change(adding: [path + "/"]) }
+                        .tint(Palette.sage)
+                } label: {
+                    Text(path + "/").font(.body.monospaced())
+                    Text("A submodule, from .gitmodules").foregroundStyle(Palette.sage)
+                }
+            }
+        } header: {
+            Text("Ignored in \(root.info.name)")
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                PlusMinus(add: chooseFolders, remove: { selection.map { change(removing: [$0]) } },
+                          canRemove: selection != nil)
+                Text(root.info.hasConfig ? "Saved in its .spacecommand.toml."
+                                         : "Adding one creates its .spacecommand.toml.")
+                    .foregroundStyle(.secondary)
+                if let refusal {
+                    Text(refusal).foregroundStyle(.red)
+                }
+            }
+        }
+    }
+
+    /// Folders inside this one, as `path/` entries.
+    private func chooseFolders() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        panel.directoryURL = root.info.url
+        panel.prompt = "Ignore"
+        panel.message = "Choose folders inside \(abbreviated(root.info.url)) to leave out."
+        guard panel.runModal() == .OK else { return }
+        let base = root.info.url.standardizedFileURL.path + "/"
+        let inside = panel.urls.map(\.standardizedFileURL.path).filter { $0.hasPrefix(base) }
+        refusal = inside.count < panel.urls.count ? "Only folders inside \(abbreviated(root.info.url)) can be ignored here." : nil
+        let entries = inside.map { String($0.dropFirst(base.count)) + "/" }
+        if !entries.isEmpty { change(adding: entries) }
+    }
+
+    private func change(adding: [String] = [], removing: [String] = []) {
+        Task {
+            let refused = await library.editIgnores(root, adding: adding, removing: removing)
+            refusal = refused.flatMap { RefusalText($0, rootName: { _ in root.info.name })?.message }
+            if refused == nil, !removing.isEmpty { selection = nil }
+        }
     }
 }
 
