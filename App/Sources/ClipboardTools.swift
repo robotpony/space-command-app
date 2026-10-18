@@ -115,22 +115,49 @@ struct Shortcut: Codable, Hashable {
     }
 }
 
+/// What a global hotkey does: shows or hides the panel, or runs a
+/// clipboard transform.
+enum HotKeyAction: Hashable {
+    case panel
+    case clipboard(ClipTransform)
+
+    static let all: [HotKeyAction] = [.panel] + ClipboardTools.transforms.map { .clipboard($0) }
+
+    /// How it's kept in the preferences: `panel`, or the transform's name.
+    var key: String {
+        switch self {
+        case .panel: "panel"
+        case .clipboard(let transform): transform.rawValue
+        }
+    }
+
+    init?(key: String) {
+        if key == "panel" { self = .panel } else if let transform = ClipTransform(rawValue: key) { self = .clipboard(transform) } else { return nil }
+    }
+
+    /// Carbon's id for it.
+    var id: UInt32 { UInt32(Self.all.firstIndex(of: self) ?? 0) }
+}
+
 /// Global hotkeys, through Carbon's `RegisterEventHotKey`, which works in
-/// both builds without Accessibility. Each transform's shortcut is kept in
-/// the app's preferences; none is set until you set it.
+/// both builds without Accessibility. Each action's shortcut is kept in the
+/// app's preferences; none is set until you set it.
 @MainActor @Observable
 final class HotKeys {
     static let shared = HotKeys()
 
-    private(set) var shortcuts: [ClipTransform: Shortcut] {
+    private(set) var shortcuts: [HotKeyAction: Shortcut] {
         didSet {
-            let stored = Dictionary(uniqueKeysWithValues: shortcuts.map { ($0.key.rawValue, $0.value) })
+            let stored = Dictionary(uniqueKeysWithValues: shortcuts.map { ($0.key.key, $0.value) })
             UserDefaults.app.set(try? JSONEncoder().encode(stored), forKey: Self.key)
         }
     }
 
-    @ObservationIgnored private var registered: [ClipTransform: EventHotKeyRef] = [:]
+    /// Shows or hides the panel, for the panel's hotkey.
+    @ObservationIgnored var togglePanel: () -> Void = {}
+    @ObservationIgnored private var registered: [HotKeyAction: EventHotKeyRef] = [:]
     @ObservationIgnored private var handler: EventHandlerRef?
+    // The name it had when only the clipboard took hotkeys; panel's key joins them.
     private static let key = "shortcuts.clipboard"
     private static let signature: OSType = 0x5343_4D44 // 'SCMD'
 
@@ -138,7 +165,7 @@ final class HotKeys {
         let stored = UserDefaults.app.data(forKey: Self.key)
             .flatMap { try? JSONDecoder().decode([String: Shortcut].self, from: $0) } ?? [:]
         shortcuts = Dictionary(uniqueKeysWithValues: stored.compactMap { key, value in
-            ClipTransform(rawValue: key).map { ($0, value) }
+            HotKeyAction(key: key).map { ($0, value) }
         })
     }
 
@@ -153,55 +180,61 @@ final class HotKeys {
             let index = Int(id.id)
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
-                    guard ClipTransform.allCases.indices.contains(index) else { return }
-                    ClipboardTools.transformClipboard(ClipTransform.allCases[index])
+                    guard HotKeyAction.all.indices.contains(index) else { return }
+                    HotKeys.shared.run(HotKeyAction.all[index])
                 }
             }
             return noErr
         }, 1, &spec, nil, &handler)
-        for transform in shortcuts.keys { register(transform) }
+        for action in shortcuts.keys { register(action) }
     }
 
-    /// Sets a transform's shortcut, or (nil) clears it. Returns false when
+    private func run(_ action: HotKeyAction) {
+        switch action {
+        case .panel: togglePanel()
+        case .clipboard(let transform): ClipboardTools.transformClipboard(transform)
+        }
+    }
+
+    /// Sets an action's shortcut, or (nil) clears it. Returns false when
     /// the system or another app already has that one.
     @discardableResult
-    func set(_ shortcut: Shortcut?, for transform: ClipTransform) -> Bool {
-        unregister(transform)
-        let previous = shortcuts[transform]
-        shortcuts[transform] = shortcut
+    func set(_ shortcut: Shortcut?, for action: HotKeyAction) -> Bool {
+        unregister(action)
+        let previous = shortcuts[action]
+        shortcuts[action] = shortcut
         guard shortcut != nil else { return true }
-        // One transform per shortcut.
-        for (other, existing) in shortcuts where other != transform && existing == shortcut {
+        // One action per shortcut.
+        for (other, existing) in shortcuts where other != action && existing == shortcut {
             unregister(other)
             shortcuts[other] = nil
         }
-        if register(transform) { return true }
-        shortcuts[transform] = previous
-        if previous != nil { register(transform) }
+        if register(action) { return true }
+        shortcuts[action] = previous
+        if previous != nil { register(action) }
         return false
     }
 
     @discardableResult
-    private func register(_ transform: ClipTransform) -> Bool {
-        guard handler != nil, let shortcut = shortcuts[transform],
-              let index = ClipTransform.allCases.firstIndex(of: transform) else { return false }
+    private func register(_ action: HotKeyAction) -> Bool {
+        guard handler != nil, let shortcut = shortcuts[action] else { return false }
         var ref: EventHotKeyRef?
-        let id = EventHotKeyID(signature: Self.signature, id: UInt32(index))
+        let id = EventHotKeyID(signature: Self.signature, id: action.id)
         let status = RegisterEventHotKey(shortcut.keyCode, shortcut.modifiers, id, GetApplicationEventTarget(), 0, &ref)
         guard status == noErr, let ref else { return false }
-        registered[transform] = ref
+        registered[action] = ref
         return true
     }
 
-    private func unregister(_ transform: ClipTransform) {
-        if let ref = registered.removeValue(forKey: transform) { UnregisterEventHotKey(ref) }
+    private func unregister(_ action: HotKeyAction) {
+        if let ref = registered.removeValue(forKey: action) { UnregisterEventHotKey(ref) }
     }
 }
 
 /// A shortcut field: click to record, press the keys, Esc to cancel,
 /// Delete to clear.
 struct ShortcutRecorder: View {
-    let transform: ClipTransform
+    let action: HotKeyAction
     @State private var recording = false
     @State private var monitor: Any?
     @State private var taken = false
@@ -214,14 +247,14 @@ struct ShortcutRecorder: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Button(recording ? "Type a shortcut…" : hotKeys.shortcuts[transform]?.display ?? "Record Shortcut") {
+            Button(recording ? "Type a shortcut…" : hotKeys.shortcuts[action]?.display ?? "Record Shortcut") {
                 recording ? stop() : start()
             }
-            .font(hotKeys.shortcuts[transform] == nil || recording ? .body : .body.monospaced())
+            .font(hotKeys.shortcuts[action] == nil || recording ? .body : .body.monospaced())
             .frame(minWidth: 130)
-            if hotKeys.shortcuts[transform] != nil, !recording {
+            if hotKeys.shortcuts[action] != nil, !recording {
                 Button {
-                    hotKeys.set(nil, for: transform)
+                    hotKeys.set(nil, for: action)
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                 }
@@ -242,11 +275,11 @@ struct ShortcutRecorder: View {
             case kVK_Escape:
                 stop()
             case kVK_Delete, kVK_ForwardDelete:
-                hotKeys.set(nil, for: transform)
+                hotKeys.set(nil, for: action)
                 stop()
             default:
                 guard let shortcut = Shortcut(event) else { return nil }
-                taken = !hotKeys.set(shortcut, for: transform)
+                taken = !hotKeys.set(shortcut, for: action)
                 stop()
             }
             return nil
@@ -260,15 +293,23 @@ struct ShortcutRecorder: View {
     }
 }
 
-/// Settings › Shortcuts: a hotkey for each clipboard transform, none set
-/// until you set one.
+/// Settings › Shortcuts: a hotkey for the panel and for each clipboard
+/// transform, none set until you set one.
 struct ShortcutsSettings: View {
     var body: some View {
         Form {
+            Section("Panel") {
+                LabeledContent {
+                    ShortcutRecorder(action: .panel)
+                } label: {
+                    Text("Show or hide the panel")
+                    Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.")
+                }
+            }
             Section {
                 ForEach(ClipboardTools.transforms, id: \.self) { transform in
                     LabeledContent {
-                        ShortcutRecorder(transform: transform)
+                        ShortcutRecorder(action: .clipboard(transform))
                     } label: {
                         Text(transform.title)
                         Text(Self.detail(transform))
@@ -283,7 +324,7 @@ struct ShortcutsSettings: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: 520)
+        .frame(height: 600)
     }
 
     static func detail(_ transform: ClipTransform) -> String {

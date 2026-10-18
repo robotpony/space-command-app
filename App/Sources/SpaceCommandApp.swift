@@ -51,6 +51,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The clipboard transforms outside the panel: Services and hotkeys.
         NSApp.servicesProvider = services
         NSUpdateDynamicServices()
+        // The panel's hotkey hides it when it's in front, and otherwise
+        // shows it or brings it back over other windows.
+        HotKeys.shared.togglePanel = { [unowned self] in panel.isInFront ? panel.hide() : panel.show() }
         HotKeys.shared.start()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
         library.start(settings: prefs.indexSettings, forgettingFolders: forgettingFolders)

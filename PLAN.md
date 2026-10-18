@@ -137,7 +137,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 **Panel and menu bar**
 
 - [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
-- [ ] Panel hotkey, unbound, with the recorder
+- [x] Panel hotkey, unbound, with the recorder (0.37.0)
 - [ ] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17)
 - [ ] Tab bar hover: brighten the hovered tab's icon (no background highlight)
 - [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists

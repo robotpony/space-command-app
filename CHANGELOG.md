@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.37.0 — 2026-10-17
+
+### Added
+
+- A hotkey for the panel, in Settings › Shortcuts › Panel, unbound until you set one (⌃⌥Space is free on most Macs). It shows the panel, brings it back over other windows when it's covered, and hides it when it's in front.
+
 ## 0.36.3 — 2026-10-17
 
 ### Fixed
