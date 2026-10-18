@@ -149,7 +149,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Panel and menu bar**
 
-- [ ] `tools/deploy.sh` deploys from a temporary clean worktree at HEAD, so other sessions' uncommitted app work in the shared checkout doesn't block a site deploy; it still ships only committed files (2026-10-17, content session; moved up 2026-10-18, after three deploys waited on app work)
+- [x] `tools/deploy.sh` deploys from a temporary clean worktree at HEAD, so other sessions' uncommitted app work in the shared checkout doesn't block a site deploy; it still ships only committed files (2026-10-17, content session; moved up 2026-10-18, after three deploys waited on app work) (25f1b14)
 - [x] A faint ring stands in for the health dot on a menu row that has none (someone else's repo like blowfish, or a site that isn't a project), so rows line up (decided 2026-10-18, `docs/design/projects.md`) (0.63.3)
 - [x] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); B, Charcoal, chosen 2026-10-18 from `docs/design/mocks/app-icon.html`: warm charcoal, ␣ in Sage, ⌘ in cream Text (next, decided 2026-10-18; directions in `docs/design/mocks/app-icon.html`) (0.61.3)
 - [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
