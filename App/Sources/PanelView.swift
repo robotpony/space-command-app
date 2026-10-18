@@ -77,8 +77,9 @@ final class PanelState {
     @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
     /// A scope's image in the menu: a project's health dot.
     @ObservationIgnored var scopeImage: (String) -> NSImage? = { _ in nil }
-    /// How deep a scope sits in the menu: a nested project under its parent.
-    @ObservationIgnored var scopeDepth: (String) -> Int = { _ in 0 }
+    /// How deep each scope sits in the menu, by name: a nested project under
+    /// its parent. Worked out once per menu.
+    @ObservationIgnored var scopeDepths: () -> [String: Int] = { [:] }
     /// The right-click menu on a scope's name: a project's Open and Project
     /// Info, or a site's Open and Hide Posts.
     @ObservationIgnored var scopeMenu: (String) -> NSMenu? = { _ in nil }
@@ -390,6 +391,7 @@ private struct ScopeTitle: View {
     static func menu(_ options: [String], state: PanelState) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
+        let depths = state.scopeDepths()
         for (index, option) in options.enumerated() {
             let item = ClosureMenuItem(title: option, keyEquivalent: index < 2 ? "\(index + 1)" : "") { [state] in
                 state.setScope(option)
@@ -401,7 +403,7 @@ private struct ScopeTitle: View {
             item.image = Self.symbol(for: option) ?? state.scopeImage(option) ?? Self.noHealth
             // A nested row starts where its parent's title does: two of
             // AppKit's levels (10 pt each), with its dot nudged to its left edge.
-            let depth = state.scopeDepth(option)
+            let depth = depths[option] ?? 0
             item.indentationLevel = min(depth * 2, 15)
             if depth > 0, let image = item.image, !image.isTemplate { item.image = image.nudged(by: -2.5) }
             menu.addItem(item)
@@ -557,9 +559,6 @@ struct ClickTarget: NSViewRepresentable {
         var onHover: ((Bool) -> Void)?
         var contextMenu: (() -> NSMenu?)?
         var action: (NSView) -> Void = { _ in }
-        /// A press began here. A click that activates the app can deliver
-        /// its mouse-up twice, so only the first one after a press acts.
-        private var pressed = false
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
@@ -568,7 +567,6 @@ struct ClickTarget: NSViewRepresentable {
         }
 
         override func mouseDown(with event: NSEvent) {
-            pressed = true
             guard opensMenu else { return }
             // Never activate the app here: activating cancels a menu that's
             // opening, so the first click would only flicker.
@@ -577,8 +575,6 @@ struct ClickTarget: NSViewRepresentable {
         }
 
         override func mouseUp(with event: NSEvent) {
-            guard pressed else { return }
-            pressed = false
             guard !opensMenu, bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
             action(self)
         }

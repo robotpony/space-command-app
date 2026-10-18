@@ -116,9 +116,13 @@ final class TasksController {
         UserDefaults.app.removeObject(forKey: Self.oldOpenCardsKey)
     }
 
-    /// Esc: folds an open focus card, or offer, back. False when it was closed.
+    /// Focus cards and offers on screen, so Esc folds only one you can see.
+    @ObservationIgnored var cardsShown = 0
+
+    /// Esc: folds an open focus card, or offer, back. False when it was
+    /// closed, or none is on screen.
     func closeCard() -> Bool {
-        guard cardOpen else { return false }
+        guard cardOpen, cardsShown > 0 else { return false }
         withAnimation(.snappy(duration: 0.2)) { toggleCard() }
         return true
     }
@@ -233,21 +237,26 @@ final class TasksController {
         } } ?? []
     }
 
-    /// How many listed projects a scope's project sits inside, to indent it
-    /// in the scope menu under its parent (0 for the rest). A parent that
-    /// isn't listed doesn't count, so nothing is indented under a stranger.
-    func scopeDepth(_ name: String) -> Int {
-        guard let snapshot = library.snapshot, case .project(let ref)? = scope(named: name) else { return 0 }
-        let listed = Set(TaskList.scopes(in: snapshot).compactMap { entry -> RootPath? in
-            if case .project(let ref) = entry.scope { ref } else { nil }
-        })
-        var depth = 0
-        var next = snapshot.project(ref)?.parent
-        while let parent = next {
-            if listed.contains(parent) { depth += 1 }
-            next = snapshot.project(parent)?.parent
+    /// How many listed projects each scope's project sits inside, by name,
+    /// to indent it in the scope menu under its parent. A parent that isn't
+    /// listed doesn't count, so nothing is indented under a stranger.
+    func scopeDepths() -> [String: Int] {
+        guard let snapshot = library.snapshot else { return [:] }
+        let listed = TaskList.scopes(in: snapshot).compactMap { entry -> (String, RootPath)? in
+            if case .project(let ref) = entry.scope { (entry.name, ref) } else { nil }
         }
-        return depth
+        let refs = Set(listed.map(\.1))
+        var depths: [String: Int] = [:]
+        for (name, ref) in listed {
+            var depth = 0
+            var next = snapshot.project(ref)?.parent
+            while let parent = next {
+                if refs.contains(parent) { depth += 1 }
+                next = snapshot.project(parent)?.parent
+            }
+            depths[name] = depth
+        }
+        return depths
     }
 
     /// The scope menu's projects, vaults among them, each name unique.
@@ -965,8 +974,12 @@ struct FocusLead: View {
     var body: some View {
         if let offer = list.offer {
             FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
+                .onAppear { tasks.cardsShown += 1 }
+                .onDisappear { tasks.cardsShown -= 1 }
         } else if let focus = list.focus {
             FocusCard(item: focus, list: list, tasks: tasks)
+                .onAppear { tasks.cardsShown += 1 }
+                .onDisappear { tasks.cardsShown -= 1 }
         } else if tasks.asksForFocus(list) {
             FocusPrompt(list: list, tasks: tasks, selectTodo: selectTodo)
         }

@@ -183,7 +183,8 @@ public actor IndexService {
         let changelogs = new.changelogProjects != settings.changelogProjects
         let ownership = new.ownership != settings.ownership
         let references = new.referenceFile.caseInsensitiveCompare(settings.referenceFile) != .orderedSame
-        let microsites = new.micrositesAreProjects != settings.micrositesAreProjects || new.notSites != settings.notSites
+        let microsites = new.micrositesAreProjects != settings.micrositesAreProjects
+            || (new.micrositesAreProjects && new.notSites != settings.notSites)
         let notes = new.draftNoteFields != settings.draftNoteFields
         settings = new
         if ownership || notes { changed.yield("") }
@@ -310,6 +311,11 @@ public actor IndexService {
                                        scannedAt: Date()))
     }
 
+    /// Settings' Not sites, plus the root's own (`not_sites`).
+    private func notSites(_ context: RootContext) -> [String] {
+        settings.notSites + context.config.notSites
+    }
+
     /// Re-derives the root's projects from its folders. Git facts are read
     /// again only for repos whose `.git` changed (nil: all of them).
     private func refreshProjects(_ id: RootID, gitChanged: Set<String>?) throws {
@@ -318,7 +324,7 @@ public actor IndexService {
         let detected = ProjectDetector.detect(folders: try store.folders(in: id), promoted: promoted,
                                               rootName: context.url.lastPathComponent,
                                               microsites: settings.micrositesAreProjects,
-                                              notSites: settings.notSites + context.config.notSites).projects
+                                              notSites: notSites(context)).projects
         let existing = Dictionary(uniqueKeysWithValues: try store.projectRecords().filter { $0.rootID == id }.map { ($0.path, $0) })
         let records = detected.map { project -> ProjectRecord in
             var record = ProjectRecord(rootID: id, path: project.path, name: project.name,
@@ -523,9 +529,12 @@ public actor IndexService {
                         lastCommit: record.lastCommit, commits: record.commits.map(Date.init(timeIntervalSince1970:)),
                         branch: record.branch, remote: record.remote, localCommits: record.localCommits ?? 0)
         }
+        let appPromotions = Set(try store.promotions().map { RootPath(root: $0.rootID, path: $0.path) })
         for index in projects.indices where projects[index].project.isPromoted {
             let ref = projects[index].ref
-            projects[index].promotedInConfig = live[ref.root]?.context.config.promote.contains(ref.path) ?? false
+            guard let config = live[ref.root]?.context.config else { continue }
+            projects[index].promotedInConfig = config.promote.contains(ref.path)
+            projects[index].canStopPromotion = !projects[index].promotedInConfig && appPromotions.contains(ref)
         }
         let refs = projects.map(\.ref)
         // Nested repos: their parent, and whose they are.
@@ -606,7 +615,7 @@ public actor IndexService {
             let detected = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
                                                   rootName: URL(filePath: grant.path).lastPathComponent,
                                                   microsites: settings.micrositesAreProjects,
-                                                  notSites: settings.notSites + (live[grant.rootID]?.context.config.notSites ?? []))
+                                                  notSites: live[grant.rootID].map { notSites($0.context) } ?? settings.notSites)
             let nested = detected.nested
             // Fixture sites stay sites inside their project, for Posts.
             nestedByRoot[grant.rootID] = nested.merging(detected.fixtures) { first, _ in first }
@@ -665,20 +674,23 @@ public actor IndexService {
             testFolders: projects.map(\.ref).filter { dismissedTests.contains($0) }.sorted(),
             fixtureSites: fixtureSites.sorted())
         // Sites that are projects, then Hugo sites nested inside one.
-        // A site that's a nested repo is named as its scope in Tasks is.
-        let names = Dictionary(projects.map { ($0.ref, $0.project.name) }, uniquingKeysWith: { first, _ in first })
+        // A site that's a nested repo is named as its scope in Tasks is,
+        // and a site inside one by that name, so it sorts under it.
+        let byRef = Dictionary(projects.map { ($0.ref, $0) }, uniquingKeysWith: { first, _ in first })
+        func name(_ ref: RootPath) -> String? {
+            guard let project = byRef[ref] else { return nil }
+            guard let parent = project.parent, let outer = byRef[parent] else { return project.project.name }
+            return ProjectInfo.nestedName(project.project.name, at: ref.path, in: outer.project.name, at: parent.path)
+        }
         var sites = projects.filter(\.project.isHugoSite).map { project in
-            let name = project.parent.flatMap { parent in
-                names[parent].map { ProjectInfo.nestedName(project.project.name, at: project.ref.path, in: $0, at: parent.path) }
-            } ?? project.project.name
-            return (project.ref, name, RootPath?.none)
+            (project.ref, name(project.ref) ?? project.project.name, RootPath?.none)
         }
         for grant in grants {
             let markers = ProjectDetector.markersByFolder(folders.filter { $0.rootID == grant.rootID })
             for (path, outer) in nestedByRoot[grant.rootID] ?? [:]
             where ProjectDetector.signals(of: path, in: markers).contains(.hugo) {
                 let outerRef = RootPath(root: grant.rootID, path: outer)
-                let outerName = projects.first { $0.ref == outerRef }?.project.name ?? (grant.path as NSString).lastPathComponent
+                let outerName = name(outerRef) ?? (grant.path as NSString).lastPathComponent
                 sites.append((RootPath(root: grant.rootID, path: path),
                               ProjectInfo.nestedName((path as NSString).lastPathComponent, at: path,
                                                      in: outerName, at: outer), outerRef))

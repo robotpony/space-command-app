@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.63.4 — 2026-10-18
+
+### Fixed
+
+- A site inside a nested project (an `exampleSite` in a theme that's its own repo) is named from that project's full name, so the Posts site menu sorts and indents it under its project.
+- In app mode, a click that brings the app forward counts once: the panel now activates after the click, not during it.
+- Esc folds the focus card only while one is on screen, rather than changing the saved state of a card you can't see.
+- Stop Treating as Project shows only when it can work: not for a folder that's unavailable right now.
+- Settings › Advanced › Hidden keeps its buttons at the trailing edge inside its scrolling list.
+
+### Changed
+
+- The scope and site menus work out nesting once per menu, and a Not sites change re-reads folders only while microsites are on.
+
 ## 0.63.3 — 2026-10-18
 
 ### Changed

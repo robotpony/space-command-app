@@ -17,9 +17,12 @@ public struct ProjectInfo: Hashable, Sendable {
     /// Whether it's yours or someone else's, and why.
     public var ownership = Ownership.top
     /// Promoted by its root's `.spacecommand.toml` (`promote`), which only
-    /// the file takes back; otherwise a promotion is app-side and can be
-    /// stopped from the app.
+    /// the file takes back.
     public var promotedInConfig = false
+    /// Promoted in the app alone, with its folder available, so Stop
+    /// Treating as Project takes it back. False for a promotion from the
+    /// toml, and while the folder's root is unavailable (its toml unread).
+    public var canStopPromotion = false
 
     public var isYours: Bool { ownership.isYours }
 

@@ -280,11 +280,13 @@ private struct FoldersSettings: View {
                                 .onTapGesture { selection = root.id }
                         }
                         ForEach(library.adding, id: \.self) { url in
-                            LabeledContent {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(abbreviated(url)).font(.body.monospaced())
+                                    Text("Scanning…").font(.callout).foregroundStyle(.secondary)
+                                }
+                                Spacer()
                                 ProgressView().controlSize(.small)
-                            } label: {
-                                Text(abbreviated(url)).font(.body.monospaced())
-                                Text("Scanning…")
                             }
                         }
                     }
@@ -814,12 +816,16 @@ private struct HiddenSection: View {
             }
     }
 
+    /// Laid out by hand: inside the list's scroll view, LabeledContent
+    /// loses the form's trailing column.
     private func entry(_ title: String, _ detail: String, _ action: String, _ run: @escaping () -> Void) -> some View {
-        LabeledContent {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                Text(detail).font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
             Button(action, action: run)
-        } label: {
-            Text(title)
-            Text(detail)
         }
     }
 

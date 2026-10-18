@@ -65,6 +65,7 @@ enum ProjectDetector {
         var projects: [Project] = []
         var nested: [String: String] = [:]
         var fixtures: [String: String] = [:]
+        let notSites = microsites ? notSiteGlobs(notSites) : []
         let markers = markersByFolder(folders)
         for folder in folders.sorted(by: { $0.path < $1.path }) {
             var signals = signals(of: folder.path, in: markers)
@@ -76,7 +77,7 @@ enum ProjectDetector {
             if !signals.contains(.promoted), !signals.contains(.git),
                let outer = projects.last(where: { contains($0.path, folder.path) }) {
                 if microsites, signals.contains(.hugo) {
-                    guard isFixture(folder.path, inside: outer.path, notSites: notSites) else {
+                    guard isFixture(folder.path, inside: outer.path, globs: notSites) else {
                         projects.append(Project(name: (folder.path as NSString).lastPathComponent,
                                                 path: folder.path, signals: signals))
                         continue
@@ -98,18 +99,27 @@ enum ProjectDetector {
     /// names a folder (a trailing `/` is optional) at any depth: `tests/`
     /// is any folder named tests, `themes/*/` any folder in a `themes/`.
     static func isFixture(_ path: String, inside outer: String, notSites: [String]) -> Bool {
+        isFixture(path, inside: outer, globs: notSiteGlobs(notSites))
+    }
+
+    static func isFixture(_ path: String, inside outer: String, globs: [Glob]) -> Bool {
         let inside = outer.isEmpty ? path : String(path.dropFirst(outer.count + 1))
         let parts = inside.split(separator: "/")
-        let globs = notSites.compactMap { entry -> Glob? in
+        return parts.indices.contains { end in
+            let folder = parts[...end].joined(separator: "/")
+            return globs.contains { $0.matches(folder) }
+        }
+    }
+
+    /// Not sites entries as globs: a name matches a folder of that name, a
+    /// path matches at any depth.
+    static func notSiteGlobs(_ entries: [String]) -> [Glob] {
+        entries.compactMap { entry in
             var text = Substring(entry.trimmingCharacters(in: .whitespaces))
             while text.hasPrefix("/") { text = text.dropFirst() }
             while text.hasSuffix("/") { text = text.dropLast() }
             guard !text.isEmpty else { return nil }
             return Glob(text.contains("/") ? "**/" + text : String(text))
-        }
-        return parts.indices.contains { end in
-            let folder = parts[...end].joined(separator: "/")
-            return globs.contains { $0.matches(folder) }
         }
     }
 

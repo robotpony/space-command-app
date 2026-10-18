@@ -536,9 +536,11 @@ import SpaceCommandCore
         var snapshot = try await index.snapshot()
         #expect(snapshot.project(example)?.project.isPromoted == true)
         #expect(snapshot.project(example)?.promotedInConfig == false)
+        #expect(snapshot.project(example)?.canStopPromotion == true)
         #expect(snapshot.hidden.fixtureSites.isEmpty)
         // A promotion from the folder's .spacecommand.toml is the file's to take back.
         #expect(snapshot.project(RootPath(root: root, path: "books/novel"))?.promotedInConfig == true)
+        #expect(snapshot.project(RootPath(root: root, path: "books/novel"))?.canStopPromotion == false)
 
         try await index.setPromoted(example, false)
         snapshot = try await index.snapshot()
@@ -551,6 +553,19 @@ import SpaceCommandCore
         try await index.setPromoted(docs, true)
         try await index.setPromoted(docs, false)
         #expect(try await index.snapshot().suggestions.map(\.folder).contains(docs))
+    }
+
+    @Test func aSiteInANestedProjectIsNamedFromItsFullName() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("chef", committed: Date())
+        try tree.write("chef/hugo.toml", "title = \"Chef\"\n")
+        try tree.gitRepo("chef/themes/fugu", committed: Date())
+        try tree.write("chef/themes/fugu/exampleSite/hugo.toml", "title = \"Example\"\n")
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        let names = try await index.snapshot().sites.map(\.name).sorted(by: ProjectInfo.nameOrder)
+        // Under chef/themes/fugu, not under a site named fugu elsewhere.
+        #expect(names == ["chef", "chef/themes/fugu/exampleSite"])
     }
 
     @Test func aSetupFileIgnoredOnItsOwnLeavesTheRest() async throws {

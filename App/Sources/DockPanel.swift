@@ -95,7 +95,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             }
         }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
-        state.scopeDepth = { [state, tasks, posts] in state.tab == .posts ? posts.scopeDepth($0) : tasks.scopeDepth($0) }
+        state.scopeDepths = { [state, tasks, posts] in state.tab == .posts ? posts.scopeDepths() : tasks.scopeDepths() }
         state.scopeMenu = { [state, tasks, posts] name in
             switch state.tab {
             case .tasks: tasks.projectMenu(scope: name)
@@ -468,12 +468,23 @@ private final class Panel: NSPanel {
     override var canBecomeMain: Bool { false }
 
     override func sendEvent(_ event: NSEvent) {
-        if activatesOnClick, [.leftMouseDown, .rightMouseDown].contains(event.type), !NSApp.isActive { NSApp.activate() }
+        #if DEBUG
+        if Self.tracing, [.leftMouseDown, .leftMouseUp].contains(event.type) {
+            NSLog("[windows] panel %@ #%ld active %@", event.type == .leftMouseDown ? "down" : "up", event.eventNumber, "\(NSApp.isActive)")
+        }
+        #endif
         // Ahead of the views, so the scroll view doesn't take the arrows,
         // but never while search's field has the keyboard.
         if event.type == .keyDown, !(firstResponder is NSText), listKeyHandler(event) { return }
         super.sendEvent(event)
+        // Once the click is handled: activating mid-click cancelled SwiftUI's
+        // taps and doubled the mouse-up.
+        if activatesOnClick, [.leftMouseUp, .rightMouseUp].contains(event.type), !NSApp.isActive { NSApp.activate() }
     }
+
+    #if DEBUG
+    private static let tracing = CommandLine.arguments.contains("--trace-windows")
+    #endif
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         keyHandler(event) || super.performKeyEquivalent(with: event)

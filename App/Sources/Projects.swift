@@ -57,7 +57,7 @@ extension TasksController {
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Project Info") { [weak self] in self?.infoProject = ref })
         // Only an app-side promotion: one from the folder's .spacecommand.toml is the file's.
-        if let info = snapshot.project(ref), info.project.isPromoted, !info.promotedInConfig {
+        if snapshot.project(ref)?.canStopPromotion == true {
             menu.addItem(ClosureMenuItem(title: "Stop Treating as Project") { [library] in library.promote(ref, false) })
         }
         return menu
@@ -411,10 +411,11 @@ private struct ProjectInfoView: View {
                 }
             }
             if let info, info.project.isPromoted {
-                row("Project", context: info.promotedInConfig
-                    ? "Marked in its folder's .spacecommand.toml (promote)."
-                    : "You marked it. Stopping returns it to what was detected.") {
-                    if info.promotedInConfig {
+                row("Project", context: info.canStopPromotion
+                    ? "You marked it. Stopping returns it to what was detected."
+                    : info.promotedInConfig ? "Marked in its folder's .spacecommand.toml (promote)."
+                    : "Its folder isn't available right now.") {
+                    if !info.canStopPromotion {
                         Text("Marked as a project")
                     } else {
                         Button("Stop Treating as Project") { library.promote(project, false) }
