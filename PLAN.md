@@ -320,3 +320,4 @@ Ideas past launch, not yet scheduled.
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
+- [ ] Rename a project: a name option when adding a folder (and later in Settings › Folders), so a project shows under a name other than its folder's (`warped-space-command` as `space-command`), without renaming the folder. To decide: whether the name is kept app-side or in the folder's `.spacecommand.toml`, and whether its `#tag` follows the new name, with the old one still read as an alias
