@@ -120,8 +120,6 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 
 ## Phase 13 · Clipboard tab
 
-Scheduled next (2026-10-17), after Phase 12's nested-repo work, ahead of the small work below. The teaser's Clipboard shot waits on it.
-
 - [x] Watching while the panel is open: `changeCount`, history in memory only, concealed and transient types never read (0.35.0)
 - [x] Access behaviour: rows on their own when allowed, the ⌘V card otherwise (0.35.0)
 - [x] Detection and suggested transform (0.35.0)
@@ -190,16 +188,19 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [ ] Swap the mock panel for real screenshots (proposed 2026-10-17, see Real screenshots in `docs/design/site.md`). Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
   - [x] Decided (2026-10-17): light and dark shots, following the page's theme; the shots cycle on their own and the tabs in them are clickable too
-  - [ ] Coder: a Debug-only clipboard fixture flag (e.g. `--clipboard-fixture <file>`), ages relative to launch. Waits for the Clipboard tab (Phase 13); until then the Clipboard view stays HTML.
+  - [x] Debug `--clipboard-fixture <file>` fills the Clipboard tab from JSON and never reads the real clipboard (0.35.0)
   - [x] `--snapshot` draws at the backing scale (2x on Retina, 760 px wide) with the panel's 18 pt corners and hairline, transparent outside; no shadow, and the panel is solid Base, not glass
-  - [x] Debug `--panel-size 380x720` fixes the panel's frame, for a 760×1440 PNG on Retina (0.34.0)
+  - [x] Debug `--panel-size` fixes the panel's frame (0.34.0); the shots use 380x660
   - [x] Built as mocked: Today, All projects (its phase line reads "4. Translation · 0 of 3", not the mock's "4 of 9"), a project's health and plan card, Posts with Drafts and Recent. Clipboard isn't built.
   - [x] Fresh `--reset-all` store: the focus card follows the files, the focus offer never shows, the width is the 380 pt default. The daily prompt shows in a scope with tasks and no focus, so the demo world carries a `#focus` (Today's shot shows one anyway).
   - [x] `tools/demo-world.sh` and its templates in `marketing/demo-world/`, dates relative to the run
   - [x] `tools/screenshots.sh` (2026-10-17): builds the Debug app without touching a running copy, rebuilds the demo world, and draws Today, All projects, sourdough-book and Posts in light and dark at `--panel-size 380x720` from a throwaway store. Not run yet: it launches a test copy, which needs the user's OK.
   - [x] Coder: a Debug `--light` flag, the mirror of `--dark`, so a light shot comes out light while the system is in dark mode (the script already passes it) (0.35.0)
-  - [ ] `tools/deploy.sh` stages `shots/` (content session, once the first shots exist)
-  - [ ] The site's views become `<picture>` shots, mode by mode as each is built; then retire `--sample`
+  - [x] `tools/deploy.sh` stages `shots/` (46ad701)
+  - [x] Today, All projects, sourdough-book and Posts are `<picture>` shots, with clickable tabs (46ad701)
+  - [ ] Clipboard's shot, from `--clipboard-fixture`, now that the tab is built (0.35.0); then retire `--sample`
+  - [ ] Deploy the shots (needs the user's OK)
+  - [ ] Coder: Today showed no ideas from the demo world's `ideas.md`, though the rule includes ideas first seen in the last two days. A bug, or are ideas seen at the first scan treated as old?
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
 
 ## Phase 15 · Onboarding
