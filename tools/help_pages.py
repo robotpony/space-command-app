@@ -42,6 +42,8 @@ def tag_chips(body: str) -> str:
         tag = match.group(1)
         return f'<span class="tag {TAG_ROLES.get(tag.lower(), "category")}">#{tag}</span>'
     body = re.sub(r"(?<!<pre>)<code>#([A-Za-z][\w-]*)</code>", replace, body)
+    # A version, such as `0.58.2`, is a chip in mono.
+    body = re.sub(r"(?<!<pre>)<code>(\d+\.\d+\.\d+)</code>", r'<span class="tag version">\1</span>', body)
     # An @handle is a chip too, Dim on Overlay; @today and friends are dates, not people.
     return re.sub(r"(?<!<pre>)<code>(@(?!today|tomorrow|yesterday)[A-Za-z][\w.-]*)</code>",
                   r'<span class="tag category">\1</span>', body)
