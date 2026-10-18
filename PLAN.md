@@ -187,7 +187,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
-- [ ] Swap the mock panel for real screenshots (proposed 2026-10-17, see Real screenshots in `docs/design/site.md`). Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
+- [x] Swap the mock panel for real screenshots (live 2026-10-17, deploy-2026-10-17-3; see Real screenshots in `docs/design/site.md`). Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
   - [x] Decided (2026-10-17): light and dark shots, following the page's theme; the shots cycle on their own and the tabs in them are clickable too
   - [x] Debug `--clipboard-fixture <file>` fills the Clipboard tab from JSON and never reads the real clipboard (0.35.0)
   - [x] `--snapshot` draws at the backing scale (2x on Retina, 760 px wide) with the panel's 18 pt corners and hairline, transparent outside; no shadow, and the panel is solid Base, not glass
@@ -202,7 +202,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] Clipboard's shot, from `marketing/demo-world/clipboard.json` through `--clipboard-fixture`; all five views are shots now
   - [x] Coder: retire `--sample` (`SampleContent.swift`), which the demo world supersedes (0.36.1)
   - [x] Before deploying (2026-10-17): retake every shot once the new type scale lands and the user has tested it, and make the panel 3–4 cm shorter on the page (about 110–150 px), so it fits its area
-  - [ ] Deploy the shots (needs the user's OK)
+  - [x] Deployed with the user's OK (deploy-2026-10-17-3)
   - [x] Today showed no ideas: deliberate, since ideas already there at a file's first read never count as new (`docs/design/tasks.md` › Today). The demo world tags an idea `#p1` to show one.
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)
 
