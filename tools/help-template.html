@@ -119,9 +119,13 @@ h2[id], h3[id] { scroll-margin-top:16px; }
 .help-nav p { margin:18px 0 4px; font-size:12px; font-weight:600; color:var(--faint); }
 .help-nav ul { list-style:none; margin:0; padding:0; }
 .help-nav li + li { margin-top:0; }
-.help-nav a { display:block; padding:3px 0; color:var(--dim); text-decoration:none; }
-.help-nav a:hover { color:var(--sage); }
-.help-nav a[aria-current="page"] { color:var(--text); font-weight:600; }
+/* Each link is a pill, hung into the gutter so its text lines up with the group names: Sage-tinted
+   on hover, and the current page on Overlay. */
+.help-nav a { display:block; padding:4px 10px; margin:0 -10px; border-radius:7px; color:var(--dim); text-decoration:none;
+  transition:background-color .12s, color .12s; }
+.help-nav a:hover { color:var(--sage); background:color-mix(in srgb, var(--sage) 12%, transparent); }
+.help-nav a[aria-current="page"] { color:var(--text); font-weight:600; background:var(--overlay); }
+.help-nav a[aria-current="page"]:hover { color:var(--text); }
 .help-nav .help-home a { font-weight:600; color:var(--text); }
 .help-layout .crumb { display:none; }
 @media (max-width: 860px) {
