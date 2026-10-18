@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.65.0 — 2026-10-18
+
+### Added
+
+- Focusing adds to the queue. Focusing a task in a project that already has a focus asks where it goes: Focus Next (the primary, on Return) puts it right behind the focus on the card, and Focus Now puts it in front, with the old focus right behind it. Either way it's one write, the tag on the task's line, and ⌘Z undoes it. Nothing is untagged, a heading's `#focus` included. The order is kept app-side; a `#focus` typed in an editor ranks as before. In Today and All tasks, Focus Now leads, as a focus set today does.
+- The focus card shows its queue: "1 of 5" when other `#focus` items wait behind it in the scope.
+
+### Removed
+
+- The "Replaces … as the focus." confirmation and Move Focus, which untagged the old focus (or its heading).
+
+### Fixed
+
+- With no search open, every tag chip had search's Sage tint (0.64.0).
+
 ## 0.64.0 — 2026-10-18
 
 ### Added

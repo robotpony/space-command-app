@@ -21,7 +21,8 @@ final class TasksController {
     /// For a refusal over several matching lines: the change again, on the
     /// line picked. Nil where a pick can't help (a change to two files).
     private(set) var retryOnLine: ((Int) -> Void)?
-    /// The item that would take focus, waiting for Move Focus.
+    /// The item that would join its group's focus queue, waiting for
+    /// Focus Now or Focus Next.
     private(set) var confirmingFocus: TaskList.Key?
     /// The prompt whose Select a #todo is waiting for a click on a task.
     private(set) var picking: String?
@@ -167,7 +168,7 @@ final class TasksController {
         let offer = group.flatMap { offers[$0] }
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished, setToday: setToday,
-                                  carried: prompts.carried(on: day), finished: offered,
+                                  carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow, now: now)
         for group in list.groups where group.focus != nil && group.project != nil {
             seen.putAway(group.id, on: day)
@@ -407,8 +408,11 @@ final class TasksController {
         putAway(offer.group)
     }
 
-    /// Focus asks first when it would replace the one on its group's card.
-    func focus(_ item: IndexedItem, replacing current: IndexedItem?) {
+    /// Focus joins the group's queue. With a focus already on the group's
+    /// card, the row asks where: Focus Now or Focus Next. Without one, it's
+    /// one write with no choice (docs/design/focus.md, Focusing adds to the
+    /// queue).
+    func focus(_ item: IndexedItem, behind current: IndexedItem?) {
         guard let current, TaskList.Key(current) != TaskList.Key(item) else {
             return write("Focus", item, .focus)
         }
@@ -416,27 +420,34 @@ final class TasksController {
         confirmingFocus = TaskList.Key(item)
     }
 
-    func cancelFocus() {
+    /// Cancel, or Esc. False when nothing was asking.
+    @discardableResult
+    func cancelFocus() -> Bool {
+        guard confirmingFocus != nil else { return false }
         confirmingFocus = nil
+        return true
     }
 
-    /// Unfocus and focus as one change, so ⌘Z takes back both.
-    func moveFocus(to item: IndexedItem, from current: IndexedItem) {
+    /// Focus Next: tagged, and right behind the focus on the card, which
+    /// stays. Its place is kept app-side; the file only gets the tag.
+    func focusNext(_ item: IndexedItem, behind current: IndexedItem) {
         confirmingFocus = nil
-        let current = focusSource(current)
-        perform("Move Focus", key: TaskList.Key(item), [
-            .item(current.item, in: current.root, .unfocus),
-            .item(item.item, in: item.root, .focus),
-        ])
+        prompts.place(TaskList.Key(item), behind: TaskList.Key(current), on: FocusPrompts.day(Date()))
+        savePrompts()
+        write("Focus", item, .focus)
     }
 
-    /// Where an item's `#focus` is written: the item, or the `###` heading
-    /// it's under.
-    func focusSource(_ item: IndexedItem) -> IndexedItem {
-        guard !item.item.tags.contains(where: { $0.role == .focus }) else { return item }
-        return library.snapshot?.items.first { other in
-            other.file == item.file && other.item.source == .taggedHeading && other.item.childLines.contains(item.item.line)
-        } ?? item
+    /// Focus Now: tagged, and at the front, with the old focus right behind
+    /// it, still tagged. In Today and All tasks it leads, as a focus set
+    /// today does. Nothing is untagged, so ⌘Z takes back the one write.
+    func focusNow(_ item: IndexedItem, ahead current: IndexedItem) {
+        confirmingFocus = nil
+        let day = FocusPrompts.day(Date())
+        prompts.place(TaskList.Key(item), behind: nil, on: day)
+        prompts.place(TaskList.Key(current), behind: TaskList.Key(item), on: day)
+        prompts.chose(TaskList.Key(item), on: day)
+        savePrompts()
+        write("Focus", item, .focus)
     }
 
     func unfocus(_ item: IndexedItem) {
@@ -590,6 +601,13 @@ final class TasksController {
         default:
             break
         }
+        // While a row asks where its focus goes, Return is Focus Next, the
+        // primary.
+        if case .open = key, let asking = confirmingFocus,
+           let (item, group) = rows.first(where: { TaskList.Key($0.item) == asking }), let focus = group.focus {
+            focusNext(item, behind: focus)
+            return true
+        }
         guard let (index, (item, group)) = current else { return false }
         selectedIndex = index
         selected = Row(item, in: group)
@@ -608,7 +626,7 @@ final class TasksController {
         case .focus:
             // An idea is never the focus; make it a task first.
             guard !isIdea else { return false }
-            item.item.isFocus ? unfocus(item) : focus(item, replacing: group.focus)
+            item.item.isFocus ? unfocus(item) : focus(item, behind: group.focus)
         case .snooze:
             guard !item.item.isSnoozed else { return false }
             snooze(item)
@@ -1108,7 +1126,7 @@ private struct TaskRow: View {
                         RowActions(item: item, tasks: tasks, choices: [
                             Choice(title: "Snooze") { tasks.snooze(item) },
                             item.item.isFocus ? Choice(title: "Remove Focus") { tasks.unfocus(item) }
-                                              : Choice(title: "Focus") { tasks.focus(item, replacing: focus) },
+                                              : Choice(title: "Focus") { tasks.focus(item, behind: focus) },
                         ])
                     }
                 }
@@ -1127,7 +1145,7 @@ private struct TaskRow: View {
                 RefusalLine(text: refusal.text, tasks: tasks)
             }
             if tasks.confirmingFocus == key, let focus {
-                FocusConfirmation(item: item, current: focus, source: tasks.focusSource(focus), tasks: tasks)
+                FocusPlacement(item: item, current: focus, tasks: tasks)
             }
         }
     }
@@ -1244,7 +1262,7 @@ private struct ItemMenu: View {
             Button("Remove Focus") { tasks.unfocus(item) }
                 .keyboardShortcut("f", modifiers: [])
         } else if !isIdea {
-            Button("Focus") { tasks.focus(item, replacing: focus) }
+            Button("Focus") { tasks.focus(item, behind: focus) }
                 .keyboardShortcut("f", modifiers: [])
         }
         Divider()
@@ -1282,9 +1300,20 @@ private struct FocusCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            // Over the task's text, so the box sits beside the task.
-            FocusLabel()
-                .padding(.leading, 26)
+            // Over the task's text, so the box sits beside the task, with
+            // the queue's length when more wait behind it.
+            HStack(alignment: .firstTextBaseline) {
+                FocusLabel()
+                Spacer(minLength: 8)
+                if list.queued > 1 {
+                    Text("1 of \(list.queued)")
+                        .font(Typeface.meta())
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.dim)
+                        .accessibilityLabel("First of \(list.queued) in the focus queue")
+                }
+            }
+            .padding(.leading, 26)
             HStack(alignment: .top, spacing: 8) {
                 ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.finishFocus(item, in: list) })
                     .frame(width: 18, alignment: .leading)
@@ -1396,22 +1425,17 @@ private struct FocusOffer: View {
 
 /// Moving focus asks first and names the focus it replaces: the item, or
 /// the `###` heading its focus comes from.
-private struct FocusConfirmation: View {
+private struct FocusPlacement: View {
     let item: IndexedItem
     let current: IndexedItem
-    let source: IndexedItem
     let tasks: TasksController
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Replaces \(Text(source.item.anchor.text).fontWeight(.semibold)) as the focus.")
-                .font(Typeface.prose())
-                .foregroundStyle(Palette.dim)
-            ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelFocus() },
-                                Choice(title: "Move Focus") { tasks.moveFocus(to: item, from: current) }])
-        }
-        .padding(.leading, 30)
-        .padding(.bottom, 4)
+        ChoiceRow(choices: [Choice(title: "Focus Now") { tasks.focusNow(item, ahead: current) },
+                            Choice(title: "Cancel") { tasks.cancelFocus() },
+                            Choice(title: "Focus Next") { tasks.focusNext(item, behind: current) }])
+            .padding(.leading, 30)
+            .padding(.bottom, 4)
     }
 }
 

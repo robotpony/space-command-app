@@ -190,7 +190,7 @@ If the project has no `TODO.md`, you're asked before it's made. **Settings › T
 
 ## Focus
 
-`#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time: one set today first, then the highest priority, then the most recently changed file.
+`#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time, with "1 of 5" when others wait behind it. Ones you place from the panel keep their place. Others come in this order: one set today first, then the highest priority, then the most recently changed file.
 
 The focus card leads every tab. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
 
@@ -210,7 +210,13 @@ To focus a task in the panel:
 
 You can also type `#focus` on the task's line in any editor.
 
-If the project already has a focus, Space Command asks before replacing it, and names the one it replaces. Both lines change together, and <kbd>⌘Z</kbd> undoes both.
+If the project already has a focus, the new one joins its queue, and the task asks where:
+
+- **Focus Next** puts it right behind the focus on the card, which stays. Press <kbd>Return</kbd> for it.
+- **Focus Now** puts it in front, and the old focus waits right behind it.
+- **Cancel**, or <kbd>Esc</kbd>, leaves things as they were.
+
+Either way, only the task's line changes: it gets `#focus`, and nothing loses it. <kbd>⌘Z</kbd> undoes it.
 
 ### When there's no focus
 

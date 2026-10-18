@@ -62,4 +62,18 @@ import Testing
         #expect(prompts.saw([key("New")], on: "2026-10-18").isEmpty)
         #expect(prompts.saw([key("New"), key("Already there")], on: "2026-10-18") == [key("Already there")])
     }
+
+    @Test func aPlacementLastsWhileItsItemIsAFocusOrForTheDayItWasMade() {
+        var prompts = FocusPrompts()
+        _ = prompts.saw([key("A")], on: "2026-10-17")
+        prompts.place(key("B"), behind: key("A"), on: "2026-10-18")
+        prompts.place(key("B"), behind: nil, on: "2026-10-18")
+        #expect(prompts.queue.count == 1)
+        // Not read as a focus yet, but placed today: it stays.
+        _ = prompts.saw([key("A")], on: "2026-10-18")
+        #expect(prompts.queue.map(\.key) == [key("B")])
+        // The next day, still not a focus: it goes.
+        _ = prompts.saw([key("A")], on: "2026-10-19")
+        #expect(prompts.queue.isEmpty)
+    }
 }

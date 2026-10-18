@@ -282,10 +282,10 @@ struct TaggedText: View {
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
                 return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(tag, done: done, found: search.matches(["#" + tag.raw]))
+                    + TagChip.text(tag, done: done, found: !search.isEmpty && search.matches(["#" + tag.raw]))
             case .mention(let handle):
                 return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(mention: handle, done: done, found: search.matches(["@" + handle]))
+                    + TagChip.text(mention: handle, done: done, found: !search.isEmpty && search.matches(["@" + handle]))
             }
         }
     }

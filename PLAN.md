@@ -82,7 +82,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 - [x] Focus done (squashed; 0.12.0–0.17.0): the card on every tab and scope, source on click, focus per group with its ranking, Today and All tasks leading with the top focus, the daily no-focus prompt, and the offer of the next focus on completion (see `docs/design/focus.md`)
 - [x] A focus set today leads its group's card, ahead of priority (`docs/design/focus.md`; to try)
-- [ ] Focusing adds to the queue: with a focus already in the group, the row's card offers Focus Now · Cancel · Focus Next (primary) instead of the "Replaces …" confirmation; one write, nothing untagged (headings included), the placement kept app-side (decided 2026-10-18, questions 4 and 5; `docs/design/focus.md`)
+- [x] Focusing adds to the queue (0.65.0): with a focus already in the group, the row's card offers Focus Now · Cancel · Focus Next (primary) instead of the "Replaces …" confirmation; one write, nothing untagged (headings included), the placement kept app-side (decided 2026-10-18, questions 4 and 5; `docs/design/focus.md`)
 
 ## Phase 11 · Posts tab
 
@@ -180,7 +180,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Focus raises its block: the focused task's section leads its group, and its group leads Today and All tasks; ordering only, back in place when the focus goes (decided 2026-10-17, `docs/design/focus.md`) (0.45.0)
 - [x] Focus card cuts long text to two lines like a row, click to show it all (user feedback 2026-10-18, `docs/design/focus.md`) (0.61.2)
 - [x] The focus offer card folds long text to two lines like the focus card, click to show it all (decided 2026-10-18, `docs/design/focus.md`) (0.61.4)
-- [ ] Focus card shows its queue: "1 of 5" when more `#focus` items wait behind it in the same scope; nothing with only one (decided 2026-10-18, question 39, to try; `docs/design/focus.md`)
+- [x] Focus card shows its queue (0.65.0): "1 of 5" when more `#focus` items wait behind it in the same scope; nothing with only one (decided 2026-10-18, question 39, to try; `docs/design/focus.md`)
 - [ ] Wiki links in rows: `[[note]]` shows as its text, like a Markdown link (`BUGS.md`)
 - [x] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions) (gathered in 0.45.4; a chip on the row in 0.46.0)
 

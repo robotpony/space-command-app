@@ -78,7 +78,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.isReleasedWhenClosed = false
         panel.delegate = self
         panel.keyHandler = { [state] in state.handleKey($0) }
-        panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelPicking() || tasks.clearSelection()
+        panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.clearSelection()
             || tasks.closeCard() }
         panel.listKeyHandler = { [state, tasks] event in
             // The board isn't a list of items.

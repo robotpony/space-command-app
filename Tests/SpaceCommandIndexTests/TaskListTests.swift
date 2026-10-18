@@ -841,4 +841,32 @@ import SpaceCommandCore
         #expect(sections.allSatisfy { $0.phases == nil })
         #expect(sections.flatMap(\.rows).count == 3)
     }
+
+    // MARK: The focus queue
+
+    @Test func placementsOrderTheQueueAndAMissingOneGoesToTheFront() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] A #focus #p1\n- [ ] B #focus\n- [ ] C #focus\n- [ ] D #focus\n",
+        ], touched: [:])
+        let app = TaskList.Scope.project(RootPath(root: root, path: "app"))
+        let items = snapshot.items.filter { $0.item.isFocus }
+        func key(_ text: String) -> TaskList.Key { TaskList.Key(items.first { $0.item.displayText.hasPrefix(text) }!) }
+        var prompts = FocusPrompts()
+        // Focus Next: B, then C, each right behind A, the card.
+        prompts.place(key("B"), behind: key("A"), on: "2026-10-18")
+        prompts.place(key("C"), behind: key("A"), on: "2026-10-18")
+        func order(_ prompts: FocusPrompts, without gone: Set<String> = []) -> [String] {
+            TaskList.queue(items.filter { !gone.contains(String($0.item.displayText.prefix(1))) },
+                           placements: prompts.queue, in: snapshot).map { String($0.item.displayText.prefix(1)) }
+        }
+        #expect(order(prompts) == ["A", "C", "B", "D"])
+        #expect(TaskList.build(snapshot, scope: app, queue: prompts.queue).focus?.item.displayText.hasPrefix("A") == true)
+        // A finished: its queue keeps its order.
+        #expect(order(prompts, without: ["A"]) == ["C", "B", "D"])
+        // Focus Now on D: in front, the old card right behind.
+        prompts.place(key("D"), behind: nil, on: "2026-10-18")
+        prompts.place(key("A"), behind: key("D"), on: "2026-10-18")
+        #expect(order(prompts) == ["D", "A", "C", "B"])
+        #expect(TaskList.build(snapshot, scope: app, queue: prompts.queue).queued == 4)
+    }
 }

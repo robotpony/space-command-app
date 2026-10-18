@@ -98,6 +98,9 @@ public struct TaskList: Equatable, Sendable {
     /// The card: the scope's group's focus, or for Today and All tasks the
     /// top-ranking one across groups. nil while there's an offer.
     public var focus: IndexedItem?
+    /// How many open focus items the scope's queue holds, the card's
+    /// included: the card's "1 of 5".
+    public var queued = 0
     /// The id of the group whose focus is on the card.
     public var focusGroup: String?
     public var offer: Offer?
@@ -161,11 +164,25 @@ public struct TaskList: Equatable, Sendable {
         Set(items.map(\.file)).compactMap { snapshot.changed[$0] }.max()
     }
 
-    /// The card's pick from a group's focus items, ranked as Today ranks:
-    /// a focus set today (`setToday`), then the highest priority, then the
-    /// most recently changed file, then the first in the list.
-    static func card(_ candidates: [IndexedItem], setToday: Set<Key> = [], in snapshot: IndexSnapshot) -> IndexedItem? {
-        candidates.min { a, b in
+    /// The card's pick from a group's focus items: the front of its queue.
+    static func card(_ candidates: [IndexedItem], setToday: Set<Key> = [], queue: [FocusPrompts.Placement] = [],
+                     in snapshot: IndexSnapshot) -> IndexedItem? {
+        Self.queue(candidates, setToday: setToday, placements: queue, in: snapshot).first
+    }
+
+    /// A group's focus items in queue order. Those the app has no place for
+    /// (a `#focus` typed in an editor) rank as Today ranks: a focus set
+    /// today (`setToday`), then the highest priority, then the most recently
+    /// changed file, then the first in the list. Then each placement, oldest
+    /// first, puts its item at the front or right behind another; one whose
+    /// other has left the queue (finished, or untagged) goes to the front,
+    /// so the rest keep their order (docs/design/focus.md, Focusing adds to
+    /// the queue).
+    static func queue(_ candidates: [IndexedItem], setToday: Set<Key> = [], placements: [FocusPrompts.Placement] = [],
+                      in snapshot: IndexSnapshot) -> [IndexedItem] {
+        let placed = placements.filter { placement in candidates.contains { Key($0) == placement.key } }
+        let keys = Set(placed.map(\.key))
+        var order = candidates.filter { !keys.contains(Key($0)) }.sorted { a, b in
             let (ta, tb) = (setToday.contains(Key(a)), setToday.contains(Key(b)))
             if ta != tb { return ta }
             let (pa, pb) = (a.item.priority?.rawValue ?? 5, b.item.priority?.rawValue ?? 5)
@@ -174,6 +191,12 @@ public struct TaskList: Equatable, Sendable {
             if ca != cb { return ca > cb }
             return (a.file, a.item.line) < (b.file, b.item.line)
         }
+        for placement in placed {
+            guard let item = candidates.first(where: { Key($0) == placement.key }) else { continue }
+            let at = placement.behind.flatMap { behind in order.firstIndex { Key($0) == behind } }.map { $0 + 1 } ?? 0
+            order.insert(item, at: at)
+        }
+        return order
     }
 
     /// The scope menu's projects, by name, each nested repo right after its
@@ -212,7 +235,7 @@ public struct TaskList: Equatable, Sendable {
     /// (docs/design/tasks.md, Search on Tasks). The filters still apply.
     public static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
-                             setToday: Set<Key> = [], carried: Key? = nil,
+                             setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
@@ -286,12 +309,15 @@ public struct TaskList: Equatable, Sendable {
             guard !linked.isEmpty else { return false }
             return project.map { !linked.contains($0) } ?? true
         }
-        let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
-            let candidates = entry.items.filter {
+        let candidates = placed.map { entry in
+            entry.items.filter {
                 isOpenFocus($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
                     && !trackedElsewhere($0, from: entry.project)
             }
-            return Self.card(candidates, setToday: setToday, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
+        }
+        let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
+            Self.card(candidates[index], setToday: setToday, queue: queue, in: snapshot)
+                .map { ($0, Self.activity(entry.items, in: snapshot), index) }
         }
         let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
         let top = ranked.min { a, b in
@@ -356,8 +382,10 @@ public struct TaskList: Equatable, Sendable {
            let at = groups.firstIndex(where: { $0.id == groupID(top.index) }) {
             groups.insert(groups.remove(at: at), at: 0)
         }
-        return TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
-                        offer: offer, groups: groups, promptID: Self.promptID(scope))
+        var list = TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
+                            offer: offer, groups: groups, promptID: Self.promptID(scope))
+        list.queued = Set(candidates.joined().map(Key.init)).count
+        return list
     }
 
     /// The items `search` finds, by key: every word turns up in the item's

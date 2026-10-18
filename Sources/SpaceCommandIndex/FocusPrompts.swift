@@ -15,8 +15,32 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
     /// The day each open focus was first seen. nil before the first look,
     /// when the focus items already there count as set earlier.
     var firstSeen: [TaskList.Key: String]?
+    /// Where focus items were put in their group's queue, oldest first
+    /// (docs/design/focus.md, Focusing adds to the queue).
+    var placements: [Placement]?
+
+    /// A focus put in the queue from the app: at the front (Focus Now), or
+    /// right behind another (Focus Next, or the focus Focus Now moved back).
+    /// The file only gets the tag; the place is kept here.
+    public struct Placement: Codable, Equatable, Sendable {
+        public var key: TaskList.Key
+        public var behind: TaskList.Key?
+        /// The day it was put there.
+        var day: String
+    }
 
     public init() {}
+
+    /// The placements, oldest first, for ranking each group's queue.
+    public var queue: [Placement] { placements ?? [] }
+
+    /// Puts a focus at the front of its group's queue (`behind` nil), or
+    /// right behind another, in place of where it was.
+    public mutating func place(_ key: TaskList.Key, behind: TaskList.Key?, on day: String) {
+        var kept = (placements ?? []).filter { $0.key != key }
+        kept.append(Placement(key: key, behind: behind, day: day))
+        placements = kept
+    }
 
     public static func day(_ date: Date, calendar: Calendar = .current) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
@@ -49,6 +73,9 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
         var seen = (firstSeen ?? [:]).filter { focus.contains($0.key) }
         for key in focus where seen[key] == nil { seen[key] = earlier ? "" : day }
         firstSeen = seen
+        // A placement goes once its item is no longer a focus: today's stay,
+        // since the tag they're for may not have been read yet.
+        placements = placements?.filter { focus.contains($0.key) || $0.day == day }
         return Set(seen.filter { $0.value == day }.keys)
     }
 
