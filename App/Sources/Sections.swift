@@ -157,6 +157,9 @@ extension View {
     /// into the panel over about two rows while there's more below, so a
     /// card cut off at the bottom dissolves rather than ending square. No
     /// fade once the end is in view, which sits a margin above the edge.
+    /// At the top, scrolled content stops where the first card starts at
+    /// rest, keeping the same gap under the header; the 8 pt above that line
+    /// is room for the focus card's glow, so it clears as the list scrolls.
     func fadesWhereCutOff() -> some View {
         modifier(CutOffFade())
     }
@@ -164,14 +167,45 @@ extension View {
 
 private struct CutOffFade: ViewModifier {
     @State private var more = false
+    /// How far the list has scrolled, up to the glow room: 0 at rest.
+    @State private var scrolled: CGFloat = 0
+    /// The room each list leaves above its first card for the focus glow
+    /// (its content's top padding).
+    static let glowRoom: CGFloat = 8
+
+    /// Debug `--scrolled`: every list starts at its end, for `--snapshot`.
+    private static var startsScrolled: Bool {
+        #if DEBUG
+        CommandLine.arguments.contains("--scrolled")
+        #else
+        false
+        #endif
+    }
 
     func body(content: Content) -> some View {
+        let shown = 1 - scrolled / Self.glowRoom
         content
             .contentMargins(.bottom, 8, for: .scrollContent)
+            .defaultScrollAnchor(Self.startsScrolled ? .bottom : nil)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentOffset.y + geometry.containerSize.height < geometry.contentSize.height - 1
             } action: { _, more in
                 self.more = more
+            }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                min(max(geometry.contentOffset.y, 0), Self.glowRoom)
+            } action: { _, scrolled in
+                self.scrolled = scrolled
+            }
+            // Clears the glow room as the list scrolls, with a short fade
+            // under the line, so content stops where the first card starts.
+            .mask {
+                VStack(spacing: 0) {
+                    Rectangle().fill(.black.opacity(shown)).frame(height: Self.glowRoom)
+                    LinearGradient(colors: [.black.opacity(shown), .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 6)
+                    Rectangle().fill(.black)
+                }
             }
             .overlay(alignment: .bottom) {
                 LinearGradient(colors: [Palette.base.opacity(0), Palette.base], startPoint: .top, endPoint: .bottom)

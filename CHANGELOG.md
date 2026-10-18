@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.58.2 — 2026-10-18
+
+### Changed
+
+- Scrolled lists keep the gap under the header: content stops at the line where the first card starts at rest, with a short fade under it, instead of running up against the header. Tasks, the All projects board, Posts and Clipboard alike, in both themes.
+- Debug: `--scrolled` starts every list at its end, for `--snapshot`.
+
 ## 0.58.1 — 2026-10-18
 
 ### Fixed
