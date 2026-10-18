@@ -64,8 +64,8 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] Add Task Here on a tagged `###` section adds the task inside that section, after its last open item, as a plain `- [ ]` checkbox (the heading carries the tag); file-name sections keep the file's default (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.1)
 - [x] Roll-off: every list keeps items first seen done today or yesterday, then drops them; done-before-first-read items never show (0.27.0). Decided 2026-10-17: the same rule in project scopes, rather than keeping all done there
 - [ ] ⌘F filters Today, All tasks and project scopes (today the field opens there but filters nothing): what it reaches, what it matches and how results show are open (decided 2026-10-18, from question 27)
-- [ ] A group line's project name goes to that project's scope on a single click: underlined on hover, plus Go to Project in the group line's right-click menu (decided 2026-10-18, question 24)
-- [ ] In a project scope, the project's name in the header leads back to the list scope you came from, Today or All tasks (decided 2026-10-18, question 25)
+- [x] A group line's project name goes to that project's scope on a single click: underlined on hover, plus Go to Project in the group line's right-click menu (decided 2026-10-18, question 24) (0.59.0)
+- [ ] In a project scope, the project's name in the header leads back to the list scope you came from, Today or All tasks (decided 2026-10-18, question 25). Blocked: the title is the scope picker, so the way back needs a call (question 5)
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
 
 ## Phase 9 · Ideas
@@ -189,7 +189,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 
 - [x] Published posts set apart from drafts: a hollow Sage ring (10 pt) for a draft, a filled Oak dot for published, "Recent" renamed "Published" (signed off 2026-10-17, `mocks/posts-published.html`) (0.39.1)
 - [x] The year row in one site (0.47.0)
-- [ ] View on site: the URL from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks); the button shows only when the page exists in the site's `public/`, since not-a-chef publishes drafts (decided 2026-10-18, question 23; `docs/design/posts.md`)
+- [x] View on site: the URL from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks); the button shows only when the page exists in the site's `public/`, since not-a-chef publishes drafts (decided 2026-10-18, question 23; `docs/design/posts.md`) (0.59.0)
 
 **Settings**
 
