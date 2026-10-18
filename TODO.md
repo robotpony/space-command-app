@@ -1,2 +1,9 @@
-- [ ] Add a LICENSE #todo
-- [ ] Set up Google Search Console and Bing Webmaster Tools for space-command.ca: verify the domain with a DNS TXT record, then submit the sitemap once it exists (PLAN Phase 20) #todo
+- [ ] Add a LICENSE #todo @bruce
+- [ ] Set up Google Search Console and Bing Webmaster Tools for space-command.ca: verify the domain with a DNS TXT record, then submit the sitemap once it exists (PLAN Phase 20) #todo @bruce
+- [ ] Playtest app mode (0.61.0): run /reset-tests, then /debug; click the Dock icon with the panel hidden, ⌘-Tab in and out, and turn "Show in Dock and app switcher" off and on while it runs #todo @bruce
+- [ ] Check the new keys: ⌘1–⌘3 switch tabs, ⌥⌘1 and ⌥⌘2 pick the scope menu's first two options #todo @bruce
+- [ ] Tick off a focus, then click the offer card: it should unfold, and Esc should fold it back (0.61.4) #todo @bruce
+- [ ] Check nested names read "w42/themes/w42" in the Tasks scope menu and on Posts (0.61.1) #todo @bruce
+- [ ] Once the coder's icon round 2 lands, check the icon in the Dock and ⌘-Tab, in light and dark mode #todo @bruce
+- [ ] Look at space-command.ca's favicon and badge in light and dark mode (Paper and Charcoal) #todo @bruce
+- [ ] After /debug, run git status in your real folders and revert anything you didn't mean to write #todo @bruce
