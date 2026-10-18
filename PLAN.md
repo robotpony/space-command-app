@@ -149,7 +149,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Panel and menu bar**
 
-- [ ] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); design one from the ␣⌘ mark, in the palette (next, decided 2026-10-18; directions in `docs/design/mocks/app-icon.html`)
+- [ ] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); B, Charcoal, chosen 2026-10-18 from `docs/design/mocks/app-icon.html`: warm charcoal, ␣ in Sage, ⌘ in cream Text (next, decided 2026-10-18; directions in `docs/design/mocks/app-icon.html`)
 - [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
 - [x] Panel hotkey, unbound, with the recorder (0.37.0)
 - [x] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17) (0.38.0)
