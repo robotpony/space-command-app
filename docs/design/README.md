@@ -9,6 +9,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `playtest.md`: the checklist of decisions to try in the running app, ticked as each one is tried.
 - `mocks/header-alternates.html`: the panel header at its real width in four layouts, with the room left for the scope name (B was picked, 2026-10-17).
 - `mocks/tab-merge.html`: fewer tabs, live: today's five, four with Ideas as a filter in Tasks, and three with Projects in Tasks too (a playtest, 2026-10-17).
+- `mocks/posts-published.html`: published posts set apart from drafts, before and after (a hollow Sage ring for a draft, a filled Oak dot for published, "Recent" renamed "Published"), at the 0.36.2 type scale.
 - `mocks/privacy.html`: the site's privacy page, deployed beside the teaser.
 - `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section, and the page `/deploy` ships. `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and `favicon.ico` (16, 32 and 48px) beside it are the site's icons: the ␣⌘ mark, white on the bright Sage, drawn as paths.
 

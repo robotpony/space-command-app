@@ -1,0 +1,109 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Published Posts</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Setting published posts apart from drafts (decided 2026-10-17): a hollow Sage ring for a draft,
+  a filled Oak dot for published, and "Recent" renamed "Published". Before and after at 380 pt,
+  at the 0.36.2 type scale (body 13, meta 11).
+  Borrows the UX sketch's stylesheet at load, so serve it with tools/preview-mocks.sh posts-published.html.
+-->
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:96px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.err-load { color:#c0392b; }
+
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+.top .scope { display:flex; align-items:center; gap:4px; font-weight:600; font-size:16px; }
+.top .scope small { color:var(--dim); font-size:12px; }
+
+/* The 0.36.2 scale: body 13, section labels as controls (12 medium), meta 11. */
+.sc .post .ttl { font-size:13px; }
+.sc .meta { font-size:11px; }
+.sc .sec h4 { font-size:12px; font-weight:500; }
+
+/* After: a draft is a hollow Sage ring, the size of the dot, with the ideas' 1.5 pt stroke. */
+.after .mark.draft { background:none; border:1.5px solid var(--sage); width:10px; height:10px; margin:3.5px 0 0 2.5px; }
+.after .mark.pub { background:var(--oak); }
+.post.x { cursor:default; }
+.more-link { font:inherit; font-size:12px; color:var(--dim); background:none; border:0; padding:4px; margin-left:26px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Published Posts</h1>
+    <p class="lede">Drafts stand out by their notes, but published posts differ only by a dot's colour, Sage or Oak, which read alike. After: a draft is a hollow Sage ring and a published post a filled Oak dot, so shape tells them apart as well as colour, as an idea's ring does beside a task's box. In All sites, "Recent" becomes "Published". Titles keep their weight, and rows keep two lines.</p>
+  </header>
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  </div>
+  <div class="cols" id="cols"></div>
+</div>
+
+<script>
+const SITES = [
+  { name:'crumb-notes.blog',
+    drafts:[['What a starter actually is','A short answer first, then the long one','posts','3 days ago']],
+    pub:[['Feeding schedules, simplified','posts','1 week ago'],['The weeknight loaf','recipes','2 weeks ago'],['Caring for a banneton','notes','Sep 14th']] },
+  { name:'warpedvisions.org',
+    drafts:[['Plain text is the database','The files are already there','posts','3 days ago'],['Leaving Obsidian, a little','','posts','12 days ago']],
+    pub:[['Tiny text things: ligatures in plain text','notes','2 weeks ago'],['Sidebars I have loved','posts','Sep 14th']] },
+];
+const row = (kind, t, meta) => `<div class="post x"><span class="mark ${kind}"></span><span><span class="ttl">${t}</span><span class="meta">${meta}</span></span></div>`;
+
+function panel(look, after) {
+  const el = document.createElement('div');
+  el.className = 'sc' + (after ? ' after' : ''); el.dataset.look = look;
+  el.innerHTML = `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope"><span>All sites</span> <small>▾</small></span></div>`
+    + `<div class="focus"><span class="k">Focus</span><span class="t">Finish the chapter on sourdough starters</span></div>`
+    + SITES.map(s => `<div class="proj"><header><span class="health" style="background:var(--moss)"></span><span class="name go">${s.name}</span></header>`
+      + `<div class="sec"><h4>Drafts</h4>${s.drafts.map(d => row('draft', d[0], d[1] || `${d[2]} (${d[3]})`)).join('')}</div>`
+      + `<div class="sec"><h4>${after ? 'Published' : 'Recent'}</h4>${s.pub.map(p => row('pub', p[0], `${p[1]} (${p[2]})`)).join('')}<button class="more-link">More</button></div></div>`).join('');
+  return el;
+}
+
+const LAYOUTS = [
+  { title:'Before (0.36)', notes:['A draft and a published post are both filled dots, Sage and Oak.', 'At a glance the two lists look the same; only the drafts\' notes differ.'], after:false },
+  { title:'After', notes:['A draft is a hollow Sage ring: not out yet, like an idea\'s ring.', 'A published post keeps its filled Oak dot.', '"Recent" reads "Published", naming what the list is.'], after:true },
+];
+
+let look = 'light';
+function render() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(panel(look, l.after));
+    cols.append(col);
+  }
+}
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+
+async function main() {
+  let html;
+  try { html = await (await fetch('space-command-ux.html')).text(); }
+  catch { document.getElementById('cols').innerHTML = '<p class="err-load">Couldn’t load the UX sketch. Open this page with tools/preview-mocks.sh posts-published.html.</p>'; return; }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const style = document.createElement('style');
+  style.textContent = doc.querySelector('style').textContent;
+  document.head.insertBefore(style, document.getElementById('local'));
+  render();
+}
+main();
+</script>
