@@ -16,6 +16,8 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
+- [ ] Keep panel in front (0.38.0): turn it on, then work in other apps for a while. Does a floating panel help, or get in the way of full-screen and dialogs?
+
 - [ ] Panel hotkey (0.37.0): set one in Settings › Shortcuts › Panel and press it from another app, with the panel in front, covered, and hidden.
 
 - [ ] The type scale (0.36.2): Body 13, Control 12, Meta 11 on every tab. Does it read better than before? Are tag chips at 12 too big beside the row's text, and are the FOCUS, DONE and NEW labels right at 11 bold?

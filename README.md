@@ -28,6 +28,8 @@ The Clipboard tab keeps your last few copies while the panel is open and suggest
 
 Settings › Shortcuts › Panel: a hotkey to show or hide the panel, unbound by default.
 
+Settings › General › Keep panel in front (off by default): the panel floats over other windows.
+
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on.
 
 ### Your files stay yours
