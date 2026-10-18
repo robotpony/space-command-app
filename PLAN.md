@@ -47,8 +47,8 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 Something usable on real folders as early as possible, to test assumptions end to end: scanning, the read path, writes, undo and refusals. Wide and deliberately rough; the tab phases fill in around it. It writes to real files, so start with folders in git. Two steps, with a `/clear` between them (decided 2026-10-16).
 
 - [x] Built (squashed; 0.9.0–0.11.4): step 1, by project: the read path, real items grouped by project, complete with ⌘Z, priority and snooze from the right-click menu, the focus card and moving focus, refusals on the row, the interrupted-write card, and opening an item at its line. Step 2, Today: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out. Since then, from use: vaults get their own group (0.11.3), and a section's file is a → that opens it (0.11.4). The docs follow the phase renumbering.
-- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md` #focus
-- [ ] Check the definition of Today against real use
+- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md`
+- [x] Check the definition of Today against real use
 
 Not in this phase: Ideas (Phase 9), projects beyond groups in Tasks (Phase 12), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
 
@@ -63,7 +63,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] Add Task picks the section: "to PLAN.md › Methods ▾" under the field, a menu of "Top of file" then the file's `##` headings; the line goes after the section's last open task; defaults to the last section used in that file; right-click a section line for Add Task Here (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.0)
 - [x] Add Task Here on a tagged `###` section adds the task inside that section, after its last open item, as a plain `- [ ]` checkbox (the heading carries the tag); file-name sections keep the file's default (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.1)
 - [x] Roll-off: every list keeps items first seen done today or yesterday, then drops them; done-before-first-read items never show (0.27.0). Decided 2026-10-17: the same rule in project scopes, rather than keeping all done there
-- [x] ⌘F filters Today, All tasks and project scopes (0.64.0; before it, the field opened there but filtered nothing): the scope's projects at any age (past roll-off, Squash Done and snooze); matching text, tags, `@handles`, section headings and file names; results in the usual groups with the match highlighted in Sage, the highlight also on Posts and the All projects board; and the keyboard handoff from `BUGS.md` (decided 2026-10-18, question 27; see Search on Tasks in `docs/design/tasks.md`)
+- [x] ⌘F filters Today, All tasks and project scopes (0.64.0; before it, the field opened there but filtered nothing): the scope's projects at any age (past roll-off, Squash Done and snooze); matching text, tags, `@handles`, section headings and file names; results in the usual groups with the match highlighted in Sage, the highlight also on Posts and the All projects board; and the keyboard handoff from `BUGS.md` (decided 2026-10-18, question 27; see Search on Tasks in `docs/design/tasks.md`) #focus
 - [x] A group line's project name goes to that project's scope on a single click: underlined on hover, plus Go to Project in the group line's right-click menu (decided 2026-10-18, question 24) (0.59.0)
 - [x] In a project scope, a ‹ before the title leads back to the list scope you came from, Today or All tasks; the title stays the scope picker (decided 2026-10-18, question 25, then option b) (0.60.0)
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
