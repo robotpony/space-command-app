@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.57.3 — 2026-10-18
+
+### Changed
+
+- Clipboard's access card names the setting as macOS does: "Allow, in Paste from Other Apps, stops that for Space Command." It said "Always Allow", which System Settings doesn't offer.
+
 ## 0.57.2 — 2026-10-18
 
 ### Changed

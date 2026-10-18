@@ -130,8 +130,8 @@ final class ClipboardController {
 
     // MARK: Watching
 
-    /// macOS lets the app read without asking: Always Allow, or the prompt
-    /// isn't enforced yet.
+    /// macOS lets the app read without asking: Allow, in System Settings ›
+    /// Privacy & Security › Paste from Other Apps.
     var canRead: Bool { NSPasteboard.general.accessBehavior == .alwaysAllow }
 
     /// The panel opened: pick up the current copy, then poll while it's open.
@@ -529,13 +529,14 @@ struct ClipboardView: View {
     }
 }
 
-/// Said once, plainly: macOS asks before every read, and Always Allow stops it.
+/// Said once, plainly: macOS asks before every read, and Allow, in Paste
+/// from Other Apps, stops it.
 private struct AccessCard: View {
     let clipboard: ClipboardController
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(AttributedString.suggestion("**macOS asks every time an app reads what you copy.** Always Allow stops that for Space Command."))
+            Text(AttributedString.suggestion("**macOS asks every time an app reads what you copy.** Allow, in Paste from Other Apps, stops that for Space Command."))
                 .font(Typeface.prose())
                 .foregroundStyle(Palette.dim)
                 .fixedSize(horizontal: false, vertical: true)
