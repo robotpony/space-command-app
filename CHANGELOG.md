@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.63.5 — 2026-10-18
+
+### Fixed
+
+- In app mode, the first click on the panel after switching apps works everywhere. A tap on the focus card, or on a Clipboard or Posts row, did nothing the first time, since bringing the app forward mid-click cancelled it. The click now waits for the app to come forward, then lands whole.
+
 ## 0.63.4 — 2026-10-18
 
 ### Fixed

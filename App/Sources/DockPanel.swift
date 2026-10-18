@@ -463,6 +463,15 @@ private final class Panel: NSPanel {
     /// App mode: a click brings the app forward, in case the window server
     /// still treats the panel as non-activating after its style changed.
     var activatesOnClick = false
+    /// App mode: a click that brings the app forward, held until it's
+    /// active. Activating mid-click cancelled SwiftUI's taps (a card, a
+    /// row) and doubled the mouse-up, so the click is replayed whole once
+    /// the app is active, with one mouse-up per mouse-down.
+    private var held: [NSEvent] = []
+    private var activation: NSObjectProtocol?
+    /// A mouse-down was delivered and its mouse-up hasn't been: a mouse-up
+    /// without one (the window server's doubled one) is dropped.
+    private var pressed: Set<NSEvent.EventType> = []
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -473,13 +482,57 @@ private final class Panel: NSPanel {
             NSLog("[windows] panel %@ #%ld active %@", event.type == .leftMouseDown ? "down" : "up", event.eventNumber, "\(NSApp.isActive)")
         }
         #endif
+        if hold(event) { return }
+        if !paired(event) { return }
         // Ahead of the views, so the scroll view doesn't take the arrows,
         // but never while search's field has the keyboard.
         if event.type == .keyDown, !(firstResponder is NSText), listKeyHandler(event) { return }
         super.sendEvent(event)
-        // Once the click is handled: activating mid-click cancelled SwiftUI's
-        // taps and doubled the mouse-up.
-        if activatesOnClick, [.leftMouseUp, .rightMouseUp].contains(event.type), !NSApp.isActive { NSApp.activate() }
+    }
+
+    /// True when `event` is held: the mouse-down of a click that activates
+    /// the app, or what follows it before the app is active.
+    private func hold(_ event: NSEvent) -> Bool {
+        let mouse: Set<NSEvent.EventType> = [.leftMouseDown, .leftMouseUp, .leftMouseDragged,
+                                             .rightMouseDown, .rightMouseUp, .rightMouseDragged]
+        guard mouse.contains(event.type) else { return false }
+        if held.isEmpty {
+            guard activatesOnClick, !NSApp.isActive, [.leftMouseDown, .rightMouseDown].contains(event.type) else { return false }
+            held = [event]
+            activation = NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification,
+                                                                object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.replay() }
+            }
+            NSApp.activate()
+            // If the app isn't let forward, the click still lands.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.replay() }
+            return true
+        }
+        // One mouse-up per mouse-down: the doubled one is dropped.
+        let downs = held.count { [.leftMouseDown, .rightMouseDown].contains($0.type) }
+        let ups = held.count { [.leftMouseUp, .rightMouseUp].contains($0.type) }
+        if [.leftMouseUp, .rightMouseUp].contains(event.type), ups >= downs { return true }
+        held.append(event)
+        return true
+    }
+
+    private func replay() {
+        if let activation { NotificationCenter.default.removeObserver(activation) }
+        activation = nil
+        let events = held
+        held = []
+        for event in events where paired(event) { super.sendEvent(event) }
+    }
+
+    /// Records a mouse-down, and says whether a mouse-up has one to pair with.
+    private func paired(_ event: NSEvent) -> Bool {
+        switch event.type {
+        case .leftMouseDown: pressed.insert(.leftMouseUp)
+        case .rightMouseDown: pressed.insert(.rightMouseUp)
+        case .leftMouseUp, .rightMouseUp: return pressed.remove(event.type) != nil
+        default: break
+        }
+        return true
     }
 
     #if DEBUG
