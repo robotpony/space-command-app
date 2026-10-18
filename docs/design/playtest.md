@@ -27,7 +27,7 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 - [ ] Clipboard by project (0.40.0): copy with a project in view, then switch scopes. Does tying a copy to the scope in view match how you work, or do copies land in the wrong project?
 
-- [ ] The menu bar's `#p0` dot (0.39.0): add a `#p0`, check the dot appears; finish or snooze it, check the dot clears. Also look at the mark under Increase Contrast, Reduce Transparency and a tinted wallpaper (Phase 17).
+- [ ] The menu bar's `#p0` dot (0.39.0). First finding (2026-10-18): the dot itself is good, but at launch it isn't clear what it refers to; see `panel.md` and `PLAN.md` (a Today block, and a switch to turn it off). Still to check: add a `#p0`, check the dot appears; finish or snooze it, check the dot clears. Also look at the mark under Increase Contrast, Reduce Transparency and a tinted wallpaper (Phase 17).
 
 - [ ] Tab hover (0.38.1): is the icon brightening enough to tell where you are, with no background?
 
