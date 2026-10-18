@@ -102,12 +102,14 @@ ol li::marker { color:var(--faint); font-variant-numeric:tabular-nums; }
 h2 + p, h3 + p { margin-top:6px; }
 pre { margin:12px 0 0; padding:12px 14px; background:var(--surface); border:1px solid var(--edge); border-radius:10px; overflow-x:auto; }
 pre code { font-size:13px; overflow-wrap:normal; }
-table { margin:14px 0 0; border-collapse:collapse; width:100%; font-size:14.5px; }
+/* Fixed columns, so every table's first column is the same width and the columns line up down the page. */
+table { margin:14px 0 0; border-collapse:collapse; width:100%; font-size:14.5px; table-layout:fixed; }
+th:first-child { width:40%; }
 th, td { text-align:left; vertical-align:top; padding:7px 12px 7px 0; border-bottom:1px solid var(--rule); }
 th { font-size:12.5px; font-weight:600; color:var(--faint); }
 td { color:var(--dim); }
-td:first-child { color:var(--text); white-space:nowrap; }
-@media (max-width: 520px) { td:first-child { white-space:normal; } table { font-size:14px; } }
+td:first-child { color:var(--text); }
+@media (max-width: 520px) { table { font-size:14px; } }
 h2[id], h3[id] { scroll-margin-top:16px; }
 </style>
 </head>
