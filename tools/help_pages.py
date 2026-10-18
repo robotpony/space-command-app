@@ -97,7 +97,32 @@ def description(body: str) -> str:
     return cut + "…"
 
 
-def page(source: Path, template: str, has_index: bool) -> tuple[str, str]:
+def contents(index: Path) -> list[tuple[str, list[tuple[str, str]]]]:
+    """The index's sections and the docs each links, in its order: the sidebar's groups."""
+    groups: list[tuple[str, list[tuple[str, str]]]] = []
+    for line in index.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            groups.append((line[3:].strip(), []))
+        elif groups and (link := re.match(r"- \[([^\]]+)\]\(([A-Za-z0-9_-]+)\.md\)", line)):
+            groups[-1][1].append((link.group(2), link.group(1)))
+    return [group for group in groups if group[1]]
+
+
+def sidebar(groups: list[tuple[str, list[tuple[str, str]]]], topic: str) -> str:
+    """Every help page, grouped as the index groups them, with this page marked."""
+    def item(target: str, name: str) -> str:
+        current = ' aria-current="page"' if target == topic else ""
+        return f'<li><a href="{url(target)}"{current}>{html.escape(name)}</a></li>'
+    lines = ['  <nav class="help-nav" aria-label="Help pages">',
+             f'    <ul class="help-home">{item("index", "Help")}</ul>']
+    for heading, links in groups:
+        lines.append(f'    <p>{html.escape(heading)}</p>')
+        lines.append('    <ul>' + "".join(item(target, name) for target, name in links) + '</ul>')
+    lines.append('  </nav>')
+    return "\n".join(lines)
+
+
+def page(source: Path, template: str, has_index: bool, groups: list) -> tuple[str, str]:
     topic = source.stem
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"],
                                   extension_configs={"toc": {"permalink": False}})
@@ -111,6 +136,7 @@ def page(source: Path, template: str, has_index: bool) -> tuple[str, str]:
               .replace("{{description}}", html.escape(description(body), quote=True))
               .replace("{{path}}", url(topic))
               .replace("{{crumb}}", crumb)
+              .replace("{{nav}}", sidebar(groups, topic) if groups else "")
               # As converted: indenting it would add spaces inside <pre>.
               .replace("{{body}}", body))
     return topic, filled
@@ -124,11 +150,12 @@ def main() -> None:
         sys.exit(f"error: no Markdown files in {docs}.")
     has_index = (docs / "index.md").exists()
     topics = {source.stem for source in sources}
+    groups = contents(docs / "index.md") if has_index else []
     for source in sources:
         # A link to a doc not written yet still converts, but is named here.
         for missing in sorted(set(re.findall(r"\]\(([A-Za-z0-9_-]+)\.md(?:#[^)]*)?\)", source.read_text(encoding="utf-8"))) - topics):
             print(f"warning: {source.name} links {missing}.md, which isn't in {docs} yet.", file=sys.stderr)
-        topic, filled = page(source, template, has_index)
+        topic, filled = page(source, template, has_index, groups)
         target = out / "index.html" if topic == "index" else out / topic / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(filled, encoding="utf-8")

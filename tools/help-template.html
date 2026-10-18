@@ -111,6 +111,24 @@ td { color:var(--dim); }
 td:first-child { color:var(--text); }
 @media (max-width: 520px) { table { font-size:14px; } }
 h2[id], h3[id] { scroll-margin-top:16px; }
+/* The sidebar: every help page, grouped as the index groups them, beside the prose on a wide window
+   and after it on a narrow one. The crumb stands in for its Help link on a narrow window only. */
+.help-layout { display:grid; grid-template-columns:12.5rem minmax(0, 38em); column-gap:56px; }
+.help-layout main { grid-column:2; grid-row:1; }
+.help-nav { grid-column:1; grid-row:1; align-self:start; position:sticky; top:0; padding:46px 0 24px; font-size:14px; }
+.help-nav p { margin:18px 0 4px; font-size:12px; font-weight:600; color:var(--faint); }
+.help-nav ul { list-style:none; margin:0; padding:0; }
+.help-nav li + li { margin-top:0; }
+.help-nav a { display:block; padding:3px 0; color:var(--dim); text-decoration:none; }
+.help-nav a:hover { color:var(--sage); }
+.help-nav a[aria-current="page"] { color:var(--text); font-weight:600; }
+.help-nav .help-home a { font-weight:600; color:var(--text); }
+.help-layout .crumb { display:none; }
+@media (max-width: 860px) {
+  .help-layout { display:block; }
+  .help-layout .crumb { display:block; }
+  .help-nav { position:static; padding:0 0 40px; margin-top:-24px; border-top:1px solid var(--rule); padding-top:20px; }
+}
 </style>
 </head>
 <body>
@@ -121,10 +139,13 @@ h2[id], h3[id] { scroll-margin-top:16px; }
     <b>Space Command</b>
   </a>
 
+  <div class="help-layout">
   <main>
 {{crumb}}
 {{body}}
   </main>
+{{nav}}
+  </div>
 
   <div class="stripe thin" aria-hidden="true"></div>
   <footer>
