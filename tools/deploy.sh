@@ -19,6 +19,8 @@ SOURCE="docs/design/mocks/teaser-site.html"
 PAGES=(docs/design/mocks/privacy.html)
 # Files the pages link (and favicon.ico, which browsers fetch on their own), copied beside it.
 ASSETS=(docs/design/mocks/favicon.svg docs/design/mocks/favicon-32.png docs/design/mocks/apple-touch-icon.png docs/design/mocks/favicon.ico)
+# The panel's screenshots (tools/screenshots.sh), staged as shots/.
+SHOTS="docs/design/mocks/shots"
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
 HOST_FILES=(.dh-diag favicon.gif)
@@ -34,7 +36,9 @@ build() {
   mkdir -p "$OUT"
   cp "$SOURCE" "$OUT/index.html"
   cp "${PAGES[@]}" "${ASSETS[@]}" "$OUT/"
-  echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages and ${#ASSETS[@]} icons."
+  mkdir -p "$OUT/shots"
+  cp "$SHOTS"/*.png "$OUT/shots/"
+  echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
 }
 
 # Refuse to ship a page that's missing, empty, or still points at a local server.

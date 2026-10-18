@@ -79,53 +79,32 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spac
 .btn:hover { filter:brightness(1.08); }
 .cta small { color:var(--faint); font-size:12.5px; }
 
-/* The panel, as the app draws it */
-.panel { font-family:var(--app); line-height:1.5; background:var(--base); border:1px solid var(--edge); border-radius:18px; box-shadow:var(--shadow); padding:14px 12px 12px; display:grid; gap:12px; font-size:13px; max-width:380px; justify-self:end; width:100%; }
+/* The panel: real shots of the app, drawn from the demo world by tools/screenshots.sh, one per view in one grid
+   cell. Each PNG carries the panel's corners and hairline on a transparent ground, so the page adds only the shadow.
+   Clipboard is still drawn in HTML, at the same size, until its tab is built. */
+.shots { position:relative; display:grid; max-width:380px; width:100%; justify-self:end; aspect-ratio:380 / 660; border-radius:18px; box-shadow:var(--shadow); container-type:inline-size; }
+.shot { grid-area:1 / 1; min-height:0; opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity .4s ease, transform .4s ease, visibility .4s; }
+.shot.on { opacity:1; visibility:visible; transform:none; }
+.shot img { display:block; width:100%; height:auto; }
+/* The tabs the shots draw, made clickable: a hit area over each, where the app draws them (24×28 pt at x 276,
+   301.5 and 327.5, y 14, in a 380 pt panel), so they scale with the shot. */
+.hits button { position:absolute; top:calc(1400cqw / 380); width:calc(2400cqw / 380); height:calc(2800cqw / 380); padding:0; border:0; border-radius:7px; background:none; cursor:pointer; transition:background .25s; }
+.hits button:nth-child(1) { left:calc(27600cqw / 380); }
+.hits button:nth-child(2) { left:calc(30150cqw / 380); }
+.hits button:nth-child(3) { left:calc(32750cqw / 380); }
+.hits button:hover { background:color-mix(in srgb, var(--text) 7%, transparent); }
+.hits button:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
+@media (prefers-reduced-motion: reduce) { .shot, .hits button { transition:none; transform:none; } }
+
+/* Clipboard's panel, as the app draws it */
+.panel { font-family:var(--app); line-height:1.5; background:var(--base); border:1px solid var(--edge); border-radius:18px; padding:14px 12px 12px; display:grid; gap:12px; align-content:start; font-size:13px; overflow:hidden; }
 /* The ⋮'s box overhangs the content edge, so its dots sit where the panel's corner curve starts, as in the app. */
 .top { display:flex; align-items:center; gap:8px; padding:0 0 0 4px; margin-right:-6px; }
 .top .badge { width:24px; height:24px; }
-.scope { font-weight:650; font-size:16px; }
-/* Affordances: drawn at least 12px, in Dim, like the app. The ▾ is a drawn chevron. */
-.scope small { display:inline-block; width:12px; height:12px; margin-left:4px; vertical-align:middle; position:relative; top:-1px; font-size:0; color:var(--dim); background:currentColor;
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.scope { font-weight:650; font-size:16px; white-space:nowrap; }
 .tabs { margin-left:auto; display:flex; gap:2px; align-items:center; }
-.tabs button { width:24px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); background:none; border:0; padding:0; cursor:pointer; transition:background .25s, color .25s; }
-.tabs button:hover { color:var(--text); }
-.tabs button[aria-selected="true"] { background:var(--overlay); color:var(--text); }
-.tabs button:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
-.scope { white-space:nowrap; }
-.scope small { transition:opacity .25s; }
-.scope[data-menu="false"] small { opacity:0; }
-
-/* Each tab in turn: the views share one grid cell, so the panel keeps the height of the tallest. */
-.views { display:grid; }
-.view { grid-area:1 / 1; display:grid; gap:12px; align-content:start; opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity .4s ease, transform .4s ease, visibility .4s; }
-.view.on { opacity:1; visibility:visible; transform:none; }
-@media (prefers-reduced-motion: reduce) { .view, .tabs button, .scope small { transition:none; transform:none; } }
-.meta { display:block; font-size:10.5px; color:var(--faint); margin-top:1px; }
-.chip { display:inline-block; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:5px; line-height:17px; color:var(--dim); background:var(--overlay); }
-.p2 { color:var(--amber); background:color-mix(in srgb, var(--amber) 14%, transparent); }
-.mark { width:9px; height:9px; border-radius:50%; margin:4px 0 0 3px; }
-.mark.draft { background:var(--sage); }
-.mark.pub { background:var(--oak); }
-.deck { margin-left:auto; color:var(--dim); width:24px; height:24px; display:grid; place-items:center; }
-.deck svg { width:12px; height:12px; fill:currentColor; }
-.plus { color:var(--dim); font-size:18px; line-height:1; width:24px; height:24px; display:grid; place-items:center; margin-left:2px; font-weight:400; }
-/* All projects: one card of rows, busiest first, each with its plan's phase or when it was last active. */
-.board { padding:4px 0; }
-.brow { display:flex; align-items:center; gap:8px; padding:7px 12px; }
-.brow b { font-weight:600; white-space:nowrap; }
-.brow span:last-child { margin-left:auto; font-size:11.5px; color:var(--dim); white-space:nowrap; }
-/* A project's scope opens with its health and plan on a raised card. */
-.summary { background:var(--raised); border-radius:12px; padding:12px; display:grid; gap:6px; font-size:12px; }
-.summary .sig { display:flex; align-items:center; gap:7px; }
-.summary .plan { color:var(--dim); display:grid; gap:4px; }
-.clips { padding:4px; display:grid; }
-.clip { padding:7px 8px; display:grid; gap:2px; }
-.clip + .clip { border-top:1px solid var(--edge); }
-.cp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap; }
-.cp.code { font-family:var(--mono); font-size:11.5px; }
-.hint { color:var(--sage); }
+.tabs span { width:24px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
+.tabs .on { background:var(--overlay); color:var(--text); }
 .tabs svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 /* The panel's ⋮: thin dots, so it sits 4px closer than a tab would, to look evenly spaced. Decorative here. */
 .kebab { width:24px; height:28px; display:grid; place-items:center; color:var(--dim); flex:none; margin-left:-10px; }
@@ -135,23 +114,14 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spac
   box-shadow:0 0 0 3px color-mix(in srgb, var(--leaf) 12%, transparent), 0 0 24px color-mix(in srgb, var(--leaf) 14%, transparent); }
 .focus .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--leaf); font-weight:700; }
 .focus .t { font-weight:600; font-size:14px; }
-.bar { height:4px; border-radius:2px; background:var(--overlay); overflow:hidden; }
-.bar i { display:block; height:100%; background:var(--moss); }
 .proj { background:var(--surface); border:1px solid var(--edge); border-radius:12px; }
-.proj header { display:flex; align-items:center; gap:8px; padding:9px 12px; font-weight:600; }
-.dot { width:7px; height:7px; border-radius:50%; flex:none; }
-.sec { padding:2px 12px 10px; display:grid; gap:2px; }
-.sec h4 { margin:0 0 2px; font-size:11.5px; font-weight:600; color:var(--dim); display:flex; gap:8px; }
-/* Each section ends with a → that opens its file; the path stays hidden. */
-.sec h4 .go { margin-left:auto; font-size:13px; line-height:1; color:var(--dim); font-weight:400; }
-.item { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:4px; }
-.box { width:14px; height:14px; border-radius:4px; border:1.5px solid var(--faint); margin-top:2.5px; }
-.ring { width:12px; height:12px; border-radius:50%; border:1.5px solid var(--sage); margin:3.5px 0 0 1px; }
-.done .box { background:var(--moss); border-color:var(--moss); }
-.done .x { color:var(--faint); text-decoration:line-through; }
-.tag { display:inline-block; margin-left:3px; font-size:10.5px; font-weight:600; padding:0 6px; border-radius:5px; line-height:17px; vertical-align:1px; }
-.p0 { color:var(--terracotta); background:color-mix(in srgb, var(--terracotta) 14%, transparent); }
-.p1 { color:var(--clay); background:color-mix(in srgb, var(--clay) 14%, transparent); }
+.meta { display:block; font-size:10.5px; color:var(--faint); margin-top:1px; }
+.clips { padding:4px; display:grid; }
+.clip { padding:7px 8px; display:grid; gap:2px; }
+.clip + .clip { border-top:1px solid var(--edge); }
+.cp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap; }
+.cp.code { font-family:var(--mono); font-size:11.5px; }
+.hint { color:var(--sage); }
 
 /* What it does */
 .does { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; padding:48px 0; margin-bottom:72px;
@@ -185,7 +155,7 @@ footer span:last-child { margin-left:auto; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns:1fr; gap:40px; padding-top:24px; }
-  .panel { justify-self:start; }
+  .shots { justify-self:start; }
   .does { grid-template-columns:1fr; }
   .promise { grid-template-columns:1fr; gap:28px; }
   footer span:last-child { margin-left:0; }
@@ -213,94 +183,45 @@ footer span:last-child { margin-left:auto; }
         </div>
       </div>
 
-      <div class="panel" aria-label="The Space Command panel, showing its views in turn">
-        <div class="top">
-          <img class="badge" src="favicon.svg" alt="">
-          <span class="scope" aria-live="polite"><span class="sname">Today</span> <small>▾</small></span>
-          <span class="tabs" role="tablist" aria-label="Views">
-            <button role="tab" aria-selected="true" data-tab="tasks" title="Tasks"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></button>
-            <button role="tab" aria-selected="false" data-tab="posts" title="Posts"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></button>
-            <button role="tab" aria-selected="false" data-tab="clipboard" title="Clipboard"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></button>
-          </span>
-          <span class="kebab" aria-hidden="true"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></span>
+      <div class="shots" role="group" aria-label="The Space Command panel, showing its views in turn">
+        <div class="shot on" role="tabpanel" data-tab="tasks">
+          <picture><source srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="660"
+            alt="Tasks, Today: the focus, Finish the chapter on sourdough starters, then a #p1 task in sourdough-book and a #p0 bug in starter-timer’s Release phase."></picture>
         </div>
-        <div class="focus"><span class="k">Focus</span><span class="t">Finish the chapter on sourdough starters</span></div>
-        <div class="views">
-          <div class="view on" role="tabpanel" data-tab="tasks" data-scope="Today">
-            <div class="proj">
-              <header><span class="dot" style="background:var(--moss)"></span>sourdough-book</header>
-              <div class="sec">
-                <h4>Chapter 3 · Starters <span class="go">→</span></h4>
-                <div class="item"><span class="box"></span><span>Retest the rye starter at a cooler 21°C <span class="tag p1">#p1</span></span></div>
-                <div class="item done"><span class="box"></span><span class="x">Write the “is it dead?” sidebar</span></div>
-              </div>
-              <div class="sec">
-                <h4>Ideas <span class="go">→</span></h4>
-                <div class="item"><span class="ring"></span><span>A troubleshooting chart for flat loaves</span></div>
-              </div>
-            </div>
-            <div class="proj">
-              <header><span class="dot" style="background:var(--amber)"></span>starter-timer</header>
-              <div class="sec">
-                <h4>Release <span class="go">→</span></h4>
-                <div class="item"><span class="box"></span><span>Feeding reminder fires twice after a time-zone change <span class="tag p0">#p0</span></span></div>
-              </div>
-            </div>
+        <div class="shot" role="tabpanel" data-tab="tasks">
+          <picture><source srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="660"
+            alt="Tasks, All projects: five projects, busiest first, each with its plan’s phase or when it was last active and eight weeks of activity. dotfiles has gone quiet."></picture>
+        </div>
+        <div class="shot" role="tabpanel" data-tab="tasks">
+          <picture><source srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="660"
+            alt="Tasks, the sourdough-book project: its health and plan card, Active today and Drafting 4 of 9, then its chapter tasks, the plan’s open chapters and two ideas."></picture>
+        </div>
+        <div class="shot" role="tabpanel" data-tab="posts">
+          <picture><source srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="660"
+            alt="Posts: crumb-notes.blog with one draft and three recent posts, each with its section and date."></picture>
+        </div>
+        <div class="shot panel" role="tabpanel" data-tab="clipboard">
+          <div class="top" aria-hidden="true">
+            <img class="badge" src="favicon.svg" alt="">
+            <span class="scope">Clipboard</span>
+            <span class="tabs"><span><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></span><span><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></span><span class="on"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></span></span>
+            <span class="kebab"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></span>
           </div>
-          <div class="view" role="tabpanel" data-tab="tasks" data-scope="All projects">
-            <div class="proj board">
-              <div class="brow"><span class="dot" style="background:var(--moss)"></span><b>sourdough-book</b><span>Drafting · 4 of 9</span></div>
-              <div class="brow"><span class="dot" style="background:var(--moss)"></span><b>kitchen-notes</b><span>Active today</span></div>
-              <div class="brow"><span class="dot" style="background:var(--amber)"></span><b>starter-timer</b><span>Release · 5 of 7</span></div>
-              <div class="brow"><span class="dot" style="background:var(--moss)"></span><b>crumb-notes.blog</b><span>Active 3 days ago</span></div>
-              <div class="brow"><span class="dot" style="background:var(--amber)"></span><b>dotfiles</b><span>Quiet since Aug 3rd</span></div>
-            </div>
-          </div>
-          <div class="view" role="tabpanel" data-tab="tasks" data-scope="sourdough-book">
-            <div class="summary">
-              <span class="sig"><span class="dot" style="background:var(--moss)"></span>Active today</span>
-              <span class="plan">Drafting · 4 of 9<span class="bar"><i style="width:44%"></i></span></span>
-            </div>
-            <div class="proj">
-              <header><span class="dot" style="background:var(--moss)"></span>sourdough-book</header>
-              <div class="sec">
-                <h4>Chapter 3 · Starters <span class="go">→</span></h4>
-                <div class="item"><span class="box"></span><span>Retest the rye starter at a cooler 21°C <span class="tag p1">#p1</span></span></div>
-                <div class="item"><span class="box"></span><span>Photograph a new starter, day 1 to day 7</span></div>
-              </div>
-              <div class="sec">
-                <h4>Ideas <span class="go">→</span></h4>
-                <div class="item"><span class="ring"></span><span>A troubleshooting chart for flat loaves</span></div>
-                <div class="item"><span class="ring"></span><span>Interview the market baker about their 40-year starter</span></div>
-              </div>
-            </div>
-          </div>
-          <div class="view" role="tabpanel" data-tab="posts" data-scope="All sites">
-            <div class="proj">
-              <header><span class="dot" style="background:var(--moss)"></span>crumb-notes.blog<span class="deck"><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></span><span class="plus">+</span></header>
-              <div class="sec">
-                <h4>Drafts</h4>
-                <div class="item"><span class="mark draft"></span><span>What a starter actually is<span class="meta">posts · 3 days ago</span></span></div>
-              </div>
-              <div class="sec" style="border-top:1px solid var(--edge);padding-top:8px">
-                <h4>Recent</h4>
-                <div class="item"><span class="mark pub"></span><span>Feeding schedules, simplified<span class="meta">posts · 1 week ago</span></span></div>
-                <div class="item"><span class="mark pub"></span><span>The weeknight loaf<span class="meta">recipes · 2 weeks ago</span></span></div>
-                <div class="item"><span class="mark pub"></span><span>Caring for a banneton<span class="meta">notes · Sep 14th, 2026</span></span></div>
-              </div>
-            </div>
-          </div>
-          <div class="view" role="tabpanel" data-tab="clipboard" data-scope="Clipboard" data-menu="false">
-            <div class="proj clips">
-              <div class="clip"><span class="cp code">Feed the starter 1:1:1 by weight, then
+          <div class="focus"><span class="k">Focus</span><span class="t">Finish the chapter on sourdough starters</span></div>
+        <div class="proj clips">
+          <div class="clip"><span class="cp code">Feed the starter 1:1:1 by weight, then
   wait until it doubles, 4 to 8 hours</span><span class="meta">just now · <span class="hint">Hard-wrapped Markdown</span></span></div>
-              <div class="clip"><span class="cp code">$ hugo new posts/starter-faq.md
+          <div class="clip"><span class="cp code">$ hugo new posts/starter-faq.md
 $ hugo server -D</span><span class="meta">4 min ago · <span class="hint">Shell prompts</span></span></div>
-              <div class="clip"><span class="cp">Rye takes over -- usually by day 4...</span><span class="meta">20 min ago · <span class="hint">Straight quotes and dashes</span></span></div>
-              <div class="clip"><span class="cp">Ask the market baker about flour for chapter 3</span><span class="meta">31 min ago</span></div>
-            </div>
-          </div>
+          <div class="clip"><span class="cp">Rye takes over -- usually by day 4...</span><span class="meta">20 min ago · <span class="hint">Straight quotes and dashes</span></span></div>
+          <div class="clip"><span class="cp">Ask the market baker about flour for chapter 3</span><span class="meta">31 min ago</span></div>
         </div>
+        </div>
+        <span class="hits" role="tablist" aria-label="Views">
+          <button role="tab" aria-selected="true" data-tab="tasks" title="Tasks"></button>
+          <button role="tab" aria-selected="false" data-tab="posts" title="Posts"></button>
+          <button role="tab" aria-selected="false" data-tab="clipboard" title="Clipboard"></button>
+        </span>
       </div>
     </section>
 
@@ -354,11 +275,11 @@ $ hugo server -D</span><span class="meta">4 min ago · <span class="hint">Shell 
 </div>
 <script>
   // The panel shows each view in turn: Tasks' Today, All projects and one project, then Posts and Clipboard. It pauses
-  // while you point at it or tab into it, stops once you pick a tab, and stays put under Reduce Motion (the tabs still work).
-  const panel = document.querySelector('.panel');
-  const tabs = [...panel.querySelectorAll('.tabs button')];
-  const views = [...panel.querySelectorAll('.view')];
-  const scope = panel.querySelector('.scope'), sname = scope.querySelector('.sname');
+  // while you point at it or tab into it, stops once you pick a tab, and stays put under Reduce Motion (the tabs still
+  // work). Clicking the open tab steps through its views, as a second click on Tasks does in the app.
+  const panel = document.querySelector('.shots');
+  const tabs = [...panel.querySelectorAll('.hits button')];
+  const views = [...panel.querySelectorAll('.shot')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0, held = false, picked = false;
   const show = i => {
@@ -366,10 +287,12 @@ $ hugo server -D</span><span class="meta">4 min ago · <span class="hint">Shell 
     const v = views[i];
     views.forEach(x => x.classList.toggle('on', x === v));
     tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.tab === v.dataset.tab));
-    sname.textContent = v.dataset.scope;
-    scope.dataset.menu = v.dataset.menu || 'true';
   };
-  tabs.forEach(t => t.addEventListener('click', () => { picked = true; show(views.findIndex(v => v.dataset.tab === t.dataset.tab)); }));
+  tabs.forEach(t => t.addEventListener('click', () => {
+    picked = true;
+    const own = views.map((v, i) => i).filter(i => views[i].dataset.tab === t.dataset.tab);
+    show(views[current].dataset.tab === t.dataset.tab ? own[(own.indexOf(current) + 1) % own.length] : own[0]);
+  }));
   panel.addEventListener('pointerenter', () => held = true);
   panel.addEventListener('pointerleave', () => held = false);
   panel.addEventListener('focusin', () => held = true);

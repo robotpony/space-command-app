@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 APP=".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command"
 WORLD="$PWD/.build/demo-world"
 OUT="docs/design/mocks/shots"
-SIZE="380x720"
+SIZE="380x660"
 
 if [[ "${1:-}" != "--no-build" ]]; then
   xcodegen generate --quiet
