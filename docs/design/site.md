@@ -23,12 +23,13 @@ The teaser site at space-command.ca and its privacy page. Part of the [design lo
 For the teaser site, the About window, social images and any other marketing copy. Blog posts follow the user's blog-writing rules instead; these borrow from them.
 
 - **Set expectations, don't widen the net.** Space Command is a tool for people who work in Markdown and plain text, with tools like Obsidian, Hugo, VS Code and Git. It isn't another to-do app, and the copy says who it's for plainly, so the wrong visitor leaves early rather than disappointed.
-- **Third person, as "the app" or "Space Command".** Not "it" as the subject of a sentence, and not the maker's "I" (the blog carries that voice). The reader is "you".
+- **Third person, as "the app" or "Space Command".** Not "it" as the subject of a sentence, and not the maker's "I" (the blog carries that voice), except where a person answers: Contact and support copy speak as "I". The reader is "you".
 - **Feature headings are noun phrases, in sentence case** ("Projects, found", "One thing first", "Copies, cleaned up"). The H1 and the promise are full sentences.
 - **Vary list lengths.** Two to four items; don't stack lists of three. A real list of files or tools stays as long as it is.
 - **Specific over general.** Name the files and tags (`PLAN.md`, `#focus`, `~/projects`) rather than describing them. No superlatives ("powerful", "seamless"), no jargon, and no "not X, but Y" setups.
 - **Say each promise once,** except a deliberate echo: "Nothing leaves your Mac" sits in both the lede and the promise for now (under review).
-- **Claims match the app.** Before launch, a planned feature may appear (the blog card's preview); at launch, the copy describes only what's built.
+- **Claims match the app at launch.** The site is a teaser until then, so planned features may appear, on the privacy page too (the blog card's preview, "starting a post"); at launch, the copy describes only what's built.
 - **Line measure:** 8–12 words a line for headings, cards and the hero, 12–14 for longer prose (see [Principles](README.md)).
 - **Canadian spelling** (colour, -ize), curly quotes and apostrophes, and few dashes.
+- **Oxford comma** in every list of three or more ("analytics, ads, or crash reporting"). When unsure about a punctuation or usage call, ask.
 - **About follows the site.** A teaser copy change gets a matching About window change.
