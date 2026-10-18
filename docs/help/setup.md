@@ -102,7 +102,7 @@ The Clipboard tab cleans up what you copy. macOS asks every time an app reads th
 2. Open the Clipboard tab, and click the copy.
 3. Answer macOS's alert.
 4. Click Open System Settings on the card that appears.
-5. Under Paste from Other Apps, set Space Command to Allow.
+5. In Privacy & Security › Paste from Other Apps, set Space Command to Allow.
 
 The tab notices the change right away. Until you allow it, each copy is read only when you click it, and the tab only watches while the panel is open.
 

@@ -12,7 +12,7 @@ macOS asks every time an app reads the clipboard, until you allow it. Space Comm
 2. Click the copy in the Clipboard tab.
 3. Answer macOS's alert.
 4. Click Open System Settings on the card that appears. Not Now puts the card away.
-5. Under Paste from Other Apps, set Space Command to Allow.
+5. In Privacy & Security › Paste from Other Apps, set Space Command to Allow.
 
 The tab notices the change right away, with no relaunch. Until you allow it, each copy is read only when you click it.
 
