@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.62.1 — 2026-10-18
+
+### Changed
+
+- About's mark and the panel header's badge have the site's stronger edge (1.5 units; black at 28% in light mode, white at 22% in dark), so the tile holds its shape at small sizes. The Dock icon is unchanged, since macOS draws its edge.
+
 ## 0.62.0 — 2026-10-18
 
 ### Added
