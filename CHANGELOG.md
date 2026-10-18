@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.57.4 — 2026-10-18
+
+### Fixed
+
+- Clipboard's access card waits until macOS has asked once. Before that, Space Command isn't listed in Paste from Other Apps, so the card pointed at a setting that wasn't there; the first click on a waiting copy is what brings macOS's question. Set to Deny there, the tab now says so ("Space Command is set to Deny in Paste from Other Apps, so it can't list what you copy.") with Open System Settings, and no copies wait to be read.
+
 ## 0.57.3 — 2026-10-18
 
 ### Changed

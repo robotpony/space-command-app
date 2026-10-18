@@ -134,6 +134,12 @@ final class ClipboardController {
     /// Privacy & Security › Paste from Other Apps.
     var canRead: Bool { NSPasteboard.general.accessBehavior == .alwaysAllow }
 
+    /// What macOS says about reading, refreshed on each poll so the cards
+    /// follow a change made in System Settings. Until macOS has asked once
+    /// it's `.default`, and the app isn't in Paste from Other Apps yet
+    /// (AppKit's NSPasteboard.h).
+    private(set) var access = NSPasteboard.general.accessBehavior
+
     /// The panel opened: pick up the current copy, then poll while it's open.
     func start() {
         guard timer == nil, !fixture else { return }
@@ -185,6 +191,12 @@ final class ClipboardController {
 
     private func check(force: Bool = false) {
         let pasteboard = NSPasteboard.general
+        if pasteboard.accessBehavior != access { access = pasteboard.accessBehavior }
+        // Denied, a click couldn't read a copy either, so none waits.
+        if access == .alwaysDeny {
+            waiting = nil
+            return
+        }
         let change = pasteboard.changeCount
         guard force || change != lastChange else { return }
         lastChange = change
@@ -440,7 +452,11 @@ final class ClipboardController {
 
     func dismissAccessCard(openSettings: Bool) {
         accessCardSeen = true
-        guard openSettings else { return }
+        if openSettings { openPasteSettings() }
+    }
+
+    /// System Settings › Privacy & Security › Paste from Other Apps.
+    func openPasteSettings() {
         // The Paste pane's deep link is unverified; Privacy & Security otherwise.
         let pane = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Pasteboard")
         if let pane, NSWorkspace.shared.open(pane) { return }
@@ -495,7 +511,11 @@ struct ClipboardView: View {
             VStack(alignment: .leading, spacing: 12) {
                 // A project scope leads with the project's focus, as in Posts.
                 TodaysFocus(state: state, tasks: tasks, project: project)
-                if !clipboard.canRead, !clipboard.accessCardSeen {
+                // Only once macOS has asked: before that, the app isn't in
+                // Paste from Other Apps to change.
+                if clipboard.access == .alwaysDeny {
+                    AccessCard(clipboard: clipboard, denied: true)
+                } else if clipboard.access == .ask, !clipboard.accessCardSeen {
                     AccessCard(clipboard: clipboard)
                 }
                 if let project, !clipboard.saved(in: project).isEmpty {
@@ -529,19 +549,25 @@ struct ClipboardView: View {
     }
 }
 
-/// Said once, plainly: macOS asks before every read, and Allow, in Paste
-/// from Other Apps, stops it.
+/// Said once, plainly, after macOS has asked: it asks before every read,
+/// and Allow, in Paste from Other Apps, stops it. Set to Deny, the tab can't
+/// list anything, so that card stays until it's changed.
 private struct AccessCard: View {
     let clipboard: ClipboardController
+    var denied = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(AttributedString.suggestion("**macOS asks every time an app reads what you copy.** Allow, in Paste from Other Apps, stops that for Space Command."))
+            Text(AttributedString.suggestion(denied
+                ? "**Space Command is set to Deny in Paste from Other Apps,** so it can't list what you copy."
+                : "**macOS asks every time an app reads what you copy.** Allow, in Paste from Other Apps, stops that for Space Command."))
                 .font(Typeface.prose())
                 .foregroundStyle(Palette.dim)
                 .fixedSize(horizontal: false, vertical: true)
-            ChoiceRow(choices: [Choice(title: "Not Now") { clipboard.dismissAccessCard(openSettings: false) },
-                                Choice(title: "Open System Settings") { clipboard.dismissAccessCard(openSettings: true) }])
+            ChoiceRow(choices: denied
+                ? [Choice(title: "Open System Settings") { clipboard.openPasteSettings() }]
+                : [Choice(title: "Not Now") { clipboard.dismissAccessCard(openSettings: false) },
+                   Choice(title: "Open System Settings") { clipboard.dismissAccessCard(openSettings: true) }])
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
