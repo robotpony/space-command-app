@@ -6,7 +6,9 @@ The tab only watches while the panel is open. Copies are kept in memory only, an
 
 ## Allowing access
 
-macOS asks every time an app reads the clipboard, until you allow it. Space Command only appears in macOS's list after the first time it asks, so start with a copy:
+macOS asks every time an app reads the clipboard, until you allow it. Space Command only appears in macOS's list after the first time it asks, so start with a copy.
+
+To allow access:
 
 1. Copy some text.
 2. Click the copy in the Clipboard tab.
@@ -23,6 +25,8 @@ Passwords and other concealed copies are never read.
 ## Cleaning up a copy
 
 Each copy shows its first lines, its age, and, in Sage, what Space Command noticed, such as "Shell prompts" or "Hard-wrapped Markdown".
+
+To clean up a copy:
 
 1. Click a copy to open it.
 2. Click clean-ups to turn them on or off. The suggested one is already on.
@@ -62,6 +66,8 @@ The style is remembered, and every clean-up that writes Markdown uses it.
 
 ## Turning a copy into a task
 
+To turn a copy into a task:
+
 1. Click a copy to open it.
 2. Click **Add as Item**.
 3. Edit the line.
@@ -74,6 +80,8 @@ The file you used last is picked next time.
 ## Saving a reference
 
 Save as Reference keeps a copy in a project's `REFERENCE.md`, for text you reach for often: links, snippets, a list of commands.
+
+To save a reference:
 
 1. Click a copy to open it.
 2. Click **Save as Reference**.

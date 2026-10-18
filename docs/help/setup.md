@@ -6,6 +6,8 @@ You need macOS 26 or later.
 
 ## 1. Open the app
 
+To open the app:
+
 1. Move Space Command to your Applications folder.
 2. Open it.
 
@@ -93,14 +95,16 @@ The target is listed under the folder it's linked from, marked "Followed from". 
 
 Items open at their line in the editor that fits where they live. Space Command tries these in order, and the first match wins:
 
-1. A project override from **Settings › Open In**.
-2. The folder's `.spacecommand.toml`, if it names an editor.
-3. Obsidian, for Markdown in a vault.
-4. Xcode, for source files in an Xcode project or Swift package.
-5. VS Code, or another editor in its family, for a project with a `.vscode` folder.
-6. A JetBrains IDE, for a project with an `.idea` folder.
-7. Your code and Markdown editors from **Settings › Open In**.
-8. The system default.
+| Order | Opens in |
+| --- | --- |
+| First | A project override from **Settings › Open In** |
+| Then | The editor the folder's `.spacecommand.toml` names |
+| Then | Obsidian, for Markdown in a vault |
+| Then | Xcode, for source files in an Xcode project or Swift package |
+| Then | VS Code, or another editor in its family, for a project with a `.vscode` folder |
+| Then | A JetBrains IDE, for a project with an `.idea` folder |
+| Then | Your code and Markdown editors from **Settings › Open In** |
+| Last | The system default |
 
 To choose your editors:
 
@@ -118,6 +122,8 @@ To give one project its own editor:
 ## 4. Set a hotkey for the panel
 
 The panel has no hotkey until you set one.
+
+To set one:
 
 1. Open **Settings › Shortcuts**.
 2. Under **Panel**, click the recorder beside "Show or hide the panel".
@@ -152,7 +158,9 @@ See [Tasks and ideas](tasks.md) for the tags Space Command reads.
 
 ## 6. Allow the clipboard (optional)
 
-The Clipboard tab cleans up what you copy. macOS asks every time an app reads the clipboard, until you allow it. Space Command only appears in macOS's list after the first time it asks, so start with a copy:
+The Clipboard tab cleans up what you copy. macOS asks every time an app reads the clipboard, until you allow it. Space Command only appears in macOS's list after the first time it asks, so start with a copy.
+
+To allow access:
 
 1. Copy some text.
 2. Open the panel's Clipboard tab.

@@ -65,6 +65,14 @@ def marks(body: str) -> str:
     return body.replace("␣⌘ badge", BADGE + " badge").replace("␣⌘", MARK)
 
 
+def step_boxes(body: str) -> str:
+    """Each numbered list of steps, with its "To …:" line, goes in a box, so the steps
+    stand apart from the prose around them."""
+    return re.sub(r"(?:<p>(To [^<]*:)</p>\s*)?(<ol>.*?</ol>)",
+                  lambda m: '<div class="steps">' + (f'<p class="steps-for">{m.group(1)}</p>' if m.group(1) else "")
+                  + m.group(2) + "</div>", body, flags=re.S)
+
+
 def plain(fragment: str) -> str:
     """Text without tags or entities, on one line."""
     text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
@@ -85,7 +93,7 @@ def page(source: Path, template: str, has_index: bool) -> tuple[str, str]:
     topic = source.stem
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"],
                                   extension_configs={"toc": {"permalink": False}})
-    body = marks(tag_chips(rewrite_links(converter.convert(source.read_text(encoding="utf-8")))))
+    body = step_boxes(marks(tag_chips(rewrite_links(converter.convert(source.read_text(encoding="utf-8"))))))
     heading = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
     name = plain(heading.group(1)) if heading else topic.replace("-", " ").capitalize()
     title = f"{SITE} help" if topic == "index" else f"{name} · {SITE} help"

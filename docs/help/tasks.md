@@ -159,6 +159,8 @@ Tasks that were already done the first time Space Command read their file never 
 
 ## Adding a task
 
+To add a task:
+
 1. Click the **+** at the end of a group's line.
 2. Type the task. Add `#p0` to `#p4` to set its priority.
 3. Press <kbd>Return</kbd>.
