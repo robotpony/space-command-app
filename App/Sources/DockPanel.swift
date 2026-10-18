@@ -95,7 +95,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             }
         }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
-        state.scopeDepth = { [state, tasks] in state.tab == .posts ? 0 : tasks.scopeDepth($0) }
+        state.scopeDepth = { [state, tasks, posts] in state.tab == .posts ? posts.scopeDepth($0) : tasks.scopeDepth($0) }
         state.scopeMenu = { [state, tasks, posts] name in
             switch state.tab {
             case .tasks: tasks.projectMenu(scope: name)

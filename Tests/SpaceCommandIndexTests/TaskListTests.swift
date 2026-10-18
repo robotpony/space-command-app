@@ -520,6 +520,39 @@ import SpaceCommandCore
         #expect(none.hidden.fixtureSites.map(\.path) == ["app/demo"])
     }
 
+    @Test func stoppingAPromotionReturnsTheFolderToWhatItWas() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/exampleSite/hugo.toml", "title = \"Example\"\n")
+        try tree.write("app/docs/hugo.toml", "title = \"Docs\"\n")
+        try tree.write("books/novel/notes.md", "Notes\n")
+        try tree.write(".spacecommand.toml", "promote = [\"books/novel\"]\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        try await index.update(settings: IndexSettings(micrositesAreProjects: true))
+        let example = RootPath(root: root, path: "app/exampleSite")
+
+        try await index.setPromoted(example, true)
+        var snapshot = try await index.snapshot()
+        #expect(snapshot.project(example)?.project.isPromoted == true)
+        #expect(snapshot.project(example)?.promotedInConfig == false)
+        #expect(snapshot.hidden.fixtureSites.isEmpty)
+        // A promotion from the folder's .spacecommand.toml is the file's to take back.
+        #expect(snapshot.project(RootPath(root: root, path: "books/novel"))?.promotedInConfig == true)
+
+        try await index.setPromoted(example, false)
+        snapshot = try await index.snapshot()
+        #expect(snapshot.project(example) == nil)
+        #expect(snapshot.hidden.fixtureSites == [example])
+
+        // With microsites off, a stopped site is a suggestion again.
+        try await index.update(settings: IndexSettings())
+        let docs = RootPath(root: root, path: "app/docs")
+        try await index.setPromoted(docs, true)
+        try await index.setPromoted(docs, false)
+        #expect(try await index.snapshot().suggestions.map(\.folder).contains(docs))
+    }
+
     @Test func aSetupFileIgnoredOnItsOwnLeavesTheRest() async throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())

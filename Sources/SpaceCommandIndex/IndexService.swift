@@ -523,6 +523,10 @@ public actor IndexService {
                         lastCommit: record.lastCommit, commits: record.commits.map(Date.init(timeIntervalSince1970:)),
                         branch: record.branch, remote: record.remote, localCommits: record.localCommits ?? 0)
         }
+        for index in projects.indices where projects[index].project.isPromoted {
+            let ref = projects[index].ref
+            projects[index].promotedInConfig = live[ref.root]?.context.config.promote.contains(ref.path) ?? false
+        }
         let refs = projects.map(\.ref)
         // Nested repos: their parent, and whose they are.
         for index in projects.indices {

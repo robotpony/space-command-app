@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.63.0 — 2026-10-18
+
+### Added
+
+- Stop Treating as Project: a folder you made a project (from a "Treat as project?" card or Settings › Advanced › Hidden) can be taken back from its name's right-click menu or its ⓘ. It returns to what it was before: a site inside its project, a suggestion, or a skipped test site in Hidden. Its files aren't touched. ⌘Z undoes a promotion or a stop just made. A folder marked in its `.spacecommand.toml` says so in its ⓘ instead.
+
+### Changed
+
+- Posts' site menu indents a nested site under its project, as the Tasks scope menu does. In both menus, a project that isn't listed no longer indents what's inside it.
+
 ## 0.62.3 — 2026-10-18
 
 ### Fixed

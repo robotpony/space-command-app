@@ -30,8 +30,9 @@ final class Library {
     @ObservationIgnored var onRefresh: (IndexSnapshot) -> Void = { _ in }
 
     private var index: IndexService?
-    /// Squash Done's, newest last, for ⌘Z: they take turns with writes by time.
-    @ObservationIgnored private var squashes: [(items: [IndexedItem], at: Date)] = []
+    /// App-side changes ⌘Z takes back (Squash Done, a promotion or stopping
+    /// one), newest last: they take turns with writes by time.
+    @ObservationIgnored private var appSide: [(at: Date, undo: @Sendable (IndexService) async throws -> Void)] = []
     private var watch: Task<Void, Never>?
     /// Forgetting every folder at launch, which a grant waits for.
     private var forgetting: Task<Void, Never>?
@@ -195,8 +196,20 @@ final class Library {
         }
     }
 
-    /// Treat as Project on a suggestion, kept app-side.
-    func promote(_ folder: RootPath) { change { try await $0.setPromoted(folder, true) } }
+    /// Treat as Project on a suggestion, kept app-side, or (false) Stop
+    /// Treating as Project. Either is undone with ⌘Z.
+    func promote(_ folder: RootPath, _ promoted: Bool = true) {
+        guard let index else { return }
+        Task {
+            do {
+                try await index.setPromoted(folder, promoted)
+                appSide.append((Date(), { try await $0.setPromoted(folder, !promoted) }))
+            } catch {
+                NSSound.beep()
+            }
+            await refresh()
+        }
+    }
 
     /// Not Now on "Treat as project?", or (false) back from Hidden.
     func dismissSuggestion(_ folder: RootPath, _ dismissed: Bool = true) {
@@ -302,7 +315,7 @@ final class Library {
         guard let index, !items.isEmpty else { return }
         do {
             try await index.setSquashed(items, true)
-            squashes.append((items, Date()))
+            appSide.append((Date(), { try await $0.setSquashed(items, false) }))
         } catch {
             NSSound.beep()
         }
@@ -333,14 +346,14 @@ final class Library {
         return ordered + waiting
     }
 
-    /// ⌘Z: takes back the last write, or a Squash Done made since.
+    /// ⌘Z: takes back the last write, or an app-side change made since.
     func undoLast() async -> WriteRefusal? {
         guard let index else { return .nothingToUndo }
-        if let squash = squashes.last {
+        if let change = appSide.last {
             let write = (try? await index.lastUndoable())?.at ?? .distantPast
-            if squash.at > write {
-                squashes.removeLast()
-                try? await index.setSquashed(squash.items, false)
+            if change.at > write {
+                appSide.removeLast()
+                try? await change.undo(index)
                 await refresh()
                 return nil
             }

@@ -81,6 +81,13 @@ final class PostsController {
     /// The scope menu's sites, after All sites.
     var scopeNames: [String] { scopeSites.map(\.name) }
 
+    /// How many listed sites a site sits inside, to indent it in the site
+    /// menu under its project, as the Tasks scope menu does.
+    func scopeDepth(_ name: String) -> Int {
+        guard let site = site(named: name) else { return 0 }
+        return scopeSites.count { $0.ref != site.ref && $0.ref.contains(site.ref) }
+    }
+
     func site(named name: String) -> HugoSite? {
         scopeSites.first { $0.name == name }
     }

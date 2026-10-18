@@ -749,9 +749,12 @@ private struct MenuDrawing: View {
                 .opacity(item.state == .on ? 1 : 0)
                 .frame(width: 12)
             Spacer().frame(width: CGFloat(item.indentationLevel) * 12)
+            // NSMenu keeps titles in one column once any item has an image.
             if let image = item.image {
                 Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
                     .frame(width: 16, height: 16)
+            } else if items.contains(where: { $0.image != nil }) {
+                Spacer().frame(width: 16)
             }
             Text(item.title)
             Spacer(minLength: 24)

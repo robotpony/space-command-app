@@ -16,6 +16,10 @@ public struct ProjectInfo: Hashable, Sendable {
     public var localCommits = 0
     /// Whether it's yours or someone else's, and why.
     public var ownership = Ownership.top
+    /// Promoted by its root's `.spacecommand.toml` (`promote`), which only
+    /// the file takes back; otherwise a promotion is app-side and can be
+    /// stopped from the app.
+    public var promotedInConfig = false
 
     public var isYours: Bool { ownership.isYours }
 

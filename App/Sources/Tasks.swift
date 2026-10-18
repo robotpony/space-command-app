@@ -233,14 +233,18 @@ final class TasksController {
         } } ?? []
     }
 
-    /// How many projects a scope's project sits inside, to indent it in the
-    /// scope menu under its parent (0 for the rest).
+    /// How many listed projects a scope's project sits inside, to indent it
+    /// in the scope menu under its parent (0 for the rest). A parent that
+    /// isn't listed doesn't count, so nothing is indented under a stranger.
     func scopeDepth(_ name: String) -> Int {
         guard let snapshot = library.snapshot, case .project(let ref)? = scope(named: name) else { return 0 }
+        let listed = Set(TaskList.scopes(in: snapshot).compactMap { entry -> RootPath? in
+            if case .project(let ref) = entry.scope { ref } else { nil }
+        })
         var depth = 0
         var next = snapshot.project(ref)?.parent
         while let parent = next {
-            depth += 1
+            if listed.contains(parent) { depth += 1 }
             next = snapshot.project(parent)?.parent
         }
         return depth

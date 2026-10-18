@@ -56,6 +56,10 @@ extension TasksController {
         })
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Project Info") { [weak self] in self?.infoProject = ref })
+        // Only an app-side promotion: one from the folder's .spacecommand.toml is the file's.
+        if let info = snapshot.project(ref), info.project.isPromoted, !info.promotedInConfig {
+            menu.addItem(ClosureMenuItem(title: "Stop Treating as Project") { [library] in library.promote(ref, false) })
+        }
         return menu
     }
 
@@ -406,6 +410,19 @@ private struct ProjectInfoView: View {
                     Text(ListFormatter.localizedString(byJoining: detected.found).capitalizedFirst)
                 }
             }
+            if let info, info.project.isPromoted {
+                row("Project", context: info.promotedInConfig
+                    ? "Marked in its folder's .spacecommand.toml (promote)."
+                    : "You marked it. Stopping returns it to what was detected.") {
+                    if info.promotedInConfig {
+                        Text("Marked as a project")
+                    } else {
+                        Button("Stop Treating as Project") { library.promote(project, false) }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(Palette.sage)
+                    }
+                }
+            }
             if let info, info.parent != nil {
                 row("Whose", context: Self.whose(info, parent: info.parent.flatMap { library.snapshot?.project($0) })) {
                     Button(info.isYours ? "Treat as Someone Else's" : "Treat as Yours") {
@@ -550,7 +567,6 @@ private struct ProjectInfoView: View {
         if names.contains("Package.swift") { found.append("Swift package"); from.append("Package.swift") }
         if let xcode = names.sorted().first(where: { $0.hasSuffix(".xcodeproj") }) { found.append("Xcode project"); from.append(xcode) }
         if names.contains("package.json") { found.append("Node package"); from.append("package.json") }
-        if signals.contains(.promoted) { found.append("marked as a project") }
         return (found, from)
     }
 }
