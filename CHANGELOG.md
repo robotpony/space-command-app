@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.45.2 — 2026-10-17
+
+### Changed
+
+- When the focus on the card was the only open item in its section, that section's heading still shows at the top of its group, with any finished rows under it, so the set visibly rises. Before, the section wasn't listed at all.
+- The header ⋮ names what Squash Done clears: "Squash Done in Today", "Squash Done in All tasks", or the project's name.
+
 ## 0.45.1 — 2026-10-17
 
 ### Changed

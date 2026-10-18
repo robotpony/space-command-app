@@ -299,7 +299,7 @@ import SpaceCommandCore
         let (snapshot, root, _) = try await twoProjects([
             "app/TODO.md": "## Scanner\n- [ ] Urgent #p0\n## Docs\n- [ ] Write it\n- [ ] Ship it #focus\n",
             "app/notes.md": "### Launch #todo\n- [ ] Second focus #focus\n- [ ] Tag it\n",
-        ])
+        ], touched: ["app/notes.md": 1])
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         #expect(app.focus?.item.displayText == "Ship it #focus")
         #expect(app.groups.first?.sections.map(\.title) == ["Docs", "Scanner", "Launch #todo"])
@@ -310,6 +310,25 @@ import SpaceCommandCore
         let after = TaskList.build(done, scope: .project(RootPath(root: root, path: "app")))
         #expect(after.focus?.item.displayText == "Second focus #focus")
         #expect(after.groups.first?.sections.map(\.title) == ["Launch #todo", "Scanner", "Docs"])
+    }
+
+    @Test func aLoneFocusKeepsItsHeadingAtTheTop() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "## Scanner\n- [ ] Urgent #p0\n## Docs\n- [ ] Ship it #focus\n",
+            "site/TODO.md": "- [ ] Site work\n",
+        ])
+        let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        let docs = try #require(app.groups.first?.sections.first)
+        #expect(docs.title == "Docs")
+        #expect(docs.rows.isEmpty)
+        #expect(!docs.isDone)
+        #expect(app.groups.first?.sections.map(\.title) == ["Docs", "Scanner"])
+        // Only for the focus on the card: Today leaves other groups' alone.
+        let all = TaskList.build(snapshot, scope: .all)
+        #expect(all.groups.first?.sections.first?.title == "Docs")
+        // Not with tasks filtered out.
+        let ideas = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")), tasks: false, ideas: true)
+        #expect(ideas.groups.isEmpty)
     }
 
     @Test func noGroupLeadsWithoutAFocusOnTheCard() async throws {

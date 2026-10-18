@@ -49,7 +49,8 @@ public struct TaskList: Equatable, Sendable {
 
         public var id: String { "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)" }
         /// A tagged section strikes through once its items are all done.
-        public var isDone: Bool { heading != nil && rows.allSatisfy(\.item.isDone) }
+        /// One shown only for the focus on the card has no rows, and isn't.
+        public var isDone: Bool { heading != nil && !rows.isEmpty && rows.allSatisfy(\.item.isDone) }
         /// Its finished rows, for Squash Done.
         public var finished: [IndexedItem] { rows.filter(\.item.isDone) }
     }
@@ -340,7 +341,8 @@ public struct TaskList: Equatable, Sendable {
         var groups: [Group] = []
         for (index, entry) in placed.enumerated() {
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
-                                         focus: offer == nil ? focus : nil, raising: cards[index], shown: shown)
+                                         focus: offer == nil ? focus : nil, raising: cards[index],
+                                         keepsHeading: tasks, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             let isVault = entry.folder.map { snapshot.vaults.contains($0) } ?? false
@@ -363,11 +365,22 @@ public struct TaskList: Equatable, Sendable {
     /// In a section, tasks come before ideas, each by priority, then newest
     /// first, then their place in the file.
     /// The section holding `raising`, the group's focus, leads the rest.
+    /// When that focus is the one on the card and was its section's only
+    /// open item, the section still shows (`keepsHeading`), so the set
+    /// visibly rises.
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,
-                                 raising: IndexedItem? = nil, shown: (IndexedItem) -> Bool) -> [Section] {
+                                 raising: IndexedItem? = nil, keepsHeading: Bool = true,
+                                 shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
         let raised = raising.map { sectionID($0, headings: headings) }
         var built = sections(items, headings: headings, project: project, focus: focus, shown: shown)
+        if keepsHeading, let raising, let focus, Key(raising) == Key(focus), let raised,
+           !built.contains(where: { $0.id == raised }) {
+            let heading = heading(of: raising, among: headings)
+            let title = heading?.item.displayText ?? raising.item.section ?? (raising.item.path as NSString).lastPathComponent
+            built.append(Section(title: title, file: raising.file, source: source(raising.file, project: project),
+                                 heading: heading, rows: []))
+        }
         for index in built.indices {
             built[index].rows.sort(by: rowOrder)
         }

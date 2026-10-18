@@ -160,12 +160,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Squash Done, after Hide Panel, greyed out when nothing in view is finished.
+    /// Squash Done in the scope ("Squash Done in Today"), after Hide Panel,
+    /// greyed out when nothing in view is finished.
     private func addListItems(to menu: NSMenu) {
         guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects else { return }
         let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
         let finished = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas)?.finished ?? []
-        let squash = ClosureMenuItem(title: "Squash Done") { [tasks] in tasks.squash(finished) }
+        let squash = ClosureMenuItem(title: "Squash Done in \(state.scope(of: .tasks))") { [tasks] in tasks.squash(finished) }
         squash.isEnabled = !finished.isEmpty
         // Otherwise AppKit enables it, since it has a target.
         menu.autoenablesItems = false
