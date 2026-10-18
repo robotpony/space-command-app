@@ -120,6 +120,8 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 
 ## Phase 13 · Clipboard tab
 
+Next after the Posts marks (2026-10-17, the user): the project scope, then Save as Reference and the Markdown forms once their designs are settled.
+
 - [x] Watching while the panel is open: `changeCount`, history in memory only, concealed and transient types never read (0.35.0)
 - [x] Access behaviour: rows on their own when allowed, the ⌘V card otherwise (0.35.0)
 - [x] Detection and suggested transform (0.35.0)
@@ -128,7 +130,9 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [x] Add as Item into the last-used file through the Writer (0.35.0)
 - [x] Services menu entries and Settings › Shortcuts › Clipboard: every transform can take a hotkey. Default the obvious ones after playtesting; ⌘V may paste the barest form (plain) by default. (0.36.0: all unbound)
 - [x] Consider: a Slack transform, from warped-command's Copy as Slack Markdown (headings to bold, `**` to `*`, links to `<url|text>`, overruled: links stay `[text](url)`). Slack's own format is poor enough that this was handy daily. Also consider its Notion clean-up (strips wiki links, embeds and tags). Both are dropped from obsidian-command (2026-10-17). (0.36.0; links kept as `[text](url)`, the user's call, 2026-10-17)
-- [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. For now it asks for the folder each time (decided 2026-10-17); how it's found again is still to design.
+- [ ] Clipboard scoped to a project (2026-10-17): the Clipboard tab gets a scope menu like Tasks and Posts, with All first. A copy belongs to the scope selected when it's copied, and a project scope is where saves go (decided 2026-10-17). Common text (references, snippets) is saved for that project and shown in its scope. Builds on Save as Reference (Phase 13); `docs/design/clipboard.md`
+- [ ] Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. For now it asks for the folder each time (decided 2026-10-17); how it's found again is still to design.
+- [ ] A click on the Markdown chip chooses the Markdown forms: headings, bullets, emphasis and links, the chip naming the current one and the preview following, remembered for the next copy (decided 2026-10-17). How one chip steps through four kinds needs a mock; `docs/design/clipboard.md`
 
 ## Small work, by area
 
@@ -272,8 +276,6 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 Ideas past launch, not yet scheduled.
 
-- [ ] Clipboard: a click on the Markdown chip chooses the Markdown forms: headings, bullets, emphasis and links, the chip naming the current one and the preview following, remembered for the next copy (decided 2026-10-17). How one chip steps through four kinds needs a mock; `docs/design/clipboard.md`
-- [ ] Clipboard scoped to a project (2026-10-17): the Clipboard tab gets a scope menu like Tasks and Posts, with All first. A copy belongs to the scope selected when it's copied, and a project scope is where saves go (decided 2026-10-17). Common text (references, snippets) is saved for that project and shown in its scope. Builds on Save as Reference (Phase 13); `docs/design/clipboard.md`
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
