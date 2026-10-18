@@ -270,9 +270,17 @@ public struct TaskList: Equatable, Sendable {
         // Each group's card, then the scope's: for Today and All tasks, a
         // focus set today, then yesterday's while it's open, then priority,
         // then the group's activity, then the groups' order.
+        // A focus tagged for another project is that project's: it leaves
+        // the card where its line lives (docs/architecture.md, Projects).
+        func trackedElsewhere(_ indexed: IndexedItem, from project: RootPath?) -> Bool {
+            let linked = indexed.item.categoryTags.compactMap { snapshot.tagLinks[$0]?.project }
+            guard !linked.isEmpty else { return false }
+            return project.map { !linked.contains($0) } ?? true
+        }
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
             let candidates = entry.items.filter {
                 isOpenFocus($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
+                    && !trackedElsewhere($0, from: entry.project)
             }
             return Self.card(candidates, setToday: setToday, in: snapshot).map { ($0, Self.activity(entry.items, in: snapshot), index) }
         }

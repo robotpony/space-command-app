@@ -951,7 +951,8 @@ private struct TaskRow: View {
                 // Filed with another project by its tag: read-only here, with
                 // its done state shown, and a click goes to where it's tracked.
                 let name = tasks.projectName(project)
-                ItemRow(item: item.item, onOpen: { tasks.goTo(item, in: project) }, selected: selected, onSelect: select)
+                ItemRow(item: item.item, onOpen: { tasks.goTo(item, in: project) }, selected: selected, onSelect: select,
+                        dim: true)
                     .help("Tracked in \(name). Click to go there.")
                     .contextMenu {
                         Button("Go to \(name)") { tasks.goTo(item, in: project) }

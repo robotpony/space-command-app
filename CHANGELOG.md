@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.44.1 — 2026-10-17
+
+### Changed
+
+- A `#focus` line tagged for another project is that project's focus: it counts on B's card and in B's ranking, Today and All tasks included, and A's card leaves it out.
+- A row tracked in another project draws its text in Dim, so it reads as read-only before you hover. Its box, tooltip and click are as before.
+
 ## 0.44.0 — 2026-10-17
 
 ### Changed

@@ -293,6 +293,19 @@ import SpaceCommandCore
         #expect(all.groups.map(\.isVault) == [false, true, false])
     }
 
+    @Test func aFocusTaggedForAnotherProjectIsThatProjectsFocus() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] For the site #focus #site\n- [ ] App work\n",
+            "site/TODO.md": "- [ ] Site work\n",
+        ])
+        let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        #expect(app.focus == nil)
+        let site = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "site")))
+        #expect(site.focus?.item.displayText == "For the site #focus #site")
+        let all = TaskList.build(snapshot, scope: .all)
+        #expect(all.focusGroup == "\(root)/site")
+    }
+
     @Test func aFocusSetTodayLeadsItsGroupsCardAheadOfPriority() async throws {
         let (snapshot, root, _) = try await twoProjects([
             "app/TODO.md": "- [ ] Older urgent #focus #p0\n- [ ] Just set #focus\n",

@@ -25,6 +25,8 @@ struct ItemRow<Detail: View>: View {
     var selected = false
     /// A click selects the row too, before it expands or opens.
     var onSelect: (() -> Void)?
+    /// Text in Dim: a row tracked in another project, read-only here.
+    var dim = false
     @ViewBuilder var detail: () -> Detail
 
     @State private var expanded = false
@@ -35,7 +37,7 @@ struct ItemRow<Detail: View>: View {
             ItemMarker(kind: item.kind, done: item.isDone, onToggle: onToggle)
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
-                TaggedText(text: item.displayText, done: item.isDone, hides: hides)
+                TaggedText(text: item.displayText, done: item.isDone, hides: hides, dim: dim)
                 if let context {
                     Text(context)
                         .font(Typeface.meta())
@@ -79,9 +81,9 @@ struct ItemRow<Detail: View>: View {
 extension ItemRow where Detail == EmptyView {
     init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesLifecycle,
          onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil, selected: Bool = false,
-         onSelect: (() -> Void)? = nil) {
+         onSelect: (() -> Void)? = nil, dim: Bool = false) {
         self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen, onPick: onPick,
-                  selected: selected, onSelect: onSelect) {
+                  selected: selected, onSelect: onSelect, dim: dim) {
             EmptyView()
         }
     }
