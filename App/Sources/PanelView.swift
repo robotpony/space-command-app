@@ -410,7 +410,7 @@ struct MarkButton: View {
 
 /// Opens the app's menu, the same one as right-clicking the mark: a
 /// vertical ⋮, narrower than the tabs and never pressed, so it reads as
-/// secondary rather than as another tab. Like the tabs, it has no hover state.
+/// secondary rather than as another tab. Unlike the tabs, it has no hover state.
 struct MoreButton: View {
     let menu: () -> NSMenu
 
@@ -525,9 +525,12 @@ extension NSMenu {
     }
 }
 
+/// A tab's icon: Text when it's the open tab or hovered, Dim otherwise.
+/// Hovering brightens the icon only; the background is the open tab's.
 private struct TabButton: View {
     let tab: PanelState.Tab
     let state: PanelState
+    @State private var hovering = false
 
     var body: some View {
         let selected = state.tab == tab
@@ -538,12 +541,13 @@ private struct TabButton: View {
         } label: {
             Image(systemName: tab.symbol)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(selected ? Palette.text : Palette.dim)
+                .foregroundStyle(selected || hovering ? Palette.text : Palette.dim)
                 .frame(width: 24, height: 28)
                 .background(selected ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .onHover { hovering = $0 }
         .help(tab.title)
         .accessibilityLabel(tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.38.1 — 2026-10-17
+
+### Changed
+
+- Hovering a tab brightens its icon, with no background, so the open tab's highlight stays the only one.
+
 ## 0.38.0 — 2026-10-17
 
 ### Added
