@@ -15,7 +15,8 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         case .plain: "Plain"
         case .slack: "Slack"
         case .notion: "Notion"
-        case .typography: "Typography"
+        // Its stored key stays `typography`, so hotkeys set before 0.56.2 survive.
+        case .typography: "Smart Punctuation"
         case .verbatim: "Verbatim"
         }
     }

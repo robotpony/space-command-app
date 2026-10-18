@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.56.2 — 2026-10-18
+
+### Changed
+
+- Clipboard's Typography is now Smart Punctuation, on its chip, in the Services menu ("Space Command: Smart Punctuation") and in Settings › Shortcuts. A hotkey set for it before keeps working.
+
 ## 0.56.1 — 2026-10-18
 
 ### Fixed
