@@ -167,6 +167,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Nested projects are named by their path from the parent project: "w42/themes/w42", not "w42 (in w42)", in the Tasks scope menu and the Posts site menu (user feedback 2026-10-18, `docs/design/tasks.md`) (0.61.1)
 - [x] App mode: "Show in Dock and app switcher" in Settings › General, on by default for now, so ⌘-Tab finds the app; a real main menu; opening the panel brings the app forward; no traffic lights (decided 2026-10-18, `docs/design/panel.md`) (0.61.0)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
+- [ ] HIG pass on every choice (asked 2026-10-18): each menu (the ⋮, the menu bar mark's right-click, the scope menus, every row's, group line's and section's right-click menu, Open With, the main menu in app mode) ordered by use and grouped with separators, with destructive items last; and each row of buttons (the focus card's choices, the offer, the daily prompt, Add Task, confirmations, sheets and alerts, Settings) with the primary trailing, Cancel beside it, alternatives further left, and specific verbs, never OK. List what's out of order, fix it, and note any case where the HIG and the app's own rules disagree, for the user to settle
 
 **Rows and writes**
 
