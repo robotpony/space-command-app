@@ -6,12 +6,12 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **Settings opens behind other windows (0.52.2).** Opening Settings can leave it behind the frontmost app's windows, so it looks like nothing happened. The user found it while playtesting; the route used (the menu bar menu, ⌘, or the panel's "Open Settings…") isn't recorded. Fix idea: activate the app and order the window front when it shows, as 0.8.5 did for About, and check every route that opens it. Files: `App/Sources/SpaceCommandApp.swift`, `App/Sources/Settings.swift`, `App/Sources/StatusItem.swift`.
-- **Settings' title updates late after a tab switch (0.52.2).** The window is titled with its current tab (0.8.4), but after you switch tabs the old title stays for a moment before it changes. It's a small thing, but the window reads as lagging. Fix idea: set the title in the same update as the tab selection, not after it. Files: `App/Sources/Settings.swift`.
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
 
+- 2026-10-18 (0.52.3): Settings could open behind other windows. Every route (the menu bar menu, ⌘, and Open Settings… in the panel) activates the app, which macOS may decline for a menu bar app; the window is now also put in front regardless, as About is.
+- 2026-10-18 (0.52.3): Settings' title changed a moment after a tab switch. It's now set as the tab is picked, in the same update.
 - 2026-10-18 (0.50.1): The menu bar icon opened the panel only on the desktop the app started on (seemingly after sleep). Joining every desktop made the panel count as visible everywhere, so a click elsewhere only brought it forward where it was. A click now checks the panel is on this desktop and display, and otherwise brings it here; the Spaces behaviour is also set afresh on wake and on display changes.
 - 2026-10-17 (0.36.3): The focus card differed on Clipboard. Its open state was kept per scope, and Clipboard always shows Today's card, so it could disagree with Tasks and Posts. The card now has one open state, kept across launches, so it looks the same on every tab.
 - 2026-10-17 (0.36.1): Markdown links showed raw in rows. `[text](url)`, `<url>` and bare URLs now show as their text, underlined, with the URL in a tooltip, and a click on one opens it.

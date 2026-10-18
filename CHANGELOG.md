@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.52.3 — 2026-10-18
+
+### Fixed
+
+- Settings opens in front of other windows, from the menu bar menu, ⌘, and Open Settings… alike. Before, it could open behind the frontmost app's windows.
+- Settings' window title changes with the tab as you pick it, rather than a moment later.
+
 ## 0.52.2 — 2026-10-18
 
 ### Changed

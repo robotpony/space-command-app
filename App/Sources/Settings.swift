@@ -74,8 +74,12 @@ final class SettingsWindow {
         if let tab, let index = SettingsTab.allCases.firstIndex(of: tab) {
             tabs?.selectedTabViewItemIndex = index
         }
+        // A menu bar app isn't active on its own, and macOS may decline to
+        // activate it, so the window is also put in front regardless, as
+        // About is (BUGS.md, Settings opening behind other windows).
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
     }
 
     private func view(for tab: SettingsTab) -> AnyView {
@@ -106,8 +110,14 @@ final class SettingsWindow {
     #endif
 }
 
-/// Fits the window to each tab, keeping its top edge where it is.
+/// Fits the window to each tab, keeping its top edge where it is, and titles
+/// it with the tab as it's picked rather than once it's shown.
 private final class SettingsTabs: NSTabViewController {
+    override func tabView(_ tabView: NSTabView, willSelect item: NSTabViewItem?) {
+        super.tabView(tabView, willSelect: item)
+        if let label = item?.label { view.window?.title = label }
+    }
+
     override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
         super.tabView(tabView, didSelect: item)
         guard let size = item?.viewController?.preferredContentSize, size != .zero,
