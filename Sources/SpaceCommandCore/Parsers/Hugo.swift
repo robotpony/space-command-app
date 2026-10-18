@@ -218,6 +218,36 @@ public enum HugoContent {
         return folders.last
     }
 
+    /// The post's page, relative to the site's `baseURL`, from its path
+    /// inside the content folder, as Hugo builds it without permalinks: the
+    /// folders, then the file or bundle name, which `slug` replaces. A `url`
+    /// replaces the whole path. Lowercased, with spaces as dashes, as Hugo
+    /// does by default. `essays/stew.md` gives `essays/stew/`.
+    public static func pagePath(of path: String, slug: String? = nil, url: String? = nil) -> String {
+        if let url = url?.trimmingWhitespace(), !url.isEmpty {
+            let trimmed = String(url.drop(while: { $0 == "/" }))
+            return trimmed.isEmpty || trimmed.hasSuffix("/") || isFile(trimmed) ? trimmed : trimmed + "/"
+        }
+        var parts = path.split(separator: "/").map(String.init)
+        guard let last = parts.popLast() else { return "" }
+        var name = (last as NSString).deletingPathExtension
+        if isBundle(path) { name = parts.popLast() ?? "" }
+        if let slug = slug?.trimmingWhitespace(), !slug.isEmpty { name = slug }
+        if !name.isEmpty { parts.append(name) }
+        let page = parts.map { $0.lowercased().replacingOccurrences(of: " ", with: "-") }.joined(separator: "/")
+        return page.isEmpty ? "" : page + "/"
+    }
+
+    /// Where a page's built file sits under the site's `public/`: its
+    /// `index.html`, or the file itself for a `url` that names one.
+    public static func publishedFile(of pagePath: String) -> String {
+        isFile(pagePath) ? pagePath : pagePath + "index.html"
+    }
+
+    private static func isFile(_ path: String) -> Bool {
+        !path.hasSuffix("/") && !(path as NSString).pathExtension.isEmpty
+    }
+
     /// The post's opening paragraph: the first run of text lines after the
     /// front-matter, past headings, images, shortcodes and comments, joined
     /// into one line. Nil when the post has none.

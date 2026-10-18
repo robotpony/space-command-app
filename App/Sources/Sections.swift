@@ -36,10 +36,13 @@ extension GroupCard where Lead == EmptyView {
     }
 }
 
-/// A project's name with its health dot, for a group card's header.
+/// A project's name with its health dot, for a group card's header. With
+/// `onOpen`, the name is a link to the project's scope, underlined on hover.
 struct GroupName: View {
     let name: String
     var health: Color?
+    var onOpen: (() -> Void)?
+    @State private var hovering = false
 
     var body: some View {
         if let health {
@@ -50,10 +53,21 @@ struct GroupName: View {
             TaggedText(text: name, hides: { _ in false })
                 .lineLimit(1)
         } else {
-            Text(name)
+            let text = Text(name)
                 .font(Typeface.body(.semibold))
                 .foregroundStyle(Palette.text)
                 .lineLimit(1)
+            if let onOpen {
+                text
+                    .underline(hovering, color: Palette.faint)
+                    .contentShape(.rect)
+                    .onHover { hovering = $0 }
+                    .onTapGesture(perform: onOpen)
+                    .help("Show \(name)")
+                    .accessibilityAddTraits(.isLink)
+            } else {
+                text
+            }
         }
     }
 }

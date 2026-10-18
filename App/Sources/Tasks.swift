@@ -819,9 +819,14 @@ struct TasksView: View {
                         }
                         ForEach(list.groups) { group in
                             let target = tasks.newTaskTarget(group)
+                            // Another project's group links to its scope; in its own scope it's just the name.
+                            let projectScope = group.project.flatMap { ref in
+                                scope == .project(ref) ? nil : tasks.scopeName(.project(ref))
+                            }
                             GroupCard {
                                 HStack(spacing: 8) {
-                                    GroupName(name: group.title, health: group.health.map(Self.colour))
+                                    GroupName(name: group.title, health: group.health.map(Self.colour),
+                                              onOpen: projectScope.map { name in { tasks.showScope(name) } })
                                     Spacer(minLength: 0)
                                     if target != nil {
                                         AddTaskButton(group: group.title, open: tasks.adding == group.id) {
@@ -830,9 +835,14 @@ struct TasksView: View {
                                     }
                                 }
                                 .contentShape(.rect)
+                                // Going somewhere, then changing the list.
                                 .contextMenu {
+                                    if let projectScope {
+                                        Button("Go to Project") { tasks.showScope(projectScope) }
+                                    }
                                     let finished = group.finished
                                     if !finished.isEmpty {
+                                        if projectScope != nil { Divider() }
                                         Button("Squash Done") { tasks.squash(finished) }
                                     }
                                 }

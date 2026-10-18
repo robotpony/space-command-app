@@ -12,7 +12,7 @@ import SpaceCommandCore
         try tree.write("cookbook/writing/essays/technique-essays/stew.md",
                        "---\ntitle: \"Condensed stew\"\ndate: 2026-10-17\ndraft: true\nworking_on: \"Needs a pass\"\n---\nBody\n")
         try tree.write("cookbook/writing/essays/IDEAS.md", "- More stews #idea\n")
-        try tree.write("cookbook/writing/recipes/relish.md", "---\ntitle: Relish\ndate: 2025-03-18\n---\n")
+        try tree.write("cookbook/writing/recipes/relish.md", "---\ntitle: Relish\ndate: 2025-03-18\nslug: quick-relish\n---\n")
         try tree.write("cookbook/writing/recipes/patty/index.md", "---\ntitle: Patty\ndate: 2026-01-02\nworking_on: done\n---\n")
         try tree.write("cookbook/writing/recipes/undated.md", "---\ndraft: false\n---\n")
         try tree.write("cookbook/content/stray.md", "---\ntitle: Not in contentDir\n---\n")
@@ -33,6 +33,8 @@ import SpaceCommandCore
         #expect(site.drafts.map(\.title) == ["Condensed stew"])
         #expect(site.posts.map(\.note) == ["Needs a pass", nil, nil, nil])
         #expect(site.posts.last?.date == nil)
+        #expect(site.posts.map(\.pagePath)
+            == ["essays/technique-essays/stew/", "recipes/patty/", "recipes/quick-relish/", "recipes/undated/"])
         await index.stop()
     }
 

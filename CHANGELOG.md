@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.59.0 — 2026-10-18
+
+### Added
+
+- View on Site: a post's expanded row offers View on Site beside Open, which opens its live page: the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. It shows only when the page is built in the site's `public/`, so a draft that's live shows it too, and a post not built yet doesn't. On a draft, Publish stays last.
+- A group line's project name goes to that project's scope on a click, underlined on hover, and Go to Project leads the group line's right-click menu, before Squash Done. In the project's own scope the name is plain.
+
 ## 0.58.3 — 2026-10-18
 
 ### Changed

@@ -114,6 +114,17 @@ final class PostsController {
         return HugoContent.intro(of: text)
     }
 
+    /// The post's live page: the site's `baseURL` plus its page path, only
+    /// when the page is built in the site's `public/`. Drafts can be live
+    /// (not-a-chef publishes them), so the built page decides, not the flag.
+    func liveURL(of post: Post, in site: HugoSite) -> URL? {
+        guard let base = site.baseURL, let root = library.url(of: site.ref.root) else { return nil }
+        let folder = site.ref.path.isEmpty ? root : root.appending(path: site.ref.path)
+        let built = folder.appending(path: "public").appending(path: HugoContent.publishedFile(of: post.pagePath))
+        guard FileManager.default.fileExists(atPath: built.path(percentEncoded: false)) else { return nil }
+        return post.pagePath.isEmpty ? base : base.appending(path: post.pagePath)
+    }
+
     /// The right-click menu on a site scope's name: open its folder, or
     /// hide its posts, which goes back to All sites.
     func siteMenu(scope name: String, state: PanelState) -> NSMenu? {
@@ -407,19 +418,19 @@ struct SiteCard: View {
         } content: {
             if !drafts.isEmpty {
                 ItemSection(title: "Drafts") {
-                    ForEach(drafts, id: \.file) { PostRow(post: $0, posts: posts, withYear: true) }
+                    ForEach(drafts, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: true) }
                 }
             }
             if everything {
                 ForEach(Self.years(recent), id: \.title) { year in
                     ItemSection(title: year.title) {
-                        ForEach(year.posts, id: \.file) { PostRow(post: $0, posts: posts, withYear: year.posts.first?.date == nil) }
+                        ForEach(year.posts, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: year.posts.first?.date == nil) }
                     }
                     .id(Self.yearID(year.title))
                 }
             } else if !recent.isEmpty {
                 ItemSection(title: "Published") {
-                    ForEach(recent, id: \.file) { PostRow(post: $0, posts: posts, withYear: true) }
+                    ForEach(recent, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: true) }
                     if !searching, published.count > recent.count {
                         Button("More") { state.setScope(site.name) }
                             .buttonStyle(.plain)
@@ -594,16 +605,18 @@ private struct SiteInfoView: View {
 /// then its title over
 /// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
 /// the post in place: its intro, the full note, the full date and its path,
-/// with Open, and Publish on a draft. A double-click opens it in its editor.
-/// Unpublish is in the right-click menu.
+/// with Open, View on Site when its page is built, and Publish on a draft.
+/// A double-click opens it in its editor. Unpublish is in the right-click menu.
 private struct PostRow: View {
     let post: Post
+    let site: HugoSite
     let posts: PostsController
     /// Off under a year heading, which already says it.
     var withYear: Bool
     @Environment(\.friendlyDate) private var dates
     @State private var hovering = false
     @State private var intro: String?
+    @State private var live: URL?
 
     private var expanded: Bool { posts.expanded == post.file }
 
@@ -648,7 +661,12 @@ private struct PostRow: View {
             // and the second puts it away, as it opens (docs/design/tasks.md).
             .onTapGesture { withAnimation(.snappy(duration: 0.2)) { posts.toggle(post) } }
             .simultaneousGesture(TapGesture(count: 2).onEnded { posts.open(post.file) })
-            .task(id: expanded) { if expanded { intro = posts.intro(of: post) } }
+            .task(id: expanded) {
+                if expanded {
+                    intro = posts.intro(of: post)
+                    live = posts.liveURL(of: post, in: site)
+                }
+            }
             .contextMenu {
                 Button(post.isDraft ? "Publish" : "Unpublish") { posts.publish(post) }
                 Divider()
@@ -692,6 +710,7 @@ private struct PostRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
             ChoiceRow(choices: [Choice(title: "Open") { posts.open(post.file) }]
+                + (live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? [])
                 + (post.isDraft ? [Choice(title: "Publish") { posts.publish(post) }] : []))
                 .padding(.top, 2)
         }

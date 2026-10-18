@@ -103,6 +103,13 @@ mkdir -p "$S/content/posts"
 printf 'baseURL = "https://example.org/"\ntitle = "Test site"\n' > "$S/hugo.toml"
 printf -- '---\ntitle: "A post in progress"\ndate: 2026-10-18\ndraft: true\nstatus: Needs photos\n---\n\nDraft body.\n' > "$S/content/posts/in-progress.md"
 printf -- '---\ntitle: "A published post"\ndate: 2026-10-01\n---\n\nPublished body.\n' > "$S/content/posts/published.md"
+# View on Site: two built pages (one under its slug), and a post never built.
+printf -- '---\ntitle: "A renamed post"\ndate: 2026-09-20\nslug: a-new-name\n---\n\nRenamed body.\n' > "$S/content/posts/renamed.md"
+printf -- '---\ntitle: "A post not built yet"\ndate: 2026-09-10\n---\n\nUnbuilt body.\n' > "$S/content/posts/unbuilt.md"
+for page in posts/published posts/a-new-name; do
+  mkdir -p "$S/public/$page"
+  printf '<!doctype html><title>%s</title>\n' "$page" > "$S/public/$page/index.html"
+done
 
 # notes: loose notes that tag other cases, and a fenced example.
 mkdir -p "$T/notes"
@@ -131,7 +138,8 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`chapters/\`: three numbered chapters, no \`PLAN.md\`. Expect "chapters looks like a project", for its numbered chapters (0.54.0).
 - \`repo-with-docs-site/\`: a git repo with a Hugo site in \`docs/\`. Expect the repo as a project with one \`#sctest\` task. The site isn't a project: with "Treat microsites as projects" off, it gets a suggestion; on, it gets its own scope (0.52.0).
 - \`repo-with-plan/\`: a git repo with no LICENSE, a README reviewed 2026-08-01 and 4 commits since, and a 3-phase \`PLAN.md\` (Sketch done, Build current). Expect the Plan section with Sketch and Ship dimmed and Build's 2 open tasks under it (0.55.0), and the bars lined up (0.57.1). Expect health rows: README drift with Mark Reviewed, and "No LICENSE" with Ignore and Add Task (0.53.0). Expect a "Tagged #repo-with-plan" section holding the task from \`notes/loose.md\` (0.55.0).
-- \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0).
+- \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0). Click "A published post": expect Open, then View on Site, which opens https://example.org/posts/published/. "A renamed post" opens https://example.org/posts/a-new-name/, from its \`slug:\`. "A post not built yet" has no page in \`public/\`, so it shows Open only (0.59.0).
+- Group names (0.59.0): in Tasks › All tasks, hover repo-with-plan's group name. Expect an underline; a click goes to repo-with-plan's scope. Right-click the group line: expect Go to Project, then Squash Done when it has finished rows. In repo-with-plan's own scope, the name isn't a link and Go to Project is gone.
 - \`notes/\`: loose notes that tag other cases, and \`fenced.md\`, whose only checkbox is in a fence.
 - \`clipboard/unwrap.txt\`: copy the whole file, then pick Unwrap in the Clipboard tab. Expect three paragraphs, each on one line, none starting with spaces (0.56.1).
 - Add as Item (0.58.1): copy a line, then on the Clipboard tab in repo-with-plan's scope, pick Add as Item. Expect its PLAN.md near the top of the file list, after the last file used. Adding to \`notes/fenced.md\` should write a tagged bullet, not a checkbox. A copy with blank lines holding spaces should join with single spaces.

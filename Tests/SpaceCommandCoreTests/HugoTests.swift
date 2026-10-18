@@ -60,6 +60,21 @@ import Testing
         #expect(HugoContent.fallbackTitle(of: "posts/plain_text/index.md") == "Plain text")
     }
 
+    @Test func pagePathsFollowHugo() {
+        #expect(HugoContent.pagePath(of: "essays/food-memories/the-dutch-deli.md") == "essays/food-memories/the-dutch-deli/")
+        #expect(HugoContent.pagePath(of: "posts/Stew Night/index.md") == "posts/stew-night/")
+        #expect(HugoContent.pagePath(of: "about.md") == "about/")
+        // slug replaces the last part (w42's renamed posts), url the whole path.
+        #expect(HugoContent.pagePath(of: "blog/2022/warped-evolution-40.md", slug: "warped-v40") == "blog/2022/warped-v40/")
+        #expect(HugoContent.pagePath(of: "posts/stew/index.md", slug: "soup") == "posts/soup/")
+        #expect(HugoContent.pagePath(of: "posts/stew.md", slug: " ", url: "/recipes/stew") == "recipes/stew/")
+        #expect(HugoContent.pagePath(of: "posts/stew.md", url: "/feed.xml") == "feed.xml")
+        #expect(HugoContent.pagePath(of: "index.md") == "")
+        #expect(HugoContent.publishedFile(of: "essays/stew/") == "essays/stew/index.html")
+        #expect(HugoContent.publishedFile(of: "feed.xml") == "feed.xml")
+        #expect(HugoContent.publishedFile(of: "") == "index.html")
+    }
+
     @Test func introIsTheFirstParagraphOfProse() {
         let text = """
             ---

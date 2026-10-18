@@ -34,6 +34,9 @@ public struct Post: Hashable, Sendable {
     public var note: String?
     /// The post's last folder (`technique-essays`); nil at the top.
     public var section: String?
+    /// Its page, relative to the site's `baseURL` (`essays/stew/`), from
+    /// its path and its `slug:` or `url:`.
+    public var pagePath = ""
 }
 
 enum PostIndex {
@@ -70,7 +73,8 @@ enum PostIndex {
             let facts = file.post ?? PostFacts()
             return Post(file: file.rootPath, title: facts.title ?? HugoContent.fallbackTitle(of: inside),
                         date: facts.date.flatMap(HealthCheck.date), isDraft: facts.draft,
-                        note: facts.draft ? facts.note(field: noteField) : nil, section: HugoContent.section(of: inside))
+                        note: facts.draft ? facts.note(field: noteField) : nil, section: HugoContent.section(of: inside),
+                        pagePath: HugoContent.pagePath(of: inside, slug: facts.fields?["slug"], url: facts.fields?["url"]))
         }
         let baseURL = config.baseURL.flatMap(URL.init(string:)).flatMap { $0.scheme?.hasPrefix("http") == true ? $0 : nil }
         return HugoSite(ref: ref, name: name, nestedIn: nestedIn, contentDir: contentDir, configFile: configFile,
