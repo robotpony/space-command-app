@@ -498,6 +498,31 @@ private struct SiteName: View {
 }
 
 /// Site Info: what you need once about a site, not daily.
+/// The site's draft-note field, `working_on` unless it's changed here.
+/// Kept app-side, per site; Return or leaving the field saves it.
+private struct DraftNoteField: View {
+    let site: HugoSite
+    @Bindable private var prefs = Preferences.shared
+    @State private var text = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        TextField(PostFacts.defaultNoteField, text: $text)
+            .textFieldStyle(.plain)
+            .font(Typeface.code(byMeta: true))
+            .focused($editing)
+            .onAppear { text = site.noteField }
+            .onSubmit(save)
+            .onChange(of: editing) { _, now in if !now { save() } }
+    }
+
+    private func save() {
+        let field = text.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: ":"))
+        prefs.draftNoteFields[site.ref] = field.isEmpty || field == PostFacts.defaultNoteField ? nil : field
+        text = field.isEmpty ? PostFacts.defaultNoteField : field
+    }
+}
+
 private struct SiteInfoView: View {
     let site: HugoSite
     let posts: PostsController
@@ -536,6 +561,9 @@ private struct SiteInfoView: View {
             }
             row("Recent", context: "In All sites, after the drafts.") {
                 Text("\(PostsController.recentCount) posts")
+            }
+            row("Draft note", context: "The front-matter field a draft's note is read from, shown in place of its date.") {
+                DraftNoteField(site: site)
             }
         }
         .font(Typeface.prose())

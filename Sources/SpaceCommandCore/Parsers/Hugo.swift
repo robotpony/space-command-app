@@ -10,13 +10,25 @@ public struct PostFacts: Codable, Sendable, Equatable {
     public var draft: Bool
     /// `working_on:`, a note on where a draft stands. Our habit, not Hugo's.
     public var note: String?
+    /// The front-matter's other one-line values, by key, so a site can name
+    /// its own note field (its ⓘ's "Draft note").
+    public var fields: [String: String]?
 
-    public init(title: String? = nil, date: String? = nil, draft: Bool = false, note: String? = nil) {
+    public init(title: String? = nil, date: String? = nil, draft: Bool = false, note: String? = nil,
+                fields: [String: String]? = nil) {
         self.title = title
         self.date = date
         self.draft = draft
         self.note = note
+        self.fields = fields
     }
+
+    /// The draft's note from `field`, `working_on` unless the site says otherwise.
+    public func note(field: String) -> String? {
+        field == Self.defaultNoteField ? note : fields?[field]
+    }
+
+    public static let defaultNoteField = "working_on"
 
     public init?(_ frontMatter: FrontMatter) {
         guard ["title", "date", "draft"].contains(where: { frontMatter[$0] != nil }) else { return nil }
@@ -26,6 +38,10 @@ public struct PostFacts: Codable, Sendable, Equatable {
         }
         draft = frontMatter.bool("draft") ?? false
         note = frontMatter.string("working_on")
+        let own: Set<String> = ["title", "date", "publishDate", "draft", "working_on"]
+        let values = frontMatter.fields.filter { !own.contains($0.key) && $0.list == nil }
+            .compactMap { field in frontMatter.string(field.key).map { (field.key, $0) } }
+        fields = values.isEmpty ? nil : Dictionary(values, uniquingKeysWith: { first, _ in first })
     }
 }
 

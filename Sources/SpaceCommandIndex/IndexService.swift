@@ -184,8 +184,9 @@ public actor IndexService {
         let ownership = new.ownership != settings.ownership
         let references = new.referenceFile.caseInsensitiveCompare(settings.referenceFile) != .orderedSame
         let microsites = new.micrositesAreProjects != settings.micrositesAreProjects
+        let notes = new.draftNoteFields != settings.draftNoteFields
         settings = new
-        if ownership { changed.yield("") }
+        if ownership || notes { changed.yield("") }
         if microsites, !rewalk, !references {
             for id in live.keys.sorted() {
                 try refreshProjects(id, gitChanged: [])
@@ -673,6 +674,7 @@ public actor IndexService {
             guard let context = live[ref.root]?.context else { continue }
             let (config, file) = PostIndex.config(site: context.url.appending(path: ref.path))
             snapshot.sites.append(PostIndex.site(ref, name: name, nestedIn: outer, config: config, configFile: file,
+                                                 noteField: settings.draftNoteFields[ref] ?? PostFacts.defaultNoteField,
                                                  files: files, absolute: context.absolute))
         }
         return snapshot

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.56.0 — 2026-10-18
+
+### Added
+
+- A site's ⓘ has a Draft note row: the front-matter field its drafts' notes are read from, `working_on` unless you name another (`status`, say). Kept app-side, per site. The index now keeps each post's other one-line front-matter values, so every folder reads its files once more at the next launch.
+
 ## 0.55.0 — 2026-10-18
 
 ### Added

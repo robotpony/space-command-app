@@ -55,6 +55,14 @@ final class Preferences {
         didSet { defaults.set(honourGitignore, forKey: Key.honourGitignore); indexSettingsChanged() }
     }
 
+    /// Each site's draft note field, from its ⓘ, where it isn't `working_on`.
+    var draftNoteFields: [RootPath: String] {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(draftNoteFields), forKey: Key.draftNoteFields)
+            indexSettingsChanged()
+        }
+    }
+
     /// Settings › Folders: a Hugo site inside a project is a project too.
     var micrositesAreProjects: Bool {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
@@ -155,7 +163,8 @@ final class Preferences {
     var indexSettings: IndexSettings {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
                       staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects,
-                      ownership: ownership, referenceFile: referencesName, micrositesAreProjects: micrositesAreProjects)
+                      ownership: ownership, referenceFile: referencesName, micrositesAreProjects: micrositesAreProjects,
+                      draftNoteFields: draftNoteFields)
     }
 
     private let defaults = UserDefaults.app
@@ -172,6 +181,7 @@ final class Preferences {
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
         static let micrositesAreProjects = "micrositesAreProjects"
+        static let draftNoteFields = "draftNoteFields"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
         static let keepPanelInFront = "keepPanelInFront"
@@ -194,6 +204,8 @@ final class Preferences {
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
+        draftNoteFields = defaults.data(forKey: Key.draftNoteFields)
+            .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
         keepPanelInFront = defaults.bool(forKey: Key.keepPanelInFront)

@@ -25,13 +25,17 @@ public struct IndexSettings: Sendable, Equatable {
     /// inside a project (a `docs/` site) is a project of its own, without
     /// the suggestion. Off by default.
     public var micrositesAreProjects: Bool
+    /// A site's ⓘ › Draft note: the front-matter key its drafts' notes come
+    /// from, by site, where it isn't `working_on`.
+    public var draftNoteFields: [RootPath: String]
 
     public static let defaultReferenceFile = "REFERENCE.md"
 
     public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
                 staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
                 changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:],
-                referenceFile: String = IndexSettings.defaultReferenceFile, micrositesAreProjects: Bool = false) {
+                referenceFile: String = IndexSettings.defaultReferenceFile, micrositesAreProjects: Bool = false,
+                draftNoteFields: [RootPath: String] = [:]) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
@@ -40,6 +44,7 @@ public struct IndexSettings: Sendable, Equatable {
         self.ownership = ownership
         self.referenceFile = referenceFile
         self.micrositesAreProjects = micrositesAreProjects
+        self.draftNoteFields = draftNoteFields
     }
 
     /// Whether `path` is a project's reference file, which holds no tasks.

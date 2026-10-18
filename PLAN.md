@@ -187,7 +187,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [ ] Settings › Tasks: task files and their shapes
 - [x] Settings: "Treat microsites as projects" (off by default) (0.52.0)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
-- [ ] A setting for the draft note's front-matter field. `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
+- [x] A setting for the draft note's front-matter field (0.56.0, in the site's ⓘ). `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
 
 ## Phase 14 · Teaser site
 

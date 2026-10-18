@@ -36,6 +36,21 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    @Test func aSiteCanNameItsOwnDraftNoteField() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("blog", committed: Date())
+        try tree.write("blog/hugo.toml", "title = \"Blog\"\n")
+        try tree.write("blog/content/posts/a.md", "---\ntitle: A\ndraft: true\nworking_on: Old habit\nstatus: Needs photos\n---\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let blog = RootPath(root: root, path: "blog")
+        func note() async throws -> String? { try await index.snapshot().sites.first?.drafts.first?.note }
+        #expect(try await note() == "Old habit")
+        try await index.update(settings: IndexSettings(draftNoteFields: [blog: "status"]))
+        #expect(try await note() == "Needs photos")
+        #expect(try await index.snapshot().sites.first?.noteField == "status")
+    }
+
     @Test func publishFlipsDraftAndTheListFollows() async throws {
         let tree = try makeSite()
         let index = IndexService(store: try Store(), watching: false)

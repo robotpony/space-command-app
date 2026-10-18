@@ -230,6 +230,11 @@ public final class Store: Sendable {
             // Every root walks again at launch, to fill it in.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v12: post fields") { db in
+            // Every root reads its files again at launch, so posts keep
+            // their other front-matter fields for a site's own note field.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

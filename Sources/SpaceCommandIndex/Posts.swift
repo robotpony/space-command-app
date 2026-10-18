@@ -14,6 +14,8 @@ public struct HugoSite: Hashable, Sendable {
     /// The config file read first, relative to the site.
     public var configFile: String?
     /// Where it's published, from `baseURL`.
+    /// The front-matter key its drafts' notes come from.
+    public var noteField = PostFacts.defaultNoteField
     public var baseURL: URL?
     /// Newest first; undated posts last, by title.
     public var posts: [Post]
@@ -49,8 +51,10 @@ enum PostIndex {
     /// The site's posts, from the indexed files under its content folder.
     /// `absolute` gives a file's full path, which `ignoreFiles` is matched
     /// against, as Hugo does.
+    /// `noteField` names the front-matter key a draft's note comes from.
     static func site(_ ref: RootPath, name: String, nestedIn: RootPath? = nil, config: HugoConfig,
-                     configFile: String? = nil, files: [FileRecord], absolute: (String) -> String) -> HugoSite {
+                     configFile: String? = nil, noteField: String = PostFacts.defaultNoteField,
+                     files: [FileRecord], absolute: (String) -> String) -> HugoSite {
         let configured = config.contentDir?.trimmingCharacters(in: CharacterSet(charactersIn: "/")) ?? ""
         let contentDir = configured.isEmpty ? "content" : configured
         let prefix = (ref.path.isEmpty ? "" : ref.path + "/") + contentDir + "/"
@@ -66,10 +70,11 @@ enum PostIndex {
             let facts = file.post ?? PostFacts()
             return Post(file: file.rootPath, title: facts.title ?? HugoContent.fallbackTitle(of: inside),
                         date: facts.date.flatMap(HealthCheck.date), isDraft: facts.draft,
-                        note: facts.draft ? facts.note : nil, section: HugoContent.section(of: inside))
+                        note: facts.draft ? facts.note(field: noteField) : nil, section: HugoContent.section(of: inside))
         }
         let baseURL = config.baseURL.flatMap(URL.init(string:)).flatMap { $0.scheme?.hasPrefix("http") == true ? $0 : nil }
         return HugoSite(ref: ref, name: name, nestedIn: nestedIn, contentDir: contentDir, configFile: configFile,
+                        noteField: noteField,
                         baseURL: baseURL, posts: posts.sorted(by: newestFirst))
     }
 
