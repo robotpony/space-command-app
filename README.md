@@ -24,6 +24,10 @@ The Posts tab lists the posts of every Hugo site that's a project: its drafts, t
 
 Double-click any task or idea to open it at its line.
 
+The Clipboard tab keeps your last few copies while the panel is open and suggests a clean-up for each: unwrap, strip shell prompts, Markdown, plain text, typography, a code block, or Slack and Notion formats. Each one is also in the Services menu, and Settings › Shortcuts › Clipboard can give it a hotkey (all unbound by default).
+
+Settings › Shortcuts › Panel: a hotkey to show or hide the panel, unbound by default.
+
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on.
 
 ### Your files stay yours
