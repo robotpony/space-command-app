@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- ␣ from favicon.svg, placed as in mocks/app-icon.html (direction B), scaled by 1024/824 since this canvas is the tile -->
-  <g transform="translate(67.11 37.28) scale(13.918)" fill="none" stroke="#1398b9" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9.5 36.5v6.5h13v-6.5" stroke-width="3.6"/>
+  <!-- ␣ from mocks/mark-light.svg, its 64 grid mapped 1:1 to this canvas (the tile). The layer's fill sets its colour per appearance. -->
+  <g transform="scale(16)" fill="none" stroke="#0d7895" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11.5 36v7h13v-7" stroke-width="4.4"/>
   </g>
 </svg>

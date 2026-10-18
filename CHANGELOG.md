@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.8 — 2026-10-18
+
+### Changed
+
+- The app icon, round 2: Paper in light mode (␣ in Sage and ⌘ in charcoal) and Charcoal in dark (␣ in Sage and ⌘ in cream). The mark fills about 70% of the tile, ␣ is heavier and closer to ⌘, and the glass is turned down, so ␣ draws solid in the Dock and ⌘-Tab.
+- About's mark and the panel header's badge follow the app's appearance: Paper in light mode and Charcoal in dark.
+
 ## 0.61.7 — 2026-10-18
 
 ### Removed

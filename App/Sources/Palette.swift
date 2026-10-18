@@ -95,14 +95,26 @@ enum Typeface {
     }
 }
 
-/// The ␣⌘ mark on the app icon's Charcoal, from `favicon.svg`, for About and
-/// the panel header's badge.
+/// The ␣⌘ mark as the app icon draws it, for About and the panel header's
+/// badge: Paper in light mode and Charcoal in dark, copies of the site's
+/// `mark-light.svg` and `mark-dark.svg`.
 enum AppMark {
-    static let icon = load("IconMark")
+    static let light = load("IconMark-light")
+    static let dark = load("IconMark-dark")
 
     private static func load(_ name: String) -> NSImage {
         guard let url = Bundle.main.url(forResource: name, withExtension: "svg"),
               let image = NSImage(contentsOf: url) else { return NSImage() }
         return image
+    }
+}
+
+/// The app icon's mark in the app's appearance.
+struct AppMarkImage: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Image(nsImage: colorScheme == .dark ? AppMark.dark : AppMark.light)
+            .resizable()
     }
 }
