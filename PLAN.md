@@ -65,7 +65,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] Roll-off: every list keeps items first seen done today or yesterday, then drops them; done-before-first-read items never show (0.27.0). Decided 2026-10-17: the same rule in project scopes, rather than keeping all done there
 - [ ] ⌘F filters Today, All tasks and project scopes (today the field opens there but filters nothing): what it reaches, what it matches and how results show are open (decided 2026-10-18, from question 27)
 - [x] A group line's project name goes to that project's scope on a single click: underlined on hover, plus Go to Project in the group line's right-click menu (decided 2026-10-18, question 24) (0.59.0)
-- [ ] In a project scope, the project's name in the header leads back to the list scope you came from, Today or All tasks (decided 2026-10-18, question 25). Blocked: the title is the scope picker, so the way back needs a call (question 5)
+- [x] In a project scope, a ‹ before the title leads back to the list scope you came from, Today or All tasks; the title stays the scope picker (decided 2026-10-18, question 25, then option b) (0.60.0)
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
 
 ## Phase 9 · Ideas
