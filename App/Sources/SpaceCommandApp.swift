@@ -74,6 +74,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
             if !panel.isShown { panel.show() } else if panel.isInFront { panel.hide() } else { panel.bringForward() }
         })
+        // A Terracotta dot beside the mark while any open #p0 exists
+        // (docs/architecture.md, UI surface): the signal, without notifications.
+        library.onRefresh = { [unowned self] snapshot in
+            statusItem?.showsDot = snapshot.items.contains { $0.item.priority == .p0 && !$0.item.isDone && !$0.item.isSnoozed }
+        }
         SingleCopy.answer { [unowned self] in panel.show() }
         updates.start()
         #if DEBUG

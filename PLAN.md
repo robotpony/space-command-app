@@ -140,7 +140,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Panel hotkey, unbound, with the recorder (0.37.0)
 - [x] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17) (0.38.0)
 - [x] Tab bar hover: brighten the hovered tab's icon (no background highlight) (0.38.1)
-- [ ] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists
+- [x] Menu bar mark as one image (the glyph in the label colour), with a Terracotta dot when any `#p0` exists (0.39.0; the image was built in 0.4.0, the dot now follows #p0)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 **Rows and writes**

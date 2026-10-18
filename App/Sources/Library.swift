@@ -26,6 +26,9 @@ final class Library {
     /// The last thing that went wrong, shown in Folders until the next success.
     private(set) var problem: String?
 
+    /// After each refresh: the menu bar's `#p0` dot follows.
+    @ObservationIgnored var onRefresh: (IndexSnapshot) -> Void = { _ in }
+
     private var index: IndexService?
     private var watch: Task<Void, Never>?
     /// Forgetting every folder at launch, which a grant waits for.
@@ -206,6 +209,7 @@ final class Library {
     private func refresh() async {
         guard let index, let snapshot = try? await index.snapshot() else { return }
         self.snapshot = snapshot
+        onRefresh(snapshot)
         interrupted = (try? await index.interruptedWrites()) ?? []
         roots = snapshot.roots.map { info in
             Root(info: info,

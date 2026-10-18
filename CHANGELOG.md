@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.39.0 — 2026-10-17
+
+### Added
+
+- A Terracotta dot beside the menu bar mark while any open `#p0` exists (one inherited from its heading counts; snoozed and done ones don't). It follows each scan, so it comes and goes as you add or finish a `#p0`. The mark and dot are one image, the glyph in the menu bar's label colour, as before.
+
 ## 0.38.1 — 2026-10-17
 
 ### Changed
