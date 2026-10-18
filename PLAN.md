@@ -191,6 +191,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, `favicon.ico` shipped with the host's `.dh-diag` and `favicon.gif` left alone, Follow along pointing at the Space Command series on warpedvisions.org (`/blog/space-command/`, not live yet) with its feed beside it, and the palette's social image (source and PNGs in `marketing/`, exported by `tools/social-png.sh`)
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`, and a Privacy page at `/privacy/` matching the promise in About (the full policy is Phase 16). About links to both.
+- [ ] `tools/deploy.sh` deploys from a temporary clean worktree at HEAD, so other sessions' uncommitted app work in the shared checkout doesn't block a site deploy; it still ships only committed files (2026-10-17, content session)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [x] Swap the mock panel for real screenshots (live 2026-10-17, deploy-2026-10-17-3; see Real screenshots in `docs/design/site.md`). Until then the mock panel's spacing is approximate: tightening the page's line height (2026-10-16) shifted it a little, and that's accepted rather than tuned.
   - [x] Decided (2026-10-17): light and dark shots, following the page's theme; the shots cycle on their own and the tabs in them are clickable too
