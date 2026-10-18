@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.9 — 2026-10-18
+
+### Fixed
+
+- The app icon's mark draws cleanly in the Dock and ⌘-Tab: ␣ was a hollow outline and ⌘'s loops were cut square, since the system's icon renderer mishandles stroked paths. Both glyphs are now filled shapes.
+
 ## 0.61.8 — 2026-10-18
 
 ### Changed

@@ -1,6 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- ␣ from mocks/mark-light.svg, its 64 grid mapped 1:1 to this canvas (the tile). The layer's fill sets its colour per appearance. -->
-  <g transform="scale(16)" fill="none" stroke="#0d7895" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M11.5 36v7h13v-7" stroke-width="4.4"/>
-  </g>
+  <!-- ␣ from mocks/mark-light.svg, its 64 grid mapped 1:1 to this canvas (the tile), with the stroke (4.4) outlined as a fill: the Dock's renderer drew strokes as outlines. The layer's fill sets its colour per appearance. -->
+  <path fill="#000" d="M427.20 576L427.20 688C427.20 707.44 411.44 723.20 392 723.20L184 723.20C164.56 723.20 148.80 707.44 148.80 688L148.80 576C148.80 556.56 164.56 540.80 184 540.80C203.44 540.80 219.20 556.56 219.20 576L219.20 652.80L356.80 652.80L356.80 576C356.80 556.56 372.56 540.80 392 540.80C411.44 540.80 427.20 556.56 427.20 576Z"/>
 </svg>
