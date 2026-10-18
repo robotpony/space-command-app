@@ -89,6 +89,8 @@ Finished tasks stay in the list, struck through, through the next day. To clear 
 
 Any other tag is a project or category. A line in one project tagged with another's name (`#b`) belongs to that project: you tick it off there, and where the line lives it shows read-only, with a click taking you to it. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
 
+An `@handle` names who a task is assigned to or waiting on, and shows as a chip. There's no team list to keep: the people come from your tasks. Email addresses, dates like `@2026-10-17`, and `@today`, `@tomorrow` and `@yesterday` aren't handles.
+
 ### Keys
 
 In a Tasks list, with the panel in front:

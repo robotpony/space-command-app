@@ -12,9 +12,22 @@ public enum MentionExtractor {
     static let dayWords: Set<String> = ["today", "tomorrow", "yesterday"]
 
     public static func mentions(in line: String) -> [String] {
+        matches(in: line).map(\.handle)
+    }
+
+    /// Each mention with its UTF-16 range, `@` included, for drawing it in place.
+    public static func matches(in line: String) -> [(handle: String, range: Range<Int>)] {
         let scalars = Array(line.unicodeScalars)
+        var offsets: [Int] = []
+        offsets.reserveCapacity(scalars.count + 1)
+        var offset = 0
+        for scalar in scalars {
+            offsets.append(offset)
+            offset += scalar.utf16.count
+        }
+        offsets.append(offset)
         let masked = TagExtractor.codeSpanMask(scalars)
-        var mentions: [String] = []
+        var mentions: [(handle: String, range: Range<Int>)] = []
         var index = 0
         while index < scalars.count {
             defer { index += 1 }
@@ -27,7 +40,7 @@ public enum MentionExtractor {
             var view = String.UnicodeScalarView()
             view.append(contentsOf: scalars[(index + 1)..<end])
             let handle = String(view)
-            if !dayWords.contains(handle.lowercased()) { mentions.append(handle) }
+            if !dayWords.contains(handle.lowercased()) { mentions.append((handle, offsets[index]..<offsets[end])) }
             index = end - 1
         }
         return mentions

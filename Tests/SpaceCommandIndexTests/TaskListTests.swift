@@ -331,6 +331,22 @@ import SpaceCommandCore
         #expect(ideas.groups.isEmpty)
     }
 
+    @Test func aGrantedFolderThatIsARepoIsAProjectWithAScope() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("", committed: Date())
+        try tree.write("TODO.md", "- [ ] At the top\n")
+        try tree.gitRepo("lib", committed: Date())
+        try tree.write("lib/TODO.md", "- [ ] In the lib\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+        let name = snapshot.roots[0].name
+        #expect(snapshot.projects.map(\.ref.path).sorted() == ["", "lib"])
+        #expect(TaskList.scopes(in: snapshot).map(\.name) == [name, "lib (in \(name))"])
+        let top = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "")))
+        #expect(rows(top) == ["\(name)|TODO.md|At the top"])
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

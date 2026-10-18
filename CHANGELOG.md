@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.46.0 — 2026-10-17
+
+### Added
+
+- An `@handle` on a task or idea shows as a chip where it's written, in Dim on Overlay like a category tag: who it's assigned to or waiting on. The chip isn't clickable yet; filtering by person comes later.
+
 ## 0.45.4 — 2026-10-17
 
 ### Changed

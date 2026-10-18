@@ -17,6 +17,14 @@ import Testing
         #expect(MentionExtractor.mentions(in: line) == expected)
     }
 
+    @Test func rangesAreUTF16AndIncludeTheAt() {
+        let line = "Café with @Zoë."
+        let match = MentionExtractor.matches(in: line)
+        #expect(match.map(\.handle) == ["Zoë"])
+        let utf16 = Array(line.utf16)
+        #expect(String(decoding: utf16[match[0].range], as: UTF16.self) == "@Zoë")
+    }
+
     @Test func anItemNamesEachHandleOnce() throws {
         let file = TaggedLinesParser.parse(MarkdownDocument("- [ ] Ask @sarah, then @Sarah again #todo\n"), path: "a.md")
         #expect(try #require(file.first).mentions == ["sarah"])

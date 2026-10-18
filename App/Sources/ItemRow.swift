@@ -174,6 +174,8 @@ struct TaggedText: View {
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
                 return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight)) + TagChip.text(tag, done: done)
+            case .mention(let handle):
+                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight)) + TagChip.text(mention: handle, done: done)
             }
         }
         .textRenderer(ChipRenderer())
@@ -207,6 +209,8 @@ struct TaggedText: View {
     fileprivate enum Segment {
         case words(String)
         case tag(Tag)
+        /// An `@handle`: who the task is assigned to or waiting on.
+        case mention(String)
     }
 
     private var segments: [Segment] {
@@ -214,13 +218,17 @@ struct TaggedText: View {
         var segments: [Segment] = []
         var position = 0
         var words = ""
-        for tag in TagExtractor.tags(in: text) {
-            words += String(decoding: utf16[position..<tag.range.lowerBound], as: UTF16.self)
-            position = tag.range.upperBound
-            if hides(tag.role) { continue }
+        // Tags and mentions in the order written; neither starts inside the other.
+        let chips = (TagExtractor.tags(in: text).map { (range: $0.range, segment: Segment.tag($0)) }
+            + MentionExtractor.matches(in: text).map { (range: $0.range, segment: Segment.mention($0.handle)) })
+            .sorted { $0.range.lowerBound < $1.range.lowerBound }
+        for chip in chips {
+            words += String(decoding: utf16[position..<chip.range.lowerBound], as: UTF16.self)
+            position = chip.range.upperBound
+            if case .tag(let tag) = chip.segment, hides(tag.role) { continue }
             segments.append(.words(words))
             words = ""
-            segments.append(.tag(tag))
+            segments.append(chip.segment)
         }
         words += String(decoding: utf16[position...], as: UTF16.self)
         segments.append(.words(words))
@@ -259,6 +267,15 @@ enum TagChip {
         // Figure spaces pad its background without letting a line break
         // inside the chip.
         return Text("\u{2007}#\(tag.raw)\u{2007}")
+            .font(Typeface.control())
+            .foregroundStyle(ink)
+            .customAttribute(look)
+    }
+
+    /// An `@handle`, in Dim on Overlay like a category tag. Not a control yet.
+    static func text(mention handle: String, done: Bool) -> Text {
+        let (ink, look) = colours(.category, done: done)
+        return Text("\u{2007}@\(handle)\u{2007}")
             .font(Typeface.control())
             .foregroundStyle(ink)
             .customAttribute(look)
