@@ -1,0 +1,21 @@
+# Space Command help
+
+Space Command is a macOS menu bar app and sidebar for people who work in Markdown and plain text. It reads the folders you choose and finds the projects, tasks, ideas, and posts in them. Nothing in your files changes without your say.
+
+## Getting started
+
+- [Setting up Space Command](setup.md): choosing folders, editors, a hotkey, and your first focus.
+
+## Using the app
+
+- [Tasks and ideas](tasks.md): the tags, Today, focus, adding tasks, and what gets written to your files.
+- [Projects and health](projects.md): the projects board, a project's scope, health flags, and Project Info.
+- [Posts](posts.md): Hugo drafts and posts, notes, and publishing.
+- [Clipboard](clipboard.md): cleaning up copies, Markdown styles, tasks, and saved references.
+
+## Reference
+
+- [Key commands](keys.md): every key, by where it works.
+- [Tips and hidden interactions](tips.md): clicks, double-clicks, and right-click menus worth knowing.
+
+These pages describe Space Command 0.56.0.
