@@ -21,6 +21,8 @@ PAGES=(docs/design/mocks/privacy.html)
 ASSETS=(docs/design/mocks/favicon.svg docs/design/mocks/favicon-32.png docs/design/mocks/apple-touch-icon.png docs/design/mocks/favicon.ico)
 # The panel's screenshots (tools/screenshots.sh), staged as shots/.
 SHOTS="docs/design/mocks/shots"
+# The help docs, staged as help/<topic>/index.html by tools/help-pages.
+HELP="docs/help"
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
 HOST_FILES=(.dh-diag favicon.gif)
@@ -39,6 +41,9 @@ build() {
   mkdir -p "$OUT/shots"
   cp "$SHOTS"/*.png "$OUT/shots/"
   echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
+  if compgen -G "$HELP/*.md" >/dev/null; then
+    tools/help-pages "$OUT/help"
+  fi
 }
 
 # Refuse to ship a page that's missing, empty, or still points at a local server.
@@ -48,7 +53,7 @@ check() {
     exit 1
   fi
   local hits
-  hits=$(grep -lE 'localhost|127\.0\.0\.1' "$OUT"/*.html 2>/dev/null || true)
+  hits=$(grep -rlE --include='*.html' 'localhost|127\.0\.0\.1' "$OUT" 2>/dev/null || true)
   if [[ -n "$hits" ]]; then
     echo "error: the page refers to a local server:" >&2
     echo "$hits" | sed 's/^/  /' >&2
@@ -64,6 +69,19 @@ check() {
       fi
     done
   done
+  # Help pages link from the site's root (/favicon.svg, /help/keys/); each must ship.
+  if [[ -d "$OUT/help" ]]; then
+    while IFS= read -r page; do
+      [[ -s "$page" ]] || { echo "error: $page is empty." >&2; exit 1; }
+      for ref in $(grep -oE '(href|src)="/[^"#]*"' "$page" | sed -E 's/^[a-z]+="\/(.*)"/\1/'); do
+        local target="$OUT/$ref"
+        [[ "$ref" == "" || "$ref" == */ ]] && target="$OUT/${ref}index.html"
+        if [[ ! -s "$target" ]]; then
+          echo "warning: ${page#"$OUT"/} links /$ref, which isn't staged." >&2
+        fi
+      done
+    done < <(find "$OUT/help" -name index.html)
+  fi
   echo "Checked $OUT: ok."
 }
 

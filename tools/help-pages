@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Turn the help docs (docs/help/*.md) into site pages, one folder each, in the
+# template tools/help-template.html (privacy.html's shell).
+#
+#   tools/help-pages [out]    write <out>/<topic>/index.html, and <out>/index.html
+#                             from index.md; out defaults to .build/site/help
+#
+# Links between docs (setup.md, keys.md#panel) become /help/setup/ and
+# /help/keys/#panel. Each page's <title> is its heading, and its meta
+# description its first paragraph.
+#
+# The Markdown is read by Python-Markdown, kept in its own virtualenv in
+# .build/help-venv: the first run makes it, which needs python3 and network
+# access to PyPI. Nothing is installed anywhere else.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+OUT="${1:-.build/site/help}"
+VENV=".build/help-venv"
+MARKDOWN_VERSION="3.7"
+
+if [[ ! -x "$VENV/bin/python" ]] || ! "$VENV/bin/python" -c "import markdown" 2>/dev/null; then
+  echo "Making $VENV with Markdown $MARKDOWN_VERSION (once)…"
+  python3 -m venv "$VENV"
+  "$VENV/bin/pip" install --quiet --disable-pip-version-check "markdown==$MARKDOWN_VERSION"
+fi
+
+exec "$VENV/bin/python" tools/help_pages.py docs/help tools/help-template.html "$OUT"

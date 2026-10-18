@@ -1,0 +1,88 @@
+"""Help docs to site pages, for tools/help-pages: docs/help/<topic>.md becomes
+<out>/<topic>/index.html, and index.md becomes <out>/index.html, each in the
+template with its title, description and links filled in."""
+
+import html
+import re
+import sys
+from pathlib import Path
+
+import markdown
+
+SITE = "Space Command"
+# Search engines show about this many characters of a description.
+DESCRIPTION_LENGTH = 155
+
+
+def url(topic: str) -> str:
+    """The page's path on the site."""
+    return "/help/" if topic == "index" else f"/help/{topic}/"
+
+
+def rewrite_links(body: str) -> str:
+    """setup.md → /help/setup/, keys.md#panel → /help/keys/#panel, index.md → /help/.
+    Only links to a bare .md name are rewritten; anything with a scheme or a
+    folder in it is left alone."""
+    def replace(match: re.Match) -> str:
+        topic, anchor = match.group(2), match.group(3) or ""
+        return f'{match.group(1)}"{url(topic)}{anchor}"'
+    return re.sub(r'(href=)"([A-Za-z0-9_-]+)\.md(#[^"]*)?"', replace, body)
+
+
+def plain(fragment: str) -> str:
+    """Text without tags or entities, on one line."""
+    text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def description(body: str) -> str:
+    """The first paragraph, cut at a word near the limit."""
+    match = re.search(r"<p>(.*?)</p>", body, re.S)
+    text = plain(match.group(1)) if match else ""
+    if len(text) <= DESCRIPTION_LENGTH:
+        return text
+    cut = text[:DESCRIPTION_LENGTH].rsplit(" ", 1)[0].rstrip(",;:")
+    return cut + "…"
+
+
+def page(source: Path, template: str, has_index: bool) -> tuple[str, str]:
+    topic = source.stem
+    converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"],
+                                  extension_configs={"toc": {"permalink": False}})
+    body = rewrite_links(converter.convert(source.read_text(encoding="utf-8")))
+    heading = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
+    name = plain(heading.group(1)) if heading else topic.replace("-", " ").capitalize()
+    title = f"{SITE} help" if topic == "index" else f"{name} · {SITE} help"
+    crumb = '    <p class="crumb"><a href="/help/">Help</a></p>' if has_index and topic != "index" else ""
+    filled = (template
+              .replace("{{title}}", html.escape(title))
+              .replace("{{description}}", html.escape(description(body), quote=True))
+              .replace("{{path}}", url(topic))
+              .replace("{{crumb}}", crumb)
+              # As converted: indenting it would add spaces inside <pre>.
+              .replace("{{body}}", body))
+    return topic, filled
+
+
+def main() -> None:
+    docs, template_path, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+    template = template_path.read_text(encoding="utf-8")
+    sources = sorted(docs.glob("*.md"))
+    if not sources:
+        sys.exit(f"error: no Markdown files in {docs}.")
+    has_index = (docs / "index.md").exists()
+    topics = {source.stem for source in sources}
+    for source in sources:
+        # A link to a doc not written yet still converts, but is named here.
+        for missing in sorted(set(re.findall(r"\]\(([A-Za-z0-9_-]+)\.md(?:#[^)]*)?\)", source.read_text(encoding="utf-8"))) - topics):
+            print(f"warning: {source.name} links {missing}.md, which isn't in {docs} yet.", file=sys.stderr)
+        topic, filled = page(source, template, has_index)
+        target = out / "index.html" if topic == "index" else out / topic / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(filled, encoding="utf-8")
+    print(f"Wrote {len(sources)} help page{'s' if len(sources) != 1 else ''} to {out}"
+          + ("." if has_index else ", with no index yet."))
+
+
+if __name__ == "__main__":
+    main()
