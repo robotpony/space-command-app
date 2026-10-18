@@ -18,8 +18,6 @@
   --shadow:0 24px 60px rgba(80,60,30,.18);
   --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
-  /* The app's own face, used by the panel and, on trial, the headings. Body copy stays SF Pro for reading. */
-  --app: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --base:#292520; --surface:#322d27; --overlay:#3c3731; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
@@ -80,8 +78,7 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spac
 .cta small { color:var(--faint); font-size:12.5px; }
 
 /* The panel: real shots of the app, drawn from the demo world by tools/screenshots.sh, one per view in one grid
-   cell. Each PNG carries the panel's corners and hairline on a transparent ground, so the page adds only the shadow.
-   Clipboard is still drawn in HTML, at the same size, until its tab is built. */
+   cell. Each PNG carries the panel's corners and hairline on a transparent ground, so the page adds only the shadow. */
 .shots { position:relative; display:grid; max-width:380px; width:100%; justify-self:end; aspect-ratio:380 / 660; border-radius:18px; box-shadow:var(--shadow); container-type:inline-size; }
 .shot { grid-area:1 / 1; min-height:0; opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity .4s ease, transform .4s ease, visibility .4s; }
 .shot.on { opacity:1; visibility:visible; transform:none; }
@@ -95,33 +92,6 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spac
 .hits button:hover { background:color-mix(in srgb, var(--text) 7%, transparent); }
 .hits button:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
 @media (prefers-reduced-motion: reduce) { .shot, .hits button { transition:none; transform:none; } }
-
-/* Clipboard's panel, as the app draws it */
-.panel { font-family:var(--app); line-height:1.5; background:var(--base); border:1px solid var(--edge); border-radius:18px; padding:14px 12px 12px; display:grid; gap:12px; align-content:start; font-size:13px; overflow:hidden; }
-/* The ⋮'s box overhangs the content edge, so its dots sit where the panel's corner curve starts, as in the app. */
-.top { display:flex; align-items:center; gap:8px; padding:0 0 0 4px; margin-right:-6px; }
-.top .badge { width:24px; height:24px; }
-.scope { font-weight:650; font-size:16px; white-space:nowrap; }
-.tabs { margin-left:auto; display:flex; gap:2px; align-items:center; }
-.tabs span { width:24px; height:28px; border-radius:7px; display:grid; place-items:center; color:var(--dim); }
-.tabs .on { background:var(--overlay); color:var(--text); }
-.tabs svg { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-/* The panel's ⋮: thin dots, so it sits 4px closer than a tab would, to look evenly spaced. Decorative here. */
-.kebab { width:24px; height:28px; display:grid; place-items:center; color:var(--dim); flex:none; margin-left:-10px; }
-.kebab svg { width:16px; height:16px; fill:currentColor; }
-.focus { border-radius:12px; padding:10px 12px; background:var(--surface); display:grid; gap:3px;
-  border:1px solid color-mix(in srgb, var(--leaf) 55%, transparent);
-  box-shadow:0 0 0 3px color-mix(in srgb, var(--leaf) 12%, transparent), 0 0 24px color-mix(in srgb, var(--leaf) 14%, transparent); }
-.focus .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--leaf); font-weight:700; }
-.focus .t { font-weight:600; font-size:14px; }
-.proj { background:var(--surface); border:1px solid var(--edge); border-radius:12px; }
-.meta { display:block; font-size:10.5px; color:var(--faint); margin-top:1px; }
-.clips { padding:4px; display:grid; }
-.clip { padding:7px 8px; display:grid; gap:2px; }
-.clip + .clip { border-top:1px solid var(--edge); }
-.cp { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; white-space:pre-wrap; }
-.cp.code { font-family:var(--mono); font-size:11.5px; }
-.hint { color:var(--sage); }
 
 /* What it does */
 .does { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; padding:48px 0; margin-bottom:72px;
@@ -200,22 +170,9 @@ footer span:last-child { margin-left:auto; }
           <picture><source srcset="shots/posts-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/posts-light.png" width="380" height="660"
             alt="Posts: crumb-notes.blog with one draft and three recent posts, each with its section and date."></picture>
         </div>
-        <div class="shot panel" role="tabpanel" data-tab="clipboard">
-          <div class="top" aria-hidden="true">
-            <img class="badge" src="favicon.svg" alt="">
-            <span class="scope">Clipboard</span>
-            <span class="tabs"><span><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></span><span><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></span><span class="on"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></span></span>
-            <span class="kebab"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></span>
-          </div>
-          <div class="focus"><span class="k">Focus</span><span class="t">Finish the chapter on sourdough starters</span></div>
-        <div class="proj clips">
-          <div class="clip"><span class="cp code">Feed the starter 1:1:1 by weight, then
-  wait until it doubles, 4 to 8 hours</span><span class="meta">just now · <span class="hint">Hard-wrapped Markdown</span></span></div>
-          <div class="clip"><span class="cp code">$ hugo new posts/starter-faq.md
-$ hugo server -D</span><span class="meta">4 min ago · <span class="hint">Shell prompts</span></span></div>
-          <div class="clip"><span class="cp">Rye takes over -- usually by day 4...</span><span class="meta">20 min ago · <span class="hint">Straight quotes and dashes</span></span></div>
-          <div class="clip"><span class="cp">Ask the market baker about flour for chapter 3</span><span class="meta">31 min ago</span></div>
-        </div>
+        <div class="shot" role="tabpanel" data-tab="clipboard">
+          <picture><source srcset="shots/clipboard-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/clipboard-light.png" width="380" height="660"
+            alt="Clipboard: four recent copies, each with what it can fix. The newest, hard-wrapped text, is open, with Unwrap showing it as one line."></picture>
         </div>
         <span class="hits" role="tablist" aria-label="Views">
           <button role="tab" aria-selected="true" data-tab="tasks" title="Tasks"></button>

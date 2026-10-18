@@ -1,0 +1,6 @@
+[
+  { "text": "Feed the starter 1:1:1 by weight, then\nwait until it doubles, 4 to 8 hours.", "minutesAgo": 0, "open": true },
+  { "text": "$ hugo new posts/starter-faq.md\n$ hugo server -D", "minutesAgo": 4 },
+  { "text": "Rye takes over -- usually by day 4, when the \"hooch\" stops.", "minutesAgo": 20 },
+  { "text": "Ask the market baker about flour for chapter 3", "minutesAgo": 31 }
+]

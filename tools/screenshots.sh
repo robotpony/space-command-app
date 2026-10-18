@@ -34,15 +34,15 @@ fi
 tools/demo-world.sh "$WORLD"
 mkdir -p "$OUT"
 
-# The modes the site cycles, in its order. Clipboard joins once its tab is built (Phase 13).
-for mode in today projects project posts; do
+# The modes the site cycles, in its order.
+for mode in today projects project posts clipboard; do
   case "$mode" in
     today)    launch=(--tab tasks --scope "Today") ;;
     projects) launch=(--tab tasks --scope "All projects") ;;
     project)  launch=(--tab tasks --scope "sourdough-book") ;;
     posts)    launch=(--tab posts --scope "All sites" --show-posts) ;;
+    clipboard) launch=(--tab clipboard --clipboard-fixture "$PWD/marketing/demo-world/clipboard.json") ;;
   esac
-  # --light is asked of the coder; until it lands, a light shot follows the system's appearance.
   for theme in light dark; do
     store=$(mktemp -d)
     png="$PWD/$OUT/$mode-$theme.png"
