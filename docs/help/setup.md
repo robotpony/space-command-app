@@ -71,7 +71,7 @@ To skip more in one folder:
 3. Choose the folders inside it to leave out.
 4. Click **Ignore**.
 
-The list is kept in a `.spacecommand.toml` file in that folder, so it travels with the folder.
+The list is kept in a `.spacecommand.toml` file in that folder, so it travels with the folder. The same file can name test sites to keep out of projects, with `not_sites` (see [Posts](posts.md)).
 
 To skip a Git submodule:
 

@@ -102,7 +102,7 @@ A project's scope lists its references under Saved.
 
 ## Copies by project
 
-The scope menu offers **All copies**, then each project. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it.
+The scope menu offers **All copies**, then each project, with a nested project indented under its parent. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it.
 
 ## Clearing copies
 

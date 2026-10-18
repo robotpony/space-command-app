@@ -96,6 +96,8 @@ The title at the top of the panel is the scope menu. Click it to choose what the
 | **All projects** | The projects board (see [Projects and health](projects.md)) |
 | A project | Just that project, with its health and plan above its tasks |
 
+A project inside another project is indented under it in the menu.
+
 In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
 
 Under a separator, the **Tasks** and **Ideas** filters show either kind or both. With one off, the title says so, as in "Today · Ideas".

@@ -21,7 +21,31 @@ To hide a site's posts:
 
 Its dashed card offers **Show Posts** again.
 
+### Microsites as projects
+
 To make a Hugo site inside a project, like a `docs/` site, a project of its own, turn on **Settings › Folders › Treat microsites as projects**.
+
+Sites that are only test fixtures stay inside their project, with their dashed cards. The "Not sites" list under the switch names their folders. It shows only while the switch is on. By default it holds:
+
+- `exampleSite`, a theme's example site
+- `tests/`, `test/`, `testdata/`, and `fixtures/`
+- `themes/*/`, any site inside a theme
+
+Each entry names a folder at any depth inside the project.
+
+To add a folder, click **+** under "Not sites". To take one off, select it and click **−**.
+
+To add entries for one folder only, list them in its `.spacecommand.toml`:
+
+```toml
+not_sites = ["demo/"]
+```
+
+To make a skipped site a project after all:
+
+1. Open **Settings › Advanced › Hidden**.
+2. Find the site, marked "A test site, not a project".
+3. Click **Treat as Project**.
 
 ## All sites and one site
 
