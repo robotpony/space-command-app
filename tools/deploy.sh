@@ -5,14 +5,24 @@
 # beside them, and the site ships from there.
 #
 #   tools/deploy.sh            build, check, deploy, tag the deploy and push the tag
-#   tools/deploy.sh build      stage .build/site/ only
+#   tools/deploy.sh build      stage .build/site/ only, from the working tree
 #   tools/deploy.sh check      sanity-check the current .build/site/
 #   tools/deploy.sh dry-run    build, check, show what rsync would change
+#
+# A deploy (and a dry run) builds from a clean worktree of HEAD, so it ships
+# only committed files, and uncommitted work in this checkout doesn't block it.
 #
 # Reads [deploy] host / remote_path from tools/config.toml (gitignored).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+ROOT="$PWD"
+
+# Where the site's sources are read from: this checkout, or a deploy's
+# worktree of HEAD (from_head).
+SRC="."
+# A deploy's worktree of HEAD, removed when the script exits.
+WORKTREE=".build/deploy-worktree"
 
 SOURCE="docs/design/mocks/teaser-site.html"
 # Further pages, staged under their own names.
@@ -35,17 +45,34 @@ usage() {
   sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//'
 }
 
+# Builds from a worktree of HEAD rather than this checkout. Refuses when HEAD
+# isn't on origin, since the deploy's tag names it.
+from_head() {
+  git fetch -q origin
+  if ! git branch -r --contains HEAD | grep -q .; then
+    echo "error: HEAD ($(git rev-parse --short HEAD)) isn't pushed; push it before deploying." >&2
+    exit 1
+  fi
+  git worktree remove --force "$WORKTREE" 2>/dev/null || rm -rf "$WORKTREE"
+  git worktree prune
+  git worktree add -q --detach "$WORKTREE" HEAD
+  trap 'git -C "$ROOT" worktree remove --force "$WORKTREE" 2>/dev/null || true' EXIT
+  SRC="$WORKTREE"
+  echo "Building from a clean worktree of HEAD ($(git rev-parse --short HEAD))."
+}
+
 build() {
   rm -rf "$OUT"
   mkdir -p "$OUT"
-  cp "$SOURCE" "$OUT/index.html"
-  cp "${PAGES[@]}" "${ASSETS[@]}" "$OUT/"
-  cp "$HTACCESS" "$OUT/.htaccess"
+  cp "$SRC/$SOURCE" "$OUT/index.html"
+  local file
+  for file in "${PAGES[@]}" "${ASSETS[@]}"; do cp "$SRC/$file" "$OUT/"; done
+  cp "$SRC/$HTACCESS" "$OUT/.htaccess"
   mkdir -p "$OUT/shots"
-  cp "$SHOTS"/*.png "$OUT/shots/"
+  cp "$SRC/$SHOTS"/*.png "$OUT/shots/"
   echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
-  if compgen -G "$HELP/*.md" >/dev/null; then
-    tools/help-pages "$OUT/help"
+  if compgen -G "$SRC/$HELP/*.md" >/dev/null; then
+    (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages "$ROOT/$OUT/help")
   fi
   stamp
 }
@@ -156,30 +183,7 @@ deploy() {
     return
   fi
   # Each deploy is tagged deploy-YYYY-MM-DD (-2, -3 for later ones that day),
-  # so the tag has to match what ships: refuse uncommitted work.
-  # Package.resolved is let through when only its originHash or its Sparkle
-  # pin changed: Sparkle is Xcode-only, so xcodebuild writes its pin and
-  # swift build drops it again, each with its own originHash, with no
-  # version change to anything both share.
-  local dirty
-  dirty="$(git status --porcelain)"
-  if [[ "$dirty" == *" M Package.resolved"* ]] &&
-     git show HEAD:Package.resolved | python3 -c '
-import json, sys
-def shared(text):
-    data = json.loads(text)
-    data.pop("originHash", None)
-    data["pins"] = [pin for pin in data.get("pins", []) if pin.get("identity") != "sparkle"]
-    return data
-sys.exit(0 if shared(sys.stdin.read()) == shared(open(sys.argv[1]).read()) else 1)
-' Package.resolved; then
-    dirty="$(grep -v '^ M Package.resolved$' <<<"$dirty" || true)"
-  fi
-  if [[ -n "$dirty" ]]; then
-    echo "error: uncommitted changes; commit them before deploying." >&2
-    printf '%s\n' "$dirty" >&2
-    exit 1
-  fi
+  # naming the HEAD it was built from (from_head).
   local tag="deploy-$(date +%F)" n=1
   while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do
     n=$((n + 1))
@@ -199,10 +203,10 @@ sys.exit(0 if shared(sys.stdin.read()) == shared(open(sys.argv[1]).read()) else 
 }
 
 case "${1:-all}" in
-  all)     build; check; deploy ;;
+  all)     from_head; build; check; deploy ;;
   build)   build ;;
   check)   check ;;
-  dry-run) build; check; deploy --dry-run ;;
+  dry-run) from_head; build; check; deploy --dry-run ;;
   -h|--help|help) usage ;;
   *) echo "error: unknown command '$1'" >&2; usage >&2; exit 1 ;;
 esac

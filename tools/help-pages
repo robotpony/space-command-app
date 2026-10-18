@@ -17,7 +17,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 OUT="${1:-.build/site/help}"
-VENV=".build/help-venv"
+# HELP_VENV: another checkout's, so a deploy's worktree reuses it.
+VENV="${HELP_VENV:-.build/help-venv}"
 MARKDOWN_VERSION="3.7"
 
 if [[ ! -x "$VENV/bin/python" ]] || ! "$VENV/bin/python" -c "import markdown" 2>/dev/null; then
