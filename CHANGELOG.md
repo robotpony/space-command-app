@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.39.1 — 2026-10-17
+
+### Changed
+
+- Posts: a draft's mark is a hollow Sage ring, so drafts and published posts differ in shape as well as colour; a published post keeps its filled Oak dot. In All sites, "Recent" reads "Published". Titles and the two-line rows are as they were.
+
 ## 0.39.0 — 2026-10-17
 
 ### Added

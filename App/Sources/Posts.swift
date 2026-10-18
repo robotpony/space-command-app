@@ -271,7 +271,7 @@ extension PostsView {
 }
 
 /// One site's card. In All sites (`everything` off): drafts, then the
-/// most recent posts, with More opening the site. In its own scope: drafts,
+/// most recent published posts, with More opening the site. In its own scope: drafts,
 /// then every post by year, newest first. A search shows every match.
 private struct SiteCard: View {
     let site: HugoSite
@@ -310,7 +310,7 @@ private struct SiteCard: View {
                     }
                 }
             } else if !recent.isEmpty {
-                ItemSection(title: "Recent") {
+                ItemSection(title: "Published") {
                     ForEach(recent, id: \.file) { PostRow(post: $0, posts: posts, withYear: true) }
                     if !searching, published.count > recent.count {
                         Button("More") { state.setScope(site.name) }
@@ -451,7 +451,8 @@ private struct SiteInfoView: View {
     }
 }
 
-/// A post: a Sage dot for a draft, Oak once published, then its title over
+/// A post: a hollow Sage ring for a draft, a filled Oak dot once published,
+/// then its title over
 /// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
 /// the post in place: its intro, the full note, the full date and its path,
 /// with Open, and Publish on a draft. A double-click opens it in its editor.
@@ -470,11 +471,7 @@ private struct PostRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .top, spacing: 8) {
-                Circle()
-                    .fill(post.isDraft ? Palette.sage : Palette.oak)
-                    .frame(width: 9, height: 9)
-                    .padding(.top, 4)
-                    .padding(.leading, 3)
+                PostMark(draft: post.isDraft)
                     .frame(width: 18, alignment: .leading)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(post.title)
@@ -575,6 +572,29 @@ private struct PostRow: View {
 
 private extension String {
     var nilIfBlank: String? { isEmpty ? nil : self }
+}
+
+/// A draft is a hollow Sage ring, not out yet, as an idea's ring is; a
+/// published post a filled Oak dot. The ring is a touch larger than the
+/// dot (10 against 9) with the ideas' 1.5 pt stroke, so it doesn't read faint.
+private struct PostMark: View {
+    let draft: Bool
+
+    var body: some View {
+        if draft {
+            Circle()
+                .strokeBorder(Palette.sage, lineWidth: 1.5)
+                .frame(width: 10, height: 10)
+                .padding(.top, 3.5)
+                .padding(.leading, 2.5)
+        } else {
+            Circle()
+                .fill(Palette.oak)
+                .frame(width: 9, height: 9)
+                .padding(.top, 4)
+                .padding(.leading, 3)
+        }
+    }
 }
 
 private struct PostRefusal: View {
