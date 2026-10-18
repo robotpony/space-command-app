@@ -31,3 +31,24 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 | Progress line | its fill and its count animate to the new value | built (0.28.0) |
 | Clipboard transform | the clip row updates in place; unread copies get a still dot | proposed |
 | Onboarding | steps crossfade; found folders appear as the scan finds them, no counters ticking up | proposed |
+
+**As built, for the review (0.56.0)**
+
+Every built animation, read from the code on 2026-10-18, for the review in the running app with the user (PLAN's Motion box):
+
+- System springs throughout: `.snappy`, 0.2s for opening things, 0.3s for values and scrolling. One exception is the list's bottom fade, which fades in and out over 0.15s with ease-out. It's a fade, not a move, so it's left as is unless the review says otherwise.
+- Search slides in under the header; under Reduce Motion it fades instead (`PanelView`).
+- The panel slides in from its docked edge; under Reduce Motion it fades in place (`DockPanel`).
+- Rows and cards that open (an item's details, a post, a clip, a health flag, the focus card, Since, a section's hidden rows) open with a 0.2s spring, and their contents fade in. Reduce Motion isn't checked here yet.
+- The progress line's fill and the health card's plan bar animate to their new values over 0.3s, and the count rolls its digits.
+- Posts' year row scrolls to the year with a spring, and jumps under Reduce Motion.
+
+Not built yet: items arriving from a file change (decided, on trial), an item leaving a view, idea → task, the preview server's pulse, and every row marked proposed in the table above. Review these in the running app, one at a time:
+
+1. Rows that open: should they skip the spring under Reduce Motion, as search does?
+2. Switching tabs: keep it instant?
+3. Changing scope: crossfade the list, or keep it instant?
+4. Refused write: border to Terracotta with the reason, and no shake?
+5. Moving focus: crossfade the card, while the old item moves into its group?
+6. Clipboard transform: update the clip row in place?
+7. Onboarding: crossfade the steps, with found folders appearing as the scan finds them?
