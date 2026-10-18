@@ -170,6 +170,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 
 **Posts**
 
+- [ ] Published posts set apart from drafts: a hollow Sage ring (10 pt) for a draft, a filled Oak dot for published, "Recent" renamed "Published" (signed off 2026-10-17, `mocks/posts-published.html`)
 - [ ] The year row in one site
 - [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `docs/design/posts.md`)
 
@@ -271,7 +272,6 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 Ideas past launch, not yet scheduled.
 
-- [ ] Posts: published posts set apart from drafts, beyond a Sage or Oak dot that read alike (2026-10-17, the user). Decided: a hollow Sage ring for a draft, a filled Oak dot for published, and "Recent" renamed "Published". Mock first (commander); `docs/design/posts.md`
 - [ ] Clipboard: a click on the Markdown chip chooses the Markdown forms: headings, bullets, emphasis and links, the chip naming the current one and the preview following, remembered for the next copy (decided 2026-10-17). How one chip steps through four kinds needs a mock; `docs/design/clipboard.md`
 - [ ] Clipboard scoped to a project (2026-10-17): the Clipboard tab gets a scope menu like Tasks and Posts, with All first. A copy belongs to the scope selected when it's copied, and a project scope is where saves go (decided 2026-10-17). Common text (references, snippets) is saved for that project and shown in its scope. Builds on Save as Reference (Phase 13); `docs/design/clipboard.md`
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
