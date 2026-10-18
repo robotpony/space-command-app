@@ -64,6 +64,8 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] Add Task Here on a tagged `###` section adds the task inside that section, after its last open item, as a plain `- [ ]` checkbox (the heading carries the tag); file-name sections keep the file's default (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.1)
 - [x] Roll-off: every list keeps items first seen done today or yesterday, then drops them; done-before-first-read items never show (0.27.0). Decided 2026-10-17: the same rule in project scopes, rather than keeping all done there
 - [ ] ⌘F filters Today, All tasks and project scopes (today the field opens there but filters nothing): what it reaches, what it matches and how results show are open (decided 2026-10-18, from question 27)
+- [ ] A group line's project name goes to that project's scope on a single click: underlined on hover, plus Go to Project in the group line's right-click menu (decided 2026-10-18, question 24)
+- [ ] In a project scope, the project's name in the header leads back to the list scope you came from, Today or All tasks (decided 2026-10-18, question 25)
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
 
 ## Phase 9 · Ideas
@@ -141,9 +143,6 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
-- [ ] 23. View on site: build it? The URL comes from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks), and the button shows only when the page exists in the site's `public/` (not-a-chef publishes drafts, so `public/` decides, not draft status). See the Posts item below.
-- [ ] 24. Group line to its project's scope: a single click on the project's name (underline on hover, plus Go to Project in its right-click menu; recommended), or a double-click on the header row?
-- [ ] 25. In a project scope, should the project's name in the header lead back to Today or All tasks?
 - [ ] 29. A download link in the setup help at launch (assumed yes)
 - [ ] 39. Focus card: show the queue count ("1 of 5")?
 - [ ] Playtests: 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
@@ -190,7 +189,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 
 - [x] Published posts set apart from drafts: a hollow Sage ring (10 pt) for a draft, a filled Oak dot for published, "Recent" renamed "Published" (signed off 2026-10-17, `mocks/posts-published.html`) (0.39.1)
 - [x] The year row in one site (0.47.0)
-- [ ] View on site: build live URLs from `baseURL` and permalinks, checked against real sites (open in `docs/design/posts.md`)
+- [ ] View on site: the URL from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks); the button shows only when the page exists in the site's `public/`, since not-a-chef publishes drafts (decided 2026-10-18, question 23; `docs/design/posts.md`)
 
 **Settings**
 
