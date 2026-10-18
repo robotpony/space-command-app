@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.0 — 2026-10-18
+
+### Added
+
+- App mode: Settings › General › Show in Dock and app switcher, on by default for now, puts Space Command in the Dock and ⌘-Tab, and changes at once, with no relaunch. Choosing it there, or clicking its Dock icon, shows the panel, or brings it forward when it's covered. Opening the panel (the hotkey, the menu bar mark, or Show Panel) brings the app forward, so the menu bar shows its menus while you type in it, and hiding the panel hands the keyboard back to the app you came from. Off, it's the menu bar app it was.
+- A main menu in app mode: Space Command (About, Settings… ⌘,, Services, Hide, Quit ⌘Q), Edit, View (Tasks, Posts and Clipboard as ⌘1–⌘3, and Search ⌘F), Window (Show Panel, Hide Panel ⌘W) and Help (Space Command Help).
+
+### Changed
+
+- ⌘1–⌘3 switch tabs, in either mode. The scope menu's first two options move to ⌥⌘1 and ⌥⌘2, shown there.
+
 ## 0.60.0 — 2026-10-18
 
 ### Added

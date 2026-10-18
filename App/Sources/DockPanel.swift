@@ -2,7 +2,7 @@ import AppKit
 import SpaceCommandIndex
 import SwiftUI
 
-/// The dockable panel: floating, non-activating, attached to the left or
+/// The dockable panel: floating, non-activating (but see `appMode`), attached to the left or
 /// right edge of a screen at its full height. Dragging it toward the other
 /// edge docks it there. It slides in from its edge (Reduce Motion: fades in
 /// place) and takes keys without pulling the app in front of your work.
@@ -151,6 +151,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.contentView = host
     }
 
+    /// Settings › General › Show in Dock and app switcher. On, the panel
+    /// activates the app when it opens or takes a click, so the menu bar
+    /// shows Space Command's menus; off, it's non-activating and leaves
+    /// your work in front, as before (docs/design/panel.md, App mode).
+    var appMode = false {
+        didSet {
+            if appMode { panel.styleMask.remove(.nonactivatingPanel) } else { panel.styleMask.insert(.nonactivatingPanel) }
+            panel.activatesOnClick = appMode
+        }
+    }
+
     /// Settings › General › Keep panel in front.
     func keepInFront(_ on: Bool) {
         panel.level = on ? .floating : .normal
@@ -210,6 +221,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     var isShown: Bool { panel.isVisible }
 
+    var isKey: Bool { panel.isKeyWindow }
+
     /// Reset Panel State…: back to the right edge at the default width, the
     /// first tab and scopes, and focus prompts, cards and offers as new.
     func resetState() {
@@ -258,8 +271,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     /// Brings a covered panel back over other apps' windows, without
-    /// activating the app.
+    /// activating the app unless it's in app mode.
     func bringForward() {
+        activateInAppMode()
         panel.orderFrontRegardless()
         panel.makeKey()
     }
@@ -277,17 +291,48 @@ final class DockPanel: NSObject, NSWindowDelegate {
             joinEveryDesktop()
         }
         let docked = frame(on: screen, edge: edge)
+        activateInAppMode()
         panel.makeKeyAndOrderFront(nil)
         // Over the frontmost app's windows, though the app isn't active.
         panel.orderFrontRegardless()
         animate(to: docked, from: offscreen(docked, on: screen), appearing: true)
     }
 
+    /// The menu bar's View menu: opens the panel at `tab`.
+    func show(tab: PanelState.Tab) {
+        state.tab = tab
+        show()
+    }
+
+    /// The menu bar's View › Search: opens the panel with search open.
+    func search() {
+        show()
+        _ = state.startSearch()
+    }
+
+    private func activateInAppMode() {
+        guard appMode else { return }
+        if NSApp.isHidden { NSApp.unhide(nil) }
+        NSApp.activate()
+    }
+
+    /// In app mode, putting the panel away hands the keyboard back to the
+    /// app you came from, unless one of ours (Settings, About) is still up.
+    private func stepAsideInAppMode() {
+        guard appMode, NSApp.isActive,
+              !NSApp.windows.contains(where: { $0 !== panel && $0.isVisible && $0.styleMask.contains(.titled) })
+        else { return }
+        NSApp.hide(nil)
+    }
+
     func hide() {
         // Leaving the panel is leaving the view: finished rows go.
         state.leaveView()
         clipboard.stop()
-        guard panel.isVisible, let screen = panel.screen else { return panel.orderOut(nil) }
+        guard panel.isVisible, let screen = panel.screen else {
+            panel.orderOut(nil)
+            return stepAsideInAppMode()
+        }
         animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false)
     }
 
@@ -377,6 +422,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 if !appearing {
                     self.panel.orderOut(nil)
                     self.panel.alphaValue = 1
+                    self.stepAsideInAppMode()
                 }
             }
         }
@@ -400,17 +446,21 @@ final class DockPanel: NSObject, NSWindowDelegate {
 }
 
 /// A borderless panel that can still be key, for ⌘F search and the
-/// keyboard, without activating the app.
+/// keyboard, without activating the app (except in app mode).
 private final class Panel: NSPanel {
     var keyHandler: (NSEvent) -> Bool = { _ in false }
     var cancelHandler: () -> Bool = { false }
     /// The list's plain keys: arrows, Space, 0–4, F, S and Return.
     var listKeyHandler: (NSEvent) -> Bool = { _ in false }
+    /// App mode: a click brings the app forward, in case the window server
+    /// still treats the panel as non-activating after its style changed.
+    var activatesOnClick = false
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
     override func sendEvent(_ event: NSEvent) {
+        if activatesOnClick, [.leftMouseDown, .rightMouseDown].contains(event.type), !NSApp.isActive { NSApp.activate() }
         // Ahead of the views, so the scroll view doesn't take the arrows,
         // but never while search's field has the keyboard.
         if event.type == .keyDown, !(firstResponder is NSText), listKeyHandler(event) { return }

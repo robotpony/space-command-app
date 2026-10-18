@@ -158,6 +158,19 @@ final class Preferences {
 
     var onPanelLevelChange: ((Bool) -> Void)?
 
+    /// Settings › General › Show in Dock and app switcher: a regular app,
+    /// in the Dock and ⌘-Tab, with its own menu bar while it's in front.
+    /// Off, it's the menu bar app it was. On by default for now, to learn
+    /// from playtesting (docs/design/panel.md, App mode).
+    var showInDock: Bool {
+        didSet {
+            defaults.set(showInDock, forKey: Key.showInDock)
+            onShowInDockChange?(showInDock)
+        }
+    }
+
+    var onShowInDockChange: ((Bool) -> Void)?
+
     var friendlyDate: FriendlyDate { FriendlyDate(style: dateStyle, relativeWithin: relativeWithin) }
 
     var indexSettings: IndexSettings {
@@ -185,6 +198,7 @@ final class Preferences {
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
         static let keepPanelInFront = "keepPanelInFront"
+        static let showInDock = "showInDock"
         static let newTasksFile = "newTasksFile"
         static let referencesFile = "referencesFile"
         static let codeEditor = "codeEditor"
@@ -209,6 +223,7 @@ final class Preferences {
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
         keepPanelInFront = defaults.bool(forKey: Key.keepPanelInFront)
+        showInDock = defaults.object(forKey: Key.showInDock) as? Bool ?? true
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile

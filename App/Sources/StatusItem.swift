@@ -38,13 +38,73 @@ struct AppMenu {
 }
 
 extension AppMenu {
-    /// The main menu, never shown, for the editing keys in text fields. It
-    /// holds nothing the app's menu does: a pop-up menu sharing key
-    /// equivalents with the main menu closed as soon as it opened. ⌘Q, ⌘,
-    /// and ⌘W are answered by `appKeys()` instead.
-    func makeMain() -> NSMenu {
+    /// The main menu in app mode, shown while the app is in front
+    /// (docs/design/panel.md, App mode), in the HIG's order: the app menu,
+    /// Edit, View, Window, Help. Off, the app keeps `makeHidden()`.
+    func makeMain(hidePanel: @escaping () -> Void, pickTab: @escaping (PanelState.Tab) -> Void,
+                  search: @escaping () -> Void) -> NSMenu {
         let main = NSMenu()
         let app = NSMenu(title: "Space Command")
+        app.addItem(ClosureMenuItem(title: "About Space Command", handler: showAbout))
+        app.addItem(.separator())
+        app.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
+        app.addItem(.separator())
+        let services = NSMenu(title: "Services")
+        let servicesItem = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
+        servicesItem.submenu = services
+        NSApp.servicesMenu = services
+        app.addItem(servicesItem)
+        app.addItem(.separator())
+        app.addItem(NSMenuItem(title: "Hide Space Command", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h"))
+        let others = NSMenuItem(title: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)),
+                                keyEquivalent: "h")
+        others.keyEquivalentModifierMask = [.command, .option]
+        app.addItem(others)
+        app.addItem(NSMenuItem(title: "Show All", action: #selector(NSApplication.unhideAllApplications(_:)),
+                               keyEquivalent: ""))
+        app.addItem(.separator())
+        app.addItem(ClosureMenuItem(title: "Quit Space Command", keyEquivalent: "q") { NSApp.terminate(nil) })
+
+        // The panel answers its own keys first while it's key (`Panel`), so
+        // these are for clicks, and for the keys from Settings or About.
+        let view = NSMenu(title: "View")
+        for (index, tab) in PanelState.Tab.allCases.enumerated() {
+            view.addItem(ClosureMenuItem(title: tab.title, keyEquivalent: "\(index + 1)") { pickTab(tab) })
+        }
+        view.addItem(.separator())
+        view.addItem(ClosureMenuItem(title: "Search", keyEquivalent: "f", handler: search))
+
+        let window = NSMenu(title: "Window")
+        window.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
+        window.addItem(ClosureMenuItem(title: "Hide Panel", keyEquivalent: "w", handler: hidePanel))
+
+        let help = NSMenu(title: "Help")
+        help.addItem(ClosureMenuItem(title: "Space Command Help", keyEquivalent: "?") { NSWorkspace.shared.open(Self.helpURL) })
+        NSApp.helpMenu = help
+
+        for submenu in [app, Self.editMenu(), view, window, help] {
+            let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
+            item.submenu = submenu
+            main.addItem(item)
+        }
+        return main
+    }
+
+    /// The main menu as a menu bar app, never shown, for the editing keys
+    /// in text fields. It holds nothing the app's menu does: a pop-up menu
+    /// sharing key equivalents with the main menu closed as soon as it
+    /// opened (0.8.5). ⌘Q, ⌘, and ⌘W are answered by `appKeys()` instead.
+    func makeHidden() -> NSMenu {
+        let main = NSMenu()
+        for submenu in [NSMenu(title: "Space Command"), Self.editMenu()] {
+            let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
+            item.submenu = submenu
+            main.addItem(item)
+        }
+        return main
+    }
+
+    private static func editMenu() -> NSMenu {
         let edit = NSMenu(title: "Edit")
         edit.addItem(NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z"))
         let redo = NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
@@ -55,13 +115,7 @@ extension AppMenu {
         edit.addItem(NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
         edit.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
         edit.addItem(NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
-
-        for submenu in [app, edit] {
-            let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
-            item.submenu = submenu
-            main.addItem(item)
-        }
-        return main
+        return edit
     }
 
     /// ⌘Q and ⌘, wherever the app has the keyboard: the panel, Settings,

@@ -150,6 +150,10 @@ private struct GeneralSettings: View {
                     Text("Keep panel in front")
                     Text("The panel floats over other apps' windows. Off, it's covered like any window you leave open.")
                 }
+                Toggle(isOn: $prefs.showInDock) {
+                    Text("Show in Dock and app switcher")
+                    Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.")
+                }
             }
             Section("Dates") {
                 Picker("Format", selection: $prefs.dateStyle) {

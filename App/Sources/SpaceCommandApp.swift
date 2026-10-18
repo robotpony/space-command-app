@@ -1,9 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// A menu bar app: no Dock icon and no visible main menu (`LSUIElement`).
-/// The menu bar item is the way in, so the app is AppKit at the top, with SwiftUI
-/// inside its windows.
+/// A menu bar app at launch (`LSUIElement`), which becomes a regular app,
+/// in the Dock and ⌘-Tab with its own menus, when Settings › General says so
+/// (app mode). The menu bar item is the way in either way, so the app is
+/// AppKit at the top, with SwiftUI inside its windows.
 @main
 enum SpaceCommandApp {
     static func main() {
@@ -27,6 +28,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                resetPanel: { [unowned self] in panel.resetState() })
     private lazy var opener = Opener(library: library)
     private var appKeys: Any?
+    private var menu: AppMenu?
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -65,8 +67,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = AppMenu(showPanel: { [unowned self] in panel.show() },
                            showAbout: { [unowned self] in about.show() },
                            showSettings: { [unowned self] in settings.show() })
-        NSApp.mainMenu = menu.makeMain()
+        self.menu = menu
         appKeys = menu.appKeys()
+        applyAppMode(prefs.showInDock)
+        prefs.onShowInDockChange = { [unowned self] in applyAppMode($0) }
         panel.appMenu = { [unowned self] in menu.make(hidePanel: { self.panel.hide() }) }
         // The header's mark toggles About, as a popover's button does.
         panel.showAbout = { [unowned self] in about.toggle() }
@@ -118,7 +122,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         if CommandLine.arguments.contains("--trace-windows") {
-            for name in [NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification] {
+            for name in [NSApplication.didBecomeActiveNotification, NSApplication.didResignActiveNotification,
+                         NSMenu.didBeginTrackingNotification, NSMenu.didEndTrackingNotification] {
                 NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
                     NSLog("[windows] %@", name.rawValue)
                 }
@@ -146,6 +151,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         #endif
+    }
+
+    /// App mode on: a regular app with the full main menu, and a panel that
+    /// activates it. Off: the menu bar app, with the hidden main menu and a
+    /// non-activating panel, exactly as before. Launching as an accessory
+    /// (`LSUIElement`) and switching here means the Dock icon only ever
+    /// appears, never flickers away. A snapshot run stays out of the Dock.
+    private func applyAppMode(_ on: Bool) {
+        guard let menu else { return }
+        #if DEBUG
+        let on = on && !CommandLine.arguments.contains("--snapshot")
+        #endif
+        panel.appMode = on
+        NSApp.mainMenu = on
+            ? menu.makeMain(hidePanel: { [unowned self] in panel.hide() },
+                            pickTab: { [unowned self] in panel.show(tab: $0) },
+                            search: { [unowned self] in panel.search() })
+            : menu.makeHidden()
+        NSApp.setActivationPolicy(on ? .regular : .accessory)
+    }
+
+    /// A click on the Dock icon: shows the panel when it's hidden, and
+    /// brings it forward when it's covered.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if panel.appMode { panel.show() }
+        return false
+    }
+
+    /// Choosing the app in ⌘-Tab: shows or brings forward the panel, unless
+    /// one of our other windows (Settings, say) came forward with the app.
+    /// A turn later, once macOS has handed key back to whichever window had it.
+    func applicationDidBecomeActive(_ notification: Notification) {
+        guard panel.appMode else { return }
+        DispatchQueue.main.async { [self] in
+            guard NSApp.isActive, NSApp.keyWindow == nil || panel.isKey else { return }
+            panel.show()
+        }
     }
 
     #if DEBUG

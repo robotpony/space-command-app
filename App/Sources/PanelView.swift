@@ -27,7 +27,7 @@ final class PanelState {
             }
         }
 
-        /// The scope menu's fixed options; the first two get ⌘1 and ⌘2. Each
+        /// The scope menu's fixed options; the first two get ⌥⌘1 and ⌥⌘2. Each
         /// project or site follows them; in Clipboard, each project.
         var scopes: [String] {
             switch self {
@@ -205,7 +205,7 @@ final class PanelState {
         leaveView()
     }
 
-    /// ⌘1 and ⌘2. False when this tab has no such option.
+    /// ⌥⌘1 and ⌥⌘2. False when this tab has no such option.
     func pickScope(_ index: Int) -> Bool {
         guard tab.scopes.indices.contains(index) else { return false }
         setScope(tab.scopes[index])
@@ -231,12 +231,23 @@ final class PanelState {
     /// The panel's own keys, which work whenever it's key. They're answered
     /// here, ahead of the main menu, which holds only the app-wide keys.
     func handleKey(_ event: NSEvent) -> Bool {
-        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return false }
+        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        // ⌥⌘1 and ⌥⌘2: the scope menu's first two options.
+        if flags == [.command, .option] {
+            switch event.charactersIgnoringModifiers {
+            case "1": return pickScope(0)
+            case "2": return pickScope(1)
+            default: return false
+            }
+        }
+        guard flags == .command else { return false }
         switch event.charactersIgnoringModifiers {
         // A second ⌘F puts search away, as Esc does.
         case "f": return searching ? endSearch() : startSearch()
-        case "1": return pickScope(0)
-        case "2": return pickScope(1)
+        // ⌘1–⌘3: the tabs, in the View menu's order.
+        case "1", "2", "3":
+            tab = Tab.allCases[Int(event.charactersIgnoringModifiers ?? "")! - 1]
+            return true
         case "z" where !searching:
             undo()
             return true
@@ -356,7 +367,7 @@ private struct ScopeTitle: View {
     }
 
     /// A native menu under the title, with a check by the current scope and
-    /// ⌘1 and ⌘2 shown against the first two options. Each option has an
+    /// ⌥⌘1 and ⌥⌘2 shown against the first two options. Each option has an
     /// image, to tell places from filters: a sun for Today, a list for All
     /// tasks, a folder for All projects, and a project's health dot. In
     /// Tasks, the filters follow a separator.
@@ -367,6 +378,7 @@ private struct ScopeTitle: View {
             let item = ClosureMenuItem(title: option, keyEquivalent: index < 2 ? "\(index + 1)" : "") { [state] in
                 state.setScope(option)
             }
+            item.keyEquivalentModifierMask = [.command, .option]
             item.state = option == state.scope ? .on : .off
             item.image = Self.symbol(for: option) ?? state.scopeImage(option)
             menu.addItem(item)
