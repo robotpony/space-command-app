@@ -63,6 +63,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] Add Task picks the section: "to PLAN.md › Methods ▾" under the field, a menu of "Top of file" then the file's `##` headings; the line goes after the section's last open task; defaults to the last section used in that file; right-click a section line for Add Task Here (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.0)
 - [x] Add Task Here on a tagged `###` section adds the task inside that section, after its last open item, as a plain `- [ ]` checkbox (the heading carries the tag); file-name sections keep the file's default (decided 2026-10-17, see `docs/design/tasks.md`) (0.30.1)
 - [x] Roll-off: every list keeps items first seen done today or yesterday, then drops them; done-before-first-read items never show (0.27.0). Decided 2026-10-17: the same rule in project scopes, rather than keeping all done there
+- [ ] ⌘F filters Today, All tasks and project scopes (today the field opens there but filters nothing): what it reaches, what it matches and how results show are open (decided 2026-10-18, from question 27)
 - [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
 
 ## Phase 9 · Ideas
@@ -143,7 +144,6 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [ ] 23. View on site: build it? The URL comes from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks), and the button shows only when the page exists in the site's `public/` (not-a-chef publishes drafts, so `public/` decides, not draft status). See the Posts item below.
 - [ ] 24. Group line to its project's scope: a single click on the project's name (underline on hover, plus Go to Project in its right-click menu; recommended), or a double-click on the header row?
 - [ ] 25. In a project scope, should the project's name in the header lead back to Today or All tasks?
-- [ ] 27. ⌘F filtering Today and All tasks: add it to the plan?
 - [ ] 29. A download link in the setup help at launch (assumed yes)
 - [ ] 39. Focus card: show the queue count ("1 of 5")?
 - [ ] Playtests: 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
