@@ -34,6 +34,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 | A section's heading | Add Task Here, and Squash Done when it has finished tasks |
 | A group's line | Squash Done, when it has finished tasks |
 | The project's name in the header | Open, Open With, Show in Finder, and Project Info |
+| A copy, on the Clipboard tab | Remove |
 
 ## Projects
 
@@ -54,6 +55,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 - Click the preview of a clean-up to see the original.
 - Click the Markdown chip while it's on to step through its styles.
 - Click a reference under Saved to copy it again.
+- Choose Clear Clipboard History from the ⋮ menu to empty the list in view.
 
 ## Settings and About
 
@@ -67,7 +69,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 - **Keep one focus per project.** Tick it off and the card offers the next one, so a day can run from focus to focus.
 - **Snooze rather than delete.** `#snooze` keeps an item out of Today without losing it, and it shows, dimmed, in its project's scope.
 - **Tag notes for a project.** A line in your vault tagged with a project's name (`#starter-timer`) shows up in that project, under "Tagged #starter-timer".
-- **Undo freely.** ⌘Z takes back the last tick, priority, publish, or Squash Done while the panel has the keyboard.
+- **Undo freely.** ⌘Z takes back the last tick, priority, publish, Squash Done, or cleared copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so ↑ ↓, Space, 0–4, F, and S come with use. See [Key commands](keys.md).
 - **Set a hotkey.** Settings › Shortcuts › Panel puts the panel a keystroke away.
 - **Squash at the end of the day.** Squash Done clears finished tasks from the list without touching your files.

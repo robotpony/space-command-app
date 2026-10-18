@@ -34,7 +34,7 @@ Esc cancels a recording, and Delete clears a shortcut. One that another app alre
 | ⌘2 | Pick the second scope: All tasks on the Tasks tab |
 | ⌘F | Show search, or put it away |
 | Esc | Put search away |
-| ⌘Z | Undo the last change: a tick, a priority, a publish, or a Squash Done |
+| ⌘Z | Undo the last change: a tick, a priority, a publish, a Squash Done, or a cleared or removed copy, on the Clipboard tab |
 | ⌘M or ⌘W | Hide the panel |
 
 Search finds a project by name or folder on the All projects board, and a post by title, section, or note on the Posts tab. It covers only the tab and scope you're in.

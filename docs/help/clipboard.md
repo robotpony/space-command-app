@@ -25,16 +25,16 @@ The preview shows the result. Click it to see the original. Nothing changes unti
 
 | Clean-up | Does |
 | --- | --- |
-| Unwrap | Joins hard-wrapped lines and removes the common indent |
+| Unwrap | Joins hard-wrapped lines, and starts each paragraph at the margin |
 | Strip prompts | Drops `$ ` from the start of each line |
 | Markdown | Turns copied rich text into Markdown, links kept |
 | Plain | Takes Markdown's marks out |
-| Typography | Curly quotes, dashes, arrows, and ellipses, outside code |
+| Smart Punctuation | Curly quotes, dashes, arrows, and ellipses, outside code |
 | Verbatim | Keeps every character, as a fenced code block |
 | Slack | Slack's format: bold headings, `*bold*`, `_italic_` |
 | Notion | Makes Obsidian's links, embeds, and callouts plain, and removes Space Command's tags |
 
-Markdown and Plain are either-or. Verbatim keeps every space, so it can't be combined with Unwrap, Plain, or Typography.
+Markdown and Plain are either-or. Verbatim keeps every space, so it can't be combined with Unwrap, Plain, or Smart Punctuation.
 
 ### Markdown styles
 
@@ -73,6 +73,13 @@ A project's scope lists its references under Saved. Click one to copy it, or cli
 ## Copies by project
 
 The scope menu offers All copies, then each project. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it.
+
+## Clearing copies
+
+- Choose Clear Clipboard History from the ⋮ menu to empty the list in view: a project's copies in its scope, or every copy in All copies.
+- Right-click a copy and choose Remove to take just that one off the list.
+
+The system clipboard keeps what you copied, but after a clear, opening the panel again doesn't list it until you copy something new. ⌘Z brings back the last clear or removal, one step at a time, until the panel is hidden.
 
 ## From any app
 
