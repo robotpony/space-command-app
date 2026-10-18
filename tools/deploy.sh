@@ -4,7 +4,7 @@
 # in .build/site/; the other pages keep their names. The icons they link go
 # beside them, and the site ships from there.
 #
-#   tools/deploy.sh            build, check, deploy, tag the deploy
+#   tools/deploy.sh            build, check, deploy, tag the deploy and push the tag
 #   tools/deploy.sh build      stage .build/site/ only
 #   tools/deploy.sh check      sanity-check the current .build/site/
 #   tools/deploy.sh dry-run    build, check, show what rsync would change
@@ -166,7 +166,13 @@ deploy() {
   echo "Deploying $OUT/ -> ${HOST}:${REMOTE_PATH} as $tag"
   rsync "${flags[@]}" "$OUT/" "${HOST}:${REMOTE_PATH}/"
   git tag "$tag"
-  echo "Deploy complete; tagged $tag (push tags with 'git push --tags')."
+  # Push only this tag, so stray local tags stay local. A failed push (offline)
+  # doesn't undo the deploy: it's live, so say so and how to retry.
+  if git push -q origin "refs/tags/$tag"; then
+    echo "Deploy complete; tagged $tag and pushed the tag."
+  else
+    echo "Deploy complete; tagged $tag, but pushing the tag failed (retry with 'git push origin $tag')." >&2
+  fi
 }
 
 case "${1:-all}" in
