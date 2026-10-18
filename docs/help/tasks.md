@@ -96,6 +96,8 @@ The title at the top of the panel is the scope menu. Click it to choose what the
 | **All projects** | The projects board (see [Projects and health](projects.md)) |
 | A project | Just that project, with its health and plan above its tasks |
 
+In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
+
 Under a separator, the **Tasks** and **Ideas** filters show either kind or both. With one off, the title says so, as in "Today · Ideas".
 
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow.

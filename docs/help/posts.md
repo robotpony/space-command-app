@@ -65,8 +65,11 @@ To read notes from another field, such as `status`:
 | Open a post in your editor | Double-click the post, or click it and click **Open**. |
 | Publish a draft | Click the draft, then click **Publish**. |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
+| See a post's live page | Click the post, then click **View on Site**. |
 
 **Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either.
+
+**View on Site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
 
 The right-click menu also has **Open**, **Open With**, and **Show in Finder**.
 

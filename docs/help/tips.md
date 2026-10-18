@@ -37,6 +37,8 @@ The panel remembers its side and width. Hiding it never quits the app.
 | Open an item at its line | Double-click it. |
 | See the full text of a row cut short with "…" | Click it. Click again, or press <kbd>Esc</kbd>, to fold it. |
 | See every action, with its key | Right-click the item. |
+| Go to a project's scope | Click the project's name on its group's line. |
+| Go back from a project's scope | Click the ‹ before the title. |
 | Show a section's file | Click the section's heading. |
 | Open a section's file | Click the → at the end of its line. |
 | See where the focus lives | Click the focus card, then click the line it shows to open the item. |
@@ -48,7 +50,7 @@ The panel remembers its side and width. Hiding it never quits the app.
 | A task | **Complete** or **Reopen**, **Priority**, **Snooze**, **Focus**, **Open**, **Open With**, and **Show in Finder** |
 | An idea | **Snooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, and **Show in Finder** |
 | A section's heading | **Add Task Here**, and **Squash Done** when it has finished tasks |
-| A group's line | **Squash Done**, when it has finished tasks |
+| A group's line | **Go to Project**, and **Squash Done** when it has finished tasks |
 | The project's name in the header | **Open**, **Open With**, **Show in Finder**, and **Project Info** |
 | A copy, on the Clipboard tab | **Remove** |
 
@@ -70,6 +72,7 @@ The panel remembers its side and width. Hiding it never quits the app.
 | Open a post in your editor | Double-click it. |
 | Publish or unpublish a post | Right-click it. |
 | Open the live site, in one site | Click the site's name. |
+| Open a post's live page | Click the post, then click **View on Site**. |
 | Jump to a year's posts, in one site | Click the year. |
 | Hide a site's posts | Right-click the site's name, and choose **Hide Posts**. |
 
