@@ -28,12 +28,12 @@ final class PanelState {
         }
 
         /// The scope menu's fixed options; the first two get ⌘1 and ⌘2. Each
-        /// project or site follows them. Clipboard has no scope menu.
+        /// project or site follows them; in Clipboard, each project.
         var scopes: [String] {
             switch self {
             case .tasks: [PanelState.today, PanelState.allTasks, PanelState.allProjects]
             case .posts: [PanelState.allSites]
-            case .clipboard: []
+            case .clipboard: [PanelState.allCopies]
             }
         }
 
@@ -52,6 +52,8 @@ final class PanelState {
     /// The momentum board.
     nonisolated static let allProjects = "All projects"
     nonisolated static let allSites = "All sites"
+    /// Every copy, whichever project it was made in.
+    nonisolated static let allCopies = "All copies"
 
     /// The Tasks scope menu's filters: what kinds of item the lists show.
     /// Both on by default, and never both off.
@@ -365,6 +367,7 @@ private struct ScopeTitle: View {
         case PanelState.allTasks: "list.bullet"
         case PanelState.allProjects: "folder"
         case PanelState.allSites: "doc.on.doc"
+        case PanelState.allCopies: "clipboard"
         default: nil
         }
         return name.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }

@@ -42,6 +42,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         tasks = TasksController(library: library, opener: opener)
         posts = PostsController(library: library, opener: opener)
         clipboard = ClipboardController(library: library)
+        // A copy belongs to the project the Clipboard tab is scoped to when it's made.
+        clipboard.currentProject = { [state, tasks] in
+            guard case .project(let ref)? = tasks.scope(named: state.scope(of: .clipboard)) else { return nil }
+            return ref
+        }
         // The width you last dragged it to, never narrower than the default.
         let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
@@ -76,7 +81,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             switch tab {
             case .tasks: tasks.scopeNames
             case .posts: posts.scopeNames
-            case .clipboard: []
+            case .clipboard: tasks.projectScopeNames
             }
         }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
@@ -84,7 +89,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             switch state.tab {
             case .tasks: tasks.projectMenu(scope: name)
             case .posts: posts.siteMenu(scope: name, state: state)
-            case .clipboard: nil
+            case .clipboard: tasks.projectMenu(scope: name)
             }
         }
         state.leaveView = { [tasks, posts] in

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.40.0 — 2026-10-17
+
+### Added
+
+- The Clipboard tab has a scope menu, like Tasks and Posts: All copies first, then each project. A copy belongs to the project the tab is scoped to when it's made; All copies shows every copy, and a project shows only its own. A project scope leads with that project's focus card. The tab remembers its scope, and history still lives in memory only, now up to 20 copies across all scopes.
+
 ## 0.39.1 — 2026-10-17
 
 ### Changed

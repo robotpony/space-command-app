@@ -4,7 +4,8 @@ import SpaceCommandIndex
 import SwiftUI
 
 /// The Clipboard tab: the last few text copies, made while the panel was
-/// open, in memory only (docs/architecture.md, Clipboard tools). Watching
+/// open, in memory only, each in the project the tab was scoped to when it
+/// was copied (docs/architecture.md, Clipboard tools). Watching
 /// polls `changeCount` only while the panel is open, since macOS has no
 /// change notification. Copies marked concealed or transient (password
 /// managers) are never read. When macOS asks before each read, nothing is
@@ -21,9 +22,13 @@ final class ClipboardController {
         var isRich: Bool
         var analysis: ClipAnalysis
         var on: Set<ClipTransform>
+        /// The project the tab was scoped to when it was copied; nil for All.
+        var project: RootPath?
 
-        init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date()) {
+        init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date(),
+             project: RootPath? = nil) {
             self.date = date
+            self.project = project
             self.text = text
             self.original = original ?? text
             isRich = rich
@@ -44,9 +49,12 @@ final class ClipboardController {
     struct Waiting: Equatable {
         var kind: String
         var changeCount: Int
+        var project: RootPath?
     }
 
     let library: Library
+    /// The project the tab is scoped to, which a new copy belongs to.
+    @ObservationIgnored var currentProject: () -> RootPath? = { nil }
     private(set) var entries: [Entry] = []
     private(set) var waiting: Waiting?
     /// The row opened by a click; the capture form when adding it as an item.
@@ -66,7 +74,8 @@ final class ClipboardController {
     @ObservationIgnored private var ownChange: Int?
     @ObservationIgnored private var fixture = false
 
-    static let historySize = 8
+    /// Kept across every scope.
+    static let historySize = 20
     private static let accessCardKey = "clipboard.accessCardSeen"
     private static let lastFileKey = "clipboard.lastFile"
     /// Cleared by Reset Panel State….
@@ -120,7 +129,7 @@ final class ClipboardController {
         if canRead {
             read(pasteboard)
         } else {
-            waiting = Waiting(kind: "text", changeCount: change)
+            waiting = Waiting(kind: "text", changeCount: change, project: currentProject())
             Task { [weak self] in
                 // Detection doesn't prompt (spikes/clipboard).
                 nonisolated(unsafe) let board = NSPasteboard.general
@@ -134,31 +143,32 @@ final class ClipboardController {
     /// A click on the waiting copy: reading it is the user's say, and macOS
     /// asks first.
     func readWaiting() {
-        guard waiting != nil else { return }
+        guard let noticed = waiting else { return }
         waiting = nil
-        read(NSPasteboard.general)
+        read(NSPasteboard.general, project: noticed.project)
         expanded = entries.first?.id
     }
 
-    private func read(_ pasteboard: NSPasteboard) {
+    private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil) {
+        let project = project ?? currentProject()
         let plain = pasteboard.string(forType: .string)
         var entry: Entry?
         if let rich = Self.attributed(from: pasteboard), let text = plain ?? Optional(rich.string) {
             let runs = Self.runs(rich)
             if runs.contains(where: { $0.link != nil || $0.bold || $0.italic }) {
                 entry = Entry(text: ClipFormats.markdown(runs), original: text, rich: true,
-                              links: runs.contains { $0.link != nil })
+                              links: runs.contains { $0.link != nil }, project: project)
             }
         }
         if entry == nil, let plain, !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            entry = Entry(text: plain)
+            entry = Entry(text: plain, project: project)
         }
         guard let entry else { return }
         add(entry)
     }
 
     private func add(_ entry: Entry) {
-        // The same text copied again moves to the top.
+        // The same text copied again moves to the top, into the scope it's copied in now.
         entries.removeAll { $0.original == entry.original }
         entries.insert(entry, at: 0)
         if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
@@ -254,6 +264,12 @@ final class ClipboardController {
         }
     }
 
+    /// The copies a scope shows: all of them for All, or one project's.
+    func entries(in project: RootPath?) -> [Entry] {
+        guard let project else { return entries }
+        return entries.filter { $0.project == project }
+    }
+
     /// The files a copy can go to: the last one used, then files holding
     /// open tasks, most recently changed first.
     var targetFiles: [RootPath] {
@@ -308,28 +324,38 @@ final class ClipboardController {
     #endif
 }
 
-/// The Clipboard tab: the focus card, the access card once when macOS asks
-/// before reads, then the copies, newest first.
+/// The Clipboard tab: the focus card (the project's, in a project scope),
+/// the access card once when macOS asks before reads, then the scope's
+/// copies, newest first.
 struct ClipboardView: View {
     let state: PanelState
     let clipboard: ClipboardController
     let tasks: TasksController
 
+    /// The project the tab is scoped to; nil for All copies.
+    private var project: RootPath? {
+        guard case .project(let ref)? = tasks.scope(named: state.scope(of: .clipboard)) else { return nil }
+        return ref
+    }
+
     var body: some View {
+        let entries = clipboard.entries(in: project)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                TodaysFocus(state: state, tasks: tasks)
+                // A project scope leads with the project's focus, as in Posts.
+                TodaysFocus(state: state, tasks: tasks, project: project)
                 if !clipboard.canRead, !clipboard.accessCardSeen {
                     AccessCard(clipboard: clipboard)
                 }
-                if clipboard.entries.isEmpty, clipboard.waiting == nil {
-                    EmptyNote(text: "Copy some text and it shows here, to fix up before you paste.")
+                if entries.isEmpty, clipboard.waiting == nil {
+                    EmptyNote(text: project == nil ? "Copy some text and it shows here, to fix up before you paste."
+                                                   : "Copies made while this project is in view show here.")
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         if let waiting = clipboard.waiting {
                             WaitingRow(waiting: waiting) { clipboard.readWaiting() }
                         }
-                        ForEach(Array(clipboard.entries.enumerated()), id: \.element.id) { index, entry in
+                        ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                             if index > 0 || clipboard.waiting != nil {
                                 Rectangle().fill(Palette.edge).frame(height: 1).padding(.horizontal, 8)
                             }

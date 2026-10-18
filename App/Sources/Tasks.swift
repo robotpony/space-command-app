@@ -180,6 +180,13 @@ final class TasksController {
         }
     }
 
+    /// Just the projects, named as in Tasks: the Clipboard tab's scopes.
+    var projectScopeNames: [String] {
+        library.snapshot.map { TaskList.scopes(in: $0).compactMap { entry in
+            if case .project = entry.scope { return entry.name } else { return nil }
+        } } ?? []
+    }
+
     /// The scope menu's projects, then its vaults, each name unique.
     var scopeNames: [String] {
         library.snapshot.map { TaskList.scopes(in: $0).map(\.name) } ?? []
