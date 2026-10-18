@@ -415,7 +415,7 @@ final class ClipboardController {
         refusal = nil
         UserDefaults.app.set(try? JSONEncoder().encode(file), forKey: Self.lastFileKey)
         let change = FileChange(file, .edit { text in
-            let line = text.contains("- [ ] ") || text.contains("- [x] ") || !text.contains("#todo") ? checkbox : bullet
+            let line = NewTask.usesCheckboxes(text) ? checkbox : bullet
             return NewTask.appending(line, to: text).map { .success($0) } ?? .failure(.notApplicable("Couldn't place it."))
         })
         Task {
@@ -433,15 +433,27 @@ final class ClipboardController {
         return entries.filter { $0.project == project }
     }
 
-    /// The files a copy can go to: the last one used, then files holding
-    /// open tasks, most recently changed first.
-    var targetFiles: [RootPath] {
+    /// The files a copy can go to: the last one used, then the copy's
+    /// project's new-tasks file (Settings › Tasks › Add new tasks to) and its
+    /// TODO.md, PLAN.md and BUGS.md, where they exist, then files holding
+    /// open tasks, most recently changed first (docs/design/clipboard.md).
+    func targetFiles(project: RootPath?) -> [RootPath] {
         guard let snapshot = library.snapshot else { return [] }
         let last = UserDefaults.app.data(forKey: Self.lastFileKey).flatMap { try? JSONDecoder().decode(RootPath.self, from: $0) }
+        var own: [RootPath] = []
+        if let project, let folder = library.url(of: project.root) {
+            for name in [Preferences.shared.newTasksName, "TODO.md", "PLAN.md", "BUGS.md"] {
+                let file = RootPath(root: project.root, path: project.path.isEmpty ? name : project.path + "/" + name)
+                let path = folder.appending(path: file.path).path
+                if FileManager.default.fileExists(atPath: path), !own.contains(file) { own.append(file) }
+            }
+        }
         let withTasks = Set(snapshot.items.filter { !$0.item.isDone && $0.item.kind != .idea }.map(\.file))
         let recent = withTasks.sorted { (snapshot.changed[$0] ?? .distantPast) > (snapshot.changed[$1] ?? .distantPast) }
-        let files = (last.map { [$0] } ?? []) + recent.filter { $0 != last }
-        return Array(files.prefix(8))
+        // The eight newest stay offered as before; the project's own files lead them.
+        var files: [RootPath] = []
+        for file in (last.map { [$0] } ?? []) + own + recent.prefix(8) where !files.contains(file) { files.append(file) }
+        return files
     }
 
     /// A file as it reads in the picker: its path in its granted folder.
@@ -796,7 +808,7 @@ private struct CaptureForm: View {
     @State private var file: RootPath?
 
     var body: some View {
-        let files = clipboard.targetFiles
+        let files = clipboard.targetFiles(project: entry.project)
         VStack(alignment: .leading, spacing: 8) {
             TextField("Item text", text: $text)
                 .textFieldStyle(.plain)
@@ -835,14 +847,15 @@ private struct CaptureForm: View {
                                 Choice(title: idea ? "Add Idea" : "Add Task", action: add)])
         }
         .onAppear {
-            // One line, without Markdown's marks.
-            text = ClipTransform.plain.apply(to: entry.result(clipboard.markdownStyle)).split(whereSeparator: \.isNewline).joined(separator: " ")
+            // One line, without Markdown's marks; runs of spaces, from
+            // blank lines that held some, become one.
+            text = ClipTransform.plain.apply(to: entry.result(clipboard.markdownStyle)).replacing(/\s+/, with: " ")
                 .trimmingCharacters(in: .whitespaces)
         }
     }
 
     private func add() {
-        guard let target = file ?? clipboard.targetFiles.first else { return }
+        guard let target = file ?? clipboard.targetFiles(project: entry.project).first else { return }
         clipboard.add(text, idea: idea, to: target, from: entry)
     }
 }

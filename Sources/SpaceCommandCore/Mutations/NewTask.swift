@@ -25,6 +25,15 @@ public enum NewTask {
         return "- [ ] " + text + (named ? "" : " #todo")
     }
 
+    /// Whether a file keeps its tasks as checkboxes: it has one outside code,
+    /// or has no `#todo` lines to follow either. Fenced examples don't count,
+    /// as they don't for the scanner.
+    public static func usesCheckboxes(_ text: String) -> Bool {
+        let body = MarkdownDocument(text).lines.filter(\.isBody).map { $0.text.trimmingWhitespace() }
+        let boxed = body.contains { $0.hasPrefix("- [ ] ") || $0.hasPrefix("- [x] ") || $0.hasPrefix("- [X] ") }
+        return boxed || !body.contains { TagExtractor.tags(in: $0).contains { $0.role == .todo } }
+    }
+
     /// The file's `##` headings, in file order: the sections a task can go to.
     public static func sections(in text: String) -> [String] {
         MarkdownDocument(text).lines.compactMap { line in

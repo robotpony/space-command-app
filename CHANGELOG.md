@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.58.1 — 2026-10-18
+
+### Fixed
+
+- Clipboard › Add as Item offers the likely file first: the last one used, then the copy's project's new-tasks file (Settings › Tasks › Add new tasks to) and its TODO.md, PLAN.md and BUGS.md, then other files with open tasks, newest first. Before, any file with a stray tagged line could lead the list, such as a help page that mentions `#todo`. Every file offered before still is.
+- Add as Item decides between a checkbox and a tagged line from the file's own tasks, ignoring checkboxes inside fenced examples.
+- Add as Item's text squeezes runs of spaces to one, so a copy whose blank lines held spaces no longer reads with triple spaces.
+
 ## 0.58.0 — 2026-10-18
 
 ### Added

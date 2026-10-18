@@ -121,4 +121,13 @@ import Testing
     @Test func placementIsIgnoredWithoutSections() {
         #expect(NewTask.appending("- [ ] New #todo", to: doc("- [ ] A"), at: .section("Site")) == doc("- [ ] A", "- [ ] New #todo"))
     }
+
+    @Test func checkboxesInFencedExamplesDontCount() {
+        // A help page: its only checkboxes are examples, and it mentions #todo.
+        let page = "# Tasks\n\nWrite a #todo line.\n\n```\n- [ ] Example task\n```\n"
+        #expect(!NewTask.usesCheckboxes(page))
+        #expect(NewTask.usesCheckboxes("- [ ] Real task\n"))
+        #expect(NewTask.usesCheckboxes("Notes, no tasks yet.\n"))
+        #expect(!NewTask.usesCheckboxes("- Ship it #todo\n"))
+    }
 }
