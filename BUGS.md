@@ -6,6 +6,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **Settings opens behind other windows (0.52.2).** Opening Settings can leave it behind the frontmost app's windows, so it looks like nothing happened. The user found it while playtesting; the route used (the menu bar menu, ⌘, or the panel's "Open Settings…") isn't recorded. Fix idea: activate the app and order the window front when it shows, as 0.8.5 did for About, and check every route that opens it. Files: `App/Sources/SpaceCommandApp.swift`, `App/Sources/Settings.swift`, `App/Sources/StatusItem.swift`.
+- **Settings' title updates late after a tab switch (0.52.2).** The window is titled with its current tab (0.8.4), but after you switch tabs the old title stays for a moment before it changes. It's a small thing, but the window reads as lagging. Fix idea: set the title in the same update as the tab selection, not after it. Files: `App/Sources/Settings.swift`.
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
