@@ -42,9 +42,9 @@ Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, s
 
 ### Your files stay yours
 
-- **Plain text is the source of truth.** Tasks, priorities, and focus are tags in your files, so they sync with everything else you keep.
-- **Safe edits.** The app checks the file before each write, changes only that line, and can undo it.
-- **Nothing leaves your Mac.** No account, no cloud, no tracking. It reads the folders you choose and, while the panel is open, what you copy. The one exception: if you allow it, the app checks for updates, sending only its version.
+- **Plain text is the source of truth.** Tasks and priorities are tags in your files, so they sync with everything else you keep.
+- **Safe edits.** Before it writes, the app checks the file hasn’t changed since it read it. Only that line changes, and you can undo it.
+- **Nothing leaves your Mac.** No account, no cloud, and no tracking. The app reads the folders you choose and, while the panel is open, what you copy. The one exception: if you allow it, the app checks for updates, sending only its version number.
 
 ## Tasks and ideas
 
