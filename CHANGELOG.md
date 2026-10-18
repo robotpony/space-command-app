@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.36.0 — 2026-10-17
+
+### Added
+
+- The clipboard transforms are in the Services menu, for selected text in any app: Unwrap, Strip Prompts, Rich Text to Markdown, Plain Text, Typography, Verbatim Code Block, Format for Slack and Clean Up for Notion. Each changes the selection in place.
+- Settings › Shortcuts › Clipboard: a hotkey for each transform, which changes what's on the clipboard in place, ready to paste. None is set until you set one. A shortcut needs ⌘, ⌃ or ⌥; Delete clears it, and one another app holds is turned down.
+- Slack, a clipboard transform for pasting into Slack: headings become bold, `**bold**` becomes `*bold*`, `*italic*` becomes `_italic_`, and `~~struck~~` becomes `~struck~`. Links stay `[text](url)`, which Slack's message box turns into links. Offered on copies with Markdown in them.
+- Notion, a clean-up for Obsidian notes: wiki links become their text, embeds go, callouts become a bold label, and Space Command's own tags (`#todo`, `#p1`, `#focus` and the rest) go. Suggested for copies with wiki links, callouts or those tags.
+
 ## 0.35.0 — 2026-10-17
 
 ### Added

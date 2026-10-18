@@ -7,7 +7,7 @@ import SwiftUI
 /// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, folders, openIn = "open-in", tasks, advanced
+    case general, folders, openIn = "open-in", tasks, shortcuts, advanced
 
     var title: String {
         switch self {
@@ -15,6 +15,7 @@ enum SettingsTab: String, CaseIterable {
         case .folders: "Folders"
         case .openIn: "Open In"
         case .tasks: "Tasks"
+        case .shortcuts: "Shortcuts"
         case .advanced: "Advanced"
         }
     }
@@ -25,6 +26,7 @@ enum SettingsTab: String, CaseIterable {
         case .folders: "folder"
         case .openIn: "arrow.up.forward.app"
         case .tasks: "checklist"
+        case .shortcuts: "keyboard"
         case .advanced: "slider.horizontal.3"
         }
     }
@@ -82,6 +84,7 @@ final class SettingsWindow {
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
         case .tasks: AnyView(TasksSettings())
+        case .shortcuts: AnyView(ShortcutsSettings())
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         }
         return AnyView(content.tint(Palette.sage).frame(width: 520))

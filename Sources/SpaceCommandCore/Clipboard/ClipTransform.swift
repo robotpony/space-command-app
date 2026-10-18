@@ -4,7 +4,8 @@ import Foundation
 /// tools). Markdown is the working format: plain text is treated as
 /// Markdown, and rich text arrives converted to it.
 public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
-    case stripPrompts, unwrap, markdown, plain, typography, verbatim
+    // In the order they apply.
+    case stripPrompts, unwrap, notion, markdown, plain, slack, typography, verbatim
 
     public var title: String {
         switch self {
@@ -12,6 +13,8 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         case .unwrap: "Unwrap"
         case .markdown: "Markdown"
         case .plain: "Plain"
+        case .slack: "Slack"
+        case .notion: "Notion"
         case .typography: "Typography"
         case .verbatim: "Verbatim"
         }
@@ -22,10 +25,11 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     /// Markdown and Plain are either-or.
     public var clashes: Set<ClipTransform> {
         switch self {
-        case .verbatim: [.unwrap, .plain, .typography]
-        case .unwrap, .typography: [.verbatim]
-        case .plain: [.verbatim, .markdown]
-        case .markdown: [.plain]
+        case .verbatim: [.unwrap, .plain, .slack, .notion, .typography]
+        case .unwrap, .typography, .notion: [.verbatim]
+        case .plain: [.verbatim, .markdown, .slack]
+        case .markdown: [.plain, .slack]
+        case .slack: [.verbatim, .markdown, .plain]
         case .stripPrompts: []
         }
     }
@@ -37,7 +41,7 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     }
 
     /// The transforms in `set` applied in a fixed order: prompts, unwrap,
-    /// then format, typography and verbatim last.
+    /// the Notion clean-up, then format, typography and verbatim last.
     public static func apply(_ set: Set<ClipTransform>, to text: String) -> String {
         var result = text
         for transform in allCases where set.contains(transform) {
@@ -52,6 +56,8 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         case .unwrap: Self.unwrap(text)
         case .markdown: text
         case .plain: Self.plain(text)
+        case .slack: Self.slack(text)
+        case .notion: Self.notion(text)
         case .typography: Self.typography(text)
         case .verbatim: "```\n" + Self.trimTrailing(text) + "\n```"
         }
@@ -122,6 +128,65 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
             result.replace(/(^|\W)_(?!\s)([^_]+?)_(?!\w)/) { $0.output.1 + $0.output.2 }
             result.replace(/`([^`]+)`/) { String($0.output.1) }
             return result
+        }.joined(separator: "\n")
+    }
+
+    /// Slack's own format (mrkdwn): headings become bold, `**bold**` is
+    /// `*bold*`, `*italic*` is `_italic_`, and `~~struck~~` is `~struck~`.
+    /// Links stay `[text](url)`, which Slack's message box turns into links
+    /// when pasted (as warped-command's Copy as Slack Markdown did). Code is
+    /// left as written.
+    static func slack(_ text: String) -> String {
+        outsideCode(text) { line in
+            if let match = line.wholeMatch(of: /#{1,6}\s+(.+?)\s*/) { return "*\(match.output.1)*" }
+            return line.split(separator: "`", omittingEmptySubsequences: false).enumerated().map { index, part in
+                index % 2 == 1 ? String(part) : slackInline(String(part))
+            }.joined(separator: "`")
+        }
+    }
+
+    private static func slackInline(_ text: String) -> String {
+        // Markers stand in for converted bold, so the italic pass leaves it alone.
+        let open = "\u{1}", close = "\u{2}"
+        var result = text
+        result.replace(/\*\*\*(.+?)\*\*\*|___(.+?)___/) { "_" + open + ($0.output.1 ?? $0.output.2 ?? "") + close + "_" }
+        result.replace(/\*\*(.+?)\*\*/) { open + $0.output.1 + close }
+        result.replace(/\*([^*\u{1}\u{2}]+?)\*/) { "_" + $0.output.1 + "_" }
+        result.replace(/~~(.+?)~~/) { "~" + $0.output.1 + "~" }
+        return result.replacingOccurrences(of: open, with: "*").replacingOccurrences(of: close, with: "*")
+    }
+
+    /// Lifecycle and priority tags, which mean nothing outside Space Command.
+    static var appTags: Regex<Substring> { /\s*#(?:todos?|todones?|ideas?|ideation|principle|p[0-4]|focus|snoozed?|future|moved)\b/ }
+
+    /// Obsidian's syntax, for pasting into Notion (from warped-command's
+    /// Notion converter): wiki links become their text, embeds go, callouts
+    /// become a bold label, and the app's own tags go.
+    static func notion(_ text: String) -> String {
+        outsideCode(text) { line in
+            var result = line
+            if let match = result.wholeMatch(of: /(>\s*)\[!(\w+)\][-+]?\s*(.*)/) {
+                let label = match.output.2.prefix(1).uppercased() + match.output.2.dropFirst().lowercased()
+                result = match.output.3.isEmpty ? "\(match.output.1)**\(label)**" : "\(match.output.1)**\(label):** \(match.output.3)"
+            }
+            result.replace(/!\[\[[^\]]+\]\]/, with: "")
+            result.replace(/\[\[[^\]|]+\|([^\]]+)\]\]/) { String($0.output.1) }
+            result.replace(/\[\[([^\]|]+)\]\]/) { String($0.output.1) }
+            result.replace(appTags, with: "")
+            return trimTrailing(result)
+        }
+    }
+
+    /// `transform` on each line outside fenced code.
+    private static func outsideCode(_ text: String, _ transform: (String) -> String) -> String {
+        var fence = false
+        return lines(text).map { line in
+            let trimmed = line.trimmingWhitespace()
+            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
+                fence.toggle()
+                return line
+            }
+            return fence ? line : transform(line)
         }.joined(separator: "\n")
     }
 
@@ -209,15 +274,28 @@ public struct ClipAnalysis: Equatable, Sendable {
                                 suggested: [.verbatim], looksLikeCode: true)
         }
         if isHardWrapped(lines) {
-            let markdown = text.firstMatch(of: /\*\*|\[[^\]]+\]\(|(?m)^#{1,6} |`/) != nil
-            return ClipAnalysis(hint: markdown ? "Hard-wrapped Markdown" : "Hard-wrapped text",
-                                offered: [.unwrap, .plain, .typography], suggested: [.unwrap], looksLikeCode: code)
+            let marked = markdown(text)
+            return ClipAnalysis(hint: marked ? "Hard-wrapped Markdown" : "Hard-wrapped text",
+                                offered: [.unwrap, .plain] + (marked ? [.slack] : []) + [.typography],
+                                suggested: [.unwrap], looksLikeCode: code)
+        }
+        if text.firstMatch(of: /\[\[[^\]]+\]\]|(?m)^>\s*\[!\w+\]/) != nil || text.firstMatch(of: ClipTransform.appTags) != nil {
+            return ClipAnalysis(hint: "Obsidian links and tags", offered: [.notion, .slack, .plain],
+                                suggested: [.notion], looksLikeCode: code)
+        }
+        if markdown(text) {
+            return ClipAnalysis(hint: "Markdown", offered: [.slack, .plain, .typography], suggested: [], looksLikeCode: code)
         }
         if text.firstMatch(of: /--|->|\.\.\.|"|'/) != nil {
             return ClipAnalysis(hint: "Straight quotes and dashes", offered: [.typography], suggested: [.typography],
                                 looksLikeCode: code)
         }
         return ClipAnalysis(hint: nil, offered: [], suggested: [], looksLikeCode: code)
+    }
+
+    /// Bold, a link, a heading or code: Markdown worth formatting for Slack.
+    static func markdown(_ text: String) -> Bool {
+        text.firstMatch(of: /\*\*|\[[^\]]+\]\(|(?m)^#{1,6} |`/) != nil
     }
 
     /// Two prose lines in a row, neither a list item, heading or fence:

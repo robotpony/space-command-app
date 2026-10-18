@@ -21,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     private let updates = Updates()
     private let library = Library()
+    private let services = ClipboardServices()
     private lazy var panel = DockPanel(library: library, opener: opener)
     private lazy var settings = SettingsWindow(library: library, updates: updates,
                                                resetPanel: { [unowned self] in panel.resetState() })
@@ -47,6 +48,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         let prefs = Preferences.shared
         prefs.applyAppearance()
+        // The clipboard transforms outside the panel: Services and hotkeys.
+        NSApp.servicesProvider = services
+        NSUpdateDynamicServices()
+        HotKeys.shared.start()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
         library.start(settings: prefs.indexSettings, forgettingFolders: forgettingFolders)
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didMountNotification, object: nil,

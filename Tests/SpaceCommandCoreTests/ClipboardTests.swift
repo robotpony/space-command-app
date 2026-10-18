@@ -49,4 +49,28 @@ import Testing
             == "<p>Hi <strong>there</strong> <a href=\"https://a.b\">a</a><br>next</p>\n<ul><li>one</li><li>two</li></ul>\n"
                + "<pre style=\"font-family: Menlo, monospace\">x &lt; y</pre>")
     }
+
+    @Test func slackFormat() {
+        #expect(ClipTransform.slack("## Plan\n**Ship** it, *soon*, ~~not~~ [docs](https://a.b) `**x**`")
+            == "*Plan*\n*Ship* it, _soon_, ~not~ [docs](https://a.b) `**x**`")
+        #expect(ClipTransform.slack("***both*** here") == "_*both*_ here")
+        #expect(ClipTransform.slack("```\n**kept**\n```") == "```\n**kept**\n```")
+    }
+
+    @Test func notionCleanUp() {
+        #expect(ClipTransform.notion("See [[My Page]] and [[B|beta]] here: ![[diagram.svg]] above")
+            == "See My Page and beta here:  above")
+        #expect(ClipTransform.notion("> [!note] Important thing") == "> **Note:** Important thing")
+        #expect(ClipTransform.notion("> [!warning]") == "> **Warning**")
+        #expect(ClipTransform.notion("- [ ] Fix API #todo #p1 #backend") == "- [ ] Fix API #backend")
+        #expect(ClipTransform.notion("Later #idea") == "Later")
+        #expect(ClipTransform.notion("## My Section\n**bold** and *italic*") == "## My Section\n**bold** and *italic*")
+    }
+
+    @Test func slackAndNotionAreOffered() {
+        #expect(ClipAnalysis.of("Fix the bug #todo, see [[Notes]]").suggested == [.notion])
+        #expect(ClipAnalysis.of("Ship **this** today").offered == [.slack, .plain, .typography])
+        #expect(ClipTransform.toggling(.slack, in: [.markdown, .notion]) == [.slack, .notion])
+        #expect(ClipTransform.apply([.notion, .slack], to: "**Do** [[it]] #todo") == "*Do* it")
+    }
 }

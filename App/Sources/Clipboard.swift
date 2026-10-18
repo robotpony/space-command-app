@@ -164,7 +164,7 @@ final class ClipboardController {
         if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
     }
 
-    private static func attributed(from pasteboard: NSPasteboard) -> NSAttributedString? {
+    static func attributed(from pasteboard: NSPasteboard) -> NSAttributedString? {
         if let data = pasteboard.data(forType: .rtf) {
             return NSAttributedString(rtf: data, documentAttributes: nil)
         }
@@ -174,7 +174,7 @@ final class ClipboardController {
         return nil
     }
 
-    private static func runs(_ text: NSAttributedString) -> [ClipFormats.Run] {
+    static func runs(_ text: NSAttributedString) -> [ClipFormats.Run] {
         var runs: [ClipFormats.Run] = []
         text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { attributes, range, _ in
             let traits = (attributes[.font] as? NSFont)?.fontDescriptor.symbolicTraits ?? []
@@ -202,9 +202,20 @@ final class ClipboardController {
     /// Copy: plain (Markdown), HTML and rich text at once, so each app takes
     /// the format it understands. A verbatim result is a monospaced block.
     func copy(_ entry: Entry) {
-        let result = entry.result
-        let html = ClipFormats.html(result)
         let pasteboard = NSPasteboard.general
+        Self.write(entry.result, to: pasteboard)
+        ownChange = pasteboard.changeCount
+        lastChange = ownChange ?? lastChange
+        copied = entry.id
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if copied == entry.id { copied = nil }
+        }
+    }
+
+    /// `result` as plain (Markdown), HTML and rich text in one item.
+    static func write(_ result: String, to pasteboard: NSPasteboard) {
+        let html = ClipFormats.html(result)
         pasteboard.clearContents()
         let item = NSPasteboardItem()
         item.setString(result, forType: .string)
@@ -214,13 +225,6 @@ final class ClipboardController {
             item.setData(rtf, forType: .rtf)
         }
         pasteboard.writeObjects([item])
-        ownChange = pasteboard.changeCount
-        lastChange = ownChange ?? lastChange
-        copied = entry.id
-        Task {
-            try? await Task.sleep(for: .seconds(1.2))
-            if copied == entry.id { copied = nil }
-        }
     }
 
     func startCapture(_ entry: Entry) {
