@@ -1,4 +1,4 @@
-# Tips and hidden interactions
+# Tips and special interactions
 
 Space Command keeps its controls out of the way, so some of what it does is only a click, a double-click, or a right-click away. This page gathers them by where they are, then a few habits that help.
 

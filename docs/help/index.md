@@ -16,6 +16,6 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 ## Reference
 
 - [Key commands](keys.md): every key, by where it works.
-- [Tips and hidden interactions](tips.md): clicks, double-clicks, and right-click menus worth knowing.
+- [Tips and special interactions](tips.md): clicks, double-clicks, and right-click menus worth knowing.
 
 These pages describe Space Command `0.58.3`.
