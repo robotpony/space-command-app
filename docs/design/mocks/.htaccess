@@ -1,0 +1,8 @@
+# Apache settings for space-command.ca, shipped by tools/deploy.sh.
+
+# One address for the site: www.space-command.ca redirects to space-command.ca,
+# keeping the path, so search engines see one copy. (DreamHost already sends
+# http:// to https://.)
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.space-command\.ca$ [NC]
+RewriteRule ^(.*)$ https://space-command.ca/$1 [R=301,L]
