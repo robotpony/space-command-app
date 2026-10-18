@@ -285,6 +285,9 @@ private struct FoldersSettings: View {
                 Text("A Hugo site inside a project, like a docs/ site, gets its own scope instead of a suggestion.")
                     .foregroundStyle(.secondary)
             }
+            if prefs.micrositesAreProjects {
+                NotSitesSection()
+            }
             if let root = library.roots.first(where: { $0.id == selection }) {
                 IgnoresSection(root: root, library: library)
                     .id(root.id)
@@ -330,6 +333,61 @@ private struct FoldersSettings: View {
 /// The selected folder's own ignores, saved in its `.spacecommand.toml`,
 /// and its submodules, each offered as an ignore in Sage. Nothing is
 /// ignored until it's added.
+/// Settings › Folders › Not sites: the folders whose Hugo sites are
+/// fixtures (a theme's `exampleSite`, its test sites), which stay sites
+/// inside their project rather than becoming projects.
+private struct NotSitesSection: View {
+    @Bindable private var prefs = Preferences.shared
+    @State private var selection: String?
+    @State private var newEntry: String?
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        Section {
+            ForEach(prefs.notSites, id: \.self) { entry in
+                Text(entry)
+                    .font(.body.monospaced())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 6)
+                    .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    .padding(.horizontal, -6)
+                    .contentShape(Rectangle())
+                    .onTapGesture { selection = entry }
+            }
+            if newEntry != nil {
+                TextField("Folder name or pattern", text: Binding(get: { newEntry ?? "" }, set: { newEntry = $0 }))
+                    .font(.body.monospaced())
+                    .labelsHidden()
+                    .focused($editing)
+                    .onSubmit(commit)
+                    .onExitCommand { newEntry = nil }
+            }
+        } header: {
+            Text("Not sites")
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                PlusMinus(add: { newEntry = ""; editing = true }, remove: remove, canRemove: selection != nil)
+                Text("Sites in these folders stay inside their project, like a theme's examples and tests. A folder's .spacecommand.toml can add its own as not_sites.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func commit() {
+        let entry = (newEntry ?? "").trimmingCharacters(in: .whitespaces)
+        newEntry = nil
+        guard !entry.isEmpty, !prefs.notSites.contains(entry) else { return }
+        prefs.notSites.append(entry)
+    }
+
+    private func remove() {
+        guard let selection else { return }
+        prefs.notSites.removeAll { $0 == selection }
+        self.selection = nil
+    }
+}
+
 private struct IgnoresSection: View {
     let root: Library.Root
     let library: Library
@@ -704,6 +762,9 @@ private struct HiddenSection: View {
                 entry(library.snapshot.map { ProjectSuggestionCard.name(suggestion.folder, in: $0) } ?? suggestion.folder.path,
                       "Treat as project?", "Show Again") { library.dismissSuggestion(suggestion.folder, false) }
             }
+            ForEach(hidden.fixtureSites, id: \.self) { site in
+                entry(siteName(site), "A test site, not a project", "Treat as Project") { library.promote(site) }
+            }
             ForEach(hidden.testFolders, id: \.self) { project in
                 entry(name(project), "Leave test folders out?", "Ask Again") { library.showTestFolders(project) }
             }
@@ -722,7 +783,7 @@ private struct HiddenSection: View {
         } header: {
             Text("Hidden")
         } footer: {
-            Text("Suggestions, health checks and tag links you put away.")
+            Text("Suggestions, health checks and tag links you put away, and sites kept inside their project.")
                 .foregroundStyle(.secondary)
         }
     }
@@ -738,6 +799,11 @@ private struct HiddenSection: View {
 
     private func name(_ project: RootPath) -> String {
         library.snapshot?.project(project)?.project.name ?? (project.path as NSString).lastPathComponent
+    }
+
+    /// A fixture site by its path from its project, as Posts names it.
+    private func siteName(_ site: RootPath) -> String {
+        library.snapshot?.sites.first { $0.ref == site }?.name ?? site.path
     }
 
     /// "Docs may be out of date", or "No LICENSE" for one file.

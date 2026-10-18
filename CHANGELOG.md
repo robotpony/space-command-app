@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.62.0 — 2026-10-18
+
+### Added
+
+- Microsites skip fixtures: with "Treat microsites as projects" on, a theme's `exampleSite`, sites under `tests/`, `test/`, `testdata/` or `fixtures/`, and sites inside `themes/*/` stay sites inside their project rather than becoming projects. Nested repos are unaffected. Settings › Folders lists these under the switch as Not sites, where entries can be added or removed, and a folder's `.spacecommand.toml` can add its own (`not_sites = ["demo/"]`).
+- Each skipped site shows in Settings › Advanced › Hidden, with Treat as Project to bring it back. On Posts, it keeps its Show Posts card inside its project.
+
+### Changed
+
+- The Tasks scope menu indents a nested project under its parent ("w42/themes/w42" under w42).
+
 ## 0.61.10 — 2026-10-18
 
 ### Fixed

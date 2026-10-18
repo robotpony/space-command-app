@@ -43,6 +43,45 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(projects[1].isPromoted)
     }
 
+    @Test func micrositesSkipFixtures() {
+        let detected = ProjectDetector.detect(folders: [
+            folder("fugu", [".git"]),
+            folder("fugu/exampleSite", ["hugo.toml"]),
+            folder("fugu/tests/sites/a", ["hugo.toml"]),
+            folder("fugu/docs", ["hugo.toml"]),
+            folder("chef", ["hugo.toml"]),
+            folder("chef/themes/blowfish/exampleSite", ["hugo.toml"]),
+            folder("chef/themes/blowfish/site", ["hugo.toml"]),
+            folder("chef/themes/own", [".git"]),
+            folder("chef/themes/own/fixtures/one", ["hugo.toml"]),
+            folder("chef/testing", ["hugo.toml"]),
+            folder("demo/x", ["hugo.toml"]),
+        ], promoted: ["chef/themes/blowfish/site"], rootName: "projects",
+           microsites: true, notSites: IndexSettings.defaultNotSites)
+        // A nested repo stays a project, as does a promoted site.
+        #expect(detected.projects.map(\.path) == ["chef", "chef/testing", "chef/themes/blowfish/site",
+                                                   "chef/themes/own", "demo/x", "fugu", "fugu/docs"])
+        #expect(detected.fixtures == [
+            "fugu/exampleSite": "fugu", "fugu/tests/sites/a": "fugu",
+            "chef/themes/blowfish/exampleSite": "chef", "chef/themes/own/fixtures/one": "chef/themes/own",
+        ])
+        #expect(detected.nested.isEmpty)
+    }
+
+    @Test func notSitesMatchFoldersAtAnyDepth() {
+        let defaults = IndexSettings.defaultNotSites
+        #expect(ProjectDetector.isFixture("a/exampleSite", inside: "a", notSites: defaults))
+        #expect(ProjectDetector.isFixture("a/docs/test/x", inside: "a", notSites: defaults))
+        #expect(ProjectDetector.isFixture("a/docs/themes/t/site", inside: "a", notSites: defaults))
+        #expect(ProjectDetector.isFixture("a/themes/t", inside: "a", notSites: defaults))
+        #expect(!ProjectDetector.isFixture("a/themes", inside: "a", notSites: defaults))
+        #expect(!ProjectDetector.isFixture("a/docs", inside: "a", notSites: defaults))
+        // Only the path inside the project counts: a project in a test folder keeps its sites.
+        #expect(!ProjectDetector.isFixture("test/app/docs", inside: "test/app", notSites: defaults))
+        #expect(ProjectDetector.isFixture("a/demo/x", inside: "a", notSites: ["/demo/"]))
+        #expect(!ProjectDetector.isFixture("a/docs", inside: "a", notSites: ["", " / "]))
+    }
+
     @Test func aRepoInsideAProjectIsAProjectButASiteIsOnlySuggested() {
         let folders = [
             folder("sites/w42", [".git", "hugo.toml"]),

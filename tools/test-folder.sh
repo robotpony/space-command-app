@@ -57,6 +57,18 @@ printf 'baseURL = "https://example.org/"\ntitle = "Docs"\n' > "$R/docs/hugo.toml
 printf -- '---\ntitle: "A draft post"\ndate: 2026-10-18\ndraft: true\n---\n\nTest post.\n' > "$R/docs/content/posts/a-draft-post.md"
 git -C "$R" init -q
 
+# site-with-theme: a Hugo site whose theme holds an exampleSite and a test
+# site, beside a real microsite in docs/.
+R="$T/site-with-theme"
+mkdir -p "$R/content/posts" "$R/docs/content" "$R/themes/fish/exampleSite/content" "$R/themes/fish/tests/sites/x/content"
+printf '# Site with a theme\n\n- [ ] Check the fixture sites #sctest\n' > "$R/README.md"
+printf 'baseURL = "https://example.org/"\ntitle = "Site"\ntheme = "fish"\n' > "$R/hugo.toml"
+printf 'title = "Docs"\n' > "$R/docs/hugo.toml"
+printf 'title = "Example"\ntheme = "fish"\n' > "$R/themes/fish/exampleSite/hugo.toml"
+printf 'title = "X"\n' > "$R/themes/fish/tests/sites/x/hugo.toml"
+printf -- '---\ntitle: "A post"\ndate: 2026-10-18\n---\n\nA post.\n' > "$R/content/posts/a-post.md"
+git -C "$R" init -q
+
 # repo-with-plan: phases, a README reviewed long ago with commits since, no LICENSE.
 R="$T/repo-with-plan"
 mkdir -p "$R"
@@ -137,6 +149,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`test-project/\`: a \`PLAN.md\` and nothing else, so no project signal. Expect a "Treat as project?" card under All projects (0.54.0). It also holds \`warped-claude/\`, a symlink, for Settings › Folders' Follow (0.51.0).
 - \`chapters/\`: three numbered chapters, no \`PLAN.md\`. Expect "chapters looks like a project", for its numbered chapters (0.54.0).
 - \`repo-with-docs-site/\`: a git repo with a Hugo site in \`docs/\`. Expect the repo as a project with one \`#sctest\` task. The site isn't a project: with "Treat microsites as projects" off, it gets a suggestion; on, it gets its own scope (0.52.0).
+- \`site-with-theme/\` (0.62.0): a Hugo site with a real microsite in \`docs/\`, and a theme, \`themes/fish/\`, holding \`exampleSite/\` and \`tests/sites/x/\`. Turn on Settings › Folders › Treat microsites as projects. Expect \`site-with-theme/docs\` in the Tasks scope menu, indented under site-with-theme, and neither fixture there. Expect both fixtures in Settings › Advanced › Hidden, as "A test site, not a project", and both on Posts › Show Posts as before. Remove \`exampleSite\` from Settings › Folders › Not sites: expect it in the scope menu. Add it back afterwards.
 - \`repo-with-plan/\`: a git repo with no LICENSE, a README reviewed 2026-08-01 and 4 commits since, and a 3-phase \`PLAN.md\` (Sketch done, Build current). Expect the Plan section with Sketch and Ship dimmed and Build's 2 open tasks under it (0.55.0), and the bars lined up (0.57.1). Expect health rows: README drift with Mark Reviewed, and "No LICENSE" with Ignore and Add Task (0.53.0). Expect a "Tagged #repo-with-plan" section holding the task from \`notes/loose.md\` (0.55.0).
 - \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0). Click "A published post": expect Open, then View on Site, which opens https://example.org/posts/published/. "A renamed post" opens https://example.org/posts/a-new-name/, from its \`slug:\`. "A post not built yet" has no page in \`public/\`, so it shows Open only (0.59.0).
 - Group names (0.59.0): in Tasks › All tasks, hover repo-with-plan's group name. Expect an underline; a click goes to repo-with-plan's scope. Right-click the group line: expect Go to Project, then Squash Done when it has finished rows. In repo-with-plan's own scope, the name isn't a link and Go to Project is gone. Expect a ‹ before the title there: from All tasks it goes back to All tasks, and from Today to Today (0.60.0).

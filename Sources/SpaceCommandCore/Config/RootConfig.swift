@@ -1,5 +1,6 @@
 /// A root's `.spacecommand.toml`, as far as Core needs it: ignores, custom
-/// task formats, promoted folders, and the editor its files open in.
+/// task formats, promoted folders, folders that aren't sites, and the
+/// editor its files open in.
 ///
 /// Reads the TOML subset these files use: `key = value` with basic or
 /// literal strings and string arrays (multi-line arrays too), `[[tasks]]`
@@ -13,6 +14,9 @@ public struct RootConfig: Sendable {
     /// Symlinked folders the user chose to follow (`follow = ["shared/"]`).
     /// The target is watched as a granted folder of its own.
     public var follow: [String] = []
+    /// Folders whose Hugo sites are fixtures, not microsites
+    /// (`not_sites = ["demo/"]`), added to Settings › Folders' list.
+    public var notSites: [String] = []
     /// The editor the root's files open in (`editor = "zed"`).
     public var editor: Editor?
     /// One line each, for Settings: "tasks #2: shape \"lists\" isn't a shape".
@@ -107,6 +111,8 @@ public struct RootConfig: Sendable {
             promote = items
         case ("", "follow", .array(let items)):
             follow = items
+        case ("", "not_sites", .array(let items)):
+            notSites = items
         case ("", "editor", .string(let name)):
             if let known = Editor(rawValue: name) {
                 editor = known

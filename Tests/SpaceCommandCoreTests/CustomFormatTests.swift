@@ -57,6 +57,7 @@ import Testing
           'vendor',
         ]
         promote = ["books/novel"]
+        not_sites = ["demo/"]
 
         [[tasks]]
         glob  = "**/BUGS.md"
@@ -80,6 +81,7 @@ import Testing
         """#)
         #expect(config.ignore == ["archive", "vendor"])
         #expect(config.promote == ["books/novel"])
+        #expect(config.notSites == ["demo/"])
         #expect(config.tasks.count == 2)
         #expect(config.tasks[1].kind == .idea)
         #expect(config.tasks[1].glob.pattern == "notes/*.txt")

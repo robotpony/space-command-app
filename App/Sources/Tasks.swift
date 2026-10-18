@@ -233,6 +233,19 @@ final class TasksController {
         } } ?? []
     }
 
+    /// How many projects a scope's project sits inside, to indent it in the
+    /// scope menu under its parent (0 for the rest).
+    func scopeDepth(_ name: String) -> Int {
+        guard let snapshot = library.snapshot, case .project(let ref)? = scope(named: name) else { return 0 }
+        var depth = 0
+        var next = snapshot.project(ref)?.parent
+        while let parent = next {
+            depth += 1
+            next = snapshot.project(parent)?.parent
+        }
+        return depth
+    }
+
     /// The scope menu's projects, vaults among them, each name unique.
     var scopeNames: [String] {
         library.snapshot.map { TaskList.scopes(in: $0).map(\.name) } ?? []

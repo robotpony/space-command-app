@@ -491,6 +491,35 @@ import SpaceCommandCore
         #expect(on.suggestions.isEmpty)
     }
 
+    @Test func micrositeFixturesStaySitesAndAreListedInHidden() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/hugo.toml", "title = \"App\"\n")
+        try tree.write("app/themes/fugu/exampleSite/hugo.toml", "title = \"Example\"\n")
+        try tree.write("app/themes/fugu/tests/sites/x/hugo.toml", "title = \"X\"\n")
+        try tree.write("app/docs/hugo.toml", "title = \"Docs\"\n")
+        try tree.write("app/demo/hugo.toml", "title = \"Demo\"\n")
+        try tree.write(".spacecommand.toml", "not_sites = [\"demo/\"]\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        try await index.update(settings: IndexSettings(micrositesAreProjects: true))
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.projects.map(\.ref.path).sorted() == ["app", "app/docs"])
+        #expect(snapshot.suggestions.isEmpty)
+        #expect(snapshot.hidden.fixtureSites.map(\.path)
+            == ["app/demo", "app/themes/fugu/exampleSite", "app/themes/fugu/tests/sites/x"])
+        // Each keeps its place on Posts, inside its project.
+        #expect(snapshot.sites.filter { $0.nestedIn == RootPath(root: root, path: "app") }.map(\.ref.path)
+            == ["app/demo", "app/themes/fugu/exampleSite", "app/themes/fugu/tests/sites/x"])
+
+        // An emptied list makes them projects.
+        try await index.update(settings: IndexSettings(micrositesAreProjects: true, notSites: []))
+        let none = try await index.snapshot()
+        #expect(none.projects.map(\.ref.path).sorted()
+            == ["app", "app/docs", "app/themes/fugu/exampleSite", "app/themes/fugu/tests/sites/x"])
+        #expect(none.hidden.fixtureSites.map(\.path) == ["app/demo"])
+    }
+
     @Test func aSetupFileIgnoredOnItsOwnLeavesTheRest() async throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())

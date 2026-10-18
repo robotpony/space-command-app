@@ -183,7 +183,7 @@ public actor IndexService {
         let changelogs = new.changelogProjects != settings.changelogProjects
         let ownership = new.ownership != settings.ownership
         let references = new.referenceFile.caseInsensitiveCompare(settings.referenceFile) != .orderedSame
-        let microsites = new.micrositesAreProjects != settings.micrositesAreProjects
+        let microsites = new.micrositesAreProjects != settings.micrositesAreProjects || new.notSites != settings.notSites
         let notes = new.draftNoteFields != settings.draftNoteFields
         settings = new
         if ownership || notes { changed.yield("") }
@@ -317,7 +317,8 @@ public actor IndexService {
         let promoted = Set(context.config.promote).union(try store.promotions().filter { $0.rootID == id }.map(\.path))
         let detected = ProjectDetector.detect(folders: try store.folders(in: id), promoted: promoted,
                                               rootName: context.url.lastPathComponent,
-                                              microsites: settings.micrositesAreProjects).projects
+                                              microsites: settings.micrositesAreProjects,
+                                              notSites: settings.notSites + context.config.notSites).projects
         let existing = Dictionary(uniqueKeysWithValues: try store.projectRecords().filter { $0.rootID == id }.map { ($0.path, $0) })
         let records = detected.map { project -> ProjectRecord in
             var record = ProjectRecord(rootID: id, path: project.path, name: project.name,
@@ -593,14 +594,19 @@ public actor IndexService {
             .map { RootPath(root: $0.rootID, path: $0.path) })
         var suggestions: [ProjectSuggestion] = []
         var nestedByRoot: [RootID: [String: String]] = [:]
+        var fixtureSites: [RootPath] = []
         for grant in grants {
             let rootFolders = folders.filter { $0.rootID == grant.rootID }
             let promoted = Set(live[grant.rootID]?.context.config.promote ?? [])
                 .union(try store.promotions().filter { $0.rootID == grant.rootID }.map(\.path))
-            let nested = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
-                                                rootName: URL(filePath: grant.path).lastPathComponent,
-                                                microsites: settings.micrositesAreProjects).nested
-            nestedByRoot[grant.rootID] = nested
+            let detected = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
+                                                  rootName: URL(filePath: grant.path).lastPathComponent,
+                                                  microsites: settings.micrositesAreProjects,
+                                                  notSites: settings.notSites + (live[grant.rootID]?.context.config.notSites ?? []))
+            let nested = detected.nested
+            // Fixture sites stay sites inside their project, for Posts.
+            nestedByRoot[grant.rootID] = nested.merging(detected.fixtures) { first, _ in first }
+            fixtureSites += detected.fixtures.keys.map { RootPath(root: grant.rootID, path: $0) }
             suggestions += ProjectDetector.suggestions(
                 root: grant.rootID, folders: rootFolders,
                 files: files.filter { $0.rootID == grant.rootID }, projects: refs, nested: nested)
@@ -652,7 +658,8 @@ public actor IndexService {
                 .sorted { ($0.0, $0.1) < ($1.0, $1.1) },
             unlinkedTags: tagLinks.filter { $0.value == .unlinked }.map(\.key).sorted(),
             tagChoices: snapshot.dismissedTagChoices.filter { if case .ambiguous? = tagLinks[$0] { true } else { false } }.sorted(),
-            testFolders: projects.map(\.ref).filter { dismissedTests.contains($0) }.sorted())
+            testFolders: projects.map(\.ref).filter { dismissedTests.contains($0) }.sorted(),
+            fixtureSites: fixtureSites.sorted())
         // Sites that are projects, then Hugo sites nested inside one.
         // A site that's a nested repo is named as its scope in Tasks is.
         let names = Dictionary(projects.map { ($0.ref, $0.project.name) }, uniquingKeysWith: { first, _ in first })

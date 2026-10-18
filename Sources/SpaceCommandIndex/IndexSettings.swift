@@ -25,17 +25,23 @@ public struct IndexSettings: Sendable, Equatable {
     /// inside a project (a `docs/` site) is a project of its own, without
     /// the suggestion. Off by default.
     public var micrositesAreProjects: Bool
+    /// Settings › Folders › Not sites: folders whose Hugo sites are
+    /// fixtures (a theme's `exampleSite`, its test sites), which stay sites
+    /// inside their project even with microsites as projects. A root's
+    /// `.spacecommand.toml` adds its own (`not_sites`).
+    public var notSites: [String]
     /// A site's ⓘ › Draft note: the front-matter key its drafts' notes come
     /// from, by site, where it isn't `working_on`.
     public var draftNoteFields: [RootPath: String]
 
     public static let defaultReferenceFile = "REFERENCE.md"
+    public static let defaultNotSites = ["exampleSite", "tests/", "test/", "testdata/", "fixtures/", "themes/*/"]
 
     public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
                 staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
                 changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:],
                 referenceFile: String = IndexSettings.defaultReferenceFile, micrositesAreProjects: Bool = false,
-                draftNoteFields: [RootPath: String] = [:]) {
+                notSites: [String] = IndexSettings.defaultNotSites, draftNoteFields: [RootPath: String] = [:]) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
@@ -44,6 +50,7 @@ public struct IndexSettings: Sendable, Equatable {
         self.ownership = ownership
         self.referenceFile = referenceFile
         self.micrositesAreProjects = micrositesAreProjects
+        self.notSites = notSites
         self.draftNoteFields = draftNoteFields
     }
 

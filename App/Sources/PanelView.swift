@@ -77,6 +77,8 @@ final class PanelState {
     @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
     /// A scope's image in the menu: a project's health dot.
     @ObservationIgnored var scopeImage: (String) -> NSImage? = { _ in nil }
+    /// How deep a scope sits in the menu: a nested project under its parent.
+    @ObservationIgnored var scopeDepth: (String) -> Int = { _ in 0 }
     /// The right-click menu on a scope's name: a project's Open and Project
     /// Info, or a site's Open and Hide Posts.
     @ObservationIgnored var scopeMenu: (String) -> NSMenu? = { _ in nil }
@@ -369,8 +371,9 @@ private struct ScopeTitle: View {
     /// A native menu under the title, with a check by the current scope and
     /// ⌥⌘1 and ⌥⌘2 shown against the first two options. Each option has an
     /// image, to tell places from filters: a sun for Today, a list for All
-    /// tasks, a folder for All projects, and a project's health dot. In
-    /// Tasks, the filters follow a separator.
+    /// tasks, a folder for All projects, and a project's health dot. A
+    /// nested project is indented under its parent. In Tasks, the filters
+    /// follow a separator.
     private func showMenu(_ options: [String], from view: NSView) {
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -381,6 +384,7 @@ private struct ScopeTitle: View {
             item.keyEquivalentModifierMask = [.command, .option]
             item.state = option == state.scope ? .on : .off
             item.image = Self.symbol(for: option) ?? state.scopeImage(option)
+            item.indentationLevel = min(state.scopeDepth(option), 15)
             menu.addItem(item)
         }
         if state.tab == .tasks {

@@ -49,16 +49,22 @@ enum ProjectDetector {
 
     /// - Parameters:
     ///   - promoted: folders the user marked, from the UI and the root's `.spacecommand.toml`.
+    ///   - microsites: a Hugo site inside a project is a project too, without
+    ///     the suggestion (Settings › Folders › Treat microsites as projects).
+    ///   - notSites: with `microsites`, the folders whose sites are fixtures
+    ///     and stay inside their project (`isFixture`).
     /// - Returns: the projects, nested repos included, and the other folders
     ///   detected inside one of them (a docs site inside a repo), which
     ///   aren't projects by themselves and are only suggested, unless
-    ///   promoted. Each maps to the project it's in.
-    ///   - microsites: a Hugo site inside a project is a project too, without
-    ///     the suggestion (Settings › Folders › Treat microsites as projects).
+    ///   promoted. Each maps to the project it's in. `fixtures` are the
+    ///   sites `notSites` kept from being projects, by the project they're
+    ///   in; they aren't suggested, and Settings › Advanced › Hidden lists them.
     static func detect(folders: [FolderRecord], promoted: Set<String>, rootName: String,
-                       microsites: Bool = false) -> (projects: [Project], nested: [String: String]) {
+                       microsites: Bool = false, notSites: [String] = [])
+        -> (projects: [Project], nested: [String: String], fixtures: [String: String]) {
         var projects: [Project] = []
         var nested: [String: String] = [:]
+        var fixtures: [String: String] = [:]
         let markers = markersByFolder(folders)
         for folder in folders.sorted(by: { $0.path < $1.path }) {
             var signals = signals(of: folder.path, in: markers)
@@ -67,15 +73,44 @@ enum ProjectDetector {
             // A repo inside a project (a submodule, a theme's clone) is a
             // project of its own; a vault inside one stays part of it; anything
             // else inside one is only suggested.
-            if !signals.contains(.promoted), !signals.contains(.git), !(microsites && signals.contains(.hugo)),
+            if !signals.contains(.promoted), !signals.contains(.git),
                let outer = projects.last(where: { contains($0.path, folder.path) }) {
-                if signals != [.vault] { nested[folder.path] = outer.path }
+                if microsites, signals.contains(.hugo) {
+                    guard isFixture(folder.path, inside: outer.path, notSites: notSites) else {
+                        projects.append(Project(name: (folder.path as NSString).lastPathComponent,
+                                                path: folder.path, signals: signals))
+                        continue
+                    }
+                    fixtures[folder.path] = outer.path
+                } else if signals != [.vault] {
+                    nested[folder.path] = outer.path
+                }
                 continue
             }
             let name = folder.path.isEmpty ? rootName : (folder.path as NSString).lastPathComponent
             projects.append(Project(name: name, path: folder.path, signals: signals))
         }
-        return (projects, nested)
+        return (projects, nested, fixtures)
+    }
+
+    /// Whether the site at `path` is a fixture: it, or a folder above it
+    /// inside the project at `outer`, matches a Not sites entry. An entry
+    /// names a folder (a trailing `/` is optional) at any depth: `tests/`
+    /// is any folder named tests, `themes/*/` any folder in a `themes/`.
+    static func isFixture(_ path: String, inside outer: String, notSites: [String]) -> Bool {
+        let inside = outer.isEmpty ? path : String(path.dropFirst(outer.count + 1))
+        let parts = inside.split(separator: "/")
+        let globs = notSites.compactMap { entry -> Glob? in
+            var text = Substring(entry.trimmingCharacters(in: .whitespaces))
+            while text.hasPrefix("/") { text = text.dropFirst() }
+            while text.hasSuffix("/") { text = text.dropLast() }
+            guard !text.isEmpty else { return nil }
+            return Glob(text.contains("/") ? "**/" + text : String(text))
+        }
+        return parts.indices.contains { end in
+            let folder = parts[...end].joined(separator: "/")
+            return globs.contains { $0.matches(folder) }
+        }
     }
 
     static func contains(_ folder: String, _ other: String) -> Bool {

@@ -95,20 +95,25 @@ public struct HiddenItems: Sendable {
     public var tagChoices: [String] = []
     /// "Leave test folders out?" answered Not Now.
     public var testFolders: [RootPath] = []
+    /// Hugo sites kept inside their project as fixtures (Settings ›
+    /// Folders › Not sites), while microsites are projects.
+    public var fixtureSites: [RootPath] = []
 
     public init() {}
 
     init(suggestions: [ProjectSuggestion], healthChecks: [(project: RootPath, check: String)],
-         unlinkedTags: [String], tagChoices: [String], testFolders: [RootPath]) {
+         unlinkedTags: [String], tagChoices: [String], testFolders: [RootPath], fixtureSites: [RootPath]) {
         self.suggestions = suggestions
         self.healthChecks = healthChecks
         self.unlinkedTags = unlinkedTags
         self.tagChoices = tagChoices
         self.testFolders = testFolders
+        self.fixtureSites = fixtureSites
     }
 
     public var isEmpty: Bool {
         suggestions.isEmpty && healthChecks.isEmpty && unlinkedTags.isEmpty && tagChoices.isEmpty && testFolders.isEmpty
+            && fixtureSites.isEmpty
     }
 }
 

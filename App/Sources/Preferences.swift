@@ -68,6 +68,11 @@ final class Preferences {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
     }
 
+    /// Settings › Folders › Not sites: folders whose Hugo sites are fixtures.
+    var notSites: [String] {
+        didSet { defaults.set(notSites, forKey: Key.notSites); indexSettingsChanged() }
+    }
+
     /// Projects whose changelogs are read for tasks, turned on in their ⓘ.
     var changelogProjects: Set<RootPath> {
         didSet {
@@ -177,7 +182,7 @@ final class Preferences {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
                       staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects,
                       ownership: ownership, referenceFile: referencesName, micrositesAreProjects: micrositesAreProjects,
-                      draftNoteFields: draftNoteFields)
+                      notSites: notSites, draftNoteFields: draftNoteFields)
     }
 
     private let defaults = UserDefaults.app
@@ -194,6 +199,7 @@ final class Preferences {
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
         static let micrositesAreProjects = "micrositesAreProjects"
+        static let notSites = "notSites"
         static let draftNoteFields = "draftNoteFields"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
@@ -218,6 +224,7 @@ final class Preferences {
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
+        notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
         draftNoteFields = defaults.data(forKey: Key.draftNoteFields)
             .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
