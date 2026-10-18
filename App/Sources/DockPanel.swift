@@ -147,10 +147,31 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.isFloatingPanel = on
     }
 
-    /// The app's menu, for the ⋮ in the header.
+    /// The app's menu, for the ⋮ in the header. On a Tasks list it leads
+    /// with Squash Done, for the whole list in view.
     var appMenu: () -> NSMenu {
         get { state.appMenu }
-        set { state.appMenu = newValue }
+        set {
+            state.appMenu = { [weak self] in
+                let menu = newValue()
+                self?.addListItems(to: menu)
+                return menu
+            }
+        }
+    }
+
+    /// Squash Done, after Hide Panel, greyed out when nothing in view is finished.
+    private func addListItems(to menu: NSMenu) {
+        guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects else { return }
+        let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
+        let finished = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas)?.finished ?? []
+        let squash = ClosureMenuItem(title: "Squash Done") { [tasks] in tasks.squash(finished) }
+        squash.isEnabled = !finished.isEmpty
+        // Otherwise AppKit enables it, since it has a target.
+        menu.autoenablesItems = false
+        let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0
+        menu.insertItem(squash, at: at)
+        menu.insertItem(.separator(), at: at + 1)
     }
 
     /// Opens About, for the mark in the header.

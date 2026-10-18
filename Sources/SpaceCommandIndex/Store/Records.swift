@@ -153,6 +153,8 @@ struct DoneSeenRecord: Codable, FetchableRecord, PersistableRecord {
     /// Already done the first time the app read its file, so `firstSeen`
     /// is when the app arrived, not when the item was finished.
     var onFirstRead: Bool
+    /// Rolled off early, by Squash Done.
+    var squashed = false
 }
 
 /// When the app first saw an open idea, for Today's new ideas. Per Mac,

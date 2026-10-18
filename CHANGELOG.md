@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.45.0 — 2026-10-17
+
+### Added
+
+- Squash Done takes finished rows off the list now instead of after the delay. Right-click a section's heading or a group's line for that block, or choose it from the header ⋮ for the whole list in view. Nothing is written to your files; the rows are marked rolled off, as they would be the day after next, and ⌘Z brings them back. A tagged section with every item squashed drops out. The right-click item shows only when the block has finished rows, and the ⋮ item is greyed out when nothing in view is finished.
+- The focus raises its block. Each group's focus moves its section to the top of the group, and in Today and All tasks, the group whose focus is on the card leads the list. It's ordering only: once the focus is completed, removed or moved, the block goes back to its place. With several `#focus` items in a group, the card's focus decides which section rises.
+
 ## 0.44.1 — 2026-10-17
 
 ### Changed

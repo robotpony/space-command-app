@@ -50,6 +50,8 @@ public struct TaskList: Equatable, Sendable {
         public var id: String { "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)" }
         /// A tagged section strikes through once its items are all done.
         public var isDone: Bool { heading != nil && rows.allSatisfy(\.item.isDone) }
+        /// Its finished rows, for Squash Done.
+        public var finished: [IndexedItem] { rows.filter(\.item.isDone) }
     }
 
     public struct Group: Equatable, Sendable, Identifiable {
@@ -70,6 +72,8 @@ public struct TaskList: Equatable, Sendable {
             let ref = project ?? folder
             return ref.map(TaskList.id) ?? "other/\(title)"
         }
+
+        public var finished: [IndexedItem] { sections.flatMap(\.finished) }
     }
 
     /// What the card offers once its focus is finished: one candidate,
@@ -93,6 +97,13 @@ public struct TaskList: Equatable, Sendable {
     public var promptID: String?
 
     static func id(_ ref: RootPath) -> String { "\(ref.root)/\(ref.path)" }
+
+    /// The finished rows in view, each once (an item tagged for two
+    /// projects has a row in each group), for Squash Done in the header.
+    public var finished: [IndexedItem] {
+        var seen = Set<Key>()
+        return groups.flatMap(\.finished).filter { seen.insert(Key($0)).inserted }
+    }
 
     /// The scope's daily prompt, as `promptID`.
     public static func promptID(_ scope: Scope) -> String {
@@ -210,7 +221,9 @@ public struct TaskList: Equatable, Sendable {
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard isTask(item) ? tasks : item.kind == .idea && ideas, !item.isSnoozed else { return false }
-            guard !item.isDone || keep.contains(Key(indexed)) || isRecentlyDone(indexed) else { return false }
+            // Squash Done rolls it off now, even one finished in this view.
+            guard !item.isDone || !indexed.squashed && (keep.contains(Key(indexed)) || isRecentlyDone(indexed))
+            else { return false }
             guard scope == .today else { return true }
             // Today shows one focus, on the card, and no others as rows.
             guard !isOpenFocus(item) else { return false }
@@ -322,16 +335,23 @@ public struct TaskList: Equatable, Sendable {
         }
 
         // The candidate stays in its list while it's offered, since it
-        // hasn't moved.
+        // hasn't moved. Each group's focus raises its section to the top of
+        // the group (docs/design/focus.md, Focus raises its block).
         var groups: [Group] = []
         for (index, entry) in placed.enumerated() {
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
-                                         focus: offer == nil ? focus : nil, shown: shown)
+                                         focus: offer == nil ? focus : nil, raising: cards[index], shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             let isVault = entry.folder.map { snapshot.vaults.contains($0) } ?? false
             groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder, isVault: isVault,
                                 health: health, focus: cards[index], sections: sections))
+        }
+        // In Today and All tasks, the card's group leads the list, until
+        // the focus goes.
+        if scope == .today || scope == .all, offer == nil, let top,
+           let at = groups.firstIndex(where: { $0.id == groupID(top.index) }) {
+            groups.insert(groups.remove(at: at), at: 0)
         }
         return TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
                         offer: offer, groups: groups, promptID: Self.promptID(scope))
@@ -342,9 +362,11 @@ public struct TaskList: Equatable, Sendable {
     /// only ideas, by theirs; each keeps its order in the file otherwise.
     /// In a section, tasks come before ideas, each by priority, then newest
     /// first, then their place in the file.
+    /// The section holding `raising`, the group's focus, leads the rest.
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,
-                                 shown: (IndexedItem) -> Bool) -> [Section] {
+                                 raising: IndexedItem? = nil, shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
+        let raised = raising.map { sectionID($0, headings: headings) }
         var built = sections(items, headings: headings, project: project, focus: focus, shown: shown)
         for index in built.indices {
             built[index].rows.sort(by: rowOrder)
@@ -354,6 +376,8 @@ public struct TaskList: Equatable, Sendable {
             return (section: section, ideasOnly: tasks.isEmpty, best: (tasks.isEmpty ? section.rows : tasks).map(rank).min() ?? 5, at: at)
         }
         return ranked.sorted { a, b in
+            let (ra, rb) = (a.section.id == raised, b.section.id == raised)
+            if ra != rb { return ra }
             if a.ideasOnly != b.ideasOnly { return !a.ideasOnly }
             return a.best != b.best ? a.best < b.best : a.at < b.at
         }.map(\.section)
@@ -379,11 +403,9 @@ public struct TaskList: Equatable, Sendable {
         let ordered = items.sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
         for indexed in ordered where indexed.item.source != .taggedHeading && shown(indexed) {
             if let focus, Key(indexed) == Key(focus) { continue }
-            let heading = indexed.item.source == .sectionChild
-                ? headings.first { $0.file == indexed.file && $0.item.childLines.contains(indexed.item.line) }
-                : nil
+            let heading = heading(of: indexed, among: headings)
             let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
-            let key = "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"
+            let key = sectionID(indexed, headings: headings)
             if let at = index[key] {
                 sections[at].rows.append(indexed)
             } else {
@@ -393,6 +415,19 @@ public struct TaskList: Equatable, Sendable {
             }
         }
         return sections
+    }
+
+    /// A section child's tagged `###` heading.
+    private static func heading(of indexed: IndexedItem, among headings: [IndexedItem]) -> IndexedItem? {
+        guard indexed.item.source == .sectionChild else { return nil }
+        return headings.first { $0.file == indexed.file && $0.item.childLines.contains(indexed.item.line) }
+    }
+
+    /// The id of the section an item lands in, as `Section.id`.
+    private static func sectionID(_ indexed: IndexedItem, headings: [IndexedItem]) -> String {
+        let heading = heading(of: indexed, among: headings)
+        let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
+        return "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"
     }
 
     /// The file's path from the project's folder, or from the root when

@@ -66,6 +66,8 @@ public struct IndexedItem: Equatable, Sendable {
     /// It was already done the first time the app read its file, so
     /// `doneSince` is when the app arrived rather than when it was finished.
     public var doneBeforeFirstRead = false
+    /// Rolled off early by Squash Done, while it stays done.
+    public var squashed = false
     /// When an open idea was first seen, if that was after the app first
     /// read its file; nil for ideas that were already there.
     public var ideaSince: Date?

@@ -351,6 +351,13 @@ public actor IndexService {
         changed.yield(project.root)
     }
 
+    /// Squash Done: finished items roll off now rather than after the
+    /// delay, or (false, for ⌘Z) come back. App-side; the files aren't touched.
+    public func setSquashed(_ items: [IndexedItem], _ squashed: Bool) throws {
+        try store.setSquashed(items.filter(\.item.isDone).map { try Store.anchorKey($0.item.anchor) }, squashed)
+        for root in Set(items.map(\.root)) { changed.yield(root) }
+    }
+
     /// Points a tag at a project, or (nil) unlinks it.
     public func setTagLink(_ tag: String, to project: RootPath?) throws {
         try store.save(TagLinkRecord(tag: tag.lowercased(), rootID: project?.root, path: project?.path))
@@ -493,6 +500,7 @@ public actor IndexService {
             return IndexedItem(root: record.rootID, item: item,
                                project: IndexSnapshot.deepest(refs, containing: file),
                                doneSince: seen?.firstSeen, doneBeforeFirstRead: seen?.onFirstRead ?? false,
+                               squashed: seen?.squashed ?? false,
                                ideaSince: item.kind == .idea ? openSince : nil, openSince: openSince)
         }
 

@@ -73,6 +73,8 @@ Well-known files like `PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. You'll b
 
 The + on a group's line adds a task there. Type it and press Return: it's written as `- [ ] text #todo` to the project's `TODO.md`, and the field stays open for the next one. Under the field, "to PLAN.md › Methods" says where it goes. Click it to pick the top of the file, one of its `##` sections, or another of the group's files for this one task. The section you last used in a file is picked next time. Right-click a section's heading for Add Task Here. Under a tagged `###` heading, the task goes in as a plain `- [ ] text`, since the heading carries the tag. If the project has no `TODO.md`, you're asked before it's made. Settings › Tasks › "Add new tasks to" names a different file. Vaults and loose folders get the + only when they already have that file.
 
+Finished tasks stay in the list, struck through, through the next day. To clear them sooner, right-click a section's heading or a group's line and choose Squash Done, or choose it from the ⋮ for the whole list. Your files aren't changed, ⌘Z brings the rows back, and the focus's section and group lead the list until the focus is done.
+
 ### Tags
 
 | Tag | Meaning | Also read as |

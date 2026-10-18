@@ -218,6 +218,11 @@ public final class Store: Sendable {
                 t.add(column: "localCommits", .integer)
             }
         }
+        migrator.registerMigration("v10: squashed") { db in
+            try db.alter(table: "doneSeen") { t in
+                t.add(column: "squashed", .boolean).notNull().defaults(to: false)
+            }
+        }
         return migrator
     }
 
@@ -332,7 +337,8 @@ extension Store {
                 let item = doneItems.first { (try? Self.anchorKey($0.anchor)) == key }
                 let earlier = item.flatMap { moved[Self.ideaKey($0.anchor)] }
                 try DoneSeenRecord(anchor: key, rootID: file.rootID, path: file.path, firstSeen: earlier?.firstSeen ?? now,
-                                   onFirstRead: earlier?.onFirstRead ?? firstRead).insert(db, onConflict: .ignore)
+                                   onFirstRead: earlier?.onFirstRead ?? firstRead,
+                                   squashed: earlier?.squashed ?? false).insert(db, onConflict: .ignore)
             }
             if let ideaKeys {
                 let ideas = try IdeaSeenRecord.filter(Column("rootID") == file.rootID && Column("path") == file.path).fetchAll(db)
@@ -435,6 +441,14 @@ extension Store {
         try db.write { db in
             let record = DismissedSuggestionRecord(rootID: folder.root, path: folder.path, kind: kind)
             if dismissed { try record.save(db) } else { _ = try record.delete(db) }
+        }
+    }
+
+    /// Squash Done, or its undo: done items rolled off now, by anchor key.
+    func setSquashed(_ anchors: [String], _ squashed: Bool) throws {
+        _ = try db.write { db in
+            try DoneSeenRecord.filter(anchors.contains(Column("anchor")))
+                .updateAll(db, Column("squashed").set(to: squashed))
         }
     }
 

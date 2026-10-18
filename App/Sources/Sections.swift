@@ -66,11 +66,14 @@ struct ItemSection<Rows: View>: View {
     var onOpenSource: (() -> Void)?
     /// Right-click's Add Task Here, where the group takes new tasks.
     var onAddHere: (() -> Void)?
+    /// Right-click's Squash Done, while the section has finished rows.
+    var onSquash: (() -> Void)?
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource, onAddHere: onAddHere)
+            SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource, onAddHere: onAddHere,
+                           onSquash: onSquash)
                 .padding(.bottom, 2)
             rows()
         }
@@ -89,6 +92,7 @@ struct SectionHeading: View {
     var done = false
     var onOpenSource: (() -> Void)?
     var onAddHere: (() -> Void)?
+    var onSquash: (() -> Void)?
     @State private var revealed = false
 
     var body: some View {
@@ -117,6 +121,9 @@ struct SectionHeading: View {
         .contextMenu {
             if let onAddHere {
                 Button("Add Task Here", action: onAddHere)
+            }
+            if let onSquash {
+                Button("Squash Done", action: onSquash)
             }
         }
     }

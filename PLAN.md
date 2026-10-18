@@ -153,8 +153,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] An undo refused out of view switches to the row's view and shows the refusal there (it beeps for now) (0.43.1)
 - [x] Tagged for another project: editable in the tagged project, read-only where the line lives (done state shown), and a click there switches to the tagged project with the item in view (`docs/architecture.md` › Projects) (0.44.0)
 - [x] Tagged for another project, follow-up: the read-only row's text is Dim, and a `#focus` line tagged for another project is B's focus, not A's (`docs/architecture.md` › Projects) (0.44.1)
-- [ ] Squash Done: roll off finished rows now, app-side, from a section or group line's right-click menu (that block) and the header ⋮ (the whole list); ⌘Z brings them back (decided 2026-10-17, `docs/design/tasks.md` › Squash Done)
-- [ ] Focus raises its block: the focused task's section leads its group, and its group leads Today and All tasks; ordering only, back in place when the focus goes (decided 2026-10-17, `docs/design/focus.md`)
+- [x] Squash Done: roll off finished rows now, app-side, from a section or group line's right-click menu (that block) and the header ⋮ (the whole list); ⌘Z brings them back (decided 2026-10-17, `docs/design/tasks.md` › Squash Done) (0.45.0)
+- [x] Focus raises its block: the focused task's section leads its group, and its group leads Today and All tasks; ordering only, back in place when the focus goes (decided 2026-10-17, `docs/design/focus.md`) (0.45.0)
 - [ ] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions)
 
 **Projects: what's detected**

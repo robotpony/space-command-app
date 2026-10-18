@@ -441,6 +441,14 @@ final class TasksController {
         refusal = (TaskList.Key(item), text)
     }
 
+    /// Squash Done on a section, a group or the whole list: its finished
+    /// rows roll off now. Nothing is written; ⌘Z brings them back.
+    func squash(_ items: [IndexedItem]) {
+        refusal = nil
+        retryOnLine = nil
+        Task { await library.squash(items) }
+    }
+
     /// After any undo: a focus reopened takes its offer away with it.
     func undid() {
         let open = Set(library.snapshot?.items.filter { !$0.item.isDone }.map(TaskList.Key.init) ?? [])
@@ -804,11 +812,20 @@ struct TasksView: View {
                         ForEach(list.groups) { group in
                             let target = tasks.newTaskTarget(group)
                             GroupCard {
-                                GroupName(name: group.title, health: group.health.map(Self.colour))
-                                if target != nil {
+                                HStack(spacing: 8) {
+                                    GroupName(name: group.title, health: group.health.map(Self.colour))
                                     Spacer(minLength: 0)
-                                    AddTaskButton(group: group.title, open: tasks.adding == group.id) {
-                                        tasks.toggleAdding(group)
+                                    if target != nil {
+                                        AddTaskButton(group: group.title, open: tasks.adding == group.id) {
+                                            tasks.toggleAdding(group)
+                                        }
+                                    }
+                                }
+                                .contentShape(.rect)
+                                .contextMenu {
+                                    let finished = group.finished
+                                    if !finished.isEmpty {
+                                        Button("Squash Done") { tasks.squash(finished) }
                                     }
                                 }
                             } lead: {
@@ -820,7 +837,8 @@ struct TasksView: View {
                                 ForEach(group.sections) { section in
                                     ItemSection(title: section.title, source: section.source, done: section.isDone,
                                                 onOpenSource: { tasks.open(section.file) },
-                                                onAddHere: target == nil ? nil : { tasks.addHere(group, section) }) {
+                                                onAddHere: target == nil ? nil : { tasks.addHere(group, section) },
+                                                onSquash: section.finished.isEmpty ? nil : { tasks.squash(section.finished) }) {
                                         ForEach(section.rows, id: \.item.line) { item in
                                             let row = TasksController.Row(item, in: group)
                                             TaskRow(item: item, tasks: tasks, group: group, list: list,

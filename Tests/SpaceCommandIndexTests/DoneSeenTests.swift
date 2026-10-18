@@ -46,6 +46,26 @@ import SpaceCommandCore
         #expect(after.onFirstRead)
     }
 
+    @Test func squashedStaysThroughAnEditNearbyAndGoesOnReopening() throws {
+        let tree = try TempTree()
+        try tree.write("a.md", "- [x] Ship #todone\n- [x] Other #todone\n")
+        let harness = try Harness(tree)
+        try harness.walk()
+        let ship = try #require(try seen(harness.store, "Ship"))
+        try harness.store.setSquashed([ship.anchor], true)
+        #expect(try seen(harness.store, "Ship")?.squashed == true)
+        #expect(try seen(harness.store, "Other")?.squashed == false)
+        try tree.write("a.md", "- [ ] New neighbour #todo\n- [x] Ship #todone\n- [x] Other #todone\n")
+        try harness.apply("a.md")
+        #expect(try seen(harness.store, "Ship")?.squashed == true)
+        // Finished again after reopening, it's a new finish.
+        try tree.write("a.md", "- [ ] Ship #todo\n")
+        try harness.apply("a.md")
+        try tree.write("a.md", "- [x] Ship #todone\n")
+        try harness.apply("a.md")
+        #expect(try seen(harness.store, "Ship")?.squashed == false)
+    }
+
     @Test func reopeningRestartsTheClock() throws {
         let tree = try TempTree()
         try tree.write("a.md", "- [x] Ship #todone\n")

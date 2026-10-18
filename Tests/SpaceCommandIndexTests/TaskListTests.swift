@@ -209,8 +209,9 @@ import SpaceCommandCore
         ], touched: ["app/TODO.md": 3])
         let all = TaskList.build(snapshot, scope: .all)
         #expect(all.focus?.item.displayText == "Site focus #focus")
-        #expect(all.groups.map { $0.focus?.item.displayText } == ["App focus #focus", "Site focus #focus"])
-        #expect(rows(all) == ["app|TODO.md|App focus #focus", "app|TODO.md|App work", "site|TODO.md|Site work"])
+        // The card's group leads the list.
+        #expect(all.groups.map { $0.focus?.item.displayText } == ["Site focus #focus", "App focus #focus"])
+        #expect(rows(all) == ["site|TODO.md|Site work", "app|TODO.md|App focus #focus", "app|TODO.md|App work"])
         #expect(all.promptID == "all")
 
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
@@ -290,7 +291,55 @@ import SpaceCommandCore
         #expect(rows(list) == ["notes|today.md|Call the bank #todo"])
         #expect(list.promptID == "\(root)/notes")
         let all = TaskList.build(snapshot, scope: .all)
-        #expect(all.groups.map(\.isVault) == [false, true, false])
+        // The vault's focus is the card's, so its group leads.
+        #expect(all.groups.map(\.isVault) == [true, false, false])
+    }
+
+    @Test func aFocusRaisesItsSectionInItsGroup() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "## Scanner\n- [ ] Urgent #p0\n## Docs\n- [ ] Write it\n- [ ] Ship it #focus\n",
+            "app/notes.md": "### Launch #todo\n- [ ] Second focus #focus\n- [ ] Tag it\n",
+        ])
+        let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        #expect(app.focus?.item.displayText == "Ship it #focus")
+        #expect(app.groups.first?.sections.map(\.title) == ["Docs", "Scanner", "Launch #todo"])
+        // Ordering only: once it's done, the section goes back to its place.
+        var done = snapshot
+        let at = try #require(done.items.firstIndex { $0.item.displayText == "Ship it #focus" })
+        done.items[at].item.status = .done
+        let after = TaskList.build(done, scope: .project(RootPath(root: root, path: "app")))
+        #expect(after.focus?.item.displayText == "Second focus #focus")
+        #expect(after.groups.first?.sections.map(\.title) == ["Launch #todo", "Scanner", "Docs"])
+    }
+
+    @Test func noGroupLeadsWithoutAFocusOnTheCard() async throws {
+        let (snapshot, _, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] App work\n",
+            "site/TODO.md": "- [ ] Site work\n",
+        ])
+        #expect(TaskList.build(snapshot, scope: .all).groups.map(\.title) == ["app", "site"])
+    }
+
+    @Test func squashedItemsRollOffAtOnce() async throws {
+        var (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [x] Just now\n- [x] This morning\n- [ ] Open\n",
+            "notes.md": "### Errands #todo\n- [x] Bank\n",
+        ])
+        for at in snapshot.items.indices where snapshot.items[at].item.isDone {
+            snapshot.items[at].doneSince = Date()
+            snapshot.items[at].doneBeforeFirstRead = false
+        }
+        let just = try #require(snapshot.items.first { $0.item.displayText == "Just now" })
+        let before = TaskList.build(snapshot, scope: .all, keep: [TaskList.Key(just)])
+        #expect(before.finished.map(\.item.displayText) == ["Just now", "This morning", "Bank"])
+        #expect(before.groups.first?.finished.count == 2)
+        for at in snapshot.items.indices where snapshot.items[at].item.isDone {
+            snapshot.items[at].squashed = true
+        }
+        // Even one finished in this view goes, and the tagged section with it.
+        let after = TaskList.build(snapshot, scope: .all, keep: [TaskList.Key(just)])
+        #expect(rows(after) == ["app|TODO.md|Open"])
+        #expect(after.finished.isEmpty)
     }
 
     @Test func aFocusTaggedForAnotherProjectIsThatProjectsFocus() async throws {

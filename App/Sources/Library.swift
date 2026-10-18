@@ -30,6 +30,8 @@ final class Library {
     @ObservationIgnored var onRefresh: (IndexSnapshot) -> Void = { _ in }
 
     private var index: IndexService?
+    /// Squash Done's, newest last, for ⌘Z: they take turns with writes by time.
+    @ObservationIgnored private var squashes: [(items: [IndexedItem], at: Date)] = []
     private var watch: Task<Void, Never>?
     /// Forgetting every folder at launch, which a grant waits for.
     private var forgetting: Task<Void, Never>?
@@ -182,9 +184,30 @@ final class Library {
         }
     }
 
-    /// ⌘Z: takes back the last write.
+    /// Squash Done: finished items roll off now. App-side, and undone with ⌘Z.
+    func squash(_ items: [IndexedItem]) async {
+        guard let index, !items.isEmpty else { return }
+        do {
+            try await index.setSquashed(items, true)
+            squashes.append((items, Date()))
+        } catch {
+            NSSound.beep()
+        }
+        await refresh()
+    }
+
+    /// ⌘Z: takes back the last write, or a Squash Done made since.
     func undoLast() async -> WriteRefusal? {
         guard let index else { return .nothingToUndo }
+        if let squash = squashes.last {
+            let write = (try? await index.lastUndoable())?.at ?? .distantPast
+            if squash.at > write {
+                squashes.removeLast()
+                try? await index.setSquashed(squash.items, false)
+                await refresh()
+                return nil
+            }
+        }
         do {
             try await index.undoLast()
             await refresh()
