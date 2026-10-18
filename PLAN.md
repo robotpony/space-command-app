@@ -149,6 +149,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Panel and menu bar**
 
+- [ ] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); design one from the ␣⌘ mark, in the palette (next, decided 2026-10-18)
 - [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
 - [x] Panel hotkey, unbound, with the recorder (0.37.0)
 - [x] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17) (0.38.0)
@@ -157,7 +158,6 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [ ] The `#p0` dot needs explaining (user feedback 2026-10-18): at launch nothing says what it refers to, and a red dot that points at nothing annoys people. Mock first: Today may get its own block for `#p0` items, so the panel answers the dot. Plus the Settings › General switch to turn the dot off, which the design log promised but wasn't built
 - [ ] Nested projects are named by their path from the parent project: "w42/themes/w42", not "w42 (in w42)", in the Tasks scope menu and the Posts site menu (user feedback 2026-10-18, `docs/design/tasks.md`)
 - [x] App mode: "Show in Dock and app switcher" in Settings › General, on by default for now, so ⌘-Tab finds the app; a real main menu; opening the panel brings the app forward; no traffic lights (decided 2026-10-18, `docs/design/panel.md`) (0.61.0)
-- [ ] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); design one from the ␣⌘ mark, in the palette
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 
 **Rows and writes**
