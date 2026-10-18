@@ -6,12 +6,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **The focus card differs on Clipboard (found 2026-10-17, by the user).** The focus card should be the same on every tab, but on Clipboard it doesn't honour the card's open or closed state, which Tasks and Posts share (and which the panel remembers). Why it matters: focus leads every view, so the card shouldn't change shape when you switch tabs. Fix idea: Clipboard should use the same focus card and the same saved open state as the other tabs, not its own copy. Files: `App/Sources/Clipboard.swift`, and the focus card in `PanelView.swift` or `Tasks.swift`.
-
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
 
+- 2026-10-17 (0.36.3): The focus card differed on Clipboard. Its open state was kept per scope, and Clipboard always shows Today's card, so it could disagree with Tasks and Posts. The card now has one open state, kept across launches, so it looks the same on every tab.
 - 2026-10-17 (0.36.1): Markdown links showed raw in rows. `[text](url)`, `<url>` and bare URLs now show as their text, underlined, with the URL in a tooltip, and a click on one opens it.
 - 2026-10-17 (0.31.2): Posts › a site led with Today's focus. It now leads with that project's own focus card, as Tasks does.
 - 2026-10-17 (0.29.1): The ⓘ on a project's health card sat 4 pt right of the + and the sections' →. All three now end at the same 12 pt inset.

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.36.3 — 2026-10-17
+
+### Fixed
+
+- The focus card looks the same on every tab. Showing where its item lives was remembered per scope, so Clipboard, which always shows Today's card, could differ from Tasks and Posts. Now the card has one open or closed state, kept across launches; a card open before this update stays open.
+
 ## 0.36.2 — 2026-10-17
 
 ### Changed

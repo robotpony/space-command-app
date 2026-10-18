@@ -41,9 +41,10 @@ final class TasksController {
     /// redraw the view.
     private var promptsChanged = 0
     @ObservationIgnored private var prompts: FocusPrompts
-    /// Focus cards showing where their item lives, by scope (the list's
-    /// `promptID`), so a card opened once stays open.
-    private(set) var openCards: Set<String>
+    /// The focus card shows where its item lives: one state for every tab
+    /// and scope, so the card keeps its shape as you move around, and kept
+    /// across launches.
+    private(set) var cardOpen: Bool
     /// Why "Leave test folders out?" couldn't write, if it couldn't.
     private(set) var testFoldersRefusal: RefusalText?
     /// The project whose ⓘ popover is open, from its card or Project Info.
@@ -74,27 +75,31 @@ final class TasksController {
     }
 
     private static let promptsKey = "focusPrompts"
-    private static let openCardsKey = "focusCardsOpen"
+    private static let openCardsKey = "focusCardOpen"
+    /// Per-scope open cards, before 0.36.3: any open counts as open.
+    private static let oldOpenCardsKey = "focusCardsOpen"
     private static let offersKey = "focusOffers"
     private static let leadOfferKey = "focusOfferLeading"
     private static let newTaskSectionsKey = "newTaskSections"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [promptsKey, openCardsKey, offersKey, leadOfferKey, newTaskSectionsKey]
+    static let keys = [promptsKey, openCardsKey, oldOpenCardsKey, offersKey, leadOfferKey, newTaskSectionsKey]
 
     init(library: Library, opener: Opener) {
         self.library = library
         self.opener = opener
         prompts = UserDefaults.app.data(forKey: Self.promptsKey)
             .flatMap { try? JSONDecoder().decode(FocusPrompts.self, from: $0) } ?? FocusPrompts()
-        openCards = Set(UserDefaults.app.stringArray(forKey: Self.openCardsKey) ?? [])
+        cardOpen = UserDefaults.app.object(forKey: Self.openCardsKey) as? Bool
+            ?? !(UserDefaults.app.stringArray(forKey: Self.oldOpenCardsKey) ?? []).isEmpty
         offers = UserDefaults.app.data(forKey: Self.offersKey)
             .flatMap { try? JSONDecoder().decode([String: Finished].self, from: $0) } ?? [:]
         leadOffer = UserDefaults.app.string(forKey: Self.leadOfferKey)
     }
 
-    func toggleCard(_ id: String) {
-        openCards.formSymmetricDifference([id])
-        UserDefaults.app.set(openCards.sorted(), forKey: Self.openCardsKey)
+    func toggleCard() {
+        cardOpen.toggle()
+        UserDefaults.app.set(cardOpen, forKey: Self.openCardsKey)
+        UserDefaults.app.removeObject(forKey: Self.oldOpenCardsKey)
     }
 
     /// Reset Panel State…: the daily prompts, open cards and offers start over.
@@ -102,7 +107,7 @@ final class TasksController {
         leave()
         prompts = FocusPrompts()
         promptsChanged += 1
-        openCards = []
+        cardOpen = false
         offers = [:]
         leadOffer = nil
     }
@@ -1030,7 +1035,7 @@ struct OpenWithMenu: View {
 }
 
 /// The focus item, first under the header, on a raised card with a Leaf
-/// edge. A click shows where it lives, and it stays shown for the scope
+/// edge. A click shows where it lives, and it stays shown on every tab
 /// until clicked again; the box completes it.
 private struct FocusCard: View {
     let item: IndexedItem
@@ -1038,7 +1043,6 @@ private struct FocusCard: View {
     let tasks: TasksController
 
     var body: some View {
-        let id = list.promptID ?? ""
         VStack(alignment: .leading, spacing: 4) {
             // Over the task's text, so the box sits beside the task.
             FocusLabel()
@@ -1049,7 +1053,7 @@ private struct FocusCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     TaggedText(text: item.item.displayText, done: item.item.isDone,
                                hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold)
-                    if tasks.openCards.contains(id) {
+                    if tasks.cardOpen {
                         Button("\(projectName) · \(item.item.path):\(item.item.lineNumber)") { tasks.open(item) }
                             .buttonStyle(.plain)
                             .font(Typeface.meta())
@@ -1058,7 +1062,7 @@ private struct FocusCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
-                .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard(id) } }
+                .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
             }
             if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
                 RefusalLine(text: refusal.text, tasks: tasks)
