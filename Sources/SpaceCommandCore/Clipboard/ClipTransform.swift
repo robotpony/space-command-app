@@ -42,19 +42,20 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
 
     /// The transforms in `set` applied in a fixed order: prompts, unwrap,
     /// the Notion clean-up, then format, typography and verbatim last.
-    public static func apply(_ set: Set<ClipTransform>, to text: String) -> String {
+    /// `style` is how Markdown writes headings, bullets, emphasis and links.
+    public static func apply(_ set: Set<ClipTransform>, to text: String, style: MarkdownStyle = .standard) -> String {
         var result = text
         for transform in allCases where set.contains(transform) {
-            result = transform.apply(to: result)
+            result = transform.apply(to: result, style: style)
         }
         return result
     }
 
-    public func apply(to text: String) -> String {
+    public func apply(to text: String, style: MarkdownStyle = .standard) -> String {
         switch self {
         case .stripPrompts: Self.stripPrompts(text)
         case .unwrap: Self.unwrap(text)
-        case .markdown: text
+        case .markdown: style.apply(to: text)
         case .plain: Self.plain(text)
         case .slack: Self.slack(text)
         case .notion: Self.notion(text)
@@ -276,7 +277,7 @@ public struct ClipAnalysis: Equatable, Sendable {
         if isHardWrapped(lines) {
             let marked = markdown(text)
             return ClipAnalysis(hint: marked ? "Hard-wrapped Markdown" : "Hard-wrapped text",
-                                offered: [.unwrap, .plain] + (marked ? [.slack] : []) + [.typography],
+                                offered: [.unwrap] + (marked ? [.markdown] : []) + [.plain] + (marked ? [.slack] : []) + [.typography],
                                 suggested: [.unwrap], looksLikeCode: code)
         }
         if text.firstMatch(of: /\[\[[^\]]+\]\]|(?m)^>\s*\[!\w+\]/) != nil || text.firstMatch(of: ClipTransform.appTags) != nil {
@@ -284,7 +285,7 @@ public struct ClipAnalysis: Equatable, Sendable {
                                 suggested: [.notion], looksLikeCode: code)
         }
         if markdown(text) {
-            return ClipAnalysis(hint: "Markdown", offered: [.slack, .plain, .typography], suggested: [], looksLikeCode: code)
+            return ClipAnalysis(hint: "Markdown", offered: [.markdown, .slack, .plain, .typography], suggested: [], looksLikeCode: code)
         }
         if text.firstMatch(of: /--|->|\.\.\.|"|'/) != nil {
             return ClipAnalysis(hint: "Straight quotes and dashes", offered: [.typography], suggested: [.typography],

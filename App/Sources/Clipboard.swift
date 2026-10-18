@@ -36,11 +36,12 @@ final class ClipboardController {
             on = analysis.suggested
         }
 
-        /// What Copy writes, as Markdown or plain text.
-        var result: String {
+        /// What Copy writes, as Markdown or plain text, in the Markdown style
+        /// in use.
+        func result(_ style: MarkdownStyle) -> String {
             // Rich text with neither format on is copied as its plain text.
             let base = isRich && on.isDisjoint(with: [.markdown, .plain]) ? original : text
-            return ClipTransform.apply(on, to: base)
+            return ClipTransform.apply(on, to: base, style: style)
         }
     }
 
@@ -66,6 +67,28 @@ final class ClipboardController {
     private(set) var copiedSaved: String?
     @ObservationIgnored private var savedCache: [RootPath: (date: Date, items: [ReferenceFile.Item])] = [:]
     var showsOriginal: Set<UUID> = []
+    /// How Markdown is written: the chip's style, remembered across copies
+    /// and launches. Copy, Services and the hotkey all use it.
+    var markdownStyle: MarkdownStyle {
+        get {
+            _ = styleChanged
+            return Self.markdownStyle
+        }
+        set {
+            Self.markdownStyle = newValue
+            styleChanged += 1
+        }
+    }
+    /// Bumped when the style changes, so the rows redraw.
+    private var styleChanged = 0
+
+    static var markdownStyle: MarkdownStyle {
+        get {
+            UserDefaults.app.string(forKey: markdownStyleKey).flatMap(MarkdownStyle.init(rawValue:)) ?? .standard
+        }
+        set { UserDefaults.app.set(newValue.rawValue, forKey: markdownStyleKey) }
+    }
+
     /// Shown once, when macOS asks before reads.
     private(set) var accessCardSeen: Bool {
         didSet { UserDefaults.app.set(accessCardSeen, forKey: Self.accessCardKey) }
@@ -83,6 +106,7 @@ final class ClipboardController {
     static let historySize = 20
     private static let accessCardKey = "clipboard.accessCardSeen"
     private static let lastFileKey = "clipboard.lastFile"
+    private static let markdownStyleKey = "clipboard.markdownStyle"
     /// Cleared by Reset Panel State….
     static let keys = [accessCardKey, lastFileKey]
 
@@ -211,6 +235,11 @@ final class ClipboardController {
 
     func toggle(_ transform: ClipTransform, on entry: Entry) {
         guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        if transform == .markdown, entries[index].on.contains(.markdown) {
+            markdownStyle = markdownStyle.next
+            showsOriginal.remove(entry.id)
+            return
+        }
         entries[index].on = ClipTransform.toggling(transform, in: entries[index].on)
         showsOriginal.remove(entry.id)
     }
@@ -219,7 +248,7 @@ final class ClipboardController {
     /// the format it understands. A verbatim result is a monospaced block.
     func copy(_ entry: Entry) {
         let pasteboard = NSPasteboard.general
-        Self.write(entry.result, to: pasteboard)
+        Self.write(entry.result(markdownStyle), to: pasteboard)
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
         copied = entry.id
@@ -277,7 +306,7 @@ final class ClipboardController {
     /// file, which the form asks about first.
     func save(title: String, from entry: Entry, to project: RootPath) {
         let file = referenceFile(for: project)
-        let text = entry.result
+        let text = entry.result(markdownStyle)
         let change = exists(file)
             ? FileChange(file, .edit { .success(ReferenceFile.appending(title: title, text: text, to: $0)) })
             : FileChange(file, .create(ReferenceFile.newFile(title: title, text: text)))
@@ -568,16 +597,18 @@ private struct ClipRow: View {
 
     @ViewBuilder private var details: some View {
         if !entry.analysis.offered.isEmpty {
-            HStack(spacing: 6) {
+            ChipFlow(spacing: 6) {
                 ForEach(entry.analysis.offered, id: \.self) { transform in
-                    Chip(title: transform.title, on: entry.on.contains(transform)) {
+                    // Markdown names its style, and a click while it's on steps to the next.
+                    Chip(title: transform == .markdown ? clipboard.markdownStyle.title : transform.title,
+                         on: entry.on.contains(transform)) {
                         clipboard.toggle(transform, on: entry)
                     }
                 }
             }
             .padding(.top, 10)
             let original = clipboard.showsOriginal.contains(entry.id)
-            Preview(text: original ? entry.original : entry.result, original: original,
+            Preview(text: original ? entry.original : entry.result(clipboard.markdownStyle), original: original,
                     mono: entry.analysis.looksLikeCode || (!original && entry.on.contains(.verbatim))) {
                 clipboard.showsOriginal.formSymmetricDifference([entry.id])
             }
@@ -587,6 +618,45 @@ private struct ClipRow: View {
                             Choice(title: "Add as Item") { clipboard.startCapture(entry) },
                             Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }])
             .padding(.top, 10)
+    }
+}
+
+/// Chips in rows, wrapping whole chips to the next line when they don't fit.
+private struct ChipFlow: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = rows(subviews, width: proposal.width ?? .infinity)
+        let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(subviews, width: bounds.width) {
+            var x = bounds.minX
+            for index in row.items {
+                let size = subviews[index].sizeThatFits(.unspecified)
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private func rows(_ subviews: Subviews, width: CGFloat) -> [(items: [Int], width: CGFloat, height: CGFloat)] {
+        var rows: [(items: [Int], width: CGFloat, height: CGFloat)] = []
+        for (index, subview) in subviews.enumerated() {
+            let size = subview.sizeThatFits(.unspecified)
+            if let last = rows.last, last.width + spacing + size.width <= width {
+                rows[rows.count - 1].items.append(index)
+                rows[rows.count - 1].width += spacing + size.width
+                rows[rows.count - 1].height = max(last.height, size.height)
+            } else {
+                rows.append(([index], size.width, size.height))
+            }
+        }
+        return rows
     }
 }
 
@@ -601,6 +671,8 @@ private struct Chip: View {
         Button(action: action) {
             Text(title)
                 .font(Typeface.control())
+                .lineLimit(1)
+                .fixedSize()
                 .foregroundStyle(on ? Palette.sage : hovering ? Palette.text : Palette.faint)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
@@ -693,7 +765,7 @@ private struct CaptureForm: View {
         }
         .onAppear {
             // One line, without Markdown's marks.
-            text = ClipTransform.plain.apply(to: entry.result).split(whereSeparator: \.isNewline).joined(separator: " ")
+            text = ClipTransform.plain.apply(to: entry.result(clipboard.markdownStyle)).split(whereSeparator: \.isNewline).joined(separator: " ")
                 .trimmingCharacters(in: .whitespaces)
         }
     }
@@ -776,7 +848,7 @@ private struct SaveForm: View {
                     .disabled(project == nil)
             }
         }
-        .onAppear { title = ReferenceFile.defaultTitle(for: entry.result) }
+        .onAppear { title = ReferenceFile.defaultTitle(for: entry.result(clipboard.markdownStyle)) }
     }
 
     private func save() {

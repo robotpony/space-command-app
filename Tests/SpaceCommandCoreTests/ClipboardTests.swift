@@ -69,8 +69,21 @@ import Testing
 
     @Test func slackAndNotionAreOffered() {
         #expect(ClipAnalysis.of("Fix the bug #todo, see [[Notes]]").suggested == [.notion])
-        #expect(ClipAnalysis.of("Ship **this** today").offered == [.slack, .plain, .typography])
+        #expect(ClipAnalysis.of("Ship **this** today").offered == [.markdown, .slack, .plain, .typography])
         #expect(ClipTransform.toggling(.slack, in: [.markdown, .notion]) == [.slack, .notion])
         #expect(ClipTransform.apply([.notion, .slack], to: "**Do** [[it]] #todo") == "*Do* it")
+    }
+
+    @Test func markdownStyles() {
+        let text = "## Plan\n* one *now*\n+ two __big__\nSee [docs](https://a.b) and `**code**`.\n```\n## kept\n```"
+        #expect(MarkdownStyle.standard.apply(to: text)
+            == "## Plan\n- one *now*\n- two **big**\nSee [docs](https://a.b) and `**code**`.\n```\n## kept\n```")
+        #expect(MarkdownStyle.boldHeadings.apply(to: "### Plan\n- x") == "**Plan**\n- x")
+        #expect(MarkdownStyle.stars.apply(to: "- one\n  - two") == "* one\n  * two")
+        #expect(MarkdownStyle.plainLinks.apply(to: "# Plan\n**Ship** *it*: [docs](https://a.b), [https://c.d](https://c.d)")
+            == "Plan\n__Ship__ _it_: docs (https://a.b), https://c.d")
+        #expect(MarkdownStyle.standard.next == .boldHeadings)
+        #expect(MarkdownStyle.plainLinks.next == .standard)
+        #expect(ClipTransform.apply([.markdown], to: "# A", style: .boldHeadings) == "**A**")
     }
 }

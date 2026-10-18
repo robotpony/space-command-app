@@ -17,7 +17,7 @@ enum ClipboardTools {
     @MainActor static func transformClipboard(_ transform: ClipTransform) {
         let pasteboard = NSPasteboard.general
         guard let text = text(from: pasteboard, markdown: transform == .markdown) else { return NSSound.beep() }
-        ClipboardController.write(transform.apply(to: text), to: pasteboard)
+        ClipboardController.write(transform.apply(to: text, style: ClipboardController.markdownStyle), to: pasteboard)
     }
 
     /// The text on a pasteboard, rich text as Markdown when asked. Nil for
@@ -46,7 +46,7 @@ final class ClipboardServices: NSObject {
             return
         }
         pasteboard.clearContents()
-        pasteboard.setString(transform.apply(to: text), forType: .string)
+        pasteboard.setString(transform.apply(to: text, style: ClipboardController.markdownStyle), forType: .string)
     }
 
     @objc func unwrap(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
@@ -331,7 +331,7 @@ struct ShortcutsSettings: View {
         switch transform {
         case .unwrap: "Joins hard-wrapped lines and removes the common indent."
         case .stripPrompts: "Drops `$ ` from the start of each line."
-        case .markdown: "Copied rich text as Markdown, links kept."
+        case .markdown: "Copied rich text as Markdown, links kept, in the Markdown chip's style."
         case .plain: "Markdown's marks taken out."
         case .typography: "Curly quotes, dashes, arrows and ellipses, outside code."
         case .verbatim: "Every character kept, as a fenced code block."

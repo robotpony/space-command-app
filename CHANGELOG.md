@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.42.0 — 2026-10-17
+
+### Added
+
+- The Markdown chip has four named styles, and names the one in use: Markdown (`## Heading`, `-` bullets, `*` emphasis, inline links), Markdown · Bold headings (a `**Heading**` line), Markdown · Stars (`*` bullets), and Markdown · Plain links (plain heading lines, `_` emphasis, links as "text (url)"). A click while it's on steps to the next style; a click while it's off turns it on. The style is remembered for the next copy and across launches, and the Services entry and the hotkey use it too. Code is left as written.
+- The Markdown chip is offered on plain copies with Markdown in them, not only on rich text.
+
+### Changed
+
+- Transform chips wrap to a second line when they don't fit, instead of squeezing.
+
 ## 0.41.0 — 2026-10-17
 
 ### Added
