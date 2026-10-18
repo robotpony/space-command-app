@@ -271,6 +271,7 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 Ideas past launch, not yet scheduled.
 
+- [ ] Clipboard scoped to a project (2026-10-17): the Clipboard tab gets a scope menu like Tasks and Posts, and a project scope is where saves go. Common text (references, snippets) is saved for that project and shown in its scope. Builds on Save as Reference (Phase 13); `docs/design/clipboard.md`
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
