@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.10 — 2026-10-18
+
+### Fixed
+
+- About's first open no longer flickers: the window opened at no size and grew into place once laid out. It now opens at its full size, centred.
+
 ## 0.61.9 — 2026-10-18
 
 ### Fixed

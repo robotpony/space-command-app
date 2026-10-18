@@ -277,6 +277,9 @@ final class WindowPresenter<Content: View> {
                 }
             }
             window.isReleasedWhenClosed = false
+            // Sized before it's first shown and centred: otherwise it opens at
+            // 1×0, takes key, and grows down from the middle once laid out.
+            window.setContentSize(host.view.fittingSize)
             window.center()
             self.window = window
         }
