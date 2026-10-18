@@ -149,7 +149,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Panel and menu bar**
 
-- [ ] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); B, Charcoal, chosen 2026-10-18 from `docs/design/mocks/app-icon.html`: warm charcoal, ␣ in Sage, ⌘ in cream Text (next, decided 2026-10-18; directions in `docs/design/mocks/app-icon.html`)
+- [x] App icon: the Dock and ⌘-Tab show the generic icon since app mode (0.61.0); B, Charcoal, chosen 2026-10-18 from `docs/design/mocks/app-icon.html`: warm charcoal, ␣ in Sage, ⌘ in cream Text (next, decided 2026-10-18; directions in `docs/design/mocks/app-icon.html`) (0.61.3)
 - [x] One type scale on every tab: Title 16, Body 13, Prose 12, Control 12 medium, Meta 11, mono a step under; Clipboard's spacing opened up (decided 2026-10-17, `docs/design/README.md`) (0.36.2)
 - [x] Panel hotkey, unbound, with the recorder (0.37.0)
 - [x] Settings › General: "Keep panel in front", off by default, for people who do want it pinned (2026-10-17) (0.38.0)
@@ -169,7 +169,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Squash Done: roll off finished rows now, app-side, from a section or group line's right-click menu (that block) and the header ⋮ (the whole list); ⌘Z brings them back (decided 2026-10-17, `docs/design/tasks.md` › Squash Done) (0.45.0)
 - [x] Focus raises its block: the focused task's section leads its group, and its group leads Today and All tasks; ordering only, back in place when the focus goes (decided 2026-10-17, `docs/design/focus.md`) (0.45.0)
 - [x] Focus card cuts long text to two lines like a row, click to show it all (user feedback 2026-10-18, `docs/design/focus.md`) (0.61.2)
-- [ ] The focus offer card folds long text to two lines like the focus card, click to show it all (decided 2026-10-18, `docs/design/focus.md`)
+- [x] The focus offer card folds long text to two lines like the focus card, click to show it all (decided 2026-10-18, `docs/design/focus.md`) (0.61.4)
 - [ ] Focus card shows its queue: "1 of 5" when more `#focus` items wait behind it in the same scope; nothing with only one (decided 2026-10-18, question 39, to try; `docs/design/focus.md`)
 - [ ] Wiki links in rows: `[[note]]` shows as its text, like a Markdown link (`BUGS.md`)
 - [x] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions) (gathered in 0.45.4; a chip on the row in 0.46.0)
