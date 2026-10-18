@@ -23,7 +23,7 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     ENABLE_HARDENED_RUNTIME: YES
     # Kept in step with SpaceCommandCore.version and the top of CHANGELOG.md.
-    MARKETING_VERSION: 0.61.2
+    MARKETING_VERSION: 0.61.3
     CURRENT_PROJECT_VERSION: "1"
 targetTemplates:
   App:
@@ -32,6 +32,10 @@ targetTemplates:
     sources:
       - App/Sources
       - App/Resources
+      # The app icon, an Icon Composer document (the tile, then the mark),
+      # compiled by actool for both targets.
+      - path: App/AppIcon.icon
+        buildPhase: resources
       # About's What's New reads the top entry.
       - path: CHANGELOG.md
         buildPhase: resources
@@ -45,6 +49,7 @@ targetTemplates:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: Space Command
         INFOPLIST_KEY_LSUIElement: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
         INFOPLIST_KEY_NSHumanReadableCopyright: © 2026 Bruce Alderson
 targets:

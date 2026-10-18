@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.3 — 2026-10-18
+
+### Changed
+
+- The app has its icon, Charcoal, in the Dock and ⌘-Tab: the panel's warm charcoal tile with the favicon's ␣ in Sage and ⌘ in cream. It's an Icon Composer document in layers (the tile, then the mark), so macOS draws its dark, clear and tinted versions. Both builds share it.
+
 ## 0.61.2 — 2026-10-18
 
 ### Changed

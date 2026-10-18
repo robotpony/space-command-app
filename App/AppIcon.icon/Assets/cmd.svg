@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- ⌘ from favicon.svg, placed as in mocks/app-icon.html (direction B), scaled by 1024/824 since this canvas is the tile -->
+  <g transform="translate(67.11 37.28) scale(13.918)" fill="none" stroke="#e5c7a9" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(27 17) scale(1.25)" stroke-width="2.6" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>
+  </g>
+</svg>
