@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.52.2 — 2026-10-18
+
+### Changed
+
+- Settings › Folders lists a followed folder directly under the folder it's linked from, rather than by its own path.
+
 ## 0.52.1 — 2026-10-18
 
 ### Changed

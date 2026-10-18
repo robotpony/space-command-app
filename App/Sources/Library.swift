@@ -264,6 +264,30 @@ final class Library {
         await refresh()
     }
 
+    /// As Settings › Folders lists them: by folder path, case-insensitive,
+    /// with each folder watched by following a link right under the folder
+    /// the link is in.
+    static func ordered(_ roots: [Root]) -> [Root] {
+        func byPath(_ a: URL, _ b: URL) -> Bool { a.path.caseInsensitiveCompare(b.path) == .orderedAscending }
+        func source(_ root: Root) -> Root? {
+            root.info.followedFrom.flatMap { link in
+                roots.filter { link.path.hasPrefix($0.info.url.path + "/") }.max { $0.info.url.path.count < $1.info.url.path.count }
+            }
+        }
+        var ordered = roots.filter { source($0) == nil }.sorted { byPath($0.info.url, $1.info.url) }
+        var waiting = roots.filter { source($0) != nil }.sorted { byPath($0.info.followedFrom!, $1.info.followedFrom!) }
+        // Placed once their source is, so a link inside a followed folder works too.
+        while let next = waiting.firstIndex(where: { root in ordered.contains { $0.id == source(root)?.id } }) {
+            let root = waiting.remove(at: next)
+            var at = ordered.firstIndex { $0.id == source(root)?.id }! + 1
+            // After its source's other followed folders that sort before it.
+            while at < ordered.count, let from = ordered[at].info.followedFrom, source(ordered[at])?.id == source(root)?.id,
+                  byPath(from, root.info.followedFrom!) { at += 1 }
+            ordered.insert(root, at: at)
+        }
+        return ordered + waiting
+    }
+
     /// ⌘Z: takes back the last write, or a Squash Done made since.
     func undoLast() async -> WriteRefusal? {
         guard let index else { return .nothingToUndo }
@@ -302,14 +326,12 @@ final class Library {
         self.snapshot = snapshot
         onRefresh(snapshot)
         interrupted = (try? await index.interruptedWrites()) ?? []
-        roots = snapshot.roots.map { info in
+        roots = Self.ordered(snapshot.roots.map { info in
             let isVault = snapshot.vaults.contains(RootPath(root: info.id, path: ""))
             // A folder that is a vault says so; its own project isn't counted again.
             return Root(info: info,
                         projects: snapshot.projects.count { $0.ref.root == info.id && !(isVault && $0.ref.path.isEmpty) },
                         isVault: isVault)
-        }
-        // By folder path, case-insensitive, as Settings › Folders lists them.
-        .sorted { $0.info.url.path.caseInsensitiveCompare($1.info.url.path) == .orderedAscending }
+        })
     }
 }
