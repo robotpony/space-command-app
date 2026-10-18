@@ -13,7 +13,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/posts-published.html`: published posts set apart from drafts, before and after (a hollow Sage ring for a draft, a filled Oak dot for published, "Recent" renamed "Published"), at the 0.36.2 type scale.
 - `mocks/privacy.html`: the site's privacy page, deployed beside the teaser.
 - `mocks/app-icon.html`: four app icon directions for the Dock and ⌘-Tab (Sage, Charcoal, Charcoal with the stripe, the docked panel), each at 256 down to 16 px and in light and dark switcher strips (2026-10-18); B, Charcoal, chosen the same day.
-- `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section, and the page `/deploy` ships. `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and `favicon.ico` (16, 32 and 48px) beside it are the site's icons: the ␣⌘ mark, white on the bright Sage, drawn as paths.
+- `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section, and the page `/deploy` ships. `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and `favicon.ico` (16, 32 and 48px) beside it are the site's icons: the ␣⌘ mark on the app icon's Charcoal tile (␣ in Sage, ⌘ in cream; white on Sage until 2026-10-18), drawn as paths.
 
 ## Areas
 
@@ -44,7 +44,7 @@ Architecture lives in [`../architecture.md`](../architecture.md), and the work q
   - Moss: done, progress, healthy.
   - Oak: quiet "ok" states, published posts.
   - Sage: the ␣⌘ mark, `#idea`, app suggestions and inferences, focus rings.
-- **No off-palette brand colour.** The mark is white `␣⌘` on Sage, drawn as paths in `mocks/favicon.svg`. Every mock uses that file for the mark, and the menu bar uses its glyph paths alone at 24×14 pt, with ␣ moved 2.5 units closer to ⌘ and lighter strokes (2.6 and 2.0 instead of 3.6 and 2.6), drawn in the label colour with the Terracotta dot beside it as one image.
+- **No off-palette brand colour.** The mark is `␣⌘` on the app icon's Charcoal tile, ␣ in Sage and ⌘ in cream, drawn as paths in `mocks/favicon.svg` (white on Sage until 2026-10-18, when the site and About followed the app icon). Every mock uses that file for the mark, and the menu bar uses its glyph paths alone at 24×14 pt, with ␣ moved 2.5 units closer to ⌘ and lighter strokes (2.6 and 2.0 instead of 3.6 and 2.6), drawn in the label colour with the Terracotta dot beside it as one image.
 - **Type:** SF Pro Rounded for UI, SF Mono for file names. No serif. Picked 2026-10-16 from `mocks/type-alternates.html` (B), at the existing sizes; both are system fonts, so nothing is bundled. In the mocks, the app examples use `--app` (SF Pro Rounded) and the page chrome keeps `--ui` (SF Pro). The teaser site tried its headings in SF Pro Rounded and went back to SF Pro (2026-10-16); only its app examples use Rounded.
 - **Solid charcoal, not Liquid Glass.** The panel and popover are opaque. It should feel like an anchor, not a toy.
 - **Affordances have a floor.** Every control glyph (the ▾ scope chevron, ▶/■ preview, +, −, ‹ back, ⓘ) is drawn at least 12px, in Dim rather than Faint at rest, with a hit area of at least 24×24. The ▾ is a drawn chevron, the same shape everywhere. Native Settings keeps AppKit's own control sizes.
