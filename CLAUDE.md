@@ -22,6 +22,8 @@ The teaser site for space-command.ca previews with `tools/preview.sh` (or `/prev
 
 Help docs live in `docs/help/` as Markdown, one file per topic (written by the content session). `tools/help-pages [out]` turns each into `<topic>/index.html` (and `index.md` into `index.html`) under `.build/site/help/` by default, through Python-Markdown in its own virtualenv at `.build/help-venv` (made on first run, needing PyPI once), with `tools/help_pages.py` and the template `tools/help-template.html`. Links between docs become `/help/<topic>/`, and a link to a doc not yet written is a warning. `tools/deploy.sh` stages them whenever `docs/help/` has Markdown, and `/preview` serves them at http://localhost:1314/help/<topic>/.
 
+Playtest folder: `~/projects/test` holds one case per feature for the user to check by hand, described in its `README.md`. `tools/test-folder.sh` (or `/reset-tests`) rebuilds it from scratch (the old folder goes to the Trash) and takes `test/` entries out of `~/projects/.spacecommand.toml`. The script is the source of truth: add each new case there, with its README line, not only to the folder.
+
 Social images live in `marketing/`. The palette's (`marketing/palette-social.html`, with `?theme=light` and `?blurb=a|b|c` for its versions) exports every version as 1080×1080 PNGs beside it with `tools/social-png.sh`, through headless Chrome.
 
 The mocks open with `tools/preview-mocks.sh [page]` (or `/preview-mocks`): it serves `docs/design/mocks/` as-is at http://localhost:1315/ and opens the UX sketch (or the named page) in Chrome. Reload to see edits.

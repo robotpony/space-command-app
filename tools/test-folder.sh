@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# Rebuilds the playtest folder, ~/projects/test, from scratch: every case as
+# first written, with checks, ticks, follows and ignores back to off. The old
+# folder goes to the Trash, so nothing is lost. Entries for test/ in
+# ~/projects/.spacecommand.toml (follow, ignore, promote) are taken out too.
+# App-side state (Not Now answers, hidden checks, the last file used) isn't in
+# files: Settings › Advanced › Hidden and Reset Panel State cover those.
+#
+# Usage: tools/test-folder.sh [folder]   (default ~/projects/test)
+set -euo pipefail
+
+T="${1:-$HOME/projects/test}"
+ROOT="$(dirname "$T")"
+MARK="# Space Command playtest cases"
+
+if [[ -e "$T" ]]; then
+  if ! head -1 "$T/README.md" 2>/dev/null | grep -qx "$MARK"; then
+    echo "error: $T exists but isn't the playtest folder (no '$MARK' README); leaving it alone." >&2
+    exit 1
+  fi
+  stamp="$(date +%Y%m%d-%H%M%S)"
+  mv "$T" "$HOME/.Trash/test-$stamp"
+  echo "Moved the old folder to the Trash as test-$stamp."
+fi
+mkdir -p "$T"
+
+# Commits use a fixed name, so the cases don't depend on the user's git config.
+export GIT_AUTHOR_NAME="Playtest" GIT_AUTHOR_EMAIL="playtest@example.org"
+export GIT_COMMITTER_NAME="Playtest" GIT_COMMITTER_EMAIL="playtest@example.org"
+
+# test-project: a PLAN.md and nothing else, plus a symlinked folder.
+mkdir -p "$T/test-project"
+cat > "$T/test-project/PLAN.md" <<'EOF'
+# Test plan
+
+This is a testing folder.
+
+## Tests to run each build #todo
+
+- [ ] Check this off!
+- [ ] Review the linked subfolder
+- [ ] Done
+EOF
+[[ -d "$HOME/writing/warped-claude" ]] && ln -s "$HOME/writing/warped-claude/" "$T/test-project/warped-claude"
+
+# chapters: three numbered chapters, no PLAN.md.
+mkdir -p "$T/chapters"
+printf '# Opening\n\nA first chapter.\n' > "$T/chapters/01 Opening.md"
+printf '# Middle\n\nA second chapter.\n' > "$T/chapters/02 Middle.md"
+printf '# Ending\n\nA third chapter.\n' > "$T/chapters/03 Ending.md"
+
+# repo-with-docs-site: a repo with a Hugo site in docs/.
+R="$T/repo-with-docs-site"
+mkdir -p "$R/docs/content/posts"
+printf '# Repo with a docs site\n\n- [ ] Test the nested site #sctest\n' > "$R/README.md"
+printf 'baseURL = "https://example.org/"\ntitle = "Docs"\n' > "$R/docs/hugo.toml"
+printf -- '---\ntitle: "A draft post"\ndate: 2026-10-18\ndraft: true\n---\n\nTest post.\n' > "$R/docs/content/posts/a-draft-post.md"
+git -C "$R" init -q
+
+# repo-with-plan: phases, a README reviewed long ago with commits since, no LICENSE.
+R="$T/repo-with-plan"
+mkdir -p "$R"
+cat > "$R/README.md" <<'EOF'
+---
+reviewed: 2026-08-01
+---
+
+# Repo with a plan
+
+A playtest case for health rows and plan phases.
+EOF
+cat > "$R/PLAN.md" <<'EOF'
+# Plan
+
+## Phase 1: Sketch
+
+- [x] Rough out the idea
+- [x] Pick a name
+
+## Phase 2: Build
+
+- [x] Make the first pass
+- [ ] Wire up the second pass
+- [ ] Check it against the sketch
+
+## Phase 3: Ship
+
+- [ ] Write the notes
+- [ ] Tell someone
+EOF
+git -C "$R" init -q
+git -C "$R" add README.md PLAN.md
+git -C "$R" commit -q -m "Start the plan"
+for i in 1 2 3; do
+  echo "Change $i" >> "$R/notes.txt"
+  git -C "$R" add notes.txt
+  git -C "$R" commit -q -m "Change $i"
+done
+
+# hugo-site: a site with a published post and a draft using its own note key.
+S="$T/hugo-site"
+mkdir -p "$S/content/posts"
+printf 'baseURL = "https://example.org/"\ntitle = "Test site"\n' > "$S/hugo.toml"
+printf -- '---\ntitle: "A post in progress"\ndate: 2026-10-18\ndraft: true\nstatus: Needs photos\n---\n\nDraft body.\n' > "$S/content/posts/in-progress.md"
+printf -- '---\ntitle: "A published post"\ndate: 2026-10-01\n---\n\nPublished body.\n' > "$S/content/posts/published.md"
+
+# notes: loose notes that tag other cases, and a fenced example.
+mkdir -p "$T/notes"
+printf '# Loose notes\n\n- [ ] Follow up on the second pass #repo-with-plan\n' > "$T/notes/loose.md"
+printf '# Fenced example\n\nAn example, not a task:\n\n```\n- [ ] Not a real task #todo\n```\n\n- A real tagged line #todo\n' > "$T/notes/fenced.md"
+
+# clipboard: text to copy.
+mkdir -p "$T/clipboard"
+cat > "$T/clipboard/unwrap.txt" <<'EOF'
+A line at the margin.
+
+  An indented paragraph, as Terminal output often is, that runs
+  across a few lines and should come out as one line with no
+  leading spaces.
+
+    A first-line indent, as in a book, where only the opening line
+is pushed in and the rest sit at the margin.
+EOF
+
+cat > "$T/README.md" <<EOF
+$MARK
+
+Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (tools/test-folder.sh in the Space Command repo) rebuilds this folder as first written; the old one goes to the Trash.
+
+- \`test-project/\`: a \`PLAN.md\` and nothing else, so no project signal. Expect a "Treat as project?" card under All projects (0.54.0). It also holds \`warped-claude/\`, a symlink, for Settings › Folders' Follow (0.51.0).
+- \`chapters/\`: three numbered chapters, no \`PLAN.md\`. Expect "chapters looks like a project", for its numbered chapters (0.54.0).
+- \`repo-with-docs-site/\`: a git repo with a Hugo site in \`docs/\`. Expect the repo as a project with one \`#sctest\` task. The site isn't a project: with "Treat microsites as projects" off, it gets a suggestion; on, it gets its own scope (0.52.0).
+- \`repo-with-plan/\`: a git repo with no LICENSE, a README reviewed 2026-08-01 and 4 commits since, and a 3-phase \`PLAN.md\` (Sketch done, Build current). Expect the Plan section with Sketch and Ship dimmed and Build's 2 open tasks under it (0.55.0), and the bars lined up (0.57.1). Expect health rows: README drift with Mark Reviewed, and "No LICENSE" with Ignore and Add Task (0.53.0). Expect a "Tagged #repo-with-plan" section holding the task from \`notes/loose.md\` (0.55.0).
+- \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0).
+- \`notes/\`: loose notes that tag other cases, and \`fenced.md\`, whose only checkbox is in a fence.
+- \`clipboard/unwrap.txt\`: copy the whole file, then pick Unwrap in the Clipboard tab. Expect three paragraphs, each on one line, none starting with spaces (0.56.1).
+- Add as Item (0.58.1): copy a line, then on the Clipboard tab in repo-with-plan's scope, pick Add as Item. Expect its PLAN.md near the top of the file list, after the last file used. Adding to \`notes/fenced.md\` should write a tagged bullet, not a checkbox. A copy with blank lines holding spaces should join with single spaces.
+
+App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
+EOF
+
+# Take test/ entries out of the root's own config, if it has any.
+CONFIG="$ROOT/.spacecommand.toml"
+if [[ -f "$CONFIG" ]] && grep -q '"test/' "$CONFIG"; then
+  cp "$CONFIG" "$CONFIG.bak"
+  python3 - "$CONFIG" <<'EOF'
+import re, sys
+path = sys.argv[1]
+text = open(path).read()
+text = re.sub(r'"test/[^"]*"\s*,?[ \t]*\n?', '', text)
+text = re.sub(r',(\s*)\]', r'\1]', text)
+open(path, "w").write(text)
+EOF
+  echo "Took the test/ entries out of $CONFIG (the old copy is $CONFIG.bak):"
+  diff "$CONFIG.bak" "$CONFIG" || true
+fi
+
+echo "Rebuilt $T:"
+ls -1 "$T"
