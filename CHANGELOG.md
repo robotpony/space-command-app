@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.63.3 — 2026-10-18
+
+### Changed
+
+- In the scope and site menus, a project or site without health checks (someone else's repo, or a site that isn't a project) shows a faint ring in place of the health dot, so its row lines up and doesn't look broken.
+
 ## 0.63.2 — 2026-10-18
 
 ### Fixed

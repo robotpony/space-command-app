@@ -378,6 +378,15 @@ private struct ScopeTitle: View {
         Self.menu(options, state: state).popUp(below: view)
     }
 
+    /// A faint ring the size of a health dot.
+    static let noHealth = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
+        NSColor(Palette.faint).setStroke()
+        let ring = NSBezierPath(ovalIn: rect.insetBy(dx: 3, dy: 3))
+        ring.lineWidth = 1
+        ring.stroke()
+        return true
+    }
+
     static func menu(_ options: [String], state: PanelState) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
@@ -387,7 +396,9 @@ private struct ScopeTitle: View {
             }
             item.keyEquivalentModifierMask = [.command, .option]
             item.state = option == state.scope ? .on : .off
-            item.image = Self.symbol(for: option) ?? state.scopeImage(option)
+            // A project or site with no health (someone else's repo, a site
+            // that isn't a project) gets a faint ring, so its row lines up.
+            item.image = Self.symbol(for: option) ?? state.scopeImage(option) ?? Self.noHealth
             // A nested row starts where its parent's title does: two of
             // AppKit's levels (10 pt each), with its dot nudged to its left edge.
             let depth = state.scopeDepth(option)
