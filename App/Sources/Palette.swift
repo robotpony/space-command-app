@@ -95,10 +95,9 @@ enum Typeface {
     }
 }
 
-/// The ␣⌘ mark. `icon` is the app icon's Charcoal, from `favicon.svg`, for
-/// About and the panel header's badge; `image`, white on Sage, is unused.
+/// The ␣⌘ mark on the app icon's Charcoal, from `favicon.svg`, for About and
+/// the panel header's badge.
 enum AppMark {
-    static let image = load("Mark")
     static let icon = load("IconMark")
 
     private static func load(_ name: String) -> NSImage {

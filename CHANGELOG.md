@@ -2,11 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.7 — 2026-10-18
+
+### Removed
+
+- The white-on-Sage mark (`Mark.svg`), unused since the panel header's badge moved to the app icon's Charcoal.
+
 ## 0.61.6 — 2026-10-18
 
 ### Changed
 
-- The panel header's badge follows the app icon too: the charcoal tile, as in About. The menu bar mark is unchanged.
+- The panel header's badge follows the app icon too: ␣ in Sage and ⌘ in cream on the charcoal tile, as in About. The menu bar mark is unchanged.
 
 ## 0.61.5 — 2026-10-18
 
