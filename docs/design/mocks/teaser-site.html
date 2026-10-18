@@ -345,7 +345,7 @@ footer span:last-child { margin-left:auto; }
     { label: 'About Space Command', run: toAbout },
     { label: 'Space Command Help', run: () => { location.href = 'help/'; } },
     '-',
-    { label: 'Quit', key: '⌘Q' },
+    { label: 'Quit Space Command', key: '⌘Q' },
   ]));
   restore.addEventListener('click', () => { panel.classList.remove('away'); restore.hidden = true; more.focus(); });
   document.addEventListener('pointerdown', e => { if (opener && !menu.contains(e.target) && e.target !== opener) close(); });
