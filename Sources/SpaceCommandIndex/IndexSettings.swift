@@ -21,13 +21,17 @@ public struct IndexSettings: Sendable, Equatable {
     /// Settings › Tasks › Save references to: each project's saved
     /// clipboard items. Never read for tasks, like a changelog.
     public var referenceFile: String
+    /// Settings › Folders › Treat microsites as projects: a Hugo site
+    /// inside a project (a `docs/` site) is a project of its own, without
+    /// the suggestion. Off by default.
+    public var micrositesAreProjects: Bool
 
     public static let defaultReferenceFile = "REFERENCE.md"
 
     public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
                 staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
                 changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:],
-                referenceFile: String = IndexSettings.defaultReferenceFile) {
+                referenceFile: String = IndexSettings.defaultReferenceFile, micrositesAreProjects: Bool = false) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
@@ -35,6 +39,7 @@ public struct IndexSettings: Sendable, Equatable {
         self.changelogProjects = changelogProjects
         self.ownership = ownership
         self.referenceFile = referenceFile
+        self.micrositesAreProjects = micrositesAreProjects
     }
 
     /// Whether `path` is a project's reference file, which holds no tasks.

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.52.0 — 2026-10-18
+
+### Added
+
+- Settings › Folders › Treat microsites as projects, off by default. On, a Hugo site inside a project (a `docs/` site, a theme's example site) is a project of its own, with its own scope, instead of a "Treat as project?" suggestion. Changing it takes effect without a rescan.
+
 ## 0.51.0 — 2026-10-18
 
 ### Added

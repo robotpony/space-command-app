@@ -185,7 +185,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 
 - [x] Settings › Folders: per-root ignores written to `.spacecommand.toml`, submodule suggestions, and the offer to follow symlinked folders (per link; a target outside the grant is a new grant) (ignores and submodules in 0.48.0; symlinks 0.51.0)
 - [ ] Settings › Tasks: task files and their shapes
-- [ ] Settings: "Treat microsites as projects" (off by default)
+- [x] Settings: "Treat microsites as projects" (off by default) (0.52.0)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
 - [ ] A setting for the draft note's front-matter field. `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
 

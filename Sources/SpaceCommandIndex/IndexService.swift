@@ -183,8 +183,15 @@ public actor IndexService {
         let changelogs = new.changelogProjects != settings.changelogProjects
         let ownership = new.ownership != settings.ownership
         let references = new.referenceFile.caseInsensitiveCompare(settings.referenceFile) != .orderedSame
+        let microsites = new.micrositesAreProjects != settings.micrositesAreProjects
         settings = new
         if ownership { changed.yield("") }
+        if microsites, !rewalk, !references {
+            for id in live.keys.sorted() {
+                try refreshProjects(id, gitChanged: [])
+                changed.yield(id)
+            }
+        }
         if rewalk || references {
             // A new reference file name reads every file again, as either name may hold tasks.
             for id in live.keys.sorted() {
@@ -308,7 +315,8 @@ public actor IndexService {
         guard let context = live[id]?.context else { return }
         let promoted = Set(context.config.promote).union(try store.promotions().filter { $0.rootID == id }.map(\.path))
         let detected = ProjectDetector.detect(folders: try store.folders(in: id), promoted: promoted,
-                                              rootName: context.url.lastPathComponent).projects
+                                              rootName: context.url.lastPathComponent,
+                                              microsites: settings.micrositesAreProjects).projects
         let existing = Dictionary(uniqueKeysWithValues: try store.projectRecords().filter { $0.rootID == id }.map { ($0.path, $0) })
         let records = detected.map { project -> ProjectRecord in
             var record = ProjectRecord(rootID: id, path: project.path, name: project.name,
@@ -576,7 +584,8 @@ public actor IndexService {
             let promoted = Set(live[grant.rootID]?.context.config.promote ?? [])
                 .union(try store.promotions().filter { $0.rootID == grant.rootID }.map(\.path))
             let nested = ProjectDetector.detect(folders: rootFolders, promoted: promoted,
-                                                rootName: URL(filePath: grant.path).lastPathComponent).nested
+                                                rootName: URL(filePath: grant.path).lastPathComponent,
+                                                microsites: settings.micrositesAreProjects).nested
             nestedByRoot[grant.rootID] = nested
             suggestions += ProjectDetector.suggestions(
                 root: grant.rootID, folders: rootFolders,

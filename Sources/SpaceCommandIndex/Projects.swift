@@ -53,8 +53,10 @@ enum ProjectDetector {
     ///   detected inside one of them (a docs site inside a repo), which
     ///   aren't projects by themselves and are only suggested, unless
     ///   promoted. Each maps to the project it's in.
-    static func detect(folders: [FolderRecord], promoted: Set<String>,
-                       rootName: String) -> (projects: [Project], nested: [String: String]) {
+    ///   - microsites: a Hugo site inside a project is a project too, without
+    ///     the suggestion (Settings › Folders › Treat microsites as projects).
+    static func detect(folders: [FolderRecord], promoted: Set<String>, rootName: String,
+                       microsites: Bool = false) -> (projects: [Project], nested: [String: String]) {
         var projects: [Project] = []
         var nested: [String: String] = [:]
         let markers = markersByFolder(folders)
@@ -65,7 +67,7 @@ enum ProjectDetector {
             // A repo inside a project (a submodule, a theme's clone) is a
             // project of its own; a vault inside one stays part of it; anything
             // else inside one is only suggested.
-            if !signals.contains(.promoted), !signals.contains(.git),
+            if !signals.contains(.promoted), !signals.contains(.git), !(microsites && signals.contains(.hugo)),
                let outer = projects.last(where: { contains($0.path, folder.path) }) {
                 if signals != [.vault] { nested[folder.path] = outer.path }
                 continue

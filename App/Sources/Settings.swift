@@ -232,6 +232,7 @@ private struct TasksSettings: View {
 /// Which folders are watched, and (with Phase 11) what each one skips.
 private struct FoldersSettings: View {
     let library: Library
+    @Bindable private var prefs = Preferences.shared
     @State private var selection: RootID?
 
     var body: some View {
@@ -263,6 +264,12 @@ private struct FoldersSettings: View {
                         Text(problem).foregroundStyle(.red)
                     }
                 }
+            }
+            Section {
+                Toggle("Treat microsites as projects", isOn: $prefs.micrositesAreProjects)
+            } footer: {
+                Text("A Hugo site inside a project, like a docs/ site, gets its own scope instead of a suggestion.")
+                    .foregroundStyle(.secondary)
             }
             if let root = library.roots.first(where: { $0.id == selection }) {
                 IgnoresSection(root: root, library: library)

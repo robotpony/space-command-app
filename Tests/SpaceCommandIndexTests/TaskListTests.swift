@@ -436,6 +436,21 @@ import SpaceCommandCore
         #expect(snapshot.items.map(\.item.displayText) == ["Shared #todo"])
     }
 
+    @Test func micrositesAreProjectsOnlyWhenTheSettingSaysSo() async throws {
+        let (snapshot, _, _) = try await snapshot(["app/docs/hugo.toml": "title = \"Docs\"\n"])
+        #expect(snapshot.projects.map(\.ref.path) == ["app"])
+        #expect(snapshot.suggestions.map(\.folder.path) == ["app/docs"])
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/docs/hugo.toml", "title = \"Docs\"\n")
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        try await index.update(settings: IndexSettings(micrositesAreProjects: true))
+        let on = try await index.snapshot()
+        #expect(on.projects.map(\.ref.path).sorted() == ["app", "app/docs"])
+        #expect(on.suggestions.isEmpty)
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

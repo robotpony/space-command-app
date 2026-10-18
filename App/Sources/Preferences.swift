@@ -55,6 +55,11 @@ final class Preferences {
         didSet { defaults.set(honourGitignore, forKey: Key.honourGitignore); indexSettingsChanged() }
     }
 
+    /// Settings › Folders: a Hugo site inside a project is a project too.
+    var micrositesAreProjects: Bool {
+        didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
+    }
+
     /// Projects whose changelogs are read for tasks, turned on in their ⓘ.
     var changelogProjects: Set<RootPath> {
         didSet {
@@ -150,7 +155,7 @@ final class Preferences {
     var indexSettings: IndexSettings {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
                       staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects,
-                      ownership: ownership, referenceFile: referencesName)
+                      ownership: ownership, referenceFile: referencesName, micrositesAreProjects: micrositesAreProjects)
     }
 
     private let defaults = UserDefaults.app
@@ -166,6 +171,7 @@ final class Preferences {
         static let driftDays = "driftDays"
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
+        static let micrositesAreProjects = "micrositesAreProjects"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
         static let keepPanelInFront = "keepPanelInFront"
@@ -187,6 +193,7 @@ final class Preferences {
         driftDays = defaults.object(forKey: Key.driftDays) as? Int ?? Health.defaultDriftDays
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
+        micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
         keepPanelInFront = defaults.bool(forKey: Key.keepPanelInFront)
