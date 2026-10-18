@@ -394,6 +394,20 @@ import SpaceCommandCore
         #expect(TaskList.scopes(in: snapshot).map(\.name) == [snapshot.roots[0].name])
     }
 
+    @Test func aClashingTagLeadsWithTheProjectHoldingItsLines() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("home/app", committed: Date())
+        try tree.gitRepo("work/app", committed: Date())
+        try tree.write("work/app/TODO.md", "- [ ] Ship #app\n- [ ] Test #app\n")
+        try tree.write("home/notes.md", "- Fix the #app icon #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.tagChoices == ["app"])
+        #expect(snapshot.tagCandidates("app") == [RootPath(root: root, path: "work/app"), RootPath(root: root, path: "home/app")])
+        #expect(snapshot.tagCandidates("nope").isEmpty)
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

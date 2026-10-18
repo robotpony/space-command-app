@@ -807,6 +807,11 @@ struct TasksView: View {
                         ForEach(tasks.library.interrupted, id: \.id) { write in
                             InterruptedCard(write: write, tasks: tasks)
                         }
+                        if scope == .today || scope == .all, let snapshot = tasks.library.snapshot {
+                            ForEach(snapshot.tagChoices, id: \.self) { tag in
+                                TagChoiceCard(tag: tag, candidates: snapshot.tagCandidates(tag), tasks: tasks)
+                            }
+                        }
                         if list.groups.isEmpty {
                             EmptyNote(text: scope == .today ? "Nothing for today." : "Nothing to do here.")
                         }
@@ -882,6 +887,28 @@ struct TasksView: View {
         case .attention: Palette.amber
         case .suggestion: Palette.sage
         }
+    }
+}
+
+/// A tag whose name matches several projects links to none until the user
+/// picks one: "#app matches 2 projects. Which does it mean?" The likeliest
+/// is the primary choice, trailing; Not Now leaves it a tag
+/// (docs/architecture.md, Tag linking).
+private struct TagChoiceCard: View {
+    let tag: String
+    let candidates: [RootPath]
+    let tasks: TasksController
+
+    var body: some View {
+        let picks = candidates.map { project in
+            Choice(title: tasks.scopeName(.project(project)) ?? tasks.projectName(project)) {
+                tasks.library.linkTag(tag, to: project)
+            }
+        }
+        SuggestionCard(text: .suggestion("**#\(tag)** matches \(candidates.count) projects. Which does it mean?"),
+                       why: "Its lines link to none of them until you pick one.",
+                       choices: picks.dropFirst().reversed() + [Choice(title: "Not Now") { tasks.library.dismissTagChoice(tag) }]
+                           + picks.prefix(1))
     }
 }
 

@@ -163,7 +163,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Posts: one Show Posts card per nested site, only in its project's scope; no card for a site with no posts (`docs/design/posts.md`) (0.34.0)
 - [x] Granted folders that are themselves a repo or vault count as projects, with scope entries (repos already did; vaults 0.49.0)
 - [x] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0) (0.49.0)
-- [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope
+- [x] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope (0.50.0)
 
 - [x] Example folders join test folders in the leave-out card: `exampleSite/` and `examples/`, with the card's wording naming what it found (decided 2026-10-17, `docs/architecture.md` › Projects) (0.35.0)
 

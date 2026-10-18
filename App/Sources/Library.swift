@@ -167,6 +167,24 @@ final class Library {
         }
     }
 
+    /// A tag that matches several projects: the one picked, kept app-side.
+    func linkTag(_ tag: String, to project: RootPath) {
+        guard let index else { return }
+        Task {
+            try? await index.setTagLink(tag, to: project)
+            await refresh()
+        }
+    }
+
+    /// Not Now on "#app matches 2 projects", kept app-side by the tag.
+    func dismissTagChoice(_ tag: String) {
+        guard let index else { return }
+        Task {
+            try? await index.setTagChoiceDismissed(tag, true)
+            await refresh()
+        }
+    }
+
     // MARK: Writing
 
     /// Writes one undoable change through the Writer. Returns why nothing

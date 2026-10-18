@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.50.0 — 2026-10-17
+
+### Added
+
+- Tag clashes ask which project they mean. When a tag's name matches several projects, Today and All tasks show a Sage card above the groups: "#app matches 2 projects. Which does it mean?" A click opens a choice per project, named as the scope menu names them, with the likeliest (the one holding most of the tag's lines, then the one in the same folder) as the primary, and Not Now. The pick and Not Now are kept app-side, by the tag. Until then the tag links to none of them.
+
+### Changed
+
+- A suggestion card's choices stack, right-aligned, when they don't fit on one line.
+
 ## 0.49.0 — 2026-10-17
 
 ### Added

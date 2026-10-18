@@ -53,14 +53,25 @@ struct ChoiceRow: View {
     var hasPrimary = true
 
     var body: some View {
-        HStack(spacing: 14) {
-            Spacer(minLength: 0)
-            ForEach(choices) { choice in
-                Button(choice.title, action: choice.action)
-                    .buttonStyle(.plain)
-                    .font(Typeface.control())
-                    .foregroundStyle(hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
+        // In a row when they fit; otherwise stacked, the primary still last.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 14) {
+                Spacer(minLength: 0)
+                buttons
             }
+            VStack(alignment: .trailing, spacing: 6) {
+                buttons
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
+    @ViewBuilder private var buttons: some View {
+        ForEach(choices) { choice in
+            Button(choice.title, action: choice.action)
+                .buttonStyle(.plain)
+                .font(Typeface.control())
+                .foregroundStyle(hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
         }
     }
 }

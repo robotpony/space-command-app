@@ -189,6 +189,23 @@ public struct IndexSnapshot: Sendable {
 
     var dismissedTagChoices: Set<String> = []
 
+    /// The projects an ambiguous tag could mean, likeliest first: the one
+    /// holding most of the tag's lines, then the one in the root holding
+    /// most of them, then by path (docs/architecture.md, Tag linking).
+    public func tagCandidates(_ tag: String) -> [RootPath] {
+        guard case .ambiguous(let projects) = tagLinks[tag] else { return [] }
+        let lines = items.filter { $0.item.categoryTags.contains(tag) }.map(\.file)
+        func score(_ project: RootPath) -> (inside: Int, sameRoot: Int) {
+            (lines.count { project.contains($0) }, lines.count { $0.root == project.root })
+        }
+        return projects.sorted { a, b in
+            let (sa, sb) = (score(a), score(b))
+            if sa.inside != sb.inside { return sa.inside > sb.inside }
+            if sa.sameRoot != sb.sameRoot { return sa.sameRoot > sb.sameRoot }
+            return a < b
+        }
+    }
+
     public func project(_ ref: RootPath) -> ProjectInfo? {
         projects.first { $0.ref == ref }
     }

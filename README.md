@@ -89,7 +89,7 @@ Finished tasks stay in the list, struck through, through the next day. To clear 
 | `#p0` – `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
 
-Any other tag is a project or category. A line in one project tagged with another's name (`#b`) belongs to that project: you tick it off there, and where the line lives it shows read-only, with a click taking you to it. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
+Any other tag is a project or category. A line in one project tagged with another's name (`#b`) belongs to that project: you tick it off there, and where the line lives it shows read-only, with a click taking you to it. When a tag's name matches two projects, it links to neither until you pick one from the card Today and All tasks show. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
 
 An `@handle` names who a task is assigned to or waiting on, and shows as a chip. There's no team list to keep: the people come from your tasks. Email addresses, dates like `@2026-10-17`, and `@today`, `@tomorrow` and `@yesterday` aren't handles.
 
