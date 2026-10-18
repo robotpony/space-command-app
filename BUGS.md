@@ -6,12 +6,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **Markdown links show raw in rows (found 2026-10-17, on the cookbook).** A task like "Lentils and oats: [Coconut lentils](http://localhost:1313/recipes/coconut-lentils/) (1:3), …" shows every bracket and URL, so a three-link line wraps to five lines and the words are hard to find. 0.23.1 rendered bold, italic and code spans but not links. Fix idea: show only the link text, styled as a link, with the URL in a hover tooltip; a click on the link text opens the URL (decided 2026-10-17: it's a link, so it goes there); a click anywhere else on the row still shows its actions. Also check `<url>` autolinks and bare URLs. Files: the row's Markdown rendering in `App/Sources/` (from 0.23.1).
-
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
 
+- 2026-10-17 (0.36.1): Markdown links showed raw in rows. `[text](url)`, `<url>` and bare URLs now show as their text, underlined, with the URL in a tooltip, and a click on one opens it.
 - 2026-10-17 (0.31.2): Posts › a site led with Today's focus. It now leads with that project's own focus card, as Tasks does.
 - 2026-10-17 (0.29.1): The ⓘ on a project's health card sat 4 pt right of the + and the sections' →. All three now end at the same 12 pt inset.
 - 2026-10-17 (0.23.1): Rows showed raw Markdown. Bold, italic and code spans now render, with their markers hidden.

@@ -16,6 +16,12 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## Ready now
 
+- [ ] The type scale (0.36.2): Body 13, Control 12, Meta 11 on every tab. Does it read better than before? Are tag chips at 12 too big beside the row's text, and are the FOCUS, DONE and NEW labels right at 11 bold?
+
+- [ ] Links in rows (0.36.1): a click on a link's text opens it, and a click elsewhere on the row shows its actions. Check the link wins every time, including on a wrapped link.
+
+- [ ] Clipboard's Services entries and hotkeys (0.36.0): try a few from other apps, and set one or two hotkeys. Also try Format for Slack and Clean Up for Notion on real notes.
+
 - [ ] Clipboard with real copies (0.35.0): the macOS access prompt path without Always Allow, the once-only card and its Open System Settings link (the Paste pane's deep link is unverified), and whether each suggested transform is the one you'd pick.
 
 - [ ] Clipboard's Copy (0.35.0): paste the HTML and RTF into Mail and Notes, a Verbatim block included, and the Markdown into an editor.

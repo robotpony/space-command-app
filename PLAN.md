@@ -127,7 +127,7 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 - [x] Copy writes plain, HTML and rich text at once (0.35.0)
 - [x] Add as Item into the last-used file through the Writer (0.35.0)
 - [x] Services menu entries and Settings › Shortcuts › Clipboard: every transform can take a hotkey. Default the obvious ones after playtesting; ⌘V may paste the barest form (plain) by default. (0.36.0: all unbound)
-- [x] Consider: a Slack transform, from warped-command's Copy as Slack Markdown (headings to bold, `**` to `*`, links to `<url|text>`). Slack's own format is poor enough that this was handy daily. Also consider its Notion clean-up (strips wiki links, embeds and tags). Both are dropped from obsidian-command (2026-10-17). (0.36.0; links kept as `[text](url)`, the user's call, 2026-10-17)
+- [x] Consider: a Slack transform, from warped-command's Copy as Slack Markdown (headings to bold, `**` to `*`, links to `<url|text>`, overruled: links stay `[text](url)`). Slack's own format is poor enough that this was handy daily. Also consider its Notion clean-up (strips wiki links, embeds and tags). Both are dropped from obsidian-command (2026-10-17). (0.36.0; links kept as `[text](url)`, the user's call, 2026-10-17)
 - [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. For now it asks for the folder each time (decided 2026-10-17); how it's found again is still to design.
 
 ## Small work, by area
