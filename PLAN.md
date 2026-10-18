@@ -122,12 +122,12 @@ Projects live in Tasks since 0.18.0: All projects is the board, and each project
 
 Scheduled next (2026-10-17), after Phase 12's nested-repo work, ahead of the small work below. The teaser's Clipboard shot waits on it.
 
-- [ ] Watching while the panel is open: `changeCount`, history in memory only, concealed and transient types never read
-- [ ] Access behaviour: rows on their own when allowed, the ⌘V card otherwise
-- [ ] Detection and suggested transform
-- [ ] Transforms: Unwrap and clean-up, Markdown or Plain, Verbatim, Typography
-- [ ] Copy writes plain, HTML and rich text at once
-- [ ] Add as Item into the last-used file through the Writer
+- [x] Watching while the panel is open: `changeCount`, history in memory only, concealed and transient types never read (0.35.0)
+- [x] Access behaviour: rows on their own when allowed, the ⌘V card otherwise (0.35.0)
+- [x] Detection and suggested transform (0.35.0)
+- [x] Transforms: Unwrap and clean-up, Markdown or Plain, Verbatim, Typography (0.35.0)
+- [x] Copy writes plain, HTML and rich text at once (0.35.0)
+- [x] Add as Item into the last-used file through the Writer (0.35.0)
 - [ ] Services menu entries and Settings › Shortcuts › Clipboard: every transform can take a hotkey. Default the obvious ones after playtesting; ⌘V may paste the barest form (plain) by default.
 - [ ] Consider: a Slack transform, from warped-command's Copy as Slack Markdown (headings to bold, `**` to `*`, links to `<url|text>`). Slack's own format is poor enough that this was handy daily. Also consider its Notion clean-up (strips wiki links, embeds and tags). Both are dropped from obsidian-command (2026-10-17).
 - [ ] Later: Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decide where it lives and how it's found again before designing.
@@ -159,7 +159,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [ ] Vaults as projects in the index: vaults join `snapshot.projects`, so the Projects tab, health and momentum include them (decided 2026-10-17; only Tasks treats them as projects as of 0.13.0)
 - [ ] Tag clashes: the pick-a-project suggestion leads with the project inferred from scope
 
-- [ ] Example folders join test folders in the leave-out card: `exampleSite/` and `examples/`, with the card's wording naming what it found (decided 2026-10-17, `docs/architecture.md` › Projects)
+- [x] Example folders join test folders in the leave-out card: `exampleSite/` and `examples/`, with the card's wording naming what it found (decided 2026-10-17, `docs/architecture.md` › Projects) (0.35.0)
 
 Open bug: a submodule's git facts refresh only on the next full walk, not live (`BUGS.md`).
 
@@ -197,7 +197,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
   - [x] Fresh `--reset-all` store: the focus card follows the files, the focus offer never shows, the width is the 380 pt default. The daily prompt shows in a scope with tasks and no focus, so the demo world carries a `#focus` (Today's shot shows one anyway).
   - [x] `tools/demo-world.sh` and its templates in `marketing/demo-world/`, dates relative to the run
   - [x] `tools/screenshots.sh` (2026-10-17): builds the Debug app without touching a running copy, rebuilds the demo world, and draws Today, All projects, sourdough-book and Posts in light and dark at `--panel-size 380x720` from a throwaway store. Not run yet: it launches a test copy, which needs the user's OK.
-  - [ ] Coder: a Debug `--light` flag, the mirror of `--dark`, so a light shot comes out light while the system is in dark mode (the script already passes it)
+  - [x] Coder: a Debug `--light` flag, the mirror of `--dark`, so a light shot comes out light while the system is in dark mode (the script already passes it) (0.35.0)
   - [ ] `tools/deploy.sh` stages `shots/` (content session, once the first shots exist)
   - [ ] The site's views become `<picture>` shots, mode by mode as each is built; then retire `--sample`
 - [x] The teaser's mock panel still shows five tabs: change it to Tasks, Posts and Clipboard, matching 0.18.0 (content session)

@@ -230,7 +230,8 @@ enum HealthCheck {
 }
 
 /// "3 tasks are in tests/. Leave test folders out?": a project whose test
-/// folders hold tagged lines (fixtures look like real notes). Shown once,
+/// or example folders hold tagged lines (fixtures and demo sites look like
+/// real notes). Shown once,
 /// until Yes writes the ignore or Not Now puts it away.
 public struct TestFolderSuggestion: Hashable, Sendable {
     public var project: RootPath
@@ -239,7 +240,13 @@ public struct TestFolderSuggestion: Hashable, Sendable {
     /// The folder names found, as written (`tests`, `Fixtures`).
     public var folders: [String]
 
-    public static let names: Set<String> = ["tests", "Tests", "fixtures", "Fixtures"]
+    public static let testNames: Set<String> = ["tests", "Tests", "fixtures", "Fixtures"]
+    /// Hugo's `exampleSite`, and `examples`: demo content with real-looking tags.
+    public static let exampleNames: Set<String> = ["exampleSite", "examples"]
+    public static let names = testNames.union(exampleNames)
+
+    public var hasTests: Bool { !Self.testNames.isDisjoint(with: folders) }
+    public var hasExamples: Bool { !Self.exampleNames.isDisjoint(with: folders) }
     static let dismissalKind = "testFolders"
 
     /// From a project's own items, paths root-relative.

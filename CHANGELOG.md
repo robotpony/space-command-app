@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.35.0 — 2026-10-17
+
+### Added
+
+- The Clipboard tab. While the panel is open, it keeps your last 8 text copies, newest first, in memory only. Copies from password managers (marked concealed or transient) are never read. Each row is the copy itself (in mono when it looks like code or terminal output), its age, and in Sage what the app noticed: "Hard-wrapped Markdown", "Shell prompts", "Line art or aligned text", "Rich text with a link", "Straight quotes and dashes".
+- A click opens a copy: the transforms for it as chips, the suggested one already on, and the result with a Sage edge; click the result to see the original. Unwrap undoes hard-wrapping (the common indent goes, paragraphs join, lists and code keep their lines), Strip prompts drops `$ `, Markdown and Plain are either-or, Typography curls quotes and sets dashes, arrows and ellipses outside code, and Verbatim keeps every character, as a fenced block (it can't combine with Unwrap, Plain or Typography). Rich text and HTML arrive as Markdown, links kept. Nothing changes until Copy, which writes plain text, HTML and rich text at once.
+- Add as Item turns a copy into a `#todo` or `#idea` in the file you used last (or another with open tasks), through the Writer with undo: a checkbox, or a tagged line in a file that uses those.
+- When macOS asks before each clipboard read, the tab never reads on its own: a new copy waits as "New copy, a link" (what kind, without reading it), and a click reads it. The first time, a card says so once and offers Open System Settings for Always Allow.
+- Debug: `--clipboard-fixture <file>` fills the tab from a JSON list (`text` or `html`, `minutesAgo`, optional `open`) instead of the clipboard, for snapshots; `--light` forces light mode, the mirror of `--dark`.
+
+### Changed
+
+- The leave-out card also looks for example folders (`exampleSite/`, `examples/`), and says what it found: "Leave example folders out?", or "Leave test and example folders out?" when there are both.
+
 ## 0.34.0 — 2026-10-17
 
 ### Added

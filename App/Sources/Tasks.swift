@@ -1518,8 +1518,10 @@ private struct TestFoldersCard: View {
         let folders = ListFormatter.localizedString(byJoining: suggestion.folders.map { $0 + "/" })
         let count = suggestion.count == 1 ? "1 task is" : "\(suggestion.count) tasks are"
         VStack(alignment: .leading, spacing: 4) {
-            SuggestionCard(text: .suggestion("**\(count) in \(folders)**. Leave test folders out?"),
-                           why: "Test fixtures often hold tagged lines that look like real notes. "
+            let kinds = suggestion.hasTests && suggestion.hasExamples ? "test and example"
+                : suggestion.hasExamples ? "example" : "test"
+            SuggestionCard(text: .suggestion("**\(count) in \(folders)**. Leave \(kinds) folders out?"),
+                           why: "Test fixtures and example sites often hold tagged lines that look like real notes. "
                                + "Leave Out adds \(folders) to this project's .spacecommand.toml ignores.",
                            choices: [Choice(title: "Not Now") { tasks.library.dismissTestFolders(suggestion.project) },
                                      Choice(title: "Leave Out") { tasks.leaveOut(suggestion) }])

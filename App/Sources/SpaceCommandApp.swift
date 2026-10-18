@@ -83,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             opener.open(URL(filePath: path), root: nil, line: line)
         }
         if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        if CommandLine.arguments.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }
         if let flag = CommandLine.arguments.firstIndex(of: "--tab"), flag + 1 < CommandLine.arguments.count {
             panel.pick(tab: CommandLine.arguments[flag + 1])
         }

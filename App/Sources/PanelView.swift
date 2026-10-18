@@ -236,6 +236,7 @@ struct PanelView: View {
     let state: PanelState
     let tasks: TasksController
     let posts: PostsController
+    let clipboard: ClipboardController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -252,9 +253,7 @@ struct PanelView: View {
             } else if state.tab == .posts {
                 PostsView(state: state, posts: posts, tasks: tasks)
             } else {
-                // Every tab leads with the focus. Until a tab's scopes name
-                // projects, its card is Today's.
-                TodaysFocus(state: state, tasks: tasks)
+                ClipboardView(state: state, clipboard: clipboard, tasks: tasks)
             }
             Spacer(minLength: 0)
         }

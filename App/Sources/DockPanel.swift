@@ -17,6 +17,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// scopes, the focus prompts, open cards and offers. Folders, editor
     /// settings and the index aren't part of it.
     static let stateKeys = [edgeKey, widthKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
+        + ClipboardController.keys
 
     /// Clears the panel's state before it's built: `--reset-state`.
     static func forgetState() {
@@ -27,6 +28,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private let state = PanelState()
     private let tasks: TasksController
     private let posts: PostsController
+    private let clipboard: ClipboardController
     private var edge: Edge {
         get { Edge(rawValue: UserDefaults.app.string(forKey: Self.edgeKey) ?? "") ?? .right }
         set {
@@ -39,6 +41,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     init(library: Library, opener: Opener) {
         tasks = TasksController(library: library, opener: opener)
         posts = PostsController(library: library, opener: opener)
+        clipboard = ClipboardController(library: library)
         // The width you last dragged it to, never narrower than the default.
         let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
@@ -101,7 +104,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
             tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks,
                                                   ideas: state.showsIdeas))
         }
-        let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts] in PanelView(state: state, tasks: tasks, posts: posts) })
+        let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts, clipboard] in
+            PanelView(state: state, tasks: tasks, posts: posts, clipboard: clipboard)
+        })
         // The panel's frame is the dock's to set. Left to itself, the hosting
         // view sizes the window to its content, which floats it mid-screen.
         host.sizingOptions = []
@@ -134,6 +139,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         Self.forgetState()
         state.reset()
         tasks.reset()
+        clipboard.reset()
         state.dockedLeft = false
         var narrowed = panel.frame
         narrowed.size.width = Self.width
@@ -161,6 +167,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     func show() {
+        // Clipboard watching runs only while the panel is open.
+        clipboard.start()
         guard !panel.isVisible else { return bringForward() }
         let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
         guard let screen else { return }
@@ -174,6 +182,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func hide() {
         // Leaving the panel is leaving the view: finished rows go.
         state.leaveView()
+        clipboard.stop()
         guard panel.isVisible, let screen = panel.screen else { return panel.orderOut(nil) }
         animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false)
     }

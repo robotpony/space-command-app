@@ -1,0 +1,52 @@
+import Testing
+@testable import SpaceCommandCore
+
+@Suite struct ClipboardTests {
+    @Test func detectionSuggestsOneTransform() {
+        let wrapped = "  The scanner keeps the **last FSEvents ID** per root, so a\n  restart replays only what changed."
+        #expect(ClipAnalysis.of(wrapped).hint == "Hard-wrapped Markdown")
+        #expect(ClipAnalysis.of(wrapped).suggested == [.unwrap])
+        #expect(ClipAnalysis.of("$ swift build\n$ swift test").suggested == [.stripPrompts])
+        #expect(ClipAnalysis.of("scan --> cache --> render\n  ^           |").suggested == [.verbatim])
+        #expect(ClipAnalysis.of("Ship 0.2 first -- it's close").suggested == [.typography])
+        #expect(ClipAnalysis.of("Check the privacy prompt").offered.isEmpty)
+        #expect(ClipAnalysis.of("- one\n- two").hint == nil)
+        #expect(ClipAnalysis.of("Docs", rich: true, links: true) == ClipAnalysis(
+            hint: "Rich text with a link", offered: [.markdown, .plain, .typography], suggested: [.markdown], looksLikeCode: false))
+    }
+
+    @Test func unwrapJoinsParagraphsButNotListsOrCode() {
+        let text = "  One line\n  goes on.\n\n  - item\n  - item two\n  ```\n  keep\n  this\n  ```"
+        #expect(ClipTransform.unwrap(text) == "One line goes on.\n\n- item\n- item two\n```\nkeep\nthis\n```")
+    }
+
+    @Test func plainDropsMarks() {
+        #expect(ClipTransform.plain("# Title\nSee **this** and *that*, [docs](https://x.y), `code`, snake_case_name.")
+            == "Title\nSee this and that, docs, code, snake_case_name.")
+    }
+
+    @Test func typographyLeavesCodeAlone() {
+        #expect(ClipTransform.typography("Ship it -- it's \"close\"... then -> `a -- b`")
+            == "Ship it — it’s “close”… then → `a -- b`")
+        #expect(ClipTransform.typography("```\nx -- y\n```") == "```\nx -- y\n```")
+    }
+
+    @Test func clashesAndOrder() {
+        let on = ClipTransform.toggling(.verbatim, in: [.unwrap, .typography])
+        #expect(on == [.verbatim])
+        #expect(ClipTransform.toggling(.plain, in: [.markdown]) == [.plain])
+        #expect(ClipTransform.apply([.stripPrompts, .verbatim], to: "$ ls  \n") == "```\nls\n```")
+    }
+
+    @Test func richRunsBecomeMarkdown() {
+        let runs = [ClipFormats.Run("Bookmarks", link: "https://a.b"), ClipFormats.Run(" keep "), ClipFormats.Run("access", bold: true),
+                    ClipFormats.Run(".\n•\tOne\n")]
+        #expect(ClipFormats.markdown(runs) == "[Bookmarks](https://a.b) keep **access**.\n- One")
+    }
+
+    @Test func markdownBecomesHTML() {
+        #expect(ClipFormats.html("Hi **there** [a](https://a.b)\nnext\n\n- one\n- two\n\n```\nx < y\n```")
+            == "<p>Hi <strong>there</strong> <a href=\"https://a.b\">a</a><br>next</p>\n<ul><li>one</li><li>two</li></ul>\n"
+               + "<pre style=\"font-family: Menlo, monospace\">x &lt; y</pre>")
+    }
+}

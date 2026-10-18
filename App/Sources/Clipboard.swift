@@ -1,0 +1,593 @@
+import AppKit
+import SpaceCommandCore
+import SpaceCommandIndex
+import SwiftUI
+
+/// The Clipboard tab: the last few text copies, made while the panel was
+/// open, in memory only (docs/architecture.md, Clipboard tools). Watching
+/// polls `changeCount` only while the panel is open, since macOS has no
+/// change notification. Copies marked concealed or transient (password
+/// managers) are never read. When macOS asks before each read, nothing is
+/// read without a click: the copy waits, showing only what kind it is.
+@MainActor @Observable
+final class ClipboardController {
+    struct Entry: Identifiable {
+        let id = UUID()
+        var date: Date
+        /// Markdown, the working format: rich text arrives converted.
+        var text: String
+        /// What was copied, as shown on the row and as the original.
+        var original: String
+        var isRich: Bool
+        var analysis: ClipAnalysis
+        var on: Set<ClipTransform>
+
+        init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date()) {
+            self.date = date
+            self.text = text
+            self.original = original ?? text
+            isRich = rich
+            analysis = ClipAnalysis.of(text, rich: rich, links: links)
+            on = analysis.suggested
+        }
+
+        /// What Copy writes, as Markdown or plain text.
+        var result: String {
+            // Rich text with neither format on is copied as its plain text.
+            let base = isRich && on.isDisjoint(with: [.markdown, .plain]) ? original : text
+            return ClipTransform.apply(on, to: base)
+        }
+    }
+
+    /// A copy noticed but not read, since macOS would ask: what kind it is
+    /// comes from pattern detection, which doesn't prompt.
+    struct Waiting: Equatable {
+        var kind: String
+        var changeCount: Int
+    }
+
+    let library: Library
+    private(set) var entries: [Entry] = []
+    private(set) var waiting: Waiting?
+    /// The row opened by a click; the capture form when adding it as an item.
+    var expanded: UUID?
+    var capturing: UUID?
+    var showsOriginal: Set<UUID> = []
+    /// Shown once, when macOS asks before reads.
+    private(set) var accessCardSeen: Bool {
+        didSet { UserDefaults.app.set(accessCardSeen, forKey: Self.accessCardKey) }
+    }
+    private(set) var copied: UUID?
+    private(set) var refusal: (id: UUID, text: RefusalText)?
+
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var lastChange = NSPasteboard.general.changeCount
+    /// Our own Copy, which isn't a new copy to list.
+    @ObservationIgnored private var ownChange: Int?
+    @ObservationIgnored private var fixture = false
+
+    static let historySize = 8
+    private static let accessCardKey = "clipboard.accessCardSeen"
+    private static let lastFileKey = "clipboard.lastFile"
+    /// Cleared by Reset Panel State….
+    static let keys = [accessCardKey, lastFileKey]
+
+    init(library: Library) {
+        self.library = library
+        accessCardSeen = UserDefaults.app.bool(forKey: Self.accessCardKey)
+        #if DEBUG
+        loadFixture()
+        #endif
+    }
+
+    func reset() {
+        accessCardSeen = false
+        UserDefaults.app.removeObject(forKey: Self.lastFileKey)
+    }
+
+    // MARK: Watching
+
+    /// macOS lets the app read without asking: Always Allow, or the prompt
+    /// isn't enforced yet.
+    var canRead: Bool { NSPasteboard.general.accessBehavior == .alwaysAllow }
+
+    /// The panel opened: pick up the current copy, then poll while it's open.
+    func start() {
+        guard timer == nil, !fixture else { return }
+        check(force: entries.isEmpty)
+        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.check() }
+        }
+    }
+
+    func stop() {
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func check(force: Bool = false) {
+        let pasteboard = NSPasteboard.general
+        let change = pasteboard.changeCount
+        guard force || change != lastChange else { return }
+        lastChange = change
+        if change == ownChange { return }
+        let types = pasteboard.types ?? []
+        // Password managers mark what they copy; it's never read or listed.
+        if types.contains(where: { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }) {
+            return
+        }
+        guard types.contains(where: { [.string, .rtf, .html].contains($0) }) else { return }
+        if canRead {
+            read(pasteboard)
+        } else {
+            waiting = Waiting(kind: "text", changeCount: change)
+            Task { [weak self] in
+                // Detection doesn't prompt (spikes/clipboard).
+                nonisolated(unsafe) let board = NSPasteboard.general
+                let found = (try? await board.detectedPatterns(for: [\.probableWebURL, \.number])) ?? []
+                let kind = found.contains(\.probableWebURL) ? "a link" : found.contains(\.number) ? "a number" : "text"
+                if self?.waiting?.changeCount == change { self?.waiting?.kind = kind }
+            }
+        }
+    }
+
+    /// A click on the waiting copy: reading it is the user's say, and macOS
+    /// asks first.
+    func readWaiting() {
+        guard waiting != nil else { return }
+        waiting = nil
+        read(NSPasteboard.general)
+        expanded = entries.first?.id
+    }
+
+    private func read(_ pasteboard: NSPasteboard) {
+        let plain = pasteboard.string(forType: .string)
+        var entry: Entry?
+        if let rich = Self.attributed(from: pasteboard), let text = plain ?? Optional(rich.string) {
+            let runs = Self.runs(rich)
+            if runs.contains(where: { $0.link != nil || $0.bold || $0.italic }) {
+                entry = Entry(text: ClipFormats.markdown(runs), original: text, rich: true,
+                              links: runs.contains { $0.link != nil })
+            }
+        }
+        if entry == nil, let plain, !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            entry = Entry(text: plain)
+        }
+        guard let entry else { return }
+        add(entry)
+    }
+
+    private func add(_ entry: Entry) {
+        // The same text copied again moves to the top.
+        entries.removeAll { $0.original == entry.original }
+        entries.insert(entry, at: 0)
+        if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
+    }
+
+    private static func attributed(from pasteboard: NSPasteboard) -> NSAttributedString? {
+        if let data = pasteboard.data(forType: .rtf) {
+            return NSAttributedString(rtf: data, documentAttributes: nil)
+        }
+        if let data = pasteboard.data(forType: .html) {
+            return NSAttributedString(html: data, documentAttributes: nil)
+        }
+        return nil
+    }
+
+    private static func runs(_ text: NSAttributedString) -> [ClipFormats.Run] {
+        var runs: [ClipFormats.Run] = []
+        text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { attributes, range, _ in
+            let traits = (attributes[.font] as? NSFont)?.fontDescriptor.symbolicTraits ?? []
+            let link = (attributes[.link] as? URL)?.absoluteString ?? attributes[.link] as? String
+            runs.append(ClipFormats.Run(text.attributedSubstring(from: range).string, bold: traits.contains(.bold),
+                                        italic: traits.contains(.italic), link: link))
+        }
+        return runs
+    }
+
+    // MARK: Actions
+
+    func toggleRow(_ entry: Entry) {
+        refusal = nil
+        capturing = nil
+        expanded = expanded == entry.id ? nil : entry.id
+    }
+
+    func toggle(_ transform: ClipTransform, on entry: Entry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[index].on = ClipTransform.toggling(transform, in: entries[index].on)
+        showsOriginal.remove(entry.id)
+    }
+
+    /// Copy: plain (Markdown), HTML and rich text at once, so each app takes
+    /// the format it understands. A verbatim result is a monospaced block.
+    func copy(_ entry: Entry) {
+        let result = entry.result
+        let html = ClipFormats.html(result)
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        let item = NSPasteboardItem()
+        item.setString(result, forType: .string)
+        item.setString(html, forType: .html)
+        if let rich = NSAttributedString(html: Data(html.utf8), documentAttributes: nil),
+           let rtf = rich.rtf(from: NSRange(location: 0, length: rich.length), documentAttributes: [:]) {
+            item.setData(rtf, forType: .rtf)
+        }
+        pasteboard.writeObjects([item])
+        ownChange = pasteboard.changeCount
+        lastChange = ownChange ?? lastChange
+        copied = entry.id
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if copied == entry.id { copied = nil }
+        }
+    }
+
+    func startCapture(_ entry: Entry) {
+        refusal = nil
+        capturing = entry.id
+    }
+
+    /// Add as Item: the copy as a `#todo` or `#idea` in the file picked,
+    /// through the Writer: a checkbox, or a tagged line where the file has
+    /// no checkboxes.
+    func add(_ text: String, idea: Bool, to file: RootPath, from entry: Entry) {
+        let tagged = text + (idea ? " #idea" : "")
+        guard let checkbox = NewTask.line(tagged) else { return }
+        let bullet = "- " + checkbox.dropFirst("- [ ] ".count)
+        refusal = nil
+        UserDefaults.app.set(try? JSONEncoder().encode(file), forKey: Self.lastFileKey)
+        let change = FileChange(file, .edit { text in
+            let line = text.contains("- [ ] ") || text.contains("- [x] ") || !text.contains("#todo") ? checkbox : bullet
+            return NewTask.appending(line, to: text).map { .success($0) } ?? .failure(.notApplicable("Couldn't place it."))
+        })
+        Task {
+            guard let refused = await library.perform(idea ? "Add Idea" : "Add Task", [change]) else {
+                capturing = nil
+                return
+            }
+            if let message = RefusalText(refused, rootName: { _ in nil }) { refusal = (entry.id, message) }
+        }
+    }
+
+    /// The files a copy can go to: the last one used, then files holding
+    /// open tasks, most recently changed first.
+    var targetFiles: [RootPath] {
+        guard let snapshot = library.snapshot else { return [] }
+        let last = UserDefaults.app.data(forKey: Self.lastFileKey).flatMap { try? JSONDecoder().decode(RootPath.self, from: $0) }
+        let withTasks = Set(snapshot.items.filter { !$0.item.isDone && $0.item.kind != .idea }.map(\.file))
+        let recent = withTasks.sorted { (snapshot.changed[$0] ?? .distantPast) > (snapshot.changed[$1] ?? .distantPast) }
+        let files = (last.map { [$0] } ?? []) + recent.filter { $0 != last }
+        return Array(files.prefix(8))
+    }
+
+    /// A file as it reads in the picker: its path in its granted folder.
+    func label(_ file: RootPath) -> String {
+        let root = library.roots.first { $0.id == file.root }?.info.name
+        return [root, file.path].compactMap(\.self).joined(separator: "/")
+    }
+
+    func dismissAccessCard(openSettings: Bool) {
+        accessCardSeen = true
+        guard openSettings else { return }
+        // The Paste pane's deep link is unverified; Privacy & Security otherwise.
+        let pane = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Pasteboard")
+        if let pane, NSWorkspace.shared.open(pane) { return }
+        if let privacy = URL(string: "x-apple.systempreferences:com.apple.preference.security") { NSWorkspace.shared.open(privacy) }
+    }
+
+    #if DEBUG
+    /// `--clipboard-fixture <file>`: rows from a JSON file instead of the
+    /// clipboard, for snapshots. Each is `{"text": …, "minutesAgo": 4}`,
+    /// with optional `"html"` for a rich copy and `"open": true` to start
+    /// opened. The real clipboard isn't read.
+    private func loadFixture() {
+        let args = CommandLine.arguments
+        guard let flag = args.firstIndex(of: "--clipboard-fixture"), flag + 1 < args.count,
+              let data = FileManager.default.contents(atPath: args[flag + 1]),
+              let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
+        fixture = true
+        entries = rows.compactMap { row -> Entry? in
+            let date = Date().addingTimeInterval(-60 * ((row["minutesAgo"] as? Double) ?? 0))
+            if let html = row["html"] as? String, let rich = NSAttributedString(html: Data(html.utf8), documentAttributes: nil) {
+                let runs = Self.runs(rich)
+                return Entry(text: ClipFormats.markdown(runs), original: rich.string.trimmingCharacters(in: .whitespacesAndNewlines),
+                             rich: true, links: runs.contains { $0.link != nil }, date: date)
+            }
+            return (row["text"] as? String).map { Entry(text: $0, date: date) }
+        }
+        // `"open": true` starts that row opened.
+        if let open = rows.firstIndex(where: { $0["open"] as? Bool == true }), entries.indices.contains(open) {
+            expanded = entries[open].id
+        }
+    }
+    #endif
+}
+
+/// The Clipboard tab: the focus card, the access card once when macOS asks
+/// before reads, then the copies, newest first.
+struct ClipboardView: View {
+    let state: PanelState
+    let clipboard: ClipboardController
+    let tasks: TasksController
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                TodaysFocus(state: state, tasks: tasks)
+                if !clipboard.canRead, !clipboard.accessCardSeen {
+                    AccessCard(clipboard: clipboard)
+                }
+                if clipboard.entries.isEmpty, clipboard.waiting == nil {
+                    EmptyNote(text: "Copy some text and it shows here, to fix up before you paste.")
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let waiting = clipboard.waiting {
+                            WaitingRow(waiting: waiting) { clipboard.readWaiting() }
+                        }
+                        ForEach(Array(clipboard.entries.enumerated()), id: \.element.id) { index, entry in
+                            if index > 0 || clipboard.waiting != nil {
+                                Rectangle().fill(Palette.edge).frame(height: 1).padding(.horizontal, 8)
+                            }
+                            ClipRow(entry: entry, clipboard: clipboard)
+                        }
+                    }
+                    .padding(4)
+                    .background(Palette.surface, in: .rect(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
+                }
+            }
+            .padding(.vertical, 8)
+        }
+        .scrollIndicators(.never)
+        .fadesWhereCutOff()
+        .padding(.top, -8)
+    }
+}
+
+/// Said once, plainly: macOS asks before every read, and Always Allow stops it.
+private struct AccessCard: View {
+    let clipboard: ClipboardController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(AttributedString.suggestion("**macOS asks every time an app reads what you copy.** Always Allow stops that for Space Command."))
+                .font(Typeface.ui(12))
+                .foregroundStyle(Palette.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            ChoiceRow(choices: [Choice(title: "Not Now") { clipboard.dismissAccessCard(openSettings: false) },
+                                Choice(title: "Open System Settings") { clipboard.dismissAccessCard(openSettings: true) }])
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background {
+            DashedCard(radius: 12)
+                .stroke(Palette.sage.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+        }
+    }
+}
+
+/// A copy noticed but not read: a click reads it, and macOS asks first.
+private struct WaitingRow: View {
+    let waiting: ClipboardController.Waiting
+    let read: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("New copy, \(waiting.kind)")
+                .font(Typeface.ui(12.5))
+                .foregroundStyle(Palette.sage)
+            Text("Click to read it. macOS asks first.")
+                .font(Typeface.ui(10.5))
+                .foregroundStyle(Palette.faint)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .contentShape(.rect)
+        .onTapGesture(perform: read)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// A copy: two lines of it (mono when it looks like code), then its age
+/// and, in Sage, what the app noticed. A click opens the chips for this
+/// copy, the suggested ones on, and the result with a Sage edge; a click on
+/// the result shows the original. Nothing changes until Copy.
+private struct ClipRow: View {
+    let entry: ClipboardController.Entry
+    let clipboard: ClipboardController
+    @Environment(\.friendlyDate) private var dates
+
+    private var open: Bool { clipboard.expanded == entry.id }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(entry.original)
+                .font(entry.analysis.looksLikeCode ? Typeface.mono(11.5) : Typeface.ui(12.5))
+                .foregroundStyle(Palette.text)
+                .lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 0) {
+                Text(age)
+                    .foregroundStyle(Palette.faint)
+                if let hint = entry.analysis.hint {
+                    Text(" · ").foregroundStyle(Palette.faint)
+                    Text(hint).foregroundStyle(Palette.sage)
+                }
+            }
+            .font(Typeface.ui(10.5))
+            if open {
+                if clipboard.capturing == entry.id {
+                    CaptureForm(entry: entry, clipboard: clipboard)
+                        .padding(.top, 6)
+                } else {
+                    details
+                }
+                if let refusal = clipboard.refusal, refusal.id == entry.id {
+                    Text(refusal.text.message)
+                        .font(Typeface.ui(11.5))
+                        .foregroundStyle(Palette.terracotta)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .background(open ? Palette.text.opacity(0.04) : .clear, in: .rect(cornerRadius: 8))
+        .contentShape(.rect)
+        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { clipboard.toggleRow(entry) } }
+    }
+
+    private var age: String {
+        let seconds = Date().timeIntervalSince(entry.date)
+        if seconds < 60 { return "just now" }
+        if seconds < 3600 { return "\(Int(seconds / 60)) min ago" }
+        return dates.string(for: entry.date)
+    }
+
+    @ViewBuilder private var details: some View {
+        if !entry.analysis.offered.isEmpty {
+            HStack(spacing: 3) {
+                ForEach(entry.analysis.offered, id: \.self) { transform in
+                    Chip(title: transform.title, on: entry.on.contains(transform)) {
+                        clipboard.toggle(transform, on: entry)
+                    }
+                }
+            }
+            .padding(.top, 8)
+            let original = clipboard.showsOriginal.contains(entry.id)
+            Preview(text: original ? entry.original : entry.result, original: original,
+                    mono: entry.analysis.looksLikeCode || (!original && entry.on.contains(.verbatim))) {
+                clipboard.showsOriginal.formSymmetricDifference([entry.id])
+            }
+            .padding(.top, 6)
+        }
+        ChoiceRow(choices: [Choice(title: "Add as Item") { clipboard.startCapture(entry) },
+                            Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }])
+            .padding(.top, 8)
+    }
+}
+
+/// A transform chip: Sage when on.
+private struct Chip: View {
+    let title: String
+    let on: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typeface.ui(10.5, weight: .semibold))
+                .foregroundStyle(on ? Palette.sage : hovering ? Palette.text : Palette.faint)
+                .padding(.horizontal, 7)
+                .frame(height: 18)
+                .background(on ? Palette.sage.opacity(0.14) : .clear, in: .rect(cornerRadius: 5))
+                .overlay { if !on { RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay) } }
+                .padding(.vertical, 3)
+                .contentShape(.rect)
+                .padding(.vertical, -3)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// The result, with a Sage edge; the original, marked, with a Faint one.
+private struct Preview: View {
+    let text: String
+    let original: Bool
+    let mono: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if original {
+                Text("ORIGINAL")
+                    .font(Typeface.ui(9, weight: .bold))
+                    .tracking(0.7)
+                    .foregroundStyle(Palette.faint)
+            }
+            Text(text)
+                .font(mono ? Typeface.mono(11) : Typeface.ui(12))
+                .foregroundStyle(original ? Palette.dim : Palette.text)
+                .lineSpacing(2)
+                .lineLimit(12)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 7)
+        .background(Palette.overlay, in: .rect(cornerRadius: 7))
+        .overlay(alignment: .leading) {
+            UnevenRoundedRectangle(topLeadingRadius: 7, bottomLeadingRadius: 7)
+                .fill(original ? Palette.faint : Palette.sage)
+                .frame(width: 2)
+        }
+        .contentShape(.rect)
+        .onTapGesture(perform: toggle)
+        .help(original ? "Show the result" : "Show the original")
+    }
+}
+
+/// Add as Item: the line, `#todo` or `#idea`, and the file it goes to.
+private struct CaptureForm: View {
+    let entry: ClipboardController.Entry
+    let clipboard: ClipboardController
+    @State private var text = ""
+    @State private var idea = false
+    @State private var file: RootPath?
+
+    var body: some View {
+        let files = clipboard.targetFiles
+        VStack(alignment: .leading, spacing: 8) {
+            TextField("Item text", text: $text)
+                .textFieldStyle(.plain)
+                .font(Typeface.ui(12.5, weight: .medium))
+                .foregroundStyle(Palette.text)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 6)
+                .background(Palette.overlay, in: .rect(cornerRadius: 7))
+                .onSubmit(add)
+            HStack(spacing: 8) {
+                Picker("Kind", selection: $idea) {
+                    Text("#todo").tag(false)
+                    Text("#idea").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                Spacer(minLength: 0)
+                Menu {
+                    ForEach(files, id: \.self) { candidate in
+                        Button(clipboard.label(candidate)) { file = candidate }
+                    }
+                } label: {
+                    Text((file ?? files.first).map(clipboard.label) ?? "No task files yet")
+                        .font(Typeface.mono(10.5))
+                        .foregroundStyle(Palette.dim)
+                        .lineLimit(1)
+                        .truncationMode(.head)
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .fixedSize(horizontal: false, vertical: true)
+                .disabled(files.isEmpty)
+            }
+            ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.capturing = nil },
+                                Choice(title: idea ? "Add Idea" : "Add Task", action: add)])
+        }
+        .onAppear {
+            // One line, without Markdown's marks.
+            text = ClipTransform.plain.apply(to: entry.result).split(whereSeparator: \.isNewline).joined(separator: " ")
+                .trimmingCharacters(in: .whitespaces)
+        }
+    }
+
+    private func add() {
+        guard let target = file ?? clipboard.targetFiles.first else { return }
+        clipboard.add(text, idea: idea, to: target, from: entry)
+    }
+}

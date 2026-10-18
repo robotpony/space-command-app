@@ -71,17 +71,19 @@ import SpaceCommandCore
         try tree.write("site/themes/fugu/PLAN.md", "## Phase 1\n\n- [ ] Real work\n")
         try tree.write("site/themes/fugu/tests/sites/a/log.md", "- Fixture task #todo\n")
         try tree.write("site/themes/fugu/tests/sites/b/log.md", "- Another #todo\n")
+        try tree.write("site/themes/fugu/exampleSite/content/log.md", "- Demo #todo\n")
         let index = IndexService(store: try Store(), watching: false)
         let root = try await index.addRoot(tree.url)
         let fugu = RootPath(root: root, path: "site/themes/fugu")
         var snapshot = try await index.snapshot()
         // The nested repo is its own project, and holds its tasks.
-        #expect(snapshot.items.filter { $0.project == fugu }.count == 3)
+        #expect(snapshot.items.filter { $0.project == fugu }.count == 4)
         let found = try #require(snapshot.testFolders.first)
-        #expect(found == TestFolderSuggestion(project: fugu, count: 2, folders: ["tests"]))
+        #expect(found == TestFolderSuggestion(project: fugu, count: 3, folders: ["exampleSite", "tests"]))
+        #expect(found.hasTests && found.hasExamples)
 
         try await index.perform("Leave Test Folders Out", FileChange(RootPath(root: root, path: "site/themes/fugu/.spacecommand.toml"),
-                                                                     .create(ConfigEditor.newFile(ignoring: ["tests/"]))))
+                                                                     .create(ConfigEditor.newFile(ignoring: ["exampleSite/", "tests/"]))))
         snapshot = try await index.snapshot()
         #expect(snapshot.items.map(\.item.path) == ["site/themes/fugu/PLAN.md"])
         #expect(snapshot.testFolders.isEmpty)
