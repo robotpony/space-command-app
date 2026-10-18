@@ -53,6 +53,8 @@ body { width:1080px; height:1080px; overflow:hidden; background:var(--base); col
 <script>
   const q = new URLSearchParams(location.search);
   if (q.get('theme') === 'light') document.documentElement.dataset.theme = 'light';
+  // The mark follows the image's theme, not the system's: Paper on light, Charcoal on dark.
+  document.addEventListener('DOMContentLoaded', () => { document.querySelector('.name img').src = `../docs/design/mocks/mark-${q.get('theme') === 'light' ? 'light' : 'dark'}.svg`; });
   if (q.get('blurb')) document.documentElement.dataset.blurb = q.get('blurb');
 </script>
 </head>
