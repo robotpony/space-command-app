@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.50.1 — 2026-10-18
+
+### Fixed
+
+- The menu bar icon and the panel hotkey open the panel on whichever desktop and display you're on. Before, after the Mac slept, a click on another desktop could do nothing, since the panel counted as already shown on the desktop it started on.
+
 ## 0.50.0 — 2026-10-17
 
 ### Added

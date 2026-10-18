@@ -72,7 +72,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.showAbout = { [unowned self] in about.toggle() }
         panel.showSettings = { [unowned self] in settings.show(.folders) }
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
-            if !panel.isShown { panel.show() } else if panel.isInFront { panel.hide() } else { panel.bringForward() }
+            // Shown here and in front hides it; anywhere else, it comes here.
+            panel.isInFront ? panel.hide() : panel.show()
         })
         // A Terracotta dot beside the mark while any open #p0 exists
         // (docs/architecture.md, UI surface): the signal, without notifications.

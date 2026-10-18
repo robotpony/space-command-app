@@ -6,11 +6,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **The menu bar icon doesn't open the panel on every desktop (0.50.0).** Found 2026-10-18: clicking the tray icon opens the panel only on the desktop the app started on. On every other ordinary desktop (not full-screen, one display) it does nothing, so the panel can't be reached there. The panel already has `.canJoinAllSpaces`. Fix ideas: check that the behaviour is set before the panel is first ordered in, and isn't reset later; check whether activating the app pulls focus back to the launch Space (or a hidden window there) instead of showing the panel where you are; try `.moveToActiveSpace` for that case. Files: `App/Sources/DockPanel.swift`.
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
 
+- 2026-10-18 (0.50.1): The menu bar icon opened the panel only on the desktop the app started on (seemingly after sleep). Joining every desktop made the panel count as visible everywhere, so a click elsewhere only brought it forward where it was. A click now checks the panel is on this desktop and display, and otherwise brings it here; the Spaces behaviour is also set afresh on wake and on display changes.
 - 2026-10-17 (0.36.3): The focus card differed on Clipboard. Its open state was kept per scope, and Clipboard always shows Today's card, so it could disagree with Tasks and Posts. The card now has one open state, kept across launches, so it looks the same on every tab.
 - 2026-10-17 (0.36.1): Markdown links showed raw in rows. `[text](url)`, `<url>` and bare URLs now show as their text, underlined, with the URL in a tooltip, and a click on one opens it.
 - 2026-10-17 (0.31.2): Posts › a site led with Today's focus. It now leads with that project's own focus card, as Tasks does.

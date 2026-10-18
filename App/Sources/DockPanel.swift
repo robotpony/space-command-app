@@ -61,7 +61,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // It follows you across desktops, but not into a full-screen app's
         // Space: without `.fullScreenAuxiliary` it stays off those, so it
         // doesn't sit over the app.
-        panel.collectionBehavior = [.canJoinAllSpaces]
+        panel.collectionBehavior = Self.everyDesktop
+        // Sleep or a display change can leave it tied to one desktop, so
+        // it's told again (BUGS.md, the menu bar icon on every desktop).
+        for (center, name) in [(NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification),
+                               (NotificationCenter.default, NSApplication.didChangeScreenParametersNotification)] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.joinEveryDesktop() }
+            }
+        }
         panel.isMovableByWindowBackground = true
         panel.backgroundColor = .clear
         panel.isOpaque = false
@@ -211,9 +219,30 @@ final class DockPanel: NSObject, NSWindowDelegate {
         isShown ? hide() : show()
     }
 
-    /// The panel has the keyboard, so nothing has been put in front of it
-    /// since: another app taking a click takes key from it.
-    var isInFront: Bool { panel.isVisible && panel.isKeyWindow }
+    /// The panel has the keyboard, here: nothing has been put in front of
+    /// it since (another app taking a click takes key from it), and it's on
+    /// this desktop and this display.
+    var isInFront: Bool { isHere && panel.isKeyWindow }
+
+    /// Showing on the desktop and display you're looking at. Joining every
+    /// desktop makes the panel count as visible on all of them, even a
+    /// full-screen app's, which it stays off, and another display's.
+    private var isHere: Bool {
+        panel.isVisible && panel.isOnActiveSpace && panel.screen == Self.screenUnderPointer
+    }
+
+    private static var screenUnderPointer: NSScreen? {
+        NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
+    }
+
+    private static let everyDesktop: NSWindow.CollectionBehavior = [.canJoinAllSpaces]
+
+    /// Sets the Spaces behaviour afresh: setting the same value again
+    /// doesn't reach the window server, so it's cleared first.
+    private func joinEveryDesktop() {
+        panel.collectionBehavior = []
+        panel.collectionBehavior = Self.everyDesktop
+    }
 
     /// Brings a covered panel back over other apps' windows, without
     /// activating the app.
@@ -222,12 +251,18 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.makeKey()
     }
 
+    /// Shows the panel where you are: this desktop, and the display under
+    /// the pointer. One left on another desktop (after sleep, say) or
+    /// display is brought here rather than forward over there.
     func show() {
         // Clipboard watching runs only while the panel is open.
         clipboard.start()
-        guard !panel.isVisible else { return bringForward() }
-        let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
-        guard let screen else { return }
+        guard !isHere else { return bringForward() }
+        guard let screen = Self.screenUnderPointer else { return }
+        if panel.isVisible {
+            panel.orderOut(nil)
+            joinEveryDesktop()
+        }
         let docked = frame(on: screen, edge: edge)
         panel.makeKeyAndOrderFront(nil)
         // Over the frontmost app's windows, though the app isn't active.
