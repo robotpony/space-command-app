@@ -397,6 +397,12 @@ public actor IndexService {
         changed.yield(project.root)
     }
 
+    /// Ignore on one missing setup file's row ("No LICENSE"), or undo it.
+    public func setSetupFileHidden(_ file: String, for project: RootPath, _ hidden: Bool) throws {
+        try store.setHidden(HiddenHealthKey(project: project, check: ProjectHealth.hiddenKey(setupFile: file)), hidden)
+        changed.yield(project.root)
+    }
+
     // MARK: Writing
 
     private var writer: Writer {

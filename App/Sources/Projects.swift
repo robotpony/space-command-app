@@ -325,14 +325,7 @@ struct ProjectSummary: View {
             SinceLine(project: project, tasks: tasks)
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(health?.signals ?? [], id: \.self) { signal in
-                        HStack(spacing: 7) {
-                            Circle().fill(TasksView.colour(signal.tone)).frame(width: 7, height: 7)
-                            Text(HealthPhrase.text(signal, dates: dates))
-                                .font(Typeface.prose())
-                                .foregroundStyle(Palette.text)
-                        }
-                    }
+                    HealthRows(project: project, tasks: tasks)
                     if let plan {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(HealthPhrase.plan(plan))

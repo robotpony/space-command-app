@@ -176,6 +176,16 @@ final class Library {
         }
     }
 
+    /// Ignore on a missing setup file's row: that file isn't flagged for
+    /// this project again. Kept app-side.
+    func hideSetupFile(_ file: String, in project: RootPath) {
+        guard let index else { return }
+        Task {
+            try? await index.setSetupFileHidden(file, for: project, true)
+            await refresh()
+        }
+    }
+
     /// Not Now on "#app matches 2 projects", kept app-side by the tag.
     func dismissTagChoice(_ tag: String) {
         guard let index else { return }

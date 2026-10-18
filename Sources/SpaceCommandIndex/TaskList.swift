@@ -418,7 +418,7 @@ public struct TaskList: Equatable, Sendable {
 
     /// The file's path from the project's folder, or from the root when
     /// it's outside the project (a tagged note elsewhere).
-    static func source(_ file: RootPath, project: RootPath?) -> String {
+    public static func source(_ file: RootPath, project: RootPath?) -> String {
         guard let project, project.contains(file), !project.path.isEmpty else { return file.path }
         return String(file.path.dropFirst(project.path.count + 1))
     }

@@ -178,6 +178,12 @@ public struct ProjectHealth: Equatable, Sendable {
     public enum Check: String, Sendable, CaseIterable {
         case recency, docDrift, missingSetup
     }
+
+    /// One setup file ignored on its own row ("missingSetup:LICENSE"),
+    /// kept beside the hidden checks.
+    static func hiddenKey(setupFile: String) -> String {
+        Check.missingSetup.rawValue + ":" + setupFile
+    }
 }
 
 /// Everything the index holds, read in one go. The app re-reads it when the
@@ -291,10 +297,12 @@ enum HealthCheck {
             }
         }
         // Setup files are a repo's conventions, and a vault has none.
+        // A file ignored on its own row is left out; with none left, no flag.
         if project.project.signals.contains(.git), !project.project.signals.contains(.vault),
            !hidden.contains(ProjectHealth.Check.missingSetup.rawValue),
-           let signal = Health.missingSetup(fileNames: folder?.markers ?? []) {
-            signals.append(signal)
+           case .missingSetup(let files)? = Health.missingSetup(fileNames: folder?.markers ?? []) {
+            let shown = files.filter { !hidden.contains(ProjectHealth.hiddenKey(setupFile: $0)) }
+            if !shown.isEmpty { signals.append(.missingSetup(files: shown)) }
         }
         let changes = project.commits + files.filter { !$0.evicted }.map { Date(timeIntervalSince1970: $0.mtime) }
         return ProjectHealth(project: project.ref, lastActivity: lastActivity, signals: signals,

@@ -96,6 +96,7 @@ final class TasksController {
     private static let newTaskSectionsKey = "newTaskSections"
     /// What's kept across launches, for the panel's reset.
     static let keys = [promptsKey, openCardsKey, oldOpenCardsKey, offersKey, leadOfferKey, newTaskSectionsKey]
+        + healthKeys
 
     init(library: Library, opener: Opener) {
         self.library = library

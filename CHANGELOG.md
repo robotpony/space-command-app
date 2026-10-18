@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.53.0 — 2026-10-18
+
+### Added
+
+- Health flags open to their evidence and choices. Click one on a project's health card. A doc that may be out of date shows when it was reviewed and how many commits came since, with Open, Add Task, and Mark Reviewed, which writes today's date to its `reviewed:` (or `updated:`, if that's the one it keeps) through the Writer, so ⌘Z takes it back. Each missing setup file is its own flag ("No LICENSE", "No CHANGELOG.md"), saying "Most projects here have one" when that's so, with Ignore (that file, this project, kept app-side) and Add Task. Activity shows its last change.
+- Add Task writes `- [ ] Add a LICENSE #todo` (or "Review README.md", and so on) to the project's new-tasks file, asking first if the file isn't there. A flag whose fix is on your list reads "· task in TODO.md" with Open: any open task naming the file counts, and so does the line Add Task wrote, even after you reword it.
+
+### Changed
+
+- The doc in a drift flag is named from the project's folder ("README.md", not "app/README.md").
+- Debug: `--open-health` opens every health flag, for `--snapshot`.
+
 ## 0.52.3 — 2026-10-18
 
 ### Fixed

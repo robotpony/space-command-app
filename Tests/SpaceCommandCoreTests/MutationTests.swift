@@ -264,6 +264,15 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(FrontMatterEditor.publish(published) == .failure(.notApplicable("Already published.")))
     }
 
+    @Test func markReviewedUsesTheKeyTheDocKeeps() throws {
+        #expect(try FrontMatterEditor.markReviewed(doc("---", "updated: 2026-01-01", "---"), day: "2026-10-18").get()
+                == doc("---", "updated: 2026-10-18", "---"))
+        #expect(try FrontMatterEditor.markReviewed(doc("---", "reviewed: 2026-01-01", "updated: 2026-01-01", "---"), day: "2026-10-18").get()
+                == doc("---", "reviewed: 2026-10-18", "updated: 2026-01-01", "---"))
+        #expect(try FrontMatterEditor.markReviewed(doc("---", "title: Hi", "---"), day: "2026-10-18").get()
+                == doc("---", "title: Hi", "reviewed: 2026-10-18", "---"))
+    }
+
     @Test func addsAMissingKey() throws {
         let text = doc("+++", #"title = "Hi""#, "+++", "Body")
         #expect(try FrontMatterEditor.set("reviewed", to: "2026-10-16", in: text).get()

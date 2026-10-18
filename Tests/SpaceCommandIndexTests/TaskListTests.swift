@@ -451,6 +451,25 @@ import SpaceCommandCore
         #expect(on.suggestions.isEmpty)
     }
 
+    @Test func aSetupFileIgnoredOnItsOwnLeavesTheRest() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/README.md", "# App\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let app = RootPath(root: root, path: "app")
+        func missing() async throws -> [String] {
+            try await index.snapshot().health[app]?.signals.flatMap { signal -> [String] in
+                if case .missingSetup(let files) = signal { files } else { [] }
+            } ?? []
+        }
+        #expect(try await missing() == ["LICENSE", "CHANGELOG", "CLAUDE"])
+        try await index.setSetupFileHidden("LICENSE", for: app, true)
+        #expect(try await missing() == ["CHANGELOG", "CLAUDE"])
+        for file in ["CHANGELOG", "CLAUDE"] { try await index.setSetupFileHidden(file, for: app, true) }
+        #expect(try await missing().isEmpty)
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

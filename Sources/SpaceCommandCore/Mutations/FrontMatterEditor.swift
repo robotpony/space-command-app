@@ -39,6 +39,15 @@ public enum FrontMatterEditor {
         return .success(lines.text)
     }
 
+    /// Mark Reviewed: today's date in the doc's `reviewed:`, or in its
+    /// `updated:` when that's the one it keeps, as the drift check reads
+    /// them. A doc with neither gets `reviewed:`.
+    public static func markReviewed(_ text: String, day: String) -> Result<String, Refusal> {
+        let frontMatter = FrontMatter(MarkdownDocument(text))
+        let key = frontMatter?["reviewed"] == nil && frontMatter?["updated"] != nil ? "updated" : "reviewed"
+        return set(key, to: day, in: text)
+    }
+
     /// Publish: `draft: false`. A post without `draft` is already published.
     public static func publish(_ text: String) -> Result<String, Refusal> {
         let document = MarkdownDocument(text)
