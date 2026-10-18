@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.50.2 — 2026-10-18
+
+### Changed
+
+- About says who it's for, as the site now does: "Made for people who work in Markdown and plain text, with tools like Obsidian, Hugo, VS Code, and Git.", in Dim under the blurb.
+
 ## 0.50.1 — 2026-10-18
 
 ### Fixed
