@@ -6,6 +6,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **The focus card differs on Clipboard (found 2026-10-17, by the user).** The focus card should be the same on every tab, but on Clipboard it doesn't honour the card's open or closed state, which Tasks and Posts share (and which the panel remembers). Why it matters: focus leads every view, so the card shouldn't change shape when you switch tabs. Fix idea: Clipboard should use the same focus card and the same saved open state as the other tabs, not its own copy. Files: `App/Sources/Clipboard.swift`, and the focus card in `PanelView.swift` or `Tasks.swift`.
+
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
