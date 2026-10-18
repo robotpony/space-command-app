@@ -30,6 +30,8 @@ Settings › Shortcuts › Panel: a hotkey to show or hide the panel, unbound by
 
 Settings › General › Keep panel in front (off by default): the panel floats over other windows.
 
+A Terracotta dot beside the menu bar mark means there's an open `#p0` somewhere.
+
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on.
 
 ### Your files stay yours
