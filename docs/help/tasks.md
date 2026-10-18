@@ -105,6 +105,8 @@ Click an idea for its own actions:
 
 The right-click menu has all of these, plus Open, Open With, and Show in Finder.
 
+A row longer than two lines is cut short with "…", with its tags at the end of the second line. Clicking it shows the full text, along with its actions. To fold it again, click it a second time, press Esc, or pick another row. A finished task, or a line tracked in another project, opens its file instead.
+
 ### What gets written
 
 Every change goes to the line in your file:

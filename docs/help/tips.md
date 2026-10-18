@@ -21,6 +21,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 
 - Click the Tasks tab while it's open to step through its filters: tasks and ideas, then tasks only, then ideas only.
 - Click a task to select it and show its priority strip, Snooze, and Focus. Double-click to open it at its line.
+- Click a row cut short with "…" to see its full text. Click it again, or press Esc, to fold it.
 - Right-click any item for every action, with its key beside it.
 - Click a section's heading to show its file's path. Click the → at the end of the line to open the file.
 - Click the focus card to show where its item lives, then click that line to open it.
