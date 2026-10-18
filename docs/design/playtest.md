@@ -41,7 +41,7 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 - [ ] Clipboard's Services entries and hotkeys (0.36.0): try a few from other apps, and set one or two hotkeys. Also try Format for Slack and Clean Up for Notion on real notes.
 
-- [ ] Clipboard with real copies (0.35.0): the macOS access prompt path without Always Allow, the once-only card and its Open System Settings link (the Paste pane's deep link is unverified), and whether each suggested transform is the one you'd pick.
+- [ ] Clipboard with real copies (0.35.0): the macOS access prompt path without Allow, the once-only card and its Open System Settings link (the Paste pane's deep link is unverified), and whether each suggested transform is the one you'd pick.
 
 - [ ] Clipboard's Copy (0.35.0): paste the HTML and RTF into Mail and Notes, a Verbatim block included, and the Markdown into an editor.
 
