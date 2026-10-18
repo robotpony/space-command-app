@@ -657,7 +657,9 @@ public actor IndexService {
         // A site that's a nested repo is named as its scope in Tasks is.
         let names = Dictionary(projects.map { ($0.ref, $0.project.name) }, uniquingKeysWith: { first, _ in first })
         var sites = projects.filter(\.project.isHugoSite).map { project in
-            let name = project.parent.flatMap { names[$0] }.map { "\(project.project.name) (in \($0))" } ?? project.project.name
+            let name = project.parent.flatMap { parent in
+                names[parent].map { ProjectInfo.nestedName(project.project.name, at: project.ref.path, in: $0, at: parent.path) }
+            } ?? project.project.name
             return (project.ref, name, RootPath?.none)
         }
         for grant in grants {
@@ -665,9 +667,10 @@ public actor IndexService {
             for (path, outer) in nestedByRoot[grant.rootID] ?? [:]
             where ProjectDetector.signals(of: path, in: markers).contains(.hugo) {
                 let outerRef = RootPath(root: grant.rootID, path: outer)
-                let outerName = projects.first { $0.ref == outerRef }?.project.name ?? grant.path
+                let outerName = projects.first { $0.ref == outerRef }?.project.name ?? (grant.path as NSString).lastPathComponent
                 sites.append((RootPath(root: grant.rootID, path: path),
-                              "\((path as NSString).lastPathComponent) (in \(outerName))", outerRef))
+                              ProjectInfo.nestedName((path as NSString).lastPathComponent, at: path,
+                                                     in: outerName, at: outer), outerRef))
             }
         }
         for (ref, name, outer) in sites.sorted(by: { $0.0 < $1.0 }) {

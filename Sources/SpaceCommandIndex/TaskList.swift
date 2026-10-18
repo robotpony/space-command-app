@@ -125,7 +125,8 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// The scope menu's projects, vaults among them, by name, a nested repo
-    /// named by its parent ("fugu (in not-a-chef)"). Names two share are
+    /// by its path from its parent ("not-a-chef/themes/fugu"), right after
+    /// it. Names two share are
     /// told apart: a vault by "(vault)", and any still alike by
     /// where they are instead ("app (projects/work)").
     public static func scopes(in snapshot: IndexSnapshot) -> [(name: String, scope: Scope)] {
@@ -133,7 +134,8 @@ public struct TaskList: Equatable, Sendable {
         let listed = projects(in: snapshot).filter { $0.isYours || !snapshot.items(in: $0.ref).located.isEmpty }
         func name(_ project: ProjectInfo) -> String {
             guard let ref = project.parent, let parent = snapshot.project(ref) else { return project.project.name }
-            return "\(project.project.name) (in \(parent.project.name))"
+            return ProjectInfo.nestedName(project.project.name, at: project.ref.path,
+                                          in: parent.project.name, at: parent.ref.path)
         }
         var entries: [(name: String, scope: Scope, ref: RootPath, plain: String, isVault: Bool)] =
             listed.map { (name($0), .project($0.ref), $0.ref, name($0), $0.project.isVaultOnly) }

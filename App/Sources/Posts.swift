@@ -46,9 +46,9 @@ final class PostsController {
         hidden = Set(UserDefaults.app.stringArray(forKey: Self.hiddenKey) ?? [])
     }
 
-    /// Every site the index found, by name.
+    /// Every site the index found, by name, a nested one after its parent.
     var sites: [HugoSite] {
-        (library.snapshot?.sites ?? []).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        (library.snapshot?.sites ?? []).sorted { ProjectInfo.nameOrder($0.name, $1.name) }
     }
 
     func isShown(_ site: HugoSite) -> Bool {
@@ -376,7 +376,7 @@ private struct WrappingRow: Layout {
 }
 
 extension PostsView {
-    /// A site's folder name: `fugu` for "fugu (in not-a-chef)".
+    /// A site's folder name: `fugu` for "not-a-chef/themes/fugu".
     static func folderName(_ site: HugoSite) -> String {
         site.ref.path.isEmpty ? site.name : (site.ref.path as NSString).lastPathComponent
     }

@@ -18,6 +18,32 @@ public struct ProjectInfo: Hashable, Sendable {
     public var ownership = Ownership.top
 
     public var isYours: Bool { ownership.isYours }
+
+    /// A nested project's name: its path from the project it sits in, its
+    /// own name last ("w42/themes/w42", "w42/w42-theme"), with more than
+    /// one folder between eliding to "…" ("fugu/…/sites/site"). The Tasks
+    /// scope menu and the Posts tab name nested projects and sites alike
+    /// (docs/design/tasks.md, nested names).
+    public static func nestedName(_ name: String, at path: String, in parent: String, at parentPath: String) -> String {
+        let inside = parentPath.isEmpty ? path : String(path.dropFirst(parentPath.count + 1))
+        let between = inside.split(separator: "/").dropLast()
+        let middle: [String] = switch between.count {
+        case 0: []
+        case 1: [String(between[between.startIndex])]
+        default: ["…", String(between.last!)]
+        }
+        return ([parent] + middle + [name]).joined(separator: "/")
+    }
+
+    /// Names in order a folder at a time, so a nested name follows its
+    /// parent's ("w42", "w42/themes/w42", then "w42-blog").
+    public static func nameOrder(_ a: String, _ b: String) -> Bool {
+        for (x, y) in zip(a.split(separator: "/"), b.split(separator: "/")) {
+            let order = x.localizedStandardCompare(y)
+            if order != .orderedSame { return order == .orderedAscending }
+        }
+        return a.split(separator: "/").count < b.split(separator: "/").count
+    }
 }
 
 /// Whose a project is. A nested repo is yours if its remote's owner matches

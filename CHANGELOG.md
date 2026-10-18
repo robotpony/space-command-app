@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.1 — 2026-10-18
+
+### Changed
+
+- A nested project is named by its path from the project it sits in, its own name last: "w42/themes/w42" rather than "w42 (in w42)", or "w42/w42-theme" when it sits directly inside. More than one folder between elides to "…": "fugu/…/sites/site". Nested Hugo sites on Posts follow the same rule, and each sorts right after its parent in both menus.
+
 ## 0.61.0 — 2026-10-18
 
 ### Added

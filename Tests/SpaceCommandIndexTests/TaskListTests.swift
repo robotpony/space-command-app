@@ -346,9 +346,49 @@ import SpaceCommandCore
         let snapshot = try await index.snapshot()
         let name = snapshot.roots[0].name
         #expect(snapshot.projects.map(\.ref.path).sorted() == ["", "lib"])
-        #expect(TaskList.scopes(in: snapshot).map(\.name) == [name, "lib (in \(name))"])
+        #expect(TaskList.scopes(in: snapshot).map(\.name) == [name, "\(name)/lib"])
         let top = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "")))
         #expect(rows(top) == ["\(name)|TODO.md|At the top"])
+    }
+
+    @Test func aNestedProjectIsNamedByItsPathFromItsParent() {
+        // Directly inside, one folder between, and more than one, elided.
+        #expect(ProjectInfo.nestedName("w42-theme", at: "sites/w42/w42-theme", in: "w42", at: "sites/w42") == "w42/w42-theme")
+        #expect(ProjectInfo.nestedName("w42", at: "sites/w42/themes/w42", in: "w42", at: "sites/w42") == "w42/themes/w42")
+        #expect(ProjectInfo.nestedName("site", at: "fugu/docs/sites/site", in: "fugu", at: "fugu") == "fugu/…/sites/site")
+        // Its own name last, whatever its folder; a granted folder as the parent.
+        #expect(ProjectInfo.nestedName("Lib", at: "themes/lib", in: "projects", at: "") == "projects/themes/Lib")
+    }
+
+    @Test func aNestedNameSortsRightAfterItsParent() {
+        let names = ["w42-blog", "w42/themes/w42", "w42", "a/b", "w42/a"]
+        #expect(names.sorted(by: ProjectInfo.nameOrder) == ["a/b", "w42", "w42/a", "w42/themes/w42", "w42-blog"])
+    }
+
+    @Test func nestedProjectsInTheScopeMenu() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("w42", committed: Date())
+        try tree.write("w42/TODO.md", "- [ ] Site work\n")
+        try tree.gitRepo("w42/themes/w42", committed: Date())
+        try tree.write("w42/themes/w42/TODO.md", "- [ ] Theme work\n")
+        try tree.gitRepo("w42-blog", committed: Date())
+        try tree.write("w42-blog/TODO.md", "- [ ] Blog work\n")
+        // Two nested repos with the same path name, told apart by where they are.
+        for outer in ["a/app", "b/app"] {
+            try tree.gitRepo(outer, committed: Date())
+            try tree.write("\(outer)/TODO.md", "- [ ] Work\n")
+            try tree.gitRepo("\(outer)/lib", committed: Date())
+            try tree.write("\(outer)/lib/TODO.md", "- [ ] Lib work\n")
+        }
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+        let root = snapshot.roots[0].name
+        #expect(TaskList.scopes(in: snapshot).map(\.name) == [
+            "app (\(root)/a)", "app/lib (\(root)/a/app)", "app (\(root)/b)", "app/lib (\(root)/b/app)",
+            "w42", "w42/themes/w42", "w42-blog",
+        ])
+        await index.stop()
     }
 
     @Test func aRootListsItsIgnoresAndTheSubmodulesItDoesntIgnoreYet() async throws {

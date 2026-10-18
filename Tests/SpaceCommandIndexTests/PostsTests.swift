@@ -75,7 +75,7 @@ import SpaceCommandCore
         let sites = try await index.snapshot().sites
         #expect(sites.map(\.ref.path) == ["cookbook", "cookbook/themes/fugu/exampleSite"])
         #expect(sites.map(\.nestedIn) == [nil, RootPath(root: root, path: "cookbook")])
-        #expect(sites.last?.name == "exampleSite (in cookbook)")
+        #expect(sites.last?.name == "cookbook/…/fugu/exampleSite")
         #expect(sites.last?.baseURL == URL(string: "https://demo.example/"))
         #expect(sites.last?.posts.map(\.title) == ["Hello"])
         await index.stop()
