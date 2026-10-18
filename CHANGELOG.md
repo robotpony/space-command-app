@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.55.0 — 2026-10-18
+
+### Added
+
+- Project detail. In a project's own scope, its `PLAN.md` is one Plan section, with → to open it: each phase is a line with a small bar and "3 / 7", the current phase in Text with its tasks listed under it, the others as their line only. The progress line still counts every phase's tasks. Lines tagged for the project from other folders gather under "Tagged #name", each showing its file underneath. Today and All tasks list plans and tagged lines as before.
+
 ## 0.54.0 — 2026-10-18
 
 ### Added

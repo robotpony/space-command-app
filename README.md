@@ -10,6 +10,8 @@ Space Command is a macOS sidebar and menu bar app. It scans the folders you choo
 2. **Tasks, ideas, and principles in plain text.** Tags in your own files, gathered per project, with `PLAN.md`, `TODO.md`, and `BUGS.md` read as they are. Tick a task off and the file changes too.
 3. **Projects.** Finds repos, vaults, and Hugo sites in the folders you choose, including a chosen folder that is one itself. Each gets its own scope, health and place on the board. A tag in a note can link to the repo of the same name, if you choose; vaults don't take tags.
 4. **Project health.** Notices when a project's docs drift behind its code, and asks you to review them. Click a flag on a project's health card for the evidence: Mark Reviewed dates the doc, Add Task puts the fix on your list, and Ignore drops a missing file you don't want. Folders that look like projects (a `PLAN.md`, numbered chapters) are suggested under the projects board, and only become projects if you say so. A project's ⓘ lists the tags linked to it; click one to unlink it or send it to another project. Settings › Advanced › Hidden brings back anything you put away.
+
+In a project's own scope, its `PLAN.md` is one Plan section: every phase with its progress, and the current phase's tasks listed under it. Lines tagged for the project from elsewhere gather under "Tagged #name", each with its file.
 5. **Blog posts for Hugo.** Drafts, front matter, archetypes, preview, and publish.
 6. **Clipboard fixes.** Unwrap text copied from a terminal, clean Markdown, fix quotes and dashes, or turn a copy into a task.
 7. **Good project setup.** Encourages common templates, starting with GitHub and LLM conventions.

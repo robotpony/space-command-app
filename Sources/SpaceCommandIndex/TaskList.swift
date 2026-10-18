@@ -45,8 +45,20 @@ public struct TaskList: Equatable, Sendable {
         /// For a tagged `###` section: its heading, which is a label, not a row.
         public var heading: IndexedItem?
         public var rows: [IndexedItem]
+        /// A project's PLAN.md, in its own scope: every phase, as a line with
+        /// its progress, with the current one's items as the rows.
+        public var phases: [Plan.Phase]? = nil
+        /// The phase whose items are listed, by index; nil once all are done.
+        public var currentPhase: Int? = nil
+        /// The other phases' items: not listed, but still in the progress line.
+        public var folded: [IndexedItem] = []
+        /// "Tagged #tag": lines from elsewhere, each showing its file.
+        public var showsSources = false
 
-        public var id: String { "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)" }
+        public var id: String {
+            phases != nil ? "plan#\(file.root)/\(file.path)"
+                : showsSources ? "tagged#\(title)" : "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)"
+        }
         /// A tagged section strikes through once its items are all done.
         /// One shown only for the focus on the card has no rows, and isn't.
         public var isDone: Bool { heading != nil && !rows.isEmpty && rows.allSatisfy(\.item.isDone) }
@@ -314,9 +326,13 @@ public struct TaskList: Equatable, Sendable {
         // the group (docs/design/focus.md, Focus raises its block).
         var groups: [Group] = []
         for (index, entry) in placed.enumerated() {
+            var layout = Layout()
+            if case .project(let ref) = scope, tasks {
+                layout = Layout(project: ref, in: snapshot)
+            }
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
                                          focus: offer == nil ? focus : nil, raising: cards[index],
-                                         keepsHeading: tasks, shown: shown)
+                                         keepsHeading: tasks, layout: layout, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder,
@@ -337,16 +353,51 @@ public struct TaskList: Equatable, Sendable {
     /// only ideas, by theirs; each keeps its order in the file otherwise.
     /// In a section, tasks come before ideas, each by priority, then newest
     /// first, then their place in the file.
-    /// The section holding `raising`, the group's focus, leads the rest.
-    /// When that focus is the one on the card and was its section's only
-    /// open item, the section still shows (`keepsHeading`), so the set
-    /// visibly rises.
+    /// How a project's own scope lays out its rows (docs/design/projects.md,
+    /// Project detail): its PLAN.md as one Plan section, phase by phase, and
+    /// the lines tagged for it from elsewhere as "Tagged #tag". Other lists
+    /// go by file and heading only.
+    struct Layout {
+        var planFile: RootPath?
+        var plan: Plan?
+        /// A line from elsewhere, by its key: the tag that brings it here.
+        var tagged: [Key: String] = [:]
+
+        init() {}
+
+        init(project ref: RootPath, in snapshot: IndexSnapshot) {
+            let file = RootPath(root: ref.root, path: ref.path.isEmpty ? "PLAN.md" : ref.path + "/PLAN.md")
+            if let plan = snapshot.plans[file], !plan.phases.isEmpty {
+                (planFile, self.plan) = (file, plan)
+            }
+            for indexed in snapshot.items(in: ref).tagged {
+                if let tag = indexed.item.categoryTags.first(where: { snapshot.tagLinks[$0]?.project == ref }) {
+                    tagged[Key(indexed)] = tag
+                }
+            }
+        }
+
+        /// The phase an item of the plan file sits in, by index; nil above the first.
+        func phase(of indexed: IndexedItem) -> Int? {
+            guard let plan, indexed.file == planFile else { return nil }
+            return plan.phases.lastIndex { $0.line <= indexed.item.line }
+        }
+
+        var currentPhase: Int? {
+            plan.flatMap { plan in plan.phases.firstIndex { !$0.isComplete } }
+        }
+    }
+
+    /// The section holding `raising`, the group's focus, leads the rest,
+    /// then a project's Plan. When that focus is the one on the card and
+    /// was its section's only open item, the section still shows
+    /// (`keepsHeading`), so the set visibly rises.
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,
-                                 raising: IndexedItem? = nil, keepsHeading: Bool = true,
+                                 raising: IndexedItem? = nil, keepsHeading: Bool = true, layout: Layout = Layout(),
                                  shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
-        let raised = raising.map { sectionID($0, headings: headings) }
-        var built = sections(items, headings: headings, project: project, focus: focus, shown: shown)
+        let raised = raising.map { sectionID($0, headings: headings, layout: layout) }
+        var built = sections(items, headings: headings, project: project, focus: focus, layout: layout, shown: shown)
         if keepsHeading, let raising, let focus, Key(raising) == Key(focus), let raised,
            !built.contains(where: { $0.id == raised }) {
             let heading = heading(of: raising, among: headings)
@@ -364,6 +415,8 @@ public struct TaskList: Equatable, Sendable {
         return ranked.sorted { a, b in
             let (ra, rb) = (a.section.id == raised, b.section.id == raised)
             if ra != rb { return ra }
+            let (pa, pb) = (a.section.phases != nil, b.section.phases != nil)
+            if pa != pb { return pa }
             if a.ideasOnly != b.ideasOnly { return !a.ideasOnly }
             return a.best != b.best ? a.best < b.best : a.at < b.at
         }.map(\.section)
@@ -383,19 +436,34 @@ public struct TaskList: Equatable, Sendable {
     }
 
     private static func sections(_ items: [IndexedItem], headings: [IndexedItem], project: RootPath?,
-                                 focus: IndexedItem?, shown: (IndexedItem) -> Bool) -> [Section] {
+                                 focus: IndexedItem?, layout: Layout, shown: (IndexedItem) -> Bool) -> [Section] {
         var sections: [Section] = []
         var index: [String: Int] = [:]
+        // The plan shows its phases even with nothing to list.
+        if let planFile = layout.planFile, let plan = layout.plan {
+            index["plan#\(planFile.root)/\(planFile.path)"] = 0
+            sections.append(Section(title: "Plan", file: planFile, source: source(planFile, project: project),
+                                    rows: [], phases: plan.phases, currentPhase: layout.currentPhase))
+        }
         let ordered = items.sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
         for indexed in ordered where indexed.item.source != .taggedHeading && shown(indexed) {
             if let focus, Key(indexed) == Key(focus) { continue }
-            let heading = heading(of: indexed, among: headings)
-            let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
-            let key = sectionID(indexed, headings: headings)
+            let key = sectionID(indexed, headings: headings, layout: layout)
+            if let phase = layout.phase(of: indexed), let at = index[key] {
+                if phase == layout.currentPhase { sections[at].rows.append(indexed) } else { sections[at].folded.append(indexed) }
+                continue
+            }
             if let at = index[key] {
                 sections[at].rows.append(indexed)
+                continue
+            }
+            index[key] = sections.count
+            if let tag = layout.tagged[Key(indexed)] {
+                sections.append(Section(title: "Tagged #\(tag)", file: indexed.file, source: "", rows: [indexed],
+                                        showsSources: true))
             } else {
-                index[key] = sections.count
+                let heading = heading(of: indexed, among: headings)
+                let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
                 sections.append(Section(title: title, file: indexed.file, source: source(indexed.file, project: project),
                                         heading: heading, rows: [indexed]))
             }
@@ -410,7 +478,9 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// The id of the section an item lands in, as `Section.id`.
-    private static func sectionID(_ indexed: IndexedItem, headings: [IndexedItem]) -> String {
+    private static func sectionID(_ indexed: IndexedItem, headings: [IndexedItem], layout: Layout = Layout()) -> String {
+        if layout.phase(of: indexed) != nil, let file = layout.planFile { return "plan#\(file.root)/\(file.path)" }
+        if let tag = layout.tagged[Key(indexed)] { return "tagged#Tagged #\(tag)" }
         let heading = heading(of: indexed, among: headings)
         let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
         return "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"

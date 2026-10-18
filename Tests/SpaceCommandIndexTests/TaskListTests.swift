@@ -492,6 +492,26 @@ import SpaceCommandCore
         #expect(try await index.snapshot().hidden.isEmpty)
     }
 
+    @Test func aProjectListsItsPlanByPhaseAndItsTaggedLinesApart() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/PLAN.md": "## One\n- [x] Start\n## Two\n- [ ] Build\n- [ ] Test\n## Three\n- [ ] Ship\n",
+            "app/TODO.md": "- [ ] Tidy\n",
+            "site/notes.md": "- Mention it in the #app docs #todo\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        let sections = try #require(list.groups.first?.sections)
+        #expect(sections.map(\.title) == ["Plan", "TODO.md", "Tagged #app"])
+        let plan = sections[0]
+        #expect(plan.phases?.map(\.name) == ["One", "Two", "Three"])
+        #expect(plan.currentPhase == 1)
+        #expect(plan.rows.map(\.item.displayText) == ["Build", "Test"])
+        #expect(plan.folded.map(\.item.displayText) == ["Ship"])
+        #expect(sections[2].showsSources)
+        // Elsewhere, the plan is a section per phase, as before.
+        let all = TaskList.build(snapshot, scope: .all)
+        #expect(all.groups.first?.sections.contains { $0.phases != nil } == false)
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

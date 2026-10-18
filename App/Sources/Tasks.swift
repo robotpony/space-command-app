@@ -517,7 +517,8 @@ final class TasksController {
         var seen = Set<TaskList.Key>()
         var done = 0
         let cards = ([list.focus] + list.groups.map(\.focus)).compactMap(\.self)
-        for item in cards + list.groups.flatMap({ $0.sections.flatMap(\.rows) })
+        // A plan's other phases aren't listed, but they're still the scope's tasks.
+        for item in cards + list.groups.flatMap({ $0.sections.flatMap { $0.rows + $0.folded } })
         where item.item.kind != .idea && !item.item.isSnoozed && seen.insert(TaskList.Key(item)).inserted {
             if item.item.isDone { done += 1 }
         }
@@ -842,16 +843,23 @@ struct TasksView: View {
                                 }
                             } content: {
                                 ForEach(group.sections) { section in
-                                    ItemSection(title: section.title, source: section.source, done: section.isDone,
-                                                onOpenSource: { tasks.open(section.file) },
-                                                onAddHere: target == nil ? nil : { tasks.addHere(group, section) },
-                                                onSquash: section.finished.isEmpty ? nil : { tasks.squash(section.finished) }) {
-                                        ForEach(section.rows, id: \.item.line) { item in
-                                            let row = TasksController.Row(item, in: group)
-                                            TaskRow(item: item, tasks: tasks, group: group, list: list,
-                                                    selected: row == selection)
-                                                .id(row)
-                                        }
+                                    let rows = ForEach(section.rows, id: \.rowID) { item in
+                                        let row = TasksController.Row(item, in: group)
+                                        TaskRow(item: item, tasks: tasks, group: group, list: list, selected: row == selection,
+                                                source: section.showsSources ? item.item.path : nil)
+                                            .id(row)
+                                    }
+                                    let squash = section.finished.isEmpty ? nil : { tasks.squash(section.finished) }
+                                    if let phases = section.phases {
+                                        PlanSection(section: section, phases: phases, onOpen: { tasks.open(section.file) },
+                                                    onSquash: squash) { rows }
+                                    } else {
+                                        // A Tagged section's rows come from several files, so it has no →.
+                                        ItemSection(title: section.title, source: section.showsSources ? nil : section.source,
+                                                    done: section.isDone,
+                                                    onOpenSource: { tasks.open(section.file) },
+                                                    onAddHere: target == nil || section.showsSources ? nil : { tasks.addHere(group, section) },
+                                                    onSquash: squash) { rows }
                                     }
                                 }
                             }
@@ -987,6 +995,8 @@ private struct TaskRow: View {
     let list: TaskList
     /// Picked with the arrow keys.
     var selected = false
+    /// Its file, under it, in a section gathering several ("Tagged #app").
+    var source: String?
 
     /// The one on its group's card.
     private var focus: IndexedItem? { group.focus }
@@ -1040,6 +1050,15 @@ private struct TaskRow: View {
                     }
                 }
                 .contextMenu { ItemMenu(item: item, tasks: tasks, focus: focus, toggle: { tasks.finishRow(item, in: group, of: list) }) }
+            }
+            if let source {
+                Text(source)
+                    .font(Typeface.code(byMeta: true))
+                    .foregroundStyle(Palette.faint)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .padding(.leading, 30)
+                    .padding(.top, -4)
             }
             if let refusal = tasks.refusal, refusal.key == key {
                 RefusalLine(text: refusal.text, tasks: tasks)
@@ -1721,5 +1740,59 @@ struct EmptyNote: View {
         .padding(.horizontal, 8)
         .padding(.top, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private extension IndexedItem {
+    /// Unique in a section, which can gather several files ("Tagged #app").
+    var rowID: String { "\(root)/\(item.path)#\(item.line)" }
+}
+
+/// A project's PLAN.md in its own scope: "Plan" with its →, then each phase
+/// as a line with its progress. The current phase is in Text, with its items
+/// listed under it; the others are only their line (docs/design/projects.md,
+/// Project detail).
+private struct PlanSection<Rows: View>: View {
+    let section: TaskList.Section
+    let phases: [Plan.Phase]
+    let onOpen: () -> Void
+    var onSquash: (() -> Void)?
+    @ViewBuilder var rows: () -> Rows
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            SectionHeading(title: section.title, source: section.source, onOpenSource: onOpen, onSquash: onSquash)
+                .padding(.bottom, 2)
+            ForEach(Array(phases.enumerated()), id: \.offset) { index, phase in
+                PhaseLine(phase: phase, current: index == section.currentPhase)
+                if index == section.currentPhase {
+                    rows().padding(.leading, 10)
+                }
+            }
+        }
+    }
+}
+
+private struct PhaseLine: View {
+    let phase: Plan.Phase
+    let current: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(phase.name)
+                .font(Typeface.control(current ? .semibold : .regular))
+                .foregroundStyle(current ? Palette.text : Palette.dim)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            ProgressBar(fraction: phase.total == 0 ? 1 : Double(phase.done) / Double(phase.total))
+                .frame(width: 54)
+            Text("\(phase.done) / \(phase.total)")
+                .font(Typeface.meta())
+                .monospacedDigit()
+                .foregroundStyle(Palette.dim)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(phase.name), \(phase.done) of \(phase.total) done\(current ? ", current phase" : "")")
     }
 }
