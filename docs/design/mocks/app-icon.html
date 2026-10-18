@@ -1,0 +1,121 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Icon</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  App icon directions for the Dock and ⌘-Tab, which show the generic icon since app mode (0.61.0).
+  Each is drawn on the macOS icon grid (an 824 tile in a 1024 canvas) from the ␣⌘ paths in favicon.svg,
+  then shown at Dock and switcher sizes down to 16 px. Serve with tools/preview-mocks.sh app-icon.html.
+-->
+<style>
+:root {
+  --base:#292520; --surface:#322d27; --overlay:#3c3731; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255;
+  --sage:#1398b9; --sage-hi:#2bb3d4; --sage-lo:#0d7895;
+  --moss:#85c54c; --amber:#f5ae2e; --clay:#d0633d; --terracotta:#ff645a;
+  --page:#1f1c18; --ink:var(--text); --ink-dim:var(--dim); --rule:#3c3731;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --page:#efe9e1; --ink:#2f2a24; --ink-dim:#7a6b5c; --rule:#dcd2c5; }
+}
+:root[data-theme="light"] { --page:#efe9e1; --ink:#2f2a24; --ink-dim:#7a6b5c; --rule:#dcd2c5; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:40px 16px 80px; }
+h1 { font-size:26px; margin:0 0 6px; }
+h2 { font-size:18px; margin:0 0 4px; }
+p.lede { color:var(--ink-dim); max-width:62ch; margin:0 0 32px; }
+section.option { border-top:1px solid var(--rule); padding:28px 0; display:grid; grid-template-columns:280px 1fr; gap:28px; align-items:start; }
+section.option .big svg { width:256px; height:256px; display:block; }
+.note { color:var(--ink-dim); max-width:56ch; margin:0 0 16px; }
+.sizes { display:flex; align-items:flex-end; gap:18px; flex-wrap:wrap; margin-bottom:18px; }
+.sizes figure { margin:0; text-align:center; font-size:11px; color:var(--ink-dim); }
+.sizes svg { display:block; margin:0 auto 4px; }
+.sizes figure.px16 svg { image-rendering:pixelated; }
+.strips { display:flex; gap:14px; flex-wrap:wrap; }
+.switcher { display:flex; gap:10px; padding:12px 14px; border-radius:22px; align-items:center; }
+.switcher.dark { background:rgba(40,40,44,.82); box-shadow:0 8px 30px rgba(0,0,0,.35); }
+.switcher.light { background:rgba(246,246,248,.86); box-shadow:0 8px 30px rgba(0,0,0,.15); }
+.switcher .slot { width:72px; height:72px; border-radius:16px; display:grid; place-items:center; }
+.switcher .slot.on { background:rgba(127,127,127,.28); }
+.switcher svg { width:64px; height:64px; }
+.ghost { width:56px; height:56px; border-radius:13px; }
+.label { font-size:11px; color:var(--ink-dim); margin:6px 0 0; }
+@media (max-width: 760px) { section.option { grid-template-columns:1fr; } section.option .big svg { width:200px; height:200px; } }
+footer { border-top:1px solid var(--rule); padding-top:20px; color:var(--ink-dim); font-size:13px; }
+footer ol { padding-left:20px; }
+</style>
+
+<main>
+  <h1>App icon</h1>
+  <p class="lede">The Dock and ⌘-Tab show the generic icon since app mode (0.61.0). Four directions, each built from the ␣⌘ paths in favicon.svg on the macOS icon grid, then shown at the sizes you'll meet them: 256, 128, the Dock's 64, 32 and 16. The switcher strips put each one beside neighbours of the usual colours, light and dark.</p>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- The mark's two strokes on the favicon's 64-unit grid. -->
+      <g id="space"><path d="M9.5 36.5v6.5h13v-6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"/></g>
+      <g id="cmd"><path transform="translate(27 17) scale(1.25)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"
+        d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g>
+      <linearGradient id="sageFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb3d4"/><stop offset="1" stop-color="#0d7895"/></linearGradient>
+      <linearGradient id="charFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3731"/><stop offset="1" stop-color="#221f1b"/></linearGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="tile"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+      <filter id="drop" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-opacity=".28"/></filter>
+    </defs>
+  </svg>
+
+  <div id="options"></div>
+
+  <footer>
+    <p><strong>Notes</strong></p>
+    <ol>
+      <li>The final icon is built in Icon Composer as layers (the tile, then the mark), so macOS 26 can draw its own dark, clear and tinted versions. The SVGs here are the flat source for those layers.</li>
+      <li>Every direction keeps the favicon's mark as is, so the site, the menu bar and the Dock all show one shape.</li>
+      <li>The squircle here is a rounded rectangle (radius 185 on 824), close to the system's shape at these sizes; Icon Composer applies the real mask.</li>
+    </ol>
+  </footer>
+</main>
+
+<script>
+// Each direction is the inner SVG of a 1024 canvas; the tile sits at 100–924, the mark is the favicon's 64 grid scaled to fill it.
+const mark = (space, cmd, scale = 11.2, dx = 154, dy = 130) =>
+  `<g transform="translate(${dx} ${dy}) scale(${scale})"><use href="#space" stroke="${space}"/><use href="#cmd" stroke="${cmd}"/></g>`;
+const stripe = (y, h) => {
+  const cols = ['#85c54c', '#f5ae2e', '#d0633d', '#ff645a'];
+  const b = 46; let s = '';
+  cols.forEach((c, i) => { s += `<rect x="${100 + i * b}" y="${y}" width="${b}" height="${h}" fill="${c}"/><rect x="${924 - (i + 1) * b}" y="${y}" width="${b}" height="${h}" fill="${c}"/>`; });
+  return `<g clip-path="url(#tile)"><rect x="100" y="${y}" width="824" height="${h}" fill="#1398b9"/>${s}</g>`;
+};
+const tile = fill => `<rect x="100" y="100" width="824" height="824" rx="185" fill="${fill}"/>`;
+const sheen = `<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sheen)"/>`;
+
+const options = [
+  { id: 'A', name: 'Sage', note: 'The favicon on the icon grid: white ␣⌘ on Sage, with a light falling from the top. The most direct tie to the site and the menu bar. Sage is a common Dock colour, though (Finder, Mail, App Store are all blue), so it may blend in ⌘-Tab.',
+    body: `<g filter="url(#drop)">${tile('url(#sageFill)')}</g>${sheen}${mark('#fff', '#fff')}` },
+  { id: 'B', name: 'Charcoal', note: 'The panel\'s own warm charcoal, with ␣ in Sage and ⌘ in the palette\'s cream Text. It reads as the panel you\'re switching to, and stands out among blue icons. Darker icons can sink into a dark Dock, so the edge is lifted a touch.',
+    body: `<g filter="url(#drop)">${tile('url(#charFill)')}</g><rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="4"/>${sheen}${mark('#1398b9', '#e5c7a9')}` },
+  { id: 'C', name: 'Charcoal with the stripe', note: 'Charcoal and a white mark, with the site\'s and About\'s stripe across the top. The most recognisable as the brand at large sizes; at 16 px the stripe becomes a coloured cap.',
+    body: `<g filter="url(#drop)">${tile('url(#charFill)')}</g>${stripe(100, 120)}${sheen}${mark('#fff', '#fff', 11.2, 154, 170)}` },
+  { id: 'D', name: 'The docked panel', note: 'Charcoal, with a Sage panel docked on the right edge, like the app on your screen, and the mark small inside it. It says "sidebar" without words, but the mark is smaller, so it gets harder to read below 32 px.',
+    body: `<g filter="url(#drop)">${tile('url(#charFill)')}</g><g clip-path="url(#tile)"><rect x="560" y="100" width="364" height="824" fill="url(#sageFill)"/><rect x="560" y="100" width="6" height="824" fill="#000" fill-opacity=".25"/></g>${sheen}${mark('#fff', '#fff', 6.2, 548, 315)}<g fill="#e5c7a9" fill-opacity=".35"><rect x="190" y="300" width="290" height="34" rx="17"/><rect x="190" y="380" width="230" height="34" rx="17"/><rect x="190" y="460" width="270" height="34" rx="17"/><rect x="190" y="540" width="200" height="34" rx="17"/></g>` },
+];
+
+const svg = (body, size) => `<svg viewBox="0 0 1024 1024" width="${size}" height="${size}" role="img">${body}</svg>`;
+const neighbours = ['#2f7cf6', '#8e8e93', '#34c759', '#1c1c1e'];
+const switcher = (body, mode) => {
+  const ghosts = neighbours.map(c => `<div class="slot"><div class="ghost" style="background:${c}"></div></div>`);
+  ghosts.splice(2, 0, `<div class="slot on">${svg(body, 64)}</div>`);
+  return `<div><div class="switcher ${mode}">${ghosts.join('')}</div><p class="label">⌘-Tab, ${mode}</p></div>`;
+};
+
+document.getElementById('options').innerHTML = options.map(o => `
+  <section class="option">
+    <div class="big">${svg(o.body, 256)}</div>
+    <div>
+      <h2>${o.id}. ${o.name}</h2>
+      <p class="note">${o.note}</p>
+      <div class="sizes">${[128, 64, 32, 16].map(s => `<figure class="px${s}">${svg(o.body, s)}${s}</figure>`).join('')}</div>
+      <div class="strips">${switcher(o.body, 'dark')}${switcher(o.body, 'light')}</div>
+    </div>
+  </section>`).join('');
+</script>

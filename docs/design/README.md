@@ -12,6 +12,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/markdown-forms.html`: the Markdown chip's forms (headings, bullets, emphasis, links), live: A, a forms line under the chips whose values step on click, or B, the chip cycling named styles.
 - `mocks/posts-published.html`: published posts set apart from drafts, before and after (a hollow Sage ring for a draft, a filled Oak dot for published, "Recent" renamed "Published"), at the 0.36.2 type scale.
 - `mocks/privacy.html`: the site's privacy page, deployed beside the teaser.
+- `mocks/app-icon.html`: four app icon directions for the Dock and ⌘-Tab (Sage, Charcoal, Charcoal with the stripe, the docked panel), each at 256 down to 16 px and in light and dark switcher strips (2026-10-18).
 - `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section, and the page `/deploy` ships. `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and `favicon.ico` (16, 32 and 48px) beside it are the site's icons: the ␣⌘ mark, white on the bright Sage, drawn as paths.
 
 ## Areas
