@@ -47,6 +47,19 @@ build() {
   if compgen -G "$HELP/*.md" >/dev/null; then
     tools/help-pages "$OUT/help"
   fi
+  stamp
+}
+
+# The host tells browsers to keep images for 30 days, so a changed icon or shot would
+# stay stale. Every page's links to them get ?v=<the file's hash>: a new file, a new URL.
+stamp() {
+  local file name hash
+  for file in "$OUT"/*.svg "$OUT"/*.png "$OUT"/*.ico "$OUT"/shots/*.png; do
+    [[ -e "$file" ]] || continue
+    name="${file#"$OUT"/}"
+    hash=$(shasum "$file" | cut -c1-8)
+    find "$OUT" -name '*.html' -exec sed -i '' -E "s#((href|src|srcset)=\"/?)${name//./\\.}\"#\1${name}?v=${hash}\"#g" {} +
+  done
 }
 
 # Refuse to ship a page that's missing, empty, or still points at a local server.
@@ -65,7 +78,7 @@ check() {
   # Every icon or page a page links must have shipped with it.
   local page ref
   for page in "$OUT"/*.html; do
-    for ref in $(grep -oE '(href|src)="[^":/]+\.(svg|png|ico|html)"' "$page" | sed -E 's/^[a-z]+="(.*)"/\1/'); do
+    for ref in $(grep -oE '(href|src)="[^":/?]+\.(svg|png|ico|html)(\?v=[0-9a-f]+)?"' "$page" | sed -E 's/^[a-z]+="([^"?]*).*"/\1/'); do
       if [[ ! -s "$OUT/$ref" ]]; then
         echo "error: $(basename "$page") links $ref, but it isn't in $OUT." >&2
         exit 1
@@ -77,6 +90,7 @@ check() {
     while IFS= read -r page; do
       [[ -s "$page" ]] || { echo "error: $page is empty." >&2; exit 1; }
       for ref in $(grep -oE '(href|src)="/[^"#]*"' "$page" | sed -E 's/^[a-z]+="\/(.*)"/\1/'); do
+        ref="${ref%%\?*}"
         local target="$OUT/$ref"
         [[ "$ref" == "" || "$ref" == */ ]] && target="$OUT/${ref}index.html"
         if [[ ! -s "$target" ]]; then
@@ -143,13 +157,22 @@ deploy() {
   fi
   # Each deploy is tagged deploy-YYYY-MM-DD (-2, -3 for later ones that day),
   # so the tag has to match what ships: refuse uncommitted work.
-  # Package.resolved is let through when only its originHash changed:
-  # swift build and xcodebuild fingerprint different dependency lists
-  # (Sparkle is Xcode-only), so it flips with no version change.
+  # Package.resolved is let through when only its originHash or its Sparkle
+  # pin changed: Sparkle is Xcode-only, so xcodebuild writes its pin and
+  # swift build drops it again, each with its own originHash, with no
+  # version change to anything both share.
   local dirty
   dirty="$(git status --porcelain)"
   if [[ "$dirty" == *" M Package.resolved"* ]] &&
-     ! git diff -U0 -- Package.resolved | grep -E '^[-+][^-+]' | grep -qv '"originHash"'; then
+     git show HEAD:Package.resolved | python3 -c '
+import json, sys
+def shared(text):
+    data = json.loads(text)
+    data.pop("originHash", None)
+    data["pins"] = [pin for pin in data.get("pins", []) if pin.get("identity") != "sparkle"]
+    return data
+sys.exit(0 if shared(sys.stdin.read()) == shared(open(sys.argv[1]).read()) else 1)
+' Package.resolved; then
     dirty="$(grep -v '^ M Package.resolved$' <<<"$dirty" || true)"
   fi
   if [[ -n "$dirty" ]]; then
