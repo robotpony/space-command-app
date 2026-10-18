@@ -56,6 +56,12 @@ footer ol { padding-left:20px; }
       <g id="space"><path d="M9.5 36.5v6.5h13v-6.5" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6"/></g>
       <g id="cmd"><path transform="translate(27 17) scale(1.25)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"
         d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g>
+      <g id="space2"><path d="M11.5 36v7h13v-7" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.4"/></g>
+      <g id="cmd2"><path transform="translate(27 17) scale(1.25)" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.9"
+        d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g>
+      <linearGradient id="warmFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5047"/><stop offset="1" stop-color="#2c2722"/></linearGradient>
+      <radialGradient id="sageGlow" cx=".5" cy=".9" r=".7"><stop offset="0" stop-color="#1398b9" stop-opacity=".45"/><stop offset="1" stop-color="#1398b9" stop-opacity="0"/></radialGradient>
+      <linearGradient id="paperFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf9"/><stop offset="1" stop-color="#ebe3d8"/></linearGradient>
       <linearGradient id="sageFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb3d4"/><stop offset="1" stop-color="#0d7895"/></linearGradient>
       <linearGradient id="charFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3731"/><stop offset="1" stop-color="#221f1b"/></linearGradient>
       <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -66,9 +72,14 @@ footer ol { padding-left:20px; }
 
   <div id="options"></div>
 
+  <h1 style="margin-top:48px">Round 2: Charcoal, after the Dock</h1>
+  <p class="lede">Charcoal (B) as built looked lost in the Dock and ⌘-Tab: the mark filled about half the tile, ␣ read thin and low beside a heavy ⌘, and the flat dark brown sat in a row of other dark squares (Terminal, Obsidian). Each variant here fills about 70% of the tile, draws ␣ heavier and 2 units closer to ⌘ (as the menu bar mark does), and centres the pair. The strips use the user's own ⌘-Tab neighbours: Chrome, Finder, Terminal, Preview, Obsidian, Safari, Messages.</p>
+  <div id="round2"></div>
+
   <footer>
     <p><strong>Notes</strong></p>
     <ol>
+      <li>Round 2: in the Dock, Icon Composer's glass lit the thin ␣ as an outline, which made it read even lighter. The rebuild should keep the layers' specular and shadow light, or off, so the mark stays flat and solid.</li>
       <li>The final icon is built in Icon Composer as layers (the tile, then the mark), so macOS 26 can draw its own dark, clear and tinted versions. The SVGs here are the flat source for those layers.</li>
       <li>Every direction keeps the favicon's mark as is, so the site, the menu bar and the Dock all show one shape.</li>
       <li>The squircle here is a rounded rectangle (radius 185 on 824), close to the system's shape at these sizes; Icon Composer applies the real mask.</li>
@@ -116,6 +127,34 @@ document.getElementById('options').innerHTML = options.map(o => `
       <p class="note">${o.note}</p>
       <div class="sizes">${[128, 64, 32, 16].map(s => `<figure class="px${s}">${svg(o.body, s)}${s}</figure>`).join('')}</div>
       <div class="strips">${switcher(o.body, 'dark')}${switcher(o.body, 'light')}</div>
+    </div>
+  </section>`).join('');
+
+// Round 2: the mark at about 70% of the tile, centred (its box on the 64 grid is x 9.3–54.9, y 19–45).
+const mark2 = (space, cmd) => `<g transform="translate(${512 - 32.1 * 12.8} ${512 - 32 * 12.8}) scale(12.8)"><use href="#space2" stroke="${space}"/><use href="#cmd2" stroke="${cmd}"/></g>`;
+const edge = op => `<rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="#fff" stroke-opacity="${op}" stroke-width="4"/>`;
+const round2 = [
+  { id: 'B2', name: 'Charcoal, bigger and balanced', note: 'The same tile as built, with the mark filling the tile and ␣ as heavy as ⌘. The smallest change; it fixes the lost mark, but the tile is still one more dark square.',
+    body: `<g filter="url(#drop)">${tile('url(#charFill)')}</g>${edge(.08)}${sheen}${mark2('#1398b9', '#e5c7a9')}` },
+  { id: 'B3', name: 'Warm charcoal with a Sage glow', note: 'A lighter, warmer charcoal (the palette\'s Overlay lifted) with Sage rising from the bottom, so it separates from Terminal and Obsidian while keeping the panel\'s colour. My pick.',
+    body: `<g filter="url(#drop)">${tile('url(#warmFill)')}</g><rect x="100" y="100" width="824" height="824" rx="185" fill="url(#sageGlow)"/>${edge(.1)}${sheen}${mark2('#2bb3d4', '#f3dcc3')}` },
+  { id: 'B4', name: 'Paper', note: 'The light-mode paper with ⌘ in charcoal and ␣ in Sage: the panel in light mode. The most distinct among dark icons, but it sits with Chrome and Safari\'s white tiles.',
+    body: `<g filter="url(#drop)">${tile('url(#paperFill)')}</g>${sheen}${mark2('#0d7895', '#2f2a24')}` },
+];
+const neighbours2 = [['#ffffff', 'Chrome'], ['#2f7cf6', 'Finder'], ['#1c1c1e', 'Terminal'], ['#7fb2ff', 'Preview'], ['#232024', 'Obsidian'], ['#ffffff', 'Safari'], ['#34c759', 'Messages']];
+const switcher2 = (body, mode) => {
+  const ghosts = neighbours2.map(([c, n]) => `<div class="slot" title="${n}"><div class="ghost" style="background:${c};box-shadow:0 0 0 1px rgba(0,0,0,.08)"></div></div>`);
+  ghosts.splice(4, 0, `<div class="slot on">${svg(body, 64)}</div>`);
+  return `<div><div class="switcher ${mode}">${ghosts.join('')}</div><p class="label">⌘-Tab, ${mode}</p></div>`;
+};
+document.getElementById('round2').innerHTML = round2.map(o => `
+  <section class="option">
+    <div class="big">${svg(o.body, 256)}</div>
+    <div>
+      <h2>${o.id}. ${o.name}</h2>
+      <p class="note">${o.note}</p>
+      <div class="sizes">${[128, 64, 32, 16].map(s => `<figure class="px${s}">${svg(o.body, s)}${s}</figure>`).join('')}</div>
+      <div class="strips">${switcher2(o.body, 'dark')}${switcher2(o.body, 'light')}</div>
     </div>
   </section>`).join('');
 </script>
