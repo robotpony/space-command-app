@@ -82,6 +82,7 @@ Focus isn't a tab: it's the card that leads every view. This phase makes it real
 
 - [x] Focus done (squashed; 0.12.0–0.17.0): the card on every tab and scope, source on click, focus per group with its ranking, Today and All tasks leading with the top focus, the daily no-focus prompt, and the offer of the next focus on completion (see `docs/design/focus.md`)
 - [x] A focus set today leads its group's card, ahead of priority (`docs/design/focus.md`; to try)
+- [ ] Focusing adds to the queue: with a focus already in the group, the row's card offers Focus Now · Cancel · Focus Next (primary) instead of the "Replaces …" confirmation; one write, nothing untagged (headings included), the placement kept app-side (decided 2026-10-18, questions 4 and 5; `docs/design/focus.md`)
 
 ## Phase 11 · Posts tab
 
