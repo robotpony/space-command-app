@@ -32,15 +32,6 @@ struct ItemRow<Detail: View>: View {
     @State private var expanded = false
     @State private var hovering = false
 
-    /// Debug `--unfold`: every row shows its whole text, for `--snapshot`.
-    private static var unfolds: Bool {
-        #if DEBUG
-        CommandLine.arguments.contains("--unfold")
-        #else
-        false
-        #endif
-    }
-
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             ItemMarker(kind: item.kind, done: item.isDone, onToggle: onToggle)
@@ -48,7 +39,7 @@ struct ItemRow<Detail: View>: View {
             VStack(alignment: .leading, spacing: 1) {
                 // Folded to two lines until the row is opened.
                 TaggedText(text: item.displayText, done: item.isDone, hides: hides, dim: dim,
-                           lineLimit: expanded || Self.unfolds ? nil : 2)
+                           lineLimit: expanded || TaggedText.unfolds ? nil : 2)
                 if let context {
                     Text(context)
                         .font(Typeface.meta())
@@ -166,6 +157,16 @@ struct TaggedText: View {
     var lineLimit: Int?
     @State private var fullHeight: CGFloat = 0
     @State private var limitHeight: CGFloat = .infinity
+
+    /// Debug `--unfold`: every row, and the focus card, shows its whole
+    /// text, for `--snapshot`.
+    static var unfolds: Bool {
+        #if DEBUG
+        CommandLine.arguments.contains("--unfold")
+        #else
+        false
+        #endif
+    }
 
     /// `#todo` and `#todone` are said by the box, and `#idea` by the Sage
     /// ring. `#focus` shows, since a group can hold several and the card

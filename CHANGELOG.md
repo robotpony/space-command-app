@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.2 — 2026-10-18
+
+### Changed
+
+- The focus card cuts long text to two lines, ending in "…", as rows do, with the bold lead kept in view. Clicking its text shows all of it, with the source line as before; a second click or Esc folds it back. Debug `--unfold` shows the card in full too.
+
 ## 0.61.1 — 2026-10-18
 
 ### Changed

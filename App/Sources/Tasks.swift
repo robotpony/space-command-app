@@ -116,6 +116,13 @@ final class TasksController {
         UserDefaults.app.removeObject(forKey: Self.oldOpenCardsKey)
     }
 
+    /// Esc: folds an open focus card back. False when it was closed.
+    func closeCard() -> Bool {
+        guard cardOpen else { return false }
+        withAnimation(.snappy(duration: 0.2)) { toggleCard() }
+        return true
+    }
+
     /// Reset Panel State…: the daily prompts, open cards and offers start over.
     func reset() {
         leave()
@@ -1219,8 +1226,9 @@ struct OpenWithMenu: View {
 }
 
 /// The focus item, first under the header, on a raised card with a Leaf
-/// edge. A click shows where it lives, and it stays shown on every tab
-/// until clicked again; the box completes it.
+/// edge. Its text is cut to two lines, as a row's is; a click shows all of
+/// it and where it lives, and it stays shown on every tab until clicked
+/// again or Esc; the box completes it.
 private struct FocusCard: View {
     let item: IndexedItem
     let list: TaskList
@@ -1236,7 +1244,8 @@ private struct FocusCard: View {
                     .frame(width: 18, alignment: .leading)
                 VStack(alignment: .leading, spacing: 2) {
                     TaggedText(text: item.item.displayText, done: item.item.isDone,
-                               hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold)
+                               hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold,
+                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
                     if tasks.cardOpen {
                         Button("\(projectName) · \(item.item.path):\(item.item.lineNumber)") { tasks.open(item) }
                             .buttonStyle(.plain)
