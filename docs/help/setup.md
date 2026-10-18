@@ -1,6 +1,6 @@
 # Setting up Space Command
 
-Space Command lives in the menu bar and in a panel at the edge of your screen. It reads the folders you choose and finds the projects, tasks, ideas, and posts in them. This guide takes you from opening the app to a panel full of your own work.
+Space Command lives in the menu bar, the Dock, and a panel at the edge of your screen. It reads the folders you choose and finds the projects, tasks, ideas, and posts in them. This guide takes you from opening the app to a panel full of your own work.
 
 You need macOS 26 or later.
 
@@ -11,7 +11,7 @@ To open the app:
 1. Move Space Command to your Applications folder.
 2. Open it.
 
-The ␣⌘ mark appears in the menu bar.
+The ␣⌘ mark appears in the menu bar, and the app's icon in the Dock.
 
 | To | Do this |
 | --- | --- |
@@ -170,6 +170,18 @@ To allow access:
 6. In **Privacy & Security › Paste from Other Apps**, set Space Command to **Allow**.
 
 The tab notices the change right away. Until you allow it, each copy is read only when you click it. The tab only watches while the panel is open.
+
+## Menu bar or Dock
+
+Space Command shows in the Dock and the app switcher, like any app, until you say otherwise.
+
+With **Settings › General › Show in Dock and app switcher** on:
+
+- Clicking the Dock icon, or choosing the app with <kbd>⌘Tab</kbd>, shows the panel.
+- The menu bar has the app's own menus: Space Command, Edit, View, Window, and Help.
+- Hiding the panel hides the app too, so you land back where you were.
+
+Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and your hotkey still show the panel.
 
 ## Other settings to know
 

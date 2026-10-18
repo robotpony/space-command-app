@@ -10,6 +10,13 @@ Space Command's keys, by where they work. The panel's keys work while it has the
 | <kbd>⌘W</kbd> | Close Settings or About, or hide the panel |
 | <kbd>⌘Q</kbd> | Quit Space Command |
 
+With **Show in Dock and app switcher** on, the menu bar has the app's own menus, and two more keys:
+
+| Keys | Does |
+| --- | --- |
+| <kbd>⌘H</kbd> | Hide Space Command |
+| <kbd>⌘?</kbd> | Open these help pages |
+
 ## Your own hotkeys
 
 These are unbound until you set them in **Settings › Shortcuts**. They work from any app.
@@ -36,8 +43,11 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 
 | Keys | Does |
 | --- | --- |
-| <kbd>⌘1</kbd> | Pick the first scope in the menu: Today, All sites, or All copies |
-| <kbd>⌘2</kbd> | Pick the second scope: All tasks, on the Tasks tab |
+| <kbd>⌘1</kbd> | Show the Tasks tab |
+| <kbd>⌘2</kbd> | Show the Posts tab |
+| <kbd>⌘3</kbd> | Show the Clipboard tab |
+| <kbd>⌥⌘1</kbd> | Pick the first scope in the menu: Today, All sites, or All copies |
+| <kbd>⌥⌘2</kbd> | Pick the second scope: All tasks, on the Tasks tab |
 | <kbd>⌘F</kbd> | Show search, or put it away |
 | <kbd>Esc</kbd> | Put search away |
 | <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, or a cleared or removed copy |

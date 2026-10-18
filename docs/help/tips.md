@@ -23,8 +23,9 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere.
 | Hide the panel | Double-click the header's empty space, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
 | Open About | Click the ␣⌘ badge at the left of the header. |
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
-| Change the scope | Click the scope name, or press <kbd>⌘1</kbd> or <kbd>⌘2</kbd> for its first two options. |
-| Bring the panel forward from anywhere | Open Space Command again, as you would any app. |
+| Switch tabs | Click the tab, or press <kbd>⌘1</kbd>, <kbd>⌘2</kbd>, or <kbd>⌘3</kbd>. |
+| Change the scope | Click the scope name, or press <kbd>⌥⌘1</kbd> or <kbd>⌥⌘2</kbd> for its first two options. |
+| Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
 
 The panel remembers its side and width. Hiding it never quits the app.
 
