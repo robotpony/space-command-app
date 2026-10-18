@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.63.2 — 2026-10-18
+
+### Fixed
+
+- About and Settings open on the desktop you're on. They went back to the desktop they first opened on.
+
+### Changed
+
+- The scope and site menus indent a nested project further, so its dot starts under its parent's name.
+
 ## 0.63.1 — 2026-10-18
 
 ### Fixed

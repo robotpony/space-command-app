@@ -388,7 +388,11 @@ private struct ScopeTitle: View {
             item.keyEquivalentModifierMask = [.command, .option]
             item.state = option == state.scope ? .on : .off
             item.image = Self.symbol(for: option) ?? state.scopeImage(option)
-            item.indentationLevel = min(state.scopeDepth(option), 15)
+            // A nested row starts where its parent's title does: two of
+            // AppKit's levels (10 pt each), with its dot nudged to its left edge.
+            let depth = state.scopeDepth(option)
+            item.indentationLevel = min(depth * 2, 15)
+            if depth > 0, let image = item.image, !image.isTemplate { item.image = image.nudged(by: -2.5) }
             menu.addItem(item)
         }
         if state.tab == .tasks {
@@ -700,6 +704,16 @@ final class ClosureMenuItem: NSMenuItem {
 }
 
 
+private extension NSImage {
+    /// The same image moved sideways within its own bounds.
+    func nudged(by dx: CGFloat) -> NSImage {
+        NSImage(size: size, flipped: false) { [self] rect in
+            draw(in: rect.offsetBy(dx: dx, dy: 0))
+            return true
+        }
+    }
+}
+
 #if DEBUG
 /// `--snapshot <png> --scope-menu`: the open tab's scope menu, drawn from the
 /// same NSMenu the title pops up (its items, indents, checks, images and
@@ -748,7 +762,7 @@ private struct MenuDrawing: View {
             Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold))
                 .opacity(item.state == .on ? 1 : 0)
                 .frame(width: 12)
-            Spacer().frame(width: CGFloat(item.indentationLevel) * 12)
+            Spacer().frame(width: CGFloat(item.indentationLevel) * 10)
             // NSMenu keeps titles in one column once any item has an image.
             if let image = item.image {
                 Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)

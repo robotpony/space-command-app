@@ -278,6 +278,8 @@ final class WindowPresenter<Content: View> {
                 }
             }
             window.isReleasedWhenClosed = false
+            // Opens on the desktop you're on, not the one it was first shown on.
+            window.collectionBehavior.insert(.moveToActiveSpace)
             // Sized before it's first shown and centred: otherwise it opens at
             // 1×0, takes key, and grows down from the middle once laid out.
             window.setContentSize(host.view.fittingSize)

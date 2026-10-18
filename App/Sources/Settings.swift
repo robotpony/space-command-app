@@ -66,6 +66,8 @@ final class SettingsWindow {
             window.styleMask = [.titled, .closable]
             window.toolbarStyle = .preference
             window.isReleasedWhenClosed = false
+            // Opens on the desktop you're on, not the one it was first shown on.
+            window.collectionBehavior.insert(.moveToActiveSpace)
             window.center()
             self.window = window
             self.tabs = tabs
