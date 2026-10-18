@@ -30,6 +30,8 @@ The Clipboard tab keeps your last few copies while the panel is open and suggest
 
 Settings › Shortcuts › Panel: a hotkey to show or hide the panel, unbound by default.
 
+Settings › General › Appearance (System by default): the panel, About and Settings follow the system's light or dark mode, or stay Light or Dark.
+
 Settings › General › Keep panel in front (off by default): the panel floats over other windows.
 
 Settings › General › Show in Dock and app switcher (on by default for now): Space Command shows in the Dock and ⌘-Tab. Choosing it there shows the panel, or brings it forward when it's covered, and the panel brings the app forward when it opens, so the menu bar shows Space Command's menus while you type in it. Hiding the panel hands the keyboard back to the app you came from. Off, it's a menu bar app only, and the panel leaves your work in front.
