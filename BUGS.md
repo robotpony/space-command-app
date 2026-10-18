@@ -6,6 +6,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
+- **The menu bar icon doesn't open the panel on every desktop (0.50.0).** Found 2026-10-18: clicking the tray icon opens the panel on some Spaces and does nothing on others, so the panel can't be reached there. The panel already has `.canJoinAllSpaces`. Fix ideas: add `.fullScreenAuxiliary` (a full-screen app's Space refuses windows without it), check which screen the panel is placed on when there are several displays, and order the panel front after activating. Files: `App/Sources/DockPanel.swift`.
 - **A submodule's git facts don't refresh live (0.33.0).** A commit in a submodule (fugu inside not-a-chef) writes to the parent's `.git/modules/fugu/`, not the submodule's folder, so the FSEvents watch on fugu doesn't see it. Its last commit and activity update only on the next full walk, so the board can show it as quieter than it is. Fix idea: map events under `.git/modules/<path>/` to the submodule at `<path>`. Files: `Sources/SpaceCommandIndex/GitReader.swift`, `IndexService.swift`.
 
 ## Fixed
