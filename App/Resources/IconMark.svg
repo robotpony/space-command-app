@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The ␣⌘ mark, as the app icon: ␣ in Sage and ⌘ in cream on the panel's charcoal (2026-10-18; white on Sage before). Drawn as paths so it doesn't depend on a font. -->
+  <defs><linearGradient id="charcoal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c3731"/><stop offset="1" stop-color="#221f1b"/></linearGradient></defs>
+  <rect width="64" height="64" rx="14" fill="url(#charcoal)"/>
+  <!-- A hairline edge, so the tile holds its shape on a dark page. -->
+  <rect x=".5" y=".5" width="63" height="63" rx="13.5" fill="none" stroke="#fff" stroke-opacity=".12"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ␣: an open box, sitting on ⌘'s baseline -->
+    <path d="M9.5 36.5v6.5h13v-6.5" stroke="#1398b9" stroke-width="3.6"/>
+    <!-- ⌘ (place-of-interest sign), on a 24-unit grid scaled up -->
+    <path transform="translate(27 17) scale(1.25)" stroke="#e5c7a9" stroke-width="2.6"
+      d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>
+  </g>
+</svg>

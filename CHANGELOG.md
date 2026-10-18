@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.61.5 — 2026-10-18
+
+### Changed
+
+- About's mark follows the app icon: ␣ in Sage and ⌘ in cream on the charcoal tile, as on the site. The panel header's badge and the menu bar mark are unchanged.
+
 ## 0.61.4 — 2026-10-18
 
 ### Changed

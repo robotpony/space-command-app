@@ -29,7 +29,7 @@ struct AboutView: View {
     var body: some View {
         VStack(spacing: 14) {
             VStack(spacing: 4) {
-                Image(nsImage: AppMark.image)
+                Image(nsImage: AppMark.icon)
                     .resizable()
                     .frame(width: 56, height: 56)
                 Text("Space Command")
