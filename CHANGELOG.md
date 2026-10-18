@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.60.0 — 2026-10-18
+
+### Added
+
+- The way back: in a project's scope on Tasks, a ‹ before the title goes back to the list you came from, Today or All tasks (Today until you've left one). The title stays the scope picker.
+
 ## 0.59.0 — 2026-10-18
 
 ### Added

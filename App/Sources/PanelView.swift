@@ -129,6 +129,7 @@ final class PanelState {
     func reset() {
         tab = .tasks
         scopes = [:]
+        lastList = Self.today
         filters = Set(Filter.allCases)
     }
 
@@ -184,8 +185,22 @@ final class PanelState {
         return options.first ?? tab.title
     }
 
+    /// The list a project scope's ‹ goes back to: the last of Today and
+    /// All tasks left, Today until then.
+    private(set) var lastList = PanelState.today
+
+    /// Where the header's ‹ leads, in a Tasks project scope; nil elsewhere.
+    var backScope: String? {
+        tab == .tasks && !tab.scopes.contains(scope) ? lastList : nil
+    }
+
+    func goBack() {
+        if let backScope { setScope(backScope) }
+    }
+
     func setScope(_ scope: String) {
         guard scopes[tab] != scope else { return }
+        if tab == .tasks, [Self.today, Self.allTasks].contains(self.scope) { lastList = self.scope }
         scopes[tab] = scope
         leaveView()
     }
@@ -282,6 +297,10 @@ private struct PanelHeader: View {
     var body: some View {
         HStack(spacing: 8) {
             MarkButton(action: { state.showAbout() })
+            if let back = state.backScope {
+                BackButton(to: back) { state.goBack() }
+                    .padding(.trailing, -6)
+            }
             // The title takes the room it needs before the empty space does.
             ScopeTitle(state: state)
                 .layoutPriority(1)
@@ -412,6 +431,30 @@ struct MarkButton: View {
             .overlay(ClickTarget(toolTip: "About Space Command") { _ in action() })
             .accessibilityElement()
             .accessibilityLabel("About Space Command")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
+    }
+}
+
+/// ‹ in a project scope: back to the list you came from, Today or All tasks.
+/// The title beside it stays the scope picker.
+struct BackButton: View {
+    let to: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Chevron()
+            .stroke(hovering ? Palette.text : Palette.dim,
+                    style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+            .rotationEffect(.degrees(90))
+            .frame(width: 12, height: 12)
+            // The affordance floor: a 24pt hit area.
+            .frame(width: 24, height: 24)
+            .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+            .overlay(ClickTarget(toolTip: "Back to \(to)", onHover: { hovering = $0 }) { _ in action() })
+            .accessibilityElement()
+            .accessibilityLabel("Back to \(to)")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
     }
