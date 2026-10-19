@@ -11,6 +11,7 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 - The app doesn't move things the user didn't cause, with one exception on trial: items that arrive from a file change accordion in, so you see what it noticed. Revert if it's too much.
 - One looping animation: the live dot on a running preview server.
 - Reduce Motion: movement becomes a crossfade or an instant change, the pulse becomes a still halo, and smooth scrolling jumps.
+- **Show fewer animations (decided 2026-10-19, question 66).** A switch in Settings › General, under Appearance, beside Quiet Mode, off by default. On, the app uses its Reduce Motion fallbacks even when the system's Reduce Motion is off: the same fallbacks, not a third set. The system setting still turns them on by itself. Why: some people want a calmer panel without changing every app on the Mac.
 
 **Moments**
 
