@@ -144,7 +144,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 **Order of work (2026-10-19).** Today's open bugs and suggestions go to the coder in chunks, grouped by the code they touch, with a playtest after each:
 
-1. Tasks list fixes: a section left empty by the focus card drops out; the focus card's header row takes the card's click; wiki links render; Settings › Tasks › Clear finished items (the same roll-off code).
+1. Done in 0.66.0. Tasks list fixes: a section left empty by the focus card drops out; the focus card's header row takes the card's click; wiki links render; Settings › Tasks › Clear finished items (the same roll-off code).
 2. Tabs and scope menus: search on Tasks hides the other cards while there's a query (question 40); the Tasks Show submenu; the Posts tab's second click and its Show submenu (same pattern); the scope follows you between tabs (`PanelState`). The HIG menu pass follows, once these menus have settled.
 3. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
 4. Clipboard: say plainly, on the tab, that it lists only copies made while the panel is open; hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip.
@@ -203,10 +203,10 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - [x] Focus card shows its queue (0.65.0): "1 of 5" when more `#focus` items wait behind it in the same scope; nothing with only one (decided 2026-10-18, question 39, to try; `docs/design/focus.md`)
 - [x] Queued focus items stay as rows in Today with their `#focus` chip; only the card's item leaves the list (user feedback 2026-10-18, `BUGS.md`, `docs/design/focus.md`) (0.65.1)
 - [x] A completed item that moves pauses in place (~0.6s), fades out, and fades in at its new spot; the rows around it hold still (user feedback 2026-10-18, `docs/design/motion.md`) (0.65.3)
-- [ ] Clicks anywhere on the focus card, header row included, act like clicks on its text (user report 2026-10-18, `BUGS.md`)
-- [ ] A section left empty by the focus card's item drops out (question 44, `BUGS.md`)
-- [ ] Settings › Tasks, "Clear finished items": 1, 3, 15 or 60 minutes, end of day, next day (default) (user suggestion 2026-10-18, `BUGS.md`)
-- [ ] Wiki links in rows: `[[note]]` shows as its text, like a Markdown link (`BUGS.md`)
+- [x] Clicks anywhere on the focus card, header row included, act like clicks on its text (user report 2026-10-18, `BUGS.md`)
+- [x] A section left empty by the focus card's item drops out (question 44, `BUGS.md`)
+- [x] Settings › Tasks, "Clear finished items": 1, 3, 15 or 60 minutes, end of day, next day (default) (user suggestion 2026-10-18, `BUGS.md`)
+- [x] Wiki links in rows: `[[note]]` shows as its text, like a Markdown link (`BUGS.md`)
 - [x] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions) (gathered in 0.45.4; a chip on the row in 0.46.0)
 
 **Projects: what's detected**
