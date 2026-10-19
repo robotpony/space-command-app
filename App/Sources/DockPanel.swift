@@ -409,6 +409,42 @@ final class DockPanel: NSObject, NSWindowDelegate {
         show()
     }
 
+    /// `spacecommand://reveal`, from the Obsidian plugin: the panel on the
+    /// file's project, with the item the link lands on selected (the shared
+    /// landing rule, `ObsidianLink.land`). A file in no project shows All
+    /// tasks; one in no granted folder just shows the panel.
+    func reveal(_ link: ObsidianLink.Reveal, showing: Bool = true) {
+        state.tab = .tasks
+        defer { if showing { show() } }
+        let library = tasks.library
+        let target = URL(filePath: link.path).standardizedFileURL.path
+        // The deepest granted folder holding it.
+        var found: (root: RootID, path: String)?
+        for root in library.roots {
+            guard let base = library.url(of: root.id)?.standardizedFileURL.path, target.hasPrefix(base + "/") else { continue }
+            let path = String(target.dropFirst(base.count + 1))
+            if found.map({ path.count < $0.path.count }) ?? true { found = (root.id, path) }
+        }
+        guard let found, let snapshot = library.snapshot else { return }
+        let items: [IndexedItem] = snapshot.items.filter { $0.root == found.root && $0.item.path == found.path }
+        let lines = (try? String(contentsOfFile: target, encoding: .utf8))?.split(separator: "\n", omittingEmptySubsequences: false).count
+        let candidates: [ObsidianLink.Candidate] = items.map {
+            ObsidianLink.Candidate(line: $0.item.lineNumber, text: $0.item.anchor.text, heading: $0.item.anchor.heading)
+        }
+        let line = ObsidianLink.land(on: candidates, line: link.line, text: link.text, heading: link.heading,
+                                     lineCount: lines ?? candidates.map(\.line).max() ?? 1)
+        let item: IndexedItem? = line.flatMap { line in items.first { $0.item.lineNumber == line } }
+        let refs: [RootPath] = snapshot.projects.map(\.ref)
+        let project = item?.project ?? IndexSnapshot.deepest(refs, containing: RootPath(root: found.root, path: found.path))
+        if let item, let project {
+            tasks.goTo(item, in: project)
+        } else if let project, let name = tasks.scopeName(.project(project)) {
+            tasks.showScope(name)
+        } else {
+            state.setScope(PanelState.allTasks)
+        }
+    }
+
     /// The menu bar's View › Search: opens the panel with search open.
     func search() {
         show()

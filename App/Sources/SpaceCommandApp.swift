@@ -1,4 +1,5 @@
 import AppKit
+import SpaceCommandCore
 import SwiftUI
 
 /// A menu bar app at launch (`LSUIElement`), which becomes a regular app,
@@ -165,6 +166,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         Self.quitAfterSnapshot()
                     }
                 }
+                // `--reveal <url>`: a spacecommand:// link, as the plugin sends it.
+                let args = CommandLine.arguments
+                if let at = args.firstIndex(of: "--reveal"), at + 1 < args.count, let url = URL(string: args[at + 1]),
+                   let link = ObsidianLink.reveal(url) {
+                    panel.reveal(link, showing: false)
+                    return DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: draw)
+                }
                 if CommandLine.arguments.contains("--finish-focus") { panel.finishFocus(then: draw) } else { draw() }
             }
         }
@@ -192,6 +200,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// A click on the Dock icon: shows the panel when it's hidden, and
     /// brings it forward when it's covered.
+    /// `spacecommand://reveal?path=&line=&text=&heading=`, from the
+    /// Obsidian plugin's Open in Space Command.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            if let link = ObsidianLink.reveal(url) { panel.reveal(link) }
+        }
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if panel.appMode { panel.show() }
         return false

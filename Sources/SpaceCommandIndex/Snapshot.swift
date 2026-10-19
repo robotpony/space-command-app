@@ -323,7 +323,7 @@ public struct IndexSnapshot: Sendable {
         Self.deepest(projects.map(\.ref), containing: path)
     }
 
-    static func deepest(_ projects: [RootPath], containing path: RootPath) -> RootPath? {
+    public static func deepest(_ projects: [RootPath], containing path: RootPath) -> RootPath? {
         projects.filter { $0.contains(path) }.max { $0.path.count < $1.path.count }
     }
 

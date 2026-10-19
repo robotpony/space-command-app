@@ -990,7 +990,7 @@ final class TasksController {
     }
 
     func open(_ item: IndexedItem) {
-        opener.open(item.file, line: item.item.lineNumber)
+        opener.open(item.file, line: item.item.lineNumber, anchor: item.item.anchor)
     }
 
     func open(_ file: RootPath) {

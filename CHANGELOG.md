@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.72.0 — 2026-10-19
+
+### Added
+
+- `spacecommand://reveal?path=&line=&text=&heading=`, sent by the Obsidian plugin's Open in Space Command. It shows the panel on Tasks, in the file's project, with the item selected. The link lands by the shared rule: the given line if its text matches; else the nearest line with that text, the heading breaking ties, then the earlier line; with no match, the given line. A file in no project shows All tasks.
+- Vault notes open through the plugin when it's installed in the vault (`warped-todo`, or `space-command` after its rename: its `manifest.json` plus its id in `community-plugins.json`). `obsidian://space-command?vault=&path=&line=&text=&heading=` puts the cursor on the item's line. Without the plugin, notes open with `obsidian://open` as before.
+
 ## 0.71.3 — 2026-10-19
 
 ### Changed

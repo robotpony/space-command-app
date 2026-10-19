@@ -79,18 +79,49 @@ final class Opener {
 
     // MARK: Opening
 
-    /// Opens a file in a granted folder, at a line (1-based) when the editor can.
-    func open(_ file: RootPath, line: Int? = nil) {
+    /// Opens a file in a granted folder, at a line (1-based) when the editor
+    /// can. `anchor` is the item's text and heading, which the Obsidian
+    /// plugin lands by when the line has moved.
+    func open(_ file: RootPath, line: Int? = nil, anchor: Anchor? = nil) {
         guard let root = library.url(of: file.root) else { return }
-        open(root.appending(path: file.path), root: root, line: line)
+        open(root.appending(path: file.path), root: root, line: line, anchor: anchor)
     }
 
-    func open(_ file: URL, root: URL?, line: Int? = nil) {
+    func open(_ file: URL, root: URL?, line: Int? = nil, anchor: Anchor? = nil) {
         let choices = resolve(file, root: root)
         Task {
-            for choice in choices where await launch(choice.editor, file: file, line: line) {
-                return
+            for choice in choices {
+                if choice.editor == .obsidian, let url = Self.pluginURL(for: file, line: line, anchor: anchor),
+                   NSWorkspace.shared.open(url) { return }
+                if await launch(choice.editor, file: file, line: line) { return }
             }
+        }
+    }
+
+    /// `obsidian://space-command` for a note in a vault whose Space Command
+    /// plugin is installed, which opens it at the line; nil otherwise, for
+    /// `obsidian://open` (docs/design/obsidian-command.md, The two URLs).
+    nonisolated static func pluginURL(for file: URL, line: Int?, anchor: Anchor?) -> URL? {
+        var folder = file.deletingLastPathComponent()
+        while folder.path != "/" {
+            let config = folder.appending(path: ".obsidian")
+            if FileManager.default.fileExists(atPath: config.path) {
+                guard pluginInstalled(config) else { return nil }
+                let path = String(file.standardizedFileURL.path.dropFirst(folder.standardizedFileURL.path.count + 1))
+                return ObsidianLink.open(vault: folder.lastPathComponent, path: path, line: line,
+                                         text: anchor?.text, heading: anchor?.heading)
+            }
+            folder = folder.deletingLastPathComponent()
+        }
+        return nil
+    }
+
+    /// Installed: its `manifest.json` is there and it's on in `community-plugins.json`.
+    nonisolated static func pluginInstalled(_ config: URL) -> Bool {
+        guard let data = try? Data(contentsOf: config.appending(path: "community-plugins.json")),
+              let on = try? JSONDecoder().decode([String].self, from: data) else { return false }
+        return ObsidianLink.pluginIDs.contains { id in
+            on.contains(id) && FileManager.default.fileExists(atPath: config.appending(path: "plugins/\(id)/manifest.json").path)
         }
     }
 

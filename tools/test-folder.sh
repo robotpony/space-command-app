@@ -189,6 +189,24 @@ for Q in quiet-project quiet-but-urgent; do
   find "$T/$Q" -path "$T/$Q/.git" -prune -o -type f -exec touch -t "$OLD_TOUCH" {} +
 done
 
+# obsidian-links: a vault note for spacecommand://reveal and for opening
+# through the Obsidian plugin (0.72.0). No plugin is installed here, so
+# rows open with obsidian://open until one is copied in.
+mkdir -p "$T/obsidian-links/.obsidian"
+echo '[]' > "$T/obsidian-links/.obsidian/community-plugins.json"
+cat > "$T/obsidian-links/notes.md" <<'EOF'
+# Obsidian links
+
+## Kitchen
+
+- [ ] Feed the starter #todo
+- [ ] Water the starter #todo
+
+## Garden
+
+- [ ] Water the starter #todo
+EOF
+
 # today-by-line: a busy file whose tasks are all old once the app has read
 # it; a line added by hand is the only one Today shows (0.71.3).
 mkdir -p "$T/today-by-line"
@@ -311,6 +329,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Quiet Mode (0.69.0): turn it on from the ⋮ (Quiet Mode, checked), or the mark's right-click menu, or Settings › General. The Tasks scope menu ends its project list with "Quiet (N) ▸", holding \`quiet-project\`; \`quiet-but-urgent\` stays in the list (its #p0 keeps it out), and so does a quiet project while it's the scope in view. All projects ends with "Quiet (N)", which opens in place to list it. All tasks ends with a "Quiet (N)" line, its group hidden until it's opened. Today is unchanged. ⌘F on All tasks finds "someday" anyway. The menu bar mark's #p0 dot hides while it's on, and comes back when it's off. Settings › Shortcuts has a Quiet Mode slot. Turn it off afterwards: everything is back as it was.
 - Show fewer animations (0.69.0): Settings › General › Show fewer animations, on. Hide and show the panel: it fades in place instead of sliding. The year row's jumps on Posts don't scroll smoothly. Turn it off afterwards.
 - A Claude Code copy (0.70.1): in a terminal, select one of Claude Code's replies that has a bold phrase and a numbered list wrapped across lines, and copy it. On the Clipboard tab, expect "Hard-wrapped rich text", with Unwrap, Unindent · After the first line and Markdown already on. Open it: each item is one line, still numbered, with no two-space indent, and a bold phrase reads **like this**, not **like** **this**.
+- Obsidian links (0.72.0): in Terminal, run \`open "spacecommand://reveal?path=$HOME/projects/test/obsidian-links/notes.md&line=1&text=Feed%20the%20starter"\`. Expect the panel on obsidian-links' scope with "Feed the starter" selected (its Sage ring), though the link said line 1. Then \`…&line=10&text=Water%20the%20starter&heading=Kitchen\`: line 10 matches, and the given line wins over the heading, so expect Garden's "Water the starter". Then \`…&line=8&text=Water%20the%20starter&heading=Garden\`: lines 6 and 10 are equally near, so the heading picks Garden's; with \`heading=Kitchen\`, Kitchen's. Open a row from obsidian-links: with Settings › Open In › "Vault Markdown opens in Obsidian" on, Obsidian opens the note (no plugin here). If you have the plugin, copy its folder to \`obsidian-links/.obsidian/plugins/warped-todo/\`, put \`["warped-todo"]\` in \`community-plugins.json\`, and open the row again: Obsidian lands on its line and flashes it.
 - Today by line (0.71.3): after rebuilding this folder, open the panel and wait a moment so \`today-by-line/PLAN.md\` is read. In Tasks › Today, expect none of its five tasks. Then add a line to it in your editor, \`- [ ] Added just now\`, under Phase 1, and save. Expect Today to show only "Added just now" from today-by-line, not the other five, though the file changed. Edit "Draw the list" to "Draw the list again": it shows too, as a changed line. Both still show tomorrow, and drop out the day after.
 - Copied links (0.71.0): copy the first line of \`clipboard/links.txt\` (the URL only). The row shows \`https://example.com/posts/braising?id=7\`, with "example.com · Link with tracking" under it. Open it: Clean Link is on, and the buttons read Save as Reference · Add as Item · Copy · Open, with Open in Sage. Click Clean Link: the row and preview show the whole URL; click it again. Click Open: the browser opens the cleaned link. Copy the second line: open it, and both links in the preview are Sage; click one and the browser opens it, and the preview doesn't switch to the original. Click the preview away from a link: it switches as before. Copy a path, like \`~/projects/test/README.md\`: Open opens it in your Markdown editor. Settings › Clipboard › Clean Link takes out: add \`id\`, copy the first line again, and expect the bare \`https://example.com/posts/braising\`; then Restore Defaults.
 - The p0 card (0.70.0): in Tasks › Today, under the focus card and progress line, a Terracotta card headed "P0" lists "Rotate the leaked API key" and "Write the incident note" (its heading's #p0 counts), each with "p0-card · notes.md:<line>" under it (the folder's name stands in when it isn't a project); the snoozed one isn't there. Both also stay in their group. Hover the menu bar mark: the tooltip reads "N #p0 tasks", counting every open #p0 in your folders. Tick "Rotate the leaked API key" on the card: it leaves the card and is ticked in its group too; ⌘Z brings it back. Turn off Settings › General › Show a dot in the menu bar for #p0 tasks: the dot and its tooltip go, the card stays. Turn it back on. Quiet Mode hides the dot but not the card.
