@@ -23,8 +23,8 @@ let package = Package(
             dependencies: ["SpaceCommandCore", .product(name: "GRDB", package: "GRDB.swift")]
         ),
 
-        // Developer tool: walks a folder with Core's parsers and prints the
-        // warped-command snapshot shape, for diffing (docs/design/warped-command-snapshot.md).
+        // Developer tool: walks a folder with Core's parsers and prints what
+        // they found as JSON (docs/design/warped-command-snapshot.md).
         .executableTarget(name: "sc-snapshot", dependencies: ["SpaceCommandCore", "SpaceCommandIndex"]),
 
         .testTarget(

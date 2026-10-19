@@ -1,6 +1,7 @@
 // sc-snapshot: reads a folder with SpaceCommandCore's parsers and prints
-// the warped-command scan snapshot shape (schema 1), so the two can be
-// diffed with tools/snapshot-diff.py. See docs/design/warped-command-snapshot.md.
+// what they found as JSON, in the scan snapshot shape (schema 1) first
+// taken from warped-command, now deprecated. A developer tool for checking
+// the parsers on real folders. See docs/design/warped-command-snapshot.md.
 //
 //   swift run sc-snapshot ~/writing/me > /tmp/sc.json
 //   swift run sc-snapshot ~/writing/me --projects ~/projects > /tmp/sc.json

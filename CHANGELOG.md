@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.68.1 — 2026-10-19
+
+### Changed
+
+- The Clipboard tab's lines say what it lists plainly: "Text copied to the clipboard shows here while the panel is open." under the list, "Text copied to the clipboard shows here, on any tab, while the panel is open." when it's empty, and, in a project scope, "Text copied to the clipboard while this project is in view shows here. Copies made while the panel is closed aren't kept."
+- `sc-snapshot`'s comments no longer point to the removed snapshot diff; warped-command is deprecated.
+
 ## 0.68.0 — 2026-10-19
 
 ### Added

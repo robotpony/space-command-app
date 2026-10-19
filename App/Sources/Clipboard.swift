@@ -559,8 +559,8 @@ struct ClipboardView: View {
                 if entries.isEmpty, clipboard.waiting == nil {
                     // Said plainly: the tab only watches while the panel is up.
                     EmptyNote(text: project == nil
-                        ? "Copies show here while the panel is open, on any tab. Copy some text to fix it up before you paste."
-                        : "Copies made while this project is in view show here, while the panel is open.")
+                        ? "Text copied to the clipboard shows here, on any tab, while the panel is open."
+                        : "Text copied to the clipboard while this project is in view shows here. Copies made while the panel is closed aren't kept.")
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         if let waiting = clipboard.waiting {
@@ -576,7 +576,7 @@ struct ClipboardView: View {
                     .padding(4)
                     .background(Palette.surface, in: .rect(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
-                    Text("Copies show here while the panel is open.")
+                    Text("Text copied to the clipboard shows here while the panel is open.")
                         .font(Typeface.meta())
                         .foregroundStyle(Palette.faint)
                         .padding(.horizontal, 12)
