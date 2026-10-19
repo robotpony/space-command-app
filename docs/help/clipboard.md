@@ -1,6 +1,6 @@
 # Clipboard
 
-**Copies show here while the panel is open, on any tab.** The Clipboard tab doesn't need to be the one in front, but the panel must be showing. Copies made while the panel is hidden aren't listed.
+**Copies show here while the panel is open, on any tab.** The Clipboard tab doesn't need to be the one in front, but the panel must be showing. Copies made while the panel is hidden aren't listed, except the last one, which shows when you open the panel.
 
 The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out unwrapped, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
