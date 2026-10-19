@@ -268,7 +268,10 @@ Waits until the tabs have been playtested.
 ## Phase 17 · Testing
 
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
-- [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay
+- [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay. Expanded 2026-10-18, after the user saw occasional lag in the Debug build:
+  - First, compare with a Release build on the same folders: if the lag goes, it's mostly the Debug build's unoptimized Swift (SwiftUI diffing, parsing and GRDB run several times slower at `-Onone`); if it stays, profile it in Instruments (Time Profiler, SwiftUI, Hangs) and log what's found in `BUGS.md`.
+  - Background: a `swift test` benchmark that scans a generated tree (the demo world scaled up toward 200 repos) and fails past a time budget, run in Release (`swift test -c release`); plus a check that idle CPU stays near zero once the scan is done (FSEvents only, no polling), and that one file change rescans only its file.
+  - UI: signposts around the list build, search filtering and the completion hold, and a scripted run (scroll, search, tick, switch scope) under `xctrace` on the demo world, reporting hitches and main-thread time; budgets set from the first runs.
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 - [ ] Writer under real editors saving at the same time (Obsidian, VS Code, iA Writer)
 
