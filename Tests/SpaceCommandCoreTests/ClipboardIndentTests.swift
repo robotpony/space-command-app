@@ -98,6 +98,19 @@ import Testing
         #expect(ClipTransform.toggling(.verbatim, in: [.unindent]) == [.verbatim])
     }
 
+    @Test func loneTrailingNewlineGoesQuietly() {
+        // A copied line's own ending isn't untidy: no chip, and Copy drops it.
+        for text in ["Check the privacy prompt\n", "Check the privacy prompt\r\n"] {
+            #expect(!UnindentMode.untidy(text))
+            #expect(ClipAnalysis.of(text).offered.isEmpty)
+            #expect(ClipTransform.apply([], to: text) == "Check the privacy prompt")
+        }
+        // A blank line after it still is.
+        #expect(UnindentMode.untidy("Check the privacy prompt\n\n"))
+        #expect(ClipTransform.apply([], to: "One\n\n") == "One\n\n")
+        #expect(ClipTransform.droppingLoneNewline("One") == "One")
+    }
+
     @Test func unindentStartsInTheSetMode() {
         // Flush (the app's default) starts the chip at Flush, on by default.
         let list = ClipAnalysis.of("- one\n    - nested", unindentMode: .flush)

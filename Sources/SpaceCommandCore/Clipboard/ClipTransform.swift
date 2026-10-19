@@ -48,9 +48,11 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     /// typography and verbatim last. `style` is how Markdown writes
     /// headings, bullets, emphasis and links, `unindent` which indent
     /// Unindent takes out, and `linkParameters` what Clean Link removes.
+    /// A lone trailing newline goes quietly, whatever's on, except with
+    /// Verbatim.
     public static func apply(_ set: Set<ClipTransform>, to text: String, style: MarkdownStyle = .standard,
                              unindent: UnindentMode = .common, linkParameters: [String] = LinkCleaner.defaults) -> String {
-        var result = text
+        var result = set.contains(.verbatim) ? text : droppingLoneNewline(text)
         for transform in allCases where set.contains(transform) {
             result = transform.apply(to: result, style: style, unindent: unindent, linkParameters: linkParameters)
         }
@@ -307,6 +309,15 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
             .split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
     }
 
+    /// `text` without its last newline when it's the only one at the end
+    /// (`\n` or `\r\n`): a copied line's own ending, not a blank line.
+    static func droppingLoneNewline(_ text: String) -> String {
+        // `\r\n` is one Character, so one `removeLast` takes either.
+        guard text.last?.isNewline == true else { return text }
+        let rest = text.dropLast()
+        return rest.last?.isNewline == true ? text : String(rest)
+    }
+
     static func trimTrailing(_ text: String) -> String {
         String(text.reversed().drop { $0 == " " || $0 == "\t" || $0 == "\n" }.reversed())
     }
@@ -498,9 +509,10 @@ public enum UnindentMode: String, CaseIterable, Sendable {
     }
 
     /// Whether the ends need tidying: a blank line or whitespace before the
-    /// first line or after the last, or trailing spaces on a line.
+    /// first line or after the last, or trailing spaces on a line. A lone
+    /// trailing newline isn't: Copy drops it quietly.
     public static func untidy(_ text: String) -> Bool {
-        let lines = ClipTransform.lines(text)
+        let lines = ClipTransform.lines(ClipTransform.droppingLoneNewline(text))
         return tidied(lines) != lines
     }
 

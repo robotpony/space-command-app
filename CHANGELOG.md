@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.73.3 — 2026-10-19
+
+### Changed
+
+- A copy that ends in a single newline (a copied line's own ending) no longer offers Unindent with "Spaces at the ends". Copy drops that newline quietly, with or without other chips on. Verbatim keeps it. A blank line at the end still offers Unindent.
+
 ## 0.73.2 — 2026-10-19
 
 ### Changed
