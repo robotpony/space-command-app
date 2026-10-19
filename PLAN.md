@@ -154,7 +154,7 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 
 **Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunks 5 and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build.
 
-**Help to update after chunks 4 and 5** (the help stands at 0.67.0; one docs pass for the whole release, the user's call 2026-10-19, question 69):
+**Help updated for chunks 4 and 5** (done 2026-10-19 in b873de6, help at 0.69.0, not yet deployed; one docs pass for the whole release, the user's call, question 69):
 - 0.68.0: Unindent by default, in Services and with a hotkey; search hides the other cards; the Show submenus; Posts' second click; the scope follows you between tabs; finished plan phases fold into one line.
 - 0.68.1: Clipboard's lines read "Text copied to the clipboard…".
 - 0.68.2 (chunk 4): "Sites not treated like projects"; About's links leave it open; activity bars on the health card.
