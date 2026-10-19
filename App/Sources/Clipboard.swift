@@ -245,7 +245,8 @@ final class ClipboardController {
             let runs = Self.runs(rich)
             if runs.contains(where: { $0.link != nil || $0.bold || $0.italic }) {
                 entry = Entry(text: ClipFormats.markdown(runs), original: text, rich: true,
-                              links: runs.contains { $0.link != nil }, project: project)
+                              links: runs.contains { $0.link != nil }, project: project,
+                              unindentByDefault: Preferences.shared.unindentByDefault)
             }
         }
         if entry == nil, let plain, !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

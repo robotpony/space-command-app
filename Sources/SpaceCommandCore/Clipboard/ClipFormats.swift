@@ -23,7 +23,7 @@ public enum ClipFormats {
     /// bullets (`•`) as `- ` items.
     public static func markdown(_ runs: [Run]) -> String {
         var out = ""
-        for run in runs {
+        for run in merged(runs) {
             // Marks go inside the run's spaces, which Markdown needs.
             let leading = String(run.text.prefix { $0 == " " })
             let trailing = String(run.text.reversed().prefix { $0 == " " })
@@ -42,6 +42,30 @@ public enum ClipFormats {
             return "- " + line[match.range.upperBound...]
         }
         return ClipTransform.trimTrailing(lines.joined(separator: "\n"))
+    }
+
+    /// Neighbouring runs that read the same as one, and the spaces between
+    /// two bold (or italic) runs taken into them: a terminal's rich text
+    /// puts each space between bold words in a plain run of its own, which
+    /// would bold word by word ("**The** **help**"). Spaces only, never a
+    /// line break.
+    static func merged(_ runs: [Run]) -> [Run] {
+        func same(_ a: Run, _ b: Run) -> Bool { a.bold == b.bold && a.italic == b.italic && a.link == b.link }
+        var out: [Run] = []
+        for (at, run) in runs.enumerated() {
+            if let last = out.last, same(last, run) {
+                out[out.count - 1].text += run.text
+                continue
+            }
+            let spaces = !run.text.isEmpty && run.text.allSatisfy { $0 == " " || $0 == "\t" }
+            if spaces, run.link == nil, let last = out.last, last.bold || last.italic,
+               at + 1 < runs.count, same(last, runs[at + 1]) {
+                out[out.count - 1].text += run.text
+                continue
+            }
+            out.append(run)
+        }
+        return out
     }
 
     /// Markdown as simple HTML: paragraphs, line breaks, `- ` lists, a

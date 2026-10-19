@@ -285,8 +285,10 @@ public struct ClipAnalysis: Equatable, Sendable {
     }
 
     /// `rich` is a copy that came as rich text or HTML, already turned into
-    /// Markdown; `links` whether it held any. Plain text with an indent to
-    /// take out is offered Unindent, after Unwrap, in After the first line
+    /// Markdown; `links` whether it held any. Rich text that's hard-wrapped,
+    /// as a terminal's is, is offered Unwrap, and Unindent as plain text is;
+    /// other rich text gets neither. A copy with an indent to take out is
+    /// offered Unindent, after Unwrap, in After the first line
     /// when only the first line sits at the margin (a copy started
     /// mid-line), otherwise in Unindent. With `unindentByDefault` (Settings ›
     /// Clipboard, on) it's on whenever one of those two takes something out,
@@ -296,8 +298,17 @@ public struct ClipAnalysis: Equatable, Sendable {
     public static func of(_ text: String, rich: Bool = false, links: Bool = false,
                           unindentByDefault: Bool = true) -> ClipAnalysis {
         var analysis = noticing(text, rich: rich, links: links)
-        guard !rich, !analysis.offered.contains(.verbatim) || !analysis.suggested.contains(.verbatim) else { return analysis }
+        guard !analysis.offered.contains(.verbatim) || !analysis.suggested.contains(.verbatim) else { return analysis }
         let lines = ClipTransform.lines(text.trimmingCharacters(in: .newlines))
+        // Rich text wrapped by a terminal (Claude Code's bold, say) unwraps
+        // and unindents as plain text does, ahead of Markdown. Other rich
+        // text (a web page's) never gets Unindent.
+        if rich {
+            guard isHardWrapped(lines) else { return analysis }
+            analysis.offered.insert(.unwrap, at: 0)
+            analysis.suggested.insert(.unwrap)
+            analysis.hint = "Hard-wrapped rich text"
+        }
         guard UnindentMode.allCases.contains(where: { $0.removes(from: lines) }) else { return analysis }
         let at = analysis.offered.firstIndex(of: .unwrap).map { $0 + 1 } ?? 0
         analysis.offered.insert(.unindent, at: at)

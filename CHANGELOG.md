@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.70.1 — 2026-10-19
+
+### Fixed
+
+- A copy from Claude Code (or any terminal that copies rich text) gets Unwrap and Unindent. Its bold made it rich text, and rich text was never checked for hard wrapping or indents. Now rich text that's hard-wrapped is offered Unwrap and Unindent as plain text is, both on by default (Unindent · After the first line when the first line sits at the margin), ahead of Markdown. Other rich text, like a web page's, gets neither, as before.
+- Bold from a terminal copy no longer splits word by word ("**The** **help**"). A terminal's rich text puts each space between bold words in a plain run of its own; spaces between two bold runs now join them, and neighbouring runs that read the same are one.
+
 ## 0.70.0 — 2026-10-19
 
 ### Added
