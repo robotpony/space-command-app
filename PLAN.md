@@ -170,6 +170,7 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - 0.69.1 (chunk 6): Unsnooze, and S toggles (snoozed rows show only in search); a site's two menus are one; Open With's separator; Add Task's create-file question gets Cancel. (In the help, deployed 2026-10-19, f646984.)
 - 0.69.2: a submodule's activity refreshes live (nothing user-facing to document).
 - 0.69.3 and 0.70.0 (chunk 8): the row, post and group-line menus in HIG order, Edit › Find in app mode, Today's p0 card, the mark's tooltip, the dot's Settings › General switch, a heading's `#p0` in notes files only. (In the help at 0.70.0, f53d45b; not deployed yet.)
+- 0.70.1 (chunk 9): a terminal copy with bold (Claude Code's) gets Unwrap and Unindent, and its bold holds together. (In the help at 0.70.1; not deployed yet.)
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
@@ -397,5 +398,6 @@ Ideas past launch, not yet scheduled.
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
+- [ ] Adding a folder opens its project: once its first scan is done, the panel shows that project's scope, so you see what it found (user request 2026-10-19). Open: when the folder holds many projects, as `~/projects` does, show All projects or Today rather than picking one. Settings › Folders' +, onboarding, and a folder promoted to a project.
 - [ ] Review Settings as a whole: each tab's size, how settings are grouped and which tab they sit on, and the language of every label and note (user request 2026-10-19)
 - [ ] Rename a project: a name option when adding a folder (and later in Settings › Folders), so a project shows under a name other than its folder's (`warped-space-command` as `space-command`), without renaming the folder. The name is kept app-side, both `#tag`s are read (the old as an alias), new tags use the new name, and files are never rewritten (decided 2026-10-18)

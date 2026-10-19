@@ -39,7 +39,7 @@ Nothing changes until you click **Copy**, which puts plain text, HTML, and rich 
 
 | Clean-up | Does |
 | --- | --- |
-| **Unwrap** | Joins hard-wrapped lines, and starts each paragraph at the margin. A list wrapped by a terminal keeps its items, nesting, and order |
+| **Unwrap** | Joins hard-wrapped lines, and starts each paragraph at the margin. A list wrapped by a terminal keeps its items, nesting, and order. A terminal copy with bold in it, such as Claude Code's, unwraps too |
 | **Unindent** | Takes out indents, in three modes (see below) |
 | **Strip prompts** | Drops `$ ` from the start of each line |
 | **Markdown** | Turns copied rich text into Markdown, links kept |

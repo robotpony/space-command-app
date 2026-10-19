@@ -1,8 +1,6 @@
 # Bugs
 
-Working log for issues found in testing. An entry starts under `## Open` with the context: what was found, why it matters, a fix idea, and the files involved. When it's fixed, it moves to `- **A copy from Claude Code gets no Unindent or Unwrap (0.69.2).** Copied from Claude Code's terminal output (the user's screenshot, 2026-10-19), the copy arrives as RTF (Fira Code, bold runs) plus plain text, and the Clipboard tab offers only Markdown · Stars, Plain and Smart Punctuation. The text is a numbered list hard-wrapped at the terminal's width: list items indented 2, their continuation lines with a 5-space hanging indent, and a first line at column 0. So: (1) Unwrap isn't offered: `isHardWrapped` doesn't recognise list items whose continuation lines hang under the item's text, which is how every terminal app wraps a list. (2) Unindent isn't offered or applied by default: the first line at column 0 leaves no common indent, though the list carries 2 spaces throughout; the "ignore the first line" mode would find it, so offer the chip when any mode has something to take out. (3) Markdown · Stars bolds word by word ("**The** **help** **is** **deployed.**"): the terminal's RTF puts each space in a plain run between bold runs, so adjacent bold runs separated only by whitespace should merge. Expected: Unwrap rejoins each item's lines (keeping the list), Unindent takes out the shared 2 spaces, and bold spans stay whole. Fixtures: the clipboard's plain text and RTF, saved 2026-10-19 (the coder copies them into `Tests/` fixtures). Files: the clipboard transforms in Core (`isHardWrapped`, unindent), the RTF/HTML-to-Markdown path.
-
-## Fixed`, trimmed to the date, the version, and one line on what changed. The full write-up belongs in `CHANGELOG.md`.
+Working log for issues found in testing. An entry starts under `## Open` with the context: what was found, why it matters, a fix idea, and the files involved. When it's fixed, it moves to `## Fixed`, trimmed to the date, the version, and one line on what changed. The full write-up belongs in `CHANGELOG.md`.
 
 Keep the `## Open` and `## Fixed` headings as they are. They double as completion markers for Space Command's own task-file parser.
 
@@ -14,6 +12,7 @@ In area order: the panel and its menus, Tasks and focus, projects, Clipboard, th
 
 ## Fixed
 
+- 2026-10-19 (0.70.1): A Claude Code copy got no Unwrap or Unindent, and its bold split word by word. Hard-wrapped rich text now gets Unwrap and Unindent ahead of Markdown, and bold runs split only by spaces merge.
 - 2026-10-18 (no change, 0.63.4): code review candidates (2)/(3), menus closing as they open after an app switch, and (7), Settings shrinking to an inner list, were checked and didn't happen: a first click with Finder in front opens the menu and it stays open, and Advanced fits the whole tab with only its Hidden list scrolling.
 
 - 2026-10-19 (0.69.2): A submodule's last commit and activity waited for the next full walk; an event under the parent's `.git/modules/<name>/` now maps to the submodule at `<name>` (a module renamed in `.gitmodules` still waits).
