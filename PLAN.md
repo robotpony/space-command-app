@@ -147,6 +147,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
 - [x] 39. Focus card: show the queue count ("1 of 5"): yes, to try (2026-10-18; Rows and writes)
 - [ ] 40. Search on Tasks (0.64.0): hide the other cards while there's a query (project summary, tag choices, test folders, interrupted writes), leaving the focus card and the results? Recommended: yes. After the user's playtest of search (asked 2026-10-18)
+- [ ] 42. The pinned focus card, when capped at a third of the panel, ends in a hard cut rather than a fade (a panel-colour fade looked wrong over the cream card). Keep the cut? Recommended: yes (0.65.2, asked 2026-10-18)
+- [ ] 43. Playtest 0.65.1–0.65.3 (run /reset-tests, then /debug): drag the panel to the middle and click the desktop (it stays), drop it near an edge (it docks); queued focus rows show in Today with their chip; tick an item that moves and watch it pause, fade, and fade in (cases in the playtest folder)
 - [ ] 41. Playtest the focus queue (0.65.0): focus a second item, and try Focus Now, Cancel and Focus Next (Return), then tick off the front item and check that the offer is the one queued behind it. The three-choice row hasn't been clicked through by hand (`focus-queue/` in the playtest folder)
 - [x] Playtests, all passed (2026-10-18): 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
 
@@ -168,9 +170,9 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [ ] The `#p0` dot needs explaining (user feedback 2026-10-18): at launch nothing says what it refers to, and a red dot that points at nothing annoys people. Mock first: Today may get its own block for `#p0` items, so the panel answers the dot. Plus the Settings › General switch to turn the dot off, which the design log promised but wasn't built
 - [x] Nested projects are named by their path from the parent project: "w42/themes/w42", not "w42 (in w42)", in the Tasks scope menu and the Posts site menu (user feedback 2026-10-18, `docs/design/tasks.md`) (0.61.1)
 - [x] App mode: "Show in Dock and app switcher" in Settings › General, on by default for now, so ⌘-Tab finds the app; a real main menu; opening the panel brings the app forward; no traffic lights (decided 2026-10-18, `docs/design/panel.md`) (0.61.0)
-- [ ] The panel jumps back to its edge after a drag: decide on mouse-up, snap only near an edge, otherwise stay put (user report 2026-10-18, `BUGS.md`, `docs/design/panel.md` › Dragging the panel)
-- [ ] About window 500 pt wide, up from 380 (user feedback 2026-10-18, `BUGS.md`)
-- [ ] Pin the focus card (or prompt, or offer) and the progress line under the header, so only the list scrolls (user feedback 2026-10-18, `docs/design/focus.md`)
+- [x] The panel jumps back to its edge after a drag: decide on mouse-up, snap only near an edge, otherwise stay put (user report 2026-10-18, `BUGS.md`, `docs/design/panel.md` › Dragging the panel) (0.65.1)
+- [x] About window 500 pt wide, up from 380 (user feedback 2026-10-18, `BUGS.md`) (0.65.1)
+- [x] Pin the focus card (or prompt, or offer) and the progress line under the header, so only the list scrolls (user feedback 2026-10-18, `docs/design/focus.md`) (0.65.2)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 - [ ] HIG pass on every choice (asked 2026-10-18): each menu (the ⋮, the menu bar mark's right-click, the scope menus, every row's, group line's and section's right-click menu, Open With, the main menu in app mode) ordered by use and grouped with separators, with destructive items last; and each row of buttons (the focus card's choices, the offer, the daily prompt, Add Task, confirmations, sheets and alerts, Settings) with the primary trailing, Cancel beside it, alternatives further left, and specific verbs, never OK. List what's out of order, fix it, and note any case where the HIG and the app's own rules disagree, for the user to settle
 
@@ -185,8 +187,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Focus card cuts long text to two lines like a row, click to show it all (user feedback 2026-10-18, `docs/design/focus.md`) (0.61.2)
 - [x] The focus offer card folds long text to two lines like the focus card, click to show it all (decided 2026-10-18, `docs/design/focus.md`) (0.61.4)
 - [x] Focus card shows its queue (0.65.0): "1 of 5" when more `#focus` items wait behind it in the same scope; nothing with only one (decided 2026-10-18, question 39, to try; `docs/design/focus.md`)
-- [ ] Queued focus items stay as rows in Today with their `#focus` chip; only the card's item leaves the list (user feedback 2026-10-18, `BUGS.md`, `docs/design/focus.md`)
-- [ ] A completed item that moves pauses in place (~0.6s), fades out, and fades in at its new spot; the rows around it hold still (user feedback 2026-10-18, `docs/design/motion.md`)
+- [x] Queued focus items stay as rows in Today with their `#focus` chip; only the card's item leaves the list (user feedback 2026-10-18, `BUGS.md`, `docs/design/focus.md`) (0.65.1)
+- [x] A completed item that moves pauses in place (~0.6s), fades out, and fades in at its new spot; the rows around it hold still (user feedback 2026-10-18, `docs/design/motion.md`) (0.65.3)
 - [ ] Wiki links in rows: `[[note]]` shows as its text, like a Markdown link (`BUGS.md`)
 - [x] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions) (gathered in 0.45.4; a chip on the row in 0.46.0)
 

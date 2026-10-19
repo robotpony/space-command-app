@@ -192,7 +192,7 @@ If the project has no `TODO.md`, you're asked before it's made. **Settings › T
 
 `#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time, with "1 of 5" when others wait behind it. Ones you place from the panel keep their place. Others come in this order: one set today first, then the highest priority, then the most recently changed file.
 
-The focus card leads every tab. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
+The focus card leads every tab and stays put at the top while the list scrolls under it, with the progress line. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
 
 Today shows one focus across all your projects: the one you set most recently, then yesterday's, then by priority and how busy its project is.
 

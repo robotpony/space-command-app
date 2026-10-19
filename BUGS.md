@@ -6,8 +6,6 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Open
 
-- **The About window is too narrow (0.65.0).** At 380 pt it reads cramped; the user suggests 25–45% wider. Fix: 500 pt (about 32% wider), keeping its layout centred, then check the Acknowledgements view and the badge still sit right. Files: `App/Sources/About.swift`.
-
 - **Code review of 0.61.0–0.63.2: what didn't hold (checked 2026-10-18, 0.63.4).** (2) and (3), shared ⌘W, ⌘, and ⌘Q and activating before a menu opens: with Finder frontmost, a first click on the scope title and on ⋮ opened each menu, which stayed open until Esc, in app mode; menu bar mode showed the same for both. (7), FitsContent following an inner list: Advanced with two Hidden entries fits the whole tab (648 pt) and only the list sits in its own box. The rest held and are fixed in 0.63.4.
 
 - **Wiki links show raw (0.59.0).** An idea in a vault reading "work on comic tools again [[robotpony2]]" shows the brackets, while Markdown links have shown as their text since 0.36.1. Vaults are full of these, so rows look broken there. Fix idea: render `[[note]]` as `note`, `[[note|alias]]` as `alias`, and `[[note#heading]]` as `note › heading`, styled like a Markdown link; a click opens the note when it resolves to one file in the same root (by name, as Obsidian does), and otherwise the text is plain, never a guess. `![[embed]]` hides. Writes keep the line as it is. Files: the row's inline Markdown rendering (`App/`), with the parsing in `SpaceCommandCore`. #p1
@@ -16,6 +14,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 ## Fixed
 
+- 2026-10-18 (0.65.1): The About window was cramped at 380 pt; it's 500 pt now, with the blurb keeping its narrower measure.
 - 2026-10-18 (0.65.1): A dragged panel jumped back to its edge a while later, when a stray move event (activation, a click elsewhere) docked it. The drop is now decided once, when the button comes up (watched, since the window server moves the panel and the app never sees the mouse-up): within about 40 pt of the left or right edge it docks, anywhere else it stays, and later moves never dock it.
 - 2026-10-18 (0.65.1): Queued focus items vanished from Today, which dropped every open focus but the card's. They're rows again, with their `#focus` chip, whatever their age.
 - 2026-10-18 (0.64.0): With search open, picking a result and pressing F typed an "f" into the field (S, Space, 0–4 and Return too). A click on a result, or ↓ from the field, now gives the list the keyboard with search left open, so the row keys act on the row; a click in the field or ⌘F hands it back, and Esc goes to the field first, then closes search.
