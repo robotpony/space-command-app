@@ -154,6 +154,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 8. The `#p0` card and the HIG flags (questions 75–85, 2026-10-19): a p0 card in Today, the mark's tooltip, the Settings switch for the dot; Keep File as the interrupted-write card's primary, Edit › Find, Focus after Complete, Open With sorted A–Z, View on Site in a post's menu, Add Task Here on a group line.
 
+9. Copies from Claude Code in the Clipboard tab (2026-10-19, the user's screenshot, `BUGS.md`): Unwrap for terminal-wrapped lists with hanging indents, Unindent when any mode has an indent to take out, bold runs kept whole from terminal RTF.
+
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
 **Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunk 6, the three held items, and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build. No rush: the user can wait a few weeks to release, which may be simpler once back at the home office (question 74).
