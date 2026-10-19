@@ -40,3 +40,15 @@ Changed:
 ## Name (decided 2026-10-17)
 
 - Plugin id `space-command`, display name "␣⌘ Space Command for Obsidian". Obsidian's guidelines keep "obsidian" out of a plugin id. It replaces `warped-todo`, so the old plugin folder is removed when the new one is installed. "obsidian-command" stays the working name in this plan.
+
+## Approved plan (2026-10-19)
+
+The warped-command repo's `PLAN.md` holds the build plan, approved by the user 2026-10-19, built on a long-lived `space-command` branch in its own worktree. It mirrors Space Command's write rules from `Mutator.swift` (aliases keep their form, ideas strike through, a tagged heading isn't completed itself, unsnooze removes every snooze alias, new tags append). The user's answers, overriding the 2026-10-17 lists above where they differ:
+
+- **Tab lock stays**, and so do title-based wiki links (`HugoTitleLinks`) and header sort.
+- **Both converters are dropped**, as decided.
+- **Handles live in the visible `team.md`**, its path setting kept, against the recommendation of plugin data. It's written only on an explicit action (an "Add @handle to team" pick in `@` suggest, or an "Update team note" command); the background auto-add goes. Space Command still ignores the file.
+- **Tidy tags** reorders only the trailing run of tags on a line.
+- **Version 1.0.0** at the rename; the repo and npm names stay until the docs phase.
+- **Switching both ways (yes to both):** Obsidian → Space Command with `spacecommand://reveal?path=<abs path>&line=<1-based>&text=<item text>`, and Space Command → Obsidian at a line with the plugin's `obsidian://space-command?vault=<name>&path=<vault-relative>&line=<1-based>&text=<item text>`, used when the plugin is installed (Space Command reads `.obsidian/plugins/space-command/manifest.json` and `community-plugins.json`), else plain `obsidian://open`. `text` is the item's text normalised as an anchor's is (no list marker, box or state tags), so either side lands on the line if it has moved: the given line if it still matches, else the match nearest it.
+- **Block tools** (Phase 5): tag ops across a selection or block, a read-only "3/7" count on tagged headings, a list converted to tasks, and "Complete all under heading", which completes each child by the per-line rule and never tags the heading, so it agrees with Space Command reading the section done once its items are.

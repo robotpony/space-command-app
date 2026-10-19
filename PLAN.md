@@ -348,8 +348,9 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 An optional download for Obsidian: warped-command cut down to authoring help (tags, dates, checklists), replacing `warped-todo` in place. Design in `docs/design/obsidian-command.md`. Not on the launch path.
 
-- [ ] Settle the keep/drop list against the code
-- [ ] Fork this plan into the warped-command repo for an agent working there
+- [x] Settle the keep/drop list against the code (approved 2026-10-19, `obsidian-command.md` › Approved plan)
+- [x] Fork this plan into the warped-command repo for an agent working there (its `PLAN.md`, 2026-10-19)
+- [ ] Space Command side: a `spacecommand://reveal?path=&line=&text=` URL scheme that shows the panel on the file's project with the item selected (or the file's tasks); and opening vault notes through the plugin's `obsidian://space-command` handler, at the line, when the plugin is installed (`obsidian-command.md` › Approved plan)
 - [ ] Strip what Space Command does: sidebars, scanning, focus, projects, posts, the converters
 - [ ] Match Space Command's tag rules: `#todone` with no date stamp, no `#moved` or `#today`
 - [ ] Release zip and install instructions, one step per line
