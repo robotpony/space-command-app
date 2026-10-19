@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSUpdateDynamicServices()
         // The panel's hotkey hides it when it's in front, and otherwise
         // shows it or brings it back over other windows.
-        HotKeys.shared.togglePanel = { [unowned self] in panel.isInFront ? panel.hide() : panel.show() }
+        HotKeys.shared.togglePanel = { [unowned self] in panel.toggleHere() }
         HotKeys.shared.start()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
         prefs.onPanelLevelChange = { [unowned self] in panel.keepInFront($0) }
@@ -76,8 +76,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.showAbout = { [unowned self] in about.toggle() }
         panel.showSettings = { [unowned self] in settings.show(.folders) }
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
-            // Shown here and in front hides it; anywhere else, it comes here.
-            panel.isInFront ? panel.hide() : panel.show()
+            // Shown here and uncovered hides it; covered, it comes forward;
+            // anywhere else, it comes here.
+            panel.toggleHere()
         })
         // A Terracotta dot beside the mark while any open #p0 exists
         // (docs/architecture.md, UI surface): the signal, without notifications.

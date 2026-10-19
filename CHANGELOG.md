@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.65.4 — 2026-10-19
+
+### Fixed
+
+- A left-click on the menu bar mark, or the panel hotkey, no longer does nothing after a night. It decided "in front" by whether the panel had the keyboard, which goes stale after sleep, a lock screen, or another app taking the keyboard. The panel sat uncovered, and every click only brought it forward, which showed nothing. Now the click reads what's on screen: an uncovered panel hides, one covered by another window comes forward, and one on another desktop or display, or missing from the screen though the app thinks it's up, comes here. A click right after one that brought the panel forward hides it, so the mark can't get stuck. `--trace-windows` logs each click's decision and what it was based on.
+
 ## 0.65.3 — 2026-10-18
 
 ### Changed

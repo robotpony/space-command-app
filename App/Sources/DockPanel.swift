@@ -273,10 +273,62 @@ final class DockPanel: NSObject, NSWindowDelegate {
         isShown ? hide() : show()
     }
 
-    /// The panel has the keyboard, here: nothing has been put in front of
-    /// it since (another app taking a click takes key from it), and it's on
-    /// this desktop and this display.
-    var isInFront: Bool { isHere && panel.isKeyWindow }
+    /// The last click on the mark brought the panel forward, and no app has
+    /// come forward since: the next one hides it whatever the window list
+    /// says (`PanelToggle`).
+    private var broughtForward = false
+    private var appActivation: NSObjectProtocol?
+
+    /// The menu bar mark and the panel hotkey: hides the panel when it's
+    /// here and uncovered, brings it forward when it's covered, and brings
+    /// it here from another desktop or display. Decided from the window
+    /// server's on-screen list, not key status, which went stale overnight
+    /// and left the click doing nothing (BUGS.md, 0.65.4).
+    func toggleHere() {
+        if appActivation == nil {
+            appActivation = NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+                let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                guard app?.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
+                MainActor.assumeIsolated { self?.broughtForward = false }
+            }
+        }
+        let onScreen = panel.isVisible ? Self.onScreen(downTo: panel.windowNumber) : nil
+        let decision = PanelToggle.decide(panel: panel.windowNumber, here: isHere, onScreen: onScreen,
+                                          isKey: panel.isKeyWindow, broughtForward: broughtForward)
+        #if DEBUG
+        if CommandLine.arguments.contains("--trace-windows") {
+            NSLog("[windows] mark click: %@ (visible %d, active space %d, screen here %d, key %d, active %d, on screen %@, covering %@, brought forward %d)",
+                  "\(decision)", panel.isVisible ? 1 : 0, panel.isOnActiveSpace ? 1 : 0,
+                  panel.screen == Self.screenUnderPointer ? 1 : 0, panel.isKeyWindow ? 1 : 0, NSApp.isActive ? 1 : 0,
+                  onScreen.map { "\($0.contains { $0.number == panel.windowNumber })" } ?? "unread",
+                  onScreen.map { "\($0.prefix { $0.number != panel.windowNumber }.filter { $0.layer == Int(panel.level.rawValue) }.map(\.number))" } ?? "-",
+                  broughtForward ? 1 : 0)
+        }
+        #endif
+        switch decision {
+        case .hide: hide()
+        case .bringForward:
+            bringForward()
+            broughtForward = true
+        case .bringHere: show()
+        }
+    }
+
+    /// The window server's on-screen windows, front to back, down to and
+    /// including `number`, or nil if the list can't be read.
+    private static func onScreen(downTo number: Int) -> [PanelToggle.Window]? {
+        guard let list = CGWindowListCopyWindowInfo([.optionOnScreenAboveWindow, .optionIncludingWindow,
+                                                     .excludeDesktopElements],
+                                                    CGWindowID(number)) as? [[String: Any]] else { return nil }
+        return list.compactMap { info in
+            guard let id = info[kCGWindowNumber as String] as? Int,
+                  let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: bounds) else { return nil }
+            return PanelToggle.Window(number: id, bounds: rect, layer: info[kCGWindowLayer as String] as? Int ?? 0,
+                                      alpha: info[kCGWindowAlpha as String] as? Double ?? 1)
+        }
+    }
 
     /// Showing on the desktop and display you're looking at. Joining every
     /// desktop makes the panel count as visible on all of them, even a
@@ -314,6 +366,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         clipboard.start()
         guard !isHere else { return bringForward() }
         guard let screen = Self.screenUnderPointer else { return }
+        broughtForward = false
         if panel.isVisible {
             panel.orderOut(nil)
             joinEveryDesktop()
@@ -358,6 +411,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // Leaving the panel is leaving the view: finished rows go.
         state.leaveView()
         clipboard.stop()
+        broughtForward = false
         guard panel.isVisible, let screen = panel.screen else {
             panel.orderOut(nil)
             return stepAsideInAppMode()
