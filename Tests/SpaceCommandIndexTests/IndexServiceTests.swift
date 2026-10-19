@@ -247,6 +247,28 @@ import SpaceCommandCore
         #expect(snapshot.items.count == 1)
     }
 
+    @Test func aPlanInANewFolderIsSuggestedLive() async throws {
+        // As the watcher delivers them (BUGS.md): the folder made, then its PLAN.md.
+        let tree = try TempTree()
+        try tree.write("README.md", "# Root\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        #expect(try await index.snapshot().suggestions.isEmpty)
+        try tree.mkdir("plans")
+        await index.apply(paths: [tree.absolute("plans")], root: root)
+        try tree.write("plans/PLAN.md", "# Plan\n\n- [ ] Start\n")
+        await index.apply(paths: [tree.absolute("plans/PLAN.md")], root: root)
+        #expect(try await index.snapshot().suggestions.map(\.folder.path) == ["plans"])
+
+        // A whole folder holding a PLAN.md, moved in: one path, the folder's.
+        let outside = try TempTree()
+        try outside.write("moved/PLAN.md", "# Plan\n\n- [ ] Start\n")
+        try FileManager.default.moveItem(at: outside.url.appending(path: "moved"), to: tree.url.appending(path: "moved"))
+        await index.apply(paths: [tree.absolute("moved")], root: root)
+        #expect(try await index.snapshot().suggestions.map(\.folder.path).sorted() == ["moved", "plans"])
+        await index.stop()
+    }
+
     @Test func aSubmodulesCommitRefreshesItsFacts() async throws {
         let tree = try TempTree()
         // The submodule's git lives in its parent's .git/modules/fugu.
