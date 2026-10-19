@@ -1,0 +1,205 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The p0 Dot</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The menu bar's #p0 dot points at nothing (feedback 2026-10-18, question 73). Three ways for the panel to answer it,
+  each at 380 pt under a menu bar strip, plus the Settings › General switch that was promised and never built.
+  Borrows the UX sketch's stylesheet at load, so serve it with tools/preview-mocks.sh p0-dot.html.
+-->
+<style id="local">
+.wrap { max-width:1260px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.act:hover { color:var(--ink); }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:0; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:132px; align-content:start; margin-bottom:12px; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.err-load { color:#c0392b; }
+
+.col .menubar, .col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+.col .sc { border-radius:0 0 18px 18px; }
+.mb-icon { position:relative; cursor:default; }
+/* The status item's tooltip, drawn here since a mock can't wait on the system's. */
+.tip { position:absolute; top:22px; right:-8px; z-index:3; white-space:nowrap; font-size:11px; color:var(--text); background:var(--raised, var(--surface)); border:1px solid var(--edge); border-radius:6px; padding:3px 8px; box-shadow:var(--shadow); }
+
+/* A: the p0 block, built like the focus card but in Terracotta, under the focus card and progress. */
+.p0card { border-radius:12px; padding:8px 8px 6px 12px; background:var(--surface); border:1px solid color-mix(in srgb, var(--terracotta) 45%, transparent); display:grid; gap:2px; }
+.p0card .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--terracotta); font-weight:700; display:flex; align-items:center; gap:6px; padding-bottom:2px; }
+.p0card .k i { width:5px; height:5px; border-radius:50%; background:var(--terracotta); }
+.p0card .item { padding:4px 4px 4px 0; }
+.from { display:block; font-size:10.5px; color:var(--faint); margin-top:1px; }
+
+/* B: the title carries the dot; a click on it shows only the p0 items. */
+.top .scope .p0n { display:inline-flex; align-items:center; gap:5px; margin-left:8px; font-size:11px; font-weight:600; color:var(--terracotta); padding:0 7px; min-height:24px; border-radius:6px; vertical-align:middle; position:relative; top:-1px; cursor:pointer; }
+.top .scope .p0n i { width:5px; height:5px; border-radius:50%; background:var(--terracotta); }
+.top .scope .p0n:hover, .top .scope .p0n.on { background:color-mix(in srgb, var(--terracotta) 14%, transparent); }
+.top .scope { overflow:visible; }
+
+/* C: the mark's right-click menu leads with them. */
+.nsmenu { width:250px; margin:4px 0 0 auto; padding:5px; border-radius:9px; font-size:13px; background:var(--raised, var(--surface)); border:1px solid var(--edge); box-shadow:var(--shadow); color:var(--text); display:grid; }
+.nsmenu > div { padding:3px 10px; border-radius:5px; display:flex; gap:8px; align-items:center; }
+.nsmenu > div:hover { background:var(--sage); color:#fff; }
+.nsmenu .h { font-size:11px; font-weight:600; color:var(--dim); padding-top:4px; }
+.nsmenu .h:hover { background:none; color:var(--dim); }
+.nsmenu .p0i i { width:6px; height:6px; border-radius:50%; background:var(--terracotta); flex:none; }
+.nsmenu .p0i span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nsmenu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; }
+.nsmenu .chk { width:12px; display:inline-block; }
+
+/* The Settings › General row. */
+.settings { margin-top:40px; display:grid; gap:12px; max-width:560px; }
+.settings h2 { font-size:15px; margin:0; color:var(--ink); }
+.form { font:13px -apple-system, system-ui, sans-serif; background:var(--card); border:1px solid var(--rule); border-radius:10px; color:var(--ink); }
+.form > div { display:flex; align-items:center; gap:12px; padding:9px 14px; }
+.form > div + div { border-top:1px solid var(--rule); }
+.form .lab { flex:1; display:grid; gap:2px; }
+.form .lab small { color:var(--ink-dim); font-size:11px; }
+.sw { width:32px; height:19px; border-radius:10px; background:#34c759; position:relative; flex:none; cursor:pointer; border:0; }
+.sw::after { content:""; position:absolute; top:2px; left:15px; width:15px; height:15px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:left .15s; }
+.sw[aria-checked="false"] { background:color-mix(in srgb, var(--ink) 18%, transparent); }
+.sw[aria-checked="false"]::after { left:2px; }
+.note { font-size:11.5px; color:var(--ink-dim); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">The p0 dot</h1>
+    <p class="lede">The menu bar's Terracotta dot means a <code>#p0</code> is open somewhere, but nothing tells you that, or which one. Here are three ways for the app to answer it. Each column has the menu bar above the panel. Hover the mark for its tooltip. Tick a <code>#p0</code> to watch the dot and the answer go together. Quiet Mode and the switch below hide the dot.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <button class="act" id="reset">Reset</button>
+  </div>
+  <div class="cols" id="cols"></div>
+
+  <section class="settings">
+    <h2>Settings › General › Appearance</h2>
+    <div class="form">
+      <div><span class="lab">Show fewer animations</span><button class="sw" role="switch" aria-checked="false" disabled></button></div>
+      <div><span class="lab">Quiet Mode<small>Folds inactive projects away and hides the menu bar dot</small></span><button class="sw" role="switch" aria-checked="false" data-set="quiet"></button></div>
+      <div><span class="lab">Show a dot in the menu bar for #p0 tasks</span><button class="sw" role="switch" aria-checked="true" data-set="dot"></button></div>
+    </div>
+    <p class="note">New: the third row, on by default. The first two are as built (0.69.0). Off, the dot never shows. The <code>#p0</code> items stay where they are in Today.</p>
+  </section>
+</div>
+
+<script>
+// Every open, unsnoozed #p0 across the folders; ticking one takes it out everywhere at once.
+const P0_0 = [
+  { t:'Panel width resets after a display change', p:'warped-space-command', f:'BUGS.md' },
+  { t:'Renew the not-a-chef domain before Nov 1', p:'not-a-chef', f:'TODO.md' },
+];
+let p0, set = { quiet:false, dot:true };
+const reset = () => { p0 = structuredClone(P0_0); };
+const dotOn = () => p0.length && set.dot && !set.quiet;
+
+const GLYPH = '<svg viewBox="7 18 49 28" aria-label="␣⌘"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5v6.5h13v-6.5" stroke-width="2.3"/><path transform="translate(27 17) scale(1.25)" stroke-width="1.75" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg>';
+const tipText = () => p0.length === 1 ? `1 #p0: ${p0[0].t}` : `${p0.length} #p0 tasks`;
+const menubar = s => `<div class="menubar"><span>Mon 19 Oct</span><span class="mb-icon" data-mark>${GLYPH}${dotOn() ? '<i></i>' : ''}${s.tip && dotOn() ? `<span class="tip">${tipText()}</span>` : ''}</span><span>11:24</span></div>`;
+
+const KEBAB = '<button class="cog end" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></button>';
+const top = title => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${title} <small>▾</small></span>${KEBAB}</div>`;
+const focus = '<div class="focus"><span class="k">Focus</span><span class="t">Scaffold the line picker</span></div>';
+const progress = '<div class="progress"><div class="bar"><i style="width:36%"></i></div>4 / 11</div>';
+const box = i => `<span class="box" data-tick="${i}" style="cursor:pointer"></span>`;
+
+// Today's groups: the p0 rows keep their place, ranked first as they are now.
+const OTHER = {
+  'warped-space-command':[['The line picker for ambiguous matches','p1'],['Search keeps a stale query after a tab switch','']],
+  'not-a-chef':[['Draft the braising post','p1']],
+};
+const groups = (only) => Object.keys(OTHER).map(name => {
+  const mine = p0.map((x, i) => [x, i]).filter(([x]) => x.p === name);
+  const rows = mine.map(([x, i]) => `<div class="item">${box(i)}<span class="txt">${x.t} <span class="tag p0">#p0</span></span></div>`)
+    + (only ? '' : OTHER[name].map(([t, g]) => `<div class="item"><span class="box"></span><span class="txt">${t}${g ? ` <span class="tag ${g}">#${g}</span>` : ''}</span></div>`).join(''));
+  return rows ? `<div class="proj"><header><span class="health" style="background:var(--moss)"></span><span class="name">${name}</span></header><div class="sec">${rows}</div></div>` : '';
+}).join('');
+
+const p0card = () => p0.length ? `<div class="p0card"><span class="k"><i></i>p0</span>${p0.map((x, i) => `<div class="item">${box(i)}<span class="txt">${x.t}<span class="from">${x.p} · ${x.f}</span></span></div>`).join('')}</div>` : '';
+
+const MENU = s => `<div class="nsmenu">
+  ${p0.length ? `<div class="h">#p0</div>${p0.map(x => `<div class="p0i"><i></i><span>${x.t}</span></div>`).join('')}<hr>` : ''}
+  <div>Show Panel</div><div><span class="chk">${set.quiet ? '✓' : ''}</span>Quiet Mode</div><hr><div>About Space Command</div><div>Settings…</div><hr><div>Quit Space Command</div></div>`;
+
+const LAYOUTS = [
+  { title:'A · A p0 card in Today',
+    notes:['Under the focus card and progress, so focus still leads.', 'Built like the focus card, in Terracotta: “p0”, then each item with its project.', 'It shows only while any #p0 is open, the same rule as the dot. Tick one and both update.', 'The rows also stay in their groups, as the focus item does.'],
+    draw: s => top('Today') + focus + progress + p0card() + groups(false) },
+  { title:'B · The dot in Today’s title',
+    notes:['The same dot beside “Today”, with the count: the panel echoes the menu bar.', 'A click on it shows only the #p0 items; another click shows everything.', 'Smallest change: no new card.', 'The dot alone may still be read as decoration.'],
+    draw: s => top(`Today${p0.length ? `<span class="p0n${s.only ? ' on' : ''}" data-only><i></i>${p0.length}</span>` : ''}`) + focus + progress + groups(s.only) },
+  { title:'C · The mark’s menu names them',
+    notes:['Right-click the mark: the #p0 items lead its menu, and one opens at its line.', 'Nothing changes in the panel, but you have to find the menu first.', 'The menu stays open here, so you can see it.', 'Pairs with A or B rather than replacing them.'],
+    start:{ menu:true },
+    draw: s => top('Today') + focus + progress + groups(false) },
+];
+
+const panels = [];
+function panel(l, look) {
+  const s = { ...(l.start || {}) };
+  const el = document.createElement('div');
+  el.dataset.look = look;
+  const paint = () => {
+    el.innerHTML = menubar(s) + (s.menu ? MENU(s) : '') + `<div class="sc" data-look="${look}">${l.draw(s)}</div>`;
+    if (s.menu) el.querySelector('.sc').style.marginTop = '12px';
+  };
+  el.addEventListener('mouseover', e => { if (e.target.closest('[data-mark]') && !s.tip) { s.tip = true; paint(); } });
+  el.addEventListener('mouseout', e => { if (e.target.closest('[data-mark]') && !e.relatedTarget?.closest?.('[data-mark]')) { s.tip = false; paint(); } });
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-tick]');
+    if (t) { p0.splice(+t.dataset.tick, 1); paintAll(); }
+    else if (e.target.closest('[data-only]')) { s.only = !s.only; paint(); }
+  });
+  panels.push({ s, paint });
+  paint();
+  return el;
+}
+const paintAll = () => panels.forEach(p => p.paint());
+
+let look = 'light';
+function render() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = ''; panels.length = 0;
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(panel(l, look));
+    cols.append(col);
+  }
+}
+document.getElementById('reset').addEventListener('click', () => { reset(); render(); });
+document.querySelector('.settings').addEventListener('click', e => {
+  const b = e.target.closest('[data-set]'); if (!b) return;
+  set[b.dataset.set] = !set[b.dataset.set];
+  b.setAttribute('aria-checked', set[b.dataset.set]);
+  paintAll();
+});
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  document.body.dataset.look = look;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+
+async function main() {
+  let html;
+  try { html = await (await fetch('space-command-ux.html')).text(); }
+  catch { document.getElementById('cols').innerHTML = '<p class="err-load">Couldn’t load the UX sketch. Open this page with tools/preview-mocks.sh p0-dot.html.</p>'; return; }
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const style = document.createElement('style');
+  style.textContent = doc.querySelector('style').textContent;
+  document.head.insertBefore(style, document.getElementById('local'));
+  reset(); render();
+}
+main();
+</script>
