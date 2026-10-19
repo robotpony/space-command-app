@@ -110,7 +110,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     Result:
 - [ ] T16. Unindent tidies the ends (0.72.1).
     1. Open the panel on Clipboard.
-    2. Copy a few lines with blank lines above and below them, and spaces at the ends of lines.
+    2. Copy all of `~/projects/test/clipboard/untidy.txt` (run `/reset-tests` first if it's missing).
     3. Open the row: Unindent should be on, with the hint "Spaces at the ends".
     4. Check that the preview starts at its first line, ends at its last, and has no trailing spaces.
     5. Turn on Verbatim: Unindent should turn off, and every character should be kept.
