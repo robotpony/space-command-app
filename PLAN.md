@@ -162,7 +162,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 13. Done in 0.72.1. Clipboard tidy (the user, 2026-10-19, `docs/design/clipboard.md` › Unindent tidies the ends): Unindent also trims blank lines and whitespace at the clip's start and end, and trailing spaces on each line, and is offered when there's any to trim. Then T14's result, if a Claude Code copy still gets no Unwrap or Unindent on 0.71.3.
 14. Clipboard and onboarding answers (questions 1, 2, 4, 5, the user, 2026-10-19; `docs/design/clipboard.md` › Watching with the panel closed, decided): Settings › Clipboard › "Keep copies while the panel is closed", off, working only with Allow in Paste from Other Apps, with a reminder to allow; Today shows the latest copy as one line under the focus card, with a Settings › Clipboard switch (on, to playtest whether the saved trip to the tab beats a quieter Today); Unindent's mode is a setting, Flush by default; adding a folder opens its project once scanned, or Today when the folder holds several projects (Settings › Folders' +, onboarding, a folder promoted to a project). Docs that say "while the panel is open" change with the first.
-15. Unwrap spaces its blocks (the user, 2026-10-19, questions 4 and 5; `docs/design/clipboard.md` › Unwrap spaces its blocks): Unwrap puts one blank line between blocks (paragraphs, headings, a list as a whole, quotes, tables, fences) where there isn't one, never between list items or inside a fence. It's part of Unwrap, on by default, with no new mode or switch, and only for copies with clear blocks: never line art, aligned text, Verbatim or a fence's contents.
+15. Done in 0.73.2. Unwrap spaces its blocks (the user, 2026-10-19, questions 4 and 5; `docs/design/clipboard.md` › Unwrap spaces its blocks): Unwrap puts one blank line between blocks (paragraphs, headings, a list as a whole, quotes, tables, fences) where there isn't one, never between list items or inside a fence. It's part of Unwrap, on by default, with no new mode or switch, and only for copies with clear blocks: never line art, aligned text, Verbatim or a fence's contents.
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
@@ -286,7 +286,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Markdown styles read a wholly bold line as a heading (question 50, `BUGS.md`)
 - [x] Plain-text copies in SF Mono, row and preview (user suggestion 2026-10-18, `BUGS.md`)
 - [x] Settings › Clipboard, a new tab: a switch per transform (chips only), a check per Markdown style, and the shortcut recorders moved in from Shortcuts (questions 51–53, `BUGS.md`)
-- [ ] Unwrap spaces its blocks, by default, for copies with clear blocks (questions 4 and 5, 2026-10-19; chunk 15)
+- [x] Unwrap spaces its blocks, by default, for copies with clear blocks (questions 4 and 5, 2026-10-19; chunk 15)
 - [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder
 
 ## Phase 14 · Teaser site
