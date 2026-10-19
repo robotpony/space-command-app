@@ -92,3 +92,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Check that only that line shows in Today.
     4. On your real folders, check that Today is now short: focus, `#p0`, `#p1`, and the last two days' lines.
     Result:
+- [ ] T14. A Claude Code copy gets Unwrap and Unindent (0.70.1). Your copy running at 15:00 launched at 11:20, before this fix.
+    1. Run `/debug`, so the running copy is 0.71.3.
+    2. Open the panel on Clipboard.
+    3. Copy a numbered list with wrapped lines from a Claude Code reply in the terminal.
+    4. Open the row: Unindent and Unwrap should be on, ahead of Markdown.
+    5. Check that the preview has no hard wraps or leading spaces.
+    Result:
