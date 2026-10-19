@@ -18,6 +18,7 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 |---|---|---|
 | Search on ⌘F | slides in under the header; Esc reverses it | decided |
 | Completing an item | box fills and the text strikes through; the row stays until it rolls off (see `tasks.md` › Roll-off) | decided |
+| Completing an item that moves | when ticking an item changes where it sits (the focus card's item into the list, a `BUGS.md` report into Fixed, a sort), it first stays put showing its finished state (box filled, struck through) for about 0.6s, fades out over 0.2s, and fades in at its new place over 0.2s; the rows around it don't move during the pause, then close the gap with the list's default move. Same under Reduce Motion (fades are allowed). Why: keep the user anchored in their world; nothing jumps out from under the click (decided 2026-10-18) | decided |
 | ⌘Z | the same change, reversed; no toast | decided |
 | Item leaving a view | fades out | decided (mock) |
 | Idea → task | the ring morphs into a box | decided (mock) |
