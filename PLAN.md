@@ -174,12 +174,12 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - 0.69.1 (chunk 6): Unsnooze, and S toggles (snoozed rows show only in search); a site's two menus are one; Open With's separator; Add Task's create-file question gets Cancel. (In the help, deployed 2026-10-19, f646984.)
 - 0.69.2: a submodule's activity refreshes live (nothing user-facing to document).
 - 0.69.3 and 0.70.0 (chunk 8): the row, post and group-line menus in HIG order, Edit › Find in app mode, Today's p0 card, the mark's tooltip, the dot's Settings › General switch, a heading's `#p0` in notes files only. (In the help at 0.70.0, f53d45b; not deployed yet.)
-- 0.70.1 (chunk 9): a terminal copy with bold (Claude Code's) gets Unwrap and Unindent, and its bold holds together. (In the help at 0.70.1; not deployed yet.)
-- 0.71.0 (chunk 10): a copied link or path gets Open (the primary); Clean Link, on by default, with its Settings › Clipboard switch, hotkey, editable list and Services entry; links in an opened copy's preview are clickable.
+- 0.70.1 (chunk 9): a terminal copy with bold (Claude Code's) gets Unwrap and Unindent, and its bold holds together. (In the help at 0.70.1; deployed with 0.72.1.)
+- 0.71.0 (chunk 10): a copied link or path gets Open (the primary); Clean Link, on by default, with its Settings › Clipboard switch, hotkey, editable list and Services entry; links in an opened copy's preview are clickable. (In the help at 0.72.1, deployed in f2df52b, tag deploy-2026-10-19-6.)
 - 0.71.1 and 0.71.2: Debug-only screenshot flags and the usage log (nothing user-facing to document).
-- 0.71.3 (chunk 11): Today shows tasks whose line is new or changed in the last two days, not every task in a recently changed file.
-- 0.72.0 (chunk 12): `spacecommand://reveal` shows the panel on a file's item; vault notes open through the plugin's `obsidian://space-command` link when the plugin is installed and on.
-- 0.72.1 (chunk 13): Unindent also trims blank lines at a clip's ends and trailing spaces on each line, and is offered (hint "Spaces at the ends") when that's all there is.
+- 0.71.3 (chunk 11): Today shows tasks whose line is new or changed in the last two days, not every task in a recently changed file. (In the help at 0.72.1, deployed in f2df52b, tag deploy-2026-10-19-6.)
+- 0.72.0 (chunk 12): `spacecommand://reveal` shows the panel on a file's item; vault notes open through the plugin's `obsidian://space-command` link when the plugin is installed and on. (In the help at 0.72.1, deployed in f2df52b, tag deploy-2026-10-19-6.)
+- 0.72.1 (chunk 13): Unindent also trims blank lines at a clip's ends and trailing spaces on each line, and is offered (hint "Spaces at the ends") when that's all there is. (In the help at 0.72.1, deployed in f2df52b, tag deploy-2026-10-19-6.)
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
