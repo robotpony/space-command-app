@@ -1,6 +1,6 @@
 # Design log
 
-UX principles, palette, and mocks for Space Command. Mocks are static HTML in `mocks/`; open them in a browser. Git history is the record of how they evolved.
+UX principles, palette, and mocks for Space Command. Mocks are static HTML in `mocks/`; open them in a browser, from disk or with `tools/preview-mocks.sh`. The sketch's styles live in `mocks/sketch.css`, which the sketch and every mock built on it link (`<link rel="stylesheet" href="sketch.css">`), never a copy, so a change there reaches them all (decided 2026-10-19). A mock's own styles go in a `<style>` after the link. Only `type-alternates.html`, which also borrows the sketch's templates, needs the preview server. Git history is the record of how they evolved.
 
 ## Mocks
 
