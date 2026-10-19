@@ -18,7 +18,8 @@ import Testing
 
     @Test func unwrapJoinsParagraphsButNotListsOrCode() {
         let text = "  One line\n  goes on.\n\n  - item\n  - item two\n  ```\n  keep\n  this\n  ```"
-        #expect(ClipTransform.unwrap(text) == "One line goes on.\n\n- item\n- item two\n```\nkeep\nthis\n```")
+        // The list and the fence are blocks of their own, so a blank line comes between them.
+        #expect(ClipTransform.unwrap(text) == "One line goes on.\n\n- item\n- item two\n\n```\nkeep\nthis\n```")
     }
 
     @Test func unwrapStartsEachParagraphAtTheMargin() {

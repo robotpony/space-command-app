@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.73.2 — 2026-10-19
+
+### Changed
+
+- Unwrap spaces its blocks. It puts one blank line between a paragraph, a heading, a whole list, a quote, a table, a code fence or indented code, wherever two touch, so unwrapped text isn't dense. List items stay together, and a fence's contents are untouched. It's part of Unwrap, in the chip, Services and the hotkey alike. Line art, aligned text and diagrams get no spacing.
+
+### Fixed
+
+- Unwrap no longer joins a paragraph onto the heading above it.
+
 ## 0.73.1 — 2026-10-19
 
 ### Fixed

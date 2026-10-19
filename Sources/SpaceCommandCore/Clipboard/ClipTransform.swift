@@ -97,43 +97,90 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         let indent = all.filter { !$0.trimmingWhitespace().isEmpty }.map(indentOf).min() ?? 0
         let shifted = all.map { trimTrailing(String($0.dropFirst(min(indent, indentOf($0))))) }
         var out: [String] = []
+        // Each output line's block (nil for a blank line), so blocks that
+        // touch can be spaced apart: a paragraph, a heading, a whole list,
+        // a quote, a table, a fence, or indented code.
+        enum Kind { case paragraph, heading, list, quote, table, fence, code }
+        var blocks: [(kind: Kind, id: Int)?] = []
+        var nextID = 0
+        func append(_ line: String, _ kind: Kind, continuing: Bool = false) {
+            if continuing, let last = blocks.last, let last { blocks.append(last) } else {
+                nextID += 1
+                blocks.append((kind, nextID))
+            }
+            out.append(line)
+        }
+        /// The block just before, when it's of `kind` and nothing blank came between.
+        func follows(_ kind: Kind) -> Bool { blocks.last.flatMap { $0 }?.kind == kind }
         var fence = false
         var joinable = false
         var code = false
         for (at, line) in shifted.enumerated() {
             let trimmed = line.trimmingWhitespace()
             if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
+                // The opening line starts a block; its contents and closing line belong to it.
+                append(line, .fence, continuing: fence)
                 fence.toggle()
-                out.append(line)
                 joinable = false
                 continue
             }
-            if fence || trimmed.isEmpty {
+            if fence {
+                append(line, .fence, continuing: true)
+                continue
+            }
+            if trimmed.isEmpty {
                 out.append(line)
+                blocks.append(nil)
                 (joinable, code) = (false, false)
                 continue
             }
             let starts = trimmed.prefixMatch(of: /([-*+] |\d+[.)] |#|>|\|)/) != nil
             if code {
-                out.append(line)
+                append(line, .code, continuing: true)
             } else if joinable, !starts {
                 out[out.count - 1] += " " + trimmed
             } else if starts {
-                out.append(line)
+                let item = trimmed.prefixMatch(of: #/[-*+] |\d+[.)] /#) != nil
+                let heading = trimmed.prefixMatch(of: #/#{1,6} /#) != nil
+                let kind: Kind = item ? .list : heading ? .heading
+                    : trimmed.hasPrefix(">") ? .quote : trimmed.hasPrefix("|") ? .table : .paragraph
+                // A list's items, a quote's lines and a table's rows stay together.
+                append(line, kind, continuing: [.list, .quote, .table].contains(kind) && follows(kind))
+                // A heading is one line: the prose after it is a paragraph of its own.
+                if kind == .heading {
+                    joinable = false
+                    continue
+                }
             } else {
                 // A new paragraph: indented code if every line to the next
                 // blank sits four or more in; otherwise it starts at the margin.
                 let block = shifted[at...].prefix { !$0.trimmingWhitespace().isEmpty }
                 if block.allSatisfy({ indentOf($0) >= 4 }) {
                     code = true
-                    out.append(line)
+                    append(line, .code)
                 } else {
-                    out.append(trimmed)
+                    append(trimmed, .paragraph)
                 }
             }
             joinable = !code
         }
-        return out.joined(separator: "\n")
+        // One blank line between blocks that touch, unless the copy is
+        // line art or aligned text, which has no blocks to space.
+        guard !Self.looksLikeLineArt(text) else { return out.joined(separator: "\n") }
+        var spaced: [String] = []
+        for (index, line) in out.enumerated() {
+            if index > 0, let block = blocks[index], let before = blocks[index - 1], block.id != before.id {
+                spaced.append("")
+            }
+            spaced.append(line)
+        }
+        return spaced.joined(separator: "\n")
+    }
+
+    /// Line art, a diagram or aligned columns: arrows and box edges drawn
+    /// with dashes, pipes or pluses, or runs of spaces lining words up.
+    static func looksLikeLineArt(_ text: String) -> Bool {
+        lines(text).count > 1 && text.firstMatch(of: /(?m)-{2,}[>+|]|[<+|]-{2,}|^\s*[|+^]\s|\S {3,}\S/) != nil
     }
 
     /// Markdown's marks taken out: emphasis, code ticks, heading marks, and
@@ -355,7 +402,7 @@ public struct ClipAnalysis: Equatable, Sendable {
             return ClipAnalysis(hint: "Shell prompts", offered: [.stripPrompts, .verbatim],
                                 suggested: [.stripPrompts], looksLikeCode: true)
         }
-        if lines.count > 1, text.firstMatch(of: /(?m)-{2,}[>+|]|[<+|]-{2,}|^\s*[|+^]\s|\S {3,}\S/) != nil {
+        if ClipTransform.looksLikeLineArt(text) {
             return ClipAnalysis(hint: "Line art or aligned text", offered: [.verbatim, .unwrap, .typography],
                                 suggested: [.verbatim], looksLikeCode: true)
         }

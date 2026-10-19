@@ -53,4 +53,57 @@ import Testing
         #expect(out.contains("\n2. The help is deployed. The content session finished the new content and added 0.69.1"))
         #expect(out.contains("\n\nNeither session has work waiting now. The coder's next tasks depend on your answers to 75"))
     }
+
+    /// A Claude Code reply as the terminal wraps it: a heading-like line,
+    /// a paragraph, a list and a code fence, each run straight into the next.
+    static let denseReply = """
+    Done. Here's what changed:
+      1. The scanner maps submodule events
+         to the submodule's folder.
+      2. Tests cover the mapping.
+    ## Next
+    The help page needs a line about it,
+    when the release goes out.
+    ```swift
+    let x = 1
+    let y = 2
+    ```
+    > Pushed to main.
+    """
+
+    /// Unwrap alone keeps a list's indent (Unindent takes it out); a
+    /// heading stays its own line.
+    @Test func unwrapSpacesTheBlocksOfATerminalReply() {
+        #expect(ClipTransform.unwrap(Self.denseReply) == """
+        Done. Here's what changed:
+
+          1. The scanner maps submodule events to the submodule's folder.
+          2. Tests cover the mapping.
+
+        ## Next
+
+        The help page needs a line about it, when the release goes out.
+
+        ```swift
+        let x = 1
+        let y = 2
+        ```
+
+        > Pushed to main.
+        """)
+        // A blank line already there isn't doubled.
+        #expect(ClipTransform.unwrap("One\ntwo.\n\n- a\n- b") == "One two.\n\n- a\n- b")
+    }
+
+    @Test func aDiagramStaysAsItIs() {
+        let diagram = """
+        panel  ──>  index
+          |           |
+          +--> store <+
+        """
+        #expect(ClipTransform.looksLikeLineArt(diagram))
+        #expect(ClipAnalysis.of(diagram).suggested == [.verbatim])
+        // Even with Unwrap turned on by hand, no blank lines are added.
+        #expect(!ClipTransform.unwrap(diagram).contains("\n\n"))
+    }
 }
