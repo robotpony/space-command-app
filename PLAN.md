@@ -150,7 +150,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 4. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
 5. Quiet Mode (questions 58–63, 2026-10-19): ⋮ and menu bar mark toggle plus a hotkey slot, off by default; quiet projects (past the stale threshold, except `#focus`/`#p0` and the current scope) fold into "Quiet (N)" in every scope and site menu, the All projects board and All tasks (`docs/design/projects.md`). After chunk 3, since it touches the same menus, and before the HIG menu pass.
 
-6. HIG menu pass and the submodule refresh (question 72, 2026-10-19): the HIG pass on every choice (Panel and menu bar, below), now that chunks 3 and 5 have settled the menus; then a submodule's git facts refreshing live (`BUGS.md`).
+6. HIG menu pass and the submodule refresh (question 72, 2026-10-19): the HIG pass on every choice (Panel and menu bar, below), now that chunks 3 and 5 have settled the menus; then Snooze toggling (Unsnooze, and S on a snoozed item), then a submodule's git facts refreshing live (both `BUGS.md`).
 
 Held for a mock or a check first (commander and user, not the coder yet): the `#p0` dot's explanation (mock started 2026-10-19, question 73), the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
