@@ -1,0 +1,73 @@
+# Testing
+
+Hand checks for the user, done offline at their own pace, with results recorded here for later sessions. Each test has its own number (T1, T2, …), apart from the question numbers, so the two never collide.
+
+How to run a test:
+
+1. Run `/reset-tests` to rebuild `~/projects/test`.
+2. Run `/debug` to build and launch the app on your folders.
+3. Follow the test's steps.
+4. Write what happened on its Result line, and tick it.
+
+A finding that's a bug goes in `BUGS.md`. A design question goes to the commander. Decisions to try out over time stay in `docs/design/playtest.md`.
+
+After any test that writes (ticks, snoozes, focus), run `git status` in the folders you touched, and revert what you don't want.
+
+### Hand tests #todo
+
+- [ ] T1. Focus queue (0.65.0; was question 41). Uses `focus-queue/` in the playtest folder.
+    1. Focus an item in a group that already has a focus.
+    2. Check that the row offers Focus Now · Cancel · Focus Next, with Focus Next as the primary (Return).
+    3. Try each of the three.
+    4. Tick off the front item.
+    5. Check that the offer is the item queued behind it.
+    Result:
+- [ ] T2. Dragging the panel (0.65.1; was question 43).
+    1. Drag the panel to the middle of the screen and let go.
+    2. Click the desktop: the panel should stay where it is.
+    3. Drag it near a screen edge and let go: it should dock.
+    4. Hide and show it: does a floating panel keep its spot? Note whether you'd want it to.
+    Result:
+- [ ] T3. Queued focus rows in Today (0.65.2; was question 43).
+    1. Open Today in a group with more than one `#focus`.
+    2. Check that the queued items show as rows with the `#focus` chip, and that only the card's item is missing from the list.
+    Result:
+- [ ] T4. The pinned focus card (0.65.2).
+    1. Scroll a long list in Today.
+    2. Check that it reads well scrolling under the pinned focus card and progress line.
+    3. Check that a tall card's hard bottom edge looks right (question 42 kept the hard edge).
+    Result:
+- [ ] T5. Pause after a completion (0.65.3; was question 43).
+    1. Tick an item that moves when it's done, such as the focus card's item or a `BUGS.md` report.
+    2. Watch it pause, fade out, and fade back in.
+    3. Does about 0.6 s feel right? Do the rows around it hold still?
+    Result:
+- [ ] T6. Unsnooze (0.69.1). This writes to the file.
+    1. Snooze an item with S.
+    2. Find it with ⌘F, since snoozed rows show only in search.
+    3. Check that its choice reads Unsnooze, and use it.
+    4. Snooze it again with S, then press S again to unsnooze it.
+    5. Run `git status` in its folder.
+    Result:
+- [ ] T7. Quiet Mode (0.69.0).
+    1. Turn on Quiet Mode from the ⋮.
+    2. Check that inactive projects fold into "Quiet (N)" in the scope menu, the All projects board and All tasks.
+    3. Check that the menu bar's `#p0` dot is hidden.
+    4. Search with ⌘F, and check that it still finds items in quiet projects.
+    5. Turn it off from the menu bar mark's right-click menu.
+    Result:
+- [ ] T8. The scope follows you between tabs (0.68.0).
+    1. Pick a project with a Hugo site on Tasks.
+    2. Switch to Posts: it should show that site.
+    3. Switch to Clipboard: it should show that project.
+    4. Pick a project with no site, then switch to Posts: it should show All sites.
+    Result:
+- [ ] T9. Show submenus and second clicks (0.68.0).
+    1. Click the open Tasks tab: it should step through Tasks and Ideas, Tasks, Ideas.
+    2. Click the open Posts tab: it should step through Drafts and Published, Drafts, Published.
+    3. Check each scope menu's Show submenu: it should match the tab, with the current choice checked.
+    Result:
+- [ ] T10. Show fewer animations (0.69.0).
+    1. Turn it on in Settings › General › Appearance.
+    2. Tick an item and switch tabs: motion should cut or fade rather than slide.
+    Result:

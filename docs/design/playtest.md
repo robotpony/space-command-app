@@ -4,10 +4,7 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 ## 0.65.1–0.65.3 (2026-10-18)
 
-- [ ] Drag: dropped mid-screen the panel stays, and clicking past it no longer brings it back; dropped near an edge it docks. Should a floated panel keep its spot across hide and show?
-- [ ] Queued focus items show in Today as rows with the `#focus` chip, only the card's item missing.
-- [ ] Pinned focus card and progress line: does the list read well scrolling under them, and is a capped card's hard bottom edge OK (PLAN question 42)?
-- [ ] Completion pause: tick an item that moves (the focus card's item, a `BUGS.md` report); does ~0.6 s feel right, and do the rows around it hold still?
+Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 ## Waiting on the tabs
 
