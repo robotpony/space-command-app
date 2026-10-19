@@ -10,9 +10,9 @@ In area order: the panel and its menus, Tasks and focus, projects, Clipboard, th
 
 - **The menu bar mark has one look, and can't be hidden (0.65.3, suggestion).** It's a template glyph in the menu bar's label colour (`docs/design/panel.md` › The menu bar mark stays as it is), always shown. The user (2026-10-18): offer a coloured version, and maybe a choice of two or three, as some apps do, or let it be turned off. Fix idea: Settings › General, "Menu bar icon": **Monochrome** (as now, the default), **Colour** (␣ in Sage and ⌘ in the label colour, no tile or border to start, so it sits like the other glyphs), and **Hidden**. Hidden needs another way in, so offer it only while app mode is on (Dock and ⌘-Tab) or a panel hotkey is set, and say so beside it. The `#p0` dot stays in every visible style. Mock the Colour glyph at menu bar size, in light and dark menu bars and on tinted wallpapers, before building. Files: the status item in `App/`, `Preferences`, `docs/design/panel.md`, `settings.md`.
 
-- **Code review of 0.61.0–0.63.2: what didn't hold (checked 2026-10-18, 0.63.4).** (2) and (3), shared ⌘W, ⌘, and ⌘Q and activating before a menu opens: with Finder frontmost, a first click on the scope title and on ⋮ opened each menu, which stayed open until Esc, in app mode; menu bar mode showed the same for both. (7), FitsContent following an inner list: Advanced with two Hidden entries fits the whole tab (648 pt) and only the list sits in its own box. The rest held and are fixed in 0.63.4.
-
 ## Fixed
+
+- 2026-10-18 (no change, 0.63.4): code review candidates (2)/(3), menus closing as they open after an app switch, and (7), Settings shrinking to an inner list, were checked and didn't happen: a first click with Finder in front opens the menu and it stays open, and Advanced fits the whole tab with only its Hidden list scrolling.
 
 - 2026-10-19 (0.69.2): A submodule's last commit and activity waited for the next full walk; an event under the parent's `.git/modules/<name>/` now maps to the submodule at `<name>` (a module renamed in `.gitmodules` still waits).
 - 2026-10-19 (0.69.1): Snooze didn't toggle; a snoozed item offers Unsnooze, and S toggles both ways. An item snoozed only by its `###` heading offers neither.
