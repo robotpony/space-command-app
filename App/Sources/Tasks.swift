@@ -425,8 +425,20 @@ final class TasksController {
         write("Set Priority", item, .setPriority(priority))
     }
 
-    func snooze(_ item: IndexedItem) {
-        write("Snooze", item, .snooze)
+    /// Snooze, or Unsnooze on a snoozed item (S toggles).
+    func toggleSnooze(_ item: IndexedItem) {
+        if item.item.isSnoozed {
+            write("Unsnooze", item, .unsnooze)
+        } else {
+            write("Snooze", item, .snooze)
+        }
+    }
+
+    /// "Snooze" or "Unsnooze", or nil for an item snoozed only by its
+    /// heading: the heading's `#snooze` is the one to take off.
+    func snoozeTitle(_ item: IndexedItem) -> String? {
+        guard item.item.isSnoozed else { return "Snooze" }
+        return item.item.tags.contains { $0.role == .snooze } ? "Unsnooze" : nil
     }
 
     /// Make a Task: `#idea` becomes `#todo` in place, and the ring a box.
@@ -789,7 +801,7 @@ final class TasksController {
 
     /// Arrows move, starting from the top or the bottom; Space completes;
     /// 0–4 set priority, and the current one clears it; F focuses or takes
-    /// focus away; S snoozes; Return opens, or picks while picking a focus.
+    /// focus away; S snoozes or unsnoozes; Return opens, or picks while picking a focus.
     /// False leaves the key to the panel, which beeps.
     func press(_ key: ListKey, in list: TaskList) -> Bool {
         let rows = rows(of: list)
@@ -836,8 +848,8 @@ final class TasksController {
             guard !isIdea else { return false }
             item.item.isFocus ? unfocus(item) : focus(item, behind: group.focus)
         case .snooze:
-            guard !item.item.isSnoozed else { return false }
-            snooze(item)
+            guard snoozeTitle(item) != nil else { return false }
+            toggleSnooze(item)
         case .open:
             if picking != nil, !isIdea, !item.item.isDone { pick(item) } else { open(item) }
         case .up, .down:
@@ -1375,6 +1387,11 @@ private struct TaskRow: View {
     /// Only search lists a snoozed row, which reads as set aside.
     private var snoozed: Bool { item.item.isSnoozed }
 
+    /// Snooze, or Unsnooze once it's snoozed.
+    private var snoozeChoice: [Choice] {
+        tasks.snoozeTitle(item).map { title in [Choice(title: title) { tasks.toggleSnooze(item) }] } ?? []
+    }
+
     var body: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
@@ -1399,8 +1416,7 @@ private struct TaskRow: View {
                 // write as completing, matching the file.
                 ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
                         selected: selected, onSelect: select, dim: snoozed) {
-                    RowActions(item: item, tasks: tasks, choices: [
-                        Choice(title: "Snooze") { tasks.snooze(item) },
+                    RowActions(item: item, tasks: tasks, choices: snoozeChoice + [
                         Choice(title: "Let Go") { tasks.toggle(item) },
                         Choice(title: "Make a Task") { tasks.makeTask(item) },
                     ])
@@ -1416,8 +1432,7 @@ private struct TaskRow: View {
                         selected: selected, onSelect: select, dim: snoozed) {
                     // The focus question takes the actions' place while it's asked.
                     if tasks.confirmingFocus != key {
-                        RowActions(item: item, tasks: tasks, choices: [
-                            Choice(title: "Snooze") { tasks.snooze(item) },
+                        RowActions(item: item, tasks: tasks, choices: snoozeChoice + [
                             item.item.isFocus ? Choice(title: "Remove Focus") { tasks.unfocus(item) }
                                               : Choice(title: "Focus") { tasks.focus(item, behind: focus) },
                         ])
@@ -1551,8 +1566,10 @@ private struct ItemMenu: View {
             Button("None") { tasks.setPriority(item, nil) }
                 .disabled(item.item.priority == nil)
         }
-        Button("Snooze") { tasks.snooze(item) }
-            .keyboardShortcut("s", modifiers: [])
+        if let title = tasks.snoozeTitle(item) {
+            Button(title) { tasks.toggleSnooze(item) }
+                .keyboardShortcut("s", modifiers: [])
+        }
         // An idea is never the focus; make it a task first.
         if item.item.isFocus {
             Button("Remove Focus") { tasks.unfocus(item) }
@@ -1577,8 +1594,14 @@ struct OpenWithMenu: View {
     let opener: Opener
 
     var body: some View {
+        // The default app, then the rest, as the Finder's Open With.
+        let apps = opener.apps(for: url)
         Menu("Open With") {
-            ForEach(opener.apps(for: url), id: \.self) { app in
+            ForEach(apps.prefix(1), id: \.self) { app in
+                Button(FileManager.default.displayName(atPath: app.path)) { opener.open(url, with: app) }
+            }
+            if apps.count > 1 { Divider() }
+            ForEach(apps.dropFirst(), id: \.self) { app in
                 Button(FileManager.default.displayName(atPath: app.path)) { opener.open(url, with: app) }
             }
         }
@@ -1874,10 +1897,12 @@ private struct NewTaskRow: View {
                             .font(Typeface.prose())
                             .foregroundStyle(Palette.dim)
                             .fixedSize(horizontal: false, vertical: true)
+                        // Cancel goes back to the text, as the health row's does.
                         ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…") {
                             self.asking = nil
                             choosing = true
-                        }]) + [Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
+                        }]) + [Choice(title: "Cancel") { self.asking = nil; focused = true },
+                               Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
                     }
                 } else if choosing {
                     choices

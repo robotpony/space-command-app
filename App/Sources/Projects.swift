@@ -38,19 +38,7 @@ extension TasksController {
         menu.addItem(ClosureMenuItem(title: editor.map { "Open in \($0.name)" } ?? "Open") { [opener] in
             opener.open(folder: folder, root: root)
         })
-        let with = NSMenuItem(title: "Open With", action: nil, keyEquivalent: "")
-        let apps = NSMenu()
-        for app in opener.apps(for: folder) {
-            let item = ClosureMenuItem(title: FileManager.default.displayName(atPath: app.path)) { [opener] in
-                opener.open(folder, with: app)
-            }
-            item.image = NSWorkspace.shared.icon(forFile: app.path)
-            item.image?.size = NSSize(width: 16, height: 16)
-            apps.addItem(item)
-        }
-        with.submenu = apps
-        with.isEnabled = !apps.items.isEmpty
-        menu.addItem(with)
+        menu.addItem(opener.openWithItem(for: folder))
         menu.addItem(ClosureMenuItem(title: "Show in Finder") {
             NSWorkspace.shared.activateFileViewerSelecting([folder])
         })
@@ -58,6 +46,7 @@ extension TasksController {
         menu.addItem(ClosureMenuItem(title: "Project Info") { [weak self] in self?.infoProject = ref })
         // Only an app-side promotion: one from the folder's .spacecommand.toml is the file's.
         if snapshot.project(ref)?.canStopPromotion == true {
+            menu.addItem(.separator())
             menu.addItem(ClosureMenuItem(title: "Stop Treating as Project") { [library] in library.promote(ref, false) })
         }
         return menu
@@ -614,15 +603,17 @@ private struct TagLinkChip: View {
                 return (entry.name, ref)
             }
         } ?? []
+        // Redirecting first; unlinking, the one that takes the link away, last.
         Menu {
-            Button("Unlink #\(tag)") { tasks.library.unlinkTag(tag) }
             if !others.isEmpty {
                 Menu("Redirect to") {
                     ForEach(others, id: \.ref) { other in
                         Button(other.name) { tasks.library.redirectTag(tag, to: other.ref) }
                     }
                 }
+                Divider()
             }
+            Button("Unlink #\(tag)") { tasks.library.unlinkTag(tag) }
         } label: {
             Text("#" + tag)
                 .foregroundStyle(Palette.sage)
@@ -864,5 +855,26 @@ struct QuietFold: View {
         .help(open ? "Fold the quiet projects" : "Show the quiet projects")
         .accessibilityLabel("\(count) quiet \(count == 1 ? "project" : "projects")")
         .accessibilityValue(open ? "Shown" : "Folded")
+    }
+}
+
+extension Opener {
+    /// Open With, for a scope title's menu: the default app, a separator,
+    /// then the rest, as the Finder's Open With (and `OpenWithMenu`).
+    func openWithItem(for url: URL) -> NSMenuItem {
+        let with = NSMenuItem(title: "Open With", action: nil, keyEquivalent: "")
+        let menu = NSMenu()
+        for (index, app) in apps(for: url).enumerated() {
+            if index == 1 { menu.addItem(.separator()) }
+            let item = ClosureMenuItem(title: FileManager.default.displayName(atPath: app.path)) { [self] in
+                open(url, with: app)
+            }
+            item.image = NSWorkspace.shared.icon(forFile: app.path)
+            item.image?.size = NSSize(width: 16, height: 16)
+            menu.addItem(item)
+        }
+        with.submenu = menu
+        with.isEnabled = !menu.items.isEmpty
+        return with
     }
 }

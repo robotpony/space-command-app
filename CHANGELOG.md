@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.69.1 — 2026-10-19
+
+### Fixed
+
+- Snooze toggles. On a snoozed item (search lists them), the row's choice and the right-click item read Unsnooze and take the `#snooze` tag off, and S unsnoozes as it snoozes. An item snoozed only by its `###` heading offers neither, since the heading's tag is the one to remove.
+
+### Changed
+
+- Menus and choices follow the HIG more closely:
+  - A project scope's right-click menu puts Stop Treating as Project in its own last group.
+  - A site's two menus match. The Posts scope title's menu and the site name's menu are now the same: Open in <editor>, Open With, Show in Finder, and Open <host>; then Hide Posts.
+  - In Project Info, a tag chip's menu has Redirect to first and Unlink last.
+  - Every Open With menu has a separator after the default app, as in the Finder.
+  - Adding a task to a file that doesn't exist yet gives Cancel next to Create, and Cancel takes you back to the text.
+
 ## 0.69.0 — 2026-10-19
 
 ### Added

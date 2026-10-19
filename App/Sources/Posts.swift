@@ -143,8 +143,9 @@ final class PostsController {
         return post.pagePath.isEmpty ? base : base.appending(path: post.pagePath)
     }
 
-    /// The right-click menu on a site scope's name: open its folder, or
-    /// hide its posts, which goes back to All sites.
+    /// The right-click menu on a site scope's name, the same as the site
+    /// name's: open its folder or the live site, or hide its posts, which
+    /// goes back to All sites.
     func siteMenu(scope name: String, state: PanelState) -> NSMenu? {
         guard let site = site(named: name), let root = library.url(of: site.ref.root) else { return nil }
         let folder = URL(filePath: library.folder(of: site.ref))
@@ -153,9 +154,13 @@ final class PostsController {
         menu.addItem(ClosureMenuItem(title: editor.map { "Open in \($0.name)" } ?? "Open") { [opener] in
             opener.open(folder: folder, root: root)
         })
+        menu.addItem(opener.openWithItem(for: folder))
         menu.addItem(ClosureMenuItem(title: "Show in Finder") {
             NSWorkspace.shared.activateFileViewerSelecting([folder])
         })
+        if let url = site.baseURL {
+            menu.addItem(ClosureMenuItem(title: "Open \(url.host() ?? url.absoluteString)") { NSWorkspace.shared.open(url) })
+        }
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Hide Posts") { [weak self, state] in
             state.setScope(PanelState.allSites)
@@ -515,7 +520,9 @@ private struct SiteName: View {
             .contextMenu {
                 if let root = posts.library.url(of: site.ref.root) {
                     let folder = URL(filePath: posts.library.folder(of: site.ref))
-                    Button("Open") { posts.opener.open(folder: folder, root: root) }
+                    // The same menu as the scope title's (`PostsController.siteMenu`).
+                    let editor = posts.opener.resolve(folder: folder, root: root).first?.editor
+                    Button(editor.map { "Open in \($0.name)" } ?? "Open") { posts.opener.open(folder: folder, root: root) }
                     OpenWithMenu(url: folder, opener: posts.opener)
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([folder]) }
                     if let url = site.baseURL {
