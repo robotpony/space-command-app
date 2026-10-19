@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.71.2 — 2026-10-19
+
+### Changed
+
+- Debug builds count what you pick: every menu item (the app's, the ⋮, each right-click menu), each row choice and each Clipboard chip, in `usage.json` beside the index, never sent. `--usage` prints the counts. Release builds have none of it, and it goes before 1.0.
+
 ## 0.71.1 — 2026-10-19
 
 ### Changed

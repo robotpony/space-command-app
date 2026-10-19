@@ -68,7 +68,12 @@ struct ChoiceRow: View {
 
     @ViewBuilder private var buttons: some View {
         ForEach(choices) { choice in
-            Button(choice.title, action: choice.action)
+            Button(choice.title) {
+                #if DEBUG
+                UsageLog.count("choice", choice.title)
+                #endif
+                choice.action()
+            }
                 .buttonStyle(.plain)
                 .font(Typeface.control())
                 .foregroundStyle(hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)

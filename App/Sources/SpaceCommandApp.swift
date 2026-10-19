@@ -99,6 +99,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let args = CommandLine.arguments
         let grants = args.indices.filter { args[$0] == "--grant" && $0 + 1 < args.count }.map { URL(filePath: args[$0 + 1]) }
         if !grants.isEmpty { library.add(grants) }
+        // The usage log (Debug only, removed before 1.0): `--usage` prints it.
+        if CommandLine.arguments.contains("--usage") {
+            UsageLog.print()
+            exit(0)
+        }
+        UsageLog.start()
         if let flag = CommandLine.arguments.firstIndex(of: "--resolve"), flag + 1 < CommandLine.arguments.count {
             let file = URL(filePath: CommandLine.arguments[flag + 1])
             for choice in opener.resolve(file, root: nil) {

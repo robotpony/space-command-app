@@ -768,6 +768,9 @@ private struct ClipRow: View {
                     Chip(title: transform == .markdown ? clipboard.markdownStyle.title
                                 : transform == .unindent && entry.on.contains(.unindent) ? entry.unindent.title : transform.title,
                          on: entry.on.contains(transform)) {
+                        #if DEBUG
+                        UsageLog.count("chip", transform.title + (entry.on.contains(transform) ? " (step or off)" : " (on)"))
+                        #endif
                         clipboard.toggle(transform, on: entry)
                     }
                 }
