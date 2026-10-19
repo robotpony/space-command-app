@@ -102,7 +102,7 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 
 ## Habits that help
 
-- **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue.
+- **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue. See [Focus and calm](focus.md).
 - **Snooze rather than delete.** `#snooze` keeps an item out of Today without losing it, and it shows, dimmed, in its project's scope.
 - **Tag notes for a project.** A line in your vault tagged with a project's name, such as `#starter-timer`, shows up in that project, under "Tagged `#starter-timer`".
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or cleared copy while the panel has the keyboard.

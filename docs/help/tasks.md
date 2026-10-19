@@ -221,56 +221,8 @@ If the project has no `TODO.md`, you're asked before it's made. **Settings › T
 
 ## Focus
 
-`#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time, with "1 of 5" when others wait behind it. Ones you place from the panel keep their place. Others come in this order: one set today first, then the highest priority, then the most recently changed file.
-
-The focus card leads every tab and stays put at the top while the list scrolls under it, with the progress line. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
-
-Like a row, the focus card is cut to two lines. Click anywhere on it, the "FOCUS" line included, to unfold its full text. Its box and buttons keep their own clicks.
-
-Today shows one focus across all your projects: the one you set most recently, then yesterday's, then by priority and how busy its project is.
-
-To open the focus at its line:
-
-1. Click the focus card. It unfolds, and shows where the item lives.
-2. Click that line.
-
-### Setting a focus
-
-To focus a task in the panel:
-
-1. Click the task.
-2. Click **Focus**, or press <kbd>F</kbd>.
-
-You can also type `#focus` on the task's line in any editor.
-
-If the project already has a focus, the new one joins its queue, and the task asks where:
-
-- **Focus Next** puts it right behind the focus on the card, which stays. Press <kbd>Return</kbd> for it.
-- **Focus Now** puts it in front, and the old focus waits right behind it.
-- **Cancel**, or <kbd>Esc</kbd>, leaves things as they were.
-
-Either way, only the task's line changes: it gets `#focus`, and nothing loses it. <kbd>⌘Z</kbd> undoes it.
-
-### When there's no focus
-
-The card asks "What is your focus today?", at most once a day for each project.
-
-To pick a focus:
-
-1. Click **Select a `#todo`**.
-2. Click the task you want. Press <kbd>Esc</kbd> to cancel.
-
-**Later** puts the question away until tomorrow.
-
-### When you finish the focus
-
-Tick off the focus and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
-
-- **Make It the Focus** takes the suggestion and writes `#focus` to its line.
-- **Not Now** leaves the project without a focus for the day.
-
-The offer stays until you answer it.
+`#focus` marks what you're working on now. Its card leads every tab, and when you finish it, the card offers what's next without picking it for you. See [Focus and calm](focus.md) for setting a focus, queueing several, the daily question, and the progress line.
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](projects.md#quiet-mode) is on.
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](focus.md#quiet-mode) is on.

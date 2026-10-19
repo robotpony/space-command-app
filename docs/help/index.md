@@ -8,7 +8,8 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 
 ## Using the app
 
-- [Tasks and ideas](tasks.md): the tags, Today, focus, adding tasks, and what gets written to your files.
+- [Tasks and ideas](tasks.md): the tags, Today, adding tasks, and what gets written to your files.
+- [Focus and calm](focus.md): focus, finishing gently, snoozing, Quiet Mode, fewer animations, and suggestions that wait for you.
 - [Projects and health](projects.md): the projects board, a project's scope, health flags, and Project Info.
 - [Posts](posts.md): Hugo drafts and posts, notes, and publishing.
 - [Clipboard](clipboard.md): cleaning up copies, Markdown styles, tasks, and saved references.

@@ -132,7 +132,7 @@ A project's scope lists its references under Saved.
 
 ## Copies by project
 
-The scope menu offers **All copies**, then each project, with a nested project indented under its parent. With [Quiet Mode](projects.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it. Coming from a project on another tab, Clipboard opens on that project's copies.
+The scope menu offers **All copies**, then each project, with a nested project indented under its parent. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it. Coming from a project on another tab, Clipboard opens on that project's copies.
 
 ## Clearing copies
 

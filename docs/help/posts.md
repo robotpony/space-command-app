@@ -51,7 +51,7 @@ Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Projec
 
 ## All sites and one site
 
-The scope menu offers **All sites**, then each site, with a nested site indented under its project. With [Quiet Mode](projects.md#quiet-mode) on, quiet sites fold into **Quiet (N) ▸** at the end.
+The scope menu offers **All sites**, then each site, with a nested site indented under its project. With [Quiet Mode](focus.md#quiet-mode) on, quiet sites fold into **Quiet (N) ▸** at the end.
 
 The scope menu's **Show** submenu picks **Drafts and Published**, **Drafts**, or **Published**. Clicking the Posts tab while it's open steps through the same three. The title follows, as in "w42 · Drafts", and each scope keeps its choice. A site with nothing to show says "No drafts." or "No published posts."
 

@@ -24,7 +24,7 @@ These are unbound until you set them. They work from any app.
 | Setting | Does |
 | --- | --- |
 | **Settings › Shortcuts › Show or hide the panel** | Shows the panel, brings it forward when it's covered, and hides it when it's in front |
-| **Settings › Shortcuts › Quiet Mode** | Turns [Quiet Mode](projects.md#quiet-mode) on or off |
+| **Settings › Shortcuts › Quiet Mode** | Turns [Quiet Mode](focus.md#quiet-mode) on or off |
 | **Settings › Clipboard**, one per clean-up | Changes what's on the clipboard in place, ready to paste |
 
 To set one:

@@ -22,29 +22,7 @@ A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A
 | Open a project's scope | Click the project. |
 | Find a project by name or folder | Press <kbd>⌘F</kbd>, then type. |
 
-## Quiet Mode
-
-Quiet Mode tucks away the projects you haven't touched in a while, so the active ones stand out. It's off by default.
-
-To turn it on or off, use any of these:
-
-- The ⋮ at the end of the panel's header › **Quiet Mode**.
-- The ␣⌘ mark's right-click menu › **Quiet Mode**.
-- **Settings › General › Quiet Mode**.
-- A hotkey, set in **Settings › Shortcuts** (none until you set one).
-
-A project is quiet when it's had no activity past the stale threshold in **Settings › General › Health** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the scope you're in. A site that isn't a project goes by its newest post.
-
-Quiet projects fold away rather than vanish:
-
-| Where | Shows |
-| --- | --- |
-| The scope menus on Tasks, Posts, and Clipboard | **Quiet (N) ▸** at the end of the project list, a submenu of the quiet ones |
-| The All projects board | A **Quiet (N)** line at the end. Click it to list them in place. |
-| All tasks | A **Quiet (N)** line at the end. Click it to show their items in place. |
-| Today | Unchanged |
-
-While Quiet Mode is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
+With [Quiet Mode](focus.md#quiet-mode) on, projects with no recent activity fold into a **Quiet (N)** line at the end of the board. Click it to list them in place.
 
 ### Suggested projects
 
