@@ -145,9 +145,9 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 **Order of work (2026-10-19).** Today's open bugs and suggestions go to the coder in chunks, grouped by the code they touch, with a playtest after each:
 
 1. Tasks list fixes: a section left empty by the focus card drops out; the focus card's header row takes the card's click; wiki links render; Settings › Tasks › Clear finished items (the same roll-off code).
-2. Tabs and scope menus: the Tasks Show submenu; the Posts tab's second click and its Show submenu (same pattern); the scope follows you between tabs (`PanelState`). The HIG menu pass follows, once these menus have settled.
+2. Tabs and scope menus: search on Tasks hides the other cards while there's a query (question 40); the Tasks Show submenu; the Posts tab's second click and its Show submenu (same pattern); the scope follows you between tabs (`PanelState`). The HIG menu pass follows, once these menus have settled.
 3. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
-4. Clipboard: hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip.
+4. Clipboard: say plainly, on the tab, that it lists only copies made while the panel is open; hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip.
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, the `#p0` dot's explanation, the Dock icon (does Finder's icon change with the mode on this Mac?), and the motion review.
 
@@ -155,10 +155,10 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 
 - [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
 - [x] 39. Focus card: show the queue count ("1 of 5"): yes, to try (2026-10-18; Rows and writes)
-- [ ] 40. Search on Tasks (0.64.0): hide the other cards while there's a query (project summary, tag choices, test folders, interrupted writes), leaving the focus card and the results? Recommended: yes. After the user's playtest of search (asked 2026-10-18). **Remind the user** at the start of the next session (they asked 2026-10-18: "remind me later")
+- [x] 40. Search on Tasks (0.64.0): hide the other cards while there's a query, leaving the focus card and the results: yes (2026-10-19; in chunk 2 of the order of work)
 - [ ] 41. Playtest the focus queue (0.65.0): focus a second item, and try Focus Now, Cancel and Focus Next (Return), then tick off the front item and check that the offer is the one queued behind it. The three-choice row hasn't been clicked through by hand (`focus-queue/` in the playtest folder)
-- [ ] 42. The pinned focus card, when capped at a third of the panel, ends in a hard cut rather than a fade (a panel-colour fade looked wrong over the cream card). Keep the cut? Recommended: yes (0.65.2, asked 2026-10-18). **Remind the user** next session (deferred 2026-10-18)
-- [ ] 43. Playtest 0.65.1–0.65.3 (run /reset-tests, then /debug): drag the panel to the middle and click the desktop (it stays), drop it near an edge (it docks); queued focus rows show in Today with their chip; tick an item that moves and watch it pause, fade, and fade in (cases in the playtest folder). **Remind the user** next session (deferred 2026-10-18)
+- [x] 42. The pinned focus card, capped at a third of the panel, keeps its hard cut rather than a fade: yes (2026-10-19)
+- [ ] 43. Playtest 0.65.1–0.65.3 (run /reset-tests, then /debug): drag the panel to the middle and click the desktop (it stays), drop it near an edge (it docks); queued focus rows show in Today with their chip; tick an item that moves and watch it pause, fade, and fade in (cases in the playtest folder). The Dock icon part is answered (2026-10-19, `BUGS.md`); the rest is still open.
 - [x] Answered 2026-10-18, recorded in `BUGS.md`: 44 (a section left empty by the focus card drops out), 45 (the Show submenu follows the HIG: Tasks and Ideas, Tasks, Ideas), 46 (performance: log only for now), 47 ("Sites not treated like projects"), 48 (withdrawn: the site's text isn't centred), 49 (Unindent is its own chip), 50 (a bold line becomes a heading one below the copy's highest, else `##`), 51 (a Clipboard tab in Settings), 52 (switches hide chips only), 53 (shortcut recorders move to that tab), 54 (Unindent keeps lists' nesting), 55 (no match across tabs shows the tab's All), 56 (clear finished: 1, 3, 15 or 60 minutes, end of day, next day)
 - [x] Playtests, all passed (2026-10-18): 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
 
