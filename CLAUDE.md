@@ -49,6 +49,7 @@ The starting vocabulary from warped-command. It's open to revision like everythi
 
 - `#todo` / `#todone`: open / completed task (`#todos` / `#todones` are aliases). `#idea`: captured idea (`#ideas` / `#ideation` are aliases). `#principle`: a fourth item kind, alongside tasks and ideas.
 - `#focus`: top priority. `#p0`–`#p4`: priority tiers. `#snooze`: snoozed, with no dates and independent of priority (`#future` / `#snoozed` are read as aliases).
+- A line tagged both as a task and an idea is an idea (one not yet made a task); obsidian-command follows the same rule.
 - Any other tag is a project/category tag. warped-command's `#moved` and `#today` are dropped.
 - Completing writes to the source: a tagged line gets `[x]` if it has a box and `#todo` becomes `#todone`; a checkbox under a tagged `###` section gets `[x]` only. No date stamp. Scanning never writes; a mismatch between box and tag reads as done.
 - Tasks come from three sources (see README): checkbox items under a tagged `###` section, individual tagged lines (`~~struck-through~~` lines count as complete), and well-known task files like `PLAN.md` that need no tags. Custom task-file formats will be configurable.
