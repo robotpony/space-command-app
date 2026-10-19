@@ -156,12 +156,12 @@ Held for a mock or a check first (commander and user, not the coder yet): the `#
 
 **Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunk 6, the three held items, and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build. No rush: the user can wait a few weeks to release, which may be simpler once back at the home office (question 74).
 
-**Help updated for chunks 4 and 5** (done 2026-10-19 in b873de6, help at 0.69.0, not yet deployed: held while new content is in progress, question 71; one docs pass for the whole release, the user's call, question 69):
+**Help updated for chunks 4 and 5** (done 2026-10-19 in b873de6, help at 0.69.0; deployed with the new content and 0.69.1–0.69.2 in f646984, tag deploy-2026-10-19-3; one docs pass for the whole release, the user's call, question 69):
 - 0.68.0: Unindent by default, in Services and with a hotkey; search hides the other cards; the Show submenus; Posts' second click; the scope follows you between tabs; finished plan phases fold into one line.
 - 0.68.1: Clipboard's lines read "Text copied to the clipboard…".
 - 0.68.2 (chunk 4): "Sites not treated like projects"; About's links leave it open; activity bars on the health card.
 - 0.69.0 (chunk 5): Quiet Mode (the ⋮ and mark-menu toggles, Settings › General switch, Shortcuts slot; Quiet (N) in the scope and site menus, the All projects board and All tasks; the hidden `#p0` dot; search still finds everything); Show fewer animations.
-- 0.69.1 (chunk 6): Unsnooze, and S toggles (snoozed rows show only in search); a site's two menus are one; Open With's separator; Add Task's create-file question gets Cancel. (Not yet in the help.)
+- 0.69.1 (chunk 6): Unsnooze, and S toggles (snoozed rows show only in search); a site's two menus are one; Open With's separator; Add Task's create-file question gets Cancel. (In the help, deployed 2026-10-19, f646984.)
 - 0.69.2: a submodule's activity refreshes live (nothing user-facing to document).
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
