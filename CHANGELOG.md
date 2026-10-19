@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.73.4 — 2026-10-19
+
+### Fixed
+
+- About's Privacy link opened a missing page; it goes to `space-command.ca/privacy.html`, as the site's footer does.
+
 ## 0.73.3 — 2026-10-19
 
 ### Changed

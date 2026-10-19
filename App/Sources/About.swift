@@ -45,7 +45,7 @@ struct AboutView: View {
                 AboutLink(title: "Website", url: URL(string: "https://space-command.ca/")!)
                 AboutLink(title: "Help", url: AppMenu.helpURL)
                 AboutLink(title: "Changelog", url: URL(string: "https://space-command.ca/changelog/")!)
-                AboutLink(title: "Privacy", url: URL(string: "https://space-command.ca/privacy/")!)
+                AboutLink(title: "Privacy", url: URL(string: "https://space-command.ca/privacy.html")!)
             }
             acknowledgementsLine
             // The flag is drawn larger than the line so it reads, and
