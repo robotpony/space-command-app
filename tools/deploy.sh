@@ -41,6 +41,41 @@ HOST_FILES=(.dh-diag favicon.gif)
 OUT=".build/site"
 CONFIG="tools/config.toml"
 
+# One run at a time: a deploy, a dry run and /preview's build all stage
+# .build/site, and a deploy builds in its worktree, so a second run (another
+# session's) waits for the first rather than removing them under it.
+LOCK=".build/deploy.lock"
+
+# Removes this run's worktree and lock when the script exits.
+cleanup() {
+  if [[ -n "${MADE_WORKTREE:-}" ]]; then git -C "$ROOT" worktree remove --force "$WORKTREE" 2>/dev/null || true; fi
+  if [[ -n "${LOCKED:-}" ]]; then rm -rf "$ROOT/$LOCK"; fi
+}
+
+# Takes the lock, waiting up to ten minutes. A lock whose run has gone
+# (its pid no longer running) is taken over.
+lock() {
+  mkdir -p .build
+  local waited=0 pid
+  until mkdir "$LOCK" 2>/dev/null; do
+    pid="$(cat "$LOCK/pid" 2>/dev/null || true)"
+    if [[ -n "$pid" ]] && ! kill -0 "$pid" 2>/dev/null; then
+      rm -rf "$LOCK"
+      continue
+    fi
+    if (( waited == 0 )); then echo "Waiting for another deploy or build (pid ${pid:-starting}) to finish…"; fi
+    if (( waited >= 600 )); then
+      echo "error: $LOCK is still held after ten minutes; remove it if no deploy is running." >&2
+      exit 1
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+  echo $$ > "$LOCK/pid"
+  LOCKED=1
+  trap cleanup EXIT
+}
+
 usage() {
   sed -n '6,9p' "$0" | sed 's/^# \{0,1\}//'
 }
@@ -56,7 +91,7 @@ from_head() {
   git worktree remove --force "$WORKTREE" 2>/dev/null || rm -rf "$WORKTREE"
   git worktree prune
   git worktree add -q --detach "$WORKTREE" HEAD
-  trap 'git -C "$ROOT" worktree remove --force "$WORKTREE" 2>/dev/null || true' EXIT
+  MADE_WORKTREE=1
   SRC="$WORKTREE"
   echo "Building from a clean worktree of HEAD ($(git rev-parse --short HEAD))."
 }
@@ -208,10 +243,10 @@ deploy() {
 }
 
 case "${1:-all}" in
-  all)     from_head; build; check; deploy ;;
-  build)   build ;;
-  check)   check ;;
-  dry-run) from_head; build; check; deploy --dry-run ;;
+  all)     lock; from_head; build; check; deploy ;;
+  build)   lock; build ;;
+  check)   lock; check ;;
+  dry-run) lock; from_head; build; check; deploy --dry-run ;;
   -h|--help|help) usage ;;
   *) echo "error: unknown command '$1'" >&2; usage >&2; exit 1 ;;
 esac
