@@ -287,6 +287,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Plain-text copies in SF Mono, row and preview (user suggestion 2026-10-18, `BUGS.md`)
 - [x] Settings › Clipboard, a new tab: a switch per transform (chips only), a check per Markdown style, and the shortcut recorders moved in from Shortcuts (questions 51–53, `BUGS.md`)
 - [ ] Unwrap spaces its blocks, by default, for copies with clear blocks (questions 4 and 5, 2026-10-19; chunk 15)
+- [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder
 
 ## Phase 14 · Teaser site
 
