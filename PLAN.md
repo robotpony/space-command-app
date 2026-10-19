@@ -152,6 +152,14 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, the `#p0` dot's explanation, and the motion review.
 
+**Deadline (the user, 2026-10-19).** Chunks 4 and 5 and today's small items clear by 2026-10-20. Then the user playtests for a few weeks and returns with a list of bugs.
+
+**Help to update after chunks 4 and 5** (the help stands at 0.67.0; one docs pass for the whole release, the user's call 2026-10-19, question 69):
+- 0.68.0: Unindent by default, in Services and with a hotkey; search hides the other cards; the Show submenus; Posts' second click; the scope follows you between tabs; finished plan phases fold into one line.
+- 0.68.1: Clipboard's lines read "Text copied to the clipboard…".
+- Chunk 4: "Sites not treated like projects"; About's links leave it open; activity bars on the health card.
+- Chunk 5: Quiet Mode (the folds, the hidden `#p0` dot, its Settings switch and hotkey slot); Show fewer animations.
+
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
 - [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
