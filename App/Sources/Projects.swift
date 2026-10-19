@@ -797,7 +797,9 @@ private struct BoardRow: View {
 
 /// Eight weeks of activity, oldest first: Moss bars on a shared scale, a
 /// short Overlay stub for a quiet week.
-private struct WeekBars: View {
+/// Eight weeks of activity as Moss bars, scaled to `tallest`: the board's,
+/// and the health card's recency row, on the project's own scale.
+struct WeekBars: View {
     let weeks: [Int]
     let tallest: Int
 

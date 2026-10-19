@@ -83,7 +83,7 @@ struct AboutView: View {
     /// From the site: the first sentence in Text, the rest in Dim, then
     /// who it's for, as its own short paragraph.
     private var blurb: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("""
                 \(Text("Your projects already live in plain text.").fontWeight(.semibold).foregroundStyle(Palette.text)) \
                 \(Text("Space Command reads your notes, plans, and TODO lists, then shows you the one thing to do next. Nothing leaves your Mac. No account, no cloud, and no tracking.").foregroundStyle(Palette.dim))
@@ -93,9 +93,10 @@ struct AboutView: View {
         }
         .font(Typeface.ui(13))
         .lineSpacing(13 * 0.45 - 3)
-        // SwiftUI can't balance lines, so a narrower measure evens them
-        // out instead of leaving one word on the last.
-        .frame(maxWidth: 336)
+        // Left-aligned at the card's width below, sharing its left edge:
+        // centred body text left each line's start to be hunted for.
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -159,7 +160,11 @@ private struct AboutLink: View {
     let url: URL
 
     var body: some View {
-        Button(title) { NSWorkspace.shared.open(url) }
+        Button(title) {
+            // About stays open behind the browser.
+            (NSApp.keyWindow as? TransientWindow)?.stayOpen()
+            NSWorkspace.shared.open(url)
+        }
             .buttonStyle(.plain)
             .font(Typeface.ui(13, weight: .semibold))
             .foregroundStyle(Palette.sage)

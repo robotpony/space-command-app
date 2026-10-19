@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.68.2 — 2026-10-19
+
+### Fixed
+
+- A link in About (Website, Help, Changelog, Privacy) no longer closes it. About stays open behind the browser, so you can come back for another link, until you press Esc or ⌘W or click its button again.
+
+### Changed
+
+- About's blurb is left-aligned at the Recently added card's width, sharing its left edge, rather than a narrow centred column. The icon, name and version stay centred above it.
+- Settings › Folders: "Not sites" is now "Sites not treated like projects". The `.spacecommand.toml` key stays `not_sites`.
+- The health card's "Active today" row shows the eight weeks of activity bars the All projects board shows, on the project's own scale.
+
 ## 0.68.1 — 2026-10-19
 
 ### Changed

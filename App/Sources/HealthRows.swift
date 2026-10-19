@@ -191,6 +191,12 @@ struct HealthRows: View {
                         .font(Typeface.prose())
                         .foregroundStyle(Palette.text)
                 }
+                // "Active today" with the board's eight-week bars, on the
+                // project's own scale, since no other row shares one.
+                if case .recency = flag.kind, let weeks = tasks.library.snapshot?.health[project]?.weeks, !weeks.isEmpty {
+                    Spacer(minLength: 8)
+                    WeekBars(weeks: weeks, tallest: max(weeks.max() ?? 1, 1))
+                }
             }
             .contentShape(.rect)
             .onTapGesture { withAnimation(.snappy(duration: 0.2)) { toggle(flag.id) } }

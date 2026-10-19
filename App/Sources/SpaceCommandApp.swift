@@ -329,9 +329,20 @@ final class WindowPresenter<Content: View> {
 /// Closes like a popover: on Esc, on ⌘W, or on a click anywhere outside it,
 /// in another app or in one of ours. Clicks inside don't close it, since its
 /// controls take them.
-private final class TransientWindow: NSPanel {
+final class TransientWindow: NSPanel {
     private var outsideClicks: Any?
+    /// Set by `stayOpen()` until it's closed.
+    private var staying = false
     var onClose: () -> Void = {}
+
+    /// Stops closing on its own for the rest of this showing: About's links
+    /// open the browser, and About stays behind it to go back to, as other
+    /// apps' About windows do. Esc, ⌘W and its button still close it.
+    func stayOpen() {
+        staying = true
+        if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
+        outsideClicks = nil
+    }
 
     override var canBecomeKey: Bool { true }
 
@@ -355,7 +366,7 @@ private final class TransientWindow: NSPanel {
         hidesOnDeactivate = false
         // Clicks in other apps never reach us as events, and the app may
         // never have been active, so key alone can't tell us about them.
-        if outsideClicks == nil {
+        if outsideClicks == nil, !staying {
             outsideClicks = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
                 MainActor.assumeIsolated { self?.close() }
             }
@@ -364,12 +375,13 @@ private final class TransientWindow: NSPanel {
 
     override func resignKey() {
         super.resignKey()
-        close()
+        if !staying { close() }
     }
 
     override func close() {
         if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
         outsideClicks = nil
+        staying = false
         if isVisible { onClose() }
         super.close()
     }

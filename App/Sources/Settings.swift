@@ -354,7 +354,7 @@ private struct FoldersSettings: View {
 /// The selected folder's own ignores, saved in its `.spacecommand.toml`,
 /// and its submodules, each offered as an ignore in Sage. Nothing is
 /// ignored until it's added.
-/// Settings › Folders › Not sites: the folders whose Hugo sites are
+/// Settings › Folders › Sites not treated like projects: the folders whose Hugo sites are
 /// fixtures (a theme's `exampleSite`, its test sites), which stay sites
 /// inside their project rather than becoming projects.
 private struct NotSitesSection: View {
@@ -386,7 +386,7 @@ private struct NotSitesSection: View {
                     .onExitCommand { newEntry = nil }
             }
         } header: {
-            Text("Not sites")
+            Text("Sites not treated like projects")
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: { newEntry = ""; editing = true }, remove: remove, canRemove: selection != nil)

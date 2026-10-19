@@ -47,7 +47,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 Something usable on real folders as early as possible, to test assumptions end to end: scanning, the read path, writes, undo and refusals. Wide and deliberately rough; the tab phases fill in around it. It writes to real files, so start with folders in git. Two steps, with a `/clear` between them (decided 2026-10-16).
 
 - [x] Built (squashed; 0.9.0–0.11.4): step 1, by project: the read path, real items grouped by project, complete with ⌘Z, priority and snooze from the right-click menu, the focus card and moving focus, refusals on the row, the interrupted-write card, and opening an item at its line. Step 2, Today: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out. Since then, from use: vaults get their own group (0.11.3), and a section's file is a → that opens it (0.11.4). The docs follow the phase renumbering.
-- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md` #focus
+- [x] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md` #focus
 - [x] Check the definition of Today against real use
 
 Not in this phase: Ideas (Phase 9), projects beyond groups in Tasks (Phase 12), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
@@ -66,7 +66,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] ⌘F filters Today, All tasks and project scopes (0.64.0; before it, the field opened there but filtered nothing): the scope's projects at any age (past roll-off, Squash Done and snooze); matching text, tags, `@handles`, section headings and file names; results in the usual groups with the match highlighted in Sage, the highlight also on Posts and the All projects board; and the keyboard handoff from `BUGS.md` (decided 2026-10-18, question 27; see Search on Tasks in `docs/design/tasks.md`) #focus
 - [x] A group line's project name goes to that project's scope on a single click: underlined on hover, plus Go to Project in the group line's right-click menu (decided 2026-10-18, question 24) (0.59.0)
 - [x] In a project scope, a ‹ before the title leads back to the list scope you came from, Today or All tasks; the title stays the scope picker (decided 2026-10-18, question 25, then option b) (0.60.0)
-- [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`).
+- [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`). #focus
 
 ## Phase 9 · Ideas
 
@@ -181,7 +181,6 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - [ ] Plan group: finished phases fold into "✓ N phases done" at the top, opening in place; a newly finished phase waits out the Clear finished items delay first (decided 2026-10-19, question 64, `docs/design/tasks.md`; chunk 1 follow-up, the user's screenshot)
 - [ ] Quiet Mode: fold inactive projects into "Quiet (N)" across menus, the board and All tasks, and hide the menu bar's `#p0` dot; toggle in the ⋮, the mark's menu and Settings › General under Appearance (decided 2026-10-19, `docs/design/projects.md`; chunk 5)
 - [ ] Settings › General › Appearance: "Show fewer animations", off by default; on, the app uses its Reduce Motion fallbacks whatever the system setting says (decided 2026-10-19, question 66, `docs/design/motion.md`). Beside Quiet Mode's switch
-- [ ] Clipboard's explainer lines say what's listed: "Text copied to the clipboard shows here…" in place of "Copies show here…", on the tab, its empty state and a project scope (decided 2026-10-19, the user's screenshot, `docs/design/clipboard.md`)
 - [ ] The `#p0` dot needs explaining (user feedback 2026-10-18): at launch nothing says what it refers to, and a red dot that points at nothing annoys people. Mock first: Today may get its own block for `#p0` items, so the panel answers the dot. Plus the Settings › General switch to turn the dot off, which the design log promised but wasn't built
 - [x] Nested projects are named by their path from the parent project: "w42/themes/w42", not "w42 (in w42)", in the Tasks scope menu and the Posts site menu (user feedback 2026-10-18, `docs/design/tasks.md`) (0.61.1)
 - [x] App mode: "Show in Dock and app switcher" in Settings › General, on by default for now, so ⌘-Tab finds the app; a real main menu; opening the panel brings the app forward; no traffic lights (decided 2026-10-18, `docs/design/panel.md`) (0.61.0)
@@ -231,7 +230,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Health rows that expand to evidence and choices; Mark Reviewed through the Writer (0.53.0)
 - [x] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back (0.54.0)
 - [x] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections (0.55.0)
-- [ ] Activity bars on the health card's "Active today" row (user suggestion 2026-10-18, `BUGS.md`)
+- [x] Activity bars on the health card's "Active today" row (user suggestion 2026-10-18, `BUGS.md`) (0.68.2)
 
 **Posts**
 
@@ -247,8 +246,8 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Settings: "Treat microsites as projects" (off by default) (0.52.0)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
 - [x] A setting for the draft note's front-matter field (0.56.0, in the site's ⓘ). `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
-- [ ] "Not sites" becomes "Sites not treated like projects" (question 47, `BUGS.md`)
-- [ ] About: a link no longer hides the window; the blurb left-aligned at the card's width (user reports 2026-10-18, `BUGS.md`)
+- [x] "Not sites" becomes "Sites not treated like projects" (question 47, `BUGS.md`) (0.68.2)
+- [x] About: a link no longer hides the window; the blurb left-aligned at the card's width (user reports 2026-10-18, `BUGS.md`) (0.68.2)
 
 **Clipboard**
 
