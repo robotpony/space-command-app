@@ -311,6 +311,7 @@ public struct ClipAnalysis: Equatable, Sendable {
         var analysis = noticing(text, rich: rich, links: links)
         guard !analysis.offered.contains(.verbatim) || !analysis.suggested.contains(.verbatim) else { return analysis }
         let lines = ClipTransform.lines(text.trimmingCharacters(in: .newlines))
+        let untidy = UnindentMode.untidy(text)
         // Rich text wrapped by a terminal (Claude Code's bold, say) unwraps
         // and unindents as plain text does, ahead of Markdown. Other rich
         // text (a web page's) never gets Unindent.
@@ -320,7 +321,7 @@ public struct ClipAnalysis: Equatable, Sendable {
             analysis.suggested.insert(.unwrap)
             analysis.hint = "Hard-wrapped rich text"
         }
-        guard UnindentMode.allCases.contains(where: { $0.removes(from: lines) }) else { return analysis }
+        guard untidy || UnindentMode.allCases.contains(where: { $0.removes(from: lines) }) else { return analysis }
         let at = analysis.offered.firstIndex(of: .unwrap).map { $0 + 1 } ?? 0
         analysis.offered.insert(.unindent, at: at)
         if UnindentMode.firstLineAtMargin(lines) {
@@ -330,6 +331,10 @@ public struct ClipAnalysis: Equatable, Sendable {
         } else if unindentByDefault, UnindentMode.common.removes(from: lines) {
             analysis.suggested.insert(.unindent)
             if analysis.hint == nil { analysis.hint = "Indented" }
+        } else if unindentByDefault, untidy {
+            // Only the ends to tidy: blank lines, trailing spaces.
+            analysis.suggested.insert(.unindent)
+            if analysis.hint == nil { analysis.hint = "Spaces at the ends" }
         }
         return analysis
     }
@@ -415,8 +420,11 @@ public enum UnindentMode: String, CaseIterable, Sendable {
         return all[(all.firstIndex(of: self)! + 1) % all.count]
     }
 
+    /// The indent taken out, and the ends tidied: blank lines before the
+    /// first line and after the last, and each line's trailing spaces
+    /// ("Tidy clips == happy clips", docs/design/clipboard.md).
     public func apply(to text: String) -> String {
-        let lines = ClipTransform.lines(text)
+        let lines = Self.tidied(ClipTransform.lines(text))
         switch self {
         case .flush:
             return lines.map { String($0.drop { $0 == " " || $0 == "\t" }) }.joined(separator: "\n")
@@ -427,6 +435,21 @@ public enum UnindentMode: String, CaseIterable, Sendable {
                 at < skip ? line : String(line.dropFirst(min(shared, Self.indent(line))))
             }.joined(separator: "\n")
         }
+    }
+
+    /// Each line's trailing spaces and tabs off, and the blank lines at
+    /// either end dropped.
+    static func tidied(_ lines: [String]) -> [String] {
+        let trimmed = lines.map { String($0.reversed().drop { $0 == " " || $0 == "\t" }.reversed()) }
+        guard let first = trimmed.firstIndex(where: { !$0.isEmpty }), let last = trimmed.lastIndex(where: { !$0.isEmpty }) else { return [] }
+        return Array(trimmed[first...last])
+    }
+
+    /// Whether the ends need tidying: a blank line or whitespace before the
+    /// first line or after the last, or trailing spaces on a line.
+    public static func untidy(_ text: String) -> Bool {
+        let lines = ClipTransform.lines(text)
+        return tidied(lines) != lines
     }
 
     /// Whether this mode would change `lines`.

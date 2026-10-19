@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.72.1 — 2026-10-19
+
+### Changed
+
+- Unindent tidies the ends too ("Tidy clips == happy clips"). It takes out blank lines and whitespace before the first line and after the last, and trailing spaces on each line. It's offered whenever there's any of that, not only an indent, and is on by default with Unindent by default ("Spaces at the ends" when that's all there is). Services and the hotkey tidy the same way. Verbatim still keeps every character.
+
 ## 0.72.0 — 2026-10-19
 
 ### Added

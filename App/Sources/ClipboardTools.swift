@@ -374,7 +374,7 @@ struct ClipboardSettings: View {
             Section {
                 Toggle(isOn: $prefs.unindentByDefault) {
                     Text("Unindent by default")
-                    Text("A copy with an indent to take out opens with Unindent on. Off, it's on only for a copy started mid-line.")
+                    Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.")
                 }
             }
             Section {
@@ -446,7 +446,7 @@ struct ClipboardSettings: View {
     static func detail(_ transform: ClipTransform) -> String {
         switch transform {
         case .cleanLink: "Takes tracking (utm_ and the like) out of a copied link, before Open and Copy."
-        case .unindent: "Takes out an indent: the one every line shares, the one after the first line, or all of it."
+        case .unindent: "Takes out an indent (the one every line shares, the one after the first line, or all of it), blank lines at the ends and trailing spaces."
         case .unwrap: "Joins hard-wrapped lines and removes the common indent."
         case .stripPrompts: "Drops `$ ` from the start of each line."
         case .markdown: "Copied rich text as Markdown, links kept, in the Markdown chip's style."

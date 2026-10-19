@@ -81,4 +81,20 @@ import Testing
         #expect(MarkdownStyle.standard.apply(to: "**Setup**\nInstall it.") == "**Setup**\nInstall it.")
         #expect(MarkdownStyle.standard.apply(to: "```\n\n**Setup**\n\n```") == "```\n\n**Setup**\n\n```")
     }
+
+    @Test func unindentTidiesTheEnds() {
+        // "Tidy clips == happy clips": blank lines at the ends and trailing spaces go.
+        let messy = "\n  \nFirst line   \n  second\t\n\n   \n"
+        #expect(UnindentMode.common.apply(to: messy) == "First line\n  second")
+        #expect(UnindentMode.untidy(messy))
+        #expect(!UnindentMode.untidy("Clean\n  and indented"))
+        // Offered, and on by default, for the ends alone.
+        let analysis = ClipAnalysis.of("Check the privacy prompt  \n")
+        #expect(analysis.offered == [.unindent])
+        #expect(analysis.suggested == [.unindent])
+        #expect(analysis.hint == "Spaces at the ends")
+        #expect(ClipAnalysis.of("Check the privacy prompt  \n", unindentByDefault: false).suggested.isEmpty)
+        // Verbatim still keeps every character: turning it on turns Unindent off.
+        #expect(ClipTransform.toggling(.verbatim, in: [.unindent]) == [.verbatim])
+    }
 }
