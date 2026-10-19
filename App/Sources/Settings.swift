@@ -434,24 +434,30 @@ private struct IgnoresSection: View {
                 Text("Nothing ignored here yet.")
                     .foregroundStyle(.secondary)
             }
-            ForEach(root.info.ignores, id: \.self) { entry in
-                Text(entry)
-                    .font(.body.monospaced())
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, 6)
-                    .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                    .padding(.horizontal, -6)
-                    .contentShape(Rectangle())
-                    .onTapGesture { selection = entry }
-            }
-            ForEach(root.info.submodules, id: \.self) { path in
-                LabeledContent {
-                    Button("Ignore") { change(adding: [path + "/"]) }
-                        .tint(Palette.sage)
-                } label: {
-                    Text(path + "/").font(.body.monospaced())
-                    Text("A submodule, from .gitmodules").foregroundStyle(Palette.sage)
+            if !root.info.ignores.isEmpty || !root.info.submodules.isEmpty {
+                CappedList(maxHeight: 160) {
+                    ForEach(root.info.ignores, id: \.self) { entry in
+                        Text(entry)
+                            .font(.body.monospaced())
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 2)
+                            .padding(.horizontal, 6)
+                            .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                            .padding(.horizontal, -6)
+                            .contentShape(Rectangle())
+                            .onTapGesture { selection = entry }
+                    }
+                    ForEach(root.info.submodules, id: \.self) { path in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(path + "/").font(.body.monospaced())
+                                Text("A submodule, from .gitmodules").font(.callout).foregroundStyle(Palette.sage)
+                            }
+                            Spacer()
+                            Button("Ignore") { change(adding: [path + "/"]) }
+                                .tint(Palette.sage)
+                        }
+                    }
                 }
             }
         } header: {
@@ -507,23 +513,27 @@ private struct LinksSection: View {
 
     var body: some View {
         Section {
-            ForEach(root.info.links, id: \.path) { link in
-                LabeledContent {
-                    switch link.state {
-                    case .watched:
-                        Text("Already watched").foregroundStyle(.secondary)
-                    case .followed:
-                        Button("Unfollow") { run { await library.unfollow(link, in: root) } }
-                    case .followedNotGranted, .notFollowed:
-                        Button("Follow") { run { await library.follow(link, in: root) } }
+            CappedList(maxHeight: 160) {
+                ForEach(root.info.links, id: \.path) { link in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(link.path + "/").font(.body.monospaced())
+                            Text("→ " + abbreviated(link.target))
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                        Spacer()
+                        switch link.state {
+                        case .watched:
+                            Text("Already watched").foregroundStyle(.secondary)
+                        case .followed:
+                            Button("Unfollow") { run { await library.unfollow(link, in: root) } }
+                        case .followedNotGranted, .notFollowed:
+                            Button("Follow") { run { await library.follow(link, in: root) } }
+                        }
                     }
-                } label: {
-                    Text(link.path + "/").font(.body.monospaced())
-                    Text("→ " + abbreviated(link.target))
-                        .font(.caption.monospaced())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
                 }
             }
         } header: {
@@ -659,25 +669,31 @@ private struct OpenInSettings: View {
             }
             Section {
                 let names = projectNames
-                ForEach(overridden(names), id: \.self) { folder in
-                    HStack {
-                        Text(names[folder] ?? (folder as NSString).lastPathComponent)
-                            .font(.body.monospaced())
-                            .foregroundStyle(names[folder] == nil ? .secondary : .primary)
-                            .help((folder as NSString).abbreviatingWithTildeInPath)
-                        Spacer()
-                        Picker("Editor", selection: editor(for: folder)) {
-                            ForEach(overrideChoices, id: \.self) { Text($0.name).tag($0) }
+                if overridden(names).isEmpty {
+                    Text("No overrides yet.").foregroundStyle(.secondary)
+                } else {
+                    CappedList(maxHeight: 160) {
+                        ForEach(overridden(names), id: \.self) { folder in
+                            HStack {
+                                Text(names[folder] ?? (folder as NSString).lastPathComponent)
+                                    .font(.body.monospaced())
+                                    .foregroundStyle(names[folder] == nil ? .secondary : .primary)
+                                    .help((folder as NSString).abbreviatingWithTildeInPath)
+                                Spacer()
+                                Picker("Editor", selection: editor(for: folder)) {
+                                    ForEach(overrideChoices, id: \.self) { Text($0.name).tag($0) }
+                                }
+                                .labelsHidden()
+                                .fixedSize()
+                            }
+                            .padding(.vertical, 2)
+                            .padding(.horizontal, 6)
+                            .background(folder == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                            .padding(.horizontal, -6)
+                            .contentShape(Rectangle())
+                            .onTapGesture { selection = folder }
                         }
-                        .labelsHidden()
-                        .fixedSize()
                     }
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, 6)
-                    .background(folder == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                    .padding(.horizontal, -6)
-                    .contentShape(Rectangle())
-                    .onTapGesture { selection = folder }
                 }
             } header: {
                 Text("Project overrides")
@@ -875,18 +891,20 @@ private struct AdvancedSettings: View {
     var body: some View {
         Form {
             Section {
-                ForEach(prefs.globalIgnores, id: \.self) { pattern in
-                    HStack {
-                        Text(pattern).font(.body.monospaced())
-                        if pattern == ".*" { Text("Dot folders").foregroundStyle(.secondary) }
-                        Spacer()
+                CappedList(maxHeight: 160) {
+                    ForEach(prefs.globalIgnores, id: \.self) { pattern in
+                        HStack {
+                            Text(pattern).font(.body.monospaced())
+                            if pattern == ".*" { Text("Dot folders").foregroundStyle(.secondary) }
+                            Spacer()
+                        }
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, 6)
+                        .background(pattern == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                        .padding(.horizontal, -6)
+                        .contentShape(Rectangle())
+                        .onTapGesture { selection = pattern }
                     }
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, 6)
-                    .background(pattern == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                    .padding(.horizontal, -6)
-                    .contentShape(Rectangle())
-                    .onTapGesture { selection = pattern }
                 }
                 if newIgnore != nil {
                     TextField("Folder name or pattern", text: Binding(get: { newIgnore ?? "" }, set: { newIgnore = $0 }))
@@ -977,7 +995,12 @@ extension View {
 
 /// A list inside a form row that grows with its rows up to `maxHeight`,
 /// then scrolls, so a long list doesn't make the whole tab scroll.
-private struct CappedList<Content: View>: View {
+/// A list that grows with its rows to `maxHeight`, then scrolls inside
+/// itself, so no Settings tab scrolls as a whole (docs/design/settings.md):
+/// every list that can grow, with your data or with new features, is one.
+/// Its rows are laid out by hand, since a Form's LabeledContent loses its
+/// trailing column in a scroll view.
+struct CappedList<Content: View>: View {
     let maxHeight: CGFloat
     @ViewBuilder let content: Content
     @State private var height: CGFloat = 0

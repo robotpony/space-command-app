@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.73.1 — 2026-10-19
+
+### Fixed
+
+- Settings › Clipboard no longer scrolls as a whole tab. Its Chips list (150 pt) and its Markdown styles now scroll inside themselves, as the folder list, Not sites and Hidden already did. Its notes are shorter, and Clean Link's Restore Defaults sits beside its label.
+- Every other list in Settings that can grow now does the same: a folder's ignores and submodules and its symlinked folders (Folders), the project overrides (Open In, with "No overrides yet." when there are none), and the global ignores (Advanced). No tab scrolls unless the screen is shorter than its content with every list capped.
+
 ## 0.73.0 — 2026-10-19
 
 ### Added

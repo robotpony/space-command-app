@@ -351,24 +351,28 @@ struct ClipboardSettings: View {
     var body: some View {
         Form {
             Section {
-                ForEach(ClipTransform.allCases, id: \.self) { transform in
-                    LabeledContent {
+                CappedList(maxHeight: 150) {
+                    ForEach(ClipTransform.allCases, id: \.self) { transform in
                         HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(transform.title)
+                                Text(Self.detail(transform)).font(.callout).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 8)
                             if ClipboardTools.transforms.contains(transform) {
                                 ShortcutRecorder(action: .clipboard(transform))
                             }
                             Toggle(transform.title, isOn: shows(transform))
                                 .labelsHidden()
+                                .toggleStyle(.checkbox)
                         }
-                    } label: {
-                        Text(transform.title)
-                        Text(Self.detail(transform))
                     }
                 }
             } header: {
                 Text("Chips")
             } footer: {
-                Text("Off hides the chip on the Clipboard tab. The shortcuts change what's on your clipboard in place, ready to paste, and the Services menu does the same for selected text; both stay as set.")
+                Text("Off hides the chip only: its shortcut and Services entry stay as set.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -411,10 +415,17 @@ struct ClipboardSettings: View {
             Section {
                 // The list runs long, so the field takes the row's width under its label.
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Clean Link takes out")
-                    Text("Separated by commas. A name ending in * matches any that start with it.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+                    HStack(alignment: .top) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Clean Link takes out")
+                            Text("Separated by commas. A name ending in * matches any that start with it.")
+                                .font(.callout)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Restore Defaults") { linkDraft = LinkCleaner.defaults.joined(separator: ", ") }
+                            .disabled(prefs.linkParameters == LinkCleaner.defaults)
+                    }
                     TextField("Parameters", text: $linkDraft, prompt: Text("utm_*, fbclid"), axis: .vertical)
                         .labelsHidden()
                         .textFieldStyle(.roundedBorder)
@@ -424,17 +435,20 @@ struct ClipboardSettings: View {
                             prefs.linkParameters = typed.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                                 .filter { !$0.isEmpty }
                         }
-                    HStack {
-                        Spacer()
-                        Button("Restore Defaults") { linkDraft = LinkCleaner.defaults.joined(separator: ", ") }
-                            .disabled(prefs.linkParameters == LinkCleaner.defaults)
-                    }
                 }
             }
             Section {
-                ForEach(MarkdownStyle.allCases, id: \.self) { style in
-                    Toggle(style.title, isOn: uses(style))
-                        .disabled(prefs.markdownStyles == [style])
+                CappedList(maxHeight: 220) {
+                    ForEach(MarkdownStyle.allCases, id: \.self) { style in
+                        HStack {
+                            Text(style.title)
+                            Spacer()
+                            Toggle(style.title, isOn: uses(style))
+                                .labelsHidden()
+                                .toggleStyle(.checkbox)
+                                .disabled(prefs.markdownStyles == [style])
+                        }
+                    }
                 }
             } header: {
                 Text("Markdown styles")
@@ -452,7 +466,7 @@ struct ClipboardSettings: View {
                         .frame(width: 180)
                 } label: {
                     Text("Save references to")
-                    Text("A file in each project's top folder, for Save as Reference. It's never read for tasks. You're asked before it's made.")
+                    Text("In each project's top folder, never read for tasks. You're asked before it's made.")
                 }
             }
         }
