@@ -106,4 +106,5 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Copy the plugin into the vault and turn it on in Obsidian.
     5. Open one of the vault's tasks from Space Command: Obsidian should open the note at that task.
     6. From the plugin, jump back to Space Command: the panel should show that task.
+    7. With a second vault open in its own Obsidian window, open a task in the test vault from Space Command: it should open in the test vault's window, not the other one.
     Result:
