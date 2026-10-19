@@ -147,9 +147,10 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
 - [x] 39. Focus card: show the queue count ("1 of 5"): yes, to try (2026-10-18; Rows and writes)
 - [ ] 40. Search on Tasks (0.64.0): hide the other cards while there's a query (project summary, tag choices, test folders, interrupted writes), leaving the focus card and the results? Recommended: yes. After the user's playtest of search (asked 2026-10-18)
+- [ ] 41. Playtest the focus queue (0.65.0): focus a second item, and try Focus Now, Cancel and Focus Next (Return), then tick off the front item and check that the offer is the one queued behind it. The three-choice row hasn't been clicked through by hand (`focus-queue/` in the playtest folder)
 - [ ] 42. The pinned focus card, when capped at a third of the panel, ends in a hard cut rather than a fade (a panel-colour fade looked wrong over the cream card). Keep the cut? Recommended: yes (0.65.2, asked 2026-10-18)
 - [ ] 43. Playtest 0.65.1–0.65.3 (run /reset-tests, then /debug): drag the panel to the middle and click the desktop (it stays), drop it near an edge (it docks); queued focus rows show in Today with their chip; tick an item that moves and watch it pause, fade, and fade in (cases in the playtest folder)
-- [ ] 41. Playtest the focus queue (0.65.0): focus a second item, and try Focus Now, Cancel and Focus Next (Return), then tick off the front item and check that the offer is the one queued behind it. The three-choice row hasn't been clicked through by hand (`focus-queue/` in the playtest folder)
+- [x] Answered 2026-10-18, recorded in `BUGS.md`: 44 (a section left empty by the focus card drops out), 45 (the Show submenu follows the HIG: Tasks and Ideas, Tasks, Ideas), 46 (performance: log only for now), 47 ("Sites not treated like projects"), 48 (withdrawn: the site's text isn't centred), 49 (Unindent is its own chip), 50 (a bold line becomes a heading one below the copy's highest, else `##`), 51 (a Clipboard tab in Settings), 52 (switches hide chips only), 53 (shortcut recorders move to that tab), 54 (Unindent keeps lists' nesting), 55 (no match across tabs shows the tab's All), 56 (clear finished: 1, 3, 15 or 60 minutes, end of day, next day)
 - [x] Playtests, all passed (2026-10-18): 30 (the Tips page's clicks), 35 (plan bars line up), 36 (long rows fold), 37 (the first clipboard alert lists the app, and its deep link lands on Paste from Other Apps), 41 (the gap at the top when scrolled)
 
 **Panel and menu bar**
@@ -173,6 +174,10 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] The panel jumps back to its edge after a drag: decide on mouse-up, snap only near an edge, otherwise stay put (user report 2026-10-18, `BUGS.md`, `docs/design/panel.md` › Dragging the panel) (0.65.1)
 - [x] About window 500 pt wide, up from 380 (user feedback 2026-10-18, `BUGS.md`) (0.65.1)
 - [x] Pin the focus card (or prompt, or offer) and the progress line under the header, so only the list scrolls (user feedback 2026-10-18, `docs/design/focus.md`) (0.65.2)
+- [ ] The scope follows you between tabs: one current place, carried across; no match shows the tab's All (user feedback 2026-10-18, `BUGS.md`)
+- [ ] Show submenu in the Tasks scope menu (Tasks and Ideas, Tasks, Ideas) in place of the two filter checks; re-check the whole menu against the HIG (user feedback 2026-10-18, `BUGS.md`)
+- [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
+- [ ] Dock and ⌘-Tab icon follow light and dark mode, and the app's Appearance when forced (user report 2026-10-18, `BUGS.md`)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 - [ ] HIG pass on every choice (asked 2026-10-18): each menu (the ⋮, the menu bar mark's right-click, the scope menus, every row's, group line's and section's right-click menu, Open With, the main menu in app mode) ordered by use and grouped with separators, with destructive items last; and each row of buttons (the focus card's choices, the offer, the daily prompt, Add Task, confirmations, sheets and alerts, Settings) with the primary trailing, Cancel beside it, alternatives further left, and specific verbs, never OK. List what's out of order, fix it, and note any case where the HIG and the app's own rules disagree, for the user to settle
 
@@ -189,6 +194,9 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 - [x] Focus card shows its queue (0.65.0): "1 of 5" when more `#focus` items wait behind it in the same scope; nothing with only one (decided 2026-10-18, question 39, to try; `docs/design/focus.md`)
 - [x] Queued focus items stay as rows in Today with their `#focus` chip; only the card's item leaves the list (user feedback 2026-10-18, `BUGS.md`, `docs/design/focus.md`) (0.65.1)
 - [x] A completed item that moves pauses in place (~0.6s), fades out, and fades in at its new spot; the rows around it hold still (user feedback 2026-10-18, `docs/design/motion.md`) (0.65.3)
+- [ ] Clicks anywhere on the focus card, header row included, act like clicks on its text (user report 2026-10-18, `BUGS.md`)
+- [ ] A section left empty by the focus card's item drops out (question 44, `BUGS.md`)
+- [ ] Settings › Tasks, "Clear finished items": 1, 3, 15 or 60 minutes, end of day, next day (default) (user suggestion 2026-10-18, `BUGS.md`)
 - [ ] Wiki links in rows: `[[note]]` shows as its text, like a Markdown link (`BUGS.md`)
 - [x] Mentions: gather `@handle`s from collected tasks into the index (no team file), then design how they show (`docs/design/tasks.md` › Mentions) (gathered in 0.45.4; a chip on the row in 0.46.0)
 
@@ -209,12 +217,14 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Health rows that expand to evidence and choices; Mark Reviewed through the Writer (0.53.0)
 - [x] Suggestions: Treat as Project and Not Now; tag-link chips with unlink and redirect; Hidden in Settings › Advanced brings them back (0.54.0)
 - [x] Project detail: focus card, health card, `PLAN.md` phases with progress, task files by section, "Tagged #tag" sections (0.55.0)
+- [ ] Activity bars on the health card's "Active today" row (user suggestion 2026-10-18, `BUGS.md`)
 
 **Posts**
 
 - [x] Published posts set apart from drafts: a hollow Sage ring (10 pt) for a draft, a filled Oak dot for published, "Recent" renamed "Published" (signed off 2026-10-17, `mocks/posts-published.html`) (0.39.1)
 - [x] The year row in one site (0.47.0)
 - [x] View on site: the URL from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks); the button shows only when the page exists in the site's `public/`, since not-a-chef publishes drafts (decided 2026-10-18, question 23; `docs/design/posts.md`) (0.59.0)
+- [ ] A second click on the Posts tab steps through Drafts and published, Drafts, Published; Show submenu to match (user suggestion 2026-10-18, `BUGS.md`)
 
 **Settings**
 
@@ -223,6 +233,15 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Settings: "Treat microsites as projects" (off by default) (0.52.0)
 - [ ] Settings › Posts: Preview command, defaults, per-site ⓘ
 - [x] A setting for the draft note's front-matter field (0.56.0, in the site's ⓘ). `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
+- [ ] "Not sites" becomes "Sites not treated like projects" (question 47, `BUGS.md`)
+- [ ] About: a link no longer hides the window; the blurb left-aligned at the card's width (user reports 2026-10-18, `BUGS.md`)
+
+**Clipboard**
+
+- [ ] Unindent chip with three modes: common indent, ignore the first line, flush everything; lists keep their nesting in the first two (questions 49, 54, `BUGS.md`)
+- [ ] Markdown styles read a wholly bold line as a heading (question 50, `BUGS.md`)
+- [ ] Plain-text copies in SF Mono, row and preview (user suggestion 2026-10-18, `BUGS.md`)
+- [ ] Settings › Clipboard, a new tab: a switch per transform (chips only), a check per Markdown style, and the shortcut recorders moved in from Shortcuts (questions 51–53, `BUGS.md`)
 
 ## Phase 14 · Teaser site
 
