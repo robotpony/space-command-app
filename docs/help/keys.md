@@ -19,16 +19,16 @@ With **Show in Dock and app switcher** on, the menu bar has the app's own menus,
 
 ## Your own hotkeys
 
-These are unbound until you set them in **Settings › Shortcuts**. They work from any app.
+These are unbound until you set them. They work from any app.
 
 | Setting | Does |
 | --- | --- |
-| **Panel › Show or hide the panel** | Shows the panel, brings it forward when it's covered, and hides it when it's in front |
-| **Clipboard**, one per clean-up | Changes what's on the clipboard in place, ready to paste |
+| **Settings › Shortcuts › Show or hide the panel** | Shows the panel, brings it forward when it's covered, and hides it when it's in front |
+| **Settings › Clipboard**, one per clean-up | Changes what's on the clipboard in place, ready to paste |
 
 To set one:
 
-1. Open **Settings › Shortcuts**.
+1. Open **Settings › Shortcuts**, or **Settings › Clipboard** for a clean-up.
 2. Click the hotkey's recorder.
 3. Press the keys. A shortcut needs <kbd>⌘</kbd>, <kbd>⌃</kbd>, or <kbd>⌥</kbd>. <kbd>⌃⌥Space</kbd> is free on most Macs.
 

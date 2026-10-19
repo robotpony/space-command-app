@@ -26,20 +26,21 @@ Passwords and other concealed copies are never read.
 
 ## Cleaning up a copy
 
-Each copy shows its first lines, its age, and, in Sage, what Space Command noticed, such as "Shell prompts" or "Hard-wrapped Markdown".
+Each copy shows its first lines, its age, and, in Sage, what Space Command noticed, such as "Shell prompts" or "Hard-wrapped Markdown". Plain-text copies show in a fixed-width font, so their indents and wraps line up.
 
 To clean up a copy:
 
 1. Click a copy to open it.
 2. Click clean-ups to turn them on or off. The suggested one is already on.
-3. Check the preview. Click it to see the original.
+3. Check the preview. Click it to see the original. A long copy scrolls in its own box.
 4. Click **Copy**.
 
 Nothing changes until you click **Copy**, which puts plain text, HTML, and rich text on the clipboard at once, so the copy pastes well anywhere.
 
 | Clean-up | Does |
 | --- | --- |
-| **Unwrap** | Joins hard-wrapped lines, and starts each paragraph at the margin |
+| **Unwrap** | Joins hard-wrapped lines, and starts each paragraph at the margin. A list wrapped by a terminal keeps its items, nesting, and order |
+| **Unindent** | Takes out indents, in three modes (see below) |
 | **Strip prompts** | Drops `$ ` from the start of each line |
 | **Markdown** | Turns copied rich text into Markdown, links kept |
 | **Plain** | Takes Markdown's marks out |
@@ -49,6 +50,18 @@ Nothing changes until you click **Copy**, which puts plain text, HTML, and rich 
 | **Notion** | Makes Obsidian's links, embeds, and callouts plain, and removes Space Command's tags |
 
 Markdown and Plain are either-or. Verbatim keeps every space, so it can't be combined with Unwrap, Plain, or Smart Punctuation.
+
+### Unindent
+
+Unindent is offered when a copy has an indent to take out. Click the chip to step through its modes, then off:
+
+| Mode | Takes out |
+| --- | --- |
+| **Unindent** | The indent every line shares |
+| **After the first line** | The indent lines 2 onward share, for a copy started mid-line |
+| **Flush** | Every indent, so every line starts at the margin, and nested lists go flat |
+
+The first two keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **After the first line** is suggested.
 
 ### Markdown styles
 
@@ -65,6 +78,19 @@ To change how Markdown is written:
 | **Markdown · Plain links** | Plain heading lines, `_` emphasis, and bare URLs |
 
 The style is remembered, and every clean-up that writes Markdown uses it.
+
+A short line that's wholly bold, standing on its own, becomes a heading: one level below the copy's highest `#` heading, or `##`. **Markdown · Bold headings** leaves it bold.
+
+To choose which styles the chip steps through, check them in **Settings › Clipboard**. At least one stays on.
+
+### Choosing the chips
+
+Every clean-up's chip shows, by default. To hide one:
+
+1. Open **Settings › Clipboard**.
+2. Turn off the clean-up's switch.
+
+Its Services menu item and hotkey stay as set.
 
 ## Turning a copy into a task
 
@@ -100,7 +126,7 @@ A project's scope lists its references under Saved.
 | Copy a reference again | Click it under Saved. |
 | Open `REFERENCE.md` | Click the → beside Saved. |
 
-**Settings › Tasks › Save references to** names a different file. It's never read for tasks.
+**Settings › Clipboard › Save references to** names a different file. It's never read for tasks.
 
 ## Copies by project
 
@@ -134,8 +160,8 @@ The selected text changes in place.
 
 To give a clean-up a hotkey:
 
-1. Open **Settings › Shortcuts**.
-2. Under **Clipboard**, click the recorder beside the clean-up.
+1. Open **Settings › Clipboard**.
+2. Click the recorder beside the clean-up.
 3. Press the keys you want.
 
 The hotkey changes what's on the clipboard in place, ready to paste. None is set until you set one.

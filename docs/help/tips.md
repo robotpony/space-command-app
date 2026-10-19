@@ -83,6 +83,7 @@ The panel remembers its side and width. Hiding it never quits the app.
 | --- | --- |
 | See the original of a cleaned-up copy | Click the preview. |
 | Step through Markdown styles | Click the **Markdown** chip while it's on. |
+| Step through Unindent's modes | Click the **Unindent** chip. |
 | Copy a saved reference again | Click it under Saved. |
 | Empty the list in view | Click the ⋮, and choose **Clear Clipboard History**. |
 
