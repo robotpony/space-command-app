@@ -1,5 +1,7 @@
 # warped-command scan snapshot
 
+**Retired (2026-10-19).** warped-command is deprecated, so there's nothing left to diff against, and `tools/snapshot-diff.py` is gone. Core's parsers were checked this way while they were built; this page stays as history. `sc-snapshot` stays as a developer tool for reading what the scanner sees (the demo world is checked with it).
+
 For checking Space Command's parsers against warped-command on the same folders. warped-command 0.55.0 adds the Obsidian command **Export scan snapshot**, which writes `warped-command-snapshot.json` at the vault root. It re-runs the vault scan, the Projects repo scan and the Hugo posts scan, and doesn't write project notes.
 
 Space Command emits the same shape from its Core parsers, and the two are diffed. The snapshot is a second opinion, not the truth: warped-command can be wrong too. Each disagreement gets checked against the file itself, and whichever side misread it gets fixed (or the case becomes a fixture). If the snapshots stop being useful, drop this approach.
