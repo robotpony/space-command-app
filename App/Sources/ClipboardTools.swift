@@ -25,7 +25,8 @@ enum ClipboardTools {
     /// `transform` on `text` outside the panel, in the Markdown chip's
     /// style; Unindent in the mode the copy suggests.
     @MainActor static func apply(_ transform: ClipTransform, to text: String) -> String {
-        transform.apply(to: text, style: ClipboardController.markdownStyle, unindent: ClipAnalysis.of(text).unindent,
+        transform.apply(to: text, style: ClipboardController.markdownStyle,
+                        unindent: ClipAnalysis.of(text, unindentMode: Preferences.shared.unindentMode).unindent,
                         linkParameters: Preferences.shared.linkParameters)
     }
 
@@ -372,9 +373,39 @@ struct ClipboardSettings: View {
                     .foregroundStyle(.secondary)
             }
             Section {
+                Toggle(isOn: $prefs.keepCopiesClosed) {
+                    Text("Keep copies while the panel is closed")
+                    Text(prefs.keepCopiesClosed && NSPasteboard.general.accessBehavior != .alwaysAllow
+                         ? "Needs Allow in Paste from Other Apps: without it, macOS would ask on every copy. Until then, copies show only while the panel is open."
+                         : "Copies made with the panel hidden are listed when you open it. Needs Allow in Paste from Other Apps.")
+                }
+                if prefs.keepCopiesClosed, NSPasteboard.general.accessBehavior != .alwaysAllow {
+                    HStack {
+                        Spacer()
+                        Button("Open System Settings") { ClipboardController.openPasteSettings() }
+                    }
+                }
+                Toggle(isOn: $prefs.latestCopyInToday) {
+                    Text("Latest copy in Today")
+                    Text("One line under the focus card; a click opens it on Clipboard. Quiet Mode hides it.")
+                }
+            }
+            Section {
                 Toggle(isOn: $prefs.unindentByDefault) {
                     Text("Unindent by default")
                     Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.")
+                }
+                Picker(selection: $prefs.unindentMode) {
+                    ForEach(UnindentMode.allCases, id: \.self) { mode in
+                        switch mode {
+                        case .flush: Text("Flush")
+                        case .common: Text("The indent every line shares")
+                        case .ignoringFirstLine: Text("After the first line")
+                        }
+                    }
+                } label: {
+                    Text("Unindent starts at")
+                    Text("Flush takes every line to the margin, for messy terminal and editor copies. A click on the chip steps through the others.")
                 }
             }
             Section {

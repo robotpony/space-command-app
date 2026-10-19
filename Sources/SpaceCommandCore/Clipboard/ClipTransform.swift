@@ -300,7 +300,8 @@ public struct ClipAnalysis: Equatable, Sendable {
     /// only offered, as it flattens lists. Off, only After the first line is
     /// suggested.
     public static func of(_ text: String, rich: Bool = false, links: Bool = false,
-                          unindentByDefault: Bool = true, linkParameters: [String] = LinkCleaner.defaults) -> ClipAnalysis {
+                          unindentByDefault: Bool = true, unindentMode: UnindentMode = .common,
+                          linkParameters: [String] = LinkCleaner.defaults) -> ClipAnalysis {
         // One link: Clean Link, on when there's tracking to take out, and
         // nothing else (the app offers Open).
         if !rich, LinkCleaner.link(in: text) != nil {
@@ -324,11 +325,15 @@ public struct ClipAnalysis: Equatable, Sendable {
         guard untidy || UnindentMode.allCases.contains(where: { $0.removes(from: lines) }) else { return analysis }
         let at = analysis.offered.firstIndex(of: .unwrap).map { $0 + 1 } ?? 0
         analysis.offered.insert(.unindent, at: at)
-        if UnindentMode.firstLineAtMargin(lines) {
-            analysis.unindent = .ignoringFirstLine
+        // The chip starts in `unindentMode` (Settings › Clipboard), except
+        // that the indent every line shares gives way to After the first
+        // line for a copy started mid-line.
+        let midLine = UnindentMode.firstLineAtMargin(lines)
+        analysis.unindent = unindentMode == .common && midLine ? .ignoringFirstLine : unindentMode
+        if midLine {
             analysis.suggested.insert(.unindent)
             if analysis.hint == nil { analysis.hint = "Indented after the first line" }
-        } else if unindentByDefault, UnindentMode.common.removes(from: lines) {
+        } else if unindentByDefault, analysis.unindent.removes(from: lines) {
             analysis.suggested.insert(.unindent)
             if analysis.hint == nil { analysis.hint = "Indented" }
         } else if unindentByDefault, untidy {

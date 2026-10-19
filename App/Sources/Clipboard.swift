@@ -28,13 +28,14 @@ final class ClipboardController {
         var project: RootPath?
 
         init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date(),
-             project: RootPath? = nil, unindentByDefault: Bool = true, linkParameters: [String] = LinkCleaner.defaults) {
+             project: RootPath? = nil, unindentByDefault: Bool = true, unindentMode: UnindentMode = .common,
+             linkParameters: [String] = LinkCleaner.defaults) {
             self.date = date
             self.project = project
             self.text = text
             self.original = original ?? text
             isRich = rich
-            analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault,
+            analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault, unindentMode: unindentMode,
                                        linkParameters: linkParameters)
             on = analysis.suggested
             unindent = analysis.unindent
@@ -159,10 +160,23 @@ final class ClipboardController {
     }
 
     /// The panel went away: ⌘Z can't bring cleared copies back after this.
+    /// With Keep copies while the panel is closed, and Allow, it keeps
+    /// watching.
     func stop() {
+        removed = []
+        guard !keepsWatching else { return }
         timer?.invalidate()
         timer = nil
-        removed = []
+    }
+
+    /// Keep copies while the panel is closed is on, and macOS lets the app
+    /// read without asking; without Allow it would alert on every copy.
+    var keepsWatching: Bool { Preferences.shared.keepCopiesClosed && canRead }
+
+    /// At launch, and when the setting changes: watching with the panel
+    /// closed starts or stops. `panelOpen` keeps it going while the panel's up.
+    func watchWhileClosed(panelOpen: Bool) {
+        if keepsWatching { start() } else if !panelOpen { stop() }
     }
 
     // MARK: Clearing
@@ -248,12 +262,12 @@ final class ClipboardController {
             if runs.contains(where: { $0.link != nil || $0.bold || $0.italic }) {
                 entry = Entry(text: ClipFormats.markdown(runs), original: text, rich: true,
                               links: runs.contains { $0.link != nil }, project: project,
-                              unindentByDefault: Preferences.shared.unindentByDefault,
+                              unindentByDefault: Preferences.shared.unindentByDefault, unindentMode: Preferences.shared.unindentMode,
                               linkParameters: Preferences.shared.linkParameters)
             }
         }
         if entry == nil, let plain, !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            entry = Entry(text: plain, project: project, unindentByDefault: Preferences.shared.unindentByDefault,
+            entry = Entry(text: plain, project: project, unindentByDefault: Preferences.shared.unindentByDefault, unindentMode: Preferences.shared.unindentMode,
                           linkParameters: Preferences.shared.linkParameters)
         }
         guard let entry else { return }
@@ -536,7 +550,9 @@ final class ClipboardController {
     }
 
     /// System Settings › Privacy & Security › Paste from Other Apps.
-    func openPasteSettings() {
+    func openPasteSettings() { Self.openPasteSettings() }
+
+    static func openPasteSettings() {
         // The Paste pane's deep link is unverified; Privacy & Security otherwise.
         let pane = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Pasteboard")
         if let pane, NSWorkspace.shared.open(pane) { return }
@@ -600,8 +616,11 @@ struct ClipboardView: View {
                     SavedCard(project: project, clipboard: clipboard, tasks: tasks)
                 }
                 if entries.isEmpty, clipboard.waiting == nil {
-                    // Said plainly: the tab only watches while the panel is up.
-                    EmptyNote(text: project == nil
+                    // Said plainly: what the tab watches, and when.
+                    EmptyNote(text: clipboard.keepsWatching
+                        ? (project == nil ? "Text copied to the clipboard shows here, with the panel open or closed."
+                                          : "Text copied to the clipboard while this project is in view shows here.")
+                        : project == nil
                         ? "Text copied to the clipboard shows here, on any tab, while the panel is open."
                         : "Text copied to the clipboard while this project is in view shows here. Copies made while the panel is closed aren't kept.")
                 } else {
@@ -619,7 +638,10 @@ struct ClipboardView: View {
                     .padding(4)
                     .background(Palette.surface, in: .rect(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
-                    Text("Text copied to the clipboard shows here while the panel is open.")
+                    // With Allow set, the line points to the switch that keeps copies with the panel closed.
+                    Text(clipboard.keepsWatching ? "Text copied to the clipboard shows here, with the panel open or closed."
+                         : clipboard.canRead ? "Text copied to the clipboard shows here while the panel is open. Turn on Keep copies while the panel is closed in Settings › Clipboard."
+                         : "Text copied to the clipboard shows here while the panel is open.")
                         .font(Typeface.meta())
                         .foregroundStyle(Palette.faint)
                         .padding(.horizontal, 12)

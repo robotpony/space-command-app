@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.73.0 — 2026-10-19
+
+### Added
+
+- Settings › Clipboard › Keep copies while the panel is closed, off by default. It works only with Allow in Paste from Other Apps, since otherwise macOS would ask on every copy. With it on and no Allow, its footnote says so, with Open System Settings. Once Allow is set, the line under the Clipboard tab's list points to the switch.
+- Today shows the latest copy as one line under the focus card: its first line and its age. A click opens it on the Clipboard tab. Settings › Clipboard › Latest copy in Today is on for now, to playtest. Quiet Mode hides it.
+- Settings › Clipboard › Unindent starts at, Flush by default, since terminal and editor copies are messy. The chip still steps through the three modes.
+- Adding a folder opens it once it's scanned: its project, or Today when it holds several projects. Treat as Project opens the project too.
+
 ## 0.72.1 — 2026-10-19
 
 ### Changed

@@ -99,7 +99,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Each --grant adds a folder; it can be given more than once.
         let args = CommandLine.arguments
         let grants = args.indices.filter { args[$0] == "--grant" && $0 + 1 < args.count }.map { URL(filePath: args[$0 + 1]) }
-        if !grants.isEmpty { library.add(grants) }
+        if !grants.isEmpty { library.add(grants, opening: false) }
         // The usage log (Debug only, removed before 1.0): `--usage` prints it.
         if CommandLine.arguments.contains("--usage") {
             UsageLog.print()

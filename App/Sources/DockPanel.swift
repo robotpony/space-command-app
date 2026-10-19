@@ -61,6 +61,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
                       styleMask: [.borderless, .nonactivatingPanel, .resizable], backing: .buffered, defer: true)
         super.init()
+        library.onAdded = { [weak self] added in self?.open(added) }
+        // Keep copies while the panel is closed: from launch, and as the setting changes.
+        clipboard.watchWhileClosed(panelOpen: false)
+        Preferences.shared.onKeepCopiesClosedChange = { [weak self] in
+            guard let self else { return }
+            clipboard.watchWhileClosed(panelOpen: isShown)
+        }
         // An ordinary window level: it comes to the front when shown, then
         // other windows can cover it, as for any window you leave open.
         // Keep panel in front floats it instead.
@@ -406,6 +413,23 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// The menu bar's View menu: opens the panel at `tab`.
     func show(tab: PanelState.Tab) {
         state.tab = tab
+        show()
+    }
+
+    /// A folder just added opens on its project once it's scanned, or on
+    /// Today when it holds several (~/projects); a folder just made a
+    /// project opens on it (question 5).
+    private func open(_ added: Library.Added) {
+        let projects: [RootPath] = switch added {
+        case .folder(let root): tasks.library.snapshot?.projects.map(\.ref).filter { $0.root == root } ?? []
+        case .project(let ref): [ref]
+        }
+        state.tab = .tasks
+        if projects.count == 1, let name = tasks.scopeName(.project(projects[0])) {
+            tasks.showScope(name)
+        } else {
+            state.setScope(PanelState.today)
+        }
         show()
     }
 

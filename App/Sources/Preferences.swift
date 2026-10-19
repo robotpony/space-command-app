@@ -144,6 +144,30 @@ final class Preferences {
         didSet { defaults.set(unindentByDefault, forKey: Key.unindentByDefault) }
     }
 
+    /// Settings › Clipboard › Keep copies while the panel is closed, off by
+    /// default. It works only with Allow in Paste from Other Apps, since
+    /// otherwise macOS would alert on every copy (docs/design/clipboard.md,
+    /// Watching with the panel closed, decided).
+    var keepCopiesClosed: Bool {
+        didSet {
+            defaults.set(keepCopiesClosed, forKey: Key.keepCopiesClosed)
+            onKeepCopiesClosedChange?()
+        }
+    }
+    var onKeepCopiesClosedChange: (() -> Void)?
+
+    /// Settings › Clipboard › Latest copy in Today: one line under the focus
+    /// card, on for now, to playtest (question 2).
+    var latestCopyInToday: Bool {
+        didSet { defaults.set(latestCopyInToday, forKey: Key.latestCopyInToday) }
+    }
+
+    /// Settings › Clipboard › Unindent: the mode the chip starts in, Flush
+    /// by default since terminal and editor copies are messy (question 4).
+    var unindentMode: UnindentMode {
+        didSet { defaults.set(unindentMode.rawValue, forKey: Key.unindentMode) }
+    }
+
     /// Settings › Clipboard › Clean Link: the parameters it takes out of a
     /// copied link; `utm_*` matches any that start `utm_`.
     var linkParameters: [String] {
@@ -279,6 +303,9 @@ final class Preferences {
         static let linkParameters = "clipboard.linkParameters"
         static let markdownStyles = "clipboard.markdownStyles"
         static let unindentByDefault = "clipboard.unindentByDefault"
+        static let unindentMode = "clipboard.unindentMode"
+        static let keepCopiesClosed = "clipboard.keepCopiesClosed"
+        static let latestCopyInToday = "clipboard.latestCopyInToday"
         static let referencesFile = "referencesFile"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
@@ -320,6 +347,9 @@ final class Preferences {
         let styles = Set((defaults.stringArray(forKey: Key.markdownStyles) ?? []).compactMap(MarkdownStyle.init(rawValue:)))
         markdownStyles = styles.isEmpty ? Set(MarkdownStyle.allCases) : styles
         unindentByDefault = defaults.object(forKey: Key.unindentByDefault) as? Bool ?? true
+        unindentMode = defaults.string(forKey: Key.unindentMode).flatMap(UnindentMode.init(rawValue:)) ?? .flush
+        keepCopiesClosed = defaults.bool(forKey: Key.keepCopiesClosed)
+        latestCopyInToday = defaults.object(forKey: Key.latestCopyInToday) as? Bool ?? true
         referencesFile = defaults.string(forKey: Key.referencesFile) ?? IndexSettings.defaultReferenceFile
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))

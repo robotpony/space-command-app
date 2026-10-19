@@ -374,7 +374,7 @@ struct PanelView: View {
             // row fades out there; its scroll view keeps a margin at the end.
             Group {
                 if state.tab == .tasks {
-                    TasksView(state: state, tasks: tasks)
+                    TasksView(state: state, tasks: tasks, clipboard: clipboard)
                 } else if state.tab == .posts {
                     PostsView(state: state, posts: posts, tasks: tasks)
                 } else {

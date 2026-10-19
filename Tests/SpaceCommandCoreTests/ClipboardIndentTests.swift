@@ -97,4 +97,15 @@ import Testing
         // Verbatim still keeps every character: turning it on turns Unindent off.
         #expect(ClipTransform.toggling(.verbatim, in: [.unindent]) == [.verbatim])
     }
+
+    @Test func unindentStartsInTheSetMode() {
+        // Flush (the app's default) starts the chip at Flush, on by default.
+        let list = ClipAnalysis.of("- one\n    - nested", unindentMode: .flush)
+        #expect(list.unindent == .flush)
+        #expect(list.suggested.contains(.unindent))
+        #expect(ClipAnalysis.of(Self.midLine, unindentMode: .flush).unindent == .flush)
+        // The shared indent gives way to After the first line for a mid-line copy.
+        #expect(ClipAnalysis.of(Self.midLine, unindentMode: .common).unindent == .ignoringFirstLine)
+        #expect(ClipAnalysis.of("  - one\n  - two", unindentMode: .common).unindent == .common)
+    }
 }

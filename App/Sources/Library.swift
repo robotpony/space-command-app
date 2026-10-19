@@ -31,6 +31,10 @@ final class Library {
 
     /// After each refresh: the menu bar's `#p0` dot follows.
     @ObservationIgnored var onRefresh: (IndexSnapshot) -> Void = { _ in }
+    /// A folder just added and scanned, or a folder just made a project:
+    /// the panel opens it (question 5).
+    enum Added { case folder(RootID), project(RootPath) }
+    @ObservationIgnored var onAdded: (Added) -> Void = { _ in }
 
     private var index: IndexService?
     /// App-side changes ⌘Z takes back (Squash Done, a promotion or stopping
@@ -92,8 +96,10 @@ final class Library {
         await index?.stop()
     }
 
-    /// Grants folders the user chose. A folder that's already granted is skipped.
-    func add(_ urls: [URL]) {
+    /// Grants folders the user chose. A folder that's already granted is
+    /// skipped. Each one opens in the panel once it's scanned, unless
+    /// `opening` is false (`--grant`).
+    func add(_ urls: [URL], opening: Bool = true) {
         guard let index else { return }
         let granted = Set(roots.map { $0.info.url.standardizedFileURL.path })
         let new = urls.filter { !granted.contains($0.standardizedFileURL.path) && !adding.contains($0) }
@@ -101,14 +107,16 @@ final class Library {
         Task { [forgetting] in
             await forgetting?.value
             for url in new {
+                var added: RootID?
                 do {
-                    try await index.addRoot(url)
+                    added = try await index.addRoot(url)
                     problem = nil
                 } catch {
                     problem = "Couldn't add \(url.lastPathComponent): \(error.localizedDescription)"
                 }
                 adding.removeAll { $0 == url }
                 await refresh()
+                if opening, let added { onAdded(.folder(added)) }
             }
         }
     }
@@ -209,8 +217,10 @@ final class Library {
                 appSide.append((Date(), { try await $0.setPromoted(folder, !promoted) }))
             } catch {
                 NSSound.beep()
+                return await refresh()
             }
             await refresh()
+            if promoted { onAdded(.project(folder)) }
         }
     }
 

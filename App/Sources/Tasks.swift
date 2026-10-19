@@ -1064,6 +1064,8 @@ final class TasksController {
 struct TasksView: View {
     let state: PanelState
     let tasks: TasksController
+    /// For Today's line showing the latest copy.
+    var clipboard: ClipboardController?
     #if DEBUG
     @MainActor private static var openedAddTask = false
     #endif
@@ -1240,6 +1242,16 @@ struct TasksView: View {
                 if FocusLead.shows(list, tasks: tasks) {
                     PinnedCard { FocusLead(list: list, tasks: tasks).unmarked() }
                         .snapshotPart("focus#card")
+                }
+                // The latest copy, a line under the focus card (question 2,
+                // to playtest); Quiet Mode hides it.
+                if scope == .today, search.isEmpty, Preferences.shared.latestCopyInToday, !Preferences.shared.quietMode,
+                   let clipboard, let latest = clipboard.entries.first {
+                    LatestCopy(entry: latest) {
+                        clipboard.expanded = latest.id
+                        state.tab = .clipboard
+                        state.setScope(PanelState.allCopies)
+                    }
                 }
                 // It counts the scope, not what search found.
                 if state.showsTasks, search.isEmpty {
@@ -1720,6 +1732,59 @@ private struct FocusLabel: View {
             .tracking(0.8)
             .foregroundStyle(Palette.leaf)
             .accessibilityHidden(true)
+    }
+}
+
+/// Today's line for the latest copy: its first line in the row style, with
+/// its age; a click opens it on Clipboard (docs/design/clipboard.md,
+/// Watching with the panel closed, decided).
+private struct LatestCopy: View {
+    let entry: ClipboardController.Entry
+    let open: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            // The Clipboard tab's own symbol.
+            Image(systemName: PanelState.Tab.clipboard.symbol)
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.dim)
+                .frame(width: 18, alignment: .leading)
+            Text(firstLine)
+                .font(Typeface.body())
+                .foregroundStyle(Palette.text)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 8)
+            TimelineView(.periodic(from: .now, by: 30)) { _ in
+                Text(age)
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .monospacedDigit()
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 8))
+        .contentShape(.rect)
+        .onHover { hovering = $0 }
+        .onTapGesture(perform: open)
+        .help("Open it on Clipboard")
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Latest copy: \(firstLine), \(age)")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var firstLine: String {
+        entry.original.split(whereSeparator: \.isNewline).first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+    }
+
+    private var age: String {
+        let seconds = Date().timeIntervalSince(entry.date)
+        if seconds < 60 { return "just now" }
+        if seconds < 3600 { return "\(Int(seconds / 60)) min ago" }
+        if seconds < 86400 { return "\(Int(seconds / 3600)) h ago" }
+        return "\(Int(seconds / 86400)) d ago"
     }
 }
 
