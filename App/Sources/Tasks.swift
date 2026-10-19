@@ -122,8 +122,9 @@ final class TasksController {
     private static let offersKey = "focusOffers"
     private static let leadOfferKey = "focusOfferLeading"
     private static let newTaskSectionsKey = "newTaskSections"
+    private static let openPlanFoldsKey = "openPlanFolds"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [promptsKey, openCardsKey, oldOpenCardsKey, offersKey, leadOfferKey, newTaskSectionsKey]
+    static let keys = [promptsKey, openCardsKey, oldOpenCardsKey, offersKey, leadOfferKey, newTaskSectionsKey, openPlanFoldsKey]
         + healthKeys
 
     init(library: Library, opener: Opener) {
@@ -137,6 +138,18 @@ final class TasksController {
             .flatMap { try? JSONDecoder().decode([String: Finished].self, from: $0) } ?? [:]
         leadOffer = UserDefaults.app.string(forKey: Self.leadOfferKey)
     }
+
+    /// Plans whose "✓ N phases done" line is open, by plan file: UI
+    /// state, kept per project across launches.
+    private(set) var openPlanFolds = Set(UserDefaults.app.stringArray(forKey: TasksController.openPlanFoldsKey) ?? [])
+
+    func togglePlanFold(_ file: RootPath) {
+        let key = "\(file.root)/\(file.path)"
+        if openPlanFolds.contains(key) { openPlanFolds.remove(key) } else { openPlanFolds.insert(key) }
+        UserDefaults.app.set(openPlanFolds.sorted(), forKey: Self.openPlanFoldsKey)
+    }
+
+    func isPlanFoldOpen(_ file: RootPath) -> Bool { openPlanFolds.contains("\(file.root)/\(file.path)") }
 
     func toggleCard() {
         cardOpen.toggle()
@@ -1097,7 +1110,11 @@ struct TasksView: View {
                                     }
                                     let squash = section.finished.isEmpty ? nil : { tasks.squash(section.finished) }
                                     if let phases = section.phases {
-                                        PlanSection(section: section, phases: phases, onOpen: { tasks.open(section.file) },
+                                        PlanSection(section: section, phases: phases, foldOpen: tasks.isPlanFoldOpen(section.file),
+                                                    onToggleFold: {
+                                                        withAnimation(.snappy(duration: 0.2)) { tasks.togglePlanFold(section.file) }
+                                                    },
+                                                    onOpen: { tasks.open(section.file) },
                                                     onSquash: squash) { rows }
                                     } else {
                                         // A Tagged section's rows come from several files, so it has no →.
@@ -2094,25 +2111,60 @@ private extension IndexedItem {
 /// as a line with its progress. The current phase is in Text, with its items
 /// listed under it; the others are only their line (docs/design/projects.md,
 /// Project detail).
+/// A project's plan: finished phases folded into "✓ N phases done" at the
+/// top, which opens in place to list them; every phase in progress or to
+/// come keeps its row, in the file's order, the current one bold with its
+/// open items. A phase that just finished keeps its row until its items
+/// roll off (docs/design/tasks.md, Finished phases fold into one line).
 private struct PlanSection<Rows: View>: View {
     let section: TaskList.Section
     let phases: [Plan.Phase]
+    let foldOpen: Bool
+    let onToggleFold: () -> Void
     let onOpen: () -> Void
     var onSquash: (() -> Void)?
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
+        let folded = phases.indices.filter { phases[$0].isComplete && !section.justFinished.contains($0) }
+        let shown = phases.indices.filter { !folded.contains($0) || foldOpen }
         VStack(alignment: .leading, spacing: 2) {
             SectionHeading(title: section.title, source: section.source, onOpenSource: onOpen, onSquash: onSquash)
                 .padding(.bottom, 2)
+            if !folded.isEmpty {
+                FoldLine(count: folded.count, open: foldOpen, toggle: onToggleFold)
+            }
             // Every count takes the widest count's room, so the bars line up.
-            let widest = phases.map(PhaseLine.count).max { $0.count < $1.count } ?? ""
-            ForEach(Array(phases.enumerated()), id: \.offset) { index, phase in
-                PhaseLine(phase: phase, current: index == section.currentPhase, widest: widest)
+            let widest = shown.map { PhaseLine.count(phases[$0]) }.max { $0.count < $1.count } ?? ""
+            ForEach(shown, id: \.self) { index in
+                PhaseLine(phase: phases[index], current: index == section.currentPhase, widest: widest)
                 if index == section.currentPhase {
                     rows().padding(.leading, 10)
                 }
             }
+        }
+    }
+
+    /// "✓ 10 phases done", Dim, Text on hover; a click opens or folds it.
+    private struct FoldLine: View {
+        let count: Int
+        let open: Bool
+        let toggle: () -> Void
+        @State private var hovering = false
+
+        var body: some View {
+            Button(action: toggle) {
+                Text("✓ \(count) \(count == 1 ? "phase" : "phases") done")
+                    .font(Typeface.control())
+                    .foregroundStyle(hovering ? Palette.text : Palette.dim)
+                    .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .onHover { hovering = $0 }
+            .help(open ? "Fold the finished phases" : "Show the finished phases")
+            .accessibilityLabel("\(count) finished \(count == 1 ? "phase" : "phases")")
+            .accessibilityValue(open ? "Shown" : "Folded")
         }
     }
 }

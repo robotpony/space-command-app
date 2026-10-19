@@ -9,6 +9,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 - Settings › Clipboard › Unindent by default, on: a copy with an indent to take out opens with Unindent on, in the mode it suggests. Off, Unindent is on only for a copy started mid-line. Flush is never on by default, since it flattens lists.
 - Unindent in the Services menu, and a shortcut slot beside its switch in Settings › Clipboard. Outside the panel it uses the mode the copy suggests.
 - The Posts tab steps through Drafts and Published, Drafts, and Published on a second click, as Tasks does with its kinds. The title follows ("w42 · Drafts"), and the choice is kept with the scope. A site card left empty says "No drafts." or "No published posts." rather than dropping out.
+- A project's plan folds its finished phases into one line at its top, "✓ 10 phases done", which opens in place on a click to list them. Phases in progress or to come keep their rows, in the file's order. A phase that just finished keeps its row, full bar and all, until the Clear finished items delay passes, then joins the fold. Whether the fold is open is kept per project.
 - A Show submenu in the Tasks scope menu (Tasks and Ideas, Tasks, Ideas) and in the Posts site menu (Drafts and Published, Drafts, Published): one choice, checked, most used first. It replaces the Tasks menu's two filter checks.
 
 ### Changed

@@ -676,6 +676,25 @@ import SpaceCommandCore
         #expect(all.groups.first?.sections.contains { $0.phases != nil } == false)
     }
 
+    /// A finished phase folds, unless one of its items is still shown,
+    /// finished within the Clear finished items delay.
+    @Test func aPhaseThatJustFinishedKeepsItsRow() async throws {
+        var (snapshot, root, _) = try await twoProjects([
+            "app/PLAN.md": "## One\n- [x] Start\n## Two\n- [x] Sketch\n## Three\n- [ ] Ship\n",
+        ])
+        let scope = TaskList.Scope.project(RootPath(root: root, path: "app"))
+        func plan(_ clear: ClearFinished = .nextDay) throws -> TaskList.Section {
+            try #require(TaskList.build(snapshot, scope: scope, clearFinished: clear).groups.first?.sections.first)
+        }
+        // Done before the app first read them: both long finished.
+        #expect(try plan().justFinished.isEmpty)
+        let at = try #require(snapshot.items.firstIndex { $0.item.displayText == "Sketch" })
+        snapshot.items[at].doneSince = Date().addingTimeInterval(-120)
+        snapshot.items[at].doneBeforeFirstRead = false
+        #expect(try plan().justFinished == [1])
+        #expect(try plan(.oneMinute).justFinished.isEmpty)
+    }
+
     @Test func mentionsAreGatheredFromTheTasks() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [ ] Ask @sarah about the oven\n- [x] Sent to @Sarah\n- [ ] Waiting on @kim\n",

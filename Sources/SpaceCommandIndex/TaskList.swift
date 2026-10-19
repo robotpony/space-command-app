@@ -52,6 +52,11 @@ public struct TaskList: Equatable, Sendable {
         public var currentPhase: Int? = nil
         /// The other phases' items: not listed, but still in the progress line.
         public var folded: [IndexedItem] = []
+        /// Finished phases, by index, that keep their own row a while: one
+        /// of their items is still shown, finished within the Clear finished
+        /// items delay. The rest fold into "✓ N phases done"
+        /// (docs/design/tasks.md, Finished phases fold into one line).
+        public var justFinished: Set<Int> = []
         /// "Tagged #tag": lines from elsewhere, each showing its file.
         public var showsSources = false
 
@@ -533,6 +538,14 @@ public struct TaskList: Equatable, Sendable {
                 let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
                 sections.append(Section(title: title, file: indexed.file, source: source(indexed.file, project: project),
                                         heading: heading, rows: [indexed]))
+            }
+        }
+        // A finished phase whose items haven't all rolled off just finished.
+        if let at = layout.planFile.flatMap({ index["plan#\($0.root)/\($0.path)"] }), let plan = layout.plan {
+            for indexed in sections[at].folded {
+                if let phase = layout.phase(of: indexed), plan.phases[phase].isComplete {
+                    sections[at].justFinished.insert(phase)
+                }
             }
         }
         return sections
