@@ -80,6 +80,7 @@ import SpaceCommandCore
         ])
         let fresh = try #require(snapshot.items.firstIndex { $0.item.displayText == "Fresh #idea" })
         snapshot.items[fresh].ideaSince = Date()
+        snapshot.items[fresh].openSince = Date()
         let list = TaskList.build(snapshot, scope: .today, tasks: false, ideas: true)
         // The file changed today, but that doesn't make its old ideas new.
         #expect(rows(list) == ["app|notes.md|Big one #idea #p1", "app|notes.md|Fresh #idea"])
@@ -126,7 +127,11 @@ import SpaceCommandCore
         try finished("Last night", daysAgo: 1, hour: 1)
         try finished("Two days ago", daysAgo: 2, hour: 23)
         try finished("Before the app", daysAgo: 0, hour: 8, beforeFirstRead: true)
-        let expected = ["app|TODO.md|This morning", "app|TODO.md|Last night", "app|TODO.md|Open"]
+        // Open and new today, so Today lists it too.
+        let open = try #require(snapshot.items.firstIndex { $0.item.displayText == "Open" })
+        snapshot.items[open].openSince = now
+        // New lines lead their section, so Open comes first.
+        let expected = ["app|TODO.md|Open", "app|TODO.md|This morning", "app|TODO.md|Last night"]
         // The same rule in every list, Today included.
         for scope in [TaskList.Scope.all, .project(RootPath(root: root, path: "app")), .today] {
             #expect(rows(TaskList.build(snapshot, scope: scope, now: now)) == expected)
@@ -203,7 +208,7 @@ import SpaceCommandCore
         #expect(!section.isDone)
     }
 
-    @Test func todayHoldsFocusTopPrioritiesAndRecentFiles() async throws {
+    @Test func todayHoldsFocusTopPrioritiesAndRecentLines() async throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())
         try tree.write("app/TODO.md", "- [ ] Urgent #p0\n- [ ] Soon #p1\n- [ ] Someday #p3\n- [ ] The one #focus\n")
@@ -219,13 +224,37 @@ import SpaceCommandCore
         try FileManager.default.setAttributes([.modificationDate: dayBefore], ofItemAtPath: tree.absolute("app/edge.md"))
         let index = IndexService(store: try Store(), watching: false)
         _ = try await index.addRoot(tree.url)
-        let snapshot = try await index.snapshot()
+        var snapshot = try await index.snapshot()
+        // A task is recent by its own line, first seen or changed in the
+        // last two days; lines there at the first read are old, whatever
+        // their file's date (notes.md was written just now).
+        func seen(_ text: String, at date: Date) throws {
+            let at = try #require(snapshot.items.firstIndex { $0.item.displayText == text })
+            snapshot.items[at].openSince = date
+        }
+        try seen("Fresh #todo", at: now)
+        try seen("Fresh but snoozed #todo #snooze", at: now)
+        try seen("Day before yesterday #todo", at: dayBefore)
 
         let list = TaskList.build(snapshot, scope: .today, now: now)
         #expect(list.focus?.item.displayText == "The one #focus")
         #expect(rows(list) == ["app|TODO.md|Urgent #p0", "app|TODO.md|Soon #p1", "app|TODO.md|The one #focus",
                                "app|notes.md|Fresh #todo"])
         #expect(rows(TaskList.build(snapshot, scope: .all, now: now)).count == 7)
+    }
+
+    @Test func anEditToABusyFileBringsOnlyItsNewLineToToday() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/PLAN.md", "## Phase 1\n\n- [ ] Old one\n- [ ] Old two\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        try tree.write("app/PLAN.md", "## Phase 1\n\n- [ ] Old one\n- [ ] Old two\n- [ ] Added today\n")
+        await index.apply(paths: [tree.absolute("app/PLAN.md")], root: root)
+        let snapshot = try await index.snapshot()
+        let today = TaskList.build(snapshot, scope: .today).groups.flatMap(\.sections).flatMap(\.rows).map(\.item.displayText)
+        #expect(today == ["Added today"])
+        #expect(TaskList.build(snapshot, scope: .all).groups.flatMap(\.sections).flatMap(\.rows).count == 3)
     }
 
     @Test func vaultsAreProjectsAndLooseItemsGroupByRoot() async throws {

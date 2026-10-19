@@ -286,9 +286,13 @@ public struct TaskList: Equatable, Sendable {
             // items stay in the list).
             if isOpenFocus(item) { return true }
             if item.priority.map({ $0 <= .p1 }) == true { return true }
-            // An idea is judged by its line, a task by its file.
-            if item.kind == .idea { return indexed.ideaSince.map { $0 >= since } == true || keep.contains(Key(indexed)) }
-            return snapshot.changed[indexed.file].map { $0 >= since } == true
+            // A finished task got this far by its roll-off: it stays until it clears.
+            if item.isDone, isTask(item) { return true }
+            // Tasks and ideas alike are judged by their own line, first seen
+            // or changed in the window, not by their file: one edit to a busy
+            // PLAN.md no longer brings in all of it. A line already there when
+            // the app first read its file stays old.
+            return indexed.openSince.map { $0 >= since } == true || keep.contains(Key(indexed))
         }
 
         var placed: [(title: String, project: RootPath?, folder: RootPath?, items: [IndexedItem])] = []

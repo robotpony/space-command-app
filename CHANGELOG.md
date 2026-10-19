@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.71.3 — 2026-10-19
+
+### Changed
+
+- Today judges a task by its own line, as it already did ideas: a task shows when its line was first seen or changed in the last two days, not whenever its file changed. One edit to a busy `PLAN.md` or `BUGS.md` no longer brings every open task in it into Today. Lines already in a file when the app first read it stay old. `#focus`, `#p0` and `#p1` keep their places, and a task finished there stays until it clears, as before.
+
 ## 0.71.2 — 2026-10-19
 
 ### Changed
