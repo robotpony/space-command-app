@@ -5,11 +5,12 @@ import Foundation
 /// Markdown, and rich text arrives converted to it.
 public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     // In the order they apply.
-    case stripPrompts, unwrap, notion, markdown, plain, slack, typography, verbatim
+    case stripPrompts, unindent, unwrap, notion, markdown, plain, slack, typography, verbatim
 
     public var title: String {
         switch self {
         case .stripPrompts: "Strip prompts"
+        case .unindent: "Unindent"
         case .unwrap: "Unwrap"
         case .markdown: "Markdown"
         case .plain: "Plain"
@@ -26,8 +27,8 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     /// Markdown and Plain are either-or.
     public var clashes: Set<ClipTransform> {
         switch self {
-        case .verbatim: [.unwrap, .plain, .slack, .notion, .typography]
-        case .unwrap, .typography, .notion: [.verbatim]
+        case .verbatim: [.unindent, .unwrap, .plain, .slack, .notion, .typography]
+        case .unindent, .unwrap, .typography, .notion: [.verbatim]
         case .plain: [.verbatim, .markdown, .slack]
         case .markdown: [.plain, .slack]
         case .slack: [.verbatim, .markdown, .plain]
@@ -41,20 +42,23 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         return set.subtracting(transform.clashes).union([transform])
     }
 
-    /// The transforms in `set` applied in a fixed order: prompts, unwrap,
-    /// the Notion clean-up, then format, typography and verbatim last.
-    /// `style` is how Markdown writes headings, bullets, emphasis and links.
-    public static func apply(_ set: Set<ClipTransform>, to text: String, style: MarkdownStyle = .standard) -> String {
+    /// The transforms in `set` applied in a fixed order: prompts, unindent,
+    /// unwrap, the Notion clean-up, then format, typography and verbatim
+    /// last. `style` is how Markdown writes headings, bullets, emphasis and
+    /// links, and `unindent` which indent Unindent takes out.
+    public static func apply(_ set: Set<ClipTransform>, to text: String, style: MarkdownStyle = .standard,
+                             unindent: UnindentMode = .common) -> String {
         var result = text
         for transform in allCases where set.contains(transform) {
-            result = transform.apply(to: result, style: style)
+            result = transform.apply(to: result, style: style, unindent: unindent)
         }
         return result
     }
 
-    public func apply(to text: String, style: MarkdownStyle = .standard) -> String {
+    public func apply(to text: String, style: MarkdownStyle = .standard, unindent: UnindentMode = .common) -> String {
         switch self {
         case .stripPrompts: Self.stripPrompts(text)
+        case .unindent: unindent.apply(to: text)
         case .unwrap: Self.unwrap(text)
         case .markdown: style.apply(to: text)
         case .plain: Self.plain(text)
@@ -268,17 +272,39 @@ public struct ClipAnalysis: Equatable, Sendable {
     public var suggested: Set<ClipTransform>
     /// Shown in mono: code or terminal output.
     public var looksLikeCode: Bool
+    /// The Unindent chip's first mode for this copy.
+    public var unindent: UnindentMode
 
-    public init(hint: String?, offered: [ClipTransform], suggested: Set<ClipTransform>, looksLikeCode: Bool) {
+    public init(hint: String?, offered: [ClipTransform], suggested: Set<ClipTransform>, looksLikeCode: Bool,
+                unindent: UnindentMode = .common) {
         self.hint = hint
         self.offered = offered
         self.suggested = suggested
         self.looksLikeCode = looksLikeCode
+        self.unindent = unindent
     }
 
     /// `rich` is a copy that came as rich text or HTML, already turned into
-    /// Markdown; `links` whether it held any.
+    /// Markdown; `links` whether it held any. Plain text with an indent to
+    /// take out is offered Unindent, after Unwrap; when only the first line
+    /// sits at the margin (a copy started mid-line), it's suggested, in
+    /// Ignore the first line.
     public static func of(_ text: String, rich: Bool = false, links: Bool = false) -> ClipAnalysis {
+        var analysis = noticing(text, rich: rich, links: links)
+        guard !rich, !analysis.offered.contains(.verbatim) || !analysis.suggested.contains(.verbatim) else { return analysis }
+        let lines = ClipTransform.lines(text.trimmingCharacters(in: .newlines))
+        guard UnindentMode.allCases.contains(where: { $0.removes(from: lines) }) else { return analysis }
+        let at = analysis.offered.firstIndex(of: .unwrap).map { $0 + 1 } ?? 0
+        analysis.offered.insert(.unindent, at: at)
+        if UnindentMode.firstLineAtMargin(lines) {
+            analysis.unindent = .ignoringFirstLine
+            analysis.suggested.insert(.unindent)
+            if analysis.hint == nil { analysis.hint = "Indented after the first line" }
+        }
+        return analysis
+    }
+
+    private static func noticing(_ text: String, rich: Bool, links: Bool) -> ClipAnalysis {
         let code = text.firstMatch(of: #/(?m)^( {2,}|\t)\S|[{};]\s*$|^\s*\$ /#) != nil
         if rich {
             return ClipAnalysis(hint: links ? "Rich text with a link" : "Rich text",
@@ -319,15 +345,79 @@ public struct ClipAnalysis: Equatable, Sendable {
     }
 
     /// Two prose lines in a row, neither a list item, heading or fence:
-    /// one paragraph broken across lines.
+    /// one paragraph broken across lines. Or a list item followed by a
+    /// prose line indented further: an item wrapped by a terminal.
     static func isHardWrapped(_ lines: [String]) -> Bool {
         var previousProse = false
+        var itemIndent: Int?
         for line in lines {
             let trimmed = line.trimmingWhitespace()
+            let indent = line.prefix { $0 == " " || $0 == "\t" }.count
+            let item = trimmed.prefixMatch(of: /([-*+] |\d+[.)] )/) != nil
             let prose = !trimmed.isEmpty && trimmed.prefixMatch(of: /([-*+] |\d+[.)] |#|>|\||```)/) == nil
             if prose, previousProse { return true }
+            if prose, let itemIndent, indent > itemIndent { return true }
             previousProse = prose
+            itemIndent = item ? indent : nil
         }
         return false
+    }
+}
+
+/// The Unindent chip's modes, stepped by clicks while it's on (questions 49
+/// and 54): the indent every line shares; the indent lines 2 onward share,
+/// for a copy started mid-line; or every line to the margin, nested lists
+/// flattened. The first two keep a list's nesting.
+public enum UnindentMode: String, CaseIterable, Sendable {
+    case common, ignoringFirstLine, flush
+
+    /// The chip's label.
+    public var title: String {
+        switch self {
+        case .common: "Unindent"
+        case .ignoringFirstLine: "Unindent · After the first line"
+        case .flush: "Unindent · Flush"
+        }
+    }
+
+    public var next: UnindentMode {
+        let all = Self.allCases
+        return all[(all.firstIndex(of: self)! + 1) % all.count]
+    }
+
+    public func apply(to text: String) -> String {
+        let lines = ClipTransform.lines(text)
+        switch self {
+        case .flush:
+            return lines.map { String($0.drop { $0 == " " || $0 == "\t" }) }.joined(separator: "\n")
+        case .common, .ignoringFirstLine:
+            let skip = self == .ignoringFirstLine ? 1 : 0
+            let shared = Self.shared(Array(lines.dropFirst(skip)))
+            return lines.enumerated().map { at, line in
+                at < skip ? line : String(line.dropFirst(min(shared, Self.indent(line))))
+            }.joined(separator: "\n")
+        }
+    }
+
+    /// Whether this mode would change `lines`.
+    func removes(from lines: [String]) -> Bool {
+        switch self {
+        case .flush: lines.contains { Self.indent($0) > 0 && !$0.trimmingWhitespace().isEmpty }
+        case .common: Self.shared(lines) > 0
+        case .ignoringFirstLine: lines.count > 1 && Self.shared(Array(lines.dropFirst())) > 0
+        }
+    }
+
+    /// The first line at the margin, and the rest sharing an indent.
+    static func firstLineAtMargin(_ lines: [String]) -> Bool {
+        guard let first = lines.first, Self.indent(first) == 0, lines.count > 1 else { return false }
+        return Self.shared(Array(lines.dropFirst())) > 0
+    }
+
+    private static func indent(_ line: String) -> Int { line.prefix { $0 == " " || $0 == "\t" }.count }
+
+    /// The indent every non-blank line shares.
+    private static func shared(_ lines: [String]) -> Int {
+        lines.filter { !$0.trimmingWhitespace().isEmpty }.map(indent).min() ?? 0
     }
 }

@@ -7,7 +7,7 @@ import SwiftUI
 /// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, folders, openIn = "open-in", tasks, shortcuts, advanced
+    case general, folders, openIn = "open-in", tasks, clipboard, shortcuts, advanced
 
     var title: String {
         switch self {
@@ -15,6 +15,7 @@ enum SettingsTab: String, CaseIterable {
         case .folders: "Folders"
         case .openIn: "Open In"
         case .tasks: "Tasks"
+        case .clipboard: "Clipboard"
         case .shortcuts: "Shortcuts"
         case .advanced: "Advanced"
         }
@@ -26,6 +27,7 @@ enum SettingsTab: String, CaseIterable {
         case .folders: "folder"
         case .openIn: "arrow.up.forward.app"
         case .tasks: "checklist"
+        case .clipboard: "clipboard"
         case .shortcuts: "keyboard"
         case .advanced: "slider.horizontal.3"
         }
@@ -90,6 +92,7 @@ final class SettingsWindow {
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
         case .tasks: AnyView(TasksSettings())
+        case .clipboard: AnyView(ClipboardSettings())
         case .shortcuts: AnyView(ShortcutsSettings())
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         }
@@ -245,18 +248,6 @@ private struct TasksSettings: View {
                 } label: {
                     Text("Clear finished items")
                     Text("Counted from when it was finished. Cleared items are still found by search.")
-                }
-            }
-            Section("Clipboard") {
-                LabeledContent {
-                    TextField("Save references to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
-                        .labelsHidden()
-                        .font(.body.monospaced())
-                        .multilineTextAlignment(.trailing)
-                        .frame(width: 180)
-                } label: {
-                    Text("Save references to")
-                    Text("A file in each project's top folder, for Save as Reference. It's never read for tasks. You're asked before it's made.")
                 }
             }
         }

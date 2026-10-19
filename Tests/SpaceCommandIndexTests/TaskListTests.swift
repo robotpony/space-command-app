@@ -96,11 +96,11 @@ import SpaceCommandCore
         #expect(rows(list) == ["app|TODO.md|In the app"])
     }
 
-    @Test func focusLeadsAndIsntRepeated() async throws {
+    @Test func focusLeadsAndStaysARowInItsSection() async throws {
         let (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [ ] First\n- [ ] The one #focus\n"])
         let list = TaskList.build(snapshot, scope: .all)
         #expect(list.focus?.item.displayText == "The one #focus")
-        #expect(rows(list) == ["app|TODO.md|First"])
+        #expect(rows(list) == ["app|TODO.md|First", "app|TODO.md|The one #focus"])
     }
 
     @Test func itemsFinishedWhileOpenStay() async throws {
@@ -223,8 +223,9 @@ import SpaceCommandCore
 
         let list = TaskList.build(snapshot, scope: .today, now: now)
         #expect(list.focus?.item.displayText == "The one #focus")
-        #expect(rows(list) == ["app|TODO.md|Urgent #p0", "app|TODO.md|Soon #p1", "app|notes.md|Fresh #todo"])
-        #expect(rows(TaskList.build(snapshot, scope: .all, now: now)).count == 6)
+        #expect(rows(list) == ["app|TODO.md|Urgent #p0", "app|TODO.md|Soon #p1", "app|TODO.md|The one #focus",
+                               "app|notes.md|Fresh #todo"])
+        #expect(rows(TaskList.build(snapshot, scope: .all, now: now)).count == 7)
     }
 
     @Test func vaultsAreProjectsAndLooseItemsGroupByRoot() async throws {
@@ -260,12 +261,13 @@ import SpaceCommandCore
         #expect(all.focus?.item.displayText == "Site focus #focus")
         // The card's group leads the list.
         #expect(all.groups.map { $0.focus?.item.displayText } == ["Site focus #focus", "App focus #focus"])
-        #expect(rows(all) == ["site|TODO.md|Site work", "app|TODO.md|App focus #focus", "app|TODO.md|App work"])
+        #expect(rows(all) == ["site|TODO.md|Site focus #focus", "site|TODO.md|Site work", "app|TODO.md|App focus #focus",
+                              "app|TODO.md|App work"])
         #expect(all.promptID == "all")
 
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         #expect(app.focus?.item.displayText == "App focus #focus")
-        #expect(rows(app) == ["app|TODO.md|App work"])
+        #expect(rows(app) == ["app|TODO.md|App focus #focus", "app|TODO.md|App work"])
         #expect(app.promptID == "\(root)/app")
     }
 
@@ -285,7 +287,7 @@ import SpaceCommandCore
         let (order, _, _) = try await twoProjects(["app/TODO.md": "- [ ] First #focus\n- [ ] Second #focus\n"])
         let list = TaskList.build(order, scope: .all)
         #expect(list.focus?.item.displayText == "First #focus")
-        #expect(rows(list) == ["app|TODO.md|Second #focus"])
+        #expect(rows(list) == ["app|TODO.md|First #focus", "app|TODO.md|Second #focus"])
     }
 
     @Test func aFocusHeadingMakesItsItemsFocusItems() async throws {
@@ -294,18 +296,18 @@ import SpaceCommandCore
         ])
         let list = TaskList.build(snapshot, scope: .all)
         #expect(list.focus?.item.displayText == "Tag it #p0")
-        #expect(rows(list) == ["app|Launch #todo #focus|Write notes"])
+        #expect(rows(list) == ["app|Launch #todo #focus|Tag it #p0", "app|Launch #todo #focus|Write notes"])
     }
 
-    @Test func todayListsQueuedFocusRowsButNotTheCards() async throws {
+    @Test func todayListsFocusRowsTheCardsIncluded() async throws {
         let (snapshot, _, _) = try await twoProjects([
             "app/TODO.md": "- [ ] App focus #focus #p0\n- [ ] Urgent #p0\n",
             "site/TODO.md": "- [ ] Site focus #focus #p1\n",
         ])
         let today = TaskList.build(snapshot, scope: .today)
         #expect(today.focus?.item.displayText == "App focus #focus #p0")
-        // Site's focus waits in the queue, so it stays a row.
-        #expect(rows(today) == ["app|TODO.md|Urgent #p0", "site|TODO.md|Site focus #focus #p1"])
+        // The card's item stays a row, and site's focus, waiting in the queue, too.
+        #expect(rows(today) == ["app|TODO.md|App focus #focus #p0", "app|TODO.md|Urgent #p0", "site|TODO.md|Site focus #focus #p1"])
         #expect(today.groups.first?.focus?.item.displayText == "App focus #focus #p0")
         #expect(today.promptID == "today")
     }
@@ -338,7 +340,7 @@ import SpaceCommandCore
         #expect(TaskList.scopes(in: snapshot).map(\.name) == ["app", "notes"])
         let list = TaskList.build(snapshot, scope: .project(vault))
         #expect(list.focus?.item.displayText == "Water plants #todo #focus")
-        #expect(rows(list) == ["notes|today.md|Call the bank #todo"])
+        #expect(rows(list) == ["notes|today.md|Water plants #todo #focus", "notes|today.md|Call the bank #todo"])
         #expect(list.promptID == "\(root)/notes")
         let all = TaskList.build(snapshot, scope: .all)
         // The vault's focus is the card's, so its group leads.
@@ -363,9 +365,9 @@ import SpaceCommandCore
         #expect(after.groups.first?.sections.map(\.title) == ["Launch #todo", "Scanner", "Docs"])
     }
 
-    /// A section whose only item is on the card drops out, rather than
-    /// showing an empty heading; one with other rows stays, raised.
-    @Test func aSectionLeftEmptyByTheFocusDropsOut() async throws {
+    /// The card's item stays a row in its section, for context, so a
+    /// section holding only that item still shows, raised (2026-10-19).
+    @Test func theCardsItemStaysInItsSection() async throws {
         let (snapshot, root, _) = try await twoProjects([
             "app/TODO.md": "## Scanner\n- [ ] Urgent #p0\n## Deferred\n- [ ] Ship it #focus\n"
                 + "## Docs\n- [ ] Write it\n- [ ] Second #focus\n",
@@ -373,10 +375,11 @@ import SpaceCommandCore
         ])
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         #expect(app.focus?.item.displayText == "Ship it #focus")
-        #expect(app.groups.first?.sections.map(\.title) == ["Scanner", "Docs"])
-        #expect(app.groups.first?.sections.allSatisfy { !$0.rows.isEmpty } == true)
-        let all = TaskList.build(snapshot, scope: .all)
-        #expect(all.groups.flatMap(\.sections).contains { $0.title == "Deferred" } == false)
+        #expect(app.groups.first?.sections.map(\.title) == ["Deferred", "Scanner", "Docs"])
+        #expect(app.groups.first?.sections.first?.rows.map(\.item.displayText) == ["Ship it #focus"])
+        // Not with tasks filtered out.
+        let ideas = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")), tasks: false, ideas: true)
+        #expect(ideas.groups.isEmpty)
     }
 
     @Test func aGrantedFolderThatIsARepoIsAProjectWithAScope() async throws {
@@ -736,7 +739,7 @@ import SpaceCommandCore
         #expect(TaskList.build(snapshot, scope: scope).focus?.item.displayText == "Older urgent #focus #p0")
         let list = TaskList.build(snapshot, scope: scope, setToday: [TaskList.Key(new)])
         #expect(list.focus?.item.displayText == "Just set #focus")
-        #expect(rows(list) == ["app|TODO.md|Older urgent #focus #p0"])
+        #expect(rows(list) == ["app|TODO.md|Older urgent #focus #p0", "app|TODO.md|Just set #focus"])
     }
 
     @Test func aFocusSetTodayLeadsYesterdays() async throws {

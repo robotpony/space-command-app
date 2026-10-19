@@ -1,0 +1,79 @@
+import Testing
+@testable import SpaceCommandCore
+
+@Suite struct ClipboardIndentTests {
+    /// The user's copy from Claude Code's terminal (2026-10-19): items
+    /// indented two, each wrapped once, its continuation indented six.
+    static let terminalList = """
+      1. Playtest the focus queue: focus a second item, and try Focus Now,
+          Cancel and Focus Next.
+      2. Drag the panel to the middle and click the desktop: it stays; drop
+          it near an edge and it docks.
+         - A nested note under the second item, wrapped once
+           onto a second line.
+      3. Tick an item that moves.
+    """
+
+    @Test func aWrappedTerminalListIsOfferedUnwrap() {
+        let analysis = ClipAnalysis.of(Self.terminalList)
+        #expect(analysis.suggested.contains(.unwrap))
+        #expect(analysis.offered.prefix(2) == [.unwrap, .unindent])
+    }
+
+    @Test func unwrapJoinsEachItemAndKeepsTheList() {
+        #expect(ClipTransform.unwrap(Self.terminalList) == """
+        1. Playtest the focus queue: focus a second item, and try Focus Now, Cancel and Focus Next.
+        2. Drag the panel to the middle and click the desktop: it stays; drop it near an edge and it docks.
+           - A nested note under the second item, wrapped once onto a second line.
+        3. Tick an item that moves.
+        """)
+    }
+
+    @Test func aListWithoutWrapsIsntHardWrapped() {
+        #expect(!ClipAnalysis.isHardWrapped(["  1. One", "  2. Two", "     - Nested"]))
+    }
+
+    static let midLine = "the copy starts mid-line\n  and the rest\n    - keeps its nesting\n  sits two in"
+
+    @Test func unindentModes() {
+        let list = "  - one\n    - nested\n  - two"
+        #expect(UnindentMode.common.apply(to: list) == "- one\n  - nested\n- two")
+        #expect(UnindentMode.common.apply(to: Self.midLine) == Self.midLine)
+        #expect(UnindentMode.ignoringFirstLine.apply(to: Self.midLine)
+                == "the copy starts mid-line\nand the rest\n  - keeps its nesting\nsits two in")
+        #expect(UnindentMode.flush.apply(to: list) == "- one\n- nested\n- two")
+        #expect(UnindentMode.flush.next == .common)
+    }
+
+    @Test func unindentIsSuggestedAfterTheFirstLine() {
+        let analysis = ClipAnalysis.of(Self.midLine)
+        #expect(analysis.suggested.contains(.unindent))
+        #expect(analysis.unindent == .ignoringFirstLine)
+        // Applied ahead of Unwrap, in its mode.
+        #expect(ClipTransform.apply([.unindent], to: Self.midLine, unindent: analysis.unindent).hasPrefix("the copy starts mid-line\nand the rest"))
+    }
+
+    @Test func unindentIsOfferedOnlyWithAnIndentToTakeOut() {
+        #expect(!ClipAnalysis.of("Check the privacy prompt").offered.contains(.unindent))
+        #expect(!ClipAnalysis.of("- one\n- two").offered.contains(.unindent))
+        #expect(!ClipAnalysis.of("  Indented", rich: true).offered.contains(.unindent))
+        #expect(ClipAnalysis.of("  - one\n  - two").offered == [.unindent])
+        #expect(ClipAnalysis.of("  - one\n  - two").suggested.isEmpty)
+        // Verbatim takes every space as it is.
+        #expect(ClipTransform.toggling(.verbatim, in: [.unindent]) == [.verbatim])
+    }
+
+    @Test func aBoldLabelReadsAsAHeading() {
+        let copy = "**Setup**\n\nInstall it.\n\n**Then, carefully.**\n\nA line with **bold** in it."
+        #expect(MarkdownStyle.standard.apply(to: copy)
+                == "## Setup\n\nInstall it.\n\n**Then, carefully.**\n\nA line with **bold** in it.")
+        // One below the copy's highest heading.
+        #expect(MarkdownStyle.standard.apply(to: "# Guide\n\n__Steps__\n\nGo.") == "# Guide\n\n## Steps\n\nGo.")
+        #expect(MarkdownStyle.standard.apply(to: "## Part\n\n**Steps**") == "## Part\n\n### Steps")
+        #expect(MarkdownStyle.boldHeadings.apply(to: copy).hasPrefix("**Setup**\n"))
+        #expect(MarkdownStyle.plainLinks.apply(to: copy).hasPrefix("Setup\n"))
+        // Not standing alone, or in code.
+        #expect(MarkdownStyle.standard.apply(to: "**Setup**\nInstall it.") == "**Setup**\nInstall it.")
+        #expect(MarkdownStyle.standard.apply(to: "```\n\n**Setup**\n\n```") == "```\n\n**Setup**\n\n```")
+    }
+}

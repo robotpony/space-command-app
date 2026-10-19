@@ -2,6 +2,25 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.67.0 — 2026-10-19
+
+### Added
+
+- Settings › Clipboard, a new tab. A switch for each transform hides its chip on the Clipboard tab; the Services menu and hotkeys stay as set. Each transform's shortcut recorder sits beside its switch, moved from Settings › Shortcuts, which now holds only the panel's hotkey. A check for each Markdown style sets which ones the Markdown chip steps through, with at least one on. Save references to moves here from Settings › Tasks. Everything is on by default.
+- An Unindent chip on the Clipboard tab, with three modes stepped by clicks: Unindent (the indent every line shares), After the first line (the indent lines 2 onward share, for a copy started mid-line), and Flush (every line to the margin, nested lists flattened), then off. The first two keep a list's nesting. It's offered when a copy has an indent to take out, and suggested, in After the first line, when only the first line sits at the margin.
+
+### Changed
+
+- The focus card's item shows as a row in its own section too, with its `#focus` chip, so you see it in context, and its section still rises to the top. Ticking it there is the same as ticking the card: the pause and the offer run once. This replaces 0.66.0's dropping of a section left empty by the card.
+- An opened copy on the Clipboard tab shows its whole text, original and result alike, scrolling in its own box once it passes about half the panel's height. The closed row keeps its two lines.
+- The Clipboard tab says, under its list and when it's empty, that copies show there while the panel is open.
+- Plain-text copies show in SF Mono, in the row and the preview, so indents and wraps show. A rich copy keeps the body font while it's shown rich.
+- The Markdown chip reads a short line that is wholly bold, standing alone, as a heading: one level below the copy's highest `#` heading, or `##`. Bold headings leaves it bold.
+
+### Fixed
+
+- A hard-wrapped list copied from a terminal (each item's continuation indented further) is offered Unwrap. Unwrap joins each continuation onto its item and keeps the items, their nesting and their order.
+
 ## 0.66.0 — 2026-10-19
 
 ### Added

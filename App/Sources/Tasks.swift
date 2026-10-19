@@ -359,6 +359,9 @@ final class TasksController {
     /// group's card, as checking off the card does, and in All tasks on
     /// its card. A second focus offers nothing, since the card has one.
     func finishRow(_ item: IndexedItem, in group: TaskList.Group, of list: TaskList) {
+        // The card's own item, as a row: the same tick as the card's, so
+        // the pause and the offer run once.
+        if let focus = list.focus, TaskList.Key(focus) == TaskList.Key(item) { return finishFocus(item, in: list) }
         holdInPlace(list, flipping: item)
         if let focus = group.focus, TaskList.Key(focus) == TaskList.Key(item), !item.item.isDone {
             offers[group.id] = Finished(key: TaskList.Key(item), fromRow: true)

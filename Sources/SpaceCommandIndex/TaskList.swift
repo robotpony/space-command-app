@@ -272,9 +272,9 @@ public struct TaskList: Equatable, Sendable {
             guard !item.isDone || !indexed.squashed && (isRecentlyDone(indexed) || isKept(indexed))
             else { return false }
             guard scope == .today else { return true }
-            // Queued focus items stay rows, whatever their age; the one on
-            // the card is left out where the sections are built
-            // (docs/design/focus.md, Queued focus items stay in the list).
+            // Focus items stay rows, whatever their age, the one on the card
+            // included, for context (docs/design/focus.md, Queued focus
+            // items stay in the list).
             if isOpenFocus(item) { return true }
             if item.priority.map({ $0 <= .p1 }) == true { return true }
             // An idea is judged by its line, a task by its file.
@@ -385,7 +385,7 @@ public struct TaskList: Equatable, Sendable {
                 if !search.isEmpty { (layout.planFile, layout.plan) = (nil, nil) }
             }
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
-                                         focus: offer == nil ? focus : nil, raising: cards[index],
+                                         raising: cards[index],
                                          layout: layout, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
@@ -465,15 +465,14 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// The section holding `raising`, the group's focus, leads the rest,
-    /// then a project's Plan. A section whose only item is the one on the
-    /// card drops out, like any empty section: a heading with nothing under
-    /// it read as broken (decided 2026-10-18, BUGS.md).
-    private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,
+    /// then a project's Plan. The card's item stays a row in its section,
+    /// with its `#focus` chip, so you see it in context (2026-10-19).
+    private static func sections(_ items: [IndexedItem], project: RootPath?,
                                  raising: IndexedItem? = nil, layout: Layout = Layout(),
                                  shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
         let raised = raising.map { sectionID($0, headings: headings, layout: layout) }
-        var built = sections(items, headings: headings, project: project, focus: focus, layout: layout, shown: shown)
+        var built = sections(items, headings: headings, project: project, layout: layout, shown: shown)
         for index in built.indices {
             built[index].rows.sort(by: rowOrder)
         }
@@ -505,7 +504,7 @@ public struct TaskList: Equatable, Sendable {
     }
 
     private static func sections(_ items: [IndexedItem], headings: [IndexedItem], project: RootPath?,
-                                 focus: IndexedItem?, layout: Layout, shown: (IndexedItem) -> Bool) -> [Section] {
+                                 layout: Layout, shown: (IndexedItem) -> Bool) -> [Section] {
         var sections: [Section] = []
         var index: [String: Int] = [:]
         // The plan shows its phases even with nothing to list.
@@ -516,7 +515,6 @@ public struct TaskList: Equatable, Sendable {
         }
         let ordered = items.sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
         for indexed in ordered where indexed.item.source != .taggedHeading && shown(indexed) {
-            if let focus, Key(indexed) == Key(focus) { continue }
             let key = sectionID(indexed, headings: headings, layout: layout)
             if let phase = layout.phase(of: indexed), let at = index[key] {
                 if phase == layout.currentPhase { sections[at].rows.append(indexed) } else { sections[at].folded.append(indexed) }

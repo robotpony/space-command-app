@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import SpaceCommandCore
+import SpaceCommandIndex
 import SwiftUI
 
 /// The clipboard transforms outside the panel (docs/architecture.md,
@@ -293,8 +294,8 @@ struct ShortcutRecorder: View {
     }
 }
 
-/// Settings › Shortcuts: a hotkey for the panel and for each clipboard
-/// transform, none set until you set one.
+/// Settings › Shortcuts: the panel's hotkey. The clipboard transforms'
+/// recorders sit in Settings › Clipboard, each beside its switch.
 struct ShortcutsSettings: View {
     var body: some View {
         Form {
@@ -306,29 +307,89 @@ struct ShortcutsSettings: View {
                     Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.")
                 }
             }
+        }
+        .formStyle(.grouped)
+        .fitsContent()
+    }
+}
+
+/// Settings › Clipboard: a switch per transform, which hides its chip only
+/// (Services and hotkeys stay, since you set those up on purpose), its
+/// hotkey beside it, then the Markdown chip's styles, at least one on
+/// (docs/design/settings.md; questions 51–53). All on by default.
+struct ClipboardSettings: View {
+    @Bindable private var prefs = Preferences.shared
+
+    var body: some View {
+        Form {
             Section {
-                ForEach(ClipboardTools.transforms, id: \.self) { transform in
+                ForEach(ClipTransform.allCases, id: \.self) { transform in
                     LabeledContent {
-                        ShortcutRecorder(action: .clipboard(transform))
+                        HStack(spacing: 10) {
+                            if ClipboardTools.transforms.contains(transform) {
+                                ShortcutRecorder(action: .clipboard(transform))
+                            }
+                            Toggle(transform.title, isOn: shows(transform))
+                                .labelsHidden()
+                        }
                     } label: {
                         Text(transform.title)
                         Text(Self.detail(transform))
                     }
                 }
             } header: {
-                Text("Clipboard")
+                Text("Chips")
             } footer: {
-                Text("Each changes what's on your clipboard in place, ready to paste. They're also in the Services menu, for selected text.")
+                Text("Off hides the chip on the Clipboard tab. The shortcuts change what's on your clipboard in place, ready to paste, and the Services menu does the same for selected text; both stay as set.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+            Section {
+                ForEach(MarkdownStyle.allCases, id: \.self) { style in
+                    Toggle(style.title, isOn: uses(style))
+                        .disabled(prefs.markdownStyles == [style])
+                }
+            } header: {
+                Text("Markdown styles")
+            } footer: {
+                Text("A click on the Markdown chip steps through the styles that are on.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section("References") {
+                LabeledContent {
+                    TextField("Save references to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
+                        .labelsHidden()
+                        .font(.body.monospaced())
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 180)
+                } label: {
+                    Text("Save references to")
+                    Text("A file in each project's top folder, for Save as Reference. It's never read for tasks. You're asked before it's made.")
+                }
             }
         }
         .formStyle(.grouped)
         .fitsContent()
     }
 
+    private func shows(_ transform: ClipTransform) -> Binding<Bool> {
+        Binding(get: { !prefs.hiddenTransforms.contains(transform) },
+                set: { on in
+                    if on { prefs.hiddenTransforms.remove(transform) } else { prefs.hiddenTransforms.insert(transform) }
+                })
+    }
+
+    private func uses(_ style: MarkdownStyle) -> Binding<Bool> {
+        Binding(get: { prefs.markdownStyles.contains(style) },
+                set: { on in
+                    if on { prefs.markdownStyles.insert(style) } else if prefs.markdownStyles != [style] { prefs.markdownStyles.remove(style) }
+                })
+    }
+
     static func detail(_ transform: ClipTransform) -> String {
         switch transform {
+        case .unindent: "Takes out an indent: the one every line shares, the one after the first line, or all of it."
         case .unwrap: "Joins hard-wrapped lines and removes the common indent."
         case .stripPrompts: "Drops `$ ` from the start of each line."
         case .markdown: "Copied rich text as Markdown, links kept, in the Markdown chip's style."

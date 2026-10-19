@@ -29,17 +29,43 @@ public enum MarkdownStyle: String, CaseIterable, Sendable {
         return all[(all.firstIndex(of: self)! + 1) % all.count]
     }
 
-    /// `text` rewritten in this style, outside fenced and inline code.
+    /// `text` rewritten in this style, outside fenced and inline code. A
+    /// short line that is wholly bold, standing alone, is read as a heading
+    /// (a label used as one), one level below the copy's highest `#`
+    /// heading, or `##` when it has none (question 50).
     public func apply(to text: String) -> String {
+        let lines = ClipTransform.lines(text)
         var fence = false
-        return ClipTransform.lines(text).map { line -> String in
+        var inFence: [Bool] = []
+        for line in lines {
             let trimmed = line.trimmingWhitespace()
-            if trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~") {
-                fence.toggle()
-                return line
+            let marker = trimmed.hasPrefix("```") || trimmed.hasPrefix("~~~")
+            if marker { fence.toggle() }
+            inFence.append(fence || marker)
+        }
+        let highest = lines.indices.filter { !inFence[$0] }
+            .compactMap { lines[$0].wholeMatch(of: /(#{1,6})\s+.+/)?.output.1.count }.min()
+        let level = min((highest ?? 1) + 1, 6)
+        return lines.indices.map { at -> String in
+            if inFence[at] { return lines[at] }
+            if let label = Self.boldLabel(lines, at: at, fenced: inFence) {
+                return rewrite(String(repeating: "#", count: level) + " " + label)
             }
-            return fence ? line : rewrite(line)
+            return rewrite(lines[at])
         }.joined(separator: "\n")
+    }
+
+    /// The text of a line that is all bold, short, with no end punctuation,
+    /// between blank lines (or at the top or bottom).
+    static func boldLabel(_ lines: [String], at: Int, fenced: [Bool]) -> String? {
+        let line = lines[at].trimmingWhitespace()
+        guard let match = line.wholeMatch(of: /\*\*([^*]+)\*\*|__([^_]+)__/) else { return nil }
+        let label = String(match.output.1 ?? match.output.2 ?? "").trimmingWhitespace()
+        guard !label.isEmpty, label.count <= 60, let last = label.last, !".,;:!?".contains(last) else { return nil }
+        func blank(_ index: Int) -> Bool {
+            !lines.indices.contains(index) || !fenced[index] && lines[index].trimmingWhitespace().isEmpty
+        }
+        return blank(at - 1) && blank(at + 1) ? label : nil
     }
 
     private func rewrite(_ line: String) -> String {

@@ -22,6 +22,8 @@ final class ClipboardController {
         var isRich: Bool
         var analysis: ClipAnalysis
         var on: Set<ClipTransform>
+        /// The Unindent chip's mode, which its clicks step through.
+        var unindent: UnindentMode
         /// The project the tab was scoped to when it was copied; nil for All.
         var project: RootPath?
 
@@ -34,14 +36,16 @@ final class ClipboardController {
             isRich = rich
             analysis = ClipAnalysis.of(text, rich: rich, links: links)
             on = analysis.suggested
+            unindent = analysis.unindent
         }
 
         /// What Copy writes, as Markdown or plain text, in the Markdown style
-        /// in use.
-        func result(_ style: MarkdownStyle) -> String {
+        /// in use. A transform whose chip is hidden in Settings isn't applied.
+        func result(_ style: MarkdownStyle, hiding hidden: Set<ClipTransform> = []) -> String {
+            let on = on.subtracting(hidden)
             // Rich text with neither format on is copied as its plain text.
             let base = isRich && on.isDisjoint(with: [.markdown, .plain]) ? original : text
-            return ClipTransform.apply(on, to: base, style: style)
+            return ClipTransform.apply(on, to: base, style: style, unindent: unindent)
         }
     }
 
@@ -72,7 +76,10 @@ final class ClipboardController {
     var markdownStyle: MarkdownStyle {
         get {
             _ = styleChanged
-            return Self.markdownStyle
+            // One turned off in Settings › Clipboard gives way to the first that's on.
+            let on = Preferences.shared.markdownStyles
+            return on.contains(Self.markdownStyle) ? Self.markdownStyle
+                : MarkdownStyle.allCases.first(where: on.contains) ?? .standard
         }
         set {
             Self.markdownStyle = newValue
@@ -289,7 +296,19 @@ final class ClipboardController {
     func toggle(_ transform: ClipTransform, on entry: Entry) {
         guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
         if transform == .markdown, entries[index].on.contains(.markdown) {
-            markdownStyle = markdownStyle.next
+            // The next style that's on in Settings › Clipboard.
+            let on = Preferences.shared.markdownStyles
+            var next = markdownStyle.next
+            while !on.contains(next), next != markdownStyle { next = next.next }
+            markdownStyle = next
+            showsOriginal.remove(entry.id)
+            return
+        }
+        // Unindent steps through its three modes, then turns off.
+        if transform == .unindent, entries[index].on.contains(.unindent) {
+            let next = entries[index].unindent.next
+            if next == entries[index].analysis.unindent { entries[index].on.remove(.unindent) }
+            entries[index].unindent = next
             showsOriginal.remove(entry.id)
             return
         }
@@ -301,7 +320,7 @@ final class ClipboardController {
     /// the format it understands. A verbatim result is a monospaced block.
     func copy(_ entry: Entry) {
         let pasteboard = NSPasteboard.general
-        Self.write(entry.result(markdownStyle), to: pasteboard)
+        Self.write(result(entry), to: pasteboard)
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
         copied = entry.id
@@ -309,6 +328,12 @@ final class ClipboardController {
             try? await Task.sleep(for: .seconds(1.2))
             if copied == entry.id { copied = nil }
         }
+    }
+
+    /// What Copy writes for `entry`: its result in the style in use,
+    /// without the transforms whose chips are hidden.
+    func result(_ entry: Entry) -> String {
+        entry.result(markdownStyle, hiding: Preferences.shared.hiddenTransforms)
     }
 
     /// `result` as plain (Markdown), HTML and rich text in one item.
@@ -359,7 +384,7 @@ final class ClipboardController {
     /// file, which the form asks about first.
     func save(title: String, from entry: Entry, to project: RootPath) {
         let file = referenceFile(for: project)
-        let text = entry.result(markdownStyle)
+        let text = result(entry)
         let change = exists(file)
             ? FileChange(file, .edit { .success(ReferenceFile.appending(title: title, text: text, to: $0)) })
             : FileChange(file, .create(ReferenceFile.newFile(title: title, text: text)))
@@ -532,8 +557,10 @@ struct ClipboardView: View {
                     SavedCard(project: project, clipboard: clipboard, tasks: tasks)
                 }
                 if entries.isEmpty, clipboard.waiting == nil {
-                    EmptyNote(text: project == nil ? "Copy some text and it shows here, to fix up before you paste."
-                                                   : "Copies made while this project is in view show here.")
+                    // Said plainly: the tab only watches while the panel is up.
+                    EmptyNote(text: project == nil
+                        ? "Copies show here while the panel is open, on any tab. Copy some text to fix it up before you paste."
+                        : "Copies made while this project is in view show here, while the panel is open.")
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         if let waiting = clipboard.waiting {
@@ -549,6 +576,10 @@ struct ClipboardView: View {
                     .padding(4)
                     .background(Palette.surface, in: .rect(cornerRadius: 12))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
+                    Text("Copies show here while the panel is open.")
+                        .font(Typeface.meta())
+                        .foregroundStyle(Palette.faint)
+                        .padding(.horizontal, 12)
                 }
             }
             .padding(.vertical, 8)
@@ -613,7 +644,8 @@ private struct WaitingRow: View {
     }
 }
 
-/// A copy: two lines of it (mono when it looks like code), then its age
+/// A copy: two lines of it (mono unless it arrived as rich text, so its
+/// indents and wraps show), then its age
 /// and, in Sage, what the app noticed. A click opens the chips for this
 /// copy, the suggested ones on, and the result with a Sage edge; a click on
 /// the result shows the original. Nothing changes until Copy.
@@ -630,7 +662,7 @@ private struct ClipRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(entry.original)
-                .font(entry.analysis.looksLikeCode ? Typeface.code() : Typeface.body())
+                .font(entry.isRich ? Typeface.body() : Typeface.code())
                 .foregroundStyle(Palette.text)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -679,11 +711,14 @@ private struct ClipRow: View {
     }
 
     @ViewBuilder private var details: some View {
-        if !entry.analysis.offered.isEmpty {
+        // Chips turned off in Settings › Clipboard are left out.
+        let offered = entry.analysis.offered.filter { !Preferences.shared.hiddenTransforms.contains($0) }
+        if !offered.isEmpty {
             ChipFlow(spacing: 6) {
-                ForEach(entry.analysis.offered, id: \.self) { transform in
-                    // Markdown names its style, and a click while it's on steps to the next.
-                    Chip(title: transform == .markdown ? clipboard.markdownStyle.title : transform.title,
+                ForEach(offered, id: \.self) { transform in
+                    // Markdown and Unindent name their mode, and a click while on steps to the next.
+                    Chip(title: transform == .markdown ? clipboard.markdownStyle.title
+                                : transform == .unindent && entry.on.contains(.unindent) ? entry.unindent.title : transform.title,
                          on: entry.on.contains(transform)) {
                         clipboard.toggle(transform, on: entry)
                     }
@@ -691,8 +726,13 @@ private struct ClipRow: View {
             }
             .padding(.top, 10)
             let original = clipboard.showsOriginal.contains(entry.id)
-            Preview(text: original ? entry.original : entry.result(clipboard.markdownStyle), original: original,
-                    mono: entry.analysis.looksLikeCode || (!original && entry.on.contains(.verbatim))) {
+            // Plain text in mono, original and result; a rich copy keeps the
+            // body font while its rich form shows, and a Markdown or Plain
+            // result made from it is text, so mono.
+            let on = entry.on.subtracting(Preferences.shared.hiddenTransforms)
+            let richShown = entry.isRich && (original || on.isDisjoint(with: [.markdown, .plain]))
+            Preview(text: original ? entry.original : clipboard.result(entry), original: original,
+                    mono: !richShown || (!original && on.contains(.verbatim))) {
                 clipboard.showsOriginal.formSymmetricDifference([entry.id])
             }
             .padding(.top, 10)
@@ -770,23 +810,32 @@ private struct Chip: View {
 }
 
 /// The result, with a Sage edge; the original, in Dim, with a Faint one.
+/// All of it shows: past about half the panel's height it scrolls in its
+/// own box, so a long list copied from a session can be read in full.
 private struct Preview: View {
     let text: String
     let original: Bool
     let mono: Bool
     let toggle: () -> Void
+    @Environment(\.panelHeight) private var panelHeight
+    @State private var height: CGFloat = 0
 
     var body: some View {
         // The original reads Dim with a Faint edge; the result, Text with Sage.
-        Text(text)
-            .font(mono ? Typeface.code() : Typeface.body())
-            .foregroundStyle(original ? Palette.dim : Palette.text)
-            .lineSpacing(4)
-            .lineLimit(12)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        ScrollView {
+            Text(text)
+                .font(mono ? Typeface.code() : Typeface.body())
+                .foregroundStyle(original ? Palette.dim : Palette.text)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollIndicators(.automatic)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: min(height, panelHeight / 2))
         .background(Palette.overlay, in: .rect(cornerRadius: 7))
         .overlay(alignment: .leading) {
             UnevenRoundedRectangle(topLeadingRadius: 7, bottomLeadingRadius: 7)
@@ -849,7 +898,7 @@ private struct CaptureForm: View {
         .onAppear {
             // One line, without Markdown's marks; runs of spaces, from
             // blank lines that held some, become one.
-            text = ClipTransform.plain.apply(to: entry.result(clipboard.markdownStyle)).replacing(/\s+/, with: " ")
+            text = ClipTransform.plain.apply(to: clipboard.result(entry)).replacing(/\s+/, with: " ")
                 .trimmingCharacters(in: .whitespaces)
         }
     }
@@ -932,7 +981,7 @@ private struct SaveForm: View {
                     .disabled(project == nil)
             }
         }
-        .onAppear { title = ReferenceFile.defaultTitle(for: entry.result(clipboard.markdownStyle)) }
+        .onAppear { title = ReferenceFile.defaultTitle(for: clipboard.result(entry)) }
     }
 
     private func save() {
