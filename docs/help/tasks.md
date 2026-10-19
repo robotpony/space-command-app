@@ -140,7 +140,7 @@ Obsidian-style wiki links show as their text, styled like a link:
 | `[[note|alias]]` | alias |
 | `[[note#heading]]` | note › heading |
 
-Click a link to open the note in your Markdown editor. That works when its name matches exactly one note in the same folder. Otherwise the link reads as plain text, never a guess.
+Click a link to open the note in your Markdown editor. That works when its name matches exactly one note anywhere in the same granted folder, as in an Obsidian vault. Otherwise the link reads as plain text, never a guess.
 
 Embeds, `![[…]]`, are hidden. Your file isn't changed.
 
