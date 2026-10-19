@@ -152,7 +152,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, the `#p0` dot's explanation, and the motion review.
 
-**Deadline (the user, 2026-10-19).** Chunks 4 and 5 and today's small items clear by 2026-10-20. Then the user playtests for a few weeks and returns with a list of bugs.
+**Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunks 5 and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build.
 
 **Help to update after chunks 4 and 5** (the help stands at 0.67.0; one docs pass for the whole release, the user's call 2026-10-19, question 69):
 - 0.68.0: Unindent by default, in Services and with a hotkey; search hides the other cards; the Show submenus; Posts' second click; the scope follows you between tabs; finished plan phases fold into one line.
@@ -372,7 +372,14 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 Ideas past launch, not yet scheduled.
 
+**Claude-friendly features** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
+
 - [ ] Questions from a session, answered in the panel (idea, 2026-10-19). A Claude session copies its open questions with `pbcopy`, in a form Space Command recognises (a first line marking them as questions, then one numbered question per line, each with its recommendation). The Clipboard tab shows them as a card: each question a row, with quick answers where the shape is clear (Yes · No, A · B) and a field for anything else. Copy Answers puts "1. yes\n2. B" on the clipboard to paste back into the session. Nothing is sent anywhere on its own. Decided 2026-10-19: the clipboard round trip first; the user would like an optional way to send answers straight to the session later ("it would be amazing"), so design one: a file the session reads, or a message to it. Open: the marker's exact form. Needs the long-copy scroll fix first (`BUGS.md`).
+- [ ] Claude knows the user's own edits made in Space Command (idea, 2026-10-19). The user tracks progress in the app, so ticking a box or adding a task writes `PLAN.md`, `BUGS.md` or `TODO.md`, and a Claude session then finds uncommitted changes it didn't make and doesn't know whether it may commit them. Space Command already keeps an undo journal of every write; let a session read it, so it can tell "the user ticked this in Space Command" from "another session is mid-edit". Options to settle: a readable log of recent writes (app-side, never written into the repo), a small command (`sc writes --since 1h`), or a note the app adds to the commit message it suggests. Until then, a `CLAUDE.md` rule covers this repo.
+- [ ] The `spacecommand://reveal` link, shared with obsidian-command (Helper phase), so a session can point the user at an item in the panel
+
+**Other ideas**
+
 - [ ] See the focus queue: the whole queue in order, from the card's "1 of N" (a click opens it), with each item's project and a way to reorder (Focus Now, Focus Next). Mock first (user request 2026-10-18, `docs/design/focus.md`)
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
