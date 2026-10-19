@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.69.2 — 2026-10-19
+
+### Fixed
+
+- A submodule's last commit and activity now refresh as you work. A commit in a submodule is written to its parent's `.git/modules/<name>/`, which the watch on the submodule's own folder doesn't see. Until now its facts waited for the next full walk, so the board could show it as quieter than it was. Changes there now count as the submodule's.
+
 ## 0.69.1 — 2026-10-19
 
 ### Fixed

@@ -134,6 +134,23 @@ struct RootScanner {
 
     // MARK: Event paths
 
+    /// A submodule commits into its parent's `.git/modules/<name>/`, not
+    /// its own folder, so a change there is the submodule's at `<name>`
+    /// (the name is the path unless `.gitmodules` says otherwise). The name
+    /// may have slashes, so every leading run of it is a candidate; one
+    /// that isn't a project is never looked up. A nested submodule's
+    /// `modules/` levels are dropped: `a/modules/b` is `a/b`.
+    static func submodules(changedBy inside: ArraySlice<String>, in project: String) -> Set<String> {
+        guard inside.first == "modules" else { return [] }
+        var candidates: Set<String> = []
+        var path: [String] = project.isEmpty ? [] : [project]
+        for part in inside.dropFirst() where part != "modules" {
+            path.append(part)
+            candidates.insert(path.joined(separator: "/"))
+        }
+        return candidates
+    }
+
     /// Applies a batch of changed paths (absolute) from the watcher. Each
     /// one is stat-checked against the index, since event flags are hints.
     func apply(_ paths: Set<String>, root: RootContext) throws -> ScanReport {
@@ -153,6 +170,7 @@ struct RootScanner {
             if let git = parts.firstIndex(of: ".git") {
                 let project = parts[..<git].joined(separator: "/")
                 report.gitChanged.insert(project)
+                report.gitChanged.formUnion(Self.submodules(changedBy: parts[(git + 1)...], in: project))
                 if git == parts.count - 1 { touchedFolders.insert(project) }
                 continue
             }

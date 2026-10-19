@@ -158,6 +158,16 @@ import SpaceCommandCore
         #expect(try harness.paths().isEmpty)
     }
 
+    @Test func submoduleGitInternalsMarkTheSubmodule() {
+        func changed(_ path: String, in project: String) -> Set<String> {
+            RootScanner.submodules(changedBy: path.split(separator: "/").map(String.init)[...], in: project)
+        }
+        #expect(changed("modules/fugu/logs/HEAD", in: "chef").contains("chef/fugu"))
+        #expect(changed("modules/themes/a/HEAD", in: "").contains("themes/a"))
+        #expect(changed("modules/a/modules/b/HEAD", in: "").contains("a/b"))
+        #expect(changed("logs/HEAD", in: "chef").isEmpty)
+    }
+
     @Test func symlinkedFoldersAreCountedNotFollowed() throws {
         let tree = try TempTree()
         try tree.write("elsewhere/secret.md", "- Outside #todo\n")

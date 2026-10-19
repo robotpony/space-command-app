@@ -246,4 +246,29 @@ import SpaceCommandCore
         #expect(snapshot.roots.count == 1)
         #expect(snapshot.items.count == 1)
     }
+
+    @Test func aSubmodulesCommitRefreshesItsFacts() async throws {
+        let tree = try TempTree()
+        // The submodule's git lives in its parent's .git/modules/fugu.
+        try tree.gitRepo("chef", committed: Date(timeIntervalSince1970: 1_700_000_000))
+        func commit(_ stamp: Int) throws {
+            try tree.write("chef/.git/modules/fugu/logs/HEAD", "0000 1111 Me <me@example.com> \(stamp) -0700\tcommit: Work\n")
+        }
+        try tree.write("chef/.git/modules/fugu/HEAD", "ref: refs/heads/main\n")
+        try commit(1_700_000_000)
+        try tree.write("chef/.gitmodules", "[submodule \"fugu\"]\n\tpath = fugu\n")
+        try tree.write("chef/fugu/.git", "gitdir: ../.git/modules/fugu\n")
+        try tree.write("chef/fugu/README.md", "# Fugu\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let fugu = RootPath(root: root, path: "chef/fugu")
+        func lastCommit() async throws -> Date? {
+            try await index.snapshot().projects.first { $0.ref == fugu }?.lastCommit
+        }
+        #expect(try await lastCommit() == Date(timeIntervalSince1970: 1_700_000_000))
+
+        try commit(1_700_000_900)
+        await index.apply(paths: [tree.absolute("chef/.git/modules/fugu/logs/HEAD")], root: root)
+        #expect(try await lastCommit() == Date(timeIntervalSince1970: 1_700_000_900))
+    }
 }
