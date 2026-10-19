@@ -82,11 +82,11 @@ def step_boxes(body: str) -> str:
 
 
 def shots(body: str, docs: Path, source: str) -> str:
-    """![Alt text](shot:focus) becomes a figure of the panel, from tools/screenshots.sh help:
-    shots/focus-light.png, swapped for focus-dark.png when the page is dark. A shot not drawn
-    yet is named, as a missing link is."""
+    """![Alt text](shot:focus "Caption") becomes a figure of the panel, from tools/screenshots.sh help:
+    shots/focus-light.png, swapped for focus-dark.png when the page is dark, with the title as its
+    caption. A shot not drawn yet is named, as a missing link is."""
     def replace(match: re.Match) -> str:
-        alt, name = html.unescape(match.group(1)), match.group(2)
+        alt, name, caption = html.unescape(match.group(1)), match.group(2), match.group(3)
         for theme in ("light", "dark"):
             if not (docs / "shots" / f"{name}-{theme}.png").exists():
                 print(f"warning: {source} shows {name}-{theme}.png, which isn't in {docs}/shots yet.", file=sys.stderr)
@@ -94,8 +94,9 @@ def shots(body: str, docs: Path, source: str) -> str:
         return ('<figure class="shot">'
                 + "".join(f'<img class="{theme}" src="/help/shots/{name}-{theme}.png" alt="{alt}" loading="lazy">'
                           for theme in ("light", "dark"))
+                + (f"<figcaption>{caption}</figcaption>" if caption else "")
                 + "</figure>")
-    return re.sub(r'<p><img alt="([^"]*)" src="shot:([A-Za-z0-9_-]+)" ?/?></p>', replace, body)
+    return re.sub(r'<p><img alt="([^"]*)" src="shot:([A-Za-z0-9_-]+)"(?: title="([^"]*)")? ?/?></p>', replace, body)
 
 
 def plain(fragment: str) -> str:

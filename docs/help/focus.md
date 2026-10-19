@@ -8,7 +8,7 @@ Space Command keeps one thing in front of you and the rest out of the way. It as
 
 The focus card leads every tab and stays put at the top while the list scrolls under it. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
 
-![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3", with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus)
+![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3", with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
 
 Like a row, the focus card is cut to two lines. Click anywhere on it, the "FOCUS" line included, to unfold its full text. Its box and buttons keep their own clicks.
 
@@ -40,7 +40,7 @@ Either way, only the task's line changes: it gets `#focus`, and nothing loses it
 
 The card asks "What is your focus today?", at most once a day for each project.
 
-![The focus card with no focus set. It asks "What is your focus today?", with Later and Select a #todo.](shot:focus-ask)
+![The focus card with no focus set. It asks "What is your focus today?", with Later and Select a #todo.](shot:focus-ask "With no focus, the card asks once a day.")
 
 To pick a focus:
 
@@ -53,7 +53,7 @@ To pick a focus:
 
 Tick off the focus and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
 
-![The card after the focus is ticked off. It offers "Time the folds for a 75 percent dough", the next #focus in the project, with Not Now and Make It the Focus. The progress line under it reads 1 / 7.](shot:focus-offer)
+![The card after the focus is ticked off. It offers "Time the folds for a 75 percent dough", the next #focus in the project, with Not Now and Make It the Focus. The progress line under it reads 1 / 7.](shot:focus-offer "After the focus, the card offers the next one.")
 
 - **Make It the Focus** takes the suggestion and writes `#focus` to its line.
 - **Not Now** leaves the project without a focus for the day.
@@ -78,7 +78,7 @@ Ticking a task never makes it vanish from under your pointer:
 
 `#snooze` sets an item aside without a date to come back to. It leaves every list, and <kbd>⌘F</kbd> search still finds it, dimmed, so it's there when you go looking. `#future` and `#snoozed` read the same.
 
-![A search for "starter" in All tasks. Among the matches, "Photograph a starter at every stage" is dimmed, with its #snooze tag.](shot:snooze-search)
+![A search for "starter" in All tasks. Among the matches, "Photograph a starter at every stage" is dimmed, with its #snooze tag.](shot:snooze-search "Search still finds a snoozed item, dimmed.")
 
 To snooze an item:
 
@@ -115,7 +115,7 @@ Quiet projects fold away rather than vanish:
 | All tasks | A **Quiet (N)** line at the end. Click it to show their items in place. |
 | Today | Unchanged |
 
-![The All projects board with Quiet Mode on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet)
+![The All projects board with Quiet Mode on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet "Quiet Mode folds away the projects gone quiet.")
 
 While Quiet Mode is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
 
