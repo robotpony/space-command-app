@@ -521,8 +521,6 @@ struct ClipboardView: View {
         let entries = clipboard.entries(in: project)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                // A project scope leads with the project's focus, as in Posts.
-                TodaysFocus(state: state, tasks: tasks, project: project)
                 // Only once macOS has asked: before that, the app isn't in
                 // Paste from Other Apps to change.
                 if clipboard.access == .alwaysDeny {
@@ -558,6 +556,8 @@ struct ClipboardView: View {
         .scrollIndicators(.never)
         .fadesWhereCutOff()
         .padding(.top, -8)
+        // A project scope leads with the project's focus, as in Posts.
+        .pinned { TodaysFocus(state: state, tasks: tasks, project: project) }
     }
 }
 

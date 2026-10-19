@@ -848,11 +848,6 @@ struct TasksView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        FocusLead(list: list, tasks: tasks).unmarked()
-                        // It counts the scope, not what search found.
-                        if state.showsTasks, search.isEmpty {
-                            ProgressLine(progress: TasksController.progress(of: list))
-                        }
                         if case .project(let ref) = scope {
                             // Its own identity per project, so the news line is closed on each visit.
                             ProjectSummary(project: ref, tasks: tasks)
@@ -954,6 +949,17 @@ struct TasksView: View {
                     if let row { scroller.scrollTo(row) }
                 }
             }
+            // The card and the progress line stay put; only the list scrolls
+            // (docs/design/focus.md, pinned).
+            .pinned {
+                if FocusLead.shows(list, tasks: tasks) {
+                    PinnedCard { FocusLead(list: list, tasks: tasks).unmarked() }
+                }
+                // It counts the scope, not what search found.
+                if state.showsTasks, search.isEmpty {
+                    ProgressLine(progress: TasksController.progress(of: list))
+                }
+            }
         } else {
             EmptyNote(text: "Reading your folders…")
         }
@@ -997,6 +1003,11 @@ struct FocusLead: View {
     let tasks: TasksController
     var selectTodo: (() -> Void)?
 
+    /// Whether it shows anything: an offer, a focus, or the day's prompt.
+    @MainActor static func shows(_ list: TaskList, tasks: TasksController) -> Bool {
+        list.offer != nil || list.focus != nil || tasks.asksForFocus(list)
+    }
+
     var body: some View {
         if let offer = list.offer {
             FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
@@ -1028,15 +1039,57 @@ struct TodaysFocus: View {
 
     var body: some View {
         let scope: TaskList.Scope = project.map { .project($0) } ?? .today
-        if let list = tasks.list(scope) {
+        if let list = tasks.list(scope), FocusLead.shows(list, tasks: tasks) {
+            PinnedCard {
             FocusLead(list: list, tasks: tasks) {
                 state.tab = .tasks
                 state.setScope(tasks.scopeName(scope) ?? PanelState.today)
                 tasks.selectTodo(list)
             }
             .unmarked()
+            }
         }
     }
+}
+
+/// The focus card where it's pinned, over a tab's list: it keeps its
+/// natural height up to about a third of the panel, and scrolls inside
+/// itself past that, as a card opened to its full text can. Room is left
+/// around it for its glow.
+struct PinnedCard<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.panelHeight) private var panelHeight
+    @State private var height: CGFloat = 0
+
+    private static var glow: CGFloat { 8 }
+
+    var body: some View {
+        ScrollView {
+            content
+                .padding(Self.glow)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
+        .scrollIndicators(.never)
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(height: min(height, panelHeight / 3 + 2 * Self.glow))
+        .padding(-Self.glow)
+    }
+}
+
+extension View {
+    /// What stays fixed over a tab's scrolling list: the focus card, and on
+    /// Tasks the progress line. Nothing there leaves no gap.
+    func pinned<Lead: View>(@ViewBuilder _ lead: () -> Lead) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            lead()
+            self
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// The panel's height, for what's sized against it.
+    @Entry var panelHeight: CGFloat = 720
 }
 
 /// "3 / 9" beside a thin Moss bar: progress through what's in scope, not

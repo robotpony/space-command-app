@@ -171,9 +171,10 @@ extension View {
     /// into the panel over about two rows while there's more below, so a
     /// card cut off at the bottom dissolves rather than ending square. No
     /// fade once the end is in view, which sits a margin above the edge.
-    /// At the top, scrolled content stops where the first card starts at
-    /// rest, keeping the same gap under the header; the 8 pt above that line
-    /// is room for the focus card's glow, so it clears as the list scrolls.
+    /// At the top, scrolled content fades out where the first card starts at
+    /// rest, under the header or the pinned focus card, keeping the same
+    /// gap; the 8 pt above that line is room for a glow, so it clears as the
+    /// list scrolls.
     func fadesWhereCutOff() -> some View {
         modifier(CutOffFade())
     }
@@ -211,13 +212,14 @@ private struct CutOffFade: ViewModifier {
             } action: { _, scrolled in
                 self.scrolled = scrolled
             }
-            // Clears the glow room as the list scrolls, with a short fade
-            // under the line, so content stops where the first card starts.
+            // Clears the glow room as the list scrolls, then fades over about
+            // a row under the line, so scrolled content dissolves under what's
+            // pinned above it. At rest the fade is solid, so nothing dims.
             .mask {
                 VStack(spacing: 0) {
                     Rectangle().fill(.black.opacity(shown)).frame(height: Self.glowRoom)
                     LinearGradient(colors: [.black.opacity(shown), .black], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 6)
+                        .frame(height: 28)
                     Rectangle().fill(.black)
                 }
             }

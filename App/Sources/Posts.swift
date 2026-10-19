@@ -245,10 +245,6 @@ struct PostsView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        // A site that's a project leads with the project's focus; a
-                        // nested site isn't one, so it leads with Today's.
-                        TodaysFocus(state: state, tasks: tasks,
-                                    project: posts.site(named: state.scope(of: .posts)).flatMap { $0.nestedIn == nil ? $0.ref : nil })
                         if let site = posts.site(named: state.scope(of: .posts)) {
                             if !site.posts.isEmpty {
                                 let years = SiteCard.years(PostsController.matching(site.published, state.query)).map(\.title)
@@ -291,6 +287,12 @@ struct PostsView: View {
                 .scrollIndicators(.never)
                 .fadesWhereCutOff()
                 .padding(.top, -8)
+            }
+            // A site that's a project leads with the project's focus; a
+            // nested site isn't one, so it leads with Today's.
+            .pinned {
+                TodaysFocus(state: state, tasks: tasks,
+                            project: posts.site(named: state.scope(of: .posts)).flatMap { $0.nestedIn == nil ? $0.ref : nil })
             }
         }
     }

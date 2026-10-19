@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.65.2 — 2026-10-18
+
+### Changed
+
+- The focus card stays put under the header, and under search while it's open, on every tab, with the progress line under it on Tasks; only the list scrolls beneath them. The daily prompt and the offer after finishing a focus stay put too. Other cards (health, the project summary, suggestions) still scroll with the list. An opened card taller than about a third of the panel scrolls inside itself.
+- The list's top edge fades under what's pinned above it as it scrolls, as its bottom edge does.
+
 ## 0.65.1 — 2026-10-18
 
 ### Fixed

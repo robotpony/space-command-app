@@ -294,6 +294,7 @@ struct PanelView: View {
     let posts: PostsController
     let clipboard: ClipboardController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var height: CGFloat = 720
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -322,6 +323,8 @@ struct PanelView: View {
         .animation(.snappy(duration: 0.2), value: state.searching)
         .padding(EdgeInsets(top: 14, leading: 12, bottom: 0, trailing: 12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .environment(\.panelHeight, height)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         // Solid charcoal, not Liquid Glass: an anchor, not a toy.
         .background(Palette.base)
         // The fade reaches the bottom corners, so it's kept inside them.

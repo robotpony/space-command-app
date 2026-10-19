@@ -686,7 +686,6 @@ struct ProjectBoard: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                TodaysFocus(state: state, tasks: tasks)
                 if let snapshot = tasks.library.snapshot {
                     let rows = rows(snapshot)
                     if rows.isEmpty {
@@ -717,6 +716,7 @@ struct ProjectBoard: View {
         .scrollIndicators(.never)
         .fadesWhereCutOff()
         .padding(.top, -8)
+        .pinned { TodaysFocus(state: state, tasks: tasks) }
     }
 
     private func rows(_ snapshot: IndexSnapshot) -> [Row] {
