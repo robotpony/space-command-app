@@ -6,6 +6,11 @@ Decisions to try in the running app before they're settled. Tick one once it's b
 
 Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
+## 0.73 (2026-10-19)
+
+- [ ] The latest copy in Today: does a line under the focus card save enough trips to Clipboard to be worth a busier Today? Keep the switch on for a while, then decide its default (question 2).
+- [ ] Unindent in Flush by default: check nested lists from editors don't lose structure you wanted (question 4).
+
 ## Waiting on the tabs
 
 - [ ] Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Check them against real sites. Needs the Posts tab (Phase 11).
