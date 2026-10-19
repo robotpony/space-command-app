@@ -62,15 +62,12 @@ else
     "focus          380x440 --tab tasks --scope sourdough-book"
     "focus-ask      380x440 --tab tasks --scope kitchen-notes --snapshot-part focus"
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"
-    "focus-finished 380x440 --tab tasks --scope sourdough-book --finish-focus"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
-    "quiet          380x440 --tab tasks --scope All_projects --quiet-mode --scrolled"
+    "quiet          380x360 --tab tasks --scope All_projects --quiet-mode"
   )
   WORLD_ARGS=(--help-shots)
 fi
 
-# Built after the app, so "today" is as fresh as it can be.
-tools/demo-world.sh ${WORLD_ARGS[@]+"${WORLD_ARGS[@]}"} "$WORLD"
 mkdir -p "$OUT"
 
 for shot in "${SHOTS[@]}"; do
@@ -80,6 +77,9 @@ for shot in "${SHOTS[@]}"; do
   read -ra launch <<<"$launch"
   launch=("${launch[@]//_/ }")
   for theme in light dark; do
+    # Built after the app, so "today" is as fresh as it can be, and afresh for every shot,
+    # since --finish-focus writes its tick to the world.
+    tools/demo-world.sh ${WORLD_ARGS[@]+"${WORLD_ARGS[@]}"} "$WORLD" >/dev/null
     store=$(mktemp -d)
     png="$PWD/$OUT/$name-$theme.png"
     "$APP" --store "$store/index.sqlite" --reset-all --grant "$WORLD" --panel-size "$size" \

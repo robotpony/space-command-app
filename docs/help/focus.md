@@ -40,6 +40,8 @@ Either way, only the task's line changes: it gets `#focus`, and nothing loses it
 
 The card asks "What is your focus today?", at most once a day for each project.
 
+![The focus card with no focus set. It asks "What is your focus today?", with Later and Select a #todo.](shot:focus-ask)
+
 To pick a focus:
 
 1. Click **Select a `#todo`**.
@@ -50,6 +52,8 @@ To pick a focus:
 ### When you finish the focus
 
 Tick off the focus and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
+
+![The card after the focus is ticked off. It offers "Time the folds for a 75 percent dough", the next #focus in the project, with Not Now and Make It the Focus. The progress line under it reads 1 / 7.](shot:focus-offer)
 
 - **Make It the Focus** takes the suggestion and writes `#focus` to its line.
 - **Not Now** leaves the project without a focus for the day.
@@ -110,6 +114,8 @@ Quiet projects fold away rather than vanish:
 | The All projects board | A **Quiet (N)** line at the end. Click it to list them in place. |
 | All tasks | A **Quiet (N)** line at the end. Click it to show their items in place. |
 | Today | Unchanged |
+
+![The All projects board with Quiet Mode on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet)
 
 While Quiet Mode is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
 
