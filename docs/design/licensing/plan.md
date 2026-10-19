@@ -1,18 +1,18 @@
 # Licensing plan
 
-The build order for Phase 18, in detail. `PLAN.md` stays the work queue: its Phase 18 items point here, and each step below is ticked there as it lands. The design is in [`README.md`](README.md).
+The build order for Phase 18, in detail. `PLAN.md` stays the work queue: its Phase 18 items point here, and each step below is ticked there as it lands. The design is in [`proposal.md`](proposal.md).
 
 Each step is small enough to build, test and review on its own. Steps 1–4 need no merchant and no server, so they can go first, while questions 1 and 6 are still open.
 
 ## 1. Decide
 
-- [ ] Answers to the open questions in [`README.md`](README.md), recorded in `PLAN.md` and `docs/architecture.md` by the commander
+- [ ] Answers to the open questions in [`proposal.md`](proposal.md), recorded in `PLAN.md` and `docs/architecture.md` by the commander
 - [ ] Check each merchant's fees and seller terms on its own pages: Paddle, Lemon Squeezy, FastSpring. Does each accept a Canadian sole proprietor selling a Mac app?
 
 ## 2. `SpaceCommandLicence`, the library
 
 - [ ] New target in `Package.swift`, depending on Foundation and CryptoKit only, with its test target
-- [ ] The key format: encode and decode the fields, the `SPACECOMMAND-1-` text, the signed prefix
+- [ ] The key format: encode and decode the fields, the key ID, the `SPACECOMMAND-1-` text, the signed prefix
 - [ ] `LicenceReader.read`: finds a key in a bare key, a `spacecommand://licence` link or a whole email, ignoring spaces and line breaks
 - [ ] Every `LicenceProblem`: no key, another product, changed, a newer format, revoked
 - [ ] `LicenceIssuer`, for `sc-licence` and the tests

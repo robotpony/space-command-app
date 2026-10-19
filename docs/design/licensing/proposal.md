@@ -1,0 +1,383 @@
+# Licensing proposal
+
+How Space Command is sold, how a licence key is made and checked, what the demo does, and how it all looks in the app and on space-command.ca. This is Phase 18 in `PLAN.md`.
+
+- **Status:** proposed, 2026-10-19, for review. Nothing here is decided unless it says so. The open choices are the numbered questions at the end.
+- **Mock:** [`../mocks/licence.html`](../mocks/licence.html). Open it with `tools/preview-mocks.sh licence.html`.
+- **Build order:** [`plan.md`](plan.md).
+
+## 1. Summary
+
+Space Command is sold for a one-time price on space-command.ca, through a merchant of record that handles sales tax worldwide. A small signing function turns each order into a licence key, and shows it on the thank-you page and in an email. The key is a signed block of text that the app checks offline, with a public key it ships with. You add it by clicking the link in the email or pasting the key into Settings › Licence, and the app unlocks at once with no relaunch.
+
+Without a key, the demo is the full app for five projects of your choosing, and lists the rest by name. Nothing is hidden, locked or lost, and the app never nags. The App Store build, if it happens, has none of this.
+
+## 2. Goals
+
+1. Buying and adding a licence works the way people expect from other indie Mac apps.
+2. The app never needs the network to know it's licensed. "Nothing leaves this Mac" stays true.
+3. The demo is useful on its own, and shows plainly what a licence adds.
+4. Selling stays cheap and small to run for one person in Canada: no tax filing abroad, no server to look after, no database.
+5. The App Store stays possible: the store build drops licensing without other changes.
+
+## 3. Not goals
+
+- **Copy protection.** Anyone can patch out an offline check. Keys are for honest people, and we don't spend effort or goodwill fighting the rest.
+- **Subscriptions, accounts or sign-in.**
+- **Counting Macs or seats.** A team key is on trust.
+- **A trial that runs out.** The demo is limited in scope, never in time.
+
+## 4. Already decided
+
+From `PLAN.md` Phase 18, `docs/architecture.md` (principle 6, Distribution), and the commander:
+
+- **One-time payment:** $10 for one person and $50 for a team (2026-10-16).
+- **A kind demo:** limited in scope, not time. It stays useful. Reaching the limit never hides, locks or loses anything, including what's already shown. It says plainly what a licence adds, and it doesn't nag.
+- **Offline first:** if there's ever an online check, its failure or no network falls back to the offline check, never to the demo.
+- **Instant unlock:** a licence takes effect at once, with no relaunch.
+- **Sandbox-compatible:** the store build uses no keys, so its key path is absent.
+- **Settings › Licence:** paste a key, see who it's licensed to, Buy…, and Find My Key.
+- **The buy page:** checkout, the key on the thank-you page and by email, and Find My Key for a lost key.
+- **Tests:** valid, tampered and wrong-product keys, a key from a later version, and the demo limit.
+- **Beta builds:** each lasts 30 days, then asks for a newer one. An expired beta goes read-only, still showing everything, with a banner offering the update. The warning starts 3 days before the end. Betas need a special beta key (2026-10-17).
+- **Security review:** the key check and the buy page go through Phase 19's review.
+
+## 5. How it works, end to end
+
+```
+  space-command.ca/buy/  ->  merchant checkout  ->  "order completed" webhook
+                                                              |
+                                                           signer
+                                                    (private key, no database)
+                                                              |
+                       thank-you page  <------ key ------>  email
+                              |                               |
+             Open in Space Command                   the link, or the key text
+                              |                               |
+                  spacecommand://licence?key=...  or  paste in Settings › Licence
+                                              |
+                       the app checks it offline with its public key
+```
+
+1. **The merchant of record** sells the app, takes payment, collects and pays sales tax and VAT, and handles refunds. It's the seller on the buyer's receipt.
+2. **The signer** is a small function on a serverless host. It holds the private key, answers the merchant's webhook, and signs one key per order.
+3. **`SpaceCommandLicence`** is a new pure library in the Swift package that reads and checks keys. The app links it; the store build doesn't.
+4. **`sc-licence`** is a command-line tool, beside `sc-snapshot`, that makes the key pair and issues comp, beta and test keys.
+5. **The app** has Settings › Licence, the demo's limit where you reach it, About's licence line, and the `spacecommand://licence` link.
+
+## 6. What people do
+
+**Buy.** On space-command.ca/buy/, pick Personal or Team and click Buy. The merchant's checkout opens over the page, asking for an email, a name and payment. The thank-you page shows the key with Copy Key and Open in Space Command. The same key arrives by email a moment later.
+
+**Add the key.** Click Open in Space Command on the thank-you page, or the link in the email. Settings › Licence opens with the key filled in and asks "Add the licence for Bruce Alderson?", with Cancel and Add Licence. Or copy the key, or the whole email, and paste it into the field in Settings › Licence. Either way, the other projects join Today and the board straight away.
+
+**A new Mac.** Paste the same key, or click the email's link again. A personal key covers all of one person's Macs.
+
+**A lost key.** Find My Key, on the buy page and in Settings › Licence, asks for the email you bought with. It sends every key for that address there. The page gives the same answer whether or not the address bought.
+
+**A team.** One key, in the team's name, used by up to its number of people. Each person adds the same key. Nothing counts them.
+
+**A refund.** The merchant refunds the order. Its order ID joins the revoked list in the next release, and the key stops working after that update, never sooner. The app goes back to the demo, and nothing is deleted.
+
+**A beta tester.** Gets a beta key from Bruce (`sc-licence issue --edition beta`), and installs a beta build. See section 13.
+
+## 7. The merchant
+
+**Recommendation: Paddle.** It's a merchant of record, so a Canadian sole seller never registers for GST/HST, US sales tax or EU VAT. Its checkout opens as an overlay on our own page, so the buy page stays ours.
+
+| | Paddle | Lemon Squeezy | FastSpring | Stripe + Stripe Tax |
+|---|---|---|---|---|
+| Merchant of record | Yes | Yes | Yes | No: we register and file |
+| Fee (to verify) | 5% + 50¢ | 5% + 50¢, more on some international cards | about 5.9% + 95¢ | about 2.9% + 30¢, plus 0.5% for tax |
+| Licence keys | None built in; a webhook | Built in (random, checked online) | Built in (key generators) | None |
+| Fee on a $10 sale | about $1.00 | about $1.00 or more | about $1.54 | about $0.64, plus filing |
+| Fee on a $50 sale | about $3.00 | about $3.00 or more | about $3.90 | about $2.00, plus filing |
+| Risk | Approval for new sellers | Bought by Stripe in 2024; its future is unclear | Older checkout, higher fee | Tax registration and filing are ours |
+
+The fees come from comparison pages by vendors and their competitors, and each must be checked on the vendor's own pricing page before deciding. Built-in keys don't count for much here: the app checks its own signed keys offline, which no merchant's keys allow. Stripe's Managed Payments is also a merchant of record, but it's new, limited to Stripe's hosted checkout, and has no licensing, so it's left out.
+
+At $10, about a tenth of each sale goes to fees. That's the cost of not handling tax ourselves, and it's the same at every merchant of record.
+
+## 8. Pricing
+
+- **Personal, $10:** one person, all their own Macs.
+- **Team, $50:** up to 10 people (question 7).
+- **Currency:** US dollars, the usual for Mac apps, with the merchant showing local prices at checkout (question 6).
+- **Versions:** a key covers every 1.x release. The issue date is in the key, so 2.0 can decide later which keys it honours, for example those issued in its last year, without a new key format (question 8).
+- **Education and student pricing:** not at launch (question 11).
+
+## 9. The licence key
+
+**Recommendation: a signed block of text, with a link form for one click.**
+
+A key carries everything needed to check it, so the app needs no network and no lookup. Its fields, in order:
+
+| Field | Bytes | Notes |
+|---|---|---|
+| Product | 2 | `SC`, so a key for another app is refused by name |
+| Format | 1 | `1` now; a newer format asks you to update the app |
+| Key ID | 1 | which signing key made it, so a replaced key pair can be told apart |
+| Edition | 1 | personal, team, beta or comp |
+| Seats | 2 | 1 for personal; the team's size |
+| Issued | 4 | the day it was issued, in days since 1970 |
+| Order | 1 + n | the merchant's order ID, for Find My Key and revocation |
+| Name | 1 + n | UTF-8, as entered at checkout |
+| Email | 1 + n | UTF-8 |
+| Signature | 64 | Ed25519 over `space-command-licence-v1\0` and every field above |
+
+Each `1 + n` field is a length byte followed by that many bytes, so names and emails can't be longer than 255 bytes. The prefix in the signed bytes means a signature made for anything else can't pass as a licence.
+
+**The text.** The key is written as `SPACECOMMAND-1-` followed by those bytes in base64url, about 170 characters for a typical name and email. That's long, but nobody types it: it's clicked or pasted. The link is `spacecommand://licence?key=` followed by the same text, on the scheme the Obsidian plugin's reveal links already use.
+
+**Reading is forgiving.** The field takes the bare key, the link, or a whole pasted email. It ignores spaces and line breaks, since mail clients wrap long lines, and it finds the key wherever it sits in the text.
+
+**When a key doesn't check out,** one line under the field says why:
+
+| Case | Message |
+|---|---|
+| No key found | "There's no Space Command key in that. It starts with SPACECOMMAND-1-." |
+| Another product | "That's a key for another app." |
+| Changed since it was made | "That key has changed since it was made, so it can't be checked. Copy it again from your email." |
+| A newer format | "That key is for a newer Space Command. Update, then add it again." |
+| Revoked | "That key was refunded or shared, so it no longer works. Find My Key sends your current one." |
+
+**Why the name and email are inside.** It lets the app say who it's licensed to without asking, and a key passed around carries its owner's name, which is most of what stops honest people sharing one. The key stays on the Mac: the app sends it nowhere.
+
+**Why not a short key.** A short code (`SC-4F7Q-…`) can't carry a signature, so it has to be checked against a server, which breaks goals 2 and 4. Typing a key in is rare now; the link covers the rest (question 5).
+
+## 10. Revocation, without a network
+
+Each release ships a short list of revoked order IDs, for refunds and keys found shared, built into the app at release time from a file in the repo. A revoked key stops working at the next update, never sooner, and the app never asks a server.
+
+This is why there's no online check (question 4). An online check could stop a refunded key sooner and count Macs, but it means the app talks to a server, which "Nothing leaves this Mac" rules out, and a $10 app doesn't lose enough to shared keys to justify it.
+
+## 11. Signing
+
+**Recommendation: one small function on a serverless host (Cloudflare Workers, say), holding the private key as a secret.** The site stays static files on the current host; the function lives at its own address (`keys.space-command.ca`, say).
+
+What it does:
+
+1. **Webhook:** takes the merchant's "order completed" call, checks the merchant's signature on it, and signs a key from the order's name, email, edition and seats.
+2. **Thank-you page:** the page asks the function for the key by the order ID the checkout passes it, and shows it.
+3. **Email:** sends the key through an email service (Postmark or Resend), since a merchant's receipt can't carry our key.
+4. **Find My Key:** given an email address, it asks the merchant's API for that address's orders, re-signs each key, and emails them there. It never shows a key on the page.
+
+Ed25519 signatures are deterministic, so signing the same order again gives the same key. That's why there's no database: the merchant's records are the only store.
+
+**The keys.** `sc-licence keygen` makes the key pair. The private key goes into the function's secrets and into Bruce's login Keychain, for `sc-licence issue`, and never into git. The public key is compiled into the app, under its key ID.
+
+**If the private key leaks:** make a new pair with the next key ID, ship the new public key in a release, re-sign every order through the function, and email the new keys. Keys signed with the old ID then stop working at that release. It's work, so the function's secrets need care, and only Bruce's Keychain and the function ever hold the private key.
+
+**One format, two languages.** The function is JavaScript, while the app and `sc-licence` are Swift. `sc-licence vectors` writes test vectors (fields, key text, expected result), signed with a test key pair that's committed for tests only, and both sides' tests read them, so the two can't drift.
+
+**Running cost.** The serverless host's free tier covers this many requests. The email service is free, or about $15 a month, depending on volume. Both are to be checked before choosing.
+
+## 12. The demo
+
+**Recommendation: the demo follows five projects.** It indexes every granted folder exactly as now, so nothing is scanned again when a licence arrives. It shows the tasks, ideas, posts and health of five projects, plus every folder's loose items, and Clipboard in full. The five start as the most active, as a suggestion you can change: any of them can be swapped. The rest are listed by name on All projects, never hidden.
+
+The three candidates, all in the mock:
+
+| | B · Five projects | A · One folder | C · Tasks only |
+|---|---|---|---|
+| Useful alone | Yes: the projects you're working on now | Too much: grant `~` and it's the full app | Only Tasks; Posts and Clipboard wait |
+| Shows what a licence adds | Yes: the board names the others | Barely | Yes, but as a wall |
+| Hides or locks anything | No | No | Locks two tabs |
+| Fits principle 6 | Best | Fits, but hardly limits | Reads as a lock |
+
+**Where the limit shows.** It shows in places you'd look anyway, never as a pop-up, a badge or a count-down:
+
+- **All projects:** after the five, one Dim line, "33 more projects, followed with a licence". Click it for the names, each with Follow Instead, then Buy a Licence… in Sage. It closes again on the next visit, like the Since line.
+- **A project you don't follow yet** (reached from a Reveal link or a search) shows its name and health, then "Not followed in the demo", with Follow Instead… and Buy a Licence….
+- **The scope menu** lists only the five, since it's for moving between what you follow.
+- **Today, Tasks, Ideas and Posts** show the five and the loose items, and say nothing about the rest.
+- **Settings › Licence and About** each say it in one line.
+
+**Adding a licence** brings the other projects into Today and the board in place, with the usual arrival motion. The five stay where they were.
+
+**Removing a licence,** or a key revoked by an update, goes back to the demo with the same five. Nothing is deleted, and the projects' files are never touched.
+
+**What isn't limited:** loose items, Clipboard, search across the five, every write, Settings, and the number of folders.
+
+## 13. Beta builds
+
+Designed now, built later:
+
+- The build date is stamped into `Info.plist` at build time, and a beta runs for 30 days from it. Counting from the build, not from first launch, means reinstalling doesn't reset it.
+- From day 27, the panel shows a banner under the focus card (focus always comes first): "This beta ends Thursday. Update to keep going.", with Check for Updates.
+- After day 30, the beta is read-only. Everything shows, and every write is refused in place, as in [`../writes.md`](../writes.md): "This beta has ended. Update to make changes."
+- A beta needs a beta key (edition `beta`). A beta build with a paid key, or none, runs as the demo (question 10).
+- Sparkle's beta feed offers the next beta well before day 27.
+
+## 14. In the app
+
+### Settings › Licence
+
+A new tab after Advanced, since it's set once and a rarely visited tab goes last. Its icon is a key (`key` in SF Symbols). Three states, all in the mock:
+
+```
+Demo
+  Demo ............................................... [Buy…]
+    Follows five projects. A licence follows all of them.
+
+  Licence key
+    [ Paste your licence key, or the whole email          ]
+    "That's a key for another app."         (only on a problem)
+    Find My Key…                                [Add Licence]
+```
+
+```
+Licensed
+  Licensed to Bruce Alderson
+    Personal · bruce@example.com · Oct 19th, 2026
+  Licence key ...................................... [Copy Key]
+
+  Remove licence ........................... [Remove Licence…]
+    Space Command goes back to following five projects.
+```
+
+```
+Beta
+  Beta key · Bruce Alderson
+    This beta runs until Nov 18th, 2026
+  Updates ................................. [Check for Updates]
+```
+
+- Add Licence is enabled only once the field holds a valid key, so a problem is said once, under the field, never in an alert.
+- A team key reads "Licensed to Warped Visions", with "Team of 10 · bruce@example.com · Oct 19th, 2026".
+- Remove Licence… asks "Remove this licence?", says the app goes back to five projects and nothing is deleted, and has Remove Licence (destructive) and Cancel (the default).
+- Buy… opens space-command.ca/buy/, and Find My Key… opens its form there.
+
+### The link
+
+`spacecommand://licence?key=…` opens Settings › Licence with the key in the field and its owner shown: "Add the licence for Bruce Alderson?", with Cancel and Add Licence. It never adds a licence on its own, since a link can come from anywhere.
+
+### About
+
+One line under the version, in Dim: "Licensed to Bruce Alderson", or in the demo "Demo · follows five projects" as a Sage link to Settings › Licence. The store build shows no line.
+
+### Clipboard, optional
+
+When a copied piece of text holds a Space Command key, the Clipboard tab could offer Add Licence on that copy. It's a suggestion only (question 9).
+
+### Menus
+
+No new menu items. The mark's and ⋮ menus keep their order. Settings… reaches the Licence tab.
+
+## 15. The library and the code
+
+**`SpaceCommandLicence`** is a new target, pure like `SpaceCommandCore`: no files, no network, no UI. It depends only on Foundation and CryptoKit (`Curve25519.Signing`).
+
+```swift
+public enum Edition: UInt8, Sendable { case personal = 1, team, beta, comp }
+
+public struct Licence: Sendable, Equatable {
+    public let edition: Edition
+    public let seats: Int
+    public let issued: Date
+    public let order: String
+    public let name: String
+    public let email: String
+    public let text: String          // the key as written, for Copy Key
+}
+
+public enum LicenceProblem: Error, Sendable, Equatable {
+    case notFound, otherProduct, changed, newerFormat(Int), revoked
+}
+
+public struct LicenceReader: Sendable {
+    public init(publicKeys: [UInt8: Data], revoked: Set<String>)
+    public func read(_ text: String) -> Result<Licence, LicenceProblem>   // a key, a link or a pasted email
+}
+
+public struct LicenceIssuer {        // sc-licence and the tests only
+    public init(keyID: UInt8, privateKey: Data)
+    public func issue(edition: Edition, seats: Int, issued: Date,
+                      order: String, name: String, email: String) -> String
+}
+
+public struct DemoLimit: Sendable {
+    public static let projects = 5
+    /// The projects the demo follows: the user's picks first, then the most active, up to five.
+    public static func followed(byActivity: [String], picked: [String]) -> [String]
+}
+```
+
+**`sc-licence`** is an executable target beside `sc-snapshot`:
+
+- `sc-licence keygen` makes a key pair, prints the public key as Swift, and saves the private key in the login Keychain.
+- `sc-licence issue --edition comp|beta|personal|team --name … --email … [--seats n]` prints a key and its link.
+- `sc-licence check <key>` prints the fields, or the problem.
+- `sc-licence vectors` writes the shared test vectors.
+
+**In the app,** a `LicenceStore` (`@Observable`) keeps the key's text in `Application Support/Space Command/licence.txt`, reads it at launch, and checks it with `LicenceReader`. The key isn't a secret, so a plain file is enough: it works in a sandbox container, and Migration Assistant carries it to a new Mac. Adding or removing a key writes the file and updates the store, and every view watching it changes at once. Follow Instead's picks are app-side state, like the panel's other choices.
+
+**Kept apart from the store build.** Only the `SpaceCommand` target in `project.yml` links `SpaceCommandLicence`. The app's licence code sits under `#if canImport(SpaceCommandLicence)`, the same way `Updates.swift` uses `canImport(Sparkle)`. The store build has no Licence tab, no demo limit, no About line and no `licence` link.
+
+**Debug flags,** for `--snapshot`: `--licence <key>` runs with that key without saving it, `--demo` runs as the demo, and `--settings licence` draws the new tab.
+
+## 16. The site and privacy
+
+- **`space-command.ca/buy/`:** the two editions and their prices, Buy for each, and Find My Key. The checkout opens over the page.
+- **The thank-you page** shows the key with Copy Key and Open in Space Command.
+- **The key email** is plain: the link first, then the key, then a line about Find My Key.
+- **The privacy page** names the merchant and the email service, and what each receives (name, email, and a billing address for tax). It says the app still sends nothing.
+- About and the site change together, as they already do. The buy pages carry the site footer, with "Built in Canada 🇨🇦".
+- The serverless function means the site is no longer only static files, which `docs/architecture.md` will record if it's approved.
+
+## 17. Security
+
+| Threat | Answer |
+|---|---|
+| A forged key | Can't be made without the private key; Ed25519 with a signed prefix |
+| A changed key (a name or edition edited) | The signature fails: "That key has changed…" |
+| A shared or refunded key | The revoked list, in the next release |
+| A patched app | Accepted; see Not goals |
+| A fake webhook | The function checks the merchant's signature on every call |
+| Find My Key used to find buyers | The same answer for every address, keys only ever emailed to that address, and a rate limit |
+| A leaked private key | Rotation by key ID (section 11) |
+| The private key in git or a build | Only in the Keychain and the function's secrets; Phase 19 checks |
+
+Phase 19's security review covers the key check, the function, the buy page and Find My Key.
+
+## 18. Testing
+
+- **Library:** valid keys of each edition; one changed byte in each field and in the signature; another product; format 2; an unknown key ID; a revoked order; a name with accents and emoji; a key with line breaks and spaces inside; a whole email; and the demo limit's picks (stable as activity changes, never more than five).
+- **Shared vectors:** the Swift and JavaScript sides both pass `vectors.json`.
+- **App:** hand tests in `TESTING.md` for adding, removing, the link, the demo's line and Follow Instead; `tools/test-folder.sh` gets a folder with more than five projects.
+- **End to end:** a real purchase, the email, the link, a refund, and the order on the next release's revoked list.
+
+## 19. Risks
+
+- **Paddle may not approve a new sole seller,** or may take weeks. Lemon Squeezy is the fallback, with the same fee.
+- **The fees are from secondary sources** until checked on each vendor's own page.
+- **Five projects may feel too generous or too tight.** It's a single constant, easy to change after playtest.
+- **A long key may confuse someone typing it from a screen.** The link and Find My Key cover that.
+- **The function is the one moving part** we run. If it's down, checkout still works and the key arrives once it's back; Find My Key covers a key that never came.
+
+## 20. Alternatives considered
+
+- **The merchant's own keys** (Lemon Squeezy, FastSpring): they need an online check, or a generator the merchant hosts. They'd tie the app to one merchant.
+- **Sign keys by hand with `sc-licence`:** no server at all, but every buyer waits for Bruce. Kept for comp and beta keys only.
+- **A licence file instead of text:** a file is harder to paste and to email around; text plus a link is what people expect.
+- **Keychain storage:** the key isn't a secret, and a file is simpler and moves with Migration Assistant.
+- **A time-limited trial:** ruled out by principle 6.
+
+## 21. Build order
+
+In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`, the app, selling, beta builds, then review. The library, the tool and the app need no merchant and no server, so they can be built while questions 1 and 6 are still open.
+
+## 22. Open questions
+
+1. Should Paddle be the merchant, or should we compare Lemon Squeezy and FastSpring further?
+2. Should the demo follow five projects (B), or limit to one folder (A) or to Tasks only (C)?
+3. If the demo follows a set number of projects, is five the right number, or three?
+4. Should the app stay fully offline, with revocation shipped in each release, rather than having any online check?
+5. Should a key be the long signed text plus its link, rather than a short code that needs a server to check?
+6. Should prices be in US dollars, with the merchant showing local prices, or in Canadian dollars?
+7. Should a team licence cover up to 10 people, or 5?
+8. Should a key cover every 1.x release, with 2.0's terms decided then?
+9. Should the Clipboard tab offer Add Licence when you copy a key?
+10. Should a beta build with a paid key, or no key, run as the demo until a beta key is added?
+11. Should education or student pricing wait until after launch?
+12. May this session build `SpaceCommandLicence` and `sc-licence` itself, or should the coder session build them?
