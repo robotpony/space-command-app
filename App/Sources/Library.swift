@@ -18,6 +18,9 @@ final class Library {
     private(set) var roots: [Root] = []
     /// Everything the index knows, refreshed after each scan and each write.
     private(set) var snapshot: IndexSnapshot?
+    /// Counts the refreshes, so a view can tell when a write has been read
+    /// back.
+    @ObservationIgnored private(set) var refreshes = 0
     /// Writes a crash or a clash left half done, for the card under focus.
     private(set) var interrupted: [InterruptedWrite] = []
     /// Folders being granted and scanned for the first time.
@@ -382,6 +385,7 @@ final class Library {
     private func refresh() async {
         guard let index, let snapshot = try? await index.snapshot() else { return }
         self.snapshot = snapshot
+        refreshes += 1
         onRefresh(snapshot)
         interrupted = (try? await index.interruptedWrites()) ?? []
         roots = Self.ordered(snapshot.roots.map { info in

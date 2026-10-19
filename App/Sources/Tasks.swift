@@ -85,6 +85,33 @@ final class TasksController {
         }
     }
 
+    /// A completion, or its undo, held in place for a moment before its row
+    /// moves (docs/design/motion.md, Completing an item that moves).
+    private(set) var hold: Hold?
+
+    struct Hold {
+        enum Phase { case holding, leaving, arriving }
+        /// The list as it was shown, with the items' new state drawn in.
+        var list: TaskList
+        /// The items it's about, by file and text: the done state isn't
+        /// part of either, and a report moved to Fixed changes its heading.
+        var items: [(file: RootPath, text: String)]
+        var phase = Phase.holding
+        /// The library's refreshes when it began: the write is read back
+        /// once they've moved on.
+        var refreshes: Int
+        /// Bumped by each new hold, so an older one's steps stop.
+        var id: Int
+
+        func holds(_ item: IndexedItem) -> Bool {
+            items.contains { $0.file == item.file && $0.text == item.item.anchor.text }
+        }
+    }
+
+    private var holds = 0
+    /// The held view's list as it now reads, from its last draw.
+    @ObservationIgnored private var latestLive: TaskList?
+
     /// Switches the Tasks tab to a scope, for a row tracked in another project.
     @ObservationIgnored var showScope: (String) -> Void = { _ in }
 
@@ -140,6 +167,7 @@ final class TasksController {
 
     /// Leaving the view: tab, scope, or the panel going away.
     func leave() {
+        hold = nil
         finished = []
         refusal = nil
         retryOnLine = nil
@@ -293,6 +321,7 @@ final class TasksController {
     /// Checking off the card's focus, which then offers the next one, on
     /// its group's card and, from Today or All tasks, on theirs.
     func finishFocus(_ item: IndexedItem, in list: TaskList) {
+        holdInPlace(list, flipping: item)
         if let group = list.focusGroup, !item.item.isDone {
             offers[group] = Finished(key: TaskList.Key(item), fromRow: false)
             if list.promptID == "today" || list.promptID == "all" { leadOffer = group }
@@ -305,6 +334,7 @@ final class TasksController {
     /// group's card, as checking off the card does, and in All tasks on
     /// its card. A second focus offers nothing, since the card has one.
     func finishRow(_ item: IndexedItem, in group: TaskList.Group, of list: TaskList) {
+        holdInPlace(list, flipping: item)
         if let focus = group.focus, TaskList.Key(focus) == TaskList.Key(item), !item.item.isDone {
             offers[group.id] = Finished(key: TaskList.Key(item), fromRow: true)
             if list.promptID == "all" { leadOffer = group.id }
@@ -459,11 +489,15 @@ final class TasksController {
     /// ⌘Z. A refusal shows on a row from the file it would have changed,
     /// when one is in view; otherwise `elsewhere` takes it to the row's
     /// view, and with nowhere to show it, it beeps.
-    func undo(visible: [IndexedItem], elsewhere: @escaping (RootPath, RefusalText) -> Void) {
+    /// `shown` is the list in view, held while the undo is read back, and
+    /// longer if it reopens or finishes a row that then moves.
+    func undo(visible: [IndexedItem], shown: TaskList? = nil, elsewhere: @escaping (RootPath, RefusalText) -> Void) {
         refusal = nil
         retryOnLine = nil
+        if let shown { holdInPlace(shown, flipping: nil) }
         Task {
             guard let refused = await library.undoLast() else { return undid() }
+            hold = nil
             guard let text = RefusalText(refused, rootName: rootName), let file = refused.file else { return NSSound.beep() }
             if let row = visible.first(where: { $0.file == file }) {
                 refusal = (TaskList.Key(row), text)
@@ -500,6 +534,113 @@ final class TasksController {
     func undid() {
         let open = Set(library.snapshot?.items.filter { !$0.item.isDone }.map(TaskList.Key.init) ?? [])
         dropOffers { open.contains($0) }
+    }
+
+    // MARK: Holding a moved row
+
+    /// The list to draw: the held one while a completion pauses or fades
+    /// out, for the same view; otherwise `live`.
+    func displayed(_ live: TaskList) -> TaskList {
+        if hold?.list.promptID == live.promptID { latestLive = live }
+        guard let hold, hold.phase != .arriving, hold.list.promptID == live.promptID else { return live }
+        return hold.list
+    }
+
+    /// A held row or card while it's faded out, before it fades in at its
+    /// new place.
+    func isFading(_ item: IndexedItem) -> Bool {
+        guard let hold, hold.phase != .holding else { return false }
+        return hold.holds(item)
+    }
+
+    /// Ticking `item` (or, with nil, an undo whose items aren't known until
+    /// it's read back): the list stays as shown, the item in its new state,
+    /// for about 0.6 s and until the write is read back. Then, if the item
+    /// sits elsewhere in the new list, it fades out over 0.2 s and in at
+    /// its new place over 0.2 s, while the rows around it close the gap.
+    /// The same under Reduce Motion, since fades are allowed.
+    private func holdInPlace(_ list: TaskList, flipping item: IndexedItem?) {
+        holds += 1
+        let id = holds
+        let items = item.map { [($0.file, $0.item.anchor.text)] } ?? []
+        hold = Hold(list: item.map { Self.flipping($0, in: list) } ?? list, items: items,
+                    refreshes: library.refreshes, id: id)
+        Task { [weak self] in
+            // Until the write is read back, for two seconds at most.
+            var waited = 0.0
+            while let self, self.hold?.id == id, self.library.refreshes == self.hold?.refreshes, waited < 2 {
+                try? await Task.sleep(for: .milliseconds(100))
+                waited += 0.1
+            }
+            guard let self, var held = self.hold, held.id == id else { return }
+            // An undo: what it changed is known now.
+            if held.items.isEmpty {
+                let changed = Self.rows(of: held.list).filter { row in
+                    self.library.snapshot?.items.first {
+                        $0.file == row.file && $0.item.anchor.text == row.item.anchor.text
+                    }.map { $0.item.isDone != row.item.isDone } == true
+                }
+                guard !changed.isEmpty else { return self.hold = nil }
+                held.items = changed.map { ($0.file, $0.item.anchor.text) }
+                held.list = changed.reduce(held.list) { Self.flipping($1, in: $0) }
+                self.hold = held
+                waited = 0
+            }
+            try? await Task.sleep(for: .seconds(max(0.6 - waited, 0)))
+            guard self.hold?.id == id else { return }
+            guard let live = self.latestLive, Self.moves(held, to: live) else {
+                return self.hold = nil
+            }
+            withAnimation(.easeOut(duration: 0.2)) { self.hold?.phase = .leaving }
+            try? await Task.sleep(for: .milliseconds(200))
+            guard self.hold?.id == id else { return }
+            // The live list, the item still unseen, while the rows move.
+            withAnimation(.snappy) { self.hold?.phase = .arriving }
+            try? await Task.sleep(for: .milliseconds(250))
+            guard self.hold?.id == id else { return }
+            withAnimation(.easeIn(duration: 0.2)) { self.hold = nil }
+        }
+    }
+
+    /// The card's item and every row, in order.
+    private static func rows(of list: TaskList) -> [IndexedItem] {
+        (list.focus.map { [$0] } ?? []) + list.groups.flatMap { $0.sections.flatMap(\.rows) }
+    }
+
+    /// `list` with `item` drawn finished, or open again if it was finished.
+    private static func flipping(_ item: IndexedItem, in list: TaskList) -> TaskList {
+        func flipped(_ other: IndexedItem) -> IndexedItem {
+            guard other.file == item.file, other.item.anchor.text == item.item.anchor.text else { return other }
+            var other = other
+            other.item.status = item.item.isDone ? .open : .done
+            return other
+        }
+        var list = list
+        list.focus = list.focus.map(flipped)
+        for g in list.groups.indices {
+            list.groups[g].focus = list.groups[g].focus.map(flipped)
+            for s in list.groups[g].sections.indices {
+                list.groups[g].sections[s].rows = list.groups[g].sections[s].rows.map(flipped)
+            }
+        }
+        return list
+    }
+
+    /// Where an item sits: on the card, or its group, section and place in it.
+    private static func place(of item: (file: RootPath, text: String), in list: TaskList) -> String? {
+        func matches(_ other: IndexedItem) -> Bool { other.file == item.file && other.item.anchor.text == item.text }
+        if let focus = list.focus, matches(focus) { return "card" }
+        for group in list.groups {
+            for section in group.sections {
+                if let at = section.rows.firstIndex(where: matches) { return "\(group.id)|\(section.id)|\(at)" }
+            }
+        }
+        return nil
+    }
+
+    /// Whether any held item sits somewhere else in `live`.
+    private static func moves(_ hold: Hold, to live: TaskList) -> Bool {
+        hold.items.contains { place(of: $0, in: hold.list) != place(of: $0, in: live) }
     }
 
     // MARK: Keys
@@ -797,6 +938,7 @@ final class TasksController {
         picking = nil
         Task {
             guard let refused = await library.perform(label, changes) else { return }
+            hold = nil
             onRefusal?()
             if let text = RefusalText(refused, rootName: rootName) {
                 refusal = (key, text)
@@ -843,7 +985,9 @@ struct TasksView: View {
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
         let search = SearchQuery(state.query)
-        if let list = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search) {
+        if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search) {
+            // A ticked row that moves holds its place a moment first.
+            let list = tasks.displayed(live)
             let selection = tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
@@ -1039,7 +1183,7 @@ struct TodaysFocus: View {
 
     var body: some View {
         let scope: TaskList.Scope = project.map { .project($0) } ?? .today
-        if let list = tasks.list(scope), FocusLead.shows(list, tasks: tasks) {
+        if let live = tasks.list(scope), case let list = tasks.displayed(live), FocusLead.shows(list, tasks: tasks) {
             PinnedCard {
             FocusLead(list: list, tasks: tasks) {
                 state.tab = .tasks
@@ -1201,6 +1345,8 @@ private struct TaskRow: View {
                 FocusPlacement(item: item, current: focus, tasks: tasks)
             }
         }
+        // Out of its old place and into its new one, after a tick moves it.
+        .opacity(tasks.isFading(item) ? 0 : 1)
     }
 
     private func select() {
@@ -1394,6 +1540,7 @@ private struct FocusCard: View {
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
         .contextMenu { ItemMenu(item: item, tasks: tasks, focus: item, toggle: { tasks.finishFocus(item, in: list) }) }
+        .opacity(tasks.isFading(item) ? 0 : 1)
     }
 
     private var projectName: String {

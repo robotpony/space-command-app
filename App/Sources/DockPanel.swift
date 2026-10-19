@@ -160,9 +160,14 @@ final class DockPanel: NSObject, NSWindowDelegate {
             // Other tabs show only Today's card.
             let onList = state.tab == .tasks && state.scope(of: .tasks) != PanelState.allProjects
             let scope = onList ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
+            let search = onList ? SearchQuery(state.query) : SearchQuery("")
+            // The list in view holds while the undo is read back, so a row it
+            // reopens can pause before it moves.
+            let shown = onList ? tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search)
+                .map(tasks.displayed) : nil
             tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks, ideas: state.showsIdeas,
-                                                  search: onList ? SearchQuery(state.query) : SearchQuery("")),
-                       elsewhere: elsewhere)
+                                                  search: search),
+                       shown: shown, elsewhere: elsewhere)
         }
         let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts, clipboard] in
             PanelView(state: state, tasks: tasks, posts: posts, clipboard: clipboard)

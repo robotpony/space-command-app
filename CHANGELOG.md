@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.65.3 — 2026-10-18
+
+### Changed
+
+- Ticking an item that then moves (the focus card's item into the list, a `BUGS.md` report into Fixed) no longer jumps from under the click. It stays put, shown finished, for about 0.6 s, then fades out and fades in at its new place, while the rows around it close the gap. ⌘Z does the same in reverse. Reduce Motion keeps the pause and the fades. A tick that leaves the row where it is just strikes it through, as before.
+
 ## 0.65.2 — 2026-10-18
 
 ### Changed
