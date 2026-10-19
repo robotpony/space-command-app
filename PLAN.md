@@ -146,7 +146,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 - [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
 - [x] 39. Focus card: show the queue count ("1 of 5"): yes, to try (2026-10-18; Rows and writes)
-- [ ] 40. Search on Tasks (0.64.0): hide the other cards while there's a query (project summary, tag choices, test folders, interrupted writes), leaving the focus card and the results? Recommended: yes. After the user's playtest of search (asked 2026-10-18)
+- [ ] 40. Search on Tasks (0.64.0): hide the other cards while there's a query (project summary, tag choices, test folders, interrupted writes), leaving the focus card and the results? Recommended: yes. After the user's playtest of search (asked 2026-10-18). **Remind the user** at the start of the next session (they asked 2026-10-18: "remind me later")
 - [ ] 41. Playtest the focus queue (0.65.0): focus a second item, and try Focus Now, Cancel and Focus Next (Return), then tick off the front item and check that the offer is the one queued behind it. The three-choice row hasn't been clicked through by hand (`focus-queue/` in the playtest folder)
 - [ ] 42. The pinned focus card, when capped at a third of the panel, ends in a hard cut rather than a fade (a panel-colour fade looked wrong over the cream card). Keep the cut? Recommended: yes (0.65.2, asked 2026-10-18)
 - [ ] 43. Playtest 0.65.1–0.65.3 (run /reset-tests, then /debug): drag the panel to the middle and click the desktop (it stays), drop it near an edge (it docks); queued focus rows show in Today with their chip; tick an item that moves and watch it pause, fade, and fade in (cases in the playtest folder)
