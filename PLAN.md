@@ -152,6 +152,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 6. Done in 0.69.1–0.69.2, except the HIG flags (questions 78–85). HIG menu pass and the submodule refresh (question 72, 2026-10-19): the HIG pass on every choice (Panel and menu bar, below), now that chunks 3 and 5 have settled the menus; then Snooze toggling (Unsnooze, and S on a snoozed item), then a submodule's git facts refreshing live (both `BUGS.md`).
 
+7. Code review leftovers (2026-10-19): the first click on the scope title or ⋮ with Finder in front opens a menu that stays open, and Advanced's Hidden list fitting the whole tab (`BUGS.md` › Code review of 0.61.0–0.63.2). The menu fix needs a hand check by the user; the coder sends the steps.
+
 Held for a mock or a check first (commander and user, not the coder yet): the `#p0` dot's explanation (mock started 2026-10-19, question 73), the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
 **Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunk 6, the three held items, and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build. No rush: the user can wait a few weeks to release, which may be simpler once back at the home office (question 74).
