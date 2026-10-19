@@ -157,7 +157,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 9. Copies from Claude Code in the Clipboard tab (2026-10-19, the user's screenshot, `BUGS.md`): Unwrap for terminal-wrapped lists with hanging indents, Unindent when any mode has an indent to take out, bold runs kept whole from terminal RTF.
 10. Done in 0.71.0 and 0.71.2. Copied URLs and the usage log (questions 86–88, 2026-10-19): Open as the URL copy's primary, Clean Link, clickable links in previews (Phase 13); then the Debug-only usage log (Phase 17).
-11. Today judges tasks by their line, not their file (question 94, 2026-10-19; `docs/design/tasks.md` › Today runs a dozen pages): a task counts as recent when its line was first seen or changed in the last two days, as ideas already are, so one edit to a busy `PLAN.md` no longer brings every task in it. Lines already there at a file's first read stay old. The budget waits for a mock.
+11. Done in 0.71.3. Today judges tasks by their line, not their file (question 94, 2026-10-19; `docs/design/tasks.md` › Today runs a dozen pages): a task counts as recent when its line was first seen or changed in the last two days, as ideas already are, so one edit to a busy `PLAN.md` no longer brings every task in it. Lines already there at a file's first read stay old. The budget waits for a mock.
 12. The Obsidian links, Space Command's side (question 95, 2026-10-19; whether it ships at launch is decided later): `spacecommand://reveal` shows the panel on the file's project with the item selected, and vault notes open through the plugin's `obsidian://space-command` at the line when the plugin is installed (id `warped-todo` or `space-command`), else `obsidian://open`. The contract is in `docs/design/obsidian-command.md` › The two URLs, as built in the plugin.
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
@@ -175,6 +175,7 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - 0.70.1 (chunk 9): a terminal copy with bold (Claude Code's) gets Unwrap and Unindent, and its bold holds together. (In the help at 0.70.1; not deployed yet.)
 - 0.71.0 (chunk 10): a copied link or path gets Open (the primary); Clean Link, on by default, with its Settings › Clipboard switch, hotkey, editable list and Services entry; links in an opened copy's preview are clickable.
 - 0.71.1 and 0.71.2: Debug-only screenshot flags and the usage log (nothing user-facing to document).
+- 0.71.3 (chunk 11): Today shows tasks whose line is new or changed in the last two days, not every task in a recently changed file.
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 

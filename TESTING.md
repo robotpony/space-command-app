@@ -86,3 +86,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Quit it, then run `"…/Space Command" --usage` from the built app.
     4. Check that what you picked is listed.
     Result:
+- [ ] T13. Today by line (0.71.3). This writes to the file. Uses `~/projects/test/today-by-line/PLAN.md`.
+    1. Open Tasks on Today: none of the file's five tasks should show.
+    2. Add one new task line to the file by hand, and save.
+    3. Check that only that line shows in Today.
+    4. On your real folders, check that Today is now short: focus, `#p0`, `#p1`, and the last two days' lines.
+    Result:
