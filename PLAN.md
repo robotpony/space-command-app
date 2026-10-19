@@ -137,7 +137,7 @@ Next after the Posts marks (2026-10-17, the user): the project scope, then Save 
 - [x] Clipboard scoped to a project (2026-10-17): the Clipboard tab gets a scope menu like Tasks and Posts, with All first. A copy belongs to the scope selected when it's copied, and a project scope is where saves go (decided 2026-10-17). Common text (references, snippets) is saved for that project and shown in its scope. Builds on Save as Reference (Phase 13); `docs/design/clipboard.md` The scope menu and copies by scope are built (0.40.0); saves built in 0.41.0. (0.41.0)
 - [x] Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decided 2026-10-17: it appends a `##` section to the project's `REFERENCE.md` (the name is a setting), asks which project in All, and the project's scope lists saved items as Saved above its history (`docs/design/clipboard.md`). (0.41.0)
 - [x] A click on the Markdown chip cycles named styles (Markdown, Bold headings, Stars, Plain links), each setting headings, bullets, emphasis and links; the chip names the style and the preview follows; remembered for the next copy (B from `mocks/markdown-forms.html`, picked 2026-10-17); `docs/design/clipboard.md` (0.42.0)
-- [ ] A copied URL offers to open it (user request 2026-10-19, `docs/design/clipboard.md` › Copied URLs): a copy that's one URL gets Open in its action row; links inside a longer copy are clickable in its opened preview. Shape open (questions 87–88)
+- [ ] A copied URL offers to open it (user request 2026-10-19, `docs/design/clipboard.md` › Copied URLs): a copy that's one URL gets Open in its action row; links inside a longer copy are clickable in its opened preview. Decided 2026-10-19: Open is the primary for a URL copy; links in a longer copy's preview are clickable; a Clean Link chip takes out tracking parameters (questions 87–88)
 
 ## Small work, by area
 
@@ -156,6 +156,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 8. The `#p0` card and the HIG flags (questions 75–85, 2026-10-19): a p0 card in Today, the mark's tooltip, the Settings switch for the dot; Keep File as the interrupted-write card's primary, Edit › Find, Focus after Complete, Open With sorted A–Z, View on Site in a post's menu, Add Task Here on a group line.
 
 9. Copies from Claude Code in the Clipboard tab (2026-10-19, the user's screenshot, `BUGS.md`): Unwrap for terminal-wrapped lists with hanging indents, Unindent when any mode has an indent to take out, bold runs kept whole from terminal RTF.
+10. Copied URLs and the usage log (questions 86–88, 2026-10-19): Open as the URL copy's primary, Clean Link, clickable links in previews (Phase 13); then the Debug-only usage log (Phase 17).
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
@@ -316,6 +317,8 @@ Waits until the tabs have been playtested.
 
 ## Phase 17 · Testing
 
+- [ ] Usage log, Debug only (decided 2026-10-19, question 86): count each menu item, row choice and button the user picks, app-side (Application Support, never in a repo, never sent), with a Debug flag to print the counts; built only under `#if DEBUG`, so release builds have none of it. Used to back decisions like the row menu's order (question 81)
+- [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; check in Phase 19 · Review)
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay. Expanded 2026-10-18, after the user saw occasional lag in the Debug build:
   - First, compare with a Release build on the same folders: if the lag goes, it's mostly the Debug build's unoptimized Swift (SwiftUI diffing, parsing and GRDB run several times slower at `-Onone`); if it stays, profile it in Instruments (Time Profiler, SwiftUI, Hangs) and log what's found in `BUGS.md`.
