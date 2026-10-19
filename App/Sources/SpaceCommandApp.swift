@@ -153,10 +153,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
             // Waits for the first scan of a --grant folder, then quits once it's drawn.
             waitForFirstScan { [panel] in
-                panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search"),
-                               scopeMenu: CommandLine.arguments.contains("--scope-menu")) {
-                    Self.quitAfterSnapshot()
+                let draw = {
+                    panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search"),
+                                   scopeMenu: CommandLine.arguments.contains("--scope-menu")) {
+                        Self.quitAfterSnapshot()
+                    }
                 }
+                if CommandLine.arguments.contains("--finish-focus") { panel.finishFocus(then: draw) } else { draw() }
             }
         }
         #endif

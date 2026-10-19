@@ -917,3 +917,43 @@ private struct MenuDrawing: View {
     }
 }
 #endif
+
+/// `--snapshot-part <part>`: a part of the panel drawn on its own, for the
+/// help pages' screenshots. Each piece of a part records where it is as
+/// it's laid out, as `part#piece`; the part is all its pieces together.
+@MainActor
+enum SnapshotPart {
+    /// Where each piece is, in the panel's content, top-left origin.
+    static var frames: [String: CGRect] = [:]
+    /// The parts there are: `focus` (the focus card, offer or ask, with
+    /// the progress line), `quiet` (the All projects board's Quiet line).
+    static let names = ["focus", "quiet"]
+    /// Around the part, in the panel's own background.
+    static let margin: CGFloat = 12
+
+    static func frame(_ part: String) -> CGRect? {
+        frames.filter { $0.key.hasPrefix(part + "#") }.values.reduce(nil) { $0?.union($1) ?? $1 }
+    }
+
+    /// `rep` cut to the panel's width and the part's height, plus the margin.
+    static func crop(_ rep: NSBitmapImageRep, to part: CGRect, in bounds: CGRect) -> NSBitmapImageRep? {
+        let scale = CGFloat(rep.pixelsHigh) / bounds.height
+        let top = max(part.minY - margin, 0)
+        let bottom = min(part.maxY + margin, bounds.height)
+        let rect = CGRect(x: 0, y: top * scale, width: CGFloat(rep.pixelsWide), height: (bottom - top) * scale).integral
+        return rep.cgImage?.cropping(to: rect).map(NSBitmapImageRep.init(cgImage:))
+    }
+}
+
+extension View {
+    /// Records this view's frame as a piece of `part` (`focus#card`), for
+    /// `--snapshot-part`; nothing in a Release build.
+    @ViewBuilder func snapshotPart(_ piece: String) -> some View {
+        #if DEBUG
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { SnapshotPart.frames[piece] = $0 }
+            .onDisappear { SnapshotPart.frames[piece] = nil }
+        #else
+        self
+        #endif
+    }
+}

@@ -1239,10 +1239,12 @@ struct TasksView: View {
             .pinned {
                 if FocusLead.shows(list, tasks: tasks) {
                     PinnedCard { FocusLead(list: list, tasks: tasks).unmarked() }
+                        .snapshotPart("focus#card")
                 }
                 // It counts the scope, not what search found.
                 if state.showsTasks, search.isEmpty {
                     ProgressLine(progress: TasksController.progress(of: list))
+                        .snapshotPart("focus#progress")
                 }
             }
         } else {
@@ -1333,6 +1335,7 @@ struct TodaysFocus: View {
             }
             .unmarked()
             }
+            .snapshotPart("focus#card")
         }
     }
 }

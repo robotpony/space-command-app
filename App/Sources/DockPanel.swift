@@ -478,8 +478,42 @@ final class DockPanel: NSObject, NSWindowDelegate {
             guard let view = panel.contentView,
                   let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return }
             view.cacheDisplay(in: view.bounds, to: rep)
-            try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+            var out = rep
+            // `--snapshot-part <part>`: only that part, at the panel's width.
+            let args = CommandLine.arguments
+            if let at = args.firstIndex(of: "--snapshot-part"), at + 1 < args.count {
+                guard let part = SnapshotPart.frame(args[at + 1]), let cropped = SnapshotPart.crop(rep, to: part, in: view.bounds) else {
+                    FileHandle.standardError.write(Data("No \(args[at + 1]) on screen to draw; known parts: \(SnapshotPart.names.joined(separator: ", "))\n".utf8))
+                    return
+                }
+                out = cropped
+            }
+            try? out.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
         }
+    }
+
+    /// `--finish-focus`: ticks the focus in the Tasks scope in view, as its
+    /// box does, then waits for the "what's next" offer (5 s at most), so
+    /// a snapshot can show it. It writes to whatever folder holds the
+    /// focus: use it on the demo world.
+    func finishFocus(then: @escaping () -> Void) {
+        let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
+        func list() -> TaskList? { tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas) }
+        guard let shown = list(), let focus = shown.focus else {
+            FileHandle.standardError.write(Data("--finish-focus: no focus in \(state.scope(of: .tasks))\n".utf8))
+            return then()
+        }
+        tasks.finishFocus(focus, in: shown)
+        let start = Date.now
+        func wait() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                // The offer, then the ticked card's hold and fade.
+                if list()?.offer != nil { return DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: then) }
+                if Date.now.timeIntervalSince(start) > 5 { return then() }
+                wait()
+            }
+        }
+        wait()
     }
     #endif
 

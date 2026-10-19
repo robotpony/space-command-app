@@ -308,6 +308,10 @@ final class Preferences {
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
         quietMode = defaults.bool(forKey: Key.quietMode)
+        #if DEBUG
+        // `--quiet-mode`: on for this run, without saving it.
+        if CommandLine.arguments.contains("--quiet-mode") { quietMode = true }
+        #endif
         menuBarDot = defaults.object(forKey: Key.menuBarDot) as? Bool ?? true
         fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(rawValue:)) ?? .nextDay

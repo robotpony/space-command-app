@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.71.1 — 2026-10-19
+
+### Changed
+
+- Debug builds, for the help pages' screenshots: `--snapshot-part focus` (or `quiet`) draws just that part of the panel, `--finish-focus` ticks the scope's focus and waits for the offer before a snapshot, and `--quiet-mode` turns Quiet Mode on for one run. Release builds have none of them.
+
 ## 0.71.0 — 2026-10-19
 
 ### Added

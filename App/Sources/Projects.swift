@@ -700,6 +700,7 @@ struct ProjectBoard: View {
                                     withAnimation(.snappy(duration: 0.2)) { quietOpen.toggle() }
                                 }
                                 .padding(.horizontal, 12)
+                                .snapshotPart("quiet#board")
                                 if quietOpen {
                                     ForEach(quietRows) { row in
                                         BoardRow(row: row, tallest: tallest, dates: dates) { state.setScope(row.name) }
