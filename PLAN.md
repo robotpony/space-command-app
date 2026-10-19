@@ -66,7 +66,7 @@ Fills in the Tasks tab around Phase 7's slice.
 - [x] ⌘F filters Today, All tasks and project scopes (0.64.0; before it, the field opened there but filtered nothing): the scope's projects at any age (past roll-off, Squash Done and snooze); matching text, tags, `@handles`, section headings and file names; results in the usual groups with the match highlighted in Sage, the highlight also on Posts and the All projects board; and the keyboard handoff from `BUGS.md` (decided 2026-10-18, question 27; see Search on Tasks in `docs/design/tasks.md`) #focus
 - [x] A group line's project name goes to that project's scope on a single click: underlined on hover, plus Go to Project in the group line's right-click menu (decided 2026-10-18, question 24) (0.59.0)
 - [x] In a project scope, a ‹ before the title leads back to the list scope you came from, Today or All tasks; the title stays the scope picker (decided 2026-10-18, question 25, then option b) (0.60.0)
-- [ ] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`). #focus
+- [x] Playtest on real folders. Try the one-day roll-off delay (see `docs/design/playtest.md`). #focus
 
 ## Phase 9 · Ideas
 
@@ -105,7 +105,7 @@ Then, after the first slice in use (decided 2026-10-17, `docs/design/posts.md`):
 
 Later:
 
-- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
+- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit #focus
 - [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
 - [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
 
@@ -345,7 +345,7 @@ Waits until the tabs have been playtested.
 
 ## Phase 18 · Licensing
 
-The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings. Keep it as standard as possible, so it works the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (see Principles in `docs/architecture.md`). The research items are for the agent and the user alike. The design and its build order live in `docs/design/licensing/` (`proposal.md` for the whole proposal, `plan.md` for the step detail, and `README.md` as the folder's guide), owned by the "space-command license agent" session; its proposals (2026-10-19) wait on the user's answers.
+The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings. Keep it as standard as possible, so it works the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (see Principles in `docs/architecture.md`). The research items are for the agent and the user alike. The design and its build order live in `docs/design/licensing/` (`proposal.md` for the whole proposal, `plan.md` for the step detail, and `README.md` as the folder's guide), owned by the "space-command license agent" session; its proposals (2026-10-19) wait on the user's answers. That session builds the licence library itself, not only its design (the user, 2026-10-19, question 2).
 
 - [ ] Review the licensing proposal (`docs/design/licensing/proposal.md`, with the mock `docs/design/mocks/licence.html`) and answer its 12 questions
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
