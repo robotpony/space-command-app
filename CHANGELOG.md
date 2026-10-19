@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.66.0 — 2026-10-19
+
+### Added
+
+- Settings › Tasks › Clear finished items: After 1 minute, After 3 minutes, After 15 minutes, After an hour, At the end of the day, or The next day (the default, as before). The delay counts from when the app first saw the item done. A row that clears while the panel is open fades out, after the completion pause. Cleared items are still found by ⌘F search.
+- Wiki links render in rows: `[[note]]` shows as note, `[[note|alias]]` as alias, and `[[note#heading]]` as note › heading, styled like a Markdown link. A click opens the note in your Markdown editor when its name matches exactly one Markdown file in the same folder you granted; otherwise it reads as plain text, never a guess. An embed, `![[…]]`, is hidden. The file is never changed.
+
+### Changed
+
+- A section whose only item is the one on the focus card drops out, rather than showing an empty heading. A section with other rows still shows, raised to the top of its group.
+- A click anywhere on the focus card, its "FOCUS" and "1 of N" row included, unfolds it, as a click on its text did. The box and buttons keep their own clicks. The offer card works the same way.
+
 ## 0.65.4 — 2026-10-19
 
 ### Fixed

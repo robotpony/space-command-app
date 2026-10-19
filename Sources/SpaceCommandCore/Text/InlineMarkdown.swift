@@ -1,8 +1,11 @@
 /// A row's inline Markdown: bold, italic and code spans, and links, with
 /// their markers taken out (docs/design/tasks.md, Rows render inline
 /// Markdown). A link is `[text](url)`, `<url>`, or a bare `https://` URL;
-/// its span is the text, with the URL beside it. Strike-through is left as
-/// written, since `~~` means done. Anything unclosed stays as typed.
+/// its span is the text, with the URL beside it. A wiki link, `[[note]]`,
+/// shows as `note`, `[[note|alias]]` as `alias` and `[[note#heading]]` as
+/// `note › heading`, its span carrying the note to resolve; an embed,
+/// `![[note]]`, is left out. Strike-through is left as written, since `~~`
+/// means done. Anything unclosed stays as typed.
 public enum InlineMarkdown {
     public struct Span: Equatable, Sendable {
         public var text: String
@@ -11,13 +14,19 @@ public enum InlineMarkdown {
         public var code = false
         /// Where a link goes.
         public var link: String?
+        /// A wiki link's note, as written (`folder/note`), with no alias or
+        /// heading: the app opens it only when it names one file
+        /// (`WikiLink.resolve`).
+        public var wiki: String?
 
-        public init(_ text: String, bold: Bool = false, italic: Bool = false, code: Bool = false, link: String? = nil) {
+        public init(_ text: String, bold: Bool = false, italic: Bool = false, code: Bool = false, link: String? = nil,
+                    wiki: String? = nil) {
             self.text = text
             self.bold = bold
             self.italic = italic
             self.code = code
             self.link = link
+            self.wiki = wiki
         }
     }
 
@@ -31,7 +40,7 @@ public enum InlineMarkdown {
         var plain = ""
         func flush() {
             guard !plain.isEmpty else { return }
-            if let last = spans.last, !last.code, last.bold == bold, last.italic == italic, last.link == link {
+            if let last = spans.last, !last.code, last.wiki == nil, last.bold == bold, last.italic == italic, last.link == link {
                 spans[spans.count - 1].text += plain
             } else {
                 spans.append(Span(plain, bold: bold, italic: italic, link: link))
@@ -44,6 +53,14 @@ public enum InlineMarkdown {
             if c == "\\", i + 1 < chars.count, "*_`\\".contains(chars[i + 1]) {
                 plain.append(chars[i + 1])
                 i += 2
+                continue
+            }
+            if link == nil, let found = WikiLink(in: chars, at: i) {
+                flush()
+                if let note = found.note {
+                    spans.append(Span(found.shown, bold: bold, italic: italic, wiki: note.isEmpty ? nil : note))
+                }
+                i = found.end
                 continue
             }
             if link == nil, let found = Self.link(in: chars, at: i) {

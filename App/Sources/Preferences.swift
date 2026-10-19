@@ -93,6 +93,12 @@ final class Preferences {
     /// the detected editor is used. `.system` is the system default.
     /// Where the group line's + writes a project's tasks: a file in each
     /// project's top folder. Blank reads as the default.
+    /// Settings › Tasks › Clear finished items: how long a finished row
+    /// stays, struck through. The next day is the default.
+    var clearFinished: ClearFinished {
+        didSet { defaults.set(clearFinished.rawValue, forKey: Key.clearFinished) }
+    }
+
     var newTasksFile: String {
         didSet { defaults.set(newTasksFile, forKey: Key.newTasksFile) }
     }
@@ -206,6 +212,7 @@ final class Preferences {
         static let keepPanelInFront = "keepPanelInFront"
         static let showInDock = "showInDock"
         static let newTasksFile = "newTasksFile"
+        static let clearFinished = "clearFinished"
         static let referencesFile = "referencesFile"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
@@ -234,6 +241,7 @@ final class Preferences {
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
+        clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(rawValue:)) ?? .nextDay
         referencesFile = defaults.string(forKey: Key.referencesFile) ?? IndexSettings.defaultReferenceFile
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))

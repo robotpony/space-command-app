@@ -239,6 +239,14 @@ private struct TasksSettings: View {
                     Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.")
                 }
             }
+            Section("Finished items") {
+                Picker(selection: $prefs.clearFinished) {
+                    ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
+                } label: {
+                    Text("Clear finished items")
+                    Text("Counted from when it was finished. Cleared items are still found by search.")
+                }
+            }
             Section("Clipboard") {
                 LabeledContent {
                     TextField("Save references to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
@@ -1008,4 +1016,17 @@ private func abbreviated(_ url: URL) -> String {
 
 private func count(_ n: Int, _ noun: String) -> String {
     "\(n) \(noun)\(n == 1 ? "" : "s")"
+}
+
+extension ClearFinished {
+    var title: String {
+        switch self {
+        case .oneMinute: "After 1 minute"
+        case .threeMinutes: "After 3 minutes"
+        case .fifteenMinutes: "After 15 minutes"
+        case .oneHour: "After an hour"
+        case .endOfDay: "At the end of the day"
+        case .nextDay: "The next day"
+        }
+    }
 }

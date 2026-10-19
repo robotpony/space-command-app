@@ -148,6 +148,30 @@ printf '# Focus queue\n\n- [ ] Front of the queue #todo #focus #p1\n- [ ] Waitin
 git -C "$T/focus-queue" add TODO.md
 git -C "$T/focus-queue" commit -q -m "Start the queue"
 
+# tasks-list: a section holding only the focus, wiki links, and a row to tick (0.66.0).
+mkdir -p "$T/tasks-list/notes" "$T/tasks-list/a" "$T/tasks-list/b"
+git -C "$T/tasks-list" init -q
+cat > "$T/tasks-list/TODO.md" <<'EOF'
+# Tasks list
+
+## Deferred
+
+- [ ] The only item in Deferred #todo #focus
+
+## Now
+
+- [ ] Read [[sc-wiki-note]] before starting #todo
+- [ ] Check [[sc-wiki-note#Tools]] and [[sc-wiki-note|the alias]] #todo
+- [ ] Two notes share this name: [[sc-twin]] #todo
+- [ ] A missing note [[sc-nowhere]] and an embed ![[board.png]] in between #todo
+- [ ] Tick me to watch me clear #todo
+EOF
+printf '# A wiki note\n\n## Tools\n\nOpened from a wiki link in tasks-list.\n' > "$T/tasks-list/notes/sc-wiki-note.md"
+printf '# One twin\n' > "$T/tasks-list/a/sc-twin.md"
+printf '# The other twin\n' > "$T/tasks-list/b/sc-twin.md"
+git -C "$T/tasks-list" add -A
+git -C "$T/tasks-list" commit -q -m "Start the list"
+
 # clipboard: text to copy.
 mkdir -p "$T/clipboard"
 cat > "$T/clipboard/unwrap.txt" <<'EOF'
@@ -180,6 +204,9 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Completion pause (0.65.3): in focus-queue's scope, tick the card's box. Expect the card to show it finished (box filled, struck through) for about half a second, then fade, and the item to fade in as a struck-through row in the list while the card offers the next focus. In \`repo-with-plan/\`, tick a row: it stays in place, struck through, with no fade, since it doesn't move. Press ⌘Z after the first tick: expect the row to show open again for a moment, then fade out and back onto the card. With Reduce Motion on (System Settings › Accessibility › Display), expect the same pause and fades.
 - Queued focus rows (0.65.1): in Tasks › Today, expect "Front of the queue" on the card (or another project's focus) and "Waiting behind it" as a row in focus-queue's group, with its \`#focus\` chip, though its file is older than two days. Only the item on the card is left out of the list.
 - Dragging the panel (0.65.1): drag the panel by its header into the middle of the screen and let go. Expect it to stay there, at its size. Click Finder, then another app, then the desktop: expect it not to move. Drag it to within about 40 pt of the left edge and let go: expect it to snap there and dock, full height. Drag it to the middle again, then hide it (⌘W) and show it: expect it docked to the left edge. Drag it back near the right edge to dock it where it was.
+- \`tasks-list/\` (0.66.0): in its scope, expect the card on "The only item in Deferred" and no "Deferred" heading in the list, only "Now". Wiki links: "Read sc-wiki-note before starting", with sc-wiki-note underlined like a Markdown link; clicking it opens \`notes/sc-wiki-note.md\` in your Markdown editor. "Check sc-wiki-note › Tools and the alias" has two links. "sc-twin" and "sc-nowhere" show without brackets, as plain text, and a click on them acts as a click on the row. The embed is gone, with one space where it was. Afterwards, \`git -C ~/projects/test/tasks-list diff\` should show only the lines you ticked.
+- Focus card header (0.66.0): in tasks-list's scope, click "FOCUS" on the card: expect it to unfold and show where the item lives, as a click on its text does; click again to fold. The box still ticks it. Try it as a first click with another app in front, in menu bar mode and in app mode. After finishing a focus, a click anywhere on the offer card but its two buttons unfolds it.
+- Clear finished items (0.66.0): set Settings › Tasks › Clear finished items to After 1 minute. In tasks-list's scope, tick "Tick me to watch me clear": expect it to stay struck through for about a minute, with the panel open, then fade out. ⌘F finds it afterwards. Set it back to The next day, the default.
 - \`notes/\`: loose notes that tag other cases, and \`fenced.md\`, whose only checkbox is in a fence.
 - \`clipboard/unwrap.txt\`: copy the whole file, then pick Unwrap in the Clipboard tab. Expect three paragraphs, each on one line, none starting with spaces (0.56.1).
 - Add as Item (0.58.1): copy a line, then on the Clipboard tab in repo-with-plan's scope, pick Add as Item. Expect its PLAN.md near the top of the file list, after the last file used. Adding to \`notes/fenced.md\` should write a tagged bullet, not a checkbox. A copy with blank lines holding spaces should join with single spaces.

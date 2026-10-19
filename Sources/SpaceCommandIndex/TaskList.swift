@@ -60,7 +60,6 @@ public struct TaskList: Equatable, Sendable {
                 : showsSources ? "tagged#\(title)" : "\(file.root)/\(file.path)#\(heading?.item.line ?? -1)#\(title)"
         }
         /// A tagged section strikes through once its items are all done.
-        /// One shown only for the focus on the card has no rows, and isn't.
         public var isDone: Bool { heading != nil && !rows.isEmpty && rows.allSatisfy(\.item.isDone) }
         /// Its finished rows, for Squash Done.
         public var finished: [IndexedItem] { rows.filter(\.item.isDone) }
@@ -101,6 +100,9 @@ public struct TaskList: Equatable, Sendable {
     /// How many open focus items the scope's queue holds, the card's
     /// included: the card's "1 of 5".
     public var queued = 0
+    /// When the next finished row shown here clears, so the view can
+    /// refresh then.
+    public var nextClear: Date?
     /// The id of the group whose focus is on the card.
     public var focusGroup: String?
     public var offer: Offer?
@@ -216,10 +218,12 @@ public struct TaskList: Equatable, Sendable {
         return ordered
     }
 
-    /// Finished items roll off: each list keeps those first seen done today
-    /// or yesterday, struck through (docs/design/tasks.md, Roll-off).
-    /// `keep` holds items finished while the view has been open: they stay,
-    /// struck through, until you leave it. For Today and All tasks, a focus
+    /// Finished items roll off: each list keeps them, struck through, until
+    /// `clearFinished` says they go, counted from when the app first saw them
+    /// done; by default, through the day after (docs/design/tasks.md,
+    /// Roll-off). `keep` holds items finished while the view has been open:
+    /// with a delay in days they stay until you leave it, and with one in
+    /// minutes only until the app has seen them done, so the delay counts. For Today and All tasks, a focus
     /// in `setToday` leads, then `carried`, yesterday's, while it's open.
     /// `finished` is a focus checked off on the card, as it was before:
     /// once it reads as done, the card offers the next one. `fromRow` is a
@@ -237,16 +241,26 @@ public struct TaskList: Equatable, Sendable {
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
                              setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
+                             clearFinished: ClearFinished = .nextDay,
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
+        // Today's window: the last two days.
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
+        var nextClear: Date?
         func isTask(_ item: Item) -> Bool { item.kind == .todo || item.kind == .bug }
         func isListed(_ item: Item) -> Bool { isTask(item) || item.kind == .idea }
         func isOpenFocus(_ item: Item) -> Bool { isTask(item) && item.isFocus && !item.isDone && !item.isSnoozed }
-        // Roll-off: finished items stay, struck through, through the day
-        // after they're first seen done. Those already done when the app
-        // first read them have no real finish time, so they're gone at once.
+        // Roll-off: finished items stay, struck through, until their time
+        // to clear. Those already done when the app first read them have no
+        // real finish time, so they're gone at once.
         func isRecentlyDone(_ indexed: IndexedItem) -> Bool {
-            !indexed.doneBeforeFirstRead && indexed.doneSince.map { $0 >= since } == true
+            guard !indexed.doneBeforeFirstRead, let done = indexed.doneSince else { return false }
+            let clears = clearFinished.clears(doneAt: done, calendar: calendar)
+            guard clears > now else { return false }
+            nextClear = min(nextClear ?? clears, clears)
+            return true
+        }
+        func isKept(_ indexed: IndexedItem) -> Bool {
+            keep.contains(Key(indexed)) && (clearFinished.delay == nil || indexed.doneSince == nil)
         }
         let matched = search.isEmpty ? [] : Self.matching(snapshot, search)
         func shown(_ indexed: IndexedItem) -> Bool {
@@ -255,7 +269,7 @@ public struct TaskList: Equatable, Sendable {
             if !search.isEmpty { return matched.contains(Key(indexed)) }
             guard !item.isSnoozed else { return false }
             // Squash Done rolls it off now, even one finished in this view.
-            guard !item.isDone || !indexed.squashed && (keep.contains(Key(indexed)) || isRecentlyDone(indexed))
+            guard !item.isDone || !indexed.squashed && (isRecentlyDone(indexed) || isKept(indexed))
             else { return false }
             guard scope == .today else { return true }
             // Queued focus items stay rows, whatever their age; the one on
@@ -372,7 +386,7 @@ public struct TaskList: Equatable, Sendable {
             }
             let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
                                          focus: offer == nil ? focus : nil, raising: cards[index],
-                                         keepsHeading: tasks && search.isEmpty, layout: layout, shown: shown)
+                                         layout: layout, shown: shown)
             guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder,
@@ -387,6 +401,7 @@ public struct TaskList: Equatable, Sendable {
         var list = TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
                             offer: offer, groups: groups, promptID: Self.promptID(scope))
         list.queued = Set(candidates.joined().map(Key.init)).count
+        list.nextClear = nextClear
         return list
     }
 
@@ -450,22 +465,15 @@ public struct TaskList: Equatable, Sendable {
     }
 
     /// The section holding `raising`, the group's focus, leads the rest,
-    /// then a project's Plan. When that focus is the one on the card and
-    /// was its section's only open item, the section still shows
-    /// (`keepsHeading`), so the set visibly rises.
+    /// then a project's Plan. A section whose only item is the one on the
+    /// card drops out, like any empty section: a heading with nothing under
+    /// it read as broken (decided 2026-10-18, BUGS.md).
     private static func sections(_ items: [IndexedItem], project: RootPath?, focus: IndexedItem?,
-                                 raising: IndexedItem? = nil, keepsHeading: Bool = true, layout: Layout = Layout(),
+                                 raising: IndexedItem? = nil, layout: Layout = Layout(),
                                  shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
         let raised = raising.map { sectionID($0, headings: headings, layout: layout) }
         var built = sections(items, headings: headings, project: project, focus: focus, layout: layout, shown: shown)
-        if keepsHeading, let raising, let focus, Key(raising) == Key(focus), let raised,
-           !built.contains(where: { $0.id == raised }) {
-            let heading = heading(of: raising, among: headings)
-            let title = heading?.item.displayText ?? raising.item.section ?? (raising.item.path as NSString).lastPathComponent
-            built.append(Section(title: title, file: raising.file, source: source(raising.file, project: project),
-                                 heading: heading, rows: []))
-        }
         for index in built.indices {
             built[index].rows.sort(by: rowOrder)
         }
@@ -557,5 +565,30 @@ public struct TaskList: Equatable, Sendable {
     /// Amber when anything needs a look, otherwise Moss.
     public static func tone(_ health: ProjectHealth) -> HealthSignal.Tone {
         health.signals.contains { $0.tone == .attention } ? .attention : .healthy
+    }
+}
+
+/// Settings › Tasks › Clear finished items: how long a finished item stays,
+/// struck through, counted from when the app first saw it done
+/// (docs/design/tasks.md, Roll-off). The next day is the default.
+public enum ClearFinished: String, CaseIterable, Sendable {
+    case oneMinute, threeMinutes, fifteenMinutes, oneHour, endOfDay, nextDay
+
+    /// A delay in minutes, or nil for one counted in calendar days.
+    public var delay: TimeInterval? {
+        switch self {
+        case .oneMinute: 60
+        case .threeMinutes: 3 * 60
+        case .fifteenMinutes: 15 * 60
+        case .oneHour: 60 * 60
+        case .endOfDay, .nextDay: nil
+        }
+    }
+
+    /// When an item first seen done at `done` clears.
+    public func clears(doneAt done: Date, calendar: Calendar = .current) -> Date {
+        if let delay { return done.addingTimeInterval(delay) }
+        let day = calendar.startOfDay(for: done)
+        return calendar.date(byAdding: .day, value: self == .endOfDay ? 1 : 2, to: day) ?? done
     }
 }

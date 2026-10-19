@@ -157,6 +157,7 @@ struct TaggedText: View {
     /// chips move to the end of the last line. nil shows it all.
     var lineLimit: Int?
     @Environment(\.search) private var search
+    @Environment(\.wikiNotes) private var wikiNotes
     @State private var fullHeight: CGFloat = 0
     @State private var limitHeight: CGFloat = .infinity
     @State private var width: CGFloat = 0
@@ -268,7 +269,8 @@ struct TaggedText: View {
                 var offset = 0
                 let styled = spans.reduce(Text("")) { text, span in
                     defer { offset += span.text.count }
-                    return text + Self.text(span, found: found, at: offset)
+                    let url = span.link.flatMap(URL.init(string:)) ?? span.wiki.flatMap { wikiNotes?.resolve($0) }
+                    return text + Self.text(span, url: url, found: found, at: offset)
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
                         .italic(span.italic)
@@ -298,7 +300,8 @@ struct TaggedText: View {
             // it, and a click anywhere else is the row's.
             .tint(done ? Palette.faint : dim ? Palette.dim : Palette.text)
             .environment(\.openURL, OpenURLAction { url in
-                NSWorkspace.shared.open(url)
+                // A wiki link's note opens in its editor, as a row's file does.
+                if url.isFileURL, let wikiNotes { wikiNotes.open(url) } else { NSWorkspace.shared.open(url) }
                 return .handled
             })
             .help(links.joined(separator: "\n"))
@@ -306,9 +309,9 @@ struct TaggedText: View {
 
     /// A span as text, the runs in `found` marked (character offsets in the
     /// words, the span starting `at` one): a link carries its URL, so a
-    /// click opens it.
-    private static func text(_ span: InlineMarkdown.Span, found: [Range<Int>], at offset: Int) -> Text {
-        let url = span.link.flatMap(URL.init(string:))
+    /// click opens it. A wiki link that names no one note has none, and
+    /// reads as plain text.
+    private static func text(_ span: InlineMarkdown.Span, url: URL?, found: [Range<Int>], at offset: Int) -> Text {
         let characters = Array(span.text)
         // Each run of the span, cut where a mark starts or stops.
         var cuts = Set([0, characters.count])
@@ -478,4 +481,17 @@ struct ChipRenderer: TextRenderer {
             }
         }
     }
+}
+
+
+/// A row's wiki links: the note each names, when it names one Markdown file
+/// in the row's root, and how to open it (`TasksController.wikiNotes`).
+struct WikiNotes {
+    var resolve: (String) -> URL?
+    var open: (URL) -> Void
+}
+
+extension EnvironmentValues {
+    /// Set where a row knows its root; without it, wiki links read as plain text.
+    @Entry var wikiNotes: WikiNotes? = nil
 }

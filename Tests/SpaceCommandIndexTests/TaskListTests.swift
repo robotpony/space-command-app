@@ -133,6 +133,52 @@ import SpaceCommandCore
         }
     }
 
+    @Test func clearFinishedSetsTheDelay() async throws {
+        var (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [x] A minute ago\n- [x] Five minutes ago\n- [x] This morning\n- [x] Yesterday\n- [x] Unseen\n",
+        ])
+        let calendar = Calendar.current
+        let now = try #require(calendar.date(bySettingHour: 12, minute: 0, second: 0, of: Date()))
+        func finished(_ text: String, _ at: Date?) throws {
+            let index = try #require(snapshot.items.firstIndex { $0.item.displayText == text })
+            snapshot.items[index].doneSince = at
+            snapshot.items[index].doneBeforeFirstRead = false
+        }
+        try finished("A minute ago", now.addingTimeInterval(-50))
+        try finished("Five minutes ago", now.addingTimeInterval(-300))
+        try finished("This morning", now.addingTimeInterval(-3 * 3600))
+        try finished("Yesterday", calendar.date(byAdding: .day, value: -1, to: now))
+        // Just ticked in this view, before the app has read it back.
+        try finished("Unseen", nil)
+        let unseen = try #require(snapshot.items.first { $0.item.displayText == "Unseen" })
+        func shown(_ clear: ClearFinished, keep: Bool = true) -> [String] {
+            rows(TaskList.build(snapshot, scope: .all, keep: keep ? [TaskList.Key(unseen)] : [], clearFinished: clear, now: now))
+                .map { $0.replacingOccurrences(of: "app|TODO.md|", with: "") }
+        }
+        #expect(shown(.oneMinute) == ["A minute ago", "Unseen"])
+        #expect(shown(.fifteenMinutes) == ["A minute ago", "Five minutes ago", "Unseen"])
+        #expect(shown(.oneHour) == ["A minute ago", "Five minutes ago", "Unseen"])
+        #expect(shown(.endOfDay) == ["A minute ago", "Five minutes ago", "This morning", "Unseen"])
+        #expect(shown(.nextDay) == ["A minute ago", "Five minutes ago", "This morning", "Yesterday", "Unseen"])
+        #expect(shown(.oneMinute, keep: false) == ["A minute ago"])
+        // The view knows when to look again: the minute-old one, 10 s on.
+        let list = TaskList.build(snapshot, scope: .all, clearFinished: .oneMinute, now: now)
+        #expect(list.nextClear == now.addingTimeInterval(10))
+    }
+
+    /// Kept in view, a row ticked with a delay in minutes still clears once
+    /// the app has seen it done and the delay has passed.
+    @Test func aKeptRowClearsAfterAMinutesDelay() async throws {
+        var (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [x] Ticked\n"])
+        let index = try #require(snapshot.items.firstIndex { $0.item.displayText == "Ticked" })
+        let now = Date()
+        snapshot.items[index].doneSince = now.addingTimeInterval(-120)
+        snapshot.items[index].doneBeforeFirstRead = false
+        let key = TaskList.Key(snapshot.items[index])
+        #expect(rows(TaskList.build(snapshot, scope: .all, keep: [key], clearFinished: .oneMinute, now: now)).isEmpty)
+        #expect(rows(TaskList.build(snapshot, scope: .all, keep: [key], clearFinished: .endOfDay, now: now)).count == 1)
+    }
+
     @Test func aTaggedSectionGoesOnceAllItsItemsRollOff() async throws {
         var (snapshot, _, _) = try await snapshot(["notes.md": "### Errands #todo\n- [x] Bank\n- [x] Post\n"])
         let bank = try #require(snapshot.items.firstIndex { $0.item.displayText == "Bank" })
@@ -317,23 +363,20 @@ import SpaceCommandCore
         #expect(after.groups.first?.sections.map(\.title) == ["Launch #todo", "Scanner", "Docs"])
     }
 
-    @Test func aLoneFocusKeepsItsHeadingAtTheTop() async throws {
+    /// A section whose only item is on the card drops out, rather than
+    /// showing an empty heading; one with other rows stays, raised.
+    @Test func aSectionLeftEmptyByTheFocusDropsOut() async throws {
         let (snapshot, root, _) = try await twoProjects([
-            "app/TODO.md": "## Scanner\n- [ ] Urgent #p0\n## Docs\n- [ ] Ship it #focus\n",
+            "app/TODO.md": "## Scanner\n- [ ] Urgent #p0\n## Deferred\n- [ ] Ship it #focus\n"
+                + "## Docs\n- [ ] Write it\n- [ ] Second #focus\n",
             "site/TODO.md": "- [ ] Site work\n",
         ])
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
-        let docs = try #require(app.groups.first?.sections.first)
-        #expect(docs.title == "Docs")
-        #expect(docs.rows.isEmpty)
-        #expect(!docs.isDone)
-        #expect(app.groups.first?.sections.map(\.title) == ["Docs", "Scanner"])
-        // Only for the focus on the card: Today leaves other groups' alone.
+        #expect(app.focus?.item.displayText == "Ship it #focus")
+        #expect(app.groups.first?.sections.map(\.title) == ["Scanner", "Docs"])
+        #expect(app.groups.first?.sections.allSatisfy { !$0.rows.isEmpty } == true)
         let all = TaskList.build(snapshot, scope: .all)
-        #expect(all.groups.first?.sections.first?.title == "Docs")
-        // Not with tasks filtered out.
-        let ideas = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")), tasks: false, ideas: true)
-        #expect(ideas.groups.isEmpty)
+        #expect(all.groups.flatMap(\.sections).contains { $0.title == "Deferred" } == false)
     }
 
     @Test func aGrantedFolderThatIsARepoIsAProjectWithAScope() async throws {

@@ -281,6 +281,9 @@ public struct IndexSnapshot: Sendable {
     /// it, most first: the people the tasks name, in place of a team file
     /// (docs/design/tasks.md, Mentions).
     public var mentions: [Mention] = []
+    /// Each root's Markdown files, relative to it, for resolving a row's
+    /// wiki links (`WikiLink.resolve`).
+    public var notes: [RootID: [String]] = [:]
 
     /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
     public var tagChoices: [String] {

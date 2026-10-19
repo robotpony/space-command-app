@@ -195,9 +195,13 @@ final class TasksController {
         let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
         let offer = group.flatMap { offers[$0] }
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
+        // Read so the list is built again when a finished row's time comes.
+        _ = clock
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished, setToday: setToday,
                                   carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
-                                  fromRow: offer?.fromRow ?? false, notNow: notNow, now: now)
+                                  fromRow: offer?.fromRow ?? false, notNow: notNow,
+                                  clearFinished: Preferences.shared.clearFinished, now: now)
+        scheduleClear(list.nextClear)
         for group in list.groups where group.focus != nil && group.project != nil {
             seen.putAway(group.id, on: day)
         }
@@ -210,6 +214,27 @@ final class TasksController {
             savePrompts()
         }
         return list
+    }
+
+    /// Bumped when a finished row is due to clear (Settings › Tasks › Clear
+    /// finished items), so the lists are built again without it.
+    private var clock = Date()
+    @ObservationIgnored private var clearTimer: Timer?
+
+    /// Wakes when the soonest finished row shown is due to clear, and
+    /// rebuilds the lists with a fade, so a row in view fades out. A
+    /// completion still pausing holds its list until it's done.
+    private func scheduleClear(_ at: Date?) {
+        guard let at else { return }
+        if let timer = clearTimer, timer.isValid, timer.fireDate <= at { return }
+        clearTimer?.invalidate()
+        clearTimer = Timer.scheduledTimer(withTimeInterval: max(at.timeIntervalSinceNow, 0) + 0.05, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.clearTimer = nil
+                withAnimation(.easeOut(duration: 0.3)) { self.clock = Date() }
+            }
+        }
     }
 
     /// The card asks "What is your focus today?": no focus, tasks to pick
@@ -899,6 +924,15 @@ final class TasksController {
         opener.open(file)
     }
 
+    /// Wiki links in `root`'s rows: a note opens only when its name matches
+    /// one Markdown file in that root, as Obsidian matches it; otherwise the
+    /// link is plain text, never a guess.
+    func wikiNotes(_ root: RootID) -> WikiNotes? {
+        guard let base = library.url(of: root), let notes = library.snapshot?.notes[root] else { return nil }
+        return WikiNotes(resolve: { WikiLink.resolve($0, among: notes).map { base.appending(path: $0) } },
+                         open: { [opener] in opener.open($0, root: base) })
+    }
+
     func url(of file: RootPath) -> URL? {
         library.url(of: file.root).map { $0.appending(path: file.path) }
     }
@@ -1347,6 +1381,7 @@ private struct TaskRow: View {
         }
         // Out of its old place and into its new one, after a tick moves it.
         .opacity(tasks.isFading(item) ? 0 : 1)
+        .environment(\.wikiNotes, tasks.wikiNotes(item.root))
     }
 
     private func select() {
@@ -1528,19 +1563,22 @@ private struct FocusCard: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
-                .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
             }
             if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
                 RefusalLine(text: refusal.text, tasks: tasks)
             }
         }
         .padding(12)
+        // The card reads as one object, so all of it folds and unfolds,
+        // its header row too; the box and buttons keep their own clicks.
+        .contentShape(.rect)
+        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
         .contextMenu { ItemMenu(item: item, tasks: tasks, focus: item, toggle: { tasks.finishFocus(item, in: list) }) }
         .opacity(tasks.isFading(item) ? 0 : 1)
+        .environment(\.wikiNotes, tasks.wikiNotes(item.root))
     }
 
     private var projectName: String {
@@ -1610,16 +1648,18 @@ private struct FocusOffer: View {
                        hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold,
                        lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
-                .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
             ChoiceRow(choices: [Choice(title: "Not Now") { tasks.declineOffer(list) },
                                 Choice(title: "Make It the Focus") { tasks.takeOffer(list) }])
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // All of the card folds, as the focus card does; its buttons keep their clicks.
+        .contentShape(.rect)
+        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+        .environment(\.wikiNotes, tasks.wikiNotes(candidate.root))
     }
 }
 
