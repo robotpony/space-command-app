@@ -425,6 +425,16 @@ final class TasksController {
         write("Set Priority", item, .setPriority(priority))
     }
 
+    /// Every open, unsnoozed `#p0` item, a heading's `#p0` included: what
+    /// the menu bar's dot and Today's p0 card show, by folder, then file
+    /// and line. The tagged heading itself isn't one: it's the section its
+    /// items show under, as for focus.
+    static func p0(in snapshot: IndexSnapshot) -> [IndexedItem] {
+        snapshot.items
+            .filter { $0.item.priority == .p0 && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading }
+            .sorted { ($0.root, $0.item.path, $0.item.lineNumber) < ($1.root, $1.item.path, $1.item.lineNumber) }
+    }
+
     /// Snooze, or Unsnooze on a snoozed item (S toggles).
     func toggleSnooze(_ item: IndexedItem) {
         if item.item.isSnoozed {
@@ -1112,6 +1122,14 @@ struct TasksView: View {
                             ForEach(tasks.library.interrupted, id: \.id) { write in
                                 InterruptedCard(write: write, tasks: tasks)
                             }
+                            // Under the focus card and progress, so focus still
+                            // leads; its rows stay in their groups too.
+                            if scope == .today, let snapshot = tasks.library.snapshot {
+                                let p0 = TasksController.p0(in: snapshot).filter { indexed in
+                                    indexed.item.kind == .idea ? state.showsIdeas : state.showsTasks
+                                }
+                                if !p0.isEmpty { P0Card(items: p0, tasks: tasks) }
+                            }
                             if scope == .today || scope == .all, let snapshot = tasks.library.snapshot {
                                 ForEach(snapshot.tagChoices, id: \.self) { tag in
                                     TagChoiceCard(tag: tag, candidates: snapshot.tagCandidates(tag), tasks: tasks)
@@ -1699,6 +1717,70 @@ private struct FocusLabel: View {
             .tracking(0.8)
             .foregroundStyle(Palette.leaf)
             .accessibilityHidden(true)
+    }
+}
+
+/// Today's p0 card: every open `#p0`, while there are any (the menu bar
+/// dot's rule), built like the focus card in Terracotta, without its glow.
+/// Each row ticks, and its "project · file" opens it at its line
+/// (docs/design/panel.md, Answering the #p0 dot).
+private struct P0Card: View {
+    let items: [IndexedItem]
+    let tasks: TasksController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Circle().fill(Palette.terracotta).frame(width: 5, height: 5)
+                Text("P0")
+                    .font(Typeface.meta(.bold))
+                    .tracking(0.8)
+                    .foregroundStyle(Palette.terracotta)
+            }
+            .padding(.leading, 26)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("#p0 tasks")
+            ForEach(items, id: \.rowID) { item in
+                HStack(alignment: .top, spacing: 8) {
+                    ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.toggle(item) })
+                        .frame(width: 18, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        TaggedText(text: item.item.displayText, done: item.item.isDone,
+                                   hides: { TaggedText.hidesLifecycle($0) || $0 == .priority(.p0) },
+                                   lineLimit: TaggedText.unfolds ? nil : 2)
+                        Button("\(source(of: item)) · \(file(of: item)):\(item.item.lineNumber)") { tasks.open(item) }
+                            .buttonStyle(.plain)
+                            .font(Typeface.meta())
+                            .foregroundStyle(Palette.faint)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contextMenu { ItemMenu(item: item, tasks: tasks, focus: nil) }
+                .opacity(tasks.isFading(item) ? 0 : 1)
+                .environment(\.wikiNotes, tasks.wikiNotes(item.root))
+                if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
+                    RefusalLine(text: refusal.text, tasks: tasks)
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.surface, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.terracotta.opacity(0.45)))
+    }
+
+    /// The file from its project's folder, since the project is named beside it.
+    private func file(of item: IndexedItem) -> String {
+        guard let project = item.project?.path, !project.isEmpty, item.item.path.hasPrefix(project + "/") else { return item.item.path }
+        return String(item.item.path.dropFirst(project.count + 1))
+    }
+
+    /// The project's name, or the folder's for a line outside any project.
+    private func source(of item: IndexedItem) -> String {
+        guard let project = item.project, let info = tasks.library.snapshot?.project(project) else {
+            return tasks.library.roots.first { $0.id == item.root }?.info.name ?? ""
+        }
+        return info.project.name
     }
 }
 

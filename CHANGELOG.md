@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.70.0 — 2026-10-19
+
+### Added
+
+- A p0 card in Today. Under the focus card and progress line, a Terracotta card headed "P0" lists every open, unsnoozed `#p0` task, with its project and file under each. An item under a `### heading #p0` counts. The card shows only while there are any, by the same rule as the menu bar dot. Each row ticks like any other and opens its file at the line from its project and file. Right-clicking it gives the row's menu. The items keep their rows in their groups too. Quiet Mode leaves the card alone.
+- Settings › General › Show a dot in the menu bar for #p0 tasks, on by default. Off, the dot never shows, and Today's card stays.
+- While the dot shows, hovering the menu bar mark gives a tooltip: "2 #p0 tasks", or "1 #p0: " and the task's text when there's one. To try.
+
+### Changed
+
+- The menu bar dot no longer counts a `### heading #p0` itself, only the open tasks under it.
+
 ## 0.69.3 — 2026-10-19
 
 ### Changed

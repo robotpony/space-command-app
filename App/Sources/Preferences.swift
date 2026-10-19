@@ -104,6 +104,17 @@ final class Preferences {
     }
     var onQuietModeChange: ((Bool) -> Void)?
 
+    /// Settings › General › Show a dot in the menu bar for #p0 tasks, on by
+    /// default. Off, the dot never shows; Today's p0 card stays
+    /// (docs/design/panel.md, Answering the #p0 dot).
+    var menuBarDot: Bool {
+        didSet {
+            defaults.set(menuBarDot, forKey: Key.menuBarDot)
+            onMenuBarDotChange?(menuBarDot)
+        }
+    }
+    var onMenuBarDotChange: ((Bool) -> Void)?
+
     /// Show fewer animations: the app's Reduce Motion fallbacks, even with
     /// the system's off (docs/design/motion.md).
     var fewerAnimations: Bool {
@@ -256,6 +267,7 @@ final class Preferences {
         static let newTasksFile = "newTasksFile"
         static let clearFinished = "clearFinished"
         static let quietMode = "quietMode"
+        static let menuBarDot = "menuBarDot"
         static let fewerAnimations = "fewerAnimations"
         static let hiddenTransforms = "clipboard.hiddenTransforms"
         static let markdownStyles = "clipboard.markdownStyles"
@@ -289,6 +301,7 @@ final class Preferences {
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
         quietMode = defaults.bool(forKey: Key.quietMode)
+        menuBarDot = defaults.object(forKey: Key.menuBarDot) as? Bool ?? true
         fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(rawValue:)) ?? .nextDay
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))

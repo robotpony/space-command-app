@@ -169,13 +169,24 @@ final class StatusItemController: NSObject {
     private let menu: AppMenu
     private let panelClick: () -> Void
 
-    /// The Terracotta dot beside the mark, when any `#p0` exists, except in
-    /// Quiet Mode.
-    var showsDot = false {
-        didSet { item.button?.image = MenuBarMark.image(dot: showsDot && !quiet) }
+    /// The open `#p0` items' text. The Terracotta dot shows beside the
+    /// mark while there are any, unless it's turned off or in Quiet Mode,
+    /// with a tooltip that counts them, or names the one.
+    var p0: [String] = [] {
+        didSet { if p0 != oldValue { updateDot() } }
     }
     var quiet = false {
-        didSet { item.button?.image = MenuBarMark.image(dot: showsDot && !quiet) }
+        didSet { updateDot() }
+    }
+    /// Settings › General › Show a dot in the menu bar for #p0 tasks.
+    var dotAllowed = true {
+        didSet { updateDot() }
+    }
+
+    private func updateDot() {
+        let shows = !p0.isEmpty && dotAllowed && !quiet
+        item.button?.image = MenuBarMark.image(dot: shows)
+        item.button?.toolTip = !shows ? nil : p0.count == 1 ? "1 #p0: \(p0[0])" : "\(p0.count) #p0 tasks"
     }
 
     /// `panelClick` shows the panel, brings it forward when it's covered,

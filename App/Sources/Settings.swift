@@ -169,6 +169,10 @@ private struct GeneralSettings: View {
                     Text("Quiet Mode")
                     Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.")
                 }
+                Toggle(isOn: $prefs.menuBarDot) {
+                    Text("Show a dot in the menu bar for #p0 tasks")
+                    Text("A Terracotta dot beside ␣⌘ while any #p0 is open. Today lists them either way.")
+                }
                 Toggle(isOn: $prefs.fewerAnimations) {
                     Text("Show fewer animations")
                     Text("The panel fades instead of sliding, as with Reduce Motion, without changing other apps.")

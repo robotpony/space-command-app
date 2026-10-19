@@ -83,9 +83,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A Terracotta dot beside the mark while any open #p0 exists
         // (docs/architecture.md, UI surface): the signal, without notifications.
         statusItem?.quiet = prefs.quietMode
+        statusItem?.dotAllowed = prefs.menuBarDot
         prefs.onQuietModeChange = { [unowned self] in statusItem?.quiet = $0 }
+        prefs.onMenuBarDotChange = { [unowned self] in statusItem?.dotAllowed = $0 }
         library.onRefresh = { [unowned self] snapshot in
-            statusItem?.showsDot = snapshot.items.contains { $0.item.priority == .p0 && !$0.item.isDone && !$0.item.isSnoozed }
+            // Tags left out of the tooltip, which names the item.
+            statusItem?.p0 = TasksController.p0(in: snapshot).map { indexed in
+                indexed.item.displayText.split(separator: " ").filter { !$0.hasPrefix("#") }.joined(separator: " ")
+            }
         }
         SingleCopy.answer { [unowned self] in panel.show() }
         updates.start()
