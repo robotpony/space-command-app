@@ -35,7 +35,7 @@ To add a folder:
 
 You can also drop folders from the Finder onto the Folders list.
 
-Each folder shows "Scanning…" while the app reads it, then what it found: projects, an Obsidian vault, symlinked folders, or files not downloaded from iCloud.
+Each folder shows "Scanning…" while the app reads it. When the first scan is done, the panel opens on Tasks: on the folder's project if it holds just one, otherwise on Today. The folder's row shows what it found: projects, an Obsidian vault, symlinked folders, or files not downloaded from iCloud.
 
 A good first choice is the one folder that holds your repos. You can add more later.
 
@@ -173,7 +173,7 @@ To allow access:
 5. Click **Open System Settings** on the card that appears.
 6. In **Privacy & Security › Paste from Other Apps**, set Space Command to **Allow**.
 
-The tab notices the change right away. Until you allow it, each copy is read only when you click it. Text you copy shows on the tab while the panel is open, on any tab.
+The tab notices the change right away. Until you allow it, each copy is read only when you click it. Text you copy shows on the tab while the panel is open, on any tab, or all the time with **Settings › Clipboard › Keep copies while the panel is closed**.
 
 ## Menu bar or Dock
 
@@ -201,6 +201,9 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 | **Settings › Tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
 | **Settings › Clipboard › Save references to** | Names the file saved references go to (`REFERENCE.md`, by default) |
 | **Settings › Clipboard › Unindent by default** | Opens a copy with an indent to take out with Unindent on (on, by default) |
+| **Settings › Clipboard › Unindent starts at** | Picks the mode Unindent opens in (Flush, by default) |
+| **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
+| **Settings › Clipboard › Latest copy in Today** | Shows your latest copy under Today's focus card (on, by default) |
 | **Settings › Tasks › Clear finished items** | Sets how long finished items stay in the list (until the next day, by default) |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |
 

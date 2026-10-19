@@ -2,6 +2,16 @@
 
 **Text copied to the clipboard shows here, on any tab, while the panel is open.** The Clipboard tab doesn't need to be the one in front, but the panel must be showing. Copies made while the panel is hidden aren't listed, except the last one, which shows when you open the panel.
 
+To keep every copy, with the panel open or closed:
+
+1. Allow access (see below).
+2. Open **Settings › Clipboard**.
+3. Turn on **Keep copies while the panel is closed**.
+
+Without Allow, nothing is watched while the panel is closed, since macOS would ask on every copy.
+
+Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › Clipboard › Latest copy in Today**. [Quiet Mode](focus.md#quiet-mode) hides it too.
+
 The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out unwrapped, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
 Copies are kept in memory only, and gone when you quit, unless you save one as a reference.
@@ -66,7 +76,9 @@ Every mode also tidies the ends: it takes out blank lines before the first line 
 
 The first two modes keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **After the first line** is suggested, unless the copy starts with a list item or heading.
 
-A copy with anything to take out opens with Unindent on, in the mode it suggests. To change that, turn off **Settings › Clipboard › Unindent by default**. Unindent is then on only for a copy started mid-line. **Flush** is never on by default, since it flattens lists.
+A copy with anything to take out opens with Unindent on. To change that, turn off **Settings › Clipboard › Unindent by default**. Unindent is then on only for a copy started mid-line.
+
+**Settings › Clipboard › Unindent starts at** picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **The indent every line shares**, or **After the first line**. With the shared indent picked, a copy started mid-line still starts at After the first line. Services and hotkeys use the same setting.
 
 ### Markdown styles
 
@@ -171,7 +183,7 @@ To clean up selected text in any app:
 2. Choose the app's menu › **Services**.
 3. Choose a clean-up, such as **Space Command: Unwrap**.
 
-The selected text changes in place. **Space Command: Unindent** uses the mode the text suggests.
+The selected text changes in place. **Space Command: Unindent** uses the mode **Settings › Clipboard › Unindent starts at** picks.
 
 To give a clean-up a hotkey:
 
