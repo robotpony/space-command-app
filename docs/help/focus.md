@@ -8,6 +8,8 @@ Space Command keeps one thing in front of you and the rest out of the way. It as
 
 The focus card leads every tab and stays put at the top while the list scrolls under it. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
 
+![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3", with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus)
+
 Like a row, the focus card is cut to two lines. Click anywhere on it, the "FOCUS" line included, to unfold its full text. Its box and buttons keep their own clicks.
 
 Today shows one focus across all your projects: the one you set most recently, then yesterday's, then by priority and how busy its project is.
@@ -71,6 +73,8 @@ Ticking a task never makes it vanish from under your pointer:
 ## Snooze, without dates
 
 `#snooze` sets an item aside without a date to come back to. It leaves every list, and <kbd>⌘F</kbd> search still finds it, dimmed, so it's there when you go looking. `#future` and `#snoozed` read the same.
+
+![A search for "starter" in All tasks. Among the matches, "Photograph a starter at every stage" is dimmed, with its #snooze tag.](shot:snooze-search)
 
 To snooze an item:
 

@@ -113,6 +113,14 @@ td { color:var(--dim); }
 td:first-child { color:var(--text); }
 @media (max-width: 520px) { table { font-size:14px; } }
 h2[id], h3[id] { scroll-margin-top:16px; }
+/* Screenshots of the panel, 2x PNGs at the panel's 380 pt, each in the page's light or dark. */
+.shot { margin:16px 0 0; }
+.shot img { display:block; width:100%; max-width:380px; height:auto; }
+.shot .dark { display:none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shot .light { display:none; } :root:not([data-theme="light"]) .shot .dark { display:block; } }
+:root[data-theme="dark"] .shot .light { display:none; }
+:root[data-theme="dark"] .shot .dark { display:block; }
+.shot + p, .shot + ul, .shot + table, .shot + .steps { margin-top:16px; }
 /* The sidebar: every help page, grouped as the index groups them, beside the prose on a wide window
    and after it on a narrow one. The crumb stands in for its Help link on a narrow window only. */
 .help-layout { display:grid; grid-template-columns:12.5rem minmax(0, 38em); column-gap:56px; }

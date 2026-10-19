@@ -3,11 +3,21 @@
 # Templates live in marketing/demo-world/world/ as *.tmpl, so scanning this repo never reads them as tasks or projects.
 # Dates are relative to the run: @DAY-N@ in a template becomes the day N days ago, and marketing/demo-world/manifest
 # sets each file's mtime and each repo's commit dates. Rebuild it before every round of screenshots.
+#
+#   tools/demo-world.sh [out]                the teaser's world
+#   tools/demo-world.sh --help-shots [out]   with marketing/demo-world/help/ laid over it, for the help pages' shots
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 SOURCE="marketing/demo-world"
+MANIFESTS=("$SOURCE/manifest")
+OVERLAY=""
+if [[ "${1:-}" == "--help-shots" ]]; then
+  OVERLAY="$SOURCE/help"
+  MANIFESTS+=("$OVERLAY/manifest")
+  shift
+fi
 OUT="${1:-.build/demo-world}"
 NOW=$(date +%s)
 
@@ -17,6 +27,7 @@ ago() { echo $((NOW - $1 * 86400 - 600)); }
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cp -R "$SOURCE/world/." "$OUT/"
+[[ -n "$OVERLAY" ]] && cp -R "$OVERLAY/world/." "$OUT/"
 find "$OUT" -type f -name '*.tmpl' | while read -r f; do mv "$f" "${f%.tmpl}"; done
 find "$OUT" -type f -exec perl -pi -e \
   'BEGIN { use POSIX "strftime" } s/\@DAY-(\d+)\@/strftime("%Y-%m-%d", localtime(time - $1 * 86400))/ge' {} +
@@ -46,13 +57,13 @@ while read -r kind path rest; do
       done
       ;;
   esac
-done < <(grep -v '^\s*\(#\|$\)' "$SOURCE/manifest")
+done < <(cat "${MANIFESTS[@]}" | grep -v '^\s*\(#\|$\)')
 
 # Mtimes last, after anything that writes files.
 while read -r kind path rest; do
   [[ $kind == mtime ]] || continue
   stamp=$(date -r "$(ago "$rest")" +%Y%m%d%H%M.%S)
   find "$OUT/$path" -type f -not -path '*/.git/*' -exec touch -t "$stamp" {} +
-done < <(grep -v '^\s*\(#\|$\)' "$SOURCE/manifest")
+done < <(cat "${MANIFESTS[@]}" | grep -v '^\s*\(#\|$\)')
 
 echo "Built the demo world in $OUT"

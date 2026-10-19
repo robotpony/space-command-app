@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Draw the teaser's screenshots from the demo world: each mode the site cycles, light and dark,
-# as 2x PNGs in docs/design/mocks/shots/<mode>-<light|dark>.png.
+# Draw screenshots from the demo world, light and dark, as 2x PNGs named <shot>-<light|dark>.png:
+# the teaser's (each mode the site cycles) in docs/design/mocks/shots/, or the help pages' in
+# docs/help/shots/, from the demo world with marketing/demo-world/help/ laid over it.
 #
-#   tools/screenshots.sh              rebuild the demo world and the Debug app, then shoot
-#   tools/screenshots.sh --no-build   shoot with the Debug app already built
+#   tools/screenshots.sh [--no-build]                  the teaser's shots
+#   tools/screenshots.sh help [--no-build] [shot…]     the help pages' shots, or only those named
+#
+# --no-build shoots with the Debug app already built.
 #
 # Every run uses its own throwaway index and the test preferences domain (--store), and grants
 # only the demo world, so your folders, settings and running copy are left alone. Nothing is shown:
@@ -13,11 +16,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP=".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command"
-WORLD="$PWD/.build/demo-world"
-OUT="docs/design/mocks/shots"
-SIZE="380x520"
+SET="teaser"
+BUILD=1
+ONLY=()
+for arg in "$@"; do
+  case "$arg" in
+    help) SET="help" ;;
+    --no-build) BUILD=0 ;;
+    *) ONLY+=("$arg") ;;
+  esac
+done
 
-if [[ "${1:-}" != "--no-build" ]]; then
+if [[ $BUILD == 1 ]]; then
   xcodegen generate --quiet
   echo "Building SpaceCommand…"
   if ! xcodebuild -project SpaceCommand.xcodeproj -scheme SpaceCommand -configuration Debug \
@@ -30,25 +40,51 @@ if [[ "${1:-}" != "--no-build" ]]; then
   git checkout -q -- Package.resolved 2>/dev/null || true
 fi
 
+# Each shot: its name, the panel's size, and how to launch it. A help shot can be one part of the
+# panel (--snapshot-part), drawn at the panel's width.
+if [[ $SET == teaser ]]; then
+  WORLD="$PWD/.build/demo-world"
+  OUT="docs/design/mocks/shots"
+  # The modes the site cycles, in its order.
+  SHOTS=(
+    "today      380x520 --tab tasks --scope Today"
+    "projects   380x520 --tab tasks --scope All_projects"
+    "project    380x520 --tab tasks --scope sourdough-book"
+    "posts      380x520 --tab posts --scope All_sites --show-posts"
+    "clipboard  380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard.json"
+  )
+  WORLD_ARGS=()
+else
+  WORLD="$PWD/.build/demo-world-help"
+  OUT="docs/help/shots"
+  # In the order focus.md shows them.
+  SHOTS=(
+    "focus          380x440 --tab tasks --scope sourdough-book"
+    "focus-ask      380x440 --tab tasks --scope kitchen-notes --snapshot-part focus"
+    "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"
+    "focus-finished 380x440 --tab tasks --scope sourdough-book --finish-focus"
+    "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
+    "quiet          380x440 --tab tasks --scope All_projects --quiet-mode --scrolled"
+  )
+  WORLD_ARGS=(--help-shots)
+fi
+
 # Built after the app, so "today" is as fresh as it can be.
-tools/demo-world.sh "$WORLD"
+tools/demo-world.sh ${WORLD_ARGS[@]+"${WORLD_ARGS[@]}"} "$WORLD"
 mkdir -p "$OUT"
 
-# The modes the site cycles, in its order.
-for mode in today projects project posts clipboard; do
-  case "$mode" in
-    today)    launch=(--tab tasks --scope "Today") ;;
-    projects) launch=(--tab tasks --scope "All projects") ;;
-    project)  launch=(--tab tasks --scope "sourdough-book") ;;
-    posts)    launch=(--tab posts --scope "All sites" --show-posts) ;;
-    clipboard) launch=(--tab clipboard --clipboard-fixture "$PWD/marketing/demo-world/clipboard.json") ;;
-  esac
+for shot in "${SHOTS[@]}"; do
+  read -r name size launch <<<"$shot"
+  if (( ${#ONLY[@]} )) && [[ " ${ONLY[*]} " != *" $name "* ]]; then continue; fi
+  # Scope names are written with _ for a space, so each shot stays one line.
+  read -ra launch <<<"$launch"
+  launch=("${launch[@]//_/ }")
   for theme in light dark; do
     store=$(mktemp -d)
-    png="$PWD/$OUT/$mode-$theme.png"
-    "$APP" --store "$store/index.sqlite" --reset-all --grant "$WORLD" --panel-size "$SIZE" \
+    png="$PWD/$OUT/$name-$theme.png"
+    "$APP" --store "$store/index.sqlite" --reset-all --grant "$WORLD" --panel-size "$size" \
       "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
     rm -rf "$store"
-    echo "Wrote $OUT/$mode-$theme.png"
+    echo "Wrote $OUT/$name-$theme.png"
   done
 done

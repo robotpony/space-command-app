@@ -81,6 +81,23 @@ def step_boxes(body: str) -> str:
                   + m.group(2) + "</div>", body, flags=re.S)
 
 
+def shots(body: str, docs: Path, source: str) -> str:
+    """![Alt text](shot:focus) becomes a figure of the panel, from tools/screenshots.sh help:
+    shots/focus-light.png, swapped for focus-dark.png when the page is dark. A shot not drawn
+    yet is named, as a missing link is."""
+    def replace(match: re.Match) -> str:
+        alt, name = html.unescape(match.group(1)), match.group(2)
+        for theme in ("light", "dark"):
+            if not (docs / "shots" / f"{name}-{theme}.png").exists():
+                print(f"warning: {source} shows {name}-{theme}.png, which isn't in {docs}/shots yet.", file=sys.stderr)
+        alt = html.escape(alt, quote=True)
+        return ('<figure class="shot">'
+                + "".join(f'<img class="{theme}" src="/help/shots/{name}-{theme}.png" alt="{alt}" loading="lazy">'
+                          for theme in ("light", "dark"))
+                + "</figure>")
+    return re.sub(r'<p><img alt="([^"]*)" src="shot:([A-Za-z0-9_-]+)" ?/?></p>', replace, body)
+
+
 def plain(fragment: str) -> str:
     """Text without tags or entities, on one line."""
     text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
@@ -127,6 +144,7 @@ def page(source: Path, template: str, has_index: bool, groups: list) -> tuple[st
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"],
                                   extension_configs={"toc": {"permalink": False}})
     body = step_boxes(marks(tag_chips(rewrite_links(converter.convert(source.read_text(encoding="utf-8"))))))
+    body = shots(body, source.parent, source.name)
     heading = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
     name = plain(heading.group(1)) if heading else topic.replace("-", " ").capitalize()
     title = f"{SITE} help" if topic == "index" else f"{name} · {SITE} help"

@@ -73,6 +73,11 @@ build() {
   echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
   if compgen -G "$SRC/$HELP/*.md" >/dev/null; then
     (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages "$ROOT/$OUT/help")
+    # Their screenshots (tools/screenshots.sh help), as help/shots/.
+    if compgen -G "$SRC/$HELP/shots/*.png" >/dev/null; then
+      mkdir -p "$OUT/help/shots"
+      cp "$SRC/$HELP/shots"/*.png "$OUT/help/shots/"
+    fi
   fi
   stamp
 }
@@ -81,7 +86,7 @@ build() {
 # stay stale. Every page's links to them get ?v=<the file's hash>: a new file, a new URL.
 stamp() {
   local file name hash
-  for file in "$OUT"/*.svg "$OUT"/*.png "$OUT"/*.ico "$OUT"/shots/*.png; do
+  for file in "$OUT"/*.svg "$OUT"/*.png "$OUT"/*.ico "$OUT"/shots/*.png "$OUT"/help/shots/*.png; do
     [[ -e "$file" ]] || continue
     name="${file#"$OUT"/}"
     hash=$(shasum "$file" | cut -c1-8)

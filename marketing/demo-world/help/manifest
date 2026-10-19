@@ -1,0 +1,9 @@
+# The help pages' additions to the demo world, laid over it by tools/demo-world.sh --help-shots.
+# Same directives as ../manifest, read after it, so these lines win.
+#
+# sourdough-book holds a queue of three #focus items (chapter 3's on the card, as the most
+# recently changed file) and a #snooze item for ⌘F search. kitchen-notes has no focus, so its
+# card asks "What is your focus today?". dotfiles, 75 days quiet, is the Quiet (1) line.
+
+mtime sourdough-book/chapters/04-mixing.md 5
+mtime sourdough-book/PLAN.md 6
