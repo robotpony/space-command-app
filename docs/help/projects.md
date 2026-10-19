@@ -22,6 +22,30 @@ A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A
 | Open a project's scope | Click the project. |
 | Find a project by name or folder | Press <kbd>⌘F</kbd>, then type. |
 
+## Quiet Mode
+
+Quiet Mode tucks away the projects you haven't touched in a while, so the active ones stand out. It's off by default.
+
+To turn it on or off, use any of these:
+
+- The ⋮ at the end of the panel's header › **Quiet Mode**.
+- The ␣⌘ mark's right-click menu › **Quiet Mode**.
+- **Settings › General › Quiet Mode**.
+- A hotkey, set in **Settings › Shortcuts** (none until you set one).
+
+A project is quiet when it's had no activity past the stale threshold in **Settings › General › Health** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the scope you're in. A site that isn't a project goes by its newest post.
+
+Quiet projects fold away rather than vanish:
+
+| Where | Shows |
+| --- | --- |
+| The scope menus on Tasks, Posts, and Clipboard | **Quiet (N) ▸** at the end of the project list, a submenu of the quiet ones |
+| The All projects board | A **Quiet (N)** line at the end. Click it to list them in place. |
+| All tasks | A **Quiet (N)** line at the end. Click it to show their items in place. |
+| Today | Unchanged |
+
+While Quiet Mode is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
+
 ### Suggested projects
 
 Folders that look like projects are suggested under the board, such as "**essays** looks like a project".
@@ -48,7 +72,7 @@ A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has
 
 ## A project's scope
 
-A project's scope leads with its focus card, then its health card, then its tasks. Its `PLAN.md` is one Plan section, with every phase's progress and the current phase's tasks listed under it. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
+A project's scope leads with its focus card, then its health card, then its tasks. The health card's activity line, such as "Active today", carries eight weeks of activity bars, as on the board, scaled to the project's own busiest week. Its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Clear finished items** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
 
 ### What's new
 
@@ -119,4 +143,4 @@ A project with open tasks under `tests/` or `fixtures/` gets a one-time card, su
 | A test-folder card, or a tag matching two projects, answered Not Now | **Ask Again** |
 | A hidden health check, or an ignored setup file | **Show Again** |
 | An unlinked tag | **Link Again** |
-| A test site, kept out of projects by "Not sites" (see [Posts](posts.md)) | **Treat as Project** |
+| A test site, kept out of projects by "Sites not treated like projects" (see [Posts](posts.md)) | **Treat as Project** |

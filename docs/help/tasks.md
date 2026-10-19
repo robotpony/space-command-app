@@ -35,7 +35,7 @@ A struck-through line reads as done.
 
 ### Well-known task files
 
-`PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows every phase with its progress, and the current phase's tasks listed under it.
+`PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for tasks, since they mention tags in passing.
 
@@ -100,7 +100,11 @@ A project inside another project is indented under it in the menu.
 
 In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
 
-Under a separator, the **Tasks** and **Ideas** filters show either kind or both. With one off, the title says so, as in "Today · Ideas".
+The scope menu's **Show** submenu picks **Tasks and Ideas**, **Tasks**, or **Ideas**. Clicking the Tasks tab while it's open steps through the same three. With one kind hidden, the title says so, as in "Today · Ideas".
+
+The scope follows you between tabs. In a project, the Posts tab opens on that project's site, and the Clipboard tab on its copies. From an All scope, or a project the other tab has nothing for, it opens on that tab's All. Coming back, Tasks returns to whichever of Today, All tasks, or All projects you had last.
+
+While you search, only the focus card and the results show. The project's health and other cards come back when you clear the search.
 
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow.
 
@@ -269,4 +273,4 @@ The offer stays until you answer it.
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It goes when the last one is done or snoozed.
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](projects.md#quiet-mode) is on.

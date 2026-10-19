@@ -24,6 +24,7 @@ These are unbound until you set them. They work from any app.
 | Setting | Does |
 | --- | --- |
 | **Settings › Shortcuts › Show or hide the panel** | Shows the panel, brings it forward when it's covered, and hides it when it's in front |
+| **Settings › Shortcuts › Quiet Mode** | Turns [Quiet Mode](projects.md#quiet-mode) on or off |
 | **Settings › Clipboard**, one per clean-up | Changes what's on the clipboard in place, ready to paste |
 
 To set one:
@@ -53,7 +54,9 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, a promotion or its stop, or a cleared or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 
-Search covers only the tab and scope you're in:
+On Tasks, search shows only the focus card and the results. The other cards come back when you clear the search.
+
+Search covers only the tab and scope you're in, quiet projects included:
 
 - On Today, All tasks, or a project, it finds items by their text, tags, `@handles`, section heading, or file name, at any age: done, rolled-off, and snoozed items too.
 - On the All projects board, it finds a project by name or folder.
@@ -99,4 +102,4 @@ Type `#p0` to `#p4` in the text to set its priority as you go.
 | --- | --- |
 | <kbd>Esc</kbd> or <kbd>⌘W</kbd> | Close About |
 
-A click anywhere outside About closes it too.
+A click anywhere outside About closes it too, until you follow one of its links. Then it stays open behind the browser until you press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click the ␣⌘ badge again.

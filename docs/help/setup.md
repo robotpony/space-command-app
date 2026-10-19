@@ -19,7 +19,7 @@ The ␣⌘ mark appears in the menu bar, and the app's icon in the Dock.
 | Hide the panel | Click the ␣⌘ mark again. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**.
+The app's menu has **Show Panel**, **Quiet Mode**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**.
 
 ## 2. Choose your folders
 
@@ -171,7 +171,7 @@ To allow access:
 5. Click **Open System Settings** on the card that appears.
 6. In **Privacy & Security › Paste from Other Apps**, set Space Command to **Allow**.
 
-The tab notices the change right away. Until you allow it, each copy is read only when you click it. The tab only watches while the panel is open.
+The tab notices the change right away. Until you allow it, each copy is read only when you click it. Text you copy shows on the tab while the panel is open, on any tab.
 
 ## Menu bar or Dock
 
@@ -192,9 +192,12 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
 | **Settings › General › Keep panel in front** | Floats the panel over other apps' windows (off by default) |
 | **Settings › General › Appearance** | Picks System, Light, or Dark |
+| **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](projects.md#quiet-mode)) |
+| **Settings › General › Show fewer animations** | Fades the panel in place instead of sliding it, as with the system's Reduce Motion, without changing other apps (off by default) |
 | **Settings › General › Health** | Sets when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
 | **Settings › Clipboard › Save references to** | Names the file saved references go to (`REFERENCE.md`, by default) |
+| **Settings › Clipboard › Unindent by default** | Opens a copy with an indent to take out with Unindent on (on, by default) |
 | **Settings › Tasks › Clear finished items** | Sets how long finished items stay in the list (until the next day, by default) |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |
 

@@ -25,7 +25,7 @@ Its dashed card offers **Show Posts** again.
 
 To make a Hugo site inside a project, like a `docs/` site, a project of its own, turn on **Settings › Folders › Treat microsites as projects**.
 
-Sites that are only test fixtures stay inside their project, with their dashed cards. The "Not sites" list under the switch names their folders. It shows only while the switch is on. By default it holds:
+Sites that are only test fixtures stay inside their project, with their dashed cards. The "Sites not treated like projects" list under the switch names their folders. It shows only while the switch is on. By default it holds:
 
 - `exampleSite`, a theme's example site
 - `tests/`, `test/`, `testdata/`, and `fixtures/`
@@ -33,7 +33,7 @@ Sites that are only test fixtures stay inside their project, with their dashed c
 
 Each entry names a folder at any depth inside the project.
 
-To add a folder, click **+** under "Not sites". To take one off, select it and click **−**.
+To add a folder, click **+** under "Sites not treated like projects". To take one off, select it and click **−**.
 
 To add entries for one folder only, list them in its `.spacecommand.toml`:
 
@@ -51,7 +51,11 @@ Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Projec
 
 ## All sites and one site
 
-The scope menu offers **All sites**, then each site, with a nested site indented under its project.
+The scope menu offers **All sites**, then each site, with a nested site indented under its project. With [Quiet Mode](projects.md#quiet-mode) on, quiet sites fold into **Quiet (N) ▸** at the end.
+
+The scope menu's **Show** submenu picks **Drafts and Published**, **Drafts**, or **Published**. Clicking the Posts tab while it's open steps through the same three. The title follows, as in "w42 · Drafts", and each scope keeps its choice. A site with nothing to show says "No drafts." or "No published posts."
+
+Coming from a project on another tab, Posts opens on that project's site.
 
 | Scope | Shows |
 | --- | --- |

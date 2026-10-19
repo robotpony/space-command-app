@@ -1,6 +1,6 @@
 # Clipboard
 
-**Copies show here while the panel is open, on any tab.** The Clipboard tab doesn't need to be the one in front, but the panel must be showing. Copies made while the panel is hidden aren't listed, except the last one, which shows when you open the panel.
+**Text copied to the clipboard shows here, on any tab, while the panel is open.** The Clipboard tab doesn't need to be the one in front, but the panel must be showing. Copies made while the panel is hidden aren't listed, except the last one, which shows when you open the panel.
 
 The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out unwrapped, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
@@ -61,7 +61,9 @@ Unindent is offered when a copy has an indent to take out. Click the chip to ste
 | **After the first line** | The indent lines 2 onward share, for a copy started mid-line |
 | **Flush** | Every indent, so every line starts at the margin, and nested lists go flat |
 
-The first two keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **After the first line** is suggested.
+The first two keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **After the first line** is suggested, unless the copy starts with a list item or heading.
+
+A copy with an indent to take out opens with Unindent on, in the mode it suggests. To change that, turn off **Settings › Clipboard › Unindent by default**. Unindent is then on only for a copy started mid-line. **Flush** is never on by default, since it flattens lists.
 
 ### Markdown styles
 
@@ -130,7 +132,7 @@ A project's scope lists its references under Saved.
 
 ## Copies by project
 
-The scope menu offers **All copies**, then each project, with a nested project indented under its parent. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it.
+The scope menu offers **All copies**, then each project, with a nested project indented under its parent. With [Quiet Mode](projects.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it. Coming from a project on another tab, Clipboard opens on that project's copies.
 
 ## Clearing copies
 
@@ -156,7 +158,7 @@ To clean up selected text in any app:
 2. Choose the app's menu › **Services**.
 3. Choose a clean-up, such as **Space Command: Unwrap**.
 
-The selected text changes in place.
+The selected text changes in place. **Space Command: Unindent** uses the mode the text suggests.
 
 To give a clean-up a hotkey:
 

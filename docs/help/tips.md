@@ -10,9 +10,9 @@ Space Command keeps its controls out of the way, so some of what it does is only
 | Hide the panel, when it's in front | Click the ␣⌘ mark. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**.
+The app's menu has **Show Panel**, **Quiet Mode**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**.
 
-A Terracotta dot beside the mark means there's an open `#p0` somewhere.
+A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides while Quiet Mode is on.
 
 ## The panel
 
@@ -25,9 +25,11 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere.
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
 | Switch tabs | Click the tab, or press <kbd>⌘1</kbd>, <kbd>⌘2</kbd>, or <kbd>⌘3</kbd>. |
 | Change the scope | Click the scope name, or press <kbd>⌥⌘1</kbd> or <kbd>⌥⌘2</kbd> for its first two options. |
+| Show tasks or ideas, or drafts or published posts | Click the open tab again, to step through its **Show** choices. |
+| Fold away inactive projects | Click the ⋮, and choose **Quiet Mode**. |
 | Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
 
-The panel remembers its side and width. Hiding it never quits the app.
+The panel remembers its side and width. Hiding it never quits the app. The scope follows you between tabs: in a project, Posts shows its site and Clipboard its copies.
 
 ## The Tasks tab
 
@@ -96,7 +98,7 @@ The panel remembers its side and width. Hiding it never quits the app.
 | Copy the app's version | Click the version in About. |
 | Close About | Press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click outside it. |
 
-About links to the Website, Help, the Changelog, and Privacy.
+About links to the Website, Help, the Changelog, and Privacy. After you follow a link, About stays open behind the browser, for another link. A click outside no longer closes it then: press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click the ␣⌘ badge again.
 
 ## Habits that help
 
