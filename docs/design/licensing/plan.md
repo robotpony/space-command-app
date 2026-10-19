@@ -1,0 +1,61 @@
+# Licensing plan
+
+The build order for Phase 18, in detail. `PLAN.md` stays the work queue: its Phase 18 items point here, and each step below is ticked there as it lands. The design is in [`README.md`](README.md).
+
+Each step is small enough to build, test and review on its own. Steps 1–4 need no merchant and no server, so they can go first, while questions 1 and 6 are still open.
+
+## 1. Decide
+
+- [ ] Answers to the open questions in [`README.md`](README.md), recorded in `PLAN.md` and `docs/architecture.md` by the commander
+- [ ] Check each merchant's fees and seller terms on its own pages: Paddle, Lemon Squeezy, FastSpring. Does each accept a Canadian sole proprietor selling a Mac app?
+
+## 2. `SpaceCommandLicence`, the library
+
+- [ ] New target in `Package.swift`, depending on Foundation and CryptoKit only, with its test target
+- [ ] The key format: encode and decode the fields, the `SPACECOMMAND-1-` text, the signed prefix
+- [ ] `LicenceReader.read`: finds a key in a bare key, a `spacecommand://licence` link or a whole email, ignoring spaces and line breaks
+- [ ] Every `LicenceProblem`: no key, another product, changed, a newer format, revoked
+- [ ] `LicenceIssuer`, for `sc-licence` and the tests
+- [ ] `DemoLimit.followed`: picks first, then most active, up to five; stable when activity changes; never more than five
+- [ ] Tests: valid keys of each edition, a tampered byte in each field and in the signature, a key for another product, a format-2 key, a revoked order, a name with accents and emoji, an email with line breaks inside the key, and the demo limit's picks
+
+## 3. `sc-licence`, the tool
+
+- [ ] Executable target beside `sc-snapshot`
+- [ ] `sc-licence keygen`: makes a key pair, prints the public key as Swift, and saves the private key in the login Keychain
+- [ ] `sc-licence issue --edition comp|beta|personal|team --name … --email … [--seats n]`: prints a key and its link, signed with the Keychain's private key
+- [ ] `sc-licence check <key>`: prints the fields, or the problem
+- [ ] `sc-licence vectors`: writes `Tests/SpaceCommandLicenceTests/vectors.json`, signed with a test key pair committed for tests only (never the real one)
+- [ ] Document it in `CLAUDE.md` beside `sc-snapshot`
+
+## 4. The app
+
+- [ ] Link `SpaceCommandLicence` to the `SpaceCommand` target only; check that `SpaceCommandStore` still builds without it
+- [ ] `LicenceStore`: reads `licence.txt` at launch, adds and removes a licence, observable so views change at once
+- [ ] The revoked list: a file in the repo, compiled into each release
+- [ ] Settings › Licence: Demo, Licensed and Beta states, as in `docs/design/mocks/licence.html`
+- [ ] `spacecommand://licence?key=…` opens Settings › Licence with the key filled and a confirmation
+- [ ] The demo limit: five followed projects in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view
+- [ ] About's licence line
+- [ ] Debug flags: `--licence <key>` and `--demo`, so `--snapshot` can draw each state; Settings' `--settings licence`
+- [ ] Help: a Licence page in `docs/help/` (through the content session)
+- [ ] Hand tests in `TESTING.md`, and a case in `tools/test-folder.sh` with more than five projects
+
+## 5. Selling
+
+- [ ] Merchant account, products for Personal and Team, and the webhook
+- [ ] The signer: the webhook, the thank-you page's key, the key email, and Find My Key, with test vectors from step 3
+- [ ] `space-command.ca/buy/` with the merchant's checkout, its thank-you page, and Find My Key, staged by `tools/deploy.sh`
+- [ ] The privacy page names the merchant and the email service; About's links match
+- [ ] A real purchase end to end, then a refund, then the order on the next release's revoked list
+
+## 6. Beta builds (later)
+
+- [ ] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
+- [ ] A beta build needs a beta key; without one it runs as the demo
+- [ ] Sparkle's beta feed
+
+## 7. Review (Phase 19)
+
+- [ ] Security review of the key check, the signer, the buy page and Find My Key
+- [ ] The private key isn't in git, in a build, or in a log

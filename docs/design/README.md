@@ -11,6 +11,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/tab-merge.html`: fewer tabs, live: today's five, four with Ideas as a filter in Tasks, and three with Projects in Tasks too (a playtest, 2026-10-17).
 - `mocks/markdown-forms.html`: the Markdown chip's forms (headings, bullets, emphasis, links), live: A, a forms line under the chips whose values step on click, or B, the chip cycling named styles.
 - `mocks/posts-published.html`: published posts set apart from drafts, before and after (a hollow Sage ring for a draft, a filled Oak dot for published, "Recent" renamed "Published"), at the 0.36.2 type scale.
+- `mocks/licence.html`: licensing, proposed 2026-10-19: Settings › Licence (Demo, Licensed, Beta), the email's link, the demo's limit in three candidates (B, five projects, recommended), About's line, the buy, thank-you and Find My Key pages, and beta banners. Design in `licensing/README.md`.
 - `mocks/privacy.html`: the site's privacy page, deployed beside the teaser.
 - `mocks/app-icon.html`: four app icon directions for the Dock and ⌘-Tab (Sage, Charcoal, Charcoal with the stripe, the docked panel), each at 256 down to 16 px and in light and dark switcher strips (2026-10-18); B, Charcoal, chosen the same day. Round 2 (after the Dock looked wrong): B2 bigger and balanced, B3 warm charcoal with a Sage glow, B4 Paper. Chosen: B2 in dark, B4 in light. `mark-light.svg` and `mark-dark.svg` beside it are the two marks; `favicon.svg` switches between them with the system.
 - `mocks/teaser-site.html`: the teaser page for space-command.ca, linked from the sketch's Teaser site section, and the page `/deploy` ships. `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` and `favicon.ico` (16, 32 and 48px) beside it are the site's icons: the ␣⌘ mark as the app icon draws it, Paper in light mode and Charcoal in dark (white on Sage until 2026-10-18), drawn as paths; the PNG and ICO fallbacks, which can't switch, are Charcoal.
@@ -28,6 +29,7 @@ One file per area, so each stays short enough to read whole:
 - [`motion.md`](motion.md): motion rules and moments
 - [`site.md`](site.md): the teaser site and privacy page
 - [`playtest.md`](playtest.md): decisions to try in the running app
+- [`licensing/`](licensing/README.md): buying, the licence key, the demo's limit and beta builds (Phase 18), with its build order in `licensing/plan.md`
 - [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
 - [`warped-command-snapshot.md`](warped-command-snapshot.md): diffing against warped-command (retired 2026-10-19)
 
