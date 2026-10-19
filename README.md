@@ -99,7 +99,7 @@ Finished tasks stay in the list, struck through, through the next day. Settings 
 | `#p0` – `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
 
-Wiki links (`[[note]]`, `[[note|alias]]`) show as their text, and open the note when the name matches one file in the folder; embeds (`![[…]]`) are hidden.
+Wiki links (`[[note]]`, `[[note|alias]]`) show as their text, and open the note when the name matches one file in the same granted folder; embeds (`![[…]]`) are hidden.
 
 Any other tag is a project or category. A line in one project tagged with another's name (`#b`) belongs to that project: you tick it off there, and where the line lives it shows read-only, with a click taking you to it. When a tag's name matches two projects, it links to neither until you pick one from the card Today and All tasks show. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
 
