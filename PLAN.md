@@ -162,6 +162,8 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 13. Done in 0.72.1. Clipboard tidy (the user, 2026-10-19, `docs/design/clipboard.md` › Unindent tidies the ends): Unindent also trims blank lines and whitespace at the clip's start and end, and trailing spaces on each line, and is offered when there's any to trim. Then T14's result, if a Claude Code copy still gets no Unwrap or Unindent on 0.71.3.
 14. Clipboard and onboarding answers (questions 1, 2, 4, 5, the user, 2026-10-19; `docs/design/clipboard.md` › Watching with the panel closed, decided): Settings › Clipboard › "Keep copies while the panel is closed", off, working only with Allow in Paste from Other Apps, with a reminder to allow; Today shows the latest copy as one line under the focus card, with a Settings › Clipboard switch (on, to playtest whether the saved trip to the tab beats a quieter Today); Unindent's mode is a setting, Flush by default; adding a folder opens its project once scanned, or Today when the folder holds several projects (Settings › Folders' +, onboarding, a folder promoted to a project). Docs that say "while the panel is open" change with the first.
+15. Unwrap spaces its blocks (the user, 2026-10-19, questions 4 and 5; `docs/design/clipboard.md` › Unwrap spaces its blocks): Unwrap puts one blank line between blocks (paragraphs, headings, a list as a whole, quotes, tables, fences) where there isn't one, never between list items or inside a fence. It's part of Unwrap, on by default, with no new mode or switch, and only for copies with clear blocks: never line art, aligned text, Verbatim or a fence's contents.
+
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
 **Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunk 6, the three held items, and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build. No rush: the user can wait a few weeks to release, which may be simpler once back at the home office (question 74).
@@ -284,6 +286,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Markdown styles read a wholly bold line as a heading (question 50, `BUGS.md`)
 - [x] Plain-text copies in SF Mono, row and preview (user suggestion 2026-10-18, `BUGS.md`)
 - [x] Settings › Clipboard, a new tab: a switch per transform (chips only), a check per Markdown style, and the shortcut recorders moved in from Shortcuts (questions 51–53, `BUGS.md`)
+- [ ] Unwrap spaces its blocks, by default, for copies with clear blocks (questions 4 and 5, 2026-10-19; chunk 15)
 
 ## Phase 14 · Teaser site
 
@@ -341,13 +344,13 @@ Waits until the tabs have been playtested.
 
 ## Phase 18 · Licensing
 
-The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings. Keep it as standard as possible, so it works the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (see Principles in `docs/architecture.md`). The research items are for the agent and the user alike.
+The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings. Keep it as standard as possible, so it works the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (see Principles in `docs/architecture.md`). The research items are for the agent and the user alike. The design and its build order live in `docs/design/licensing/` (`README.md`, and `plan.md` for the step detail), owned by the "space-command license agent" session; its proposals (2026-10-19) wait on the user's answers.
 
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
 - [ ] Research: the key and how it's checked. Hybrid, with offline as the base: a key signed with Ed25519 (name, email, edition, date) that the app checks with the public key it ships with, and needs no network. On top of that, an optional online check, and what it would add (refunded or shared keys, a device count) against the cost to "Nothing leaves this Mac". Any failure or no network falls back to the offline check, never to demo.
 - [ ] Research: the demo's limit. Candidates: one folder, a few projects, or one tab's worth of features. It must leave the app useful, and reaching it must never hide or lock anything already shown.
 - [ ] Pricing details, within the direction (one-time, $10 for one person and $50 for a team, decided 2026-10-16): the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
-- [ ] Design: mock Settings › Licence (paste a key, who it's licensed to, Buy…, Find My Key), and how the demo's limit shows where you reach it, in the app's voice
+- [ ] Design: mock Settings › Licence (paste a key, who it's licensed to, Buy…, Find My Key), and how the demo's limit shows where you reach it, in the app's voice. Mocked (proposed, 2026-10-19): `docs/design/mocks/licence.html`
 - [ ] Licence mechanism: verify the key, store it, unlock at once with no relaunch. Sandbox-compatible, and kept apart from a future App Store build, which wouldn't use keys.
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today.
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
@@ -358,6 +361,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; today's work had its own review)
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
+- [ ] Doc pass on what the app reads (the user, 2026-10-19, question 6): since 0.73.0's "Keep copies while the panel is closed", the privacy page (`docs/design/mocks/privacy.html`) and the teaser's "Nothing leaves your Mac" line say the clipboard is read only while the panel is open. Reword both ("while the panel is open, or all the time if you turn that on"), with About's blurb if it follows, and deploy
 - [ ] Name check: keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
