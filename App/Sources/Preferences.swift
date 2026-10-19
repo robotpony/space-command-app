@@ -144,6 +144,12 @@ final class Preferences {
         didSet { defaults.set(unindentByDefault, forKey: Key.unindentByDefault) }
     }
 
+    /// Settings › Clipboard › Clean Link: the parameters it takes out of a
+    /// copied link; `utm_*` matches any that start `utm_`.
+    var linkParameters: [String] {
+        didSet { defaults.set(linkParameters, forKey: Key.linkParameters) }
+    }
+
     /// The Markdown chip's styles that are on; never empty.
     var markdownStyles: Set<MarkdownStyle> {
         didSet {
@@ -270,6 +276,7 @@ final class Preferences {
         static let menuBarDot = "menuBarDot"
         static let fewerAnimations = "fewerAnimations"
         static let hiddenTransforms = "clipboard.hiddenTransforms"
+        static let linkParameters = "clipboard.linkParameters"
         static let markdownStyles = "clipboard.markdownStyles"
         static let unindentByDefault = "clipboard.unindentByDefault"
         static let referencesFile = "referencesFile"
@@ -305,6 +312,7 @@ final class Preferences {
         fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(rawValue:)) ?? .nextDay
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))
+        linkParameters = defaults.stringArray(forKey: Key.linkParameters) ?? LinkCleaner.defaults
         let styles = Set((defaults.stringArray(forKey: Key.markdownStyles) ?? []).compactMap(MarkdownStyle.init(rawValue:)))
         markdownStyles = styles.isEmpty ? Set(MarkdownStyle.allCases) : styles
         unindentByDefault = defaults.object(forKey: Key.unindentByDefault) as? Bool ?? true

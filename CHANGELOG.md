@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.71.0 — 2026-10-19
+
+### Added
+
+- A copy that's one link (http, https or mailto) gets Open as its primary, with Copy beside it. The row shows the link and its host. A copy that's one path, or a `file://` URL, to something that exists gets Open too, through the usual editor order. Nothing opens on its own.
+- Clean Link: a chip that takes tracking parameters (`utm_*`, `fbclid`, `gclid`, `mc_eid`, `ref_src` and the like) out of a copied link. It's on by default when there's something to take out ("Link with tracking"), and Open and Copy use the cleaned link. Turn it off for the link as copied. It has a switch, a hotkey slot and an editable list in Settings › Clipboard, and a Services entry (Space Command: Clean Link).
+- Links in an opened copy's preview are clickable, in Sage, and open in the browser. A click elsewhere on the preview still switches between the result and the original.
+
 ## 0.70.1 — 2026-10-19
 
 ### Fixed

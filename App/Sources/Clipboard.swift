@@ -28,24 +28,26 @@ final class ClipboardController {
         var project: RootPath?
 
         init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date(),
-             project: RootPath? = nil, unindentByDefault: Bool = true) {
+             project: RootPath? = nil, unindentByDefault: Bool = true, linkParameters: [String] = LinkCleaner.defaults) {
             self.date = date
             self.project = project
             self.text = text
             self.original = original ?? text
             isRich = rich
-            analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault)
+            analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault,
+                                       linkParameters: linkParameters)
             on = analysis.suggested
             unindent = analysis.unindent
         }
 
         /// What Copy writes, as Markdown or plain text, in the Markdown style
         /// in use. A transform whose chip is hidden in Settings isn't applied.
-        func result(_ style: MarkdownStyle, hiding hidden: Set<ClipTransform> = []) -> String {
+        func result(_ style: MarkdownStyle, hiding hidden: Set<ClipTransform> = [],
+                    linkParameters: [String] = LinkCleaner.defaults) -> String {
             let on = on.subtracting(hidden)
             // Rich text with neither format on is copied as its plain text.
             let base = isRich && on.isDisjoint(with: [.markdown, .plain]) ? original : text
-            return ClipTransform.apply(on, to: base, style: style, unindent: unindent)
+            return ClipTransform.apply(on, to: base, style: style, unindent: unindent, linkParameters: linkParameters)
         }
     }
 
@@ -246,11 +248,13 @@ final class ClipboardController {
             if runs.contains(where: { $0.link != nil || $0.bold || $0.italic }) {
                 entry = Entry(text: ClipFormats.markdown(runs), original: text, rich: true,
                               links: runs.contains { $0.link != nil }, project: project,
-                              unindentByDefault: Preferences.shared.unindentByDefault)
+                              unindentByDefault: Preferences.shared.unindentByDefault,
+                              linkParameters: Preferences.shared.linkParameters)
             }
         }
         if entry == nil, let plain, !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            entry = Entry(text: plain, project: project, unindentByDefault: Preferences.shared.unindentByDefault)
+            entry = Entry(text: plain, project: project, unindentByDefault: Preferences.shared.unindentByDefault,
+                          linkParameters: Preferences.shared.linkParameters)
         }
         guard let entry else { return }
         cleared = false
@@ -331,10 +335,48 @@ final class ClipboardController {
         }
     }
 
+    /// What Open opens for a copy that's one link or one path: the link, as
+    /// Clean Link leaves it, in its app (a browser, Mail); a file or folder
+    /// through the usual editor order (docs/design/clipboard.md, Copied URLs).
+    enum OpenTarget: Equatable {
+        case link(URL)
+        case file(URL)
+    }
+
+    func openTarget(_ entry: Entry) -> OpenTarget? {
+        let text = result(entry).trimmingCharacters(in: .whitespacesAndNewlines)
+        if let url = LinkCleaner.link(in: text) { return .link(url) }
+        guard !entry.isRich, !text.isEmpty, !text.contains(where: \.isNewline) else { return nil }
+        let path: String
+        if text.hasPrefix("file://"), let url = URL(string: text), url.isFileURL {
+            path = url.path(percentEncoded: false)
+        } else if text.hasPrefix("/") || text.hasPrefix("~/") {
+            path = (text as NSString).expandingTildeInPath
+        } else {
+            return nil
+        }
+        guard FileManager.default.fileExists(atPath: path) else { return nil }
+        return .file(URL(filePath: path))
+    }
+
+    /// Open: never on its own, only from the row's button.
+    func open(_ target: OpenTarget, with opener: Opener) {
+        switch target {
+        case .link(let url):
+            NSWorkspace.shared.open(url)
+        case .file(let url):
+            if url.hasDirectoryPath || (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                opener.open(folder: url, root: nil)
+            } else {
+                opener.open(url, root: nil)
+            }
+        }
+    }
+
     /// What Copy writes for `entry`: its result in the style in use,
     /// without the transforms whose chips are hidden.
     func result(_ entry: Entry) -> String {
-        entry.result(markdownStyle, hiding: Preferences.shared.hiddenTransforms)
+        entry.result(markdownStyle, hiding: Preferences.shared.hiddenTransforms, linkParameters: Preferences.shared.linkParameters)
     }
 
     /// `result` as plain (Markdown), HTML and rich text in one item.
@@ -661,8 +703,10 @@ private struct ClipRow: View {
     private var open: Bool { clipboard.expanded == entry.id }
 
     var body: some View {
+        let target = clipboard.openTarget(entry)
         VStack(alignment: .leading, spacing: 3) {
-            Text(entry.original)
+            // A link shows as Clean Link leaves it, so toggling the chip shows what it took out.
+            Text(target.flatMap { if case .link = $0 { clipboard.result(entry) } else { nil } } ?? entry.original)
                 .font(entry.isRich ? Typeface.body() : Typeface.code())
                 .foregroundStyle(Palette.text)
                 .lineLimit(2)
@@ -670,6 +714,9 @@ private struct ClipRow: View {
             HStack(spacing: 0) {
                 Text(age)
                     .foregroundStyle(Palette.faint)
+                if case .link(let url)? = target, let host = url.host() ?? (url.scheme == "mailto" ? "email" : nil) {
+                    Text(" · " + host).foregroundStyle(Palette.faint)
+                }
                 if let hint = entry.analysis.hint {
                     Text(" · ").foregroundStyle(Palette.faint)
                     Text(hint).foregroundStyle(Palette.sage)
@@ -738,9 +785,12 @@ private struct ClipRow: View {
             }
             .padding(.top, 10)
         }
+        // A link or a path: Open is the primary, Copy beside it.
+        let target = clipboard.openTarget(entry)
         ChoiceRow(choices: [Choice(title: "Save as Reference") { clipboard.startSave(entry) },
                             Choice(title: "Add as Item") { clipboard.startCapture(entry) },
-                            Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }])
+                            Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }]
+                  + (target.map { target in [Choice(title: "Open") { clipboard.open(target, with: tasks.opener) }] } ?? []))
             .padding(.top, 10)
     }
 }
@@ -821,10 +871,14 @@ private struct Preview: View {
     @Environment(\.panelHeight) private var panelHeight
     @State private var height: CGFloat = 0
 
+    /// When a link in it was just clicked, so that click doesn't also
+    /// switch between the result and the original.
+    @State private var linkClicked = Date.distantPast
+
     var body: some View {
         // The original reads Dim with a Faint edge; the result, Text with Sage.
         ScrollView {
-            Text(text)
+            Text(Self.linked(text))
                 .font(mono ? Typeface.code() : Typeface.body())
                 .foregroundStyle(original ? Palette.dim : Palette.text)
                 .lineSpacing(4)
@@ -844,8 +898,33 @@ private struct Preview: View {
                 .frame(width: 2)
         }
         .contentShape(.rect)
-        .onTapGesture(perform: toggle)
+        // Simultaneous, so a link still takes its click; then the toggle waits a turn and stands down.
+        .simultaneousGesture(TapGesture().onEnded {
+            DispatchQueue.main.async {
+                if Date().timeIntervalSince(linkClicked) > 0.5 { toggle() }
+            }
+        })
+        .environment(\.openURL, OpenURLAction { url in
+            linkClicked = Date()
+            return .systemAction(url)
+        })
         .help(original ? "Show the result" : "Show the original")
+    }
+
+    private static let detector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+
+    /// The text with its links clickable, in Sage (docs/design/clipboard.md,
+    /// Copied URLs).
+    static func linked(_ text: String) -> AttributedString {
+        var out = AttributedString(text)
+        guard let detector else { return out }
+        for match in detector.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let url = match.url, ["http", "https", "mailto"].contains(url.scheme?.lowercased() ?? ""),
+                  let range = Range(match.range, in: text), let linked = Range(range, in: out) else { continue }
+            out[linked].link = url
+            out[linked].foregroundColor = Palette.sage
+        }
+        return out
     }
 }
 

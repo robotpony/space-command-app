@@ -101,3 +101,34 @@ import Testing
         #expect(ClipTransform.apply([.markdown], to: "# A", style: .boldHeadings) == "**A**")
     }
 }
+
+@Suite struct LinkCleanerTests {
+    @Test func aCopyThatsOneLink() {
+        #expect(LinkCleaner.link(in: "  https://example.com/a?b=1\n") != nil)
+        #expect(LinkCleaner.link(in: "mailto:me@example.com") != nil)
+        #expect(LinkCleaner.link(in: "see https://example.com") == nil)
+        #expect(LinkCleaner.link(in: "ftp://example.com") == nil)
+        #expect(LinkCleaner.link(in: "https://") == nil)
+        #expect(LinkCleaner.link(in: "/Users/me/notes.md") == nil)
+    }
+
+    @Test func trackingComesOutAndTheRestStays() {
+        #expect(LinkCleaner.clean("https://a.com/p?id=7&utm_source=x&UTM_Medium=y&fbclid=z#top") == "https://a.com/p?id=7#top")
+        #expect(LinkCleaner.clean("https://a.com/p?utm_source=x") == "https://a.com/p")
+        #expect(LinkCleaner.clean("https://a.com/p?q=a%20b&gclid=1") == "https://a.com/p?q=a%20b")
+        #expect(LinkCleaner.clean("https://a.com/p?id=7") == "https://a.com/p?id=7")
+        #expect(LinkCleaner.clean("https://a.com/p?id=7&ref=me", removing: ["ref"]) == "https://a.com/p?id=7")
+        #expect(LinkCleaner.clean("not a link?utm_source=x") == "not a link?utm_source=x")
+    }
+
+    @Test func aLinkWithTrackingOpensWithCleanLinkOn() {
+        let tracked = ClipAnalysis.of("https://a.com/p?utm_source=x")
+        #expect(tracked.offered == [.cleanLink])
+        #expect(tracked.suggested == [.cleanLink])
+        #expect(tracked.hint == "Link with tracking")
+        let plain = ClipAnalysis.of("https://a.com/p")
+        #expect(plain.offered.isEmpty)
+        #expect(plain.hint == "Link")
+        #expect(ClipTransform.apply(tracked.suggested, to: "https://a.com/p?utm_source=x") == "https://a.com/p")
+    }
+}

@@ -11,7 +11,8 @@ import SwiftUI
 enum ClipboardTools {
     /// The transforms offered outside the panel, in the Services menu and
     /// Settings › Shortcuts. Markdown turns copied rich text into Markdown.
-    static let transforms: [ClipTransform] = [.unwrap, .unindent, .stripPrompts, .markdown, .plain, .typography, .verbatim, .slack, .notion]
+    static let transforms: [ClipTransform] = [.unwrap, .unindent, .stripPrompts, .markdown, .plain, .typography, .verbatim, .slack, .notion,
+                                              .cleanLink]
 
     /// Changes what's on the clipboard in place. Beeps when there's no text
     /// there, or it's from a password manager.
@@ -24,7 +25,8 @@ enum ClipboardTools {
     /// `transform` on `text` outside the panel, in the Markdown chip's
     /// style; Unindent in the mode the copy suggests.
     @MainActor static func apply(_ transform: ClipTransform, to text: String) -> String {
-        transform.apply(to: text, style: ClipboardController.markdownStyle, unindent: ClipAnalysis.of(text).unindent)
+        transform.apply(to: text, style: ClipboardController.markdownStyle, unindent: ClipAnalysis.of(text).unindent,
+                        linkParameters: Preferences.shared.linkParameters)
     }
 
     /// The text on a pasteboard, rich text as Markdown when asked. Nil for
@@ -90,6 +92,10 @@ final class ClipboardServices: NSObject {
 
     @objc func notion(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         run(.notion, pasteboard, error)
+    }
+
+    @objc func cleanLink(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        run(.cleanLink, pasteboard, error)
     }
 }
 
@@ -338,6 +344,8 @@ struct ShortcutsSettings: View {
 /// (docs/design/settings.md; questions 51–53). All on by default.
 struct ClipboardSettings: View {
     @Bindable private var prefs = Preferences.shared
+    /// Clean Link's list as typed, so a trailing comma survives until the next name.
+    @State private var linkDraft = Preferences.shared.linkParameters.joined(separator: ", ")
 
     var body: some View {
         Form {
@@ -367,6 +375,29 @@ struct ClipboardSettings: View {
                 Toggle(isOn: $prefs.unindentByDefault) {
                     Text("Unindent by default")
                     Text("A copy with an indent to take out opens with Unindent on. Off, it's on only for a copy started mid-line.")
+                }
+            }
+            Section {
+                // The list runs long, so the field takes the row's width under its label.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Clean Link takes out")
+                    Text("Separated by commas. A name ending in * matches any that start with it.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                    TextField("Parameters", text: $linkDraft, prompt: Text("utm_*, fbclid"), axis: .vertical)
+                        .labelsHidden()
+                        .textFieldStyle(.roundedBorder)
+                        .font(.body.monospaced())
+                        .lineLimit(2...4)
+                        .onChange(of: linkDraft) { _, typed in
+                            prefs.linkParameters = typed.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                                .filter { !$0.isEmpty }
+                        }
+                    HStack {
+                        Spacer()
+                        Button("Restore Defaults") { linkDraft = LinkCleaner.defaults.joined(separator: ", ") }
+                            .disabled(prefs.linkParameters == LinkCleaner.defaults)
+                    }
                 }
             }
             Section {
@@ -414,6 +445,7 @@ struct ClipboardSettings: View {
 
     static func detail(_ transform: ClipTransform) -> String {
         switch transform {
+        case .cleanLink: "Takes tracking (utm_ and the like) out of a copied link, before Open and Copy."
         case .unindent: "Takes out an indent: the one every line shares, the one after the first line, or all of it."
         case .unwrap: "Joins hard-wrapped lines and removes the common indent."
         case .stripPrompts: "Drops `$ ` from the start of each line."

@@ -5,10 +5,11 @@ import Foundation
 /// Markdown, and rich text arrives converted to it.
 public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
     // In the order they apply.
-    case stripPrompts, unindent, unwrap, notion, markdown, plain, slack, typography, verbatim
+    case cleanLink, stripPrompts, unindent, unwrap, notion, markdown, plain, slack, typography, verbatim
 
     public var title: String {
         switch self {
+        case .cleanLink: "Clean Link"
         case .stripPrompts: "Strip prompts"
         case .unindent: "Unindent"
         case .unwrap: "Unwrap"
@@ -32,7 +33,7 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         case .plain: [.verbatim, .markdown, .slack]
         case .markdown: [.plain, .slack]
         case .slack: [.verbatim, .markdown, .plain]
-        case .stripPrompts: []
+        case .stripPrompts, .cleanLink: []
         }
     }
 
@@ -42,21 +43,24 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         return set.subtracting(transform.clashes).union([transform])
     }
 
-    /// The transforms in `set` applied in a fixed order: prompts, unindent,
-    /// unwrap, the Notion clean-up, then format, typography and verbatim
-    /// last. `style` is how Markdown writes headings, bullets, emphasis and
-    /// links, and `unindent` which indent Unindent takes out.
+    /// The transforms in `set` applied in a fixed order: Clean Link,
+    /// prompts, unindent, unwrap, the Notion clean-up, then format,
+    /// typography and verbatim last. `style` is how Markdown writes
+    /// headings, bullets, emphasis and links, `unindent` which indent
+    /// Unindent takes out, and `linkParameters` what Clean Link removes.
     public static func apply(_ set: Set<ClipTransform>, to text: String, style: MarkdownStyle = .standard,
-                             unindent: UnindentMode = .common) -> String {
+                             unindent: UnindentMode = .common, linkParameters: [String] = LinkCleaner.defaults) -> String {
         var result = text
         for transform in allCases where set.contains(transform) {
-            result = transform.apply(to: result, style: style, unindent: unindent)
+            result = transform.apply(to: result, style: style, unindent: unindent, linkParameters: linkParameters)
         }
         return result
     }
 
-    public func apply(to text: String, style: MarkdownStyle = .standard, unindent: UnindentMode = .common) -> String {
+    public func apply(to text: String, style: MarkdownStyle = .standard, unindent: UnindentMode = .common,
+                      linkParameters: [String] = LinkCleaner.defaults) -> String {
         switch self {
+        case .cleanLink: LinkCleaner.clean(text, removing: linkParameters)
         case .stripPrompts: Self.stripPrompts(text)
         case .unindent: unindent.apply(to: text)
         case .unwrap: Self.unwrap(text)
@@ -296,7 +300,14 @@ public struct ClipAnalysis: Equatable, Sendable {
     /// only offered, as it flattens lists. Off, only After the first line is
     /// suggested.
     public static func of(_ text: String, rich: Bool = false, links: Bool = false,
-                          unindentByDefault: Bool = true) -> ClipAnalysis {
+                          unindentByDefault: Bool = true, linkParameters: [String] = LinkCleaner.defaults) -> ClipAnalysis {
+        // One link: Clean Link, on when there's tracking to take out, and
+        // nothing else (the app offers Open).
+        if !rich, LinkCleaner.link(in: text) != nil {
+            let cleans = LinkCleaner.cleans(text, removing: linkParameters)
+            return ClipAnalysis(hint: cleans ? "Link with tracking" : "Link", offered: cleans ? [.cleanLink] : [],
+                                suggested: cleans ? [.cleanLink] : [], looksLikeCode: false)
+        }
         var analysis = noticing(text, rich: rich, links: links)
         guard !analysis.offered.contains(.verbatim) || !analysis.suggested.contains(.verbatim) else { return analysis }
         let lines = ClipTransform.lines(text.trimmingCharacters(in: .newlines))
