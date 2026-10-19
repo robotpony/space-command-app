@@ -150,11 +150,13 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 4. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
 5. Quiet Mode (questions 58–63, 2026-10-19): ⋮ and menu bar mark toggle plus a hotkey slot, off by default; quiet projects (past the stale threshold, except `#focus`/`#p0` and the current scope) fold into "Quiet (N)" in every scope and site menu, the All projects board and All tasks (`docs/design/projects.md`). After chunk 3, since it touches the same menus, and before the HIG menu pass.
 
-Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, the `#p0` dot's explanation, and the motion review.
+6. HIG menu pass and the submodule refresh (question 72, 2026-10-19): the HIG pass on every choice (Panel and menu bar, below), now that chunks 3 and 5 have settled the menus; then a submodule's git facts refreshing live (`BUGS.md`).
 
-**Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunks 5 and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build.
+Held for a mock or a check first (commander and user, not the coder yet): the `#p0` dot's explanation (mock started 2026-10-19, question 73), the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
-**Help updated for chunks 4 and 5** (done 2026-10-19 in b873de6, help at 0.69.0, not yet deployed; one docs pass for the whole release, the user's call, question 69):
+**Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Aim to finish chunk 6, the three held items, and today's small items cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build. No rush: the user can wait a few weeks to release, which may be simpler once back at the home office (question 74).
+
+**Help updated for chunks 4 and 5** (done 2026-10-19 in b873de6, help at 0.69.0, not yet deployed: held while new content is in progress, question 71; one docs pass for the whole release, the user's call, question 69):
 - 0.68.0: Unindent by default, in Services and with a hotkey; search hides the other cards; the Show submenus; Posts' second click; the scope follows you between tabs; finished plan phases fold into one line.
 - 0.68.1: Clipboard's lines read "Text copied to the clipboard…".
 - 0.68.2 (chunk 4): "Sites not treated like projects"; About's links leave it open; activity bars on the health card.
