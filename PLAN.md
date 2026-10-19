@@ -157,8 +157,8 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 **Help to update after chunks 4 and 5** (the help stands at 0.67.0; one docs pass for the whole release, the user's call 2026-10-19, question 69):
 - 0.68.0: Unindent by default, in Services and with a hotkey; search hides the other cards; the Show submenus; Posts' second click; the scope follows you between tabs; finished plan phases fold into one line.
 - 0.68.1: Clipboard's lines read "Text copied to the clipboard…".
-- Chunk 4: "Sites not treated like projects"; About's links leave it open; activity bars on the health card.
-- Chunk 5: Quiet Mode (the folds, the hidden `#p0` dot, its Settings switch and hotkey slot); Show fewer animations.
+- 0.68.2 (chunk 4): "Sites not treated like projects"; About's links leave it open; activity bars on the health card.
+- 0.69.0 (chunk 5): Quiet Mode (the ⋮ and mark-menu toggles, Settings › General switch, Shortcuts slot; Quiet (N) in the scope and site menus, the All projects board and All tasks; the hidden `#p0` dot; search still finds everything); Show fewer animations.
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
@@ -186,7 +186,7 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - [x] Promotions can be undone: Stop Treating as Project in a promoted project's right-click menu and ⓘ, and ⌘Z right after; Posts' site menu indents nested sites (decided 2026-10-18, `docs/design/projects.md`) (0.63.0)
 - [x] Settings tabs fit their content instead of scrolling: the window resizes per tab, lists keep their own scroll (decided 2026-10-18, `docs/design/settings.md`) (0.63.1)
 - [x] Code review of today's work (0.61.0 to 0.63.x, from 9a73ce1), once the Settings sizing patch lands: security (file access, writes, the undo stack, deploy scripts), sanity and safety (the click and activation handling, promotions, detection rules). Findings go to `BUGS.md` and the coder (queued 2026-10-18; the whole-app review stays in Phase 19) (done 2026-10-18; ten candidates in `BUGS.md`)
-- [ ] Plan group: finished phases fold into "✓ N phases done" at the top, opening in place; a newly finished phase waits out the Clear finished items delay first (decided 2026-10-19, question 64, `docs/design/tasks.md`; chunk 1 follow-up, the user's screenshot)
+- [x] Plan group: finished phases fold into "✓ N phases done" at the top, opening in place; a newly finished phase waits out the Clear finished items delay first (decided 2026-10-19, question 64, `docs/design/tasks.md`; chunk 1 follow-up, the user's screenshot) (0.68.0)
 - [x] Quiet Mode: fold inactive projects into "Quiet (N)" across menus, the board and All tasks, and hide the menu bar's `#p0` dot; toggle in the ⋮, the mark's menu and Settings › General under Appearance (decided 2026-10-19, `docs/design/projects.md`; chunk 5) (0.69.0)
 - [x] Settings › General › Appearance: "Show fewer animations", off by default; on, the app uses its Reduce Motion fallbacks whatever the system setting says (decided 2026-10-19, question 66, `docs/design/motion.md`). Beside Quiet Mode's switch (0.69.0)
 - [ ] The `#p0` dot needs explaining (user feedback 2026-10-18): at launch nothing says what it refers to, and a red dot that points at nothing annoys people. Mock first: Today may get its own block for `#p0` items, so the panel answers the dot. Plus the Settings › General switch to turn the dot off, which the design log promised but wasn't built
@@ -195,8 +195,8 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - [x] The panel jumps back to its edge after a drag: decide on mouse-up, snap only near an edge, otherwise stay put (user report 2026-10-18, `BUGS.md`, `docs/design/panel.md` › Dragging the panel) (0.65.1)
 - [x] About window 500 pt wide, up from 380 (user feedback 2026-10-18, `BUGS.md`) (0.65.1)
 - [x] Pin the focus card (or prompt, or offer) and the progress line under the header, so only the list scrolls (user feedback 2026-10-18, `docs/design/focus.md`) (0.65.2)
-- [ ] The scope follows you between tabs: one current place, carried across; no match shows the tab's All (user feedback 2026-10-18, `BUGS.md`)
-- [ ] Show submenu in the Tasks scope menu (Tasks and Ideas, Tasks, Ideas) in place of the two filter checks; re-check the whole menu against the HIG (user feedback 2026-10-18, `BUGS.md`)
+- [x] The scope follows you between tabs: one current place, carried across; no match shows the tab's All (user feedback 2026-10-18, `BUGS.md`) (0.68.0)
+- [x] Show submenu in the Tasks scope menu (Tasks and Ideas, Tasks, Ideas) in place of the two filter checks; re-check the whole menu against the HIG (user feedback 2026-10-18, `BUGS.md`) (0.68.0; the HIG re-check goes with the HIG pass below)
 - [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
 - [x] Dock and ⌘-Tab icon follow light and dark mode: parked 2026-10-19, macOS doesn't change Finder's either
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
@@ -245,7 +245,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [x] Published posts set apart from drafts: a hollow Sage ring (10 pt) for a draft, a filled Oak dot for published, "Recent" renamed "Published" (signed off 2026-10-17, `mocks/posts-published.html`) (0.39.1)
 - [x] The year row in one site (0.47.0)
 - [x] View on site: the URL from `baseURL` plus the post's path, honouring `slug:`/`url:` (both real sites use `slug:` and no permalinks); the button shows only when the page exists in the site's `public/`, since not-a-chef publishes drafts (decided 2026-10-18, question 23; `docs/design/posts.md`) (0.59.0)
-- [ ] A second click on the Posts tab steps through Drafts and published, Drafts, Published; Show submenu to match (user suggestion 2026-10-18, `BUGS.md`)
+- [x] A second click on the Posts tab steps through Drafts and published, Drafts, Published; Show submenu to match (user suggestion 2026-10-18, `BUGS.md`) (0.68.0)
 
 **Settings**
 
