@@ -47,7 +47,7 @@ Phases are `##` headings with checkboxes, so Space Command can read this file it
 Something usable on real folders as early as possible, to test assumptions end to end: scanning, the read path, writes, undo and refusals. Wide and deliberately rough; the tab phases fill in around it. It writes to real files, so start with folders in git. Two steps, with a `/clear` between them (decided 2026-10-16).
 
 - [x] Built (squashed; 0.9.0–0.11.4): step 1, by project: the read path, real items grouped by project, complete with ⌘Z, priority and snooze from the right-click menu, the focus card and moving focus, refusals on the row, the interrupted-write card, and opening an item at its line. Step 2, Today: `#focus`, `#p0`, `#p1`, and items in files changed in the last two days, grouped by project, snoozed items left out. Since then, from use: vaults get their own group (0.11.3), and a section's file is a → that opens it (0.11.4). The docs follow the phase renumbering.
-- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md`
+- [ ] Use it for a few days on real folders; log findings in `BUGS.md` and `docs/design/playtest.md` #focus
 - [x] Check the definition of Today against real use
 
 Not in this phase: Ideas (Phase 9), projects beyond groups in Tasks (Phase 12), the tray's content, keyboard, the tier strip, the line picker, roll-off, Settings › Tasks.
@@ -145,7 +145,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 **Order of work (2026-10-19).** Today's open bugs and suggestions go to the coder in chunks, grouped by the code they touch, with a playtest after each (or after a few, the user's call 2026-10-19):
 
 1. Done in 0.66.0. Tasks list fixes: a section left empty by the focus card drops out; the focus card's header row takes the card's click; wiki links render; Settings › Tasks › Clear finished items (the same roll-off code).
-2. Clipboard (moved up 2026-10-19, the user's call): a long copy's preview scrolls rather than stopping at 12 lines; say plainly, on the tab, that it lists only copies made while the panel is open; hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip. Plus, first, the focus card's item shown in its own section too (`BUGS.md`, Tasks).
+2. Done in 0.67.0. Clipboard (moved up 2026-10-19, the user's call): a long copy's preview scrolls rather than stopping at 12 lines; say plainly, on the tab, that it lists only copies made while the panel is open; hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip. Plus, first, the focus card's item shown in its own section too (`BUGS.md`, Tasks).
 3. Tabs and scope menus: search on Tasks hides the other cards while there's a query (question 40); the Tasks Show submenu; the Posts tab's second click and its Show submenu (same pattern); the scope follows you between tabs (`PanelState`). The HIG menu pass follows, once these menus have settled.
 4. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
 
@@ -247,10 +247,10 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 
 **Clipboard**
 
-- [ ] Unindent chip with three modes: common indent, ignore the first line, flush everything; lists keep their nesting in the first two (questions 49, 54, `BUGS.md`)
-- [ ] Markdown styles read a wholly bold line as a heading (question 50, `BUGS.md`)
-- [ ] Plain-text copies in SF Mono, row and preview (user suggestion 2026-10-18, `BUGS.md`)
-- [ ] Settings › Clipboard, a new tab: a switch per transform (chips only), a check per Markdown style, and the shortcut recorders moved in from Shortcuts (questions 51–53, `BUGS.md`)
+- [x] Unindent chip with three modes: common indent, ignore the first line, flush everything; lists keep their nesting in the first two (questions 49, 54, `BUGS.md`)
+- [x] Markdown styles read a wholly bold line as a heading (question 50, `BUGS.md`)
+- [x] Plain-text copies in SF Mono, row and preview (user suggestion 2026-10-18, `BUGS.md`)
+- [x] Settings › Clipboard, a new tab: a switch per transform (chips only), a check per Markdown style, and the shortcut recorders moved in from Shortcuts (questions 51–53, `BUGS.md`)
 
 ## Phase 14 · Teaser site
 
