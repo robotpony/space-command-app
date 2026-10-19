@@ -194,6 +194,7 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 | **Settings › General › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Health** | Sets when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
+| **Settings › Tasks › Clear finished items** | Sets how long finished items stay in the list (until the next day, by default) |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |
 
 ## Your files stay yours

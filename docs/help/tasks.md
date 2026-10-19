@@ -130,6 +130,20 @@ The right-click menu has all of these, plus **Open**, **Open With**, and **Show 
 
 A row longer than two lines is cut short with "…", with its tags at the end of the second line. Clicking it shows the full text, along with its actions. To fold it again, click it a second time, press <kbd>Esc</kbd>, or pick another row. A finished task, or a line tracked in another project, opens its file instead.
 
+### Wiki links
+
+Obsidian-style wiki links show as their text, styled like a link:
+
+| In the file | Shows as |
+| --- | --- |
+| `[[note]]` | note |
+| `[[note|alias]]` | alias |
+| `[[note#heading]]` | note › heading |
+
+Click a link to open the note in your Markdown editor. That works when its name matches exactly one note in the same folder. Otherwise the link reads as plain text, never a guess.
+
+Embeds, `![[…]]`, are hidden. Your file isn't changed.
+
 ### What gets written
 
 Every change goes to the line in your file:
@@ -146,6 +160,19 @@ Scanning never writes. If a box and a tag disagree, the item reads as done.
 ## Finished tasks
 
 A task you finish stays in the list, struck through, through the next day, so a misclick is easy to undo. Then it rolls off.
+
+To clear finished items sooner:
+
+1. Open **Settings › Tasks**.
+2. Under **Finished items**, choose **Clear finished items**:
+   - **After 1 minute**
+   - **After 3 minutes**
+   - **After 15 minutes**
+   - **After an hour**
+   - **At the end of the day**
+   - **The next day** (the default)
+
+The time counts from when Space Command first saw the item done. With a minutes or hour choice, a row clears even while you watch, fading out after its tick. **At the end of the day** and **The next day** wait until you leave the view. Cleared items are still found with <kbd>⌘F</kbd>.
 
 To clear one section's or group's finished tasks sooner:
 
@@ -192,13 +219,15 @@ If the project has no `TODO.md`, you're asked before it's made. **Settings › T
 
 `#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time, with "1 of 5" when others wait behind it. Ones you place from the panel keep their place. Others come in this order: one set today first, then the highest priority, then the most recently changed file.
 
-The focus card leads every tab and stays put at the top while the list scrolls under it, with the progress line. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
+The focus card leads every tab and stays put at the top while the list scrolls under it, with the progress line. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list. A section whose only item is the focus drops out, rather than showing an empty heading.
+
+Like a row, the focus card is cut to two lines. Click anywhere on it, the "FOCUS" line included, to unfold its full text. Its box and buttons keep their own clicks.
 
 Today shows one focus across all your projects: the one you set most recently, then yesterday's, then by priority and how busy its project is.
 
 To open the focus at its line:
 
-1. Click the focus card. It shows where the item lives.
+1. Click the focus card. It unfolds, and shows where the item lives.
 2. Click that line.
 
 ### Setting a focus
