@@ -162,7 +162,7 @@ What it does:
 3. **Email:** sends the key through an email service (Postmark or Resend), since a merchant's receipt can't carry our key.
 4. **Find My Key:** given an email address, it asks the merchant's API for that address's orders, re-signs each key, and emails them there. It never shows a key on the page.
 
-Ed25519 signatures are deterministic, so signing the same order again gives the same key. That's why there's no database: the merchant's records are the only store.
+There's no database: the merchant's records are the only store, and any order's key can be signed again from them. The function's signer follows RFC 8032, whose Ed25519 signatures are deterministic, so the thank-you page, the email and Find My Key all give the same key for an order. `sc-licence` signs with CryptoKit, whose signatures are randomized, so it gives a different (equally valid) key for the same order on each run. Nothing depends on keys matching: revocation goes by order ID.
 
 **The keys.** `sc-licence keygen` makes the key pair. The private key goes into the function's secrets and into Bruce's login Keychain, for `sc-licence issue`, and never into git. The public key is compiled into the app, under its key ID.
 
