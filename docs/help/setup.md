@@ -193,6 +193,7 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 | **Settings › General › Keep panel in front** | Floats the panel over other apps' windows (off by default) |
 | **Settings › General › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
+| **Settings › General › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark while any `#p0` is open (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Settings › General › Show fewer animations** | Fades the panel in place instead of sliding it, as with the system's Reduce Motion, without changing other apps (off by default) |
 | **Settings › General › Health** | Sets when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |

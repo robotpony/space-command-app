@@ -12,7 +12,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 
 The app's menu has **Show Panel**, **Quiet Mode**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**.
 
-A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides while Quiet Mode is on.
+A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides while Quiet Mode is on. Hover over the mark to see how many there are; Today lists them.
 
 ## The panel
 
@@ -50,10 +50,10 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 
 | Right-click | For |
 | --- | --- |
-| A task | **Complete** or **Reopen**, **Priority**, **Snooze** or **Unsnooze**, **Focus**, **Open**, **Open With**, and **Show in Finder** |
+| A task, on any list or card | **Complete** or **Reopen**, **Focus**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, and **Show in Finder** |
 | An idea | **Snooze** or **Unsnooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, and **Show in Finder** |
 | A section's heading | **Add Task Here**, and **Squash Done** when it has finished tasks |
-| A group's line | **Go to Project**, and **Squash Done** when it has finished tasks |
+| A group's line | **Go to Project**, **Add Task Here**, and **Squash Done** when it has finished tasks |
 | The project's name in the header | **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
 | A copy, on the Clipboard tab | **Remove** |
 

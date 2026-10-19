@@ -50,7 +50,7 @@ The Clipboard tab's scope menu: All copies, or one project's copies, which are t
 
 Save as Reference keeps a copy in the project's `REFERENCE.md` (Settings › Clipboard › Save references to), listed under Saved in the project's Clipboard scope.
 
-A Terracotta dot beside the menu bar mark means there's an open `#p0` somewhere.
+A Terracotta dot beside the menu bar mark means there's an open `#p0` somewhere; its tooltip says how many, or names the one. Today lists them in a p0 card, under the focus card and progress line: each with its box to tick and "project · file:line" to open it, while the rows stay in their groups too. Settings › General › Show a dot in the menu bar for #p0 tasks (on by default) turns the dot off; the card stays.
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on.
 

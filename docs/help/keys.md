@@ -10,11 +10,12 @@ Space Command's keys, by where they work. The panel's keys work while it has the
 | <kbd>⌘W</kbd> | Close Settings or About, or hide the panel |
 | <kbd>⌘Q</kbd> | Quit Space Command |
 
-With **Show in Dock and app switcher** on, the menu bar has the app's own menus, and two more keys:
+With **Show in Dock and app switcher** on, the menu bar has the app's own menus, and these keys:
 
 | Keys | Does |
 | --- | --- |
 | <kbd>⌘H</kbd> | Hide Space Command |
+| <kbd>⌘F</kbd> | Search, also in **Edit › Find** |
 | <kbd>⌘?</kbd> | Open these help pages |
 
 ## Your own hotkeys

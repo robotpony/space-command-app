@@ -91,7 +91,7 @@ The title at the top of the panel is the scope menu. Click it to choose what the
 
 | Scope | Shows |
 | --- | --- |
-| **Today** | Your focus, every `#p0` and `#p1`, tasks in files changed today or yesterday, and ideas first seen in the last two days |
+| **Today** | Your focus, a card of every open `#p0`, every `#p0` and `#p1` in its group, tasks in files changed today or yesterday, and ideas first seen in the last two days |
 | **All tasks** | Everything open, grouped by project |
 | **All projects** | The projects board (see [Projects and health](projects.md)) |
 | A project | Just that project, with its health and plan above its tasks |
@@ -225,4 +225,6 @@ If the project has no `TODO.md`, you're asked before it's made: **Create TODO.md
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](focus.md#quiet-mode) is on.
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](focus.md#quiet-mode) is on. Today lists them in a card of their own; see [The menu bar dot](focus.md#the-menu-bar-dot).
+
+In a notes file, a `### heading #p0` makes the items under it `#p0`; the heading itself doesn't count. In a task file like `TODO.md`, a heading's tags don't pass to its items.
