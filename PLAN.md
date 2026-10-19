@@ -169,6 +169,7 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - 0.69.0 (chunk 5): Quiet Mode (the ⋮ and mark-menu toggles, Settings › General switch, Shortcuts slot; Quiet (N) in the scope and site menus, the All projects board and All tasks; the hidden `#p0` dot; search still finds everything); Show fewer animations.
 - 0.69.1 (chunk 6): Unsnooze, and S toggles (snoozed rows show only in search); a site's two menus are one; Open With's separator; Add Task's create-file question gets Cancel. (In the help, deployed 2026-10-19, f646984.)
 - 0.69.2: a submodule's activity refreshes live (nothing user-facing to document).
+- 0.69.3 and 0.70.0 (chunk 8): the row, post and group-line menus in HIG order, Edit › Find in app mode, Today's p0 card, the mark's tooltip, the dot's Settings › General switch, a heading's `#p0` in notes files only. (In the help at 0.70.0, f53d45b; not deployed yet.)
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
