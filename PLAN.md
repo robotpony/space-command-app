@@ -142,6 +142,15 @@ Next after the Posts marks (2026-10-17, the user): the project scope, then Save 
 
 Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17) so each group can be built and tested together. Bigger features stay in their phases: Preview, New post and Post detail (Phase 11), and the Clipboard tab (Phase 13). Playtests stay in their phases and in `docs/design/playtest.md`.
 
+**Order of work (2026-10-19).** Today's open bugs and suggestions go to the coder in chunks, grouped by the code they touch, with a playtest after each:
+
+1. Tasks list fixes: a section left empty by the focus card drops out; the focus card's header row takes the card's click; wiki links render; Settings › Tasks › Clear finished items (the same roll-off code).
+2. Tabs and scope menus: the Tasks Show submenu; the Posts tab's second click and its Show submenu (same pattern); the scope follows you between tabs (`PanelState`). The HIG menu pass follows, once these menus have settled.
+3. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
+4. Clipboard: Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip.
+
+Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, the `#p0` dot's explanation, the Dock icon (does Finder's icon change with the mode on this Mac?), and the motion review.
+
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
 - [x] 29. A download link in the setup help at launch: yes (2026-10-18; Phase 20)
