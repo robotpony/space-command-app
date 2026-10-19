@@ -70,14 +70,20 @@ Ticking a task never makes it vanish from under your pointer:
 
 ## Snooze, without dates
 
-`#snooze` sets an item aside without a date to come back to. It leaves Today, and shows, dimmed, in its project's scope, so it's there when you go looking.
+`#snooze` sets an item aside without a date to come back to. It leaves every list, and <kbd>⌘F</kbd> search still finds it, dimmed, so it's there when you go looking. `#future` and `#snoozed` read the same.
 
 To snooze an item:
 
 1. Click it.
 2. Click **Snooze**, or press <kbd>S</kbd>.
 
-To bring it back, take `#snooze` off its line, or press <kbd>⌘Z</kbd> right away. `#future` and `#snoozed` read the same.
+To bring it back:
+
+1. Press <kbd>⌘F</kbd>, and search for it.
+2. Click it.
+3. Click **Unsnooze**, or press <kbd>S</kbd>.
+
+Unsnooze takes `#snooze` off the line, or `#snoozed` or `#future`. An item snoozed by its `###` heading offers neither: take `#snooze` off the heading to bring back everything under it.
 
 ## Quiet Mode
 

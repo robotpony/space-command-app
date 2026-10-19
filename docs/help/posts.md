@@ -113,4 +113,6 @@ In one site's scope, the card's header is the site's own control row.
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
 | See Site Info | Click the ⓘ. |
 
+Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**.
+
 Site Info shows the site's folder, its config file (click it to open it), its content folder, its live address, how many posts Recent shows in All sites, and the Draft note field.

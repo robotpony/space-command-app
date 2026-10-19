@@ -108,7 +108,7 @@ While you search, only the focus card and the results show. The project's health
 
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow.
 
-Snoozed items stay out of Today. They show, dimmed, in their project's scope.
+Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
 
 ## Changing an item
 
@@ -119,14 +119,14 @@ To change a task:
 1. Click the task. Its actions open under it.
 2. Click one:
    - `p0` to `p4` set its priority. Clicking the current one clears it.
-   - **Snooze** hides it from Today.
+   - **Snooze** sets it aside. On a snoozed item, found by search, it reads **Unsnooze**.
    - **Focus** makes it the focus. On the focus itself, it reads **Remove Focus**.
 
 To change an idea:
 
 1. Click the idea.
 2. Click one:
-   - **Snooze** hides it.
+   - **Snooze** sets it aside, or **Unsnooze** brings it back.
    - **Let Go** finishes it, the way completing a task does.
    - **Make a Task** turns `#idea` into `#todo` on the same line.
 
@@ -217,7 +217,7 @@ To add a task to a particular section:
 
 Under a tagged `###` heading, the task goes in as a plain `- [ ] text`, since the heading carries the tag.
 
-If the project has no `TODO.md`, you're asked before it's made. **Settings › Tasks › Add new tasks to** names a different file. Vaults and folders that aren't projects get a **+** only when they already have that file.
+If the project has no `TODO.md`, you're asked before it's made: **Create TODO.md** makes it with your task, **Cancel** takes you back to the text, and **Choose Another File…**, when the group has other task files, picks one of those. **Settings › Tasks › Add new tasks to** names a different file. Vaults and folders that aren't projects get a **+** only when they already have that file.
 
 ## Focus
 
