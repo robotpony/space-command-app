@@ -28,6 +28,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Show tasks or ideas, or drafts or published posts | Click the open tab again, to step through its **Show** choices. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet Mode**. |
 | Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
+| Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected. |
 
 The panel remembers its side and width. Hiding it never quits the app. The scope follows you between tabs: in a project, Posts shows its site and Clipboard its copies.
 

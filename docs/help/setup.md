@@ -108,6 +108,8 @@ Items open at their line in the editor that fits where they live. Space Command 
 | Then | Your code and Markdown editors from **Settings › Open In** |
 | Last | The system default |
 
+With Space Command's Obsidian plugin installed in a vault, a note opens with the cursor on the item's line. Without it, Obsidian opens the note at the top.
+
 To choose your editors:
 
 1. Open **Settings › Open In**.

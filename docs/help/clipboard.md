@@ -40,7 +40,7 @@ Nothing changes until you click **Copy**, which puts plain text, HTML, and rich 
 | Clean-up | Does |
 | --- | --- |
 | **Unwrap** | Joins hard-wrapped lines, and starts each paragraph at the margin. A list wrapped by a terminal keeps its items, nesting, and order. A terminal copy with bold in it, such as Claude Code's, unwraps too |
-| **Unindent** | Takes out indents, in three modes (see below) |
+| **Unindent** | Takes out indents, in three modes, and tidies the ends (see below) |
 | **Strip prompts** | Drops `$ ` from the start of each line |
 | **Markdown** | Turns copied rich text into Markdown, links kept |
 | **Plain** | Takes Markdown's marks out |
@@ -48,12 +48,13 @@ Nothing changes until you click **Copy**, which puts plain text, HTML, and rich 
 | **Verbatim** | Keeps every character, as a fenced code block |
 | **Slack** | Slack's format: bold headings, `*bold*`, `_italic_` |
 | **Notion** | Makes Obsidian's links, embeds, and callouts plain, and removes Space Command's tags |
+| **Clean Link** | Takes tracking parameters, such as `utm_source` or `fbclid`, out of a copied link (see [Copied links](#copied-links)) |
 
 Markdown and Plain are either-or. Verbatim keeps every space, so it can't be combined with Unwrap, Plain, or Smart Punctuation.
 
 ### Unindent
 
-Unindent is offered when a copy has an indent to take out. Click the chip to step through its modes, then off:
+Unindent is offered when a copy has an indent, blank lines at either end, or trailing spaces to take out. Click the chip to step through its modes, then off:
 
 | Mode | Takes out |
 | --- | --- |
@@ -61,9 +62,11 @@ Unindent is offered when a copy has an indent to take out. Click the chip to ste
 | **After the first line** | The indent lines 2 onward share, for a copy started mid-line |
 | **Flush** | Every indent, so every line starts at the margin, and nested lists go flat |
 
-The first two keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **After the first line** is suggested, unless the copy starts with a list item or heading.
+Every mode also tidies the ends: it takes out blank lines before the first line and after the last, and the spaces at the end of each line. When that's all a copy needs, the chip reads **Spaces at the ends**. Verbatim still keeps every character.
 
-A copy with an indent to take out opens with Unindent on, in the mode it suggests. To change that, turn off **Settings › Clipboard › Unindent by default**. Unindent is then on only for a copy started mid-line. **Flush** is never on by default, since it flattens lists.
+The first two modes keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **After the first line** is suggested, unless the copy starts with a list item or heading.
+
+A copy with anything to take out opens with Unindent on, in the mode it suggests. To change that, turn off **Settings › Clipboard › Unindent by default**. Unindent is then on only for a copy started mid-line. **Flush** is never on by default, since it flattens lists.
 
 ### Markdown styles
 
@@ -93,6 +96,16 @@ Every clean-up's chip shows, by default. To hide one:
 2. Turn off the clean-up's switch.
 
 Its Services menu item and hotkey stay as set.
+
+## Copied links
+
+A copy that's a single link (`http`, `https`, or `mailto`) shows the link and its host. When you open it, **Open** is the main button, with **Copy** beside it. A copy that's a single path, or a `file://` URL, to something on your Mac gets **Open** too, in the editor it would use from the Tasks tab. Nothing opens until you click.
+
+When a link carries tracking parameters, such as `utm_source`, `fbclid`, or `gclid`, Space Command notices "Link with tracking" and turns on **Clean Link**. **Open** and **Copy** then use the cleaned link. Turn the chip off to use the link as copied.
+
+**Settings › Clipboard** has Clean Link's switch, a hotkey slot, and the list of parameters it takes out, which you can edit. It's in the Services menu too, as **Space Command: Clean Link**.
+
+Links in an opened copy's preview show in Sage. Click one to open it in your browser. A click elsewhere on the preview still shows the original.
 
 ## Turning a copy into a task
 

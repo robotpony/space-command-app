@@ -91,12 +91,14 @@ The title at the top of the panel is the scope menu. Click it to choose what the
 
 | Scope | Shows |
 | --- | --- |
-| **Today** | Your focus, a card of every open `#p0`, every `#p0` and `#p1` in its group, tasks in files changed today or yesterday, and ideas first seen in the last two days |
+| **Today** | Your focus, a card of every open `#p0`, every `#p0` and `#p1` in its group, tasks added or changed today or yesterday, and ideas first seen in the last two days |
 | **All tasks** | Everything open, grouped by project |
 | **All projects** | The projects board (see [Projects and health](projects.md)) |
 | A project | Just that project, with its health and plan above its tasks |
 
 A project inside another project is indented under it in the menu.
+
+Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
 In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
 
