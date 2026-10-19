@@ -99,3 +99,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Open the row: Unindent and Unwrap should be on, ahead of Markdown.
     5. Check that the preview has no hard wraps or leading spaces.
     Result:
+- [ ] T15. The Obsidian links (0.72.0). Uses `~/projects/test/obsidian-links/`; its README line has the exact links.
+    1. Run one of the README's `open "spacecommand://reveal?…"` lines in Terminal.
+    2. Check that the panel shows on Tasks, scoped to that project, with the matching task selected.
+    3. Run the link for the two tasks that share their text, and check it picks the one under the named heading.
+    4. Copy the plugin into the vault and turn it on in Obsidian.
+    5. Open one of the vault's tasks from Space Command: Obsidian should open the note at that task.
+    6. From the plugin, jump back to Space Command: the panel should show that task.
+    Result:
