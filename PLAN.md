@@ -150,7 +150,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 4. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
 5. Quiet Mode (questions 58–63, 2026-10-19): ⋮ and menu bar mark toggle plus a hotkey slot, off by default; quiet projects (past the stale threshold, except `#focus`/`#p0` and the current scope) fold into "Quiet (N)" in every scope and site menu, the All projects board and All tasks (`docs/design/projects.md`). After chunk 3, since it touches the same menus, and before the HIG menu pass.
 
-6. HIG menu pass and the submodule refresh (question 72, 2026-10-19): the HIG pass on every choice (Panel and menu bar, below), now that chunks 3 and 5 have settled the menus; then Snooze toggling (Unsnooze, and S on a snoozed item), then a submodule's git facts refreshing live (both `BUGS.md`).
+6. Done in 0.69.1–0.69.2, except the HIG flags (questions 78–85). HIG menu pass and the submodule refresh (question 72, 2026-10-19): the HIG pass on every choice (Panel and menu bar, below), now that chunks 3 and 5 have settled the menus; then Snooze toggling (Unsnooze, and S on a snoozed item), then a submodule's git facts refreshing live (both `BUGS.md`).
 
 Held for a mock or a check first (commander and user, not the coder yet): the `#p0` dot's explanation (mock started 2026-10-19, question 73), the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
@@ -161,6 +161,8 @@ Held for a mock or a check first (commander and user, not the coder yet): the `#
 - 0.68.1: Clipboard's lines read "Text copied to the clipboard…".
 - 0.68.2 (chunk 4): "Sites not treated like projects"; About's links leave it open; activity bars on the health card.
 - 0.69.0 (chunk 5): Quiet Mode (the ⋮ and mark-menu toggles, Settings › General switch, Shortcuts slot; Quiet (N) in the scope and site menus, the All projects board and All tasks; the hidden `#p0` dot; search still finds everything); Show fewer animations.
+- 0.69.1 (chunk 6): Unsnooze, and S toggles (snoozed rows show only in search); a site's two menus are one; Open With's separator; Add Task's create-file question gets Cancel. (Not yet in the help.)
+- 0.69.2: a submodule's activity refreshes live (nothing user-facing to document).
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
@@ -202,7 +204,7 @@ Held for a mock or a check first (commander and user, not the coder yet): the `#
 - [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
 - [x] Dock and ⌘-Tab icon follow light and dark mode: parked 2026-10-19, macOS doesn't change Finder's either
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
-- [ ] HIG pass on every choice (asked 2026-10-18): each menu (the ⋮, the menu bar mark's right-click, the scope menus, every row's, group line's and section's right-click menu, Open With, the main menu in app mode) ordered by use and grouped with separators, with destructive items last; and each row of buttons (the focus card's choices, the offer, the daily prompt, Add Task, confirmations, sheets and alerts, Settings) with the primary trailing, Cancel beside it, alternatives further left, and specific verbs, never OK. List what's out of order, fix it, and note any case where the HIG and the app's own rules disagree, for the user to settle
+- [ ] HIG pass on every choice (asked 2026-10-18): each menu (the ⋮, the menu bar mark's right-click, the scope menus, every row's, group line's and section's right-click menu, Open With, the main menu in app mode) ordered by use and grouped with separators, with destructive items last; and each row of buttons (the focus card's choices, the offer, the daily prompt, Add Task, confirmations, sheets and alerts, Settings) with the primary trailing, Cancel beside it, alternatives further left, and specific verbs, never OK. List what's out of order, fix it, and note any case where the HIG and the app's own rules disagree, for the user to settle Audit done and clear cases fixed (0.69.1); open until the flags are settled (questions 78–85).
 
 **Rows and writes**
 
