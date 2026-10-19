@@ -147,7 +147,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 1. Done in 0.66.0. Tasks list fixes: a section left empty by the focus card drops out; the focus card's header row takes the card's click; wiki links render; Settings › Tasks › Clear finished items (the same roll-off code).
 2. Clipboard (moved up 2026-10-19, the user's call): a long copy's preview scrolls rather than stopping at 12 lines; say plainly, on the tab, that it lists only copies made while the panel is open; hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip. Plus, first, the focus card's item shown in its own section too (`BUGS.md`, Tasks).
 3. Tabs and scope menus: search on Tasks hides the other cards while there's a query (question 40); the Tasks Show submenu; the Posts tab's second click and its Show submenu (same pattern); the scope follows you between tabs (`PanelState`). The HIG menu pass follows, once these menus have settled.
-4. About and Settings: the app icon's dark variant reaches macOS (checked 2026-10-19, `BUGS.md`); "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
+4. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, the `#p0` dot's explanation, and the motion review.
 
@@ -186,7 +186,7 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - [ ] The scope follows you between tabs: one current place, carried across; no match shows the tab's All (user feedback 2026-10-18, `BUGS.md`)
 - [ ] Show submenu in the Tasks scope menu (Tasks and Ideas, Tasks, Ideas) in place of the two filter checks; re-check the whole menu against the HIG (user feedback 2026-10-18, `BUGS.md`)
 - [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
-- [ ] Dock and ⌘-Tab icon follow light and dark mode, and the app's Appearance when forced (user report 2026-10-18, `BUGS.md`)
+- [x] Dock and ⌘-Tab icon follow light and dark mode: parked 2026-10-19, macOS doesn't change Finder's either
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 - [ ] HIG pass on every choice (asked 2026-10-18): each menu (the ⋮, the menu bar mark's right-click, the scope menus, every row's, group line's and section's right-click menu, Open With, the main menu in app mode) ordered by use and grouped with separators, with destructive items last; and each row of buttons (the focus card's choices, the offer, the daily prompt, Add Task, confirmations, sheets and alerts, Settings) with the primary trailing, Cancel beside it, alternatives further left, and specific verbs, never OK. List what's out of order, fix it, and note any case where the HIG and the app's own rules disagree, for the user to settle
 
