@@ -314,6 +314,7 @@ Waits until the tabs have been playtested.
 ## Phase 16 · Docs
 
 - [x] Docs reorganised into `docs/` (squashed; 2026-10-17): the design log split by area under `docs/design/`, `docs/architecture.md`, task files left at the root, every path updated
+- [x] Help screenshots from the demo world (content session, 34f8319): `tools/screenshots.sh help`, the `--help-shots` overlay in `marketing/demo-world/help/`, and `![alt](shot:<name>)` in a help page; Focus and calm has its first two, and the rest wait on three Debug flags asked of the coder (`--quiet-mode`, `--finish-focus`, `--snapshot-part focus`)
 - [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and following symlinked folders (offered per link, never on its own)
 - [ ] Privacy policy, matching the promise in About
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
