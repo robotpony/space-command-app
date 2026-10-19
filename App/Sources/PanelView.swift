@@ -102,6 +102,9 @@ final class PanelState {
     /// How deep each scope sits in the menu, by name: a nested project under
     /// its parent. Worked out once per menu.
     @ObservationIgnored var scopeDepths: () -> [String: Int] = { [:] }
+    /// Quiet Mode's scopes on a tab, by name: projects (or sites) past the
+    /// stale threshold, folded into "Quiet (N) ▸". Empty with it off.
+    @ObservationIgnored var quietScopes: (Tab) -> Set<String> = { _ in [] }
     /// The project or site a scope stands for, by its folder; nil for an
     /// All scope.
     @ObservationIgnored var placeOf: (Tab, String) -> RootPath? = { _, _ in nil }
@@ -353,7 +356,9 @@ struct PanelView: View {
     let tasks: TasksController
     let posts: PostsController
     let clipboard: ClipboardController
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    /// The system's Reduce Motion, or Show fewer animations.
+    private var reduceMotion: Bool { systemReduceMotion || Preferences.shared.fewerAnimations }
     @State private var height: CGFloat = 720
 
     var body: some View {
@@ -483,6 +488,11 @@ private struct ScopeTitle: View {
         let menu = NSMenu()
         menu.autoenablesItems = false
         let depths = state.scopeDepths()
+        // Quiet Mode folds quiet projects into a submenu that closes the
+        // list; the scope in view stays out, as do the fixed options.
+        let quiet = state.quietScopes(state.tab).subtracting(state.tab.scopes + [state.scope])
+        let quietMenu = NSMenu(title: "Quiet")
+        quietMenu.autoenablesItems = false
         for (index, option) in options.enumerated() {
             let item = ClosureMenuItem(title: option, keyEquivalent: index < 2 ? "\(index + 1)" : "") { [state] in
                 state.setScope(option)
@@ -497,6 +507,11 @@ private struct ScopeTitle: View {
             let depth = depths[option] ?? 0
             item.indentationLevel = min(depth * 2, 15)
             if depth > 0, let image = item.image, !image.isTemplate { item.image = image.nudged(by: -2.5) }
+            (quiet.contains(option) ? quietMenu : menu).addItem(item)
+        }
+        if !quietMenu.items.isEmpty {
+            let item = NSMenuItem(title: "Quiet (\(quietMenu.items.count))", action: nil, keyEquivalent: "")
+            item.submenu = quietMenu
             menu.addItem(item)
         }
         // Most used first, matching the tab's click cycle.

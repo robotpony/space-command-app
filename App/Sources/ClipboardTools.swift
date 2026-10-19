@@ -126,24 +126,26 @@ struct Shortcut: Codable, Hashable {
     }
 }
 
-/// What a global hotkey does: shows or hides the panel, or runs a
-/// clipboard transform.
+/// What a global hotkey does: shows or hides the panel, turns Quiet Mode
+/// on or off, or runs a clipboard transform.
 enum HotKeyAction: Hashable {
     case panel
+    case quietMode
     case clipboard(ClipTransform)
 
-    static let all: [HotKeyAction] = [.panel] + ClipboardTools.transforms.map { .clipboard($0) }
+    static let all: [HotKeyAction] = [.panel, .quietMode] + ClipboardTools.transforms.map { .clipboard($0) }
 
     /// How it's kept in the preferences: `panel`, or the transform's name.
     var key: String {
         switch self {
         case .panel: "panel"
+        case .quietMode: "quietMode"
         case .clipboard(let transform): transform.rawValue
         }
     }
 
     init?(key: String) {
-        if key == "panel" { self = .panel } else if let transform = ClipTransform(rawValue: key) { self = .clipboard(transform) } else { return nil }
+        if key == "panel" { self = .panel } else if key == "quietMode" { self = .quietMode } else if let transform = ClipTransform(rawValue: key) { self = .clipboard(transform) } else { return nil }
     }
 
     /// Carbon's id for it.
@@ -203,6 +205,7 @@ final class HotKeys {
     private func run(_ action: HotKeyAction) {
         switch action {
         case .panel: togglePanel()
+        case .quietMode: Preferences.shared.quietMode.toggle()
         case .clipboard(let transform): ClipboardTools.transformClipboard(transform)
         }
     }
@@ -315,6 +318,12 @@ struct ShortcutsSettings: View {
                 } label: {
                     Text("Show or hide the panel")
                     Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.")
+                }
+                LabeledContent {
+                    ShortcutRecorder(action: .quietMode)
+                } label: {
+                    Text("Quiet Mode")
+                    Text("Tucks projects past the stale threshold into Quiet folds, and hides the menu bar's #p0 dot.")
                 }
             }
         }

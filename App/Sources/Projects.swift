@@ -672,6 +672,8 @@ struct ProjectBoard: View {
     let state: PanelState
     let tasks: TasksController
     @Environment(\.friendlyDate) private var dates
+    /// Quiet Mode's "Quiet (N)" row, opened in place.
+    @State private var quietOpen = false
 
     struct Row: Identifiable {
         var name: String
@@ -687,15 +689,31 @@ struct ProjectBoard: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let snapshot = tasks.library.snapshot {
-                    let rows = rows(snapshot)
-                    if rows.isEmpty {
+                    let all = rows(snapshot)
+                    // Quiet Mode: quiet projects wait in a row at the end;
+                    // search still finds everything.
+                    let quiet = Preferences.shared.quietMode && state.query.isEmpty ? tasks.quietProjects : []
+                    let rows = all.filter { !quiet.contains($0.ref) }
+                    let quietRows = all.filter { quiet.contains($0.ref) }
+                    if all.isEmpty {
                         EmptyNote(text: state.query.isEmpty ? "No projects yet." : "No projects match.")
                     } else {
                         // The bars share one scale, so a busy week reads as busy beside the others.
-                        let tallest = max(rows.flatMap { $0.health?.weeks ?? [] }.max() ?? 0, 1)
+                        let tallest = max(all.flatMap { $0.health?.weeks ?? [] }.max() ?? 0, 1)
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
                                 BoardRow(row: row, tallest: tallest, dates: dates) { state.setScope(row.name) }
+                            }
+                            if !quietRows.isEmpty {
+                                QuietFold(count: quietRows.count, open: quietOpen) {
+                                    withAnimation(.snappy(duration: 0.2)) { quietOpen.toggle() }
+                                }
+                                .padding(.horizontal, 12)
+                                if quietOpen {
+                                    ForEach(quietRows) { row in
+                                        BoardRow(row: row, tallest: tallest, dates: dates) { state.setScope(row.name) }
+                                    }
+                                }
                             }
                         }
                         .padding(.vertical, 4)
@@ -815,5 +833,36 @@ struct WeekBars: View {
         .help("Activity, last 8 weeks")
         .accessibilityLabel("Activity, last 8 weeks")
         .accessibilityValue(weeks.map(String.init).joined(separator: ", "))
+    }
+}
+
+/// Quiet Mode's fold: "Quiet (N)" in Dim, Text on hover, a ▸ that turns
+/// down when open. It ends the All projects board and All tasks, and
+/// opens in place (docs/design/projects.md, Quiet Mode).
+struct QuietFold: View {
+    let count: Int
+    let open: Bool
+    let toggle: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack(spacing: 6) {
+                Text("Quiet (\(count))")
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .rotationEffect(.degrees(open ? 90 : 0))
+                Spacer(minLength: 0)
+            }
+            .font(Typeface.control())
+            .foregroundStyle(hovering ? Palette.text : Palette.dim)
+            .frame(minHeight: 28)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(open ? "Fold the quiet projects" : "Show the quiet projects")
+        .accessibilityLabel("\(count) quiet \(count == 1 ? "project" : "projects")")
+        .accessibilityValue(open ? "Shown" : "Folded")
     }
 }

@@ -173,6 +173,22 @@ printf '# The other twin\n' > "$T/tasks-list/b/sc-twin.md"
 git -C "$T/tasks-list" add -A
 git -C "$T/tasks-list" commit -q -m "Start the list"
 
+# quiet-project: a repo whose last commit and files are 60 days old, so
+# Quiet Mode folds it; quiet-but-urgent is as old but holds a #p0 (0.69.0).
+OLD_DATE="$(date -v-60d '+%Y-%m-%dT12:00:00')"
+OLD_TOUCH="$(date -v-60d '+%Y%m%d1200')"
+for Q in quiet-project quiet-but-urgent; do
+  mkdir -p "$T/$Q"
+  git -C "$T/$Q" init -q
+done
+printf '# Quiet project\n\n- [ ] Pick this back up someday #todo\n' > "$T/quiet-project/TODO.md"
+printf '# Quiet but urgent\n\n- [ ] Renew the certificate #todo #p0\n' > "$T/quiet-but-urgent/TODO.md"
+for Q in quiet-project quiet-but-urgent; do
+  git -C "$T/$Q" add -A
+  GIT_AUTHOR_DATE="$OLD_DATE" GIT_COMMITTER_DATE="$OLD_DATE" git -C "$T/$Q" commit -q -m "Last touched long ago"
+  find "$T/$Q" -path "$T/$Q/.git" -prune -o -type f -exec touch -t "$OLD_TOUCH" {} +
+done
+
 # clipboard: text to copy.
 mkdir -p "$T/clipboard"
 cat > "$T/clipboard/unwrap.txt" <<'EOF'
@@ -258,6 +274,8 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Finished phases fold (0.68.0): in \`repo-with-plan/\`'s scope, click "✓ 1 phase done": Sketch appears under it, full bar; click again to fold. Leave it open, switch to Today and back: still open (kept per project). Set Settings › Tasks › Clear finished items to After 1 minute, then tick both of Build's tasks: Build stays in its place with a full bar, Ship becomes the current phase, and after about a minute Build joins the fold, "✓ 2 phases done". Set the delay back to The next day, and \`git -C ~/projects/test/repo-with-plan checkout PLAN.md\` to untick.
 - About (0.68.2): open About from the header badge. Its blurb is left-aligned, sharing the Recently added card's left edge. Click Website: the browser opens and About stays open behind it; click back to About and click Changelog: it opens too. Esc closes About. Open it again and click outside it, without a link first: it closes, as before.
 - Health card bars (0.68.2): in \`repo-with-plan/\`'s scope, the health card's recency row ("Active …") ends in eight Moss bars, the same as its row on All projects.
+- Quiet Mode (0.69.0): turn it on from the ⋮ (Quiet Mode, checked), or the mark's right-click menu, or Settings › General. The Tasks scope menu ends its project list with "Quiet (N) ▸", holding \`quiet-project\`; \`quiet-but-urgent\` stays in the list (its #p0 keeps it out), and so does a quiet project while it's the scope in view. All projects ends with "Quiet (N)", which opens in place to list it. All tasks ends with a "Quiet (N)" line, its group hidden until it's opened. Today is unchanged. ⌘F on All tasks finds "someday" anyway. The menu bar mark's #p0 dot hides while it's on, and comes back when it's off. Settings › Shortcuts has a Quiet Mode slot. Turn it off afterwards: everything is back as it was.
+- Show fewer animations (0.69.0): Settings › General › Show fewer animations, on. Hide and show the panel: it fades in place instead of sliding. The year row's jumps on Posts don't scroll smoothly. Turn it off afterwards.
 - Add as Item (0.58.1): copy a line, then on the Clipboard tab in repo-with-plan's scope, pick Add as Item. Expect its PLAN.md near the top of the file list, after the last file used. Adding to \`notes/fenced.md\` should write a tagged bullet, not a checkbox. A copy with blank lines holding spaces should join with single spaces.
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.

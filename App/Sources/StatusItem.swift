@@ -26,6 +26,10 @@ struct AppMenu {
             // A standard way to the panel, alongside the hotkey (which ships unbound).
             menu.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
         }
+        // How the panel shows things, with the panel (projects.md, Quiet Mode).
+        let quiet = ClosureMenuItem(title: "Quiet Mode") { Preferences.shared.quietMode.toggle() }
+        quiet.state = Preferences.shared.quietMode ? .on : .off
+        menu.addItem(quiet)
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Settings…", keyEquivalent: ",", handler: showSettings))
         menu.addItem(.separator())
@@ -156,9 +160,13 @@ final class StatusItemController: NSObject {
     private let menu: AppMenu
     private let panelClick: () -> Void
 
-    /// The Terracotta dot beside the mark, when any `#p0` exists.
+    /// The Terracotta dot beside the mark, when any `#p0` exists, except in
+    /// Quiet Mode.
     var showsDot = false {
-        didSet { item.button?.image = MenuBarMark.image(dot: showsDot) }
+        didSet { item.button?.image = MenuBarMark.image(dot: showsDot && !quiet) }
+    }
+    var quiet = false {
+        didSet { item.button?.image = MenuBarMark.image(dot: showsDot && !quiet) }
     }
 
     /// `panelClick` shows the panel, brings it forward when it's covered,

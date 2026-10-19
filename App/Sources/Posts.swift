@@ -78,6 +78,15 @@ final class PostsController {
         sites.filter { isShown($0) && (!$0.posts.isEmpty || !nestedOffers(in: $0).isEmpty) }
     }
 
+    /// Quiet Mode's sites, by name: a project site as its project, another
+    /// by its newest post.
+    var quietSiteNames: Set<String> {
+        guard let snapshot = library.snapshot else { return [] }
+        let staleDays = Preferences.shared.staleDays
+        let quiet = snapshot.quietProjects(staleDays: staleDays)
+        return Set(scopeSites.filter { snapshot.isQuiet($0, quiet: quiet, staleDays: staleDays) }.map(\.name))
+    }
+
     /// The scope menu's sites, after All sites.
     var scopeNames: [String] { scopeSites.map(\.name) }
 
@@ -233,7 +242,9 @@ struct PostsView: View {
     let state: PanelState
     let posts: PostsController
     let tasks: TasksController
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+    /// The system's Reduce Motion, or Show fewer animations.
+    private var reduceMotion: Bool { systemReduceMotion || Preferences.shared.fewerAnimations }
 
     var body: some View {
         let library = posts.library

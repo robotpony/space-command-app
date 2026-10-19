@@ -215,6 +215,18 @@ final class TasksController {
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
                                   clearFinished: Preferences.shared.clearFinished, now: now)
         scheduleClear(list.nextClear)
+        var shown = list
+        // Quiet Mode: All tasks ends with its quiet projects folded away;
+        // search still finds everything (docs/design/projects.md).
+        if scope == .all, search.isEmpty, Preferences.shared.quietMode {
+            let quiet = quietProjects
+            let quietGroups = list.groups.filter { $0.project.map(quiet.contains) == true }
+            if !quietGroups.isEmpty {
+                shown.groups = list.groups.filter { $0.project.map(quiet.contains) != true } + (quietOpen ? quietGroups : [])
+                shown.quietGroups = quietGroups.count
+                shown.firstQuietGroup = quietOpen ? quietGroups.first?.id : nil
+            }
+        }
         for group in list.groups where group.focus != nil && group.project != nil {
             seen.putAway(group.id, on: day)
         }
@@ -226,8 +238,11 @@ final class TasksController {
             prompts = seen
             savePrompts()
         }
-        return list
+        return shown
     }
+
+    /// All tasks' Quiet fold, open: in memory, so it's folded again next launch.
+    var quietOpen = false
 
     /// Bumped when a finished row is due to clear (Settings › Tasks › Clear
     /// finished items), so the lists are built again without it.
@@ -297,6 +312,17 @@ final class TasksController {
         case .all: PanelState.allTasks
         default: library.snapshot.flatMap { TaskList.scopes(in: $0).first { $0.scope == scope }?.name }
         }
+    }
+
+    /// Quiet Mode's projects (`IndexSnapshot.quietProjects`), on the
+    /// stale threshold in Settings › General.
+    var quietProjects: Set<RootPath> {
+        library.snapshot?.quietProjects(staleDays: Preferences.shared.staleDays) ?? []
+    }
+
+    /// The quiet projects' scope names, for the scope menus' Quiet fold.
+    var quietScopeNames: Set<String> {
+        Set(quietProjects.compactMap { scopeName(.project($0)) })
     }
 
     /// Just the projects, named as in Tasks: the Clipboard tab's scopes.
@@ -1028,6 +1054,15 @@ struct TasksView: View {
         }
     }
 
+    /// Quiet Mode's line in All tasks: the quiet projects' groups, folded
+    /// away until it's opened.
+    private func quietFold(_ list: TaskList) -> some View {
+        QuietFold(count: list.quietGroups, open: list.firstQuietGroup != nil) {
+            withAnimation(.snappy(duration: 0.2)) { tasks.quietOpen.toggle() }
+        }
+        .padding(.horizontal, 12)
+    }
+
     /// A project that's gone falls back to Today.
     private var scope: TaskList.Scope {
         tasks.scope(named: state.scope(of: .tasks)) ?? .today
@@ -1062,11 +1097,12 @@ struct TasksView: View {
                                 }
                             }
                         }
-                        if list.groups.isEmpty {
+                        if list.groups.isEmpty, list.quietGroups == 0 {
                             EmptyNote(text: !search.isEmpty ? "No matching tasks."
                                           : scope == .today ? "Nothing for today." : "Nothing to do here.")
                         }
                         ForEach(list.groups) { group in
+                            if group.id == list.firstQuietGroup { quietFold(list) }
                             let target = tasks.newTaskTarget(group)
                             // Another project's group links to its scope; in its own scope it's just the name.
                             let projectScope = group.project.flatMap { ref in
@@ -1127,6 +1163,8 @@ struct TasksView: View {
                                 }
                             }
                         }
+                        // Folded, the Quiet line ends the list.
+                        if list.quietGroups > 0, list.firstQuietGroup == nil { quietFold(list) }
                     }
                     // Room for the focus card's glow, which the scroll view clips.
                     .padding(.vertical, 8)

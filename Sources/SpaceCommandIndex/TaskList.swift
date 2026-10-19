@@ -108,6 +108,10 @@ public struct TaskList: Equatable, Sendable {
     /// When the next finished row shown here clears, so the view can
     /// refresh then.
     public var nextClear: Date?
+    /// Quiet Mode's groups at the end of All tasks: how many, and the
+    /// first of them when they're shown. Set by the app.
+    public var quietGroups = 0
+    public var firstQuietGroup: String?
     /// The id of the group whose focus is on the card.
     public var focusGroup: String?
     public var offer: Offer?

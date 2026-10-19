@@ -82,6 +82,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         })
         // A Terracotta dot beside the mark while any open #p0 exists
         // (docs/architecture.md, UI surface): the signal, without notifications.
+        statusItem?.quiet = prefs.quietMode
+        prefs.onQuietModeChange = { [unowned self] in statusItem?.quiet = $0 }
         library.onRefresh = { [unowned self] snapshot in
             statusItem?.showsDot = snapshot.items.contains { $0.item.priority == .p0 && !$0.item.isDone && !$0.item.isSnoozed }
         }

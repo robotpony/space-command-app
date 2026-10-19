@@ -93,6 +93,28 @@ final class Preferences {
     /// the detected editor is used. `.system` is the system default.
     /// Where the group line's + writes a project's tasks: a file in each
     /// project's top folder. Blank reads as the default.
+    /// Quiet Mode: projects past the stale threshold fold away, and the
+    /// menu bar's #p0 dot hides (docs/design/projects.md, Quiet Mode). The
+    /// ⋮, the mark's menu, a hotkey and Settings › General all set it.
+    var quietMode: Bool {
+        didSet {
+            defaults.set(quietMode, forKey: Key.quietMode)
+            onQuietModeChange?(quietMode)
+        }
+    }
+    var onQuietModeChange: ((Bool) -> Void)?
+
+    /// Show fewer animations: the app's Reduce Motion fallbacks, even with
+    /// the system's off (docs/design/motion.md).
+    var fewerAnimations: Bool {
+        didSet { defaults.set(fewerAnimations, forKey: Key.fewerAnimations) }
+    }
+
+    /// The system's Reduce Motion or Show fewer animations.
+    var reducesMotion: Bool {
+        fewerAnimations || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+    }
+
     /// Settings › Tasks › Clear finished items: how long a finished row
     /// stays, struck through. The next day is the default.
     var clearFinished: ClearFinished {
@@ -233,6 +255,8 @@ final class Preferences {
         static let showInDock = "showInDock"
         static let newTasksFile = "newTasksFile"
         static let clearFinished = "clearFinished"
+        static let quietMode = "quietMode"
+        static let fewerAnimations = "fewerAnimations"
         static let hiddenTransforms = "clipboard.hiddenTransforms"
         static let markdownStyles = "clipboard.markdownStyles"
         static let unindentByDefault = "clipboard.unindentByDefault"
@@ -264,6 +288,8 @@ final class Preferences {
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
+        quietMode = defaults.bool(forKey: Key.quietMode)
+        fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(rawValue:)) ?? .nextDay
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))
         let styles = Set((defaults.stringArray(forKey: Key.markdownStyles) ?? []).compactMap(MarkdownStyle.init(rawValue:)))

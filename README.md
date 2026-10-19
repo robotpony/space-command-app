@@ -34,6 +34,10 @@ Settings › General › Appearance (System by default): the panel, About and Se
 
 Settings › General › Keep panel in front (off by default): the panel floats over other windows.
 
+Quiet Mode (off by default), in the header's ⋮, the menu bar mark's right-click menu, Settings › General, or on a hotkey set in Settings › Shortcuts: projects with no activity past the stale threshold fold away. The scope menus end their project list with "Quiet (N) ▸", All projects and All tasks end with a "Quiet (N)" line that opens in place, and the menu bar mark hides its #p0 dot. A project with an open focus or #p0 stays out, and so does the scope you're in. Search still finds everything.
+
+Settings › General › Show fewer animations (off by default): the panel fades instead of sliding, as with the system's Reduce Motion, without changing other apps.
+
 Settings › General › Show in Dock and app switcher (on by default for now): Space Command shows in the Dock and ⌘-Tab. Choosing it there shows the panel, or brings it forward when it's covered, and the panel brings the app forward when it opens, so the menu bar shows Space Command's menus while you type in it. Hiding the panel hands the keyboard back to the app you came from. Off, it's a menu bar app only, and the panel leaves your work in front.
 
 ⌘1, ⌘2 and ⌘3 switch between the Tasks, Posts and Clipboard tabs. ⌥⌘1 and ⌥⌘2 pick the scope menu's first two options.

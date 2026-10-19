@@ -114,6 +114,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
             }
         }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
+        state.quietScopes = { [tasks, posts] tab in
+            guard Preferences.shared.quietMode else { return [] }
+            switch tab {
+            case .tasks, .clipboard: return tasks.quietScopeNames
+            case .posts: return posts.quietSiteNames
+            }
+        }
         state.placeOf = { [tasks, posts] tab, name in
             switch tab {
             case .tasks, .clipboard:
@@ -509,7 +516,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     private func animate(to target: NSRect, from start: NSRect, appearing: Bool) {
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let reduceMotion = Preferences.shared.reducesMotion
         moving = true
         if reduceMotion {
             // Fades in place instead of sliding.

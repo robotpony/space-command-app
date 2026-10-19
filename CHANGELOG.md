@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.69.0 — 2026-10-19
+
+### Added
+
+- Quiet Mode, off by default: projects with no activity past the stale threshold (Settings › General › Health) fold away, as a quick filter. Turn it on from the header's ⋮, the menu bar mark's right-click menu, Settings › General, or a hotkey (Settings › Shortcuts, unbound). The Tasks and Clipboard scope menus and Posts' site menu end their project list with "Quiet (N) ▸"; All projects and All tasks end with a "Quiet (N)" line that opens in place; Today is unchanged. A project with an open `#focus` or `#p0` stays out, and so does the scope you're in. A site that isn't a project goes by its newest post. ⌘F search still finds everything. While it's on, the menu bar mark hides its `#p0` dot.
+- Settings › General › Show fewer animations, off by default: the app uses its Reduce Motion fallbacks (the panel fades instead of sliding) even when the system's Reduce Motion is off.
+
 ## 0.68.2 — 2026-10-19
 
 ### Fixed

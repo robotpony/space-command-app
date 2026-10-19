@@ -165,6 +165,14 @@ private struct GeneralSettings: View {
                 Picker("Appearance", selection: $prefs.appearance) {
                     ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
                 }
+                Toggle(isOn: $prefs.quietMode) {
+                    Text("Quiet Mode")
+                    Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.")
+                }
+                Toggle(isOn: $prefs.fewerAnimations) {
+                    Text("Show fewer animations")
+                    Text("The panel fades instead of sliding, as with Reduce Motion, without changing other apps.")
+                }
                 Toggle(isOn: $prefs.keepPanelInFront) {
                     Text("Keep panel in front")
                     Text("The panel floats over other apps' windows. Off, it's covered like any window you leave open.")
