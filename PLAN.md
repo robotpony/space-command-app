@@ -157,6 +157,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 
 9. Copies from Claude Code in the Clipboard tab (2026-10-19, the user's screenshot, `BUGS.md`): Unwrap for terminal-wrapped lists with hanging indents, Unindent when any mode has an indent to take out, bold runs kept whole from terminal RTF.
 10. Copied URLs and the usage log (questions 86–88, 2026-10-19): Open as the URL copy's primary, Clean Link, clickable links in previews (Phase 13); then the Debug-only usage log (Phase 17).
+11. Today judges tasks by their line, not their file (question 94, 2026-10-19; `docs/design/tasks.md` › Today runs a dozen pages): a task counts as recent when its line was first seen or changed in the last two days, as ideas already are, so one edit to a busy `PLAN.md` no longer brings every task in it. Lines already there at a file's first read stay old. The budget waits for a mock.
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, and the motion review. All three stay in this release and may land before the playtest (question 74).
 
@@ -398,7 +399,7 @@ Ideas past launch, not yet scheduled.
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
-- [ ] Today shows a limited set: tasks judged by their line, not their file; a budget with a few rows per group and "N more"; Squash Done makes room for the next (user request 2026-10-19; `docs/design/tasks.md` › Today runs a dozen pages; mock first, questions 92–94)
+- [ ] Today shows a limited set: tasks judged by their line, not their file (chunk 11); a budget with a few rows per group and "N more"; Squash Done makes room for the next (user request 2026-10-19; `docs/design/tasks.md` › Today runs a dozen pages; mock first, questions 92–94)
 - [ ] Adding a folder opens its project: once its first scan is done, the panel shows that project's scope, so you see what it found (user request 2026-10-19). Open: when the folder holds many projects, as `~/projects` does, show All projects or Today rather than picking one. Settings › Folders' +, onboarding, and a folder promoted to a project.
 - [ ] Review Settings as a whole: each tab's size, how settings are grouped and which tab they sit on, and the language of every label and note (user request 2026-10-19)
 - [ ] Rename a project: a name option when adding a folder (and later in Settings › Folders), so a project shows under a name other than its folder's (`warped-space-command` as `space-command`), without renaming the folder. The name is kept app-side, both `#tag`s are read (the old as an alias), new tags use the new name, and files are never rewritten (decided 2026-10-18)
