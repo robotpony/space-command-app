@@ -71,3 +71,18 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Turn it on in Settings › General › Appearance.
     2. Tick an item and switch tabs: motion should cut or fade rather than slide.
     Result:
+- [ ] T11. Copied links (0.71.0). Uses `~/projects/test/clipboard/links.txt`.
+    1. Open the panel on Clipboard.
+    2. Copy the link with tracking from `links.txt`.
+    3. Check that the row shows it without `utm_` and the like, with its host after the age.
+    4. Open the row and click Open: it should open in your browser, cleaned.
+    5. Turn Clean Link off and check that the row shows the link as copied.
+    6. Copy a file path from `links.txt`, open the row, and click Open: it should open in your editor.
+    7. Copy a paragraph with a link in it, open the row, and click the link: it should open, not switch to the original.
+    Result:
+- [ ] T12. The usage log counts (0.71.2, Debug only).
+    1. Run `/debug`.
+    2. Pick a few menu items, a row choice and a Clipboard chip.
+    3. Quit it, then run `"…/Space Command" --usage` from the built app.
+    4. Check that what you picked is listed.
+    Result:

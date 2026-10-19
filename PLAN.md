@@ -137,7 +137,7 @@ Next after the Posts marks (2026-10-17, the user): the project scope, then Save 
 - [x] Clipboard scoped to a project (2026-10-17): the Clipboard tab gets a scope menu like Tasks and Posts, with All first. A copy belongs to the scope selected when it's copied, and a project scope is where saves go (decided 2026-10-17). Common text (references, snippets) is saved for that project and shown in its scope. Builds on Save as Reference (Phase 13); `docs/design/clipboard.md` The scope menu and copies by scope are built (0.40.0); saves built in 0.41.0. (0.41.0)
 - [x] Save as Reference, to keep a clipboard item to look up again (e.g. a list of agents). History stays in memory, so a saved item becomes a Markdown file in a folder you choose, written through the Writer. Decided 2026-10-17: it appends a `##` section to the project's `REFERENCE.md` (the name is a setting), asks which project in All, and the project's scope lists saved items as Saved above its history (`docs/design/clipboard.md`). (0.41.0)
 - [x] A click on the Markdown chip cycles named styles (Markdown, Bold headings, Stars, Plain links), each setting headings, bullets, emphasis and links; the chip names the style and the preview follows; remembered for the next copy (B from `mocks/markdown-forms.html`, picked 2026-10-17); `docs/design/clipboard.md` (0.42.0)
-- [ ] A copied URL offers to open it (user request 2026-10-19, `docs/design/clipboard.md` › Copied URLs): a copy that's one URL gets Open in its action row; links inside a longer copy are clickable in its opened preview. Decided 2026-10-19: Open is the primary for a URL copy; links in a longer copy's preview are clickable; a Clean Link chip takes out tracking parameters (questions 87–88)
+- [x] A copied URL offers to open it (user request 2026-10-19, `docs/design/clipboard.md` › Copied URLs): a copy that's one URL gets Open in its action row; links inside a longer copy are clickable in its opened preview. Decided 2026-10-19: Open is the primary for a URL copy; links in a longer copy's preview are clickable; a Clean Link chip takes out tracking parameters (questions 87–88) (0.71.0)
 
 ## Small work, by area
 
@@ -156,7 +156,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 8. The `#p0` card and the HIG flags (questions 75–85, 2026-10-19): a p0 card in Today, the mark's tooltip, the Settings switch for the dot; Keep File as the interrupted-write card's primary, Edit › Find, Focus after Complete, Open With sorted A–Z, View on Site in a post's menu, Add Task Here on a group line.
 
 9. Copies from Claude Code in the Clipboard tab (2026-10-19, the user's screenshot, `BUGS.md`): Unwrap for terminal-wrapped lists with hanging indents, Unindent when any mode has an indent to take out, bold runs kept whole from terminal RTF.
-10. Copied URLs and the usage log (questions 86–88, 2026-10-19): Open as the URL copy's primary, Clean Link, clickable links in previews (Phase 13); then the Debug-only usage log (Phase 17).
+10. Done in 0.71.0 and 0.71.2. Copied URLs and the usage log (questions 86–88, 2026-10-19): Open as the URL copy's primary, Clean Link, clickable links in previews (Phase 13); then the Debug-only usage log (Phase 17).
 11. Today judges tasks by their line, not their file (question 94, 2026-10-19; `docs/design/tasks.md` › Today runs a dozen pages): a task counts as recent when its line was first seen or changed in the last two days, as ideas already are, so one edit to a busy `PLAN.md` no longer brings every task in it. Lines already there at a file's first read stay old. The budget waits for a mock.
 12. The Obsidian links, Space Command's side (question 95, 2026-10-19; whether it ships at launch is decided later): `spacecommand://reveal` shows the panel on the file's project with the item selected, and vault notes open through the plugin's `obsidian://space-command` at the line when the plugin is installed (id `warped-todo` or `space-command`), else `obsidian://open`. The contract is in `docs/design/obsidian-command.md` › The two URLs, as built in the plugin.
 
@@ -173,6 +173,8 @@ Held for a mock or a check first (commander and user, not the coder yet): the Co
 - 0.69.2: a submodule's activity refreshes live (nothing user-facing to document).
 - 0.69.3 and 0.70.0 (chunk 8): the row, post and group-line menus in HIG order, Edit › Find in app mode, Today's p0 card, the mark's tooltip, the dot's Settings › General switch, a heading's `#p0` in notes files only. (In the help at 0.70.0, f53d45b; not deployed yet.)
 - 0.70.1 (chunk 9): a terminal copy with bold (Claude Code's) gets Unwrap and Unindent, and its bold holds together. (In the help at 0.70.1; not deployed yet.)
+- 0.71.0 (chunk 10): a copied link or path gets Open (the primary); Clean Link, on by default, with its Settings › Clipboard switch, hotkey, editable list and Services entry; links in an opened copy's preview are clickable.
+- 0.71.1 and 0.71.2: Debug-only screenshot flags and the usage log (nothing user-facing to document).
 
 **Waiting on the user** (2026-10-18; numbers are the open questions', so they can be answered by number)
 
