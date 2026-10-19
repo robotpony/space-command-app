@@ -114,6 +114,22 @@ final class DockPanel: NSObject, NSWindowDelegate {
             }
         }
         state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
+        state.placeOf = { [tasks, posts] tab, name in
+            switch tab {
+            case .tasks, .clipboard:
+                guard case .project(let ref)? = tasks.scope(named: name) else { return nil }
+                return ref
+            case .posts: return posts.site(named: name)?.ref
+            }
+        }
+        state.scopeAt = { [tasks, posts] tab, ref in
+            switch tab {
+            case .tasks, .clipboard:
+                guard let name = tasks.scopeName(.project(ref)) else { return nil }
+                return tab == .clipboard && !tasks.projectScopeNames.contains(name) ? nil : name
+            case .posts: return posts.scopeSites.first { $0.ref == ref }?.name
+            }
+        }
         state.scopeDepths = { [state, tasks, posts] in state.tab == .posts ? posts.scopeDepths() : tasks.scopeDepths() }
         state.scopeMenu = { [state, tasks, posts] name in
             switch state.tab {

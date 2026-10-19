@@ -409,8 +409,9 @@ struct SiteCard: View {
 
     var body: some View {
         let searching = !state.query.trimmingCharacters(in: .whitespaces).isEmpty
-        let drafts = PostsController.matching(site.drafts, state.query)
-        let published = PostsController.matching(site.published, state.query)
+        // The Show choice: drafts, published, or both.
+        let drafts = state.postsShow == .published ? [] : PostsController.matching(site.drafts, state.query)
+        let published = state.postsShow == .drafts ? [] : PostsController.matching(site.published, state.query)
         let recent = everything || searching ? published : Array(published.prefix(PostsController.recentCount))
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
@@ -450,8 +451,11 @@ struct SiteCard: View {
                     }
                 }
             }
+            // A card left empty by the Show choice says so, so the site isn't lost.
             if drafts.isEmpty && recent.isEmpty {
-                Text(searching ? "No matching posts." : "No posts yet.")
+                Text(searching ? "No matching posts."
+                     : state.postsShow == .drafts ? "No drafts."
+                     : state.postsShow == .published ? "No published posts." : "No posts yet.")
                     .font(Typeface.prose())
                     .foregroundStyle(Palette.faint)
             }

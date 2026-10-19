@@ -1029,20 +1029,24 @@ struct TasksView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        if case .project(let ref) = scope {
-                            // Its own identity per project, so the news line is closed on each visit.
-                            ProjectSummary(project: ref, tasks: tasks)
-                                .id(ref)
-                            if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == ref }) {
-                                TestFoldersCard(suggestion: found, tasks: tasks)
+                        // While searching, only the results show, under the
+                        // focus card: the other cards wait (question 40).
+                        if search.isEmpty {
+                            if case .project(let ref) = scope {
+                                // Its own identity per project, so the news line is closed on each visit.
+                                ProjectSummary(project: ref, tasks: tasks)
+                                    .id(ref)
+                                if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == ref }) {
+                                    TestFoldersCard(suggestion: found, tasks: tasks)
+                                }
                             }
-                        }
-                        ForEach(tasks.library.interrupted, id: \.id) { write in
-                            InterruptedCard(write: write, tasks: tasks)
-                        }
-                        if scope == .today || scope == .all, let snapshot = tasks.library.snapshot {
-                            ForEach(snapshot.tagChoices, id: \.self) { tag in
-                                TagChoiceCard(tag: tag, candidates: snapshot.tagCandidates(tag), tasks: tasks)
+                            ForEach(tasks.library.interrupted, id: \.id) { write in
+                                InterruptedCard(write: write, tasks: tasks)
+                            }
+                            if scope == .today || scope == .all, let snapshot = tasks.library.snapshot {
+                                ForEach(snapshot.tagChoices, id: \.self) { tag in
+                                    TagChoiceCard(tag: tag, candidates: snapshot.tagCandidates(tag), tasks: tasks)
+                                }
                             }
                         }
                         if list.groups.isEmpty {

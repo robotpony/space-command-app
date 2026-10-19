@@ -286,10 +286,15 @@ public struct ClipAnalysis: Equatable, Sendable {
 
     /// `rich` is a copy that came as rich text or HTML, already turned into
     /// Markdown; `links` whether it held any. Plain text with an indent to
-    /// take out is offered Unindent, after Unwrap; when only the first line
-    /// sits at the margin (a copy started mid-line), it's suggested, in
-    /// Ignore the first line.
-    public static func of(_ text: String, rich: Bool = false, links: Bool = false) -> ClipAnalysis {
+    /// take out is offered Unindent, after Unwrap, in After the first line
+    /// when only the first line sits at the margin (a copy started
+    /// mid-line), otherwise in Unindent. With `unindentByDefault` (Settings ›
+    /// Clipboard, on) it's on whenever one of those two takes something out,
+    /// since a block indented throughout is rarely wanted; Flush alone is
+    /// only offered, as it flattens lists. Off, only After the first line is
+    /// suggested.
+    public static func of(_ text: String, rich: Bool = false, links: Bool = false,
+                          unindentByDefault: Bool = true) -> ClipAnalysis {
         var analysis = noticing(text, rich: rich, links: links)
         guard !rich, !analysis.offered.contains(.verbatim) || !analysis.suggested.contains(.verbatim) else { return analysis }
         let lines = ClipTransform.lines(text.trimmingCharacters(in: .newlines))
@@ -300,6 +305,9 @@ public struct ClipAnalysis: Equatable, Sendable {
             analysis.unindent = .ignoringFirstLine
             analysis.suggested.insert(.unindent)
             if analysis.hint == nil { analysis.hint = "Indented after the first line" }
+        } else if unindentByDefault, UnindentMode.common.removes(from: lines) {
+            analysis.suggested.insert(.unindent)
+            if analysis.hint == nil { analysis.hint = "Indented" }
         }
         return analysis
     }
@@ -408,9 +416,12 @@ public enum UnindentMode: String, CaseIterable, Sendable {
         }
     }
 
-    /// The first line at the margin, and the rest sharing an indent.
+    /// The first line at the margin, and the rest sharing an indent: a copy
+    /// started mid-line. Not when the first line is a list item or heading,
+    /// whose indented lines after it are nesting.
     static func firstLineAtMargin(_ lines: [String]) -> Bool {
-        guard let first = lines.first, Self.indent(first) == 0, lines.count > 1 else { return false }
+        guard let first = lines.first, Self.indent(first) == 0, lines.count > 1,
+              first.prefixMatch(of: /([-*+] |\d+[.)] |#)/) == nil else { return false }
         return Self.shared(Array(lines.dropFirst())) > 0
     }
 

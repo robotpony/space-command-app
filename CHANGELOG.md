@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.68.0 — 2026-10-19
+
+### Added
+
+- Settings › Clipboard › Unindent by default, on: a copy with an indent to take out opens with Unindent on, in the mode it suggests. Off, Unindent is on only for a copy started mid-line. Flush is never on by default, since it flattens lists.
+- Unindent in the Services menu, and a shortcut slot beside its switch in Settings › Clipboard. Outside the panel it uses the mode the copy suggests.
+- The Posts tab steps through Drafts and Published, Drafts, and Published on a second click, as Tasks does with its kinds. The title follows ("w42 · Drafts"), and the choice is kept with the scope. A site card left empty says "No drafts." or "No published posts." rather than dropping out.
+- A Show submenu in the Tasks scope menu (Tasks and Ideas, Tasks, Ideas) and in the Posts site menu (Drafts and Published, Drafts, Published): one choice, checked, most used first. It replaces the Tasks menu's two filter checks.
+
+### Changed
+
+- The scope follows you between tabs. A project goes to that project on the other tab: its site on Posts, its copies on Clipboard. An All scope, or a project the other tab has no match for, goes to that tab's All, and Tasks keeps whichever of Today, All tasks or All projects it last had.
+- While you search on Tasks, only the focus card and the results show; the project summary, health, tag choices, test folder and interrupted-write cards come back when the query is cleared.
+- Unindent's mid-line suggestion no longer applies when the copy starts with a list item or heading, whose indented lines are nesting.
+
 ## 0.67.0 — 2026-10-19
 
 ### Added

@@ -5,7 +5,8 @@ import Testing
     @Test func detectionSuggestsOneTransform() {
         let wrapped = "  The scanner keeps the **last FSEvents ID** per root, so a\n  restart replays only what changed."
         #expect(ClipAnalysis.of(wrapped).hint == "Hard-wrapped Markdown")
-        #expect(ClipAnalysis.of(wrapped).suggested == [.unwrap])
+        #expect(ClipAnalysis.of(wrapped).suggested == [.unwrap, .unindent])
+        #expect(ClipAnalysis.of(wrapped, unindentByDefault: false).suggested == [.unwrap])
         #expect(ClipAnalysis.of("$ swift build\n$ swift test").suggested == [.stripPrompts])
         #expect(ClipAnalysis.of("scan --> cache --> render\n  ^           |").suggested == [.verbatim])
         #expect(ClipAnalysis.of("Ship 0.2 first -- it's close").suggested == [.typography])

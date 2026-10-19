@@ -28,13 +28,13 @@ final class ClipboardController {
         var project: RootPath?
 
         init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date(),
-             project: RootPath? = nil) {
+             project: RootPath? = nil, unindentByDefault: Bool = true) {
             self.date = date
             self.project = project
             self.text = text
             self.original = original ?? text
             isRich = rich
-            analysis = ClipAnalysis.of(text, rich: rich, links: links)
+            analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault)
             on = analysis.suggested
             unindent = analysis.unindent
         }
@@ -249,7 +249,7 @@ final class ClipboardController {
             }
         }
         if entry == nil, let plain, !plain.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            entry = Entry(text: plain, project: project)
+            entry = Entry(text: plain, project: project, unindentByDefault: Preferences.shared.unindentByDefault)
         }
         guard let entry else { return }
         cleared = false

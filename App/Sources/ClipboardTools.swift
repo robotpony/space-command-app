@@ -11,14 +11,20 @@ import SwiftUI
 enum ClipboardTools {
     /// The transforms offered outside the panel, in the Services menu and
     /// Settings › Shortcuts. Markdown turns copied rich text into Markdown.
-    static let transforms: [ClipTransform] = [.unwrap, .stripPrompts, .markdown, .plain, .typography, .verbatim, .slack, .notion]
+    static let transforms: [ClipTransform] = [.unwrap, .unindent, .stripPrompts, .markdown, .plain, .typography, .verbatim, .slack, .notion]
 
     /// Changes what's on the clipboard in place. Beeps when there's no text
     /// there, or it's from a password manager.
     @MainActor static func transformClipboard(_ transform: ClipTransform) {
         let pasteboard = NSPasteboard.general
         guard let text = text(from: pasteboard, markdown: transform == .markdown) else { return NSSound.beep() }
-        ClipboardController.write(transform.apply(to: text, style: ClipboardController.markdownStyle), to: pasteboard)
+        ClipboardController.write(apply(transform, to: text), to: pasteboard)
+    }
+
+    /// `transform` on `text` outside the panel, in the Markdown chip's
+    /// style; Unindent in the mode the copy suggests.
+    @MainActor static func apply(_ transform: ClipTransform, to text: String) -> String {
+        transform.apply(to: text, style: ClipboardController.markdownStyle, unindent: ClipAnalysis.of(text).unindent)
     }
 
     /// The text on a pasteboard, rich text as Markdown when asked. Nil for
@@ -47,11 +53,15 @@ final class ClipboardServices: NSObject {
             return
         }
         pasteboard.clearContents()
-        pasteboard.setString(transform.apply(to: text, style: ClipboardController.markdownStyle), forType: .string)
+        pasteboard.setString(ClipboardTools.apply(transform, to: text), forType: .string)
     }
 
     @objc func unwrap(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         run(.unwrap, pasteboard, error)
+    }
+
+    @objc func unindent(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        run(.unindent, pasteboard, error)
     }
 
     @objc func stripPrompts(_ pasteboard: NSPasteboard, userData: String?, error: AutoreleasingUnsafeMutablePointer<NSString?>) {
@@ -343,6 +353,12 @@ struct ClipboardSettings: View {
                 Text("Off hides the chip on the Clipboard tab. The shortcuts change what's on your clipboard in place, ready to paste, and the Services menu does the same for selected text; both stay as set.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle(isOn: $prefs.unindentByDefault) {
+                    Text("Unindent by default")
+                    Text("A copy with an indent to take out opens with Unindent on. Off, it's on only for a copy started mid-line.")
+                }
             }
             Section {
                 ForEach(MarkdownStyle.allCases, id: \.self) { style in

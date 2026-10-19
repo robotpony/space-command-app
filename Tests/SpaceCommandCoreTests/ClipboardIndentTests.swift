@@ -58,7 +58,12 @@ import Testing
         #expect(!ClipAnalysis.of("- one\n- two").offered.contains(.unindent))
         #expect(!ClipAnalysis.of("  Indented", rich: true).offered.contains(.unindent))
         #expect(ClipAnalysis.of("  - one\n  - two").offered == [.unindent])
-        #expect(ClipAnalysis.of("  - one\n  - two").suggested.isEmpty)
+        // Indented throughout: on by default, unless that's turned off.
+        #expect(ClipAnalysis.of("  - one\n  - two").suggested == [.unindent])
+        #expect(ClipAnalysis.of("  - one\n  - two").unindent == .common)
+        #expect(ClipAnalysis.of("  - one\n  - two", unindentByDefault: false).suggested.isEmpty)
+        // Flush alone would flatten the list, so it's only offered.
+        #expect(!ClipAnalysis.of("- one\n  - nested").suggested.contains(.unindent))
         // Verbatim takes every space as it is.
         #expect(ClipTransform.toggling(.verbatim, in: [.unindent]) == [.verbatim])
     }

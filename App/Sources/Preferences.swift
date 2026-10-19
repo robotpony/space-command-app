@@ -105,6 +105,12 @@ final class Preferences {
         didSet { defaults.set(hiddenTransforms.map(\.rawValue).sorted(), forKey: Key.hiddenTransforms) }
     }
 
+    /// Settings › Clipboard › Unindent by default: a copy with an indent
+    /// to take out opens with Unindent on.
+    var unindentByDefault: Bool {
+        didSet { defaults.set(unindentByDefault, forKey: Key.unindentByDefault) }
+    }
+
     /// The Markdown chip's styles that are on; never empty.
     var markdownStyles: Set<MarkdownStyle> {
         didSet {
@@ -229,6 +235,7 @@ final class Preferences {
         static let clearFinished = "clearFinished"
         static let hiddenTransforms = "clipboard.hiddenTransforms"
         static let markdownStyles = "clipboard.markdownStyles"
+        static let unindentByDefault = "clipboard.unindentByDefault"
         static let referencesFile = "referencesFile"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
@@ -261,6 +268,7 @@ final class Preferences {
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))
         let styles = Set((defaults.stringArray(forKey: Key.markdownStyles) ?? []).compactMap(MarkdownStyle.init(rawValue:)))
         markdownStyles = styles.isEmpty ? Set(MarkdownStyle.allCases) : styles
+        unindentByDefault = defaults.object(forKey: Key.unindentByDefault) as? Bool ?? true
         referencesFile = defaults.string(forKey: Key.referencesFile) ?? IndexSettings.defaultReferenceFile
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))
