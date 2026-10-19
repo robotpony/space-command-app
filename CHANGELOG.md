@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.65.1 — 2026-10-18
+
+### Fixed
+
+- A dragged panel no longer jumps back to its edge a while later. Where it goes is decided once, when you let go: dropped within about 40 pt of the screen's left or right edge, it snaps there and docks; anywhere else, it stays where you put it, at its size. The next time it's shown, it docks to the edge it last docked to.
+- Queued focus items stay in Today's list, as rows with their `#focus` chip, whatever their age. Only the item on the card is left out.
+
+### Changed
+
+- The About window is 500 pt wide, up from 380.
+
 ## 0.65.0 — 2026-10-18
 
 ### Added

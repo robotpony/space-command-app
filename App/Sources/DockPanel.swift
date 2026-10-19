@@ -39,6 +39,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
     }
     private var moving = false
+    /// Let go away from both edges: it stays where it was dropped until
+    /// it's next shown, which docks it again.
+    private var floating = false
+    /// A drag in progress, watched until the button comes up.
+    private var dragWatch: Timer?
+    /// How close to an edge a drop has to be to dock there.
+    private static let snapDistance: CGFloat = 40
 
     init(library: Library, opener: Opener) {
         tasks = TasksController(library: library, opener: opener)
@@ -306,6 +313,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             panel.orderOut(nil)
             joinEveryDesktop()
         }
+        floating = false
         let docked = frame(on: screen, edge: edge)
         activateInAppMode()
         panel.makeKeyAndOrderFront(nil)
@@ -456,11 +464,38 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
     }
 
-    /// After a drag, docks to whichever edge of the screen it was let go
-    /// nearer to.
+    /// A drag is decided once, when it's let go (docs/design/panel.md,
+    /// Dragging the panel). A move with the button up (activation, a click
+    /// elsewhere) never docks it: that docked it late, after you'd moved it
+    /// aside to see something.
     func windowDidMove(_ notification: Notification) {
-        guard !moving, NSEvent.pressedMouseButtons == 0, let screen = panel.screen else { return }
-        edge = panel.frame.midX < screen.visibleFrame.midX ? .left : .right
+        guard !moving, dragWatch == nil, NSEvent.pressedMouseButtons & 1 != 0 else { return }
+        // The window server moves it, so the mouse-up never reaches the
+        // app: the button is watched instead.
+        dragWatch = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, NSEvent.pressedMouseButtons & 1 == 0 else { return }
+                self.dragWatch?.invalidate()
+                self.dragWatch = nil
+                self.dropped()
+            }
+        }
+    }
+
+    /// Dropped within `snapDistance` of the screen's left or right edge, it
+    /// snaps there and docks; anywhere else, it stays, at its size.
+    private func dropped() {
+        guard let screen = panel.screen else { return }
+        let visible = screen.visibleFrame
+        let near: Edge? = if panel.frame.minX - visible.minX <= Self.snapDistance { .left }
+                          else if visible.maxX - panel.frame.maxX <= Self.snapDistance { .right }
+                          else { nil }
+        guard let near else {
+            floating = true
+            return
+        }
+        floating = false
+        edge = near
         moving = true
         panel.setFrame(frame(on: screen, edge: edge), display: true, animate: true)
         moving = false
@@ -468,7 +503,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     func windowDidEndLiveResize(_ notification: Notification) {
         guard let screen = panel.screen else { return }
-        panel.setFrame(frame(on: screen, edge: edge), display: true)
+        // A floating panel keeps its place; only its width is kept.
+        if !floating { panel.setFrame(frame(on: screen, edge: edge), display: true) }
         UserDefaults.app.set(Double(panel.frame.width), forKey: Self.widthKey)
     }
 }

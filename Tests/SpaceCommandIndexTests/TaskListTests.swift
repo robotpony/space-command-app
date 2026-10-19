@@ -251,14 +251,15 @@ import SpaceCommandCore
         #expect(rows(list) == ["app|Launch #todo #focus|Write notes"])
     }
 
-    @Test func todayListsNoFocusRowsButTheCard() async throws {
+    @Test func todayListsQueuedFocusRowsButNotTheCards() async throws {
         let (snapshot, _, _) = try await twoProjects([
             "app/TODO.md": "- [ ] App focus #focus #p0\n- [ ] Urgent #p0\n",
             "site/TODO.md": "- [ ] Site focus #focus #p1\n",
         ])
         let today = TaskList.build(snapshot, scope: .today)
         #expect(today.focus?.item.displayText == "App focus #focus #p0")
-        #expect(rows(today) == ["app|TODO.md|Urgent #p0"])
+        // Site's focus waits in the queue, so it stays a row.
+        #expect(rows(today) == ["app|TODO.md|Urgent #p0", "site|TODO.md|Site focus #focus #p1"])
         #expect(today.groups.first?.focus?.item.displayText == "App focus #focus #p0")
         #expect(today.promptID == "today")
     }

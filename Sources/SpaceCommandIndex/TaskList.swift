@@ -258,8 +258,10 @@ public struct TaskList: Equatable, Sendable {
             guard !item.isDone || !indexed.squashed && (keep.contains(Key(indexed)) || isRecentlyDone(indexed))
             else { return false }
             guard scope == .today else { return true }
-            // Today shows one focus, on the card, and no others as rows.
-            guard !isOpenFocus(item) else { return false }
+            // Queued focus items stay rows, whatever their age; the one on
+            // the card is left out where the sections are built
+            // (docs/design/focus.md, Queued focus items stay in the list).
+            if isOpenFocus(item) { return true }
             if item.priority.map({ $0 <= .p1 }) == true { return true }
             // An idea is judged by its line, a task by its file.
             if item.kind == .idea { return indexed.ideaSince.map { $0 >= since } == true || keep.contains(Key(indexed)) }

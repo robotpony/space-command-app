@@ -57,7 +57,7 @@ struct AboutView: View {
         .multilineTextAlignment(.center)
         // Clears the stripe.
         .padding(EdgeInsets(top: 38, leading: 22, bottom: 18, trailing: 22))
-        .frame(width: 380)
+        .frame(width: 500)
         .fixedSize(horizontal: false, vertical: true)
         .overlay(alignment: .top) { AboutStripe() }
         .background(Palette.base)
