@@ -75,8 +75,6 @@ extension AppMenu {
         for (index, tab) in PanelState.Tab.allCases.enumerated() {
             view.addItem(ClosureMenuItem(title: tab.title, keyEquivalent: "\(index + 1)") { pickTab(tab) })
         }
-        view.addItem(.separator())
-        view.addItem(ClosureMenuItem(title: "Search", keyEquivalent: "f", handler: search))
 
         let window = NSMenu(title: "Window")
         window.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
@@ -86,7 +84,7 @@ extension AppMenu {
         help.addItem(ClosureMenuItem(title: "Space Command Help", keyEquivalent: "?") { NSWorkspace.shared.open(Self.helpURL) })
         NSApp.helpMenu = help
 
-        for submenu in [app, Self.editMenu(), view, window, help] {
+        for submenu in [app, Self.editMenu(search: search), view, window, help] {
             let item = NSMenuItem(title: submenu.title, action: nil, keyEquivalent: "")
             item.submenu = submenu
             main.addItem(item)
@@ -108,7 +106,10 @@ extension AppMenu {
         return main
     }
 
-    private static func editMenu() -> NSMenu {
+    /// Edit, with Find › Find… (⌘F) in app mode, where the HIG puts it.
+    /// Search filters the list rather than stepping through matches, so
+    /// there's no Find Next or Find Previous.
+    private static func editMenu(search: (() -> Void)? = nil) -> NSMenu {
         let edit = NSMenu(title: "Edit")
         edit.addItem(NSMenuItem(title: "Undo", action: Selector(("undo:")), keyEquivalent: "z"))
         let redo = NSMenuItem(title: "Redo", action: Selector(("redo:")), keyEquivalent: "z")
@@ -119,6 +120,14 @@ extension AppMenu {
         edit.addItem(NSMenuItem(title: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
         edit.addItem(NSMenuItem(title: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
         edit.addItem(NSMenuItem(title: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+        if let search {
+            edit.addItem(.separator())
+            let find = NSMenu(title: "Find")
+            find.addItem(ClosureMenuItem(title: "Find…", keyEquivalent: "f", handler: search))
+            let item = NSMenuItem(title: "Find", action: nil, keyEquivalent: "")
+            item.submenu = find
+            edit.addItem(item)
+        }
         return edit
     }
 

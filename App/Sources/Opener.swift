@@ -99,11 +99,16 @@ final class Opener {
         NSWorkspace.shared.open([file], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
     }
 
-    /// The apps that can open a file, for Open with…, the default first.
+    /// The apps that can open a file, for Open with…: the default first,
+    /// then the rest A–Z by name, as the Finder lists them.
     func apps(for file: URL) -> [URL] {
         let all = NSWorkspace.shared.urlsForApplications(toOpen: file)
         let preferred = NSWorkspace.shared.urlForApplication(toOpen: file)
-        return (preferred.map { [$0] } ?? []) + all.filter { $0 != preferred }
+        let others = all.filter { $0 != preferred }.sorted {
+            FileManager.default.displayName(atPath: $0.path)
+                .localizedCaseInsensitiveCompare(FileManager.default.displayName(atPath: $1.path)) == .orderedAscending
+        }
+        return (preferred.map { [$0] } ?? []) + others
     }
 
     /// Tries each way the editor opens a file, stopping at the first that works.

@@ -706,6 +706,10 @@ private struct PostRow: View {
                 Button(post.isDraft ? "Publish" : "Unpublish") { posts.publish(post) }
                 Divider()
                 Button("Open") { posts.open(post.file) }
+                // When the page is built, as the row's View on Site.
+                if let live = posts.liveURL(of: post, in: site) {
+                    Button("View on Site") { NSWorkspace.shared.open(live) }
+                }
                 if let url = posts.url(of: post.file) {
                     OpenWithMenu(url: url, opener: posts.opener)
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }

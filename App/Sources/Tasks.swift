@@ -868,6 +868,15 @@ final class TasksController {
         adding = adding == group.id ? nil : group.id
     }
 
+    /// A group line's Add Task Here: its + row, opened (never closed).
+    func startAdding(_ group: TaskList.Group) {
+        guard adding != group.id || addingHere != nil else { return }
+        refusal = nil
+        addingHere = nil
+        addingSeed += 1
+        adding = group.id
+    }
+
     /// Right-click's Add Task Here: the group's row, on that section.
     func addHere(_ group: TaskList.Group, _ section: TaskList.Section) {
         refusal = nil
@@ -1138,9 +1147,15 @@ struct TasksView: View {
                                         Button("Go to Project") { tasks.showScope(projectScope) }
                                     }
                                     let finished = group.finished
-                                    if !finished.isEmpty {
+                                    if target != nil || !finished.isEmpty {
                                         if projectScope != nil { Divider() }
-                                        Button("Squash Done") { tasks.squash(finished) }
+                                        // As a section's menu: adding, then squashing.
+                                        if target != nil {
+                                            Button("Add Task Here") { tasks.startAdding(group) }
+                                        }
+                                        if !finished.isEmpty {
+                                            Button("Squash Done") { tasks.squash(finished) }
+                                        }
                                     }
                                 }
                             } lead: {
@@ -1556,6 +1571,15 @@ private struct ItemMenu: View {
             Button(item.item.isDone ? "Reopen" : "Complete") { (toggle ?? { tasks.toggle(item) })() }
                 .keyboardShortcut(.space, modifiers: [])
         }
+        // Focus right after Complete (docs/design/README.md, Menu order).
+        // An idea is never the focus; make it a task first.
+        if item.item.isFocus {
+            Button("Remove Focus") { tasks.unfocus(item) }
+                .keyboardShortcut("f", modifiers: [])
+        } else if !isIdea {
+            Button("Focus") { tasks.focus(item, behind: focus) }
+                .keyboardShortcut("f", modifiers: [])
+        }
         Menu("Priority") {
             ForEach(Priority.allCases, id: \.self) { priority in
                 Toggle("#p\(priority.rawValue)", isOn: Binding(get: { item.item.priority == priority },
@@ -1569,14 +1593,6 @@ private struct ItemMenu: View {
         if let title = tasks.snoozeTitle(item) {
             Button(title) { tasks.toggleSnooze(item) }
                 .keyboardShortcut("s", modifiers: [])
-        }
-        // An idea is never the focus; make it a task first.
-        if item.item.isFocus {
-            Button("Remove Focus") { tasks.unfocus(item) }
-                .keyboardShortcut("f", modifiers: [])
-        } else if !isIdea {
-            Button("Focus") { tasks.focus(item, behind: focus) }
-                .keyboardShortcut("f", modifiers: [])
         }
         Divider()
         Button("Open") { tasks.open(item) }
@@ -2105,9 +2121,11 @@ private struct InterruptedCard: View {
             Text("\(name) may be half-written")
                 .font(Typeface.body(.semibold))
                 .foregroundStyle(Palette.terracotta)
+            // Keep File is the primary: Restore Original throws away what's
+            // in the file now, and a destructive choice is never the primary.
             ChoiceRow(choices: [Choice(title: "Open \(name)") { tasks.open(write.file) },
-                                Choice(title: "Keep File") { tasks.resolveInterrupted(write, restore: false) },
-                                Choice(title: "Restore Original") { tasks.resolveInterrupted(write, restore: true) }])
+                                Choice(title: "Restore Original") { tasks.resolveInterrupted(write, restore: true) },
+                                Choice(title: "Keep File") { tasks.resolveInterrupted(write, restore: false) }])
         }
         .padding(12)
         .background(Palette.surface, in: .rect(cornerRadius: 12))

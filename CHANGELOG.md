@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.69.3 — 2026-10-19
+
+### Changed
+
+- The HIG pass, settled (questions 78–85):
+  - A task's right-click menu goes Complete, Focus, Priority, Snooze, then Open, Open With and Show in Finder.
+  - The "may be half-written" card reads Open · Restore Original · Keep File. Keep File is the primary, since Restore Original throws away what's in the file now.
+  - In app mode, Search moves from View to Edit › Find › Find… (⌘F), where the HIG puts it. ⌘F works as before.
+  - Open With lists the default app, then the others A–Z, as the Finder does.
+  - A post's right-click menu has View on Site, after Open, when the post's page is built (as its row shows it).
+  - A group line's right-click menu has Add Task Here, which opens that group's new-task row, before Squash Done.
+
 ## 0.69.2 — 2026-10-19
 
 ### Fixed
