@@ -147,7 +147,7 @@ Smaller features and open bugs from Phases 6–12, gathered by area (2026-10-17)
 1. Done in 0.66.0. Tasks list fixes: a section left empty by the focus card drops out; the focus card's header row takes the card's click; wiki links render; Settings › Tasks › Clear finished items (the same roll-off code).
 2. Tabs and scope menus: search on Tasks hides the other cards while there's a query (question 40); the Tasks Show submenu; the Posts tab's second click and its Show submenu (same pattern); the scope follows you between tabs (`PanelState`). The HIG menu pass follows, once these menus have settled.
 3. About and Settings: "Sites not treated like projects"; About's links leave it open; About's blurb left-aligned; activity bars on the health card.
-4. Clipboard: say plainly, on the tab, that it lists only copies made while the panel is open; hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip.
+4. Clipboard: a long copy's preview scrolls rather than stopping at 12 lines; say plainly, on the tab, that it lists only copies made while the panel is open; hard-wrapped terminal lists get Unwrap (`isHardWrapped`); Unindent chip; bold lines read as headings; plain text in SF Mono; then Settings › Clipboard, last, since it gets a switch for each new chip.
 
 Held for a mock or a check first (commander and user, not the coder yet): the Colour menu bar glyph, the `#p0` dot's explanation, the Dock icon (does Finder's icon change with the mode on this Mac?), and the motion review.
 
@@ -359,6 +359,7 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 Ideas past launch, not yet scheduled.
 
+- [ ] Questions from a session, answered in the panel (idea, 2026-10-19). A Claude session copies its open questions with `pbcopy`, in a form Space Command recognises (a first line marking them as questions, then one numbered question per line, each with its recommendation). The Clipboard tab shows them as a card: each question a row, with quick answers where the shape is clear (Yes · No, A · B) and a field for anything else. Copy Answers puts "1. yes\n2. B" on the clipboard to paste back into the session. Nothing is sent anywhere on its own. Open: the marker's exact form, and whether answers could go back another way (a file the session reads). Needs the long-copy scroll fix first (`BUGS.md`).
 - [ ] See the focus queue: the whole queue in order, from the card's "1 of N" (a click opens it), with each item's project and a way to reorder (Focus Now, Focus Next). Mock first (user request 2026-10-18, `docs/design/focus.md`)
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
