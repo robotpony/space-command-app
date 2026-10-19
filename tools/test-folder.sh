@@ -145,6 +145,8 @@ EOF
 mkdir -p "$T/focus-queue"
 git -C "$T/focus-queue" init -q
 printf '# Focus queue\n\n- [ ] Front of the queue #todo #focus #p1\n- [ ] Waiting behind it #todo #focus\n- [ ] Plain task one #todo\n- [ ] Plain task two #todo\n' > "$T/focus-queue/TODO.md"
+git -C "$T/focus-queue" add TODO.md
+git -C "$T/focus-queue" commit -q -m "Start the queue"
 
 # clipboard: text to copy.
 mkdir -p "$T/clipboard"
