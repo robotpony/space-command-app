@@ -35,7 +35,7 @@ A struck-through line reads as done.
 
 ### Well-known task files
 
-`PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
+`PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for tasks, since they mention tags in passing.
 

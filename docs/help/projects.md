@@ -50,7 +50,7 @@ A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has
 
 ## A project's scope
 
-A project's scope leads with its focus card, then its health card, then its tasks. The health card's activity line, such as "Active today", carries eight weeks of activity bars, as on the board, scaled to the project's own busiest week. Its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Clear finished items** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
+A project's scope leads with its focus card, then its health card, then its tasks. The health card's activity line, such as "Active today", carries eight weeks of activity bars, as on the board, scaled to the project's own busiest week. Its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Clear finished items** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
 
 ### What's new
 
