@@ -198,6 +198,9 @@ Ideas past launch, not yet scheduled.
 
 **Other ideas**
 
+- [ ] Reset a test file to run it again (the user, 2026-10-20). For `TESTING.md`, `TESTS.md` and `TEST.md` (`TEST.md` isn't a well-known task file yet; add it): an optional Reset, never automatic, that unticks every test so a round can start over. Each reset logs the version it was reset for, so the file shows which versions were tested. To settle in a mock first: where the version comes from (the project's top `CHANGELOG.md` entry, its manifest, or asked each time), where the log goes (a line under the title, or a "Rounds" section), whether Result lines are cleared or kept, and that one undo puts it all back.
+- [ ] Test checkboxes with more than two states (the user, 2026-10-20): pass, fail, and not run, in test files. To settle first: the Markdown for each (`[ ]` not run, `[x]` pass, and a mark for fail such as `[!]` or `[-]`, checked against what Obsidian, GitHub and the Obsidian plugin draw), how a click cycles them, how a failed test counts in progress and on the health card (done or open), and that other files keep two-state boxes. Pairs with the reset above.
+
 - [ ] Auto-squash finished phases in a plan file (the user, 2026-10-19, question 4): once a phase is all done, the app offers to fold its done items into one squashed line (`- [x] <Phase> done (squashed; …)`, as `PLAN.md` does by hand), showing the folded text first, written through the Writer, with ⌘Z. Offered, never done on its own (Core principle); playtest decides whether a setting can make it automatic. Mock first
 
 - [ ] See the focus queue: the whole queue in order, from the card's "1 of N" (a click opens it), with each item's project and a way to reorder (Focus Now, Focus Next). Mock first (user request 2026-10-18, `docs/design/focus.md`)
