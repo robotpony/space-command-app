@@ -115,11 +115,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Check that the preview starts at its first line, ends at its last, and has no trailing spaces.
     5. Turn on Verbatim: Unindent should turn off, and every character should be kept.
     Result:
-- [ ] T17. Settings' long lists scroll (0.75.0).
+- [x] T17. Settings' long lists scroll (0.75.0).
     1. Open Settings › Hugo Sites and turn on "Treat Hugo sites inside a project as projects".
     2. Click + under "Never treat these as Hugo sites" until the list holds more than it shows (about seven entries).
     3. Check that the last visible row fades out at the list's bottom edge.
     4. Scroll the list with the trackpad or wheel: it should move and reach the last entry.
     5. Do the same on Settings › Clipboard's Chips.
     6. Take the extra entries back out with −.
-    Result:
+    Result: passed (2026-10-19): scrolling works, and the Hugo Sites tab looks good.
