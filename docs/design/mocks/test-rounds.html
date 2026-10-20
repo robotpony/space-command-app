@@ -1,0 +1,280 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Rounds</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Test files get three-state boxes (not run, pass, fail) and a New Round that unticks them and logs the version
+  (the user, 2026-10-20; PLAN.md › Future). The panel at 380 pt beside the file it writes, so every click shows
+  its Markdown. The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1180px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 28px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:flex; gap:8px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.act:hover { color:var(--ink); }
+.cols { display:grid; grid-template-columns:380px minmax(0, 1fr); gap:28px; align-items:start; }
+@media (max-width:860px) { .cols { grid-template-columns:minmax(0, 1fr); } }
+.cols > section > header { font-size:12.5px; color:var(--ink-dim); margin-bottom:10px; }
+.cols > section > header b { color:var(--ink); font-size:15px; font-weight:650; display:block; }
+.sc { width:380px; max-width:100%; box-sizing:border-box; }
+
+/* Three states. Not run is the plain box; pass is the done box; fail is Terracotta with a cross, and its text stays readable. */
+.item.t .box { cursor:pointer; }
+.item.t .box:hover { border-color:var(--moss); }
+.item.fail .box { background:var(--terracotta); border-color:var(--terracotta); position:relative; }
+.item.fail .box::before, .item.fail .box::after { content:""; position:absolute; left:50%; top:50%; width:7px; height:1.6px; background:var(--base); border-radius:1px; }
+.item.fail .box::before { transform:translate(-50%, -50%) rotate(45deg); }
+.item.fail .box::after { transform:translate(-50%, -50%) rotate(-45deg); }
+.item .res { display:block; font-size:11px; color:var(--faint); margin-top:1px; }
+.item.fail .res { color:var(--terracotta); }
+
+/* The heading: the tally and its bar, ↺ on hover beside →. */
+.sec h4 .tally { margin-left:auto; display:flex; gap:7px; font-weight:600; font-size:11px; font-variant-numeric:tabular-nums; }
+.sec h4 .tally .p { color:var(--moss); } .sec h4 .tally .f { color:var(--terracotta); } .sec h4 .tally .n { color:var(--dim); }
+.sec h4 .go { margin-left:0; }
+.sec h4 .rr { visibility:hidden; }
+.sec:hover h4 .rr, .sec h4 .rr:focus-visible { visibility:visible; }
+.tbar { display:flex; height:4px; border-radius:2px; background:var(--overlay); overflow:hidden; margin:2px 4px 4px; }
+.tbar i { display:block; height:100%; transition:width .2s ease; }
+.tbar .p { background:var(--moss); } .tbar .f { background:var(--terracotta); }
+.round { font-size:11px; color:var(--faint); padding:0 4px 4px; cursor:pointer; justify-self:start; border-radius:5px; }
+.round:hover { color:var(--text); }
+.rounds { display:grid; gap:2px; font-size:11px; color:var(--dim); padding:0 4px 6px 14px; }
+.rounds .f { color:var(--terracotta); }
+
+/* The new-round row and the offer, built like the focus offer: alternatives, Cancel, the primary trailing. */
+.nr { background:var(--overlay); border-radius:9px; padding:9px 10px; display:grid; gap:7px; margin:2px 0 6px; font-size:12px; }
+.nr b { font-size:12.5px; }
+.nr .row { display:flex; align-items:center; gap:8px; color:var(--dim); }
+.nr input[type=text] { font:inherit; width:70px; color:var(--text); background:var(--surface); border:1px solid var(--edge); border-radius:6px; padding:2px 6px; font-variant-numeric:tabular-nums; }
+.nr input[type=text]:focus { outline:2px solid color-mix(in srgb, var(--sage) 60%, transparent); }
+.nr small { color:var(--faint); font-size:10.5px; }
+.nr .do { margin:0; }
+.nr .do button:last-child { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; }
+
+/* The heading's right-click menu. */
+.ctxm { position:absolute; z-index:4; width:190px; padding:5px; border-radius:9px; font-size:13px; background:var(--raised); border:1px solid var(--raised-edge); box-shadow:var(--raised-shadow); color:var(--text); display:grid; }
+.ctxm span { padding:3px 10px; border-radius:5px; cursor:default; }
+.ctxm span:hover { background:var(--sage); color:#fff; }
+.ctxm hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; }
+
+/* The file, as Space Command leaves it. Changed lines flash. */
+.file { font:12px/1.6 var(--mono); background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 0; color:var(--ink); overflow-x:auto; }
+.file div { padding:0 14px; white-space:pre; }
+.file .h { font-weight:700; }
+.file .dim { color:var(--ink-dim); }
+.file .chg { animation:flash 1.6s ease-out; }
+@keyframes flash { from { background:color-mix(in srgb, #f5ae2e 35%, transparent); } to { background:transparent; } }
+@media (prefers-reduced-motion: reduce) { .file .chg { animation:none; background:color-mix(in srgb, #f5ae2e 18%, transparent); } .tbar i { transition:none; } }
+.notes { display:grid; gap:10px; max-width:76ch; font-size:13.5px; }
+.notes h2 { margin:0; }
+.notes ol { margin:0; padding-left:22px; display:grid; gap:6px; }
+code { font-family:var(--mono); font-size:.92em; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Test rounds</h1>
+    <p class="lede">Test files get a third state: a test can pass, fail, or not have been run yet. When a round is finished, New Round unticks every test and logs the version it was run on, so the file shows which versions have been tested. The panel is on the left and the file it writes is on the right. Click the boxes, and hover over the “Hand tests” heading for ↺, or right-click it.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <label>Click <span class="seg" id="model"><button aria-pressed="true" data-v="cycle">A · cycles</button><button aria-pressed="false" data-v="alt">B · passes, ⌥ fails</button></span></label>
+    <label>Fail is written <span class="seg" id="mark"><button aria-pressed="true" data-v="tag">A · [ ] #fail</button><button aria-pressed="false" data-v="bang">B · [!]</button></span></label>
+    <button class="act" id="reset">Start over</button>
+  </div>
+
+  <div class="cols">
+    <section><header><b>The panel</b>The project, scrolled to its test file.</header><div id="panel"></div></section>
+    <section><header><b>TESTING.md</b>As Space Command writes it.</header><div class="file" id="file"></div></section>
+  </div>
+
+  <section class="notes">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Three states, test files only.</b> In <code>TESTING.md</code>, <code>TESTS.md</code> and <code>TEST.md</code> a box can be not run, pass or fail. Every other file keeps two states.</li>
+      <li><b>Click, A:</b> each click moves the box to the next state: not run, then pass, then fail, then back to not run. <b>B:</b> a click passes the test, ⌥-click fails it, and a click on a passed or failed test clears it. A has nothing to learn; B takes one click for either result.</li>
+      <li><b>Fail in Markdown, A:</b> the box stays open and the line gets a <code>#fail</code> tag. GitHub and Obsidian show an open box with the tag, so a failed test reads as still to do. <b>B:</b> <code>[!]</code>, which GitHub shows as plain text and Obsidian shows as ticked unless your theme styles it.</li>
+      <li><b>The tally:</b> passed, failed and still to run, with the bar in Moss and Terracotta. A failed test counts as open in the panel's progress and on the health card, since it needs a fix and another run.</li>
+      <li><b>New Round is never automatic.</b> Once every test has been run, the section offers a new round. It's also there at any time, from ↺ on the heading or the heading's right-click menu. The version comes from the top <code>CHANGELOG.md</code> entry, and you can change it before confirming.</li>
+      <li><b>One write, one undo.</b> A new round unticks the tests, clears their Result lines if you choose, and adds one line under <code>## Rounds</code>: the date, the version the new round is for, and how the last round ended. ⌘Z puts it all back.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const T0 = [
+  ['T1', 'Focus queue (0.65.0)', 'pass', 'Works; Focus Next is the default.'],
+  ['T2', 'Dragging the panel (0.65.1)', 'pass', 'Fine on both displays.'],
+  ['T3', 'Queued focus rows in Today (0.65.2)', 'fail', 'Second row shows twice after a tick.'],
+  ['T4', 'The pinned focus card (0.65.2)', 'pass', ''],
+  ['T5', 'Pause after a completion (0.65.3)', 'none', ''],
+  ['T6', 'Unsnooze (0.69.1). This writes to the file.', 'none', ''],
+  ['T7', 'Quiet Mode (0.69.0)', 'none', ''],
+  ['T8', 'Show submenus and second clicks (0.68.0)', 'none', ''],
+];
+const ROUNDS0 = [
+  { date:'2026-10-18', ran:'0.75.4', next:'0.76.0', p:6, f:1, n:1, failed:['T6'] },
+];
+const CHANGELOG_VERSION = '0.76.1';
+let tests, rounds, ui, changed;
+let look = 'light', model = 'cycle', mark = 'tag';
+
+function startOver() {
+  tests = T0.map(([id, name, st, res]) => ({ id, name, st, res }));
+  rounds = structuredClone(ROUNDS0);
+  ui = { confirm:false, menu:null, history:false, offer:true, version:CHANGELOG_VERSION, clear:true };
+  changed = new Set();
+}
+
+const count = () => ({ p:tests.filter(t => t.st === 'pass').length, f:tests.filter(t => t.st === 'fail').length, n:tests.filter(t => t.st === 'none').length });
+// Each record is one New Round: the version the ended round ran on, and the version the new one is for.
+const roundVersion = () => rounds[rounds.length - 1].next;
+const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('en-CA', { month:'short', day:'numeric' });
+
+function box(t, i) {
+  const cls = t.st === 'pass' ? 'done' : t.st === 'fail' ? 'fail' : '';
+  const res = t.res ? `<span class="res">${t.res}</span>` : '';
+  const tip = t.st === 'pass' ? 'Passed' : t.st === 'fail' ? 'Failed' : 'Not run';
+  return `<div class="item t ${cls}"><span class="box" data-i="${i}" title="${tip}" role="checkbox" aria-checked="${t.st === 'pass' ? 'true' : t.st === 'fail' ? 'mixed' : 'false'}"></span><span class="txt">${t.id}. ${t.name}${res}</span></div>`;
+}
+
+function newRoundRow() {
+  const c = count();
+  return `<div class="nr">
+    <b>New round</b>
+    <div class="row">For version <input type="text" id="ver" value="${ui.version}"> <small>from CHANGELOG.md</small></div>
+    <label class="row"><input type="checkbox" id="clr" ${ui.clear ? 'checked' : ''}> Clear Result lines</label>
+    <div class="row"><small>Unticks ${tests.length - c.n} of ${tests.length} tests. ⌘Z puts them back.</small></div>
+    <div class="do"><button data-a="cancel">Cancel</button><button data-a="go">New Round</button></div>
+  </div>`;
+}
+function offerRow() {
+  const c = count();
+  return `<div class="nr">
+    <b>All ${tests.length} run on ${roundVersion()}</b>
+    <div class="row">${c.p} passed${c.f ? `, <span style="color:var(--terracotta)">${c.f} failed</span>` : ''}.</div>
+    <div class="do"><button data-a="notnow">Not Now</button><button data-a="open">New Round…</button></div>
+  </div>`;
+}
+
+function panel() {
+  const c = count(), n = tests.length;
+  const last = rounds[rounds.length - 1];
+  const history = ui.history ? `<div class="rounds">${rounds.slice().reverse().map(r => `<span>${fmtDate(r.date)} · ${r.ran}: ${r.p} passed${r.f ? `, <span class="f">${r.f} failed</span>` : ''}${r.n ? `, ${r.n} not run` : ''}</span>`).join('')}</div>` : '';
+  const RR = '<button class="go rr" data-a="open" title="New round" aria-label="New round">↺</button>';
+  return `<div class="sc" data-look="${look}">
+    <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">warped-space-command <small>▾</small></span></div>
+    <div class="proj">
+      <header><span class="health" style="background:var(--moss)"></span><span class="name">warped-space-command</span></header>
+      <div class="sec">
+        <h4 id="th"><span>Hand tests</span><span class="tally"><span class="p">${c.p} ✓</span>${c.f ? `<span class="f">${c.f} ✗</span>` : ''}<span class="n">${c.n} to run</span></span>${RR}<button class="go" title="Open TESTING.md">→</button></h4>
+        <div class="tbar"><i class="p" style="width:${c.p / n * 100}%"></i><i class="f" style="width:${c.f / n * 100}%"></i></div>
+        <span class="round" data-a="hist">Round for ${roundVersion()} · since ${fmtDate(last.date)} ${ui.history ? '▴' : `· ${rounds.length} earlier ▾`}</span>
+        ${history}
+        ${ui.confirm ? newRoundRow() : ''}
+        ${tests.map(box).join('')}
+        ${!ui.confirm && ui.offer && c.n === 0 ? offerRow() : ''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function fileLines() {
+  const L = [];
+  const add = (s, cls = '', key) => L.push({ s, cls, key });
+  add('# Testing', 'h');
+  add('');
+  add('Hand checks for the user, with results recorded here.', 'dim');
+  add('');
+  add('### Hand tests #todo', 'h');
+  add('');
+  tests.forEach(t => {
+    const b = t.st === 'pass' ? 'x' : t.st === 'fail' && mark === 'bang' ? '!' : ' ';
+    const tag = t.st === 'fail' && mark === 'tag' ? ' #fail' : '';
+    add(`- [${b}] ${t.id}. ${t.name}${tag}`, '', t.id);
+    add(`    Result: ${t.res}`, 'dim', t.id + 'r');
+  });
+  add('');
+  add('## Rounds', 'h');
+  add('');
+  rounds.slice().reverse().forEach((r, i) => {
+    const ended = `${r.p} passed, ${r.f} failed${r.failed.length ? ` (${r.failed.join(', ')})` : ''}, ${r.n} not run`;
+    add(`- ${r.date} · new round for ${r.next} · ${r.ran} ended: ${ended}`, i ? 'dim' : '', i === 0 ? 'round' : '');
+  });
+  return L;
+}
+function file() {
+  return fileLines().map(l => `<div class="${l.cls}${l.key && changed.has(l.key) ? ' chg' : ''}">${l.s.replace(/&/g, '&amp;').replace(/</g, '&lt;') || ' '}</div>`).join('');
+}
+
+function paint() {
+  document.getElementById('panel').innerHTML = panel() + (ui.menu ? `<div class="ctxm" style="left:${ui.menu.x}px; top:${ui.menu.y}px"><span data-a="open">New Round…</span><hr><span>Open TESTING.md</span><span>Show in Finder</span></div>` : '');
+  document.getElementById('file').innerHTML = file();
+  changed = new Set();
+}
+
+function setState(i, alt) {
+  const t = tests[i];
+  if (model === 'cycle') t.st = { none:'pass', pass:'fail', fail:'none' }[t.st];
+  else t.st = alt ? (t.st === 'fail' ? 'none' : 'fail') : (t.st === 'none' ? 'pass' : 'none');
+  if (t.st !== 'none') ui.offer = true;
+  changed.add(t.id);
+}
+
+function newRound() {
+  const c = count();
+  const v = (document.getElementById('ver')?.value || ui.version).trim();
+  rounds.push({ date:'2026-10-20', ran:roundVersion(), next:v, p:c.p, f:c.f, n:c.n, failed:tests.filter(t => t.st === 'fail').map(t => t.id) });
+  tests.forEach(t => { t.st = 'none'; changed.add(t.id); if (ui.clear) { if (t.res) changed.add(t.id + 'r'); t.res = ''; } });
+  changed.add('round');
+  ui.confirm = false;
+}
+
+document.getElementById('panel').addEventListener('click', e => {
+  const b = e.target.closest('[data-i]');
+  if (ui.menu && !e.target.closest('.ctxm')) { ui.menu = null; if (!b && !e.target.closest('[data-a]')) return paint(); }
+  if (b) { setState(+b.dataset.i, e.altKey); return paint(); }
+  const a = e.target.closest('[data-a]')?.dataset.a;
+  if (!a) return;
+  if (a === 'open') { ui.confirm = true; ui.menu = null; ui.version = CHANGELOG_VERSION; }
+  if (a === 'cancel') ui.confirm = false;
+  if (a === 'go') newRound();
+  if (a === 'notnow') ui.offer = false;
+  if (a === 'hist') ui.history = !ui.history;
+  paint();
+  if (a === 'open') document.getElementById('ver')?.select();
+});
+document.getElementById('panel').addEventListener('change', e => { if (e.target.id === 'clr') ui.clear = e.target.checked; });
+document.getElementById('panel').addEventListener('input', e => { if (e.target.id === 'ver') ui.version = e.target.value; });
+document.getElementById('panel').addEventListener('contextmenu', e => {
+  if (!e.target.closest('#th')) return;
+  e.preventDefault();
+  const r = document.getElementById('panel').getBoundingClientRect();
+  ui.menu = { x:e.clientX - r.left, y:e.clientY - r.top };
+  paint();
+});
+document.getElementById('panel').style.position = 'relative';
+
+function seg(id, set) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    set(b.dataset.v);
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    paint();
+  });
+}
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('model', v => { model = v; });
+seg('mark', v => { mark = v; tests.forEach(t => { if (t.st === 'fail') changed.add(t.id); }); });
+document.getElementById('reset').addEventListener('click', () => { startOver(); paint(); });
+
+startOver(); paint();
+</script>
