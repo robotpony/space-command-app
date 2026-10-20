@@ -45,7 +45,7 @@ To read a project's changelog for tasks:
 2. Click the ⓘ on its health card.
 3. Turn on **Read CHANGELOG.md for tasks**.
 
-Tags inside fenced code blocks or inline backticks are never items, so you can write about a tag without making one.
+Tags inside fenced code blocks or inline backticks are never items, so you can write about a tag without making one. Neither are tags in an image's alt text or in a link's address; a link's text still counts.
 
 ## Tags
 

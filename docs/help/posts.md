@@ -23,9 +23,9 @@ Its dashed card offers **Show Posts** again.
 
 ### Microsites as projects
 
-To make a Hugo site inside a project, like a `docs/` site, a project of its own, turn on **Settings › Folders › Treat microsites as projects**.
+To make a Hugo site inside a project, like a `docs/` site, a project of its own, turn on **Settings › Hugo Sites › Treat Hugo sites inside a project as projects**.
 
-Sites that are only test fixtures stay inside their project, with their dashed cards. The "Sites not treated like projects" list under the switch names their folders. It shows only while the switch is on. By default it holds:
+Sites that are only test fixtures stay inside their project, with their dashed cards. The "Never treat these as Hugo sites" list under the switch names their folders. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on. By default it holds:
 
 - `exampleSite`, a theme's example site
 - `tests/`, `test/`, `testdata/`, and `fixtures/`
@@ -33,7 +33,7 @@ Sites that are only test fixtures stay inside their project, with their dashed c
 
 Each entry names a folder at any depth inside the project.
 
-To add a folder, click **+** under "Sites not treated like projects". To take one off, select it and click **−**.
+To add a folder, click **+** under "Never treat these as Hugo sites". To take one off, select it and click **−**.
 
 To add entries for one folder only, list them in its `.spacecommand.toml`:
 

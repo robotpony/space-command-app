@@ -121,4 +121,4 @@ A project with open tasks under `tests/` or `fixtures/` gets a one-time card, su
 | A test-folder card, or a tag matching two projects, answered Not Now | **Ask Again** |
 | A hidden health check, or an ignored setup file | **Show Again** |
 | An unlinked tag | **Link Again** |
-| A test site, kept out of projects by "Sites not treated like projects" (see [Posts](posts.md)) | **Treat as Project** |
+| A test site, kept out of projects by "Never treat these as Hugo sites" (see [Posts](posts.md)) | **Treat as Project** |
