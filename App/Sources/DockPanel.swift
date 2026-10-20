@@ -214,9 +214,39 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// your work in front, as before (docs/design/panel.md, App mode).
     var appMode = false {
         didSet {
-            if appMode { panel.styleMask.remove(.nonactivatingPanel) } else { panel.styleMask.insert(.nonactivatingPanel) }
+            restoreActivation()
             panel.activatesOnClick = appMode
         }
+    }
+
+    /// Waiting for the app to come forward with the panel non-activating.
+    private var awaitingActivation: NSObjectProtocol?
+
+    /// Makes the panel key now, whether or not the app comes forward. In
+    /// app mode it activates the app, but macOS may decline, as it did for
+    /// the menu bar mark: the panel was then shown without the keyboard,
+    /// and ⌘, and the other keys went to the app in front (BUGS.md,
+    /// 0.75.3). So until the app is active the panel is non-activating,
+    /// which can be key without it, and it goes back once the app is
+    /// active or the panel is hidden.
+    private func takeKeyboard() {
+        if appMode, !NSApp.isActive {
+            panel.styleMask.insert(.nonactivatingPanel)
+            if awaitingActivation == nil {
+                awaitingActivation = NotificationCenter.default.addObserver(
+                    forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                    MainActor.assumeIsolated { self?.restoreActivation() }
+                }
+            }
+        }
+        activateInAppMode()
+    }
+
+    /// The panel as the mode has it: activating in app mode, otherwise not.
+    private func restoreActivation() {
+        if let awaitingActivation { NotificationCenter.default.removeObserver(awaitingActivation) }
+        awaitingActivation = nil
+        if appMode { panel.styleMask.remove(.nonactivatingPanel) } else { panel.styleMask.insert(.nonactivatingPanel) }
     }
 
     /// Settings › General › Keep panel in front.
@@ -383,9 +413,24 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// Brings a covered panel back over other apps' windows, without
     /// activating the app unless it's in app mode.
     func bringForward() {
-        activateInAppMode()
+        takeKeyboard()
         panel.orderFrontRegardless()
         panel.makeKey()
+        traceKey("bring forward")
+    }
+
+    /// `--trace-windows`: whether the panel ended up key, and the app active,
+    /// right after a show and once the run loop has settled (a menu closing,
+    /// say).
+    private func traceKey(_ what: String) {
+        #if DEBUG
+        guard CommandLine.arguments.contains("--trace-windows") else { return }
+        let state = { [panel] in
+            "key \(panel.isKeyWindow ? 1 : 0), active \(NSApp.isActive ? 1 : 0), key window \(NSApp.keyWindow.map { "\(type(of: $0))" } ?? "none"), menu tracking \(RunLoop.current.currentMode == .eventTracking ? 1 : 0)"
+        }
+        NSLog("[windows] %@: %@", what, state())
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { NSLog("[windows] %@, 0.5 s on: %@", what, state()) }
+        #endif
     }
 
     /// Shows the panel where you are: this desktop, and the display under
@@ -403,11 +448,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         floating = false
         let docked = frame(on: screen, edge: edge)
-        activateInAppMode()
+        takeKeyboard()
         panel.makeKeyAndOrderFront(nil)
         // Over the frontmost app's windows, though the app isn't active.
         panel.orderFrontRegardless()
         animate(to: docked, from: offscreen(docked, on: screen), appearing: true)
+        traceKey("show")
     }
 
     /// The menu bar's View menu: opens the panel at `tab`.
@@ -495,6 +541,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.leaveView()
         clipboard.stop()
         broughtForward = false
+        restoreActivation()
         guard panel.isVisible, let screen = panel.screen else {
             panel.orderOut(nil)
             return stepAsideInAppMode()

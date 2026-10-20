@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.5 — 2026-10-19
+
+### Fixed
+
+- With "Show in Dock and app switcher" on, the panel opened from the menu bar mark, its Show Panel or the hotkey could come up without the keyboard, when macOS declined to bring the app forward, so ⌘, and the other keys went to the app in front. The panel now takes the keyboard either way, and the app comes forward when macOS lets it, or on your first click in the panel.
+
 ## 0.75.4 — 2026-10-19
 
 ### Changed
