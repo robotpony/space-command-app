@@ -73,7 +73,7 @@ Held for a mock or a check first (commander and user, not the coder yet):
 
 - [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
-- [ ] Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Spec proposed 2026-10-20 (`docs/design/settings.md` › Settings › Tasks › Task files); the well-known switches are app-wide (question 50); it was "needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items)": edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
+- [ ] Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Spec proposed 2026-10-20 (`docs/design/settings.md` › Settings › Tasks › Task files); the well-known switches are app-wide (question 50); mocked in `docs/design/mocks/task-files.html` and approved, sent to the coder 2026-10-20 (questions 51–57); it was "needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items)": edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
 
 Open:
 
@@ -82,6 +82,7 @@ Open:
 - [x] 0.77.0: Opening a post in Obsidian falls back when the plugin can't take it (`BUGS.md`; decided 2026-10-19, questions 28–29; sent to the coder 2026-10-20, question 15). Its hint links the new download page
 - [x] 0.77.0: Settings › Advanced links to the plugin's download page (question 19; with the page above, `Helper · obsidian-command`)
 - [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder. In this release (the user, 2026-10-19, question 27)
+- [ ] Clipboard's chips fit one line (the user, 2026-10-20): at panel width the row wraps, with Smart Punctuation alone on a second line (Unwrap, Unindent · Flush, Markdown, Plain, Smart Punctuation). Find a scheme that keeps them to one line: shorter names from the naming pass above, modes folded into their chip's menu, or the less-used ones behind a single chip. Mock with the naming pass, since names and fit go together
 
 ## Phase 14 · Teaser site
 
