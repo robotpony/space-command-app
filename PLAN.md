@@ -53,16 +53,6 @@ Focus isn't a tab: it's the card that leads every view. The tray is out of scope
 
 - [x] Focus done (squashed; 0.12.0–0.65.0): the card on every tab and scope, focus per group, the daily prompt, the offer of the next focus, a focus set today leading its card, and focusing adding to the queue (Focus Now · Cancel · Focus Next; `docs/design/focus.md`).
 
-## Phase 11 · Posts tab
-
-- [x] First slice and its follow-ups done (squashed; 0.31.0 on; `docs/design/posts.md`): config-folder detection, Show Posts per site, All sites and one site, rows with the section and the draft's note, click to expand, double-click to open, Publish and Unpublish, sites that are projects shown without asking, and the one-site header.
-
-Later:
-
-- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit #focus
-- [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
-- [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
-
 ## Phase 12 · Projects
 
 - [x] Projects done (squashed; 0.18.0–0.33.0): nested repos as projects, someone else's repo, the All projects board with weekly bars and news, "Since Oct 8th" as one line on the health and plan card, and Project ⓘ.
@@ -83,7 +73,7 @@ Held for a mock or a check first (commander and user, not the coder yet):
 
 - [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
-- [ ] Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Spec proposed 2026-10-20 (`docs/design/settings.md` › Settings › Tasks › Task files), waiting on the user's two answers; it was "needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items)": edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
+- [ ] Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Spec proposed 2026-10-20 (`docs/design/settings.md` › Settings › Tasks › Task files); the well-known switches are app-wide (question 50); it was "needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items)": edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
 
 Open:
 
@@ -99,6 +89,18 @@ Open:
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`; About already links it (`BUGS.md`)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
+
+## Phase 11 · Posts tab
+
+Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work waits until then, keeping its number so references to Phase 11 still hold.
+
+- [x] First slice and its follow-ups done (squashed; 0.31.0 on; `docs/design/posts.md`): config-folder detection, Show Posts per site, All sites and one site, rows with the section and the draft's note, click to expand, double-click to open, Publish and Unpublish, sites that are projects shown without asking, and the one-site header.
+
+Later:
+
+- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit #focus
+- [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
+- [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
 
 ## Phase 15 · Onboarding
 
