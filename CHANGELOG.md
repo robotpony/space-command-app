@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.78.1 — 2026-10-20
+
+### Changed
+
+- A format that can't be read says so briefly: "Unknown shape "checklist" · line 19", or "Unknown kind …", rather than listing the file's spellings; Read as… beside it offers the choices. Settings › Folders shows the same reasons.
+- The + sheet names its folder on one line, as Folders does, cut in the middle when it's long, and so does its "Creates …/.spacecommand.toml." line.
+
 ## 0.78.0 — 2026-10-20
 
 ### Added

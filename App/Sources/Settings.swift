@@ -528,7 +528,12 @@ private struct AddFormatSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Add a task format to \(abbreviated(root.info.url))").font(.headline)
+            // The folder on one line, as Folders shows it.
+            HStack(spacing: 4) {
+                Text("Add a task format to").fixedSize()
+                Text(abbreviated(root.info.url)).lineLimit(1).truncationMode(.middle)
+            }
+            .font(.headline)
             Form {
                 LabeledContent("Files") {
                     TextField("Files", text: $glob, prompt: Text("notes/*.txt"))
@@ -546,7 +551,12 @@ private struct AddFormatSheet: View {
             }
             .formStyle(.columns)
             if creates {
-                Text("Creates \(abbreviated(root.info.url))/.spacecommand.toml.").font(.callout).foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    Text("Creates").fixedSize()
+                    Text(abbreviated(root.info.url) + "/.spacecommand.toml.").lineLimit(1).truncationMode(.middle)
+                }
+                .font(.callout)
+                .foregroundStyle(.secondary)
             }
             HStack {
                 Spacer()

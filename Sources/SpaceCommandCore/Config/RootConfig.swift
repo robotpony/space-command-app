@@ -36,7 +36,7 @@ public struct RootConfig: Sendable {
         public var pattern: String?
         /// Each key's line, 0-based.
         public var lines: [String: Int] = [:]
-        /// Why it's skipped ("shape \"checklist\" isn't …"); nil when it's read.
+        /// Why it's skipped ("unknown shape \"checklist\""); nil when it's read.
         public var problem: String?
         /// The format it reads as, when it's good.
         public var format: TaskFormat?
@@ -121,7 +121,7 @@ public struct RootConfig: Sendable {
             var kind = ItemKind.todo
             if let name = written.kind {
                 guard let parsed = ItemKind(rawValue: name) else {
-                    problem("kind \"\(name)\" isn't todo, idea, principle or bug")
+                    problem("unknown kind \"\(name)\"")
                     continue
                 }
                 kind = parsed
@@ -136,7 +136,7 @@ public struct RootConfig: Sendable {
                 }
             } else if let name = written.shape {
                 guard let shape = TaskShape(rawValue: name), shape != .pattern else {
-                    problem("shape \"\(name)\" isn't checkbox-list, header-report, tagged-lines or plan")
+                    problem("unknown shape \"\(name)\"")
                     continue
                 }
                 written.format = TaskFormat(glob: Glob(glob), reader: .shape(shape), kind: kind)

@@ -86,7 +86,7 @@ import Testing
         #expect(config.tasks[1].kind == .idea)
         #expect(config.tasks[1].glob.pattern == "notes/*.txt")
         #expect(config.problems == [
-            #"tasks #3: shape "lists" isn't checkbox-list, header-report, tagged-lines or plan"#,
+            #"tasks #3: unknown shape "lists""#,
             "tasks #4: needs a glob",
             "tasks #5: the pattern needs a (?<text>...) group",
         ])

@@ -91,7 +91,7 @@ import Testing
         let entries = RootConfig(toml: file).taskEntries
         #expect(entries.map(\.line) == [3, 7])
         #expect(entries[0].problem == nil && entries[0].format != nil)
-        #expect(entries[1].problem == "shape \"checklist\" isn't checkbox-list, header-report, tagged-lines or plan")
+        #expect(entries[1].problem == "unknown shape \"checklist\"")
         #expect(entries[1].needsShape)
         #expect(entries[1].problemLine == 9)
     }
