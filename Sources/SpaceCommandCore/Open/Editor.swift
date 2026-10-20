@@ -91,9 +91,11 @@ public enum Editor: String, Sendable, CaseIterable, Codable {
             guard !sandboxed, let line else { return [.app] }
             return [.cli("/usr/bin/xed", ["-l", "\(line)", path]), .app]
         case .obsidian:
+            // Obsidian takes the URL even when it can't open the file, so the
+            // opener skips it for a file in no vault, for the app.
             var parts = URLComponents(string: "obsidian://open")!
             parts.queryItems = [URLQueryItem(name: "path", value: path)]
-            return [parts.url.map(Launch.url)].compactMap(\.self)
+            return [parts.url.map(Launch.url), .app].compactMap(\.self)
         case .iaWriter, .typora, .markedit, .jetbrains:
             // iA Writer's URL scheme opens an empty document for a path
             // outside its library, so it's opened as an app.

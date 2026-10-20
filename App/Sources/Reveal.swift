@@ -156,3 +156,18 @@ struct DashedCard: Shape {
         return path
     }
 }
+
+/// After a note opened in Obsidian without the plugin that lands it at its
+/// line, once: a suggestion to get the plugin, never an install
+/// (`ObsidianHint`).
+struct ObsidianHintCard: View {
+    var body: some View {
+        if ObsidianHint.shared.showing {
+            SuggestionCard(text: .suggestion("Open notes at their line with **Space Command for Obsidian**"),
+                           why: "Without the plugin, or with an older one, Obsidian opens a note at its top. "
+                               + "Get Plugin opens its page in your browser; nothing is installed for you.",
+                           choices: [Choice(title: "Not Now") { ObsidianHint.shared.dismiss(getting: false) },
+                                     Choice(title: "Get Plugin") { ObsidianHint.shared.dismiss(getting: true) }])
+        }
+    }
+}

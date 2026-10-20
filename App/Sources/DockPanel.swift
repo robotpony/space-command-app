@@ -19,6 +19,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// scopes, the focus prompts, open cards and offers. Folders, editor
     /// settings and the index aren't part of it.
     static let stateKeys = [edgeKey, widthKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
+        + [ObsidianHint.key]
         + ClipboardController.keys
 
     /// Clears the panel's state before it's built: `--reset-state`.

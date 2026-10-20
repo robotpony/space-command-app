@@ -91,38 +91,66 @@ final class Opener {
         let choices = resolve(file, root: root)
         Task {
             for choice in choices {
-                if choice.editor == .obsidian, let url = Self.pluginURL(for: file, line: line, anchor: anchor),
-                   NSWorkspace.shared.open(url) { return }
+                if choice.editor == .obsidian {
+                    // The plugin's URL opens at the line, where the vault's
+                    // plugin knows it; otherwise `obsidian://open`, then the
+                    // app, with a hint about the plugin (BUGS.md, 0.76.1).
+                    let vault = Self.vault(of: file)
+                    if let vault, Self.plugin(in: vault) == .opensLines,
+                       NSWorkspace.shared.open(Self.pluginURL(for: file, in: vault, line: line, anchor: anchor)) { return }
+                    ObsidianHint.shared.offer()
+                    // Obsidian takes `obsidian://open` for a file in no vault
+                    // it knows, and shows an error, so that goes to the app.
+                    if await launch(.obsidian, file: file, line: line, urls: vault != nil) { return }
+                    continue
+                }
                 if await launch(choice.editor, file: file, line: line) { return }
             }
         }
     }
 
-    /// `obsidian://space-command` for a note in a vault whose Space Command
-    /// plugin is installed, which opens it at the line; nil otherwise, for
-    /// `obsidian://open` (docs/design/obsidian-command.md, The two URLs).
-    nonisolated static func pluginURL(for file: URL, line: Int?, anchor: Anchor?) -> URL? {
+    /// The vault a file is in: the nearest folder above it holding `.obsidian`.
+    nonisolated static func vault(of file: URL) -> URL? {
         var folder = file.deletingLastPathComponent()
         while folder.path != "/" {
-            let config = folder.appending(path: ".obsidian")
-            if FileManager.default.fileExists(atPath: config.path) {
-                guard pluginInstalled(config) else { return nil }
-                let path = String(file.standardizedFileURL.path.dropFirst(folder.standardizedFileURL.path.count + 1))
-                return ObsidianLink.open(vault: folder.lastPathComponent, path: path, line: line,
-                                         text: anchor?.text, heading: anchor?.heading)
-            }
+            if FileManager.default.fileExists(atPath: folder.appending(path: ".obsidian").path) { return folder }
             folder = folder.deletingLastPathComponent()
         }
         return nil
     }
 
-    /// Installed: its `manifest.json` is there and it's on in `community-plugins.json`.
-    nonisolated static func pluginInstalled(_ config: URL) -> Bool {
+    /// `obsidian://space-command` for a note in `vault`, which the plugin
+    /// opens at the line (docs/design/obsidian-command.md, The two URLs).
+    nonisolated static func pluginURL(for file: URL, in vault: URL, line: Int?, anchor: Anchor?) -> URL {
+        let path = String(file.standardizedFileURL.path.dropFirst(vault.standardizedFileURL.path.count + 1))
+        return ObsidianLink.open(vault: vault.lastPathComponent, path: path, line: line,
+                                 text: anchor?.text, heading: anchor?.heading)
+    }
+
+    /// A vault's Space Command plugin, as far as opening goes.
+    enum Plugin: Equatable {
+        /// Not installed, or not on.
+        case missing
+        /// On, but from before it learned `obsidian://space-command`.
+        case outdated
+        case opensLines
+    }
+
+    /// Read-only: on in `community-plugins.json`, with a `manifest.json`
+    /// whose version says whether it takes the plugin URL.
+    nonisolated static func plugin(in vault: URL) -> Plugin {
+        let config = vault.appending(path: ".obsidian")
         guard let data = try? Data(contentsOf: config.appending(path: "community-plugins.json")),
-              let on = try? JSONDecoder().decode([String].self, from: data) else { return false }
-        return ObsidianLink.pluginIDs.contains { id in
-            on.contains(id) && FileManager.default.fileExists(atPath: config.appending(path: "plugins/\(id)/manifest.json").path)
+              let on = try? JSONDecoder().decode([String].self, from: data) else { return .missing }
+        struct Manifest: Decodable { var version: String }
+        var found = Plugin.missing
+        for id in ObsidianLink.pluginIDs where on.contains(id) {
+            guard let data = try? Data(contentsOf: config.appending(path: "plugins/\(id)/manifest.json")) else { continue }
+            let version = (try? JSONDecoder().decode(Manifest.self, from: data))?.version ?? ""
+            if ObsidianLink.pluginOpensLines(id: id, version: version) { return .opensLines }
+            found = .outdated
         }
+        return found
     }
 
     /// Open with… another app, which opens the file without a line.
@@ -142,15 +170,16 @@ final class Opener {
         return (preferred.map { [$0] } ?? []) + others
     }
 
-    /// Tries each way the editor opens a file, stopping at the first that works.
-    private func launch(_ editor: Editor?, file: URL, line: Int?) async -> Bool {
+    /// Tries each way the editor opens a file, stopping at the first that
+    /// works; without `urls`, its URL schemes are passed over.
+    private func launch(_ editor: Editor?, file: URL, line: Int?, urls: Bool = true) async -> Bool {
         guard let editor else { return NSWorkspace.shared.open(file) }
         let launches = editor.launches(path: file.path, line: line, cliAvailable: { [tools] in tools[$0] != nil },
                                        sandboxed: sandboxed)
         for launch in launches {
             switch launch {
             case .url(let url):
-                if NSWorkspace.shared.open(url) { return true }
+                if urls, NSWorkspace.shared.open(url) { return true }
             case .cli(let tool, let arguments):
                 if let path = tool.hasPrefix("/") ? tool : tools[tool],
                    await Self.run(path, arguments) { return true }
@@ -244,5 +273,37 @@ final class Opener {
             }
             do { try process.run() } catch { done.resume(returning: "") }
         }
+    }
+}
+
+/// The one-time hint after a note opened in Obsidian without the plugin
+/// that opens it at its line: suggest installing or updating it, until
+/// it's dismissed (BUGS.md, 0.76.1). Nothing is installed from here.
+@MainActor @Observable
+final class ObsidianHint {
+    static let shared = ObsidianHint()
+    static let key = "obsidianHintDone"
+
+    /// On screen: offered since launch, and not yet dismissed.
+    private(set) var showing = false
+
+    private var done: Bool { UserDefaults.app.bool(forKey: Self.key) }
+
+    private init() {
+        #if DEBUG
+        // --obsidian-hint shows it at launch, for --snapshot.
+        showing = CommandLine.arguments.contains("--obsidian-hint")
+        #endif
+    }
+
+    func offer() {
+        if !done { showing = true }
+    }
+
+    /// Get Plugin opens its page; either choice puts the hint away for good.
+    func dismiss(getting: Bool) {
+        UserDefaults.app.set(true, forKey: Self.key)
+        showing = false
+        if getting { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
     }
 }

@@ -14,6 +14,19 @@ import Testing
         #expect(ObsidianLink.reveal(try #require(URL(string: "spacecommand://other?path=/a"))) == nil)
     }
 
+    /// Only a plugin that knows `obsidian://space-command` gets it: any
+    /// `space-command`, or `warped-todo` from 0.60.0 (BUGS.md, 0.76.1).
+    @Test func whichPluginsOpenAtALine() {
+        #expect(ObsidianLink.pluginOpensLines(id: "space-command", version: "1.0.0"))
+        #expect(ObsidianLink.pluginOpensLines(id: "space-command", version: "0.1.0"))
+        #expect(ObsidianLink.pluginOpensLines(id: "warped-todo", version: "0.60.0"))
+        #expect(ObsidianLink.pluginOpensLines(id: "warped-todo", version: "0.61.2"))
+        #expect(ObsidianLink.pluginOpensLines(id: "warped-todo", version: "1.0"))
+        #expect(!ObsidianLink.pluginOpensLines(id: "warped-todo", version: "0.59.1"))
+        #expect(!ObsidianLink.pluginOpensLines(id: "warped-todo", version: "0.6.9"))
+        #expect(!ObsidianLink.pluginOpensLines(id: "other", version: "9.0.0"))
+    }
+
     @Test func theOpenURLEncodesAsEncodeURIComponent() {
         let url = ObsidianLink.open(vault: "My Vault", path: "Notes/C++ & more.md", line: 4, text: "Fix a + b", heading: nil)
         #expect(url.absoluteString == "obsidian://space-command?vault=My%20Vault&path=Notes%2FC%2B%2B%20%26%20more.md&line=4&text=Fix%20a%20%2B%20b")

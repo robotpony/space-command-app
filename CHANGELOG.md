@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.77.0 — 2026-10-20
+
+### Added
+
+- Settings › Advanced has a "Space Command for Obsidian" row: where the plugin is on ("On in 2 vaults", with how many need an update) or "Not installed", and Get Plugin…, which opens its page in your browser. It only reads each vault's plugin list; it never installs anything or writes to a vault.
+- After a note opens in Obsidian without the plugin that lands it at its line, a one-time suggestion offers to get it (Not Now, Get Plugin).
+
+### Fixed
+
+- A note or post set to open in Obsidian could open nothing: a vault with an older plugin (before it learned `obsidian://space-command`) was sent that link anyway, and Obsidian dropped it. The plugin's link is now used only with "Space Command for Obsidian", or warped-todo 0.60.0 or later. Otherwise the note opens with Obsidian's own link, or in the Obsidian app for a file in no vault.
+
 ## 0.76.1 — 2026-10-19
 
 ### Fixed

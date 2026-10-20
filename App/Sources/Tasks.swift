@@ -1184,6 +1184,7 @@ struct TasksView: View {
                             ForEach(tasks.library.interrupted, id: \.id) { write in
                                 InterruptedCard(write: write, tasks: tasks)
                             }
+                            ObsidianHintCard()
                             // Under the focus card and progress, so focus still
                             // leads; its rows stay in their groups too.
                             if scope == .today, let snapshot = tasks.library.snapshot {

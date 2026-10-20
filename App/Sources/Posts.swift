@@ -261,6 +261,7 @@ struct PostsView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
+                        ObsidianHintCard()
                         if let site = posts.site(named: state.scope(of: .posts)) {
                             if !site.posts.isEmpty {
                                 let years = SiteCard.years(PostsController.matching(site.published, state.query)).map(\.title)

@@ -7,8 +7,36 @@ import Foundation
 /// (the line's normalised text, as an anchor's) and `heading` (its section
 /// label), each encoded as JavaScript's `encodeURIComponent` does.
 public enum ObsidianLink {
-    /// The plugin's ids: `warped-todo` until its Phase 7 rename, then `space-command`.
+    /// The plugin's ids: `warped-todo` until its Phase 7 rename, then
+    /// `space-command` ("␣⌘ Space Command for Obsidian").
     public static let pluginIDs = ["warped-todo", "space-command"]
+
+    /// Where the plugin is offered, for the hint and Settings › Advanced.
+    public static let pluginPage = URL(string: "https://space-command.ca/help/obsidian/")!
+
+    /// Whether a vault's plugin, by its id and `manifest.json` version, can
+    /// take `obsidian://space-command`: any `space-command`, or
+    /// `warped-todo` from 0.60.0, when it learned the URL (BUGS.md, 0.76.1).
+    public static func pluginOpensLines(id: String, version: String) -> Bool {
+        switch id {
+        case "space-command": return true
+        case "warped-todo": return compare(version, "0.60.0") != .orderedAscending
+        default: return false
+        }
+    }
+
+    /// Dotted versions compared part by part as numbers; a missing part is 0.
+    static func compare(_ a: String, _ b: String) -> ComparisonResult {
+        func parts(_ v: String) -> [Int] {
+            v.split(separator: "-").first.map { $0.split(separator: ".").map { Int($0) ?? 0 } } ?? []
+        }
+        let (x, y) = (parts(a), parts(b))
+        for i in 0..<max(x.count, y.count) {
+            let (l, r) = (i < x.count ? x[i] : 0, i < y.count ? y[i] : 0)
+            if l != r { return l < r ? .orderedAscending : .orderedDescending }
+        }
+        return .orderedSame
+    }
 
     /// `spacecommand://reveal?path=&line=&text=&heading=`.
     public struct Reveal: Equatable, Sendable {

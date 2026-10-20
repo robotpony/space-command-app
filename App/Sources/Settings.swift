@@ -954,6 +954,16 @@ private struct AdvancedSettings: View {
             }
             HiddenSection(library: library)
             Section {
+                // Read-only, the opener's own check; it never installs or
+                // writes to a vault (docs/design/settings.md, Advanced tab).
+                LabeledContent {
+                    Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
+                } label: {
+                    Text("Space Command for Obsidian")
+                    Text(pluginNote)
+                }
+            }
+            Section {
                 LabeledContent {
                     if library.rebuilding {
                         ProgressView().controlSize(.small)
@@ -984,6 +994,19 @@ private struct AdvancedSettings: View {
         }
         .formStyle(.grouped)
         .fitsContent()
+    }
+
+    /// "On in 2 vaults", with "· 1 needs an update" for one too old to open
+    /// notes at their line, or "Not installed".
+    private var pluginNote: String {
+        let vaults = (library.snapshot?.vaults ?? []).compactMap { vault in
+            library.url(of: vault.root).map { vault.path.isEmpty ? $0 : $0.appending(path: vault.path) }
+        }
+        let plugins = vaults.map(Opener.plugin(in:)).filter { $0 != .missing }
+        guard !plugins.isEmpty else { return "Not installed" }
+        let on = "On in \(count(plugins.count, "vault"))"
+        let old = plugins.count { $0 == .outdated }
+        return old == 0 ? on : "\(on) · \(old) \(old == 1 ? "needs" : "need") an update"
     }
 
     private func commitIgnore() {

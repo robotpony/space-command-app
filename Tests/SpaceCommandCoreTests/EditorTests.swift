@@ -104,7 +104,7 @@ import Testing
         #expect(bbedit == .url(URL(string: "x-bbedit://open?url=file:///p/a%2520b.md&line=2&column=1")!))
         let nova = try #require(Editor.nova.launches(path: "/p/a.md", line: 2).first)
         #expect(nova == .url(URL(string: "nova://open?path=/p/a.md&line=2:1")!))
-        #expect(Editor.obsidian.launches(path: "/v/a b.md", line: 9) == [.url(URL(string: "obsidian://open?path=/v/a%20b.md")!)])
+        #expect(Editor.obsidian.launches(path: "/v/a b.md", line: 9) == [.url(URL(string: "obsidian://open?path=/v/a%20b.md")!), .app])
     }
 
     @Test func iaWriterOpensAsAnApp() {
