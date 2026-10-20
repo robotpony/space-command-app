@@ -196,4 +196,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     9. Press ⌘Z: the squashed rows come back.
     10. On your real folders, check that Today now fits without scrolling far.
     Result:
+- [ ] T26. Clipboard's trash and Q&A (0.81.1). Run `/debug` and test on your own copy.
+    1. Hover a tile: a trash shows at its top right. Click it: the copy goes. Press ⌘Z: it's back.
+    2. With the commander's questions on the clipboard (or `~/projects/test/clipboard/questions.txt`), open the tile: it reads "Questions", with Q&A on.
+    3. Answer a yes/no and an A/B question with the chips, and one in words in its field.
+    4. Click Copy Answers, then paste into the session: one "N. answer" line each, unanswered ones left out.
+    5. Check that the Copy Answers copy isn't listed as a new tile.
+    Result:
 
