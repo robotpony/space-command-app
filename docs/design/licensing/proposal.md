@@ -3,12 +3,13 @@
 How Space Command is sold, how a licence key is made and checked, what the demo does, and how it all looks in the app and on space-command.ca. This is Phase 18 in `PLAN.md`.
 
 - **Status:** proposed, 2026-10-19, for review. Nothing here is decided unless it says so. The open choices are the numbered questions at the end.
+- **Decided 2026-10-20 (the user):** the signer is a PHP script on its own vhost on the existing host, not a serverless function, since the host's vhost tool is easier to reach (section 11).
 - **Mock:** [`../mocks/licence.html`](../mocks/licence.html). Open it with `tools/preview-mocks.sh licence.html`.
 - **Build order:** [`plan.md`](plan.md).
 
 ## 1. Summary
 
-Space Command is sold for a one-time price on space-command.ca, through a merchant of record that handles sales tax worldwide. A small signing function turns each order into a licence key, and shows it on the thank-you page and in an email. The key is a signed block of text that the app checks offline, with a public key it ships with. You add it by clicking the link in the email or pasting the key into Settings › Licence, and the app unlocks at once with no relaunch.
+Space Command is sold for a one-time price on space-command.ca, through a merchant of record that handles sales tax worldwide. A small signing script on space-command.ca's host turns each order into a licence key, and shows it on the thank-you page and in an email. The key is a signed block of text that the app checks offline, with a public key it ships with. You add it by clicking the link in the email or pasting the key into Settings › Licence, and the app unlocks at once with no relaunch.
 
 Without a key, the demo is the full app for five projects of your choosing, and lists the rest by name. Nothing is hidden, locked or lost, and the app never nags. The App Store build, if it happens, has none of this.
 
@@ -17,7 +18,7 @@ Without a key, the demo is the full app for five projects of your choosing, and 
 1. Buying and adding a licence works the way people expect from other indie Mac apps.
 2. The app never needs the network to know it's licensed. "Nothing leaves this Mac" stays true.
 3. The demo is useful on its own, and shows plainly what a licence adds.
-4. Selling stays cheap and small to run for one person in Canada: no tax filing abroad, no server to look after, no database.
+4. Selling stays cheap and small to run for one person in Canada: no tax filing abroad, no new server or service to look after (one PHP script on the existing host), no database.
 5. The App Store stays possible: the store build drops licensing without other changes.
 
 ## 3. Not goals
@@ -60,7 +61,7 @@ From `PLAN.md` Phase 18, `docs/architecture.md` (principle 6, Distribution), and
 ```
 
 1. **The merchant of record** sells the app, takes payment, collects and pays sales tax and VAT, and handles refunds. It's the seller on the buyer's receipt.
-2. **The signer** is a small function on a serverless host. It holds the private key, answers the merchant's webhook, and signs one key per order.
+2. **The signer** is a small PHP script on its own vhost on the existing host. It holds the private key, answers the merchant's webhook, and signs one key per order.
 3. **`SpaceCommandLicence`** is a new pure library in the Swift package that reads and checks keys. The app links it; the store build doesn't.
 4. **`sc-licence`** is a command-line tool, beside `sc-snapshot`, that makes the key pair and issues comp, beta and test keys.
 5. **The app** has Settings › Licence, the demo's limit where you reach it, About's licence line, and the `spacecommand://licence` link.
@@ -153,24 +154,26 @@ This is why there's no online check (question 4). An online check could stop a r
 
 ## 11. Signing
 
-**Recommendation: one small function on a serverless host (Cloudflare Workers, say), holding the private key as a secret.** The site stays static files on the current host; the function lives at its own address (`keys.space-command.ca`, say).
+**Decided (the user, 2026-10-20): one small PHP script on its own vhost on the existing host, at `keys.space-command.ca`.** The site stays static files, rsynced by `tools/deploy.sh`; the signer's vhost is separate, so a deploy never touches it or its secrets. A serverless host (Cloudflare Workers, say) was the first recommendation; PHP won because the host's vhost tool is easier to reach, and it needs nothing outside PHP's standard extensions.
+
+**What it needs from PHP:** ext-sodium (bundled since PHP 7.2) for Ed25519, `hash_hmac` and `hash_equals` for the merchant's webhook signature, read from `php://input` before any JSON decoding, and curl for the merchant's API and the email service. Check `php -m | grep sodium` on the host before building. The vhost must serve HTTPS, since the merchant won't post a webhook to plain HTTP.
 
 What it does:
 
 1. **Webhook:** takes the merchant's "order completed" call, checks the merchant's signature on it, and signs a key from the order's name, email, edition and seats.
-2. **Thank-you page:** the page asks the function for the key by the order ID the checkout passes it, and shows it.
+2. **Thank-you page:** the page asks the signer for the key by the order ID the checkout passes it, and shows it.
 3. **Email:** sends the key through an email service (Postmark or Resend), since a merchant's receipt can't carry our key.
 4. **Find My Key:** given an email address, it asks the merchant's API for that address's orders, re-signs each key, and emails them there. It never shows a key on the page.
 
-There's no database: the merchant's records are the only store, and any order's key can be signed again from them. The function's signer follows RFC 8032, whose Ed25519 signatures are deterministic, so the thank-you page, the email and Find My Key all give the same key for an order. `sc-licence` signs with CryptoKit, whose signatures are randomized, so it gives a different (equally valid) key for the same order on each run. Nothing depends on keys matching: revocation goes by order ID.
+There's no database: the merchant's records are the only store, and any order's key can be signed again from them. The script's signer (libsodium's `sodium_crypto_sign_detached`) follows RFC 8032, whose Ed25519 signatures are deterministic, so the thank-you page, the email and Find My Key all give the same key for an order. `sc-licence` signs with CryptoKit, whose signatures are randomized, so it gives a different (equally valid) key for the same order on each run. Nothing depends on keys matching: revocation goes by order ID.
 
-**The keys.** `sc-licence keygen` makes the key pair. The private key goes into the function's secrets and into Bruce's login Keychain, for `sc-licence issue`, and never into git. The public key is compiled into the app, under its key ID.
+**The keys.** `sc-licence keygen` makes the key pair. The private key goes into the signer's secrets and into Bruce's login Keychain, for `sc-licence issue`, and never into git. On the host, the secrets (the private key, the merchant's API key and webhook secret, the email service's key) live in one file outside the web root, readable only by the vhost's user, or in environment variables set in the vhost's config. A shared host is a little more exposed than a serverless secret store, which makes the rotation below matter more. The public key is compiled into the app, under its key ID.
 
-**If the private key leaks:** make a new pair with the next key ID, ship the new public key in a release, re-sign every order through the function, and email the new keys. Keys signed with the old ID then stop working at that release. It's work, so the function's secrets need care, and only Bruce's Keychain and the function ever hold the private key.
+**If the private key leaks:** make a new pair with the next key ID, ship the new public key in a release, re-sign every order through the signer, and email the new keys. Keys signed with the old ID then stop working at that release. It's work, so the signer's secrets need care, and only Bruce's Keychain and the signer ever hold the private key.
 
-**One format, two languages.** The function is JavaScript, while the app and `sc-licence` are Swift. `sc-licence vectors` writes test vectors (fields, key text, expected result), signed with a test key pair that's committed for tests only, and both sides' tests read them, so the two can't drift.
+**One format, two languages.** The signer is PHP, while the app and `sc-licence` are Swift. `sc-licence vectors` writes test vectors (fields, key text, expected result), signed with a test key pair that's committed for tests only, and both sides' tests read them, so the two can't drift.
 
-**Running cost.** The serverless host's free tier covers this many requests. The email service is free, or about $15 a month, depending on volume. Both are to be checked before choosing.
+**Running cost.** The signer runs on the hosting already paid for. The email service is free, or about $15 a month, depending on volume, to be checked before choosing.
 
 ## 12. The demo
 
@@ -323,7 +326,7 @@ public struct DemoLimit: Sendable {
 - **The key email** is plain: the link first, then the key, then a line about Find My Key.
 - **The privacy page** names the merchant and the email service, and what each receives (name, email, and a billing address for tax). It says the app still sends nothing.
 - About and the site change together, as they already do. The buy pages carry the site footer, with "Built in Canada 🇨🇦".
-- The serverless function means the site is no longer only static files, which `docs/architecture.md` will record if it's approved.
+- The signer means space-command.ca is no longer only static files: `keys.space-command.ca` runs one PHP script, on its own vhost, which `docs/architecture.md` records.
 
 ## 17. Security
 
@@ -333,17 +336,18 @@ public struct DemoLimit: Sendable {
 | A changed key (a name or edition edited) | The signature fails: "That key has changed…" |
 | A shared or refunded key | The revoked list, in the next release |
 | A patched app | Accepted; see Not goals |
-| A fake webhook | The function checks the merchant's signature on every call |
+| A fake webhook | The signer checks the merchant's signature on every call |
 | Find My Key used to find buyers | The same answer for every address, keys only ever emailed to that address, and a rate limit |
 | A leaked private key | Rotation by key ID (section 11) |
-| The private key in git or a build | Only in the Keychain and the function's secrets; Phase 19 checks |
+| The private key in git or a build | Only in the Keychain and the signer's secrets file, outside the web root; Phase 19 checks |
+| The private key read off the host | The secrets file is outside the web root and readable only by the vhost's user; rotation if it's ever exposed |
 
-Phase 19's security review covers the key check, the function, the buy page and Find My Key.
+Phase 19's security review covers the key check, the signer, the buy page and Find My Key.
 
 ## 18. Testing
 
 - **Library:** valid keys of each edition; one changed byte in each field and in the signature; another product; format 2; an unknown key ID; a revoked order; a name with accents and emoji; a key with line breaks and spaces inside; a whole email; and the demo limit's picks (stable as activity changes, never more than five).
-- **Shared vectors:** the Swift and JavaScript sides both pass `vectors.json`.
+- **Shared vectors:** the Swift and PHP sides both pass `vectors.json`.
 - **App:** hand tests in `TESTING.md` for adding, removing, the link, the demo's line and Follow Instead; `tools/test-folder.sh` gets a folder with more than five projects.
 - **End to end:** a real purchase, the email, the link, a refund, and the order on the next release's revoked list.
 
@@ -353,11 +357,12 @@ Phase 19's security review covers the key check, the function, the buy page and 
 - **The fees are from secondary sources** until checked on each vendor's own page.
 - **Five projects may feel too generous or too tight.** It's a single constant, easy to change after playtest.
 - **A long key may confuse someone typing it from a screen.** The link and Find My Key cover that.
-- **The function is the one moving part** we run. If it's down, checkout still works and the key arrives once it's back; Find My Key covers a key that never came.
+- **The signer is the one moving part** we run, and the host's uptime and PHP updates are its uptime. If it's down, checkout still works, the merchant retries the webhook, and the key arrives once it's back; the thank-you page can't show the key until then, and Find My Key covers a key that never came.
 
 ## 20. Alternatives considered
 
 - **The merchant's own keys** (Lemon Squeezy, FastSpring): they need an online check, or a generator the merchant hosts. They'd tie the app to one merchant.
+- **A serverless function** (Cloudflare Workers, Netlify or Vercel): the first recommendation, with secrets in the host's store and no server to patch, but a new service and account to run. PHP on the existing host was chosen instead (2026-10-20).
 - **Sign keys by hand with `sc-licence`:** no server at all, but every buyer waits for Bruce. Kept for comp and beta keys only.
 - **A licence file instead of text:** a file is harder to paste and to email around; text plus a link is what people expect.
 - **Keychain storage:** the key isn't a secret, and a file is simpler and moves with Migration Assistant.

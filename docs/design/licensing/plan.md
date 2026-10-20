@@ -44,7 +44,7 @@ Each step is small enough to build, test and review on its own. Steps 1–4 need
 ## 5. Selling
 
 - [ ] Merchant account, products for Personal and Team, and the webhook
-- [ ] The signer: the webhook, the thank-you page's key, the key email, and Find My Key, with test vectors from step 3
+- [ ] The signer, in PHP on the `keys.space-command.ca` vhost: the webhook, the thank-you page's key, the key email, and Find My Key, with test vectors from step 3
 - [ ] `space-command.ca/buy/` with the merchant's checkout, its thank-you page, and Find My Key, staged by `tools/deploy.sh`
 - [ ] The privacy page names the merchant and the email service; About's links match
 - [ ] A real purchase end to end, then a refund, then the order on the next release's revoked list

@@ -7,7 +7,7 @@ Written 2026-10-20, for setting up the merchant account away from this Mac. A co
 Applying to Paddle commits you to nothing, so it's safe to start now, while Phase 18 stays deferred.
 
 - **Not decided yet:** Paddle is the recommendation in [`proposal.md`](proposal.md) (section 7), but open question 1 (Paddle, or compare Lemon Squeezy and FastSpring further) is still yours to answer.
-- **Use Paddle Billing.** New accounts get Billing, not Paddle Classic. Billing has no built-in licence keys, which fits the plan: our own signing function makes the keys.
+- **Use Paddle Billing.** New accounts get Billing, not Paddle Classic. Billing has no built-in licence keys, which fits the plan: our own signer makes the keys.
 - **Facts here come from memory, not a fresh check.** Confirm fees, payout terms and any small-price surcharge on Paddle's own pages before deciding.
 
 ## Step 1: Apply and get the domain approved
@@ -32,20 +32,25 @@ A "coming soon" teaser may not pass review. If it doesn't, put up the buy page a
 Sandbox and live are separate accounts, each with its own keys, products, prices and webhook secret. Build everything in the sandbox first.
 
 1. Create a sandbox account at sandbox-vendors.paddle.com.
-2. Create a server-side API key (the signing function needs it to look up customers and transactions).
+2. Create a server-side API key (the signer needs it to look up customers and transactions).
 3. Create a client-side token (Paddle.js on the buy page uses it).
 4. Create one product, Space Command.
 5. Add two one-time prices: Personal at $10 USD and Team at $50 USD.
 6. Turn on local-currency display at checkout, if you keep prices in USD (open question 6).
 7. Note each price ID; the buy page passes them to the checkout.
 
-Store every secret in the function host's secrets and your login Keychain. None go in git.
+Store every secret in the signer's secrets file on the host (outside the web root) and your login Keychain. None go in git.
 
-## Step 3: Checkout, webhooks and the signing function
+## Step 3: Checkout, webhooks and the signer
 
-The buy page opens Paddle's overlay; a small serverless function signs one key per order from Paddle's records, with no database.
+The buy page opens Paddle's overlay; a small PHP script signs one key per order from Paddle's records, with no database.
 
-**Host the function.** The site is static files rsynced to your host, so the signer needs a serverless host (Cloudflare Workers, Netlify or Vercel). Record that in `docs/architecture.md` once decided.
+**Host the signer** (decided 2026-10-20: PHP on its own vhost):
+
+1. Make a vhost for `keys.space-command.ca` with the host's vhost tool, separate from the static site.
+2. Turn on HTTPS for it (Paddle won't post to plain HTTP).
+3. Check `php -m | grep sodium` shows sodium, for Ed25519.
+4. Put the secrets in one file outside the web root, readable only by the vhost's user (or in the vhost's environment variables).
 
 **The buy page**
 
@@ -57,17 +62,17 @@ The buy page opens Paddle's overlay; a small serverless function signs one key p
 
 **The webhook**
 
-1. In Notifications, add a destination: the function's webhook URL.
+1. In Notifications, add a destination: the signer's webhook URL (on `keys.space-command.ca`).
 2. Subscribe to `transaction.completed` (Billing's name for "order completed").
 3. Subscribe to `adjustment.created` and `adjustment.updated`, so refunds can feed the revoked list.
-4. Copy the destination's secret into the function's secrets.
-5. In the function, check the `Paddle-Signature` header: HMAC-SHA256 over `ts:rawbody` with that secret, on the raw body before any JSON parsing.
+4. Copy the destination's secret into the signer's secrets file.
+5. In the signer, check the `Paddle-Signature` header: HMAC-SHA256 over `ts:rawbody` with that secret (`hash_hmac`, compared with `hash_equals`), on the raw body from `php://input` before any JSON parsing.
 6. The transaction carries a `customer_id`, not the email: fetch the customer with the server-side API key.
 7. Sign the key from order ID, name, email, edition and seats, and send the key email.
 
 Paddle retries failed deliveries. That's harmless: Ed25519 signing is deterministic, so a retry gives the same key.
 
-**The thank-you page:** call the function with the transaction ID. It fetches that transaction from Paddle and, if it's completed, signs and returns the key, so the page never waits on the webhook.
+**The thank-you page:** call the signer with the transaction ID. It fetches that transaction from Paddle and, if it's completed, signs and returns the key, so the page never waits on the webhook.
 
 **Find My Key:** look up the customer by email, list that customer's transactions, re-sign each key, and email them to that address only.
 
@@ -108,7 +113,7 @@ The proposal needs four small fixes once Paddle is chosen, plus your answers to 
 - Decide currency: USD with local display, or CAD (question 6)
 - Proposal: rename "order completed" to `transaction.completed`
 - Proposal: collect the buyer's name on our page and pass it in `customData`
-- Proposal: note the function needs a server-side API key as well as the webhook secret
+- Proposal: note the signer needs a server-side API key as well as the webhook secret
 - Deploy: stage `.well-known/` for Apple Pay
-- Choose the function host and the email service (Postmark or Resend)
+- Choose the email service (Postmark or Resend); the signer is PHP on a `keys.` vhost (decided 2026-10-20)
 - Privacy page: name Paddle and the email service once chosen (the content session has the facts)
