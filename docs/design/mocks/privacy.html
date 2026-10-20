@@ -74,7 +74,7 @@ footer span:last-child { margin-left:auto; }
 
   <main>
     <h1>Privacy policy</h1>
-    <p class="dated">Updated October 18, 2026</p>
+    <p class="dated">Updated October 20, 2026</p>
     <p class="short">Space Command collects nothing. Your files stay on your Mac.</p>
 
     <h2>What the app reads</h2>
@@ -87,6 +87,7 @@ footer span:last-child { margin-left:auto; }
       <li><b>The index</b> is a cache of what the app found in your files. It can be rebuilt from them at any time.</li>
       <li><b>The undo journal</b> keeps the lines the app changed, as they were before, so it can put them back.</li>
       <li><b>Clipboard copies</b> are kept in memory only, and are gone when you quit.</li>
+      <li><b>Your licence key</b>, once you buy one, is kept in <code>licence.txt</code> in the same folder. It holds your name, email address, and order number, signed so the app can check it.</li>
     </ul>
 
     <h2>What the app writes</h2>
@@ -96,6 +97,16 @@ footer span:last-child { margin-left:auto; }
     <p>There are no accounts, analytics, ads, or crash reporting, and no cloud copy of anything.</p>
     <p>If you allow it, the app checks space-command.ca for updates. The check sends the app’s version number, plus your IP address, as any web request does. It sends nothing about your files or your Mac. The app asks before the first check, and you can turn checking off again.</p>
 
+    <h2>Buying a licence</h2>
+    <p>Planned for launch: licences sold through <b>Paddle</b>, the merchant of record. Paddle is the seller on your receipt, and the charge shows under its name on your statement.</p>
+    <ul>
+      <li>At checkout you give Paddle your email address, payment details, and country (sometimes a postcode, for tax). Paddle controls that data, under <a href="https://www.paddle.com/legal/privacy">its privacy notice</a>. Your card details never reach me.</li>
+      <li>I receive your name, email address, order number, and what you bought, to make your licence key. The key is emailed to you through an email service, which sees your name, email address, and key. I keep no database of buyers; Paddle’s records are the only copy.</li>
+      <li>Paddle sends your receipt, and I send one email with your key. No marketing email.</li>
+      <li>The app checks your key on your Mac, with no activation, device ID, or check-in. Licensing sends nothing.</li>
+      <li>Refunds go through Paddle. After a refund, a later version of the app goes back to the free demo. Nothing is deleted.</li>
+    </ul>
+
     <h2>Backups</h2>
     <p>If your Mac backs up with Time Machine or another tool, the app’s data is included like any other app’s.</p>
 
@@ -103,7 +114,7 @@ footer span:last-child { margin-left:auto; }
     <p>Quit the app and move it to the Trash. Then delete <code>~/Library/Application Support/Space Command/</code> and <code>~/Library/Preferences/ca.space-command.SpaceCommand.plist</code>. Your own files are untouched.</p>
 
     <h2>This website</h2>
-    <p>No cookies, analytics, or tracking scripts. The web host keeps standard server logs (IP address, page, time, and browser) to keep the site running.</p>
+    <p>No cookies, analytics, or tracking scripts. Once licences are on sale, the buy page will load Paddle’s checkout, which may set Paddle’s own cookies there; the rest of the site stays cookie-free. The web host keeps standard server logs (IP address, page, time, and browser) to keep the site running.</p>
 
     <h2>Contact</h2>
     <p>Questions or suggestions: <a href="mailto:support@space-command.ca">support@space-command.ca</a>. If you write, I’ll see your name and email address. I use them only to reply, never for a mailing list, and I’ll delete the thread if you ask.</p>
