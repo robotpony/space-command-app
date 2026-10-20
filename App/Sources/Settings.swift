@@ -482,7 +482,22 @@ private struct IgnoresSection: View {
                 }
             }
         } header: {
-            Text("Ignored in \(root.info.name)")
+            // The folder as a folder, in the list's style, so a short name
+            // like `me` doesn't read as a word (docs/design/settings.md).
+            HStack(spacing: 5) {
+                Text("Ignored in")
+                Group {
+                    Image(systemName: "folder")
+                        .font(.body)
+                        .accessibilityHidden(true)
+                    Text(abbreviated(root.info.url))
+                        .font(.body.monospaced())
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                .fontWeight(.regular)
+            }
+            .accessibilityElement(children: .combine)
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: chooseFolders, remove: { selection.map { change(removing: [$0]) } },

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.1 — 2026-10-19
+
+### Changed
+
+- Settings › Folders' ignores header names its folder as a folder: "Ignored in", a folder glyph, and the path as the list above shows it (`~/writing/me`), rather than "Ignored in me".
+
 ## 0.75.0 — 2026-10-19
 
 ### Added
