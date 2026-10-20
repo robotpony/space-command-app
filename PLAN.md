@@ -71,7 +71,7 @@ Smaller features and open bugs from Phases 6–13, gathered by area (2026-10-17)
 
 Held for a mock or a check first (commander and user, not the coder yet):
 
-- [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
+- [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`). Mocked 2026-10-20 (`docs/design/mocks/menubar-colour.html`, `panel.md`); questions 80–84 open, then the coder
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
 - [x] 0.78.0: Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Spec proposed 2026-10-20 (`docs/design/settings.md` › Settings › Tasks › Task files); the well-known switches are app-wide (question 50); mocked in `docs/design/mocks/task-files.html` and approved, sent to the coder 2026-10-20 (questions 51–57); it was "needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items)": edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
 

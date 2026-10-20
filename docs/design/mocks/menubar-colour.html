@@ -1,0 +1,225 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu Bar Colour</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The menu bar icon setting (BUGS.md, the user's suggestion of 2026-10-18; PLAN.md › Small work): Monochrome, Colour or Hidden.
+  The Colour glyph is mocked first, at menu bar size, before anything is built: Monochrome beside three Colour looks,
+  on light and dark bars and on four tinted wallpapers (macOS 26's menu bar is clear, so the wallpaper is the ground),
+  each with its contrast against that ground. Then the Settings › General row, with Hidden offered only when there's another way in.
+  The sketch's styles come from sketch.css, shared with the UX sketch, so the page opens from disk.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; margin:20px 0 24px; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.chk { font-size:12px; color:var(--ink-dim); display:inline-flex; gap:6px; align-items:center; cursor:pointer; }
+
+/* The grid: a row per menu bar, a column per look. */
+.grid { display:grid; grid-template-columns:150px repeat(4, minmax(0, 1fr)); gap:14px 16px; align-items:center; }
+.grid .h { font-size:12.5px; color:var(--ink-dim); align-self:end; display:grid; gap:3px; }
+.grid .h b { font-size:14px; color:var(--ink); font-weight:650; }
+.grid .h .rec { color:var(--l-sage); font-size:11.5px; font-weight:600; }
+.grid .rowh { font-size:12.5px; color:var(--ink); display:grid; gap:2px; }
+.grid .rowh small { color:var(--ink-dim); font-size:11px; }
+.cell { display:grid; gap:5px; min-width:0; }
+.ratio { font-size:11px; color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+.ratio.low { color:var(--l-terracotta); font-weight:600; }
+@media (max-width:900px) { .grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } .grid .h.corner { display:none; } .grid .rowh { grid-column:1 / -1; margin-top:8px; } }
+
+/* A strip of menu bar, right end only, at 1 pt = 1 px times the zoom. */
+.mbar { --z:1; height:calc(24px * var(--z)); border-radius:6px; display:flex; align-items:center; justify-content:flex-end; gap:calc(14px * var(--z)); padding:0 calc(10px * var(--z));
+  font:500 calc(13px * var(--z))/1 -apple-system, BlinkMacSystemFont, sans-serif; color:var(--label); overflow:hidden; box-sizing:border-box; white-space:nowrap; border:1px solid rgba(0,0,0,.06); }
+.mbar svg.peer { height:calc(13px * var(--z)); width:auto; flex:none; display:block; }
+.item { display:flex; align-items:center; gap:calc(3px * var(--z)); height:calc(22px * var(--z)); padding:0 calc(5px * var(--z)); border-radius:calc(6px * var(--z)); flex:none; }
+.item.open { background:var(--press); }
+.item svg.mark { height:calc(14px * var(--z)); width:calc(24px * var(--z)); display:block; }
+.item img.tile { height:calc(16px * var(--z)); width:calc(16px * var(--z)); display:block; }
+.item i { width:calc(5px * var(--z)); height:calc(5px * var(--z)); border-radius:50%; background:var(--dot); flex:none; }
+
+/* The Settings › General sketch, system UI as in p0-dot.html. */
+.settings { margin-top:48px; display:grid; gap:12px; max-width:600px; }
+.settings h2 { font-size:15px; margin:0; color:var(--ink); }
+.form { font:13px -apple-system, system-ui, sans-serif; background:var(--card); border:1px solid var(--rule); border-radius:10px; color:var(--ink); }
+.form > div { display:flex; align-items:center; gap:12px; padding:9px 14px; position:relative; }
+.form > div + div { border-top:1px solid var(--rule); }
+.form .lab { flex:1; display:grid; gap:2px; }
+.form .lab small { color:var(--ink-dim); font-size:11px; }
+.sw { width:32px; height:19px; border-radius:10px; background:#34c759; position:relative; flex:none; cursor:pointer; border:0; }
+.sw::after { content:""; position:absolute; top:2px; left:15px; width:15px; height:15px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3); transition:left .15s; }
+.sw[aria-checked="false"] { background:color-mix(in srgb, var(--ink) 18%, transparent); }
+.sw[aria-checked="false"]::after { left:2px; }
+.popup { font:inherit; font-size:13px; color:var(--ink); background:#fff; border:1px solid var(--rule); border-radius:6px; padding:2px 8px; min-width:120px; display:inline-flex; justify-content:space-between; gap:10px; cursor:pointer; box-shadow:0 1px 1px rgba(0,0,0,.05); }
+.popup::after { content:"⌃⌄"; font-size:9px; letter-spacing:-2px; writing-mode:vertical-lr; color:var(--ink-dim); }
+.recorder { font:12px var(--mono); color:var(--ink); background:#fff; border:1px solid var(--rule); border-radius:6px; padding:3px 10px; min-width:96px; text-align:center; cursor:pointer; }
+.recorder.empty { color:var(--ink-dim); font-family:-apple-system, system-ui, sans-serif; }
+.nsmenu { position:absolute; right:14px; top:34px; z-index:4; width:200px; padding:5px; border-radius:9px; background:#fbfbfb; border:1px solid rgba(0,0,0,.14); box-shadow:0 8px 24px rgba(0,0,0,.18); display:grid; font-size:13px; }
+.nsmenu > div { padding:3px 8px; border-radius:5px; display:flex; gap:6px; cursor:pointer; }
+.nsmenu > div:hover:not(.off) { background:#0a7fd1; color:#fff; }
+.nsmenu > div.off { color:#b5b5b5; cursor:default; }
+.nsmenu .ck { width:12px; }
+.note { font-size:11.5px; color:var(--ink-dim); margin:0; }
+.preview { display:grid; gap:6px; }
+.questions { margin-top:48px; max-width:72ch; }
+.questions h2 { font-size:15px; margin:0 0 8px; }
+.questions p { margin:0 0 8px; font-size:13px; color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Menu bar colour</h1>
+    <p class="lede">You asked for a coloured menu bar icon, and a way to turn it off. This page shows Monochrome, as now, beside three Colour looks, at real menu bar size. Each sits on light and dark bars and on four wallpapers. macOS 26's menu bar is clear, so the wallpaper is what the icon sits on. Under each one is the ␣'s contrast against that ground: 3:1 is the floor for a glyph. The Settings row is at the end.</p>
+  </header>
+
+  <div class="bar-top">
+    <span class="seg" id="zoom"><button aria-pressed="true" data-v="1">1×</button><button aria-pressed="false" data-v="2">2×</button></span>
+    <label class="chk"><input type="checkbox" id="dot" checked> A <code>#p0</code> is open (the dot)</label>
+    <label class="chk"><input type="checkbox" id="hc"> Increase Contrast</label>
+    <label class="chk"><input type="checkbox" id="open"> Menu open (pressed)</label>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <section class="settings">
+    <h2>Settings › General › Appearance</h2>
+    <div class="form" id="form"></div>
+    <div class="preview">
+      <span class="note">Your menu bar with this setting:</span>
+      <div id="mine"></div>
+    </div>
+    <p class="note" id="snap" hidden></p>
+  </section>
+
+  <section class="questions">
+    <h2>Questions</h2>
+    <p>80. Which Colour look: B, Sage ␣ (recommended), C, all Sage, or D, the tile?</p>
+    <p>81. Sage falls below 3:1 on most wallpapers here, not just the teal. With B, should the ␣ keep its Sage anyway (recommended: Colour is a look you chose, and the ⌘ in the label colour still carries the mark), or turn to the label colour wherever Sage can't reach 3:1?</p>
+    <p>82. Under Increase Contrast, should Colour draw as Monochrome (recommended), or keep Sage in its higher-contrast tone, as this page shows?</p>
+    <p>83. While Hidden is picked, if app mode is turned off and the hotkey cleared, the icon comes back on its own, and Settings says so (recommended). Or should the last way in refuse to turn off while Hidden is picked?</p>
+    <p>84. While the icon is hidden in app mode, the <code>#p0</code> dot has nowhere to show. Should it become a Dock badge (yes/no)?</p>
+  </section>
+</div>
+
+<script>
+// The menu bar mark: the icon's glyph paths with lighter strokes, as built (design log › Look). ␣ and ⌘ are separate so each can take its own colour.
+const glyph = (space, cmd) => `<svg class="mark" viewBox="7 18 49 28" aria-label="␣⌘"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5v6.5h13v-6.5" stroke-width="2.3" stroke="${space}"/><path transform="translate(27 17) scale(1.25)" stroke-width="1.75" stroke="${cmd}" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg>`;
+// Its neighbours, template glyphs in the label colour, so the mark is judged among its peers.
+const WIFI = '<svg class="peer" viewBox="0 0 18 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.6a10.6 10.6 0 0 1 15 0M4.2 7.4a6.8 6.8 0 0 1 9.6 0M6.9 10.1a3 3 0 0 1 4.2 0"/></svg>';
+const BATT = '<svg class="peer" viewBox="0 0 26 13" fill="none" stroke="currentColor"><rect x=".75" y="1.25" width="22" height="10.5" rx="3" stroke-width="1.2" opacity=".5"/><rect x="2.5" y="3" width="15" height="7" rx="1.6" fill="currentColor" stroke="none"/><path d="M24.6 4.8v3.4" stroke-width="1.4" stroke-linecap="round" opacity=".5"/></svg>';
+
+// The grounds. `bg` is the colour behind the mark, for the contrast figure; `paint` is what's drawn. A clear bar over a wallpaper picks its label colour from the wallpaper, as macOS does.
+const BARS = [
+  { name:'Light bar', note:'Light mode, plain wallpaper', bg:'#ececec', label:'dark' },
+  { name:'Dark bar', note:'Dark mode, plain wallpaper', bg:'#252525', label:'light' },
+  { name:'Blue wallpaper', note:'Dark, label in white', bg:'#1f4e8c', paint:'linear-gradient(90deg,#2b2f6e,#1f4e8c 60%)', label:'light' },
+  { name:'Teal wallpaper', note:'Sage’s own hue: the hard case', bg:'#2a8597', paint:'linear-gradient(90deg,#1b5a5a,#2a8597 60%)', label:'light' },
+  { name:'Peach wallpaper', note:'Light, label in black', bg:'#f2b48c', paint:'linear-gradient(90deg,#e9867a,#f2b48c 60%)', label:'dark' },
+  { name:'Green wallpaper', note:'Mid-tone, label in black', bg:'#8dbf73', paint:'linear-gradient(90deg,#5d9a5a,#8dbf73 60%)', label:'dark' },
+];
+// Label colours and accents. On a dark-label bar the light-mode tones, on a light-label bar the dark-mode tones; Increase Contrast pushes each further.
+const TONES = {
+  dark:  { label:'rgba(0,0,0,.85)', labelHC:'#000', sage:'#0d7895', sageHC:'#075566', dot:'#d63a31', press:'rgba(0,0,0,.1)' },
+  light: { label:'rgba(255,255,255,.92)', labelHC:'#fff', sage:'#1398b9', sageHC:'#5fd0ee', dot:'#ff645a', press:'rgba(255,255,255,.18)' },
+};
+
+const LOOKS = [
+  { id:'mono', title:'A · Monochrome', notes:'As now, the default. A template glyph in the label colour.',
+    item:(t, s) => glyph('currentColor', 'currentColor'), space:(t, s) => s.hc ? t.labelHC : t.label },
+  { id:'sage', title:'B · Sage ␣', rec:true, notes:'␣ in Sage, ⌘ in the label colour. No tile or border, so it sits like its neighbours. Where Sage fades, the ⌘ still holds the shape.',
+    item:(t, s) => glyph(s.hc ? t.sageHC : t.sage, 'currentColor'), space:(t, s) => s.hc ? t.sageHC : t.sage },
+  { id:'all', title:'C · All Sage', notes:'The whole glyph in Sage. Louder, but where Sage fades the whole mark fades with it.',
+    item:(t, s) => glyph(s.hc ? t.sageHC : t.sage, s.hc ? t.sageHC : t.sage), space:(t, s) => s.hc ? t.sageHC : t.sage },
+  { id:'tile', title:'D · The tile', notes:'The app icon itself at 16 pt, in Charcoal as the panel’s header badge is. The figure is the tile against the bar; its hairline edge holds it on a dark one.',
+    item:(t, s, bar) => '<img class="tile" src="mark-dark.svg" alt="␣⌘">', space:() => '#1398b9', tileBg:() => '#2e2a25' },
+];
+
+let state = { zoom:1, dot:true, hc:false, open:false };
+let set = { icon:'mono', colourLook:'sage', dock:false, hotkey:'⌃⌥Space', menu:false, prev:'mono' };
+
+// WCAG relative luminance and contrast, compositing an rgba colour over the ground.
+function rgb(c, over) {
+  if (c.startsWith('#')) { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+  const [r, g, b, a = 1] = c.match(/[\d.]+/g).map(Number);
+  const o = rgb(over);
+  return [r, g, b].map((v, i) => v * a + o[i] * (1 - a));
+}
+const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+function contrast(fg, bg) { const a = lum(rgb(fg, bg)), b = lum(rgb(bg)); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
+
+// Increase Contrast makes the bar opaque, so the wallpaper no longer shows through.
+const hcGround = bar => bar.label === 'dark' ? '#f2f2f2' : '#262626';
+
+function strip(bar, look, s, opts = {}) {
+  const t = TONES[bar.label];
+  const ground = s.hc ? hcGround(bar) : bar.bg;
+  const paint = s.hc ? ground : (bar.paint || bar.bg);
+  const label = s.hc ? t.labelHC : t.label;
+  const mark = opts.hidden ? '' : `<span class="item${s.open ? ' open' : ''}">${look.item(t, s, bar)}${s.dot ? '<i></i>' : ''}</span>`;
+  return `<div class="mbar" style="--z:${s.zoom};--label:${label};--press:${t.press};--dot:${t.dot};background:${paint}">${mark}${WIFI}${BATT}<span>Tue 20 Oct  11:24</span></div>`;
+}
+function ratio(bar, look, s) {
+  const t = TONES[bar.label];
+  const ground = s.hc ? hcGround(bar) : bar.bg;
+  if (look.tileBg) return { v:contrast(look.tileBg(bar), ground), what:'tile' };
+  return { v:contrast(look.space(t, s, bar), ground), what:'␣' };
+}
+
+function render() {
+  const g = document.getElementById('grid');
+  let h = '<div class="h corner"></div>' + LOOKS.map(l => `<div class="h"><b>${l.title}${l.rec ? ' <span class="rec">recommended</span>' : ''}</b><span>${l.notes}</span></div>`).join('');
+  for (const bar of BARS) {
+    h += `<div class="rowh">${bar.name}<small>${bar.note}</small></div>`;
+    for (const l of LOOKS) {
+      const r = ratio(bar, l, state);
+      h += `<div class="cell">${strip(bar, l, state)}<span class="ratio${r.v < 3 ? ' low' : ''}">${r.what} ${r.v.toFixed(1)}:1${r.v < 3 ? ' · below 3:1' : ''}</span></div>`;
+    }
+  }
+  g.innerHTML = h;
+  renderSettings();
+}
+
+// Hidden needs another way in: app mode (Dock and ⌘-Tab) or a panel hotkey.
+const wayIn = () => set.dock || !!set.hotkey;
+const NAMES = { mono:'Monochrome', colour:'Colour', hidden:'Hidden' };
+function renderSettings() {
+  const f = document.getElementById('form');
+  f.innerHTML = `
+    <div><span class="lab">Menu bar icon${!wayIn() ? '<small>To hide it, turn on Show in Dock and app switcher, or set a panel hotkey.</small>' : set.icon === 'hidden' ? '<small>Open the panel with the hotkey or from the Dock.</small>' : ''}</span>
+      <button class="popup" id="pick">${NAMES[set.icon]}</button>
+      ${set.menu ? `<div class="nsmenu">${Object.keys(NAMES).map(k => `<div data-k="${k}" class="${k === 'hidden' && !wayIn() ? 'off' : ''}"><span class="ck">${set.icon === k ? '✓' : ''}</span>${NAMES[k]}</div>`).join('')}</div>` : ''}</div>
+    <div><span class="lab">Show in Dock and app switcher</span><button class="sw" role="switch" aria-checked="${set.dock}" data-set="dock"></button></div>
+    <div><span class="lab">Panel hotkey</span><button class="recorder${set.hotkey ? '' : ' empty'}" id="hotkey">${set.hotkey || 'Record Shortcut'}</button></div>`;
+  const look = set.icon === 'colour' ? LOOKS.find(l => l.id === set.colourLook) : LOOKS[0];
+  document.getElementById('mine').innerHTML = strip(BARS[0], look, { ...state, zoom:1, open:false }, { hidden:set.icon === 'hidden' });
+}
+
+document.getElementById('form').addEventListener('click', e => {
+  if (e.target.closest('#pick')) { set.menu = !set.menu; return renderSettings(); }
+  const k = e.target.closest('[data-k]');
+  if (k) { if (k.classList.contains('off')) return; if (k.dataset.k !== 'hidden') set.prev = k.dataset.k; set.icon = k.dataset.k; set.menu = false; snap(''); return renderSettings(); }
+  const sw = e.target.closest('[data-set]');
+  if (sw) { set.dock = !set.dock; check(); return renderSettings(); }
+  if (e.target.closest('#hotkey')) { set.hotkey = set.hotkey ? '' : '⌃⌥Space'; check(); return renderSettings(); }
+});
+// The last way in went while Hidden was picked: the icon comes back, as it was before (question 83).
+function check() {
+  if (set.icon === 'hidden' && !wayIn()) { set.icon = set.prev; snap(`The icon is back (${NAMES[set.prev]}): with app mode off and no hotkey, it’s the only way to open the panel.`); }
+  else snap('');
+}
+function snap(t) { const n = document.getElementById('snap'); n.textContent = t; n.hidden = !t; }
+
+const bind = (id, k) => document.getElementById(id).addEventListener('change', e => { state[k] = e.target.checked; render(); });
+bind('dot', 'dot'); bind('hc', 'hc'); bind('open', 'open');
+document.getElementById('zoom').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.zoom = +b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+render();
+</script>
