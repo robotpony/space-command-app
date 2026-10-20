@@ -705,6 +705,27 @@ import SpaceCommandCore
         #expect(all.groups.first?.sections.contains { $0.phases != nil } == false)
     }
 
+    /// Any phase opens in place, listing its items after the earlier open
+    /// phases'; the current one starts open and can be folded.
+    @Test func anyPhaseOpensInPlace() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/PLAN.md": "## One\n- [x] Start\n## Two\n- [ ] Build\n## Three\n- [ ] Ship\n- [ ] Tell\n",
+        ])
+        let app = RootPath(root: root, path: "app"), file = RootPath(root: root, path: "app/PLAN.md")
+        func plan(_ states: [String: Bool]) throws -> TaskList.Section {
+            try #require(TaskList.build(snapshot, scope: .project(app), phaseStates: [file: states]).groups.first?.sections.first)
+        }
+        #expect(try plan([:]).openPhases == [1])
+        let both = try plan(["Three": true])
+        #expect(both.openPhases == [1, 2])
+        #expect(both.rows.map(\.item.displayText) == ["Build", "Ship", "Tell"])
+        #expect(both.rows.map { both.phase(of: $0) } == [1, 2, 2])
+        let folded = try plan(["Two": false, "Three": true])
+        #expect(folded.openPhases == [2])
+        #expect(folded.rows.map(\.item.displayText) == ["Ship", "Tell"])
+        #expect(folded.folded.map(\.item.displayText) == ["Build"])
+    }
+
     /// A finished phase folds, unless one of its items is still shown,
     /// finished within the Clear finished items delay.
     @Test func aPhaseThatJustFinishedKeepsItsRow() async throws {

@@ -57,6 +57,8 @@ final class TasksController {
     private(set) var adding: String?
     /// Add Task Here's section, which the row starts on.
     private(set) var addingHere: TaskList.Section?
+    /// A plan phase's +: the phase, by name, that the row starts on.
+    private(set) var addingPhase: String?
     /// Bumped each time a row opens, so it starts afresh.
     private(set) var addingSeed = 0
     /// The row the keys act on, picked with the arrow keys, and where it
@@ -124,7 +126,9 @@ final class TasksController {
     private static let newTaskSectionsKey = "newTaskSections"
     private static let openPlanFoldsKey = "openPlanFolds"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [promptsKey, openCardsKey, oldOpenCardsKey, offersKey, leadOfferKey, newTaskSectionsKey, openPlanFoldsKey]
+    private static let phaseStatesKey = "planPhaseStates"
+    static let keys = [promptsKey, openCardsKey, oldOpenCardsKey, offersKey, leadOfferKey, newTaskSectionsKey, openPlanFoldsKey,
+                       phaseStatesKey]
         + healthKeys
 
     init(library: Library, opener: Opener) {
@@ -151,6 +155,53 @@ final class TasksController {
 
     func isPlanFoldOpen(_ file: RootPath) -> Bool { openPlanFolds.contains("\(file.root)/\(file.path)") }
 
+    /// Whether opening a phase folds the plan's other open phases. Off:
+    /// many can be open at once, until playtest says otherwise
+    /// (docs/design/tasks.md, Any phase opens in place).
+    static let opensOnePhase = false
+
+    /// Plan phases opened (true) or folded (false) by hand, by plan file and
+    /// phase name: UI state, kept per project across launches. A phase with
+    /// no entry goes by default, the current one open, so a phase folded
+    /// before its turn still opens once it's under way.
+    private(set) var phaseStates: [String: [String: Bool]] =
+        UserDefaults.app.dictionary(forKey: TasksController.phaseStatesKey) as? [String: [String: Bool]] ?? [:]
+
+    /// A plan's phases opened or folded by hand, for building the list.
+    var planPhaseStates: [RootPath: [String: Bool]] {
+        guard let snapshot = library.snapshot else { return [:] }
+        var states: [RootPath: [String: Bool]] = [:]
+        for file in snapshot.plans.keys {
+            if let state = phaseStates["\(file.root)/\(file.path)"] { states[file] = state }
+            #if DEBUG
+            // --open-phase <name> opens that phase in every plan, for --snapshot.
+            let arguments = CommandLine.arguments
+            if let at = arguments.firstIndex(of: "--open-phase"), at + 1 < arguments.count {
+                states[file, default: [:]][arguments[at + 1]] = true
+            }
+            #endif
+        }
+        return states
+    }
+
+    /// A phase line's click: opens the phase in place, or folds it.
+    func togglePhase(_ index: Int, of section: TaskList.Section) {
+        guard let phases = section.phases, phases.indices.contains(index) else { return }
+        let key = "\(section.file.root)/\(section.file.path)"
+        let opening = !section.openPhases.contains(index)
+        var states = phaseStates[key] ?? [:]
+        if opening, Self.opensOnePhase {
+            for other in section.openPhases {
+                states[phases[other].name] = other == section.currentPhase ? false : nil
+            }
+        }
+        // Only what differs from the default is kept.
+        let isDefault = opening == (index == section.currentPhase)
+        states[phases[index].name] = isDefault ? nil : opening
+        phaseStates[key] = states.isEmpty ? nil : states
+        UserDefaults.app.set(phaseStates, forKey: Self.phaseStatesKey)
+    }
+
     func toggleCard() {
         cardOpen.toggle()
         UserDefaults.app.set(cardOpen, forKey: Self.openCardsKey)
@@ -176,6 +227,8 @@ final class TasksController {
         cardOpen = false
         offers = [:]
         leadOffer = nil
+        openPlanFolds = []
+        phaseStates = [:]
     }
 
     /// Leaving the view: tab, scope, or the panel going away.
@@ -190,6 +243,7 @@ final class TasksController {
         selected = nil
         adding = nil
         addingHere = nil
+        addingPhase = nil
     }
 
     /// A focus seen today puts its prompt away for the day, and the one
@@ -213,7 +267,7 @@ final class TasksController {
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished, setToday: setToday,
                                   carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
-                                  clearFinished: Preferences.shared.clearFinished, now: now)
+                                  clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, now: now)
         scheduleClear(list.nextClear)
         var shown = list
         // Quiet Mode: All tasks ends with its quiet projects folded away;
@@ -874,6 +928,7 @@ final class TasksController {
     func toggleAdding(_ group: TaskList.Group) {
         refusal = nil
         addingHere = nil
+        addingPhase = nil
         addingSeed += 1
         adding = adding == group.id ? nil : group.id
     }
@@ -883,14 +938,16 @@ final class TasksController {
         guard adding != group.id || addingHere != nil else { return }
         refusal = nil
         addingHere = nil
+        addingPhase = nil
         addingSeed += 1
         adding = group.id
     }
 
     /// Right-click's Add Task Here: the group's row, on that section.
-    func addHere(_ group: TaskList.Group, _ section: TaskList.Section) {
+    func addHere(_ group: TaskList.Group, _ section: TaskList.Section, phase: String? = nil) {
         refusal = nil
         addingHere = section
+        addingPhase = phase
         addingSeed += 1
         adding = group.id
     }
@@ -919,6 +976,7 @@ final class TasksController {
         guard adding != nil else { return false }
         adding = nil
         addingHere = nil
+        addingPhase = nil
         return true
     }
 
@@ -1180,16 +1238,19 @@ struct TasksView: View {
                                 }
                             } lead: {
                                 if let target, tasks.adding == group.id {
-                                    NewTaskRow(group: group, target: target, tasks: tasks, here: tasks.addingHere)
+                                    NewTaskRow(group: group, target: target, tasks: tasks, here: tasks.addingHere,
+                                               phase: tasks.addingPhase)
                                         .id(tasks.addingSeed)
                                 }
                             } content: {
                                 ForEach(group.sections) { section in
-                                    let rows = ForEach(section.rows, id: \.rowID) { item in
-                                        let row = TasksController.Row(item, in: group)
-                                        TaskRow(item: item, tasks: tasks, group: group, list: list, selected: row == selection,
-                                                source: section.showsSources ? item.item.path : nil)
-                                            .id(row)
+                                    let rows = { (items: [IndexedItem]) in
+                                        ForEach(items, id: \.rowID) { item in
+                                            let row = TasksController.Row(item, in: group)
+                                            TaskRow(item: item, tasks: tasks, group: group, list: list, selected: row == selection,
+                                                    source: section.showsSources ? item.item.path : nil)
+                                                .id(row)
+                                        }
                                     }
                                     let squash = section.finished.isEmpty ? nil : { tasks.squash(section.finished) }
                                     if let phases = section.phases {
@@ -1197,15 +1258,21 @@ struct TasksView: View {
                                                     onToggleFold: {
                                                         withAnimation(.snappy(duration: 0.2)) { tasks.togglePlanFold(section.file) }
                                                     },
+                                                    onTogglePhase: { index in
+                                                        withAnimation(.snappy(duration: 0.2)) { tasks.togglePhase(index, of: section) }
+                                                    },
+                                                    onAddToPhase: target == nil ? nil : { index in
+                                                        tasks.addHere(group, section, phase: phases[index].name)
+                                                    },
                                                     onOpen: { tasks.open(section.file) },
-                                                    onSquash: squash) { rows }
+                                                    onSquash: squash) { rows($0) }
                                     } else {
                                         // A Tagged section's rows come from several files, so it has no →.
                                         ItemSection(title: section.title, source: section.showsSources ? nil : section.source,
                                                     done: section.isDone,
                                                     onOpenSource: { tasks.open(section.file) },
                                                     onAddHere: target == nil || section.showsSources ? nil : { tasks.addHere(group, section) },
-                                                    onSquash: squash) { rows }
+                                                    onSquash: squash) { rows(section.rows) }
                                     }
                                 }
                             }
@@ -2017,6 +2084,8 @@ private struct NewTaskRow: View {
     let tasks: TasksController
     /// Add Task Here's section.
     let here: TaskList.Section?
+    /// A plan phase's +: the phase, by name, whose `##` section it starts on.
+    var phase: String?
     @State private var text = ""
     /// Another file, for the next task only.
     @State private var picked: RootPath?
@@ -2196,6 +2265,9 @@ private struct NewTaskRow: View {
         sections = contents.map(NewTask.sections) ?? []
         let start: NewTask.Placement = if let hereHeading {
             hereHeading
+        } else if let phase, let here, here.file == file,
+                  let section = contents.flatMap({ NewTask.section(forPhase: phase, in: $0) }) {
+            .section(section)
         } else if let here, here.file == file, sections.contains(here.title) {
             .section(here.title)
         } else {
@@ -2344,17 +2416,22 @@ private extension IndexedItem {
 /// Project detail).
 /// A project's plan: finished phases folded into "✓ N phases done" at the
 /// top, which opens in place to list them; every phase in progress or to
-/// come keeps its row, in the file's order, the current one bold with its
-/// open items. A phase that just finished keeps its row until its items
-/// roll off (docs/design/tasks.md, Finished phases fold into one line).
+/// come keeps its row, in the file's order, the current one bold. A phase
+/// that just finished keeps its row until its items roll off
+/// (docs/design/tasks.md, Finished phases fold into one line). Any phase
+/// line opens in place to list its items, the current one to start with,
+/// and an open one has a + that adds to it (Any phase opens in place).
 private struct PlanSection<Rows: View>: View {
     let section: TaskList.Section
     let phases: [Plan.Phase]
     let foldOpen: Bool
     let onToggleFold: () -> Void
+    let onTogglePhase: (Int) -> Void
+    /// Nil when the group has nowhere to add a task.
+    var onAddToPhase: ((Int) -> Void)?
     let onOpen: () -> Void
     var onSquash: (() -> Void)?
-    @ViewBuilder var rows: () -> Rows
+    @ViewBuilder var rows: ([IndexedItem]) -> Rows
 
     var body: some View {
         let folded = phases.indices.filter { phases[$0].isComplete && !section.justFinished.contains($0) }
@@ -2368,9 +2445,15 @@ private struct PlanSection<Rows: View>: View {
             // Every count takes the widest count's room, so the bars line up.
             let widest = shown.map { PhaseLine.count(phases[$0]) }.max { $0.count < $1.count } ?? ""
             ForEach(shown, id: \.self) { index in
-                PhaseLine(phase: phases[index], current: index == section.currentPhase, widest: widest)
-                if index == section.currentPhase {
-                    rows().padding(.leading, 10)
+                let open = section.openPhases.contains(index)
+                PhaseLine(phase: phases[index], current: index == section.currentPhase, open: open, widest: widest,
+                          toggle: { onTogglePhase(index) },
+                          add: onAddToPhase.map { add in { add(index) } })
+                if open {
+                    let items = section.rows.filter { section.phase(of: $0) == index }
+                    if !items.isEmpty {
+                        rows(items).padding(.leading, 10)
+                    }
                 }
             }
         }
@@ -2400,35 +2483,59 @@ private struct PlanSection<Rows: View>: View {
     }
 }
 
+/// A phase's line: a click opens it in place or folds it, as the fold
+/// line does. The current phase is bold, in Text; the others Dim, Text on
+/// hover. Open, it shows a + on hover at its end that adds a task to it;
+/// every line keeps the +'s room, so the bars line up.
 private struct PhaseLine: View {
     let phase: Plan.Phase
     let current: Bool
+    let open: Bool
     /// The section's widest count, which sets the count column's width.
     var widest = ""
+    let toggle: () -> Void
+    var add: (() -> Void)?
+    @State private var hovering = false
 
     static func count(_ phase: Plan.Phase) -> String { "\(phase.done) / \(phase.total)" }
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(phase.name)
-                .font(Typeface.control(current ? .semibold : .regular))
-                .foregroundStyle(current ? Palette.text : Palette.dim)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ProgressBar(fraction: phase.total == 0 ? 1 : Double(phase.done) / Double(phase.total))
-                .frame(width: 54)
-            // Right-aligned in a column as wide as the widest count, digits
-            // monospaced, so "1 / 1" and "11 / 14" put their bars at one x.
-            ZStack(alignment: .trailing) {
-                Text(widest).hidden()
-                Text(Self.count(phase))
+            Button(action: toggle) {
+                HStack(spacing: 8) {
+                    Text(phase.name)
+                        .font(Typeface.control(current ? .semibold : .regular))
+                        .foregroundStyle(current || hovering ? Palette.text : Palette.dim)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ProgressBar(fraction: phase.total == 0 ? 1 : Double(phase.done) / Double(phase.total))
+                        .frame(width: 54)
+                    // Right-aligned in a column as wide as the widest count, digits
+                    // monospaced, so "1 / 1" and "11 / 14" put their bars at one x.
+                    ZStack(alignment: .trailing) {
+                        Text(widest).hidden()
+                        Text(Self.count(phase))
+                    }
+                    .font(Typeface.meta())
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.dim)
+                }
+                .frame(minHeight: 24)
+                .contentShape(.rect)
             }
-            .font(Typeface.meta())
-            .monospacedDigit()
-            .foregroundStyle(Palette.dim)
+            .buttonStyle(.plain)
+            .help(open ? "Fold this phase's tasks" : "Show this phase's tasks")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(phase.name), \(phase.done) of \(phase.total) done\(current ? ", current phase" : "")")
+            .accessibilityValue(open ? "Shown" : "Folded")
+            .accessibilityHint(open ? "Folds this phase's tasks" : "Shows this phase's tasks")
+            if let add {
+                AddTaskButton(group: phase.name, open: false, action: add)
+                    .opacity(open && hovering ? 1 : 0)
+                    .disabled(!open)
+                    .accessibilityHidden(!open)
+            }
         }
-        .padding(.vertical, 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(phase.name), \(phase.done) of \(phase.total) done\(current ? ", current phase" : "")")
+        .onHover { hovering = $0 }
     }
 }

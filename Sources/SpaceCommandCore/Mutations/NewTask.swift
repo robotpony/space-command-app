@@ -41,6 +41,12 @@ public enum NewTask {
         }
     }
 
+    /// The `##` heading, as written, that a plan's phase of this name
+    /// comes from: its label is the heading less its tags.
+    public static func section(forPhase name: String, in text: String) -> String? {
+        sections(in: text).first { ItemText.label($0) == name }
+    }
+
     /// The text with `line` added. A file with `##` sections takes it where
     /// `placement` says: in a section, after its last open task, or right
     /// under the heading when it has none; at the top, after the last open

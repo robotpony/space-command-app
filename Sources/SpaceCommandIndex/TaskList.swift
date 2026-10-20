@@ -48,9 +48,13 @@ public struct TaskList: Equatable, Sendable {
         /// A project's PLAN.md, in its own scope: every phase, as a line with
         /// its progress, with the current one's items as the rows.
         public var phases: [Plan.Phase]? = nil
-        /// The phase whose items are listed, by index; nil once all are done.
+        /// The phase that's under way, by index; nil once all are done.
         public var currentPhase: Int? = nil
-        /// The other phases' items: not listed, but still in the progress line.
+        /// The phases open in place, listing their items as the rows; the
+        /// current one unless folded, and any other opened
+        /// (docs/design/tasks.md, Any phase opens in place).
+        public var openPhases: Set<Int> = []
+        /// The folded phases' items: not listed, but still in the progress line.
         public var folded: [IndexedItem] = []
         /// Finished phases, by index, that keep their own row a while: one
         /// of their items is still shown, finished within the Clear finished
@@ -68,6 +72,12 @@ public struct TaskList: Equatable, Sendable {
         public var isDone: Bool { heading != nil && !rows.isEmpty && rows.allSatisfy(\.item.isDone) }
         /// Its finished rows, for Squash Done.
         public var finished: [IndexedItem] { rows.filter(\.item.isDone) }
+
+        /// The phase a plan's row sits in, by index.
+        public func phase(of row: IndexedItem) -> Int? {
+            guard let phases, row.file == file else { return nil }
+            return phases.lastIndex { $0.line <= row.item.line }
+        }
     }
 
     public struct Group: Equatable, Sendable, Identifiable {
@@ -250,7 +260,7 @@ public struct TaskList: Equatable, Sendable {
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
                              setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
-                             clearFinished: ClearFinished = .nextDay,
+                             clearFinished: ClearFinished = .nextDay, phaseStates: [RootPath: [String: Bool]] = [:],
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         // Today's window: the last two days.
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
@@ -393,6 +403,7 @@ public struct TaskList: Equatable, Sendable {
             var layout = Layout()
             if case .project(let ref) = scope, tasks {
                 layout = Layout(project: ref, in: snapshot)
+                layout.phaseStates = layout.planFile.flatMap { phaseStates[$0] } ?? [:]
                 // A search lists the plan's matches under their phase's
                 // heading, as any file's, since its other phases are folded.
                 if !search.isEmpty { (layout.planFile, layout.plan) = (nil, nil) }
@@ -451,6 +462,9 @@ public struct TaskList: Equatable, Sendable {
         var plan: Plan?
         /// A line from elsewhere, by its key: the tag that brings it here.
         var tagged: [Key: String] = [:]
+        /// The plan's phases opened (true) or folded (false) by name; the
+        /// rest go by default, the current one open.
+        var phaseStates: [String: Bool] = [:]
 
         init() {}
 
@@ -475,6 +489,12 @@ public struct TaskList: Equatable, Sendable {
         var currentPhase: Int? {
             plan.flatMap { plan in plan.phases.firstIndex { !$0.isComplete } }
         }
+
+        var openPhases: Set<Int> {
+            guard let plan else { return [] }
+            let current = currentPhase
+            return Set(plan.phases.indices.filter { phaseStates[plan.phases[$0].name] ?? ($0 == current) })
+        }
     }
 
     /// The section holding `raising`, the group's focus, leads the rest,
@@ -488,6 +508,14 @@ public struct TaskList: Equatable, Sendable {
         var built = sections(items, headings: headings, project: project, layout: layout, shown: shown)
         for index in built.indices {
             built[index].rows.sort(by: rowOrder)
+            // A plan's rows go phase by phase, under each open phase's line.
+            if built[index].phases != nil {
+                let section = built[index]
+                built[index].rows = section.rows.enumerated().sorted { a, b in
+                    let (pa, pb) = (section.phase(of: a.element) ?? 0, section.phase(of: b.element) ?? 0)
+                    return pa != pb ? pa < pb : a.offset < b.offset
+                }.map(\.element)
+            }
         }
         let ranked = built.enumerated().map { at, section in
             let tasks = section.rows.filter { $0.item.kind != .idea }
@@ -524,13 +552,14 @@ public struct TaskList: Equatable, Sendable {
         if let planFile = layout.planFile, let plan = layout.plan {
             index["plan#\(planFile.root)/\(planFile.path)"] = 0
             sections.append(Section(title: "Plan", file: planFile, source: source(planFile, project: project),
-                                    rows: [], phases: plan.phases, currentPhase: layout.currentPhase))
+                                    rows: [], phases: plan.phases, currentPhase: layout.currentPhase,
+                                    openPhases: layout.openPhases))
         }
         let ordered = items.sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
         for indexed in ordered where indexed.item.source != .taggedHeading && shown(indexed) {
             let key = sectionID(indexed, headings: headings, layout: layout)
             if let phase = layout.phase(of: indexed), let at = index[key] {
-                if phase == layout.currentPhase { sections[at].rows.append(indexed) } else { sections[at].folded.append(indexed) }
+                if sections[at].openPhases.contains(phase) { sections[at].rows.append(indexed) } else { sections[at].folded.append(indexed) }
                 continue
             }
             if let at = index[key] {
@@ -550,7 +579,7 @@ public struct TaskList: Equatable, Sendable {
         }
         // A finished phase whose items haven't all rolled off just finished.
         if let at = layout.planFile.flatMap({ index["plan#\($0.root)/\($0.path)"] }), let plan = layout.plan {
-            for indexed in sections[at].folded {
+            for indexed in sections[at].rows + sections[at].folded {
                 if let phase = layout.phase(of: indexed), plan.phases[phase].isComplete {
                     sections[at].justFinished.insert(phase)
                 }
