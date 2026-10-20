@@ -173,7 +173,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 ## Helper · obsidian-command
 
-An optional download for Obsidian: warped-command cut down to authoring help (tags, dates, checklists), replacing `warped-todo` in place. Design in `docs/design/obsidian-command.md`. Not on the launch path.
+An optional download for Obsidian: warped-command cut down to authoring help (tags, dates, checklists), replacing `warped-todo` in place. Named ␣⌘ Space Command for Obsidian (id `space-command`) since its 1.0.0, in `~/projects/obsidian/space-command-obsidian`. Design in `docs/design/obsidian-command.md`. Not on the launch path.
 
 - [x] Settle the keep/drop list against the code (approved 2026-10-19, `obsidian-command.md` › Approved plan)
 - [x] Fork this plan into the warped-command repo for an agent working there (its `PLAN.md`, 2026-10-19)
