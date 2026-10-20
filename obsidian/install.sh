@@ -1,0 +1,407 @@
+#!/bin/zsh
+
+# Obsidian Plugin Installer
+# Builds the plugin and installs it into selected Obsidian vaults.
+# Generic across plugin repos — reads the plugin's identity from
+# manifest.json, nothing here is hardcoded to a specific plugin.
+
+set -e
+
+# Colours
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+BOLD='\033[1m'
+NC='\033[0m' # No colour
+
+SCRIPT_DIR="${0:A:h}"
+CONFIG_FILE="$SCRIPT_DIR/.install-vaults"
+# Read from manifest.json — not the local clone's directory name, which is
+# arbitrary. PLUGIN_NAME (the "id") is what Obsidian expects the installed
+# plugin's folder to be called; DISPLAY_NAME is just for messages.
+PLUGIN_NAME=$(grep -o '"id"[[:space:]]*:[[:space:]]*"[^"]*"' "$SCRIPT_DIR/manifest.json" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+DISPLAY_NAME=$(grep -o '"name"[[:space:]]*:[[:space:]]*"[^"]*"' "$SCRIPT_DIR/manifest.json" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+# Shown in the messages, so you can match it against Settings → Community plugins after a reload.
+PLUGIN_VERSION=$(grep -o '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$SCRIPT_DIR/manifest.json" | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
+
+# Spinner frames
+SPINNER_FRAMES=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏')
+
+# Global to return selections (avoiding subshell issues with read)
+typeset -ga SELECTED_ITEMS
+
+# Command line options
+USE_PREVIOUS_VAULTS=false
+SEARCH_DEPTH=""
+
+show_help() {
+    echo "Usage: ./install.sh [options]"
+    echo ""
+    echo "Options:"
+    echo "  -p, --previous   Use previously selected vaults (skip vault prompt)"
+    echo "  -d, --depth N    Override vault search depth (default: 3-5 depending on location)"
+    echo "  -h, --help       Show this help message"
+    echo ""
+    echo "Examples:"
+    echo "  ./install.sh -p         Quick reinstall to cached vaults"
+    echo "  ./install.sh -d 2       Shallow search (faster, finds fewer vaults)"
+    echo "  ./install.sh -d 8       Deep search (slower, finds nested vaults)"
+    echo ""
+    echo "Interactive prompts:"
+    echo "  0        Select all items"
+    echo "  1 2 3    Space-separated numbers for specific items"
+}
+
+# --- Helper functions ---
+
+print_header() {
+    echo "\n${BOLD}${BLUE}$1${NC}"
+}
+
+print_success() {
+    echo "${GREEN}✓${NC} $1"
+}
+
+print_error() {
+    echo "${RED}✗${NC} $1" >&2
+}
+
+print_warn() {
+    echo "${YELLOW}!${NC} $1"
+}
+
+print_spinner() {
+    local frame=$1
+    local message=$2
+    printf "\r\033[K  ${CYAN}${SPINNER_FRAMES[$frame]}${NC} %s" "$message" >&2
+}
+
+clear_spinner() {
+    printf "\r\033[K" >&2
+}
+
+# --- Discovery functions ---
+
+find_vaults() {
+    local -a vaults
+    local -a searched_paths
+    local frame=0
+
+    # Default depths per location (can be overridden with -d flag)
+    local -a search_configs=(
+        "$HOME/Documents:4"
+        "$HOME/Desktop:3"
+        "$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents:4"
+        "$HOME:5"
+    )
+
+    for config in "${search_configs[@]}"; do
+        local search_path="${config%:*}"
+        local max_depth="${config#*:}"
+
+        # Override with user-specified depth if provided
+        [[ -n "$SEARCH_DEPTH" ]] && max_depth="$SEARCH_DEPTH"
+
+        [[ -d "$search_path" ]] || continue
+
+        local skip=false
+        for searched in "${searched_paths[@]}"; do
+            if [[ "$search_path" == "$searched"/* ]]; then
+                skip=true
+                break
+            fi
+        done
+        $skip && continue
+
+        local display_path="${search_path/#$HOME/~}"
+        print_spinner $frame "Searching ${display_path}..."
+        frame=$(( (frame + 1) % ${#SPINNER_FRAMES[@]} ))
+
+        while IFS= read -r obsidian_dir; do
+            [[ -z "$obsidian_dir" ]] && continue
+            local vault_dir="${obsidian_dir:h}"
+
+            local is_dup=false
+            for existing in "${vaults[@]}"; do
+                if [[ "$existing" == "$vault_dir" ]]; then
+                    is_dup=true
+                    break
+                fi
+            done
+            $is_dup || vaults+=("$vault_dir")
+        done < <(find "$search_path" -maxdepth "$max_depth" -type d -name ".obsidian" 2>/dev/null)
+
+        searched_paths+=("$search_path")
+    done
+
+    clear_spinner
+    print -l "${vaults[@]}"
+}
+
+load_cached_vaults() {
+    [[ -f "$CONFIG_FILE" ]] || return 1
+    local -a cached
+    while IFS= read -r line; do
+        [[ -d "$line/.obsidian" ]] && cached+=("$line")
+    done < "$CONFIG_FILE"
+    [[ ${#cached[@]} -gt 0 ]] || return 1
+    print -l "${cached[@]}"
+}
+
+save_vaults_to_cache() {
+    print -l "$@" > "$CONFIG_FILE"
+}
+
+# --- Selection functions ---
+
+# Sets SELECTED_ITEMS global array with user selections
+# Args: prompt, items...
+# Returns 0 on success, 1 if no items provided
+select_items() {
+    local prompt="$1"
+    shift
+    local -a items=("$@")
+    local count=${#items[@]}
+
+    SELECTED_ITEMS=()
+
+    if [[ $count -eq 0 ]]; then
+        return 1
+    fi
+
+    echo "  ${BOLD}0)${NC} ${CYAN}All${NC}"
+    for i in {1..$count}; do
+        echo "  ${BOLD}$i)${NC} ${items[$i]}"
+    done
+
+    echo ""
+    echo -n "$prompt (0 for all, or space-separated numbers): "
+    read -r selection </dev/tty
+
+    if [[ "$selection" == "0" || "$selection" == "all" ]]; then
+        SELECTED_ITEMS=("${items[@]}")
+    else
+        for num in ${=selection}; do
+            if [[ "$num" =~ ^[0-9]+$ ]] && [[ $num -ge 1 ]] && [[ $num -le $count ]]; then
+                SELECTED_ITEMS+=("${items[$num]}")
+            fi
+        done
+    fi
+
+    return 0
+}
+
+# --- Build and install functions ---
+
+# Display error output in a bordered block
+show_error_block() {
+    local title="$1"
+    local output="$2"
+    echo ""
+    echo "  ${RED}┌─ ${title} ─────────────────────────────────${NC}"
+    echo "$output" | while IFS= read -r line; do
+        echo "  ${RED}│${NC} $line"
+    done
+    echo "  ${RED}└────────────────────────────────────────────${NC}"
+}
+
+build_plugin() {
+    local output
+
+    echo -n "Building ${BOLD}$DISPLAY_NAME${NC}... "
+
+    if [[ ! -f "$SCRIPT_DIR/package.json" ]]; then
+        print_error "No package.json found"
+        return 1
+    fi
+
+    output=$( (cd "$SCRIPT_DIR" && npm install 2>&1) ) || {
+        print_error "npm install failed"
+        show_error_block "npm install" "$output"
+        return 1
+    }
+
+    output=$( (cd "$SCRIPT_DIR" && npm run build 2>&1) ) || {
+        print_error "Build failed"
+        show_error_block "npm run build" "$output"
+        return 1
+    }
+
+    print_success "Done"
+}
+
+install_plugin() {
+    local vault_dir="$1"
+    local target_dir="$vault_dir/.obsidian/plugins/$PLUGIN_NAME"
+
+    mkdir -p "$target_dir"
+
+    local files_copied=0
+    for file in main.js manifest.json styles.css; do
+        if [[ -f "$SCRIPT_DIR/$file" ]]; then
+            cp "$SCRIPT_DIR/$file" "$target_dir/"
+            ((files_copied++)) || true
+        fi
+    done
+
+    if [[ $files_copied -eq 0 ]]; then
+        print_error "No files to install (missing main.js?)"
+        return 1
+    fi
+
+    local display_path="${target_dir/#$HOME/~}"
+    print_success "$display_path"
+
+    remove_legacy_ids "$vault_dir"
+}
+
+# Ids this plugin was installed under before a rename. Their folders are
+# removed (nothing migrates), and an enabled entry in community-plugins.json
+# is switched to the current id so the plugin stays on.
+LEGACY_IDS=(warped-todo)
+
+remove_legacy_ids() {
+    local vault_dir="$1"
+    local enabled_file="$vault_dir/.obsidian/community-plugins.json"
+
+    for old_id in $LEGACY_IDS; do
+        [[ "$old_id" == "$PLUGIN_NAME" ]] && continue
+
+        local old_dir="$vault_dir/.obsidian/plugins/$old_id"
+        if [[ -d "$old_dir" ]]; then
+            rm -rf "$old_dir"
+            print_warn "Removed old ${old_dir/#$HOME/~}"
+        fi
+
+        if [[ -f "$enabled_file" ]] && grep -q "\"$old_id\"" "$enabled_file"; then
+            # Swap the old id for the new one, or drop it if both are listed.
+            node -e '
+                const fs = require("fs");
+                const [file, oldId, newId] = process.argv.slice(1);
+                const ids = JSON.parse(fs.readFileSync(file, "utf8"));
+                const next = ids.includes(newId) ? ids.filter((id) => id !== oldId) : ids.map((id) => (id === oldId ? newId : id));
+                fs.writeFileSync(file, JSON.stringify(next, null, 2));
+            ' "$enabled_file" "$old_id" "$PLUGIN_NAME" || { print_error "Couldn't update $enabled_file"; continue; }
+            print_warn "Enabled $PLUGIN_NAME in place of $old_id (reload Obsidian)"
+        fi
+    done
+}
+
+# --- Main ---
+
+main() {
+    # Parse command line arguments
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -p|--previous)
+                USE_PREVIOUS_VAULTS=true
+                shift
+                ;;
+            -d|--depth)
+                if [[ -z "$2" || "$2" == -* ]]; then
+                    print_error "Option -d requires a numeric argument"
+                    exit 1
+                fi
+                if ! [[ "$2" =~ ^[0-9]+$ ]]; then
+                    print_error "Depth must be a positive integer"
+                    exit 1
+                fi
+                SEARCH_DEPTH="$2"
+                shift 2
+                ;;
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            *)
+                print_error "Unknown option: $1"
+                show_help
+                exit 1
+                ;;
+        esac
+    done
+
+    echo "${BOLD}${BLUE}$DISPLAY_NAME Installer${NC} (v$PLUGIN_VERSION)"
+
+    # Build
+    print_header "Building..."
+    build_plugin || exit 1
+
+    # Handle vaults
+    local -a vaults_to_install
+
+    if [[ "$USE_PREVIOUS_VAULTS" == "true" ]]; then
+        # Use cached vaults from --previous flag
+        while IFS= read -r line; do
+            [[ -n "$line" ]] && vaults_to_install+=("$line")
+        done < <(load_cached_vaults 2>/dev/null)
+
+        if [[ ${#vaults_to_install[@]} -eq 0 ]]; then
+            print_error "No cached vaults found. Run without --previous first."
+            exit 1
+        fi
+
+        print_header "Using ${#vaults_to_install[@]} cached vaults:"
+        for vault in "${vaults_to_install[@]}"; do
+            echo "  ${vault/#$HOME/~}"
+        done
+    else
+        # Discover and prompt for vaults
+        print_header "Searching for Obsidian vaults..."
+        local -a vault_dirs
+        while IFS= read -r line; do
+            [[ -n "$line" ]] && vault_dirs+=("$line")
+        done < <(find_vaults)
+
+        if [[ ${#vault_dirs[@]} -eq 0 ]]; then
+            print_error "No Obsidian vaults found"
+            if [[ -n "$SEARCH_DEPTH" ]]; then
+                print_warn "Searched with depth $SEARCH_DEPTH. Try a higher value with -d."
+            else
+                print_warn "Searched: ~/Documents (4), ~/Desktop (3), ~ (5), iCloud (4)"
+            fi
+            exit 1
+        fi
+
+        local -a vault_names
+        for dir in "${vault_dirs[@]}"; do
+            vault_names+=("${dir/#$HOME/~}")
+        done
+
+        print_header "Found ${#vault_dirs[@]} vaults:"
+        select_items "Select vaults" "${vault_names[@]}"
+
+        # Map selected names back to full paths
+        for selected in "${SELECTED_ITEMS[@]}"; do
+            for i in {1..${#vault_names[@]}}; do
+                if [[ "${vault_names[$i]}" == "$selected" ]]; then
+                    vaults_to_install+=("${vault_dirs[$i]}")
+                    break
+                fi
+            done
+        done
+
+        # Save selection for next time
+        [[ ${#vaults_to_install[@]} -gt 0 ]] && save_vaults_to_cache "${vaults_to_install[@]}"
+    fi
+
+    if [[ ${#vaults_to_install[@]} -eq 0 ]]; then
+        print_warn "No vaults selected"
+        exit 0
+    fi
+
+    # Install
+    print_header "Installing..."
+    echo "${BOLD}$DISPLAY_NAME${NC} v$PLUGIN_VERSION →"
+    for vault_dir in "${vaults_to_install[@]}"; do
+        echo -n "  "
+        install_plugin "$vault_dir"
+    done
+
+    echo ""
+    print_success "${BOLD}Done.${NC} Installed v$PLUGIN_VERSION. Reload Obsidian to activate changes."
+}
+
+main "$@"
