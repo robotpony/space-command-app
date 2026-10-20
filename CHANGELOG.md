@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.81.1 — 2026-10-20
+
+### Changed
+
+- A copy that offers Q&A is hinted "Questions", in place of any other hint ("Obsidian links and tags", say).
+- An opened Q&A tile no longer shows the "␣⌘ Questions" marker twice: the card drops its caption when the tile's first line is the marker.
+
 ## 0.81.0 — 2026-10-20
 
 ### Added

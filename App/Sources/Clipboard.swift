@@ -855,7 +855,8 @@ private struct ClipRow: View {
                 if case .link(let url)? = target, let host = url.host() ?? (url.scheme == "mailto" ? "email" : nil) {
                     Text(" · " + host).foregroundStyle(Palette.faint)
                 }
-                if let hint = entry.analysis.hint {
+                // A copy that offers Q&A is a question list, whatever else it holds.
+                if let hint = entry.questions != nil ? "Questions" : entry.analysis.hint {
                     Text(" · ").foregroundStyle(Palette.faint)
                     Text(hint).foregroundStyle(Palette.sage)
                 }
@@ -1017,7 +1018,10 @@ private struct QACard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if let caption = questions.caption {
+            // Not when the tile's first line already shows the marker.
+            if let caption = questions.caption,
+               entry.original.split(separator: "\n", omittingEmptySubsequences: false).first?
+                   .trimmingCharacters(in: .whitespaces) != caption {
                 Text(caption)
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
