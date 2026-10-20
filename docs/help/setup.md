@@ -204,6 +204,7 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 | **Settings › Clipboard › Unindent starts at** | Picks the mode Unindent opens in (Flush, by default) |
 | **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Settings › Clipboard › Latest copy in Today** | Shows your latest copy under Today's focus card (on, by default) |
+| **Settings › Tasks › Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
 | **Settings › Tasks › Clear finished items** | Sets how long finished items stay in the list (until the next day, by default) |
 | **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |

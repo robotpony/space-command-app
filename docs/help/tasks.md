@@ -35,7 +35,14 @@ A struck-through line reads as done.
 
 ### Well-known task files
 
-`PLAN.md`, `TODO.md`, `BUGS.md`, and `TESTING.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
+`PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
+
+To stop reading one of them by name:
+
+1. Open **Settings › Tasks › Task files**.
+2. Under **Well-known files**, turn off its switch.
+
+Each switch shows how the file is read and how many such files your folders hold. A switch applies to every folder and is kept in the app, never written to your files. Turned off, the file is read like any other note, so only its tagged lines count.
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for tasks, since they mention tags in passing.
 
@@ -44,6 +51,26 @@ To read a project's changelog for tasks:
 1. Open the project's scope.
 2. Click the ⓘ on its health card.
 3. Turn on **Read CHANGELOG.md for tasks**.
+
+### Your own task files
+
+A folder can name its own task files, such as `notes/*.txt` or every `ROADMAP.md`. These formats are kept in the folder's `.spacecommand.toml`, so they travel with it. **Settings › Tasks › Task files › Your formats** lists the chosen folder's formats, each with how it's read and how many files it matches. They're tried in that order, before the well-known files. A folder without a `.spacecommand.toml` gets one when you add its first format.
+
+To add a format:
+
+1. Open **Settings › Tasks › Task files**.
+2. Under **Your formats**, choose the folder.
+3. Click **+**.
+4. In **Files**, type a pattern, such as `**/ROADMAP.md`. The count under it shows how many files it matches as you type.
+5. Pick how it's read in **Read as**: Checkbox list, Header report, Tagged lines, or Plan.
+6. Pick what its items are in **Items are**: Tasks, Ideas, Principles, or Bugs.
+7. Click **Add Format**.
+
+To remove one, select it and click **−**.
+
+A format that can't be read shows why, and its line in the file, in terracotta. Use its **Read as…** menu to fix it in place. A format with its own regular expression has **Edit in File…**, which opens the file at that format.
+
+Changes keep the file's comments and layout. Press <kbd>⌘Z</kbd> in Settings to take one back.
 
 Tags inside fenced code blocks or inline backticks are never items, so you can write about a tag without making one. Neither are tags in an image's alt text or in a link's address; a link's text still counts.
 
@@ -107,7 +134,7 @@ The scope menu's **Show** submenu picks **All**, **Tasks**, or **Ideas**. Clicki
 Below a line, **Show** also narrows the list to one kind of file, tasks and ideas alike:
 
 - **Plan**: items from `PLAN.md`, with its phases.
-- **Tests**: items from `TESTING.md` or `TESTS.md`.
+- **Tests**: items from `TESTING.md`, `TESTS.md`, or `TEST.md`.
 - **Bugs**: items from `BUGS.md` or `ISSUES.md`.
 
 The title names the file choice, as in "starter-timer · Bugs", and search looks only in those files. A choice the scope has no file for is greyed out. Clicking the Tasks tab goes back to **All**. The focus card still shows whatever you pick.
