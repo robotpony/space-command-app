@@ -32,6 +32,7 @@
 .row .sub .also { color:var(--w-faint); }
 .row.fold { cursor:pointer; }
 .row .sub.bad { color:#e0443a; }
+.pu.fix { font:inherit; font-size:12px; color:var(--w-text); border:0; padding:2px 6px; cursor:pointer; }
 .win .btn.primary { background:var(--w-accent); color:#fff; }
 .win .btn[disabled] { opacity:.45; cursor:default; }
 .pm button[disabled] { opacity:.35; cursor:default; }
@@ -84,9 +85,9 @@ code { font-family:var(--mono); font-size:.92em; }
   <section class="notes">
     <h2>How it works</h2>
     <ol>
-      <li><b>Well-known files are app-wide switches</b> (decided, question 50), all on by default and kept in the app, never in your files. Other names for the same kind share a row (<code>ISSUES.md</code> with <code>BUGS.md</code>). Off, a file is read like any other note, so only its tagged lines count. The count is how many such files your folders hold now.</li>
-      <li><b>Your formats</b> are the chosen folder’s <code>[[tasks]]</code> entries, in the order they’re tried, before the well-known files. Each row says how it’s read and how many files it matches.</li>
-      <li><b>A bad entry</b> shows in red with its reason and its line, as Folders shows a bad ignore. The rest of the file still applies.</li>
+      <li><b>Well-known files are app-wide switches</b> (decided, question 50), all on by default and kept in the app, never in your files. Other names for the same kind share a row (<code>ISSUES.md</code> with <code>BUGS.md</code>). Off, a file is read like any other note, so only its tagged lines count. The count is how many such files your folders hold now, shown on or off, so you can see what a switch covers (decided, question 53).</li>
+      <li><b>Your formats</b> are the chosen folder’s <code>[[tasks]]</code> entries, in the order they’re tried, before the well-known files. Each row says how it’s read and how many files it matches. The folder menu starts on the folder holding the project in view in the panel (decided, question 54).</li>
+      <li><b>A bad entry</b> shows in red with its reason and its line, as Folders shows a bad ignore. The rest of the file still applies. Its row has a Read as menu that fixes the entry in place, rewriting only that line (decided, question 55).</li>
       <li><b>+ opens a sheet:</b> the pattern, how the files are read, and what their items are. “Matches N files” updates as you type and names the first few, so you can see what it catches before adding it. A pattern with no <code>/</code> matches that name in any folder.</li>
       <li><b>Adding writes one table</b> at the end of the file, and − removes the selected one. Comments and layout are kept, and ⌘Z undoes either. A folder without the file gets one, and the sheet says so before you add.</li>
       <li><b>A custom pattern (a regex) isn’t edited here.</b> Its row has Edit in File…, which opens the file at that entry.</li>
@@ -157,8 +158,9 @@ function fmtRow(f, i) {
   const c = matches(ui.folder, f.glob).length;
   const sub = f.bad ? `<span class="sub bad">${f.bad} · line ${line(i)}</span>`
     : f.pattern ? 'Custom pattern'
-    : `${SHAPES.find(s => s[0] === f.shape)[1]} · ${KINDS.find(k => k[0] === f.kind)[1]} · ${n(c)}`;
-  return `<div class="row fold${ui.sel === i ? ' sel' : ''}" data-sel="${i}"><span class="lab"><span class="wmono">${f.glob}</span>${f.bad ? sub : `<span class="sub">${sub}</span>`}</span>${f.pattern ? btn('Edit in File…') : ''}</div>`;
+    : `${SHAPES.find(s => s[0] === f.shape)[1]} · ${KINDS.find(k => k[0] === (f.kind || 'todo'))[1]} · ${n(c)}`;
+  const fix = f.bad ? `<select class="pu fix" data-fix="${i}" aria-label="Read ${f.glob} as"><option selected disabled>Read as…</option>${SHAPES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>` : '';
+  return `<div class="row fold${ui.sel === i ? ' sel' : ''}" data-sel="${i}"><span class="lab"><span class="wmono">${f.glob}</span>${f.bad ? sub : `<span class="sub">${sub}</span>`}</span>${f.pattern ? btn('Edit in File…') : fix}</div>`;
 }
 
 function sheet() {
@@ -187,7 +189,7 @@ function win() {
     + grp('Finished items', [row('Clear finished items', `<span class="pu">The next day ${CHEV}</span>`, 'Counted from when it was finished.')])
     + grp('Well-known files', WELL.map(w => row(`<span class="wmono">${w.names[0]}</span>`,
         `<button class="tg" role="switch" aria-checked="${on[w.k]}" data-w="${w.k}" aria-label="Read ${w.names[0]} as ${w.shape}"></button>`,
-        on[w.k] ? `${w.shape} · ${n(wellCount(w))}${w.names.length > 1 ? ` <span class="also">· also ${w.names.slice(1).join(', ')}</span>` : ''}` : 'Read like any other note: only tagged lines count')),
+        on[w.k] ? `${w.shape} · ${n(wellCount(w))}${w.names.length > 1 ? ` <span class="also">· also ${w.names.slice(1).join(', ')}</span>` : ''}` : `Read like any other note: only tagged lines count · ${n(wellCount(w))}`)),
         'Read by name in any folder, ignoring case.')
     + `<div class="grp"><h6>Your formats ${folderPu}</h6><div class="rows">${list.length ? list.map(fmtRow).join('') : `<div class="empty">${fmts[ui.folder] ? 'No formats of its own.' : 'No .spacecommand.toml yet. + adds one.'}</div>`}`
     + `<div class="pm"><button data-a="plus" aria-label="Add a format">+</button><button data-a="minus" aria-label="Remove the selected format" ${sel ? '' : 'disabled'}>−</button></div></div>`
@@ -237,6 +239,7 @@ const W = document.getElementById('win');
 W.addEventListener('click', e => {
   const t = e.target.closest('[data-w], [data-sel], [data-a]');
   if (!t) return;
+  if (e.target.closest('select')) return;
   if (t.dataset.w) on[t.dataset.w] = !on[t.dataset.w];
   else if (t.dataset.sel !== undefined && !e.target.closest('.btn')) ui.sel = ui.sel === +t.dataset.sel ? null : +t.dataset.sel;
   else switch (t.dataset.a) {
@@ -256,7 +259,16 @@ W.addEventListener('click', e => {
   paint();
 });
 W.addEventListener('input', e => { if (e.target.id === 'glob') { ui.glob = e.target.value; paint(); } });
-W.addEventListener('change', e => { if (e.target.id === 'shape') ui.shape = e.target.value; if (e.target.id === 'kind') ui.kind = e.target.value; });
+W.addEventListener('change', e => {
+  if (e.target.id === 'shape') ui.shape = e.target.value;
+  if (e.target.id === 'kind') ui.kind = e.target.value;
+  if (e.target.dataset.fix) {
+    // The fix rewrites only the bad line, through the writer, as an add does.
+    const f = fmts[ui.folder][+e.target.dataset.fix];
+    f.shape = e.target.value; delete f.bad; f.key ||= 'fix' + Date.now(); changed.add(f.key);
+    paint();
+  }
+});
 W.addEventListener('keydown', e => {
   if (!ui.sheet) return;
   if (e.key === 'Escape') { ui.fsheet = false; paint(); }
