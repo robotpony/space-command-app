@@ -37,6 +37,8 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 
 **Completing an item that moves, as built (0.65.3).** Ticking a row or the focus card holds the shown list, with the item drawn finished, until the write is read back (2 s at most), plus about 0.6 s. If the item's place then differs (card, or group, section and index), it fades out over 0.2 s, the live list takes over with `.snappy` while it's unseen, and it fades in over 0.2 s at its new place; if its place is the same, the hold just ends. Items are followed by file and anchor text, so a `BUGS.md` report that moves to Fixed is tracked. ⌘Z does the same for every row whose done state flipped. Reduce Motion is the same. A refusal, or leaving the view, drops the hold. Not covered yet: an idea's Let Go from its action row, and undo on other tabs.
 
+**Rows let into Today, as built (0.80.0).** The first built piece of Items arriving: when Squash Done frees budget slots in Today, the rows that come in get a Sage tint at 22% that fades over 1.2 s. The accordion and other file-change arrivals are still to come.
+
 **As built, for the review (0.56.0)**
 
 Every built animation, read from the code on 2026-10-18, for the review in the running app with the user (PLAN's Motion box):

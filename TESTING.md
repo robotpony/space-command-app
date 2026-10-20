@@ -184,3 +184,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. In a granted folder, outside any repo, make a new subfolder with a `PLAN.md` holding a `## Phase 1` and one `- [ ]` task.
     2. Check that it appears in Tasks within a few seconds, without a relaunch.
     Result:
+- [ ] T25. Today's budget (0.80.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/today-budget/`.
+    1. Open the panel and wait a moment, so the five projects are read.
+    2. Run `~/projects/test/today-budget/fill.sh` (about 20 s).
+    3. In Tasks › Today, check at most 3 fresh rows per project and 12 in all, with kiln's "Urgent in kiln" on top of its share.
+    4. Click a project's "N more": the rest lists in place and it reads "Fewer".
+    5. Click the closing "N more in K projects": its projects list.
+    6. Switch to All tasks and back: both are folded again.
+    7. Tick two rows in one project: they stay, struck through, and the progress line counts only what's on screen.
+    8. Choose ⋮ › Squash Done: the next rows arrive in their place with a Sage tint that fades.
+    9. Press ⌘Z: the squashed rows come back.
+    10. On your real folders, check that Today now fits without scrolling far.
+    Result:
+
