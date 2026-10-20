@@ -218,3 +218,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Turn off Show a dot in the menu bar for #p0 tasks: both go. Turn it back on.
     4. Turn off Show in Dock and app switcher: the Dock icon goes, and the menu bar dot stays.
     Result:
+- [ ] T29. Q&A's note as a pencil (0.83.2). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/clipboard/questions.txt`.
+    1. Copy all of questions.txt and open its tile on the Clipboard tab.
+    2. Check that questions 1–3 end their chips' line with a Dim pencil, and 4 and 5 keep an open Answer field.
+    3. Click 1's pencil: a Note field opens beside the chips, with the keyboard.
+    4. Type "soon" and press Return: it folds back to a filled pencil, whose tooltip reads "soon".
+    5. Click it again: the note opens to edit. Click elsewhere in the card: it folds back.
+    6. Click Copy Answers and paste: question 1 reads "1. …, soon".
+    Result:

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.83.2 — 2026-10-20
+
+### Changed
+
+- Q&A's note beside the chips is a pencil at the end of their line: Dim while empty, filled in the label colour once it holds a note, which is its tooltip. A click opens the field, focused; it folds back to the pencil when it lets go of the keyboard (Return, or a click elsewhere). A question with no chips keeps its Answer field open. Copy Answers is unchanged.
+
 ## 0.83.1 — 2026-10-20
 
 ### Changed

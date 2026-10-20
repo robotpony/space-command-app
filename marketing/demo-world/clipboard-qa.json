@@ -5,12 +5,14 @@
     "open": true,
     "answers": {
       "70": {
-        "choice": "Yes"
+        "choice": "Yes",
+        "note": "then tune after a week"
       },
       "73": {
         "note": "Keep it as is, with the names under it"
       }
-    }
+    },
+    "note": 72
   },
   {
     "text": "␣⌘ Questions · coder · 2026-10-20\n\n1. Ship the patch now (yes/no)?\n2. Keep the field beside the chips (A), or below them (B)?",

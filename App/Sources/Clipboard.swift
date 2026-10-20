@@ -399,6 +399,9 @@ final class ClipboardController {
 
     private(set) var answersCopied: UUID?
 
+    /// The Q&A note open for editing: one at a time, by copy and question index.
+    var editingNote: (entry: UUID, question: Int)?
+
     /// The Format chip's menu (docs/design/clipboard.md, the naming pass):
     /// the formats `offered`, the one on checked, then Markdown's styles
     /// that are on in Settings › Clipboard while Markdown is, then Off.
@@ -692,6 +695,10 @@ final class ClipboardController {
                     guard let at = questions.questions.firstIndex(where: { String($0.number) == number }) else { continue }
                     entry.answers[at] = QuestionList.Answer(choice: answer["choice"], note: answer["note"] ?? "")
                 }
+            }
+            // `"note": 72`: that question's note starts open, for --snapshot.
+            if let number = row["note"] as? Int, let at = entry.questions?.questions.firstIndex(where: { $0.number == number }) {
+                editingNote = (entry.id, at)
             }
             // `"dot"`: whether it waits with its Terracotta dot, whatever its text.
             if let dot = row["dot"] as? Bool { entry.unopened = dot }
@@ -1037,6 +1044,13 @@ private struct QACard: View {
     let questions: QuestionList
     let entry: ClipboardController.Entry
     let clipboard: ClipboardController
+    /// The note field with the keyboard, by question index.
+    @FocusState private var focused: Int?
+
+    /// The question whose note is open beside its chips.
+    private var editing: Int? {
+        clipboard.editingNote.flatMap { $0.entry == entry.id ? $0.question : nil }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -1064,6 +1078,13 @@ private struct QACard: View {
         // A click in the card answers; it doesn't fold the tile.
         .contentShape(.rect)
         .onTapGesture {}
+        // An open note folds back to its pencil once its field lets go of the keyboard.
+        .onChange(of: focused) { was, now in
+            if let was, now != was, editing == was { clipboard.editingNote = nil }
+        }
+        .task(id: editing) {
+            if let editing { focused = editing }
+        }
     }
 
     private func row(_ index: Int) -> some View {
@@ -1079,10 +1100,18 @@ private struct QACard: View {
                     .font(Typeface.body())
                     .foregroundStyle(Palette.text)
                     .fixedSize(horizontal: false, vertical: true)
-                // Chips, then the field in the rest of the line; it drops to
-                // its own line when the chips leave it less than about 80 pt.
+                // Chips, then a pencil for a note; open, the field takes the
+                // rest of the line, or its own line when the chips leave it
+                // less than about 80 pt. With no chips, the field is the answer.
                 if question.choices.isEmpty {
                     field(index, question: question, answer: answer)
+                } else if editing != index {
+                    HStack(spacing: 6) {
+                        chips(index, question: question, answer: answer)
+                        NotePencil(note: answer.note) {
+                            clipboard.editingNote = (entry.id, index)
+                        }
+                    }
                 } else {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 6) {
@@ -1131,7 +1160,35 @@ private struct QACard: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
             .background(Palette.overlay, in: .rect(cornerRadius: 6))
+            .focused($focused, equals: index)
+            .onSubmit { focused = nil }
             .accessibilityLabel(question.choices.isEmpty ? "Answer to \(question.number)" : "Note on \(question.number)")
+    }
+}
+
+/// A note on a quick answer, folded to a pencil at the end of the chips'
+/// line: Dim while empty, filled in the label colour once it holds text,
+/// with the note as its tooltip (docs/design/clipboard.md, Q&A's note as a
+/// pencil).
+private struct NotePencil: View {
+    let note: String
+    let open: () -> Void
+    @State private var hovering = false
+
+    private var written: Bool { !note.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var body: some View {
+        Button(action: open) {
+            Image(systemName: written ? "pencil.circle.fill" : "pencil")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(written || hovering ? Palette.text : Palette.dim)
+                .frame(width: 24, height: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(written ? note : "Add a note")
+        .accessibilityLabel(written ? "Note: \(note)" : "Add a note")
     }
 }
 
