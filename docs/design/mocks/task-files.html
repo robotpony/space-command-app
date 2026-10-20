@@ -1,0 +1,275 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Files</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Settings › Tasks › Task files (proposed 2026-10-20, question 26; spec in docs/design/settings.md):
+  app-wide switches for the well-known files, and each folder's own [[tasks]] formats, edited in its
+  .spacecommand.toml as Folders edits ignores. The window beside the file it writes, so every add and
+  remove shows its TOML. The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1180px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.act:hover { color:var(--ink); }
+.cols { display:grid; grid-template-columns:minmax(0, 560px) minmax(0, 1fr); gap:28px; align-items:start; }
+@media (max-width:960px) { .cols { grid-template-columns:minmax(0, 1fr); } }
+.cols > section > header { font-size:12.5px; color:var(--ink-dim); margin-bottom:10px; }
+.cols > section > header b { color:var(--ink); font-size:15px; font-weight:650; display:block; }
+
+.win { position:relative; }
+.win .form { gap:14px; }
+.grp h6 { display:flex; align-items:center; gap:8px; }
+.grp h6 .pu { margin-left:auto; font-weight:400; color:var(--w-text); font-size:12px; }
+.row .lab .wmono { font-size:12px; }
+.row .sub .also { color:var(--w-faint); }
+.row.fold { cursor:pointer; }
+.row .sub.bad { color:#e0443a; }
+.win .btn.primary { background:var(--w-accent); color:#fff; }
+.win .btn[disabled] { opacity:.45; cursor:default; }
+.pm button[disabled] { opacity:.35; cursor:default; }
+.empty { padding:9px 12px; color:var(--w-dim); font-size:12px; }
+
+/* The + sheet, dropped from the window's toolbar as macOS does. */
+.veil { position:absolute; inset:0; background:color-mix(in srgb, var(--w-bg) 55%, transparent); display:grid; justify-items:center; align-content:start; padding-top:86px; }
+.fsheet { grid-template-columns:minmax(0,1fr); width:360px; max-width:calc(100% - 24px); box-sizing:border-box; background:var(--w-group); border:1px solid var(--w-sep); border-radius:12px; padding:16px; display:grid; gap:10px; box-shadow:0 14px 34px rgba(0,0,0,.28); }
+.fsheet .t { font-weight:600; text-align:center; }
+.fsheet label { display:grid; grid-template-columns:72px 1fr; gap:4px 10px; align-items:center; font-size:12.5px; }
+.fsheet label > span:first-child { text-align:right; color:var(--w-dim); }
+.fsheet input, .fsheet select { font:inherit; color:var(--w-text); background:var(--w-bg); border:1px solid var(--w-sep); border-radius:6px; padding:3px 7px; min-width:0; }
+.fsheet input { font-family:var(--mono); font-size:12px; }
+.fsheet input:focus, .fsheet select:focus { outline:2px solid color-mix(in srgb, var(--w-accent) 60%, transparent); }
+.fsheet .match { margin:-4px 0 0 82px; font-size:11px; color:var(--w-dim); }
+.fsheet .match .wmono { font-size:10.5px; }
+.fsheet .creates { font-size:11px; color:var(--w-dim); text-align:center; margin:0; }
+.fsheet .fend { display:flex; justify-content:flex-end; gap:8px; margin-top:4px; }
+
+/* The file, as Space Command leaves it. Changed lines flash. */
+.file { font:12px/1.6 var(--mono); background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:12px 0; color:var(--ink); overflow-x:auto; }
+.file div { padding:0 14px; white-space:pre; }
+.file .c { color:var(--ink-dim); }
+.file .bad { color:#d63a31; }
+.file .chg { animation:flash 1.6s ease-out; }
+.file .none { color:var(--ink-dim); font-family:var(--ui); white-space:normal; }
+@keyframes flash { from { background:color-mix(in srgb, #f5ae2e 35%, transparent); } to { background:transparent; } }
+@media (prefers-reduced-motion: reduce) { .file .chg { animation:none; background:color-mix(in srgb, #f5ae2e 18%, transparent); } }
+.notes { display:grid; gap:10px; max-width:76ch; font-size:13.5px; }
+.notes h2 { margin:0; }
+.notes ol { margin:0; padding-left:22px; display:grid; gap:6px; }
+code { font-family:var(--mono); font-size:.92em; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Task files</h1>
+    <p class="lede">Settings › Tasks gets a Task files section: switches for the files Space Command reads by name, and each folder’s own formats. The window is on the left, and the folder’s <code>.spacecommand.toml</code> is on the right. Turn a file off, pick a format and remove it, or click + and type a pattern.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <button class="act" id="reset">Start over</button>
+  </div>
+
+  <div class="cols">
+    <section><header><b>Settings › Tasks</b>The two rows already there, then the new section.</header><div class="win" id="win"></div></section>
+    <section><header><b id="fname">~/projects/.spacecommand.toml</b>As Space Command writes it. Only the <code>[[tasks]]</code> tables change.</header><div class="file" id="file"></div></section>
+  </div>
+
+  <section class="notes">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Well-known files are app-wide switches</b> (decided, question 50), all on by default and kept in the app, never in your files. Other names for the same kind share a row (<code>ISSUES.md</code> with <code>BUGS.md</code>). Off, a file is read like any other note, so only its tagged lines count. The count is how many such files your folders hold now.</li>
+      <li><b>Your formats</b> are the chosen folder’s <code>[[tasks]]</code> entries, in the order they’re tried, before the well-known files. Each row says how it’s read and how many files it matches.</li>
+      <li><b>A bad entry</b> shows in red with its reason and its line, as Folders shows a bad ignore. The rest of the file still applies.</li>
+      <li><b>+ opens a sheet:</b> the pattern, how the files are read, and what their items are. “Matches N files” updates as you type and names the first few, so you can see what it catches before adding it. A pattern with no <code>/</code> matches that name in any folder.</li>
+      <li><b>Adding writes one table</b> at the end of the file, and − removes the selected one. Comments and layout are kept, and ⌘Z undoes either. A folder without the file gets one, and the sheet says so before you add.</li>
+      <li><b>A custom pattern (a regex) isn’t edited here.</b> Its row has Edit in File…, which opens the file at that entry.</li>
+      <li><b>Not in this cut:</b> switches for one project, editing a format in place (remove it and add it again), and dragging to reorder.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+// Each folder's files, for the counts and the sheet's live match.
+const FILES = {
+  '~/projects': ['warped-space-command/PLAN.md', 'warped-space-command/BUGS.md', 'warped-space-command/TESTING.md', 'warped-space-command/TODO.md',
+    'not-a-chef/TODO.md', 'not-a-chef/IDEAS.md', 'fugu/PLAN.md', 'fugu/ISSUES.md', 'fugu/BACKLOG.md',
+    'notes/inbox.txt', 'notes/errands.txt', 'notes/reading.txt', 'notes/garden.txt', 'logs/2026-10-19.md', 'logs/2026-10-20.md', 'fugu/docs/TESTS.md'],
+  '~/writing': ['not-a-chef/TODO.md', 'book/drafts/ch1.md', 'book/drafts/ch2.md', 'book/todo.txt', 'book/notes/todo.txt', 'IDEAS.md'],
+};
+const WELL = [
+  { k:'plan', names:['PLAN.md'], shape:'Plan: phases and their items' },
+  { k:'bugs', names:['BUGS.md', 'ISSUES.md'], shape:'Bugs' },
+  { k:'todo', names:['TODO.md', 'TODOS.md'], shape:'Tasks' },
+  { k:'ideas', names:['IDEAS.md'], shape:'Ideas' },
+  { k:'tests', names:['TESTING.md', 'TESTS.md', 'TEST.md'], shape:'Tests' },
+];
+const SHAPES = [['checkbox-list', 'Checkbox list'], ['header-report', 'Header report'], ['tagged-lines', 'Tagged lines'], ['plan', 'Plan']];
+const KINDS = [['todo', 'Tasks'], ['idea', 'Ideas'], ['principle', 'Principles'], ['bug', 'Bugs']];
+const FMT0 = {
+  '~/projects': [
+    { glob:'notes/*.txt', shape:'checkbox-list', kind:'todo' },
+    { glob:'**/BACKLOG.md', shape:'header-report', kind:'bug' },
+    { glob:'logs/*.md', pattern:"'^\\s*\\[(?<done> |x)\\] (?<text>.+)$'" },
+    { glob:'*.todo', shape:'checklist', bad:'Unknown shape “checklist”' },
+  ],
+  '~/writing': null,
+};
+
+let on, fmts, ui, changed, look = 'light';
+function startOver() {
+  on = Object.fromEntries(WELL.map(w => [w.k, true]));
+  fmts = structuredClone(FMT0);
+  ui = { folder:'~/projects', sel:null, sheet:false, glob:'', shape:'checkbox-list', kind:'todo' };
+  changed = new Set();
+}
+
+// Gitignore-style: no slash matches the name in any folder; ** spans folders.
+const globRe = g => {
+  const body = g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '\u0001').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]').replace(/\u0001/g, '(?:.*/)?');
+  return new RegExp(g.includes('/') ? `^${body}$` : `(?:^|/)${body}$`, 'i');
+};
+const matches = (folder, g) => { try { return g ? FILES[folder].filter(f => globRe(g).test(f)) : []; } catch { return []; } };
+const n = c => `${c} ${c === 1 ? 'file' : 'files'}`;
+const wellCount = w => Object.keys(FILES).reduce((t, f) => t + FILES[f].filter(p => w.names.some(nm => p.split('/').pop().toLowerCase() === nm.toLowerCase())).length, 0);
+
+const TABS = [
+  ['General', '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6L5 5M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/>'],
+  ['Folders', '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>'],
+  ['Open In', '<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4"/>'],
+  ['Tasks', '<rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/>'],
+  ['Hugo Sites', '<path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 8h5M5.5 10.5h3"/>'],
+  ['Clipboard', '<rect x="3" y="2.5" width="10" height="11.5" rx="1.5"/><path d="M6 2.5h4v2H6z"/>'],
+  ['Advanced', '<path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>'],
+];
+const CHEV = '<svg viewBox="0 0 7 10"><path d="M1 3.5 3.5 1 6 3.5M1 6.5 3.5 9 6 6.5"/></svg>';
+const grp = (h, rows, note) => `<div class="grp">${h ? `<h6>${h}</h6>` : ''}<div class="rows">${rows.join('')}</div>${note ? `<p class="note">${note}</p>` : ''}</div>`;
+const row = (lab, ctl = '', sub = '', attrs = '') => `<div class="row" ${attrs}><span class="lab">${lab}${sub ? `<span class="sub">${sub}</span>` : ''}</span>${ctl}</div>`;
+const btn = (t, cls = '', attrs = '') => `<button class="btn ${cls}" ${attrs}>${t}</button>`;
+
+function fmtRow(f, i) {
+  const c = matches(ui.folder, f.glob).length;
+  const sub = f.bad ? `<span class="sub bad">${f.bad} · line ${line(i)}</span>`
+    : f.pattern ? 'Custom pattern'
+    : `${SHAPES.find(s => s[0] === f.shape)[1]} · ${KINDS.find(k => k[0] === f.kind)[1]} · ${n(c)}`;
+  return `<div class="row fold${ui.sel === i ? ' sel' : ''}" data-sel="${i}"><span class="lab"><span class="wmono">${f.glob}</span>${f.bad ? sub : `<span class="sub">${sub}</span>`}</span>${f.pattern ? btn('Edit in File…') : ''}</div>`;
+}
+
+function sheet() {
+  const m = matches(ui.folder, ui.glob.trim());
+  const shown = m.slice(0, 3).map(p => `<span class="wmono">${p}</span>`).join(', ') + (m.length > 3 ? `, and ${m.length - 3} more` : '');
+  const creates = !fmts[ui.folder];
+  return `<div class="veil"><div class="fsheet" role="dialog" aria-label="Add a task format">
+    <span class="t">Add a task format to ${ui.folder}</span>
+    <label><span>Files</span><input id="glob" value="${ui.glob.replace(/"/g, '&quot;')}" placeholder="notes/*.txt" spellcheck="false" autocomplete="off"></label>
+    <span class="match">${!ui.glob.trim() ? 'A pattern like <span class="wmono">notes/*.txt</span> or <span class="wmono">todo.txt</span>' : m.length ? `Matches ${n(m.length)}: ${shown}` : 'Matches no files yet'}</span>
+    <label><span>Read as</span><select id="shape">${SHAPES.map(([v, t]) => `<option value="${v}" ${ui.shape === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label><span>Items are</span><select id="kind">${KINDS.map(([v, t]) => `<option value="${v}" ${ui.kind === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+    ${creates ? `<p class="creates">Creates <span class="wmono">${ui.folder}/.spacecommand.toml</span>.</p>` : ''}
+    <div class="fend">${btn('Cancel', '', 'data-a="cancel"')}${btn('Add Format', 'primary', `data-a="add" ${ui.glob.trim() ? '' : 'disabled'}`)}</div>
+  </div></div>`;
+}
+
+function win() {
+  const list = fmts[ui.folder] || [];
+  const folderPu = `<span class="pu" data-a="folder" style="cursor:pointer">${ui.folder} ${CHEV}</span>`;
+  const sel = ui.sel !== null;
+  return `<div class="win-chrome"><div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Tasks</span><span></span></div>`
+    + `<div class="wtabs" role="tablist">${TABS.map(([nm, svg]) => `<button role="tab" aria-selected="${nm === 'Tasks'}"><svg viewBox="0 0 16 16">${svg}</svg>${nm}</button>`).join('')}</div></div>`
+    + `<div class="form">`
+    + grp('New tasks', [row('Add new tasks to', '<span class="wmono">TODO.md</span>', "A file in each project's top folder, for the + on a group.")])
+    + grp('Finished items', [row('Clear finished items', `<span class="pu">The next day ${CHEV}</span>`, 'Counted from when it was finished.')])
+    + grp('Well-known files', WELL.map(w => row(`<span class="wmono">${w.names[0]}</span>`,
+        `<button class="tg" role="switch" aria-checked="${on[w.k]}" data-w="${w.k}" aria-label="Read ${w.names[0]} as ${w.shape}"></button>`,
+        on[w.k] ? `${w.shape} · ${n(wellCount(w))}${w.names.length > 1 ? ` <span class="also">· also ${w.names.slice(1).join(', ')}</span>` : ''}` : 'Read like any other note: only tagged lines count')),
+        'Read by name in any folder, ignoring case.')
+    + `<div class="grp"><h6>Your formats ${folderPu}</h6><div class="rows">${list.length ? list.map(fmtRow).join('') : `<div class="empty">${fmts[ui.folder] ? 'No formats of its own.' : 'No .spacecommand.toml yet. + adds one.'}</div>`}`
+    + `<div class="pm"><button data-a="plus" aria-label="Add a format">+</button><button data-a="minus" aria-label="Remove the selected format" ${sel ? '' : 'disabled'}>−</button></div></div>`
+    + `<p class="note">Tried before the well-known files, in this order.</p></div>`
+    + `</div>` + (ui.fsheet ? sheet() : '');
+}
+
+// The TOML, with the line each table starts on, so a bad entry can say where it is.
+function tomlLines() {
+  const L = [];
+  const list = fmts[ui.folder];
+  if (!list) return null;
+  const add = (s, cls = '', key) => L.push({ s, cls, key });
+  // A file Space Command creates holds only what was added.
+  const made = !FMT0[ui.folder];
+  if (!made) { add('# Space Command, for this folder.', 'c'); add('ignore = ["archive", "*.bak"]'); }
+  list.forEach((f, i) => {
+    if (L.length) add('');
+    f.line = L.length + 1;
+    add('[[tasks]]', f.bad ? 'bad' : '', f.key);
+    add(`glob  = "${f.glob}"`, f.bad ? 'bad' : '', f.key);
+    if (f.pattern) add(`pattern = ${f.pattern}`, '', f.key);
+    else add(`shape = "${f.shape}"`, f.bad ? 'bad' : '', f.key);
+    if (f.kind && !f.bad) add(`kind  = "${f.kind}"`, '', f.key);
+  });
+  return L;
+}
+const line = i => { tomlLines(); return fmts[ui.folder][i].line; };
+
+function paint() {
+  const w = document.getElementById('win');
+  w.dataset.os = look;
+  const focusGlob = document.activeElement?.id === 'glob';
+  const caret = focusGlob ? document.activeElement.selectionStart : null;
+  w.innerHTML = win();
+  if (focusGlob || (ui.fsheet && ui.justOpened)) { const g = document.getElementById('glob'); g.focus(); if (caret !== null) g.setSelectionRange(caret, caret); ui.justOpened = false; }
+  document.getElementById('fname').textContent = `${ui.folder}/.spacecommand.toml`;
+  const L = tomlLines();
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  document.getElementById('file').innerHTML = L
+    ? L.map(l => `<div class="${l.cls}${l.key && changed.has(l.key) ? ' chg' : ''}">${esc(l.s) || ' '}</div>`).join('')
+    : '<div class="none">No file in this folder yet. Adding a format creates it.</div>';
+  changed = new Set();
+}
+
+const W = document.getElementById('win');
+W.addEventListener('click', e => {
+  const t = e.target.closest('[data-w], [data-sel], [data-a]');
+  if (!t) return;
+  if (t.dataset.w) on[t.dataset.w] = !on[t.dataset.w];
+  else if (t.dataset.sel !== undefined && !e.target.closest('.btn')) ui.sel = ui.sel === +t.dataset.sel ? null : +t.dataset.sel;
+  else switch (t.dataset.a) {
+    case 'folder': ui.folder = ui.folder === '~/projects' ? '~/writing' : '~/projects'; ui.sel = null; break;
+    case 'plus': ui.fsheet = true; ui.justOpened = true; ui.glob = ''; break;
+    case 'minus': if (ui.sel !== null) { fmts[ui.folder].splice(ui.sel, 1); ui.sel = null; } break;
+    case 'cancel': ui.fsheet = false; break;
+    case 'add': {
+      const f = { glob:ui.glob.trim(), shape:ui.shape, kind:ui.kind, key:'new' + Date.now() };
+      (fmts[ui.folder] ||= []).push(f);
+      changed.add(f.key);
+      ui.fsheet = false; ui.sel = fmts[ui.folder].length - 1;
+      break;
+    }
+    default: return;
+  }
+  paint();
+});
+W.addEventListener('input', e => { if (e.target.id === 'glob') { ui.glob = e.target.value; paint(); } });
+W.addEventListener('change', e => { if (e.target.id === 'shape') ui.shape = e.target.value; if (e.target.id === 'kind') ui.kind = e.target.value; });
+W.addEventListener('keydown', e => {
+  if (!ui.sheet) return;
+  if (e.key === 'Escape') { ui.fsheet = false; paint(); }
+  if (e.key === 'Enter' && ui.glob.trim()) W.querySelector('[data-a="add"]').click();
+});
+
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  document.documentElement.dataset.theme = look;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  paint();
+});
+document.getElementById('reset').addEventListener('click', () => { startOver(); paint(); });
+startOver(); paint();
+</script>
