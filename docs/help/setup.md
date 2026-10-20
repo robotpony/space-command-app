@@ -108,7 +108,7 @@ Items open at their line in the editor that fits where they live. Space Command 
 | Then | Your code and Markdown editors from **Settings › Open In** |
 | Last | The system default |
 
-With [Space Command for Obsidian](obsidian.md) installed in a vault, a note opens with the cursor on the item's line. Without it, Obsidian opens the note at the top.
+With [Space Command for Obsidian](obsidian.md) on in a vault, a note opens with the cursor on the item's line. Without it, or with Warped Command older than 0.60.0, Obsidian opens the note at its top. The first time that happens, a card at the top of Tasks or Posts suggests the plugin: **Get Plugin** opens its page, and **Not Now** puts the card away.
 
 To choose your editors:
 
@@ -205,6 +205,7 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 | **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Settings › Clipboard › Latest copy in Today** | Shows your latest copy under Today's focus card (on, by default) |
 | **Settings › Tasks › Clear finished items** | Sets how long finished items stay in the list (until the next day, by default) |
+| **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |
 
 ## Your files stay yours

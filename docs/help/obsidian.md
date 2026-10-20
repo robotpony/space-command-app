@@ -2,7 +2,7 @@
 
 Space Command for Obsidian is a plugin that brings Space Command into the editor. It suggests tags, dates, and handles as you type, keeps a checkbox and its tag in step, and adds commands for tags, for blocks under tagged headings, and for moving lines between notes. In Space Command's task files, such as `PLAN.md`, `TODO.md`, and `BUGS.md`, any heading with checkboxes gets a button to sort them. It also switches to Space Command at the line you're on, and back.
 
-Space Command opens a note at the item's line only when the plugin is in that vault. Without it, Obsidian opens the note at the top.
+Space Command opens a note at the item's line only when the plugin is on in that vault. Without it, or with Warped Command older than 0.60.0, Obsidian opens the note at its top. The first time that happens, a card at the top of Tasks or Posts suggests the plugin, with **Not Now** and **Get Plugin**. Either one puts the card away for good, until **Settings › Advanced › Reset panel state** brings it back.
 
 You need Obsidian 1.14 or later, on a Mac. The plugin works without Space Command, but most of its point is the two working together.
 
@@ -23,6 +23,18 @@ To install it:
 5. Turn on **␣⌘ Space Command for Obsidian**.
 
 The `.obsidian` folder is hidden in Finder. Press <kbd>⇧⌘.</kbd> to show it.
+
+## Check which vaults have it
+
+**Settings › Advanced › Space Command for Obsidian** shows where the plugin is on:
+
+| It reads | Which means |
+| --- | --- |
+| On in 2 vaults | The plugin is on in two of your vaults |
+| On in 2 vaults · 1 needs an update | One of them has a version too old to open notes at their line |
+| Not installed | None of your vaults has it on |
+
+**Get Plugin…** opens this page. Space Command only reads your vaults to fill in this row. It never installs or updates the plugin for you.
 
 ## Upgrade from Warped Command
 
