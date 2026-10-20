@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.2 — 2026-10-19
+
+### Changed
+
+- Settings › Folders' symlinked folders header names its folder as the ignores header does: "Symlinked folders in", a folder glyph, and the folder's path.
+
 ## 0.75.1 — 2026-10-19
 
 ### Changed

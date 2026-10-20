@@ -482,22 +482,7 @@ private struct IgnoresSection: View {
                 }
             }
         } header: {
-            // The folder as a folder, in the list's style, so a short name
-            // like `me` doesn't read as a word (docs/design/settings.md).
-            HStack(spacing: 5) {
-                Text("Ignored in")
-                Group {
-                    Image(systemName: "folder")
-                        .font(.body)
-                        .accessibilityHidden(true)
-                    Text(abbreviated(root.info.url))
-                        .font(.body.monospaced())
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
-                .fontWeight(.regular)
-            }
-            .accessibilityElement(children: .combine)
+            FolderHeader(title: "Ignored in", url: root.info.url)
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: chooseFolders, remove: { selection.map { change(removing: [$0]) } },
@@ -573,7 +558,7 @@ private struct LinksSection: View {
                 }
             }
         } header: {
-            Text("Symlinked folders in \(root.info.name)")
+            FolderHeader(title: "Symlinked folders in", url: root.info.url)
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Links aren't followed on their own. Follow watches where one points as a folder of its own.")
@@ -1071,6 +1056,31 @@ struct CappedList<Content: View>: View {
         #endif
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, new in height = new }
         .frame(height: min(max(height, 1), maxHeight))
+    }
+}
+
+/// A section header naming the selected folder: its words, then the folder
+/// as a folder, glyph and path in the list's style, so a short name like
+/// `me` doesn't read as a word (docs/design/settings.md).
+private struct FolderHeader: View {
+    let title: String
+    let url: URL
+
+    var body: some View {
+        HStack(spacing: 5) {
+            Text(title)
+            Group {
+                Image(systemName: "folder")
+                    .font(.body)
+                    .accessibilityHidden(true)
+                Text(abbreviated(url))
+                    .font(.body.monospaced())
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            .fontWeight(.regular)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
