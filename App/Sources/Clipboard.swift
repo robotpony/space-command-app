@@ -674,7 +674,8 @@ final class ClipboardController {
     /// clipboard, for snapshots. Each is `{"text": …, "minutesAgo": 4}`,
     /// with optional `"html"` for a rich copy, `"open": true` to start
     /// opened, `"hover": true` to draw it hovered, `"answers"` for its
-    /// Q&A, and `"dot"` to show (or not) its unopened questions' dot. The real clipboard isn't read.
+    /// Q&A, `"qa": true` to turn Q&A on, `"note": N` to open a note, and
+    /// `"dot"` to show (or not) its unopened questions' dot. The real clipboard isn't read.
     private func loadFixture() {
         let args = CommandLine.arguments
         guard let flag = args.firstIndex(of: "--clipboard-fixture"), flag + 1 < args.count,
@@ -700,6 +701,8 @@ final class ClipboardController {
             if let number = row["note"] as? Int, let at = entry.questions?.questions.firstIndex(where: { $0.number == number }) {
                 editingNote = (entry.id, at)
             }
+            // `"qa": true`: Q&A on for a copy without the marker.
+            if row["qa"] as? Bool == true, entry.questions != nil { entry.qa = true }
             // `"dot"`: whether it waits with its Terracotta dot, whatever its text.
             if let dot = row["dot"] as? Bool { entry.unopened = dot }
             else if row["open"] as? Bool == true { entry.unopened = false }

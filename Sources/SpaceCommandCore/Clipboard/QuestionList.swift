@@ -33,7 +33,8 @@ public struct QuestionList: Equatable, Sendable {
 
     /// The questions in `text`, or nil when it doesn't hold any as above.
     public static func parse(_ text: String) -> QuestionList? {
-        var lines = text.components(separatedBy: .newlines)
+        // A terminal's copy indents every line; the indent they all share goes.
+        var lines = dedented(text.components(separatedBy: .newlines))
         var caption: String?
         if let first = lines.firstIndex(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }),
            lines[first].trimmingCharacters(in: .whitespaces).hasPrefix(marker) {
@@ -41,26 +42,49 @@ public struct QuestionList: Equatable, Sendable {
             lines.removeSubrange(...first)
         }
         var list = QuestionList(caption: caption, questions: [], parts: [])
-        // A line indented under a question carries it on; any other is a heading.
+        // A line indented under a question carries it on, a soft wrap joined
+        // with a space; any other is a heading.
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty else { continue }
             let indented = line.hasPrefix(" ") || line.hasPrefix("\t")
             if !indented, let (number, rest) = numbered(trimmed) {
                 list.parts.append(.question(list.questions.count))
-                list.questions.append(Question(number: number, text: rest, choices: [], recommended: nil))
+                list.questions.append(Question(number: number, text: unbolded(rest), choices: [], recommended: nil))
             } else if indented, case .question = list.parts.last {
-                list.questions[list.questions.count - 1].text += "\n" + trimmed
+                list.questions[list.questions.count - 1].text += " " + trimmed
             } else {
-                list.parts.append(.heading(trimmed))
+                list.parts.append(.heading(heading(trimmed)))
             }
         }
-        let asked = list.questions.filter { $0.text.split(separator: "\n").first?.hasSuffix("?") == true }.count
+        // A question may carry on past its "?" ("I recommend A.").
+        let asked = list.questions.filter { $0.text.contains("?") }.count
         guard !list.questions.isEmpty, caption != nil || asked >= 2 else { return nil }
         for index in list.questions.indices {
             (list.questions[index].choices, list.questions[index].recommended) = shape(list.questions[index].text)
         }
         return list
+    }
+
+    /// The lines without the indent every non-empty one shares.
+    static func dedented(_ lines: [String]) -> [String] {
+        let indents = lines.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            .map { $0.prefix { $0 == " " || $0 == "\t" }.count }
+        guard let shared = indents.min(), shared > 0 else { return lines }
+        return lines.map { $0.trimmingCharacters(in: .whitespaces).isEmpty ? "" : String($0.dropFirst(shared)) }
+    }
+
+    /// A lead label's bold markers go: "**Hosting:** this repo" reads "Hosting: this repo".
+    static func unbolded(_ text: String) -> String {
+        guard text.hasPrefix("**"), let close = text.dropFirst(2).range(of: "**") else { return text }
+        return String(text[text.index(text.startIndex, offsetBy: 2)..<close.lowerBound]) + text[close.upperBound...]
+    }
+
+    /// A Markdown heading's text, without its #s.
+    static func heading(_ line: String) -> String {
+        let hashes = line.prefix { $0 == "#" }
+        guard !hashes.isEmpty, line.dropFirst(hashes.count).first == " " else { return unbolded(line) }
+        return line.dropFirst(hashes.count).trimmingCharacters(in: .whitespaces)
     }
 
     /// "12. Text", "12) Text": its number and the rest.
@@ -74,14 +98,10 @@ public struct QuestionList: Equatable, Sendable {
         return (number, rest.trimmingCharacters(in: .whitespaces))
     }
 
-    /// The quick answers a question's wording offers, and the recommended one.
+    /// The quick answers a question's wording offers, and the recommended
+    /// one. Lettered options come first, so "(A), or only yes/no (B)" is
+    /// A · B; then yes/no.
     static func shape(_ text: String) -> ([String], String?) {
-        let lower = text.lowercased()
-        if lower.contains("yes/no") || lower.contains("yes or no") {
-            let recommended = firstMatch(#"recommend\w*\W{0,3}(yes|no)\b"#, in: lower)
-                ?? firstMatch(#"\b(yes|no)\W{0,3}\(?recommended"#, in: lower)
-            return (["Yes", "No"], recommended.map { $0 == "yes" ? "Yes" : "No" })
-        }
         // (A) … (B), A: … B: …, or "A or B".
         var letters: [(letter: String, at: Int)] = matches(#"\(([A-D])(?:,[^)]*)?\)"#, in: text)
         if letters.count < 2 { letters = matches(#"(?:^|[\s(])([A-D]):"#, in: text) }
@@ -89,15 +109,79 @@ public struct QuestionList: Equatable, Sendable {
             letters = matches(#"\b([A-D])\s+or\s+\(?([A-D])\b"#, in: text, groups: 2)
         }
         let unique = letters.reduce(into: [String]()) { if !$0.contains($1.letter) { $0.append($1.letter) } }
-        guard unique.count >= 2, unique.first == "A" else { return ([], nil) }
-        let options = ["A", "B", "C", "D"].prefix { unique.contains($0) }
-        // "(B, recommended)", or the option named nearest "(recommended)".
-        var recommended = firstMatch(#"\(([A-D]),\s*recommended\)"#, in: text)
-        if recommended == nil, let range = text.range(of: "recommended", options: .caseInsensitive) {
-            let at = text.distance(from: text.startIndex, to: range.lowerBound)
-            recommended = letters.min { abs($0.at - at) < abs($1.at - at) }?.letter
+        if unique.count >= 2, unique.first == "A" {
+            let options = ["A", "B", "C", "D"].prefix { unique.contains($0) }
+            // "(B, recommended)", "I recommend B" or "Recommended: B", or
+            // the option named nearest "recommended".
+            var recommended = firstMatch(#"\(([A-D]),\s*recommended\)"#, in: text)
+                ?? firstMatch(#"[Rr]ecommend(?:ed)?:?\s+\(?([A-D])\b"#, in: text)
+            if recommended == nil, let range = text.range(of: "recommended", options: .caseInsensitive) {
+                let at = text.distance(from: text.startIndex, to: range.lowerBound)
+                recommended = letters.min { abs($0.at - at) < abs($1.at - at) }?.letter
+            }
+            return (Array(options), recommended.flatMap { options.contains($0) ? $0 : nil })
         }
-        return (Array(options), recommended.flatMap { options.contains($0) ? $0 : nil })
+        let lower = text.lowercased()
+        // "I recommend yes", "Recommended: no", "yes (recommended)".
+        let yesNoPick = (firstMatch(#"recommend\w*\W{0,3}(yes|no)\b"#, in: lower)
+            ?? firstMatch(#"\b(yes|no)\W{0,3}\(?recommended"#, in: lower)).map { $0 == "yes" ? "Yes" : "No" }
+        if lower.contains("yes/no") || lower.contains("yes or no") { return (["Yes", "No"], yesNoPick) }
+        // The rest read the last sentence asked.
+        guard let asked = lastAsked(text) else { return ([], nil) }
+        // "point to: technical leadership or engineering management?" names
+        // its options. One that names them, however long, never gets Yes · No:
+        // a wrong chip is worse than none.
+        if asked.range(of: #"\sor\s"#, options: .regularExpression) != nil {
+            return (named(asked) ?? [], nil)
+        }
+        // Its opener, past a lead "Label:" ("Copy fixes: Should I…").
+        let unlabelled = asked.range(of: #"^[^:]{1,40}:\s"#, options: .regularExpression).map { String(asked[$0.upperBound...]) } ?? asked
+        let opener = unlabelled.split(separator: " ").first.map { $0.lowercased() } ?? ""
+        if impliedOpeners.contains(opener) { return (["Yes", "No"], yesNoPick) }
+        return ([], nil)
+    }
+
+    /// Words that open a yes/no question: "Should I fix them during import?"
+    static let impliedOpeners: Set<String> = ["is", "are", "should", "shall", "can", "could", "do", "does", "did",
+                                               "will", "would", "has", "have"]
+
+    /// The sentence the question's last "?" ends, without the "?".
+    static func lastAsked(_ text: String) -> String? {
+        guard let mark = text.range(of: "?", options: .backwards) else { return nil }
+        var sentence = String(text[..<mark.lowerBound])
+        for stop in [". ", "? ", "! "] {
+            if let range = sentence.range(of: stop, options: .backwards) { sentence = String(sentence[range.upperBound...]) }
+        }
+        return sentence.trimmingCharacters(in: .whitespaces)
+    }
+
+    /// The options a short "X or Y" ending names, in their own words: after
+    /// the last colon, or else the last comma, or else, when the last option
+    /// is a word or two, as many words before "or" ("tabs or spaces"). Nil
+    /// unless there are two to four, each five words or fewer.
+    static func named(_ asked: String) -> [String]? {
+        var region = asked
+        if let colon = region.range(of: ":", options: .backwards) {
+            region = String(region[colon.upperBound...])
+        } else if let comma = region.range(of: #",(?!\s*or\s)"#, options: [.regularExpression, .backwards]) {
+            region = String(region[comma.upperBound...])
+        }
+        var parts = region.components(separatedBy: " or ").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " ,")) }
+        guard parts.count >= 2 else { return nil }
+        // "X, Y or Z": the first holds the earlier ones.
+        let earlier = parts.removeFirst().components(separatedBy: ", ")
+        var first = earlier
+        if region == asked, earlier.count == 1 {
+            // No colon or comma: the first option is as long as the last.
+            let words = earlier[0].split(separator: " ")
+            let length = max(parts.last?.split(separator: " ").count ?? 1, 1)
+            guard length <= 2 else { return nil }
+            first = [words.suffix(length).joined(separator: " ")]
+        }
+        let options = (first + parts).map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " ,.")) }
+        guard (2...4).contains(options.count),
+              options.allSatisfy({ !$0.isEmpty && $0.split(separator: " ").count <= 5 }) else { return nil }
+        return options.map { $0.prefix(1).uppercased() + $0.dropFirst() }
     }
 
     private static func firstMatch(_ pattern: String, in text: String) -> String? {

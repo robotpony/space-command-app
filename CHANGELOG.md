@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.84.0 — 2026-10-20
+
+### Added
+
+- Q&A offers chips for two more shapes: a question naming short options ("point to: technical leadership or engineering management?") gets one chip each, in its own words, which Copy Answers writes as they read; a question asked with Is, Are, Should, Can, Do, Will, Has and the like gets Yes · No. Lettered options come first, then "yes/no" wording, then named options, then implied yes/no; a question naming options too long for chips gets a note only, never Yes · No.
+- Once a list qualifies, a numbered line with no "?" counts as a question too, with a note only.
+
+### Fixed
+
+- Numbered questions copied from a Claude Code terminal weren't read as questions: the indent every line shares is taken off, and a wrapped line joins the question above it.
+- A question with a sentence after its "?" ("…(B)? I recommend A.") didn't count towards qualifying a list.
+- "(A), or only yes/no (B)" got Yes · No rather than A · B. "I recommend A" and "Recommended: B" now mark the recommendation.
+- A lead `**Label:**` showed its asterisks, and a heading its #s.
+
 ## 0.83.3 — 2026-10-20
 
 ### Changed

@@ -339,6 +339,25 @@ Still open:
 4. What would you call this chip, if not Q&A?
 5. Anything else to note?
 EOF
+# Q&A from a terminal and from another agent (0.84.0): indented and wrapped, then bold labels.
+cat > "$T/clipboard/terminal-questions.txt" <<'EOF'
+  Questions:
+
+  107. Should implied yes/no and named "X or Y" options both get chips (A), or only
+       implied yes/no for now (B)? I recommend A.
+  108. Should a numbered statement with no "?" count as a question once the list has
+       qualified on its other lines? Yes or no? I recommend yes.
+EOF
+cat > "$T/clipboard/agent-questions.md" <<'EOF'
+## Questions for you (in docs/REVIEW.md)
+
+1. **Hosting:** this repo ignores .dh-diag/ and has the empty favicon.gif DreamHost leaves behind. That suggests the same DreamHost account as space-command. Is the site folder ~/brucealderson.ca?
+2. **Default resumé:** which one should the splash link and the old PDF URL point to: technical leadership or engineering management?
+3. **Facts that disagree between the two resumés:** "$300M daily platform volume" vs "$300B ecommerce revenue", your Mailchimp title for 2023–2024, and two different LinkedIn URLs.
+4. **Phone number:** show it on the public HTML and Markdown, or keep it to the PDF and DOCX?
+5. **Copy fixes:** the technical leadership source has a stray "(" and several hyphens standing in for dashes. Should I fix them during import?
+6. **Headshot:** which photo should the splash use?
+EOF
 python3 - "$T/clipboard/long-list.txt" <<'EOF'
 import sys
 lines = ["Questions from the session, to answer by number:", ""]
@@ -375,6 +394,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Clipboard, Q&A (0.81.0): copy all of \`clipboard/questions.txt\` and open its tile. Q&A is on: the marker line is the caption, "Still open:" a quiet heading, and the other chips are gone. 1 has Yes · No, 2 has A · B with B already picked, its Sage outline kept (the recommendation, 0.81.2), 3 has A · B · C, and 4 and 5 have only a field. Copy Answers is on, for 2's default. Pick Yes on 1, leave 2 alone, type "maybe Q&A is fine" in 4's field, then Copy Answers: it reads Copied, and no new tile appears. Paste in a note: "1. yes", "2. B", "4. maybe Q&A is fine". Click B on 2 to clear it: it drops from what Copy Answers writes. Click the Q&A chip: the usual chips and preview come back; on again, the answers are still there. Switch tabs and back, and close and reopen the panel: still there. Copy \`clipboard/long-list.txt\`: its tile offers Q&A, off.
 - Clipboard, questions dot (0.83.0): with the panel on Tasks, copy all of \`clipboard/questions.txt\`. The Clipboard tab's icon gets a small Terracotta dot, and on that tab the copy's line reads "just now", the dot, then "Questions". Open the tile: both dots go. Copy \`clipboard/long-list.txt\` (numbered questions, no marker): no dot. Copy questions.txt again with Quiet Mode on: no dots; turn Quiet Mode off and they're back until you open it.
 - Clipboard, Q&A note (0.83.0, 0.83.2): on questions.txt's tile, each question with chips ends its line with a pencil (0.83.2); 4 and 5 have the Answer field alone. Click 1's pencil: a Note field opens beside the chips, with the keyboard. Type "soon" and press Return: it folds back to a filled pencil, whose tooltip reads "soon". Narrow the panel and open it again: the field drops below the chips when they leave little room.
+- Clipboard, Q&A from elsewhere (0.84.0): copy all of \`clipboard/terminal-questions.txt\` and open its tile. It offers Q&A (off): turn it on. 107 has A · B with A picked, 108 Yes · No with Yes picked, each question in one piece though its lines wrapped. Copy all of \`clipboard/agent-questions.md\`, open it and turn Q&A on: "Questions for you (in docs/REVIEW.md)" heads the card with no #s, the labels read without asterisks, 1 and 5 have Yes · No, 2 has "Technical leadership" · "Engineering management", and 3, 4 and 6 have only an Answer field. Pick Technical leadership and Copy Answers: it reads "2. Technical leadership".
 - Clipboard, long copies (0.67.0): copy all of \`clipboard/long-list.txt\` and open it on the Clipboard tab. The row shows two lines; the opened preview shows all 40 questions, scrolling in its own box past about half the panel's height. A click on it shows the original, scrolling the same way. Plain copies show in SF Mono, in the row and the preview; copy a paragraph from a web page and expect it in the body font while it's shown rich.
 - Clipboard, the tab's note (0.67.0, reworded 0.68.1): under the list, expect "Text copied to the clipboard shows here while the panel is open." With no copies (⋮ › Clear, or a fresh launch), the empty state reads "Text copied to the clipboard shows here, on any tab, while the panel is open." In a project scope with no copies: "…while this project is in view shows here. Copies made while the panel is closed aren't kept."
 - Clipboard, a terminal list (0.67.0): copy \`clipboard/terminal-list.txt\`. Expect Reflow suggested, and the result: three numbered items, each on one line, at the margin (Reflow takes out the indent they share), the nested note joined and still nested under item 2. Unindent is offered beside it.
