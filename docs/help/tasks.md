@@ -35,7 +35,7 @@ A struck-through line reads as done.
 
 ### Well-known task files
 
-`PLAN.md`, `TODO.md`, and `BUGS.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
+`PLAN.md`, `TODO.md`, `BUGS.md`, and `TESTING.md` need no tags. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for tasks, since they mention tags in passing.
 
@@ -102,7 +102,15 @@ Today goes by each task's own line, not its file. Editing one line of a busy `PL
 
 In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
 
-The scope menu's **Show** submenu picks **Tasks and Ideas**, **Tasks**, or **Ideas**. Clicking the Tasks tab while it's open steps through the same three. With one kind hidden, the title says so, as in "Today · Ideas".
+The scope menu's **Show** submenu picks **All**, **Tasks**, or **Ideas**. Clicking the Tasks tab while it's open steps through those three. With one kind hidden, the title says so, as in "Today · Ideas".
+
+Below a line, **Show** also narrows the list to one kind of file, tasks and ideas alike:
+
+- **Plan**: items from `PLAN.md`, with its phases.
+- **Tests**: items from `TESTING.md` or `TESTS.md`.
+- **Bugs**: items from `BUGS.md` or `ISSUES.md`.
+
+The title names the file choice, as in "starter-timer · Bugs", and search looks only in those files. A choice the scope has no file for is greyed out. Clicking the Tasks tab goes back to **All**. The focus card still shows whatever you pick.
 
 The scope follows you between tabs. In a project, the Posts tab opens on that project's site, and the Clipboard tab on its copies. From an All scope, or a project the other tab has nothing for, it opens on that tab's All. Coming back, Tasks returns to whichever of Today, All tasks, or All projects you had last.
 

@@ -141,3 +141,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Turn on Settings › General › Show fewer animations, and repeat steps 1 to 4: nothing slides, the items fade in, and they fold away at once.
     7. Turn Show fewer animations back off.
     Result:
+- [ ] T20. Show by kind or by file (0.76.0). Run `/debug` and test on your own copy.
+    1. In this repo's scope, open Show from the title menu.
+    2. Check that it reads All, Tasks, Ideas, a line, then Plan, Tests, Bugs, with All checked.
+    3. Pick Plan: the title reads "warped-space-command · Plan", and only `PLAN.md` items show, with the phases.
+    4. Pick Tests: only `TESTING.md`'s T-numbers show, each once, with no "Hand tests" row.
+    5. Pick Bugs: only `BUGS.md` items show, with no plan.
+    6. Click the Tasks tab icon: the list goes back to All.
+    7. Switch to a project with no `TESTING.md`, and open Show: Tests is greyed out.
+    Result:

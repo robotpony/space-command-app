@@ -86,7 +86,7 @@ Held for a mock or a check first (commander and user, not the coder yet):
 
 Open:
 
-- [ ] Show by kind or by file (the user, 2026-10-19, questions 5–7; `docs/design/panel.md` › Show by kind or by file): the Tasks Show submenu becomes All, Tasks, Ideas, then Plan, Tests, Bugs; the tab's second click cycles the first group only; `TESTING.md` read as a well-known task file
+- [x] Show by kind or by file, 0.76.0 (the user, 2026-10-19, questions 5–7; `docs/design/panel.md` › Show by kind or by file): the Tasks Show submenu becomes All, Tasks, Ideas, then Plan, Tests, Bugs; the tab's second click cycles the first group only; `TESTING.md` read as a well-known task file
 - [ ] Settings › Tasks: task files and their shapes
 - [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder
 
