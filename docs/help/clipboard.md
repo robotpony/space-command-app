@@ -12,7 +12,7 @@ Without Allow, nothing is watched while the panel is closed, since macOS would a
 
 Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › Clipboard › Latest copy in Today**. [Quiet Mode](focus.md#quiet-mode) hides it too.
 
-The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out unwrapped, rich text comes out as Markdown, and any copy can become a task or a saved reference.
+The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out reflowed, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
 Copies are kept in memory only, and gone when you quit, unless you save one as a reference.
 
@@ -49,56 +49,69 @@ Nothing changes until you click **Copy**, which puts plain text, HTML, and rich 
 
 | Clean-up | Does |
 | --- | --- |
-| **Unwrap** | Joins hard-wrapped lines, starts each paragraph at the margin, and puts a blank line between paragraphs, headings, lists, quotes, and code blocks. A diagram or other line art is left alone. A list wrapped by a terminal keeps its items, nesting, and order. A terminal copy with bold in it, such as Claude Code's, unwraps too |
+| **Reflow** | Joins hard-wrapped lines, starts each paragraph at the margin, and puts a blank line between paragraphs, headings, lists, quotes, and code blocks. A diagram or other line art is left alone. A list wrapped by a terminal keeps its items, nesting, and order. A terminal copy with bold in it, such as Claude Code's, reflows too |
 | **Unindent** | Takes out indents, in three modes, and tidies the ends (see below) |
 | **Strip prompts** | Drops `$ ` from the start of each line |
 | **Markdown** | Turns copied rich text into Markdown, links kept |
 | **Plain** | Takes Markdown's marks out |
-| **Smart Punctuation** | Curly quotes, dashes, arrows, and ellipses, outside code |
+| **Smart Quotes** | Curly quotes, dashes, arrows, and ellipses, outside code |
 | **Verbatim** | Keeps every character, as a fenced code block |
 | **Slack** | Slack's format: bold headings, `*bold*`, `_italic_` |
 | **Notion** | Makes Obsidian's links, embeds, and callouts plain, and removes Space Command's tags |
 | **Clean Link** | Takes tracking parameters, such as `utm_source` or `fbclid`, out of a copied link (see [Copied links](#copied-links)) |
 
-Markdown and Plain are either-or. Verbatim keeps every space, so it can't be combined with Unwrap, Plain, or Smart Punctuation.
+Markdown, Plain, and Slack are either-or. Verbatim keeps every space, so it can't be combined with Reflow, Plain, or Smart Quotes.
+
+### The Format chip
+
+When a copy offers more than one of Markdown, Plain, and Slack, they share one **Format** chip, so a copy's chips fit on one line.
+
+While no format is on, the chip shows the first one offered (Markdown, when it is). Click it to turn that format on.
+
+While a format is on, the chip shows its name with ▾. Click it to open its menu:
+
+- The formats, with the one in use checked.
+- **Markdown Style**, while Markdown is on (see below).
+- **Off**, to turn the format off.
 
 ### Unindent
 
-Unindent is offered when a copy has an indent, blank lines at either end, or trailing spaces to take out. Click the chip to step through its modes, then off:
+Unindent is offered when a copy has an indent, blank lines at either end, or trailing spaces to take out. While it's on, the chip names its mode. Click the chip to step through the modes, then off:
 
 | Mode | Takes out |
 | --- | --- |
 | **Unindent** | The indent every line shares |
-| **After the first line** | The indent lines 2 onward share, for a copy started mid-line |
+| **Unindent ↳** | The indent lines 2 onward share, keeping the first line where it is, for a copy started mid-line |
 | **Flush** | Every indent, so every line starts at the margin, and nested lists go flat |
 
-Every mode also tidies the ends: it takes out blank lines before the first line and after the last, and the spaces at the end of each line. When that's all a copy needs, the chip reads **Spaces at the ends**. Verbatim still keeps every character.
+Every mode also tidies the ends: it takes out blank lines before the first line and after the last, and the spaces at the end of each line. When that's all a copy needs, Space Command notices "Spaces at the ends". Verbatim still keeps every character.
 
-The first two modes keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **After the first line** is suggested, unless the copy starts with a list item or heading.
+The first two modes keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **Unindent ↳** is suggested, unless the copy starts with a list item or heading.
 
 A copy with anything to take out opens with Unindent on. To change that, turn off **Settings › Clipboard › Unindent by default**. Unindent is then on only for a copy started mid-line.
 
-**Settings › Clipboard › Unindent starts at** picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **The indent every line shares**, or **After the first line**. With the shared indent picked, a copy started mid-line still starts at After the first line. Services and hotkeys use the same setting.
+**Settings › Clipboard › Unindent starts at** picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **Unindent**, or **Unindent ↳**. With Unindent picked, a copy started mid-line still starts at Unindent ↳. Services and hotkeys use the same setting.
 
 ### Markdown styles
 
 To change how Markdown is written:
 
-1. Turn on the **Markdown** chip.
-2. Click it again to step to the next style. The chip names the one in use.
+1. Turn on **Markdown**.
+2. Click the chip again to open its menu.
+3. Under **Markdown Style**, choose a style. The one in use is checked.
 
 | Style | Writes |
 | --- | --- |
-| **Markdown** | `## Heading`, `-` bullets, `*` emphasis, inline links |
-| **Markdown · Bold headings** | A `**Heading**` line |
-| **Markdown · Stars** | `*` bullets |
-| **Markdown · Plain links** | Plain heading lines, `_` emphasis, and bare URLs |
+| **Standard** | `## Heading`, `-` bullets, `*` emphasis, inline links |
+| **Bold headings** | A `**Heading**` line |
+| **Stars** | `*` bullets |
+| **Plain links** | Plain heading lines, `_` emphasis, and bare URLs |
 
 The style is remembered, and every clean-up that writes Markdown uses it.
 
-A short line that's wholly bold, standing on its own, becomes a heading: one level below the copy's highest `#` heading, or `##`. **Markdown · Bold headings** leaves it bold.
+A short line that's wholly bold, standing on its own, becomes a heading: one level below the copy's highest `#` heading, or `##`. **Bold headings** leaves it bold.
 
-To choose which styles the chip steps through, check them in **Settings › Clipboard**. At least one stays on.
+To choose which styles the menu lists, check them under **Settings › Clipboard › Markdown styles**. At least one stays on.
 
 ### Choosing the chips
 
@@ -181,7 +194,7 @@ To clean up selected text in any app:
 
 1. Select the text.
 2. Choose the app's menu › **Services**.
-3. Choose a clean-up, such as **Space Command: Unwrap**.
+3. Choose a clean-up, such as **Space Command: Reflow**.
 
 The selected text changes in place. **Space Command: Unindent** uses the mode **Settings › Clipboard › Unindent starts at** picks.
 
@@ -192,3 +205,5 @@ To give a clean-up a hotkey:
 3. Press the keys you want.
 
 The hotkey changes what's on the clipboard in place, ready to paste. None is set until you set one.
+
+A shortcut set in **System Settings › Keyboard › Keyboard Shortcuts › Services** on an old name, **Space Command: Unwrap** or **Space Command: Smart Punctuation**, has to be set again on **Reflow** or **Smart Quotes** (since 0.79.0). Hotkeys set in Settings › Clipboard are kept.
