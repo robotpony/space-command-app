@@ -203,4 +203,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Click Copy Answers, then paste into the session: one "N. answer" line each, unanswered ones left out.
     5. Check that the Copy Answers copy isn't listed as a new tile.
     Result:
+- [ ] T27. The questions dot and the note line (0.83.0). Run `/debug` and test on your own copy.
+    1. Switch to Tasks, and have a session copy its questions (or copy `~/projects/test/clipboard/questions.txt`).
+    2. Check that the Clipboard tab's icon gets a red dot.
+    3. Open Clipboard: the new tile reads "N min ago • Questions", with the dot.
+    4. Open the tile: both dots go.
+    5. Check that each question's chips and note share one line.
+    6. Copy a plain line of text: it gets no dot.
+    Result:
 
