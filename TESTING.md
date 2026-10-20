@@ -173,3 +173,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     10. Choose Read as… › Checkbox list on that row: only that line changes.
     11. Find a table with a `pattern`: it reads "Custom pattern", and Edit in File… opens the file at it.
     Result:
+- [ ] T23. Clipboard names and the Format chip (0.79.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/clipboard/naming-pass.txt`; its README line has the full steps.
+    1. Copy the whole file from an editor and open it on Clipboard: one line of chips, Reflow and Flush on, then Markdown and Smart Quotes.
+    2. Click Flush: it reads Unindent, then Unindent ↳, then turns off.
+    3. Click Markdown, then click it again: the menu lists Markdown, Plain and Slack, then Markdown Style, then Off.
+    4. Pick Stars, copy another Markdown file, and open its menu: Stars is still checked.
+    5. In TextEdit › Services, find "Space Command: Reflow" and "Space Command: Smart Quotes".
+    Result:
+- [ ] T24. A PLAN.md in a new subfolder shows up (questions 12–14). Test on your own copy.
+    1. In a granted folder, outside any repo, make a new subfolder with a `PLAN.md` holding a `## Phase 1` and one `- [ ]` task.
+    2. Check that it appears in Tasks within a few seconds, without a relaunch.
+    Result:
