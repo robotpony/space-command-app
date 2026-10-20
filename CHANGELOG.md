@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.80.0 — 2026-10-20
+
+### Added
+
+- Today's budget. Focus, its row, the `#p0` card, every `#p1` and ideas always show; the other rows fill 3 per project and 12 in all, finished rows first, then lines touched today, then yesterday, newest first. Both caps are to be tuned in playtest.
+- A project with more than its share ends with "N more", which opens in place (it then reads "Fewer") and stays open until you leave Today.
+- Projects left with no room fold into one closing "N more in K projects" line, their names under it; a click lists them.
+- Finished rows keep their slots until Squash Done; the rows it lets in arrive with a Sage tint that fades.
+
+### Changed
+
+- Today's progress line counts only the rows on screen. Search passes over the budget.
+
 ## 0.79.0 — 2026-10-20
 
 ### Added

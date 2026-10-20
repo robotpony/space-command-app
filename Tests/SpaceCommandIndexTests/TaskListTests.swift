@@ -243,6 +243,51 @@ import SpaceCommandCore
         #expect(rows(TaskList.build(snapshot, scope: .all, now: now)).count == 7)
     }
 
+    @Test func todaysBudgetCapsEachProjectAndTheWhole() async throws {
+        let tree = try TempTree()
+        for repo in ["app", "blog", "cli"] { try tree.gitRepo(repo, committed: Date()) }
+        try tree.write("app/TODO.md", "- [ ] A1\n- [ ] A2\n- [ ] A3\n- [ ] A4\n- [ ] Urgent #p1\n- [ ] Lead #focus\n- [ ] Done one\n")
+        try tree.write("blog/TODO.md", "- [ ] B1\n- [ ] B2\n- New idea #idea\n")
+        try tree.write("cli/TODO.md", "- [ ] C1\n")
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        var snapshot = try await index.snapshot()
+        // Newest first: A4, A3, … by the minute, then B, then C oldest.
+        let now = Date()
+        let order = ["A4", "A3", "A2", "A1", "B2", "B1", "C1", "Urgent #p1", "Lead #focus", "New idea #idea", "Done one"]
+        for (at, text) in order.enumerated() {
+            let item = try #require(snapshot.items.firstIndex { $0.item.displayText == text })
+            snapshot.items[item].openSince = now.addingTimeInterval(-Double(at) * 60)
+        }
+        // A finished row keeps its slot, ahead of newer ones.
+        let done = try #require(snapshot.items.firstIndex { $0.item.displayText == "Done one" })
+        snapshot.items[done].item.status = .done
+        snapshot.items[done].doneSince = now
+        let budget = TaskList.Budget(perProject: 2, total: 4)
+        func build(opened: Set<String> = [], foldOpen: Bool = false) -> TaskList {
+            TaskList.build(snapshot, scope: .today, ideas: true, budget: budget, opened: opened, foldOpen: foldOpen, now: now)
+        }
+        let list = build()
+        // app: Done one and A4 fill its two; blog gets B2 and B1; cli has no room.
+        #expect(Set(rows(list)) == ["app|TODO.md|Done one", "app|TODO.md|A4", "app|TODO.md|Urgent #p1",
+                                    "app|TODO.md|Lead #focus", "blog|TODO.md|B2", "blog|TODO.md|B1",
+                                    "blog|TODO.md|New idea #idea"])
+        #expect(list.groups.map(\.held) == [3, 0])
+        #expect(list.foldedGroups == ["cli"])
+        #expect(list.foldedRows == 1)
+        #expect(list.heldBack.count == 4)
+
+        // An opened "N more" lists the rest in place; the closing line opens to its projects.
+        let app = try #require(list.groups.first { $0.title == "app" })
+        let opened = build(opened: [app.id], foldOpen: true)
+        #expect(rows(opened).count == 11)
+        #expect(opened.groups.first { $0.title == "app" }?.opened == true)
+        #expect(opened.firstFoldedGroup == opened.groups.last?.id)
+
+        // Search passes over the budget.
+        #expect(rows(TaskList.build(snapshot, scope: .today, search: SearchQuery("A"), budget: budget, now: now)).count >= 4)
+    }
+
     @Test func anEditToABusyFileBringsOnlyItsNewLineToToday() async throws {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())

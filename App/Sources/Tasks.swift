@@ -244,6 +244,10 @@ final class TasksController {
         adding = nil
         addingHere = nil
         addingPhase = nil
+        moreOpen = []
+        foldOpen = false
+        heldBack = []
+        arrivals = [:]
     }
 
     /// A focus seen today puts its prompt away for the day, and the one
@@ -264,12 +268,14 @@ final class TasksController {
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
         // Read so the list is built again when a finished row's time comes.
         _ = clock
-        let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished, setToday: setToday,
+        let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished,
+                                  budget: .today, opened: moreOpen, foldOpen: foldOpen, setToday: setToday,
                                   carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
                                   clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, files: files,
                                   now: now)
         scheduleClear(list.nextClear)
+        if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
         var shown = list
         // Quiet Mode: All tasks ends with its quiet projects folded away;
         // search still finds everything (docs/design/projects.md).
@@ -298,6 +304,31 @@ final class TasksController {
 
     /// All tasks' Quiet fold, open: in memory, so it's folded again next launch.
     var quietOpen = false
+
+    /// Today's groups whose "N more" is open, by id, and its closing "N more
+    /// in K projects" line: open until you leave Today.
+    private(set) var moreOpen: Set<String> = []
+    var foldOpen = false
+
+    func toggleMore(_ group: TaskList.Group) {
+        if moreOpen.contains(group.id) { moreOpen.remove(group.id) } else { moreOpen.insert(group.id) }
+    }
+
+    /// The rows Today's budget held back at its last build, and when each
+    /// row it has since let in arrived, for the Sage tint that fades.
+    @ObservationIgnored private var heldBack: Set<TaskList.Key> = []
+    @ObservationIgnored private var arrivals: [TaskList.Key: Date] = [:]
+
+    private func noteArrivals(_ list: TaskList, now: Date) {
+        for key in list.budgeted.intersection(heldBack) { arrivals[key] = now }
+        arrivals = arrivals.filter { now.timeIntervalSince($0.value) < 2 }
+        heldBack = list.heldBack
+    }
+
+    /// Whether the budget just let `item` in.
+    func arrived(_ item: IndexedItem) -> Bool {
+        arrivals[TaskList.Key(item)].map { Date().timeIntervalSince($0) < 2 } == true
+    }
 
     /// Bumped when a finished row is due to clear (Settings › Tasks › Clear
     /// finished items), so the lists are built again without it.
@@ -1155,6 +1186,26 @@ struct TasksView: View {
         .padding(.horizontal, 12)
     }
 
+    /// Today's closing line: the projects its budget left no room for,
+    /// named under it while it's folded.
+    private func budgetFold(_ list: TaskList) -> some View {
+        let open = list.firstFoldedGroup != nil
+        let count = list.foldedGroups.count
+        return VStack(alignment: .leading, spacing: 0) {
+            MoreLine(title: "\(list.foldedRows) more in \(count) \(count == 1 ? "project" : "projects")", open: open,
+                     help: open ? "Fold these projects away" : "Show these projects") {
+                withAnimation(.snappy(duration: 0.2)) { tasks.foldOpen.toggle() }
+            }
+            if !open {
+                Text(list.foldedGroups.joined(separator: ", "))
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .lineLimit(2)
+            }
+        }
+        .padding(.horizontal, 12)
+    }
+
     /// A project that's gone falls back to Today.
     private var scope: TaskList.Scope {
         tasks.scope(named: state.scope(of: .tasks)) ?? .today
@@ -1199,12 +1250,13 @@ struct TasksView: View {
                                 }
                             }
                         }
-                        if list.groups.isEmpty, list.quietGroups == 0 {
+                        if list.groups.isEmpty, list.quietGroups == 0, list.foldedGroups.isEmpty {
                             EmptyNote(text: !search.isEmpty ? "No matching tasks."
                                           : scope == .today ? "Nothing for today." : "Nothing to do here.")
                         }
                         ForEach(list.groups) { group in
                             if group.id == list.firstQuietGroup { quietFold(list) }
+                            if group.id == list.firstFoldedGroup { budgetFold(list) }
                             let target = tasks.newTaskTarget(group)
                             // Another project's group links to its scope; in its own scope it's just the name.
                             let projectScope = group.project.flatMap { ref in
@@ -1274,10 +1326,17 @@ struct TasksView: View {
                                                     onSquash: squash) { rows(section.rows) }
                                     }
                                 }
+                                if group.held > 0 {
+                                    MoreLine(title: group.opened ? "Fewer" : "\(group.held) more", open: group.opened,
+                                             help: group.opened ? "Show only today's share" : "Show the rest of \(group.title)") {
+                                        withAnimation(.snappy(duration: 0.2)) { tasks.toggleMore(group) }
+                                    }
+                                }
                             }
                         }
                         // Folded, the Quiet line ends the list.
                         if list.quietGroups > 0, list.firstQuietGroup == nil { quietFold(list) }
+                        if !list.foldedGroups.isEmpty, list.firstFoldedGroup == nil { budgetFold(list) }
                     }
                     // Room for the focus card's glow, which the scroll view clips.
                     .padding(.vertical, 8)
@@ -1570,6 +1629,7 @@ private struct TaskRow: View {
                 FocusPlacement(item: item, current: focus, tasks: tasks)
             }
         }
+        .background { ArrivalTint(arrived: tasks.arrived(item)) }
         // Out of its old place and into its new one, after a tick moves it.
         .opacity(tasks.isFading(item) ? 0 : 1)
         .environment(\.wikiNotes, tasks.wikiNotes(item.root))
@@ -1577,6 +1637,54 @@ private struct TaskRow: View {
 
     private func select() {
         tasks.select(item, in: group, of: list)
+    }
+}
+
+/// A row Today's budget just let in arrives with a Sage tint that fades
+/// over about a second (docs/design/motion.md, Items arriving).
+private struct ArrivalTint: View {
+    let arrived: Bool
+    @State private var shown = 0.0
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 6)
+            .fill(Palette.sage.opacity(0.22 * shown))
+            .padding(.horizontal, -4)
+            .onAppear {
+                guard arrived else { return }
+                shown = 1
+                withAnimation(.easeOut(duration: 1.2)) { shown = 0 }
+            }
+    }
+}
+
+/// Today's "N more": a group's rows the budget held back, or the projects
+/// it left no room for, opening in place as Quiet (N) does.
+private struct MoreLine: View {
+    let title: String
+    let open: Bool
+    var help: String
+    let toggle: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack(spacing: 6) {
+                Text(title)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .rotationEffect(.degrees(open ? 90 : 0))
+                Spacer(minLength: 0)
+            }
+            .font(Typeface.control())
+            .foregroundStyle(hovering ? Palette.text : Palette.dim)
+            .frame(minHeight: 24)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(help)
+        .accessibilityValue(open ? "Shown" : "Folded")
     }
 }
 

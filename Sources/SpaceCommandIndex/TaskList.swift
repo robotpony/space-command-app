@@ -91,6 +91,10 @@ public struct TaskList: Equatable, Sendable {
         /// The one on the group's card, from its open `#focus` items.
         public var focus: IndexedItem?
         public var sections: [Section]
+        /// Today's rows the budget held back from this group: its "N more",
+        /// or its Fewer while `opened` lists them.
+        public var held = 0
+        public var opened = false
 
         public var id: String {
             let ref = project ?? folder
@@ -129,6 +133,31 @@ public struct TaskList: Equatable, Sendable {
     /// The daily prompt the card shows when there's no focus: "today",
     /// "all", or the group's id. Loose items have none.
     public var promptID: String?
+    /// Today's closing "N more in K projects" line: the groups the budget
+    /// left no room for, by title, and the rows they hold. While it's open
+    /// they end `groups`, from `firstFoldedGroup` on.
+    public var foldedGroups: [String] = []
+    public var foldedRows = 0
+    public var firstFoldedGroup: String?
+    /// Rows the budget let in, and those it held back, by key: a row that
+    /// moves from one to the other was let in, and arrives tinted.
+    public var budgeted: Set<Key> = []
+    public var heldBack: Set<Key> = []
+
+    /// How many of Today's rows show, past focus, `#p0`, `#p1` and ideas,
+    /// which always do (docs/design/tasks.md, Today's budget, decided
+    /// 2026-10-20). To be tuned in playtest.
+    public struct Budget: Equatable, Sendable {
+        public var perProject: Int
+        public var total: Int
+
+        public init(perProject: Int, total: Int) {
+            self.perProject = perProject
+            self.total = total
+        }
+
+        public static let today = Budget(perProject: 3, total: 12)
+    }
 
     static func id(_ ref: RootPath) -> String { "\(ref.root)/\(ref.path)" }
 
@@ -256,8 +285,12 @@ public struct TaskList: Equatable, Sendable {
     /// roll-off, Squash Done and snooze, and lists only the items it
     /// matches, by their text, tags, handles, section heading or file name
     /// (docs/design/tasks.md, Search on Tasks). The filters still apply.
+    /// A `budget` caps Today's other rows, per project and in all; `opened`
+    /// are the groups whose "N more" is open, by id, and `foldOpen` opens
+    /// the closing line. A search passes over it.
     public static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
+                             budget: Budget? = nil, opened: Set<String> = [], foldOpen: Bool = false,
                              setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              clearFinished: ClearFinished = .nextDay, phaseStates: [RootPath: [String: Bool]] = [:],
@@ -397,10 +430,50 @@ public struct TaskList: Equatable, Sendable {
             offer = next.map { Offer(candidate: $0, group: groupID(at)) }
         }
 
+        // Today's budget: focus, `#p0`, `#p1` and ideas always show. The
+        // other rows fill, finished ones first, since they keep their slots
+        // until Squash Done, then the newest lines, in file order, while
+        // their project and Today both have room.
+        let budget = scope == .today && search.isEmpty ? budget : nil
+        func spends(_ indexed: IndexedItem) -> Bool {
+            let item = indexed.item
+            return isTask(item) && !isOpenFocus(item) && item.priority.map { $0 <= .p1 } != true
+        }
+        var allowed: [Int: Set<Key>] = [:]
+        var held: [Int: Int] = [:]
+        var heldBack: Set<Key> = []
+        if let budget {
+            var pool: [(index: Int, item: IndexedItem)] = []
+            for (index, entry) in placed.enumerated() {
+                for indexed in entry.items where indexed.item.source != .taggedHeading && spends(indexed) && shown(indexed) {
+                    pool.append((index, indexed))
+                }
+            }
+            pool.sort { a, b in
+                if a.item.item.isDone != b.item.item.isDone { return a.item.item.isDone }
+                let (na, nb) = (a.item.openSince ?? .distantPast, b.item.openSince ?? .distantPast)
+                if na != nb { return na > nb }
+                return (a.item.file, a.item.item.line) < (b.item.file, b.item.item.line)
+            }
+            var used: [Int: Int] = [:]
+            var spent = 0
+            for (index, indexed) in pool {
+                if used[index, default: 0] < budget.perProject, spent < budget.total {
+                    allowed[index, default: []].insert(Key(indexed))
+                    used[index, default: 0] += 1
+                    spent += 1
+                } else {
+                    held[index, default: 0] += 1
+                    heldBack.insert(Key(indexed))
+                }
+            }
+        }
+
         // The candidate stays in its list while it's offered, since it
         // hasn't moved. Each group's focus raises its section to the top of
         // the group (docs/design/focus.md, Focus raises its block).
         var groups: [Group] = []
+        var folded: [Group] = []
         for (index, entry) in placed.enumerated() {
             var layout = Layout()
             if case .project(let ref) = scope, tasks {
@@ -412,13 +485,25 @@ public struct TaskList: Equatable, Sendable {
                 // heading, as any file's, since its other phases are folded.
                 if !search.isEmpty { (layout.planFile, layout.plan) = (nil, nil) }
             }
-            let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
-                                         raising: cards[index],
-                                         layout: layout, shown: shown)
-            guard !sections.isEmpty else { continue }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
-            groups.append(Group(title: entry.title, project: entry.project, folder: entry.folder,
-                                health: health, focus: cards[index], sections: sections))
+            func group(_ fits: (IndexedItem) -> Bool) -> Group? {
+                let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
+                                             raising: cards[index], layout: layout, shown: fits)
+                return sections.isEmpty ? nil : Group(title: entry.title, project: entry.project, folder: entry.folder,
+                                                      health: health, focus: cards[index], sections: sections)
+            }
+            let opens = opened.contains(groupID(index))
+            let fits = { (indexed: IndexedItem) in
+                shown(indexed) && (budget == nil || opens || !spends(indexed) || allowed[index]?.contains(Key(indexed)) == true)
+            }
+            if var built = group(fits) {
+                built.held = held[index] ?? 0
+                built.opened = opens && built.held > 0
+                groups.append(built)
+            } else if held[index] != nil, let all = group(shown) {
+                // No room at all: it folds into the closing line.
+                folded.append(all)
+            }
         }
         // In Today and All tasks, the card's group leads the list, until
         // the focus goes.
@@ -427,7 +512,12 @@ public struct TaskList: Equatable, Sendable {
             groups.insert(groups.remove(at: at), at: 0)
         }
         var list = TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
-                            offer: offer, groups: groups, promptID: Self.promptID(scope))
+                            offer: offer, groups: groups + (foldOpen ? folded : []), promptID: Self.promptID(scope))
+        list.foldedGroups = folded.map(\.title)
+        list.foldedRows = folded.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } }
+        list.firstFoldedGroup = foldOpen ? folded.first?.id : nil
+        list.budgeted = Set(allowed.values.joined())
+        list.heldBack = heldBack
         list.queued = Set(candidates.joined().map(Key.init)).count
         list.nextClear = nextClear
         return list

@@ -232,6 +232,31 @@ cat > "$T/today-by-line/PLAN.md" <<'EOF'
 - [ ] Handle the empty state
 EOF
 
+# today-budget: five small repos whose lines are old once the app has read
+# them; fill.sh then adds four fresh lines to each, more than Today's budget
+# holds (3 a project, 12 in all), plus a #p1 that always shows (0.80.0).
+for name in bakery garden kiln loom orchard; do
+  mkdir -p "$T/today-budget/$name"
+  printf '# %s\n\n- [ ] An old task in %s\n' "$name" "$name" > "$T/today-budget/$name/TODO.md"
+  git -C "$T/today-budget/$name" init -q
+  git -C "$T/today-budget/$name" add TODO.md
+  git -C "$T/today-budget/$name" commit -q -m "Start"
+done
+cat > "$T/today-budget/fill.sh" <<'EOF'
+#!/usr/bin/env bash
+# Adds four fresh tasks to each project, a second apart, so the newest are clear.
+cd "$(dirname "$0")"
+for name in bakery garden kiln loom orchard; do
+  for n in 1 2 3 4; do
+    printf -- '- [ ] Fresh task %s in %s\n' "$n" "$name" >> "$name/TODO.md"
+    sleep 1
+  done
+done
+printf -- '- [ ] Urgent in kiln #p1\n' >> kiln/TODO.md
+echo "Added 20 fresh tasks and a #p1."
+EOF
+chmod +x "$T/today-budget/fill.sh"
+
 # p0-card: an open #p0, one under a #p0 heading, and a snoozed one, for
 # Today's p0 card and the menu bar dot's tooltip (0.70.0). Notes, not a
 # TODO.md: a task file's headings don't pass their tags to their items.
@@ -355,6 +380,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Obsidian links (0.72.0): in Terminal, run \`open "spacecommand://reveal?path=$HOME/projects/test/obsidian-links/notes.md&line=1&text=Feed%20the%20starter"\`. Expect the panel on obsidian-links' scope with "Feed the starter" selected (its Sage ring), though the link said line 1. Then \`…&line=10&text=Water%20the%20starter&heading=Kitchen\`: line 10 matches, and the given line wins over the heading, so expect Garden's "Water the starter". Then \`…&line=8&text=Water%20the%20starter&heading=Garden\`: lines 6 and 10 are equally near, so the heading picks Garden's; with \`heading=Kitchen\`, Kitchen's. Open a row from obsidian-links: with Settings › Open In › "Vault Markdown opens in Obsidian" on, Obsidian opens the note (no plugin here). If you have the plugin, copy its folder to \`obsidian-links/.obsidian/plugins/warped-todo/\`, put \`["warped-todo"]\` in \`community-plugins.json\`, and open the row again: Obsidian lands on its line and flashes it.
 - Links and images (0.75.0): in Tasks › All tasks, \`links-and-images/notes.md\` gives one task, "Read the #todo guide", not the image's alt text or the link's title.
 - Any phase opens in place (0.74.0): in \`repo-with-plan/\`'s scope, hover the Ship phase's line: expect it brighter, with no +. Click it: Ship's tasks list under it, and hovering the line shows a + at its end. Click the +: Add Task opens reading "to PLAN.md › Phase 3: Ship". Press Esc. Click the Build phase's line: its tasks fold, and its + is gone. Switch to Today and back: Build still folded, Ship still open (kept per project). Click both again to put them back.
+- Today's budget (0.80.0): open the panel and wait a moment so \`today-budget/\`'s five projects are read, then run \`~/projects/test/today-budget/fill.sh\` (about 20 s). In Tasks › Today, expect at most 3 fresh rows from each of bakery, garden, kiln, loom and orchard and 12 in all, kiln's "Urgent in kiln" on top of its share. A project with more ends with "N more": click it, its rest lists in place and it reads "Fewer". The projects with no room end the list as "N more in K projects", their names under it; click it to list them. Switch to All tasks and back: both are folded again. Tick two rows in one project: they stay, struck through, and the progress line counts only what's on screen. ⋮ › Squash Done in Today: the next rows arrive in their place with a Sage tint that fades. ⌘Z brings the squashed ones back.
 - Today by line (0.71.3): after rebuilding this folder, open the panel and wait a moment so \`today-by-line/PLAN.md\` is read. In Tasks › Today, expect none of its five tasks. Then add a line to it in your editor, \`- [ ] Added just now\`, under Phase 1, and save. Expect Today to show only "Added just now" from today-by-line, not the other five, though the file changed. Edit "Draw the list" to "Draw the list again": it shows too, as a changed line. Both still show tomorrow, and drop out the day after.
 - Reflow spaces its blocks (0.73.2): copy one of Claude Code's replies that has a list and a code block run together, or all of \`clipboard/terminal-list.txt\`. With Reflow on, the preview has one blank line between the paragraph, the list and the code block; the list's items stay together, and the code's lines are untouched. A heading keeps its own line. Copy a diagram drawn with dashes and pipes: Verbatim is on, and turning on Reflow adds no blank lines.
 - Keep copies while the panel is closed (0.73.0): Settings › Clipboard, turn it on. Without Allow in Paste from Other Apps, its footnote says it needs Allow, with Open System Settings; the Clipboard tab still says copies show only while the panel is open. With Allow: hide the panel, copy two lines of \`clipboard/links.txt\` one after the other, then open the panel: both are on the Clipboard tab, and its line under the list says "with the panel open or closed". Turn it off: with Allow, the line points to the switch instead.
