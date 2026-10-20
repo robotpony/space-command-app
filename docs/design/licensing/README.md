@@ -4,6 +4,7 @@ Buying Space Command, the licence key, the demo's limit, and beta builds: Phase 
 
 - [`proposal.md`](proposal.md): the whole proposal, for review (proposed, 2026-10-19), with its open questions at the end.
 - [`plan.md`](plan.md): the build order, step by step. `PLAN.md` stays the work queue and points here.
+- [`paddle-setup.md`](paddle-setup.md): setting up a Paddle Billing account, step by step, if Paddle is chosen (2026-10-20).
 - [`../mocks/licence.html`](../mocks/licence.html): Settings › Licence, the email's link, the demo's limit in three candidates, About's line, the buy pages and beta banners. Open it with `tools/preview-mocks.sh licence.html`.
 
 Decisions are recorded in `proposal.md` as they're made, and passed to the commander for `PLAN.md` and `docs/architecture.md`.
