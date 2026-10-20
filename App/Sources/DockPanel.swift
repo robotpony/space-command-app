@@ -100,7 +100,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                   let key = TasksController.ListKey(event),
                   let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today,
                                         tasks: state.showsTasks, ideas: state.showsIdeas,
-                                        search: SearchQuery(state.query)) else { return false }
+                                        search: SearchQuery(state.query), files: state.fileChoice) else { return false }
             return tasks.press(key, in: list)
         }
         panel.searchDownHandler = { [state] in state.searchFocused && state.enterList() }
@@ -108,7 +108,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects,
                   let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today,
                                         tasks: state.showsTasks, ideas: state.showsIdeas,
-                                        search: SearchQuery(state.query)) else { return false }
+                                        search: SearchQuery(state.query), files: state.fileChoice) else { return false }
             state.leaveSearchField()
             if tasks.selection(in: list) == nil { _ = tasks.press(.down, in: list) }
             return true
@@ -127,6 +127,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
             case .tasks, .clipboard: return tasks.quietScopeNames
             case .posts: return posts.quietSiteNames
             }
+        }
+        state.hasFile = { [state, tasks] file in
+            guard let snapshot = tasks.library.snapshot else { return false }
+            return TaskList.has(file, in: snapshot, scope: tasks.scope(named: state.scope(of: .tasks)) ?? .today)
         }
         state.placeOf = { [tasks, posts] tab, name in
             switch tab {
@@ -193,10 +197,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
             let search = onList ? SearchQuery(state.query) : SearchQuery("")
             // The list in view holds while the undo is read back, so a row it
             // reopens can pause before it moves.
-            let shown = onList ? tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search)
+            let files = onList ? state.fileChoice : nil
+            let shown = onList ? tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search, files: files)
                 .map(tasks.displayed) : nil
             tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks, ideas: state.showsIdeas,
-                                                  search: search),
+                                                  search: search, files: files),
                        shown: shown, elsewhere: elsewhere)
         }
         let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts, clipboard] in
@@ -285,7 +290,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects else { return }
         let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
         let finished = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas,
-                                  search: SearchQuery(state.query))?.finished ?? []
+                                  search: SearchQuery(state.query), files: state.fileChoice)?.finished ?? []
         let squash = ClosureMenuItem(title: "Squash Done in \(state.scope(of: .tasks))") { [tasks] in tasks.squash(finished) }
         squash.isEnabled = !finished.isEmpty
         // Otherwise AppKit enables it, since it has a target.

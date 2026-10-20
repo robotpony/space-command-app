@@ -705,6 +705,28 @@ import SpaceCommandCore
         #expect(all.groups.first?.sections.contains { $0.phases != nil } == false)
     }
 
+    /// Show's file choices: one kind of well-known file's items, tasks and
+    /// ideas alike, without the plan's phases unless it's Plan.
+    @Test func showByFile() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/PLAN.md": "## One\n- [ ] Build\n",
+            "app/BUGS.md": "- [ ] Crash on save\n- [ ] Maybe a crash log #idea\n",
+            "app/docs/issues.md": "- [ ] Slow sync\n",
+            "app/TODO.md": "- [ ] Tidy\n",
+        ])
+        let app = TaskList.Scope.project(RootPath(root: root, path: "app"))
+        func rows(_ files: ShowFile) -> [String] {
+            TaskList.build(snapshot, scope: app, tasks: true, ideas: true, files: files)
+                .groups.flatMap(\.sections).flatMap(\.rows).map(\.item.displayText).sorted()
+        }
+        #expect(rows(.bugs) == ["Crash on save", "Maybe a crash log #idea", "Slow sync"])
+        #expect(rows(.plan) == ["Build"])
+        let bugs = TaskList.build(snapshot, scope: app, tasks: true, ideas: true, files: .bugs)
+        #expect(bugs.groups.flatMap(\.sections).allSatisfy { $0.phases == nil })
+        #expect(TaskList.has(.bugs, in: snapshot, scope: app))
+        #expect(!TaskList.has(.tests, in: snapshot, scope: app))
+    }
+
     /// Any phase opens in place, listing its items after the earlier open
     /// phases'; the current one starts open and can be folded.
     @Test func anyPhaseOpensInPlace() async throws {

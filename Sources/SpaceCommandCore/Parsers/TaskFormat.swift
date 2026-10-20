@@ -47,6 +47,8 @@ public struct TaskFormat: Sendable {
         named("TODO.md", kind: .todo),
         named("TODOS.md", kind: .todo),
         named("IDEAS.md", kind: .idea),
+        named("TESTING.md", kind: .todo),
+        named("TESTS.md", kind: .todo),
     ]
 
     /// Changelogs describe tags in running prose ("Select a #todo goes to

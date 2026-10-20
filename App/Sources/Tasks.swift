@@ -251,7 +251,7 @@ final class TasksController {
     /// `tasks` and `ideas` are the scope menu's filters, and `search` what's
     /// typed in search.
     func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, search: SearchQuery = SearchQuery(""),
-              now: Date = Date()) -> TaskList? {
+              files: ShowFile? = nil, now: Date = Date()) -> TaskList? {
         guard let snapshot = library.snapshot else { return nil }
         let day = FocusPrompts.day(now)
         var seen = prompts
@@ -267,7 +267,8 @@ final class TasksController {
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished, setToday: setToday,
                                   carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
-                                  clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, now: now)
+                                  clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, files: files,
+                                  now: now)
         scheduleClear(list.nextClear)
         var shown = list
         // Quiet Mode: All tasks ends with its quiet projects folded away;
@@ -416,8 +417,8 @@ final class TasksController {
     /// The rows in view, for placing an undo's refusal: the card's, then
     /// the list's unless only the card is shown.
     func visibleRows(in scope: TaskList.Scope?, cardOnly: Bool = false, tasks: Bool = true,
-                     ideas: Bool = false, search: SearchQuery = SearchQuery("")) -> [IndexedItem] {
-        guard let scope, let list = list(scope, tasks: tasks, ideas: ideas, search: search) else { return [] }
+                     ideas: Bool = false, search: SearchQuery = SearchQuery(""), files: ShowFile? = nil) -> [IndexedItem] {
+        guard let scope, let list = list(scope, tasks: tasks, ideas: ideas, search: search, files: files) else { return [] }
         let card = list.focus.map { [$0] } ?? []
         return cardOnly ? card : card + list.groups.flatMap { $0.sections.flatMap(\.rows) }
     }
@@ -1161,7 +1162,8 @@ struct TasksView: View {
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
         let search = SearchQuery(state.query)
-        if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search) {
+        if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
+                                 files: state.fileChoice) {
             // A ticked row that moves holds its place a moment first.
             let list = tasks.displayed(live)
             let selection = tasks.selection(in: list)

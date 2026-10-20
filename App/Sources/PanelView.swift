@@ -118,6 +118,13 @@ final class PanelState {
     private(set) var filters: Set<Filter> {
         didSet { UserDefaults.app.set(filters.map(\.rawValue).sorted(), forKey: Self.filtersKey) }
     }
+    /// The Tasks tab's file choice, which shows one kind of file's items,
+    /// tasks and ideas alike, in place of the filters; nil for by kind.
+    private(set) var fileChoice: ShowFile? {
+        didSet { UserDefaults.app.set(fileChoice?.rawValue, forKey: Self.fileChoiceKey) }
+    }
+    /// Whether the Tasks scope in view has a file choice's files.
+    @ObservationIgnored var hasFile: (ShowFile) -> Bool = { _ in true }
     /// The Posts tab's choice, kept with its scope.
     private(set) var postsShow: PostsShow {
         didSet { UserDefaults.app.set(postsShow.rawValue, forKey: Self.postsShowKey) }
@@ -158,8 +165,9 @@ final class PanelState {
     private static let scopesKey = "panel.scopes"
     private static let filtersKey = "panel.filters"
     private static let postsShowKey = "panel.postsShow"
+    private static let fileChoiceKey = "panel.fileChoice"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, filtersKey, postsShowKey]
+    static let keys = [tabKey, scopesKey, filtersKey, postsShowKey, fileChoiceKey]
 
     init() {
         let defaults = UserDefaults.app
@@ -168,6 +176,7 @@ final class PanelState {
         scopes = Dictionary(uniqueKeysWithValues: saved.compactMap { key, value in Tab(rawValue: key).map { ($0, value) } })
         let kept = Set((defaults.stringArray(forKey: Self.filtersKey) ?? []).compactMap(Filter.init(rawValue:)))
         filters = kept.isEmpty ? Set(Filter.allCases) : kept
+        fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
     }
 
@@ -178,16 +187,26 @@ final class PanelState {
         scopes = [:]
         lastList = Self.today
         filters = Set(Filter.allCases)
+        fileChoice = nil
         postsShow = .both
     }
 
-    var showsTasks: Bool { filters.contains(.tasks) }
-    var showsIdeas: Bool { filters.contains(.ideas) }
+    /// A file choice shows tasks and ideas alike.
+    var showsTasks: Bool { fileChoice != nil || filters.contains(.tasks) }
+    var showsIdeas: Bool { fileChoice != nil || filters.contains(.ideas) }
 
     /// The Show submenu's choice: both kinds, or one.
     func show(_ kinds: Set<Filter>) {
-        guard !kinds.isEmpty, kinds != filters else { return }
+        guard !kinds.isEmpty, kinds != filters || fileChoice != nil else { return }
         filters = kinds
+        fileChoice = nil
+        leaveView()
+    }
+
+    /// The Show submenu's file choice.
+    func show(_ file: ShowFile) {
+        guard file != fileChoice else { return }
+        fileChoice = file
         leaveView()
     }
 
@@ -204,8 +223,14 @@ final class PanelState {
     }
 
     /// A click on the Tasks tab while it's open: both filters, then Tasks
-    /// only, then Ideas only, then both again.
+    /// only, then Ideas only, then both again; from a file choice, both.
     func cycleFilters() {
+        // From a file choice, a click goes back to All.
+        if fileChoice != nil {
+            fileChoice = nil
+            filters = Set(Filter.allCases)
+            return leaveView()
+        }
         filters = switch filters {
         case [.tasks]: [.ideas]
         case [.ideas]: Set(Filter.allCases)
@@ -215,9 +240,10 @@ final class PanelState {
     }
 
     /// The header's title: the scope, and the filter that's on when the
-    /// other is off ("Today · Ideas").
+    /// other is off ("Today · Ideas"), or the file choice ("Today · Plan").
     var title: String {
         if tab == .posts, postsShow != .both { return "\(scope) · \(postsShow.title)" }
+        if tab == .tasks, let fileChoice { return "\(scope) · \(fileChoice.title)" }
         guard tab == .tasks, filters.count == 1, let only = filters.first else { return scope }
         return "\(scope) · \(only.title)"
     }
@@ -514,22 +540,33 @@ private struct ScopeTitle: View {
             item.submenu = quietMenu
             menu.addItem(item)
         }
-        // Most used first, matching the tab's click cycle.
-        let choices: [(title: String, on: Bool, pick: () -> Void)] = switch state.tab {
+        // Most used first, matching the tab's click cycle. On Tasks, by kind,
+        // then by file, with one check across both (docs/design/panel.md,
+        // Show by kind or by file).
+        typealias Choice = (title: String, on: Bool, enabled: Bool, pick: () -> Void)
+        let groups: [[Choice]] = switch state.tab {
         case .tasks:
-            [(title: "Tasks and Ideas", kinds: Set(PanelState.Filter.allCases)), ("Tasks", [.tasks]), ("Ideas", [.ideas])]
-                .map { choice in (choice.title, state.filters == choice.kinds, { [state] in state.show(choice.kinds) }) }
+            [[(title: "All", kinds: Set(PanelState.Filter.allCases)), ("Tasks", [.tasks]), ("Ideas", [.ideas])]
+                .map { choice in (choice.title, state.fileChoice == nil && state.filters == choice.kinds, true,
+                                  { [state] in state.show(choice.kinds) }) },
+             ShowFile.allCases.map { file in (file.title, state.fileChoice == file, state.hasFile(file),
+                                                { [state] in state.show(file) }) }]
         case .posts:
-            PanelState.PostsShow.allCases.map { choice in (choice.title, state.postsShow == choice, { [state] in state.show(choice) }) }
+            [PanelState.PostsShow.allCases.map { choice in (choice.title, state.postsShow == choice, true, { [state] in state.show(choice) }) }]
         case .clipboard: []
         }
-        if !choices.isEmpty {
+        if !groups.isEmpty {
             menu.addItem(.separator())
             let show = NSMenu(title: "Show")
-            for choice in choices {
-                let item = ClosureMenuItem(title: choice.title, handler: choice.pick)
-                item.state = choice.on ? .on : .off
-                show.addItem(item)
+            show.autoenablesItems = false
+            for (at, group) in groups.enumerated() {
+                if at > 0 { show.addItem(.separator()) }
+                for choice in group {
+                    let item = ClosureMenuItem(title: choice.title, handler: choice.pick)
+                    item.state = choice.on ? .on : .off
+                    item.isEnabled = choice.enabled
+                    show.addItem(item)
+                }
             }
             let item = NSMenuItem(title: "Show", action: nil, keyEquivalent: "")
             item.submenu = show
@@ -850,11 +887,17 @@ private extension NSImage {
 @MainActor
 func scopeMenuImage(state: PanelState) -> NSBitmapImageRep? {
     let menu = ScopeTitle.menu(state.scopeOptions(for: state.tab), state: state)
+    // The Show submenu, open beside its item, which ends the menu.
+    let show = menu.items.last?.submenu
     var image: NSBitmapImageRep?
     let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
-        let renderer = ImageRenderer(content: MenuDrawing(items: menu.items, dark: dark)
-            .environment(\.colorScheme, dark ? .dark : .light))
+        let renderer = ImageRenderer(content: HStack(alignment: .bottom, spacing: -6) {
+            MenuDrawing(items: menu.items, dark: dark)
+            if let show { MenuDrawing(items: show.items, dark: dark).padding(.bottom, -22) }
+        }
+        .padding(.bottom, show == nil ? 0 : 22)
+        .environment(\.colorScheme, dark ? .dark : .light))
         renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
         image = renderer.cgImage.map { NSBitmapImageRep(cgImage: $0) }
     }
@@ -902,6 +945,9 @@ private struct MenuDrawing: View {
             Spacer(minLength: 24)
             if !item.keyEquivalent.isEmpty {
                 Text(shortcut(item)).foregroundStyle(.secondary)
+            }
+            if item.submenu != nil {
+                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
             }
         }
         .font(.system(size: 13))

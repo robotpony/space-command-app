@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.76.0 — 2026-10-19
+
+### Added
+
+- The Tasks scope menu's Show submenu shows by kind or by file: All, Tasks and Ideas, then Plan, Tests and Bugs, with one checkmark across both groups. Plan lists the scope's `PLAN.md` items, Tests its `TESTING.md` (or `TESTS.md`) items, and Bugs its `BUGS.md` and `ISSUES.md` items, tasks and ideas alike, with the title following ("Today · Plan"). A file choice with no such file in the scope is shown disabled. A click on the open Tasks tab still steps through All, Tasks and Ideas, and from a file choice goes back to All.
+- `TESTING.md` and `TESTS.md` are read as well-known task files, as `BUGS.md` is, so their checkboxes count without a tag. Every folder is read again at launch to apply it.
+
+### Changed
+
+- "Tasks and Ideas" in the Show submenu is now "All".
+
 ## 0.75.7 — 2026-10-19
 
 ### Changed

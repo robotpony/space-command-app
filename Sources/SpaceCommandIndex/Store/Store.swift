@@ -240,6 +240,11 @@ public final class Store: Sendable {
             // text and link targets stop being items.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v14: testing files") { db in
+            // Every root reads its files again at launch, so TESTING.md and
+            // TESTS.md are read as task files.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

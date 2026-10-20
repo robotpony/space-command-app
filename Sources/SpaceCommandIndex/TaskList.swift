@@ -261,6 +261,7 @@ public struct TaskList: Equatable, Sendable {
                              setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              clearFinished: ClearFinished = .nextDay, phaseStates: [RootPath: [String: Bool]] = [:],
+                             files: ShowFile? = nil,
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         // Today's window: the last two days.
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
@@ -285,6 +286,7 @@ public struct TaskList: Equatable, Sendable {
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
+            if let files, !files.matches(item.path) { return false }
             if !search.isEmpty { return matched.contains(Key(indexed)) }
             guard !item.isSnoozed else { return false }
             // Squash Done rolls it off now, even one finished in this view.
@@ -404,6 +406,8 @@ public struct TaskList: Equatable, Sendable {
             if case .project(let ref) = scope, tasks {
                 layout = Layout(project: ref, in: snapshot)
                 layout.phaseStates = layout.planFile.flatMap { phaseStates[$0] } ?? [:]
+                // Showing another file's items, the plan's phases aren't listed.
+                if let files, files != .plan { (layout.planFile, layout.plan) = (nil, nil) }
                 // A search lists the plan's matches under their phase's
                 // heading, as any file's, since its other phases are folded.
                 if !search.isEmpty { (layout.planFile, layout.plan) = (nil, nil) }
@@ -613,6 +617,47 @@ public struct TaskList: Equatable, Sendable {
     /// Amber when anything needs a look, otherwise Moss.
     public static func tone(_ health: ProjectHealth) -> HealthSignal.Tone {
         health.signals.contains { $0.tone == .attention } ? .attention : .healthy
+    }
+}
+
+/// The Tasks Show submenu's second group: the items from one kind of
+/// well-known file, tasks and ideas alike (docs/design/panel.md, Show by
+/// kind or by file).
+public enum ShowFile: String, CaseIterable, Sendable {
+    case plan, tests, bugs
+
+    public var title: String {
+        switch self {
+        case .plan: "Plan"
+        case .tests: "Tests"
+        case .bugs: "Bugs"
+        }
+    }
+
+    /// The file names it takes, matched in any folder, ignoring case.
+    public var names: [String] {
+        switch self {
+        case .plan: ["PLAN.md"]
+        case .tests: ["TESTING.md", "TESTS.md"]
+        case .bugs: ["BUGS.md", "ISSUES.md"]
+        }
+    }
+
+    public func matches(_ path: String) -> Bool {
+        let name = path.split(separator: "/").last.map(String.init) ?? path
+        return names.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+    }
+}
+
+extension TaskList {
+    /// Whether the scope has any item from `choice`'s files, so the Show
+    /// submenu can offer it; otherwise it stays in the menu, disabled.
+    public static func has(_ choice: ShowFile, in snapshot: IndexSnapshot, scope: Scope) -> Bool {
+        let items: [IndexedItem] = switch scope {
+        case .today, .all: snapshot.items
+        case .project(let ref): snapshot.items(in: ref).located
+        }
+        return items.contains { choice.matches($0.item.path) }
     }
 }
 

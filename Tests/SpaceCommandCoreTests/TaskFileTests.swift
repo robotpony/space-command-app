@@ -18,6 +18,20 @@ import Testing
         #expect(parse("- [ ] Plugin system #idea\n", path: "BUGS.md")[0].kind == .idea)
     }
 
+    /// TESTING.md is a well-known task file: its boxes count without a tag,
+    /// and a tagged `###` over them is a section label, so nothing counts twice.
+    @Test func testingFileIsATaskFile() {
+        let text = doc("# Testing", "", "### Hand tests #todo", "", "- [ ] T1. Focus queue", "    1. Open Today.",
+                       "- [x] T2. Dragging", "")
+        let parsed = DocumentParser.parse(text, path: "TESTING.md")
+        #expect(parsed.shape == .checkboxList)
+        #expect(parsed.items.map { "\($0.kind.rawValue) \($0.status.rawValue) \($0.summary)" } == [
+            "todo open T1. Focus queue",
+            "todo done T2. Dragging",
+        ])
+        #expect(DocumentParser.parse("- [ ] a", path: "app/tests.md").shape == .checkboxList)
+    }
+
     @Test func checkboxList() throws {
         let items = parse(try Fixture.text("TODO-flat.md"), path: "app/TODO.md")
         #expect(items.map(\.summary) == [
