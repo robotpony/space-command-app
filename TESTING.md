@@ -150,3 +150,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Click the Tasks tab icon: the list goes back to All.
     7. Switch to a project with no `TESTING.md`, and open Show: Tests is greyed out.
     Result:
+- [ ] T21. Opening in Obsidian without the plugin, and the Advanced row (0.77.0). Run `/debug` and test on your own copy, with Obsidian as the Markdown editor.
+    1. On Posts, open a post in `~/projects/sites/w42`, which has warped-todo 0.59.1: it opens in Obsidian, at its top.
+    2. Check that a card at the top of Posts reads "Open notes at their line with Space Command for Obsidian".
+    3. Click the card, then Not Now: it goes away.
+    4. Open the post again: the card doesn't come back.
+    5. Open Settings › Advanced › Space Command for Obsidian: it reads "On in N vaults", with "· 1 needs an update" while w42 has the old plugin.
+    6. Click Get Plugin…: the help page opens in your browser.
+    7. In a vault with Space Command for Obsidian on, open a task from Tasks: it lands at its line.
+    8. Run `git status` in the vaults you used: nothing has changed.
+    Result:

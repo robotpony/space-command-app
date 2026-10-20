@@ -89,8 +89,8 @@ Open:
 
 - [x] Show by kind or by file, 0.76.0 (the user, 2026-10-19, questions 5–7; `docs/design/panel.md` › Show by kind or by file): the Tasks Show submenu becomes All, Tasks, Ideas, then Plan, Tests, Bugs; the tab's second click cycles the first group only; `TESTING.md` read as a well-known task file
 - [x] 0.76.1: Health card with a plan but no health signals reads "No health signals yet" rather than an empty body (the user, 2026-10-19, question 24; `docs/design/projects.md` › The health card drops its phase line)
-- [ ] Opening a post in Obsidian falls back when the plugin can't take it (`BUGS.md`; decided 2026-10-19, questions 28–29; sent to the coder 2026-10-20, question 15). Its hint links the new download page
-- [ ] Settings › Advanced links to the plugin's download page (question 19; with the page above, `Helper · obsidian-command`)
+- [x] 0.77.0: Opening a post in Obsidian falls back when the plugin can't take it (`BUGS.md`; decided 2026-10-19, questions 28–29; sent to the coder 2026-10-20, question 15). Its hint links the new download page
+- [x] 0.77.0: Settings › Advanced links to the plugin's download page (question 19; with the page above, `Helper · obsidian-command`)
 - [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder. In this release (the user, 2026-10-19, question 27)
 
 ## Phase 14 · Teaser site
@@ -184,7 +184,7 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 - [x] Match Space Command's tag rules: `#todone` with no date stamp, no `#moved` or `#today`
 - [x] Release zip and install instructions, one step per line (Space Command for Obsidian 1.0.0, 2026-10-20: `npm run package` in the plugin repo, branch `space-command` at cc7f305, writes `dist/space-command-obsidian-<version>.zip` and its `.sha256`; the steps are in its `README.md`). The user's hand tests (its W1–W15, and T15 here) come before its merge
 - [x] The user's hand tests of the plugin (its W1–W15, and T15 here) are run (2026-10-20, question 18)
-- [ ] Teaser site: a download page on space-command.ca (the user, 2026-10-20, questions 17–18): the help topic `docs/help/obsidian.md`, at `/help/obsidian/`, with the zip in `help/downloads/` (the content session), and a link to it from Space Command's Settings › Advanced, in this release (question 19)
+- [x] Teaser site: a download page on space-command.ca, live 2026-10-20 (tag deploy-2026-10-20, Space Command for Obsidian 1.1.0) (the user, 2026-10-20, questions 17–18): the help topic `docs/help/obsidian.md`, at `/help/obsidian/`, with the zip in `help/downloads/` (the content session), and a link to it from Space Command's Settings › Advanced, in this release (question 19)
 - [ ] Fold the plugin's repo into this one, working straight on `main` as this repo does (the user, 2026-10-20, question 23); how it comes in (a submodule, or its history merged into a folder) is still open
 
 ## Future
