@@ -82,29 +82,29 @@ code { font-family:var(--mono); font-size:.92em; }
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Test rounds</h1>
-    <p class="lede">Test files get a third state: a test can pass, fail, or not have been run yet. When a round is finished, New Round unticks every test and logs the version it was run on, so the file shows which versions have been tested. The panel is on the left and the file it writes is on the right. Click the boxes, and hover over the “Hand tests” heading for ↺, or right-click it.</p>
+    <p class="lede">Test files get a third state: a test can pass, fail, or not have been run yet. When a round is finished, New Round unticks every test and logs the version it was run on, so the file shows which versions have been tested. The panel is on the left and the file it writes is on the right. Click a box to step it through not run, pass and fail, or ⌥-click to fail it straight away. Hover over the “Hand tests” heading for ↺, or right-click it.</p>
   </header>
   <div class="bar-top">
     <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
-    <label>Click <span class="seg" id="model"><button aria-pressed="true" data-v="cycle">A · cycles</button><button aria-pressed="false" data-v="alt">B · passes, ⌥ fails</button></span></label>
-    <label>Fail is written <span class="seg" id="mark"><button aria-pressed="true" data-v="tag">A · [ ] #fail</button><button aria-pressed="false" data-v="bang">B · [!]</button></span></label>
     <button class="act" id="reset">Start over</button>
   </div>
 
   <div class="cols">
     <section><header><b>The panel</b>The project, scrolled to its test file.</header><div id="panel"></div></section>
-    <section><header><b>TESTING.md</b>As Space Command writes it.</header><div class="file" id="file"></div></section>
+    <section><header><b>TESTING.md</b>As Space Command writes it.</header><div class="file" id="file"></div>
+      <header style="margin-top:20px"><b>BUGS.md</b>Where New Round logs the failures you pick (its end shown).</header><div class="file" id="bugs"></div></section>
   </div>
 
   <section class="notes">
     <h2>How it works</h2>
     <ol>
       <li><b>Three states, test files only.</b> In <code>TESTING.md</code>, <code>TESTS.md</code> and <code>TEST.md</code> a box can be not run, pass or fail. Every other file keeps two states.</li>
-      <li><b>Click, A:</b> each click moves the box to the next state: not run, then pass, then fail, then back to not run. <b>B:</b> a click passes the test, ⌥-click fails it, and a click on a passed or failed test clears it. A has nothing to learn; B takes one click for either result.</li>
-      <li><b>Fail in Markdown, A:</b> the box stays open and the line gets a <code>#fail</code> tag. GitHub and Obsidian show an open box with the tag, so a failed test reads as still to do. <b>B:</b> <code>[!]</code>, which GitHub shows as plain text and Obsidian shows as ticked unless your theme styles it.</li>
-      <li><b>The tally:</b> passed, failed and still to run, with the bar in Moss and Terracotta. A failed test counts as open in the panel's progress and on the health card, since it needs a fix and another run.</li>
+      <li><b>Click</b> (decided, question 37): a click steps the box through not run, pass and fail, then back to not run; ⌥-click fails it in one go, or clears a fail.</li>
+      <li><b>Fail in Markdown</b> (decided, question 38): the box stays open and the line gets a <code>#fail</code> tag, so GitHub and Obsidian show an open box with the tag: still to do.</li>
+      <li><b>The tally:</b> passed, failed and still to run, with the bar in Moss and Terracotta. A failed test counts as open in the panel's progress and on the health card, since it needs a fix and another run (decided, question 39).</li>
       <li><b>New Round is never automatic.</b> Once every test has been run, the section offers a new round. It's also there at any time, from ↺ on the heading or the heading's right-click menu. The version comes from the top <code>CHANGELOG.md</code> entry, and you can change it before confirming.</li>
       <li><b>One write, one undo.</b> A new round unticks the tests, clears their Result lines if you choose, and adds one line under <code>## Rounds</code>: the date, the version the new round is for, and how the last round ended. ⌘Z puts it all back.</li>
+      <li><b>Failures become bugs, if you pick them.</b> When the round has failures, New Round lists them, each ticked, to add to <code>BUGS.md</code> as open bugs, written the way that file's other entries are, with the version and the Result note. A failure already logged and still open is left alone, so a test that fails two rounds running isn't logged twice. The same ⌘Z undoes both files.</li>
     </ol>
   </section>
 </div>
@@ -125,12 +125,13 @@ const ROUNDS0 = [
 ];
 const CHANGELOG_VERSION = '0.76.1';
 let tests, rounds, ui, changed;
-let look = 'light', model = 'cycle', mark = 'tag';
+let look = 'light', bugs;
 
 function startOver() {
   tests = T0.map(([id, name, st, res]) => ({ id, name, st, res }));
   rounds = structuredClone(ROUNDS0);
-  ui = { confirm:false, menu:null, history:false, offer:true, version:CHANGELOG_VERSION, clear:true };
+  ui = { confirm:false, menu:null, history:false, offer:true, version:CHANGELOG_VERSION, clear:true, log:{} };
+  bugs = [];
   changed = new Set();
 }
 
@@ -146,12 +147,15 @@ function box(t, i) {
   return `<div class="item t ${cls}"><span class="box" data-i="${i}" title="${tip}" role="checkbox" aria-checked="${t.st === 'pass' ? 'true' : t.st === 'fail' ? 'mixed' : 'false'}"></span><span class="txt">${t.id}. ${t.name}${res}</span></div>`;
 }
 
+const fails = () => tests.filter(t => t.st === 'fail');
+const logged = t => bugs.some(b => b.id === t.id && !b.done);
 function newRoundRow() {
   const c = count();
   return `<div class="nr">
     <b>New round</b>
     <div class="row">For version <input type="text" id="ver" value="${ui.version}"> <small>from CHANGELOG.md</small></div>
     <label class="row"><input type="checkbox" id="clr" ${ui.clear ? 'checked' : ''}> Clear Result lines</label>
+    ${fails().length ? `<div class="row" style="color:var(--text)">Log failures in BUGS.md:</div>${fails().map(t => `<label class="row" style="padding-left:18px"><input type="checkbox" data-log="${t.id}" ${logged(t) ? 'disabled' : ui.log[t.id] !== false ? 'checked' : ''}> ${t.id}. ${t.name}${logged(t) ? ' <small>already there</small>' : ''}</label>`).join('')}` : ''}
     <div class="row"><small>Unticks ${tests.length - c.n} of ${tests.length} tests. ⌘Z puts them back.</small></div>
     <div class="do"><button data-a="cancel">Cancel</button><button data-a="go">New Round</button></div>
   </div>`;
@@ -197,8 +201,8 @@ function fileLines() {
   add('### Hand tests #todo', 'h');
   add('');
   tests.forEach(t => {
-    const b = t.st === 'pass' ? 'x' : t.st === 'fail' && mark === 'bang' ? '!' : ' ';
-    const tag = t.st === 'fail' && mark === 'tag' ? ' #fail' : '';
+    const b = t.st === 'pass' ? 'x' : ' ';
+    const tag = t.st === 'fail' ? ' #fail' : '';
     add(`- [${b}] ${t.id}. ${t.name}${tag}`, '', t.id);
     add(`    Result: ${t.res}`, 'dim', t.id + 'r');
   });
@@ -218,19 +222,25 @@ function file() {
 function paint() {
   document.getElementById('panel').innerHTML = panel() + (ui.menu ? `<div class="ctxm" style="left:${ui.menu.x}px; top:${ui.menu.y}px"><span data-a="open">New Round…</span><hr><span>Open TESTING.md</span><span>Show in Finder</span></div>` : '');
   document.getElementById('file').innerHTML = file();
+  const esc = x => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  document.getElementById('bugs').innerHTML = ['## Open', '', '- **Search keeps a stale query after a tab switch (0.75.2).** …']
+    .map(l => `<div class="dim">${esc(l) || ' '}</div>`).join('')
+    + bugs.map(b => `<div class="${b.fresh ? 'chg' : ''}">${esc(`- **${b.id} failed on ${b.v}: ${b.name}.**${b.res ? ` ${b.res}` : ''} From TESTING.md.`)}</div>`).join('');
+  bugs.forEach(b => b.fresh = false);
   changed = new Set();
 }
 
 function setState(i, alt) {
   const t = tests[i];
-  if (model === 'cycle') t.st = { none:'pass', pass:'fail', fail:'none' }[t.st];
-  else t.st = alt ? (t.st === 'fail' ? 'none' : 'fail') : (t.st === 'none' ? 'pass' : 'none');
+  // Both (question 37): a click steps through the three; ⌥-click fails it, or clears a fail.
+  t.st = alt ? (t.st === 'fail' ? 'none' : 'fail') : { none:'pass', pass:'fail', fail:'none' }[t.st];
   if (t.st !== 'none') ui.offer = true;
   changed.add(t.id);
 }
 
 function newRound() {
   const c = count();
+  fails().filter(t => !logged(t) && ui.log[t.id] !== false).forEach(t => bugs.push({ id:t.id, name:t.name, res:t.res, v:roundVersion(), fresh:true }));
   const v = (document.getElementById('ver')?.value || ui.version).trim();
   rounds.push({ date:'2026-10-20', ran:roundVersion(), next:v, p:c.p, f:c.f, n:c.n, failed:tests.filter(t => t.st === 'fail').map(t => t.id) });
   tests.forEach(t => { t.st = 'none'; changed.add(t.id); if (ui.clear) { if (t.res) changed.add(t.id + 'r'); t.res = ''; } });
@@ -252,7 +262,10 @@ document.getElementById('panel').addEventListener('click', e => {
   paint();
   if (a === 'open') document.getElementById('ver')?.select();
 });
-document.getElementById('panel').addEventListener('change', e => { if (e.target.id === 'clr') ui.clear = e.target.checked; });
+document.getElementById('panel').addEventListener('change', e => {
+  if (e.target.id === 'clr') ui.clear = e.target.checked;
+  if (e.target.dataset.log) ui.log[e.target.dataset.log] = e.target.checked;
+});
 document.getElementById('panel').addEventListener('input', e => { if (e.target.id === 'ver') ui.version = e.target.value; });
 document.getElementById('panel').addEventListener('contextmenu', e => {
   if (!e.target.closest('#th')) return;
@@ -272,8 +285,6 @@ function seg(id, set) {
   });
 }
 seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
-seg('model', v => { model = v; });
-seg('mark', v => { mark = v; tests.forEach(t => { if (t.st === 'fail') changed.add(t.id); }); });
 document.getElementById('reset').addEventListener('click', () => { startOver(); paint(); });
 
 startOver(); paint();
