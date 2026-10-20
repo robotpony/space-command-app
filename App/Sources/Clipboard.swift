@@ -32,6 +32,8 @@ final class ClipboardController {
         var qa: Bool
         /// Answers by question index, kept while the copy is listed.
         var answers: [Int: QuestionList.Answer] = [:]
+        /// A "␣⌘ Questions" copy not yet opened: its Terracotta dot, and the tab's.
+        var unopened: Bool
 
         init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date(),
              project: RootPath? = nil, unindentByDefault: Bool = true, unindentMode: UnindentMode = .common,
@@ -47,6 +49,7 @@ final class ClipboardController {
             unindent = analysis.unindent
             questions = rich ? nil : QuestionList.parse(text)
             qa = questions?.isMarked == true
+            unopened = questions?.isMarked == true
             // A recommendation starts picked, so leaving it alone answers with it.
             answers = questions?.defaults ?? [:]
         }
@@ -263,6 +266,7 @@ final class ClipboardController {
         waiting = nil
         read(NSPasteboard.general, project: noticed.project)
         expanded = entries.first?.id
+        if !entries.isEmpty { entries[0].unopened = false }
     }
 
     private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil) {
@@ -322,7 +326,11 @@ final class ClipboardController {
         capturing = nil
         saving = nil
         expanded = expanded == entry.id ? nil : entry.id
+        if let index = entries.firstIndex(where: { $0.id == entry.id }) { entries[index].unopened = false }
     }
+
+    /// Any "␣⌘ Questions" copy waiting to be opened, for the tab's dot.
+    var hasUnopenedQuestions: Bool { entries.contains(where: \.unopened) }
 
     func toggle(_ transform: ClipTransform, on entry: Entry) {
         guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
@@ -662,8 +670,8 @@ final class ClipboardController {
     /// `--clipboard-fixture <file>`: rows from a JSON file instead of the
     /// clipboard, for snapshots. Each is `{"text": …, "minutesAgo": 4}`,
     /// with optional `"html"` for a rich copy, `"open": true` to start
-    /// opened, `"hover": true` to draw it hovered, and `"answers"` for its
-    /// Q&A. The real clipboard isn't read.
+    /// opened, `"hover": true` to draw it hovered, `"answers"` for its
+    /// Q&A, and `"dot"` to show (or not) its unopened questions' dot. The real clipboard isn't read.
     private func loadFixture() {
         let args = CommandLine.arguments
         guard let flag = args.firstIndex(of: "--clipboard-fixture"), flag + 1 < args.count,
@@ -685,6 +693,9 @@ final class ClipboardController {
                     entry.answers[at] = QuestionList.Answer(choice: answer["choice"], note: answer["note"] ?? "")
                 }
             }
+            // `"dot"`: whether it waits with its Terracotta dot, whatever its text.
+            if let dot = row["dot"] as? Bool { entry.unopened = dot }
+            else if row["open"] as? Bool == true { entry.unopened = false }
             return entry
         }
         // `"hover": true` draws that row as if the pointer were over it.
@@ -854,12 +865,21 @@ private struct ClipRow: View {
             HStack(spacing: 0) {
                 Text(age)
                     .foregroundStyle(Palette.faint)
+                // Questions waiting to be opened; still, as the #p0 dot.
+                let dotted = entry.unopened && !Preferences.shared.quietMode
+                if dotted {
+                    // It stands in for the " · " before the hint.
+                    Circle().fill(Palette.terracotta)
+                        .frame(width: 5, height: 5)
+                        .padding(.horizontal, 5)
+                        .accessibilityLabel("Not opened yet")
+                }
                 if case .link(let url)? = target, let host = url.host() ?? (url.scheme == "mailto" ? "email" : nil) {
                     Text(" · " + host).foregroundStyle(Palette.faint)
                 }
                 // A copy that offers Q&A is a question list, whatever else it holds.
                 if let hint = entry.questions != nil ? "Questions" : entry.analysis.hint {
-                    Text(" · ").foregroundStyle(Palette.faint)
+                    if !dotted { Text(" · ").foregroundStyle(Palette.faint) }
                     Text(hint).foregroundStyle(Palette.sage)
                 }
             }
@@ -1059,37 +1079,59 @@ private struct QACard: View {
                     .font(Typeface.body())
                     .foregroundStyle(Palette.text)
                     .fixedSize(horizontal: false, vertical: true)
-                if !question.choices.isEmpty {
-                    HStack(spacing: 6) {
-                        ForEach(question.choices, id: \.self) { choice in
-                            AnswerChip(title: choice, on: answer.choice == choice,
-                                       recommended: question.recommended == choice) {
-                                clipboard.choose(choice, for: index, in: entry)
-                            }
+                // Chips, then the field in the rest of the line; it drops to
+                // its own line when the chips leave it less than about 80 pt.
+                if question.choices.isEmpty {
+                    field(index, question: question, answer: answer)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) {
+                            chips(index, question: question, answer: answer)
+                            field(index, question: question, answer: answer)
+                                .frame(minWidth: 80, idealWidth: 80, maxWidth: .infinity)
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            chips(index, question: question, answer: answer)
+                            field(index, question: question, answer: answer)
                         }
                     }
                 }
-                // Its own prompt, in Faint, so an empty field doesn't read as an answer.
-                TextField("", text: Binding(
-                    get: { entry.answers[index]?.note ?? "" },
-                    set: { clipboard.setNote($0, for: index, in: entry) }))
-                    .textFieldStyle(.plain)
-                    .font(Typeface.body())
-                    .foregroundStyle(Palette.text)
-                    .background(alignment: .leading) {
-                        if answer.note.isEmpty {
-                            Text(question.choices.isEmpty ? "Answer" : "Note")
-                                .font(Typeface.body())
-                                .foregroundStyle(Palette.faint)
-                                .allowsHitTesting(false)
-                        }
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(Palette.overlay, in: .rect(cornerRadius: 6))
-                    .accessibilityLabel(question.choices.isEmpty ? "Answer to \(question.number)" : "Note on \(question.number)")
             }
         }
+    }
+
+    private func chips(_ index: Int, question: QuestionList.Question, answer: QuestionList.Answer) -> some View {
+        HStack(spacing: 6) {
+            ForEach(question.choices, id: \.self) { choice in
+                AnswerChip(title: choice, on: answer.choice == choice,
+                           recommended: question.recommended == choice) {
+                    clipboard.choose(choice, for: index, in: entry)
+                }
+            }
+        }
+        .fixedSize()
+    }
+
+    /// Its own prompt, in Faint, so an empty field doesn't read as an answer.
+    private func field(_ index: Int, question: QuestionList.Question, answer: QuestionList.Answer) -> some View {
+        TextField("", text: Binding(
+            get: { entry.answers[index]?.note ?? "" },
+            set: { clipboard.setNote($0, for: index, in: entry) }))
+            .textFieldStyle(.plain)
+            .font(Typeface.body())
+            .foregroundStyle(Palette.text)
+            .background(alignment: .leading) {
+                if answer.note.isEmpty {
+                    Text(question.choices.isEmpty ? "Answer" : "Note")
+                        .font(Typeface.body())
+                        .foregroundStyle(Palette.faint)
+                        .allowsHitTesting(false)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Palette.overlay, in: .rect(cornerRadius: 6))
+            .accessibilityLabel(question.choices.isEmpty ? "Answer to \(question.number)" : "Note on \(question.number)")
     }
 }
 

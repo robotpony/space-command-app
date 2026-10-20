@@ -389,7 +389,7 @@ struct PanelView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PanelHeader(state: state)
+            PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode)
                 .zIndex(1)
             if state.searching, let prompt = state.searchPrompt {
                 SearchField(state: state, prompt: prompt)
@@ -428,6 +428,8 @@ struct PanelView: View {
 /// the empty space hides the panel; a drag there still moves it.
 private struct PanelHeader: View {
     let state: PanelState
+    /// An unopened "␣⌘ Questions" copy waits on the Clipboard tab.
+    var clipboardDot = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -442,7 +444,7 @@ private struct PanelHeader: View {
             Color.clear
                 .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
                 .overlay(HeaderSpace { state.hide() })
-            TabBar(state: state)
+            TabBar(state: state, clipboardDot: clipboardDot)
         }
         // The ⋮'s box overhangs the content edge, so its dots sit where the
         // panel's corner curve starts (18pt in, its radius).
@@ -592,13 +594,14 @@ private struct ScopeTitle: View {
 /// width goes to the title.
 private struct TabBar: View {
     let state: PanelState
+    var clipboardDot = false
 
     var body: some View {
         HStack(spacing: 2) {
             ForEach([PanelState.Tab.tasks, .posts], id: \.self) { tab in
                 TabButton(tab: tab, state: state)
             }
-            TabButton(tab: .clipboard, state: state)
+            TabButton(tab: .clipboard, state: state, dot: clipboardDot)
             // Its dots are thinner than a tab's glyph, so it sits 4pt closer
             // than a tab would, to look evenly spaced.
             // Read when clicked: the app sets these after the panel is built,
@@ -770,6 +773,8 @@ extension NSMenu {
 private struct TabButton: View {
     let tab: PanelState.Tab
     let state: PanelState
+    /// A still Terracotta dot at the icon's corner, as the #p0 dot.
+    var dot = false
     @State private var hovering = false
 
     var body: some View {
@@ -786,12 +791,19 @@ private struct TabButton: View {
                 .foregroundStyle(selected || hovering ? Palette.text : Palette.dim)
                 .frame(width: 24, height: 28)
                 .background(selected ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
+                .overlay(alignment: .topTrailing) {
+                    if dot {
+                        Circle().fill(Palette.terracotta)
+                            .frame(width: 5, height: 5)
+                            .offset(x: -3, y: 6)
+                    }
+                }
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(tab.title)
-        .accessibilityLabel(tab.title)
+        .help(dot ? "\(tab.title): questions to answer" : tab.title)
+        .accessibilityLabel(dot ? "\(tab.title), questions to answer" : tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.83.0 — 2026-10-20
+
+### Added
+
+- A copy whose first line is the "␣⌘ Questions" marker gets a still Terracotta dot beside its age until its tile is opened, and while any such copy is unopened, the Clipboard tab's icon carries the same dot. Not in the menu bar; Quiet Mode hides both. Copies without the marker never get one.
+
+### Changed
+
+- Q&A's Note field sits on the chips' line, filling the rest of it; a question with no chips has the field alone, and when the chips leave less than about 80 pt it drops to its own line.
+
 ## 0.82.0 — 2026-10-20
 
 ### Added
