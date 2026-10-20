@@ -26,6 +26,12 @@ final class ClipboardController {
         var unindent: UnindentMode
         /// The project the tab was scoped to when it was copied; nil for All.
         var project: RootPath?
+        /// Its numbered questions, when it holds some; Q&A shows them as a
+        /// card to answer, on from the start for a copy with the marker.
+        let questions: QuestionList?
+        var qa: Bool
+        /// Answers by question index, kept while the copy is listed.
+        var answers: [Int: QuestionList.Answer] = [:]
 
         init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date(),
              project: RootPath? = nil, unindentByDefault: Bool = true, unindentMode: UnindentMode = .common,
@@ -39,6 +45,8 @@ final class ClipboardController {
                                        linkParameters: linkParameters)
             on = analysis.suggested
             unindent = analysis.unindent
+            questions = rich ? nil : QuestionList.parse(text)
+            qa = questions?.isMarked == true
         }
 
         /// What Copy writes, as Markdown or plain text, in the Markdown style
@@ -116,6 +124,8 @@ final class ClipboardController {
     /// Our own Copy, which isn't a new copy to list.
     @ObservationIgnored private var ownChange: Int?
     @ObservationIgnored private var fixture = false
+    /// A fixture's row drawn as if hovered, for --snapshot.
+    @ObservationIgnored var hoveredForSnapshot: UUID?
 
     /// Kept across every scope.
     static let historySize = 20
@@ -339,6 +349,45 @@ final class ClipboardController {
         entries[index].on.subtract(ClipTransform.formats)
         showsOriginal.remove(entry.id)
     }
+
+    /// The Q&A chip: a view of the copy's questions, not a transform.
+    func toggleQA(_ entry: Entry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[index].qa.toggle()
+    }
+
+    /// A quick answer's chip: picks it, or clears it when it's the one picked.
+    func choose(_ choice: String, for question: Int, in entry: Entry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        var answer = entries[index].answers[question] ?? QuestionList.Answer()
+        answer.choice = answer.choice == choice ? nil : choice
+        entries[index].answers[question] = answer
+    }
+
+    func setNote(_ note: String, for question: Int, in entry: Entry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[index].answers[question, default: QuestionList.Answer()].note = note
+    }
+
+    /// Copy Answers: "N. answer" lines, as the app's own copy, so it isn't
+    /// listed as a new one.
+    func copyAnswers(_ entry: Entry) {
+        guard let questions = entry.questions else { return }
+        let text = questions.answers(entry.answers)
+        guard !text.isEmpty else { return }
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        ownChange = pasteboard.changeCount
+        lastChange = ownChange ?? lastChange
+        answersCopied = entry.id
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if answersCopied == entry.id { answersCopied = nil }
+        }
+    }
+
+    private(set) var answersCopied: UUID?
 
     /// The Format chip's menu (docs/design/clipboard.md, the naming pass):
     /// the formats `offered`, the one on checked, then Markdown's styles
@@ -610,8 +659,9 @@ final class ClipboardController {
     #if DEBUG
     /// `--clipboard-fixture <file>`: rows from a JSON file instead of the
     /// clipboard, for snapshots. Each is `{"text": …, "minutesAgo": 4}`,
-    /// with optional `"html"` for a rich copy and `"open": true` to start
-    /// opened. The real clipboard isn't read.
+    /// with optional `"html"` for a rich copy, `"open": true` to start
+    /// opened, `"hover": true` to draw it hovered, and `"answers"` for its
+    /// Q&A. The real clipboard isn't read.
     private func loadFixture() {
         let args = CommandLine.arguments
         guard let flag = args.firstIndex(of: "--clipboard-fixture"), flag + 1 < args.count,
@@ -625,7 +675,19 @@ final class ClipboardController {
                 return Entry(text: ClipFormats.markdown(runs), original: rich.string.trimmingCharacters(in: .whitespacesAndNewlines),
                              rich: true, links: runs.contains { $0.link != nil }, date: date)
             }
-            return (row["text"] as? String).map { Entry(text: $0, date: date) }
+            guard var entry = (row["text"] as? String).map({ Entry(text: $0, date: date) }) else { return nil }
+            // `"answers": {"70": {"choice": "Yes", "note": "…"}}`, by question number.
+            if let given = row["answers"] as? [String: [String: String]], let questions = entry.questions {
+                for (number, answer) in given {
+                    guard let at = questions.questions.firstIndex(where: { String($0.number) == number }) else { continue }
+                    entry.answers[at] = QuestionList.Answer(choice: answer["choice"], note: answer["note"] ?? "")
+                }
+            }
+            return entry
+        }
+        // `"hover": true` draws that row as if the pointer were over it.
+        if let hovered = rows.firstIndex(where: { $0["hover"] as? Bool == true }), entries.indices.contains(hovered) {
+            hoveredForSnapshot = entries[hovered].id
         }
         // `"open": true` starts that row opened.
         if let open = rows.firstIndex(where: { $0["open"] as? Bool == true }), entries.indices.contains(open) {
@@ -769,8 +831,12 @@ private struct ClipRow: View {
     /// The project the tab is scoped to, which a save goes to.
     let scope: RootPath?
     @Environment(\.friendlyDate) private var dates
+    @State private var hovering = false
 
     private var open: Bool { clipboard.expanded == entry.id }
+    /// The trash shows while the pointer's over the tile, and always on an
+    /// opened one, so a resting list stays quiet.
+    private var showsTrash: Bool { hovering || open || clipboard.hoveredForSnapshot == entry.id }
 
     var body: some View {
         let target = clipboard.openTarget(entry)
@@ -781,6 +847,8 @@ private struct ClipRow: View {
                 .foregroundStyle(Palette.text)
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // Clear of the trash.
+                .padding(.trailing, 20)
             HStack(spacing: 0) {
                 Text(age)
                     .foregroundStyle(Palette.faint)
@@ -814,7 +882,15 @@ private struct ClipRow: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 8)
         .background(open ? Palette.text.opacity(0.04) : .clear, in: .rect(cornerRadius: 8))
+        .overlay(alignment: .topTrailing) {
+            if showsTrash {
+                RemoveButton { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
+                    .padding(.top, 4)
+                    .padding(.trailing, 4)
+            }
+        }
         .contentShape(.rect)
+        .onHover { hovering = $0 }
         .onTapGesture { withAnimation(.snappy(duration: 0.2)) { clipboard.toggleRow(entry) } }
         .contextMenu {
             Button("Remove") { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
@@ -829,13 +905,40 @@ private struct ClipRow: View {
     }
 
     @ViewBuilder private var details: some View {
+        if entry.qa, let questions = entry.questions {
+            // Q&A is a view, not a transform: the other chips step aside while it's on.
+            qaChip
+                .padding(.top, 10)
+            QACard(questions: questions, entry: entry, clipboard: clipboard)
+                .padding(.top, 10)
+            let answered = entry.answers.values.contains { !$0.isEmpty }
+            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) },
+                                Choice(title: clipboard.answersCopied == entry.id ? "Copied" : "Copy Answers",
+                                       action: { clipboard.copyAnswers(entry) }, enabled: answered)])
+                .padding(.top, 10)
+        } else {
+            transforms
+        }
+    }
+
+    private var qaChip: some View {
+        Chip(title: "Q&A", on: entry.qa) {
+            #if DEBUG
+            UsageLog.count("chip", "Q&A" + (entry.qa ? " (off)" : " (on)"))
+            #endif
+            clipboard.toggleQA(entry)
+        }
+    }
+
+    @ViewBuilder private var transforms: some View {
         // Chips turned off in Settings › Clipboard are left out.
         let offered = entry.analysis.offered.filter { !Preferences.shared.hiddenTransforms.contains($0) }
-        if !offered.isEmpty {
+        if !offered.isEmpty || entry.questions != nil {
             // Markdown, Plain and Slack, offered together, are one Format chip
             // where the first sat, every chip staying in view (Scheme B).
             let formats = offered.filter(ClipTransform.formats.contains)
             ChipFlow(spacing: 6) {
+                if entry.questions != nil { qaChip }
                 ForEach(offered.filter { !formats.dropFirst().contains($0) }, id: \.self) { transform in
                     if transform == formats.first, formats.count > 1 || transform == .markdown {
                         // Named for the format on, or the one a click turns on; a
@@ -880,6 +983,140 @@ private struct ClipRow: View {
                             Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }]
                   + (target.map { target in [Choice(title: "Open") { clipboard.open(target, with: tasks.opener) }] } ?? []))
             .padding(.top, 10)
+    }
+}
+
+/// The tile's trash: Remove at once, with no confirm, since ⌘Z brings the
+/// copy back (docs/design/clipboard.md, Remove from the tile).
+private struct RemoveButton: View {
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "trash")
+                .font(.system(size: 12))
+                .foregroundStyle(hovering ? Palette.text : Palette.dim)
+                .frame(width: 24, height: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Remove")
+        .accessibilityLabel("Remove")
+    }
+}
+
+/// Q&A: the copy's numbered questions, each with its quick answers where
+/// the wording makes them clear, and a one-line field for words
+/// (docs/design/clipboard.md, Q&A, answering a session's questions).
+private struct QACard: View {
+    let questions: QuestionList
+    let entry: ClipboardController.Entry
+    let clipboard: ClipboardController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let caption = questions.caption {
+                Text(caption)
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+            }
+            ForEach(Array(questions.parts.enumerated()), id: \.offset) { _, part in
+                switch part {
+                case .heading(let text):
+                    Text(text)
+                        .font(Typeface.meta(.semibold))
+                        .foregroundStyle(Palette.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                case .question(let index):
+                    row(index)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // A click in the card answers; it doesn't fold the tile.
+        .contentShape(.rect)
+        .onTapGesture {}
+    }
+
+    private func row(_ index: Int) -> some View {
+        let question = questions.questions[index]
+        let answer = entry.answers[index] ?? QuestionList.Answer()
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("\(question.number).")
+                .font(Typeface.body())
+                .foregroundStyle(Palette.dim)
+                .monospacedDigit()
+            VStack(alignment: .leading, spacing: 6) {
+                Text(question.text)
+                    .font(Typeface.body())
+                    .foregroundStyle(Palette.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !question.choices.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(question.choices, id: \.self) { choice in
+                            AnswerChip(title: choice, on: answer.choice == choice,
+                                       recommended: question.recommended == choice) {
+                                clipboard.choose(choice, for: index, in: entry)
+                            }
+                        }
+                    }
+                }
+                // Its own prompt, in Faint, so an empty field doesn't read as an answer.
+                TextField("", text: Binding(
+                    get: { entry.answers[index]?.note ?? "" },
+                    set: { clipboard.setNote($0, for: index, in: entry) }))
+                    .textFieldStyle(.plain)
+                    .font(Typeface.body())
+                    .foregroundStyle(Palette.text)
+                    .background(alignment: .leading) {
+                        if answer.note.isEmpty {
+                            Text(question.choices.isEmpty ? "Answer" : "Note")
+                                .font(Typeface.body())
+                                .foregroundStyle(Palette.faint)
+                                .allowsHitTesting(false)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Palette.overlay, in: .rect(cornerRadius: 6))
+                    .accessibilityLabel(question.choices.isEmpty ? "Answer to \(question.number)" : "Note on \(question.number)")
+            }
+        }
+    }
+}
+
+/// A quick answer: Sage when picked; a recommended one has a Sage outline,
+/// never picked for you.
+private struct AnswerChip: View {
+    let title: String
+    let on: Bool
+    let recommended: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typeface.control())
+                .foregroundStyle(on ? Palette.sage : hovering ? Palette.text : Palette.dim)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .frame(minWidth: 24, minHeight: 24)
+                .background(on ? Palette.sage.opacity(0.14) : .clear, in: .rect(cornerRadius: 5))
+                .overlay {
+                    if !on {
+                        RoundedRectangle(cornerRadius: 5)
+                            .strokeBorder(recommended ? Palette.sage : Palette.overlay)
+                    }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(recommended ? "\(title), recommended" : title)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

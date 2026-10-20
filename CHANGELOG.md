@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.81.0 — 2026-10-20
+
+### Added
+
+- A trash glyph at each Clipboard tile's top right, shown while the pointer is over the tile and always on an opened one. A click removes the copy at once; ⌘Z brings it back. Right-click › Remove stays.
+- Q&A, on the Clipboard tab: a copy whose first line starts with "␣⌘ Questions", or with two or more "N. … ?" lines, offers a Q&A chip, on from the start with the marker. It shows each question as a row, with Yes · No or A · B (C, D when named) where the wording makes the shape clear, a "(recommended)" one outlined in Sage but never picked, and a one-line field. Copy Answers writes "N. answer" lines in the questions' own numbers, skipping the unanswered, without listing that copy as a new tile. Answers stay with the copy while it's listed.
+
 ## 0.80.0 — 2026-10-20
 
 ### Added

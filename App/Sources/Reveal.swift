@@ -42,6 +42,8 @@ struct DateText: View {
 struct Choice: Identifiable {
     let title: String
     let action: () -> Void
+    /// Disabled, it reads Faint and takes no clicks.
+    var enabled = true
     var id: String { title }
 }
 
@@ -76,7 +78,9 @@ struct ChoiceRow: View {
             }
                 .buttonStyle(.plain)
                 .font(Typeface.control())
-                .foregroundStyle(hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
+                .foregroundStyle(!choice.enabled ? Palette.faint
+                                 : hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
+                .disabled(!choice.enabled)
         }
     }
 }

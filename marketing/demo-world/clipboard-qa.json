@@ -1,0 +1,6 @@
+[
+  {"text": "␣⌘ Questions · commander · 2026-10-20\n\n70. Start at 3 rows per project and 12 in all, then tune in playtest (yes/no)?\n71. Should #p1 count against the budget (A), or always show (B, recommended)?\n72. Projects with no room: one closing line (A), or a heading each (B)?\nStill open:\n73. What should the closing line say when it's open?\n74. Should ideas share the budget (yes/no)?", "minutesAgo": 2, "open": true,
+   "answers": {"70": {"choice": "Yes"}, "71": {"choice": "A"}, "73": {"note": "Keep it as is, with the names under it"}}},
+  {"text": "https://space-command.ca/help/clipboard/?utm_source=newsletter", "minutesAgo": 6, "hover": true},
+  {"text": "A line at the margin, copied from a note.", "minutesAgo": 14}
+]

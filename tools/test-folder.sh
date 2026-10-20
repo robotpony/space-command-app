@@ -328,6 +328,17 @@ Install it, then open it.
 
 A line with **bold** in it.
 EOF
+# Q&A (0.81.0): a session's question list, marker first, with yes/no, A/B and open questions.
+cat > "$T/clipboard/questions.txt" <<'EOF'
+␣⌘ Questions · playtest · 2026-10-20
+
+1. Is the trash glyph easy to find on hover (yes/no)?
+2. Should Copy Answers stay on the right (A), or move left of Copy (B, recommended)?
+3. Fold the answered ones away (A), dim them (B), or leave them as they are (C)?
+Still open:
+4. What would you call this chip, if not Q&A?
+5. Anything else to note?
+EOF
 python3 - "$T/clipboard/long-list.txt" <<'EOF'
 import sys
 lines = ["Questions from the session, to answer by number:", ""]
@@ -360,6 +371,8 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Clear finished items (0.66.0): set Settings › Tasks › Clear finished items to After 1 minute. In tasks-list's scope, tick "Tick me to watch me clear": expect it to stay struck through for about a minute, with the panel open, then fade out. ⌘F finds it afterwards. Set it back to The next day, the default.
 - \`notes/\`: loose notes that tag other cases, and \`fenced.md\`, whose only checkbox is in a fence.
 - \`clipboard/unwrap.txt\`: copy the whole file, then pick Reflow in the Clipboard tab. Expect three paragraphs, each on one line, none starting with spaces (0.56.1).
+- Clipboard, trash (0.81.0): copy anything, then hover its tile on the Clipboard tab: a trash glyph shows at its top right, and goes when the pointer leaves. Open the tile: it stays. Click it: the copy goes at once. ⌘Z brings it back. Right-click › Remove still works.
+- Clipboard, Q&A (0.81.0): copy all of \`clipboard/questions.txt\` and open its tile. Q&A is on: the marker line is the caption, "Still open:" a quiet heading, and the other chips are gone. 1 has Yes · No, 2 has A · B with B outlined in Sage (not picked), 3 has A · B · C, and 4 and 5 have only a field. Copy Answers is greyed out. Pick Yes on 1, B on 2, type "maybe Q&A is fine" in 4's field, then Copy Answers: it reads Copied, and no new tile appears. Paste in a note: "1. yes", "2. B", "4. maybe Q&A is fine". Click the Q&A chip: the usual chips and preview come back; on again, the answers are still there. Switch tabs and back, and close and reopen the panel: still there. Copy \`clipboard/long-list.txt\`: its tile offers Q&A, off.
 - Clipboard, long copies (0.67.0): copy all of \`clipboard/long-list.txt\` and open it on the Clipboard tab. The row shows two lines; the opened preview shows all 40 questions, scrolling in its own box past about half the panel's height. A click on it shows the original, scrolling the same way. Plain copies show in SF Mono, in the row and the preview; copy a paragraph from a web page and expect it in the body font while it's shown rich.
 - Clipboard, the tab's note (0.67.0, reworded 0.68.1): under the list, expect "Text copied to the clipboard shows here while the panel is open." With no copies (⋮ › Clear, or a fresh launch), the empty state reads "Text copied to the clipboard shows here, on any tab, while the panel is open." In a project scope with no copies: "…while this project is in view shows here. Copies made while the panel is closed aren't kept."
 - Clipboard, a terminal list (0.67.0): copy \`clipboard/terminal-list.txt\`. Expect Reflow suggested, and the result: three numbered items, each on one line, at the margin (Reflow takes out the indent they share), the nested note joined and still nested under item 2. Unindent is offered beside it.
