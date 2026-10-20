@@ -54,6 +54,8 @@ A Terracotta dot beside the menu bar mark means there's an open `#p0` somewhere;
 
 Changelogs (`CHANGELOG.md`, `CHANGES.md`, `HISTORY.md`) aren't read for tasks, since they mention tags in passing. A project's ⓘ can turn its changelog back on.
 
+Settings › Tasks › Task files: Well-known files turns each file Space Command reads by name (`PLAN.md`, `BUGS.md`, `TODO.md`, `IDEAS.md`, `TESTING.md`, with their other names, `TEST.md` among them) on or off, for every folder, with how many your folders hold; these switches live in the app and are never written to files. Off, a file is read like any other note, so only its tagged lines count. Your formats lists a folder's own task formats from its `.spacecommand.toml`, with what each matches: + adds one (a pattern, how it's read, and what its items are, with a live count of the files it matches), − removes one, a bad entry can be fixed in place, and a custom pattern opens in the file. Every change keeps the file's comments and layout, and ⌘Z in Settings takes it back.
+
 ### Your files stay yours
 
 - **Plain text is the source of truth.** Tasks and priorities are tags in your files, so they sync with everything else you keep.

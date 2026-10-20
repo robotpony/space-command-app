@@ -160,3 +160,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     7. In a vault with Space Command for Obsidian on, open a task from Tasks: it lands at its line.
     8. Run `git status` in the vaults you used: nothing has changed.
     Result:
+- [ ] T22. Settings › Tasks › Task files (0.78.0). Run `/debug` and test on your own copy. It writes to `~/projects/.spacecommand.toml`, so check `git status` or a diff afterwards.
+    1. Open Settings › Tasks: Well-known files has five rows, each with a count.
+    2. Turn TODO.md off: its line changes to "Read like any other note…", and once the rescan is done an untagged `TODO.md` checkbox leaves Tasks.
+    3. Turn TODO.md back on.
+    4. Check that Your formats starts on the folder holding the project in the panel.
+    5. Click +, and type a pattern for some of your `.txt` notes: "Matches N files" and the names update as you type.
+    6. Choose Read as and Items are, then click Add Format: a row appears, and the file gets one `[[tasks]]` table at the end, with nothing else changed.
+    7. Press ⌘Z: the table is gone again.
+    8. Select a row and click −: it's removed. Press ⌘Z: it's back.
+    9. Edit the file by hand to give a table `shape = "checklist"`: its row turns red, with the line.
+    10. Choose Read as… › Checkbox list on that row: only that line changes.
+    11. Find a table with a `pattern`: it reads "Custom pattern", and Edit in File… opens the file at it.
+    Result:
