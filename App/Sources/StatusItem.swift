@@ -186,7 +186,7 @@ final class StatusItemController: NSObject {
     var look = Preferences.MenuBarIcon.monochrome {
         didSet { updateDot() }
     }
-    /// App mode: with the icon hidden, the dot shows as a Dock badge instead.
+    /// App mode: the dot shows as a Dock badge too.
     var appMode = false {
         didSet { updateDot() }
     }
@@ -196,8 +196,8 @@ final class StatusItemController: NSObject {
         item.isVisible = look != .hidden
         item.button?.image = MenuBarMark.image(dot: shows, colour: look == .colour)
         item.button?.toolTip = !shows ? nil : p0.count == 1 ? "1 #p0: \(p0[0])" : "\(p0.count) #p0 tasks"
-        // Only while the icon is hidden in app mode, for now (panel.md, question 94).
-        NSApp.dockTile.badgeLabel = shows && look == .hidden && appMode ? "\(p0.count)" : nil
+        // Whenever the app is in the Dock (panel.md, question 94).
+        NSApp.dockTile.badgeLabel = shows && appMode ? "\(p0.count)" : nil
     }
 
     /// `panelClick` shows the panel, brings it forward when it's covered,

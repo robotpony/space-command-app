@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.83.1 — 2026-10-20
+
+### Changed
+
+- The `#p0` Dock badge shows whenever the app is in the Dock, not only while the menu bar icon is hidden. Quiet Mode and the `#p0` dot's switch still turn it off.
+
 ## 0.83.0 — 2026-10-20
 
 ### Added
