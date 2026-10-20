@@ -132,3 +132,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Hide it, bring it back from the Dock, and press ⌘,: Settings opens.
     7. Turn "Show in Dock and app switcher" off. Hide the panel, show it from the mark, and press ⌘,: Settings opens, and the app you were in stays in front.
     Result:
+- [ ] T19. A plan phase opens and folds as one block (0.75.6). Run `/debug` and test on your own copy.
+    1. In this repo's scope, click a phase line under the current one ("Small work, by area").
+    2. Check that its items grow down from the line, and nothing is drawn over the lines below.
+    3. Click the same line again.
+    4. Check that the items fold back up into it, and the lines below rise with the block's edge.
+    5. Click "✓ N phases done" to open it, then click it again to fold it: it should move the same way.
+    6. Turn on Settings › General › Show fewer animations, and repeat steps 1 to 4: nothing slides, the items fade in, and they fold away at once.
+    7. Turn Show fewer animations back off.
+    Result:
