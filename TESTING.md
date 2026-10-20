@@ -98,7 +98,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Copy a numbered list with wrapped lines from a Claude Code reply in the terminal.
     4. Open the row: Unindent and Unwrap should be on, ahead of Markdown.
     5. Check that the preview has no hard wraps or leading spaces.
-    Result:
+    Result: offscreen on 0.79.0 (commander, 2026-10-20, a fixture shaped like a Claude Code reply): "Hard-wrapped text", Reflow and Unindent on ahead of Plain, the preview at the margin with each item on one line. Still to check by hand from a real terminal copy.
 - [ ] T15. The Obsidian links (0.72.0). Uses `~/projects/test/obsidian-links/`; its README line has the exact links.
     1. Run one of the README's `open "spacecommand://reveal?…"` lines in Terminal.
     2. Check that the panel shows on Tasks, scoped to that project, with the matching task selected.
