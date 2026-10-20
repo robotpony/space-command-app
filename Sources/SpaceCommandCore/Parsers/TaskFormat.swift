@@ -49,6 +49,7 @@ public struct TaskFormat: Sendable {
         named("IDEAS.md", kind: .idea),
         named("TESTING.md", kind: .todo),
         named("TESTS.md", kind: .todo),
+        named("TEST.md", kind: .todo),
     ]
 
     /// Changelogs describe tags in running prose ("Select a #todo goes to
@@ -65,16 +66,51 @@ public struct TaskFormat: Sendable {
     }
 
     /// The format for a root-relative path: the root's own formats first, in
-    /// order, then the built-in names, then tagged lines.
-    public static func resolve(path: String, custom: [TaskFormat] = []) -> TaskFormat {
+    /// order, then the built-in names that aren't turned `off`, then tagged lines.
+    public static func resolve(path: String, custom: [TaskFormat] = [], off: Set<WellKnownFile> = []) -> TaskFormat {
         if let format = custom.first(where: { $0.glob.matches(path) }) {
             return format
         }
         let name = path.split(separator: "/").last.map(String.init) ?? path
-        if let format = builtIn.first(where: { $0.glob.pattern.caseInsensitiveCompare(name) == .orderedSame }) {
+        if !off.contains(where: { $0.matches(path) }),
+           let format = builtIn.first(where: { $0.glob.pattern.caseInsensitiveCompare(name) == .orderedSame }) {
             return format
         }
         return TaskFormat(glob: Glob("**"), reader: .shape(.taggedLines))
+    }
+}
+
+/// The well-known task files, as Settings › Tasks › Task files switches
+/// them: one row each, aliases sharing it (docs/design/settings.md).
+public enum WellKnownFile: String, CaseIterable, Sendable, Codable {
+    case plan, bugs, todo, ideas, tests
+
+    /// The row's name first, then its aliases.
+    public var names: [String] {
+        switch self {
+        case .plan: ["PLAN.md"]
+        case .bugs: ["BUGS.md", "ISSUES.md"]
+        case .todo: ["TODO.md", "TODOS.md"]
+        case .ideas: ["IDEAS.md"]
+        case .tests: ["TESTING.md", "TESTS.md", "TEST.md"]
+        }
+    }
+
+    /// How it's read, in words.
+    public var shape: String {
+        switch self {
+        case .plan: "Plan: phases and their items"
+        case .bugs: "Bugs"
+        case .todo: "Tasks"
+        case .ideas: "Ideas"
+        case .tests: "Tests"
+        }
+    }
+
+    /// By name in any folder, ignoring case.
+    public func matches(_ path: String) -> Bool {
+        let name = path.split(separator: "/").last.map(String.init) ?? path
+        return names.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
     }
 }
 

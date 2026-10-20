@@ -21,21 +21,59 @@ public struct RootConfig: Sendable {
     public var editor: Editor?
     /// One line each, for Settings: "tasks #2: shape \"lists\" isn't a shape".
     public var problems: [String] = []
+    /// The `[[tasks]]` tables as written, in order, good and bad, for
+    /// Settings › Tasks › Your formats.
+    public var taskEntries: [TaskEntry] = []
+
+    /// One `[[tasks]]` table: what it says, where, and why it can't be
+    /// used if it can't.
+    public struct TaskEntry: Sendable {
+        /// The `[[tasks]]` line, 0-based.
+        public var line: Int
+        public var glob: String?
+        public var shape: String?
+        public var kind: String?
+        public var pattern: String?
+        /// Each key's line, 0-based.
+        public var lines: [String: Int] = [:]
+        /// Why it's skipped ("shape \"checklist\" isn't …"); nil when it's read.
+        public var problem: String?
+        /// The format it reads as, when it's good.
+        public var format: TaskFormat?
+
+        /// A shape problem, which picking a shape fixes: none given, or one
+        /// that isn't a shape.
+        public var needsShape: Bool {
+            problem != nil && glob != nil && pattern == nil && (shape == nil || TaskShape(rawValue: shape!) == nil
+                || shape == TaskShape.pattern.rawValue)
+        }
+
+        /// The line the problem is on: the bad key's, else the table's.
+        public var problemLine: Int {
+            guard problem != nil else { return line }
+            if glob == nil { return line }
+            if let shape, TaskShape(rawValue: shape) == nil || shape == TaskShape.pattern.rawValue { return lines["shape"] ?? line }
+            if let kind, ItemKind(rawValue: kind) == nil { return lines["kind"] ?? line }
+            if pattern != nil { return lines["pattern"] ?? line }
+            return line
+        }
+    }
 
     public init() {}
 
     public init(toml: String) {
         var table = ""
-        var taskEntries: [[String: Value]] = []
+        var rawTasks: [[String: Value]] = []
+        var taskLines: [(table: Int, keys: [String: Int])] = []
         var pending: (key: String, text: String)?
 
-        for raw in TextLines(toml).contents {
+        for (number, raw) in TextLines(toml).contents.enumerated() {
             let line = Self.stripComment(raw).trimmingWhitespace()
             if var open = pending {
                 open.text += " " + line
                 if Self.bracketsClosed(open.text) {
                     pending = nil
-                    store(open.key, Self.value(open.text), table: table, tasks: &taskEntries)
+                    store(open.key, Self.value(open.text), table: table, tasks: &rawTasks)
                 } else {
                     pending = open
                 }
@@ -44,7 +82,10 @@ public struct RootConfig: Sendable {
             if line.isEmpty { continue }
             if line.hasPrefix("[[") {
                 table = line.trimmingCharacters(in: "[] ")
-                if table == "tasks" { taskEntries.append([:]) }
+                if table == "tasks" {
+                    rawTasks.append([:])
+                    taskLines.append((number, [:]))
+                }
                 continue
             }
             if line.hasPrefix("[") {
@@ -54,44 +95,55 @@ public struct RootConfig: Sendable {
             guard let equals = line.firstIndex(of: "=") else { continue }
             let key = line[..<equals].trimmingWhitespace().trimmingCharacters(in: "\"'")
             let rest = line[line.index(after: equals)...].trimmingWhitespace()
+            if table == "tasks", !taskLines.isEmpty { taskLines[taskLines.count - 1].keys[key] = number }
             if rest.hasPrefix("["), !Self.bracketsClosed(rest) {
                 pending = (key, rest)
                 continue
             }
-            store(key, Self.value(rest), table: table, tasks: &taskEntries)
+            store(key, Self.value(rest), table: table, tasks: &rawTasks)
         }
 
-        for (number, entry) in taskEntries.enumerated() {
-            let label = "tasks #\(number + 1)"
-            guard case .string(let glob)? = entry["glob"] else {
-                problems.append("\(label): needs a glob")
+        for (number, entry) in rawTasks.enumerated() {
+            func string(_ key: String) -> String? {
+                if case .string(let value)? = entry[key] { return value } else { return nil }
+            }
+            var written = TaskEntry(line: taskLines[number].table, glob: string("glob"), shape: string("shape"),
+                                    kind: string("kind"), pattern: string("pattern"), lines: taskLines[number].keys)
+            defer { taskEntries.append(written) }
+            func problem(_ reason: String) {
+                written.problem = reason
+                problems.append("tasks #\(number + 1): \(reason)")
+            }
+            guard let glob = written.glob else {
+                problem("needs a glob")
                 continue
             }
             var kind = ItemKind.todo
-            if case .string(let name)? = entry["kind"] {
+            if let name = written.kind {
                 guard let parsed = ItemKind(rawValue: name) else {
-                    problems.append("\(label): kind \"\(name)\" isn't todo, idea, principle or bug")
+                    problem("kind \"\(name)\" isn't todo, idea, principle or bug")
                     continue
                 }
                 kind = parsed
             }
-            if case .string(let source)? = entry["pattern"] {
+            if let source = written.pattern {
                 do {
-                    tasks.append(TaskFormat(glob: Glob(glob), reader: .pattern(try LinePattern(source)), kind: kind))
+                    written.format = TaskFormat(glob: Glob(glob), reader: .pattern(try LinePattern(source)), kind: kind)
                 } catch .missingTextGroup {
-                    problems.append("\(label): the pattern needs a (?<text>...) group")
+                    problem("the pattern needs a (?<text>...) group")
                 } catch {
-                    problems.append("\(label): the pattern isn't a valid regex")
+                    problem("the pattern isn't a valid regex")
                 }
-            } else if case .string(let name)? = entry["shape"] {
+            } else if let name = written.shape {
                 guard let shape = TaskShape(rawValue: name), shape != .pattern else {
-                    problems.append("\(label): shape \"\(name)\" isn't checkbox-list, header-report, tagged-lines or plan")
+                    problem("shape \"\(name)\" isn't checkbox-list, header-report, tagged-lines or plan")
                     continue
                 }
-                tasks.append(TaskFormat(glob: Glob(glob), reader: .shape(shape), kind: kind))
+                written.format = TaskFormat(glob: Glob(glob), reader: .shape(shape), kind: kind)
             } else {
-                problems.append("\(label): needs a shape or a pattern")
+                problem("needs a shape or a pattern")
             }
+            if let format = written.format { tasks.append(format) }
         }
     }
 

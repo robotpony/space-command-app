@@ -183,6 +183,8 @@ public actor IndexService {
         let changelogs = new.changelogProjects != settings.changelogProjects
         let ownership = new.ownership != settings.ownership
         let references = new.referenceFile.caseInsensitiveCompare(settings.referenceFile) != .orderedSame
+            // A well-known file turned off or on reads differently.
+            || new.wellKnownOff != settings.wellKnownOff
         let microsites = new.micrositesAreProjects != settings.micrositesAreProjects
             || (new.micrositesAreProjects && new.notSites != settings.notSites)
         let notes = new.draftNoteFields != settings.draftNoteFields
@@ -511,6 +513,12 @@ public actor IndexService {
     }
 
     // MARK: Reading
+
+    /// The paths of a root's files the index holds now, for Settings'
+    /// match counts.
+    public func paths(in root: RootID) throws -> [String] {
+        try store.files(in: root).filter { !$0.value.evicted }.keys.sorted()
+    }
 
     public func snapshot(now: Date = Date()) throws -> IndexSnapshot {
         let grants = try store.grants()

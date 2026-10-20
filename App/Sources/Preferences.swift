@@ -55,6 +55,12 @@ final class Preferences {
         didSet { defaults.set(honourGitignore, forKey: Key.honourGitignore); indexSettingsChanged() }
     }
 
+    /// Settings › Tasks › Task files: the well-known files turned off, read
+    /// like any other note. App-wide, never written to a file.
+    var wellKnownOff: Set<WellKnownFile> {
+        didSet { defaults.set(wellKnownOff.map(\.rawValue).sorted(), forKey: Key.wellKnownOff); indexSettingsChanged() }
+    }
+
     /// Each site's draft note field, from its ⓘ, where it isn't `working_on`.
     var draftNoteFields: [RootPath: String] {
         didSet {
@@ -271,7 +277,7 @@ final class Preferences {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
                       staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects,
                       ownership: ownership, referenceFile: referencesName, micrositesAreProjects: micrositesAreProjects,
-                      notSites: notSites, draftNoteFields: draftNoteFields)
+                      notSites: notSites, draftNoteFields: draftNoteFields, wellKnownOff: wellKnownOff)
     }
 
     private let defaults = UserDefaults.app
@@ -287,6 +293,7 @@ final class Preferences {
         static let driftDays = "driftDays"
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
+        static let wellKnownOff = "wellKnownOff"
         static let micrositesAreProjects = "micrositesAreProjects"
         static let notSites = "notSites"
         static let draftNoteFields = "draftNoteFields"
@@ -323,6 +330,7 @@ final class Preferences {
         driftDays = defaults.object(forKey: Key.driftDays) as? Int ?? Health.defaultDriftDays
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
+        wellKnownOff = Set((defaults.stringArray(forKey: Key.wellKnownOff) ?? []).compactMap(WellKnownFile.init(rawValue:)))
         micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
         draftNoteFields = defaults.data(forKey: Key.draftNoteFields)

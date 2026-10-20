@@ -42,13 +42,18 @@ final class SettingsWindow {
     private let library: Library
     private let updates: Updates
     private let resetPanel: () -> Void
+    private let folderInView: () -> RootID?
+    private let openAt: (URL, Int) -> Void
     private var window: NSWindow?
     private var tabs: NSTabViewController?
 
-    init(library: Library, updates: Updates, resetPanel: @escaping () -> Void) {
+    init(library: Library, updates: Updates, resetPanel: @escaping () -> Void,
+         folderInView: @escaping () -> RootID? = { nil }, openAt: @escaping (URL, Int) -> Void = { _, _ in }) {
         self.library = library
         self.updates = updates
         self.resetPanel = resetPanel
+        self.folderInView = folderInView
+        self.openAt = openAt
     }
 
     func show(_ tab: SettingsTab? = nil) {
@@ -77,7 +82,8 @@ final class SettingsWindow {
                 item.identifier = tab.rawValue
                 tabs.addTabViewItem(item)
             }
-            let window = NSWindow(contentViewController: tabs)
+            let window = SettingsPanelWindow(contentViewController: tabs)
+            window.undo = { [library] in Task { _ = await library.undoLast() } }
             window.styleMask = [.titled, .closable]
             window.toolbarStyle = .preference
             window.isReleasedWhenClosed = false
@@ -98,7 +104,7 @@ final class SettingsWindow {
         case .general: AnyView(GeneralSettings(updates: updates))
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
-        case .tasks: AnyView(TasksSettings())
+        case .tasks: AnyView(TasksSettings(library: library, folderInView: folderInView, openAt: openAt))
         case .hugoSites: AnyView(HugoSitesSettings())
         case .clipboard: AnyView(ClipboardSettings())
         case .shortcuts: AnyView(ShortcutsSettings())
@@ -123,7 +129,49 @@ final class SettingsWindow {
             try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
         }
     }
+
+    /// `--add-format [--format-glob <glob>]` with `--settings tasks`: Your
+    /// formats' + sheet, for the first folder, drawn on its own, since a
+    /// sheet on a window that's never shown isn't drawn.
+    func snapshotAddFormat(to path: String, done: @escaping () -> Void) {
+        Task {
+            // The first scan, before the counts are read.
+            for _ in 0..<100 where library.snapshot == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            guard let root = library.roots.first else { return done() }
+            let paths = await library.paths(in: root.id)
+            let args = CommandLine.arguments
+            let glob = args.firstIndex(of: "--format-glob").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? ""
+            let creates = !FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
+            let host = NSHostingView(rootView: AddFormatSheet(root: root, paths: paths, creates: creates, glob: glob,
+                                                              add: { _, _, _ in }, cancel: {})
+                .background(Color(nsColor: .windowBackgroundColor)).tint(Palette.sage))
+            host.frame.size = host.fittingSize
+            host.layoutSubtreeIfNeeded()
+            try? await Task.sleep(for: .milliseconds(300))
+            if let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
+                host.cacheDisplay(in: host.bounds, to: rep)
+                try? rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+            }
+            done()
+        }
+    }
     #endif
+}
+
+/// ⌘Z here takes back the last write Settings made (a format added,
+/// removed or fixed, an ignore), unless a text field is being edited,
+/// where it undoes the typing.
+private final class SettingsPanelWindow: NSWindow {
+    var undo: () -> Void = {}
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           event.charactersIgnoringModifiers == "z", !(firstResponder is NSText) {
+            undo()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 }
 
 /// Fits the window to each tab, keeping its top edge where it is, and titles
@@ -249,6 +297,9 @@ private struct GeneralSettings: View {
 
 /// Where new tasks go.
 private struct TasksSettings: View {
+    let library: Library
+    let folderInView: () -> RootID?
+    let openAt: (URL, Int) -> Void
     @Bindable private var prefs = Preferences.shared
 
     var body: some View {
@@ -273,9 +324,250 @@ private struct TasksSettings: View {
                     Text("Counted from when it was finished. Cleared items are still found by search.")
                 }
             }
+            TaskFilesSections(library: library, folderInView: folderInView, openAt: openAt)
         }
         .formStyle(.grouped)
         .fitsContent()
+    }
+}
+
+/// Settings › Tasks › Task files: switches for the well-known files, and
+/// the chosen folder's own formats from its `.spacecommand.toml`, edited
+/// there as Folders edits ignores (docs/design/settings.md, Task files).
+private struct TaskFilesSections: View {
+    let library: Library
+    let folderInView: () -> RootID?
+    let openAt: (URL, Int) -> Void
+    @Bindable private var prefs = Preferences.shared
+    @State private var folder: RootID?
+    /// Each granted folder's file paths, for the counts.
+    @State private var paths: [RootID: [String]] = [:]
+    @State private var entries: [RootConfig.TaskEntry] = []
+    @State private var hasConfig = false
+    @State private var selection: Int?
+    @State private var adding = false
+    @State private var refusal: String?
+
+    private var root: Library.Root? { library.roots.first { $0.id == folder } ?? library.roots.first }
+
+    var body: some View {
+        Section {
+            ForEach(WellKnownFile.allCases, id: \.self) { file in
+                Toggle(isOn: Binding(get: { !prefs.wellKnownOff.contains(file) },
+                                     set: { on in if on { prefs.wellKnownOff.remove(file) } else { prefs.wellKnownOff.insert(file) } })) {
+                    Text(file.names[0]).font(.body.monospaced())
+                    Text(wellKnownNote(file))
+                }
+                .accessibilityLabel("Read \(file.names[0]) as \(file.shape)")
+            }
+        } header: {
+            Text("Well-known files")
+        } footer: {
+            Text("Read by name in any folder, ignoring case.").foregroundStyle(.secondary)
+        }
+        Section {
+            if entries.isEmpty {
+                Text(hasConfig ? "No formats of its own." : "No .spacecommand.toml yet. + adds one.")
+                    .foregroundStyle(.secondary)
+            } else {
+                CappedList(maxHeight: 220) {
+                    ForEach(entries.indices, id: \.self) { index in
+                        formatRow(entries[index], selected: selection == index)
+                            .contentShape(Rectangle())
+                            .onTapGesture { selection = index }
+                    }
+                }
+            }
+        } header: {
+            HStack {
+                Text("Your formats")
+                Spacer()
+                if library.roots.count > 1 {
+                    Picker("Folder", selection: Binding(get: { root?.id }, set: { folder = $0; selection = nil })) {
+                        ForEach(library.roots) { Text(abbreviated($0.info.url)).tag(RootID?.some($0.id)) }
+                    }
+                    .labelsHidden()
+                    .frame(maxWidth: 260)
+                } else if let root {
+                    Text(abbreviated(root.info.url)).font(.body.monospaced()).fontWeight(.regular)
+                        .lineLimit(1).truncationMode(.middle)
+                }
+            }
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                PlusMinus(add: { adding = true }, remove: remove, canRemove: selection != nil)
+                Text("Tried before the well-known files, in this order.").foregroundStyle(.secondary)
+                if let refusal { Text(refusal).foregroundStyle(Palette.terracotta) }
+            }
+        }
+        .sheet(isPresented: $adding) {
+            if let root {
+                AddFormatSheet(root: root, paths: paths[root.id] ?? [], creates: !hasConfig) { glob, shape, kind in
+                    adding = false
+                    change(.add(glob: glob, shape: shape, kind: kind))
+                } cancel: { adding = false }
+            }
+        }
+        .task(id: "\(library.reads) \(root?.id ?? "")") { await load() }
+        .onAppear {
+            if folder == nil { folder = folderInView() }
+        }
+    }
+
+    /// "Plan: phases and their items · 3 files · also …", or how it reads off.
+    private func wellKnownNote(_ file: WellKnownFile) -> String {
+        let count = paths.values.joined().count { file.matches($0) }
+        guard !prefs.wellKnownOff.contains(file) else {
+            return "Read like any other note: only tagged lines count · \(Self.files(count))"
+        }
+        let also = file.names.count > 1 ? " · also " + file.names.dropFirst().joined(separator: ", ") : ""
+        return "\(file.shape) · \(Self.files(count))\(also)"
+    }
+
+    @ViewBuilder private func formatRow(_ entry: RootConfig.TaskEntry, selected: Bool) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.glob ?? "(no glob)").font(.body.monospaced())
+                if let problem = entry.problem {
+                    Text("\(problem.prefix(1).uppercased() + problem.dropFirst()) · line \(entry.problemLine + 1)")
+                        .font(.callout)
+                        .foregroundStyle(Palette.terracotta)
+                } else {
+                    Text(note(entry)).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            Spacer()
+            if entry.needsShape {
+                Menu("Read as…") {
+                    ForEach(Self.shapes, id: \.shape) { choice in
+                        Button(choice.title) { change(.readAs(choice.shape, entry)) }
+                    }
+                }
+                .fixedSize()
+            } else if entry.pattern != nil || entry.problem != nil {
+                Button("Edit in File…") { openEntry(entry) }
+            }
+        }
+        .padding(.vertical, 2)
+        .padding(.horizontal, 6)
+        .background(selected ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+        .padding(.horizontal, -6)
+    }
+
+    /// "Checkbox list · Tasks · 14 files", or "Custom pattern".
+    private func note(_ entry: RootConfig.TaskEntry) -> String {
+        guard let format = entry.format else { return "" }
+        let count = (root.flatMap { paths[$0.id] } ?? []).count { format.glob.matches($0) }
+        switch format.reader {
+        case .pattern: return "Custom pattern"
+        case .shape(let shape):
+            let title = Self.shapes.first { $0.shape == shape }?.title ?? shape.rawValue
+            return "\(title) · \(Self.kinds.first { $0.kind == format.kind }?.title ?? "Tasks") · \(Self.files(count))"
+        }
+    }
+
+    static let shapes: [(shape: TaskShape, title: String)] =
+        [(.checkboxList, "Checkbox list"), (.headerReport, "Header report"), (.taggedLines, "Tagged lines"), (.plan, "Plan")]
+    static let kinds: [(kind: ItemKind, title: String)] =
+        [(.todo, "Tasks"), (.idea, "Ideas"), (.principle, "Principles"), (.bug, "Bugs")]
+
+    static func files(_ count: Int) -> String { "\(count) \(count == 1 ? "file" : "files")" }
+
+    private func load() async {
+        var found: [RootID: [String]] = [:]
+        for root in library.roots { found[root.id] = await library.paths(in: root.id) }
+        paths = found
+        guard let root else { return entries = [] }
+        let text = try? String(contentsOf: root.info.url.appending(path: ".spacecommand.toml"), encoding: .utf8)
+        hasConfig = text != nil
+        entries = text.map { RootConfig(toml: $0).taskEntries } ?? []
+        if let selected = selection, !entries.indices.contains(selected) { selection = nil }
+    }
+
+    private func openEntry(_ entry: RootConfig.TaskEntry) {
+        guard let root else { return }
+        openAt(root.info.url.appending(path: ".spacecommand.toml"), entry.problemLine + 1)
+    }
+
+    private func remove() {
+        guard let selection, entries.indices.contains(selection) else { return }
+        change(.remove(entries[selection]))
+        self.selection = nil
+    }
+
+    private func change(_ edit: Library.FormatEdit) {
+        guard let root else { return }
+        Task {
+            let refused = await library.editFormats(root, edit)
+            refusal = refused.flatMap { RefusalText($0, rootName: { _ in root.info.name })?.message }
+        }
+    }
+}
+
+/// + under Your formats: the files a format takes, how they're read, and
+/// what their items are, with what it matches as you type.
+private struct AddFormatSheet: View {
+    let root: Library.Root
+    let paths: [String]
+    let creates: Bool
+    let add: (String, TaskShape, ItemKind) -> Void
+    let cancel: () -> Void
+    @State private var glob: String
+    @State private var shape = TaskShape.checkboxList
+    @State private var kind = ItemKind.todo
+
+    init(root: Library.Root, paths: [String], creates: Bool, glob: String = "",
+         add: @escaping (String, TaskShape, ItemKind) -> Void, cancel: @escaping () -> Void) {
+        self.root = root
+        self.paths = paths
+        self.creates = creates
+        self.add = add
+        self.cancel = cancel
+        _glob = State(initialValue: glob)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Add a task format to \(abbreviated(root.info.url))").font(.headline)
+            Form {
+                LabeledContent("Files") {
+                    TextField("Files", text: $glob, prompt: Text("notes/*.txt"))
+                        .labelsHidden()
+                        .font(.body.monospaced())
+                }
+                Text(matchNote).font(.callout).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Picker("Read as", selection: $shape) {
+                    ForEach(TaskFilesSections.shapes, id: \.shape) { Text($0.title).tag($0.shape) }
+                }
+                Picker("Items are", selection: $kind) {
+                    ForEach(TaskFilesSections.kinds, id: \.kind) { Text($0.title).tag($0.kind) }
+                }
+            }
+            .formStyle(.columns)
+            if creates {
+                Text("Creates \(abbreviated(root.info.url))/.spacecommand.toml.").font(.callout).foregroundStyle(.secondary)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
+                Button("Add Format") { add(glob.trimmingCharacters(in: .whitespaces), shape, kind) }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(glob.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 440)
+    }
+
+    /// "Matches 3 files: a.txt, b.txt, c.txt, and 2 more".
+    private var matchNote: String {
+        let pattern = glob.trimmingCharacters(in: .whitespaces)
+        guard !pattern.isEmpty else { return "A pattern like notes/*.txt or todo.txt. One with no / matches that name in any folder." }
+        let found = paths.filter(Glob(pattern).matches)
+        guard !found.isEmpty else { return "Matches no files yet" }
+        let more = found.count > 3 ? ", and \(found.count - 3) more" : ""
+        return "Matches \(TaskFilesSections.files(found.count)): " + found.prefix(3).joined(separator: ", ") + more
     }
 }
 

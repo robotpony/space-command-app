@@ -245,6 +245,11 @@ public final class Store: Sendable {
             // TESTS.md are read as task files.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v15: test files") { db in
+            // Every root reads its files again at launch, so TEST.md is read
+            // as a task file.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

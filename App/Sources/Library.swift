@@ -21,6 +21,9 @@ final class Library {
     /// Counts the refreshes, so a view can tell when a write has been read
     /// back.
     @ObservationIgnored private(set) var refreshes = 0
+    /// The same count, observed, for views that read files around the
+    /// index (Settings' match counts).
+    private(set) var reads = 0
     /// Writes a crash or a clash left half done, for the card under focus.
     private(set) var interrupted: [InterruptedWrite] = []
     /// Folders being granted and scanned for the first time.
@@ -273,6 +276,36 @@ final class Library {
         }
     }
 
+    /// The paths of a root's files the index holds, for match counts.
+    func paths(in root: RootID) async -> [String] {
+        guard let index else { return [] }
+        return (try? await index.paths(in: root)) ?? []
+    }
+
+    /// Settings › Tasks › Your formats: a root's `[[tasks]]` tables, added,
+    /// removed or fixed through the Writer, so ⌘Z takes it back. Adding to
+    /// a root without a `.spacecommand.toml` creates one.
+    enum FormatEdit {
+        case add(glob: String, shape: TaskShape, kind: ItemKind)
+        case remove(RootConfig.TaskEntry)
+        case readAs(TaskShape, RootConfig.TaskEntry)
+    }
+
+    func editFormats(_ root: Root, _ edit: FormatEdit) async -> WriteRefusal? {
+        let file = RootPath(root: root.id, path: ".spacecommand.toml")
+        let exists = FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
+        let (label, kind): (String, FileChange.Kind) = switch edit {
+        case let .add(glob, shape, kind):
+            ("Add Format", exists ? .edit { ConfigEditor.addTask(glob: glob, shape: shape, kind: kind, to: $0) }
+                                  : .create(ConfigEditor.newFile(glob: glob, shape: shape, kind: kind)))
+        case .remove(let entry):
+            ("Remove Format", .edit { ConfigEditor.removeTask(at: entry.line, glob: entry.glob, from: $0) })
+        case let .readAs(shape, entry):
+            ("Fix Format", .edit { ConfigEditor.setShape(shape, forTaskAt: entry.line, glob: entry.glob, in: $0) })
+        }
+        return await perform(label, [FileChange(file, kind)])
+    }
+
     /// Settings › Folders: adds or removes entries in a root's own `ignore`,
     /// through the Writer, so ⌘Z takes it back. Adding to a root without a
     /// `.spacecommand.toml` creates one.
@@ -396,6 +429,7 @@ final class Library {
         guard let index, let snapshot = try? await index.snapshot() else { return }
         self.snapshot = snapshot
         refreshes += 1
+        reads += 1
         onRefresh(snapshot)
         interrupted = (try? await index.interruptedWrites()) ?? []
         roots = Self.ordered(snapshot.roots.map { info in

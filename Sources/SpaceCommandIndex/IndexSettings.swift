@@ -33,6 +33,9 @@ public struct IndexSettings: Sendable, Equatable {
     /// A site's ⓘ › Draft note: the front-matter key its drafts' notes come
     /// from, by site, where it isn't `working_on`.
     public var draftNoteFields: [RootPath: String]
+    /// Settings › Tasks › Task files: well-known files turned off, read as
+    /// tagged lines like any other note.
+    public var wellKnownOff: Set<WellKnownFile>
 
     public static let defaultReferenceFile = "REFERENCE.md"
     public static let defaultNotSites = ["exampleSite", "tests/", "test/", "testdata/", "fixtures/", "themes/*/"]
@@ -41,7 +44,8 @@ public struct IndexSettings: Sendable, Equatable {
                 staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
                 changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:],
                 referenceFile: String = IndexSettings.defaultReferenceFile, micrositesAreProjects: Bool = false,
-                notSites: [String] = IndexSettings.defaultNotSites, draftNoteFields: [RootPath: String] = [:]) {
+                notSites: [String] = IndexSettings.defaultNotSites, draftNoteFields: [RootPath: String] = [:],
+                wellKnownOff: Set<WellKnownFile> = []) {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
@@ -52,6 +56,7 @@ public struct IndexSettings: Sendable, Equatable {
         self.micrositesAreProjects = micrositesAreProjects
         self.notSites = notSites
         self.draftNoteFields = draftNoteFields
+        self.wellKnownOff = wellKnownOff
     }
 
     /// Whether `path` is a project's reference file, which holds no tasks.

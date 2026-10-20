@@ -12,8 +12,10 @@ public struct ParsedDocument: Sendable {
 public enum DocumentParser {
     /// Parses `text` as the file at `path` (root-relative), choosing the
     /// reader from the root's custom formats, then the built-in names.
-    public static func parse(_ text: String, path: String, formats: [TaskFormat] = []) -> ParsedDocument {
-        parse(MarkdownDocument(text), path: path, format: TaskFormat.resolve(path: path, custom: formats))
+    /// Well-known files turned `off` read as tagged lines.
+    public static func parse(_ text: String, path: String, formats: [TaskFormat] = [],
+                             off: Set<WellKnownFile> = []) -> ParsedDocument {
+        parse(MarkdownDocument(text), path: path, format: TaskFormat.resolve(path: path, custom: formats, off: off))
     }
 
     public static func parse(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {

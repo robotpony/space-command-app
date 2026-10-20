@@ -26,7 +26,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let services = ClipboardServices()
     private lazy var panel = DockPanel(library: library, opener: opener)
     private lazy var settings = SettingsWindow(library: library, updates: updates,
-                                               resetPanel: { [unowned self] in panel.resetState() })
+                                               resetPanel: { [unowned self] in panel.resetState() },
+                                               folderInView: { [unowned self] in panel.folderInView },
+                                               openAt: { [unowned self] file, line in opener.open(file, root: nil, line: line) })
     private lazy var opener = Opener(library: library)
     private var appKeys: Any?
     private var menu: AppMenu?
@@ -156,7 +158,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
                   let tab = CommandLine.arguments.firstIndex(of: "--settings").flatMap({ $0 + 1 < CommandLine.arguments.count
                       ? SettingsTab(rawValue: CommandLine.arguments[$0 + 1]) : nil }) {
-            settings.snapshot(tab, to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
+            if CommandLine.arguments.contains("--add-format") {
+                settings.snapshotAddFormat(to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
+            } else {
+                settings.snapshot(tab, to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
+            }
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
             // Waits for the first scan of a --grant folder, then quits once it's drawn.
             waitForFirstScan { [panel] in

@@ -177,3 +177,87 @@ public enum ConfigEditor {
         "\"" + entry.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\""
     }
 }
+
+// MARK: Task formats
+
+extension ConfigEditor {
+    /// One `[[tasks]]` table, as Settings › Tasks › Your formats adds it.
+    public static func taskTable(glob: String, shape: TaskShape, kind: ItemKind) -> [String] {
+        ["[[tasks]]", "glob = \(quoted(glob))", "shape = \(quoted(shape.rawValue))", "kind = \(quoted(kind.rawValue))"]
+    }
+
+    /// A new file holding just this format.
+    public static func newFile(glob: String, shape: TaskShape, kind: ItemKind) -> String {
+        taskTable(glob: glob, shape: shape, kind: kind).joined(separator: "\n") + "\n"
+    }
+
+    /// Adds a `[[tasks]]` table at the end, after a blank line; the rest of
+    /// the file stays as written.
+    public static func addTask(glob: String, shape: TaskShape, kind: ItemKind, to text: String) -> Result<String, Refusal> {
+        var lines = TextLines(text)
+        if let last = lines.lines.indices.last, lines.lines[last].terminator.isEmpty {
+            lines.lines[last].terminator = lines.newline
+        }
+        if let last = lines.lines.last, !last.content.trimmingWhitespace().isEmpty {
+            lines.lines.append(TextLines.Line("", terminator: lines.newline))
+        }
+        lines.lines += taskTable(glob: glob, shape: shape, kind: kind).map { TextLines.Line($0, terminator: lines.newline) }
+        return .success(lines.text)
+    }
+
+    /// Takes out the `[[tasks]]` table at `line` (0-based), which must still
+    /// be the one for `glob`: its lines up to the next table or the end.
+    public static func removeTask(at line: Int, glob: String?, from text: String) -> Result<String, Refusal> {
+        guard let range = taskRange(at: line, glob: glob, in: text) else { return .failure(gone) }
+        var lines = TextLines(text)
+        lines.lines.removeSubrange(range)
+        // At the end, the blank line that set it off goes too.
+        if range.lowerBound == lines.lines.count, range.lowerBound > 0,
+           lines.lines[range.lowerBound - 1].content.trimmingWhitespace().isEmpty {
+            lines.lines.removeLast()
+        }
+        return .success(lines.text)
+    }
+
+    /// Settings' Read as on a bad entry: sets its `shape`, rewriting only
+    /// that line, or adding it after the glob when there's none.
+    public static func setShape(_ shape: TaskShape, forTaskAt line: Int, glob: String?, in text: String) -> Result<String, Refusal> {
+        guard let range = taskRange(at: line, glob: glob, in: text) else { return .failure(gone) }
+        var lines = TextLines(text)
+        let contents = lines.contents
+        let written = "shape = \(quoted(shape.rawValue))"
+        if let at = range.first(where: { key(of: contents[$0]) == "shape" }) {
+            let raw = contents[at]
+            let indent = String(raw.prefix { $0 == " " || $0 == "\t" })
+            let comment = raw.dropFirst(RootConfig.stripComment(raw).count)
+            lines[at] = indent + written + (comment.isEmpty ? "" : " " + comment.trimmingWhitespace())
+        } else {
+            let after = range.first(where: { key(of: contents[$0]) == "glob" }) ?? range.lowerBound
+            let indent = String(contents[after].prefix { $0 == " " || $0 == "\t" })
+            lines.lines.insert(TextLines.Line(indent + written, terminator: lines.newline), at: after + 1)
+        }
+        return .success(lines.text)
+    }
+
+    private static let gone = Refusal.notApplicable("That format has changed in the file. Nothing was changed.")
+
+    /// The lines of the `[[tasks]]` table at `line`, up to the next table,
+    /// or nil when that line isn't one, or isn't for `glob` any more.
+    private static func taskRange(at line: Int, glob: String?, in text: String) -> Range<Int>? {
+        let contents = TextLines(text).contents
+        guard contents.indices.contains(line),
+              RootConfig.stripComment(contents[line]).trimmingWhitespace() == "[[tasks]]",
+              let entry = RootConfig(toml: text).taskEntries.first(where: { $0.line == line }),
+              entry.glob == glob else { return nil }
+        var end = line + 1
+        while end < contents.count, !RootConfig.stripComment(contents[end]).trimmingWhitespace().hasPrefix("[") { end += 1 }
+        return line..<end
+    }
+
+    /// A `key = value` line's key.
+    private static func key(of line: String) -> String? {
+        let code = RootConfig.stripComment(line)
+        guard let equals = code.firstIndex(of: "=") else { return nil }
+        return code[..<equals].trimmingWhitespace().trimmingCharacters(in: CharacterSet(charactersIn: "\"'"))
+    }
+}

@@ -264,7 +264,7 @@ struct RootScanner {
             if existing != nil { try store.forget(root.id, under: path) }
             return existing != nil
         }
-        var parsed = DocumentParser.parse(text, path: path, formats: root.config.tasks)
+        var parsed = DocumentParser.parse(text, path: path, formats: root.config.tasks, off: settings.wellKnownOff)
         if TaskFormat.isChangelog(path, custom: root.config.tasks), !settings.readsChangelog(RootPath(root: root.id, path: path)) {
             parsed.items = []
         }

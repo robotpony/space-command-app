@@ -32,6 +32,20 @@ import Testing
         #expect(DocumentParser.parse("- [ ] a", path: "app/tests.md").shape == .checkboxList)
     }
 
+    /// Settings › Tasks › Task files: a well-known file turned off reads as
+    /// tagged lines, aliases with it; TEST.md is a test file.
+    @Test func wellKnownFilesTurnedOff() {
+        #expect(DocumentParser.parse("- [ ] a", path: "TEST.md").shape == .checkboxList)
+        #expect(DocumentParser.parse("- [ ] a", path: "ISSUES.md", off: [.bugs]).shape == .taggedLines)
+        #expect(DocumentParser.parse("- [ ] a", path: "app/PLAN.md", off: [.bugs]).shape == .plan)
+        #expect(parse("- [ ] Untagged\n- [ ] Tagged #todo\n", path: "TODOS.md").count == 2)
+        #expect(DocumentParser.parse("- [ ] Untagged\n- [ ] Tagged #todo\n", path: "TODOS.md", off: [.todo]).items.map(\.summary)
+            == ["Tagged #todo"])
+        // A folder's own format still wins.
+        let custom = TaskFormat(glob: Glob("TODO.md"), reader: .shape(.checkboxList))
+        #expect(DocumentParser.parse("- [ ] a", path: "TODO.md", formats: [custom], off: [.todo]).shape == .checkboxList)
+    }
+
     @Test func checkboxList() throws {
         let items = parse(try Fixture.text("TODO-flat.md"), path: "app/TODO.md")
         #expect(items.map(\.summary) == [

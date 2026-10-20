@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.78.0 — 2026-10-20
+
+### Added
+
+- Settings › Tasks › Task files. Well-known files: a switch each for `PLAN.md`, `BUGS.md` (and `ISSUES.md`), `TODO.md` (and `TODOS.md`), `IDEAS.md` and `TESTING.md` (and `TESTS.md`, `TEST.md`), all on, with how each is read and how many such files your folders hold. Off, a file is read like any other note, so only its tagged lines count. They're app-wide and kept in the app; nothing is written to your files.
+- Your formats: the chosen folder's own `[[tasks]]` formats from its `.spacecommand.toml`, in the order they're tried, each with how it's read and how many files it matches. + adds one in a sheet (Files, with what it matches as you type; Read as; Items are), − removes the selected one, and a format that can't be read shows its reason and line, with Read as… to fix its shape in place. A custom pattern has Edit in File…. Every change goes through the undo journal, keeping the file's comments and layout, and ⌘Z in Settings takes it back.
+- `TEST.md` is read as a test file, beside `TESTING.md` and `TESTS.md`, and shows under Show › Tests. Every folder is read again at launch to apply it.
+
 ## 0.77.0 — 2026-10-20
 
 ### Added

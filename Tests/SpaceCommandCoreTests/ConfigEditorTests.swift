@@ -70,3 +70,55 @@ import Testing
         #expect(add(["tests/"], "ignore = [\"tests/\"]\n") == nil)
     }
 }
+
+/// Settings › Tasks › Your formats: `[[tasks]]` tables added, removed and
+/// fixed, with the rest of the file as written.
+@Suite struct TaskFormatEditTests {
+    let file = doc(
+        "# Our formats",
+        "ignore = [\"build/\"]",
+        "",
+        "[[tasks]]",
+        "glob = \"notes/*.txt\"   # inbox",
+        "shape = \"checkbox-list\"",
+        "",
+        "[[tasks]]",
+        "glob = \"*.todo\"",
+        "shape = \"checklist\"",
+        "kind = \"bug\"")
+
+    @Test func entriesKeepTheirLinesAndProblems() {
+        let entries = RootConfig(toml: file).taskEntries
+        #expect(entries.map(\.line) == [3, 7])
+        #expect(entries[0].problem == nil && entries[0].format != nil)
+        #expect(entries[1].problem == "shape \"checklist\" isn't checkbox-list, header-report, tagged-lines or plan")
+        #expect(entries[1].needsShape)
+        #expect(entries[1].problemLine == 9)
+    }
+
+    @Test func addingAppendsATable() throws {
+        let added = try ConfigEditor.addTask(glob: "logs/*.md", shape: .taggedLines, kind: .idea, to: file).get()
+        #expect(added == file + doc("", "[[tasks]]", "glob = \"logs/*.md\"", "shape = \"tagged-lines\"", "kind = \"idea\""))
+        #expect(ConfigEditor.newFile(glob: "a.txt", shape: .plan, kind: .todo)
+            == doc("[[tasks]]", "glob = \"a.txt\"", "shape = \"plan\"", "kind = \"todo\""))
+    }
+
+    @Test func removingTakesOnlyThatTable() throws {
+        let first = try ConfigEditor.removeTask(at: 3, glob: "notes/*.txt", from: file).get()
+        #expect(first == doc("# Our formats", "ignore = [\"build/\"]", "", "[[tasks]]", "glob = \"*.todo\"",
+                             "shape = \"checklist\"", "kind = \"bug\""))
+        let last = try ConfigEditor.removeTask(at: 7, glob: "*.todo", from: file).get()
+        #expect(last == doc("# Our formats", "ignore = [\"build/\"]", "", "[[tasks]]", "glob = \"notes/*.txt\"   # inbox",
+                            "shape = \"checkbox-list\""))
+        // A file changed since: nothing.
+        #expect((try? ConfigEditor.removeTask(at: 7, glob: "other", from: file).get()) == nil)
+    }
+
+    @Test func readAsRewritesOnlyTheShapeLine() throws {
+        let fixed = try ConfigEditor.setShape(.headerReport, forTaskAt: 7, glob: "*.todo", in: file).get()
+        #expect(fixed == file.replacingOccurrences(of: "shape = \"checklist\"", with: "shape = \"header-report\""))
+        let missing = doc("[[tasks]]", "glob = \"*.todo\"", "kind = \"bug\"")
+        #expect(try ConfigEditor.setShape(.checkboxList, forTaskAt: 0, glob: "*.todo", in: missing).get()
+            == doc("[[tasks]]", "glob = \"*.todo\"", "shape = \"checkbox-list\"", "kind = \"bug\""))
+    }
+}

@@ -638,8 +638,8 @@ public enum ShowFile: String, CaseIterable, Sendable {
     public var names: [String] {
         switch self {
         case .plan: ["PLAN.md"]
-        case .tests: ["TESTING.md", "TESTS.md"]
-        case .bugs: ["BUGS.md", "ISSUES.md"]
+        case .tests: WellKnownFile.tests.names
+        case .bugs: WellKnownFile.bugs.names
         }
     }
 

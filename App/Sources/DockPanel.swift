@@ -339,6 +339,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
         isShown ? hide() : show()
     }
 
+    /// The granted folder holding the project in view on Tasks, for
+    /// Settings › Tasks › Your formats to start on.
+    var folderInView: RootID? {
+        guard case .project(let ref)? = tasks.scope(named: state.scope(of: .tasks)) else { return nil }
+        return ref.root
+    }
+
     /// The last click on the mark brought the panel forward, and no app has
     /// come forward since: the next one hides it whatever the window list
     /// says (`PanelToggle`).
