@@ -1,0 +1,300 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipboard Names</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The Clipboard naming pass and its chips on one line (the user, 2026-10-19 and 2026-10-20; PLAN.md › Small work).
+  Every chip, mode and Services name, current beside proposed, then an opened copy's chip row at real panel widths
+  under four schemes, with each row saying whether it fits one line. Chips are drawn at the app's size
+  (SF Pro Rounded 12 medium, 8 by 4 padding, 6 apart). The sketch's styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:flex; gap:8px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+
+/* The names table. */
+.names { width:100%; border-collapse:collapse; font-size:13px; }
+.names th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-dim); font-weight:600; padding:0 12px 8px 0; border-bottom:1px solid var(--rule); }
+.names td { padding:9px 12px 9px 0; border-bottom:1px solid var(--rule); vertical-align:top; }
+.names td:first-child { color:var(--ink-dim); font-variant-numeric:tabular-nums; width:28px; }
+.names .now { color:var(--ink-dim); }
+.names .new b { color:var(--ink); }
+.names .same { color:var(--ink-dim); }
+.names small { display:block; color:var(--ink-dim); font-size:12px; margin-top:2px; }
+.names tr.grp td { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-dim); font-weight:600; padding-top:18px; }
+@media (max-width:760px) { .names td:nth-child(4) { display:none; } }
+
+/* Panels: one opened copy each, at the chosen width. */
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(var(--pw, 380px), 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:10px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:112px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .sc { width:var(--pw, 380px); max-width:100%; box-sizing:border-box; }
+.clip { background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:8px; }
+.clip .cp { font:12px/1.4 var(--mono); color:var(--text); white-space:pre-wrap; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.clip .meta { font-size:11px; color:var(--faint); margin-top:3px; }
+.clip .meta .hint { color:var(--sage); }
+.sc .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; position:relative; }
+.sc .chip { font:500 12px var(--app); line-height:15px; padding:4px 8px; border-radius:5px; border:1px solid var(--overlay); background:none; color:var(--faint); cursor:pointer; white-space:nowrap; }
+.sc .chip:hover { color:var(--text); }
+.sc .chip.on { color:var(--sage); background:color-mix(in srgb, var(--sage) 14%, transparent); border-color:transparent; }
+.sc .chip .dd { display:inline-block; width:8px; height:8px; margin-left:4px; vertical-align:0; background:currentColor; opacity:.7;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.sc .chip.more { color:var(--dim); }
+.fit { font-size:11px; font-weight:600; margin-top:8px; }
+.fit.ok { color:var(--moss); } .fit.no { color:var(--terracotta); }
+/* A chip's menu: a checked group for one-of-several, as the scope menus do. */
+.cmenu { position:absolute; z-index:4; top:30px; width:200px; padding:5px; border-radius:9px; font:13px var(--ui); background:var(--raised); border:1px solid var(--raised-edge); box-shadow:var(--raised-shadow); color:var(--text); display:grid; }
+.cmenu span { padding:3px 10px 3px 6px; border-radius:5px; cursor:default; display:flex; gap:6px; }
+.cmenu span:hover { background:var(--sage); color:#fff; }
+.cmenu span i { width:14px; font-style:normal; flex:none; }
+.cmenu .h { font-size:11px; font-weight:600; color:var(--dim); padding-left:26px; }
+.cmenu .h:hover { background:none; color:var(--dim); }
+.cmenu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; }
+.notes { display:grid; gap:10px; max-width:76ch; font-size:13.5px; }
+.notes ol { margin:0; padding-left:22px; display:grid; gap:6px; }
+code { font-family:var(--mono); font-size:.92em; }
+section > h2 { margin-bottom:12px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Clipboard names</h1>
+    <p class="lede">Every name the Clipboard tab uses, current beside proposed, and an opened copy’s chips at real panel widths under four schemes. Each row says whether its chips fit on one line. Click chips to turn them on, step them, or open their menu.</p>
+  </header>
+
+  <section>
+    <h2>The names</h2>
+    <table class="names">
+      <thead><tr><th></th><th>Now</th><th>Proposed</th><th>Why</th></tr></thead>
+      <tbody id="names"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>One line of chips</h2>
+    <div class="bar-top" style="margin-bottom:18px">
+      <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+      <label>Copy <span class="seg" id="sample"></span></label>
+      <label>Panel <span class="seg" id="width"><button data-v="320">320</button><button aria-pressed="true" data-v="380">380</button><button data-v="440">440</button></span></label>
+    </div>
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <section class="notes">
+    <h2>How the schemes work</h2>
+    <ol>
+      <li><b>Now:</b> today’s names. A chip that doesn’t fit wraps whole to a second line.</li>
+      <li><b>A · Shorter names:</b> the proposed names only. Unindent’s mode becomes the chip’s whole name (Unindent, Hanging, Flush), and Markdown shows just “Markdown”, with its style in a menu.</li>
+      <li><b>B · One Format chip:</b> A, plus Markdown, Plain and Slack as one chip, since only one of them can be on. A click turns it on, and a click while it’s on opens its menu: the formats as a checked group, then Markdown’s styles, then Off.</li>
+      <li><b>C · B, then “+N”:</b> if B still doesn’t fit, the chips that are off fold into one “+N” chip at the end, whose menu turns them on. Chips that are on never fold, so you always see what’s changing your copy.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+// ===== The names =====
+const NAMES = [
+  ['Chips'],
+  ['Unwrap', '<b>Reflow</b>', 'It joins hard-wrapped lines and now spaces blocks too, so it reflows the text more than it unwraps it. “Reflow” is the editors’ word for that.', 'Keep Unwrap · Rewrap · Join Lines · Auto Wrap'],
+  ['Unindent', '<b>Unindent</b>', 'Clear, and the most used chip. Keep it.', ''],
+  ['Unindent · After the first line', '<b>Hanging</b>', 'A first line at the margin with the rest indented is a hanging indent, the typesetters’ term. As the chip’s whole name, it fits.', 'Unindent ↳ · Unindent · Rest'],
+  ['Unindent · Flush', '<b>Flush</b>', 'The chip names the mode alone, as Hanging does. A click on Unindent steps to them.', 'Unindent · All'],
+  ['Markdown · Bold headings (and other styles)', '<b>Markdown</b>, style in its menu', 'The style is set once and rarely changed (two picks in the usage log), so it moves to the chip’s menu, and Settings keeps the list.', 'Keep the style in the name'],
+  ['Plain', '<b>Plain</b>', 'Short and clear.', 'Plain Text'],
+  ['Slack · Notion', '<b>Slack · Notion</b>', 'Named for where the copy goes. Keep.', ''],
+  ['Smart Punctuation', '<b>Smart Quotes</b>', 'Half the length. It’s what macOS calls it (“Use smart quotes and dashes”), and Settings’ note says dashes, arrows and ellipses too.', 'Keep Smart Punctuation · Curly Quotes · Typeset'],
+  ['Strip prompts', '<b>Strip Prompts</b>', 'Title case, like every other chip (Clean Link was the odd one out the other way).', 'No Prompts'],
+  ['Verbatim · Clean Link', '<b>Verbatim · Clean Link</b>', 'Keep.', ''],
+  ['Services (the Services menu)'],
+  ['Space Command: Unwrap', '<b>Space Command: Reflow</b>', 'Follows the chip.', ''],
+  ['Space Command: Smart Punctuation', '<b>Space Command: Smart Quotes</b>', 'Follows the chip.', ''],
+  ['Rich Text to Markdown · Plain Text · Verbatim Code Block · Format for Slack · Clean Up for Notion', '<span class="same">Kept</span>', 'In a menu of actions, a verb phrase reads better than a chip’s one word, and these already say what they do.', ''],
+  ['Settings › Clipboard'],
+  ['Unindent by default · Unindent starts at: Shared · After the first line · Flush', '<b>Unindent starts at: Shared · Hanging · Flush</b>', 'The modes take the chip’s names.', ''],
+  ['Unwrap’s note: “Joins hard-wrapped lines and removes the common indent.”', '<b>“Joins hard-wrapped lines and spaces the blocks between them.”</b>', 'The note is out of date: Unwrap spaces blocks since 0.73.2, and Unindent owns indents.', ''],
+];
+// Each change is a numbered question, in the session's running sequence, so it can be answered by number.
+let q = 58;
+document.getElementById('names').innerHTML = NAMES.map((r, i) => r.length === 1
+  ? `<tr class="grp"><td></td><td colspan="3">${r[0]}</td></tr>`
+  : `<tr><td>${/^<b>/.test(r[1]) && r[0].replace(/<[^>]+>/g, '') !== r[1].replace(/<[^>]+>/g, '') ? q++ + '.' : ''}</td><td class="now">${r[0]}</td><td class="new">${r[1]}${r[3] ? `<small>Or: ${r[3]}</small>` : ''}</td><td>${r[2]}</td></tr>`).join('');
+
+// ===== The chips =====
+// Each copy: its text, the hint, and the chips the app offers, with those it turns on.
+const SAMPLES = {
+  wrapped:{ name:'Terminal copy', text:'  ## Next steps\n  - Rebuild the index, then check the\n    health card reads right', hint:'Hard-wrapped Markdown',
+    offered:['unwrap', 'unindent', 'markdown', 'plain', 'slack', 'typography'], on:['unwrap', 'unindent'], unindent:'flush' },
+  rich:{ name:'Web page', text:'Space Command reads your Markdown files and shows what’s next…', hint:'Rich text with a link',
+    offered:['markdown', 'plain', 'typography'], on:['markdown'] },
+  obsidian:{ name:'Obsidian note', text:'See [[Plan]] and #todo the release notes', hint:'Obsidian links and tags',
+    offered:['notion', 'slack', 'plain'], on:['notion'] },
+  shell:{ name:'Shell', text:'$ swift build\n$ swift test --filter TaskFileTests', hint:'Shell prompts',
+    offered:['stripPrompts', 'verbatim'], on:['stripPrompts'] },
+};
+const FORMATS = ['markdown', 'plain', 'slack'];
+const STYLES = ['Standard', 'Bold headings', 'Stars', 'Plain links'];
+const CLASH = { verbatim:['unindent', 'unwrap', 'plain', 'slack', 'notion', 'typography'], unindent:['verbatim'], unwrap:['verbatim'], typography:['verbatim'], notion:['verbatim'],
+  plain:['verbatim', 'markdown', 'slack'], markdown:['plain', 'slack'], slack:['verbatim', 'markdown', 'plain'], stripPrompts:[], cleanLink:[] };
+const MODES = ['common', 'hanging', 'flush'];
+
+const NOW = { unwrap:'Unwrap', markdown:s => s.style === 'Standard' ? 'Markdown' : `Markdown · ${s.style}`, plain:'Plain', slack:'Slack', notion:'Notion', typography:'Smart Punctuation',
+  stripPrompts:'Strip prompts', verbatim:'Verbatim', cleanLink:'Clean Link',
+  unindent:s => s.on.has('unindent') ? { common:'Unindent', hanging:'Unindent · After the first line', flush:'Unindent · Flush' }[s.unindent] : 'Unindent' };
+const NEW = { unwrap:'Reflow', markdown:'Markdown', plain:'Plain', slack:'Slack', notion:'Notion', typography:'Smart Quotes', stripPrompts:'Strip Prompts', verbatim:'Verbatim', cleanLink:'Clean Link',
+  unindent:s => s.on.has('unindent') ? { common:'Unindent', hanging:'Hanging', flush:'Flush' }[s.unindent] : 'Unindent' };
+
+const SCHEMES = [
+  { id:'now', title:'Now', notes:['Today’s names.', 'A chip that doesn’t fit wraps whole to a second line.'] },
+  { id:'a', title:'A · Shorter names', notes:['The proposed names, nothing else.', 'Unindent’s mode is its name; Markdown’s style is in its menu.'] },
+  { id:'b', title:'B · One Format chip', notes:['A, with Markdown, Plain and Slack as one chip, since only one can be on.', 'A click while it’s on opens its menu.'] },
+  { id:'c', title:'C · B, then “+N”', notes:['If B doesn’t fit, the chips that are off fold into “+N”.', 'Chips that are on never fold.'], rec:true },
+];
+
+let look = 'light', sample = 'wrapped', width = 380, state = {};
+function fresh() {
+  state = Object.fromEntries(SCHEMES.map(s => {
+    const x = SAMPLES[sample];
+    return [s.id, { on:new Set(x.on), unindent:x.unindent || 'common', style:'Standard', menu:null, fold:true }];
+  }));
+}
+const label = (names, t, s) => typeof names[t] === 'function' ? names[t](s) : names[t];
+
+// The chips a scheme shows, in order, before any folding.
+function chipsFor(scheme, s) {
+  const offered = SAMPLES[sample].offered;
+  if (scheme === 'now') return offered.map(t => ({ t, text:label(NOW, t, s), on:s.on.has(t) }));
+  if (scheme === 'a') return offered.map(t => ({ t, text:label(NEW, t, s), on:s.on.has(t), menu:t === 'markdown' && s.on.has(t) }));
+  // B and C: the formats offered become one chip, where the first of them sat.
+  const fmts = offered.filter(t => FORMATS.includes(t));
+  const out = [];
+  for (const t of offered) {
+    if (FORMATS.includes(t)) {
+      if (t !== fmts[0]) continue;
+      if (fmts.length === 1) { out.push({ t, text:label(NEW, t, s), on:s.on.has(t), menu:t === 'markdown' && s.on.has(t) }); continue; }
+      const cur = fmts.find(f => s.on.has(f));
+      out.push({ t:'format', text:cur ? NEW[cur] : 'Format', on:!!cur, menu:true });
+    } else out.push({ t, text:label(NEW, t, s), on:s.on.has(t) });
+  }
+  return out;
+}
+
+function chipHTML(c) {
+  return `<button class="chip${c.on ? ' on' : ''}${c.more ? ' more' : ''}" data-t="${c.t}">${c.text}${c.menu ? '<span class="dd"></span>' : ''}</button>`;
+}
+
+function menuHTML(scheme, s) {
+  const offered = SAMPLES[sample].offered;
+  if (s.menu === 'more') {
+    const off = foldedFor(scheme, s);
+    return `<div class="cmenu" style="right:0">${off.map(c => `<span data-m="on:${c.t}"><i></i>${c.text}</span>`).join('')}</div>`;
+  }
+  const fmts = s.menu === 'format' ? offered.filter(t => FORMATS.includes(t)) : [];
+  const cur = fmts.find(f => s.on.has(f));
+  const styles = (s.menu === 'markdown' || cur === 'markdown')
+    ? `${fmts.length ? '<hr>' : ''}<span class="h">Markdown style</span>${STYLES.map(st => `<span data-m="style:${st}"><i>${s.style === st ? '✓' : ''}</i>${st}</span>`).join('')}` : '';
+  return `<div class="cmenu">${fmts.map(f => `<span data-m="fmt:${f}"><i>${s.on.has(f) ? '✓' : ''}</i>${NEW[f]}</span>`).join('')}${styles}<hr><span data-m="off"><i></i>Off</span></div>`;
+}
+
+let folded = {};
+const foldedFor = (scheme) => folded[scheme] || [];
+
+function render() {
+  document.body.dataset.look = look;
+  const cols = document.getElementById('cols');
+  cols.style.setProperty('--pw', width + 'px');
+  cols.innerHTML = SCHEMES.map(sc => `<section class="col"><header><b>${sc.title}${sc.rec ? ' <span style="color:var(--l-sage);font-size:12px;font-weight:600">recommended</span>' : ''}</b><ul>${sc.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>
+    <div class="sc" data-look="${look}"><div class="clip" data-scheme="${sc.id}"></div></div></section>`).join('');
+  SCHEMES.forEach(sc => paint(sc.id));
+}
+
+function paint(scheme) {
+  const s = state[scheme], x = SAMPLES[sample];
+  const el = document.querySelector(`[data-scheme="${scheme}"]`);
+  let chips = chipsFor(scheme, s);
+  const head = `<div class="cp">${x.text.replace(/</g, '&lt;')}</div><div class="meta">Just now · <span class="hint">${x.hint}</span></div>`;
+  el.innerHTML = head + `<div class="chips">${chips.map(chipHTML).join('')}</div>`;
+  folded[scheme] = [];
+  // C: fold the chips that are off, from the end, until the row fits.
+  if (scheme === 'c') {
+    const row = el.querySelector('.chips');
+    const lines = () => new Set([...row.children].map(b => b.offsetTop)).size;
+    const off = chips.filter(c => !c.on);
+    while (lines() > 1 && folded[scheme].length < off.length) {
+      const next = [...off].reverse().find(c => !folded[scheme].includes(c));
+      folded[scheme].push(next);
+      const shown = chips.filter(c => !folded[scheme].includes(c));
+      row.innerHTML = shown.map(chipHTML).join('') + chipHTML({ t:'more', text:`+${folded[scheme].length}`, more:true });
+    }
+    folded[scheme].reverse();
+  }
+  const row = el.querySelector('.chips');
+  const n = new Set([...row.children].map(b => b.offsetTop)).size;
+  if (s.menu) row.insertAdjacentHTML('beforeend', menuHTML(scheme, s));
+  if (s.menu && s.menu !== 'more') {
+    const anchor = row.querySelector(`[data-t="${s.menu}"]`);
+    if (anchor) row.querySelector('.cmenu').style.left = anchor.offsetLeft + 'px';
+  }
+  el.insertAdjacentHTML('beforeend', `<div class="fit ${n === 1 ? 'ok' : 'no'}">${n === 1 ? 'One line' : `${n} lines`}</div>`);
+}
+
+function on(s, t) {
+  for (const c of CLASH[t] || []) s.on.delete(c);
+  s.on.add(t);
+}
+document.getElementById('cols').addEventListener('click', e => {
+  const host = e.target.closest('[data-scheme]'); if (!host) return;
+  const scheme = host.dataset.scheme, s = state[scheme];
+  const m = e.target.closest('[data-m]');
+  if (m) {
+    const [k, v] = m.dataset.m.split(':');
+    if (k === 'fmt') on(s, v);
+    if (k === 'style') s.style = v;
+    if (k === 'on') on(s, v);
+    if (k === 'off') FORMATS.forEach(f => s.on.delete(f)), s.on.delete(s.menu);
+    s.menu = null; return paint(scheme);
+  }
+  const b = e.target.closest('.chip');
+  if (!b) { if (s.menu) { s.menu = null; paint(scheme); } return; }
+  const t = b.dataset.t;
+  if (s.menu) { s.menu = null; if (t === 'more' || t === 'format') return paint(scheme); }
+  if (t === 'more') s.menu = 'more';
+  else if (t === 'format') {
+    const fmts = SAMPLES[sample].offered.filter(f => FORMATS.includes(f));
+    if (fmts.some(f => s.on.has(f))) s.menu = 'format'; else on(s, fmts[0]);
+  } else if (t === 'unindent' && s.on.has('unindent')) {
+    // A click while on steps the mode, then off after the last.
+    const i = MODES.indexOf(s.unindent);
+    if (i === MODES.length - 1) { s.on.delete('unindent'); s.unindent = 'common'; } else s.unindent = MODES[i + 1];
+  } else if (t === 'markdown' && s.on.has('markdown') && scheme !== 'now') s.menu = 'markdown';
+  else if (t === 'markdown' && s.on.has('markdown')) {
+    const i = STYLES.indexOf(s.style);
+    if (i === STYLES.length - 1) { s.on.delete('markdown'); s.style = 'Standard'; } else s.style = STYLES[i + 1];
+  } else if (s.on.has(t)) s.on.delete(t);
+  else on(s, t);
+  paint(scheme);
+});
+
+document.getElementById('sample').innerHTML = Object.entries(SAMPLES).map(([k, v]) => `<button aria-pressed="${k === sample}" data-v="${k}">${v.name}</button>`).join('');
+function seg(id, set) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    set(b.dataset.v);
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+}
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('sample', v => { sample = v; fresh(); });
+seg('width', v => { width = +v; });
+fresh(); render();
+document.fonts?.ready.then(render);
+</script>
