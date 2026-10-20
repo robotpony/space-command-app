@@ -319,13 +319,12 @@ struct ProjectSummary: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
                     HealthRows(project: project, tasks: tasks)
+                    // The phase as words only: the progress line above has a
+                    // bar, and the plan below shows each phase's (2026-10-19).
                     if let plan {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(HealthPhrase.plan(plan))
-                                .font(Typeface.prose())
-                                .foregroundStyle(Palette.dim)
-                            ProgressBar(fraction: plan.currentPhase.map { Double($0.done) / Double($0.total) } ?? 1)
-                        }
+                        Text(HealthPhrase.plan(plan))
+                            .font(Typeface.prose())
+                            .foregroundStyle(Palette.dim)
                     }
                     if health?.signals.isEmpty ?? true, plan == nil {
                         Text("No health or plan yet")

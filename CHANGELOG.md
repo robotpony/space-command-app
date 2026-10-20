@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.4 — 2026-10-19
+
+### Changed
+
+- A project's health card shows its current phase as a line of text ("Phase 11 · Posts tab · 11 of 14") without a bar, so it no longer stacks a second bar under the progress line. The plan below still shows each phase's bar.
+
 ## 0.75.3 — 2026-10-19
 
 ### Changed
