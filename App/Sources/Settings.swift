@@ -52,6 +52,17 @@ final class SettingsWindow {
     }
 
     func show(_ tab: SettingsTab? = nil) {
+        makeWindow(tab)
+        // A menu bar app isn't active on its own, and macOS may decline to
+        // activate it, so the window is also put in front regardless, as
+        // About is (BUGS.md, Settings opening behind other windows).
+        NSApp.activate()
+        window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
+    }
+
+    /// The window, made once, on `tab` if one's given, but not shown.
+    private func makeWindow(_ tab: SettingsTab?) {
         if window == nil {
             let tabs = SettingsTabs()
             tabs.tabStyle = .toolbar
@@ -80,12 +91,6 @@ final class SettingsWindow {
         if let tab, let index = SettingsTab.allCases.firstIndex(of: tab) {
             tabs?.selectedTabViewItemIndex = index
         }
-        // A menu bar app isn't active on its own, and macOS may decline to
-        // activate it, so the window is also put in front regardless, as
-        // About is (BUGS.md, Settings opening behind other windows).
-        NSApp.activate()
-        window?.makeKeyAndOrderFront(nil)
-        window?.orderFrontRegardless()
     }
 
     private func view(for tab: SettingsTab) -> AnyView {
@@ -105,8 +110,11 @@ final class SettingsWindow {
     #if DEBUG
     /// Draws a tab to a PNG, like the panel's `--snapshot`, then runs `done`.
     /// The toolbar isn't part of the content view, so only the form is drawn.
+    /// Never shown: it's laid out and drawn off screen, so a test run
+    /// doesn't take the screen or the keyboard.
     func snapshot(_ tab: SettingsTab, to path: String, done: @escaping () -> Void = {}) {
-        show(tab)
+        makeWindow(tab)
+        window?.contentView?.layoutSubtreeIfNeeded()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [window] in
             defer { done() }
             guard let view = window?.contentView,

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.3 — 2026-10-19
+
+### Changed
+
+- Debug builds' `--snapshot` of a Settings tab or About draws it off screen, as the panel's does, without showing the window or bringing the app forward.
+
 ## 0.75.2 — 2026-10-19
 
 ### Changed
@@ -35,7 +41,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - Any phase in a project's plan opens in place: a click on its line lists its open items, as the current phase does, and a second click folds it. The current phase starts open and can be folded too. Many phases can be open at once, and which are open is kept per project.
 - An open phase shows a + on hover at its line's end, which opens Add Task with that phase already picked ("to PLAN.md › Phase 17 · Testing").
-- Debug builds take `--open-phase <name>`, which opens that phase in every plan, for `--snapshot`.
 
 ## 0.73.4 — 2026-10-19
 

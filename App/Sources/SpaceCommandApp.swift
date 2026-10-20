@@ -284,6 +284,16 @@ final class WindowPresenter<Content: View> {
     }
 
     func show() {
+        makeWindow()
+        // A menu bar app isn't active on its own, and macOS may refuse to
+        // activate it, so the window is also put in front regardless.
+        if !transient { NSApp.activate() }
+        window?.makeKeyAndOrderFront(nil)
+        window?.orderFrontRegardless()
+    }
+
+    /// The window, made once, laid out and centred but not shown.
+    private func makeWindow() {
         if window == nil {
             let host = NSHostingController(rootView: content())
             if transient { host.safeAreaRegions = [] }
@@ -319,11 +329,6 @@ final class WindowPresenter<Content: View> {
             window.center()
             self.window = window
         }
-        // A menu bar app isn't active on its own, and macOS may refuse to
-        // activate it, so the window is also put in front regardless.
-        if !transient { NSApp.activate() }
-        window?.makeKeyAndOrderFront(nil)
-        window?.orderFrontRegardless()
     }
 
     /// Closes the window if it's up, or shows it. A click outside a
@@ -344,9 +349,11 @@ final class WindowPresenter<Content: View> {
 
     #if DEBUG
     /// Draws the window's content to a PNG, like the panel's `--snapshot`,
-    /// then runs `done`.
+    /// then runs `done`. Never shown: it's laid out and drawn off screen, so
+    /// a test run doesn't take the screen or the keyboard.
     func snapshot(to path: String, done: @escaping () -> Void = {}) {
-        show()
+        makeWindow()
+        window?.contentView?.layoutSubtreeIfNeeded()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [window] in
             defer { done() }
             guard let view = window?.contentView,
