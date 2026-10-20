@@ -83,7 +83,7 @@ Held for a mock or a check first (commander and user, not the coder yet):
 
 - [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
-- [ ] Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items): edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
+- [ ] Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Spec proposed 2026-10-20 (`docs/design/settings.md` › Settings › Tasks › Task files), waiting on the user's two answers; it was "needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items)": edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
 
 Open:
 
