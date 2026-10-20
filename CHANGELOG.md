@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.76.1 — 2026-10-19
+
+### Fixed
+
+- A project with a plan but no health signals showed an empty health card; it reads "No health signals yet". A project with neither still reads "No health or plan yet".
+
 ## 0.76.0 — 2026-10-19
 
 ### Added

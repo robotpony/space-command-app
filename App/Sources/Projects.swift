@@ -321,8 +321,8 @@ struct ProjectSummary: View {
                     HealthRows(project: project, tasks: tasks)
                     // No phase line: the progress line above sums the scope,
                     // and the plan below shows each phase (2026-10-19).
-                    if health?.signals.isEmpty ?? true, plan == nil {
-                        Text("No health or plan yet")
+                    if health?.signals.isEmpty ?? true {
+                        Text(plan == nil ? "No health or plan yet" : "No health signals yet")
                             .font(Typeface.prose())
                             .foregroundStyle(Palette.dim)
                     }
