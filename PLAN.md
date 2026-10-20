@@ -279,7 +279,7 @@ Open bug: a submodule's git facts refresh only on the next full walk, not live (
 - [ ] Settings › Tasks: task files and their shapes
 - [x] Settings: "Treat microsites as projects" (off by default) (0.52.0)
 - [x] Settings › Hugo Sites, a new tab (the user, 2026-10-19, questions 19–20, `docs/design/settings.md`): "Treat microsites as projects" and its list move there from Folders, as "Treat Hugo sites inside a project as projects" and "Never treat these as Hugo sites", with a note that their files are still read and a folder's ignores skip files; later the tab takes the Preview command, post defaults and the per-site ⓘ (this replaces the Settings › Posts item) (chunk 17) (0.75.0)
-- [ ] The "Ignored in <folder>" header reads oddly for a folder with a short or plain name ("Ignored in me", the user, 2026-10-19, question 21)
+- [ ] The "Ignored in <folder>" header reads oddly for a folder with a short or plain name ("Ignored in me", the user, 2026-10-19, question 21). Decided (question 21, A): it names the selected folder as a folder: "Ignored in", a folder glyph, then the folder's path as the list above shows it (`~/writing/me`), so it reads as the selected folder's ignores (`docs/design/settings.md`)
 - [x] A setting for the draft note's front-matter field (0.56.0, in the site's ⓘ). `working_on:` is our own habit, not a Hugo convention, so other sites will name it differently or not have one.
 - [x] "Not sites" becomes "Sites not treated like projects" (question 47, `BUGS.md`) (0.68.2)
 - [x] About: a link no longer hides the window; the blurb left-aligned at the card's width (user reports 2026-10-18, `BUGS.md`) (0.68.2)
