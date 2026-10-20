@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.7 — 2026-10-19
+
+### Changed
+
+- A project's health card no longer shows its current phase ("Release · 5 of 7"): the plan below lists every phase, and the progress line above sums the scope. The All projects board keeps its phase line.
+
 ## 0.75.6 — 2026-10-19
 
 ### Fixed

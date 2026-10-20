@@ -303,8 +303,8 @@ struct SinceLine: View {
     }
 }
 
-/// A project's scope opens with its health and plan progress, on a raised
-/// card, above its items, with the news since you last hid it as its top
+/// A project's scope opens with its health, on a raised card, above its
+/// items, with the news since you last hid it as its top
 /// row. Its ⓘ opens Project Info.
 struct ProjectSummary: View {
     let project: RootPath
@@ -319,13 +319,8 @@ struct ProjectSummary: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
                     HealthRows(project: project, tasks: tasks)
-                    // The phase as words only: the progress line above has a
-                    // bar, and the plan below shows each phase's (2026-10-19).
-                    if let plan {
-                        Text(HealthPhrase.plan(plan))
-                            .font(Typeface.prose())
-                            .foregroundStyle(Palette.dim)
-                    }
+                    // No phase line: the progress line above sums the scope,
+                    // and the plan below shows each phase (2026-10-19).
                     if health?.signals.isEmpty ?? true, plan == nil {
                         Text("No health or plan yet")
                             .font(Typeface.prose())
