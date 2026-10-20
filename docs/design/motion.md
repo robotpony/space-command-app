@@ -26,14 +26,14 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 | Idea → task | the ring morphs into a box | decided (mock) |
 | Preview server | the Sage dot pulses, faster while starting | decided (mock) |
 | Panel and popover appearing | system popover animation; the dockable panel slides in from the edge it's docked to (Reduce Motion: fades in place) | decided |
-| Switching tabs | instant | proposed |
-| Changing scope | the list crossfades | proposed |
+| Switching tabs | instant | decided |
+| Changing scope | the list crossfades, about 0.15 s | decided |
 | Items arriving from a file change | accordion in: the row's height opens from zero, like search (Reduce Motion: appear in place with a Sage tint that fades over about a second); reorders use the list's default move | decided, on trial |
-| Refused write | the box border turns Terracotta and the reason appears; no shake | proposed |
-| Moving focus | the focus card crossfades to the new item; the old one moves into its group | proposed |
+| Refused write | the box border turns Terracotta and the reason appears; no shake | decided |
+| Moving focus | the focus card crossfades to the new item; the old one moves into its group | decided |
 | Progress line | its fill and its count animate to the new value | built (0.28.0) |
-| Clipboard transform | the clip row updates in place; a copy with the ␣⌘ marker gets a still Terracotta dot until opened, others get none (`clipboard.md`, 2026-10-20) | proposed |
-| Onboarding | steps crossfade; found folders appear as the scan finds them, no counters ticking up | proposed |
+| Clipboard transform | the clip row updates in place; a copy with the ␣⌘ marker gets a still Terracotta dot until opened, others get none (`clipboard.md`, 2026-10-20) | decided |
+| Onboarding | steps crossfade; found folders appear as the scan finds them, no counters ticking up | decided |
 
 **Completing an item that moves, as built (0.65.3).** Ticking a row or the focus card holds the shown list, with the item drawn finished, until the write is read back (2 s at most), plus about 0.6 s. If the item's place then differs (card, or group, section and index), it fades out over 0.2 s, the live list takes over with `.snappy` while it's unseen, and it fades in over 0.2 s at its new place; if its place is the same, the hold just ends. Items are followed by file and anchor text, so a `BUGS.md` report that moves to Fixed is tracked. ⌘Z does the same for every row whose done state flipped. Reduce Motion is the same. A refusal, or leaving the view, drops the hold. Not covered yet: an idea's Let Go from its action row, and undo on other tabs.
 
@@ -50,12 +50,16 @@ Every built animation, read from the code on 2026-10-18, for the review in the r
 - The progress line's fill and the health card's plan bar animate to their new values over 0.3s, and the count rolls its digits.
 - Posts' year row scrolls to the year with a spring, and jumps under Reduce Motion.
 
-Not built yet: items arriving from a file change (decided, on trial), an item leaving a view, idea → task, the preview server's pulse, and every row marked proposed in the table above. Review these in the running app, one at a time:
+Not built yet: items arriving from a file change (decided, on trial), an item leaving a view, idea → task, the preview server's pulse, and the rows decided below (95–101), which were settled from their descriptions rather than in the running app:
 
-1. Rows that open: should they skip the spring under Reduce Motion, as search does?
-2. Switching tabs: keep it instant?
-3. Changing scope: crossfade the list, or keep it instant?
-4. Refused write: border to Terracotta with the reason, and no shake?
-5. Moving focus: crossfade the card, while the old item moves into its group?
-6. Clipboard transform: update the clip row in place?
-7. Onboarding: crossfade the steps, with found folders appearing as the scan finds them?
+**Decided from the descriptions (the user, 2026-10-20, questions 95–101).** Each took the recommendation, so the table's proposed rows are now decided:
+
+- Rows that open skip the spring under Reduce Motion (and Show fewer animations) and fade in place, as search does (95).
+- Switching tabs stays instant (96).
+- Changing scope crossfades the list, about 0.15 s (97).
+- A refused write turns the box's border Terracotta and shows the reason, with no shake (98).
+- Moving focus crossfades the card to the new item while the old one moves into its group (99).
+- A Clipboard transform updates the row in place, with no crossfade (100).
+- Onboarding's steps crossfade, and found folders appear as the scan finds them (101).
+
+Still to see in the running app once built: items arriving from a file change (on trial), an item leaving a view, idea → task, and the preview server's pulse.
