@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.6 — 2026-10-19
+
+### Fixed
+
+- Opening a plan phase drew its items over the phase lines below it, which then slid down into place. A phase's items now open as one block that grows down from its line, and fold back up into it, with the lines below following its edge. "✓ N phases done" opens and folds the same way. With Reduce Motion or Show fewer animations on, nothing moves: the items fade in.
+
 ## 0.75.5 — 2026-10-19
 
 ### Fixed

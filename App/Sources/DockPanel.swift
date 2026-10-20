@@ -558,6 +558,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.setScope(scope)
     }
 
+    /// `--toggle-phase <name>`: opens or folds that phase of the plan in
+    /// view (or "fold", the finished phases' line), as its line does but
+    /// over 2 s, for a snapshot partway through.
+    func togglePhase(named name: String) {
+        NotificationCenter.default.post(name: .snapshotTogglePhase, object: name)
+    }
+
     /// `--tab <name>`: the open tab at launch, by its title.
     func pick(tab: String) {
         if let tab = PanelState.Tab.allCases.first(where: { $0.title.lowercased() == tab.lowercased() }) { state.tab = tab }

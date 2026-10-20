@@ -173,6 +173,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     panel.reveal(link, showing: false)
                     return DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: draw)
                 }
+                // `--toggle-phase <name>`: opens or folds that plan phase over 2 s,
+                // so the snapshot catches it partway.
+                if let at = args.firstIndex(of: "--toggle-phase"), at + 1 < args.count {
+                    panel.togglePhase(named: args[at + 1])
+                }
                 if CommandLine.arguments.contains("--finish-focus") { panel.finishFocus(then: draw) } else { draw() }
             }
         }
