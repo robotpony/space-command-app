@@ -83,13 +83,13 @@ Held for a mock or a check first (commander and user, not the coder yet):
 
 - [ ] Menu bar icon setting: Monochrome, Colour, Hidden (only with app mode or a hotkey); mock the Colour glyph first (user suggestion 2026-10-18, `BUGS.md`)
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one
-- [ ] Settings › Tasks: task files and their shapes. Needs a short spec first (`docs/design/settings.md` › Small Settings items): edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
+- [ ] Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items): edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
 
 Open:
 
 - [x] Show by kind or by file, 0.76.0 (the user, 2026-10-19, questions 5–7; `docs/design/panel.md` › Show by kind or by file): the Tasks Show submenu becomes All, Tasks, Ideas, then Plan, Tests, Bugs; the tab's second click cycles the first group only; `TESTING.md` read as a well-known task file
 - [x] 0.76.1: Health card with a plan but no health signals reads "No health signals yet" rather than an empty body (the user, 2026-10-19, question 24; `docs/design/projects.md` › The health card drops its phase line)
-- [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder
+- [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder. In this release (the user, 2026-10-19, question 27)
 
 ## Phase 14 · Teaser site
 
