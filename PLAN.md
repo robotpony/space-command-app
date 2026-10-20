@@ -190,7 +190,7 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 - [x] Release zip and install instructions, one step per line (Space Command for Obsidian 1.0.0, 2026-10-20: `npm run package` in the plugin repo, branch `space-command` at cc7f305, writes `dist/space-command-obsidian-<version>.zip` and its `.sha256`; the steps are in its `README.md`). The user's hand tests (its W1–W15, and T15 here) come before its merge
 - [x] The user's hand tests of the plugin (its W1–W15, and T15 here) are run (2026-10-20, question 18)
 - [x] Teaser site: a download page on space-command.ca, live 2026-10-20 (tag deploy-2026-10-20, Space Command for Obsidian 1.1.0) (the user, 2026-10-20, questions 17–18): the help topic `docs/help/obsidian.md`, at `/help/obsidian/`, with the zip in `help/downloads/` (the content session), and a link to it from Space Command's Settings › Advanced, in this release (question 19)
-- [ ] Fold the plugin's repo into this one, working straight on `main` as this repo does (the user, 2026-10-20, question 23); how it comes in (a submodule, or its history merged into a folder) is still open
+- [x] Fold the plugin's repo into this one, working straight on `main` as this repo does (the user, 2026-10-20, question 23): `git subtree` into `obsidian/` with full history (questions 47, 91; 524b3fe, 6395dbb). Archiving `robotpony/space-command-obsidian` on GitHub awaits the user
 
 ## Future
 

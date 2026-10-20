@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Early build. The repo holds `README.md` (the product vision), `docs/architecture.md` (decisions), `docs/design/` (the design log, one file per area, with an index in its `README.md`, and the UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `CHANGELOG.md`, `spikes/` (throwaway Phase 2 apps), `tools/` (the teaser site's scripts), the Swift package, and the app (`project.yml` and `App/`, Phase 6).
+Early build. The repo holds `README.md` (the product vision), `docs/architecture.md` (decisions), `docs/design/` (the design log, one file per area, with an index in its `README.md`, and the UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `CHANGELOG.md`, `spikes/` (throwaway Phase 2 apps), `tools/` (the teaser site's scripts), the Swift package, the app (`project.yml` and `App/`, Phase 6), and `obsidian/` (Space Command for Obsidian, folded in with `git subtree` on 2026-10-20; its own `obsidian/CLAUDE.md` covers building, testing and versioning it).
 
 The Swift package (`Package.swift`, macOS 26, Swift 6) holds `SpaceCommandCore` (pure: parsers, mutations, model, anchors), `SpaceCommandIndex` (the GRDB cache, root access, FSEvents, the scanner, projects and health), their tests in `Tests/` (Swift Testing; Core's fixtures in `Fixtures/`, the index's on temporary folders), and the `sc-snapshot` developer tool.
 
@@ -39,7 +39,7 @@ Space Command (␣⌘) is a native macOS sidebar utility, built in **Swift + Swi
 
 ## Predecessor: warped-command
 
-This app grew out of the Obsidian plugin warped-command, deprecated on 2026-10-19. Its useful parts (the parsers, tags, Hugo posts, the clipboard transforms) have come over, so there's nothing left to mine from it. A cut-down copy lives on as ␣⌘ Space Command for Obsidian (id `space-command`, 1.0.0 on 2026-10-20), in `~/projects/obsidian/space-command-obsidian` (GitHub `robotpony/space-command-obsidian`); its design is `docs/design/obsidian-command.md`.
+This app grew out of the Obsidian plugin warped-command, deprecated on 2026-10-19. Its useful parts (the parsers, tags, Hugo posts, the clipboard transforms) have come over, so there's nothing left to mine from it. A cut-down copy lives on as ␣⌘ Space Command for Obsidian (id `space-command`, 1.0.0 on 2026-10-20), in `obsidian/` in this repo since 2026-10-20, with its history (the old `robotpony/space-command-obsidian` repo is no longer worked in); its design is `docs/design/obsidian-command.md`.
 
 The lesson still holds: its choices were shaped by living inside Obsidian (one vault as the world, an editor the user is already typing in). Space Command is a standalone macOS app across many folders, so an idea from there is a suggestion to question, never a spec to port.
 
