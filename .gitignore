@@ -3,3 +3,7 @@ tools/config.toml
 .DS_Store
 /SpaceCommand.xcodeproj/
 /.swiftpm/
+
+# Space Command for Obsidian (obsidian/, folded in from space-command-obsidian)
+obsidian/node_modules/
+obsidian/dist/

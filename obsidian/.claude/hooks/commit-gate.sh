@@ -45,11 +45,4 @@ if printf '%s' "$CMD" | grep -qE "${GIT}push( +[^;&|]*)? +(-f|--force|--force-wi
     deny "Refused: force-push is never allowed in this repo (CLAUDE.md, Commit conventions)."
 fi
 
-if printf '%s' "$CMD" | grep -qE "${GIT}push"; then
-    if printf '%s' "$CMD" | grep -qE "${GIT}push( +[^;&|]*)? +([^ ;&|]*:)?main( |$|[;&|)])" \
-        || [ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" = "main" ]; then
-        deny "Refused: agents don't push main. Work and push on the space-command branch; main moves only when Bruce merges it (CLAUDE.md, Commit conventions)."
-    fi
-fi
-
 exit 0

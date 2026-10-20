@@ -29,7 +29,7 @@ function git(args) {
 }
 
 function versionAt(ref, file) {
-  const raw = ref === null ? readFileSync(file, "utf8") : git(["show", `${ref}:${file}`]);
+  const raw = ref === null ? readFileSync(file, "utf8") : git(["show", `${ref}:./${file}`]);
   if (raw === null) return null;
   try {
     return JSON.parse(raw).version ?? null;
@@ -42,7 +42,7 @@ function main() {
   if (git(["rev-parse", "--git-dir"]) === null) return; // not a repo — nothing to compare against
   if (git(["rev-parse", "HEAD"]) === null) return; // no commits yet
 
-  const diff = git(["diff", "--name-only", "HEAD"]);
+  const diff = git(["diff", "--name-only", "--relative", "HEAD"]);
   if (diff === null) return;
 
   // `git diff --name-only HEAD` only covers tracked files (staged or not) —

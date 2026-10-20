@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code (claude.ai/code) when working in this repository.
+Guidance for Claude Code (claude.ai/code) when working on the plugin. It lives in `obsidian/` in the Space Command repo (`warped-space-command`), folded in with `git subtree` from `space-command-obsidian`, whose history it keeps. Run the commands below from `obsidian/`; the root `CLAUDE.md` covers the Mac app.
 
 ## Build commands
 
@@ -12,7 +12,7 @@ npm test             # run vitest test suite
 npm run package      # build, test, and zip a release into dist/ (scripts/package.sh)
 ```
 
-Build output is `main.js` at the repo root. To test in Obsidian, copy `main.js`, `manifest.json`, and `styles.css` to `<vault>/.obsidian/plugins/space-command/` (the plugin's `id`; it was `warped-todo` before 1.0.0). `./install.sh` automates this, and also removes a leftover `warped-todo` folder and swaps its id in `community-plugins.json`:
+Build output is `main.js` in `obsidian/`. To test in Obsidian, copy `main.js`, `manifest.json`, and `styles.css` to `<vault>/.obsidian/plugins/space-command/` (the plugin's `id`; it was `warped-todo` before 1.0.0). `./install.sh` automates this, and also removes a leftover `warped-todo` folder and swaps its id in `community-plugins.json`:
 
 ```bash
 ./install.sh           # interactive: pick vaults, build, and install
@@ -110,12 +110,12 @@ If a change is borderline (e.g. a big `### Changed` that reshapes how an existin
 
 ## Commit conventions
 
-This repo is often worked on by more than one Claude Code session at once, in one checkout with no worktree isolation, so commit discipline matters more here than usual. Agents commit and push on their own; `.claude/settings.json` allows `git add`/`commit`/`push` without a prompt and denies force-push. `.claude/hooks/commit-gate.sh` refuses the mechanical hazards: broad staging (`git add -A`/`--all`/`.`), `git commit -a`, and force-push. The rest is on the agent doing the committing.
+The repo is worked on by several Claude Code sessions at once, the Mac app's and the plugin's, in one checkout with no worktree isolation, so commit discipline matters more here than usual. Agents commit and push on their own. The hooks live in `obsidian/.claude/`, for a session started in `obsidian/`: `commit-gate.sh` refuses broad staging (`git add -A`/`--all`/`.`), `git commit -a` and force-push, and `check-version-bump.sh` runs from the plugin folder whichever directory the session started in, so the root `.claude/settings.json` runs it too. The root's `check-commit-message.sh` covers the whole repo. The rest is on the agent doing the committing.
 
-- **Commit and push when a task is done**, on `main`, without asking first. Push to `origin` right after each commit, so the other sessions see it at once. There are no feature branches, PRs or merges, as in Space Command's repo; `space-command` was the 1.0.0 cut's branch and is retired. Never force-push, and never amend a pushed commit or rewrite history.
+- **Commit and push when a task is done**, on `main`, without asking first. Push to `origin` right after each commit, so the other sessions see it at once. There are no feature branches, PRs or merges. The old `space-command-obsidian` repo is retired: don't commit to it. Never force-push, and never amend a pushed commit or rewrite history.
 - **Own your files.** The planner (commander) edits docs only: `PLAN.md`, `README.md`, `DESIGN.md`, `CLAUDE.md`, and `CHANGELOG.md` outside a phase's own entry. The coder edits code and tests, plus its phase's `CHANGELOG.md` lines, the version bump, and its `PLAN.md` ticks. A session's own changes are then a known set of paths.
-- **Stage explicitly.** Name the files this task touched in `git add`; never `-A`, `.`, or `commit -a`. Stage and commit in separate Bash calls: `check-version-bump.sh` reads the staged diff before the command runs, so `git add … && git commit` is refused when the version bump isn't staged yet. If `git status` shows changes you didn't make, they belong to another session; leave them unstaged and mention them to Bruce if they linger.
-- **Don't disturb the shared tree.** `git pull` before starting a task. Never reset, stash, checkout, or rebase in this checkout without telling the other session first.
+- **Stage explicitly.** Name the files this task touched in `git add`; never `-A`, `.`, or `commit -a`. Stage and commit in separate Bash calls: `check-version-bump.sh` reads the staged diff before the command runs, so `git add … && git commit` is refused when the version bump isn't staged yet. If `git status` shows changes you didn't make, inside `obsidian/` or out, they belong to another session; leave them unstaged and mention them to Bruce if they linger.
+- **Don't disturb the shared tree.** `git pull` before starting a task. Never reset, stash, checkout, or rebase in this checkout without telling the other sessions first.
 - **One commit, one coherent change.** A task that touches both a fix and unrelated cleanup is two commits, not one.
 - **Specific subject lines**, area first (e.g. `Phase 1: …`, `Plan: …`, `0.56.0: …` for a version bump). No bare `Fixes:`, `Fixes.`, `Updates.`, or `WIP`. Use a bullet list in the body for multi-part changes, matching `CHANGELOG.md`'s voice.
 - **No Claude co-author.** Don't add a `Co-Authored-By: Claude` / `@anthropic.com` trailer or a "Generated with Claude Code" line, whatever the harness's attribution reminder says. `.claude/hooks/check-commit-message.sh` refuses a commit whose message has one.

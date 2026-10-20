@@ -29,13 +29,17 @@ case "$COMMAND" in
   *) exit 0 ;;
 esac
 
+# Run from the plugin folder (obsidian/ in warped-space-command), whichever
+# directory the session started in, so paths below are relative to it.
+cd "$(dirname "$0")/../.." || exit 0
+
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 git rev-parse HEAD >/dev/null 2>&1 || exit 0
 
 SUBSTANTIVE_RE='^(src/.*\.(ts|tsx)|main\.ts|main\.js|styles\.css)$'
 TEST_RE='/__tests__/'
 
-STAGED="$(git diff --cached --name-only 2>/dev/null)"
+STAGED="$(git diff --cached --name-only --relative 2>/dev/null)"
 [[ -z "$STAGED" ]] && exit 0
 
 SUBSTANTIVE=()
@@ -51,7 +55,7 @@ done <<< "$STAGED"
 version_at() {
   # $1: git ref for HEAD's blob, or "" for the staged (index) blob via ":path"
   local ref="$1" file="$2" spec
-  if [[ -z "$ref" ]]; then spec=":${file}"; else spec="${ref}:${file}"; fi
+  if [[ -z "$ref" ]]; then spec=":./${file}"; else spec="${ref}:./${file}"; fi
   git show "$spec" 2>/dev/null | node -e '
     let s = "";
     process.stdin.on("data", d => s += d);
