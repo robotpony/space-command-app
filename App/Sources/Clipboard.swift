@@ -47,6 +47,8 @@ final class ClipboardController {
             unindent = analysis.unindent
             questions = rich ? nil : QuestionList.parse(text)
             qa = questions?.isMarked == true
+            // A recommendation starts picked, so leaving it alone answers with it.
+            answers = questions?.defaults ?? [:]
         }
 
         /// What Copy writes, as Markdown or plain text, in the Markdown style
@@ -1091,8 +1093,8 @@ private struct QACard: View {
     }
 }
 
-/// A quick answer: Sage when picked; a recommended one has a Sage outline,
-/// never picked for you.
+/// A quick answer: Sage when picked. A recommended one keeps a Sage
+/// outline, picked or not, so a default shows it was the recommendation.
 private struct AnswerChip: View {
     let title: String
     let on: Bool
@@ -1110,7 +1112,7 @@ private struct AnswerChip: View {
                 .frame(minWidth: 24, minHeight: 24)
                 .background(on ? Palette.sage.opacity(0.14) : .clear, in: .rect(cornerRadius: 5))
                 .overlay {
-                    if !on {
+                    if recommended || !on {
                         RoundedRectangle(cornerRadius: 5)
                             .strokeBorder(recommended ? Palette.sage : Palette.overlay)
                     }

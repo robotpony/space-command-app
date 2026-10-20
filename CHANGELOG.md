@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.81.2 — 2026-10-20
+
+### Fixed
+
+- Q&A dropped recommended answers left alone. A question with a recommended option now starts with it picked, drawn picked with its Sage outline kept; pick another or click it to clear it. Copy Answers includes these defaults, and is enabled as soon as any question has an answer, a default included.
+
 ## 0.81.1 — 2026-10-20
 
 ### Changed

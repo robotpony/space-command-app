@@ -11,7 +11,7 @@ public struct QuestionList: Equatable, Sendable {
         public var text: String
         /// The quick answers its shape offers: Yes · No, or A · B (C, D when named).
         public var choices: [String]
-        /// The choice marked "(recommended)", outlined, never preselected.
+        /// The choice marked "(recommended)": outlined in Sage, and picked to start with.
         public var recommended: String?
     }
 
@@ -136,6 +136,15 @@ public struct QuestionList: Equatable, Sendable {
             let quick = choice == "Yes" || choice == "No" ? choice.lowercased() : choice
             return note.isEmpty ? quick : "\(quick), \(note)"
         }
+    }
+
+    /// The answers a list starts with: each recommended option picked, so
+    /// leaving a recommendation alone answers with it (docs/design/clipboard.md,
+    /// Q&A: a recommendation is the default answer).
+    public var defaults: [Int: Answer] {
+        Dictionary(uniqueKeysWithValues: questions.indices.compactMap { index in
+            questions[index].recommended.map { (index, Answer(choice: $0)) }
+        })
     }
 
     /// Copy Answers: "N. answer" lines in the questions' own numbers, by

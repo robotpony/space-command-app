@@ -41,4 +41,21 @@ struct QuestionListTests {
         #expect(text == "70. yes\n76. B, but keep the hint")
         #expect(list.answers([1: .init(note: " Leave it ")]) == "71. Leave it")
     }
+
+    @Test func aRecommendationIsTheDefaultAnswerAndCopiesUntilChanged() throws {
+        let list = try #require(QuestionList.parse("""
+        ␣⌘ Questions
+        1. Count it (A), or always show (B, recommended)?
+        2. Keep the hint (yes/no)? Recommended: yes.
+        3. Which name?
+        """))
+        var answers = list.defaults
+        #expect(answers == [0: .init(choice: "B"), 1: .init(choice: "Yes")])
+        // Left alone, they're copied.
+        #expect(list.answers(answers) == "1. B\n2. yes")
+        // Picking another or clearing works as before.
+        answers[0]?.choice = "A"
+        answers[1]?.choice = nil
+        #expect(list.answers(answers) == "1. A")
+    }
 }

@@ -15,6 +15,7 @@ In area order: the panel and its menus, Tasks and focus, projects, Clipboard, th
 
 ## Fixed
 
+- 2026-10-20 (0.81.2): Q&A dropped the recommended answers the user left alone, expecting them copied (found in first use); a recommendation now starts picked, keeping its Sage outline, and Copy Answers includes it.
 - 2026-10-20 (0.77.0): Opening a note in Obsidian had no fallback without a plugin that knows `obsidian://space-command` (warped-todo before 0.60.0); that URL is used only for `space-command` or warped-todo 0.60.0+, otherwise `obsidian://open` (for a file in a vault) then the Obsidian app, with a one-time hint to get the plugin.
 - 2026-10-19 (0.75.6): Opening a plan phase drew its items over the lines below, which then slid down; a phase's items (and the finished phases under "✓ N phases done") now open and fold as one clipped block the lines below follow.
 - 2026-10-19 (0.75.5): Opened from the menu bar mark or its Show Panel in app mode, the panel wasn't key when macOS declined to activate the app, so ⌘, and the other keys went to the app in front; it's non-activating until the app comes forward, so it takes the keyboard either way.
