@@ -184,7 +184,7 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 - [x] Match Space Command's tag rules: `#todone` with no date stamp, no `#moved` or `#today`
 - [x] Release zip and install instructions, one step per line (Space Command for Obsidian 1.0.0, 2026-10-20: `npm run package` in the plugin repo, branch `space-command` at cc7f305, writes `dist/space-command-obsidian-<version>.zip` and its `.sha256`; the steps are in its `README.md`). The user's hand tests (its W1–W15, and T15 here) come before its merge
 - [x] The user's hand tests of the plugin (its W1–W15, and T15 here) are run (2026-10-20, question 18)
-- [ ] Teaser site: a download page at `space-command.ca/obsidian/`, with the zip beside it (the user, 2026-10-20, questions 17–18), and a link to it from Space Command's Settings › Advanced, in this release (question 19)
+- [ ] Teaser site: a download page on space-command.ca (the user, 2026-10-20, questions 17–18): the help topic `docs/help/obsidian.md`, at `/help/obsidian/`, with the zip in `help/downloads/` (the content session), and a link to it from Space Command's Settings › Advanced, in this release (question 19)
 - [ ] Fold the plugin's repo into this one, working straight on `main` as this repo does (the user, 2026-10-20, question 23); how it comes in (a submodule, or its history merged into a folder) is still open
 
 ## Future
