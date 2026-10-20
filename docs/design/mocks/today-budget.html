@@ -1,0 +1,302 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today's Budget</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Today's budget (docs/design/tasks.md › Today runs a dozen pages, decisions 92–94 of 2026-10-19).
+  Today by line shipped in 0.71.3; this mocks the second half: a cap per group and in total, filled in order
+  (focus, the #p0 card, #p1, lines touched today, then yesterday), "N more" lines that open in place as Quiet (N) does,
+  and done rows that keep their slots until Squash Done lets the next ones in. The controls tune both caps and
+  whether #p1 counts against them. The sketch's styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+[hidden] { display:none !important; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:flex; gap:8px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; min-height:26px; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.plain-btn { font:inherit; font-size:12px; color:var(--ink-dim); background:none; border:1px solid var(--rule); border-radius:8px; padding:5px 12px; cursor:pointer; }
+
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:10px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:92px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .stat { font-size:11px; font-weight:600; color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; height:720px; }
+.sc .list { flex:1; min-height:0; overflow:auto; display:grid; gap:10px; align-content:start; margin:0 -4px; padding:0 4px 4px; }
+
+.top .tabs { margin-left:auto; }
+.sc .cog { position:relative; }
+.kmenu { position:absolute; z-index:5; right:0; top:30px; width:170px; padding:5px; border-radius:9px; font:13px var(--ui); background:var(--raised); border:1px solid var(--raised-edge); box-shadow:var(--raised-shadow); color:var(--text); display:grid; text-align:left; }
+.kmenu span { padding:3px 10px; border-radius:5px; cursor:default; }
+.kmenu span:hover { background:var(--sage); color:#fff; }
+.kmenu span.off { color:var(--faint); }
+.kmenu span.off:hover { background:none; color:var(--faint); }
+.kmenu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; }
+
+/* The #p0 card (p0-dot.html's A, as built in 0.70.0). */
+.p0card { border-radius:12px; padding:8px 8px 6px 12px; background:var(--surface); border:1px solid color-mix(in srgb, var(--terracotta) 45%, transparent); display:grid; gap:2px; }
+.p0card .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--terracotta); font-weight:700; display:flex; align-items:center; gap:6px; padding-bottom:2px; }
+.p0card .k i { width:5px; height:5px; border-radius:50%; background:var(--terracotta); }
+.p0card .item { padding:4px 4px 4px 0; }
+.from { display:block; font-size:10.5px; color:var(--faint); font-family:var(--mono); margin-top:1px; }
+
+.item .box { cursor:pointer; }
+.item .box:hover { border-color:var(--moss); }
+.item.done .box { position:relative; }
+.item.done .box::after { content:""; position:absolute; left:50%; top:45%; width:3px; height:6.5px; box-sizing:border-box; border:solid var(--base); border-width:0 1.6px 1.6px 0; transform:translate(-50%, -50%) rotate(45deg); }
+.focus-chip { color:var(--leaf); background:color-mix(in srgb, var(--leaf) 14%, transparent); }
+/* A row the budget just let in arrives with a Sage tint that fades (motion.md › Items arriving). */
+.item.arrived { animation:arrive 1.2s ease-out; }
+@keyframes arrive { from { background:color-mix(in srgb, var(--sage) 22%, transparent); } to { background:transparent; } }
+@media (prefers-reduced-motion: reduce) { .item.arrived { animation:none; } }
+
+/* "N more": the Quiet (N) line, inside its group or at the end of the list. */
+.moreline { display:flex; align-items:center; gap:6px; min-height:24px; width:100%; padding:2px 4px; margin-top:2px; border-radius:7px; font-size:12px; color:var(--dim); text-align:left; }
+.moreline:hover { background:var(--overlay); color:var(--text); }
+.moreline .chev { width:12px; height:12px; flex:none; background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+.moreline.open .chev { transform:rotate(180deg); }
+.endmore { padding:0 4px; }
+.endmore .names { font-size:11px; color:var(--faint); padding:0 4px 4px 22px; }
+.proj.folded > header { padding-bottom:9px; }
+.proj > header .count { color:var(--faint); }
+
+.notes { display:grid; gap:10px; max-width:76ch; font-size:13.5px; }
+.notes ol { margin:0; padding-left:22px; display:grid; gap:6px; }
+.qs ol { counter-reset:none; }
+code { font-family:var(--mono); font-size:.92em; }
+section > h2 { margin-bottom:12px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Today’s budget</h1>
+    <p class="lede">Today by line (0.71.3) cut it down, but a busy morning across many projects still runs long. Here Today holds a few rows per project and a dozen or so in all. Finishing, then squashing, makes room for the next ones. The left panel is Today as built; the right has the budget. Tick boxes, open “N more”, and use the ⋮’s Squash Done to watch the budget refill.</p>
+  </header>
+
+  <section>
+    <h2>Today, at 380 pt</h2>
+    <div class="bar-top" style="margin-bottom:18px">
+      <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+      <label>Per project <span class="seg" id="per"><button data-v="2">2</button><button aria-pressed="true" data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></span></label>
+      <label>In all <span class="seg" id="total"><button data-v="8">8</button><button aria-pressed="true" data-v="12">12</button><button data-v="16">16</button><button data-v="20">20</button></span></label>
+      <label><code>#p1</code> <span class="seg" id="p1"><button aria-pressed="true" data-v="counts">Counts</button><button data-v="always">Always shows</button></span></label>
+      <button class="plain-btn" id="reset">Start over</button>
+    </div>
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <section class="notes">
+    <h2>How the budget fills</h2>
+    <ol>
+      <li><b>Focus and <code>#p0</code> stay free.</b> The focus card and the <code>#p0</code> card always show, and the focus’s own row in its section doesn’t take a slot.</li>
+      <li><b>Then in order:</b> <code>#p1</code>, lines touched today, then lines touched yesterday, newest first within each. A row goes in while its project has room and Today has room.</li>
+      <li><b>Rows keep their file order.</b> The budget picks which rows show; they still sit in their sections in the order the file has them, so nothing reads shuffled.</li>
+      <li><b>“N more” opens in place.</b> A project that has more than its share ends with “N more”. Projects that got no room at all fold into one closing line, “N more in K projects”, which opens to list them, as Quiet (N) does.</li>
+      <li><b>Done rows keep their slots.</b> A row you finish stays, struck through, so the list doesn’t jump under your click. Squash Done (in the ⋮, or a project’s right-click menu) clears them, and the next rows arrive in their place with a Sage tint that fades.</li>
+      <li><b><code>#p1</code>:</b> “Counts” spends the budget on <code>#p1</code> first, so a project with many can still fill only its share. “Always shows” keeps every <code>#p1</code> in view, outside both caps, as Today does now.</li>
+    </ol>
+  </section>
+
+  <section class="notes qs">
+    <h2>Questions</h2>
+    <ol start="70" id="qs">
+      <li>Start at 3 rows per project and 12 in all, then tune in playtest (yes/no)?</li>
+      <li>Should <code>#p1</code> count against the budget (Counts), rather than always show?</li>
+      <li>Projects with no room left: fold them into one closing “N more in K projects” line (A), or list each project’s heading with its own “N more” (B)?</li>
+      <li>Should an opened “N more” stay open until you leave Today (A), or fold again when the list next refreshes (B)?</li>
+      <li>Should the progress line keep counting every task in Today, hidden ones too (A), or only the rows on screen (B)?</li>
+      <li>Should ideas share the same budget as tasks (yes/no)?</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+// ===== The demo world's morning =====
+// a: 'p1' (tagged #p1), 't' (line touched today), 'y' (yesterday). n: recency within its tier, higher is newer.
+// Groups are listed in their file change order, newest first, as Today sorts them.
+const FOCUS = { t:'Proof the starter chapter’s hydration table', p:'sourdough-book', f:'PLAN.md › Chapter 3' };
+const P0 = [{ t:'Tide feed returns yesterday’s heights after midnight', p:'tide-tables', f:'BUGS.md' }];
+const GROUPS = [
+  { name:'sourdough-book', health:'moss', secs:[
+    { h:'PLAN.md › Chapter 3', items:[
+      { t:'Proof the starter chapter’s hydration table', focus:true },
+      { t:'Redraw the levain timeline at 75% hydration', a:'t', n:9 },
+      { t:'Ask Mira for the rye starter photos', a:'p1', n:8 },
+      { t:'Check every gram figure against the spreadsheet', a:'t', n:7 },
+      { t:'Cut the sidebar on commercial yeast', a:'y', n:4 } ] },
+    { h:'TODO.md', items:[
+      { t:'Order the 1 kg banneton for the cover shoot', a:'t', n:6 },
+      { t:'Index entries for autolyse and fermentolyse', a:'y', n:3 },
+      { t:'A short glossary at the back', a:'y', n:2, idea:true } ] } ] },
+  { name:'tide-tables', health:'amber', secs:[
+    { h:'BUGS.md', items:[
+      { t:'Daylight saving shifts the low tide an hour', a:'p1', n:9 },
+      { t:'Station list scrolls past its last row', a:'t', n:8 },
+      { t:'Units menu forgets feet after relaunch', a:'t', n:5 } ] },
+    { h:'PLAN.md › Phase 2', items:[
+      { t:'Cache a week of predictions offline', a:'t', n:7 },
+      { t:'Moon phase beside each day', a:'y', n:5 },
+      { t:'Pick a chart library', a:'y', n:1 } ] } ] },
+  { name:'garden-planner', health:'moss', secs:[
+    { h:'PLAN.md › Spring', items:[
+      { t:'Frost dates by postal code', a:'p1', n:7 },
+      { t:'Companion planting table for the brassicas', a:'t', n:6 },
+      { t:'Seed order by the 1st', a:'t', n:4 },
+      { t:'Bed rotation for the third year', a:'y', n:6 } ] },
+    { h:'ideas.md', items:[
+      { t:'Photo log per bed, one a week', a:'t', n:2, idea:true } ] } ] },
+  { name:'field-notes', health:'moss', secs:[
+    { h:'TODO.md', items:[
+      { t:'Tag the heron sightings by marsh', a:'t', n:5 },
+      { t:'Export March to the club’s sheet', a:'t', n:3 },
+      { t:'Scan the notebook from the Gulf Islands trip', a:'y', n:7 } ] } ] },
+  { name:'bike-fit', health:'amber', secs:[
+    { h:'PLAN.md › Fitting', items:[
+      { t:'Saddle setback from the knee video', a:'p1', n:6 },
+      { t:'Stack and reach for the 54 frame', a:'p1', n:5 },
+      { t:'Compare the two crank lengths', a:'y', n:8 } ] } ] },
+  { name:'quilt-patterns', health:'moss', secs:[
+    { h:'TODO.md', items:[
+      { t:'Yardage for the log cabin, queen size', a:'t', n:2 },
+      { t:'Photograph the flying geese block', a:'y', n:9 },
+      { t:'Pattern PDF in A4 and Letter', a:'y', n:5 } ] } ] },
+  { name:'home-lab', health:'faint', secs:[
+    { h:'TODO.md', items:[
+      { t:'Renew the NAS certificate', a:'t', n:1 },
+      { t:'Move backups to the new drive', a:'y', n:3 },
+      { t:'Label the patch panel', a:'y', n:2 } ] } ] },
+];
+
+// Stable ids, so ticks and squashes survive a refill.
+GROUPS.forEach((g, gi) => g.secs.forEach((s, si) => s.items.forEach((x, xi) => { x.id = `${gi}.${si}.${xi}`; x.g = gi; })));
+const ALL = GROUPS.flatMap(g => g.secs.flatMap(s => s.items));
+
+let look = 'light', per = 3, total = 12, p1 = 'counts';
+let done = new Set(), squashed = new Set(), opened = new Set(), endOpen = false, arrived = new Set(), menuFor = null, shownBefore = new Set();
+
+const tier = x => x.a === 'p1' ? 0 : x.a === 't' ? 1 : 2;
+// The rows the budget lets in: focus is free; #p1 is free under "Always shows"; the rest fill in tier order.
+function pick() {
+  const live = ALL.filter(x => !squashed.has(x.id));
+  const chosen = new Set(), used = {};
+  let all = 0;
+  const free = x => x.focus || (p1 === 'always' && x.a === 'p1');
+  live.filter(free).forEach(x => chosen.add(x.id));
+  live.filter(x => !free(x)).sort((a, b) => tier(a) - tier(b) || b.n - a.n).forEach(x => {
+    if ((used[x.g] || 0) < per && all < total) { chosen.add(x.id); used[x.g] = (used[x.g] || 0) + 1; all++; }
+  });
+  return chosen;
+}
+
+const box = x => `<span class="box" data-tick="${x.id}" role="checkbox" aria-checked="${done.has(x.id)}" title="${done.has(x.id) ? 'Reopen' : 'Complete'}"></span>`;
+const row = x => `<div class="item${done.has(x.id) ? ' done' : ''}${arrived.has(x.id) ? ' arrived' : ''}">${box(x)}<span class="txt">${x.t}${x.focus ? '<span class="tag focus-chip">focus</span>' : ''}${x.a === 'p1' ? '<span class="tag p1">p1</span>' : ''}${x.idea ? '<span class="tag idea">idea</span>' : ''}</span></div>`;
+const healthDot = g => `<span class="health" style="background:var(--${g.health})"></span>`;
+
+function header(budget) {
+  return `<div class="top">
+    <img class="badge" src="favicon.svg" alt="␣⌘" title="About Space Command">
+    <span class="scope">Today <small>▾</small></span>
+    <div class="tabs" role="toolbar" aria-label="Views">
+      <button aria-pressed="true" title="Tasks"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/></svg></button>
+      <button aria-pressed="false" title="Posts"><svg viewBox="0 0 16 16"><path d="M4 1.8h5.5L12.5 5v9.2H4z"/><path d="M6 8h4.5M6 10.5h4.5"/></svg></button>
+      <button aria-pressed="false" title="Clipboard"><svg viewBox="0 0 16 16"><path d="M5.6 2.9H4.3a1.2 1.2 0 0 0-1.2 1.2v9a1.2 1.2 0 0 0 1.2 1.2h7.4a1.2 1.2 0 0 0 1.2-1.2v-9a1.2 1.2 0 0 0-1.2-1.2h-1.3"/><rect x="5.6" y="1.7" width="4.8" height="2.4" rx=".8"/></svg></button>
+    </div>
+    <button class="cog" data-menu="${budget ? 'b' : 'n'}" title="Squash Done, Quiet Mode, Settings…" aria-label="Space Command menu"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg>${menuFor === (budget ? 'b' : 'n') ? `<span class="kmenu"><span data-squash>Squash Done</span><hr><span class="off">Quiet Mode</span><span class="off">Settings…</span></span>` : ''}</button>
+  </div>`;
+}
+function cards() {
+  const tasks = ALL.filter(x => !x.idea && !squashed.has(x.id));
+  const doneN = tasks.filter(x => done.has(x.id)).length;
+  const pct = Math.round(100 * doneN / (tasks.length + P0.length));
+  return `<div class="focus"><span class="k">Focus</span><span class="t">${FOCUS.t}</span></div>
+    <div class="progress"><div class="bar"><i style="width:${pct}%"></i></div>${doneN} / ${tasks.length + P0.length}</div>
+    <div class="p0card"><span class="k"><i></i>p0</span>${P0.map(x => `<div class="item"><span class="box"></span><span class="txt">${x.t}<span class="from">${x.p} · ${x.f}</span></span></div>`).join('')}</div>`;
+}
+
+// One panel: every eligible row (the left), or the budget's pick (the right).
+function panel(budget) {
+  const chosen = budget ? pick() : new Set(ALL.filter(x => !squashed.has(x.id)).map(x => x.id));
+  let html = header(budget) + cards() + '<div class="list">', folded = [], shown = 0;
+  GROUPS.forEach((g, gi) => {
+    const live = g.secs.flatMap(s => s.items).filter(x => !squashed.has(x.id));
+    if (!live.length) return;
+    const isOpen = budget && opened.has(gi);
+    const vis = live.filter(x => chosen.has(x.id) || isOpen);
+    const hidden = live.length - live.filter(x => chosen.has(x.id)).length;
+    if (!vis.length) { folded.push({ g, gi, n:live.length }); return; }
+    shown += vis.length;
+    html += `<div class="proj"><header>${healthDot(g)}<span class="name">${g.name}</span></header>`;
+    g.secs.forEach(s => {
+      const rows = s.items.filter(x => vis.includes(x));
+      if (rows.length) html += `<div class="sec"><h4><span class="t">${s.h}</span></h4>${rows.map(row).join('')}`;
+      if (rows.length) html += '</div>';
+    });
+    if (budget && hidden) html += `<div class="sec" style="padding-top:0"><button class="moreline${isOpen ? ' open' : ''}" data-open="${gi}"><span class="chev"></span>${isOpen ? 'Fewer' : `${hidden} more`}</button></div>`;
+    html += '</div>';
+  });
+  if (folded.length) {
+    const n = folded.reduce((a, f) => a + f.n, 0);
+    html += `<div class="endmore"><button class="moreline${endOpen ? ' open' : ''}" data-end><span class="chev"></span>${n} more in ${folded.length} project${folded.length > 1 ? 's' : ''}</button>${endOpen ? '' : `<div class="names">${folded.map(f => f.g.name).join(', ')}</div>`}</div>`;
+    if (endOpen) folded.forEach(f => {
+      shown += f.n;
+      html += `<div class="proj"><header>${healthDot(f.g)}<span class="name">${f.g.name}</span></header>${f.g.secs.map(s => { const r = s.items.filter(x => !squashed.has(x.id)); return r.length ? `<div class="sec"><h4><span class="t">${s.h}</span></h4>${r.map(row).join('')}</div>` : ''; }).join('')}</div>`;
+    });
+  }
+  return { html:html + '</div>', shown };
+}
+
+function draw() {
+  document.documentElement.dataset.theme = look;
+  const before = panel(false), after = panel(true);
+  document.getElementById('cols').innerHTML = [
+    { title:'Today, as built (0.71.3)', notes:['Every #p1 and every line from the last two days.', 'Seven busy projects run to about three panels.'], p:before, budget:false },
+    { title:'With a budget', notes:[`Up to ${per} rows a project and ${total} in all, after focus and #p0${p1 === 'always' ? ', with every #p1 on top' : ''}.`, 'Tick some rows, then Squash Done in the ⋮.'], p:after, budget:true },
+  ].map(c => `<section class="col"><header><b>${c.title}</b><ul>${c.notes.map(n => `<li>${n}</li>`).join('')}</ul><span class="stat">${c.p.shown} rows in the list</span></header>
+    <div class="sc" data-look="${look}" data-budget="${c.budget}">${c.p.html}</div></section>`).join('');
+  arrived.clear();
+}
+
+// ===== Controls =====
+function seg(id, set) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    e.currentTarget.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    set(b.dataset.v); draw();
+  });
+}
+seg('look', v => look = v);
+seg('per', v => per = +v);
+seg('total', v => total = +v);
+seg('p1', v => p1 = v);
+document.getElementById('reset').addEventListener('click', () => { done.clear(); squashed.clear(); opened.clear(); endOpen = false; menuFor = null; draw(); });
+
+document.getElementById('cols').addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-squash]')) {
+    // Squash Done: finished rows go, and whatever the budget now lets in arrives tinted.
+    const was = pick();
+    done.forEach(id => squashed.add(id)); done.clear(); menuFor = null;
+    pick().forEach(id => { if (!was.has(id)) arrived.add(id); });
+    draw(); return;
+  }
+  const cog = t.closest('[data-menu]');
+  if (cog) { menuFor = menuFor === cog.dataset.menu ? null : cog.dataset.menu; draw(); return; }
+  if (menuFor) { menuFor = null; draw(); return; }
+  const tick = t.closest('[data-tick]');
+  if (tick) { const id = tick.dataset.tick; done.has(id) ? done.delete(id) : done.add(id); draw(); return; }
+  const op = t.closest('[data-open]');
+  if (op) { const g = +op.dataset.open; opened.has(g) ? opened.delete(g) : opened.add(g); draw(); return; }
+  if (t.closest('[data-end]')) { endOpen = !endOpen; draw(); }
+});
+
+if (matchMedia('(prefers-color-scheme: dark)').matches) { look = 'dark'; document.querySelectorAll('#look button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'dark')); }
+draw();
+</script>
