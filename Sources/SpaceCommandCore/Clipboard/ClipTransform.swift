@@ -12,16 +12,22 @@ public enum ClipTransform: String, CaseIterable, Hashable, Sendable {
         case .cleanLink: "Clean Link"
         case .stripPrompts: "Strip prompts"
         case .unindent: "Unindent"
-        case .unwrap: "Unwrap"
+        // Its stored key stays `unwrap`, so hotkeys and the Services selector survive (0.79.0).
+        case .unwrap: "Reflow"
         case .markdown: "Markdown"
         case .plain: "Plain"
         case .slack: "Slack"
         case .notion: "Notion"
         // Its stored key stays `typography`, so hotkeys set before 0.56.2 survive.
-        case .typography: "Smart Punctuation"
+        case .typography: "Smart Quotes"
         case .verbatim: "Verbatim"
         }
     }
+
+    /// The formats, either-or, which the Clipboard tab shows as one chip
+    /// when more than one is offered (docs/design/clipboard.md, the naming
+    /// pass).
+    public static let formats: [ClipTransform] = [.markdown, .plain, .slack]
 
     /// The ones turning this on turns off. Verbatim keeps every space and
     /// character, so it can't combine with transforms that change them;
@@ -348,14 +354,14 @@ public struct ClipAnalysis: Equatable, Sendable {
 
     /// `rich` is a copy that came as rich text or HTML, already turned into
     /// Markdown; `links` whether it held any. Rich text that's hard-wrapped,
-    /// as a terminal's is, is offered Unwrap, and Unindent as plain text is;
+    /// as a terminal's is, is offered Reflow, and Unindent as plain text is;
     /// other rich text gets neither. A copy with an indent to take out is
-    /// offered Unindent, after Unwrap, in After the first line
+    /// offered Unindent, after Reflow, in Unindent ↳ (after the first line)
     /// when only the first line sits at the margin (a copy started
     /// mid-line), otherwise in Unindent. With `unindentByDefault` (Settings ›
     /// Clipboard, on) it's on whenever one of those two takes something out,
     /// since a block indented throughout is rarely wanted; Flush alone is
-    /// only offered, as it flattens lists. Off, only After the first line is
+    /// only offered, as it flattens lists. Off, only Unindent ↳ is
     /// suggested.
     public static func of(_ text: String, rich: Bool = false, links: Bool = false,
                           unindentByDefault: Bool = true, unindentMode: UnindentMode = .common,
@@ -473,8 +479,8 @@ public enum UnindentMode: String, CaseIterable, Sendable {
     public var title: String {
         switch self {
         case .common: "Unindent"
-        case .ignoringFirstLine: "Unindent · After the first line"
-        case .flush: "Unindent · Flush"
+        case .ignoringFirstLine: "Unindent ↳"
+        case .flush: "Flush"
         }
     }
 

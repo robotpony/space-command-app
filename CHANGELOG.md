@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.79.0 — 2026-10-20
+
+### Added
+
+- Clipboard's Markdown, Plain and Slack, which can't be on together, are one Format chip when a copy offers more than one, so a copy's chips fit one line and none is hidden. It reads "Markdown" while none is on, and a click turns Markdown on. While a format is on, the chip names it, with ▾, and a click opens its menu: the formats, the one on checked, then Markdown's styles while Markdown is on, then Off.
+
+### Changed
+
+- The Markdown chip reads "Markdown" whatever its style; the style (Standard, Bold headings, Stars, Plain links) is picked in the chip's menu, listing the ones on in Settings › Clipboard, rather than stepped by clicks.
+- Unwrap is now Reflow, since it spaces blocks as well as joining lines, in the chip, Settings › Clipboard and Services ("Space Command: Reflow"). Its note in Settings reads "Joins hard-wrapped lines and spaces the blocks between them."
+- Smart Punctuation is now Smart Quotes, in the chip, Settings and Services ("Space Command: Smart Quotes").
+- Unindent's mode is the chip's whole name while it's on: Unindent, Unindent ↳ (the indent after the first line) or Flush. Settings › Clipboard › Unindent starts at uses the same names.
+- A keyboard shortcut set in System Settings on the old Services names ("Space Command: Unwrap", "Space Command: Smart Punctuation") has to be set again on the new ones. Shortcuts set in Settings › Clipboard are kept.
+
 ## 0.78.1 — 2026-10-20
 
 ### Changed

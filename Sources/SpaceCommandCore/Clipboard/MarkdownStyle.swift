@@ -2,8 +2,8 @@ import Foundation
 
 /// The Markdown chip's named styles (docs/design/clipboard.md, Markdown
 /// forms): each sets how headings, bullets, emphasis and links are written.
-/// A click on the chip while it's on steps to the next; the one in use is
-/// remembered for the next copy.
+/// The chip's menu picks one; the one in use is remembered for the next
+/// copy.
 public enum MarkdownStyle: String, CaseIterable, Sendable {
     /// `## Heading`, `-` bullets, `*` emphasis (`**` strong), inline links.
     case standard
@@ -14,19 +14,15 @@ public enum MarkdownStyle: String, CaseIterable, Sendable {
     /// Plain heading lines, `_` emphasis (`__` strong), links as "text (url)".
     case plainLinks
 
-    /// The chip's label.
+    /// Its name in the Markdown chip's menu and Settings › Clipboard; the
+    /// chip itself reads "Markdown".
     public var title: String {
         switch self {
-        case .standard: "Markdown"
-        case .boldHeadings: "Markdown · Bold headings"
-        case .stars: "Markdown · Stars"
-        case .plainLinks: "Markdown · Plain links"
+        case .standard: "Standard"
+        case .boldHeadings: "Bold headings"
+        case .stars: "Stars"
+        case .plainLinks: "Plain links"
         }
-    }
-
-    public var next: MarkdownStyle {
-        let all = Self.allCases
-        return all[(all.firstIndex(of: self)! + 1) % all.count]
     }
 
     /// `text` rewritten in this style, outside fenced and inline code. A

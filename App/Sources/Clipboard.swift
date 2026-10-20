@@ -314,15 +314,6 @@ final class ClipboardController {
 
     func toggle(_ transform: ClipTransform, on entry: Entry) {
         guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
-        if transform == .markdown, entries[index].on.contains(.markdown) {
-            // The next style that's on in Settings › Clipboard.
-            let on = Preferences.shared.markdownStyles
-            var next = markdownStyle.next
-            while !on.contains(next), next != markdownStyle { next = next.next }
-            markdownStyle = next
-            showsOriginal.remove(entry.id)
-            return
-        }
         // Unindent steps through its three modes, then turns off.
         if transform == .unindent, entries[index].on.contains(.unindent) {
             let next = entries[index].unindent.next
@@ -333,6 +324,63 @@ final class ClipboardController {
         }
         entries[index].on = ClipTransform.toggling(transform, in: entries[index].on)
         showsOriginal.remove(entry.id)
+    }
+
+    /// The Format chip's menu: `format` checked, the others it clashes with off.
+    func setFormat(_ format: ClipTransform, on entry: Entry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        if !entries[index].on.contains(format) { entries[index].on = ClipTransform.toggling(format, in: entries[index].on) }
+        showsOriginal.remove(entry.id)
+    }
+
+    /// The Format chip's Off: no format on.
+    func formatOff(_ entry: Entry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[index].on.subtract(ClipTransform.formats)
+        showsOriginal.remove(entry.id)
+    }
+
+    /// The Format chip's menu (docs/design/clipboard.md, the naming pass):
+    /// the formats `offered`, the one on checked, then Markdown's styles
+    /// that are on in Settings › Clipboard while Markdown is, then Off.
+    func formatMenu(_ entry: Entry, offered: [ClipTransform]) -> NSMenu {
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        if offered.count > 1 {
+            for format in offered {
+                let item = ClosureMenuItem(title: format.title) { [weak self] in
+                    #if DEBUG
+                    UsageLog.count("chip", "Format › " + format.title)
+                    #endif
+                    self?.setFormat(format, on: entry)
+                }
+                item.state = entry.on.contains(format) ? .on : .off
+                menu.addItem(item)
+            }
+        }
+        if entry.on.contains(.markdown) {
+            if offered.count > 1 { menu.addItem(.separator()) }
+            menu.addItem(.sectionHeader(title: "Markdown Style"))
+            for style in MarkdownStyle.allCases where Preferences.shared.markdownStyles.contains(style) {
+                let item = ClosureMenuItem(title: style.title) { [weak self] in
+                    #if DEBUG
+                    UsageLog.count("chip", "Markdown style › " + style.title)
+                    #endif
+                    self?.markdownStyle = style
+                    self?.showsOriginal.remove(entry.id)
+                }
+                item.state = style == markdownStyle ? .on : .off
+                menu.addItem(item)
+            }
+        }
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(title: "Off") { [weak self] in
+            #if DEBUG
+            UsageLog.count("chip", "Format › Off")
+            #endif
+            self?.formatOff(entry)
+        })
+        return menu
     }
 
     /// Copy: plain (Markdown), HTML and rich text at once, so each app takes
@@ -784,16 +832,31 @@ private struct ClipRow: View {
         // Chips turned off in Settings › Clipboard are left out.
         let offered = entry.analysis.offered.filter { !Preferences.shared.hiddenTransforms.contains($0) }
         if !offered.isEmpty {
+            // Markdown, Plain and Slack, offered together, are one Format chip
+            // where the first sat, every chip staying in view (Scheme B).
+            let formats = offered.filter(ClipTransform.formats.contains)
             ChipFlow(spacing: 6) {
-                ForEach(offered, id: \.self) { transform in
-                    // Markdown and Unindent name their mode, and a click while on steps to the next.
-                    Chip(title: transform == .markdown ? clipboard.markdownStyle.title
-                                : transform == .unindent && entry.on.contains(.unindent) ? entry.unindent.title : transform.title,
-                         on: entry.on.contains(transform)) {
-                        #if DEBUG
-                        UsageLog.count("chip", transform.title + (entry.on.contains(transform) ? " (step or off)" : " (on)"))
-                        #endif
-                        clipboard.toggle(transform, on: entry)
+                ForEach(offered.filter { !formats.dropFirst().contains($0) }, id: \.self) { transform in
+                    if transform == formats.first, formats.count > 1 || transform == .markdown {
+                        // Named for the format on, or the one a click turns on; a
+                        // click while one is on opens the menu.
+                        let current = formats.first(where: entry.on.contains)
+                        Chip(title: (current ?? transform).title, on: current != nil,
+                             menu: current == nil ? nil : { clipboard.formatMenu(entry, offered: formats) }) {
+                            #if DEBUG
+                            UsageLog.count("chip", transform.title + " (on)")
+                            #endif
+                            clipboard.toggle(transform, on: entry)
+                        }
+                    } else {
+                        // Unindent names its mode, and a click while on steps to the next.
+                        Chip(title: transform == .unindent && entry.on.contains(.unindent) ? entry.unindent.title : transform.title,
+                             on: entry.on.contains(transform)) {
+                            #if DEBUG
+                            UsageLog.count("chip", transform.title + (entry.on.contains(transform) ? " (step or off)" : " (on)"))
+                            #endif
+                            clipboard.toggle(transform, on: entry)
+                        }
                     }
                 }
             }
@@ -859,29 +922,49 @@ private struct ChipFlow: Layout {
     }
 }
 
-/// A transform chip: Sage when on.
+/// A transform chip: Sage when on. One with a `menu` opens it on a click,
+/// with the drawn ▾ after its name.
 private struct Chip: View {
     let title: String
     let on: Bool
+    var menu: (() -> NSMenu)?
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        Button(action: action) {
+        if let menu {
+            label
+                .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 }) { menu().popUp(below: $0) })
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits([.isButton, .isSelected])
+        } else {
+            Button(action: action) { label }
+                .buttonStyle(.plain)
+                .onHover { hovering = $0 }
+                .accessibilityAddTraits(on ? .isSelected : [])
+        }
+    }
+
+    private var label: some View {
+        let colour = on ? Palette.sage : hovering ? Palette.text : Palette.faint
+        return HStack(spacing: 3) {
             Text(title)
                 .font(Typeface.control())
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(on ? Palette.sage : hovering ? Palette.text : Palette.faint)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(on ? Palette.sage.opacity(0.14) : .clear, in: .rect(cornerRadius: 5))
-                .overlay { if !on { RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay) } }
-                .contentShape(.rect)
+            if menu != nil {
+                Chevron()
+                    .stroke(colour, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    .frame(width: 12, height: 12)
+            }
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .foregroundStyle(colour)
+        .padding(.leading, 8)
+        .padding(.trailing, menu == nil ? 8 : 5)
+        .padding(.vertical, 4)
+        .background(on ? Palette.sage.opacity(0.14) : .clear, in: .rect(cornerRadius: 5))
+        .overlay { if !on { RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay) } }
+        .contentShape(.rect)
     }
 }
 

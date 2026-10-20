@@ -400,16 +400,13 @@ struct ClipboardSettings: View {
                     Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.")
                 }
                 Picker(selection: $prefs.unindentMode) {
+                    // The chip's names (question 66).
                     ForEach(UnindentMode.allCases, id: \.self) { mode in
-                        switch mode {
-                        case .flush: Text("Flush")
-                        case .common: Text("The indent every line shares")
-                        case .ignoringFirstLine: Text("After the first line")
-                        }
+                        Text(mode.title)
                     }
                 } label: {
                     Text("Unindent starts at")
-                    Text("Flush takes every line to the margin, for messy terminal and editor copies. A click on the chip steps through the others.")
+                    Text("Flush takes every line to the margin, for messy terminal and editor copies. Unindent takes out the indent every line shares, and Unindent ↳ the one the lines after the first share, for a copy started mid-line. A click on the chip steps through them.")
                 }
             }
             Section {
@@ -453,7 +450,7 @@ struct ClipboardSettings: View {
             } header: {
                 Text("Markdown styles")
             } footer: {
-                Text("A click on the Markdown chip steps through the styles that are on.")
+                Text("The Markdown chip's menu lists the styles that are on.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -492,9 +489,9 @@ struct ClipboardSettings: View {
         switch transform {
         case .cleanLink: "Takes tracking (utm_ and the like) out of a copied link, before Open and Copy."
         case .unindent: "Takes out an indent (the one every line shares, the one after the first line, or all of it), blank lines at the ends and trailing spaces."
-        case .unwrap: "Joins hard-wrapped lines and removes the common indent."
+        case .unwrap: "Joins hard-wrapped lines and spaces the blocks between them."
         case .stripPrompts: "Drops `$ ` from the start of each line."
-        case .markdown: "Copied rich text as Markdown, links kept, in the Markdown chip's style."
+        case .markdown: "Copied rich text as Markdown, links kept, in the style picked in the chip's menu."
         case .plain: "Markdown's marks taken out."
         case .typography: "Curly quotes, dashes, arrows and ellipses, outside code."
         case .verbatim: "Every character kept, as a fenced code block."

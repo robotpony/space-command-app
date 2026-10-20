@@ -97,8 +97,6 @@ import Testing
         #expect(MarkdownStyle.stars.apply(to: "- one\n  - two") == "* one\n  * two")
         #expect(MarkdownStyle.plainLinks.apply(to: "# Plan\n**Ship** *it*: [docs](https://a.b), [https://c.d](https://c.d)")
             == "Plan\n__Ship__ _it_: docs (https://a.b), https://c.d")
-        #expect(MarkdownStyle.standard.next == .boldHeadings)
-        #expect(MarkdownStyle.plainLinks.next == .standard)
         #expect(ClipTransform.apply([.markdown], to: "# A", style: .boldHeadings) == "**A**")
     }
 }
