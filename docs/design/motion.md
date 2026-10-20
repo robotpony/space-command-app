@@ -32,7 +32,7 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 | Refused write | the box border turns Terracotta and the reason appears; no shake | proposed |
 | Moving focus | the focus card crossfades to the new item; the old one moves into its group | proposed |
 | Progress line | its fill and its count animate to the new value | built (0.28.0) |
-| Clipboard transform | the clip row updates in place; unread copies get a still dot | proposed |
+| Clipboard transform | the clip row updates in place; a copy with the ␣⌘ marker gets a still Terracotta dot until opened, others get none (`clipboard.md`, 2026-10-20) | proposed |
 | Onboarding | steps crossfade; found folders appear as the scan finds them, no counters ticking up | proposed |
 
 **Completing an item that moves, as built (0.65.3).** Ticking a row or the focus card holds the shown list, with the item drawn finished, until the write is read back (2 s at most), plus about 0.6 s. If the item's place then differs (card, or group, section and index), it fades out over 0.2 s, the live list takes over with `.snappy` while it's unseen, and it fades in over 0.2 s at its new place; if its place is the same, the hold just ends. Items are followed by file and anchor text, so a `BUGS.md` report that moves to Fixed is tracked. ⌘Z does the same for every row whose done state flipped. Reduce Motion is the same. A refusal, or leaving the view, drops the hold. Not covered yet: an idea's Let Go from its action row, and undo on other tabs.
