@@ -123,3 +123,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Do the same on Settings › Clipboard's Chips.
     6. Take the extra entries back out with −.
     Result: passed (2026-10-19): scrolling works, and the Hugo Sites tab looks good.
+- [ ] T18. Key commands reach the panel however it's shown (0.75.5). Turn on Settings › General › "Show in Dock and app switcher" first.
+    1. Click another app's window, so that app is in front.
+    2. Click the ␣⌘ mark to open the panel, then press ⌘,: Settings opens. Close it.
+    3. Hide the panel with ⌘W. Right-click the mark and pick Show Panel, then press ⌘,: Settings opens.
+    4. Hide it again. Press the panel hotkey (if one is set), then press ⌘,: Settings opens.
+    5. Hide it, bring it back with ⌘-Tab, and press ⌘,: Settings opens.
+    6. Hide it, bring it back from the Dock, and press ⌘,: Settings opens.
+    7. Turn "Show in Dock and app switcher" off. Hide the panel, show it from the mark, and press ⌘,: Settings opens, and the app you were in stays in front.
+    Result:
