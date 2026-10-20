@@ -39,7 +39,7 @@ Space Command (␣⌘) is a native macOS sidebar utility, built in **Swift + Swi
 
 ## Predecessor: warped-command
 
-This app grew out of the Obsidian plugin at `~/projects/obsidian/warped-command`, deprecated on 2026-10-19. Its useful parts (the parsers, tags, Hugo posts, the clipboard transforms) have come over, so there's nothing left to mine from it. A cut-down copy may live on as obsidian-command (`docs/design/obsidian-command.md`).
+This app grew out of the Obsidian plugin warped-command, deprecated on 2026-10-19. Its useful parts (the parsers, tags, Hugo posts, the clipboard transforms) have come over, so there's nothing left to mine from it. A cut-down copy lives on as ␣⌘ Space Command for Obsidian (id `space-command`, 1.0.0 on 2026-10-20), in `~/projects/obsidian/space-command-obsidian` (GitHub `robotpony/space-command-obsidian`); its design is `docs/design/obsidian-command.md`.
 
 The lesson still holds: its choices were shaped by living inside Obsidian (one vault as the world, an editor the user is already typing in). Space Command is a standalone macOS app across many folders, so an idea from there is a suggestion to question, never a spec to port.
 

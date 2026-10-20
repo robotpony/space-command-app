@@ -103,7 +103,7 @@ code { font-family:var(--mono); font-size:.92em; }
       <li><b>Fail in Markdown</b> (decided, question 38): the box stays open and the line gets a <code>#fail</code> tag, so GitHub and Obsidian show an open box with the tag: still to do.</li>
       <li><b>The tally:</b> passed, failed and still to run, with the bar in Moss and Terracotta. A failed test counts as open in the panel's progress and on the health card, since it needs a fix and another run (decided, question 39).</li>
       <li><b>New Round is never automatic.</b> Once every test has been run, the section offers a new round. It's also there at any time, from ↺ on the heading or the heading's right-click menu. The version comes from the top <code>CHANGELOG.md</code> entry, and you can change it before confirming.</li>
-      <li><b>One write, one undo.</b> A new round unticks the tests, clears their Result lines (on by default, decided, question 40), and adds one line under <code>## Rounds</code>: the date, the version the new round is for, and how the last round ended. ⌘Z puts it all back.</li>
+      <li><b>One write, one undo.</b> A new round unticks the tests, clears their Result lines (on by default, decided, question 40), and adds one line to the round log, under the title (decided, question 41): the date, the version the new round is for, and how the last round ended. ⌘Z puts it all back.</li>
       <li><b>Failures become bugs, if you pick them.</b> When the round has failures, New Round lists them, each ticked, to add to <code>BUGS.md</code> (or <code>TODO.md</code> when the project has none, decided, question 44) as open bugs, written the way that file's other entries are, with the version and the Result note. A failure already logged and still open is left alone, so a test that fails two rounds running isn't logged twice. The same ⌘Z undoes both files. Fixing the bug doesn't untag the test: it keeps <code>#fail</code> until it passes in a later round (decided, question 45).</li>
     </ol>
   </section>
@@ -196,6 +196,12 @@ function fileLines() {
   const add = (s, cls = '', key) => L.push({ s, cls, key });
   add('# Testing', 'h');
   add('');
+  // The round log sits under the title, newest first, set off by a blank line each side (question 41).
+  rounds.slice().reverse().forEach((r, i) => {
+    const ended = `${r.p} passed, ${r.f} failed${r.failed.length ? ` (${r.failed.join(', ')})` : ''}, ${r.n} not run`;
+    add(`- ${r.date} · new round for ${r.next} · ${r.ran} ended: ${ended}`, i ? 'dim' : '', i === 0 ? 'round' : '');
+  });
+  add('');
   add('Hand checks for the user, with results recorded here.', 'dim');
   add('');
   add('### Hand tests #todo', 'h');
@@ -205,13 +211,6 @@ function fileLines() {
     const tag = t.st === 'fail' ? ' #fail' : '';
     add(`- [${b}] ${t.id}. ${t.name}${tag}`, '', t.id);
     add(`    Result: ${t.res}`, 'dim', t.id + 'r');
-  });
-  add('');
-  add('## Rounds', 'h');
-  add('');
-  rounds.slice().reverse().forEach((r, i) => {
-    const ended = `${r.p} passed, ${r.f} failed${r.failed.length ? ` (${r.failed.join(', ')})` : ''}, ${r.n} not run`;
-    add(`- ${r.date} · new round for ${r.next} · ${r.ran} ended: ${ended}`, i ? 'dim' : '', i === 0 ? 'round' : '');
   });
   return L;
 }

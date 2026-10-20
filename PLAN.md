@@ -89,6 +89,8 @@ Open:
 
 - [x] Show by kind or by file, 0.76.0 (the user, 2026-10-19, questions 5–7; `docs/design/panel.md` › Show by kind or by file): the Tasks Show submenu becomes All, Tasks, Ideas, then Plan, Tests, Bugs; the tab's second click cycles the first group only; `TESTING.md` read as a well-known task file
 - [x] 0.76.1: Health card with a plan but no health signals reads "No health signals yet" rather than an empty body (the user, 2026-10-19, question 24; `docs/design/projects.md` › The health card drops its phase line)
+- [ ] Opening a post in Obsidian falls back when the plugin can't take it (`BUGS.md`; decided 2026-10-19, questions 28–29; sent to the coder 2026-10-20, question 15). Its hint links the new download page
+- [ ] Settings › Advanced links to the plugin's download page (question 19; with the page above, `Helper · obsidian-command`)
 - [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder. In this release (the user, 2026-10-19, question 27)
 
 ## Phase 14 · Teaser site
@@ -181,7 +183,9 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 - [x] Strip what Space Command does: sidebars, scanning, focus, projects, posts, the converters
 - [x] Match Space Command's tag rules: `#todone` with no date stamp, no `#moved` or `#today`
 - [x] Release zip and install instructions, one step per line (Space Command for Obsidian 1.0.0, 2026-10-20: `npm run package` in the plugin repo, branch `space-command` at cc7f305, writes `dist/space-command-obsidian-<version>.zip` and its `.sha256`; the steps are in its `README.md`). The user's hand tests (its W1–W15, and T15 here) come before its merge
-- [ ] Teaser site: a page for the optional download, and a link from Space Command's Settings › Advanced
+- [x] The user's hand tests of the plugin (its W1–W15, and T15 here) are run (2026-10-20, question 18)
+- [ ] Teaser site: a download page at `space-command.ca/obsidian/`, with the zip beside it (the user, 2026-10-20, questions 17–18), and a link to it from Space Command's Settings › Advanced, in this release (question 19)
+- [ ] Fold the plugin's repo into this one, working straight on `main` as this repo does (the user, 2026-10-20, question 23); how it comes in (a submodule, or its history merged into a folder) is still open
 
 ## Future
 
@@ -198,7 +202,7 @@ Ideas past launch, not yet scheduled.
 
 **Other ideas**
 
-- [ ] Reset a test file to run it again (the user, 2026-10-20). For `TESTING.md`, `TESTS.md` and `TEST.md` (`TEST.md` isn't a well-known task file yet; add it): an optional Reset, never automatic, that unticks every test so a round can start over. Each reset logs the version it was reset for, so the file shows which versions were tested. To settle in a mock first: where the version comes from (the project's top `CHANGELOG.md` entry, its manifest, or asked each time), where the log goes (a line under the title, or a "Rounds" section), whether Result lines are cleared or kept, and that one undo puts it all back. New Round also offers to log the round's failures in `BUGS.md` (or `TODO.md` when the project has none), each picked by default, skipping one already logged and still open (the user, 2026-10-20). Clear Result lines is on by default, since a failure's note goes with its bug (question 40). A test keeps its `#fail` until it passes in a later round, even once its bug is fixed (question 45). Mocked in `docs/design/mocks/test-rounds.html`.
+- [ ] Reset a test file to run it again (the user, 2026-10-20). For `TESTING.md`, `TESTS.md` and `TEST.md` (`TEST.md` isn't a well-known task file yet; add it): an optional Reset, never automatic, that unticks every test so a round can start over. Each reset logs the version it was reset for, so the file shows which versions were tested. The version comes from the project's top `CHANGELOG.md` entry, editable before confirming; the log is one line per round under the title, newest first, set off by blank lines (question 41); one undo puts it all back. New Round also offers to log the round's failures in `BUGS.md` (or `TODO.md` when the project has none), each picked by default, skipping one already logged and still open (the user, 2026-10-20). Clear Result lines is on by default, since a failure's note goes with its bug (question 40). A test keeps its `#fail` until it passes in a later round, even once its bug is fixed (question 45). Mocked in `docs/design/mocks/test-rounds.html`.
 - [ ] Test checkboxes with more than two states (the user, 2026-10-20): pass, fail, and not run, in test files only. Decided (questions 37–39): a click steps a box through not run, pass and fail, and ⌥-click fails it in one go (or clears a fail); a fail is an open box plus a `#fail` tag; a failed test counts as open in progress and on the health card. Pairs with the reset above. Mocked in `docs/design/mocks/test-rounds.html`.
 
 - [ ] Auto-squash finished phases in a plan file (the user, 2026-10-19, question 4): once a phase is all done, the app offers to fold its done items into one squashed line (`- [x] <Phase> done (squashed; …)`, as `PLAN.md` does by hand), showing the folded text first, written through the Writer, with ⌘Z. Offered, never done on its own (Core principle); playtest decides whether a setting can make it automatic. Mock first
