@@ -113,6 +113,11 @@ build() {
       mkdir -p "$OUT/help/shots"
       cp "$SRC/$HELP/shots"/*.png "$OUT/help/shots/"
     fi
+    # Files the help links to download (the Obsidian plugin's zip), as help/downloads/.
+    if compgen -G "$SRC/$HELP/downloads/*" >/dev/null; then
+      mkdir -p "$OUT/help/downloads"
+      cp "$SRC/$HELP/downloads"/* "$OUT/help/downloads/"
+    fi
   fi
   stamp
 }
