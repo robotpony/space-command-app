@@ -103,8 +103,10 @@ struct SuggestionCard: View {
                 Text(why)
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
+                    .transition(Motion.reveal)
                 ChoiceRow(choices: choices)
                     .padding(.top, 3)
+                    .transition(Motion.reveal)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -115,7 +117,7 @@ struct SuggestionCard: View {
                 .stroke(Palette.sage.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
         }
         .contentShape(.rect)
-        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { open.toggle() } }
+        .onTapGesture { withAnimation(Motion.open) { open.toggle() } }
     }
 }
 

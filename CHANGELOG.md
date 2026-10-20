@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.83.3 — 2026-10-20
+
+### Changed
+
+- Rows and cards that open (details, posts, clips, health flags, the focus card, Since, hidden rows, "N more") skip the spring under Reduce Motion or Show fewer animations: they change in place and their contents fade in, as search does.
+- Changing scope crossfades the list over about 0.15 s. Switching tabs stays instant.
+- A refused write turns the box's border Terracotta beside the reason, with no shake.
+- A new focus crossfades onto the focus card while the old one takes its place in its group.
+
 ## 0.83.2 — 2026-10-20
 
 ### Changed

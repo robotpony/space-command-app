@@ -226,3 +226,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Click it again: the note opens to edit. Click elsewhere in the card: it folds back.
     6. Click Copy Answers and paste: question 1 reads "1. …, soon".
     Result:
+- [ ] T30. The decided motion rows (0.83.3). Run `/debug` and test on your own copy.
+    1. Open a task row, a post, a clip and a health flag: each opens with a short spring.
+    2. Turn on Settings › General › Show fewer animations, and open them again: each appears in place, with no movement, and its contents fade in. Turn it back off.
+    3. Switch tabs: instant. Pick another scope in the title's menu: the list crossfades.
+    4. Make a playtest file read-only (`chmod a-w ~/projects/test/today-by-line/PLAN.md`), then tick one of its tasks in its project's scope: the box's border turns Terracotta beside the reason, with no shake. The next action clears it. Then `chmod u+w` it back.
+    5. Focus a different task with F: the card crossfades to it, and the old focus takes its place in its group.
+    6. On Clipboard, click a chip: the row changes in place.
+    Result:

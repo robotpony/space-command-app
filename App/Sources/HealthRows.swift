@@ -199,7 +199,7 @@ struct HealthRows: View {
                 }
             }
             .contentShape(.rect)
-            .onTapGesture { withAnimation(.snappy(duration: 0.2)) { toggle(flag.id) } }
+            .onTapGesture { withAnimation(Motion.open) { toggle(flag.id) } }
             .help("Click for more")
             if isOpen {
                 VStack(alignment: .leading, spacing: 4) {
@@ -225,6 +225,7 @@ struct HealthRows: View {
                     }
                 }
                 .padding(.leading, 14)
+                .transition(Motion.reveal)
             }
         }
     }

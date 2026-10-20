@@ -118,3 +118,18 @@ struct AppMarkImage: View {
             .resizable()
     }
 }
+
+/// Opening and folding rows and cards (docs/design/motion.md, decided 95):
+/// the system's snappy spring, or under Reduce Motion or Show fewer
+/// animations no movement at all, the layout changing in place while what
+/// appears fades in, as search does.
+@MainActor
+enum Motion {
+    static var open: Animation? { Preferences.shared.reducesMotion ? nil : .snappy(duration: 0.2) }
+
+    /// What an opened row or card shows: a fade, which carries its own
+    /// timing when `open` has none.
+    static var reveal: AnyTransition {
+        Preferences.shared.reducesMotion ? .opacity.animation(.easeOut(duration: 0.2)) : .opacity
+    }
+}

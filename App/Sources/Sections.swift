@@ -125,12 +125,13 @@ struct SectionHeading: View {
                     .foregroundStyle(Palette.faint)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
+                    .transition(Motion.reveal)
             }
         }
         .contentShape(.rect)
         .onTapGesture {
             guard source != nil else { return }
-            withAnimation(.snappy(duration: 0.2)) { revealed.toggle() }
+            withAnimation(Motion.open) { revealed.toggle() }
         }
         .contextMenu {
             if let onAddHere {

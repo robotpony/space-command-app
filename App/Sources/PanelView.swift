@@ -301,7 +301,7 @@ final class PanelState {
     func setScope(_ scope: String) {
         guard scopes[tab] != scope else { return }
         if tab == .tasks, [Self.today, Self.allTasks].contains(self.scope) { lastList = self.scope }
-        scopes[tab] = scope
+        withAnimation(.easeOut(duration: 0.15)) { scopes[tab] = scope }
         leaveView()
     }
 
@@ -398,14 +398,20 @@ struct PanelView: View {
             }
             // The list runs down to the panel's bottom edge, so a cut-off
             // row fades out there; its scroll view keeps a margin at the end.
-            Group {
-                if state.tab == .tasks {
-                    TasksView(state: state, tasks: tasks, clipboard: clipboard)
-                } else if state.tab == .posts {
-                    PostsView(state: state, posts: posts, tasks: tasks)
-                } else {
-                    ClipboardView(state: state, clipboard: clipboard, tasks: tasks)
+            // A new scope crossfades the list, about 0.15 s; a new tab is
+            // instant, since only `setScope` animates (docs/design/motion.md).
+            ZStack(alignment: .topLeading) {
+                Group {
+                    if state.tab == .tasks {
+                        TasksView(state: state, tasks: tasks, clipboard: clipboard)
+                    } else if state.tab == .posts {
+                        PostsView(state: state, posts: posts, tasks: tasks)
+                    } else {
+                        ClipboardView(state: state, clipboard: clipboard, tasks: tasks)
+                    }
                 }
+                .id("\(state.tab)|\(state.scope(of: state.tab))")
+                .transition(.opacity)
             }
             .frame(maxHeight: .infinity, alignment: .top)
             // What search found is marked wherever it shows.

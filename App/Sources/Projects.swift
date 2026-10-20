@@ -192,7 +192,7 @@ struct SinceLine: View {
                     .contentShape(.rect)
                     .onTapGesture {
                         guard opens else { return }
-                        withAnimation(.snappy(duration: 0.2)) { open.toggle() }
+                        withAnimation(Motion.open) { open.toggle() }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(opens ? .isButton : [])
@@ -232,6 +232,7 @@ struct SinceLine: View {
                     .padding(.top, 2)
                     .padding(.bottom, 10)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(Motion.reveal)
                 }
                 Rectangle().fill(Palette.edge).frame(height: 1)
             }
@@ -691,7 +692,7 @@ struct ProjectBoard: View {
                             }
                             if !quietRows.isEmpty {
                                 QuietFold(count: quietRows.count, open: quietOpen) {
-                                    withAnimation(.snappy(duration: 0.2)) { quietOpen.toggle() }
+                                    withAnimation(Motion.open) { quietOpen.toggle() }
                                 }
                                 .padding(.horizontal, 12)
                                 .snapshotPart("quiet#board")

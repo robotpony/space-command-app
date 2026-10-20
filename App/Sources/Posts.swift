@@ -676,7 +676,7 @@ private struct PostRow: View {
                     if expanded {
                         details
                             .padding(.top, 4)
-                            .transition(.opacity)
+                            .transition(Motion.reveal)
                     } else if post.note == nil, let meta {
                         Text(meta, marking: search)
                             .textRenderer(ChipRenderer())
@@ -695,7 +695,7 @@ private struct PostRow: View {
             .onHover { hovering = $0 }
             // The first click of a double-click shows the post for a moment
             // and the second puts it away, as it opens (docs/design/tasks.md).
-            .onTapGesture { withAnimation(.snappy(duration: 0.2)) { posts.toggle(post) } }
+            .onTapGesture { withAnimation(Motion.open) { posts.toggle(post) } }
             .simultaneousGesture(TapGesture(count: 2).onEnded { posts.open(post.file) })
             .task(id: expanded) {
                 if expanded {

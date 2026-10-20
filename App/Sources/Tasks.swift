@@ -215,7 +215,7 @@ final class TasksController {
     /// closed, or none is on screen.
     func closeCard() -> Bool {
         guard cardOpen, cardsShown > 0 else { return false }
-        withAnimation(.snappy(duration: 0.2)) { toggleCard() }
+        withAnimation(Motion.open) { toggleCard() }
         return true
     }
 
@@ -1181,7 +1181,7 @@ struct TasksView: View {
     /// away until it's opened.
     private func quietFold(_ list: TaskList) -> some View {
         QuietFold(count: list.quietGroups, open: list.firstQuietGroup != nil) {
-            withAnimation(.snappy(duration: 0.2)) { tasks.quietOpen.toggle() }
+            withAnimation(Motion.open) { tasks.quietOpen.toggle() }
         }
         .padding(.horizontal, 12)
     }
@@ -1194,7 +1194,7 @@ struct TasksView: View {
         return VStack(alignment: .leading, spacing: 0) {
             MoreLine(title: "\(list.foldedRows) more in \(count) \(count == 1 ? "project" : "projects")", open: open,
                      help: open ? "Fold these projects away" : "Show these projects") {
-                withAnimation(.snappy(duration: 0.2)) { tasks.foldOpen.toggle() }
+                withAnimation(Motion.open) { tasks.foldOpen.toggle() }
             }
             if !open {
                 Text(list.foldedGroups.joined(separator: ", "))
@@ -1329,7 +1329,7 @@ struct TasksView: View {
                                 if group.held > 0 {
                                     MoreLine(title: group.opened ? "Fewer" : "\(group.held) more", open: group.opened,
                                              help: group.opened ? "Show only today's share" : "Show the rest of \(group.title)") {
-                                        withAnimation(.snappy(duration: 0.2)) { tasks.toggleMore(group) }
+                                        withAnimation(Motion.open) { tasks.toggleMore(group) }
                                     }
                                 }
                             }
@@ -1433,17 +1433,24 @@ struct FocusLead: View {
     }
 
     var body: some View {
-        if let offer = list.offer {
-            FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
-                .onAppear { tasks.cardsShown += 1 }
-                .onDisappear { tasks.cardsShown -= 1 }
-        } else if let focus = list.focus {
-            FocusCard(item: focus, list: list, tasks: tasks)
-                .onAppear { tasks.cardsShown += 1 }
-                .onDisappear { tasks.cardsShown -= 1 }
-        } else if tasks.asksForFocus(list) {
-            FocusPrompt(list: list, tasks: tasks, selectTodo: selectTodo)
+        // A new focus crossfades onto the card, while the old one takes its
+        // place in its group (docs/design/motion.md, decided 99).
+        ZStack(alignment: .topLeading) {
+            if let offer = list.offer {
+                FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
+                    .onAppear { tasks.cardsShown += 1 }
+                    .onDisappear { tasks.cardsShown -= 1 }
+            } else if let focus = list.focus {
+                FocusCard(item: focus, list: list, tasks: tasks)
+                    .id(TaskList.Key(focus))
+                    .transition(.opacity)
+                    .onAppear { tasks.cardsShown += 1 }
+                    .onDisappear { tasks.cardsShown -= 1 }
+            } else if tasks.asksForFocus(list) {
+                FocusPrompt(list: list, tasks: tasks, selectTodo: selectTodo)
+            }
         }
+        .animation(.easeOut(duration: 0.2), value: list.focus.map(TaskList.Key.init))
     }
 }
 
@@ -1630,6 +1637,7 @@ private struct TaskRow: View {
             }
         }
         .background { ArrivalTint(arrived: tasks.arrived(item)) }
+        .environment(\.refused, tasks.refusal?.key == key)
         // Out of its old place and into its new one, after a tick moves it.
         .opacity(tasks.isFading(item) ? 0 : 1)
         .environment(\.wikiNotes, tasks.wikiNotes(item.root))
@@ -1859,6 +1867,7 @@ private struct FocusCard: View {
             HStack(alignment: .top, spacing: 8) {
                 ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.finishFocus(item, in: list) })
                     .frame(width: 18, alignment: .leading)
+                    .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
                 VStack(alignment: .leading, spacing: 2) {
                     TaggedText(text: item.item.displayText, done: item.item.isDone,
                                hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold,
@@ -1868,6 +1877,7 @@ private struct FocusCard: View {
                             .buttonStyle(.plain)
                             .font(Typeface.meta())
                             .foregroundStyle(Palette.dim)
+                            .transition(Motion.reveal)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1880,7 +1890,7 @@ private struct FocusCard: View {
         // The card reads as one object, so all of it folds and unfolds,
         // its header row too; the box and buttons keep their own clicks.
         .contentShape(.rect)
-        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
+        .onTapGesture { withAnimation(Motion.open) { tasks.toggleCard() } }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
@@ -1986,6 +1996,7 @@ private struct P0Card: View {
                 HStack(alignment: .top, spacing: 8) {
                     ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.toggle(item) })
                         .frame(width: 18, alignment: .leading)
+                        .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
                     VStack(alignment: .leading, spacing: 2) {
                         TaggedText(text: item.item.displayText, done: item.item.isDone,
                                    hides: { TaggedText.hidesLifecycle($0) || $0 == .priority(.p0) },
@@ -2080,7 +2091,7 @@ private struct FocusOffer: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // All of the card folds, as the focus card does; its buttons keep their clicks.
         .contentShape(.rect)
-        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { tasks.toggleCard() } }
+        .onTapGesture { withAnimation(Motion.open) { tasks.toggleCard() } }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))

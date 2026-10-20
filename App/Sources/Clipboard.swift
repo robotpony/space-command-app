@@ -899,7 +899,9 @@ private struct ClipRow: View {
                     SaveForm(entry: entry, clipboard: clipboard, tasks: tasks, scope: scope)
                         .padding(.top, 10)
                 } else {
-                    details
+                    // One block, so it fades in as one when it opens.
+                    VStack(alignment: .leading, spacing: 3) { details }
+                        .transition(Motion.reveal)
                 }
                 if let refusal = clipboard.refusal, refusal.id == entry.id {
                     Text(refusal.text.message)
@@ -921,7 +923,7 @@ private struct ClipRow: View {
         }
         .contentShape(.rect)
         .onHover { hovering = $0 }
-        .onTapGesture { withAnimation(.snappy(duration: 0.2)) { clipboard.toggleRow(entry) } }
+        .onTapGesture { withAnimation(Motion.open) { clipboard.toggleRow(entry) } }
         .contextMenu {
             Button("Remove") { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
         }

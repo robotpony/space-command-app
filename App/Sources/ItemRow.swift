@@ -51,7 +51,7 @@ struct ItemRow<Detail: View>: View {
                 if expanded {
                     detail()
                         .padding(.top, 6)
-                        .transition(.opacity)
+                        .transition(Motion.reveal)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -68,13 +68,13 @@ struct ItemRow<Detail: View>: View {
         .onHover { hovering = $0 }
         // Esc, or another row picked, folds it back.
         .onChange(of: selected) { _, now in
-            if !now, expanded { withAnimation(.snappy(duration: 0.2)) { expanded = false } }
+            if !now, expanded { withAnimation(Motion.open) { expanded = false } }
         }
         .onTapGesture {
             if let onPick { return onPick() }
             onSelect?()
             guard Detail.self != EmptyView.self else { return onOpen?() ?? () }
-            withAnimation(.snappy(duration: 0.2)) { expanded.toggle() }
+            withAnimation(Motion.open) { expanded.toggle() }
         }
         // The first click of the pair shows the actions for a moment and
         // the second puts them away, as it opens (docs/design/tasks.md).
@@ -102,6 +102,7 @@ struct ItemMarker: View {
     let done: Bool
     var onToggle: (() -> Void)?
     @State private var hovering = false
+    @Environment(\.refused) private var refused
 
     var body: some View {
         if kind == .idea && !done {
@@ -122,7 +123,7 @@ struct ItemMarker: View {
 
     private var box: some View {
         RoundedRectangle(cornerRadius: 4)
-            .strokeBorder(done ? Palette.moss : hovering ? Palette.moss : Palette.faint, lineWidth: 1.5)
+            .strokeBorder(refused ? Palette.terracotta : done || hovering ? Palette.moss : Palette.faint, lineWidth: 1.5)
             .background(done ? Palette.moss : .clear, in: .rect(cornerRadius: 4))
             .overlay {
                 if done {
@@ -494,4 +495,7 @@ struct WikiNotes {
 extension EnvironmentValues {
     /// Set where a row knows its root; without it, wiki links read as plain text.
     @Entry var wikiNotes: WikiNotes? = nil
+    /// The row's last write was refused: its box's border turns Terracotta,
+    /// beside the reason, with no shake (docs/design/motion.md, decided 98).
+    @Entry var refused = false
 }
