@@ -121,6 +121,47 @@ final class Preferences {
     }
     var onMenuBarDotChange: ((Bool) -> Void)?
 
+    /// Settings › General › Menu bar icon (docs/design/panel.md, The menu
+    /// bar icon, decided).
+    enum MenuBarIcon: String, CaseIterable {
+        case monochrome, colour, hidden
+
+        var title: String {
+            switch self {
+            case .monochrome: "Monochrome"
+            case .colour: "Colour"
+            case .hidden: "Hidden"
+            }
+        }
+    }
+
+    var menuBarIcon: MenuBarIcon {
+        didSet {
+            defaults.set(menuBarIcon.rawValue, forKey: Key.menuBarIcon)
+            if menuBarIcon == .hidden, oldValue != .hidden {
+                defaults.set(oldValue.rawValue, forKey: Key.menuBarIconShown)
+            }
+            if menuBarIcon != .hidden { iconCameBack = false }
+            onMenuBarIconChange?(menuBarIcon)
+        }
+    }
+    var onMenuBarIconChange: ((MenuBarIcon) -> Void)?
+
+    /// The icon came back since Hidden lost its last other way in; Settings says so.
+    private(set) var iconCameBack = false
+
+    /// Another way to the panel than the menu bar icon: app mode's Dock
+    /// and ⌘-Tab, or a panel hotkey. Hidden is offered only with one.
+    var hasOtherWayIn: Bool { showInDock || HotKeys.shared.shortcuts[.panel] != nil }
+
+    /// Hidden with no other way in: the icon comes back as it was before.
+    func checkMenuBarIcon() {
+        guard menuBarIcon == .hidden, !hasOtherWayIn else { return }
+        menuBarIcon = defaults.string(forKey: Key.menuBarIconShown).flatMap(MenuBarIcon.init(rawValue:))
+            .flatMap { $0 == .hidden ? nil : $0 } ?? .monochrome
+        iconCameBack = true
+    }
+
     /// Show fewer animations: the app's Reduce Motion fallbacks, even with
     /// the system's off (docs/design/motion.md).
     var fewerAnimations: Bool {
@@ -266,6 +307,7 @@ final class Preferences {
         didSet {
             defaults.set(showInDock, forKey: Key.showInDock)
             onShowInDockChange?(showInDock)
+            checkMenuBarIcon()
         }
     }
 
@@ -305,6 +347,8 @@ final class Preferences {
         static let clearFinished = "clearFinished"
         static let quietMode = "quietMode"
         static let menuBarDot = "menuBarDot"
+        static let menuBarIcon = "menuBarIcon"
+        static let menuBarIconShown = "menuBarIconShown"
         static let fewerAnimations = "fewerAnimations"
         static let hiddenTransforms = "clipboard.hiddenTransforms"
         static let linkParameters = "clipboard.linkParameters"
@@ -348,6 +392,7 @@ final class Preferences {
         if CommandLine.arguments.contains("--quiet-mode") { quietMode = true }
         #endif
         menuBarDot = defaults.object(forKey: Key.menuBarDot) as? Bool ?? true
+        menuBarIcon = defaults.string(forKey: Key.menuBarIcon).flatMap(MenuBarIcon.init(rawValue:)) ?? .monochrome
         fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(rawValue:)) ?? .nextDay
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))

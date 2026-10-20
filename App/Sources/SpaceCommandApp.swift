@@ -89,6 +89,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.dotAllowed = prefs.menuBarDot
         prefs.onQuietModeChange = { [unowned self] in statusItem?.quiet = $0 }
         prefs.onMenuBarDotChange = { [unowned self] in statusItem?.dotAllowed = $0 }
+        // Hidden needs another way in; with none left since, it comes back.
+        prefs.checkMenuBarIcon()
+        statusItem?.look = prefs.menuBarIcon
+        statusItem?.appMode = prefs.showInDock
+        prefs.onMenuBarIconChange = { [unowned self] in statusItem?.look = $0 }
         library.onRefresh = { [unowned self] snapshot in
             // Tags left out of the tooltip, which names the item.
             statusItem?.p0 = TasksController.p0(in: snapshot).map { indexed in
@@ -108,6 +113,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             exit(0)
         }
         UsageLog.start()
+        // --mark-png <png>: the menu bar mark's looks, with and without the
+        // dot, on a light and a dark bar, at 4×, then quits.
+        if let flag = args.firstIndex(of: "--mark-png"), flag + 1 < args.count {
+            MenuBarMark.writeSheet(to: URL(filePath: args[flag + 1]))
+            exit(0)
+        }
         if let flag = CommandLine.arguments.firstIndex(of: "--resolve"), flag + 1 < CommandLine.arguments.count {
             let file = URL(filePath: CommandLine.arguments[flag + 1])
             for choice in opener.resolve(file, root: nil) {
@@ -201,6 +212,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let on = on && !CommandLine.arguments.contains("--snapshot")
         #endif
         panel.appMode = on
+        statusItem?.appMode = on
         NSApp.mainMenu = on
             ? menu.makeMain(hidePanel: { [unowned self] in panel.hide() },
                             pickTab: { [unowned self] in panel.show(tab: $0) },

@@ -182,11 +182,22 @@ final class StatusItemController: NSObject {
     var dotAllowed = true {
         didSet { updateDot() }
     }
+    /// Settings › General › Menu bar icon.
+    var look = Preferences.MenuBarIcon.monochrome {
+        didSet { updateDot() }
+    }
+    /// App mode: with the icon hidden, the dot shows as a Dock badge instead.
+    var appMode = false {
+        didSet { updateDot() }
+    }
 
     private func updateDot() {
         let shows = !p0.isEmpty && dotAllowed && !quiet
-        item.button?.image = MenuBarMark.image(dot: shows)
+        item.isVisible = look != .hidden
+        item.button?.image = MenuBarMark.image(dot: shows, colour: look == .colour)
         item.button?.toolTip = !shows ? nil : p0.count == 1 ? "1 #p0: \(p0[0])" : "\(p0.count) #p0 tasks"
+        // Only while the icon is hidden in app mode, for now (panel.md, question 94).
+        NSApp.dockTile.badgeLabel = shows && look == .hidden && appMode ? "\(p0.count)" : nil
     }
 
     /// `panelClick` shows the panel, brings it forward when it's covered,
@@ -202,6 +213,11 @@ final class StatusItemController: NSObject {
             button.target = self
             button.action = #selector(clicked)
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
+        // Increase Contrast draws Colour as Monochrome, so redraw when it changes.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.updateDot() }
         }
     }
 
@@ -222,32 +238,48 @@ final class StatusItemController: NSObject {
 /// The ␣⌘ glyph from `favicon.svg`, smaller, with lighter strokes and a
 /// tighter gap for the menu bar, drawn in the label colour with an optional
 /// Terracotta dot, as one non-template image (the look chosen in
-/// `spikes/menubar-dot`).
+/// `spikes/menubar-dot`). Colour draws the ␣ in Sage, on every ground, and
+/// the ⌘ in the label colour (look B, `mocks/menubar-colour.html`).
 enum MenuBarMark {
-    private static let svg = """
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="8.5 18 48 28" width="24" height="14">
-    <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M12 36.5v6.5h13v-6.5" stroke-width="2.6"/>
-    <path transform="translate(27 17) scale(1.25)" stroke-width="2" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>
-    </g></svg>
-    """
+    private static func svg(_ path: String) -> String {
+        """
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="8.5 18 48 28" width="24" height="14">
+        <g fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round">\(path)</g></svg>
+        """
+    }
 
-    private static let glyph: NSImage = {
-        let image = NSImage(data: Data(svg.utf8)) ?? NSImage()
+    private static let spacePath = #"<path d="M12 36.5v6.5h13v-6.5" stroke-width="2.6"/>"#
+    private static let commandPath = #"<path transform="translate(27 17) scale(1.25)" stroke-width="2" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>"#
+
+    private static func glyph(_ path: String) -> NSImage {
+        let image = NSImage(data: Data(svg(path).utf8)) ?? NSImage()
         image.size = NSSize(width: 24, height: 14)
         return image
-    }()
+    }
+
+    private static let space = glyph(spacePath)
+    private static let command = glyph(commandPath)
 
     /// The bright tone on a dark menu bar, the deeper one on a light one.
     private static let terracotta = Palette.ns(Palette.terracotta)
+    private static let sage = Palette.ns(Palette.sage)
 
-    /// Drawn at display time, so both colours follow the menu bar's appearance.
-    static func image(dot: Bool) -> NSImage {
+    /// Drawn at display time, so the colours follow the menu bar's
+    /// appearance. Under Increase Contrast, Colour draws as Monochrome.
+    static func image(dot: Bool, colour: Bool = false) -> NSImage {
         let image = NSImage(size: NSSize(width: dot ? 32 : 24, height: 14), flipped: false) { _ in
             let rect = NSRect(x: 0, y: 0, width: 24, height: 14)
-            glyph.draw(in: rect)
-            NSColor.labelColor.set()
-            rect.fill(using: .sourceAtop)
+            let colour = colour && !NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast
+            for (glyph, tint) in [(space, colour ? sage : NSColor.labelColor), (command, NSColor.labelColor)] {
+                // Each part tinted on its own layer, so one tint doesn't spill onto the other.
+                let part = NSImage(size: rect.size, flipped: false) { bounds in
+                    glyph.draw(in: bounds)
+                    tint.set()
+                    bounds.fill(using: .sourceAtop)
+                    return true
+                }
+                part.draw(in: rect)
+            }
             if dot {
                 terracotta.setFill()
                 NSBezierPath(ovalIn: NSRect(x: 26, y: 4, width: 6, height: 6)).fill()
@@ -258,3 +290,35 @@ enum MenuBarMark {
         return image
     }
 }
+
+#if DEBUG
+extension MenuBarMark {
+    /// `--mark-png`: Monochrome and Colour, each without and with the dot,
+    /// on a light bar (top) and a dark one (bottom), at 4×.
+    static func writeSheet(to url: URL) {
+        let scale: CGFloat = 4
+        let cell = NSSize(width: 44, height: 22)
+        let size = NSSize(width: cell.width * 4, height: cell.height * 2)
+        guard let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale),
+                                            pixelsHigh: Int(size.height * scale), bitsPerSample: 8, samplesPerPixel: 4,
+                                            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0,
+                                            bitsPerPixel: 0) else { return }
+        bitmap.size = size
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
+        for (row, name) in [NSAppearance.Name.aqua, .darkAqua].enumerated() {
+            NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
+                let y = size.height - CGFloat(row + 1) * cell.height
+                (row == 0 ? NSColor(white: 0.93, alpha: 1) : NSColor(white: 0.16, alpha: 1)).setFill()
+                NSRect(x: 0, y: y, width: size.width, height: cell.height).fill()
+                for (column, (colour, dot)) in [(false, false), (false, true), (true, false), (true, true)].enumerated() {
+                    let image = image(dot: dot, colour: colour)
+                    image.draw(in: NSRect(x: CGFloat(column) * cell.width + 6, y: y + 4, width: image.size.width, height: 14))
+                }
+            }
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
+    }
+}
+#endif

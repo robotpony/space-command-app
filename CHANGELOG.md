@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.82.0 — 2026-10-20
+
+### Added
+
+- Settings › General › Menu bar icon: Monochrome (as before, the default), Colour and Hidden. Colour draws the ␣ in Sage, on every ground, and the ⌘ in the menu bar's label colour; under Increase Contrast it draws as Monochrome. The `#p0` dot stays beside both.
+- Hidden is offered only while Show in Dock and app switcher is on or a panel hotkey is set. If the last of those goes while it's picked, the icon comes back as it was, and Settings says so.
+- While the icon is hidden in app mode, the `#p0` dot shows as a Dock badge counting the open `#p0`s, honouring Quiet Mode and the dot's switch.
+
 ## 0.81.2 — 2026-10-20
 
 ### Fixed

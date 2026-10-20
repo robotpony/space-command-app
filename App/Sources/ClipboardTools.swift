@@ -224,6 +224,8 @@ final class HotKeys {
         unregister(action)
         let previous = shortcuts[action]
         shortcuts[action] = shortcut
+        // Clearing the panel's may take the hidden menu bar icon's last other way in.
+        defer { Preferences.shared.checkMenuBarIcon() }
         guard shortcut != nil else { return true }
         // One action per shortcut.
         for (other, existing) in shortcuts where other != action && existing == shortcut {

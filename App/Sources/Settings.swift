@@ -224,6 +224,21 @@ private struct GeneralSettings: View {
                 Picker("Appearance", selection: $prefs.appearance) {
                     ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
                 }
+                // Hidden only with another way to the panel (the Dock, ⌘-Tab or a hotkey).
+                Picker(selection: $prefs.menuBarIcon) {
+                    ForEach(Preferences.MenuBarIcon.allCases, id: \.self) { icon in
+                        if icon != .hidden || prefs.hasOtherWayIn || prefs.menuBarIcon == .hidden {
+                            Text(icon.title)
+                        }
+                    }
+                } label: {
+                    Text("Menu bar icon")
+                    Text(prefs.iconCameBack
+                         ? "It's back in the menu bar: Hidden needs Show in Dock and app switcher, or a panel hotkey."
+                         : prefs.hasOtherWayIn
+                         ? "Colour draws the ␣ in Sage. Hidden leaves the Dock, ⌘-Tab or your hotkey to bring the panel."
+                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a panel hotkey.")
+                }
                 Toggle(isOn: $prefs.quietMode) {
                     Text("Quiet Mode")
                     Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.")
