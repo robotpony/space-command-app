@@ -7,7 +7,7 @@ import SwiftUI
 /// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, folders, openIn = "open-in", tasks, clipboard, shortcuts, advanced
+    case general, folders, openIn = "open-in", tasks, hugoSites = "hugo-sites", clipboard, shortcuts, advanced
 
     var title: String {
         switch self {
@@ -15,6 +15,7 @@ enum SettingsTab: String, CaseIterable {
         case .folders: "Folders"
         case .openIn: "Open In"
         case .tasks: "Tasks"
+        case .hugoSites: "Hugo Sites"
         case .clipboard: "Clipboard"
         case .shortcuts: "Shortcuts"
         case .advanced: "Advanced"
@@ -27,6 +28,7 @@ enum SettingsTab: String, CaseIterable {
         case .folders: "folder"
         case .openIn: "arrow.up.forward.app"
         case .tasks: "checklist"
+        case .hugoSites: "globe"
         case .clipboard: "clipboard"
         case .shortcuts: "keyboard"
         case .advanced: "slider.horizontal.3"
@@ -92,6 +94,7 @@ final class SettingsWindow {
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
         case .tasks: AnyView(TasksSettings())
+        case .hugoSites: AnyView(HugoSitesSettings())
         case .clipboard: AnyView(ClipboardSettings())
         case .shortcuts: AnyView(ShortcutsSettings())
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
@@ -312,15 +315,6 @@ private struct FoldersSettings: View {
                     }
                 }
             }
-            Section {
-                Toggle("Treat microsites as projects", isOn: $prefs.micrositesAreProjects)
-            } footer: {
-                Text("A Hugo site inside a project, like a docs/ site, gets its own scope instead of a suggestion.")
-                    .foregroundStyle(.secondary)
-            }
-            if prefs.micrositesAreProjects {
-                NotSitesSection()
-            }
             if let root = library.roots.first(where: { $0.id == selection }) {
                 IgnoresSection(root: root, library: library)
                     .id(root.id)
@@ -366,9 +360,36 @@ private struct FoldersSettings: View {
 /// The selected folder's own ignores, saved in its `.spacecommand.toml`,
 /// and its submodules, each offered as an ignore in Sage. Nothing is
 /// ignored until it's added.
-/// Settings › Folders › Sites not treated like projects: the folders whose Hugo sites are
-/// fixtures (a theme's `exampleSite`, its test sites), which stay sites
-/// inside their project rather than becoming projects.
+// MARK: Hugo Sites
+
+/// Settings › Hugo Sites: whether a Hugo site inside a project becomes a
+/// project of its own, and the folders whose sites never do. It's to take
+/// Posts' settings too, the Preview command and post defaults
+/// (docs/design/settings.md, A Hugo Sites tab).
+private struct HugoSitesSettings: View {
+    @Bindable private var prefs = Preferences.shared
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Treat Hugo sites inside a project as projects", isOn: $prefs.micrositesAreProjects)
+            } footer: {
+                Text("A Hugo site inside a project, like a docs/ site, gets its own scope instead of a suggestion.")
+                    .foregroundStyle(.secondary)
+            }
+            if prefs.micrositesAreProjects {
+                NotSitesSection()
+            }
+        }
+        .formStyle(.grouped)
+        .fitsContent()
+    }
+}
+
+/// Settings › Hugo Sites › Never treat these as Hugo sites: the folders
+/// whose Hugo sites are fixtures (a theme's `exampleSite`, its test sites),
+/// which stay inside their project rather than becoming projects. Their
+/// files are read all the same; ignores are what skip files.
 private struct NotSitesSection: View {
     @Bindable private var prefs = Preferences.shared
     @State private var selection: String?
@@ -398,11 +419,11 @@ private struct NotSitesSection: View {
                     .onExitCommand { newEntry = nil }
             }
         } header: {
-            Text("Sites not treated like projects")
+            Text("Never treat these as Hugo sites")
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: { newEntry = ""; editing = true }, remove: remove, canRemove: selection != nil)
-                Text("Sites in these folders stay inside their project, like a theme's examples and tests. A folder's .spacecommand.toml can add its own as not_sites.")
+                Text("Their files are still read. To skip files, use a folder's ignores in Folders. A folder's .spacecommand.toml can add its own as not_sites.")
                     .foregroundStyle(.secondary)
             }
         }
@@ -1004,6 +1025,9 @@ struct CappedList<Content: View>: View {
     let maxHeight: CGFloat
     @ViewBuilder let content: Content
     @State private var height: CGFloat = 0
+    /// Rows hidden above and below, so a list cut at a row's edge fades
+    /// there and reads as one with more.
+    @State private var more: (above: Bool, below: Bool) = (false, false)
 
     var body: some View {
         ScrollView {
@@ -1011,6 +1035,25 @@ struct CappedList<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .onScrollGeometryChange(for: [Bool].self) { geometry in
+            [geometry.contentOffset.y > 1,
+             geometry.contentOffset.y + geometry.containerSize.height < geometry.contentSize.height - 1]
+        } action: { _, new in
+            more = (new[0], new[1])
+        }
+        .mask {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [.black.opacity(more.above ? 0 : 1), .black], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                Rectangle()
+                LinearGradient(colors: [.black, .black.opacity(more.below ? 0 : 1)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+            }
+        }
+        #if DEBUG
+        // --scrolled starts it at its end, for --snapshot.
+        .defaultScrollAnchor(CommandLine.arguments.contains("--scrolled") ? .bottom : nil)
+        #endif
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, new in height = new }
         .frame(height: min(max(height, 1), maxHeight))
     }

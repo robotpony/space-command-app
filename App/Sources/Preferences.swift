@@ -68,7 +68,7 @@ final class Preferences {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
     }
 
-    /// Settings › Folders › Sites not treated like projects: folders whose Hugo sites are fixtures.
+    /// Settings › Hugo Sites › Never treat these as Hugo sites: folders whose Hugo sites are fixtures.
     var notSites: [String] {
         didSet { defaults.set(notSites, forKey: Key.notSites); indexSettingsChanged() }
     }

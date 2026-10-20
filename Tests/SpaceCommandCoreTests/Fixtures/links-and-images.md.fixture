@@ -1,0 +1,11 @@
+# Links and images
+
+![The focus card asks "What is your focus today?", with Later and Select a #todo.](shot:focus-ask "Once a day.")
+![Alt with #idea](cover.png) under a heading, and no tag outside.
+See [the guide](help/focus.md "Focus #todo") for more.
+A reference image ![a #todo in alt][shot] and a reference link [here][#todo].
+An escaped \[bracket #todo\] is plain text, so this line is a task.
+[Write the #todo text of a link](https://example.com/#anchor) counts.
+[![badge #todo](badge.svg)](https://example.com) has only an image for text.
+A link [to `code #todo`](url) keeps code safe, and #idea outside counts.
+- [ ] A checkbox with a [link](https://example.com/#todo) #todo

@@ -3,8 +3,11 @@
 /// A tag starts at a `#` at the start of the line or after whitespace, and
 /// runs over letters, digits, `_`, `-` and `/`. It needs at least one
 /// non-digit, so `#123` (an issue number) isn't a tag. Anything inside an
-/// inline code span is skipped, however many backticks open it. Fenced code
-/// blocks are the caller's job: lines inside one never reach here.
+/// inline code span is skipped, however many backticks open it, as is an
+/// image's alt text and a link's target: `![alt #todo](src)` and
+/// `[text](url "title #todo")` hold no tags, though a link's text can.
+/// Fenced code blocks are the caller's job: lines inside one never reach
+/// here.
 public enum TagExtractor {
     public static func tags(in line: String) -> [Tag] {
         let scalars = Array(line.unicodeScalars)
@@ -18,7 +21,7 @@ public enum TagExtractor {
         }
         offsets.append(offset)
 
-        let masked = codeSpanMask(scalars)
+        let masked = skipMask(scalars)
         var tags: [Tag] = []
         var index = 0
         while index < scalars.count {
@@ -46,6 +49,55 @@ public enum TagExtractor {
         if scalar == "_" || scalar == "-" || scalar == "/" { return true }
         let properties = scalar.properties
         return properties.isAlphabetic || properties.numericType != nil
+    }
+
+    /// True for every scalar a tag or mention can't come from: inline code
+    /// spans, images (alt text and source), and links' targets.
+    static func skipMask(_ scalars: [Unicode.Scalar]) -> [Bool] {
+        let code = codeSpanMask(scalars)
+        let links = linkMask(scalars, code: code)
+        return zip(code, links).map { $0 || $1 }
+    }
+
+    /// True for every scalar of an image, `![alt](src)` or `![alt][ref]`,
+    /// and of a link's target, the `(url)` or `[ref]` after its text.
+    /// Brackets nest; a `[` with no target after its `]` is plain text.
+    /// Code spans are skipped, so a bracket in one doesn't count.
+    static func linkMask(_ scalars: [Unicode.Scalar], code: [Bool]) -> [Bool] {
+        var mask = Array(repeating: false, count: scalars.count)
+        /// The index of the closer matching the opener at `start`, or nil.
+        func closer(from start: Int, open: Unicode.Scalar, close: Unicode.Scalar) -> Int? {
+            var depth = 0
+            var index = start
+            while index < scalars.count {
+                defer { index += 1 }
+                if code[index] { continue }
+                // An escaped bracket is text.
+                if scalars[index] == "\\" { index += 1; continue }
+                if scalars[index] == open { depth += 1 }
+                if scalars[index] == close {
+                    depth -= 1
+                    if depth == 0 { return index }
+                }
+            }
+            return nil
+        }
+        var index = 0
+        while index < scalars.count {
+            guard scalars[index] == "[", !code[index], index == 0 || scalars[index - 1] != "\\",
+                  let text = closer(from: index, open: "[", close: "]"), text + 1 < scalars.count else { index += 1; continue }
+            let target: Int? = switch scalars[text + 1] {
+            case "(": closer(from: text + 1, open: "(", close: ")")
+            case "[": closer(from: text + 1, open: "[", close: "]")
+            default: nil
+            }
+            guard let target else { index += 1; continue }
+            let isImage = index > 0 && scalars[index - 1] == "!" && !code[index - 1]
+            for masked in (isImage ? index - 1 : text + 1)...target { mask[masked] = true }
+            // A link's text is read on, for an image inside it.
+            index = isImage ? target + 1 : index + 1
+        }
+        return mask
     }
 
     /// True for every scalar inside an inline code span, backticks included.

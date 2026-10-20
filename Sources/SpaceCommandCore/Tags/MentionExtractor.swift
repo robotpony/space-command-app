@@ -26,7 +26,7 @@ public enum MentionExtractor {
             offset += scalar.utf16.count
         }
         offsets.append(offset)
-        let masked = TagExtractor.codeSpanMask(scalars)
+        let masked = TagExtractor.skipMask(scalars)
         var mentions: [(handle: String, range: Range<Int>)] = []
         var index = 0
         while index < scalars.count {

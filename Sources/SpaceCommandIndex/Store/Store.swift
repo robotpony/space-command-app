@@ -235,6 +235,11 @@ public final class Store: Sendable {
             // their other front-matter fields for a site's own note field.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v13: link safety") { db in
+            // Every root reads its files again at launch, so tags in alt
+            // text and link targets stop being items.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

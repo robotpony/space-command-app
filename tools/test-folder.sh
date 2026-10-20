@@ -24,6 +24,16 @@ if [[ -e "$T" ]]; then
 fi
 mkdir -p "$T"
 
+# links-and-images: tags in alt text and link targets aren't items; a link's text is.
+mkdir -p "$T/links-and-images"
+cat > "$T/links-and-images/notes.md" <<'EOF'
+# Links and images
+
+![The card, with Later and Select a #todo.](card.png "Once a day.")
+See [the guide](guide.md "Focus #todo") for more.
+[Read the #todo guide](guide.md) is a task, from its link text.
+EOF
+
 # Commits use a fixed name, so the cases don't depend on the user's git config.
 export GIT_AUTHOR_NAME="Playtest" GIT_AUTHOR_EMAIL="playtest@example.org"
 export GIT_COMMITTER_NAME="Playtest" GIT_COMMITTER_EMAIL="playtest@example.org"
@@ -332,6 +342,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Show fewer animations (0.69.0): Settings › General › Show fewer animations, on. Hide and show the panel: it fades in place instead of sliding. The year row's jumps on Posts don't scroll smoothly. Turn it off afterwards.
 - A Claude Code copy (0.70.1): in a terminal, select one of Claude Code's replies that has a bold phrase and a numbered list wrapped across lines, and copy it. On the Clipboard tab, expect "Hard-wrapped rich text", with Unwrap, Unindent · After the first line and Markdown already on. Open it: each item is one line, still numbered, with no two-space indent, and a bold phrase reads **like this**, not **like** **this**.
 - Obsidian links (0.72.0): in Terminal, run \`open "spacecommand://reveal?path=$HOME/projects/test/obsidian-links/notes.md&line=1&text=Feed%20the%20starter"\`. Expect the panel on obsidian-links' scope with "Feed the starter" selected (its Sage ring), though the link said line 1. Then \`…&line=10&text=Water%20the%20starter&heading=Kitchen\`: line 10 matches, and the given line wins over the heading, so expect Garden's "Water the starter". Then \`…&line=8&text=Water%20the%20starter&heading=Garden\`: lines 6 and 10 are equally near, so the heading picks Garden's; with \`heading=Kitchen\`, Kitchen's. Open a row from obsidian-links: with Settings › Open In › "Vault Markdown opens in Obsidian" on, Obsidian opens the note (no plugin here). If you have the plugin, copy its folder to \`obsidian-links/.obsidian/plugins/warped-todo/\`, put \`["warped-todo"]\` in \`community-plugins.json\`, and open the row again: Obsidian lands on its line and flashes it.
+- Links and images (0.75.0): in Tasks › All tasks, \`links-and-images/notes.md\` gives one task, "Read the #todo guide", not the image's alt text or the link's title.
 - Any phase opens in place (0.74.0): in \`repo-with-plan/\`'s scope, hover the Ship phase's line: expect it brighter, with no +. Click it: Ship's tasks list under it, and hovering the line shows a + at its end. Click the +: Add Task opens reading "to PLAN.md › Phase 3: Ship". Press Esc. Click the Build phase's line: its tasks fold, and its + is gone. Switch to Today and back: Build still folded, Ship still open (kept per project). Click both again to put them back.
 - Today by line (0.71.3): after rebuilding this folder, open the panel and wait a moment so \`today-by-line/PLAN.md\` is read. In Tasks › Today, expect none of its five tasks. Then add a line to it in your editor, \`- [ ] Added just now\`, under Phase 1, and save. Expect Today to show only "Added just now" from today-by-line, not the other five, though the file changed. Edit "Draw the list" to "Draw the list again": it shows too, as a changed line. Both still show tomorrow, and drop out the day after.
 - Unwrap spaces its blocks (0.73.2): copy one of Claude Code's replies that has a list and a code block run together, or all of \`clipboard/terminal-list.txt\`. With Unwrap on, the preview has one blank line between the paragraph, the list and the code block; the list's items stay together, and the code's lines are untouched. A heading keeps its own line. Copy a diagram drawn with dashes and pipes: Verbatim is on, and turning on Unwrap adds no blank lines.

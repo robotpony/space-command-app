@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.75.0 — 2026-10-19
+
+### Added
+
+- Settings › Hugo Sites, after Tasks. "Treat microsites as projects" moves there from Folders as "Treat Hugo sites inside a project as projects", and its list as "Never treat these as Hugo sites", with a note that their files are still read and that a folder's ignores skip files.
+
+### Fixed
+
+- A tag in an image's alt text (`![… #todo](…)`) or in a link's target (`[text](url "… #todo")`) made the line an item. Both are skipped now, as code is; a link's text still counts. Every folder is read again at launch to apply it.
+- A capped list in Settings ended at a row's edge with nothing to say it held more. It now fades at whichever end has rows hidden past it.
+
+### Changed
+
+- The + on a group line and on an open phase is drawn at 12 pt, up from 10.
+
 ## 0.74.0 — 2026-10-19
 
 ### Added

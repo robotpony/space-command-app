@@ -2035,7 +2035,7 @@ private struct RefusalLine: View {
     }
 }
 
-/// The + at the end of a group line: Dim, its glyph drawn at 10 pt in a
+/// The + at the end of a group or phase line: Dim, its glyph drawn at 12 pt in a
 /// 24×24 hit area that lines up with the sections' →.
 private struct AddTaskButton: View {
     let group: String
@@ -2047,7 +2047,7 @@ private struct AddTaskButton: View {
         Button(action: action) {
             Plus()
                 .stroke(style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                .frame(width: 10, height: 10)
+                .frame(width: 12, height: 12)
                 .foregroundStyle(open || hovering ? Palette.text : Palette.dim)
                 .frame(width: 24, height: 24)
                 .background(open || hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
