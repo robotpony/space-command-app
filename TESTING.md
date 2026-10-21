@@ -346,3 +346,23 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     7. Start a second round: its log line goes above the first, beginning "0.90.0:".
     8. Then run a real round on this repo's `TESTING.md`.
     Result:
+- [ ] T46. Preview (0.91.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Needs `hugo`. Uses `~/projects/test/preview-site/` and `preview-broken/`.
+    1. Posts › All sites: preview-site's header has ▶ at its right. Click it: the dot pulses fast beside "starting", then `● :<port>` shows in Sage, pulsing slowly, with ■.
+    2. Click the port: the browser opens http://localhost:<port>/blog/.
+    3. Right-click the port › Show Log: Console opens "Preview preview-site.log".
+    4. Click "A draft to preview": Open · Preview · Publish, with Publish in Sage. Click Preview: …/blog/posts/draft/ opens.
+    5. Click "A post with a slug": Open · Preview. Preview opens …/blog/posts/renamed/.
+    6. Click ■: ▶ comes back. Click Preview on a post while stopped: the server starts, then the post opens.
+    7. Settings › Appearance › Show fewer animations, on: the dot is still. Turn it off again.
+    8. Start two sites: each gets its own port.
+    9. Start preview-site, then right-click its name › Hide Posts. In Terminal, `pgrep -fl "hugo server"`: no preview-site server. Show Posts: the site is back, stopped.
+    10. ▶ on preview-broken: ▶ comes back, with the template error in Dim under the header, then Posts Help · Show Log. Posts Help opens the help, and Show Log opens the log.
+    11. Settings › Hugo Sites › Preview: enter `hugo server --nope` and press Return. ▶ on preview-site fails with "command error: unknown flag: --nope", then Preview Settings… · Show Log. Preview Settings… opens Settings › Hugo Sites.
+    12. Clear the field and press Return: it reads `hugo server -D` again. The next ▶ clears the error and starts the server.
+    13. Optional, missing `hugo`: run `brew unlink hugo`, then ▶. It says "Preview needs Hugo: brew install hugo", with How to install hugo. Run `brew link hugo`, then ▶ again: the note goes and the server starts.
+    14. Start preview-site, then quit the app. `pgrep -fl "hugo server"`: none of the app's servers are left.
+    Result:
+- [ ] T47. A heading's focus says so (0.91.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/focus-heading/`.
+    1. In focus-heading's scope, right-click the focus card's "Ship the heading test" › Remove Focus. It says "Its focus comes from its heading, Goals.", and the file is unchanged.
+    2. Tick its box: it's done, and drops out of the focus.
+    Result:
