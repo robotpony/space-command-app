@@ -129,7 +129,7 @@ The panel has no hotkey until you set one.
 
 To set one:
 
-1. Open **Settings › Shortcuts**.
+1. Open **Settings › General**.
 2. Under **Panel**, click the recorder beside "Show or hide the panel".
 3. Press the keys you want, such as <kbd>⌃⌥Space</kbd>, which is free on most Macs.
 
@@ -179,7 +179,7 @@ The tab notices the change right away. Until you allow it, each copy is read onl
 
 Space Command shows in the Dock and the app switcher, like any app, until you say otherwise.
 
-With **Settings › General › Show in Dock and app switcher** on:
+With **Settings › Appearance › Show in Dock and app switcher** on:
 
 - Clicking the Dock icon, or choosing the app with <kbd>⌘Tab</kbd>, shows the panel.
 - The menu bar has the app's own menus: Space Command, Edit, View, Window, and Help.
@@ -187,7 +187,7 @@ With **Settings › General › Show in Dock and app switcher** on:
 
 Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and your hotkey still show the panel.
 
-**Settings › General › Menu bar icon** picks how the ␣⌘ mark looks:
+**Settings › Appearance › Menu bar icon** picks how the ␣⌘ mark looks:
 
 | Icon | Looks |
 | --- | --- |
@@ -197,21 +197,36 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 
 If you turn off the last of those while the icon is hidden, the mark comes back, and Settings says so.
 
+## Window buttons
+
+The panel has two window buttons at its top left, red and green, as other Mac windows do.
+
+| Button | Does |
+| --- | --- |
+| Red | Hides the panel, as <kbd>⌘W</kbd> does. Space Command keeps running. |
+| Green, on a docked panel | Floats it, in from its edge, at about two-thirds of the screen's height |
+| Green, on a floating panel | Docks it to the nearer edge |
+| <kbd>⌥</kbd>-click green, on a floating panel | Makes it full height where it is |
+
+The buttons are coloured while the panel is in front, and grey while it isn't. With them showing, **About Space Command** is in the ⋮ menu, in place of the ␣⌘ badge. To turn them off, clear **Settings › Appearance › Window buttons**.
+
 ## Other settings to know
 
 | Setting | Does |
 | --- | --- |
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
 | **Settings › General › Keep panel in front** | Floats the panel over other apps' windows (off by default) |
-| **Settings › General › Appearance** | Picks System, Light, or Dark |
+| **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
-| **Settings › General › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` is open (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
-| **Settings › General › Show fewer animations** | Fades the panel in place instead of sliding it, as with the system's Reduce Motion, without changing other apps (off by default) |
-| **Settings › General › Health** | Sets when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
+| **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` is open (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
+| **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, as with the system's Reduce Motion, without changing other apps (off by default) |
+| **Settings › General › Stale after** and **Docs may be out of date** | Set when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
+| **Settings › Appearance › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Menu bar or Dock](#menu-bar-or-dock)) |
+| **Settings › Appearance › Dates** | Picks how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or always absolute) |
 | **Settings › Tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
 | **Settings › Clipboard › Save references to** | Names the file saved references go to (`REFERENCE.md`, by default) |
-| **Settings › Clipboard › Unindent by default** | Opens a copy with an indent to take out with Unindent on (on, by default) |
-| **Settings › Clipboard › Unindent starts at** | Picks the mode Unindent opens in (Flush, by default) |
+| **Settings › Clipboard › Unindent ▸ On by default** | Opens a copy with an indent to take out with Unindent on (on, by default) |
+| **Settings › Clipboard › Unindent ▸ Starts at** | Picks the mode Unindent opens in (Flush, by default) |
 | **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Settings › Clipboard › Latest copy in Today** | Shows your latest copy under Today's focus card (on, by default) |
 | **Settings › Tasks › Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |

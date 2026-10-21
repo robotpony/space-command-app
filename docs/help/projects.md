@@ -82,7 +82,7 @@ To act on a flag:
 - **Add Task** writes a task for the fix, such as "Add a LICENSE", to the project's `TODO.md`. The flag then reads "· task in TODO.md".
 - **Ignore** drops that file from the project's checks.
 
-**Settings › General › Health** sets when a project reads as stale, and when its docs may be out of date.
+**Settings › General › Stale after** and **Docs may be out of date** set when a project reads as stale, and when its docs may be out of date.
 
 ### Project Info
 

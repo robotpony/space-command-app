@@ -20,8 +20,9 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | --- | --- |
 | Dock the panel on the other side of the screen | Drag its header toward that side. |
 | Make the panel wider or narrower | Drag its inner edge. |
-| Hide the panel | Click the ␣⌘ mark in the menu bar, choose **Hide Panel** from the ⋮, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
-| Open About | Click the ␣⌘ badge at the left of the header. |
+| Hide the panel | Click the red button at its top left or the ␣⌘ mark in the menu bar, choose **Hide Panel** from the ⋮, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
+| Float or dock the panel | Click the green button at its top left. <kbd>⌥</kbd>-click it to make a floating panel full height. |
+| Open About | Choose **About Space Command** from the ⋮, or click the ␣⌘ badge at the left of the header when the window buttons are off. |
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
 | Switch tabs | Click the tab, or press <kbd>⌘1</kbd>, <kbd>⌘2</kbd>, or <kbd>⌘3</kbd>. |
 | Change the scope | Click the scope name, or press <kbd>⌥⌘1</kbd> or <kbd>⌥⌘2</kbd> for its first two options. |
@@ -108,5 +109,5 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 - **Tag notes for a project.** A line in your vault tagged with a project's name, such as `#starter-timer`, shows up in that project, under "Tagged `#starter-timer`".
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or cleared copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd> to <kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).
-- **Set a hotkey.** **Settings › Shortcuts › Panel** puts the panel a keystroke away.
+- **Set a hotkey.** **Settings › General › Show or hide the panel** puts the panel a keystroke away.
 - **Squash at the end of the day.** **Squash Done** clears finished tasks from the list without touching your files.

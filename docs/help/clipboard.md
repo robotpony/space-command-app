@@ -88,9 +88,9 @@ Every mode also tidies the ends: it takes out blank lines before the first line 
 
 The first two modes keep a list's nesting. When the first line sits at the margin and the rest are indented, as in many terminal copies, **Unindent ↳** is suggested, unless the copy starts with a list item or heading.
 
-A copy with anything to take out opens with Unindent on. To change that, turn off **Settings › Clipboard › Unindent by default**. Unindent is then on only for a copy started mid-line.
+A copy with anything to take out opens with Unindent on. To change that, open **Settings › Clipboard**, click the ▸ beside **Unindent**, and turn off **On by default**. Unindent is then on only for a copy started mid-line.
 
-**Settings › Clipboard › Unindent starts at** picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **Unindent**, or **Unindent ↳**. With Unindent picked, a copy started mid-line still starts at Unindent ↳. Services and hotkeys use the same setting.
+**Starts at**, under the same ▸, picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **Unindent**, or **Unindent ↳**. With Unindent picked, a copy started mid-line still starts at Unindent ↳. Services and hotkeys use the same setting.
 
 ### Markdown styles
 
@@ -111,14 +111,14 @@ The style is remembered, and every clean-up that writes Markdown uses it.
 
 A short line that's wholly bold, standing on its own, becomes a heading: one level below the copy's highest `#` heading, or `##`. **Bold headings** leaves it bold.
 
-To choose which styles the menu lists, check them under **Settings › Clipboard › Markdown styles**. At least one stays on.
+To choose which styles the menu lists, open **Settings › Clipboard**, click the ▸ beside **Markdown**, and check them. At least one stays on.
 
 ### Choosing the chips
 
 Every clean-up's chip shows, by default. To hide one:
 
 1. Open **Settings › Clipboard**.
-2. Turn off the clean-up's switch.
+2. Uncheck the clean-up. Point at its name to see what it does.
 
 Its Services menu item and hotkey stay as set.
 
@@ -128,7 +128,7 @@ A copy that's a single link (`http`, `https`, or `mailto`) shows the link and it
 
 When a link carries tracking parameters, such as `utm_source`, `fbclid`, or `gclid`, Space Command notices "Link with tracking" and turns on **Clean Link**. **Open** and **Copy** then use the cleaned link. Turn the chip off to use the link as copied.
 
-**Settings › Clipboard** has Clean Link's switch, a hotkey slot, and the list of parameters it takes out, which you can edit. It's in the Services menu too, as **Space Command: Clean Link**.
+**Settings › Clipboard** has Clean Link's switch and a hotkey slot. Click the ▸ beside it to edit the list of parameters it takes out. It's in the Services menu too, as **Space Command: Clean Link**.
 
 Links in an opened copy's preview show in Sage. Click one to open it in your browser. A click elsewhere on the preview still shows the original.
 
@@ -227,7 +227,7 @@ To clean up selected text in any app:
 2. Choose the app's menu › **Services**.
 3. Choose a clean-up, such as **Space Command: Reflow**.
 
-The selected text changes in place. **Space Command: Unindent** uses the mode **Settings › Clipboard › Unindent starts at** picks.
+The selected text changes in place. **Space Command: Unindent** uses the mode Unindent's **Starts at** picks, in **Settings › Clipboard**.
 
 To give a clean-up a hotkey:
 

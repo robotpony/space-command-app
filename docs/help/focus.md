@@ -102,9 +102,9 @@ To turn it on or off, use any of these:
 - The ⋮ at the end of the panel's header › **Quiet Mode**.
 - The ␣⌘ mark's right-click menu › **Quiet Mode**.
 - **Settings › General › Quiet Mode**.
-- A hotkey, set in **Settings › Shortcuts** (none until you set one).
+- A hotkey, set beside that switch (none until you set one).
 
-A project is quiet when it's had no activity past the stale threshold in **Settings › General › Health** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the scope you're in. A site that isn't a project goes by its newest post.
+A project is quiet when it's had no activity past the stale threshold, **Settings › General › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the scope you're in. A site that isn't a project goes by its newest post.
 
 Quiet projects fold away rather than vanish:
 
@@ -123,7 +123,7 @@ While Quiet Mode is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> s
 
 To calm the panel's motion:
 
-1. Open **Settings › General**.
+1. Open **Settings › Appearance**.
 2. Turn on **Show fewer animations**.
 
 The panel then fades in place instead of sliding in from its edge, search fades in instead of sliding, and Posts jumps to a year instead of scrolling there. It's the same as macOS's **Reduce Motion**, for Space Command alone, so other apps keep their motion. With Reduce Motion on in System Settings, Space Command already moves less, whatever this setting says.
@@ -148,7 +148,7 @@ Today lists them in a `#p0` card, under the focus card and the progress line. Ea
 
 While Space Command is in the Dock, its icon there carries a badge counting the open `#p0`s. Quiet Mode hides it too.
 
-To turn the dot and the badge off, clear **Settings › General › Show a dot in the menu bar for #p0 tasks**. Today still lists them.
+To turn the dot and the badge off, clear **Settings › Appearance › Show a dot in the menu bar for #p0 tasks**. Today still lists them.
 
 ## Suggestions wait for you
 
