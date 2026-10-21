@@ -1,0 +1,11 @@
+[
+  {
+    "text": "␣⌘ Questions · commander · 2026-10-20\n\nStoplights:\n14. Should the lights always show (A), or only while the pointer is over the header (B)? I recommend A.\n15. Should green float a docked panel and dock a floating one, with ⌥-click for full height (yes/no)?\n16. Should the switch be called \"Window buttons\" (yes/no)? Add a note to suggest a name.\nSettings regroup:\n6. Go with A (headed groups), B (an Appearance tab, recommended), or C (a More options fold)?\n7. In B, should each chip's description become a tooltip, one line per chip (yes/no)?\n8. In B, should the Shortcuts tab go, with each hotkey beside what it controls (yes/no)?\n9. In B, should Show in Dock move to Appearance › Menu bar and Dock (A), or stay in General › Panel (B)?\nEarlier:\n3. Should long either/or options get chips cut to their first two words (yes/no)? I recommend no.\n13. Should I repair BUGS.md's mangled opening paragraph (yes/no)?\n",
+    "minutesAgo": 1,
+    "open": true
+  },
+  {
+    "text": "␣⌘ Questions · wide chips\n\n1. Which: keep the long wording here or move it somewhere else entirely or split it into two parts or leave it as it is?\n2. Should it wrap (yes/no)?\n",
+    "minutesAgo": 3
+  }
+]

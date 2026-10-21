@@ -250,3 +250,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. In a Claude Code session in the terminal, select a reply holding numbered questions (from its ⏺ line) and copy it.
     5. Check its tile offers Q&A and reads each question whole, wrapped lines included.
     Result:
+- [ ] T33. Wide Q&A chips stay in the panel (0.85.2). Run `/debug` and test on your own copy.
+    1. Copy a question list with a question like "Go with A (headed groups), B (an Appearance tab, recommended), or C (a More options fold)?" and open its tile.
+    2. Check that question gets A · B · C, with B picked.
+    3. Check nothing in the panel is cut off on either side: question numbers, the tab bar, the focus card.
+    4. Narrow the panel by dragging its edge: chips wrap onto more lines rather than spilling out.
+    Result:

@@ -1113,8 +1113,9 @@ private struct QACard: View {
                 if question.choices.isEmpty {
                     field(index, question: question, answer: answer)
                 } else if editing != index {
-                    HStack(spacing: 6) {
-                        chips(index, question: question, answer: answer)
+                    // Wrapping, so a long row never widens the panel.
+                    ChipFlow(spacing: 6) {
+                        chipButtons(index, question: question, answer: answer)
                         NotePencil(note: answer.note) {
                             clipboard.editingNote = (entry.id, index)
                         }
@@ -1136,16 +1137,19 @@ private struct QACard: View {
         }
     }
 
+    /// The quick answers, wrapping onto more lines rather than widening the
+    /// card (and with it the panel).
     private func chips(_ index: Int, question: QuestionList.Question, answer: QuestionList.Answer) -> some View {
-        HStack(spacing: 6) {
-            ForEach(question.choices, id: \.self) { choice in
-                AnswerChip(title: choice, on: answer.choice == choice,
-                           recommended: question.recommended == choice) {
-                    clipboard.choose(choice, for: index, in: entry)
-                }
+        ChipFlow(spacing: 6) { chipButtons(index, question: question, answer: answer) }
+    }
+
+    private func chipButtons(_ index: Int, question: QuestionList.Question, answer: QuestionList.Answer) -> some View {
+        ForEach(question.choices, id: \.self) { choice in
+            AnswerChip(title: choice, on: answer.choice == choice,
+                       recommended: question.recommended == choice) {
+                clipboard.choose(choice, for: index, in: entry)
             }
         }
-        .fixedSize()
     }
 
     /// Its own prompt, in Faint, so an empty field doesn't read as an answer.
@@ -1212,6 +1216,8 @@ private struct AnswerChip: View {
         Button(action: action) {
             Text(title)
                 .font(Typeface.control())
+                .lineLimit(1)
+                .truncationMode(.middle)
                 .foregroundStyle(on ? Palette.sage : hovering ? Palette.text : Palette.dim)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
@@ -1239,7 +1245,9 @@ private struct ChipFlow: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let rows = rows(subviews, width: proposal.width ?? .infinity)
         let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
-        return CGSize(width: proposal.width ?? rows.map(\.width).max() ?? 0, height: height)
+        // Never wider than offered, even for one chip that's wider still.
+        let widest = rows.map(\.width).max() ?? 0
+        return CGSize(width: proposal.width.map { min($0, widest) } ?? widest, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -1247,7 +1255,9 @@ private struct ChipFlow: Layout {
         for row in rows(subviews, width: bounds.width) {
             var x = bounds.minX
             for index in row.items {
-                let size = subviews[index].sizeThatFits(.unspecified)
+                // One wider than the line is offered the line, and truncates.
+                var size = subviews[index].sizeThatFits(.unspecified)
+                size.width = min(size.width, bounds.width)
                 subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }

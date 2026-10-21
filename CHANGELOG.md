@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.85.2 — 2026-10-20
+
+### Fixed
+
+- A Q&A question with a long row of chips laid the whole panel out wider than its window, clipping every line, the tab bar and the focus card on both sides. Chips now wrap onto more lines, and one wider than the card is cut to fit.
+- "A (headed groups), B (an Appearance tab, recommended), or C (…)" got its descriptions split into chips at their commas; it's A · B · C, with B recommended. Commas and "or" inside parentheses never split named options.
+
 ## 0.85.1 — 2026-10-20
 
 ### Fixed

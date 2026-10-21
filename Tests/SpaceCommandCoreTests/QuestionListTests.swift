@@ -167,4 +167,15 @@ struct QuestionListTests {
             #expect(list.withoutLeadHeading(text)?.hasPrefix("  Before I send") == true)
         }
     }
+
+    /// Letters each followed by what they mean, a comma inside one.
+    @Test func lettersWithDescriptionsInParentheses() {
+        let (choices, recommended) = QuestionList.shape(
+            "Go with A (headed groups), B (an Appearance tab, recommended), or C (a More options fold)?")
+        #expect(choices == ["A", "B", "C"])
+        #expect(recommended == "B")
+        // Commas and "or" inside parentheses never split named options.
+        #expect(QuestionList.shape("Which: tabs (the default, for now) or spaces?").0 == ["Tabs (the default, for now)", "Spaces"])
+        #expect(QuestionList.shape("Which: tabs (as the default, for now and later) or spaces?").0 == [])
+    }
 }

@@ -112,9 +112,10 @@ public struct QuestionList: Equatable, Sendable {
     /// one. Lettered options come first, so "(A), or only yes/no (B)" is
     /// A · B; then yes/no.
     static func shape(_ text: String) -> ([String], String?) {
-        // (A) … (B), A: … B: …, or "A or B".
+        // (A) … (B), A: … B: …, A (what) … B (what), or "A or B".
         var letters: [(letter: String, at: Int)] = matches(#"\(([A-D])(?:,[^)]*)?\)"#, in: text)
         if letters.count < 2 { letters = matches(#"(?:^|[\s(])([A-D]):"#, in: text) }
+        if letters.count < 2 { letters = matches(#"\b([A-D])\s+\([^)]+\)"#, in: text) }
         if letters.count < 2 {
             letters = matches(#"\b([A-D])\s+or\s+\(?([A-D])\b"#, in: text, groups: 2)
         }
@@ -124,6 +125,7 @@ public struct QuestionList: Equatable, Sendable {
             // "(B, recommended)", "I recommend B" or "Recommended: B", or
             // the option named nearest "recommended".
             var recommended = firstMatch(#"\(([A-D]),\s*recommended\)"#, in: text)
+                ?? firstMatch(#"\b([A-D])\s+\([^)]*\brecommended\b[^)]*\)"#, in: text)
                 ?? firstMatch(#"[Rr]ecommend(?:ed)?:?\s+\(?([A-D])\b"#, in: text)
             if recommended == nil, let range = text.range(of: "recommended", options: .caseInsensitive) {
                 let at = text.distance(from: text.startIndex, to: range.lowerBound)
@@ -170,6 +172,8 @@ public struct QuestionList: Equatable, Sendable {
     /// is a word or two, as many words before "or" ("tabs or spaces"). Nil
     /// unless there are two to four, each five words or fewer.
     static func named(_ asked: String) -> [String]? {
+        // Commas and "or" inside parentheses never split options.
+        guard !asked.contains("(") else { return namedOutsideParentheses(asked) }
         var region = asked
         if let colon = region.range(of: ":", options: .backwards) {
             region = String(region[colon.upperBound...])
@@ -209,6 +213,35 @@ public struct QuestionList: Equatable, Sendable {
                 return (String(text[range]), text.distance(from: text.startIndex, to: range.lowerBound))
             }
         }
+    }
+
+    /// `named`, for wording with parentheses: its options are split only at
+    /// the top level, and each keeps its own parenthesis.
+    static func namedOutsideParentheses(_ asked: String) -> [String]? {
+        // The same text with every parenthesised run blanked, same length,
+        // so its ranges line up with the original.
+        var depth = 0
+        let masked = String(asked.map { character -> Character in
+            if character == "(" { depth += 1; return "_" }
+            if character == ")" { depth = max(depth - 1, 0); return "_" }
+            return depth > 0 ? "_" : character
+        })
+        guard let options = named(masked) else { return nil }
+        // Back to the original words, by position in the masked text.
+        var out: [String] = []
+        var from = masked.startIndex
+        for option in options {
+            let lower = option.prefix(1).lowercased() + option.dropFirst()
+            guard let range = masked.range(of: option, range: from..<masked.endIndex)
+                    ?? masked.range(of: lower, range: from..<masked.endIndex) else { return nil }
+            let start = asked.index(asked.startIndex, offsetBy: masked.distance(from: masked.startIndex, to: range.lowerBound))
+            let end = asked.index(start, offsetBy: masked.distance(from: range.lowerBound, to: range.upperBound))
+            out.append(String(asked[start..<end]))
+            from = range.upperBound
+        }
+        // Five words or fewer each, counted in the original words.
+        guard out.allSatisfy({ $0.split(separator: " ").count <= 5 }) else { return nil }
+        return out.map { $0.prefix(1).uppercased() + $0.dropFirst() }
     }
 
     /// An answer: a quick choice, a note in words, or both.
