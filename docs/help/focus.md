@@ -91,7 +91,7 @@ To bring it back:
 2. Click it.
 3. Click **Unsnooze**, or press <kbd>S</kbd>.
 
-Unsnooze takes `#snooze` off the line, or `#snoozed` or `#future`. An item snoozed by its `###` heading offers neither: take `#snooze` off the heading to bring back everything under it.
+Unsnooze takes `#snooze` off the line, or `#snoozed` or `#future`. A task focused by its heading snoozes the same way, on its own line, and the heading's next task takes the focus (see [Tasks](tasks.md)). An item snoozed by its `###` heading offers neither: take `#snooze` off the heading to bring back everything under it.
 
 ## Quiet Mode
 
