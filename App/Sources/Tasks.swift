@@ -1355,6 +1355,8 @@ struct TasksView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
+                        // A beta's last days, its end, or its missing key, first under focus.
+                        BetaBanner()
                         // While searching, only the results show, under the
                         // focus card: the other cards wait (question 40).
                         if search.isEmpty {

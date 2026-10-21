@@ -7,7 +7,16 @@ import SwiftUI
 /// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, appearance, folders, openIn = "open-in", tasks, hugoSites = "hugo-sites", clipboard, advanced
+    case general, appearance, folders, openIn = "open-in", tasks, hugoSites = "hugo-sites", clipboard, advanced, licence
+
+    /// The tabs this build has: the store build has no licence keys.
+    static var shown: [SettingsTab] {
+        #if LICENSING
+        allCases
+        #else
+        allCases.filter { $0 != .licence }
+        #endif
+    }
 
     var title: String {
         switch self {
@@ -19,6 +28,7 @@ enum SettingsTab: String, CaseIterable {
         case .hugoSites: "Hugo Sites"
         case .clipboard: "Clipboard"
         case .advanced: "Advanced"
+        case .licence: "Licence"
         }
     }
 
@@ -32,6 +42,7 @@ enum SettingsTab: String, CaseIterable {
         case .hugoSites: "globe"
         case .clipboard: "clipboard"
         case .advanced: "slider.horizontal.3"
+        case .licence: "key"
         }
     }
 }
@@ -73,7 +84,7 @@ final class SettingsWindow {
         if window == nil {
             let tabs = SettingsTabs()
             tabs.tabStyle = .toolbar
-            for tab in SettingsTab.allCases {
+            for tab in SettingsTab.shown {
                 let host = NSHostingController(rootView: view(for: tab))
                 host.sizingOptions = [.preferredContentSize]
                 // The window takes its title from the selected tab's controller.
@@ -96,7 +107,7 @@ final class SettingsWindow {
             self.tabs = tabs
         }
         library.retryUnavailable()
-        if let tab, let index = SettingsTab.allCases.firstIndex(of: tab) {
+        if let tab, let index = SettingsTab.shown.firstIndex(of: tab) {
             tabs?.selectedTabViewItemIndex = index
         }
     }
@@ -111,8 +122,17 @@ final class SettingsWindow {
         case .hugoSites: AnyView(HugoSitesSettings())
         case .clipboard: AnyView(ClipboardSettings())
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
+        case .licence: licenceView
         }
         return AnyView(content.tint(Palette.sage).frame(width: 520))
+    }
+
+    private var licenceView: AnyView {
+        #if LICENSING
+        AnyView(LicenceSettings(updates: updates))
+        #else
+        AnyView(EmptyView())
+        #endif
     }
 
     #if DEBUG

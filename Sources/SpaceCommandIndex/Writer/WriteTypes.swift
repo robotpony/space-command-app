@@ -59,6 +59,9 @@ public enum WriteRefusal: Error, Equatable, Sendable {
     /// `interruptedWrites` for Keep File or Restore Original.
     case interrupted([RootPath])
     case nothingToUndo
+    /// The app isn't writing at all (a beta without its key, or one that's
+    /// ended), with what to say: "This beta has ended. Update to make changes."
+    case readOnly(String)
     /// Disk or database trouble.
     case failed(String)
 }

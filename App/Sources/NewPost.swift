@@ -51,6 +51,8 @@ extension PostsController {
         let inside = HugoNewPost.path(section: section, slug: HugoNewPost.slug(title), bundle: bundle)
         let relative = site.contentDir + "/" + inside
         let file = RootPath(root: site.ref.root, path: site.ref.path.isEmpty ? relative : site.ref.path + "/" + relative)
+        // Before `hugo` runs, so a read-only beta doesn't make a draft it can't save.
+        if let reason = library.readOnly() { return HugoError(line: reason) }
         let text: String
         if let path = await preview.hugoPATH() {
             switch await Self.hugoNew(inside, in: folderURL(of: site), path: path, log: HugoPreview.log(of: site.name)) {

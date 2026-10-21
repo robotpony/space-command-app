@@ -1,0 +1,170 @@
+#if LICENSING
+import AppKit
+import SpaceCommandLicence
+import SwiftUI
+
+/// Settings › Licence, the last tab (`docs/design/licensing/proposal.md` ›
+/// Settings › Licence, mock `docs/design/mocks/licence.html`): who it's
+/// licensed to, or a beta's key and its last day, or the field to paste a
+/// key into. A link's key waits here for Add Licence.
+struct LicenceSettings: View {
+    let updates: Updates
+    @Bindable private var store = LicenceStore.shared
+    @State private var confirmingRemove = false
+    @State private var saveFailed = false
+
+    var body: some View {
+        Form {
+            if let offered = store.offered {
+                confirmation(offered)
+            } else if let licence = store.licence, !BuildInfo.isBeta || licence.edition == .beta {
+                if BuildInfo.isBeta { beta(licence) } else { licensed(licence) }
+            } else {
+                if BuildInfo.isBeta {
+                    Section {
+                        LabeledContent {
+                            EmptyView()
+                        } label: {
+                            Text("This beta needs a beta key")
+                            Text("Until it has one, everything shows and nothing is changed.")
+                        }
+                    }
+                }
+                keyField
+            }
+        }
+        .confirmationDialog("Remove this licence?", isPresented: $confirmingRemove) {
+            Button("Remove Licence", role: .destructive) { store.remove() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The key is taken off this Mac. Your folders and files aren't touched.")
+        }
+        .formStyle(.grouped)
+        .fitsContent()
+    }
+
+    /// "Add the licence for Ada Lovelace?", from a link.
+    private func confirmation(_ offered: Licence) -> some View {
+        Section {
+            LabeledContent {
+                HStack {
+                    Button("Cancel") {
+                        store.offered = nil
+                        store.draft = ""
+                    }
+                    Button("Add Licence") { add(offered) }
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
+                }
+            } label: {
+                Text("Add the licence for \(offered.name)?")
+                Text("\(LicenceStore.edition(offered)) · \(offered.email)")
+            }
+        }
+    }
+
+    private func licensed(_ licence: Licence) -> some View {
+        Group {
+            Section {
+                LabeledContent {
+                    EmptyView()
+                } label: {
+                    Text("Licensed to \(licence.name)")
+                    Text("\(LicenceStore.edition(licence)) · \(licence.email) · \(Self.date(licence.issued, utc: true))")
+                }
+                LabeledContent("Licence key") {
+                    Button("Copy Key") { copy(licence) }
+                }
+            }
+            Section {
+                LabeledContent {
+                    Button("Remove Licence…") { confirmingRemove = true }
+                } label: {
+                    Text("Remove licence")
+                    Text("Takes the key off this Mac.")
+                }
+            }
+        }
+    }
+
+    private func beta(_ licence: Licence) -> some View {
+        Section {
+            LabeledContent {
+                EmptyView()
+            } label: {
+                Text("Beta key · \(licence.name)")
+                if let lastDay = BuildInfo.lastDay {
+                    Text(Calendar.current.startOfDay(for: .now) > lastDay
+                         ? "This beta ended on \(Self.date(lastDay))"
+                         : "This beta runs until \(Self.date(lastDay))")
+                }
+            }
+            if updates.isAvailable {
+                LabeledContent("Updates") {
+                    Button("Check for Updates") { updates.checkNow() }
+                }
+            }
+        }
+    }
+
+    /// Paste a key, a link or the whole email. Add Licence wakes only for a
+    /// key that can be added, so a problem is said once, under the field.
+    private var keyField: some View {
+        let problem = saveFailed ? "Couldn't save the key. Try again." : store.problem(with: store.draft)
+        let addable = store.addable(store.draft)
+        return Section(BuildInfo.isBeta ? "Beta key" : "Licence key") {
+            TextField("Licence key", text: $store.draft,
+                      prompt: Text(BuildInfo.isBeta ? "Paste your beta key, or the whole email"
+                                                    : "Paste your licence key, or the whole email"),
+                      axis: .vertical)
+                .labelsHidden()
+                .font(.system(size: 11, design: .monospaced))
+                .lineLimit(3...6)
+                .onChange(of: store.draft) { saveFailed = false }
+            HStack {
+                if let problem {
+                    Text(problem)
+                        .font(.callout)
+                        .foregroundStyle(.red)
+                } else if let addable {
+                    Text("\(LicenceStore.edition(addable)) · \(addable.name)")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button(BuildInfo.isBeta ? "Add Key" : "Add Licence") { addable.map(add) }
+                    .disabled(addable == nil)
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+
+    private func add(_ licence: Licence) {
+        saveFailed = !store.add(licence)
+    }
+
+    private func copy(_ licence: Licence) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(licence.text, forType: .string)
+    }
+
+    /// A key's issue day is a UTC day, so it's shown as one, never the day before.
+    static func date(_ date: Date, utc: Bool = false) -> String {
+        date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, timeZone: utc ? .gmt : .current))
+    }
+}
+
+/// About's line under the version: who it's licensed to, or a beta's key.
+/// Nothing without a licence, while the demo isn't built.
+struct AboutLicenceLine: View {
+    private let store = LicenceStore.shared
+
+    var body: some View {
+        if let licence = store.licence {
+            Text(licence.edition == .beta ? "Beta key · \(licence.name)" : "Licensed to \(licence.name)")
+                .font(Typeface.ui(12))
+                .foregroundStyle(Palette.dim)
+        }
+    }
+}
+#endif

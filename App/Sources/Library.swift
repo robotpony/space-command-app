@@ -38,6 +38,9 @@ final class Library {
     /// the panel opens it (question 5).
     enum Added { case folder(RootID), project(RootPath) }
     @ObservationIgnored var onAdded: (Added) -> Void = { _ in }
+    /// Why nothing may be written, when the app is read-only (a beta
+    /// without its key, or one that's ended): every write is refused with it.
+    @ObservationIgnored var readOnly: () -> String? = { nil }
 
     private var index: IndexService?
     /// App-side changes ⌘Z takes back (Squash Done, a promotion or stopping
@@ -264,6 +267,7 @@ final class Library {
     /// Writes one undoable change through the Writer. Returns why nothing
     /// was written, or nil when it was.
     func perform(_ label: String, _ changes: [FileChange]) async -> WriteRefusal? {
+        if let reason = readOnly() { return .readOnly(reason) }
         guard let index else { return .failed("The index isn't open.") }
         do {
             try await index.perform(label, changes)
@@ -404,6 +408,7 @@ final class Library {
                 return nil
             }
         }
+        if let reason = readOnly() { return .readOnly(reason) }
         do {
             try await index.undoLast()
             await refresh()
@@ -416,6 +421,8 @@ final class Library {
     /// Keep File (`restore: false`) or Restore Original.
     func resolveInterrupted(_ id: Int64, restore: Bool) async -> WriteRefusal? {
         guard let index else { return nil }
+        // Keep File writes nothing; Restore Original puts the old text back.
+        if restore, let reason = readOnly() { return .readOnly(reason) }
         do {
             try await index.resolveInterrupted(id, restore: restore)
             await refresh()

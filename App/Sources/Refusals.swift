@@ -57,6 +57,8 @@ struct RefusalText: Equatable {
             self.init(message: "Couldn't finish. \(files.first.map(name) ?? "A file") changed while this was being written.")
         case .nothingToUndo:
             return nil
+        case .readOnly(let reason):
+            self.init(message: reason)
         case .failed(let reason):
             self.init(message: "Couldn't save. Nothing was changed.", detail: reason)
         }

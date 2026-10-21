@@ -401,3 +401,35 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Click Posts Help: the Posts help opens in your browser.
     6. Change the title: the note goes.
     Result:
+- [ ] T51. Settings › Licence and the licence link (0.94.0). Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs. These runs use a test index and the licence library's test keys (`--test-keys`), so your own folders and settings are left alone. The keys below are test keys for "Ada Lovelace": a personal one, `SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4`, and a beta one, `SPACECOMMAND-1-U0MBAQMAAQAAUQsPYmV0YS0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb20TOhPCGrc9Hp1Z7b84RkLpOSEmzV2EpCOf2Faw2rwc0BgYAHRHAYSKIelStb2v2R-rEqm_Fng4HRVdeWrrXGQE`.
+    1. In Terminal, from the repo, run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --show-panel`. Open Settings › Licence: a key field, with Add Licence greyed.
+    2. Paste the personal key with a word changed in the middle: one red line says the key has changed, and Add Licence stays greyed.
+    3. Paste the personal key inside a few lines of email text, with a line break in the middle of the key: "Personal · Ada Lovelace" shows, and Add Licence wakes. Click it: the tab reads "Licensed to Ada Lovelace", with Copy Key and Remove Licence…, at once.
+    4. Open About: "Licensed to Ada Lovelace" is under the version.
+    5. Click Copy Key, and paste it somewhere: only the key, on one line.
+    6. Click Remove Licence…: it asks first, with Cancel as the default. Remove it: the key field is back.
+    7. In another Terminal, run `open "spacecommand://licence?key=SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4"`: Settings › Licence comes forward asking "Add the licence for Ada Lovelace?". Click Cancel: nothing is added. Run it again and click Add Licence.
+    8. Quit the test copy, and start it again with the same command: still licensed. Then run `rm /tmp/sc-licence.*` and `/debug` to get back to your own copy.
+    Result:
+- [ ] T52. A beta without a beta key is read-only (0.94.0). Run `/reset-tests`, then `/debug`, then quit that copy, so only the test copy runs.
+    1. Run `rm -f /tmp/sc-licence.licence.txt`, then `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 0 --show-panel`. Under the focus card, on every tab: "This beta needs a beta key." with Add Key….
+    2. Tick a task, add a task with +, and press ⌘Z: each is refused in place with "This beta needs a beta key to make changes.", and `git status` in `~/projects/test` shows nothing changed.
+    3. Click Add Key…: Settings › Licence says "This beta needs a beta key", over a Beta key field.
+    4. Paste the personal key from T51: "That's a licence, not a beta key…", and Add Key stays greyed.
+    5. Paste the beta key from T51 and click Add Key: the tab shows "Beta key · Ada Lovelace", "This beta runs until …" (30 days from today) and Check for Updates. The banner goes from the panel at once.
+    6. Tick a task: it's written. Revert it in `~/projects/test` with git if you like.
+    7. Quit the test copy, run `rm /tmp/sc-licence.*`, then `/debug`.
+    Result:
+- [ ] T53. A beta's last days, and after it ends (0.94.0). Quit Space Command first, so only the test copy runs. Uses the beta key from T51.
+    1. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-licence.sqlite --grant ~/projects/test --test-keys --beta 28 --licence <beta key> --show-panel`. Under the focus card: "This beta ends <the day after tomorrow's weekday>. Update to keep going." in amber, with Check for Updates. Ticking still works.
+    2. Quit it, then run the same with `--beta 30`: "This beta ends today."
+    3. Quit it, then run it with `--beta 31`: "This beta has ended. Update to make changes." in red. A tick is refused in place with the same words. Settings › Licence says "This beta ended on …".
+    4. Click Check for Updates: Sparkle checks (there's no feed yet, so it says it couldn't, or that you're up to date). Note what it says.
+    5. Quit it, run `rm /tmp/sc-licence.*`, then `/debug`.
+    Result:
+- [ ] T54. The release script's dry run (0.94.0). Needs `tools/config.toml`. It builds and signs with Developer ID, and signs an appcast with the Sparkle key, so macOS may ask for your Keychain password once or twice. It notarizes and uploads nothing.
+    1. Run `tools/release.sh dry-run`. It refuses if HEAD isn't pushed, and warns that `LicenceKeys.published` is empty until `sc-licence keygen`'s public key is committed.
+    2. Check that it ends with "Dry run complete", and that `.build/release/archives/` holds `Space-Command-<version>.zip`, its `.md` notes, and `appcast.xml` with a `<sparkle:channel>beta</sparkle:channel>` item.
+    3. Check that the rsync lines at the end list only the zip (into `releases/`) and `appcast.xml`.
+    4. Unzip the zip and run the app inside: it shows the "needs a beta key" banner (no key works until the real public key ships).
+    Result:

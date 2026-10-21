@@ -40,6 +40,9 @@ HELP="docs/help"
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
 HOST_FILES=(.dh-diag favicon.gif)
+# What tools/release.sh uploads, Sparkle's feed and the builds it points at,
+# left alone the same way, so a deploy never takes a beta's update away.
+RELEASE_FILES=(appcast.xml releases)
 OUT=".build/site"
 CONFIG="tools/config.toml"
 
@@ -255,7 +258,7 @@ with open('$CONFIG', 'rb') as f:
 deploy() {
   local flags=(-avz --delete)
   local f
-  for f in "${HOST_FILES[@]}"; do flags+=(--exclude="/$f"); done
+  for f in "${HOST_FILES[@]}" "${RELEASE_FILES[@]}"; do flags+=(--exclude="/$f"); done
   read_target
   if [[ "${1:-}" == "--dry-run" ]]; then
     echo "Dry run: $OUT/ -> ${HOST}:${REMOTE_PATH} (nothing will be changed)"

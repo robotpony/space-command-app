@@ -36,6 +36,9 @@ struct AboutView: View {
                     .foregroundStyle(Palette.text)
                     .padding(.top, 6)
                 versionButton
+                #if LICENSING
+                AboutLicenceLine()
+                #endif
             }
             blurb
             if let whatsNew = Self.whatsNew, !whatsNew.items.isEmpty {

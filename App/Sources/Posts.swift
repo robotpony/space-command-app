@@ -299,6 +299,8 @@ struct PostsView: View {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
+                        // A beta's last days, its end, or its missing key, first under focus.
+                        BetaBanner()
                         ObsidianHintCard()
                         if let site = posts.site(named: state.scope(of: .posts)) {
                             if !site.posts.isEmpty {

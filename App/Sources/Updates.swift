@@ -7,12 +7,13 @@ import Sparkle
 @MainActor @Observable
 final class Updates {
     private var controller: SPUStandardUpdaterController?
+    private let channels = Channels()
 
     /// Settings › General shows its Updates rows only when this is true.
     let isAvailable = true
 
     func start() {
-        controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+        controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: channels, userDriverDelegate: nil)
         automaticallyChecks = controller?.updater.automaticallyChecksForUpdates ?? true
     }
 
@@ -22,6 +23,14 @@ final class Updates {
 
     func checkNow() {
         controller?.checkForUpdates(nil)
+    }
+}
+
+/// A beta takes the appcast's `beta` channel as well as its releases; any
+/// other build sees only the releases (`docs/architecture.md`, A keyed beta first).
+private final class Channels: NSObject, SPUUpdaterDelegate {
+    func allowedChannels(for updater: SPUUpdater) -> Set<String> {
+        BuildInfo.isBeta ? ["beta"] : []
     }
 }
 #else

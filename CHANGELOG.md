@@ -2,6 +2,23 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.94.0 — 2026-10-21
+
+### Added
+
+- Settings › Licence, the last tab, in the direct build only. Paste a key, a `spacecommand://licence` link or the whole email into its field. Add Licence wakes only for a key that checks out, and a key that doesn't gets one line under the field saying why. A licence shows who it's licensed to, its edition, email and day, with Copy Key and Remove Licence…, and it unlocks at once, with no relaunch. The key is kept in `licence.txt` in Application Support, and checked offline.
+- A `spacecommand://licence?key=…` link opens Settings › Licence and asks "Add the licence for …?", with Cancel and Add Licence. It never adds a key on its own.
+- About shows who it's licensed to under the version.
+- Beta builds. A build made by `tools/release.sh` is a beta, stamped with the day it was built. It runs for 30 days. From the 27th day a banner under the focus card says "This beta ends Friday. Update to keep going.", with Check for Updates. After the 30th it's read-only: everything still shows, and every write is refused in place with "This beta has ended. Update to make changes."
+- A beta needs a beta key. Without one it's read-only, with "This beta needs a beta key." and Add Key… under the focus card, and Settings › Licence takes only a beta key. Settings › Licence shows the beta key's owner, the beta's last day and Check for Updates.
+- A beta follows Sparkle's `beta` channel as well as releases. Other builds see only releases.
+- `tools/release.sh` builds a beta from a clean worktree of HEAD (refusing when HEAD isn't pushed, or when no licence public key is published yet). It makes a clean Release build signed with Developer ID, with the commit count as its build number. Then it notarizes, staples, zips, signs the zip into `https://space-command.ca/appcast.xml` on the `beta` channel with this build's own Sparkle tools, uploads both, and tags `beta-<version>`. `tools/release.sh dry-run` does the build, the zip and the appcast locally, and shows what would upload, without notarizing or sending anything.
+- Debug: `--beta <days>` runs as a beta built that many days ago, `--licence <key>` runs with a key without saving it, `--test-keys` trusts the licence library's test key pair (its vectors' keys) in place of the published keys, `--licence-link <url>` follows a licence link at launch, and `--settings licence` draws the new tab.
+
+### Changed
+
+- `tools/deploy.sh` leaves `appcast.xml` and `releases/` on the site alone, as it does the host's own files, so a deploy never removes a beta's update.
+
 ## 0.93.2 — 2026-10-21
 
 ### Fixed
