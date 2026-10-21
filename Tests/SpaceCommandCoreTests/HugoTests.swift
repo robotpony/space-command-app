@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import SpaceCommandCore
 
@@ -73,6 +74,42 @@ import Testing
         #expect(HugoContent.publishedFile(of: "essays/stew/") == "essays/stew/index.html")
         #expect(HugoContent.publishedFile(of: "feed.xml") == "feed.xml")
         #expect(HugoContent.publishedFile(of: "") == "index.html")
+    }
+
+    @Test func previewReadsTheServersAddress() {
+        let line = "Web Server is available at http://localhost:1313/blog/ (bind address 127.0.0.1) "
+        #expect(HugoServer.address(in: line)?.absoluteString == "http://localhost:1313")
+        #expect(HugoServer.address(in: "\u{1B}[1mWeb Server is available at //localhost:56512/ (bind address 127.0.0.1)")?.absoluteString
+            == "http://localhost:56512")
+        #expect(HugoServer.address(in: "Press Ctrl+C to stop") == nil)
+        #expect(HugoServer.address(in: "Web Server is available at soon") == nil)
+    }
+
+    @Test func previewPagesFollowViewOnSite() {
+        let server = URL(string: "http://localhost:1314")!
+        #expect(HugoServer.pageURL(server: server, baseURL: URL(string: "https://example.org/blog/"), pagePath: "posts/stew/").absoluteString
+            == "http://localhost:1314/blog/posts/stew/")
+        #expect(HugoServer.pageURL(server: server, baseURL: URL(string: "https://example.org/"), pagePath: "posts/stew/").absoluteString
+            == "http://localhost:1314/posts/stew/")
+        #expect(HugoServer.pageURL(server: server, baseURL: nil).absoluteString == "http://localhost:1314/")
+        #expect(HugoServer.pageURL(server: server, baseURL: URL(string: "https://example.org/blog")).absoluteString
+            == "http://localhost:1314/blog/")
+    }
+
+    @Test func previewKeepsTheLastErrorLine() {
+        let output = "Start building sites …\n\u{1B}[31mERROR command error: failed to load config: \"/tmp/site/hugo.toml:2:14\": unmarshal failed\u{1B}[0m\n\n"
+        #expect(HugoServer.errorLine(in: output, folder: "/tmp/site")
+            == "command error: failed to load config: \"hugo.toml:2:14\": unmarshal failed")
+        #expect(HugoServer.errorLine(in: "ERROR \"/private/tmp/site/layouts/single.html:2:1\": parse failed", folder: "/tmp/site")
+            == "\"layouts/single.html:2:1\": parse failed")
+        #expect(HugoServer.errorLine(in: "Error: unknown flag: --nope", folder: nil) == "unknown flag: --nope")
+        #expect(HugoServer.errorLine(in: "\n  \n") == nil)
+    }
+
+    @Test func previewTellsACommandFromASiteFailure() {
+        #expect(HugoServer.failure(status: 127, output: "sh: hugoo: command not found") == .command)
+        #expect(HugoServer.failure(status: 1, output: "Error: unknown flag: --nope\nUsage:\n  hugo server [flags]") == .command)
+        #expect(HugoServer.failure(status: 1, output: "ERROR command error: failed to load config") == .site)
     }
 
     @Test func introIsTheFirstParagraphOfProse() {

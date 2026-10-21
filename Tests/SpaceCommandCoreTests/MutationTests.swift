@@ -140,7 +140,7 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         let child = try #require(parse(text).first { $0.displayText == "Write notes" })
         #expect(child.isFocus)
         #expect(try refusal(.focus, "Write notes", in: text) == .notApplicable("Already the focus."))
-        #expect(try refusal(.unfocus, "Write notes", in: text) == .notApplicable("Its focus comes from its heading."))
+        #expect(try refusal(.unfocus, "Write notes", in: text) == .notApplicable("Its focus comes from its heading, Launch."))
     }
 
     @Test func makeTask() throws {

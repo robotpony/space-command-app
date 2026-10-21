@@ -78,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The header's mark toggles About, as a popover's button does.
         panel.showAbout = { [unowned self] in about.toggle() }
         panel.showSettings = { [unowned self] in settings.show(.folders) }
+        panel.showSettingsTab = { [unowned self] in settings.show($0) }
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
             // Shown here and uncovered hides it; covered, it comes forward;
             // anywhere else, it comes here.
@@ -95,6 +96,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.appMode = prefs.showInDock
         prefs.onMenuBarIconChange = { [unowned self] in statusItem?.look = $0 }
         library.onRefresh = { [unowned self] snapshot in
+            // A site's preview stops when its folder goes, or it's no longer a site.
+            HugoPreview.shared.keep(only: Set(snapshot.sites.map { library.folder(of: $0.ref) }))
             // Tags left out of the tooltip, which names the item.
             statusItem?.p0 = TasksController.p0(in: snapshot).map { indexed in
                 indexed.item.displayText.split(separator: " ").filter { !$0.hasPrefix("#") }.joined(separator: " ")
@@ -203,7 +206,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     panel.togglePhase(named: args[at + 1])
                 }
                 if args.contains("--new-round") { panel.openFirstRound() }
-                if CommandLine.arguments.contains("--finish-focus") { panel.finishFocus(then: draw) } else { draw() }
+                if CommandLine.arguments.contains("--finish-focus") {
+                    panel.finishFocus(then: draw)
+                } else if args.contains("--start-preview") {
+                    panel.startPreviews(then: draw)
+                } else {
+                    draw()
+                }
             }
         }
         #endif
@@ -290,9 +299,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     #endif
 
-    /// Saves where each folder's history was left before quitting, so the
-    /// next launch catches up from there.
+    /// Stops every preview server, and saves where each folder's history
+    /// was left before quitting, so the next launch catches up from there.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        HugoPreview.shared.stopAll()
         Task { [library] in
             await library.stop()
             NSApp.reply(toApplicationShouldTerminate: true)

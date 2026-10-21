@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.91.0 — 2026-10-21
+
+### Added
+
+- Preview for Hugo sites. Every site card's header has a tape deck at its right: ▶ starts the site's server (`hugo server -D`), and its dot pulses quickly while it starts. Once it's up, the port shows in Sage beside a slowly pulsing dot (`● :1313`, still under Reduce Motion or Show fewer animations), with ■ to stop it. A click on the port opens the site's local address; its right-click menu has Show Log. The port is read from `hugo`'s own output, so a second site gets the next free one.
+- An expanded post has Preview: Open, Preview, then Publish on a draft, or Open, Preview, then View on Site on a published post whose page is built. Preview starts the site's server if it isn't running, then opens the post's local address, which follows View on Site's rule (`slug:` or `url:`, and `baseURL`'s path) on the server's address. Preview is in a post's right-click menu too.
+- One server per site. It stops on quit, when you hide the site's posts, and when its folder is removed. A server started outside the app isn't seen, so the app starts its own.
+- `hugo` runs from your login shell's `PATH` (fish, zsh or bash), so it's found when the app starts from the Dock. Without it, the card says Preview needs Hugo, with `brew install hugo` and How to install hugo, until ▶ finds it.
+- When the server exits with an error, ▶ comes back with `hugo`'s last error line under the header, ending in the way out that fits: Preview Settings… when the command failed (a flag `hugo` doesn't know, or a command not found), or Posts Help when the site did (a broken config or template), then Show Log. The next ▶ clears it.
+- Each start writes the server's output to `~/Library/Logs/Space Command/Preview <site>.log`, replaced at the next start. Show Log opens it in Console.
+- Settings › Hugo Sites › Preview: the command, `hugo server -D` by default, run in the site's folder from your shell's `PATH`.
+
+### Fixed
+
+- Remove Focus on a task whose focus comes from its heading said only "This item can't be changed that way." It now says why, naming the heading: "Its focus comes from its heading, Goals."
+
 ## 0.90.0 — 2026-10-21
 
 ### Added

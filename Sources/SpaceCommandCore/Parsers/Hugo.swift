@@ -285,3 +285,76 @@ public enum HugoContent {
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 }
+
+/// What Preview reads from `hugo server`'s output.
+public enum HugoServer {
+    /// The command Preview runs in a site's folder, unless Settings changes it.
+    public static let defaultCommand = "hugo server -D"
+
+    /// The server's address from `hugo`'s "Web Server is available at …"
+    /// line: its scheme, host and port, without the site's path. `hugo`
+    /// picks another port when 1313 is taken, so it's read, never assumed.
+    /// Nil for any other line.
+    public static func address(in line: String) -> URL? {
+        let marker = "Web Server is available at "
+        guard let start = plain(line).range(of: marker)?.upperBound else { return nil }
+        let rest = plain(line)[start...]
+        var text = String(rest.prefix { !$0.isWhitespace })
+        // Older versions print `//localhost:1313/` for a baseURL without a scheme.
+        if text.hasPrefix("//") { text = "http:" + text }
+        guard var parts = URLComponents(string: text), parts.host != nil, parts.port != nil else { return nil }
+        parts.path = ""
+        parts.query = nil
+        parts.fragment = nil
+        return parts.url
+    }
+
+    /// A page's local address: the server's, then `baseURL`'s path (as for
+    /// View on Site), then the page path. An empty page path is the site's
+    /// own local address.
+    public static func pageURL(server: URL, baseURL: URL?, pagePath: String = "") -> URL {
+        let sitePath = baseURL?.path(percentEncoded: false).trimmingCharacters(in: CharacterSet(charactersIn: "/")) ?? ""
+        let root = sitePath.isEmpty ? server.appending(path: "") : server.appending(path: sitePath + "/")
+        return pagePath.isEmpty ? root : root.appending(path: pagePath)
+    }
+
+    /// The line an error leaves: the last of `hugo`'s output that says
+    /// something, without terminal colours or the `ERROR` prefix, and with
+    /// the site's folder taken out of its paths.
+    public static func errorLine(in output: String, folder: String? = nil) -> String? {
+        guard var line = output.split(whereSeparator: \.isNewline).map({ plain(String($0)) }).last(where: { !$0.isEmpty }) else {
+            return nil
+        }
+        for prefix in ["ERROR ", "Error: "] where line.hasPrefix(prefix) {
+            line = String(line.dropFirst(prefix.count))
+        }
+        if let folder, !folder.isEmpty {
+            // `/tmp` reads as `/private/tmp` to `hugo`, so both forms go,
+            // the longer first.
+            for form in ["/private" + folder, folder] {
+                line = line.replacingOccurrences(of: form + "/", with: "")
+            }
+        }
+        return line
+    }
+
+    /// Why a server stopped on its own: the command itself was wrong (not
+    /// found, or a flag `hugo` doesn't know, when it prints its usage), or it
+    /// ran and the site failed to build (a config or template error).
+    public enum Failure: Equatable, Sendable {
+        case command, site
+    }
+
+    /// A failed run's kind, from its exit status (127 and 126: the shell
+    /// couldn't find or run it) and its output.
+    public static func failure(status: Int32, output: String) -> Failure {
+        if status == 126 || status == 127 { return .command }
+        let usage = ["unknown flag", "unknown shorthand flag", "unknown command", "command not found", "\nUsage:\n"]
+        return usage.contains { output.contains($0) } ? .command : .site
+    }
+
+    /// A line without its terminal colour codes, trimmed.
+    public static func plain(_ line: String) -> String {
+        line.replacing(/\u{1B}\[[0-9;]*[A-Za-z]/, with: "").trimmingWhitespace()
+    }
+}

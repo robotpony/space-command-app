@@ -734,8 +734,8 @@ private struct FoldersSettings: View {
 // MARK: Hugo Sites
 
 /// Settings › Hugo Sites: whether a Hugo site inside a project becomes a
-/// project of its own, and the folders whose sites never do. It's to take
-/// Posts' settings too, the Preview command and post defaults
+/// project of its own, the folders whose sites never do, and the Preview
+/// command. It's to take post defaults too
 /// (docs/design/settings.md, A Hugo Sites tab).
 private struct HugoSitesSettings: View {
     @Bindable private var prefs = Preferences.shared
@@ -751,9 +751,44 @@ private struct HugoSitesSettings: View {
             if prefs.micrositesAreProjects {
                 NotSitesSection()
             }
+            PreviewSection()
         }
         .formStyle(.grouped)
         .fitsContent()
+    }
+}
+
+/// Settings › Hugo Sites › Preview: the command ▶ and Preview run in a
+/// site's folder. Return or leaving the field saves it; blank is the default.
+private struct PreviewSection: View {
+    @Bindable private var prefs = Preferences.shared
+    @State private var text = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        Section {
+            LabeledContent("Command") {
+                TextField("Command", text: $text, prompt: Text(HugoServer.defaultCommand))
+                    .labelsHidden()
+                    .font(.body.monospaced())
+                    .multilineTextAlignment(.trailing)
+            }
+                .focused($editing)
+                .onAppear { text = prefs.previewCommand }
+                .onSubmit(save)
+                .onChange(of: editing) { _, now in if !now { save() } }
+        } header: {
+            Text("Preview")
+        } footer: {
+            Text("Runs in the site's folder, from your shell's PATH. It's stopped when you quit.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func save() {
+        let command = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        prefs.previewCommand = command.isEmpty ? HugoServer.defaultCommand : command
+        text = prefs.previewCommand
     }
 }
 

@@ -33,7 +33,9 @@ struct RefusalText: Equatable {
             self.candidates = candidates
         case .notApplicable(let file, let reason):
             if reason == "Nothing to change." { return nil }
-            if Self.staleReasons.contains(reason) || (reason.hasPrefix("Already #p") && reason.hasSuffix(".")) {
+            if Self.staleReasons.contains(reason) || (reason.hasPrefix("Already #p") && reason.hasSuffix("."))
+                // Not stale: it names the heading to change instead.
+                || reason.hasPrefix("Its focus comes from its heading") {
                 self.init(message: reason)
             } else {
                 NSLog("Refused on \(file.path): \(reason)")

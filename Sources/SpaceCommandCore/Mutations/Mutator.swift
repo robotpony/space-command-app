@@ -223,7 +223,10 @@ public enum Mutator {
     static func unfocus(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
         let focus = line.tags.filter { $0.role == .focus }
         guard !focus.isEmpty else {
-            return .failure(.notApplicable(item.isFocus ? "Its focus comes from its heading." : "It isn't the focus."))
+            guard item.isFocus else { return .failure(.notApplicable("It isn't the focus.")) }
+            // Named, so you can find the heading to change.
+            return .failure(.notApplicable(item.section.map { "Its focus comes from its heading, \($0)." }
+                ?? "Its focus comes from its heading."))
         }
         return .success(LineEdit.removing(line.text, tags: focus))
     }

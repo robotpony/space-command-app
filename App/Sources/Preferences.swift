@@ -74,6 +74,12 @@ final class Preferences {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
     }
 
+    /// Settings › Hugo Sites › Preview: what runs in a site's folder, from
+    /// the login shell's `PATH`. Blank is the default.
+    var previewCommand: String {
+        didSet { defaults.set(previewCommand, forKey: Key.previewCommand) }
+    }
+
     /// Settings › Hugo Sites › Never treat these as Hugo sites: folders whose Hugo sites are fixtures.
     var notSites: [String] {
         didSet { defaults.set(notSites, forKey: Key.notSites); indexSettingsChanged() }
@@ -345,6 +351,7 @@ final class Preferences {
         static let wellKnownOff = "wellKnownOff"
         static let micrositesAreProjects = "micrositesAreProjects"
         static let notSites = "notSites"
+        static let previewCommand = "previewCommand"
         static let draftNoteFields = "draftNoteFields"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
@@ -385,6 +392,7 @@ final class Preferences {
         wellKnownOff = Set((defaults.stringArray(forKey: Key.wellKnownOff) ?? []).compactMap(WellKnownFile.init(rawValue:)))
         micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
+        previewCommand = defaults.string(forKey: Key.previewCommand).flatMap { $0.isEmpty ? nil : $0 } ?? HugoServer.defaultCommand
         draftNoteFields = defaults.data(forKey: Key.draftNoteFields)
             .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         changelogProjects = defaults.data(forKey: Key.changelogProjects)

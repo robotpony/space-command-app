@@ -320,6 +320,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         set { state.showSettings = newValue }
     }
 
+    var showSettingsTab: (SettingsTab) -> Void {
+        get { state.showSettingsTab }
+        set { state.showSettingsTab = newValue }
+    }
+
     var isShown: Bool { panel.isVisible }
 
     var isKey: Bool { panel.isKeyWindow }
@@ -643,6 +648,29 @@ final class DockPanel: NSObject, NSWindowDelegate {
             }
             try? out.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
         }
+    }
+
+    /// `--start-preview`: presses ▶ on every site in view, then waits until
+    /// none is starting (30 s at most), printing each site's state to
+    /// stderr, so a snapshot draws a real server running or failed. It
+    /// runs `hugo`; the quit after the snapshot stops it.
+    func startPreviews(then: @escaping () -> Void) {
+        let sites = posts.site(named: state.scope(of: .posts)).map { [$0] } ?? posts.shownSites
+        sites.forEach(posts.startPreview)
+        let start = Date.now
+        func wait() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in
+                let starting = sites.contains { posts.previewState(of: $0) == .starting }
+                guard !starting || Date.now.timeIntervalSince(start) > 30 else { return wait() }
+                for site in sites {
+                    let line = "--start-preview: \(site.name): \(posts.previewState(of: site).map { "\($0)" } ?? "stopped")\n"
+                    FileHandle.standardError.write(Data(line.utf8))
+                }
+                // A beat for the port to draw.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: then)
+            }
+        }
+        wait()
     }
 
     /// `--finish-focus`: ticks the focus in the Tasks scope in view, as its

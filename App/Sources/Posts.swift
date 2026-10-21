@@ -12,6 +12,7 @@ import SwiftUI
 final class PostsController {
     let library: Library
     let opener: Opener
+    let preview = HugoPreview.shared
 
     /// Nested sites you've turned on, by folder path. Kept across launches,
     /// and by Reset Panel State…: it's your say, not panel state.
@@ -108,9 +109,10 @@ final class PostsController {
         if site.nestedIn == nil { hidden.remove(folder) } else { shown.insert(folder) }
     }
 
-    /// Hide Posts: the site goes back to being offered.
+    /// Hide Posts: the site goes back to being offered, and its preview stops.
     func hide(_ site: HugoSite) {
         let folder = library.folder(of: site.ref)
+        preview.stop(folder)
         if site.nestedIn == nil { hidden.insert(folder) } else { shown.remove(folder) }
     }
 
@@ -167,6 +169,30 @@ final class PostsController {
             self?.hide(site)
         })
         return menu
+    }
+
+    // MARK: Preview
+
+    func previewState(of site: HugoSite) -> HugoPreview.State? {
+        preview.state(of: library.folder(of: site.ref))
+    }
+
+    /// ▶: starts the site's server without opening anything.
+    func startPreview(_ site: HugoSite) {
+        preview.start(library.folder(of: site.ref), site: site.name)
+    }
+
+    func stopPreview(_ site: HugoSite) {
+        preview.stop(library.folder(of: site.ref))
+    }
+
+    /// Preview on a post: starts the site's server if it isn't running,
+    /// then opens the post's local address, as View on Site would on the server.
+    func preview(_ post: Post, in site: HugoSite) {
+        refusal = nil
+        preview.start(library.folder(of: site.ref), site: site.name) { server in
+            NSWorkspace.shared.open(HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: post.pagePath))
+        }
     }
 
     // MARK: Posts
@@ -433,7 +459,8 @@ struct SiteCard: View {
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
             Spacer(minLength: 0)
-            // One site's header is its control row; Preview and + join it later.
+            // The header is the site's control row; + joins it with New post.
+            PreviewDeck(site: site, posts: posts)
             if everything {
                 InfoButton(label: "Site Info") { showsInfo = true }
                     .padding(.top, 5)
@@ -442,6 +469,8 @@ struct SiteCard: View {
                         SiteInfoView(site: site, posts: posts)
                     }
             }
+        } lead: {
+            PreviewNote(site: site, posts: posts, state: state)
         } content: {
             if !drafts.isEmpty {
                 ItemSection(title: "Drafts") {
@@ -637,7 +666,8 @@ private struct SiteInfoView: View {
 /// then its title over
 /// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
 /// the post in place: its intro, the full note, the full date and its path,
-/// with Open, View on Site when its page is built, and Publish on a draft.
+/// with Open, Preview, then Publish on a draft, or View on Site on a
+/// published post whose page is built.
 /// A double-click opens it in its editor. Unpublish is in the right-click menu.
 private struct PostRow: View {
     let post: Post
@@ -707,6 +737,7 @@ private struct PostRow: View {
                 Button(post.isDraft ? "Publish" : "Unpublish") { posts.publish(post) }
                 Divider()
                 Button("Open") { posts.open(post.file) }
+                Button("Preview") { posts.preview(post, in: site) }
                 // When the page is built, as the row's View on Site.
                 if let live = posts.liveURL(of: post, in: site) {
                     Button("View on Site") { NSWorkspace.shared.open(live) }
@@ -749,9 +780,11 @@ private struct PostRow: View {
                 .foregroundStyle(Palette.faint)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
-            ChoiceRow(choices: [Choice(title: "Open") { posts.open(post.file) }]
-                + (live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? [])
-                + (post.isDraft ? [Choice(title: "Publish") { posts.publish(post) }] : []))
+            // Publish leads a draft's choices, View on Site a published post's.
+            ChoiceRow(choices: [Choice(title: "Open") { posts.open(post.file) },
+                                Choice(title: "Preview") { posts.preview(post, in: site) }]
+                + (post.isDraft ? [Choice(title: "Publish") { posts.publish(post) }]
+                   : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
                 .padding(.top, 2)
         }
     }
@@ -814,5 +847,187 @@ private struct PostRefusal: View {
         }
         .padding(.leading, 30)
         .padding(.bottom, 4)
+    }
+}
+
+/// Preview, like a tape deck, at the right of a site's header: ▶ when
+/// stopped; while `hugo` starts, a quickly pulsing dot; once it's up, the
+/// port in Sage beside a slowly pulsing dot, a still one under Reduce
+/// Motion. The port opens the site's local address, and ■ stops it.
+private struct PreviewDeck: View {
+    let site: HugoSite
+    let posts: PostsController
+
+    var body: some View {
+        let state = posts.previewState(of: site)
+        HStack(spacing: 6) {
+            switch state {
+            case .starting?:
+                HStack(spacing: 5) {
+                    LiveDot(period: 0.8)
+                    Text("starting")
+                }
+                .accessibilityElement(children: .combine)
+            case .running(let server)?:
+                HStack(spacing: 5) {
+                    LiveDot(period: 2)
+                    PortButton(server: server, site: site)
+                }
+            default:
+                EmptyView()
+            }
+            let on = state == .starting || state.map { if case .running = $0 { true } else { false } } == true
+            DeckButton(stop: on) {
+                if on { posts.stopPreview(site) } else { posts.startPreview(site) }
+            }
+        }
+        .font(Typeface.code(byMeta: true))
+        .foregroundStyle(Palette.sage)
+        .padding(.vertical, -6)
+    }
+}
+
+/// ▶ or ■, in Dim, Sage under the pointer to start and Text to stop.
+private struct DeckButton: View {
+    let stop: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        let label = stop ? "Stop Preview" : "Start Preview"
+        Image(systemName: stop ? "stop.fill" : "play.fill")
+            .font(.system(size: 12))
+            .foregroundStyle(hovering ? (stop ? Palette.text : Palette.sage) : Palette.dim)
+            .frame(width: 24, height: 24)
+            .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .onTapGesture(perform: action)
+            .help(label)
+            .accessibilityElement()
+            .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
+    }
+}
+
+/// `:1313`, underlined under the pointer: opens the site's local address.
+/// Its right-click menu has Show Log.
+private struct PortButton: View {
+    let server: URL
+    let site: HugoSite
+    @State private var hovering = false
+
+    var body: some View {
+        let address = HugoServer.pageURL(server: server, baseURL: site.baseURL)
+        Text(":\(server.port.map(String.init) ?? "")")
+            .monospacedDigit()
+            .underline(hovering, color: Palette.sage)
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .onTapGesture { NSWorkspace.shared.open(address) }
+            .help("Open \(address.absoluteString)")
+            // `hugo` reports rebuild errors while it runs, in its log.
+            .contextMenu {
+                Button("Open \(address.absoluteString)") { NSWorkspace.shared.open(address) }
+                Button("Show Log") { HugoPreview.showLog(of: site.name) }
+            }
+            .accessibilityLabel("Preview at \(address.absoluteString)")
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// A Sage dot with a ring that grows and fades every `period` seconds;
+/// still, with a faint ring, under Reduce Motion.
+private struct LiveDot: View {
+    let period: Double
+
+    var body: some View {
+        let still = Preferences.shared.reducesMotion
+        TimelineView(.animation(paused: still)) { context in
+            // The ring grows over the first 70% of each beat, then rests.
+            let beat = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period
+            let grown = min(beat / 0.7, 1)
+            Circle()
+                .fill(Palette.sage)
+                .frame(width: 6, height: 6)
+                .background {
+                    Circle()
+                        .fill(Palette.sage.opacity(still ? 0.2 : 0.55 * (1 - grown)))
+                        .frame(width: 6 + 2 * (still ? 3 : 6 * grown), height: 6 + 2 * (still ? 3 : 6 * grown))
+                }
+        }
+        .frame(width: 6, height: 6)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Under a site's header when Preview couldn't run, in Dim, ending in the
+/// way out that fits: `hugo` wasn't found, with how to install it; the
+/// command failed, with Preview Settings…; or the site did, with the help.
+/// A failed start adds Show Log. The next ▶ clears it.
+private struct PreviewNote: View {
+    let site: HugoSite
+    let posts: PostsController
+    let state: PanelState
+
+    var body: some View {
+        Group {
+            switch posts.previewState(of: site) {
+            case .missing?:
+                Text(Self.note("Preview needs Hugo: `brew install hugo`.", links: [("How to install hugo", Self.installHelp)]))
+            case .failed(let line, let failure)?:
+                let way = failure == .command ? ("Preview Settings…", Self.settings) : ("Posts Help", Self.postsHelp)
+                Text(Self.note(Self.sentence(line ?? "Hugo stopped with an error."), links: [way, ("Show Log", Self.log)]))
+                    .lineLimit(4)
+            default:
+                EmptyView()
+            }
+        }
+        .font(Typeface.prose())
+        .foregroundStyle(Palette.dim)
+        .tint(Palette.sage)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 12)
+        .padding(.top, -4)
+        .padding(.bottom, 8)
+        // The app's own links: Settings and the log aren't web pages.
+        .environment(\.openURL, OpenURLAction { url in
+            switch url {
+            case Self.settings: state.showSettingsTab(.hugoSites)
+            case Self.log: HugoPreview.showLog(of: site.name)
+            default: return .systemAction
+            }
+            return .handled
+        })
+    }
+
+    private static let installHelp = URL(string: "https://space-command.ca/help/posts/#installing-hugo")!
+    private static let postsHelp = URL(string: "https://space-command.ca/help/posts/#preview")!
+    private static let settings = URL(string: "spacecommand-preview:settings")!
+    private static let log = URL(string: "spacecommand-preview:log")!
+
+    /// The error, ending in a full stop, so the links read after it.
+    private static func sentence(_ line: String) -> String {
+        line.last.map { ".!?".contains($0) } == true ? line : line + "."
+    }
+
+    /// The text, then each link in Sage. Its command, if any, in the code
+    /// face at the note's size.
+    private static func note(_ markdown: String, links: [(String, URL)]) -> AttributedString {
+        var note = (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
+        for run in note.runs where run.inlinePresentationIntent?.contains(.code) == true {
+            // The intent would draw it in the system's larger code face.
+            note[run.range].inlinePresentationIntent = nil
+            note[run.range].font = Typeface.code(byMeta: true)
+            note[run.range].foregroundColor = Palette.text
+        }
+        for (title, url) in links {
+            // Each link's words stay on one line.
+            var link = AttributedString(title.replacingOccurrences(of: " ", with: "\u{00A0}"))
+            link.link = url
+            note += AttributedString("  ") + link
+        }
+        return note
     }
 }
