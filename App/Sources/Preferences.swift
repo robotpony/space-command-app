@@ -69,6 +69,11 @@ final class Preferences {
         }
     }
 
+    /// Each site's New post layout, from its ⓘ, where it isn't Match each section.
+    var newPostLayouts: [RootPath: String] {
+        didSet { defaults.set(try? JSONEncoder().encode(newPostLayouts), forKey: Key.newPostLayouts) }
+    }
+
     /// Settings › Folders: a Hugo site inside a project is a project too.
     var micrositesAreProjects: Bool {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
@@ -353,6 +358,7 @@ final class Preferences {
         static let notSites = "notSites"
         static let previewCommand = "previewCommand"
         static let draftNoteFields = "draftNoteFields"
+        static let newPostLayouts = "newPostLayouts"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
         static let keepPanelInFront = "keepPanelInFront"
@@ -393,6 +399,8 @@ final class Preferences {
         micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
         previewCommand = defaults.string(forKey: Key.previewCommand).flatMap { $0.isEmpty ? nil : $0 } ?? HugoServer.defaultCommand
+        newPostLayouts = defaults.data(forKey: Key.newPostLayouts)
+            .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         draftNoteFields = defaults.data(forKey: Key.draftNoteFields)
             .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         changelogProjects = defaults.data(forKey: Key.changelogProjects)

@@ -2371,9 +2371,11 @@ private struct RefusalLine: View {
 
 /// The + at the end of a group or phase line: Dim, its glyph drawn at 12 pt in a
 /// 24×24 hit area that lines up with the sections' →.
-private struct AddTaskButton: View {
+struct AddTaskButton: View {
     let group: String
     let open: Bool
+    /// Its tooltip, where it doesn't add a task: "New Post in …".
+    var help: String?
     let action: () -> Void
     @State private var hovering = false
 
@@ -2390,8 +2392,8 @@ private struct AddTaskButton: View {
         .buttonStyle(.plain)
         .padding(.vertical, -6)
         .onHover { hovering = $0 }
-        .help("New Task in \(group)")
-        .accessibilityLabel("New Task in \(group)")
+        .help(help ?? "New Task in \(group)")
+        .accessibilityLabel(help ?? "New Task in \(group)")
     }
 
     private struct Plus: Shape {

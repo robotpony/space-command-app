@@ -27,6 +27,8 @@ final class PostsController {
     private(set) var refusal: (file: RootPath, text: RefusalText)?
     /// The post expanded in place, by a single click.
     var expanded: RootPath?
+    /// The site whose new-post row is open, by +.
+    var composing: RootPath?
 
     /// The most recent posts each site shows in All sites.
     static let recentCount = 3
@@ -119,6 +121,13 @@ final class PostsController {
     func leave() {
         refusal = nil
         expanded = nil
+        composing = nil
+    }
+
+    /// + on a site's header: its new-post row opens, or closes.
+    func toggleComposing(_ site: HugoSite) {
+        refusal = nil
+        composing = composing == site.ref ? nil : site.ref
     }
 
     /// A single click shows the post in place, or puts it away.
@@ -270,6 +279,9 @@ final class PostsController {
 /// sites: drafts and the most recent; one site: drafts, then by year),
 /// then the sites on offer.
 struct PostsView: View {
+    #if DEBUG
+    @MainActor private static var openedNewPost = false
+    #endif
     let state: PanelState
     let posts: PostsController
     let tasks: TasksController
@@ -330,6 +342,15 @@ struct PostsView: View {
                 .scrollIndicators(.never)
                 .fadesWhereCutOff()
                 .padding(.top, -8)
+                #if DEBUG
+                // --new-post opens the new-post row on the first site in view, for --snapshot.
+                .task {
+                    guard CommandLine.arguments.contains("--new-post"), !Self.openedNewPost,
+                          let site = posts.site(named: state.scope(of: .posts)) ?? posts.shownSites.first else { return }
+                    Self.openedNewPost = true
+                    posts.composing = site.ref
+                }
+                #endif
             }
             // A site that's a project leads with the project's focus; a
             // nested site isn't one, so it leads with Today's.
@@ -386,7 +407,7 @@ private struct YearButton: View {
 }
 
 /// Lays its views out left to right, wrapping onto new lines as needed.
-private struct WrappingRow: Layout {
+struct WrappingRow: Layout {
     var spacing: CGFloat = 0
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -459,7 +480,10 @@ struct SiteCard: View {
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
             Spacer(minLength: 0)
-            // The header is the site's control row; + joins it with New post.
+            // The header is the site's control row: New post, then Preview.
+            AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
+                withAnimation(Motion.open) { posts.toggleComposing(site) }
+            }
             PreviewDeck(site: site, posts: posts)
             if everything {
                 InfoButton(label: "Site Info") { showsInfo = true }
@@ -472,8 +496,10 @@ struct SiteCard: View {
         } lead: {
             PreviewNote(site: site, posts: posts, state: state)
         } content: {
-            if !drafts.isEmpty {
+            let composing = posts.composing == site.ref
+            if !drafts.isEmpty || composing {
                 ItemSection(title: "Drafts") {
+                    if composing { NewPostRow(site: site, posts: posts) }
                     ForEach(drafts, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: true) }
                 }
             }
@@ -498,7 +524,7 @@ struct SiteCard: View {
                 }
             }
             // A card left empty by the Show choice says so, so the site isn't lost.
-            if drafts.isEmpty && recent.isEmpty {
+            if drafts.isEmpty && recent.isEmpty && !composing {
                 Text(searching ? "No matching posts."
                      : state.postsShow == .drafts ? "No drafts."
                      : state.postsShow == .published ? "No published posts." : "No posts yet.")
@@ -631,6 +657,10 @@ private struct SiteInfoView: View {
                         .foregroundStyle(Palette.sage)
                 }
             }
+            row("New posts", context: posts.layout(of: site) == .matchSection
+                ? NewPostLayoutPicker.habits(posts.sections(of: site)) : "For every section.") {
+                NewPostLayoutPicker(site: site, posts: posts)
+            }
             row("Recent", context: "In All sites, after the drafts.") {
                 Text("\(PostsController.recentCount) posts")
             }
@@ -666,8 +696,8 @@ private struct SiteInfoView: View {
 /// then its title over
 /// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
 /// the post in place: its intro, the full note, the full date and its path,
-/// with Open, Preview, then Publish on a draft, or View on Site on a
-/// published post whose page is built.
+/// with its ⓘ, then Open, Preview, then Publish on a draft, or View on
+/// Site on a published post whose page is built.
 /// A double-click opens it in its editor. Unpublish is in the right-click menu.
 private struct PostRow: View {
     let post: Post
@@ -680,6 +710,7 @@ private struct PostRow: View {
     @State private var hovering = false
     @State private var intro: String?
     @State private var live: URL?
+    @State private var showsInfo = false
 
     private var expanded: Bool { posts.expanded == post.file }
 
@@ -780,12 +811,21 @@ private struct PostRow: View {
                 .foregroundStyle(Palette.faint)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
-            // Publish leads a draft's choices, View on Site a published post's.
-            ChoiceRow(choices: [Choice(title: "Open") { posts.open(post.file) },
-                                Choice(title: "Preview") { posts.preview(post, in: site) }]
-                + (post.isDraft ? [Choice(title: "Publish") { posts.publish(post) }]
-                   : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
-                .padding(.top, 2)
+            // Its ⓘ beside Open; Publish leads a draft's choices, View on Site a published post's.
+            HStack(spacing: 10) {
+                Spacer(minLength: 0)
+                InfoButton(label: "Post Info") { showsInfo = true }
+                    .padding(.top, 5)
+                    .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
+                        PostInfoView(post: post, site: site, posts: posts)
+                    }
+                ChoiceRow(choices: [Choice(title: "Open") { posts.open(post.file) },
+                                    Choice(title: "Preview") { posts.preview(post, in: site) }]
+                    + (post.isDraft ? [Choice(title: "Publish") { posts.publish(post) }]
+                       : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
+                    .fixedSize()
+            }
+            .padding(.top, 2)
         }
     }
 

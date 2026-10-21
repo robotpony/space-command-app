@@ -70,7 +70,7 @@ final class HugoPreview {
         states[folder] = .starting
         pending[folder] = open
         Task {
-            if shellPath == nil { shellPath = await Self.findHugo() }
+            let shellPath = await hugoPATH()
             // ■ while the shell was looked in.
             guard states[folder] == .starting else { return }
             guard let shellPath else {
@@ -80,6 +80,13 @@ final class HugoPreview {
             }
             run(folder, site: site, path: shellPath)
         }
+    }
+
+    /// The login shell's `PATH` when `hugo` is on it, looked for once it's
+    /// found and again each time it isn't. New post runs `hugo` with it too.
+    func hugoPATH() async -> String? {
+        if shellPath == nil { shellPath = await Self.findHugo() }
+        return shellPath
     }
 
     /// ■: stops the site's server, or puts away its error.

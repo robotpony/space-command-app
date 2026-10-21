@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.92.0 — 2026-10-21
+
+### Added
+
+- New post. + on a site card's header, left of Preview's ▶, opens a new-post row at the top of its Drafts: a title field, focused, then "Create in" with the site's sections, the content folders that hold its posts, the newest post's first. A click on "Create in" shows the file it will make (`content/<section>/<slug>.md`, or `<slug>/index.md`) and a Folder / Single file switch for this post, which follows the section's habit (folders when most of its posts are bundles). The slug is the title, lowercased, with accents folded and hyphens between words. Return or Create Draft makes it; Esc or Cancel closes the row. When the file already exists, its path shows and Create Draft waits.
+- With `hugo` (found as Preview finds it), `hugo new content` makes the post from the site's archetype, into a scratch folder, then its title is set as typed and `draft: true` added if the archetype left it out. Without `hugo`, the app writes the front-matter in the site's format (YAML or TOML, as its archetype or posts use): the title, the date with its offset, and `draft: true`, plus any archetype field and body line with no `{{` in it. When `hugo` fails, its error shows on the row.
+- Either way the file is made through the same journalled writer, so ⌘Z removes it, and a bundle's folder, while it's unchanged. The new draft then shows at the top of Drafts, expanded, and opens in its editor.
+- Site Info › New posts: Match each section (the default, naming each section's habit), Folders, or Single files.
+- The post's ⓘ, beside Open on an expanded post: its file (click to show it in the Finder) and the front-matter the row doesn't show, such as tags, categories and slug, as labels and values.
+
 ## 0.91.1 — 2026-10-21
 
 ### Changed
