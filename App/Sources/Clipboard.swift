@@ -376,6 +376,10 @@ final class ClipboardController {
 
     func setNote(_ note: String, for question: Int, in entry: Entry) {
         guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        #if DEBUG
+        // What typing reached the note, for --trace-windows (the pencil's focus, 0.85.4).
+        if CommandLine.arguments.contains("--trace-windows") { NSLog("[windows] note %ld: %@", question, note) }
+        #endif
         entries[index].answers[question, default: QuestionList.Answer()].note = note
     }
 
@@ -1095,9 +1099,7 @@ private struct QACard: View {
         .onChange(of: focused) { was, now in
             if let was, now != was, editing == was { clipboard.editingNote = nil }
         }
-        .task(id: editing) {
-            if let editing { focused = editing }
-        }
+
     }
 
     private func row(_ index: Int) -> some View {
@@ -1133,16 +1135,16 @@ private struct QACard: View {
                         }
                     }
                 } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 6) {
-                            chips(index, question: question, answer: answer)
-                            field(index, question: question, answer: answer)
-                                .frame(minWidth: 80, idealWidth: 80, maxWidth: .infinity)
-                        }
-                        VStack(alignment: .leading, spacing: 6) {
-                            chips(index, question: question, answer: answer)
-                            field(index, question: question, answer: answer)
-                        }
+                    // One field, so it's the one that takes the keyboard: it
+                    // ends the chips' line when 80 pt or more is left, and
+                    // takes its own line otherwise.
+                    ChipFlow(spacing: 6, fieldLast: true) {
+                        chipButtons(index, question: question, answer: answer)
+                        field(index, question: question, answer: answer)
+                            .onAppear {
+                                // Once it's in the window, so focus has somewhere to go.
+                                DispatchQueue.main.async { focused = index }
+                            }
                     }
                 }
             }
@@ -1251,45 +1253,57 @@ private struct AnswerChip: View {
 }
 
 /// Chips in rows, wrapping whole chips to the next line when they don't fit.
+/// With `fieldLast`, the last subview is a field that fills the rest of the
+/// last line when at least `fieldMinimum` is left there, and a line of its
+/// own otherwise.
 private struct ChipFlow: Layout {
     var spacing: CGFloat
+    var fieldLast = false
+    var fieldMinimum: CGFloat = 80
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = rows(subviews, width: proposal.width ?? .infinity)
-        let height = rows.map(\.height).reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        let width = proposal.width ?? .infinity
+        let placed = places(subviews, width: width)
+        let height = placed.map { $0.frame.maxY }.max() ?? 0
         // Never wider than offered, even for one chip that's wider still.
-        let widest = rows.map(\.width).max() ?? 0
+        let widest = placed.map { $0.frame.maxX }.max() ?? 0
         return CGSize(width: proposal.width.map { min($0, widest) } ?? widest, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for row in rows(subviews, width: bounds.width) {
-            var x = bounds.minX
-            for index in row.items {
-                // One wider than the line is offered the line, and truncates.
-                var size = subviews[index].sizeThatFits(.unspecified)
-                size.width = min(size.width, bounds.width)
-                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-                x += size.width + spacing
-            }
-            y += row.height + spacing
+        for (index, place) in places(subviews, width: bounds.width).enumerated() {
+            subviews[index].place(at: CGPoint(x: bounds.minX + place.frame.minX, y: bounds.minY + place.frame.minY),
+                                  proposal: ProposedViewSize(place.frame.size))
         }
     }
 
-    private func rows(_ subviews: Subviews, width: CGFloat) -> [(items: [Int], width: CGFloat, height: CGFloat)] {
-        var rows: [(items: [Int], width: CGFloat, height: CGFloat)] = []
-        for (index, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
-            if let last = rows.last, last.width + spacing + size.width <= width {
-                rows[rows.count - 1].items.append(index)
-                rows[rows.count - 1].width += spacing + size.width
-                rows[rows.count - 1].height = max(last.height, size.height)
-            } else {
-                rows.append(([index], size.width, size.height))
-            }
+    /// Each subview's frame, from the top left.
+    private func places(_ subviews: Subviews, width: CGFloat) -> [(frame: CGRect, line: Int)] {
+        var frames: [(frame: CGRect, line: Int)] = []
+        var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, line = 0
+        func newLine() {
+            y += lineHeight + spacing
+            x = 0
+            lineHeight = 0
+            line += 1
         }
-        return rows
+        for (index, subview) in subviews.enumerated() {
+            var size = subview.sizeThatFits(.unspecified)
+            if fieldLast, index == subviews.count - 1, width.isFinite {
+                // The field: the rest of the line, or a line of its own.
+                if x > 0, width - x < fieldMinimum { newLine() }
+                size.width = width - x
+            } else {
+                // One wider than the line is offered the line, and truncates.
+                size.width = min(size.width, width)
+                if x > 0, x + size.width > width { newLine() }
+            }
+            frames.append((CGRect(x: x, y: y, width: size.width, height: size.height), line))
+            x += size.width + spacing
+            lineHeight = max(lineHeight, size.height)
+        }
+        // Lines share a height: a shorter subview sits at its line's top.
+        return frames
     }
 }
 

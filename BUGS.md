@@ -15,6 +15,7 @@ In area order: the panel and its menus, Tasks and focus, projects, Clipboard, th
 
 ## Fixed
 
+- 2026-10-20 (0.85.4): Q&A's pencil opened its note without focusing it; one field now, which takes the keyboard on appearing (checked by a scripted click and typing on a test copy, traced with --trace-windows).
 - 2026-10-20 (0.85.2): A Q&A chip row too wide for the card widened the whole panel past its window (its chip row was fixed-size); chips wrap now, and lettered options with descriptions in parentheses read as A · B · C.
 - 2026-10-20 (0.85.0, removed): A double-click on the header didn't hide the panel; a scripted double-click on the header's empty space did hide it, on 0.84.1 and with a fix, so it didn't reproduce. The user was clicking above the header's text, outside the space, and chose to drop the double-click rather than move it.
 - 2026-10-20 (0.82.0): The menu bar mark had one look and couldn't be hidden (the user's suggestion); Settings › General › Menu bar icon offers Monochrome, Colour and Hidden.

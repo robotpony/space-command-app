@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.85.4 — 2026-10-20
+
+### Fixed
+
+- Clicking Q&A's pencil opened the note field without the keyboard, so typing went nowhere. The field was drawn twice for its two layouts, both bound to one focus; there's now one field, laid out beside the chips when 80 pt or more is left and on its own line otherwise, and it takes the keyboard as it appears.
+
 ## 0.85.3 — 2026-10-20
 
 ### Changed
