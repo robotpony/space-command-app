@@ -439,6 +439,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
         traceKey("bring forward")
     }
 
+    /// `--trace-windows`: the panel's frame and whether it's floating, at
+    /// each move, drop and live resize, against the screen's visible frame.
+    private func traceFrame(_ what: String) {
+        #if DEBUG
+        guard CommandLine.arguments.contains("--trace-windows") else { return }
+        NSLog("[windows] panel %@: frame %@, floating %d, live resize %d, button %d, moving %d, visible %@", what,
+              NSStringFromRect(panel.frame), floating ? 1 : 0, panel.inLiveResize ? 1 : 0,
+              NSEvent.pressedMouseButtons & 1, moving ? 1 : 0, NSStringFromRect(panel.screen?.visibleFrame ?? .zero))
+        #endif
+    }
+
     /// `--trace-windows`: whether the panel ended up key, and the app active,
     /// right after a show and once the run loop has settled (a menu closing,
     /// say).
@@ -719,7 +730,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// elsewhere) never docks it: that docked it late, after you'd moved it
     /// aside to see something.
     func windowDidMove(_ notification: Notification) {
-        guard !moving, dragWatch == nil, NSEvent.pressedMouseButtons & 1 != 0 else { return }
+        traceFrame("move")
+        // A resize from the bottom or left edge moves the origin too, with
+        // the button down, but it's not a drag (BUGS.md, resizing near full height).
+        guard !moving, !panel.inLiveResize, dragWatch == nil, NSEvent.pressedMouseButtons & 1 != 0 else { return }
         // The window server moves it, so the mouse-up never reaches the
         // app: the button is watched instead.
         dragWatch = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
@@ -735,6 +749,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// Dropped within `snapDistance` of the screen's left or right edge, it
     /// snaps there and docks; anywhere else, it stays, at its size.
     private func dropped() {
+        traceFrame("dropped")
         guard let screen = panel.screen else { return }
         let visible = screen.visibleFrame
         let near: Edge? = if panel.frame.minX - visible.minX <= Self.snapDistance { .left }
@@ -802,7 +817,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
         return true
     }
 
+    func windowWillStartLiveResize(_ notification: Notification) {
+        traceFrame("resize starts")
+    }
+
     func windowDidEndLiveResize(_ notification: Notification) {
+        traceFrame("resize ends")
+        defer { traceFrame("after resize") }
         guard let screen = panel.screen else { return }
         // A floating panel keeps its place; only its width is kept.
         if !floating { panel.setFrame(frame(on: screen, edge: edge), display: true) }

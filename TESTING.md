@@ -319,3 +319,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. On All, note the progress line, then tick a T-row: the line doesn't change. Untick it again.
     5. On Today with Show › Tasks, no T-rows show, even ones you just changed.
     Result:
+- [ ] T43. Resizing the panel (0.88.8). Run `/debug` and test on your own copy.
+    1. Docked: drag the panel's top or bottom edge. When you let go, it's full height again (less its small gap), at the width you dragged it to.
+    2. Click the green light to float it. Drag its top edge up to the menu bar: it stays that tall.
+    3. Drag its bottom edge down to the Dock: it stays that tall, and stays floating.
+    4. Drag it to within a finger's width of a side edge and drop it there, then resize its bottom edge: it keeps the new size and doesn't dock.
+    5. Drag it by its header to a side edge and let go: it docks, full height.
+    Result:

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.8 — 2026-10-21
+
+### Fixed
+
+- Resizing the panel from its bottom or left edge was read as a drag once let go, so a floating panel near a side edge docked instead of keeping its new size. A resize is never a drag now.
+
 ## 0.88.7 — 2026-10-21
 
 ### Changed
