@@ -28,8 +28,8 @@ import Testing
     }
 
     @Test func theOpenURLEncodesAsEncodeURIComponent() {
-        let url = ObsidianLink.open(vault: "My Vault", path: "Notes/C++ & more.md", line: 4, text: "Fix a + b", heading: nil)
-        #expect(url.absoluteString == "obsidian://space-command?vault=My%20Vault&path=Notes%2FC%2B%2B%20%26%20more.md&line=4&text=Fix%20a%20%2B%20b")
+        let url = ObsidianLink.open(vault: "My Vault", path: "/Users/me/My Vault/Notes/C++ & more.md", line: 4, text: "Fix a + b", heading: nil)
+        #expect(url.absoluteString == "obsidian://space-command?vault=My%20Vault&path=%2FUsers%2Fme%2FMy%20Vault%2FNotes%2FC%2B%2B%20%26%20more.md&line=4&text=Fix%20a%20%2B%20b")
     }
 
     @Test func landing() {

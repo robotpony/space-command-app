@@ -121,10 +121,12 @@ final class Opener {
 
     /// `obsidian://space-command` for a note in `vault`, which the plugin
     /// opens at the line (docs/design/obsidian-command.md, The two URLs).
+    /// `path` is absolute: Obsidian picks the vault from any URL's `path`
+    /// (the longest vault folder above it) and never reads `vault` then,
+    /// so a vault-relative one found no vault (0.93.2).
     nonisolated static func pluginURL(for file: URL, in vault: URL, line: Int?, anchor: Anchor?) -> URL {
-        let path = String(file.standardizedFileURL.path.dropFirst(vault.standardizedFileURL.path.count + 1))
-        return ObsidianLink.open(vault: vault.lastPathComponent, path: path, line: line,
-                                 text: anchor?.text, heading: anchor?.heading)
+        ObsidianLink.open(vault: vault.lastPathComponent, path: file.standardizedFileURL.path, line: line,
+                          text: anchor?.text, heading: anchor?.heading)
     }
 
     /// A vault's Space Command plugin, as far as opening goes.

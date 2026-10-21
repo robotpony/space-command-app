@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.93.2 — 2026-10-21
+
+### Fixed
+
+- Opening a vault note in Obsidian at its line, through Space Command for Obsidian, no longer stops at Obsidian's "Vault not found". Obsidian picks the vault from a link's path (the vault folder above it) and ignores the vault's name when there is one, so the path is now the note's full path rather than one inside the vault. That also opens the right vault with two vaults open.
+
 ## 0.93.1 — 2026-10-21
 
 ### Fixed

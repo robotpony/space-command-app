@@ -67,7 +67,7 @@ public enum ObsidianLink {
     }
 
     /// `obsidian://space-command?vault=&path=&line=&text=&heading=`, the
-    /// path relative to the vault; empty values left out.
+    /// path absolute (Obsidian picks the vault from it); empty values left out.
     public static func open(vault: String, path: String, line: Int?, text: String?, heading: String?) -> URL {
         let pairs: [(String, String?)] = [("vault", vault), ("path", path), ("line", line.map(String.init)),
                                           ("text", text), ("heading", heading)]
