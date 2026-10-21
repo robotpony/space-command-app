@@ -122,4 +122,16 @@ struct QuestionListTests {
         #expect(QuestionList.shape("Should we keep the long form of the option here or the short one?").0 == [])
         #expect(QuestionList.shape("What should it say?").0 == [])
     }
+
+    @Test func aLeadHeadingTheCardShowsLeavesTheTilesFirstLine() throws {
+        let text = "## Questions for you\n\n1. Is it done?\n2. Should it ship?\n"
+        let list = try #require(QuestionList.parse(text))
+        #expect(list.withoutLeadHeading(text) == "1. Is it done?\n2. Should it ship?\n")
+        // The marker is the card's caption, dropped from the card instead (0.81.1).
+        let marked = "␣⌘ Questions\n1. Is it done?\n"
+        #expect(try #require(QuestionList.parse(marked)).withoutLeadHeading(marked) == nil)
+        // A question first: nothing to drop.
+        let plain = "1. Is it done?\n2. Should it ship?\n"
+        #expect(try #require(QuestionList.parse(plain)).withoutLeadHeading(plain) == nil)
+    }
 }

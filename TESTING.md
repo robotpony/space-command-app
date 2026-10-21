@@ -238,7 +238,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Copy all of terminal-questions.txt and open its tile: it offers Q&A. Turn it on.
     2. Check 107 shows A · B with A picked, and 108 Yes · No with Yes picked, each question in one piece.
     3. Copy all of agent-questions.md, open it and turn Q&A on.
-    4. Check the heading reads "Questions for you (in docs/REVIEW.md)", with no #s, and the labels have no asterisks.
+    4. Check the heading reads "Questions for you (in docs/REVIEW.md)", with no #s, and the labels have no asterisks. The tile's own lines start at question 1, so the heading shows once (0.84.1).
     5. Check 1 and 5 have Yes · No, 2 has "Technical leadership" · "Engineering management", and 3, 4 and 6 only an Answer field.
     6. Pick Technical leadership and click Copy Answers: it pastes as "2. Technical leadership".
     7. Copy a list of questions from a Claude Code session in the terminal and check it reads the same way.

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.84.1 — 2026-10-20
+
+### Fixed
+
+- A Q&A tile showed its heading twice, as the tile's first line (with its #s) and as the card's heading. With Q&A on, a first line the card shows as its first heading is left off the tile's lines, as the "␣⌘ Questions" marker is left off the card.
+
 ## 0.84.0 — 2026-10-20
 
 ### Added

@@ -865,7 +865,9 @@ private struct ClipRow: View {
         let target = clipboard.openTarget(entry)
         VStack(alignment: .leading, spacing: 3) {
             // A link shows as Clean Link leaves it, so toggling the chip shows what it took out.
-            Text(target.flatMap { if case .link = $0 { clipboard.result(entry) } else { nil } } ?? entry.original)
+            // With Q&A on, a lead heading the card shows isn't said twice.
+            Text(target.flatMap { if case .link = $0 { clipboard.result(entry) } else { nil } }
+                 ?? (entry.qa ? entry.questions?.withoutLeadHeading(entry.original) : nil) ?? entry.original)
                 .font(entry.isRich ? Typeface.body() : Typeface.code())
                 .foregroundStyle(Palette.text)
                 .lineLimit(2)

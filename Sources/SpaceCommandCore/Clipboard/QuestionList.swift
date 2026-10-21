@@ -81,7 +81,7 @@ public struct QuestionList: Equatable, Sendable {
     }
 
     /// A Markdown heading's text, without its #s.
-    static func heading(_ line: String) -> String {
+    public static func heading(_ line: String) -> String {
         let hashes = line.prefix { $0 == "#" }
         guard !hashes.isEmpty, line.dropFirst(hashes.count).first == " " else { return unbolded(line) }
         return line.dropFirst(hashes.count).trimmingCharacters(in: .whitespaces)
@@ -229,6 +229,18 @@ public struct QuestionList: Equatable, Sendable {
         Dictionary(uniqueKeysWithValues: questions.indices.compactMap { index in
             questions[index].recommended.map { (index, Answer(choice: $0)) }
         })
+    }
+
+    /// `original` without its first line when the card already shows it as
+    /// its first heading, so a tile doesn't say it twice; nil otherwise.
+    public func withoutLeadHeading(_ original: String) -> String? {
+        guard caption == nil, case .heading(let first)? = parts.first else { return nil }
+        var lines = original.components(separatedBy: .newlines)
+        guard let at = lines.firstIndex(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }),
+              Self.heading(lines[at].trimmingCharacters(in: .whitespaces)) == first else { return nil }
+        lines.removeSubrange(...at)
+        while let line = lines.first, line.trimmingCharacters(in: .whitespaces).isEmpty { lines.removeFirst() }
+        return lines.joined(separator: "\n")
     }
 
     /// Copy Answers: "N. answer" lines in the questions' own numbers, by
