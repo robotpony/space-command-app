@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.4 — 2026-10-21
+
+### Changed
+
+- About has a red close button at its top-left, under the stripe, so it can be closed without clicking away. Esc and ⌘W still close it, as does a click outside it.
+
 ## 0.88.3 — 2026-10-21
 
 ### Changed

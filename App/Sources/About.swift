@@ -60,6 +60,8 @@ struct AboutView: View {
         .frame(width: 500)
         .fixedSize(horizontal: false, vertical: true)
         .overlay(alignment: .top) { AboutStripe() }
+        // A way out that doesn't rely on clicking away, under the stripe.
+        .overlay(alignment: .topLeading) { CloseLight().padding(.top, 24).padding(.leading, 12) }
         .background(Palette.base)
     }
 
@@ -168,6 +170,56 @@ private struct AboutLink: View {
             .buttonStyle(.plain)
             .font(Typeface.ui(13, weight: .semibold))
             .foregroundStyle(Palette.sage)
+    }
+}
+
+/// The red stoplight: the system's close button, which closes the window
+/// it's in, as Esc does. Coloured while that window is key.
+private struct CloseLight: NSViewRepresentable {
+    final class Light: NSView {
+        let close = NSWindow.standardWindowButton(.closeButton, for: [.titled, .closable])!
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            close.target = self
+            close.action = #selector(closeClicked)
+            close.isEnabled = true
+            close.toolTip = "Close (Esc)"
+            close.setAccessibilityLabel("Close")
+            addSubview(close)
+        }
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        override var intrinsicContentSize: NSSize { close.frame.size }
+
+        override func layout() {
+            super.layout()
+            close.setFrameOrigin(.zero)
+        }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        @objc private func closeClicked() { window?.close() }
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return }
+            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+                NotificationCenter.default.addObserver(self, selector: #selector(keyChanged), name: name, object: window)
+            }
+        }
+
+        @objc private func keyChanged() { close.needsDisplay = true }
+    }
+
+    func makeNSView(context: Context) -> Light { Light() }
+
+    func updateNSView(_ view: Light, context: Context) {}
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: Light, context: Context) -> CGSize? {
+        nsView.intrinsicContentSize
     }
 }
 
