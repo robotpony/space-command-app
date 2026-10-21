@@ -69,6 +69,16 @@
 .sw2[aria-checked="false"] { background:color-mix(in srgb, var(--ink) 18%, transparent); }
 .sw2[aria-checked="false"]::after { left:2px; }
 .questions { max-width:72ch; }
+/* The mark as the menu: the menu bar's Colour glyph, ␣ in Sage and ⌘ in the label colour, with no tile. */
+.markmenu { width:34px; height:28px; border-radius:7px; display:grid; place-items:center; flex:none; position:relative; }
+.markmenu:hover, .markmenu.open { background:var(--overlay); }
+.markmenu svg { width:24px; height:14px; display:block; }
+.sc .tabs + .markmenu { margin-left:-2px; }
+.kmenu { position:absolute; z-index:5; right:0; top:30px; width:190px; padding:5px; border-radius:9px; font:13px var(--ui); background:var(--raised); border:1px solid var(--raised-edge); box-shadow:var(--raised-shadow); color:var(--text); display:grid; text-align:left; }
+.kmenu span { padding:3px 10px; border-radius:5px; cursor:default; white-space:nowrap; }
+.kmenu span:hover { background:var(--sage); color:#fff; }
+.kmenu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; }
+.sc.hdr.tall { min-height:262px; }
 .questions p { margin:0 0 8px; font-size:13px; }
 .measure { font-size:11.5px; color:var(--ink-dim); margin:0; }
 </style>
@@ -92,6 +102,12 @@
     <h2>Beside a long title</h2>
     <div class="cols" id="long"></div>
     <p class="measure">The pair takes 40 pt: two 12 pt buttons, 8 pt apart, and their margins. Today and All tasks still fit at 380 pt. A long project name with the ‹ cuts off sooner, and the empty space you drag shrinks by the same amount.</p>
+  </section>
+
+  <section>
+    <h2>With the lights: the badge</h2>
+    <div class="cols" id="badge"></div>
+    <p class="measure">With the lights at the top left, the ␣⌘ badge beside them makes three marks in a row. Either way About stays in the menu, as it already is. C drops the badge. D drops the badge and the ⋮, and the mark, drawn as the menu bar's Colour glyph, opens the menu at the header's right end. The menu bar mark opens the same menu, so the panel's mark would match it. Click D's mark to open its menu.</p>
   </section>
 
   <section>
@@ -129,6 +145,8 @@
     <p>14. Should the lights show all the time (A), or only while the pointer is over the header (B)? I recommend A: you reach for them without looking, and macOS already greys them while the panel isn't in front.</p>
     <p>15. Should green float a docked panel and dock a floating one, with ⌥ for full height? Yes or no?</p>
     <p>16. Should the switch be called "Window buttons"? Yes, or suggest a name.</p>
+    <p>17. With the lights on, should the header keep the badge (A), drop it (C), or drop the badge and the ⋮ so the Colour mark opens the menu (D)? I lean D: one mark, at the end, doing what the menu bar mark does.</p>
+    <p>18. With the lights off, should the header go back to the badge and the ⋮ as now? Yes or no?</p>
   </section>
 </div>
 
@@ -141,12 +159,15 @@ const TABS = `<div class="tabs" role="toolbar" aria-label="Views">
 </div>
 <button class="cog" title="Hide Panel, Settings…, About, Help, Quit"><svg viewBox="0 0 16 16"><circle cx="8" cy="2.5" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="8" cy="13.5" r="1.5"/></svg></button>`;
 
-function header({ lights = true, idle = false, back = false, title = 'Today', hover = '' }) {
+const GLYPH = () => `<svg viewBox="7 18 49 28" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5v6.5h13v-6.5" stroke-width="2.6" stroke="var(--sage)"/><path transform="translate(27 17) scale(1.25)" stroke-width="2" stroke="var(--text)" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg>`;
+const MENU = `<span class="kmenu"><span>Hide Panel</span><span>Quiet Mode</span><hr><span>Squash Done in Today</span><hr><span>Settings…</span><hr><span>About Space Command</span><span>Space Command Help</span><hr><span>Quit Space Command</span></span>`;
+let markOpen = false;
+function header({ lights = true, idle = false, back = false, title = 'Today', hover = '', badge = true, mark = false }) {
   const l = lights ? `<span class="lights${idle ? ' idle' : ''}"><button class="red" title="Hide Panel (⌘W)" aria-label="Hide Panel"></button><button class="green" title="Float Panel" aria-label="Float Panel"></button></span>` : '';
-  return `<div class="sc hdr" data-look="${look}" data-hover="${hover}"><div class="top">${l}
-    <img class="badge" src="favicon.svg" alt="␣⌘" title="About Space Command">
+  return `<div class="sc hdr${mark && markOpen ? ' tall' : ''}" data-look="${look}" data-hover="${hover}"><div class="top">${l}
+    ${badge ? '<img class="badge" src="favicon.svg" alt="␣⌘" title="About Space Command">' : ''}
     ${back ? '<span class="back" title="Back to Today">‹</span>' : ''}
-    <span class="scope">${title} <small>▾</small></span>${TABS}</div>
+    <span class="scope">${title} <small>▾</small></span>${mark ? TABS.replace(/<button class="cog"[\s\S]*<\/button>$/, '') + `<button class="markmenu${markOpen ? ' open' : ''}" data-markmenu title="Hide Panel, Settings…, About, Help, Quit" aria-label="Space Command menu">${GLYPH()}${markOpen ? MENU : ''}</button>` : TABS}</div>
     <div class="stub"><i></i><i></i><i></i></div></div>`;
 }
 function fig(caption, opts) { return `<figure>${header(opts)}<figcaption>${caption}</figcaption></figure>`; }
@@ -161,6 +182,11 @@ function draw() {
     fig('<b>A project, without lights</b>', { lights: false, back: true, title: 'warped-space-command' }) +
     fig('<b>A project, with lights</b><span>The title cuts off about five characters sooner.</span>', { back: true, title: 'warped-space-command' }) +
     fig('<b>All tasks, with lights</b>', { title: 'All tasks' });
+  document.getElementById('badge').innerHTML =
+    fig('<b>A · Lights beside the badge</b><span>As above: lights, badge, title. The badge opens About.</span>', { back: true, title: 'warped-space-command' }) +
+    fig('<b>C · No badge</b><span>Lights, then the title. The badge\'s 32 pt goes back to the title, so a long name gains back what the lights took. About is in the ⋮ menu.</span>', { back: true, title: 'warped-space-command', badge: false }) +
+    fig('<b>D · The mark is the menu</b><span>No badge and no ⋮. The Colour glyph, ␣ in Sage and ⌘ in the label colour, sits at the right end and opens the menu, as the menu bar mark does. It reads as the app\'s own menu, the way the Apple menu does.</span>', { back: true, title: 'warped-space-command', badge: false, mark: true }) +
+    fig('<b>D, at Today</b>', { badge: false, mark: true });
 }
 
 document.getElementById('look').addEventListener('click', e => {
@@ -168,6 +194,10 @@ document.getElementById('look').addEventListener('click', e => {
   look = b.dataset.v;
   document.querySelectorAll('#look button').forEach(x => x.setAttribute('aria-pressed', x === b));
   draw();
+});
+document.getElementById('badge').addEventListener('click', e => {
+  if (!e.target.closest('[data-markmenu]')) { if (markOpen) { markOpen = false; draw(); } return; }
+  markOpen = !markOpen; draw();
 });
 document.getElementById('steps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
