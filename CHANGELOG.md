@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.5 — 2026-10-21
+
+### Fixed
+
+- About opened over a full-screen app showed on another Space, where nothing could close it. It now opens over the full-screen app, and switching Spaces closes it, as it would a popover (unless a link sent you to the browser, where it waits behind).
+
 ## 0.88.4 — 2026-10-21
 
 ### Changed

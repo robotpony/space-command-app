@@ -156,6 +156,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     NSLog("[windows] %@", name.rawValue)
                 }
             }
+            NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification,
+                                                              object: nil, queue: .main) { _ in
+                NSLog("[windows] active Space changed")
+            }
             for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification, NSWindow.willCloseNotification] {
                 NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { note in
                     let window = note.object as? NSWindow
@@ -353,6 +357,13 @@ final class WindowPresenter<Content: View> {
             window.isReleasedWhenClosed = false
             // Opens on the desktop you're on, not the one it was first shown on.
             window.collectionBehavior.insert(.moveToActiveSpace)
+            if transient {
+                // Over a full-screen app too, as a popover would be: without
+                // these it opened on another Space, out of reach of every way
+                // of closing it (BUGS.md, About over a full-screen app).
+                window.collectionBehavior.insert(.fullScreenAuxiliary)
+                window.level = .floating
+            }
             // Sized before it's first shown and centred: otherwise it opens at
             // 1×0, takes key, and grows down from the middle once laid out.
             window.setContentSize(host.view.fittingSize)
@@ -400,6 +411,7 @@ final class WindowPresenter<Content: View> {
 /// controls take them.
 final class TransientWindow: NSPanel {
     private var outsideClicks: Any?
+    private var spaceChanges: Any?
     /// Set by `stayOpen()` until it's closed.
     private var staying = false
     var onClose: () -> Void = {}
@@ -409,8 +421,7 @@ final class TransientWindow: NSPanel {
     /// apps' About windows do. Esc, ⌘W and its button still close it.
     func stayOpen() {
         staying = true
-        if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
-        outsideClicks = nil
+        stopWatching()
     }
 
     override var canBecomeKey: Bool { true }
@@ -440,6 +451,20 @@ final class TransientWindow: NSPanel {
                 MainActor.assumeIsolated { self?.close() }
             }
         }
+        // Moving to another Space closes it too, so it's never left open
+        // where you can't see it.
+        if spaceChanges == nil, !staying {
+            spaceChanges = NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.close() }
+            }
+        }
+    }
+
+    private func stopWatching() {
+        if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
+        if let spaceChanges { NSWorkspace.shared.notificationCenter.removeObserver(spaceChanges) }
+        (outsideClicks, spaceChanges) = (nil, nil)
     }
 
     override func resignKey() {
@@ -448,8 +473,7 @@ final class TransientWindow: NSPanel {
     }
 
     override func close() {
-        if let outsideClicks { NSEvent.removeMonitor(outsideClicks) }
-        outsideClicks = nil
+        stopWatching()
         staying = false
         if isVisible { onClose() }
         super.close()

@@ -305,3 +305,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Open About from the panel's ␣⌘ badge (or the ⋮ menu with Window buttons on), and close it with the light again.
     4. Esc, ⌘W and a click outside still close it. After clicking Website, About stays behind the browser, and the light closes it.
     Result:
+- [ ] T41. About over a full-screen app (0.88.5). Run `/debug` and test on your own copy. Make another app full screen (Safari, say) and stay in its Space.
+    1. Right-click the ␣⌘ mark and choose About Space Command: About shows over the full-screen app.
+    2. Press Esc: it closes. Open it again and press ⌘W: it closes.
+    3. Open it again and click the full-screen app: it closes. Open it again and click its red light: it closes.
+    4. Show the panel and click its ␣⌘ badge (or ⋮ › About): About shows over the full-screen app, and closes each way as above.
+    5. Open About, then swipe to another Space: it closes, and isn't waiting on either Space when you come back.
+    Result:
