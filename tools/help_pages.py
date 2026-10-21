@@ -161,7 +161,36 @@ def page(source: Path, template: str, has_index: bool, groups: list) -> tuple[st
     return topic, filled
 
 
+def version_ids(body: str) -> str:
+    """Each release's heading, "0.88.3 — 2026-10-21", gets the id 0-88-3, so a link can point at one release."""
+    return re.sub(r'<h2(?: id="[^"]*")?>(\d+)\.(\d+)\.(\d+)',
+                  lambda m: f'<h2 id="{m.group(1)}-{m.group(2)}-{m.group(3)}">{m.group(1)}.{m.group(2)}.{m.group(3)}',
+                  body)
+
+
+def changelog(source: Path, template: str, out: Path) -> None:
+    """CHANGELOG.md as <out>/index.html, the site's /changelog/, in the help pages' look without their sidebar.
+    Its links aren't help links, so they're left as written, and it has no steps to box."""
+    converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists"])
+    body = version_ids(marks(tag_chips(converter.convert(source.read_text(encoding="utf-8")))))
+    filled = (template
+              .replace('<div class="help-layout">', '<div class="changelog">')
+              .replace("{{title}}", html.escape(f"Changelog · {SITE}"))
+              .replace("{{description}}", html.escape(description(body), quote=True))
+              .replace("{{path}}", "/changelog/")
+              .replace("{{crumb}}", "")
+              .replace("{{nav}}", "")
+              .replace("{{body}}", body))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "index.html").write_text(filled, encoding="utf-8")
+    releases = len(re.findall(r'<h2 id="\d+-\d+-\d+"', body))
+    print(f"Wrote the changelog, {releases} releases, to {out}.")
+
+
 def main() -> None:
+    if sys.argv[1] == "--changelog":
+        source, template_path, out = Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4])
+        return changelog(source, template_path.read_text(encoding="utf-8"), out)
     docs, template_path, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     template = template_path.read_text(encoding="utf-8")
     sources = sorted(docs.glob("*.md"))

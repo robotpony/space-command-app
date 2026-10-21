@@ -92,7 +92,7 @@ Open:
 
 - [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, the icons and the host's own files handled, Follow along pointing at the Space Command series on warpedvisions.org, the palette's social image, real light and dark screenshots from the demo world (`tools/demo-world.sh`, `tools/screenshots.sh`, live deploy-2026-10-17-3), three tabs in the shots, and the privacy page live at `/privacy.html`.
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
-- [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`; About already links it (`BUGS.md`)
+- [x] Changelog page at `/changelog/`, built from `CHANGELOG.md` by `tools/help-pages --changelog` and staged by `tools/deploy.sh`, with an id per release (`#0-88-3`); About already links it (2026-10-21, not yet deployed)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [x] Rows keep their file order in a project's sections, priority still first, ideas after tasks (the user, 2026-10-21, questions 6 and 9; `docs/design/tasks.md` › Rows keep their file order). Sent to the coder. Built in 0.88.1, T38
 - [x] Today lists its rows in file order too; newness only picks which rows get in (the user, 2026-10-21, question 10). Modes for Today later. Built in 0.88.3, T39

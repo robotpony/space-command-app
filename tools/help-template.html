@@ -139,6 +139,9 @@ h2[id], h3[id] { scroll-margin-top:16px; }
 .help-nav a[aria-current="page"]:hover { color:var(--text); }
 .help-nav .help-home a { font-weight:600; color:var(--text); }
 .help-layout .crumb { display:none; }
+/* The changelog (tools/help-pages --changelog): one column of prose, with no sidebar. */
+.changelog main { max-width:38em; }
+.changelog h2 { font-variant-numeric:tabular-nums; }
 @media (max-width: 860px) {
   .help-layout { display:block; }
   .help-layout .crumb { display:block; }

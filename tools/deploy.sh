@@ -119,6 +119,8 @@ build() {
       cp "$SRC/$HELP/downloads"/* "$OUT/help/downloads/"
     fi
   fi
+  # CHANGELOG.md, staged as changelog/index.html, for About's Changelog link.
+  (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages --changelog "$ROOT/$OUT/changelog")
   stamp
 }
 
@@ -157,7 +159,7 @@ check() {
       fi
     done
   done
-  # Help pages link from the site's root (/favicon.svg, /help/keys/); each must ship.
+  # Help pages and the changelog link from the site's root (/favicon.svg, /help/keys/); each must ship.
   if [[ -d "$OUT/help" ]]; then
     while IFS= read -r page; do
       [[ -s "$page" ]] || { echo "error: $page is empty." >&2; exit 1; }
@@ -169,7 +171,7 @@ check() {
           echo "warning: ${page#"$OUT"/} links /$ref, which isn't staged." >&2
         fi
       done
-    done < <(find "$OUT/help" -name index.html)
+    done < <(find "$OUT/help" "$OUT/changelog" -name index.html)
   fi
   echo "Checked $OUT: ok."
 }
