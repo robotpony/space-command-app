@@ -132,6 +132,7 @@ Waits until the tabs have been playtested.
 ## Phase 17 · Testing
 
 - [x] Usage log, Debug only (0.71.2; decided 2026-10-19, question 86): count each menu item, row choice and button the user picks, app-side (Application Support, never in a repo, never sent), with a Debug flag to print the counts; built only under `#if DEBUG`, so release builds have none of it. Used to back decisions like the row menu's order (question 81)
+- [ ] Settings rationalised before 1.0 (the user, 2026-10-21): balanced now after the 0.87.0 regroup, but it keeps growing (Show over full-screen apps is the latest). Review every setting with the usage log's counts: combine, move to a default, or cut
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; check in Phase 19 · Review)
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay. Expanded 2026-10-18, after the user saw occasional lag in the Debug build:
