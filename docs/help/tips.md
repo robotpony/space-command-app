@@ -20,7 +20,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | --- | --- |
 | Dock the panel on the other side of the screen | Drag its header toward that side. |
 | Make the panel wider or narrower | Drag its inner edge. |
-| Hide the panel | Double-click the header's empty space, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
+| Hide the panel | Click the ␣⌘ mark in the menu bar, choose **Hide Panel** from the ⋮, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
 | Open About | Click the ␣⌘ badge at the left of the header. |
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
 | Switch tabs | Click the tab, or press <kbd>⌘1</kbd>, <kbd>⌘2</kbd>, or <kbd>⌘3</kbd>. |
