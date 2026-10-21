@@ -107,7 +107,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Open one of the vault's tasks from Space Command: Obsidian should open the note at that task.
     6. From the plugin, jump back to Space Command: the panel should show that task.
     7. With a second vault open in its own Obsidian window, open a task in the test vault from Space Command: it should open in the test vault's window, not the other one.
-    Result:
+    Result: step 5 passed on 0.93.2 (the user, 2026-10-21, after the "Vault not found" fix); the other steps not yet run.
 - [ ] T16. Unindent tidies the ends (0.72.1).
     1. Open the panel on Clipboard.
     2. Copy all of `~/projects/test/clipboard/untidy.txt` (run `/reset-tests` first if it's missing).
