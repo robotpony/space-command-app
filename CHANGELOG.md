@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.6 — 2026-10-21
+
+### Changed
+
+- About's close light is the small size, as the panel's window buttons are, in the same spot, with a 24-point square around it that also takes the click.
+
 ## 0.88.5 — 2026-10-21
 
 ### Fixed

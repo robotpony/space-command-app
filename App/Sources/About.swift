@@ -61,7 +61,7 @@ struct AboutView: View {
         .fixedSize(horizontal: false, vertical: true)
         .overlay(alignment: .top) { AboutStripe() }
         // A way out that doesn't rely on clicking away, under the stripe.
-        .overlay(alignment: .topLeading) { CloseLight().padding(.top, 24).padding(.leading, 12) }
+        .overlay(alignment: .topLeading) { CloseLight().padding(.top, 20).padding(.leading, 8) }
         .background(Palette.base)
     }
 
@@ -173,11 +173,13 @@ private struct AboutLink: View {
     }
 }
 
-/// The red stoplight: the system's close button, which closes the window
-/// it's in, as Esc does. Coloured while that window is key.
+/// The red stoplight: the system's small utility-window close button, as
+/// the panel's, which closes the window it's in, as Esc does. Coloured
+/// while that window is key. A click anywhere in its 24×24 closes too.
 private struct CloseLight: NSViewRepresentable {
     final class Light: NSView {
-        let close = NSWindow.standardWindowButton(.closeButton, for: [.titled, .closable])!
+        let close = NSWindow.standardWindowButton(.closeButton, for: [.titled, .closable, .utilityWindow])!
+        private static let side: CGFloat = 24
 
         override init(frame: NSRect) {
             super.init(frame: frame)
@@ -191,14 +193,22 @@ private struct CloseLight: NSViewRepresentable {
 
         required init?(coder: NSCoder) { fatalError() }
 
-        override var intrinsicContentSize: NSSize { close.frame.size }
+        override var intrinsicContentSize: NSSize { NSSize(width: Self.side, height: Self.side) }
 
         override func layout() {
             super.layout()
-            close.setFrameOrigin(.zero)
+            close.setFrameOrigin(NSPoint(x: (bounds.width - close.frame.width) / 2,
+                                         y: (bounds.height - close.frame.height) / 2))
         }
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        // Around the light, the view takes the click itself.
+        override func mouseDown(with event: NSEvent) {}
+
+        override func mouseUp(with event: NSEvent) {
+            if bounds.contains(convert(event.locationInWindow, from: nil)) { closeClicked() }
+        }
 
         @objc private func closeClicked() { window?.close() }
 

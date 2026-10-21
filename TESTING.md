@@ -300,7 +300,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Today still picks the same rows as before (new lines and top priorities), only their order changed.
     Result:
 - [ ] T40. About's close button (0.88.4). Run `/debug` and test on your own copy.
-    1. Open About from the menu bar mark's right-click menu: a red close light sits at its top-left, under the stripe.
+    1. Open About from the menu bar mark's right-click menu: a small red close light, the size of the panel's window buttons, sits at its top-left, under the stripe (0.88.6).
     2. Hover it: its × shows, with the tooltip "Close (Esc)". Click it: About closes.
     3. Open About from the panel's ␣⌘ badge (or the ⋮ menu with Window buttons on), and close it with the light again.
     4. Esc, ⌘W and a click outside still close it. After clicking Website, About stays behind the browser, and the light closes it.
