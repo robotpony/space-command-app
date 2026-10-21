@@ -12,6 +12,7 @@ In area order: the panel and its menus, Tasks and focus, projects, Clipboard, th
 
 ## Fixed
 
+- 2026-10-21 (0.93.1, to confirm in T50): New post with `hugo` always failed, since `hugo new --contentDir` refuses a folder that doesn't exist and the app never made its scratch folder (found by the coder, checked against hugo v0.168.0). It makes the folder first.
 - 2026-10-21 (0.92.1): Q&A missed the questions in a terminal copy whose selection started mid-paragraph, since its flush first line left no shared indent to take out. A flush first line is now set aside when the lines after it share an indent, and keeps all its text.
 - 2026-10-21 (0.91.1, to confirm in T47): a task focused by its heading couldn't be put aside. Its menu now shows Snooze where Remove Focus was (F snoozes it too), so the next task takes the focus; Unsnooze brings it back, and the heading is never written (question 35, revised).
 - 2026-10-21 (0.91.0, to confirm in T47): Remove Focus on a task focused by its heading said only "This item can't be changed that way." It now says "Its focus comes from its heading, Goals.", naming the heading; it never unfocuses the heading (question 35).
