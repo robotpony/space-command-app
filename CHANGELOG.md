@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.93.1 — 2026-10-21
+
+### Fixed
+
+- New post with `hugo` works: `hugo new` needs its content folder to exist, and the app's scratch folder wasn't made first, so every post failed with "no existing content directory".
+- A failed `hugo new` ends as a failed Preview start does: hugo's error in Dim, then Posts Help when the site failed (a broken archetype, config or template) or Preview Settings… when hugo itself couldn't run, then Show Log. Its output goes to the site's log in `~/Library/Logs/Space Command/`, replaced on the next run, as Preview's is.
+
+### Changed
+
+- + sits at the right end of a site card's header, after Preview's ▶ (or ● :1313 ■ while running), so New post stays in one place whether the server runs or not.
+
 ## 0.93.0 — 2026-10-21
 
 ### Added

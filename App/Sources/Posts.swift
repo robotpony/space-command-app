@@ -480,11 +480,12 @@ struct SiteCard: View {
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
             Spacer(minLength: 0)
-            // The header is the site's control row: New post, then Preview.
+            // The header is the site's control row: Preview, then New post,
+            // which keeps its place as the deck grows and shrinks.
+            PreviewDeck(site: site, posts: posts)
             AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
                 withAnimation(Motion.open) { posts.toggleComposing(site) }
             }
-            PreviewDeck(site: site, posts: posts)
             if everything {
                 InfoButton(label: "Site Info") { showsInfo = true }
                     .padding(.top, 5)
@@ -499,7 +500,7 @@ struct SiteCard: View {
             let composing = posts.composing == site.ref
             if !drafts.isEmpty || composing {
                 ItemSection(title: "Drafts") {
-                    if composing { NewPostRow(site: site, posts: posts) }
+                    if composing { NewPostRow(site: site, posts: posts, state: state) }
                     ForEach(drafts, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: true) }
                 }
             }
@@ -1005,8 +1006,9 @@ private struct LiveDot: View {
 /// Under a site's header when Preview couldn't run, in Dim, ending in the
 /// way out that fits: `hugo` wasn't found, with how to install it; the
 /// command failed, with Preview Settings…; or the site did, with the help.
-/// A failed start adds Show Log. The next ▶ clears it.
-private struct PreviewNote: View {
+/// A failed start adds Show Log. The next ▶ clears it. A failed `hugo new`
+/// on the new-post row ends the same way.
+struct PreviewNote: View {
     let site: HugoSite
     let posts: PostsController
     let state: PanelState
@@ -1017,8 +1019,7 @@ private struct PreviewNote: View {
             case .missing?:
                 Text(Self.note("Preview needs Hugo: `brew install hugo`.", links: [("How to install hugo", Self.installHelp)]))
             case .failed(let line, let failure)?:
-                let way = failure == .command ? ("Preview Settings…", Self.settings) : ("Posts Help", Self.postsHelp)
-                Text(Self.note(Self.sentence(line ?? "Hugo stopped with an error."), links: [way, ("Show Log", Self.log)]))
+                Text(Self.failed(line ?? "Hugo stopped with an error.", failure))
                     .lineLimit(4)
             default:
                 EmptyView()
@@ -1031,15 +1032,26 @@ private struct PreviewNote: View {
         .padding(.horizontal, 12)
         .padding(.top, -4)
         .padding(.bottom, 8)
-        // The app's own links: Settings and the log aren't web pages.
-        .environment(\.openURL, OpenURLAction { url in
+        .environment(\.openURL, Self.links(for: site, state: state))
+    }
+
+    /// The app's own links: Settings and the log aren't web pages.
+    static func links(for site: HugoSite, state: PanelState) -> OpenURLAction {
+        OpenURLAction { url in
             switch url {
-            case Self.settings: state.showSettingsTab(.hugoSites)
-            case Self.log: HugoPreview.showLog(of: site.name)
+            case settings: state.showSettingsTab(.hugoSites)
+            case log: HugoPreview.showLog(of: site.name)
             default: return .systemAction
             }
             return .handled
-        })
+        }
+    }
+
+    /// The error, then Preview Settings… when the command failed or Posts
+    /// Help when the site did, then Show Log.
+    static func failed(_ line: String, _ failure: HugoServer.Failure) -> AttributedString {
+        let way = failure == .command ? ("Preview Settings…", settings) : ("Posts Help", postsHelp)
+        return note(sentence(line), links: [way, ("Show Log", log)])
     }
 
     private static let installHelp = URL(string: "https://space-command.ca/help/posts/#installing-hugo")!

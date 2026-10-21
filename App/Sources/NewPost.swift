@@ -47,21 +47,21 @@ extension PostsController {
     /// Create Draft. Returns what went wrong, for the row, or nil once the
     /// draft is written: then it shows at the top of Drafts, expanded, and
     /// opens in its editor.
-    func createPost(_ title: String, section: String, bundle: Bool, in site: HugoSite) async -> String? {
+    func createPost(_ title: String, section: String, bundle: Bool, in site: HugoSite) async -> HugoError? {
         let inside = HugoNewPost.path(section: section, slug: HugoNewPost.slug(title), bundle: bundle)
         let relative = site.contentDir + "/" + inside
         let file = RootPath(root: site.ref.root, path: site.ref.path.isEmpty ? relative : site.ref.path + "/" + relative)
         let text: String
         if let path = await preview.hugoPATH() {
-            switch await Self.hugoNew(inside, in: folderURL(of: site), path: path) {
+            switch await Self.hugoNew(inside, in: folderURL(of: site), path: path, log: HugoPreview.log(of: site.name)) {
             case .success(let made): text = HugoNewPost.adjusted(made, title: title)
-            case .failure(let error): return error.line
+            case .failure(let error): return error
             }
         } else {
             text = written(title, section: section, in: site)
         }
         if let refused = await library.perform("New Post", [FileChange(file, .create(text))]) {
-            return RefusalText(refused, rootName: { _ in nil })?.message ?? "Couldn't create \(relative)."
+            return HugoError(line: RefusalText(refused, rootName: { _ in nil })?.message ?? "Couldn't create \(relative).")
         }
         composing = nil
         expanded = file
@@ -83,17 +83,24 @@ extension PostsController {
                                  archetype: archetype)
     }
 
+    /// What stopped a new post: `hugo`'s error, with whether the command or
+    /// the site failed, or the Writer's refusal (no failure).
     struct HugoError: Error {
         var line: String
+        var failure: HugoServer.Failure?
     }
 
     /// `hugo new content <inside>` in the site's folder, into a scratch
     /// content folder, so the site is untouched until the Writer makes the
-    /// file. Returns the text it made.
-    private nonisolated static func hugoNew(_ inside: String, in folder: URL, path: String) async -> Result<String, HugoError> {
+    /// file. Returns the text it made. Its output replaces the site's log,
+    /// as a Preview start's does.
+    private nonisolated static func hugoNew(_ inside: String, in folder: URL, path: String,
+                                            log: URL) async -> Result<String, HugoError> {
         await Task.detached {
             let scratch = FileManager.default.temporaryDirectory.appending(path: "space-command-new-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: scratch) }
+            // `hugo` refuses a content folder that isn't there.
+            try? FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
             let process = Process()
             process.executableURL = URL(filePath: "/usr/bin/env")
             process.arguments = ["hugo", "new", "content", inside, "--contentDir", scratch.path(percentEncoded: false)]
@@ -105,20 +112,29 @@ extension PostsController {
             let output = Pipe()
             process.standardOutput = output
             process.standardError = output
+            let command = "hugo new content \(inside)"
+            func write(_ said: String) {
+                try? FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? Data("\(Date.now.formatted(.iso8601)) \(command)\nin \(folder.path(percentEncoded: false))\n\n\(said)".utf8)
+                    .write(to: log)
+            }
             do {
                 try process.run()
             } catch {
-                return .failure(HugoError(line: error.localizedDescription))
+                write(error.localizedDescription + "\n")
+                return .failure(HugoError(line: error.localizedDescription, failure: .command))
             }
             let timeout = DispatchWorkItem { process.terminate() }
             DispatchQueue.global().asyncAfter(deadline: .now() + 30, execute: timeout)
             let said = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             process.waitUntilExit()
             timeout.cancel()
+            write(said)
             let made = (try? Data(contentsOf: scratch.appending(path: inside))).flatMap { String(data: $0, encoding: .utf8) }
             guard process.terminationStatus == 0, let made else {
                 return .failure(HugoError(line: HugoServer.errorLine(in: said, folder: folder.path(percentEncoded: false))
-                    ?? "hugo couldn't make the post."))
+                    ?? "hugo couldn't make the post.",
+                    failure: HugoServer.failure(status: process.terminationStatus, output: said)))
             }
             return .success(made)
         }.value
@@ -132,13 +148,14 @@ extension PostsController {
 struct NewPostRow: View {
     let site: HugoSite
     let posts: PostsController
+    let state: PanelState
     @State private var title = ""
     @State private var section = 0
     /// This post's Folder / Single file, where it differs from the section's habit.
     @State private var bundle: Bool?
     @State private var details = false
     @State private var working = false
-    @State private var problem: String?
+    @State private var problem: PostsController.HugoError?
     @FocusState private var focused: Bool
 
     #if DEBUG
@@ -211,12 +228,21 @@ struct NewPostRow: View {
                     }
                     .transition(Motion.reveal)
                 }
-                if taken || problem != nil {
-                    Text(taken ? "\(path) already exists." : problem ?? "")
+                if taken || problem?.failure == nil, let line = taken ? "\(path) already exists." : problem?.line {
+                    Text(line)
                         .font(Typeface.prose())
                         .foregroundStyle(Palette.terracotta)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
+                } else if let problem, let failure = problem.failure {
+                    // `hugo` failed: Preview's way out, in Dim, as under the header.
+                    Text(PreviewNote.failed(problem.line, failure))
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.dim)
+                        .tint(Palette.sage)
+                        .lineLimit(4)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .environment(\.openURL, PreviewNote.links(for: site, state: state))
                 }
                 ChoiceRow(choices: [
                     Choice(title: "Cancel") { posts.composing = nil },

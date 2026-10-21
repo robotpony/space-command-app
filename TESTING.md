@@ -369,7 +369,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Search for "Ship the heading test", right-click it › Unsnooze: it's the focus again.
     Result:
 - [ ] T48. New post (0.92.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Steps 10–11 need `hugo`. Uses `~/projects/test/newpost-mixed/`, `newpost-toml/` and `newpost-archetype/`.
-    1. Posts › newpost-mixed: + sits left of ▶. Click it: a row opens at the top of Drafts with the title field focused, and Create in reads notes · posts.
+    1. Posts › newpost-mixed: + sits right of ▶ (0.93.1). Click it: a row opens at the top of Drafts with the title field focused, and Create in reads notes · posts.
     2. Type "Crème Brûlée, Again!" and click "Create in": content/notes/creme-brulee-again.md, with Single file picked.
     3. Pick posts: content/posts/creme-brulee-again/index.md, with Folder picked. Pick Single file: …/creme-brulee-again.md.
     4. Press Esc: the row closes.
@@ -392,4 +392,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     7. Put Safari in full screen (green button), and switch to its Space: the panel shows over Safari.
     8. Turn Show over full-screen apps off. Switch to a desktop, then back to Safari's Space: no panel. Switch to a desktop: the panel is there again, as you left it.
     9. On Safari's Space, press the panel's hotkey: it shows there, as asked. Hide it, then turn Show over full-screen apps on again and take Safari out of full screen.
+    Result:
+- [ ] T50. A failed New post gets Preview's way out; + at the header's right end (0.93.1). Run `/reset-tests`, then `/debug`, and test on your own copy. Needs `hugo`. Uses `~/projects/test/newpost-broken/` and `newpost-mixed/`.
+    1. Posts › newpost-mixed, stopped: the header reads ▶ then +. Click ▶: it reads ● :1313 ■ then +, with + where it was. Click ■.
+    2. In newpost-mixed, click +, type "Made by hugo" and press Return: the draft is made (hugo ran), at the top of Drafts. ⌘Z removes it.
+    3. Posts › newpost-broken: click +, type "Will not work" and press Return. Under the row, in Dim: hugo's "failed to parse archetype template…" error, then Posts Help · Show Log.
+    4. Click Show Log: Console opens `Preview newpost-broken.log`, headed `hugo new content posts/will-not-work.md`, with the same error.
+    5. Click Posts Help: the Posts help opens in your browser.
+    6. Change the title: the note goes.
     Result:
