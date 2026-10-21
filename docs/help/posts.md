@@ -131,7 +131,7 @@ Site Info shows the site's folder, its config file (click it to open it), its co
 
 To start a post:
 
-1. Click **+** on the site's header, left of ▶.
+1. Click **+** on the site's header, right of ▶.
 2. Type its title.
 3. Pick a section under **Create in**.
 4. Press <kbd>Return</kbd>, or click **Create Draft**.
@@ -153,7 +153,9 @@ The file's name comes from the title, lowercased, with accents dropped, apostrop
 
 ### What goes in it
 
-With `hugo` installed, Space Command runs `hugo new content`, so the site's archetypes fill in as Hugo fills them. It then sets the title as you typed it, and adds `draft: true` if the archetype left it out. If `hugo new` fails, its error shows on the row.
+With `hugo` installed, Space Command runs `hugo new content`, so the site's archetypes fill in as Hugo fills them. It then sets the title as you typed it, and adds `draft: true` if the archetype left it out.
+
+If `hugo new` fails, the row ends as a failed [Preview start](#when-it-doesnt-start) does: `hugo`'s error, then **Posts Help** when the site has an error (a broken archetype, config, or template) or **Preview Settings…** when `hugo` itself couldn't run, then **Show Log**. Its output goes to the site's [log](#the-log).
 
 Without `hugo`, Space Command writes the front matter itself, in the site's YAML or TOML: the title, the date, and `draft: true`, plus the archetype's fields and body lines that hold no `{{ }}`.
 
@@ -163,9 +165,9 @@ Either way, the new draft opens expanded at the top of Drafts, and in your edito
 
 Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it.
 
-![The crumb-notes.blog site with its preview server running. At the header's right, after +, a Sage dot and :1313 show, then ■ to stop it and the ⓘ.](shot:preview "A site's preview server, running on port 1313.")
+![The crumb-notes.blog site with its preview server running. At the header's right, a Sage dot and :1313 show, then ■ to stop it, + for a new post, and the ⓘ.](shot:preview "A site's preview server, running on port 1313.")
 
-The deck at the right of each site's header runs it:
+The deck at the right of each site's header, left of **+**, runs it:
 
 - **▶** starts the server.
 - While it starts, the dot beside "starting" pulses quickly, and **■** cancels.
@@ -191,7 +193,7 @@ To change the command, such as to add a flag, edit **Settings › Hugo Sites ›
 
 ### The log
 
-Each start writes the server's output to `~/Library/Logs/Space Command/Preview <site>.log`, replacing the last one. **Show Log** opens it in Console.
+Each start, and each [new post](#new-post) made with `hugo`, writes `hugo`'s output to `~/Library/Logs/Space Command/Preview <site>.log`, replacing the last one. **Show Log** opens it in Console.
 
 ### When it doesn't start
 
