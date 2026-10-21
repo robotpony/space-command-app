@@ -150,8 +150,8 @@ Keyed beta, in this order of work:
 
 - [x] `SpaceCommandLicence` and `sc-licence` (`plan.md` steps 2–3): licence agent. Built 2026-10-21 (4c23ba3, 110ae98), 24 tests; the app links the library
 - [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it)
-- [ ] App side: Settings › Licence with Licensed and Beta states, beta expiry (`plan.md` step 6), and read-only with a banner asking for a beta key when there's none: coder, once the user confirms the split
-- [ ] `tools/release.sh`: clean Release build, notarize, staple, zip, `generate_appcast` into the `beta` channel, upload: coder, once the user confirms the split
+- [ ] App side: Settings › Licence with Licensed and Beta states, beta expiry (`plan.md` step 6), and read-only with a banner asking for a beta key when there's none: coder, sent 2026-10-21 (question 53)
+- [ ] `tools/release.sh`: clean Release build, notarize, staple, zip, `generate_appcast` into the `beta` channel, upload: coder, sent 2026-10-21 (question 53)
 - [ ] Unlisted beta page on space-command.ca and a tester note (how to install, report by email or Slack): content session
 - [ ] Name the Slack channel on warpedvisions.slack.com (`#space-command-beta` proposed)
 - [ ] Move the feed to `https://space-command.ca/appcast.xml` (Phase 20's item, needed for the beta)
@@ -218,6 +218,7 @@ Ideas past launch, not yet scheduled.
 **Claude-friendly features** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
+- [ ] Q&A for triage lists (the user, 2026-10-21, question 63): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. The user is pondering it; nothing sent
 - [ ] Search the clipboard history (the user, 2026-10-19, queued for later).
 - [ ] Images and files on the Clipboard tab (the user, 2026-10-19, queued for later): today only text is listed.
 - [ ] Questions from a session, answered in the panel: sending answers straight to the session (a file it reads, or a message), after the clipboard round trip, which moved to Small work as Q&A (2026-10-20)
