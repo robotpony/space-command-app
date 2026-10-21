@@ -1,6 +1,6 @@
 # Posts
 
-The Posts tab lists the posts of every Hugo site among your projects, drafts first. It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also run a site's `hugo` server, to [preview](#preview) a post before it goes live.
+The Posts tab lists the posts of every Hugo site among your projects, drafts first. It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also start a [new post](#new-post), and run a site's `hugo` server, to [preview](#preview) a post before it goes live.
 
 ## Which sites show
 
@@ -92,6 +92,7 @@ To read notes from another field, such as `status`:
 | To | Do this |
 | --- | --- |
 | See a post's opening paragraph, note, date, and file | Click the post. |
+| See the rest of a post's front matter | Click the post, then click its ⓘ. |
 | Open a post in your editor | Double-click the post, or click it and click **Open**. |
 | Publish a draft | Click the draft, then click **Publish**. |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
@@ -106,6 +107,8 @@ An expanded draft shows **Open**, **Preview**, and **Publish**. A published post
 
 The right-click menu also has **Open**, **Preview**, **Open With**, and **Show in Finder**.
 
+An expanded post's ⓘ, left of **Open**, shows Post Info: the post's file (click it to show it in the Finder), then the rest of its front matter, such as tags, categories, and slug, as labelled values.
+
 ## A site's header
 
 In one site's scope, the card's header is the site's own control row.
@@ -114,16 +117,53 @@ In one site's scope, the card's header is the site's own control row.
 | --- | --- |
 | Open the live site, from its `baseURL` | Click the site's name. |
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
+| Start a new post | Click **+** (see [New post](#new-post)). |
 | See Site Info | Click the ⓘ. |
 | Start or stop the site's preview server | Click **▶** or **■** at the header's right (see [Preview](#preview)). |
 
 Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**.
 
-Site Info shows the site's folder, its config file (click it to open it), its content folder, its live address, how many posts Recent shows in All sites, and the Draft note field.
+Site Info shows the site's folder, its config file (click it to open it), its content folder, its live address, how many posts Recent shows in All sites, the Draft note field, and how [new posts](#new-post) are made.
+
+## New post
+
+![The crumb-notes.blog site with a new post row at the top of Drafts. The title reads "Sidebars, revisited". Under it, Create in offers posts, recipes, and notes, with posts picked. The file it will make, content/posts/sidebars-revisited.md, shows above a Folder and Single file switch, then Cancel and Create Draft.](shot:new-post "A new post, before it's made.")
+
+To start a post:
+
+1. Click **+** on the site's header, left of ▶.
+2. Type its title.
+3. Pick a section under **Create in**.
+4. Press <kbd>Return</kbd>, or click **Create Draft**.
+
+The row opens at the top of Drafts, even when the site has none yet. Press <kbd>Esc</kbd>, or click **Cancel**, to close it.
+
+**Create in** lists the site's sections: the content folders that hold posts, nested ones too, with the newest post's section first. A site with no posts offers `posts`.
+
+Click **Create in** to see the file it will make, and a **Folder** · **Single file** switch:
+
+| Choice | Makes |
+| --- | --- |
+| **Folder** | `content/<section>/<slug>/index.md`, a page bundle, with room for its images |
+| **Single file** | `content/<section>/<slug>.md` |
+
+The switch starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, click the ⓘ in the site's header and choose under **New posts**: **Match each section** (the default; its note names each section's habit), **Folders**, or **Single files**.
+
+The file's name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`. If that file already exists, its path shows in Terracotta, and **Create Draft** waits until you change the title.
+
+### What goes in it
+
+With `hugo` installed, Space Command runs `hugo new content`, so the site's archetypes fill in as Hugo fills them. It then sets the title as you typed it, and adds `draft: true` if the archetype left it out. If `hugo new` fails, its error shows on the row.
+
+Without `hugo`, Space Command writes the front matter itself, in the site's YAML or TOML: the title, the date, and `draft: true`, plus the archetype's fields and body lines that hold no `{{ }}`.
+
+Either way, the new draft opens expanded at the top of Drafts, and in your editor. Press <kbd>⌘Z</kbd> to remove it, and a bundle's folder, while you haven't changed it.
 
 ## Preview
 
 Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it.
+
+![The crumb-notes.blog site with its preview server running. At the header's right, after +, a Sage dot and :1313 show, then ■ to stop it and the ⓘ.](shot:preview "A site's preview server, running on port 1313.")
 
 The deck at the right of each site's header runs it:
 

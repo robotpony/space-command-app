@@ -57,13 +57,15 @@ if [[ $SET == teaser ]]; then
 else
   WORLD="$PWD/.build/demo-world-help"
   OUT="docs/help/shots"
-  # In the order focus.md shows them, then clipboard.md's.
+  # In the order focus.md shows them, then posts.md's, then clipboard.md's.
   SHOTS=(
     "focus          380x440 --tab tasks --scope sourdough-book"
     "focus-ask      380x440 --tab tasks --scope kitchen-notes --snapshot-part focus"
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
     "quiet          380x360 --tab tasks --scope All_projects --quiet-mode"
+    "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running"
+    "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post --unfold"
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json"
   )
   WORLD_ARGS=(--help-shots)
