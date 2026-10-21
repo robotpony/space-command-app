@@ -181,7 +181,7 @@ A copy counts as a question list when either is true:
 
 Such a copy is noticed as "Questions" and offers the **Q&A** chip. With the marker, Q&A is already on, and the copy gets a Terracotta dot beside its age until you open it. The Clipboard tab's icon carries the dot too, while any such copy is unopened. [Quiet Mode](focus.md#quiet-mode) hides both.
 
-A list copied from a terminal reads too: the indent its lines share is taken off, and a wrapped line joins the question above it.
+A list copied from a terminal reads too: the indent its lines share is taken off, and a wrapped line joins the question above it. That holds when your selection starts partway through a paragraph, with its first line at the margin and the rest indented.
 
 Q&A changes nothing in the copy. It shows each question with its number, and chips for a quick answer where the question's shape is clear:
 

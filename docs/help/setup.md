@@ -208,6 +208,8 @@ The panel has two window buttons at its top left, red and green, as other Mac wi
 | Green, on a floating panel | Docks it to the nearer edge |
 | <kbd>⌥</kbd>-click green, on a floating panel | Makes it full height where it is |
 
+A docked panel always stays over other apps' windows, on every desktop. A floating one stays over them only with **Settings › General › Keep panel in front** on.
+
 The buttons are coloured while the panel is in front, and grey while it isn't. With them showing, **About Space Command** is in the ⋮ menu, in place of the ␣⌘ badge. To turn them off, clear **Settings › Appearance › Window buttons**.
 
 ## Other settings to know
@@ -215,7 +217,8 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | Setting | Does |
 | --- | --- |
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
-| **Settings › General › Keep panel in front** | Floats the panel over other apps' windows (off by default) |
+| **Settings › General › Keep panel in front** | Keeps a floating panel over other apps' windows. A docked panel always stays over them (off by default) |
+| **Settings › General › Show over full-screen apps** | Lets the panel follow you into a full-screen app's Space. Off, it stays on your desktops, though the hotkey or the mark still shows it in a full-screen Space (on by default) |
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
 | **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` is open (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
