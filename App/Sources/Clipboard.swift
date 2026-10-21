@@ -1057,6 +1057,29 @@ private struct QACard: View {
     let clipboard: ClipboardController
     /// The note field with the keyboard, by question index.
     @FocusState private var focused: Int?
+    /// The pencil's button and the field it grows into share a frame.
+    @Namespace private var noteSpace
+
+    /// The pencil growing into its field, and back: the system spring, or a
+    /// crossfade with less motion.
+    static var growing: Animation {
+        Preferences.shared.reducesMotion ? .easeOut(duration: 0.2) : .snappy(duration: 0.2)
+    }
+
+    /// Shares the frame between the pencil's button and its field, so one
+    /// grows into the other; with less motion they crossfade in place.
+    struct Grows: ViewModifier {
+        let id: Int
+        let `in`: Namespace.ID
+
+        func body(content: Content) -> some View {
+            if Preferences.shared.reducesMotion {
+                content.transition(.opacity)
+            } else {
+                content.matchedGeometryEffect(id: "note\(id)", in: `in`)
+            }
+        }
+    }
 
     /// As wide as the list's widest number: "00." for one up to 99.
     private var numberTemplate: String {
@@ -1097,7 +1120,7 @@ private struct QACard: View {
         .onTapGesture {}
         // An open note folds back to its pencil once its field lets go of the keyboard.
         .onChange(of: focused) { was, now in
-            if let was, now != was, editing == was { clipboard.editingNote = nil }
+            if let was, now != was, editing == was { withAnimation(Self.growing) { clipboard.editingNote = nil } }
         }
 
     }
@@ -1126,25 +1149,29 @@ private struct QACard: View {
                 // less than about 80 pt. With no chips, the field is the answer.
                 if question.choices.isEmpty {
                     field(index, question: question, answer: answer)
-                } else if editing != index {
-                    // Wrapping, so a long row never widens the panel.
-                    ChipFlow(spacing: 6) {
-                        chipButtons(index, question: question, answer: answer)
-                        NotePencil(note: answer.note) {
-                            clipboard.editingNote = (entry.id, index)
-                        }
-                    }
                 } else {
-                    // One field, so it's the one that takes the keyboard: it
-                    // ends the chips' line when 80 pt or more is left, and
-                    // takes its own line otherwise.
-                    ChipFlow(spacing: 6, fieldLast: true) {
+                    // Wrapping, so a long row never widens the panel. The
+                    // pencil's button ends the chips and grows in place into
+                    // the note's one field, which takes the keyboard: the
+                    // rest of the line when 80 pt or more is left, its own
+                    // line otherwise (docs/design/clipboard.md, Q&A's pencil
+                    // in a button that becomes the field).
+                    let open = editing == index
+                    ChipFlow(spacing: 6, fieldLast: open) {
                         chipButtons(index, question: question, answer: answer)
-                        field(index, question: question, answer: answer)
-                            .onAppear {
-                                // Once it's in the window, so focus has somewhere to go.
-                                DispatchQueue.main.async { focused = index }
+                        if open {
+                            field(index, question: question, answer: answer)
+                                .modifier(Grows(id: index, in: noteSpace))
+                                .onAppear {
+                                    // Once it's in the window, so focus has somewhere to go.
+                                    DispatchQueue.main.async { focused = index }
+                                }
+                        } else {
+                            NotePencil(note: answer.note) {
+                                withAnimation(Self.growing) { clipboard.editingNote = (entry.id, index) }
                             }
+                            .modifier(Grows(id: index, in: noteSpace))
+                        }
                     }
                 }
             }
@@ -1184,15 +1211,16 @@ private struct QACard: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Palette.overlay, in: .rect(cornerRadius: 6))
+            .frame(minHeight: 24)
+            .background(Palette.overlay, in: .rect(cornerRadius: 5))
             .focused($focused, equals: index)
             .onSubmit { focused = nil }
             .accessibilityLabel(question.choices.isEmpty ? "Answer to \(question.number)" : "Note on \(question.number)")
     }
 }
 
-/// A note on a quick answer, folded to a pencil at the end of the chips'
-/// line: Dim while empty, filled in the label colour once it holds text,
+/// A note on a quick answer, folded to a pencil in a button at the end of
+/// the chips' line: Dim while empty, filled in the label colour once it holds text,
 /// with the note as its tooltip (docs/design/clipboard.md, Q&A's note as a
 /// pencil).
 private struct NotePencil: View {
@@ -1203,11 +1231,15 @@ private struct NotePencil: View {
     private var written: Bool { !note.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
+        // Drawn as the answer chips are: their padding, height, border and corners.
         Button(action: open) {
             Image(systemName: written ? "pencil.circle.fill" : "pencil")
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(written || hovering ? Palette.text : Palette.dim)
-                .frame(width: 24, height: 24)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .frame(minWidth: 36, minHeight: 24)
+                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay))
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

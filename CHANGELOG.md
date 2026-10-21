@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.87.1 — 2026-10-20
+
+### Changed
+
+- Q&A's pencil sits in a button drawn like the answer chips, the last of their line. A click grows the button in place into the note field, with the keyboard (a crossfade with less motion), and Return or a click elsewhere shrinks it back. Holding a note, its pencil is filled, with the note as its tooltip.
+
 ## 0.87.0 — 2026-10-20
 
 ### Added
