@@ -11,13 +11,15 @@ Each step is small enough to build, test and review on its own. Steps 1–4 need
 
 ## 2. `SpaceCommandLicence`, the library
 
-- [ ] New target in `Package.swift`, depending on Foundation and CryptoKit only, with its test target
-- [ ] The key format: encode and decode the fields, the key ID, the `SPACECOMMAND-1-` text, the signed prefix
-- [ ] `LicenceReader.read`: finds a key in a bare key, a `spacecommand://licence` link or a whole email, ignoring spaces and line breaks
-- [ ] Every `LicenceProblem`: no key, another product, changed, a newer format, revoked
-- [ ] `LicenceIssuer`, for `sc-licence` and the tests
-- [ ] `DemoLimit.followed`: picks first, then most active, up to five; stable when activity changes; never more than five
-- [ ] Tests: valid keys of each edition, a tampered byte in each field and in the signature, a key for another product, a format-2 key, a revoked order, a name with accents and emoji, an email with line breaks inside the key, and the demo limit's picks
+Built 2026-10-21: `Sources/SpaceCommandLicence/`, 22 tests in `Tests/SpaceCommandLicenceTests/`. Beyond the proposal's sketch: `LicenceIssuer` throws on a field over 255 bytes or bad seats; `Licence` carries its `keyID`; `LicenceKeys` holds the published public keys and the revoked list (empty until `sc-licence keygen`); a key ID newer than any this build ships reads as `newerFormat`, one that's been removed as `revoked`.
+
+- [x] New target in `Package.swift`, depending on Foundation and CryptoKit only, with its test target
+- [x] The key format: encode and decode the fields, the key ID, the `SPACECOMMAND-1-` text, the signed prefix
+- [x] `LicenceReader.read`: finds a key in a bare key, a `spacecommand://licence` link or a whole email, ignoring spaces and line breaks
+- [x] Every `LicenceProblem`: no key, another product, changed, a newer format, revoked
+- [x] `LicenceIssuer`, for `sc-licence` and the tests
+- [x] `DemoLimit.followed`: picks first, then most active, up to five; stable when activity changes; never more than five
+- [x] Tests: valid keys of each edition, a tampered byte in each field and in the signature, a key for another product, a format-2 key, a revoked order, a name with accents and emoji, an email with line breaks inside the key, and the demo limit's picks
 
 ## 3. `sc-licence`, the tool
 
