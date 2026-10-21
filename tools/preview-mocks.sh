@@ -21,8 +21,11 @@ if [[ ! -f "docs/design/mocks/$PAGE" ]]; then
 fi
 
 # Restart, don't reuse: stop our own earlier server on the port; leave anything else alone.
+# Ours is an http.server whose working folder is this checkout (--directory
+# doesn't change it), so another project's preview on the port is left alone.
 for pid in $(lsof -ti tcp:$PORT -sTCP:LISTEN 2>/dev/null || true); do
-  if ps -o command= -p "$pid" 2>/dev/null | grep -q 'http.server'; then
+  cwd=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+  if ps -o command= -p "$pid" 2>/dev/null | grep -q 'http.server' && [[ "$cwd" == "$PWD" ]]; then
     echo "Stopping the mock preview already on :$PORT (pid $pid)."
     kill "$pid"
   else

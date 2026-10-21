@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.94.2 — 2026-10-21
+
+### Fixed
+
+- `tools/preview.sh` and `tools/preview-mocks.sh` stop only their own preview server when they restart, one whose working folder is this checkout, and leave another project's `http.server` on the same port alone.
+
 ## 0.94.1 — 2026-10-21
 
 ### Changed

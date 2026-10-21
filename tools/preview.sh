@@ -13,8 +13,11 @@ tools/deploy.sh check
 
 # Restart, don't reuse: an earlier preview serves whatever was staged then.
 # Stop any of our own static servers already on the port; leave anything else alone.
+# Ours is an http.server whose working folder is this checkout (--directory
+# doesn't change it), so another project's preview on the port is left alone.
 for pid in $(lsof -ti tcp:$PORT -sTCP:LISTEN 2>/dev/null || true); do
-  if ps -o command= -p "$pid" 2>/dev/null | grep -q 'http.server'; then
+  cwd=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+  if ps -o command= -p "$pid" 2>/dev/null | grep -q 'http.server' && [[ "$cwd" == "$PWD" ]]; then
     echo "Stopping the preview already on :$PORT (pid $pid)."
     kill "$pid"
   else
