@@ -43,6 +43,8 @@
 .sc[data-hover="only"] .lights { opacity:0; transition:opacity .15s; }
 .sc[data-hover="only"] .top:hover .lights { opacity:1; }
 .back { width:16px; height:28px; display:grid; place-items:center; color:var(--dim); font-size:17px; margin-right:-6px; flex:none; }
+/* C: with no badge between them, the ‹ sits close to the lights and the title, 4 pt from each. */
+.lights + .back { margin-left:-6px; width:12px; margin-right:-4px; }
 .hint { font-size:11px; color:var(--dim); padding:0 4px; }
 
 /* A small screen, to show what green does. */
@@ -184,7 +186,7 @@ function draw() {
     fig('<b>All tasks, with lights</b>', { title: 'All tasks' });
   document.getElementById('badge').innerHTML =
     fig('<b>A · Lights beside the badge</b><span>As above: lights, badge, title. The badge opens About.</span>', { back: true, title: 'warped-space-command' }) +
-    fig('<b>C · No badge</b><span>Lights, then the title. The badge\'s 32 pt goes back to the title, so a long name gains back what the lights took. About is in the ⋮ menu.</span>', { back: true, title: 'warped-space-command', badge: false }) +
+    fig('<span class="rec">Picked</span><b>C · No badge</b><span>Lights, then the title. The badge\'s 32 pt goes back to the title, so a long name gains back what the lights took. About is in the ⋮ menu.</span>', { back: true, title: 'warped-space-command', badge: false }) +
     fig('<b>D · The mark is the menu</b><span>No badge and no ⋮. The Colour glyph, ␣ in Sage and ⌘ in the label colour, sits at the right end and opens the menu, as the menu bar mark does. It reads as the app\'s own menu, the way the Apple menu does.</span>', { back: true, title: 'warped-space-command', badge: false, mark: true }) +
     fig('<b>D, at Today</b>', { badge: false, mark: true });
 }
