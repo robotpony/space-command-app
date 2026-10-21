@@ -23,11 +23,13 @@ Built 2026-10-21: `Sources/SpaceCommandLicence/`, 22 tests in `Tests/SpaceComman
 
 ## 3. `sc-licence`, the tool
 
-- [ ] Executable target beside `sc-snapshot`
-- [ ] `sc-licence keygen`: makes a key pair, prints the public key as Swift, and saves the private key in the login Keychain
-- [ ] `sc-licence issue --edition comp|beta|personal|team --name … --email … [--seats n]`: prints a key and its link, signed with the Keychain's private key
-- [ ] `sc-licence check <key>`: prints the fields, or the problem
-- [ ] `sc-licence vectors`: writes `Tests/SpaceCommandLicenceTests/vectors.json`, signed with a test key pair committed for tests only (never the real one)
+Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond the proposal: `sc-licence export` prints a key pair's private key for backup and the signer; `issue` makes an order ID (`beta-20261021-3fa2`) unless `--order` gives one, and `--id` picks the key pair; `check` also trusts any key pair in the Keychain, so keys can be checked before the public key ships. The private key is a generic password in the login Keychain, service `ca.space-command.licence`, account `key-1`. The vectors (`Tests/SpaceCommandLicenceTests/vectors.json`, 15 cases) carry each valid key's signed bytes in hex, for the PHP signer to match.
+
+- [x] Executable target beside `sc-snapshot`
+- [x] `sc-licence keygen`: makes a key pair, prints the public key as Swift, and saves the private key in the login Keychain
+- [x] `sc-licence issue --edition comp|beta|personal|team --name … --email … [--seats n]`: prints a key and its link, signed with the Keychain's private key
+- [x] `sc-licence check <key>`: prints the fields, or the problem
+- [x] `sc-licence vectors`: writes `Tests/SpaceCommandLicenceTests/vectors.json`, signed with a test key pair committed for tests only (never the real one)
 - [ ] Document it in `CLAUDE.md` beside `sc-snapshot`
 
 ## 4. The app

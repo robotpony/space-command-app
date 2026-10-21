@@ -1,0 +1,150 @@
+{
+  "about" : "Licence key test vectors, from sc-licence vectors. Signed with a test key pair; never a real key.",
+  "cases" : [
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4",
+      "licence" : {
+        "edition" : "personal",
+        "email" : "ada@example.com",
+        "issuedDay" : 20747,
+        "keyID" : 1,
+        "name" : "Ada Lovelace",
+        "order" : "ord-1001",
+        "seats" : 1
+      },
+      "name" : "personal",
+      "signedHex" : "534301010100010000510b086f72642d313030310c416461204c6f76656c6163650f616461406578616d706c652e636f6d"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQIACgAAUQsIb3JkLTEwMDIMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbQc5XSmuFOR8jLU0BJV4Hen3s0_j4JAla7KW5SrfjJZ3L4G-Y-uDAnB4QYcf6TqkqmzSkCPuxhApkjrs_UJAyQ4",
+      "licence" : {
+        "edition" : "team",
+        "email" : "ada@example.com",
+        "issuedDay" : 20747,
+        "keyID" : 1,
+        "name" : "Ada Lovelace",
+        "order" : "ord-1002",
+        "seats" : 10
+      },
+      "name" : "team of ten",
+      "signedHex" : "5343010102000a0000510b086f72642d313030320c416461204c6f76656c6163650f616461406578616d706c652e636f6d"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQMAAQAAUQsPYmV0YS0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb20TOhPCGrc9Hp1Z7b84RkLpOSEmzV2EpCOf2Faw2rwc0BgYAHRHAYSKIelStb2v2R-rEqm_Fng4HRVdeWrrXGQE",
+      "licence" : {
+        "edition" : "beta",
+        "email" : "ada@example.com",
+        "issuedDay" : 20747,
+        "keyID" : 1,
+        "name" : "Ada Lovelace",
+        "order" : "beta-20261021-1",
+        "seats" : 1
+      },
+      "name" : "beta",
+      "signedHex" : "534301010300010000510b0f626574612d32303236313032312d310c416461204c6f76656c6163650f616461406578616d706c652e636f6d"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQQAAQAAUQsPY29tcC0yMDI2MTAyMS0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb21756An-UEAckvFknAI95GeO5qwt-bQSyba8mwLfABbd7DoMugCxNZNPqyMfF84OLcgFn0JwKYD3xMh-oLzDacB",
+      "licence" : {
+        "edition" : "comp",
+        "email" : "ada@example.com",
+        "issuedDay" : 20747,
+        "keyID" : 1,
+        "name" : "Ada Lovelace",
+        "order" : "comp-20261021-1",
+        "seats" : 1
+      },
+      "name" : "comp",
+      "signedHex" : "534301010400010000510b0f636f6d702d32303236313032312d310c416461204c6f76656c6163650f616461406578616d706c652e636f6d"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDMbWm_DqyBDw7R0w6ktw4VuZ3N0csO2bSDwn5qADnpvw6tA5L6L44GILmpwosfyibmbNFKJBwUPbow5pgIFX5dk2gECVolkNGzGEj6yd4myn4mauxHRv-L9e0w9wXBhjgta_g6E159_bbzPDA",
+      "licence" : {
+        "edition" : "personal",
+        "email" : "zoë@例え.jp",
+        "issuedDay" : 20747,
+        "keyID" : 1,
+        "name" : "Zoë Côté-Ångström 🚀",
+        "order" : "ord-1003",
+        "seats" : 1
+      },
+      "name" : "accents and emoji",
+      "signedHex" : "534301010100010000510b086f72642d313030331b5a6fc3ab2043c3b474c3a92dc3856e67737472c3b66d20f09f9a800e7a6fc3ab40e4be8be381882e6a70"
+    },
+    {
+      "input" : "spacecommand://licence?key=SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4",
+      "licence" : {
+        "edition" : "personal",
+        "email" : "ada@example.com",
+        "issuedDay" : 20747,
+        "keyID" : 1,
+        "name" : "Ada Lovelace",
+        "order" : "ord-1001",
+        "seats" : 1
+      },
+      "name" : "the link",
+      "signedHex" : "534301010100010000510b086f72642d313030310c416461204c6f76656c6163650f616461406578616d706c652e636f6d"
+    },
+    {
+      "input" : "Thanks for buying Space Command!\n\nYour key:\nSPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwM\r\nDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvb\r\ndXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05\r\nkKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw\r\n6Zs1A4\nThanks, Bruce\n",
+      "licence" : {
+        "edition" : "personal",
+        "email" : "ada@example.com",
+        "issuedDay" : 20747,
+        "keyID" : 1,
+        "name" : "Ada Lovelace",
+        "order" : "ord-1001",
+        "seats" : 1
+      },
+      "name" : "wrapped in an email",
+      "signedHex" : "534301010100010000510b086f72642d313030310c416461204c6f76656c6163650f616461406578616d706c652e636f6d"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQEAAQAAUQsJcmV2b2tlZC0xDEFkYSBMb3ZlbGFjZQ9hZGFAZXhhbXBsZS5jb20WmwG9PWODgcXkueIUMM4JmIGN-Wv9O3pFovREshIeQY2MWtDyDDDFPanxive8wAR7a-XnUWxMgQa3LpcBMAIG",
+      "name" : "revoked order",
+      "problem" : "revoked"
+    },
+    {
+      "input" : "Here's my key: SC-4F7Q-XXXX",
+      "name" : "no key",
+      "problem" : "notFound"
+    },
+    {
+      "input" : "SPACECOMMAND-2-AAAAAAAAAAAAAAAA",
+      "name" : "newer format",
+      "problem" : "newerFormat"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQa",
+      "name" : "cut short",
+      "problem" : "changed"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A8",
+      "name" : "changed signature",
+      "problem" : "changed"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAQEAAQAAUQsIbnJkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4",
+      "name" : "changed order",
+      "problem" : "changed"
+    },
+    {
+      "input" : "SPACECOMMAND-1-WEMBAQEAAQAAUQsIb3JkLTEwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdXtA94WRGSiNoa4DQxePWh1nSGFByUwjBj9jxJ05kKp9gIA9Gz2ZYjQaj8oHxNaQOri36P3wDsDxWILw6Zs1A4",
+      "name" : "another product",
+      "problem" : "otherProduct"
+    },
+    {
+      "input" : "SPACECOMMAND-1-U0MBAgEAAQAAUQsIb3JkLTIwMDEMQWRhIExvdmVsYWNlD2FkYUBleGFtcGxlLmNvbdjyFDDrVBPe8L0PdIzjHe5o_RfRKF3WmO8Qg32r4On3M3Id4laZKkNLFcg753IxnwuCmX-HO4e-fK0fXzB9mgM",
+      "name" : "a later key pair",
+      "problem" : "newerFormat"
+    }
+  ],
+  "publicKeys" : {
+    "1" : "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+  },
+  "revoked" : [
+    "revoked-1"
+  ],
+  "signedPrefix" : "space-command-licence-v1\\0"
+}

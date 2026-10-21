@@ -9,6 +9,7 @@ let package = Package(
         .library(name: "SpaceCommandIndex", targets: ["SpaceCommandIndex"]),
         .library(name: "SpaceCommandLicence", targets: ["SpaceCommandLicence"]),
         .executable(name: "sc-snapshot", targets: ["sc-snapshot"]),
+        .executable(name: "sc-licence", targets: ["sc-licence"]),
     ],
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", exact: "7.11.1"),
@@ -33,6 +34,11 @@ let package = Package(
         // they found as JSON (docs/design/warped-command-snapshot.md).
         .executableTarget(name: "sc-snapshot", dependencies: ["SpaceCommandCore", "SpaceCommandIndex"]),
 
+        // Developer tool: makes the licence key pair (kept in the login
+        // Keychain), issues comp and beta keys by hand, checks keys, and
+        // writes the test vectors the PHP signer shares.
+        .executableTarget(name: "sc-licence", dependencies: ["SpaceCommandLicence"]),
+
         .testTarget(
             name: "SpaceCommandCoreTests",
             dependencies: ["SpaceCommandCore"],
@@ -42,6 +48,10 @@ let package = Package(
             name: "SpaceCommandIndexTests",
             dependencies: ["SpaceCommandIndex", "SpaceCommandCore"]
         ),
-        .testTarget(name: "SpaceCommandLicenceTests", dependencies: ["SpaceCommandLicence"]),
+        .testTarget(
+            name: "SpaceCommandLicenceTests",
+            dependencies: ["SpaceCommandLicence"],
+            resources: [.copy("vectors.json")]
+        ),
     ]
 )

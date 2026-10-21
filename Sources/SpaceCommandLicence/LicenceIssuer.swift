@@ -22,6 +22,9 @@ public struct LicenceIssuer: Sendable {
         self.privateKey = key
     }
 
+    /// The public half, raw, for `LicenceKeys.published`.
+    public var publicKey: Data { privateKey.publicKey.rawRepresentation }
+
     /// A key's text, `SPACECOMMAND-1-…`. CryptoKit's signatures are
     /// randomized, so the same fields give a different, equally valid key
     /// on each call.
