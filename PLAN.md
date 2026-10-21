@@ -94,7 +94,8 @@ Open:
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] Changelog page at `/changelog/`, built from `CHANGELOG.md`; About already links it (`BUGS.md`)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
-- [x] Rows keep their file order in a project's sections, priority still first, ideas after tasks (the user, 2026-10-21, questions 6 and 9; `docs/design/tasks.md` › Rows keep their file order). Sent to the coder. Today's order waits for the user's confirmation (question 10). Built in 0.88.1, T38
+- [x] Rows keep their file order in a project's sections, priority still first, ideas after tasks (the user, 2026-10-21, questions 6 and 9; `docs/design/tasks.md` › Rows keep their file order). Sent to the coder. Built in 0.88.1, T38
+- [ ] Today lists its rows in file order too; newness only picks which rows get in (the user, 2026-10-21, question 10). Modes for Today later. Sent to the coder
 - [ ] Show in Dock and app switcher drops the Settings window and the Dock badge (T28, `BUGS.md`). Sent to the coder 2026-10-21. Built in 0.88.2, not yet seen on screen: confirm in T37
 
 ## Phase 11 · Posts tab
