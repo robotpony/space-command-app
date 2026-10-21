@@ -64,6 +64,20 @@ The starting vocabulary from warped-command. It's open to revision like everythi
 - **major**: never bump without the user explicitly asking.
 - Borderline changes default to patch. A change that bundles a fix and a feature bumps minor.
 
+## Sessions
+
+Several Claude Code sessions work in this one checkout at once, each with a lane. Message one by its name with SendMessage (`ListAgents` shows which are running). The map is `docs/agent-map.png`, drawn from `docs/agent-map.html` (the redraw command is at the top of that file).
+
+![Agent map](docs/agent-map.png)
+
+- **space-command commander** (product manager): owns the docs: `README.md`, `docs/architecture.md`, `docs/design/` (design log, mocks, teaser site), `PLAN.md`, `BUGS.md`, and this file's product sections. It never edits app code. It sends build work to the coder, asks the content session for a help pass per release, and packages the Obsidian plugin's zip.
+- **space-command agent** (coder): builds the Mac app: `Package.swift`, `Sources/`, `App/`, `Tests/`, `tools/`, plus the version bump, `CHANGELOG.md`, `PLAN.md` ticks, `TESTING.md` cases and `tools/test-folder.sh`. It sends findings, decisions, finished items and questions to the commander to record.
+- **space-command content**: writes `docs/help/` and its shots, keeps them in step with each release (from `CHANGELOG.md`), and deploys space-command.ca (teaser, help, `/changelog/`). A teaser copy change that the About window should match goes to the coder.
+- **space-command license agent**: designs and builds Phase 18: `docs/design/licensing/`, the licence library (its own repo) and keys.space-command.ca. Its decisions go to the commander for `PLAN.md` and `docs/architecture.md`.
+- **space-command obsidian helper**: builds Space Command for Obsidian in `obsidian/`, under `obsidian/CLAUDE.md`. Tag-rule questions go to the commander; Space Command's rules win.
+
+Bruce works with every session directly and makes the calls; a session relays, never decides in Bruce's place. A change in `git status` you didn't make belongs to another session (or to Bruce, from the app): leave it, as the rules below say.
+
 ## Working with Claude Code
 
 - Use `AskUserQuestion` to clarify requirements or approach before building, especially while the architecture is still being decided.

@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- Source for docs/agent-map.png. Redraw with:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+       --hide-scrollbars --force-device-scale-factor=2 --window-size=1400,940 \
+       --screenshot="$PWD/docs/agent-map.png" "file://$PWD/docs/agent-map.html" -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Map</title>
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d1d1f; --dim: #6e6e73; --line: #8a8a90;
+    --pdm: #b3541e; --code: #2a6fdb; --content: #2e8b57; --lic: #8a4fd1; --obs: #7a5c00; --you: #1d1d1f;
+  }
+  html, body { margin: 0; background: var(--bg); }
+  body { font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; color: var(--ink); }
+  svg { display: block; }
+  .t { font-size: 22px; font-weight: 700; }
+  .n { font-size: 13px; fill: var(--dim); font-family: ui-monospace, "SF Mono", monospace; }
+  .r { font-size: 15px; font-weight: 600; }
+  .b { font-size: 13.5px; }
+  .e { font-size: 13px; fill: var(--ink); }
+  .h { font-size: 30px; font-weight: 800; }
+  .s { font-size: 15px; fill: var(--dim); }
+</style>
+</head>
+<body>
+<svg width="1400" height="940" viewBox="0 0 1400 940" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8a90"/>
+    </marker>
+    <filter id="sh" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <text x="40" y="58" class="h">␣⌘ Space Command agents</text>
+  <text x="40" y="84" class="s">Claude Code sessions on one checkout of warped-space-command, as of 2026-10-21. Talk to them by name with SendMessage.</text>
+
+  <!-- Bruce -->
+  <g filter="url(#sh)">
+    <rect x="560" y="110" width="280" height="76" rx="14" fill="var(--you)"/>
+  </g>
+  <text x="700" y="142" text-anchor="middle" class="t" fill="#fff">Bruce</text>
+  <text x="700" y="166" text-anchor="middle" class="b" fill="#d0d0d4">Decides. Talks to every session directly.</text>
+
+  <!-- Commander -->
+  <g filter="url(#sh)"><rect x="500" y="250" width="400" height="200" rx="14" fill="var(--card)" stroke="var(--pdm)" stroke-width="3"/></g>
+  <text x="524" y="284" class="t" fill="var(--pdm)">Commander</text>
+  <text x="524" y="304" class="n">space-command commander</text>
+  <text x="524" y="330" class="r">Product manager. Docs only, never app code.</text>
+  <text x="524" y="356" class="b">README.md, docs/architecture.md, docs/design/</text>
+  <text x="524" y="376" class="b">(design log, mocks, teaser site), PLAN.md,</text>
+  <text x="524" y="396" class="b">BUGS.md, CLAUDE.md's product sections.</text>
+  <text x="524" y="422" class="b">Packages and publishes the Obsidian plugin zip.</text>
+
+  <!-- Coder -->
+  <g filter="url(#sh)"><rect x="40" y="520" width="355" height="190" rx="14" fill="var(--card)" stroke="var(--code)" stroke-width="3"/></g>
+  <text x="64" y="554" class="t" fill="var(--code)">Coder</text>
+  <text x="64" y="574" class="n">space-command agent</text>
+  <text x="64" y="600" class="r">Builds the Mac app.</text>
+  <text x="64" y="626" class="b">Package.swift, Sources/, App/, Tests/, tools/.</text>
+  <text x="64" y="646" class="b">Version bump and CHANGELOG.md, PLAN.md ticks,</text>
+  <text x="64" y="666" class="b">TESTING.md cases, tools/test-folder.sh.</text>
+  <text x="64" y="692" class="b">Commits and pushes each finished task.</text>
+
+  <!-- Content -->
+  <g filter="url(#sh)"><rect x="530" y="560" width="350" height="170" rx="14" fill="var(--card)" stroke="var(--content)" stroke-width="3"/></g>
+  <text x="554" y="594" class="t" fill="var(--content)">Content</text>
+  <text x="554" y="614" class="n">space-command content</text>
+  <text x="554" y="640" class="r">Help, changelog page, site deploys.</text>
+  <text x="554" y="666" class="b">docs/help/ and its shots, kept in step</text>
+  <text x="554" y="686" class="b">with each release; deploys space-</text>
+  <text x="554" y="706" class="b">command.ca (teaser, help, /changelog/).</text>
+
+  <!-- License -->
+  <g filter="url(#sh)"><rect x="970" y="250" width="390" height="190" rx="14" fill="var(--card)" stroke="var(--lic)" stroke-width="3"/></g>
+  <text x="994" y="284" class="t" fill="var(--lic)">Licence</text>
+  <text x="994" y="304" class="n">space-command license agent</text>
+  <text x="994" y="330" class="r">Designs and builds Phase 18.</text>
+  <text x="994" y="356" class="b">docs/design/licensing/, the licence library</text>
+  <text x="994" y="376" class="b">(its own repo), keys.space-command.ca</text>
+  <text x="994" y="396" class="b">(the PHP signer), Paddle setup.</text>
+
+  <!-- Obsidian -->
+  <g filter="url(#sh)"><rect x="970" y="520" width="390" height="170" rx="14" fill="var(--card)" stroke="var(--obs)" stroke-width="3"/></g>
+  <text x="994" y="554" class="t" fill="var(--obs)">Obsidian plugin</text>
+  <text x="994" y="574" class="n">space-command obsidian helper</text>
+  <text x="994" y="600" class="r">Builds Space Command for Obsidian.</text>
+  <text x="994" y="626" class="b">obsidian/ (its own CLAUDE.md, hooks and</text>
+  <text x="994" y="646" class="b">version). Space Command's tag rules win.</text>
+
+  <!-- Bruce to everyone -->
+  <path d="M700,186 L700,248" stroke="var(--line)" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <path d="M560,160 C150,170 120,330 120,518" stroke="var(--line)" stroke-width="2" fill="none" stroke-dasharray="2 5" marker-end="url(#a)"/>
+  <path d="M840,160 C1100,170 1165,200 1165,248" stroke="var(--line)" stroke-width="2" fill="none" stroke-dasharray="2 5" marker-end="url(#a)"/>
+
+  <!-- Commander <-> Coder -->
+  <path d="M500,400 C420,410 360,450 340,518" stroke="var(--line)" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="420" y="482" class="e">build work, fixes</text>
+  <path d="M280,520 C280,430 380,355 498,350" stroke="var(--line)" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="150" y="395" class="e">findings, decisions,</text>
+  <text x="150" y="412" class="e">done items, questions</text>
+
+  <!-- Licence -> Commander -->
+  <path d="M968,320 L902,320" stroke="var(--line)" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="905" y="306" class="e">decisions</text>
+  <text x="905" y="345" class="e">to record</text>
+
+  <!-- Obsidian <-> Commander -->
+  <path d="M1100,518 C1090,470 980,450 902,440" stroke="var(--line)" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="1110" y="484" class="e">tag-rule questions</text>
+  <path d="M870,452 C880,520 920,590 968,600" stroke="var(--line)" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="960" y="630" class="e" text-anchor="end">plugin work</text>
+
+  <!-- Commander -> Content, Content <-> Coder -->
+  <path d="M700,452 L700,558" stroke="var(--line)" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="710" y="500" class="e">a help pass</text>
+  <text x="710" y="516" class="e">per release</text>
+  <path d="M397,612 L528,612" stroke="var(--line)" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#a)"/>
+  <text x="405" y="600" class="e" fill="var(--dim)">CHANGELOG.md</text>
+  <path d="M528,680 L397,680" stroke="var(--line)" stroke-width="2.2" fill="none" marker-end="url(#a)"/>
+  <text x="405" y="702" class="e">About copy</text>
+  <text x="405" y="718" class="e">to match site</text>
+
+  <!-- Shared ground -->
+  <rect x="40" y="790" width="1320" height="110" rx="14" fill="#ebe7de"/>
+  <text x="64" y="824" class="r">Shared ground: one checkout, main only, no worktrees</text>
+  <text x="64" y="850" class="b">git pull before a task. Stage only your own files, never git add -A. Commit and push when a task is done; never force-push or rewrite.</text>
+  <text x="64" y="872" class="b">Changes you didn't make belong to another session: leave them. Checkbox and tag edits in PLAN.md, BUGS.md and TODO.md are Bruce's, from the app.</text>
+  <text x="64" y="892" class="b">Ask Bruce before anything that takes the screen (windows, clicks, launches). Solid arrow: a SendMessage. Dashed: read from a file. Dotted: Bruce, to every session.</text>
+</svg>
+</body>
+</html>
