@@ -283,25 +283,33 @@
       </figure>
       <figure>
         <div class="sc welcome" data-look="light" data-welcome="2"></div>
-        <figcaption>What the first scan found ("Here's what we found"). Hugo sites stay off until you turn them on, and Preview looks for hugo the first time you use it, not here. Suggestions wait for your say. The tour note is offered, never added on its own; click the file to put it somewhere else.</figcaption>
+        <figcaption>What the first scan found ("Here's what we found"). Hugo sites stay off until you turn them on, and Preview looks for hugo the first time you use it, not here. Suggestions wait for your say. A vault gets the Obsidian plugin's offer, and the Clipboard line says when it reads. The tour is offered, never added on its own; click its folder to put it somewhere else.</figcaption>
       </figure>
       <figure>
-        <div class="sc welcome" data-look="dark" data-welcome="2" data-long></div>
-        <figcaption>When it runs long. The window keeps its size: folders past three and sites past three sit in capped lists that fade at the edge with more below and scroll, as Settings' lists do. Suggestions collapse to one line with a count; they wait on the All projects board, so nothing here needs deciding now.</figcaption>
+        <div class="sc welcome" data-look="dark" data-welcome="2" data-long data-variant="A"></div>
+        <figcaption><b>Long, A: one step per folder.</b> Five folders make five short pages, each with its own sites and suggestions, then a "Try it out" page for the Clipboard note and the tour. Nothing runs long, but the steps grow with your folders, and ~/work's seven sites still need a capped list.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc welcome" data-look="light" data-welcome="2" data-long data-variant="B"></div>
+        <figcaption><b>Long, B: a summary, choices later.</b> One line per folder and two counts. Sites are turned on from the Posts tab and suggestions wait on the All projects board, where they already live, so the welcome never grows past a page. It decides nothing here, which also fits "suggest, never presume".</figcaption>
+      </figure>
+      <figure>
+        <div class="sc welcome" data-look="dark" data-welcome="2" data-long data-variant="C"></div>
+        <figcaption><b>Long, C: one folder open at a time.</b> Each folder with something to decide shows "· N to look at" and opens in place; opening another closes it. One page, but a folder with many sites still makes it tall.</figcaption>
       </figure>
       <figure>
         <div class="sc welcome" data-look="dark" data-welcome="3"></div>
-        <figcaption>The hotkey ships unbound, with ⌃⌥Space suggested in Sage. Open at login is off until you turn it on. Open Space Command hands off to the panel.</figcaption>
+        <figcaption>The hotkey ships unbound, with ⌃⌥Space suggested in Sage. Where it lives: the menu bar icon (Hidden only once there's a shortcut or the Dock) and Show in Dock and app switcher, as in Settings › Appearance. Open at login is off until you turn it on. Open Space Command hands off to the panel.</figcaption>
       </figure>
       <figure>
         <div class="sc tourfile" data-look="light">
-          <div class="tf-name">~/notes/Space Command Tour.md</div>
+          <div class="tf-name">~/notes/Space Command Tour/TODO.md</div>
 <pre><span class="h"># Space Command tour</span>
 
 Everything here is plain text. Act on these
 in the panel and watch this file change.
 Tick every box and Space Command offers to
-remove this note for you.
+remove this tour for you.
 
 <span class="h">### Try these</span> <span class="k">#todo</span>
 
@@ -314,16 +322,21 @@ A thought on any line can be an <span class="k">#idea</span>.
 
 ~~A struck-through line counts as done <span class="k">#todo</span>~~
 
-Tags in code, like `#todo`, are never items.</pre>
+Tags in code, like `#todo`, are never items.
+
+<span class="h">### Your Hugo site</span> <span class="k">#todo</span>
+
+- [ ] On Posts, press ▶ on a site to preview it
+- [ ] Press + on it to start a draft post</pre>
         </div>
-        <figcaption>The tour note: real tagged lines to try each action on, in a file you can watch change. It's never recreated or overwritten, and nothing depends on it.</figcaption>
+        <figcaption>The tour, as its own small project: a <span class="wmono">Space Command Tour/</span> folder with a <span class="wmono">TODO.md</span> of real tagged lines to try each action on, so it shows as a project of its own. The Hugo section is written only when the first scan found a site. It's never recreated or overwritten, and nothing depends on it.</figcaption>
       </figure>
       <figure>
         <div class="sc tourfile" data-look="dark">
-          <div class="suggest tour-end"><p><b>Tour done.</b> You've ticked, prioritised, focused, and snoozed: that's onboarding finished. The tour note can go now.</p><span class="do"><button>Keep Note</button><button class="primary">Remove Tour Note</button></span></div>
-          <div class="ctxmenu"><span>Open in Editor</span><span>Show in Finder</span><hr><span>Remove Tour Note…</span></div>
+          <div class="suggest tour-end"><p><b>Tour done.</b> You've ticked, prioritised, focused, and snoozed: that's onboarding finished. The tour can go now. Next: <a href="#" class="lnk">Setting up Space Command</a></p><span class="do"><button>Keep Tour</button><button class="primary">Remove Tour</button></span></div>
+          <div class="ctxmenu"><span>Open in Editor</span><span>Show in Finder</span><hr><span>Remove Tour…</span></div>
         </div>
-        <figcaption>When the last box is ticked, a card leads Tasks: onboarding is finished, and the note can go. Remove Tour Note moves it to the Trash (⌘Z brings it back); Keep Note leaves it, and the card doesn't come back. Any time before then, the tour's right-click menu has Remove Tour Note…, which says the same before it goes. The app removes only the file it wrote, and only while it's still a tour: a note you've edited past the tour's lines asks first.</figcaption>
+        <figcaption>When the last box is ticked, a card leads Tasks: onboarding is finished, the tour can go, and the help's setup page is next. Remove Tour moves its folder to the Trash (⌘Z brings it back); Keep Tour leaves it, and the card doesn't come back. Any time before then, the tour project's right-click menu has Remove Tour…, which says the same before it goes. The app removes only the folder it wrote, and asks first if anything in it has been edited past the tour's lines or added.</figcaption>
       </figure>
     </div>
   </section>
@@ -797,50 +810,80 @@ Tags in code, like `#todo`, are never items.</pre>
   }, true);
 
   // ----- Welcome window: folders, what was found, a key away -----
+  // A long first scan has three variants to compare (data-variant): A, one step per folder; B, a summary that
+  // leaves the choices to the panel; C, one folder open at a time.
   const ALL = ['~/projects', '~/notes', '~/iCloud Drive/Writing'];
+  const LONG = [...ALL, '~/work', '~/Documents/Books'];
   const found = { '~/projects':'36 projects, 2 Hugo sites', '~/notes':'Obsidian vault, 84 tagged lines', '~/iCloud Drive/Writing':'12 files, 3 not downloaded', '~/work':'58 projects, 7 Hugo sites', '~/Documents/Books':'4 projects' };
-  const SITES = ['warpedvisions.org', 'eat.warpedvisions.org', 'space-command.ca', 'docs.not-a-chef.ca', 'brucealderson.ca', 'notes.warped.ca', 'talks.warped.ca', 'kitchen-log', 'old-blog-2014'];
-  const dots = n => `<div class="steps" role="img" aria-label="Step ${n} of 3">${[1, 2, 3].map(i => `<i${i === n ? ' class="on"' : ''}></i>`).join('')}</div>`;
+  const SITES = { '~/projects':['warpedvisions.org', 'eat.warpedvisions.org'], '~/work':['space-command.ca', 'docs.not-a-chef.ca', 'brucealderson.ca', 'notes.warped.ca', 'talks.warped.ca', 'kitchen-log', 'old-blog-2014'] };
+  const SUGGEST = { '~/projects':[['essays/winter-book', 'PLAN.md and 12 chapter-numbered files']], '~/work':[['clients/acme-site', 'a PLAN.md'], ['talks/2025', '9 chapter-numbered files']], '~/Documents/Books':[['cookbook', 'a PLAN.md'], ['novel-draft', '31 chapter-numbered files']] };
+  const VAULT = '~/notes';
+  const dots = (n, of) => `<div class="steps" role="img" aria-label="Step ${n + 1} of ${of}">${Array.from({ length: of }, (_, i) => `<i${i === n ? ' class="on"' : ''}></i>`).join('')}</div>`;
   const tg = (on, k) => `<button class="tg" role="switch" aria-checked="${!!on}" data-k="${k}"></button>`;
+  const pages = s => ['folders', ...(s.long && s.variant === 'A' ? [...s.folders.map(f => 'in:' + f), 'try'] : ['found']), 'key'];
+  const siteRows = (s, list) => list.map(h => `<div class="wrow"><span class="lab"><span class="wmono">${h}</span>${s.sites[h] ? '<span class="ctx">Preview asks for a small helper the first time.</span>' : ''}</span>${tg(s.sites[h], h)}</div>`).join('');
+  const sgRows = (s, f) => (SUGGEST[f] || []).filter(([p]) => !s.done[p]).map(([p, why]) => `<div class="wrow"><span class="lab"><span class="wmono">${p}</span><span class="meta">Looks like a project: ${why}</span></span><span class="do sm"><button data-sg="${p}">Not Now</button><button data-sg="${p}">Treat as Project</button></span></div>`).join('');
+  const vaultRow = f => f === VAULT ? `<span class="ctx">Open notes at their line with Space Command for Obsidian. <button class="lnk">Get Plugin…</button></span>` : '';
+  const folderRow = f => `<div class="wrow"><span class="lab"><span class="wmono">${f}</span><span class="meta">${found[f]}</span>${vaultRow(f)}</span></div>`;
+  const clip = `<p class="wnote"><b>Clipboard</b> The Clipboard tab reads what you copy only while the panel is open. Settings can keep copies while it's closed.</p>`;
+  const tour = s => s.tour === 'ask' ? `<div class="suggest tour"><p><b>Add a tour?</b> A small project with a few tasks to try things on${s.folders.some(f => SITES[f]) ? ', and your Hugo site' : ''}. Once they're done, it offers to remove itself.</p><button class="to" title="Choose a folder">${s.tourDir}/Space Command Tour/</button><span class="do"><button data-tour-no>Not Now</button><button data-tour>Add Tour</button></span></div>`
+    : s.tour === 'added' ? `<p class="tour-done">Added <span class="wmono">${s.tourDir}/Space Command Tour/</span></p>` : '';
+  const found2 = s => {
+    if (!s.long) return `<div class="card wl">${s.folders.map(folderRow).join('')}</div>`
+      + (s.folders.includes('~/projects') ? `<span class="lbl">Show posts for</span><div class="card wl">${siteRows(s, SITES['~/projects'])}</div>` : '')
+      + (s.folders.includes('~/projects') && !s.done['essays/winter-book'] ? `<div class="suggest x"><p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button data-sg="essays/winter-book">Not Now</button><button data-sg="essays/winter-book">Treat as Project</button></span></span></p></div>` : '');
+    const sites = s.folders.reduce((n, f) => n + (SITES[f] || []).length, 0), sg = s.folders.reduce((n, f) => n + (SUGGEST[f] || []).length, 0);
+    if (s.variant === 'B') return `<div class="card wl">${s.folders.map(folderRow).join('')}</div>`
+      + `<div class="card wl"><div class="wrow"><span class="lab">${sites} Hugo sites<span class="meta">Turn on the ones you post to from the Posts tab.</span></span></div><div class="wrow"><span class="lab">${sg} folders look like projects<span class="meta">They wait on the All projects board, for when you like.</span></span></div></div>`;
+    // C: one folder open at a time.
+    return `<div class="card wl acc">${s.folders.map(f => { const open = s.open === f, extra = (SITES[f] || []).length + (SUGGEST[f] || []).length;
+      return `<div class="wrow${extra ? ' tap' : ''}" ${extra ? `data-open="${f}"` : ''}><span class="lab"><span class="wmono">${f}</span><span class="meta">${found[f]}${extra && !open ? ` · ${extra} to look at` : ''}</span>${vaultRow(f)}</span>${extra ? `<span class="chev">${open ? '▾' : '▸'}</span>` : ''}</div>`
+        + (open ? `<div class="sub-rows">${siteRows(s, SITES[f] || [])}${sgRows(s, f)}</div>` : ''); }).join('')}</div>`;
+  };
   const welcome = (el, n) => {
-    const s = el._s; el._n = n;
-    if (n === 1) el.innerHTML = dots(1)
+    const s = el._s, list = pages(s), page = list[n]; el._n = n;
+    const back = '<button data-back>Back</button>', next = '<button data-next>Continue</button>';
+    if (page === 'folders') el.innerHTML = dots(n, list.length)
       + `<img class="badge big" src="favicon.svg" alt="␣⌘">`
       + `<h3>Choose the folders you work in</h3><p class="sub">Code, notes, and blogs. Space Command finds the projects, tasks, and ideas already in them.</p>`
       + `<p class="nest">Pick a parent like <span class="wmono">~/projects</span>: each repo, vault, and site in it becomes its own project, at any depth, so a repo inside another shows under it. Folders that only look like projects are suggested, never added.</p>`
       + `<div class="drop">${s.folders.map(f => `<span class="f">${f}<button data-rm="${f}" title="Remove">−</button></span>`).join('')}<span>${s.folders.length ? 'Drop more here' : 'Drop folders here'}</span></div>`
       + `<p class="privacy">Read on this Mac. Nothing is written until you ask.</p>`
-      + `<span class="do">${s.folders.length ? '<button data-choose>Add Folder…</button><button data-next>Continue</button>' : '<button data-choose>Choose Folders…</button>'}</span>`;
-    if (n === 2) el.innerHTML = dots(2) + `<h3>Here's what we found</h3>`
-      + `<div class="card wl${s.folders.length > 3 ? ' cap' : ''}">${s.folders.map(f => `<div class="wrow"><span class="lab"><span class="wmono">${f}</span><span class="meta">${found[f]}</span></span></div>`).join('')}</div>`
-      + (s.folders.includes('~/projects') ? `<span class="lbl">Show posts for${s.long ? ` · ${SITES.length} sites` : ''}</span><div class="card wl${s.long ? ' cap' : ''}">${(s.long ? SITES : SITES.slice(0, 2)).map(h => `<div class="wrow"><span class="lab"><span class="wmono">${h}</span>${s.sites[h] ? '<span class="ctx">Preview asks for a small helper the first time.</span>' : ''}</span>${tg(s.sites[h], h)}</div>`).join('')}</div>` : '')
-      + (s.long ? (s.suggest ? `<div class="suggest x"><p><b>5 folders look like projects</b><span class="more">They wait on the All projects board, to treat as projects when you like.<span class="do"><button data-sg>Got It</button></span></span></p></div>` : '')
-        : s.suggest ? `<div class="suggest x"><p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button data-sg>Not Now</button><button data-sg="yes">Treat as Project</button></span></span></p></div>` : '')
-      + (s.tour === 'ask' ? `<div class="suggest tour"><p><b>Add a tour note?</b> A few tasks and ideas to try things on. Once they're done, it offers to remove itself.</p><button class="to" title="Choose a folder">${s.tourDir}/Space Command Tour.md</button><span class="do"><button data-tour-no>Not Now</button><button data-tour>Add Tour Note</button></span></div>`
-        : s.tour === 'added' ? `<p class="tour-done">Added <span class="wmono">${s.tourDir}/Space Command Tour.md</span></p>` : '')
-      + `<span class="do"><button data-back>Back</button><button data-next>Continue</button></span>`;
-    if (n === 3) el.innerHTML = dots(3) + `<h3>Keep it a key away</h3><p class="sub">A shortcut opens the panel from anywhere. ␣⌘ in the menu bar always works too.</p>`
+      + `<span class="do">${s.folders.length ? '<button data-choose>Add Folder…</button>' + next : '<button data-choose>Choose Folders…</button>'}</span>`;
+    if (page === 'found') el.innerHTML = dots(n, list.length) + `<h3>Here's what we found</h3>` + found2(s) + clip + tour(s) + `<span class="do">${back}${next}</span>`;
+    if (page.startsWith('in:')) { const f = page.slice(3), i = s.folders.indexOf(f);
+      el.innerHTML = dots(n, list.length) + `<h3>Here's what we found</h3><p class="sub"><span class="wmono">${f}</span> · folder ${i + 1} of ${s.folders.length}</p>`
+        + `<div class="card wl">${folderRow(f)}</div>`
+        + ((SITES[f] || []).length ? `<span class="lbl">Show posts for</span><div class="card wl${SITES[f].length > 4 ? ' cap' : ''}">${siteRows(s, SITES[f])}</div>` : '')
+        + (sgRows(s, f) ? `<span class="lbl">Suggestions</span><div class="card wl">${sgRows(s, f)}</div>` : '')
+        + (!(SITES[f] || []).length && !(SUGGEST[f] || []).length ? '<p class="nest">Nothing to decide here.</p>' : '')
+        + `<span class="do">${back}<button data-next>${i + 1 < s.folders.length ? 'Next Folder' : 'Continue'}</button></span>`; }
+    if (page === 'try') el.innerHTML = dots(n, list.length) + `<h3>Try it out</h3>` + clip + tour(s) + `<span class="do">${back}${next}</span>`;
+    if (page === 'key') el.innerHTML = dots(n, list.length) + `<h3>Keep it a key away</h3><p class="sub">A shortcut opens the panel from anywhere. ␣⌘ in the menu bar always works too.</p>`
       + `<div class="card wl"><div class="wrow"><span class="lab">Show the panel</span><span class="recw">${s.key ? '' : '<button class="sug">Use ⌃⌥Space</button>'}<button class="rec${s.key ? ' set' : ''}">${s.key ? '⌃⌥Space' : 'Record Shortcut'}</button></span></div>`
+      + `<div class="wrow"><span class="lab">Menu bar icon</span><span class="seg">${['Monochrome', 'Colour', 'Hidden'].map(m => `<button data-icon="${m}" aria-pressed="${s.icon === m}"${m === 'Hidden' && !s.key && !s.dock ? ' disabled title="Needs a shortcut or the Dock"' : ''}>${m}</button>`).join('')}</span></div>`
+      + `<div class="wrow"><span class="lab">Show in Dock and app switcher</span>${tg(s.dock, 'dock')}</div>`
       + `<div class="wrow"><span class="lab">Open at login</span>${tg(s.login, 'login')}</div></div>`
-      + `<span class="do"><button data-back>Back</button><button data-done>Open Space Command</button></span>`;
+      + `<span class="do">${back}<button data-done>Open Space Command</button></span>`;
   };
   for (const el of document.querySelectorAll('[data-welcome]')) {
-    const n = +el.dataset.welcome;
-    const long = el.hasAttribute('data-long');
-    el._s = { folders: long ? [...ALL, '~/work', '~/Documents/Books'] : n > 1 ? ALL.slice(0, 2) : [], sites: {}, suggest: true, tour: 'ask', tourDir: '~/notes', key: false, login: false, long };
-    welcome(el, n);
+    const n = +el.dataset.welcome, long = el.hasAttribute('data-long'), variant = el.dataset.variant || '';
+    el._s = { folders: long ? [...LONG] : n > 1 ? ALL.slice(0, 2) : [], sites: {}, done: {}, tour: 'ask', tourDir: '~/notes', key: false, login: false, dock: false, icon: 'Monochrome', long, variant, open: '~/work' };
+    welcome(el, variant === 'A' ? pages(el._s).indexOf('in:~/work') : n === 3 ? pages(el._s).length - 1 : n - 1);
   }
   document.addEventListener('click', e => {
     const el = e.target.closest('.welcome'); if (!el) return;
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button, [data-open]'); if (!b) return;
     e.stopImmediatePropagation();
-    const s = el._s;
+    const s = el._s, last = pages(s).length - 1;
     if (b.hasAttribute('data-choose')) { const f = ALL.find(x => !s.folders.includes(x)); if (f) s.folders.push(f); }
     else if (b.dataset.rm) s.folders = s.folders.filter(x => x !== b.dataset.rm);
-    else if (b.hasAttribute('data-next')) return welcome(el, Math.min(el._n + 1, 3));
+    else if (b.hasAttribute('data-next')) return welcome(el, Math.min(el._n + 1, last));
     else if (b.hasAttribute('data-back')) return welcome(el, el._n - 1);
-    else if (b.matches('.tg')) { if (b.dataset.k === 'login') s.login = !s.login; else s.sites[b.dataset.k] = !s.sites[b.dataset.k]; }
-    else if (b.hasAttribute('data-sg')) s.suggest = false;
+    else if (b.matches('.tg')) { const k = b.dataset.k; if (k === 'login' || k === 'dock') s[k] = !s[k]; else s.sites[k] = !s.sites[k]; }
+    else if (b.dataset.sg) s.done[b.dataset.sg] = true;
+    else if (b.dataset.open) s.open = s.open === b.dataset.open ? '' : b.dataset.open;
+    else if (b.dataset.icon) s.icon = b.dataset.icon;
     else if (b.hasAttribute('data-tour')) s.tour = 'added';
     else if (b.hasAttribute('data-tour-no')) s.tour = 'no';
     else if (b.matches('.to')) s.tourDir = s.folders[(s.folders.indexOf(s.tourDir) + 1) % s.folders.length];
