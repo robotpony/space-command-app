@@ -6,7 +6,7 @@ Planned here because the site offers it. When the plan is ready, a copy goes to 
 
 ## Decisions (2026-10-17)
 
-- **It's warped-command, cut down, and it replaces `warped-todo` in place.** The user is its only user, so there's nothing to migrate. It's named ␣⌘ Space Command for Obsidian (id `space-command`) since its 1.0.0, 2026-10-20, in `~/projects/obsidian/space-command-obsidian` (GitHub `robotpony/space-command-obsidian`).
+- **It's warped-command, cut down, and it replaces `warped-todo` in place.** The user is its only user, so there's nothing to migrate. It's named ␣⌘ Space Command for Obsidian (id `space-command`) since its 1.0.0, 2026-10-20, in `obsidian/` in this repo since 2026-10-20, folded in with `git subtree` with its history. It was `~/projects/obsidian/space-command-obsidian` (GitHub `robotpony/space-command-obsidian`, now archived) before that.
 - **Space Command's tag rules, not warped-command's.** Completing writes `#todone` with no date stamp, and a box under a tagged `###` section gets `[x]` only, as in `CLAUDE.md` › Tag system. warped-command's `#todone @YYYY-MM-DD` was a workaround for Obsidian's limits. The "Completion date format" setting goes, along with `#moved` and `#today`.
 - **The Slack and Notion converters are dropped.** The Slack one may come back as a Clipboard transform in Space Command (`PLAN.md` › Phase 13), since Slack's format is poor enough that it was handy daily.
 - **Distribution:** a zip (`main.js`, `manifest.json`, `styles.css`) downloaded from space-command.ca, with instructions one step per line. It's not listed in Obsidian's community plugins. Settings › Advanced in Space Command may link to it.
