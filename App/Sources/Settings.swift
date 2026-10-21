@@ -259,6 +259,10 @@ private struct GeneralSettings: View {
                     Text("Show in Dock and app switcher")
                     Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.")
                 }
+                Toggle(isOn: $prefs.windowButtons) {
+                    Text("Window buttons")
+                    Text("Red and green buttons at the panel's top left: red hides it, green floats or docks it, ⌥-green makes a floating panel full height. About moves to the ⋮ menu.")
+                }
             }
             Section("Dates") {
                 Picker("Format", selection: $prefs.dateStyle) {

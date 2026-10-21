@@ -42,7 +42,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private var moving = false
     /// Let go away from both edges: it stays where it was dropped until
     /// it's next shown, which docks it again.
-    private var floating = false
+    private var floating = false {
+        didSet { state.floating = floating }
+    }
     /// A drag in progress, watched until the button comes up.
     private var dragWatch: Timer?
     /// How close to an edge a drop has to be to dock there.
@@ -167,6 +169,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             posts.leave()
         }
         state.hide = { [weak self] in self?.hide() }
+        state.floatOrDock = { [weak self] option in self?.floatOrDock(fullHeight: option) }
         state.dockedLeft = edge == .left
         // An undo refused for a row out of view: switch to the row's view,
         // then show it there. Switching clears refusals, so it goes first.
@@ -741,6 +744,34 @@ final class DockPanel: NSObject, NSWindowDelegate {
         edge = near
         moving = true
         panel.setFrame(frame(on: screen, edge: edge), display: true, animate: true)
+        moving = false
+    }
+
+    /// The green light (docs/design/panel.md, Stoplights). Docked, it floats,
+    /// inset from its edge at its own width and about two-thirds of the
+    /// screen's height. Floating, it docks to the nearer edge, as a drop
+    /// there does; with ⌥ it goes full height where it is instead.
+    func floatOrDock(fullHeight: Bool) {
+        guard let screen = panel.screen else { return }
+        let visible = screen.visibleFrame.insetBy(dx: Self.gap, dy: Self.gap)
+        var target = panel.frame
+        if floating, fullHeight {
+            target.origin.y = visible.minY
+            target.size.height = visible.height
+        } else if floating {
+            edge = panel.frame.midX < visible.midX ? .left : .right
+            floating = false
+            target = frame(on: screen, edge: edge)
+        } else {
+            // Clear of the edge's snap distance, so it reads as let go.
+            let inset = Self.snapDistance + 24
+            target.size.height = (visible.height * 2 / 3).rounded()
+            target.origin.y = visible.midY - target.height / 2
+            target.origin.x = edge == .left ? visible.minX + inset : visible.maxX - inset - target.width
+            floating = true
+        }
+        moving = true
+        panel.setFrame(target, display: true, animate: !Preferences.shared.reducesMotion)
         moving = false
     }
 

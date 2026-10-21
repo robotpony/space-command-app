@@ -256,3 +256,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Check nothing in the panel is cut off on either side: question numbers, the tab bar, the focus card.
     4. Narrow the panel by dragging its edge: chips wrap onto more lines rather than spilling out.
     Result:
+- [ ] T34. Window buttons (0.86.0). Run `/debug` and test on your own copy.
+    1. Open the panel: red and green buttons sit at the header's top left, where the ␣⌘ badge was. They're coloured while the panel has the keyboard, and grey after you click another app.
+    2. Hover each: "Hide Panel (⌘W)" and "Float Panel".
+    3. Click green: the panel floats, inset from its edge, about two-thirds of the screen's height. Green's tooltip now reads "Dock Panel".
+    4. ⌥-click green: it goes full height where it is. Click green: it docks to the nearer edge.
+    5. Click red: the panel hides; the app keeps running.
+    6. Open a project scope: the ‹ sits close between the lights and the title.
+    7. The ⋮ menu has About Space Command.
+    8. Turn off Settings › General › Window buttons: the badge is back and the lights go.
+    Result:

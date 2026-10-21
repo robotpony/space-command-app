@@ -42,6 +42,8 @@ Settings › General › Show fewer animations (off by default): the panel fades
 
 Settings › General › Show in Dock and app switcher (on by default for now): Space Command shows in the Dock and ⌘-Tab. Choosing it there shows the panel, or brings it forward when it's covered, and the panel brings the app forward when it opens, so the menu bar shows Space Command's menus while you type in it. Hiding the panel hands the keyboard back to the app you came from. Off, it's a menu bar app only, and the panel leaves your work in front.
 
+Settings › General › Window buttons (on by default, as an experiment): red and green buttons at the panel header's top left, in place of the ␣⌘ badge (About moves to the ⋮ menu). Red hides the panel, as ⌘W does, and never quits. Green floats a docked panel, inset from its edge at two-thirds of the screen's height, and docks a floating one to the nearer edge; ⌥-click on green makes a floating panel full height where it is.
+
 ⌘1, ⌘2 and ⌘3 switch between the Tasks, Posts and Clipboard tabs. ⌥⌘1 and ⌥⌘2 pick the scope menu's first two options.
 
 Space Command Help, in the menu bar mark's right-click menu and the panel's ⋮, opens the help pages on space-command.ca. About links to them too.

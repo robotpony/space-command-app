@@ -158,8 +158,13 @@ final class PanelState {
     /// Puts the panel away: the mark's click, the ⋮'s Hide Panel, ⌘M and ⌘W.
     /// None of them quits.
     @ObservationIgnored var hide: () -> Void = {}
+    /// The green light: floats a docked panel or docks a floating one; with
+    /// ⌥ (true), makes a floating panel full height where it is.
+    @ObservationIgnored var floatOrDock: (Bool) -> Void = { _ in }
     /// Docked to the screen's left edge, so the › sits at the header's left.
     var dockedLeft = false
+    /// Let go away from both edges, or floated by the green light.
+    var floating = false
 
     private static let tabKey = "panel.tab"
     private static let scopesKey = "panel.scopes"
@@ -439,10 +444,20 @@ private struct PanelHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            MarkButton(action: { state.showAbout() })
+            // With Window buttons on, the lights lead and the badge goes;
+            // About is in the ⋮ menu (docs/design/panel.md, Stoplights).
+            let lights = Preferences.shared.windowButtons
+            if lights {
+                WindowButtons(floating: state.floating, hide: { state.hide() },
+                              floatOrDock: { state.floatOrDock($0) })
+            } else {
+                MarkButton(action: { state.showAbout() })
+            }
             if let back = state.backScope {
+                // 4 pt from the lights and from the title.
                 BackButton(to: back) { state.goBack() }
-                    .padding(.trailing, -6)
+                    .padding(.leading, lights ? -4 : 0)
+                    .padding(.trailing, lights ? -4 : -6)
             }
             // The title takes the room it needs before the empty space does.
             ScopeTitle(state: state)
@@ -619,6 +634,85 @@ private struct TabBar: View {
 }
 
 /// The ␣⌘ mark at the start of a header. Clicking it opens About.
+/// The stoplights: the system's small utility-panel close and zoom buttons,
+/// no minimize, coloured while the panel is key and grey otherwise. Red
+/// hides the panel, as ⌘W does, and never quits; green floats a docked
+/// panel or docks a floating one, and ⌥-click makes a floating one full
+/// height where it is.
+struct WindowButtons: NSViewRepresentable {
+    let floating: Bool
+    let hide: () -> Void
+    let floatOrDock: (Bool) -> Void
+
+    final class Lights: NSView {
+        let close = NSWindow.standardWindowButton(.closeButton, for: [.titled, .closable, .utilityWindow])!
+        let zoom = NSWindow.standardWindowButton(.zoomButton, for: [.titled, .closable, .resizable, .utilityWindow])!
+        var hide: () -> Void = {}
+        var floatOrDock: (Bool) -> Void = { _ in }
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            for (index, button) in [close, zoom].enumerated() {
+                button.target = self
+                button.action = index == 0 ? #selector(closeClicked) : #selector(zoomClicked)
+                button.isEnabled = true
+                addSubview(button)
+            }
+            close.toolTip = "Hide Panel (⌘W)"
+            close.setAccessibilityLabel("Hide Panel")
+        }
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        override var intrinsicContentSize: NSSize {
+            NSSize(width: close.frame.width + 6 + zoom.frame.width, height: max(close.frame.height, 16))
+        }
+
+        override func layout() {
+            super.layout()
+            let y = (bounds.height - close.frame.height) / 2
+            close.setFrameOrigin(NSPoint(x: 0, y: y))
+            zoom.setFrameOrigin(NSPoint(x: close.frame.width + 6, y: y))
+        }
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        @objc private func closeClicked() { hide() }
+        /// ⌥ as the click itself had it, not the keyboard's state now.
+        @objc private func zoomClicked() {
+            floatOrDock((NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option))
+        }
+
+        // Coloured while the panel is key, grey otherwise, as in any window.
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return }
+            for name in [NSWindow.didBecomeKeyNotification, NSWindow.didResignKeyNotification] {
+                NotificationCenter.default.addObserver(self, selector: #selector(keyChanged), name: name, object: window)
+            }
+        }
+
+        @objc private func keyChanged() {
+            close.needsDisplay = true
+            zoom.needsDisplay = true
+        }
+    }
+
+    func makeNSView(context: Context) -> Lights { Lights() }
+
+    func updateNSView(_ view: Lights, context: Context) {
+        view.hide = hide
+        view.floatOrDock = floatOrDock
+        view.zoom.toolTip = floating ? "Dock Panel" : "Float Panel"
+        view.zoom.setAccessibilityLabel(floating ? "Dock Panel" : "Float Panel")
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: Lights, context: Context) -> CGSize? {
+        CGSize(width: nsView.intrinsicContentSize.width, height: 24)
+    }
+}
+
 struct MarkButton: View {
     let action: () -> Void
 

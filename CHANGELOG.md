@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.86.0 — 2026-10-20
+
+### Added
+
+- Window buttons, in Settings › General after Show in Dock, on by default as an experiment: the system's small close and zoom buttons at the panel header's top left, coloured while the panel is key and grey otherwise. Red hides the panel, as ⌘W does ("Hide Panel (⌘W)"), and never quits. Green floats a docked panel, inset from its edge at its own width and two-thirds of the screen's height ("Float Panel"), and docks a floating one to the nearer edge ("Dock Panel"); ⌥-click makes a floating panel full height where it is.
+- With them on, the ␣⌘ badge goes from the header (About is in the ⋮ menu), and the ‹ sits 4 pt from the lights and the title. Off, the header is as before.
+
 ## 0.85.4 — 2026-10-20
 
 ### Fixed

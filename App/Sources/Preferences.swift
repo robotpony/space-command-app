@@ -313,6 +313,13 @@ final class Preferences {
 
     var onShowInDockChange: ((Bool) -> Void)?
 
+    /// Window buttons: red and green stoplights at the header's top left,
+    /// in place of the ␣⌘ badge. On by default, as an experiment
+    /// (docs/design/panel.md, Stoplights).
+    var windowButtons: Bool {
+        didSet { defaults.set(windowButtons, forKey: Key.windowButtons) }
+    }
+
     var friendlyDate: FriendlyDate { FriendlyDate(style: dateStyle, relativeWithin: relativeWithin) }
 
     var indexSettings: IndexSettings {
@@ -343,6 +350,7 @@ final class Preferences {
         static let ownership = "ownership"
         static let keepPanelInFront = "keepPanelInFront"
         static let showInDock = "showInDock"
+        static let windowButtons = "windowButtons"
         static let newTasksFile = "newTasksFile"
         static let clearFinished = "clearFinished"
         static let quietMode = "quietMode"
@@ -383,6 +391,7 @@ final class Preferences {
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
         keepPanelInFront = defaults.bool(forKey: Key.keepPanelInFront)
         showInDock = defaults.object(forKey: Key.showInDock) as? Bool ?? true
+        windowButtons = defaults.object(forKey: Key.windowButtons) as? Bool ?? true
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
