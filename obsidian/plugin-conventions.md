@@ -1,6 +1,6 @@
 # Plugin Conventions
 
-UI and code conventions for Space Command for Obsidian, as the code actually does them. Architecture and the write rules live in [DESIGN.md](DESIGN.md); build, versioning and commit rules live in [CLAUDE.md](CLAUDE.md).
+UI and code conventions for Space Command for Obsidian, as the code actually does them. Architecture and the write rules live in [obsidian-command.md](../docs/design/obsidian-command.md) › How it works; build, versioning and commit rules live in [CLAUDE.md](CLAUDE.md).
 
 ## Branding
 
@@ -11,7 +11,7 @@ UI and code conventions for Space Command for Obsidian, as the code actually doe
 
 ## Writes
 
-- Every write answers an explicit action. No writes on load, on file change or on a timer (see DESIGN.md › Shape).
+- Every write answers an explicit action. No writes on load, on file change or on a timer (see obsidian-command.md › Shape).
 - Apply edits as one editor transaction, so one undo reverts a command, even across many lines.
 - Tag changes go through `src/tags.ts`. Don't edit tag text anywhere else; a rule that isn't in `tags.ts` will drift from Space Command.
 - A command that can't act says why with `showNotice` ("Cursor isn't on a TODO, idea, or tagged heading.") instead of doing nothing.

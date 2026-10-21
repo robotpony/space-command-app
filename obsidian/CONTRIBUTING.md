@@ -5,7 +5,7 @@ Space Command for Obsidian is a companion to Space Command and its workflows ref
 ## Before you start
 
 - Skim [CLAUDE.md](CLAUDE.md) for build commands, architecture and the release checklist.
-- Skim [DESIGN.md](DESIGN.md) for the write rules. Every tag write has to match Space Command's, so a change to a rule starts there, not in the plugin.
+- Skim [the design](../docs/design/obsidian-command.md) for the write rules. Every tag write has to match Space Command's, so a change to a rule starts there, not in the plugin.
 - Skim [plugin-conventions.md](plugin-conventions.md) for UI patterns, CSS naming and TypeScript conventions.
 - For anything beyond a small fix, email support@space-command.ca first to talk through the approach.
 
