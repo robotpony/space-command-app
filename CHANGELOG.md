@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.94.1 — 2026-10-21
+
+### Changed
+
+- In a site's own scope on Posts, Site Info's ⓘ sits left of Preview's controls, so + is always the rightmost control in the header.
+
 ## 0.94.0 — 2026-10-21
 
 ### Added

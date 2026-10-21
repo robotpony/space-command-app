@@ -482,12 +482,9 @@ struct SiteCard: View {
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
             Spacer(minLength: 0)
-            // The header is the site's control row: Preview, then New post,
-            // which keeps its place as the deck grows and shrinks.
-            PreviewDeck(site: site, posts: posts)
-            AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
-                withAnimation(Motion.open) { posts.toggleComposing(site) }
-            }
+            // The header is the site's control row: Site Info (in its own
+            // scope), Preview, then New post, always rightmost, which keeps
+            // its place as the deck grows and shrinks.
             if everything {
                 InfoButton(label: "Site Info") { showsInfo = true }
                     .padding(.top, 5)
@@ -495,6 +492,10 @@ struct SiteCard: View {
                     .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
                         SiteInfoView(site: site, posts: posts)
                     }
+            }
+            PreviewDeck(site: site, posts: posts)
+            AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
+                withAnimation(Motion.open) { posts.toggleComposing(site) }
             }
         } lead: {
             PreviewNote(site: site, posts: posts, state: state)
