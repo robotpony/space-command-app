@@ -60,6 +60,6 @@ import Testing
     @Test func aClickStepsThrough() {
         #expect(TestState.notRun.next == .pass)
         #expect(TestState.pass.next == .fail)
-        #expect(TestState.fail.next == .notRun)
+        #expect(TestState.fail.next == .pass)
     }
 }

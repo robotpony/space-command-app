@@ -202,6 +202,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if let at = args.firstIndex(of: "--toggle-phase"), at + 1 < args.count {
                     panel.togglePhase(named: args[at + 1])
                 }
+                if args.contains("--new-round") { panel.openFirstRound() }
                 if CommandLine.arguments.contains("--finish-focus") { panel.finishFocus(then: draw) } else { draw() }
             }
         }

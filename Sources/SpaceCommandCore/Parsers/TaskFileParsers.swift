@@ -58,6 +58,8 @@ public enum CheckboxListParser {
             }
             guard let listItem = line.listItem, listItem.indent == 0, !listItem.ordered,
                   ItemText.hasContent(line) else { continue }
+            // A test file's round log isn't a list of tests.
+            if listItem.checkbox == nil, RoundLog.matches(line.text), WellKnownFile.tests.matches(path) { continue }
 
             let done: Bool
             if let checkbox = listItem.checkbox {

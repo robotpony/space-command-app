@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.90.0 — 2026-10-21
+
+### Added
+
+- New Round for a test file: ↺ on a test section's heading (on hover), New Round… in its right-click menu, or New Round… on the tally once every test has run. It asks the version the round is for (from the top `CHANGELOG.md` entry, editable), whether to clear Result lines (on by default), and which failures to log. New Round unticks the passed tests (a failed one keeps its `#fail` until it passes), empties the Result lines, and logs the round that ended under the title, newest first: `- 2026-10-21 · 0.89.0: 30 passed, 2 failed (T28, T37), 4 not run · new round for 0.90.0`. The round log's lines aren't read as tests.
+- The failures it's asked to log go to `BUGS.md` (or `ISSUES.md`), else `TODO.md`, made if need be, as open entries at the end of its `## Open` section (or the file), boxed as that file's open entries are: `- [ ] **T28 failed: The Dock badge (0.89.0).** Its Result note`. One already logged and still open is shown "already there" and left out. Both files are one write, and one ⌘Z puts both back.
+
+### Changed
+
+- A click on a failed test passes it, taking off `#fail`, rather than clearing it; ⌥-click still clears a fail. The cycle is not run, pass, fail, then pass.
+
 ## 0.89.1 — 2026-10-21
 
 ### Changed

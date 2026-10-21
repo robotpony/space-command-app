@@ -646,6 +646,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     /// `--finish-focus`: ticks the focus in the Tasks scope in view, as its
+    /// `--new-round`: opens New Round on the first test file in the folders,
+    /// for `--snapshot`. Nothing is written until it's confirmed.
+    func openFirstRound() {
+        guard let file = tasks.library.snapshot?.items.first(where: { $0.item.testState != nil })?.file else { return }
+        tasks.openRound(file)
+    }
+
     /// box does, then waits for the "what's next" offer (5 s at most), so
     /// a snapshot can show it. It writes to whatever folder holds the
     /// focus: use it on the demo world.

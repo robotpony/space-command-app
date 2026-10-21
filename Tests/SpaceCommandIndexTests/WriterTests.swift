@@ -524,4 +524,42 @@ import SpaceCommandCore
         #expect(try await index.snapshot().items.first?.item.isDone == true)
         await index.stop()
     }
+
+    // MARK: - New Round
+
+    /// New Round's two files: the test file and the bugs, written together and undone together.
+    @Test func aNewRoundAndItsBugsAreOneWriteAndOneUndo() async throws {
+        let tests = "# Hand tests\n\n- [x] T1. One\n- [ ] T2. Two #fail\n    Result: Broken.\n"
+        let bugs = "# Bugs\n\n## Open\n\n- [ ] **Older.**\n\n## Fixed\n"
+        let fixture = try await Fixture(["TESTING.md": tests, "BUGS.md": bugs])
+        let failed = TestRound.summary(of: tests, path: "TESTING.md").failed
+        _ = try await fixture.perform("New Round",
+            FileChange(fixture.file("TESTING.md"), .edit {
+                TestRound.newRound($0, path: "TESTING.md", version: "0.90.0", date: "2026-10-21", clearResults: true)
+            }),
+            FileChange(fixture.file("BUGS.md"), .edit { .success(TestRound.logging(failed, ran: nil, in: $0, path: "BUGS.md")) }))
+        #expect(try fixture.read("TESTING.md") == "# Hand tests\n\n- 2026-10-21 · 1 passed, 1 failed (T2) · new round for 0.90.0\n\n"
+            + "- [ ] T1. One\n- [ ] T2. Two #fail\n    Result:\n")
+        #expect(try fixture.read("BUGS.md").contains("- [ ] **Older.**\n- [ ] **T2 failed: Two.** Broken.\n\n## Fixed"))
+
+        let receipt = try await fixture.index.undoLast()
+        #expect(receipt.label == "Undo New Round")
+        #expect(try fixture.read("TESTING.md") == tests)
+        #expect(try fixture.read("BUGS.md") == bugs)
+    }
+
+    @Test func aNewRoundCanStartATodoFile() async throws {
+        let tests = "# Hand tests\n\n- [ ] T1. One #fail\n"
+        let fixture = try await Fixture(["TESTING.md": tests])
+        let failed = TestRound.summary(of: tests, path: "TESTING.md").failed
+        _ = try await fixture.perform("New Round",
+            FileChange(fixture.file("TESTING.md"), .edit {
+                TestRound.newRound($0, path: "TESTING.md", version: "1.0", date: "2026-10-21", clearResults: true)
+            }),
+            FileChange(fixture.file("TODO.md"), .create(TestRound.logging(failed, ran: nil, in: nil, path: "TODO.md"))))
+        #expect(try fixture.read("TODO.md") == "- [ ] **T1 failed: One.**\n")
+        try await fixture.index.undoLast()
+        #expect(try fixture.read("TESTING.md") == tests)
+        #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("TODO.md")))
+    }
 }

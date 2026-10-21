@@ -85,14 +85,17 @@ struct ItemSection<Rows: View>: View {
     var onSquash: (() -> Void)?
     /// A test file's section: its tests by state, under the heading.
     var tally: TestTally?
+    /// A test file's section: opens New Round, from ↺, the menu, or the
+    /// tally once every test has run.
+    var onNewRound: (() -> Void)?
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource, onAddHere: onAddHere,
-                           onSquash: onSquash)
+                           onSquash: onSquash, onNewRound: onNewRound)
                 .padding(.bottom, 2)
-            if let tally { TallyLine(tally: tally).padding(.bottom, 4) }
+            if let tally { TallyLine(tally: tally, onNewRound: onNewRound).padding(.bottom, 4) }
             rows()
         }
     }
@@ -102,6 +105,8 @@ struct ItemSection<Rows: View>: View {
 /// bar, drawn as the health card's progress bar is, then the counts.
 struct TallyLine: View {
     let tally: TestTally
+    /// Offered once every test has run.
+    var onNewRound: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -122,10 +127,17 @@ struct TallyLine: View {
                 .monospacedDigit()
                 .foregroundStyle(Palette.dim)
                 .fixedSize()
+                .accessibilityLabel(words)
+            if tally.notRun == 0, let onNewRound {
+                Button("New Round…", action: onNewRound)
+                    .buttonStyle(.plain)
+                    .font(Typeface.meta(.medium))
+                    .foregroundStyle(Palette.sage)
+                    .fixedSize()
+                    .help("Every test has run: start the next round")
+            }
         }
         .padding(.horizontal, 4)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(words)
     }
 
     private var words: String {
@@ -149,7 +161,9 @@ struct SectionHeading: View {
     var onOpenSource: (() -> Void)?
     var onAddHere: (() -> Void)?
     var onSquash: (() -> Void)?
+    var onNewRound: (() -> Void)?
     @State private var revealed = false
+    @State private var hovering = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -157,6 +171,9 @@ struct SectionHeading: View {
                 TaggedText(text: title, done: done, size: Typeface.controlSize, weight: .medium, dim: true)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
+                if hovering, let onNewRound {
+                    HeadingGlyph(glyph: "↺", help: "New Round…", action: onNewRound)
+                }
                 if let source, let onOpenSource {
                     OpenArrow(path: source, open: onOpenSource)
                 }
@@ -171,11 +188,16 @@ struct SectionHeading: View {
             }
         }
         .contentShape(.rect)
+        .onHover { hovering = $0 }
         .onTapGesture {
             guard source != nil else { return }
             withAnimation(Motion.open) { revealed.toggle() }
         }
         .contextMenu {
+            if let onNewRound {
+                Button("New Round…", action: onNewRound)
+                if onAddHere != nil || onSquash != nil { Divider() }
+            }
             if let onAddHere {
                 Button("Add Task Here", action: onAddHere)
             }
@@ -183,6 +205,29 @@ struct SectionHeading: View {
                 Button("Squash Done", action: onSquash)
             }
         }
+    }
+}
+
+/// A heading's glyph button, as the → is: Dim, brighter on hover, 24×24.
+private struct HeadingGlyph: View {
+    let glyph: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(glyph)
+                .font(Typeface.body())
+                .foregroundStyle(hovering ? Palette.text : Palette.dim)
+                .frame(width: 24, height: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, -6)
+        .onHover { hovering = $0 }
+        .help(help)
+        .accessibilityLabel(help)
     }
 }
 

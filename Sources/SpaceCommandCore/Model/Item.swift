@@ -12,12 +12,13 @@ public enum ItemStatus: String, Sendable, Codable {
 public enum TestState: String, Sendable, CaseIterable {
     case notRun, pass, fail
 
-    /// A click's step: not run, pass, fail, then not run again.
+    /// A click's step: not run, pass, fail, then pass again, since ticking a
+    /// failed test passes it; only ⌥-click clears a fail (question 27).
     public var next: TestState {
         switch self {
         case .notRun: .pass
         case .pass: .fail
-        case .fail: .notRun
+        case .fail: .pass
         }
     }
 }

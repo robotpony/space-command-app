@@ -130,7 +130,7 @@ struct ItemMarker: View {
         switch state {
         case .notRun: "Not run. Click to pass, ⌥-click to fail."
         case .pass: "Passed. Click to fail."
-        case .fail: "Failed. Click or ⌥-click to clear."
+        case .fail: "Failed. Click to pass, ⌥-click to clear."
         }
     }
 

@@ -469,8 +469,9 @@ final class TasksController {
         }
     }
 
-    /// A test's box: a click steps through not run, pass and fail; ⌥-click
-    /// fails it in one go, or clears a fail (docs/design/mocks/test-rounds.html).
+    /// A test's box: a click steps through not run, pass and fail, and a
+    /// fail's click passes it; ⌥-click fails it in one go, or clears a fail
+    /// (docs/design/mocks/test-rounds.html, question 27).
     /// ⌥ as the click had it, not the keyboard's state now.
     private func stepTest(_ item: IndexedItem, from state: TestState) {
         let option = (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option)
@@ -487,6 +488,103 @@ final class TasksController {
             if next == .pass { self?.finished.remove(key) }
         }
     }
+
+    // MARK: New Round
+
+    /// New Round's confirm row, open on one test file (docs/design/mocks/test-rounds.html).
+    struct RoundDraft {
+        let file: RootPath
+        /// For the next round, from the top CHANGELOG.md entry; editable.
+        var version: String
+        let fromChangelog: Bool
+        var clearResults = true
+        let summary: TestRound.Summary
+        /// Where failures are logged: BUGS.md (or ISSUES.md), else TODO.md.
+        let bugs: RootPath
+        let bugsExists: Bool
+        /// Failures already logged there and still open, by label.
+        let logged: Set<String>
+        /// The failures to log, by label: all but the logged ones, at first.
+        var picked: Set<String>
+        var refusal: RefusalText?
+    }
+
+    private(set) var round: RoundDraft?
+
+    /// Opens New Round on a test file, reading it and its neighbours as they stand.
+    func openRound(_ file: RootPath) {
+        guard let url = url(of: file), let text = try? String(contentsOf: url, encoding: .utf8) else { return NSSound.beep() }
+        let summary = TestRound.summary(of: text, path: file.path)
+        guard !summary.tests.isEmpty else { return NSSound.beep() }
+        let folder = url.deletingLastPathComponent()
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? []
+        func existing(_ known: WellKnownFile) -> String? { names.first { known.matches($0) } }
+        let bugsName = existing(.bugs) ?? existing(.todo)
+        let dir = (file.path as NSString).deletingLastPathComponent
+        let bugs = RootPath(root: file.root, path: (dir as NSString).appendingPathComponent(bugsName ?? "TODO.md"))
+        let bugsText = bugsName.flatMap { try? String(contentsOf: folder.appending(path: $0), encoding: .utf8) }
+        let logged = Set(summary.failed.filter { test in bugsText.map { TestRound.isLogged(test, in: $0, path: bugs.path) } ?? false }
+            .map(\.label))
+        let changelog = Self.changelogVersion(above: folder, root: library.url(of: file.root))
+        round = RoundDraft(file: file, version: changelog ?? summary.ran ?? "", fromChangelog: changelog != nil,
+                           summary: summary, bugs: bugs, bugsExists: bugsName != nil, logged: logged,
+                           picked: Set(summary.failed.map(\.label)).subtracting(logged))
+    }
+
+    /// The top CHANGELOG.md entry's version, from the folder or the nearest one above it in the root.
+    private static func changelogVersion(above folder: URL, root: URL?) -> String? {
+        var folder = folder.standardizedFileURL
+        let top = root?.standardizedFileURL.path(percentEncoded: false)
+        while true {
+            if let text = try? String(contentsOf: folder.appending(path: "CHANGELOG.md"), encoding: .utf8),
+               let version = ChangelogEntry.latest(in: text)?.version { return version }
+            guard let top, folder.path(percentEncoded: false).count > top.count else { return nil }
+            folder = folder.deletingLastPathComponent()
+        }
+    }
+
+    func editRound(_ change: (inout RoundDraft) -> Void) {
+        guard var draft = round else { return }
+        change(&draft)
+        round = draft
+    }
+
+    func cancelRound() {
+        round = nil
+    }
+
+    /// One write, one undo: the test file for the next round, and the picked
+    /// failures logged as open bugs, both or neither.
+    func confirmRound() {
+        guard let draft = round else { return }
+        let version = draft.version.trimmingCharacters(in: .whitespaces)
+        let date = Self.roundDate.string(from: .now)
+        let (clear, path) = (draft.clearResults, draft.file.path)
+        var changes = [FileChange(draft.file, .edit { text in
+            TestRound.newRound(text, path: path, version: version, date: date, clearResults: clear)
+        })]
+        let failures = draft.summary.failed.filter { draft.picked.contains($0.label) && !draft.logged.contains($0.label) }
+        if !failures.isEmpty {
+            let (ran, bugsPath) = (draft.summary.ran, draft.bugs.path)
+            changes.append(draft.bugsExists
+                ? FileChange(draft.bugs, .edit { .success(TestRound.logging(failures, ran: ran, in: $0, path: bugsPath)) })
+                : FileChange(draft.bugs, .create(TestRound.logging(failures, ran: ran, in: nil, path: bugsPath))))
+        }
+        Task {
+            if let refused = await library.perform("New Round", changes) {
+                editRound { $0.refusal = RefusalText(refused, rootName: rootName) }
+            } else {
+                round = nil
+            }
+        }
+    }
+
+    private static let roundDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter
+    }()
 
     /// Checking off the card's focus, which then offers the next one, on
     /// its group's card and, from Today or All tasks, on theirs.
@@ -1345,7 +1443,14 @@ struct TasksView: View {
                                                     done: section.isDone,
                                                     onOpenSource: { tasks.open(section.file) },
                                                     onAddHere: target == nil || section.showsSources ? nil : { tasks.addHere(group, section) },
-                                                    onSquash: squash, tally: section.tally) { rows(section.rows) }
+                                                    onSquash: squash, tally: section.tally,
+                                                    onNewRound: section.tally == nil ? nil : { tasks.openRound(section.file) }) {
+                                            if let round = tasks.round, round.file == section.file {
+                                                NewRoundRow(round: round, tasks: tasks)
+                                                    .transition(Motion.reveal)
+                                            }
+                                            rows(section.rows)
+                                        }
                                     }
                                 }
                                 if group.held > 0 {
@@ -1548,6 +1653,75 @@ extension EnvironmentValues {
 
 /// "3 / 9" beside a thin Moss bar: progress through what's in scope, not
 /// tied to the day. Hidden when the scope has no tasks.
+/// New Round's confirm row, at the top of the test section: the version
+/// the round is for, Clear Result lines, the failures to log, then Cancel
+/// and New Round (docs/design/mocks/test-rounds.html).
+private struct NewRoundRow: View {
+    let round: TasksController.RoundDraft
+    let tasks: TasksController
+
+    var body: some View {
+        let summary = round.summary
+        let total = summary.tests.count
+        let unticks = summary.passed
+        let bugsName = (round.bugs.path as NSString).lastPathComponent
+        VStack(alignment: .leading, spacing: 7) {
+            Text(summary.ran.map { "New round, after \($0)" } ?? "New round")
+                .font(Typeface.ui(Typeface.bodySize, weight: .semibold))
+                .foregroundStyle(Palette.text)
+            HStack(spacing: 6) {
+                Text("For version")
+                TextField("", text: Binding(get: { round.version }, set: { value in tasks.editRound { $0.version = value } }))
+                    .textFieldStyle(.roundedBorder)
+                    .font(Typeface.code())
+                    .frame(width: 90)
+                    .onSubmit { tasks.confirmRound() }
+                if round.fromChangelog {
+                    Text("from CHANGELOG.md").font(Typeface.meta()).foregroundStyle(Palette.faint)
+                }
+            }
+            Toggle("Clear Result lines", isOn: Binding(get: { round.clearResults },
+                                                       set: { value in tasks.editRound { $0.clearResults = value } }))
+                .toggleStyle(.checkbox)
+            if !summary.failed.isEmpty {
+                Text("Log failures in \(bugsName)\(round.bugsExists ? "" : " (new)"):")
+                    .foregroundStyle(Palette.text)
+                ForEach(summary.failed, id: \.line) { test in
+                    let logged = round.logged.contains(test.label)
+                    HStack(spacing: 6) {
+                        Toggle(test.id.map { "\($0). \(test.name)" } ?? test.name, isOn: Binding(
+                            get: { round.picked.contains(test.label) },
+                            set: { on in tasks.editRound { if on { $0.picked.insert(test.label) } else { $0.picked.remove(test.label) } } }))
+                            .toggleStyle(.checkbox)
+                            .lineLimit(1)
+                            .disabled(logged)
+                        if logged {
+                            Text("already there").font(Typeface.meta()).foregroundStyle(Palette.faint).fixedSize()
+                        }
+                    }
+                    .padding(.leading, 16)
+                }
+            }
+            Text("Unticks \(unticks) of \(total) tests. ⌘Z puts it all back.")
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.faint)
+            if let refusal = round.refusal {
+                Text(refusal.message).font(Typeface.meta()).foregroundStyle(Palette.terracotta)
+            }
+            ChoiceRow(choices: [
+                Choice(title: "Cancel") { tasks.cancelRound() },
+                Choice(title: "New Round", action: { tasks.confirmRound() },
+                       enabled: !round.version.trimmingCharacters(in: .whitespaces).isEmpty),
+            ])
+        }
+        .font(Typeface.ui(Typeface.controlSize))
+        .foregroundStyle(Palette.dim)
+        .padding(10)
+        .background(Palette.overlay.opacity(0.6), in: .rect(cornerRadius: 8))
+        .padding(.bottom, 6)
+    }
+}
+
 private struct ProgressLine: View {
     let progress: (done: Int, total: Int)
 

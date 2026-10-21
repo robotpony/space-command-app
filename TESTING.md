@@ -329,10 +329,20 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 - [ ] T44. Three-state test boxes (0.89.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/test-rounds/`.
     1. In test-rounds' scope, pick Show › Tests. Under "Hand tests": a bar, Moss then Terracotta, and "1 passed · 2 failed · 2 to run".
     2. T2 (`#fail`) and T3 (`[!]`) show a Terracotta box with ×, and no `#fail` chip.
-    3. Click T4's box three times: passed, then failed, then not run. After each, the file reads `[x]`, then `[ ] … #fail`, then `[ ]`, and the tally follows.
+    3. Click T4's box three times: passed, then failed, then passed again (0.90.0). After each, the file reads `[x]`, then `[ ] … #fail`, then `[x]` with `#fail` gone, and the tally follows.
     4. ⌥-click T5: failed in one go. ⌥-click again: cleared.
-    5. Click T3's box: cleared, and the file's `[!]` becomes `[ ]`.
+    5. ⌥-click T3's box: cleared, and the file's `[!]` becomes `[ ]`. Click it twice more (pass, fail), then once again: a plain click on a fail passes it, `[x]` (0.90.0).
     6. ⌘Z after a click puts the line back.
     7. Hover a box: its tooltip says what a click and ⌥-click do.
     8. Show › Tasks lists only "Real work, not a test".
+    Result:
+- [ ] T45. New Round (0.90.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/test-rounds/`.
+    1. In test-rounds' scope, pick Show › Tests. Hover "Hand tests": ↺ shows before →. Right-click the heading: New Round… leads the menu.
+    2. Click ↺. A "New round" box opens over the tests: For version 0.90.0, "from CHANGELOG.md"; Clear Result lines ticked; "Log failures in BUGS.md:" with T2 greyed and "already there", and T3 ticked.
+    3. Click New Round. `TESTING.md` gets `- <today> · 1 passed, 2 failed (T2, T3), 2 not run · new round for 0.90.0` under its title, set off by blank lines; T1 is unticked; T2 and T3 stay failed; every Result line is empty.
+    4. `BUGS.md` gets `- [ ] **T3 failed: Failed with a [!] box.**` after T2's entry, still under `## Open`.
+    5. Press ⌘Z: both files are back as they were.
+    6. Pass or fail every test: the tally line ends with "New Round…". Open it, untick T3, and Cancel: nothing is written.
+    7. Start a second round: its log line goes above the first, beginning "0.90.0:".
+    8. Then run a real round on this repo's `TESTING.md`.
     Result:
