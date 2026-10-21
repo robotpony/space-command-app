@@ -43,7 +43,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// Let go away from both edges: it stays where it was dropped until
     /// it's next shown, which docks it again.
     private var floating = false {
-        didSet { state.floating = floating }
+        didSet {
+            state.floating = floating
+            updateLevel()
+        }
     }
     /// A drag in progress, watched until the button comes up.
     private var dragWatch: Timer?
@@ -71,15 +74,14 @@ final class DockPanel: NSObject, NSWindowDelegate {
             guard let self else { return }
             clipboard.watchWhileClosed(panelOpen: isShown)
         }
-        // An ordinary window level: it comes to the front when shown, then
-        // other windows can cover it, as for any window you leave open.
-        // Keep panel in front floats it instead.
-        keepInFront(Preferences.shared.keepPanelInFront)
+        // Docked, it floats over other apps' windows, since a docked panel
+        // that's covered has failed. Let go, it floats only with Keep panel
+        // in front, and otherwise is covered like any window you leave open.
+        updateLevel()
         panel.hidesOnDeactivate = false
-        // It follows you across desktops, but not into a full-screen app's
-        // Space: without `.fullScreenAuxiliary` it stays off those, so it
-        // doesn't sit over the app.
-        panel.collectionBehavior = Self.everyDesktop
+        // It follows you across desktops, and into full-screen apps' Spaces
+        // too unless Show over full-screen apps is off.
+        joinEveryDesktop()
         // Sleep or a display change can leave it tied to one desktop, so
         // it's told again (BUGS.md, the menu bar icon on every desktop).
         for (center, name) in [(NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification),
@@ -262,8 +264,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if appMode { panel.styleMask.remove(.nonactivatingPanel) } else { panel.styleMask.insert(.nonactivatingPanel) }
     }
 
-    /// Settings › General › Keep panel in front.
-    func keepInFront(_ on: Bool) {
+    /// The panel's level: floating while docked, and while let go only
+    /// with Settings › General › Keep panel in front. Set again on every
+    /// dock and drop.
+    func updateLevel() {
+        let on = !floating || Preferences.shared.keepPanelInFront
         panel.level = on ? .floating : .normal
         panel.isFloatingPanel = on
     }
@@ -417,7 +422,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     /// Showing on the desktop and display you're looking at. Joining every
     /// desktop makes the panel count as visible on all of them, even a
-    /// full-screen app's, which it stays off, and another display's.
+    /// full-screen app's (with Show over full-screen apps off, it's ordered
+    /// out there), and another display's.
     private var isHere: Bool {
         panel.isVisible && panel.isOnActiveSpace && panel.screen == Self.screenUnderPointer
     }
@@ -426,13 +432,80 @@ final class DockPanel: NSObject, NSWindowDelegate {
         NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
     }
 
-    private static let everyDesktop: NSWindow.CollectionBehavior = [.canJoinAllSpaces]
+    /// Every desktop, plus full-screen apps' Spaces with Settings › General ›
+    /// Show over full-screen apps on.
+    private var everyDesktop: NSWindow.CollectionBehavior {
+        Preferences.shared.showOverFullScreen ? [.canJoinAllSpaces, .fullScreenAuxiliary] : [.canJoinAllSpaces]
+    }
 
     /// Sets the Spaces behaviour afresh: setting the same value again
     /// doesn't reach the window server, so it's cleared first.
-    private func joinEveryDesktop() {
+    func joinEveryDesktop() {
         panel.collectionBehavior = []
-        panel.collectionBehavior = Self.everyDesktop
+        panel.collectionBehavior = everyDesktop
+        followFullScreen()
+    }
+
+    /// Ordered out on a full-screen app's Space, to come back on the next
+    /// desktop. Showing or hiding the panel forgets it.
+    private var outForFullScreen = false
+    private var spaceChange: NSObjectProtocol?
+
+    /// With Show over full-screen apps off: `.canJoinAllSpaces` alone still
+    /// lets the panel onto a full-screen app's Space on macOS 26, so it's
+    /// ordered out when one becomes active, and back when you leave.
+    private func followFullScreen() {
+        if Preferences.shared.showOverFullScreen {
+            if let spaceChange { NSWorkspace.shared.notificationCenter.removeObserver(spaceChange) }
+            spaceChange = nil
+            if outForFullScreen {
+                outForFullScreen = false
+                panel.orderFrontRegardless()
+            }
+            return
+        }
+        guard spaceChange == nil else { return }
+        spaceChange = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            // The window list catches up a moment after the switch.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                MainActor.assumeIsolated { self?.stepAroundFullScreen() }
+            }
+        }
+    }
+
+    private func stepAroundFullScreen() {
+        guard !Preferences.shared.showOverFullScreen else { return }
+        let fullScreen = Self.fullScreenAppInFront(on: panel.screen ?? Self.screenUnderPointer)
+        #if DEBUG
+        if CommandLine.arguments.contains("--trace-windows") {
+            NSLog("[windows] space change: full-screen app %d, visible %d, out for full screen %d",
+                  fullScreen ? 1 : 0, panel.isVisible ? 1 : 0, outForFullScreen ? 1 : 0)
+        }
+        #endif
+        if fullScreen, panel.isVisible {
+            outForFullScreen = true
+            panel.orderOut(nil)
+        } else if !fullScreen, outForFullScreen {
+            outForFullScreen = false
+            panel.orderFrontRegardless()
+        }
+    }
+
+    /// Another app's window fills `screen`, menu bar included, as only a
+    /// full-screen window does.
+    private static func fullScreenAppInFront(on screen: NSScreen?) -> Bool {
+        guard let screen,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+                as? [[String: Any]] else { return false }
+        let ours = Int(ProcessInfo.processInfo.processIdentifier)
+        return list.contains { info in
+            guard info[kCGWindowLayer as String] as? Int == 0,
+                  info[kCGWindowOwnerPID as String] as? Int != ours,
+                  let bounds = info[kCGWindowBounds as String] as? NSDictionary,
+                  let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
+            return rect.size == screen.frame.size
+        }
     }
 
     /// Brings a covered panel back over other apps' windows, without
@@ -475,6 +548,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func show() {
         // Clipboard watching runs only while the panel is open.
         clipboard.start()
+        outForFullScreen = false
         guard !isHere else { return bringForward() }
         guard let screen = Self.screenUnderPointer else { return }
         broughtForward = false
@@ -577,6 +651,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.leaveView()
         clipboard.stop()
         broughtForward = false
+        outForFullScreen = false
         restoreActivation()
         guard panel.isVisible, let screen = panel.screen else {
             panel.orderOut(nil)

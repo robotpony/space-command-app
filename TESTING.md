@@ -382,3 +382,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     11. Run `brew unlink hugo`. In newpost-archetype, make another: it has working_on and "Start with the hook.", with no summary and no figure. In newpost-toml, make "A second post": its front-matter is TOML (+++, title = "A second post"). Then run `brew link hugo`.
     12. Click "Stew" in newpost-mixed, then its ⓘ: File, Tags "food, winter", and Slug "stew-night". Bread shows Categories "baking".
     Result:
+- [ ] T49. A docked panel always floats; Show over full-screen apps (0.93.0). Run `/debug`, and test on your own copy. You need a second desktop and an app that can go full screen (Safari, say).
+    1. Settings › General › Panel: Keep panel in front reads "A floating panel stays over other apps' windows. A docked one always does." Below it, Show over full-screen apps is on.
+    2. Turn Keep panel in front off. On Desktop 2, open a Chrome window wide enough to reach the right edge, then show the panel docked on the right.
+    3. Switch to Desktop 1 and back to Desktop 2, a few times: the panel stays over Chrome each time, and clicking Chrome doesn't cover it.
+    4. Drag the panel away from the edge and let go, so it floats. Click Chrome: Chrome covers the panel.
+    5. Turn Keep panel in front on. Click Chrome: the floating panel stays over it. Turn it off again.
+    6. Show the panel docked again. Click Chrome: the panel stays over it.
+    7. Put Safari in full screen (green button), and switch to its Space: the panel shows over Safari.
+    8. Turn Show over full-screen apps off. Switch to a desktop, then back to Safari's Space: no panel. Switch to a desktop: the panel is there again, as you left it.
+    9. On Safari's Space, press the panel's hotkey: it shows there, as asked. Hide it, then turn Show over full-screen apps on again and take Safari out of full screen.
+    Result:

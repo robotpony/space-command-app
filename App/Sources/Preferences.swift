@@ -299,8 +299,9 @@ final class Preferences {
     /// Told when anything the index reads changes.
     var onIndexSettingsChange: ((IndexSettings) -> Void)?
 
-    /// Settings › General › Keep panel in front: the panel floats over other
-    /// apps' windows. Off by default, so it's covered like any window you leave open.
+    /// Settings › General › Keep panel in front: a floating (let go) panel
+    /// stays over other apps' windows, as a docked one always does. Off by
+    /// default, so a floating one is covered like any window you leave open.
     var keepPanelInFront: Bool {
         didSet {
             defaults.set(keepPanelInFront, forKey: Key.keepPanelInFront)
@@ -309,6 +310,17 @@ final class Preferences {
     }
 
     var onPanelLevelChange: ((Bool) -> Void)?
+
+    /// Settings › General › Show over full-screen apps: the panel joins
+    /// full-screen apps' Spaces too. On by default.
+    var showOverFullScreen: Bool {
+        didSet {
+            defaults.set(showOverFullScreen, forKey: Key.showOverFullScreen)
+            onFullScreenChange?()
+        }
+    }
+
+    var onFullScreenChange: (() -> Void)?
 
     /// Settings › General › Show in Dock and app switcher: a regular app,
     /// in the Dock and ⌘-Tab, with its own menu bar while it's in front.
@@ -362,6 +374,7 @@ final class Preferences {
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
         static let keepPanelInFront = "keepPanelInFront"
+        static let showOverFullScreen = "showOverFullScreen"
         static let showInDock = "showInDock"
         static let windowButtons = "windowButtons"
         static let newTasksFile = "newTasksFile"
@@ -406,6 +419,7 @@ final class Preferences {
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
         keepPanelInFront = defaults.bool(forKey: Key.keepPanelInFront)
+        showOverFullScreen = defaults.object(forKey: Key.showOverFullScreen) as? Bool ?? true
         showInDock = defaults.object(forKey: Key.showInDock) as? Bool ?? true
         windowButtons = defaults.object(forKey: Key.windowButtons) as? Bool ?? true
         ownership = defaults.data(forKey: Key.ownership)

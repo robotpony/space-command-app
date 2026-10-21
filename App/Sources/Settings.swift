@@ -234,7 +234,11 @@ private struct GeneralSettings: View {
                 }
                 Toggle(isOn: $prefs.keepPanelInFront) {
                     Text("Keep panel in front")
-                    Text("The panel floats over other apps' windows. Off, it's covered like any window you leave open.")
+                    Text("A floating panel stays over other apps' windows. A docked one always does.")
+                }
+                Toggle(isOn: $prefs.showOverFullScreen) {
+                    Text("Show over full-screen apps")
+                    Text("The panel follows you into a full-screen app's Space. Off, it stays on your desktops.")
                 }
             }
             Section("Projects") {

@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.93.0 — 2026-10-21
+
+### Added
+
+- Settings › General › Panel › Show over full-screen apps, on by default: the panel follows you into a full-screen app's Space. Off, it stays on your desktops: when a full-screen Space comes up it's put away, and it's back on the next desktop as you left it. The hotkey or the mark still shows it there when you ask.
+
+### Fixed
+
+- A docked panel always floats over other apps' windows, so another app's window that reaches the edge no longer covers it when you switch desktops (Desktop 2 with a wide Chrome window, say). Keep panel in front now applies only to a floating panel, let go away from the edges: "A floating panel stays over other apps' windows. A docked one always does." Docking and letting go set the level each time.
+
 ## 0.92.1 — 2026-10-21
 
 ### Fixed
