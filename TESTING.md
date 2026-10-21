@@ -212,7 +212,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Copy a plain line of text: it gets no dot.
     Result:
 
-- [x] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on. #focus #fail
+- [x] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on. #focus
     1. With an open `#p0` in your folders, check that the Dock icon carries a red badge with the count, and the menu bar mark its dot.
     2. Turn on Quiet Mode: both go. Turn it off.
     3. Turn off Show a dot in the menu bar for `#p0` tasks: both go. Turn it back on.
