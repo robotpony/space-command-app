@@ -106,9 +106,11 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 
 Later:
 
-- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
-- [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
-- [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
+Finishing it now (the user, 2026-10-21): Preview first, then New post, each a release with a hand test (questions 31–33; `docs/design/posts.md` › Finishing Phase 11).
+
+- [ ] Preview: tape-deck control on every site header, `hugo server -D` run by the app from the login shell's `PATH` (it says how to install `hugo` when it can't find it), the port read from `hugo`'s output, pulsing dot, ■ to stop, Preview on an expanded post, stop on quit, the command in Settings › Hugo Sites. Sent to the coder 2026-10-21
+- [ ] New post: + on a site header, sections from the content folders, single file or folder by section habit, `hugo new content` when `hugo` is found, else written by the app through the Writer, ⌘Z removes it; the expanded post's ⓘ with its front-matter
+- [x] Post detail (Read): dropped (the user, 2026-10-21, question 31). Preview shows the post rendered; the expanded row is the detail
 
 ## Phase 15 · Onboarding
 
