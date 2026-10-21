@@ -100,9 +100,9 @@ import SpaceCommandCore
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         #expect(rows(app) == ["app|TODO.md|Urgent #p1", "app|TODO.md|T19", "app|TODO.md|T20", "app|TODO.md|T21"])
         #expect(rows(TaskList.build(snapshot, scope: .all)) == rows(app))
-        // Today still lists newest first, until that's decided.
-        #expect(rows(TaskList.build(snapshot, scope: .today)) == ["app|TODO.md|Urgent #p1", "app|TODO.md|T21",
-                                                                  "app|TODO.md|T19"])
+        // Newness picks Today's rows (T20 isn't new), not their order.
+        #expect(rows(TaskList.build(snapshot, scope: .today)) == ["app|TODO.md|Urgent #p1", "app|TODO.md|T19",
+                                                                  "app|TODO.md|T21"])
     }
 
     @Test func oneProjectScope() async throws {
@@ -147,14 +147,11 @@ import SpaceCommandCore
         // Open and new today, so Today lists it too.
         let open = try #require(snapshot.items.firstIndex { $0.item.displayText == "Open" })
         snapshot.items[open].openSince = now
-        // The same roll-off in every list, Today included. Rows keep the
-        // file's order, but Today still lists new lines first.
+        // The same rule in every list, Today included: rows keep the file's order.
         let expected = ["app|TODO.md|This morning", "app|TODO.md|Last night", "app|TODO.md|Open"]
-        for scope in [TaskList.Scope.all, .project(RootPath(root: root, path: "app"))] {
+        for scope in [TaskList.Scope.all, .project(RootPath(root: root, path: "app")), .today] {
             #expect(rows(TaskList.build(snapshot, scope: scope, now: now)) == expected)
         }
-        #expect(rows(TaskList.build(snapshot, scope: .today, now: now)) == ["app|TODO.md|Open", "app|TODO.md|This morning",
-                                                                            "app|TODO.md|Last night"])
     }
 
     @Test func clearFinishedSetsTheDelay() async throws {

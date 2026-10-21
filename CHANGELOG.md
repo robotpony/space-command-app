@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.3 — 2026-10-21
+
+### Changed
+
+- Today lists its rows in the file's order too: tasks before ideas, then by priority, then as they sit in the file. Newness still decides which rows get into Today, but no longer puts them first.
+
 ## 0.88.2 — 2026-10-21
 
 ### Fixed
