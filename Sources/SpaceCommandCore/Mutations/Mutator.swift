@@ -65,6 +65,7 @@ public enum Mutator {
         case .focus: edited = focus(item, line)
         case .unfocus: edited = unfocus(item, line)
         case .makeTask: edited = makeTask(item, line)
+        case .setTest(let state): edited = setTest(state, item, line)
         }
         return edited.map { newText in
             var lines = lines
@@ -89,7 +90,14 @@ public enum Mutator {
 
         var text = line.text
         var changed = false
-        if line.listItem?.checkbox != nil, let checked = LineEdit.settingCheckbox(line, to: "x") {
+        // A failed test that's ticked has passed.
+        let fails = line.tags.filter { $0.role == .fail }
+        if item.testState == .fail, !fails.isEmpty {
+            text = LineEdit.removing(text, tags: fails)
+            changed = true
+        }
+        let current = MarkdownLine(index: line.index, text: text, region: .body)
+        if current.listItem?.checkbox != nil, let checked = LineEdit.settingCheckbox(current, to: "x") {
             text = checked
             changed = true
         }
@@ -218,6 +226,35 @@ public enum Mutator {
             return .failure(.notApplicable(item.isFocus ? "Its focus comes from its heading." : "It isn't the focus."))
         }
         return .success(LineEdit.removing(line.text, tags: focus))
+    }
+
+    // MARK: - Tests
+
+    static func setTest(_ state: TestState, _ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {
+        guard let current = item.testState, let box = line.listItem?.checkbox else {
+            return .failure(.notApplicable("It isn't a test in a test file."))
+        }
+        guard current != state else {
+            let already: String = switch state {
+            case .notRun: "Not run yet."
+            case .pass: "Already passed."
+            case .fail: "Already failed."
+            }
+            return .failure(.notApplicable(already))
+        }
+        let fails = line.tags.filter { $0.role == .fail }
+        var text = state == .fail ? line.text : LineEdit.removing(line.text, tags: fails)
+        let reread = MarkdownLine(index: line.index, text: text, region: .body)
+        switch state {
+        case .pass:
+            text = LineEdit.settingCheckbox(reread, to: "x") ?? text
+        case .notRun:
+            text = LineEdit.settingCheckbox(reread, to: " ") ?? text
+        case .fail:
+            if box.isDone { text = LineEdit.settingCheckbox(reread, to: " ") ?? text }
+            if fails.isEmpty { text = LineEdit.appending(text, tag: "fail") }
+        }
+        return .success(text)
     }
 
     static func makeTask(_ item: Item, _ line: MarkdownLine) -> Result<String, Refusal> {

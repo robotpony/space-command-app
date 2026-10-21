@@ -123,6 +123,18 @@ import SpaceCommandCore
         #expect(listed(ideas: true, files: .tests) == ["app|TESTING.md|T1. A hand test"])
     }
 
+    @Test func aTestFilesSectionTalliesEveryTest() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TESTING.md": "# Hand tests\n- [x] T1. One\n- [ ] T2. Two #fail\n- [!] T3. Three\n- [ ] T4. Four\n",
+            "app/TODO.md": "- [ ] Real work\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")), ideas: true)
+        let sections = list.groups.flatMap(\.sections)
+        let tests = try #require(sections.first { $0.file.path.hasSuffix("TESTING.md") })
+        #expect(tests.tally == TestTally(passed: 1, failed: 2, notRun: 1))
+        #expect(sections.first { $0.file.path.hasSuffix("TODO.md") }?.tally == nil)
+    }
+
     @Test func oneProjectScope() async throws {
         let (snapshot, root, _) = try await snapshot([
             "app/TODO.md": "- [ ] In the app\n",

@@ -7,6 +7,21 @@ public enum ItemStatus: String, Sendable, Codable {
     case open, done
 }
 
+/// A test's state, in a test file (`TESTING.md`, `TESTS.md`, `TEST.md`):
+/// three, where every other file's box has two (docs/design/mocks/test-rounds.html).
+public enum TestState: String, Sendable, CaseIterable {
+    case notRun, pass, fail
+
+    /// A click's step: not run, pass, fail, then not run again.
+    public var next: TestState {
+        switch self {
+        case .notRun: .pass
+        case .pass: .fail
+        case .fail: .notRun
+        }
+    }
+}
+
 /// Where in a file an item came from.
 public enum ItemSource: Equatable, Sendable {
     /// A heading carrying `#todo`, `#idea` or `#principle`.
@@ -98,6 +113,24 @@ public struct Item: Sendable, Equatable {
     /// The focus itself, or under a `### heading #focus`, which makes every
     /// item under it a focus item.
     public var isFocus: Bool { (tags + inheritedTags).contains { $0.role == .focus } }
+
+    /// In a test file, a checkbox line's state: failed with `#fail` or a
+    /// `[!]` box (an open box either way, so it counts as open), passed
+    /// when ticked, otherwise not run. `#fail` wins over a tick. nil for
+    /// anything else.
+    public var testState: TestState? {
+        guard form == .checkbox, WellKnownFile.tests.matches(path) else { return nil }
+        if tags.contains(where: { $0.role == .fail }) || Self.box(of: text) == "!" { return .fail }
+        return isDone ? .pass : .notRun
+    }
+
+    /// The character in a list item's box, if it has one.
+    static func box(of text: String) -> Character? {
+        guard case .other(let character)? = MarkdownLine(index: 0, text: text, region: .body).listItem?.checkbox else {
+            return nil
+        }
+        return character
+    }
 
     /// Snoozed itself, or under a snoozed heading.
     public var isSnoozed: Bool { (tags + inheritedTags).contains { $0.role == .snooze } }

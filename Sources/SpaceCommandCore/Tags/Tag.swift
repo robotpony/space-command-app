@@ -29,6 +29,7 @@ public enum TagRole: Equatable, Sendable {
     case focus         // #focus
     case priority(Priority)
     case snooze        // #snooze, read-alikes #snoozed and #future
+    case fail          // #fail: a test that failed, in a test file (an open box)
     case category
 
     public init(_ name: String) {
@@ -40,6 +41,7 @@ public enum TagRole: Equatable, Sendable {
         case "bug", "bugs": self = .bug
         case "focus": self = .focus
         case "snooze", "snoozed", "future": self = .snooze
+        case "fail": self = .fail
         default:
             if let priority = Priority(tag: name) {
                 self = .priority(priority)

@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.89.0 — 2026-10-21
+
+### Added
+
+- Test files (`TESTING.md`, `TESTS.md`, `TEST.md`) have three-state boxes: not run, passed, failed. A click steps through them; ⌥-click fails a test in one go, or clears a fail. A pass writes `[x]`, a fail an open box with `#fail` (a `[!]` box reads as failed too, and is left as it is), and not run an open box. A fail counts as open, and an explicit `#fail` wins over a tick. Each change is one write and one ⌘Z.
+- A test file's section shows a tally under its heading: passed in Moss and failed in Terracotta on one bar, then "N passed · N failed · N to run", counting every test in it, listed or not.
+
+### Changed
+
+- Ticking a failed test from the keyboard or a card passes it, taking off its `#fail`.
+
 ## 0.88.8 — 2026-10-21
 
 ### Fixed

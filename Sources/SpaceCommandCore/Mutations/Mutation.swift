@@ -20,6 +20,10 @@ public enum Mutation: Equatable, Sendable {
     case unfocus
     /// An idea becomes a task in place: `#idea` to `#todo`.
     case makeTask
+    /// A test file's box, to one of its three states: pass is `[x]`, fail
+    /// an open box with `#fail` (an existing `[!]` is left as it is), not
+    /// run an open box. Each drops the `#fail` it no longer needs.
+    case setTest(TestState)
 }
 
 /// Why a write didn't happen. Each case is said on the row.

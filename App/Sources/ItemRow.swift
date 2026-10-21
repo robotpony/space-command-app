@@ -35,7 +35,7 @@ struct ItemRow<Detail: View>: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            ItemMarker(kind: item.kind, done: item.isDone, onToggle: onToggle)
+            ItemMarker(kind: item.kind, done: item.isDone, test: item.testState, onToggle: onToggle)
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 // Folded to two lines until the row is opened.
@@ -100,6 +100,9 @@ extension ItemRow where Detail == EmptyView {
 struct ItemMarker: View {
     let kind: ItemKind
     let done: Bool
+    /// A test file's box, which has three states: passed is ticked in Moss,
+    /// failed is crossed in Terracotta, not run is empty.
+    var test: TestState? = nil
     var onToggle: (() -> Void)?
     @State private var hovering = false
     @Environment(\.refused) private var refused
@@ -115,19 +118,40 @@ struct ItemMarker: View {
             Button(action: onToggle) { box }
                 .buttonStyle(.plain)
                 .onHover { hovering = $0 }
-                .accessibilityLabel(done ? "Reopen" : "Complete")
+                .help(test.map(Self.testHelp) ?? "")
+                .accessibilityLabel(test.map(Self.testLabel) ?? (done ? "Reopen" : "Complete"))
         } else {
             box
         }
     }
 
+    /// What a click does next, and ⌥-click.
+    private static func testHelp(_ state: TestState) -> String {
+        switch state {
+        case .notRun: "Not run. Click to pass, ⌥-click to fail."
+        case .pass: "Passed. Click to fail."
+        case .fail: "Failed. Click or ⌥-click to clear."
+        }
+    }
+
+    private static func testLabel(_ state: TestState) -> String {
+        switch state {
+        case .notRun: "Not run"
+        case .pass: "Passed"
+        case .fail: "Failed"
+        }
+    }
+
     private var box: some View {
-        RoundedRectangle(cornerRadius: 4)
-            .strokeBorder(refused ? Palette.terracotta : done || hovering ? Palette.moss : Palette.faint, lineWidth: 1.5)
-            .background(done ? Palette.moss : .clear, in: .rect(cornerRadius: 4))
+        let failed = test == .fail
+        let fill = failed ? Palette.terracotta : done ? Palette.moss : Color.clear
+        let edge = refused || failed ? Palette.terracotta : done || hovering ? Palette.moss : Palette.faint
+        return RoundedRectangle(cornerRadius: 4)
+            .strokeBorder(edge, lineWidth: 1.5)
+            .background(fill, in: .rect(cornerRadius: 4))
             .overlay {
-                if done {
-                    Image(systemName: "checkmark")
+                if done || failed {
+                    Image(systemName: failed ? "xmark" : "checkmark")
                         .font(.system(size: 8, weight: .heavy))
                         .foregroundStyle(Palette.base)
                 }
@@ -176,8 +200,9 @@ struct TaggedText: View {
     /// `#todo` and `#todone` are said by the box, and `#idea` by the Sage
     /// ring. `#focus` shows, since a group can hold several and the card
     /// shows one (on trial; see docs/design/playtest.md).
+    /// The box says these: a task, an idea, a failed test.
     nonisolated static func hidesLifecycle(_ role: TagRole) -> Bool {
-        role == .todo || role == .todone || role == .idea
+        role == .todo || role == .todone || role == .idea || role == .fail
     }
 
     var body: some View {
@@ -428,6 +453,7 @@ enum TagChip {
         case .priority(.p3): return tinted(Palette.dim)
         case .priority(.p4): return tinted(Palette.faint)
         case .idea: return tinted(Palette.sage)
+        case .fail: return tinted(Palette.terracotta)
         case .snooze: return (Palette.dim, Look(fill: Palette.faint, dashed: true))
         default: return (Palette.dim, Look(fill: Palette.overlay))
         }

@@ -1,4 +1,5 @@
 import SpaceCommandCore
+import SpaceCommandIndex
 import SwiftUI
 
 /// A group of sections on a card: a project, an unlinked tag, a vault or a
@@ -82,6 +83,8 @@ struct ItemSection<Rows: View>: View {
     var onAddHere: (() -> Void)?
     /// Right-click's Squash Done, while the section has finished rows.
     var onSquash: (() -> Void)?
+    /// A test file's section: its tests by state, under the heading.
+    var tally: TestTally?
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
@@ -89,8 +92,47 @@ struct ItemSection<Rows: View>: View {
             SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource, onAddHere: onAddHere,
                            onSquash: onSquash)
                 .padding(.bottom, 2)
+            if let tally { TallyLine(tally: tally).padding(.bottom, 4) }
             rows()
         }
+    }
+}
+
+/// A test section's tally: passed in Moss and failed in Terracotta on one
+/// bar, drawn as the health card's progress bar is, then the counts.
+struct TallyLine: View {
+    let tally: TestTally
+
+    var body: some View {
+        HStack(spacing: 10) {
+            GeometryReader { proxy in
+                let width = proxy.size.width / CGFloat(max(tally.total, 1))
+                HStack(spacing: 0) {
+                    Palette.moss.frame(width: width * CGFloat(tally.passed))
+                    Palette.terracotta.frame(width: width * CGFloat(tally.failed))
+                    Spacer(minLength: 0)
+                }
+                .background(Palette.overlay)
+                .clipShape(.capsule)
+                .animation(.snappy(duration: 0.3), value: tally)
+            }
+            .frame(height: 4)
+            Text(words)
+                .font(Typeface.meta())
+                .monospacedDigit()
+                .foregroundStyle(Palette.dim)
+                .fixedSize()
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(words)
+    }
+
+    private var words: String {
+        var parts = ["\(tally.passed) passed"]
+        if tally.failed > 0 { parts.append("\(tally.failed) failed") }
+        if tally.notRun > 0 { parts.append("\(tally.notRun) to run") }
+        return parts.joined(separator: " · ")
     }
 }
 

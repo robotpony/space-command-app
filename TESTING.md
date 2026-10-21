@@ -212,7 +212,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Copy a plain line of text: it gets no dot.
     Result:
 
-- [!] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on. #focus #fail
+- [x] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on. #focus #fail
     1. With an open `#p0` in your folders, check that the Dock icon carries a red badge with the count, and the menu bar mark its dot.
     2. Turn on Quiet Mode: both go. Turn it off.
     3. Turn off Show a dot in the menu bar for `#p0` tasks: both go. Turn it back on.
@@ -325,4 +325,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Drag its bottom edge down to the Dock: it stays that tall, and stays floating.
     4. Drag it to within a finger's width of a side edge and drop it there, then resize its bottom edge: it keeps the new size and doesn't dock.
     5. Drag it by its header to a side edge and let go: it docks, full height.
+    Result:
+- [ ] T44. Three-state test boxes (0.89.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/test-rounds/`.
+    1. In test-rounds' scope, pick Show › Tests. Under "Hand tests": a bar, Moss then Terracotta, and "1 passed · 2 failed · 2 to run".
+    2. T2 (`#fail`) and T3 (`[!]`) show a Terracotta box with ×, and no `#fail` chip.
+    3. Click T4's box three times: passed, then failed, then not run. After each, the file reads `[x]`, then `[ ] … #fail`, then `[ ]`, and the tally follows.
+    4. ⌥-click T5: failed in one go. ⌥-click again: cleared.
+    5. Click T3's box: cleared, and the file's `[!]` becomes `[ ]`.
+    6. ⌘Z after a click puts the line back.
+    7. Hover a box: its tooltip says what a click and ⌥-click do.
+    8. Show › Tasks lists only "Real work, not a test".
     Result:

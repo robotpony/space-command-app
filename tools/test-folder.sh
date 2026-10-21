@@ -136,6 +136,25 @@ for page in posts/published posts/a-new-name; do
   printf '<!doctype html><title>%s</title>\n' "$page" > "$S/public/$page/index.html"
 done
 
+# test-rounds: a repo with a TESTING.md in each of the three states (0.89.0).
+R="$T/test-rounds"
+mkdir -p "$R"
+cat > "$R/TESTING.md" <<'EOF'
+# Hand tests
+
+- [x] T1. Passed already
+    Result: Works.
+- [ ] T2. Failed with a tag #fail
+    Result: Second row shows twice.
+- [!] T3. Failed with a [!] box
+- [ ] T4. Not run yet
+- [ ] T5. Not run either
+EOF
+printf -- '- [ ] Real work, not a test\n' > "$R/TODO.md"
+git -C "$R" init -q
+git -C "$R" add TESTING.md TODO.md
+git -C "$R" commit -qm "Test rounds case"
+
 # notes: loose notes that tag other cases, and a fenced example.
 mkdir -p "$T/notes"
 printf '# Loose notes\n\n- [ ] Follow up on the second pass #repo-with-plan\n' > "$T/notes/loose.md"
@@ -438,6 +457,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Copied links (0.71.0): copy the first line of \`clipboard/links.txt\` (the URL only). The row shows \`https://example.com/posts/braising?id=7\`, with "example.com · Link with tracking" under it. Open it: Clean Link is on, and the buttons read Save as Reference · Add as Item · Copy · Open, with Open in Sage. Click Clean Link: the row and preview show the whole URL; click it again. Click Open: the browser opens the cleaned link. Copy the second line: open it, and both links in the preview are Sage; click one and the browser opens it, and the preview doesn't switch to the original. Click the preview away from a link: it switches as before. Copy a path, like \`~/projects/test/README.md\`: Open opens it in your Markdown editor. Settings › Clipboard › Clean Link takes out: add \`id\`, copy the first line again, and expect the bare \`https://example.com/posts/braising\`; then Restore Defaults.
 - The p0 card (0.70.0): in Tasks › Today, under the focus card and progress line, a Terracotta card headed "P0" lists "Rotate the leaked API key" and "Write the incident note" (its heading's #p0 counts), each with "p0-card · notes.md:<line>" under it (the folder's name stands in when it isn't a project); the snoozed one isn't there. Both also stay in their group. Hover the menu bar mark: the tooltip reads "N #p0 tasks", counting every open #p0 in your folders. Tick "Rotate the leaked API key" on the card: it leaves the card and is ticked in its group too; ⌘Z brings it back. Turn off Settings › General › Show a dot in the menu bar for #p0 tasks: the dot and its tooltip go, the card stays. Turn it back on. Quiet Mode hides the dot but not the card.
 - Add as Item (0.58.1): copy a line, then on the Clipboard tab in repo-with-plan's scope, pick Add as Item. Expect its PLAN.md near the top of the file list, after the last file used. Adding to \`notes/fenced.md\` should write a tagged bullet, not a checkbox. A copy with blank lines holding spaces should join with single spaces.
+- Test boxes (0.89.0): in \`test-rounds/\`'s scope, pick Show › Tests. Under "Hand tests", a bar and "1 passed · 2 failed · 2 to run"; T2 and T3 show a Terracotta box with ×, and no #fail chip. Click T4's box: ticked (pass), and the file reads \`- [x] T4. Not run yet\`. Click again: failed, \`- [ ] T4. Not run yet #fail\`. Again: not run, \`- [ ] T4. Not run yet\`. ⌥-click T5: failed in one go; ⌥-click again: cleared. Click T3's box: cleared, \`- [ ] T3. Failed with a [!] box\`. ⌘Z after each puts the line back. Show › Tasks shows only "Real work, not a test". \`git -C ~/projects/test/test-rounds checkout TESTING.md\` to start over.
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 EOF

@@ -68,10 +68,12 @@ public enum CheckboxListParser {
                 done = sectionClosed ?? false
             }
             let roles = line.tags.map(\.role)
+            // A failed test is open, ticked or not: it needs a fix and another run.
+            let failed = roles.contains(.fail) && WellKnownFile.tests.matches(path)
             var item = TaggedLinesParser.makeItem(
                 line, document: document, path: path,
                 kind: explicitKind(roles) ?? defaultKind,
-                status: done || roles.contains(.todone) ? .done : .open,
+                status: (done || roles.contains(.todone)) && !failed ? .done : .open,
                 source: .taskFile(.checkboxList), section: section)
             item.form = listItem.checkbox == nil ? .plainBullet : .checkbox
             items.append(item)

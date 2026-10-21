@@ -457,6 +457,7 @@ final class TasksController {
     // MARK: Actions
 
     func toggle(_ item: IndexedItem) {
+        if let state = item.item.testState { return stepTest(item, from: state) }
         let key = TaskList.Key(item)
         if item.item.isDone {
             finished.remove(key)
@@ -465,6 +466,25 @@ final class TasksController {
         } else {
             finished.insert(key)
             write("Complete", item, .complete) { [weak self] in self?.finished.remove(key) }
+        }
+    }
+
+    /// A test's box: a click steps through not run, pass and fail; ⌥-click
+    /// fails it in one go, or clears a fail (docs/design/mocks/test-rounds.html).
+    /// ⌥ as the click had it, not the keyboard's state now.
+    private func stepTest(_ item: IndexedItem, from state: TestState) {
+        let option = (NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags).contains(.option)
+        let next = option ? (state == .fail ? .notRun : .fail) : state.next
+        let key = TaskList.Key(item)
+        // A passed test stays in view, as a finished task does, until it rolls off.
+        if next == .pass { finished.insert(key) } else { finished.remove(key) }
+        let title = switch next {
+        case .notRun: "Clear Test"
+        case .pass: "Pass Test"
+        case .fail: "Fail Test"
+        }
+        write(title, item, .setTest(next)) { [weak self] in
+            if next == .pass { self?.finished.remove(key) }
         }
     }
 
@@ -1325,7 +1345,7 @@ struct TasksView: View {
                                                     done: section.isDone,
                                                     onOpenSource: { tasks.open(section.file) },
                                                     onAddHere: target == nil || section.showsSources ? nil : { tasks.addHere(group, section) },
-                                                    onSquash: squash) { rows(section.rows) }
+                                                    onSquash: squash, tally: section.tally) { rows(section.rows) }
                                     }
                                 }
                                 if group.held > 0 {

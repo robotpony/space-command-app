@@ -63,6 +63,9 @@ public struct TaskList: Equatable, Sendable {
         public var justFinished: Set<Int> = []
         /// "Tagged #tag": lines from elsewhere, each showing its file.
         public var showsSources = false
+        /// A test file's section: its tests by state, every one of them,
+        /// listed or not (docs/design/mocks/test-rounds.html, the tally).
+        public var tally: TestTally? = nil
 
         public var id: String {
             phases != nil ? "plan#\(file.root)/\(file.path)"
@@ -677,6 +680,15 @@ public struct TaskList: Equatable, Sendable {
                                         heading: heading, rows: [indexed]))
             }
         }
+        // A test file's sections count every test they hold, shown or not.
+        for at in sections.indices where !sections[at].showsSources && sections[at].phases == nil
+            && WellKnownFile.tests.matches(sections[at].file.path) {
+            let tests = items.filter {
+                $0.item.source != .taggedHeading && $0.file == sections[at].file
+                    && sectionID($0, headings: headings, layout: layout) == sections[at].id
+            }.compactMap(\.item.testState)
+            if !tests.isEmpty { sections[at].tally = TestTally(tests) }
+        }
         // A finished phase whose items haven't all rolled off just finished.
         if let at = layout.planFile.flatMap({ index["plan#\($0.root)/\($0.path)"] }), let plan = layout.plan {
             for indexed in sections[at].rows + sections[at].folded {
@@ -714,6 +726,29 @@ public struct TaskList: Equatable, Sendable {
     public static func tone(_ health: ProjectHealth) -> HealthSignal.Tone {
         health.signals.contains { $0.tone == .attention } ? .attention : .healthy
     }
+}
+
+/// A test file section's tests by state: passed, failed and still to run.
+public struct TestTally: Equatable, Sendable {
+    public var passed = 0
+    public var failed = 0
+    public var notRun = 0
+
+    public init(passed: Int = 0, failed: Int = 0, notRun: Int = 0) {
+        (self.passed, self.failed, self.notRun) = (passed, failed, notRun)
+    }
+
+    init(_ states: [TestState]) {
+        for state in states {
+            switch state {
+            case .pass: passed += 1
+            case .fail: failed += 1
+            case .notRun: notRun += 1
+            }
+        }
+    }
+
+    public var total: Int { passed + failed + notRun }
 }
 
 /// The Tasks Show submenu's second group: the items from one kind of
