@@ -1,6 +1,6 @@
 # Posts
 
-The Posts tab lists the posts of every Hugo site among your projects, drafts first. It reads the front matter you already write, and changes a post only when you publish or unpublish it.
+The Posts tab lists the posts of every Hugo site among your projects, drafts first. It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also run a site's `hugo` server, to [preview](#preview) a post before it goes live.
 
 ## Which sites show
 
@@ -95,13 +95,16 @@ To read notes from another field, such as `status`:
 | Open a post in your editor | Double-click the post, or click it and click **Open**. |
 | Publish a draft | Click the draft, then click **Publish**. |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
+| See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). |
 | See a post's live page | Click the post, then click **View on Site**. |
 
 **Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either.
 
 **View on Site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
 
-The right-click menu also has **Open**, **Open With**, and **Show in Finder**.
+An expanded draft shows **Open**, **Preview**, and **Publish**. A published post shows **Open**, **Preview**, and **View on Site**, once its page is built.
+
+The right-click menu also has **Open**, **Preview**, **Open With**, and **Show in Finder**.
 
 ## A site's header
 
@@ -112,7 +115,64 @@ In one site's scope, the card's header is the site's own control row.
 | Open the live site, from its `baseURL` | Click the site's name. |
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
 | See Site Info | Click the ⓘ. |
+| Start or stop the site's preview server | Click **▶** or **■** at the header's right (see [Preview](#preview)). |
 
 Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**.
 
 Site Info shows the site's folder, its config file (click it to open it), its content folder, its live address, how many posts Recent shows in All sites, and the Draft note field.
+
+## Preview
+
+Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it.
+
+The deck at the right of each site's header runs it:
+
+- **▶** starts the server.
+- While it starts, the dot beside "starting" pulses quickly, and **■** cancels.
+- Once it's running, `● :1313` shows in Sage, with a slow pulse (a still dot with **Show fewer animations** on), and **■** stops it.
+
+The port comes from `hugo` itself, so it may not be 1313: with another server running, a second site gets the next free port.
+
+| To | Do this |
+| --- | --- |
+| Open the local site | Click the port. The address keeps `baseURL`'s path. |
+| Preview one post | Click the post, then click **Preview**, or right-click it and choose **Preview**. |
+| See the server's output | Right-click the port, and choose **Show Log**. |
+
+**Preview** starts the server if it isn't running, then opens the post. The port's right-click menu also has **Open** followed by the local address.
+
+Servers stop when you quit Space Command, when you choose **Hide Posts** on the site, and when the site's folder is gone. A server you started yourself, in Terminal, isn't seen, so ▶ starts one of its own.
+
+### The command
+
+`hugo` runs in the site's folder, found on your login shell's `PATH` (fish, zsh, or bash), so it works even when Space Command starts from the Dock.
+
+To change the command, such as to add a flag, edit **Settings › Hugo Sites › Preview**. It's `hugo server -D` by default (`-D` shows drafts). Clear the field to put the default back.
+
+### The log
+
+Each start writes the server's output to `~/Library/Logs/Space Command/Preview <site>.log`, replacing the last one. **Show Log** opens it in Console.
+
+### When it doesn't start
+
+A failed start shows `hugo`'s error line under the header, then a link that fits, then **Show Log**:
+
+| The trouble | The link |
+| --- | --- |
+| `hugo` isn't installed | **How to install hugo** (see [Installing hugo](#installing-hugo)) |
+| The command or a flag is wrong | **Preview Settings…**, to fix the command |
+| The site itself has an error, such as a broken config or template | **Posts Help**, this page; the log has the detail |
+
+The next **▶** clears the message.
+
+### Installing hugo
+
+Preview needs Hugo. Until it's found, the site's card says so.
+
+To install it with Homebrew:
+
+1. Open Terminal.
+2. Run `brew install hugo`.
+3. Click **▶** on the site's header.
+
+Without Homebrew, see Hugo's own [installation guide](https://gohugo.io/installation/macos/). Space Command finds `hugo` anywhere on your login shell's `PATH`.

@@ -166,7 +166,7 @@ To change a task:
 2. Click one:
    - `p0` to `p4` set its priority. Clicking the current one clears it.
    - **Snooze** sets it aside. On a snoozed item, found by search, it reads **Unsnooze**.
-   - **Focus** makes it the focus. On the focus itself, it reads **Remove Focus**.
+   - **Focus** makes it the focus. On the focus itself, it reads **Remove Focus**. A task focused by its `###` heading keeps its focus, with a note such as "Its focus comes from its heading, Goals.": Remove Focus never takes `#focus` off the heading. Tick the task's box to finish it, or take `#focus` off the heading yourself.
 
 To change an idea:
 
