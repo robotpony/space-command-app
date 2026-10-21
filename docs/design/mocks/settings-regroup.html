@@ -1,0 +1,243 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings Regroup</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Settings › General and Settings › Clipboard have grown too long (the user, 2026-10-20; PLAN.md › Small work).
+  Today's two tabs beside three regroupings: A, headed groups in the same tabs; B, an Appearance tab with
+  the hotkeys beside what they do and each chip's options folded into its row; C, everyday rows first and
+  the rest under a fold. Each window is at Settings' 520 pt width, with its height measured under it.
+  Spec in docs/design/settings.md › Settings regroup. The sketch's styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1640px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.opt-head { display:grid; gap:4px; max-width:84ch; }
+.opt-head b { font-size:15px; }
+.opt-head span { color:var(--ink-dim); font-size:13.5px; }
+.wins { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+.wins > figure { margin:0; width:520px; max-width:100%; display:grid; gap:8px; }
+.wins figcaption { font-size:12px; color:var(--ink-dim); display:flex; gap:10px; align-items:baseline; }
+.wins figcaption b { color:var(--ink); font-size:13px; }
+.wins figcaption .h { margin-left:auto; font-variant-numeric:tabular-nums; }
+.wins figcaption .h.long { color:#d0633d; font-weight:600; }
+.win .form { gap:14px; }
+.row .lab .wmono, .row .wmono { font-size:12px; }
+.rows .row.moved { box-shadow:inset 3px 0 0 var(--w-accent); }
+.rows .row.chip { gap:8px; }
+.chk { width:14px; height:14px; border-radius:4px; background:var(--w-accent); flex:none; position:relative; }
+.chk::after { content:""; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #fff; border-width:0 1.6px 1.6px 0; transform:rotate(45deg); }
+.chk.off { background:var(--w-group); border:1px solid var(--w-sep); }
+.chk.off::after { display:none; }
+.disc { width:24px; height:24px; display:grid; place-items:center; color:var(--w-dim); flex:none; margin-left:-6px; }
+.disc svg { width:9px; height:9px; stroke:currentColor; fill:none; stroke-width:1.6; transition:transform .15s; }
+.disc[aria-expanded="true"] svg { transform:rotate(90deg); }
+.disc.none { visibility:hidden; }
+@media (prefers-reduced-motion: reduce) { .disc svg { transition:none; } }
+.sub-opts { padding:2px 12px 9px 46px; display:grid; gap:7px; font-size:12px; }
+.sub-opts .r { display:flex; align-items:center; gap:10px; }
+.sub-opts .r > span:first-child { flex:1; color:var(--w-dim); }
+.field { font-family:var(--mono); font-size:11px; border:1px solid var(--w-sep); border-radius:6px; padding:4px 7px; background:var(--w-bg); color:var(--w-text); }
+.foldrow { display:flex; align-items:center; gap:6px; color:var(--w-dim); font-size:12.5px; padding:4px; cursor:pointer; }
+.foldrow svg { width:9px; height:9px; stroke:currentColor; fill:none; stroke-width:1.6; transition:transform .15s; }
+.foldrow[aria-expanded="true"] svg { transform:rotate(90deg); }
+.notes { display:grid; gap:10px; max-width:80ch; font-size:13.5px; }
+.notes h2 { margin:0; }
+.notes ol, .notes ul { margin:0; padding-left:22px; display:grid; gap:6px; }
+.legend { font-size:12px; color:var(--ink-dim); }
+.legend i { display:inline-block; width:3px; height:12px; background:var(--l-sage); vertical-align:-2px; margin-right:6px; }
+code { font-family:var(--mono); font-size:.92em; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings regroup</h1>
+    <p class="lede">Settings › General and Settings › Clipboard have grown too long to take in at a glance. Here they are as built (0.84.0), then three ways to regroup them. Each window is at Settings’ 520 pt width, and its height is under it. A window over 800 pt, about what a 13-inch MacBook Air (956 pt) leaves below the menu bar and above the Dock, is marked in Clay. The app’s own snapshots of today’s tabs run about 5% taller than these.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="opt"><button aria-pressed="true" data-v="now">Now</button><button aria-pressed="false" data-v="a">A · Headed groups</button><button aria-pressed="false" data-v="b">B · Appearance tab</button><button aria-pressed="false" data-v="c">C · A fold</button></span>
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span class="legend"><i></i>a row that moved from another tab or group</span>
+  </div>
+
+  <section class="opt-head" id="head"></section>
+  <section class="wins" id="wins"></section>
+
+  <section class="notes">
+    <h2>What each control is for, and how often it’s changed</h2>
+    <ul>
+      <li><b>Often (weekly or more):</b> Quiet Mode. Its hotkey is on Shortcuts, two tabs away from it.</li>
+      <li><b>Sometimes:</b> the chips’ switches, Check Now, Keep copies while the panel is closed.</li>
+      <li><b>Once, then rarely:</b> Launch at login, Show in Dock, Keep panel in front, Menu bar icon, the <code>#p0</code> dot, Appearance, Show fewer animations, the date format, relative dates, both Health thresholds, Latest copy in Today, Unindent by default and its mode, Clean Link’s list, Markdown styles, Save references to, the panel hotkey.</li>
+      <li>The Chips list is capped at 150 pt, so it scrolls inside Clipboard, and three chips’ options (Unindent’s mode, Markdown’s styles, Clean Link’s list) sit in groups of their own, away from the chip they change.</li>
+    </ul>
+    <h2>Recommendation: B</h2>
+    <ol>
+      <li><b>General</b> keeps how the app runs: Launch at login, the panel (its hotkey, Keep in front), Quiet Mode with its hotkey beside it, Health, and Updates.</li>
+      <li><b>Appearance</b> is new, second, as in macOS’s own apps: Appearance and Show fewer animations, then Menu bar and Dock (the icon, the <code>#p0</code> dot, and Show in Dock, which the icon’s Hidden depends on), then Dates.</li>
+      <li><b>Shortcuts goes.</b> Its two recorders join what they do, as the chips’ hotkeys did in 0.67.0, so the tab count stays at eight.</li>
+      <li><b>Clipboard’s chips hold their own options.</b> Unindent, Markdown and Clean Link get a ▸ that opens their options under the row. Each chip is one line, its description now its tooltip (and in the help). The list is no longer capped, since it’s ten rows that don’t grow.</li>
+      <li>Every tab then fits a 13-inch screen without scrolling, with room for Updates to leave General for Licence in Phase 18.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const ICON = {
+  General: '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6L5 5M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/>',
+  Appearance: '<circle cx="8" cy="8" r="5.6"/><path d="M8 2.4v11.2A5.6 5.6 0 0 0 8 2.4z" fill="currentColor"/>',
+  Folders: '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
+  'Open In': '<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
+  Tasks: '<rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/>',
+  'Hugo Sites': '<circle cx="8" cy="8" r="5.6"/><path d="M2.4 8h11.2M8 2.4c2 2 2 9.2 0 11.2M8 2.4c-2 2-2 9.2 0 11.2"/>',
+  Clipboard: '<rect x="3" y="2.5" width="10" height="11.5" rx="1.5"/><path d="M6 2.5h4v2H6z"/>',
+  Shortcuts: '<rect x="1.8" y="4" width="12.4" height="8" rx="1.5"/><path d="M4 6.5h1M7.5 6.5h1M11 6.5h1M5 9.5h6"/>',
+  Advanced: '<path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>',
+};
+const TABS_NOW = ['General', 'Folders', 'Open In', 'Tasks', 'Hugo Sites', 'Clipboard', 'Shortcuts', 'Advanced'];
+const TABS_B = ['General', 'Appearance', 'Folders', 'Open In', 'Tasks', 'Hugo Sites', 'Clipboard', 'Advanced'];
+const CHEV = '<svg viewBox="0 0 7 10"><path d="M1 3.5 3.5 1 6 3.5M1 6.5 3.5 9 6 6.5"/></svg>';
+const TRI = '<svg viewBox="0 0 10 10"><path d="M3 1.5 7 5 3 8.5"/></svg>';
+
+const tg = (on = true) => `<span class="tg" role="switch" aria-checked="${on}"></span>`;
+const pu = t => `<span class="pu">${t} ${CHEV}</span>`;
+const rec = t => t ? `<span class="rec set">${t}</span>` : `<span class="rec">Record Shortcut</span>`;
+const row = (lab, ctl = '', sub = '', cls = '') => `<div class="row ${cls}"><span class="lab">${lab}${sub ? `<span class="sub">${sub}</span>` : ''}</span>${ctl}</div>`;
+const grp = (h, rows, note) => `<div class="grp">${h ? `<h6>${h}</h6>` : ''}<div class="rows">${rows.join('')}</div>${note ? `<p class="note">${note}</p>` : ''}</div>`;
+
+// The rows, as built (0.84.0), with their subtitles.
+const R = {
+  login: m => row('Launch at login', tg(), '', m),
+  appearance: m => row('Appearance', pu('System'), '', m),
+  icon: m => row('Menu bar icon', pu('Monochrome'), 'Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a panel hotkey.', m),
+  quiet: (m, hk) => row('Quiet Mode', (hk ? rec('') + ' ' : '') + tg(false), 'Projects with no activity past the stale threshold fold into Quiet, and the menu bar’s #p0 dot hides. A project with a focus or #p0 stays out.', m),
+  dot: m => row('Show a dot in the menu bar for #p0 tasks', tg(), 'A Terracotta dot beside ␣⌘ while any #p0 is open. Today lists them either way.', m),
+  anim: m => row('Show fewer animations', tg(false), 'The panel fades instead of sliding, as with Reduce Motion, without changing other apps.', m),
+  front: m => row('Keep panel in front', tg(), 'The panel floats over other apps’ windows. Off, it’s covered like any window you leave open.', m),
+  dock: m => row('Show in Dock and app switcher', tg(false), '⌘-Tab and the Dock bring the panel forward, with Space Command’s menus in the menu bar. Off, it lives in the menu bar only.', m),
+  hotkey: m => row('Show or hide the panel', rec('⌃⌥Space'), '⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.', m),
+  quietKey: m => row('Quiet Mode', rec(''), 'Tucks projects past the stale threshold into Quiet folds, and hides the menu bar’s #p0 dot.', m),
+  dateFmt: m => row('Format', pu('Sep 4th, 2026'), '', m),
+  rel: m => row('Relative dates', pu('Within 7 days'), '', m),
+  stale: m => row('Stale after', pu('30 days without activity'), '', m),
+  drift: m => row('Docs may be out of date', pu('After 30 days of activity'), '', m),
+  auto: m => row('Check for updates automatically', tg(), '', m),
+  ver: m => row('Version 0.84.0 (184)', '<span class="btn">Check Now</span>', 'Updates come from space-command.ca, signed.', m),
+  keep: m => row('Keep copies while the panel is closed', tg(false), 'Copies made with the panel hidden are listed when you open it. Needs Allow in Paste from Other Apps.', m),
+  latest: m => row('Latest copy in Today', tg(), 'One line under the focus card; a click opens it on Clipboard. Quiet Mode hides it.', m),
+  unDef: m => row('Unindent by default', tg(), 'A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it’s on only for a copy started mid-line.', m),
+  unMode: m => row('Unindent starts at', pu('Flush'), 'Flush takes every line to the margin, for messy terminal and editor copies. Unindent takes out the indent every line shares, and Unindent ↳ the one the lines after the first share, for a copy started mid-line. A click on the chip steps through them.', m),
+  link: m => `<div class="row ${m || ''}" style="display:grid;gap:6px"><span class="lab">Clean Link takes out<span class="sub">Separated by commas. A name ending in * matches any that start with it.</span></span><span class="field">utm_*, fbclid, gclid, dclid, msclkid, mc_cid, mc_eid, _hsenc, _hsmi, igshid, yclid, ref_src</span><span style="justify-self:end" class="btn">Restore Defaults</span></div>`,
+  styles: m => ['Standard', 'Bold headings', 'Stars', 'Plain links'].map((s, i) => row(s, `<span class="chk${i === 3 ? ' off' : ''}"></span>`, '', m)),
+  refs: m => row('Save references to', '<span class="wmono">REFERENCE.md</span>', 'In each project’s top folder, never read for tasks. You’re asked before it’s made.', m),
+};
+const CHIPS = [
+  ['Clean Link', 'Takes tracking (utm_ and the like) out of a copied link, before Open and Copy.', '', 'link'],
+  ['Unindent', 'Takes out an indent, blank lines at the ends and trailing spaces.', '', 'unindent'],
+  ['Reflow', 'Joins hard-wrapped lines and spaces the blocks between them.', '⌃⌥R'],
+  ['Strip prompts', 'Drops `$ ` from the start of each line.', ''],
+  ['Markdown', 'Copied rich text as Markdown, links kept, in the style picked in the chip’s menu.', '⌃⌥M', 'md'],
+  ['Plain', 'Markdown’s marks taken out.', ''],
+  ['Smart Quotes', 'Curly quotes, dashes, arrows and ellipses, outside code.', ''],
+  ['Verbatim', 'Every character kept, as a fenced code block.', ''],
+  ['Slack', 'Slack’s format: bold headings, *bold*, _italic_.', ''],
+  ['Notion', 'Obsidian’s links, embeds and callouts made plain, the app’s tags removed.', ''],
+];
+let open = new Set();   // B's chips with their options showing
+let cOpen = { General: false, Clipboard: false };   // C's folds
+
+function chipRows(withOpts, capped) {
+  const rows = CHIPS.map(([t, d, k, opt]) => {
+    const disc = withOpts ? `<button class="disc${opt ? '' : ' none'}" data-chip="${opt || ''}" aria-expanded="${open.has(opt)}" aria-label="${t} options">${TRI}</button>` : '';
+    // B keeps each chip's description as its tooltip, so the list is one line a chip.
+    let html = `<div class="row chip"${withOpts ? ` title="${d}"` : ''}>${disc}<span class="lab">${t}${withOpts ? '' : `<span class="sub">${d}</span>`}</span>${rec(k)}<span class="chk"></span></div>`;
+    if (withOpts && opt && open.has(opt)) html += `<div class="sub-opts">${{
+      link: `<div class="r"><span>Takes out</span><span class="btn">Restore Defaults</span></div><span class="field">utm_*, fbclid, gclid, dclid, msclkid, mc_cid, mc_eid, _hsenc, _hsmi, igshid, yclid, ref_src</span>`,
+      unindent: `<div class="r"><span>On by default, for a copy with anything to take out</span>${tg()}</div><div class="r"><span>Starts at</span>${pu('Flush')}</div>`,
+      md: `<div class="r"><span>Styles in the chip’s menu</span></div>${['Standard', 'Bold headings', 'Stars', 'Plain links'].map((s, i) => `<div class="r"><span>${s}</span><span class="chk${i === 3 ? ' off' : ''}"></span></div>`).join('')}`,
+    }[opt]}</div>`;
+    return html;
+  });
+  // Today's list scrolls at 150 pt; drawn here at that height.
+  return capped ? [`<div style="max-height:150px;overflow:hidden;position:relative">${rows.join('')}<div style="position:absolute;inset:auto 0 0;height:24px;background:linear-gradient(transparent,var(--w-group))"></div></div>`] : rows;
+}
+const chipNote = 'Off hides the chip only: its shortcut and Services entry stay as set.';
+const fold = (tab, label, inner) => `<button class="foldrow" data-fold="${tab}" aria-expanded="${cOpen[tab]}">${TRI}${label}</button>` + (cOpen[tab] ? inner : '');
+
+const OPTS = {
+  now: {
+    title: 'Now (0.84.0)', blurb: 'General is one long untitled group of eight rows, then Dates, Health and Updates. Clipboard is six groups, three without headers, and its Chips list scrolls inside a 150 pt box. The Quiet Mode hotkey is on Shortcuts.',
+    tabs: TABS_NOW,
+    wins: {
+      General: () => [grp('', [R.login(), R.appearance(), R.icon(), R.quiet(), R.dot(), R.anim(), R.front(), R.dock()]), grp('Dates', [R.dateFmt(), R.rel()]), grp('Health', [R.stale(), R.drift()]), grp('Updates', [R.auto(), R.ver()])],
+      Clipboard: () => [grp('Chips', chipRows(false, true), chipNote), grp('', [R.keep(), R.latest()]), grp('', [R.unDef(), R.unMode()]), grp('', [R.link()]), grp('Markdown styles', R.styles(), 'The Markdown chip’s menu lists the styles that are on.'), grp('References', [R.refs()])],
+      Shortcuts: () => [grp('Panel', [R.hotkey(), R.quietKey()])],
+    },
+  },
+  a: {
+    title: 'A · Headed groups, same tabs', blurb: 'Nothing moves between tabs. Every group gets a header, so the eye can jump to “Menu bar” or “Copies”. The pages are as long as today, a little longer for the headers, but they read in chunks. The cheapest change.',
+    tabs: TABS_NOW,
+    wins: {
+      General: () => [grp('Startup', [R.login(), R.dock('moved')]), grp('Panel', [R.front('moved'), R.anim('moved')]), grp('Menu bar', [R.icon('moved'), R.dot('moved')]), grp('Projects', [R.quiet('moved'), R.stale('moved'), R.drift('moved')]), grp('Look', [R.appearance('moved'), R.dateFmt('moved'), R.rel('moved')]), grp('Updates', [R.auto(), R.ver()])],
+      Clipboard: () => [grp('Copies', [R.keep(), R.latest()]), grp('Chips', chipRows(false, true), chipNote), grp('Unindent', [R.unDef(), R.unMode()]), grp('Clean Link', [R.link()]), grp('Markdown styles', R.styles(), 'The Markdown chip’s menu lists the styles that are on.'), grp('References', [R.refs()])],
+    },
+  },
+  b: {
+    title: 'B · An Appearance tab, hotkeys beside what they do, options inside their chip (recommended)', blurb: 'How things look moves to a new Appearance tab, second, as in macOS’s own apps. Show in Dock joins the menu bar icon there, since Hidden depends on it. Shortcuts goes: the panel hotkey joins the Panel group and Quiet Mode’s sits beside its switch, as the chips’ hotkeys already do. On Clipboard, each chip is one line, its description a tooltip, and Unindent, Markdown and Clean Link open their options under their row with ▸. Eight tabs, as today.',
+    tabs: TABS_B,
+    wins: {
+      General: () => [grp('', [R.login()]), grp('Panel', [R.hotkey('moved'), R.front()]), grp('Projects', [R.quiet('moved', true), R.stale('moved'), R.drift('moved')]), grp('Updates', [R.auto(), R.ver()])],
+      Appearance: () => [grp('', [R.appearance('moved'), R.anim('moved')]), grp('Menu bar and Dock', [R.icon('moved'), R.dot('moved'), R.dock('moved')]), grp('Dates', [R.dateFmt(), R.rel()])],
+      Clipboard: () => [grp('Copies', [R.keep(), R.latest()]), grp('Chips', chipRows(true, false), chipNote + ' ▸ shows a chip’s own options.'), grp('References', [R.refs()])],
+    },
+  },
+  c: {
+    title: 'C · Everyday rows first, the rest folded', blurb: 'Same tabs. Each page shows only what’s changed often, and “More options” folds away the set-once rows. Short at a glance, but a setting you’re hunting for may be behind the fold, and macOS’s own Settings rarely hide rows like this.',
+    tabs: TABS_NOW,
+    wins: {
+      General: () => [grp('', [R.login(), R.quiet(), R.appearance(), R.icon(), R.dock()]), grp('Updates', [R.auto(), R.ver()]),
+        fold('General', 'More options', grp('Panel', [R.front('moved'), R.anim('moved'), R.dot('moved')]) + grp('Dates', [R.dateFmt(), R.rel()]) + grp('Health', [R.stale(), R.drift()]))],
+      Clipboard: () => [grp('Chips', chipRows(false, true), chipNote), grp('', [R.keep(), R.latest()]),
+        fold('Clipboard', 'More options', grp('Unindent', [R.unDef(), R.unMode()]) + grp('Clean Link', [R.link()]) + grp('Markdown styles', R.styles()) + grp('References', [R.refs()]))],
+    },
+  },
+};
+
+let opt = new URLSearchParams(location.search).get('opt') || 'now', look = 'light';
+document.querySelectorAll('#opt button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === opt));
+function win(tab, tabs, body) {
+  return `<div class="win" data-os="${look}"><div class="win-chrome"><div class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">${tab}</span><span></span></div>`
+    + `<div class="wtabs" role="tablist">${tabs.map(nm => `<button role="tab" aria-selected="${nm === tab}"><svg viewBox="0 0 16 16">${ICON[nm]}</svg>${nm}</button>`).join('')}</div></div>`
+    + `<div class="form">${body.join('')}</div></div>`;
+}
+function paint() {
+  const o = OPTS[opt];
+  document.getElementById('head').innerHTML = `<b>${o.title}</b><span>${o.blurb}</span>`;
+  const W = document.getElementById('wins');
+  W.innerHTML = Object.entries(o.wins).map(([tab, f]) => `<figure><figcaption><b>Settings › ${tab}</b><span class="h"></span></figcaption>${win(tab, o.tabs, f())}</figure>`).join('');
+  // Heights as drawn: the mock's rows run close to the real ones, so this is a fair guide, not a measure.
+  W.querySelectorAll('figure').forEach(f => {
+    const h = Math.round(f.querySelector('.win').offsetHeight), el = f.querySelector('.h');
+    el.textContent = `about ${h} pt tall` + (h > 800 ? ', past a 13-inch screen' : '');
+    el.classList.toggle('long', h > 800);
+  });
+}
+document.getElementById('wins').addEventListener('click', e => {
+  const d = e.target.closest('.disc[data-chip]');
+  if (d && d.dataset.chip) { open.has(d.dataset.chip) ? open.delete(d.dataset.chip) : open.add(d.dataset.chip); paint(); return; }
+  const f = e.target.closest('[data-fold]');
+  if (f) { cOpen[f.dataset.fold] = !cOpen[f.dataset.fold]; paint(); }
+});
+for (const id of ['opt', 'look']) document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (id === 'opt') opt = b.dataset.v; else { look = b.dataset.v; document.documentElement.dataset.theme = look; }
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  paint();
+});
+paint();
+</script>
