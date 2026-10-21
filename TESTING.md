@@ -212,7 +212,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Copy a plain line of text: it gets no dot.
     Result:
 
-- [ ] T28. The #p0 Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › General › Show in Dock and app switcher on.
+- [ ] T28. The #p0 Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on.
     1. With an open #p0 in your folders, check that the Dock icon carries a red badge with the count, and the menu bar mark its dot.
     2. Turn on Quiet Mode: both go. Turn it off.
     3. Turn off Show a dot in the menu bar for #p0 tasks: both go. Turn it back on.
@@ -228,7 +228,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     Result:
 - [ ] T30. The decided motion rows (0.83.3). Run `/debug` and test on your own copy.
     1. Open a task row, a post, a clip and a health flag: each opens with a short spring.
-    2. Turn on Settings › General › Show fewer animations, and open them again: each appears in place, with no movement, and its contents fade in. Turn it back off.
+    2. Turn on Settings › Appearance › Show fewer animations, and open them again: each appears in place, with no movement, and its contents fade in. Turn it back off.
     3. Switch tabs: instant. Pick another scope in the title's menu: the list crossfades.
     4. Make a playtest file read-only (`chmod a-w ~/projects/test/today-by-line/PLAN.md`), then tick one of its tasks in its project's scope: the box's border turns Terracotta beside the reason, with no shake. The next action clears it. Then `chmod u+w` it back.
     5. Focus a different task with F: the card crossfades to it, and the old focus takes its place in its group.
