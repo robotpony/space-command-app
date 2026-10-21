@@ -298,6 +298,18 @@
         <figcaption><b>Long, C: one folder open at a time.</b> Each folder with something to decide shows "· N to look at" and opens in place; opening another closes it. One page, but a folder with many sites still makes it tall.</figcaption>
       </figure>
       <figure>
+        <div class="sc welcome" data-look="light" data-welcome="2" data-long data-variant="D"></div>
+        <figcaption><b>Long, D: blanket switches.</b> B's summary with the choices as two switches, so the page stays one size whatever was found: posts for every site (each can go on the Posts tab) and suggestions on the board. "All 100 projects included" with Choose…, which opens Settings › Folders rather than a list here.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc welcome" data-look="dark" data-welcome="2" data-long data-variant="E" data-page="1"></div>
+        <figcaption><b>E, step 2: defaults before the scan.</b> The user's flow (2026-10-21): drop folders, pick the defaults, then confirm the count. The switches are the blanket ones, set before anything is found, and Settings changes them per project later. Scan Folders runs the first scan.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc welcome" data-look="light" data-welcome="2" data-long data-variant="E" data-page="2"></div>
+        <figcaption><b>E, step 3: confirm the number.</b> Under about 40 projects it's "Found 12 projects" and Continue. Past that: "That's a lot of projects", one count per folder, and Review in Settings…, which opens Settings › Folders beside the window rather than rebuilding it here; Proceed goes on. The tour offer moves here, once the count is known.</figcaption>
+      </figure>
+      <figure>
         <div class="sc welcome" data-look="dark" data-welcome="3"></div>
         <figcaption>The hotkey ships unbound, with ⌃⌥Space suggested in Sage. Where it lives: the menu bar icon (Hidden only once there's a shortcut or the Dock) and Show in Dock and app switcher, as in Settings › Appearance. Open at login is off until you turn it on. Open Space Command hands off to the panel.</figcaption>
       </figure>
@@ -820,7 +832,11 @@ Tags in code, like `#todo`, are never items.
   const VAULT = '~/notes';
   const dots = (n, of) => `<div class="steps" role="img" aria-label="Step ${n + 1} of ${of}">${Array.from({ length: of }, (_, i) => `<i${i === n ? ' class="on"' : ''}></i>`).join('')}</div>`;
   const tg = (on, k) => `<button class="tg" role="switch" aria-checked="${!!on}" data-k="${k}"></button>`;
-  const pages = s => ['folders', ...(s.long && s.variant === 'A' ? [...s.folders.map(f => 'in:' + f), 'try'] : ['found']), 'key'];
+  const pages = s => s.variant === 'E' ? ['folders', 'defaults', 'count', 'key']
+    : ['folders', ...(s.long && s.variant === 'A' ? [...s.folders.map(f => 'in:' + f), 'try'] : ['found']), 'key'];
+  const PROJECTS = { '~/projects':36, '~/notes':1, '~/iCloud Drive/Writing':1, '~/work':58, '~/Documents/Books':4 };
+  const total = s => s.folders.reduce((n, f) => n + (PROJECTS[f] || 0), 0);
+  const settingsNote = s => s.settings ? `<p class="tour-done">Settings › Folders opened beside this window.</p>` : '';
   const siteRows = (s, list) => list.map(h => `<div class="wrow"><span class="lab"><span class="wmono">${h}</span>${s.sites[h] ? '<span class="ctx">Preview asks for a small helper the first time.</span>' : ''}</span>${tg(s.sites[h], h)}</div>`).join('');
   const sgRows = (s, f) => (SUGGEST[f] || []).filter(([p]) => !s.done[p]).map(([p, why]) => `<div class="wrow"><span class="lab"><span class="wmono">${p}</span><span class="meta">Looks like a project: ${why}</span></span><span class="do sm"><button data-sg="${p}">Not Now</button><button data-sg="${p}">Treat as Project</button></span></div>`).join('');
   const vaultRow = f => f === VAULT ? `<span class="ctx">Open notes at their line with Space Command for Obsidian. <button class="lnk">Get Plugin…</button></span>` : '';
@@ -833,6 +849,10 @@ Tags in code, like `#todo`, are never items.
       + (s.folders.includes('~/projects') ? `<span class="lbl">Show posts for</span><div class="card wl">${siteRows(s, SITES['~/projects'])}</div>` : '')
       + (s.folders.includes('~/projects') && !s.done['essays/winter-book'] ? `<div class="suggest x"><p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button data-sg="essays/winter-book">Not Now</button><button data-sg="essays/winter-book">Treat as Project</button></span></span></p></div>` : '');
     const sites = s.folders.reduce((n, f) => n + (SITES[f] || []).length, 0), sg = s.folders.reduce((n, f) => n + (SUGGEST[f] || []).length, 0);
+    if (s.variant === 'D') return `<div class="card wl">${s.folders.map(folderRow).join('')}</div>`
+      + `<div class="card wl"><div class="wrow"><span class="lab">Show posts for Hugo sites (${sites})<span class="meta">Each site can be turned off on the Posts tab.</span></span>${tg(s.allSites, 'allSites')}</div>`
+      + `<div class="wrow"><span class="lab">Suggest projects (${sg})<span class="meta">Folders that look like projects, on the All projects board.</span></span>${tg(s.allSuggest, 'allSuggest')}</div>`
+      + `<div class="wrow"><span class="lab">All ${total(s)} projects included</span><button class="lnk" data-settings>Choose…</button></div></div>` + settingsNote(s);
     if (s.variant === 'B') return `<div class="card wl">${s.folders.map(folderRow).join('')}</div>`
       + `<div class="card wl"><div class="wrow"><span class="lab">${sites} Hugo sites<span class="meta">Turn on the ones you post to from the Posts tab.</span></span></div><div class="wrow"><span class="lab">${sg} folders look like projects<span class="meta">They wait on the All projects board, for when you like.</span></span></div></div>`;
     // C: one folder open at a time.
@@ -858,6 +878,18 @@ Tags in code, like `#todo`, are never items.
         + (sgRows(s, f) ? `<span class="lbl">Suggestions</span><div class="card wl">${sgRows(s, f)}</div>` : '')
         + (!(SITES[f] || []).length && !(SUGGEST[f] || []).length ? '<p class="nest">Nothing to decide here.</p>' : '')
         + `<span class="do">${back}<button data-next>${i + 1 < s.folders.length ? 'Next Folder' : 'Continue'}</button></span>`; }
+    if (page === 'defaults') el.innerHTML = dots(n, list.length) + `<h3>How should it read them?</h3><p class="sub">Defaults for everything it finds. Each one can be changed later, per project, in Settings.</p>`
+      + `<div class="card wl"><div class="wrow"><span class="lab">Show posts for Hugo sites<span class="meta">Drafts and posts on the Posts tab.</span></span>${tg(s.allSites, 'allSites')}</div>`
+      + `<div class="wrow"><span class="lab">Suggest folders that look like projects<span class="meta">A PLAN.md or numbered chapters; you say yes to each.</span></span>${tg(s.allSuggest, 'allSuggest')}</div>`
+      + `<div class="wrow"><span class="lab">Treat Hugo sites inside a project as projects<span class="meta">A repo's docs/ site, say.</span></span>${tg(s.microsites, 'microsites')}</div></div>`
+      + clip + `<span class="do">${back}<button data-next>Scan Folders</button></span>`;
+    if (page === 'count') { const t = total(s), lot = t > 40;
+      el.innerHTML = dots(n, list.length) + `<h3>${lot ? "That's a lot of projects" : `Found ${t} projects`}</h3>`
+        + `<p class="sub">${lot ? `${t} projects across ${s.folders.length} folders, with ${s.folders.reduce((k, f) => k + (SITES[f] || []).length, 0)} Hugo sites. Space Command handles that fine, but the lists will be long.` : 'Ready when you are.'}</p>`
+        + `<div class="card wl">${s.folders.map(f => `<div class="wrow"><span class="lab"><span class="wmono">${f}</span></span><span class="meta">${PROJECTS[f]} ${PROJECTS[f] === 1 ? 'project' : 'projects'}</span></div>`).join('')}</div>`
+        + (lot ? `<p class="nest">To leave some out, review them in Settings › Folders, where each folder lists what it ignores. Quiet Mode also folds away projects with no recent activity.</p>` : '')
+        + tour(s) + settingsNote(s)
+        + `<span class="do">${lot ? '<button data-settings>Review in Settings…</button>' : ''}${back}<button data-next>${lot ? 'Proceed' : 'Continue'}</button></span>`; }
     if (page === 'try') el.innerHTML = dots(n, list.length) + `<h3>Try it out</h3>` + clip + tour(s) + `<span class="do">${back}${next}</span>`;
     if (page === 'key') el.innerHTML = dots(n, list.length) + `<h3>Keep it a key away</h3><p class="sub">A shortcut opens the panel from anywhere. ␣⌘ in the menu bar always works too.</p>`
       + `<div class="card wl"><div class="wrow"><span class="lab">Show the panel</span><span class="recw">${s.key ? '' : '<button class="sug">Use ⌃⌥Space</button>'}<button class="rec${s.key ? ' set' : ''}">${s.key ? '⌃⌥Space' : 'Record Shortcut'}</button></span></div>`
@@ -868,8 +900,8 @@ Tags in code, like `#todo`, are never items.
   };
   for (const el of document.querySelectorAll('[data-welcome]')) {
     const n = +el.dataset.welcome, long = el.hasAttribute('data-long'), variant = el.dataset.variant || '';
-    el._s = { folders: long ? [...LONG] : n > 1 ? ALL.slice(0, 2) : [], sites: {}, done: {}, tour: 'ask', tourDir: '~/notes', key: false, login: false, dock: false, icon: 'Monochrome', long, variant, open: '~/work' };
-    welcome(el, variant === 'A' ? pages(el._s).indexOf('in:~/work') : n === 3 ? pages(el._s).length - 1 : n - 1);
+    el._s = { folders: long ? [...LONG] : n > 1 ? ALL.slice(0, 2) : [], sites: {}, done: {}, tour: 'ask', tourDir: '~/notes', key: false, login: false, dock: false, icon: 'Monochrome', long, variant, open: '~/work', allSites: true, allSuggest: true, microsites: false, settings: false };
+    welcome(el, variant === 'A' ? pages(el._s).indexOf('in:~/work') : variant === 'E' ? +(el.dataset.page || 1) : n === 3 ? pages(el._s).length - 1 : n - 1);
   }
   document.addEventListener('click', e => {
     const el = e.target.closest('.welcome'); if (!el) return;
@@ -880,7 +912,8 @@ Tags in code, like `#todo`, are never items.
     else if (b.dataset.rm) s.folders = s.folders.filter(x => x !== b.dataset.rm);
     else if (b.hasAttribute('data-next')) return welcome(el, Math.min(el._n + 1, last));
     else if (b.hasAttribute('data-back')) return welcome(el, el._n - 1);
-    else if (b.matches('.tg')) { const k = b.dataset.k; if (k === 'login' || k === 'dock') s[k] = !s[k]; else s.sites[k] = !s.sites[k]; }
+    else if (b.matches('.tg')) { const k = b.dataset.k; if (['login', 'dock', 'allSites', 'allSuggest', 'microsites'].includes(k)) s[k] = !s[k]; else s.sites[k] = !s.sites[k]; }
+    else if (b.hasAttribute('data-settings')) s.settings = true;
     else if (b.dataset.sg) s.done[b.dataset.sg] = true;
     else if (b.dataset.open) s.open = s.open === b.dataset.open ? '' : b.dataset.open;
     else if (b.dataset.icon) s.icon = b.dataset.icon;
