@@ -109,7 +109,7 @@ Later:
 Finishing it now (the user, 2026-10-21): Preview first, then New post, each a release with a hand test (questions 31–33; `docs/design/posts.md` › Finishing Phase 11).
 
 - [x] Preview: tape-deck control on every site header, `hugo server -D` run by the app from the login shell's `PATH` (it says how to install `hugo` when it can't find it), the port read from `hugo`'s output, pulsing dot, ■ to stop, Preview on an expanded post, stop on quit, the command in Settings › Hugo Sites. Built in 0.91.0 with question 34's links and log, T46
-- [ ] New post: + on a site header, sections from the content folders, single file or folder by section habit, `hugo new content` when `hugo` is found, else written by the app through the Writer, ⌘Z removes it; the expanded post's ⓘ with its front-matter
+- [ ] New post: + on a site header, sections from the content folders, single file or folder by section habit, `hugo new content` when `hugo` is found, else written by the app through the Writer, ⌘Z removes it; the expanded post's ⓘ with its front-matter. Sent to the coder 2026-10-21 (question 37)
 - [x] Post detail (Read): dropped (the user, 2026-10-21, question 31). Preview shows the post rendered; the expanded row is the detail
 
 ## Phase 15 · Onboarding
