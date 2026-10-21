@@ -1054,6 +1054,12 @@ private struct QACard: View {
     /// The note field with the keyboard, by question index.
     @FocusState private var focused: Int?
 
+    /// As wide as the list's widest number: "00." for one up to 99.
+    private var numberTemplate: String {
+        let digits = questions.questions.map { String($0.number).count }.max() ?? 1
+        return String(repeating: "0", count: digits) + "."
+    }
+
     /// The question whose note is open beside its chips.
     private var editing: Int? {
         clipboard.editingNote.flatMap { $0.entry == entry.id ? $0.question : nil }
@@ -1098,10 +1104,16 @@ private struct QACard: View {
         let question = questions.questions[index]
         let answer = entry.answers[index] ?? QuestionList.Answer()
         return HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text("\(question.number).")
-                .font(Typeface.body())
-                .foregroundStyle(Palette.dim)
-                .monospacedDigit()
+            // One width for every number, the widest's, trailing-aligned with
+            // tabular figures, so "6." and "14." end together and the
+            // questions share a left edge.
+            ZStack(alignment: .trailing) {
+                Text(numberTemplate).hidden()
+                Text("\(question.number).")
+            }
+            .font(Typeface.body())
+            .foregroundStyle(Palette.dim)
+            .monospacedDigit()
             VStack(alignment: .leading, spacing: 6) {
                 Text(question.text)
                     .font(Typeface.body())

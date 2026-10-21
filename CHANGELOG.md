@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.85.3 — 2026-10-20
+
+### Changed
+
+- A Q&A list's numbers share one width, the widest's, in tabular figures and trailing-aligned, so "6." and "14." end together and every question's text and chips start at the same edge.
+
 ## 0.85.2 — 2026-10-20
 
 ### Fixed
