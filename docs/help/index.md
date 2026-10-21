@@ -13,7 +13,7 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 - [Projects and health](projects.md): the projects board, a project's scope, health flags, and Project Info.
 - [Posts](posts.md): Hugo drafts and posts, notes, and publishing.
 - [Clipboard](clipboard.md): cleaning up copies, Markdown styles, tasks, and saved references.
-- [Space Command for Obsidian](obsidian.md): the Obsidian plugin, its download, and installing it.
+- [Space Command for Obsidian](obsidian.md): the optional Obsidian plugin: tags as you type, tag commands, blocks, and switching between the apps.
 
 ## Reference
 
