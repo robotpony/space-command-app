@@ -82,10 +82,10 @@ Open:
 - [x] 0.76.1: Health card with a plan but no health signals reads "No health signals yet" rather than an empty body (the user, 2026-10-19, question 24; `docs/design/projects.md` › The health card drops its phase line)
 - [x] 0.77.0: Opening a post in Obsidian falls back when the plugin can't take it (`BUGS.md`; decided 2026-10-19, questions 28–29; sent to the coder 2026-10-20, question 15). Its hint links the new download page
 - [x] 0.77.0: Settings › Advanced links to the plugin's download page (question 19; with the page above, `Helper · obsidian-command`)
-- [ ] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder. In this release (the user, 2026-10-19, question 27) Decided 2026-10-20 (`docs/design/clipboard.md` › The naming pass; `mocks/clipboard-names.html`), sent to the coder
-- [ ] Clipboard's chips fit one line (the user, 2026-10-20): at panel width the row wraps, with Smart Punctuation alone on a second line (Unwrap, Unindent · Flush, Markdown, Plain, Smart Punctuation). Find a scheme that keeps them to one line: shorter names from the naming pass above, modes folded into their chip's menu, or the less-used ones behind a single chip. Mock with the naming pass, since names and fit go together
-- [ ] Clipboard: a trash glyph at each tile's top right, and the Q&A chip for answering a session's numbered questions with Copy Answers (the user, 2026-10-20; `docs/design/clipboard.md` › Remove from the tile, Q&A). Sent to the coder
-- [ ] Q&A's note as a pencil (the user, 2026-10-20): in place of the Note field beside the chips (0.83.0), a pencil glyph that expands into the field when clicked. Decided 2026-10-20 (questions 104–106; `docs/design/clipboard.md` › Q&A's note as a pencil): a written note folds back to a pencil marked as holding text, a question with no chips keeps its field open. Sent to the coder #focus
+- [x] Naming pass on Clipboard's terms and modes (the user, 2026-10-19): with Unwrap now spacing blocks too, "Unwrap" may become "Auto wrap" or similar. Review every chip and mode name together (Unwrap, Unindent and its three modes, Strip prompts, Verbatim, Typography, Clean Link, Markdown styles), plus Settings › Clipboard, Services and the help, before 1.0. Commander and user first, then the coder. In this release (the user, 2026-10-19, question 27) Decided 2026-10-20 (`docs/design/clipboard.md` › The naming pass; `mocks/clipboard-names.html`), sent to the coder. Built in 0.79.0
+- [ ] Clipboard's chips fit one line (the user, 2026-10-20): at panel width the row wraps, with Smart Punctuation alone on a second line (Unwrap, Unindent · Flush, Markdown, Plain, Smart Punctuation). Find a scheme that keeps them to one line: shorter names from the naming pass above, modes folded into their chip's menu, or the less-used ones behind a single chip. Mock with the naming pass, since names and fit go together #focus
+- [x] Clipboard: a trash glyph at each tile's top right, and the Q&A chip for answering a session's numbered questions with Copy Answers (the user, 2026-10-20; `docs/design/clipboard.md` › Remove from the tile, Q&A). Sent to the coder. Built in 0.81.0–0.81.2, and reading terminal copies in 0.84.0
+- [x] Q&A's note as a pencil (the user, 2026-10-20): in place of the Note field beside the chips (0.83.0), a pencil glyph that expands into the field when clicked. Decided 2026-10-20 (questions 104–106; `docs/design/clipboard.md` › Q&A's note as a pencil): a written note folds back to a pencil marked as holding text, a question with no chips keeps its field open. Sent to the coder. Built in 0.83.2
 
 ## Phase 14 · Teaser site
 
@@ -102,7 +102,7 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 
 Later:
 
-- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit #focus
+- [ ] Preview: tape-deck control, `hugo server -D` run by the app (it says how to install `hugo` when it can't find it), port and pulsing dot, ■ to stop, stop on quit
 - [ ] Post detail: rendered post, status dot and date, front-matter in ⓘ
 - [ ] New post: sections from `archetypes/`, single file or folder by section habit, Create draft through the Writer
 
