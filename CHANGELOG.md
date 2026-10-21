@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.85.0 — 2026-10-20
+
+### Removed
+
+- A double-click on the panel header's empty space no longer hides the panel (the user, 2026-10-20: its region wasn't where they expected). Hide it with a click on the menu bar mark, the ⋮'s Hide Panel, ⌘W or ⌘M. The space still drags the panel.
+
 ## 0.84.1 — 2026-10-20
 
 ### Fixed

@@ -155,7 +155,7 @@ final class PanelState {
     @ObservationIgnored var undo: () -> Void = {}
     /// Leaving the view: a tab, a scope, or the panel going away.
     @ObservationIgnored var leaveView: () -> Void = {}
-    /// Puts the panel away: the ›, a double-click on the header, ⌘M and ⌘W.
+    /// Puts the panel away: the mark's click, the ⋮'s Hide Panel, ⌘M and ⌘W.
     /// None of them quits.
     @ObservationIgnored var hide: () -> Void = {}
     /// Docked to the screen's left edge, so the › sits at the header's left.
@@ -449,7 +449,7 @@ private struct PanelHeader: View {
                 .layoutPriority(1)
             Color.clear
                 .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
-                .overlay(HeaderSpace { state.hide() })
+                .overlay(HeaderSpace())
             TabBar(state: state, clipboardDot: clipboardDot)
         }
         // The ⋮'s box overhangs the content edge, so its dots sit where the
@@ -679,28 +679,21 @@ struct MoreButton: View {
     }
 }
 
-/// The header's empty space: a double-click hides the panel, and a drag
-/// moves it, as the window background does elsewhere.
+/// The header's empty space: a drag moves the panel, as the window
+/// background does elsewhere. A double-click no longer hides it (0.85.0).
 private struct HeaderSpace: NSViewRepresentable {
-    let action: () -> Void
-
     final class Space: NSView {
-        var action: () -> Void = {}
-
         override var mouseDownCanMoveWindow: Bool { false }
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
         override func mouseDown(with event: NSEvent) {
-            if event.clickCount == 2 { return action() }
             window?.performDrag(with: event)
         }
     }
 
     func makeNSView(context: Context) -> Space { Space() }
 
-    func updateNSView(_ view: Space, context: Context) {
-        view.action = action
-    }
+    func updateNSView(_ view: Space, context: Context) {}
 }
 
 /// The click target for a header control, in AppKit. In the panel, which
