@@ -368,3 +368,17 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Press ⌘Z: "Ship the heading test" is the focus again. Select it and press F: it's snoozed again.
     4. Search for "Ship the heading test", right-click it › Unsnooze: it's the focus again.
     Result:
+- [ ] T48. New post (0.92.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Steps 10–11 need `hugo`. Uses `~/projects/test/newpost-mixed/`, `newpost-toml/` and `newpost-archetype/`.
+    1. Posts › newpost-mixed: + sits left of ▶. Click it: a row opens at the top of Drafts with the title field focused, and Create in reads notes · posts.
+    2. Type "Crème Brûlée, Again!" and click "Create in": content/notes/creme-brulee-again.md, with Single file picked.
+    3. Pick posts: content/posts/creme-brulee-again/index.md, with Folder picked. Pick Single file: …/creme-brulee-again.md.
+    4. Press Esc: the row closes.
+    5. Click + again, pick notes and type "Already here": the path shows in Terracotta, and Create Draft is greyed.
+    6. Type "A new note" and press Return. content/notes/a-new-note.md is made with title "A new note", the date with its offset, and draft: true. It's at the top of Drafts, expanded, and opens in your editor.
+    7. ⌘Z: the file is gone.
+    8. Make one in posts as a Folder, then ⌘Z: the file and its folder are gone.
+    9. Site Info: New posts reads Match each section, with the habits under it. Pick Single files: a new post in posts starts as a single file.
+    10. In newpost-archetype, make "From the archetype": it has the archetype's summary and figure, filled by `hugo`, and the title "From the archetype" as typed.
+    11. Run `brew unlink hugo`. In newpost-archetype, make another: it has working_on and "Start with the hook.", with no summary and no figure. In newpost-toml, make "A second post": its front-matter is TOML (+++, title = "A second post"). Then run `brew link hugo`.
+    12. Click "Stew" in newpost-mixed, then its ⓘ: File, Tags "food, winter", and Slug "stew-night". Bread shows Categories "baking".
+    Result:
