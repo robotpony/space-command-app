@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.94.3 — 2026-10-21
+
+### Changed
+
+- A beta checks for updates on its own, so a tester is offered the next beta before this one's last days. Turning "Check for updates automatically" off in Settings › General sticks. A release build keeps its setting as before.
+
 ## 0.94.2 — 2026-10-21
 
 ### Fixed

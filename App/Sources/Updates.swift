@@ -14,6 +14,13 @@ final class Updates {
 
     func start() {
         controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: channels, userDriverDelegate: nil)
+        // A beta checks on its own, so the next beta is offered before this
+        // one's last days (question 68), until the tester turns it off in
+        // Settings, which Sparkle keeps in the app's defaults. A release
+        // keeps Info.plist's setting.
+        if BuildInfo.isBeta, UserDefaults.standard.object(forKey: "SUEnableAutomaticChecks") == nil {
+            controller?.updater.automaticallyChecksForUpdates = true
+        }
         automaticallyChecks = controller?.updater.automaticallyChecksForUpdates ?? true
     }
 

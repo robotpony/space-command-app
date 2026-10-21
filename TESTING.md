@@ -433,3 +433,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Check that the rsync lines at the end list only the zip (into `releases/`) and `appcast.xml`.
     4. Unzip the zip and run the app inside: it shows the "needs a beta key" banner (no key works until the real public key ships).
     Result:
+- [ ] T55. A beta checks for updates on its own (0.94.3). Do it with T54's dry-run build, which is a beta. Its settings are your own copy's, so note the value first and put it back after.
+    1. Run `defaults read ca.space-command.SpaceCommand SUEnableAutomaticChecks` and note what it says (0 or 1, or "does not exist").
+    2. Quit Space Command, then run `defaults delete ca.space-command.SpaceCommand SUEnableAutomaticChecks`.
+    3. Open the app from `.build/release/derived/Build/Products/Release/Space Command.app`. Settings › General › Updates: "Check for updates automatically" is ticked.
+    4. Untick it, quit, and open the beta again: it stays unticked.
+    5. Quit it, then put your value back with `defaults write ca.space-command.SpaceCommand SUEnableAutomaticChecks -bool NO` (or `YES`, or `defaults delete …` if it didn't exist), and run `/debug`.
+    Result:
