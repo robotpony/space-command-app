@@ -1196,7 +1196,7 @@ choices, plus snooze and tidy tags.
 
 Run "Open in Space Command" from the command palette to see this line in
 Space Command. For everything else, see the
-[full README](https://github.com/robotpony/space-command-obsidian/blob/main/README.md).
+[help page](https://space-command.ca/help/obsidian/).
 
 ---
 
@@ -2998,8 +2998,8 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
     aboutDetails.createEl("span", { text: "By Bruce Alderson" });
     aboutDetails.appendText(" \xB7 ");
     aboutDetails.createEl("a", {
-      text: "GitHub",
-      href: "https://github.com/robotpony/space-command-obsidian/blob/main/README.md"
+      text: "Help",
+      href: "https://space-command.ca/help/obsidian/"
     });
     containerEl.createEl("h3", { text: "Editor" });
     const insertFormatIsPreset = DATE_FORMAT_PRESETS.some(

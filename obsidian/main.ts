@@ -325,8 +325,8 @@ class SpaceCommandSettingTab extends PluginSettingTab {
     aboutDetails.createEl("span", { text: "By Bruce Alderson" });
     aboutDetails.appendText(" · ");
     aboutDetails.createEl("a", {
-      text: "GitHub",
-      href: "https://github.com/robotpony/space-command-obsidian/blob/main/README.md",
+      text: "Help",
+      href: "https://space-command.ca/help/obsidian/",
     });
 
     // Editor section

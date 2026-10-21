@@ -2,6 +2,16 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.1.1] - 2026-10-20
+
+### Fixed
+
+- Links to the retired `space-command-obsidian` repo now go to
+  [space-command.ca/help/obsidian](https://space-command.ca/help/obsidian/):
+  Settings' About link (now **Help**), the help note's last link (in help
+  notes made from now on; an existing note is never rewritten), and the
+  manifest's author link.
+
 ## [1.1.0] - 2026-10-20
 
 ### Added
