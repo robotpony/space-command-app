@@ -283,7 +283,11 @@
       </figure>
       <figure>
         <div class="sc welcome" data-look="light" data-welcome="2"></div>
-        <figcaption>What the first scan found. Hugo sites stay off until you turn them on, and Preview looks for hugo the first time you use it, not here. Suggestions wait for your say. The tour note is offered, never added on its own; click the file to put it somewhere else.</figcaption>
+        <figcaption>What the first scan found ("Here's what we found"). Hugo sites stay off until you turn them on, and Preview looks for hugo the first time you use it, not here. Suggestions wait for your say. The tour note is offered, never added on its own; click the file to put it somewhere else.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc welcome" data-look="dark" data-welcome="2" data-long></div>
+        <figcaption>When it runs long. The window keeps its size: folders past three and sites past three sit in capped lists that fade at the edge with more below and scroll, as Settings' lists do. Suggestions collapse to one line with a count; they wait on the All projects board, so nothing here needs deciding now.</figcaption>
       </figure>
       <figure>
         <div class="sc welcome" data-look="dark" data-welcome="3"></div>
@@ -296,7 +300,8 @@
 
 Everything here is plain text. Act on these
 in the panel and watch this file change.
-Delete the note when you're done.
+Tick every box and Space Command offers to
+remove this note for you.
 
 <span class="h">### Try these</span> <span class="k">#todo</span>
 
@@ -312,6 +317,13 @@ A thought on any line can be an <span class="k">#idea</span>.
 Tags in code, like `#todo`, are never items.</pre>
         </div>
         <figcaption>The tour note: real tagged lines to try each action on, in a file you can watch change. It's never recreated or overwritten, and nothing depends on it.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc tourfile" data-look="dark">
+          <div class="suggest tour-end"><p><b>Tour done.</b> You've ticked, prioritised, focused, and snoozed: that's onboarding finished. The tour note can go now.</p><span class="do"><button>Keep Note</button><button class="primary">Remove Tour Note</button></span></div>
+          <div class="ctxmenu"><span>Open in Editor</span><span>Show in Finder</span><hr><span>Remove Tour Note…</span></div>
+        </div>
+        <figcaption>When the last box is ticked, a card leads Tasks: onboarding is finished, and the note can go. Remove Tour Note moves it to the Trash (⌘Z brings it back); Keep Note leaves it, and the card doesn't come back. Any time before then, the tour's right-click menu has Remove Tour Note…, which says the same before it goes. The app removes only the file it wrote, and only while it's still a tour: a note you've edited past the tour's lines asks first.</figcaption>
       </figure>
     </div>
   </section>
@@ -786,7 +798,8 @@ Tags in code, like `#todo`, are never items.</pre>
 
   // ----- Welcome window: folders, what was found, a key away -----
   const ALL = ['~/projects', '~/notes', '~/iCloud Drive/Writing'];
-  const found = { '~/projects':'36 projects, 2 Hugo sites', '~/notes':'Obsidian vault, 84 tagged lines', '~/iCloud Drive/Writing':'12 files, 3 not downloaded' };
+  const found = { '~/projects':'36 projects, 2 Hugo sites', '~/notes':'Obsidian vault, 84 tagged lines', '~/iCloud Drive/Writing':'12 files, 3 not downloaded', '~/work':'58 projects, 7 Hugo sites', '~/Documents/Books':'4 projects' };
+  const SITES = ['warpedvisions.org', 'eat.warpedvisions.org', 'space-command.ca', 'docs.not-a-chef.ca', 'brucealderson.ca', 'notes.warped.ca', 'talks.warped.ca', 'kitchen-log', 'old-blog-2014'];
   const dots = n => `<div class="steps" role="img" aria-label="Step ${n} of 3">${[1, 2, 3].map(i => `<i${i === n ? ' class="on"' : ''}></i>`).join('')}</div>`;
   const tg = (on, k) => `<button class="tg" role="switch" aria-checked="${!!on}" data-k="${k}"></button>`;
   const welcome = (el, n) => {
@@ -794,14 +807,16 @@ Tags in code, like `#todo`, are never items.</pre>
     if (n === 1) el.innerHTML = dots(1)
       + `<img class="badge big" src="favicon.svg" alt="␣⌘">`
       + `<h3>Choose the folders you work in</h3><p class="sub">Code, notes, and blogs. Space Command finds the projects, tasks, and ideas already in them.</p>`
+      + `<p class="nest">Pick a parent like <span class="wmono">~/projects</span>: each repo, vault, and site in it becomes its own project, at any depth, so a repo inside another shows under it. Folders that only look like projects are suggested, never added.</p>`
       + `<div class="drop">${s.folders.map(f => `<span class="f">${f}<button data-rm="${f}" title="Remove">−</button></span>`).join('')}<span>${s.folders.length ? 'Drop more here' : 'Drop folders here'}</span></div>`
       + `<p class="privacy">Read on this Mac. Nothing is written until you ask.</p>`
       + `<span class="do">${s.folders.length ? '<button data-choose>Add Folder…</button><button data-next>Continue</button>' : '<button data-choose>Choose Folders…</button>'}</span>`;
-    if (n === 2) el.innerHTML = dots(2) + `<h3>Here's what's there</h3>`
-      + `<div class="card wl">${s.folders.map(f => `<div class="wrow"><span class="lab"><span class="wmono">${f}</span><span class="meta">${found[f]}</span></span></div>`).join('')}</div>`
-      + (s.folders.includes('~/projects') ? `<span class="lbl">Show posts for</span><div class="card wl">${['warpedvisions.org', 'eat.warpedvisions.org'].map(h => `<div class="wrow"><span class="lab"><span class="wmono">${h}</span>${s.sites[h] ? '<span class="ctx">Preview asks for a small helper the first time.</span>' : ''}</span>${tg(s.sites[h], h)}</div>`).join('')}</div>` : '')
-      + (s.suggest ? `<div class="suggest x"><p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button data-sg>Not Now</button><button data-sg="yes">Treat as Project</button></span></span></p></div>` : '')
-      + (s.tour === 'ask' ? `<div class="suggest tour"><p><b>Add a tour note?</b> A few tasks and ideas to try things on. Delete it when you're done.</p><button class="to" title="Choose a folder">${s.tourDir}/Space Command Tour.md</button><span class="do"><button data-tour-no>Not Now</button><button data-tour>Add Tour Note</button></span></div>`
+    if (n === 2) el.innerHTML = dots(2) + `<h3>Here's what we found</h3>`
+      + `<div class="card wl${s.folders.length > 3 ? ' cap' : ''}">${s.folders.map(f => `<div class="wrow"><span class="lab"><span class="wmono">${f}</span><span class="meta">${found[f]}</span></span></div>`).join('')}</div>`
+      + (s.folders.includes('~/projects') ? `<span class="lbl">Show posts for${s.long ? ` · ${SITES.length} sites` : ''}</span><div class="card wl${s.long ? ' cap' : ''}">${(s.long ? SITES : SITES.slice(0, 2)).map(h => `<div class="wrow"><span class="lab"><span class="wmono">${h}</span>${s.sites[h] ? '<span class="ctx">Preview asks for a small helper the first time.</span>' : ''}</span>${tg(s.sites[h], h)}</div>`).join('')}</div>` : '')
+      + (s.long ? (s.suggest ? `<div class="suggest x"><p><b>5 folders look like projects</b><span class="more">They wait on the All projects board, to treat as projects when you like.<span class="do"><button data-sg>Got It</button></span></span></p></div>` : '')
+        : s.suggest ? `<div class="suggest x"><p><b>essays/winter-book</b> looks like a project<span class="more">Found PLAN.md and 12 chapter-numbered files<span class="do"><button data-sg>Not Now</button><button data-sg="yes">Treat as Project</button></span></span></p></div>` : '')
+      + (s.tour === 'ask' ? `<div class="suggest tour"><p><b>Add a tour note?</b> A few tasks and ideas to try things on. Once they're done, it offers to remove itself.</p><button class="to" title="Choose a folder">${s.tourDir}/Space Command Tour.md</button><span class="do"><button data-tour-no>Not Now</button><button data-tour>Add Tour Note</button></span></div>`
         : s.tour === 'added' ? `<p class="tour-done">Added <span class="wmono">${s.tourDir}/Space Command Tour.md</span></p>` : '')
       + `<span class="do"><button data-back>Back</button><button data-next>Continue</button></span>`;
     if (n === 3) el.innerHTML = dots(3) + `<h3>Keep it a key away</h3><p class="sub">A shortcut opens the panel from anywhere. ␣⌘ in the menu bar always works too.</p>`
@@ -811,7 +826,8 @@ Tags in code, like `#todo`, are never items.</pre>
   };
   for (const el of document.querySelectorAll('[data-welcome]')) {
     const n = +el.dataset.welcome;
-    el._s = { folders: n > 1 ? ALL.slice(0, 2) : [], sites: {}, suggest: true, tour: 'ask', tourDir: '~/notes', key: false, login: false };
+    const long = el.hasAttribute('data-long');
+    el._s = { folders: long ? [...ALL, '~/work', '~/Documents/Books'] : n > 1 ? ALL.slice(0, 2) : [], sites: {}, suggest: true, tour: 'ask', tourDir: '~/notes', key: false, login: false, long };
     welcome(el, n);
   }
   document.addEventListener('click', e => {

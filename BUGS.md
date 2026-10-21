@@ -12,7 +12,7 @@ In area order: the panel and its menus, Tasks and focus, projects, Clipboard, th
 
 ## Fixed
 
-- 2026-10-21 (0.93.2, to confirm in T15): opening a vault note through Space Command for Obsidian showed "Vault not found", since Obsidian picks the vault from `path` and ignores `vault`, and the app sent a vault-relative path; it sends the absolute path now, with no plugin release (diagnosed by the obsidian helper). Reload the plugin before T15: Obsidian was still running 1.0.0.
+- 2026-10-21 (0.93.2, confirmed by the user): opening a vault note through Space Command for Obsidian showed "Vault not found", since Obsidian picks the vault from `path` and ignores `vault`, and the app sent a vault-relative path; it sends the absolute path now, with no plugin release (diagnosed by the obsidian helper). Reload the plugin before T15: Obsidian was still running 1.0.0.
 - 2026-10-21 (0.93.1, to confirm in T50): New post with `hugo` always failed, since `hugo new --contentDir` refuses a folder that doesn't exist and the app never made its scratch folder (found by the coder, checked against hugo v0.168.0). It makes the folder first.
 - 2026-10-21 (0.92.1): Q&A missed the questions in a terminal copy whose selection started mid-paragraph, since its flush first line left no shared indent to take out. A flush first line is now set aside when the lines after it share an indent, and keeps all its text.
 - 2026-10-21 (0.91.1, to confirm in T47): a task focused by its heading couldn't be put aside. Its menu now shows Snooze where Remove Focus was (F snoozes it too), so the next task takes the focus; Unsnooze brings it back, and the heading is never written (question 35, revised).

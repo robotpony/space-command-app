@@ -506,6 +506,14 @@ p.lede { margin:8px 0 0; color:var(--ink-dim); max-width:62ch; }
 .drop .f { justify-self:stretch; display:flex; justify-content:space-between; align-items:center; font-family:var(--mono); font-size:11.5px; color:var(--text); padding:4px 8px; background:var(--overlay); border-radius:6px; }
 .drop .f button { color:var(--dim); font-size:16px; line-height:1; width:24px; height:24px; margin:-4px -6px -4px 0; display:grid; place-items:center; }
 .drop .f button:hover { color:var(--text); }
+.welcome .nest { margin:-4px 0 0; color:var(--faint); font-size:11.5px; text-align:center; text-wrap:balance; line-height:1.45; }
+.welcome .wl.cap { max-height:112px; overflow:auto; -webkit-mask-image:linear-gradient(to bottom, #000 75%, transparent); mask-image:linear-gradient(to bottom, #000 75%, transparent); }
+.tour-end .do { justify-content:flex-end; }
+.tour-end .do .primary { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; }
+.tourfile .ctxmenu { align-self:flex-start; width:max-content; display:grid; padding:5px; min-width:180px; background:var(--raised); border:1px solid var(--edge); border-radius:8px; box-shadow:var(--raised-shadow); font-size:12.5px; }
+.tourfile .ctxmenu span { padding:3px 10px; border-radius:4px; }
+.tourfile .ctxmenu span:last-child { background:var(--sage); color:var(--base); }
+.tourfile .ctxmenu hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; width:auto; }
 .privacy { margin:0; text-align:center; font-size:11px; color:var(--faint); }
 .welcome > .do { margin-top:auto; align-items:center; }
 .welcome > .do button:last-child { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; }
