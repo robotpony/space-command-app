@@ -1,3 +1,7 @@
+---
+description: Every Space Command shortcut: anywhere in the app, your own hotkeys, the panel, a Tasks list, and About.
+---
+
 # Key commands
 
 Space Command's keys, by where they work. The panel's keys work while it has the keyboard: click it first if another app is in front.
@@ -104,4 +108,4 @@ Type `#p0` to `#p4` in the text to set its priority as you go.
 | --- | --- |
 | <kbd>Esc</kbd> or <kbd>⌘W</kbd> | Close About |
 
-A click anywhere outside About closes it too, until you follow one of its links. Then it stays open behind the browser until you press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click the ␣⌘ badge again.
+Its red button, at the top left, closes it too, as does a click anywhere outside it, until you follow one of its links. Then it stays open behind the browser until you press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click its red button.

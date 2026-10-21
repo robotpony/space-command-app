@@ -35,7 +35,7 @@ A struck-through line reads as done.
 
 ### Well-known task files
 
-`PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them.
+`PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them. Test files have boxes of their own; see [Test rounds](#test-rounds).
 
 To stop reading one of them by name:
 
@@ -143,7 +143,7 @@ The scope menu's **Show** submenu picks **All**, **Tasks**, or **Ideas**. Clicki
 Below a line, **Show** also narrows the list to one kind of file, tasks and ideas alike:
 
 - **Plan**: items from `PLAN.md`, with its phases.
-- **Tests**: items from `TESTING.md`, `TESTS.md`, or `TEST.md`.
+- **Tests**: items from `TESTING.md`, `TESTS.md`, or `TEST.md`. Tests show only under **All** and **Tests**, on every scope, and the progress line doesn't count them.
 - **Bugs**: items from `BUGS.md` or `ISSUES.md`.
 
 The title names the file choice, as in "starter-timer · Bugs", and search looks only in those files. A choice the scope has no file for is greyed out. Clicking the Tasks tab goes back to **All**. The focus card still shows whatever you pick.
@@ -152,7 +152,7 @@ The scope follows you between tabs. In a project, the Posts tab opens on that pr
 
 While you search, only the focus card and the results show. The project's health and other cards come back when you clear the search.
 
-Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow.
+Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow. Within a section, rows go by priority, then in the file's order. Today lists its rows the same way.
 
 Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
 
@@ -206,6 +206,47 @@ Every change goes to the line in your file:
 No dates are added. Before writing, Space Command checks that the file hasn't changed since it was read, and only that line changes. Press <kbd>⌘Z</kbd> to undo the last change while the panel has the keyboard.
 
 Scanning never writes. If a box and a tag disagree, the item reads as done.
+
+## Test rounds
+
+A test file (`TESTING.md`, `TESTS.md`, or `TEST.md`) is a checklist you run through again for each release. Its boxes have three states: not run, passed, and failed.
+
+| You do | It does |
+| --- | --- |
+| Click a box that hasn't run | Passes it, with a Moss tick |
+| Click a passed box | Fails it, with a Terracotta × |
+| Click a failed box | Passes it |
+| <kbd>⌥</kbd>-click a box | Fails it in one go, or clears a fail back to not run |
+
+A pass is written as `[x]`. A fail is an open box with `#fail`, as in `- [ ] The Dock badge #fail`. A `[!]` box reads as failed too, and is left as it is, since Space Command never writes one. Each change is one write, and <kbd>⌘Z</kbd> takes it back.
+
+Each test section shows a tally under its heading: a bar with passed in Moss and failed in Terracotta, then words such as "30 passed · 2 failed · 4 to run". It counts every test in the section, shown or not.
+
+### A new round
+
+When a release is ready for testing again, start a new round:
+
+1. Point at a test section's heading and click **↺**, or right-click the heading and choose **New Round…**. Once every test has run, **New Round…** is also on the tally.
+2. Check **For version**. It's filled in from the top entry of the project's `CHANGELOG.md`, and you can change it.
+3. Leave **Clear Result lines** on to empty each test's Result line, or turn it off to keep them.
+4. Under **Log failures in BUGS.md**, tick the failures to log. One already logged and still open says "already there".
+5. Click **New Round**.
+
+The passed tests are unticked. A failed test keeps its `#fail` until it passes. The round that ended is logged under the file's title, newest first:
+
+```
+- 2026-10-21 · 0.89.0: 30 passed, 2 failed (T28, T37), 4 not run · new round for 0.90.0
+```
+
+Those log lines are never read as tests.
+
+The failures you ticked go to the project's `BUGS.md` (or `ISSUES.md`), or else `TODO.md`, which is made if need be. Each goes at the end of its `## Open` section, or of the file, boxed as that file's open entries are:
+
+```
+- [ ] **T28 failed: The Dock badge (0.89.0).** Its Result note
+```
+
+Both files change in one write, and one <kbd>⌘Z</kbd> puts both back.
 
 ## Finished tasks
 
