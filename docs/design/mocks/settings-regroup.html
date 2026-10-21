@@ -29,7 +29,8 @@
 .win .form { gap:14px; }
 .row .lab .wmono, .row .wmono { font-size:12px; }
 .rows .row.moved { box-shadow:inset 3px 0 0 var(--w-accent); }
-.rows .row.chip { gap:8px; }
+/* Plain Settings rows: sketch.css's .chip is the panel's chip pill, not meant here. */
+.rows .row.chip { gap:8px; font:inherit; font-size:inherit; font-weight:inherit; padding:9px 12px; border-radius:0; color:inherit; background:none; }
 .chk { width:14px; height:14px; border-radius:4px; background:var(--w-accent); flex:none; position:relative; }
 .chk::after { content:""; position:absolute; left:4px; top:1px; width:4px; height:8px; border:solid #fff; border-width:0 1.6px 1.6px 0; transform:rotate(45deg); }
 .chk.off { background:var(--w-group); border:1px solid var(--w-sep); }
