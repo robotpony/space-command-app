@@ -212,12 +212,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Copy a plain line of text: it gets no dot.
     Result:
 
-- [ ] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on.
+- [!] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on. #focus #fail
     1. With an open `#p0` in your folders, check that the Dock icon carries a red badge with the count, and the menu bar mark its dot.
     2. Turn on Quiet Mode: both go. Turn it off.
     3. Turn off Show a dot in the menu bar for `#p0` tasks: both go. Turn it back on.
     4. Turn off Show in Dock and app switcher: the Dock icon goes, and the menu bar dot stays.
-    Result:
+    Result: failed, 2026-10-21. Turning Show in Dock and app switcher on, or toggling it again, makes the Settings window disappear; after the Dock icon is hidden and shown again, the red badge is gone (`BUGS.md`).
 - [ ] T29. Q&A's note as a pencil (0.83.2). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/clipboard/questions.txt`.
     1. Copy all of questions.txt and open its tile on the Clipboard tab.
     2. Check that questions 1–3 end their chips' line with a Dim pencil, and 4 and 5 keep an open Answer field.
