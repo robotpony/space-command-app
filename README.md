@@ -52,6 +52,8 @@ Settings › Folders: select a folder to see what it ignores, kept in its `.spac
 
 The Clipboard tab's scope menu: All copies, or one project's copies, which are those made while it was in view.
 
+Settings › Licence (direct download only, 0.94.0): paste a licence key, a `spacecommand://licence?key=` link or the whole email it came in; it shows who it's licensed to, with Copy Key and Remove Licence…. A licence link asks before it adds anything. A beta shows its beta key's owner and when it ends. A beta build runs 30 days from its build day, with a banner from day 27; without a beta key, or once it ends, it's read-only: everything shows, nothing is changed.
+
 Save as Reference keeps a copy in the project's `REFERENCE.md` (Settings › Clipboard › References › Save references to), listed under Saved in the project's Clipboard scope.
 
 A Terracotta dot beside the menu bar mark means there's an open `#p0` somewhere; its tooltip says how many, or names the one. Today lists them in a p0 card, under the focus card and progress line: each with its box to tick and "project · file:line" to open it, while the rows stay in their groups too. Settings › Appearance › Menu bar and Dock › Show a dot in the menu bar for #p0 tasks (on by default) turns the dot off; the card stays.
