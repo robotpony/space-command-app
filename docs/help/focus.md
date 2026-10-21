@@ -142,11 +142,13 @@ Even with every animation on, Space Command moves only to show a change you made
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It's the only signal Space Command shows outside its panel: no badges and no notifications. The dot goes when the last `#p0` is done or snoozed, and hides while Quiet Mode is on. Hover over the mark to see how many there are, or which one when there's one.
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. Besides the Dock badge below, it's the only signal Space Command shows outside its panel. There are no notifications. The dot goes when the last `#p0` is done or snoozed, and hides while Quiet Mode is on. Hover over the mark to see how many there are, or which one when there's one.
 
 Today lists them in a `#p0` card, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet Mode leaves the card alone.
 
-To turn the dot off, clear **Settings › General › Show a dot in the menu bar for #p0 tasks**. Today still lists them.
+While Space Command is in the Dock, its icon there carries a badge counting the open `#p0`s. Quiet Mode hides it too.
+
+To turn the dot and the badge off, clear **Settings › General › Show a dot in the menu bar for #p0 tasks**. Today still lists them.
 
 ## Suggestions wait for you
 

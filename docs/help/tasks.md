@@ -127,6 +127,15 @@ A project inside another project is indented under it in the menu.
 
 Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
+Today keeps to a budget, so a busy day still reads at a glance. Your focus, the `#p0` card, every `#p1`, and ideas always show. The other rows fill up to 3 per project and 12 in all: finished rows first, then lines changed today, then yesterday, newest first.
+
+| You see | Click it to |
+| --- | --- |
+| **N more**, at the end of a project | Show the rest of that project's rows. **Fewer** folds them again. They stay open until you leave Today. |
+| **N more in K projects**, at the end of Today, with their names under it | List the projects that had no room. |
+
+Finished rows keep their place until you choose **Squash Done**. The rows that take their place arrive with a Sage tint that fades.
+
 In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
 
 The scope menu's **Show** submenu picks **All**, **Tasks**, or **Ideas**. Clicking the Tasks tab while it's open steps through those three. With one kind hidden, the title says so, as in "Today · Ideas".

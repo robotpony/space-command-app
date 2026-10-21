@@ -168,6 +168,40 @@ A project's scope lists its references under Saved.
 
 **Settings › Clipboard › Save references to** names a different file. It's never read for tasks.
 
+## Answering questions
+
+A Claude session, or anything else, can ask you numbered questions. Copy the list, and you can answer it on the Clipboard tab, then paste your answers back.
+
+![A list of questions with Yes and No chips, lettered options, a recommended one already picked, and a note field open beside the chips](shot:clipboard-qa)
+
+A copy counts as a question list when either is true:
+
+- Its first line starts with **␣⌘ Questions**, the marker a session can put at the top.
+- At least two of its numbered lines hold a question mark.
+
+Such a copy is noticed as "Questions" and offers the **Q&A** chip. With the marker, Q&A is already on, and the copy gets a Terracotta dot beside its age until you open it. The Clipboard tab's icon carries the dot too, while any such copy is unopened. [Quiet Mode](focus.md#quiet-mode) hides both.
+
+A list copied from a terminal reads too: the indent its lines share is taken off, and a wrapped line joins the question above it.
+
+Q&A changes nothing in the copy. It shows each question with its number, and chips for a quick answer where the question's shape is clear:
+
+| The question | Chips |
+| --- | --- |
+| Lettered options, "(A) … or (B)?" | **A** · **B**, plus **C** and **D** when named |
+| "yes/no", or asked with Is, Should, Can, Will and the like | **Yes** · **No** |
+| A short choice at the end, "tabs or spaces?" | One chip per option, in its own words |
+
+A recommended option ("(B, recommended)", "I recommend A") starts picked, with a Sage outline, so you can see it was the suggestion. Pick another, or click it to clear it. A question with no clear shape gets an answer field instead.
+
+To answer:
+
+1. Click a chip for each question you can answer quickly.
+2. To add words, click the pencil at the end of the chips' line and type. The pencil fills in once it holds a note.
+3. Click **Copy Answers**.
+4. Paste into the session.
+
+Copy Answers writes one line per answered question, in the list's own numbering, such as `3. Yes` or `4. B, but keep the hint`, and skips the ones you left. It isn't listed as a new copy. Answers stay with their copy until you remove it.
+
 ## Copies by project
 
 The scope menu offers **All copies**, then each project, with a nested project indented under its parent. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it. Coming from a project on another tab, Clipboard opens on that project's copies.
@@ -181,10 +215,7 @@ To empty the list in view:
 
 In a project's scope, that clears the project's copies. In All copies, it clears every copy.
 
-To remove one copy:
-
-1. Right-click the copy.
-2. Choose **Remove**.
+To remove one copy, point at it and click the trash at its top right, or right-click it and choose **Remove**. It goes at once, with no question.
 
 The system clipboard keeps what you copied, but after a clear, opening the panel again doesn't list it until you copy something new. Press <kbd>⌘Z</kbd> to bring back the last clear or removal, one step at a time, until the panel is hidden.
 
