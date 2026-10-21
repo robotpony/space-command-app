@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.0 — 2026-10-20
+
+### Added
+
+- ⌘C on the Clipboard tab copies the open tile in the mode in view: as its Copy button does, the chips that are on applied (plain text, HTML and rich text together), or, with Q&A on, as Copy Answers does (nothing while no question is answered). No new tile is listed. A selection in a text field still copies just the selection. In app mode, Edit › Copy does the same.
+- The button ⌘C triggers shows it in its tooltip ("Copy (⌘C)", or "Copy Answers (⌘C)"), and the tile's right-click menu lists Copy (and Copy Answers under Q&A) above Remove, with ⌘C beside the one it does.
+
 ## 0.87.1 — 2026-10-20
 
 ### Changed

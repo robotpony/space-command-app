@@ -44,6 +44,8 @@ struct Choice: Identifiable {
     let action: () -> Void
     /// Disabled, it reads Faint and takes no clicks.
     var enabled = true
+    /// Its tooltip, as for a key that does the same.
+    var help: String?
     var id: String { title }
 }
 
@@ -81,6 +83,7 @@ struct ChoiceRow: View {
                 .foregroundStyle(!choice.enabled ? Palette.faint
                                  : hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
                 .disabled(!choice.enabled)
+                .help(choice.help ?? "")
         }
     }
 }

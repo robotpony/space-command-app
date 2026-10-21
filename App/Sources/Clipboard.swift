@@ -934,6 +934,18 @@ private struct ClipRow: View {
         .onHover { hovering = $0 }
         .onTapGesture { withAnimation(Motion.open) { clipboard.toggleRow(entry) } }
         .contextMenu {
+            // Copy, then Remove, as the tile's own controls go; ⌘C beside
+            // whichever it does in the mode in view.
+            if entry.qa, entry.questions != nil {
+                Button("Copy") { clipboard.copy(entry) }
+                Button("Copy Answers") { clipboard.copyAnswers(entry) }
+                    .keyboardShortcut("c")
+                    .disabled(!entry.answers.values.contains { !$0.isEmpty })
+            } else {
+                Button("Copy") { clipboard.copy(entry) }
+                    .keyboardShortcut("c")
+            }
+            Divider()
             Button("Remove") { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
         }
     }
@@ -953,9 +965,10 @@ private struct ClipRow: View {
             QACard(questions: questions, entry: entry, clipboard: clipboard)
                 .padding(.top, 10)
             let answered = entry.answers.values.contains { !$0.isEmpty }
+            // ⌘C does Copy Answers while Q&A is on.
             ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) },
                                 Choice(title: clipboard.answersCopied == entry.id ? "Copied" : "Copy Answers",
-                                       action: { clipboard.copyAnswers(entry) }, enabled: answered)])
+                                       action: { clipboard.copyAnswers(entry) }, enabled: answered, help: "Copy Answers (⌘C)")])
                 .padding(.top, 10)
         } else {
             transforms
@@ -1021,7 +1034,7 @@ private struct ClipRow: View {
         let target = clipboard.openTarget(entry)
         ChoiceRow(choices: [Choice(title: "Save as Reference") { clipboard.startSave(entry) },
                             Choice(title: "Add as Item") { clipboard.startCapture(entry) },
-                            Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) }]
+                            Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")]
                   + (target.map { target in [Choice(title: "Open") { clipboard.open(target, with: tasks.opener) }] } ?? []))
             .padding(.top, 10)
     }

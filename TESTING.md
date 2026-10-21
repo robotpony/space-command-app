@@ -274,3 +274,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Click ▸ on Unindent, Markdown and Clean Link: each opens its options under its line, and changing them works as before.
     6. Every tab fits your screen without scrolling.
     Result:
+- [ ] T36. ⌘C copies the open tile (0.88.0). Run `/debug` and test on your own copy.
+    1. Open a tile on the Clipboard tab, turn a chip on (Reflow, say), and press ⌘C. Paste somewhere: it's the result, as Copy gives it. No new tile appears.
+    2. Hover Copy: its tooltip reads "Copy (⌘C)". Right-click the tile: Copy, with ⌘C, then Remove.
+    3. Open a question list with Q&A on and no answers: ⌘C does nothing. Answer one, press ⌘C, and paste: the "N. answer" lines, as Copy Answers gives them.
+    4. In a note field, select some text and press ⌘C: only the selection is copied.
+    5. With Show in Dock on, use Edit › Copy with a tile open: it copies the tile.
+    Result:

@@ -94,7 +94,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.hasShadow = true
         panel.isReleasedWhenClosed = false
         panel.delegate = self
-        panel.keyHandler = { [state] in state.handleKey($0) }
+        panel.keyHandler = { [weak self, state] event in
+            (Self.isCopy(event) && self?.copyOpenTile() == true) || state.handleKey(event)
+        }
+        // Edit › Copy in app mode, when no text view takes it first.
+        panel.copyHandler = { [weak self] in self?.copyOpenTile() ?? false }
         panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.clearSelection()
             || tasks.closeCard() }
         panel.listKeyHandler = { [state, tasks] event in
@@ -775,6 +779,29 @@ final class DockPanel: NSObject, NSWindowDelegate {
         moving = false
     }
 
+    private static func isCopy(_ event: NSEvent) -> Bool {
+        event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.numericPad, .function, .capsLock]) == .command
+            && event.charactersIgnoringModifiers == "c"
+    }
+
+    /// ⌘C on Clipboard copies the open tile in the mode in view: with Q&A
+    /// on, Copy Answers (nothing while none is answered); otherwise as its
+    /// Copy button does, the chips' clean-ups applied. No new tile is
+    /// listed either way, and a selection in a text field copies as usual
+    /// (docs/design/clipboard.md, ⌘C copies the open tile). False when
+    /// there's nothing of ours to copy.
+    func copyOpenTile() -> Bool {
+        if let text = panel.firstResponder as? NSTextView, text.selectedRange().length > 0 { return false }
+        guard isShown, state.tab == .clipboard, let id = clipboard.expanded,
+              let entry = clipboard.entries.first(where: { $0.id == id }) else { return false }
+        if entry.qa, entry.questions != nil {
+            if entry.answers.values.contains(where: { !$0.isEmpty }) { clipboard.copyAnswers(entry) }
+        } else {
+            clipboard.copy(entry)
+        }
+        return true
+    }
+
     func windowDidEndLiveResize(_ notification: Notification) {
         guard let screen = panel.screen else { return }
         // A floating panel keeps its place; only its width is kept.
@@ -788,6 +815,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
 private final class Panel: NSPanel {
     var keyHandler: (NSEvent) -> Bool = { _ in false }
     var cancelHandler: () -> Bool = { false }
+    /// Edit › Copy, reaching the panel when no view takes it.
+    var copyHandler: () -> Bool = { false }
     /// The list's plain keys: arrows, Space, 0–4, F, S and Return.
     var listKeyHandler: (NSEvent) -> Bool = { _ in false }
     /// ↓ in search's field, which hands the keyboard to the list.
@@ -873,6 +902,10 @@ private final class Panel: NSPanel {
     #if DEBUG
     private static let tracing = CommandLine.arguments.contains("--trace-windows")
     #endif
+
+    @objc func copy(_ sender: Any?) {
+        if !copyHandler() { NSSound.beep() }
+    }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         keyHandler(event) || super.performKeyEquivalent(with: event)
