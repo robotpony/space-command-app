@@ -1,6 +1,7 @@
 """Help docs to site pages, for tools/help-pages: docs/help/<topic>.md becomes
 <out>/<topic>/index.html, and index.md becomes <out>/index.html, each in the
-template with its title, description and links filled in."""
+template with its title, description and links filled in. A doc may start with
+front matter (`---`, `description: …`, `---`) to write its own description."""
 
 import html
 import re
@@ -105,10 +106,28 @@ def plain(fragment: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def description(body: str) -> str:
-    """The first paragraph, cut at a word near the limit."""
+def front_matter(text: str) -> tuple[dict[str, str], str]:
+    """A doc's optional front matter, `key: value` lines between `---` lines at the
+    top, and the doc without it. Only `description` is read today."""
+    match = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    if not match:
+        return {}, text
+    fields = {}
+    for line in match.group(1).splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            fields[key.strip()] = value.strip().strip('"')
+    return fields, text[match.end():]
+
+
+def description(body: str, written: str = "") -> str:
+    """The doc's own description when it has one; otherwise its first paragraph's
+    first sentence, cut at a word near the limit only when that's still too long."""
+    if written:
+        return written
     match = re.search(r"<p>(.*?)</p>", body, re.S)
     text = plain(match.group(1)) if match else ""
+    text = re.split(r"(?<=[.!?])\s+(?=[A-Z“\"‘(])", text, maxsplit=1)[0]
     if len(text) <= DESCRIPTION_LENGTH:
         return text
     cut = text[:DESCRIPTION_LENGTH].rsplit(" ", 1)[0].rstrip(",;:")
@@ -144,7 +163,8 @@ def page(source: Path, template: str, has_index: bool, groups: list) -> tuple[st
     topic = source.stem
     converter = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists", "toc"],
                                   extension_configs={"toc": {"permalink": False}})
-    body = step_boxes(marks(tag_chips(rewrite_links(converter.convert(source.read_text(encoding="utf-8"))))))
+    meta, text = front_matter(source.read_text(encoding="utf-8"))
+    body = step_boxes(marks(tag_chips(rewrite_links(converter.convert(text)))))
     body = shots(body, source.parent, source.name)
     heading = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
     name = plain(heading.group(1)) if heading else topic.replace("-", " ").capitalize()
@@ -152,7 +172,7 @@ def page(source: Path, template: str, has_index: bool, groups: list) -> tuple[st
     crumb = '    <p class="crumb"><a href="/help/">Help</a></p>' if has_index and topic != "index" else ""
     filled = (template
               .replace("{{title}}", html.escape(title))
-              .replace("{{description}}", html.escape(description(body), quote=True))
+              .replace("{{description}}", html.escape(description(body, meta.get("description", "")), quote=True))
               .replace("{{path}}", url(topic))
               .replace("{{crumb}}", crumb)
               .replace("{{nav}}", sidebar(groups, topic) if groups else "")

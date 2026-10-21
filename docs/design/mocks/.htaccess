@@ -6,3 +6,10 @@
 RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.space-command\.ca$ [NC]
 RewriteRule ^(.*)$ https://space-command.ca/$1 [R=301,L]
+
+# Text pages are UTF-8, so the ␣⌘ and 🇨🇦 survive any server default.
+AddDefaultCharset UTF-8
+
+# A missing page gets the site's own 404 page, still sent with a 404 status
+# (a local path, not a URL, so Apache doesn't redirect).
+ErrorDocument 404 /404.html

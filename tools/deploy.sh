@@ -25,10 +25,12 @@ SRC="."
 WORKTREE=".build/deploy-worktree"
 
 SOURCE="docs/design/mocks/teaser-site.html"
-# Further pages, staged under their own names.
-PAGES=(docs/design/mocks/privacy.html)
+# Further pages, staged under their own names. 404.html is the host's ErrorDocument (.htaccess).
+PAGES=(docs/design/mocks/privacy.html docs/design/mocks/404.html)
 # Files the pages link (and favicon.ico, which browsers fetch on their own), copied beside it.
 ASSETS=(docs/design/mocks/favicon.svg docs/design/mocks/favicon-32.png docs/design/mocks/apple-touch-icon.png docs/design/mocks/favicon.ico)
+# The image a shared link shows (og:image), staged as social.png.
+SOCIAL=marketing/palette-social-dark.png
 # Apache settings for the host (the www redirect), staged as .htaccess.
 HTACCESS=docs/design/mocks/.htaccess
 # The panel's screenshots (tools/screenshots.sh), staged as shots/.
@@ -103,6 +105,7 @@ build() {
   local file
   for file in "${PAGES[@]}" "${ASSETS[@]}"; do cp "$SRC/$file" "$OUT/"; done
   cp "$SRC/$HTACCESS" "$OUT/.htaccess"
+  cp "$SRC/$SOCIAL" "$OUT/social.png"
   mkdir -p "$OUT/shots"
   cp "$SRC/$SHOTS"/*.png "$OUT/shots/"
   echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
@@ -121,7 +124,38 @@ build() {
   fi
   # CHANGELOG.md, staged as changelog/index.html, for About's Changelog link.
   (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages --changelog "$ROOT/$OUT/changelog")
+  sitemap
   stamp
+}
+
+# The site's address, for the sitemap.
+SITE_URL="https://space-command.ca"
+
+# robots.txt and sitemap.xml, from the staged pages: every page but the 404, each
+# with lastmod from its source's last commit (today when it isn't committed yet).
+sitemap() {
+  local page path source lastmod
+  {
+    echo '<?xml version="1.0" encoding="UTF-8"?>'
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    while IFS= read -r page; do
+      path="${page#"$OUT"/}"
+      case "$path" in
+        404.html) continue ;;
+        index.html) source="$SOURCE"; path="" ;;
+        changelog/index.html) source="CHANGELOG.md"; path="changelog/" ;;
+        help/index.html) source="$HELP/index.md"; path="help/" ;;
+        help/*/index.html) path="${path%index.html}"; source="$HELP/$(basename "$path").md" ;;
+        *.html) source="docs/design/mocks/$path" ;;
+        *) continue ;;
+      esac
+      lastmod=$(git -C "$SRC" log -1 --format=%cs -- "$source" 2>/dev/null || true)
+      echo "  <url><loc>$SITE_URL/$path</loc><lastmod>${lastmod:-$(date +%F)}</lastmod></url>"
+    done < <(cd "$OUT" && find . -name '*.html' | sed 's#^\./#'"$OUT"'/#' | sort)
+    echo '</urlset>'
+  } > "$OUT/sitemap.xml"
+  printf 'User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' "$SITE_URL" > "$OUT/robots.txt"
+  echo "Wrote robots.txt and sitemap.xml, $(grep -c '<loc>' "$OUT/sitemap.xml") pages."
 }
 
 # The host tells browsers to keep images for 30 days, so a changed icon or shot would
