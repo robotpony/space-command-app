@@ -1,5 +1,7 @@
 # Plan: Warped Command → Space Command for Obsidian
 
+**Done: 1.0.0 and 1.1.0 shipped 2026-10-20.** Kept as the record of the cut. The branch was merged, and the plugin now lives in `obsidian/` in Space Command's repo, worked on `main` (see CLAUDE.md › Commit conventions). Only the hand tests and the hand-back below are open.
+
 Status: **approved by Bruce 2026-10-19**, coordinated with and reviewed by the space-command commander session. The write rules below mirror Space Command's own code (`Sources/SpaceCommandCore/Mutations/Mutator.swift`, `Tags/Tag.swift`). Replaces `TODO.md`'s queue; those items were all sidebar or docs cleanup that this plan removes.
 
 Space Command's side of this plan: `~/projects/utilities/warped-space-command/docs/design/obsidian-command.md` (decided 2026-10-17) and that repo's `PLAN.md` › Helper · obsidian-command. Where this file and obsidian-command.md differ, the 2026-10-19 decisions below are newer; the commander updates obsidian-command.md to match.
@@ -182,11 +184,11 @@ You said docs come after the code. This phase is where the rebrand lands in one 
 - [x] Rewrite `README.md`, `CLAUDE.md`, `DESIGN.md` (largely deleted), `plugin-conventions.md`, `TROUBLESHOOTING.md`, `CONTRIBUTING.md`; archive `CHANGELOG.md`'s pre-cut history; empty `BUGS.md`. Done 2026-10-20: history to `CHANGELOG-ARCHIVE.md`; DESIGN.md now carries the write rules; issue templates updated.
 - [x] Help note rewritten to point at Space Command (`Space Command Help.md`); created only through Settings › Help, on demand (the rule since 0.59.2; W15 tests it).
 - [x] Notice/branding in `src/shared/ui`: keep `␣⌘`, rename CSS prefixes as part of the styles purge (`warped-todo-` → `space-command-`).
-- [ ] Release zip (`main.js`, `manifest.json`, `styles.css`) with one-step-per-line install instructions; a page and link on space-command.ca (Space Command side).
+- [x] Release zip (`main.js`, `manifest.json`, `styles.css`) with one-step-per-line install instructions; a page and link on space-command.ca (Space Command side). Published 2026-10-20: 1.1.0 at space-command.ca/help/obsidian/.
   - [x] `npm run package` makes the zip (`dist/space-command-obsidian-<version>.zip` + `.sha256`, path on the last line of output), and the README has the install steps (2026-10-20). Left for the commander: run it and publish the page and link.
 - [ ] (Bruce) Run the hand tests in `TESTING.md` (W1–W15) and Space Command's T15 before the merge.
-- [ ] Merge `space-command` into `main`; push only when Bruce asks.
-- [x] (Bruce, after testing) Move or merge this GitHub repo. Renamed to `robotpony/space-command-obsidian` on 2026-10-20. Leaning towards merging it into the space-command repo rather than renaming it in place; decided once 1.0.0 is tested.
+- [x] Merge `space-command` into `main`; push only when Bruce asks. Merged, then folded into Space Command's repo with `git subtree` (2026-10-20).
+- [x] (Bruce, after testing) Move or merge this GitHub repo. Renamed to `robotpony/space-command-obsidian` on 2026-10-20, then merged into Space Command's repo as `obsidian/` the same day; the old repo is archived.
 - [ ] Hand the result back to the commander so obsidian-command.md and Space Command's PLAN.md get ticked.
 
 ## What stays, at a glance

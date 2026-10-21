@@ -2,7 +2,7 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-10-20
 
 ### Added
 
@@ -14,10 +14,10 @@ All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.
   (`TaskFormat.swift`). `IDEAS.md` sorts at the cursor only, as an
   `#idea` heading does.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-10-20
 
-Built on the `space-command` branch; see PLAN.md. Filled in phase by phase.
-Branch test builds carry their own 0.x numbers (Phase 1 is 0.56.0,
+Built on a `space-command` branch, phase by phase; see PLAN.md. Its test
+builds carried their own 0.x numbers (Phase 1 is 0.56.0,
 Phase 2 is 0.57.0, Phase 3 is 0.57.1, Phase 4 is 0.58.0, Phase 5 is 0.59.0, Phase 6 is 0.60.0, the rename is 1.0.0; 0.59.1 and 0.59.2 are fixes).
 
 ### Removed
@@ -51,7 +51,8 @@ Phase 2 is 0.57.0, Phase 3 is 0.57.1, Phase 4 is 0.58.0, Phase 5 is 0.59.0, Phas
 
 - Renamed to ␣⌘ Space Command for Obsidian. The plugin id is now
   `space-command` (was `warped-todo`), so Obsidian treats it as a new plugin
-  and settings start fresh. The repo is `space-command-obsidian`, and CSS
+  and settings start fresh. The repo was renamed `space-command-obsidian`
+  (since folded into Space Command's repo as `obsidian/`), and CSS
   classes use the `space-command-` prefix.
 - `./install.sh` removes the old `warped-todo` folder from each vault and
   switches its entry in `community-plugins.json` to `space-command`.

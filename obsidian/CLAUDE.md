@@ -55,7 +55,7 @@ It doesn't scan the vault, keep an index, or write in the background. Every writ
 | [HeaderSortExtension.ts](src/HeaderSortExtension.ts) | Sort button and `done/total` progress widget on tagged headings; Sort block at cursor. |
 | [HeaderChecklistExtension.ts](src/HeaderChecklistExtension.ts) | Enter at the end of a tagged task or idea heading inserts a `- [ ] ` item. |
 | [SlashCommandSuggest.ts](src/SlashCommandSuggest.ts) | `/` at column 0: `/todo`, `/todos`, `/idea`, `/ideas`, `/today`, `/tomorrow`, `/callout`. |
-| [AtSuggest.ts](src/AtSuggest.ts) | `@`: dates (`@today`, `@tomorrow`, `@yesterday`) and team handles, with "Add @handle to team". |
+| [AtSuggest.ts](src/AtSuggest.ts) | `@`: dates (`@date`, `@today`, `@tomorrow`, `@yesterday`), `@me`, team handles, then handles seen on the vault's task lines, with "Add @handle to team". |
 | [TagSuggest.ts](src/TagSuggest.ts) | `#`: Space Command's vocabulary with hints, then the vault's other tags by use. |
 | [mentions.ts](src/mentions.ts) | Pure `@handle` extraction (Space Command's `MentionExtractor.swift`) and the team note's line format. |
 | [TeamManager.ts](src/TeamManager.ts) | Reads and watches the team note; writes it only on Add @handle to team or Update team note. |

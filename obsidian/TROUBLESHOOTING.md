@@ -27,13 +27,13 @@ Check Settings › Team › "Team file path" points at your team note, and that 
 It's desktop only. Switching to Space Command needs the Mac app, and the vault's path on disk.
 
 **I upgraded from Warped Command and my settings are gone.**
-Expected: the plugin id changed from `warped-todo` to `space-command`, so Obsidian treats it as a new plugin. Set the team file path again if yours isn't `team.md`. If the old Warped Command is still listed under Community plugins, delete `<vault>/.obsidian/plugins/warped-todo/`. See [Upgrading from Warped Command](README.md#upgrading-from-warped-command).
+Expected: the plugin id changed from `warped-todo` to `space-command`, so Obsidian treats it as a new plugin. Set the team file path again if yours isn't `team.md`. If the old Warped Command is still listed under Community plugins, turn it off and delete `<vault>/.obsidian/plugins/warped-todo/`. See [Upgrading from Warped Command](README.md#upgrading-from-warped-command).
 
 **Still stuck?**
-[Open an issue](https://github.com/robotpony/space-command-obsidian/issues) with your plugin version (Settings › Community plugins), Obsidian version, and steps to reproduce.
+Email [support@space-command.ca](mailto:support@space-command.ca) with your plugin version (Settings › Community plugins), Obsidian version, and steps to reproduce.
 
 ## Known limitations
 
 - **Desktop only.**
-- **Not in Obsidian's Community Plugins list.** Install from the zip on [space-command.ca](https://space-command.ca), or from source.
+- **Not in Obsidian's Community Plugins list.** Install from the zip on [space-command.ca/help/obsidian](https://space-command.ca/help/obsidian/).
 - **No list of your tasks in Obsidian.** That's Space Command's job; this plugin doesn't scan the vault.

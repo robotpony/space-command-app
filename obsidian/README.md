@@ -43,9 +43,10 @@ You need Obsidian 1.14 or later, on desktop. Space Command is optional, but most
 
 ### From source
 
+The source lives in the `obsidian/` folder of Space Command's own repository, which isn't public yet. If you have a checkout:
+
 ```bash
-git clone git@github.com:robotpony/space-command-obsidian.git
-cd space-command-obsidian
+cd obsidian
 npm install
 ./install.sh
 ```
@@ -115,9 +116,9 @@ Ideas and principles are finished by striking the line through, which **Mark don
 
 ### `@` anywhere
 
-`@today`, `@tomorrow` and `@yesterday` insert the date, in the "Insert date format" setting (default `dddd, MMMM Do`, like "Tuesday, July 10th"). Other names come from your [team note](#team-note), and a handle that isn't there yet offers **Add @handle to team**. An email address and `@2026-10-17` aren't treated as handles.
+`@today`, `@tomorrow` and `@yesterday` insert the date (`@date` is the same as `@today`), in the "Insert date format" setting (default `dddd, MMMM Do`, like "Tuesday, July 10th"). `@me` inserts your own handle. Other names come from your [team note](#team-note), then handles already used on tasks in the vault, and a handle that isn't in the note yet offers **Add @handle to team**. An email address and `@2026-10-17` aren't treated as handles.
 
-### `#` after a space
+### `#` at the start of a line or after a space
 
 Space Command's tags come first, each with a short hint ("priority", "snooze"), then the other tags in your vault, most used first. In Live Preview and Reading view, priority, idea and snooze tags are coloured the way Space Command colours them.
 
@@ -145,7 +146,7 @@ A tagged heading and the lines under it make a block:
 - **Progress.** In Live Preview, the heading shows how many of its tasks are done, like `2/5`. Ideas and snoozed tasks don't count.
 - **Sort.** The sort button beside the heading, or **Sort block at cursor**, orders the items: open before done, then focus, P0–P4, no priority, snoozed. Sub-items stay with their parents. It only runs when you ask. In `PLAN.md`, `TODO.md`, `BUGS.md`, `TESTING.md` and the other files Space Command reads without tags, any heading with checkboxes under it sorts the same way.
 - **Complete all under heading** completes the open tasks in the block, and leaves ideas and principles alone.
-- **Move TODO to another file** cuts the line at the cursor, with its sub-items, or a whole tagged heading block, and appends it to a note you pick. Nothing is left behind. A task moved out from under a tagged heading gains `#todo`, so it's still a task.
+- **Move TODO to another file** cuts the line at the cursor, with its sub-items, or a whole tagged heading block, and appends it to a note you pick. Nothing is left behind. A line moved out from under a tagged heading gains the heading's tag (`#todo`, `#idea` and so on), so it's still an item.
 
 ## Switching between the apps
 
@@ -165,7 +166,7 @@ Handles live in a vault note, `team.md` by default (set the path in Settings ›
 - @dana — Dana Park
 ```
 
-Mark yourself with `(me)`. The plugin reads the note on load and whenever you edit it. It only writes to it when you ask: **Add @handle to team** in the `@` suggestions, or the **Update team note** command, which adds every handle used on a task line in the vault that isn't listed yet. If the note doesn't exist, Settings › Team offers to create one.
+Mark yourself with `(me)`; that's who `@me` means. The plugin reads the note on load and whenever you edit it. It only writes to it when you ask: **Add @handle to team** in the `@` suggestions, or the **Update team note** command, which adds every handle used on a task line in the vault that isn't listed yet. If the note doesn't exist, Settings › Team offers **Create team file**, a starter note with your username.
 
 ## Other features
 
@@ -199,12 +200,13 @@ Set your own hotkeys in Settings › Hotkeys.
 
 | Section | Setting | Default |
 |---|---|---|
-| Editor | Insert date format, used by `@today` and `/today` | `dddd, MMMM Do` |
+| Editor | Insert date format, used by `@today` and `/today`: a preset, or Custom… for any moment.js format | `dddd, MMMM Do` |
 | Editor | Show tab lock buttons | Off |
 | Editor | Resolve wiki links by page title (Hugo vaults) | On |
 | Space Command | Show Open in Space Command | On |
 | Space Command | Ribbon icon | Off |
 | Team | Team file path | `team.md` |
+| Help | Help note: Create help note, then Open help note | Not created |
 
 ## Upgrading from Warped Command
 
@@ -218,6 +220,6 @@ The plugin id changed from `warped-todo` to `space-command`, so Obsidian sees a 
 
 ## Changelog, contributing and licence
 
-Every change is in [CHANGELOG.md](CHANGELOG.md); history before 1.0.0 is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md). Found a bug? [Open an issue](https://github.com/robotpony/space-command-obsidian/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
+Every change is in [CHANGELOG.md](CHANGELOG.md); history before 1.0.0 is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md). Found a bug? Email [support@space-command.ca](mailto:support@space-command.ca). See [CONTRIBUTING.md](CONTRIBUTING.md) to help.
 
 MIT, see [LICENSE](LICENSE).
