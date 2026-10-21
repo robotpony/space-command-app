@@ -266,3 +266,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     7. The ⋮ menu has About Space Command.
     8. Turn off Settings › General › Window buttons: the badge is back and the lights go.
     Result: Passed (the user, 2026-10-20): "stoplights look good. better than expected."
+- [ ] T35. The Settings regroup (0.87.0). Run `/debug` and test on your own copy.
+    1. Open Settings: the tabs read General, Appearance, Folders, Open In, Tasks, Hugo Sites, Clipboard, Advanced. No Shortcuts.
+    2. General: Launch at login; Panel (the panel's hotkey, Keep panel in front); Projects (Quiet Mode with its hotkey beside its switch, Stale after, Docs may be out of date); Updates. Your hotkeys are as you set them.
+    3. Appearance: Appearance and Show fewer animations; Menu bar and Dock (Menu bar icon, the #p0 dot, Show in Dock, Window buttons); Dates.
+    4. Clipboard: Copies; Chips, one line each, with the description as a tooltip; References.
+    5. Click ▸ on Unindent, Markdown and Clean Link: each opens its options under its line, and changing them works as before.
+    6. Every tab fits your screen without scrolling.
+    Result:

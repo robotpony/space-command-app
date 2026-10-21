@@ -7,17 +7,17 @@ import SwiftUI
 /// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, folders, openIn = "open-in", tasks, hugoSites = "hugo-sites", clipboard, shortcuts, advanced
+    case general, appearance, folders, openIn = "open-in", tasks, hugoSites = "hugo-sites", clipboard, advanced
 
     var title: String {
         switch self {
         case .general: "General"
+        case .appearance: "Appearance"
         case .folders: "Folders"
         case .openIn: "Open In"
         case .tasks: "Tasks"
         case .hugoSites: "Hugo Sites"
         case .clipboard: "Clipboard"
-        case .shortcuts: "Shortcuts"
         case .advanced: "Advanced"
         }
     }
@@ -25,12 +25,12 @@ enum SettingsTab: String, CaseIterable {
     var symbol: String {
         switch self {
         case .general: "gearshape"
+        case .appearance: "circle.lefthalf.filled"
         case .folders: "folder"
         case .openIn: "arrow.up.forward.app"
         case .tasks: "checklist"
         case .hugoSites: "globe"
         case .clipboard: "clipboard"
-        case .shortcuts: "keyboard"
         case .advanced: "slider.horizontal.3"
         }
     }
@@ -102,12 +102,12 @@ final class SettingsWindow {
     private func view(for tab: SettingsTab) -> AnyView {
         let content: AnyView = switch tab {
         case .general: AnyView(GeneralSettings(updates: updates))
+        case .appearance: AnyView(AppearanceSettings())
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
         case .tasks: AnyView(TasksSettings(library: library, folderInView: folderInView, openAt: openAt))
         case .hugoSites: AnyView(HugoSitesSettings())
         case .clipboard: AnyView(ClipboardSettings())
-        case .shortcuts: AnyView(ShortcutsSettings())
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         }
         return AnyView(content.tint(Palette.sage).frame(width: 520))
@@ -214,69 +214,39 @@ private struct GeneralSettings: View {
     let updates: Updates
     @Bindable private var prefs = Preferences.shared
 
-    /// Sep 4th, 2026: the date the design log uses for its examples.
-    private static let example = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 9, day: 4))!
-
+    /// How the app runs (docs/design/settings.md, Settings regroup, B): the
+    /// panel with its hotkey, Quiet Mode with its own beside its switch,
+    /// the health thresholds it uses, and Updates. How things look is on
+    /// Appearance.
     var body: some View {
         Form {
             Section {
                 Toggle("Launch at login", isOn: Binding(get: { prefs.launchAtLogin }, set: { prefs.setLaunchAtLogin($0) }))
-                Picker("Appearance", selection: $prefs.appearance) {
-                    ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
-                }
-                // Hidden only with another way to the panel (the Dock, ⌘-Tab or a hotkey).
-                Picker(selection: $prefs.menuBarIcon) {
-                    ForEach(Preferences.MenuBarIcon.allCases, id: \.self) { icon in
-                        if icon != .hidden || prefs.hasOtherWayIn || prefs.menuBarIcon == .hidden {
-                            Text(icon.title)
-                        }
-                    }
+            }
+            Section("Panel") {
+                LabeledContent {
+                    ShortcutRecorder(action: .panel)
                 } label: {
-                    Text("Menu bar icon")
-                    Text(prefs.iconCameBack
-                         ? "It's back in the menu bar: Hidden needs Show in Dock and app switcher, or a panel hotkey."
-                         : prefs.hasOtherWayIn
-                         ? "Colour draws the ␣ in Sage. Hidden leaves the Dock, ⌘-Tab or your hotkey to bring the panel."
-                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a panel hotkey.")
-                }
-                Toggle(isOn: $prefs.quietMode) {
-                    Text("Quiet Mode")
-                    Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.")
-                }
-                Toggle(isOn: $prefs.menuBarDot) {
-                    Text("Show a dot in the menu bar for #p0 tasks")
-                    Text("A Terracotta dot beside ␣⌘ while any #p0 is open. Today lists them either way.")
-                }
-                Toggle(isOn: $prefs.fewerAnimations) {
-                    Text("Show fewer animations")
-                    Text("The panel fades instead of sliding, as with Reduce Motion, without changing other apps.")
+                    Text("Show or hide the panel")
+                    Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.")
                 }
                 Toggle(isOn: $prefs.keepPanelInFront) {
                     Text("Keep panel in front")
                     Text("The panel floats over other apps' windows. Off, it's covered like any window you leave open.")
                 }
-                Toggle(isOn: $prefs.showInDock) {
-                    Text("Show in Dock and app switcher")
-                    Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.")
-                }
-                Toggle(isOn: $prefs.windowButtons) {
-                    Text("Window buttons")
-                    Text("Red and green buttons at the panel's top left: red hides it, green floats or docks it, ⌥-green makes a floating panel full height. About moves to the ⋮ menu.")
-                }
             }
-            Section("Dates") {
-                Picker("Format", selection: $prefs.dateStyle) {
-                    ForEach(FriendlyDate.Style.allCases, id: \.self) { style in
-                        Text(FriendlyDate(style: style, relativeWithin: nil).string(for: Self.example))
+            Section("Projects") {
+                LabeledContent {
+                    HStack(spacing: 10) {
+                        ShortcutRecorder(action: .quietMode)
+                        Toggle("Quiet Mode", isOn: $prefs.quietMode)
+                            .labelsHidden()
+                            .toggleStyle(.switch)
                     }
+                } label: {
+                    Text("Quiet Mode")
+                    Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.")
                 }
-                Picker("Relative dates", selection: $prefs.relativeWithin) {
-                    ForEach([7, 14, 30, 60, 90], id: \.self) { Text("Within \($0) days").tag(Int?.some($0)) }
-                    Divider()
-                    Text("Always absolute").tag(Int?.none)
-                }
-            }
-            Section("Health") {
                 Picker("Stale after", selection: $prefs.staleDays) {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
                 }
@@ -309,6 +279,76 @@ private struct GeneralSettings: View {
     private static var version: String {
         let info = Bundle.main.infoDictionary
         return "Version \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+    }
+}
+
+// MARK: Appearance
+
+/// How the app looks: the theme and motion, the menu bar and Dock (the
+/// icon, the #p0 dot, Show in Dock, which the icon's Hidden depends on, and
+/// the window buttons), then dates (docs/design/settings.md, Settings
+/// regroup, B).
+private struct AppearanceSettings: View {
+    @Bindable private var prefs = Preferences.shared
+
+    /// Sep 4th, 2026: the date the design log uses for its examples.
+    private static let example = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 9, day: 4))!
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Appearance", selection: $prefs.appearance) {
+                    ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
+                }
+                Toggle(isOn: $prefs.fewerAnimations) {
+                    Text("Show fewer animations")
+                    Text("The panel fades instead of sliding, as with Reduce Motion, without changing other apps.")
+                }
+            }
+            Section("Menu bar and Dock") {
+                // Hidden only with another way to the panel (the Dock, ⌘-Tab or a hotkey).
+                Picker(selection: $prefs.menuBarIcon) {
+                    ForEach(Preferences.MenuBarIcon.allCases, id: \.self) { icon in
+                        if icon != .hidden || prefs.hasOtherWayIn || prefs.menuBarIcon == .hidden {
+                            Text(icon.title)
+                        }
+                    }
+                } label: {
+                    Text("Menu bar icon")
+                    Text(prefs.iconCameBack
+                         ? "It's back in the menu bar: Hidden needs Show in Dock and app switcher, or a panel hotkey."
+                         : prefs.hasOtherWayIn
+                         ? "Colour draws the ␣ in Sage. Hidden leaves the Dock, ⌘-Tab or your hotkey to bring the panel."
+                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a panel hotkey.")
+                }
+                Toggle(isOn: $prefs.menuBarDot) {
+                    Text("Show a dot in the menu bar for #p0 tasks")
+                    Text("A Terracotta dot beside ␣⌘ while any #p0 is open, and a Dock badge while it's in the Dock. Today lists them either way.")
+                }
+                Toggle(isOn: $prefs.showInDock) {
+                    Text("Show in Dock and app switcher")
+                    Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.")
+                }
+                Toggle(isOn: $prefs.windowButtons) {
+                    Text("Window buttons")
+                    Text("Red and green buttons at the panel's top left: red hides it, green floats or docks it, ⌥-green makes a floating panel full height. About moves to the ⋮ menu.")
+                }
+            }
+            Section("Dates") {
+                Picker("Format", selection: $prefs.dateStyle) {
+                    ForEach(FriendlyDate.Style.allCases, id: \.self) { style in
+                        Text(FriendlyDate(style: style, relativeWithin: nil).string(for: Self.example))
+                    }
+                }
+                Picker("Relative dates", selection: $prefs.relativeWithin) {
+                    ForEach([7, 14, 30, 60, 90], id: \.self) { Text("Within \($0) days").tag(Int?.some($0)) }
+                    Divider()
+                    Text("Always absolute").tag(Int?.none)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .fitsContent()
     }
 }
 

@@ -7,10 +7,11 @@ import SwiftUI
 /// The clipboard transforms outside the panel (docs/architecture.md,
 /// Clipboard tools): in the Services menu, which changes selected text in
 /// place in any app, and on hotkeys, which change the clipboard in place.
-/// Every hotkey ships unbound; Settings › Shortcuts sets them.
+/// Every hotkey ships unbound; Settings sets each beside what it does: the
+/// panel's and Quiet Mode's on General, the transforms' on Clipboard.
 enum ClipboardTools {
     /// The transforms offered outside the panel, in the Services menu and
-    /// Settings › Shortcuts. Markdown turns copied rich text into Markdown.
+    /// Settings › Clipboard. Markdown turns copied rich text into Markdown.
     static let transforms: [ClipTransform] = [.unwrap, .unindent, .stripPrompts, .markdown, .plain, .typography, .verbatim, .slack, .notion,
                                               .cleanLink]
 
@@ -316,69 +317,31 @@ struct ShortcutRecorder: View {
     }
 }
 
-/// Settings › Shortcuts: the panel's hotkey. The clipboard transforms'
-/// recorders sit in Settings › Clipboard, each beside its switch.
-struct ShortcutsSettings: View {
-    var body: some View {
-        Form {
-            Section("Panel") {
-                LabeledContent {
-                    ShortcutRecorder(action: .panel)
-                } label: {
-                    Text("Show or hide the panel")
-                    Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.")
-                }
-                LabeledContent {
-                    ShortcutRecorder(action: .quietMode)
-                } label: {
-                    Text("Quiet Mode")
-                    Text("Tucks projects past the stale threshold into Quiet folds, and hides the menu bar's #p0 dot.")
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .fitsContent()
-    }
-}
-
-/// Settings › Clipboard: a switch per transform, which hides its chip only
-/// (Services and hotkeys stay, since you set those up on purpose), its
-/// hotkey beside it, then the Markdown chip's styles, at least one on
-/// (docs/design/settings.md; questions 51–53). All on by default.
+/// Settings › Clipboard: Copies, then a line per chip, its description as
+/// its tooltip, with its hotkey and a switch that hides the chip only
+/// (Services and hotkeys stay, since you set those up on purpose).
+/// Unindent, Markdown and Clean Link open their own options under their
+/// line with ▸ (docs/design/settings.md, Settings regroup, B). All on by
+/// default.
 struct ClipboardSettings: View {
     @Bindable private var prefs = Preferences.shared
     /// Clean Link's list as typed, so a trailing comma survives until the next name.
     @State private var linkDraft = Preferences.shared.linkParameters.joined(separator: ", ")
+    /// The chips whose options are open under their line; all of them with
+    /// `--unfold`, for --snapshot.
+    @State private var open: Set<ClipTransform> = {
+        #if DEBUG
+        if CommandLine.arguments.contains("--unfold") { return ClipboardSettings.withOptions }
+        #endif
+        return []
+    }()
+
+    /// The chips with options of their own.
+    private static let withOptions: Set<ClipTransform> = [.cleanLink, .unindent, .markdown]
 
     var body: some View {
         Form {
-            Section {
-                CappedList(maxHeight: 150) {
-                    ForEach(ClipTransform.allCases, id: \.self) { transform in
-                        HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(transform.title)
-                                Text(Self.detail(transform)).font(.callout).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 8)
-                            if ClipboardTools.transforms.contains(transform) {
-                                ShortcutRecorder(action: .clipboard(transform))
-                            }
-                            Toggle(transform.title, isOn: shows(transform))
-                                .labelsHidden()
-                                .toggleStyle(.checkbox)
-                        }
-                    }
-                }
-            } header: {
-                Text("Chips")
-            } footer: {
-                Text("Off hides the chip only: its shortcut and Services entry stay as set.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Section {
+            Section("Copies") {
                 Toggle(isOn: $prefs.keepCopiesClosed) {
                     Text("Keep copies while the panel is closed")
                     Text(prefs.keepCopiesClosed && NSPasteboard.general.accessBehavior != .alwaysAllow
@@ -397,62 +360,14 @@ struct ClipboardSettings: View {
                 }
             }
             Section {
-                Toggle(isOn: $prefs.unindentByDefault) {
-                    Text("Unindent by default")
-                    Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.")
-                }
-                Picker(selection: $prefs.unindentMode) {
-                    // The chip's names (question 66).
-                    ForEach(UnindentMode.allCases, id: \.self) { mode in
-                        Text(mode.title)
-                    }
-                } label: {
-                    Text("Unindent starts at")
-                    Text("Flush takes every line to the margin, for messy terminal and editor copies. Unindent takes out the indent every line shares, and Unindent ↳ the one the lines after the first share, for a copy started mid-line. A click on the chip steps through them.")
-                }
-            }
-            Section {
-                // The list runs long, so the field takes the row's width under its label.
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .top) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Clean Link takes out")
-                            Text("Separated by commas. A name ending in * matches any that start with it.")
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button("Restore Defaults") { linkDraft = LinkCleaner.defaults.joined(separator: ", ") }
-                            .disabled(prefs.linkParameters == LinkCleaner.defaults)
-                    }
-                    TextField("Parameters", text: $linkDraft, prompt: Text("utm_*, fbclid"), axis: .vertical)
-                        .labelsHidden()
-                        .textFieldStyle(.roundedBorder)
-                        .font(.body.monospaced())
-                        .lineLimit(2...4)
-                        .onChange(of: linkDraft) { _, typed in
-                            prefs.linkParameters = typed.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                                .filter { !$0.isEmpty }
-                        }
-                }
-            }
-            Section {
-                CappedList(maxHeight: 220) {
-                    ForEach(MarkdownStyle.allCases, id: \.self) { style in
-                        HStack {
-                            Text(style.title)
-                            Spacer()
-                            Toggle(style.title, isOn: uses(style))
-                                .labelsHidden()
-                                .toggleStyle(.checkbox)
-                                .disabled(prefs.markdownStyles == [style])
-                        }
-                    }
+                ForEach(ClipTransform.allCases, id: \.self) { transform in
+                    chipRow(transform)
+                    if open.contains(transform) { options(transform) }
                 }
             } header: {
-                Text("Markdown styles")
+                Text("Chips")
             } footer: {
-                Text("The Markdown chip's menu lists the styles that are on.")
+                Text("Off hides the chip only: its shortcut and Services entry stay as set. ▸ shows a chip's own options.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -471,6 +386,108 @@ struct ClipboardSettings: View {
         }
         .formStyle(.grouped)
         .fitsContent()
+    }
+
+    /// One line: ▸ for a chip with options, its name (described in its
+    /// tooltip), its hotkey where it has one, and its switch.
+    private func chipRow(_ transform: ClipTransform) -> some View {
+        HStack(spacing: 8) {
+            if Self.withOptions.contains(transform) {
+                Button {
+                    withAnimation(Motion.open) {
+                        if open.contains(transform) { open.remove(transform) } else { open.insert(transform) }
+                    }
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .rotationEffect(.degrees(open.contains(transform) ? 90 : 0))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 24, height: 24)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .help(open.contains(transform) ? "Hide \(transform.title)'s options" : "Show \(transform.title)'s options")
+                .accessibilityLabel("\(transform.title) options")
+                .accessibilityValue(open.contains(transform) ? "Shown" : "Hidden")
+            } else {
+                Color.clear.frame(width: 24, height: 24)
+            }
+            Text(transform.title)
+                .help(Self.detail(transform))
+            Spacer(minLength: 8)
+            if ClipboardTools.transforms.contains(transform) {
+                ShortcutRecorder(action: .clipboard(transform))
+            }
+            Toggle(transform.title, isOn: shows(transform))
+                .labelsHidden()
+                .toggleStyle(.checkbox)
+        }
+        .help(Self.detail(transform))
+    }
+
+    /// A chip's own options, under its line.
+    @ViewBuilder private func options(_ transform: ClipTransform) -> some View {
+        switch transform {
+        case .unindent:
+            Toggle(isOn: $prefs.unindentByDefault) {
+                Text("On by default")
+                Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.")
+            }
+            .padding(.leading, 32)
+            Picker(selection: $prefs.unindentMode) {
+                // The chip's names (question 66).
+                ForEach(UnindentMode.allCases, id: \.self) { mode in
+                    Text(mode.title)
+                }
+            } label: {
+                Text("Starts at")
+                Text("Flush takes every line to the margin, for messy terminal and editor copies. Unindent takes out the indent every line shares, and Unindent ↳ the one the lines after the first share, for a copy started mid-line. A click on the chip steps through them.")
+            }
+            .padding(.leading, 32)
+        case .markdown:
+            ForEach(MarkdownStyle.allCases, id: \.self) { style in
+                HStack {
+                    Text(style.title)
+                    Spacer()
+                    Toggle(style.title, isOn: uses(style))
+                        .labelsHidden()
+                        .toggleStyle(.checkbox)
+                        .disabled(prefs.markdownStyles == [style])
+                }
+                .padding(.leading, 32)
+            }
+            Text("The chip's menu lists the styles that are on.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.leading, 32)
+        case .cleanLink:
+            // The list runs long, so the field takes the row's width under its label.
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Takes out")
+                        Text("Separated by commas. A name ending in * matches any that start with it.")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Restore Defaults") { linkDraft = LinkCleaner.defaults.joined(separator: ", ") }
+                        .disabled(prefs.linkParameters == LinkCleaner.defaults)
+                }
+                TextField("Parameters", text: $linkDraft, prompt: Text("utm_*, fbclid"), axis: .vertical)
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
+                    .font(.body.monospaced())
+                    .lineLimit(2...4)
+                    .onChange(of: linkDraft) { _, typed in
+                        prefs.linkParameters = typed.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                            .filter { !$0.isEmpty }
+                    }
+            }
+            .padding(.leading, 32)
+        default:
+            EmptyView()
+        }
     }
 
     private func shows(_ transform: ClipTransform) -> Binding<Bool> {

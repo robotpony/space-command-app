@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.87.0 — 2026-10-20
+
+### Added
+
+- Settings › Appearance, a new tab after General: Appearance and Show fewer animations, then Menu bar and Dock (the menu bar icon, the `#p0` dot, Show in Dock and app switcher, Window buttons), then Dates.
+- On Settings › Clipboard, Unindent, Markdown and Clean Link open their own options under their line with ▸: Unindent's On by default and Starts at, Markdown's styles, and Clean Link's list.
+
+### Changed
+
+- General keeps how the app runs: Launch at login; Panel, with the panel's hotkey and Keep panel in front; Projects, with Quiet Mode's hotkey beside its switch and the two health thresholds; Updates.
+- Clipboard's chips are one line each, their descriptions now tooltips, under Copies and above References; the list is no longer capped.
+
+### Removed
+
+- The Shortcuts tab: each hotkey sits beside what it does.
+
 ## 0.86.0 — 2026-10-20
 
 ### Added
