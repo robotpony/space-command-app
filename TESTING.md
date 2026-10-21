@@ -212,10 +212,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Copy a plain line of text: it gets no dot.
     Result:
 
-- [ ] T28. The #p0 Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on.
-    1. With an open #p0 in your folders, check that the Dock icon carries a red badge with the count, and the menu bar mark its dot.
+- [ ] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on.
+    1. With an open `#p0` in your folders, check that the Dock icon carries a red badge with the count, and the menu bar mark its dot.
     2. Turn on Quiet Mode: both go. Turn it off.
-    3. Turn off Show a dot in the menu bar for #p0 tasks: both go. Turn it back on.
+    3. Turn off Show a dot in the menu bar for `#p0` tasks: both go. Turn it back on.
     4. Turn off Show in Dock and app switcher: the Dock icon goes, and the menu bar dot stays.
     Result:
 - [ ] T29. Q&A's note as a pencil (0.83.2). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/clipboard/questions.txt`.
@@ -269,7 +269,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 - [ ] T35. The Settings regroup (0.87.0). Run `/debug` and test on your own copy.
     1. Open Settings: the tabs read General, Appearance, Folders, Open In, Tasks, Hugo Sites, Clipboard, Advanced. No Shortcuts.
     2. General: Launch at login; Panel (the panel's hotkey, Keep panel in front); Projects (Quiet Mode with its hotkey beside its switch, Stale after, Docs may be out of date); Updates. Your hotkeys are as you set them.
-    3. Appearance: Appearance and Show fewer animations; Menu bar and Dock (Menu bar icon, the #p0 dot, Show in Dock, Window buttons); Dates.
+    3. Appearance: Appearance and Show fewer animations; Menu bar and Dock (Menu bar icon, the `#p0` dot, Show in Dock, Window buttons); Dates.
     4. Clipboard: Copies; Chips, one line each, with the description as a tooltip; References.
     5. Click ▸ on Unindent, Markdown and Clean Link: each opens its options under its line, and changing them works as before.
     6. Every tab fits your screen without scrolling.
