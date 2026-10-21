@@ -84,6 +84,24 @@ struct QuestionListTests {
         #expect(list.questions[0].text.hasSuffix("or only implied yes/no for now (B)? I recommend A."))
     }
 
+    @Test func aTerminalCopyStartedMidParagraph() throws {
+        let list = try #require(QuestionList.parse("""
+        the last of them, so they're ready for you.
+          Four things to settle before the next build:
+
+          44. Should the new-post row open expanded (A), or as a single title field (B)? I
+              recommend A.
+          45. Should Create in remember the last section you picked? Yes or no?
+          46. Should a failed hugo run fall back to the app's own writer? Yes or no? I
+              recommend no.
+          47. Should the ⓘ show the front-matter's draft field too? Yes or no?
+        """))
+        #expect(list.questions.map(\.number) == [44, 45, 46, 47])
+        #expect(list.questions[0].text.hasSuffix("as a single title field (B)? I recommend A."))
+        #expect(list.questions[0].recommended == "A")
+        #expect(list.parts.prefix(2) == [.heading("the last of them, so they're ready for you."), .heading("Four things to settle before the next build:")])
+    }
+
     @Test func theSameQuestionsFlat() throws {
         try expectTerminalPair("""
         107. Should implied yes/no and named "X or Y" options both get chips (A), or only implied yes/no for now (B)? I recommend A.

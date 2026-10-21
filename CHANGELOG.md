@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.92.1 — 2026-10-21
+
+### Fixed
+
+- Q&A finds the questions in a terminal copy whose selection starts partway through a paragraph. Its first line is flush while the rest keep the terminal's indent, so the indent now comes from the other lines, and the numbered questions read as questions rather than headings.
+
 ## 0.92.0 — 2026-10-21
 
 ### Added
