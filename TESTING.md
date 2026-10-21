@@ -292,7 +292,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Open this repo's scope and find `TESTING.md`'s Hand tests: the open ones read in T order (T30, T31, T32 …), not newest first.
     2. Add a new `- [ ] ` line in the middle of a project's `TODO.md`: in the project's scope it shows where you put it, not at the top.
     3. A `#p1` line still sits above the untagged ones, and ideas still come after tasks.
-    4. On Today, the new line still leads its section (Today's order is unchanged until decided).
     Result:
 - [ ] T39. Today keeps file order too (0.88.3). Run `/debug` and test on your own copy.
     1. Add a new `- [ ] ` line in the middle of a project's `TODO.md`.
