@@ -773,6 +773,16 @@ final class TasksController {
         write("Focus", item, .focus)
     }
 
+    /// A task focused by its heading, with no `#focus` of its own to take
+    /// off: it's put aside with Snooze, in Remove Focus's place, so the
+    /// heading's other tasks get the focus. The heading is never changed
+    /// (docs/design/focus.md, Putting aside a task focused by its heading).
+    /// Nil where Snooze can't be written (its heading snoozes it too).
+    func asideTitle(_ item: IndexedItem) -> String? {
+        guard item.item.isFocus, !item.item.tags.contains(where: { $0.role == .focus }) else { return nil }
+        return snoozeTitle(item)
+    }
+
     func unfocus(_ item: IndexedItem) {
         write("Remove Focus", item, .unfocus)
     }
@@ -1062,7 +1072,11 @@ final class TasksController {
         case .focus:
             // An idea is never the focus; make it a task first.
             guard !isIdea else { return false }
-            item.item.isFocus ? unfocus(item) : focus(item, behind: group.focus)
+            if asideTitle(item) != nil {
+                toggleSnooze(item)
+            } else {
+                item.item.isFocus ? unfocus(item) : focus(item, behind: group.focus)
+            }
         case .snooze:
             guard snoozeTitle(item) != nil else { return false }
             toggleSnooze(item)
@@ -1808,7 +1822,8 @@ private struct TaskRow: View {
                         selected: selected, onSelect: select, dim: snoozed) {
                     // The focus question takes the actions' place while it's asked.
                     if tasks.confirmingFocus != key {
-                        RowActions(item: item, tasks: tasks, choices: snoozeChoice + [
+                        // Focused by its heading: Snooze alone, in Remove Focus's place.
+                        RowActions(item: item, tasks: tasks, choices: tasks.asideTitle(item) != nil ? snoozeChoice : snoozeChoice + [
                             item.item.isFocus ? Choice(title: "Remove Focus") { tasks.unfocus(item) }
                                               : Choice(title: "Focus") { tasks.focus(item, behind: focus) },
                         ])
@@ -1984,7 +1999,12 @@ private struct ItemMenu: View {
         }
         // Focus right after Complete (docs/design/README.md, Menu order).
         // An idea is never the focus; make it a task first.
-        if item.item.isFocus {
+        // Focused by its heading: Snooze in Remove Focus's place (F or S).
+        let aside = tasks.asideTitle(item)
+        if let aside {
+            Button(aside) { tasks.toggleSnooze(item) }
+                .keyboardShortcut("s", modifiers: [])
+        } else if item.item.isFocus {
             Button("Remove Focus") { tasks.unfocus(item) }
                 .keyboardShortcut("f", modifiers: [])
         } else if !isIdea {
@@ -2001,7 +2021,7 @@ private struct ItemMenu: View {
             Button("None") { tasks.setPriority(item, nil) }
                 .disabled(item.item.priority == nil)
         }
-        if let title = tasks.snoozeTitle(item) {
+        if aside == nil, let title = tasks.snoozeTitle(item) {
             Button(title) { tasks.toggleSnooze(item) }
                 .keyboardShortcut("s", modifiers: [])
         }

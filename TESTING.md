@@ -362,7 +362,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     13. Optional, missing `hugo`: run `brew unlink hugo`, then ▶. It says "Preview needs Hugo: brew install hugo", with How to install hugo. Run `brew link hugo`, then ▶ again: the note goes and the server starts.
     14. Start preview-site, then quit the app. `pgrep -fl "hugo server"`: none of the app's servers are left.
     Result:
-- [ ] T47. A heading's focus says so (0.91.0). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/focus-heading/`.
-    1. In focus-heading's scope, right-click the focus card's "Ship the heading test" › Remove Focus. It says "Its focus comes from its heading, Goals.", and the file is unchanged.
-    2. Tick its box: it's done, and drops out of the focus.
+- [ ] T47. A task focused by its heading is put aside with Snooze (0.91.1). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/focus-heading/`.
+    1. In focus-heading's scope, right-click the focus card's "Ship the heading test". Snooze sits where Remove Focus would be, with no second Snooze lower down (0.91.1).
+    2. Pick Snooze. The line in `TODO.md` gains `#snooze`, the `## Goals` heading is unchanged, and "Then the next goal" takes the focus.
+    3. Press ⌘Z: "Ship the heading test" is the focus again. Select it and press F: it's snoozed again.
+    4. Search for "Ship the heading test", right-click it › Unsnooze: it's the focus again.
     Result:

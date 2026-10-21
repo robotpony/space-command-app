@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.91.1 — 2026-10-21
+
+### Changed
+
+- A task whose focus comes from its heading (under `## Goals #todo #focus`, with no `#focus` of its own) shows Snooze where Remove Focus would be, in its right-click menu and its choices, and F snoozes it as S does. Snoozing writes `#snooze` on its own line, never the heading, so the heading's next task takes the focus. ⌘Z or Unsnooze brings it back. Snooze isn't listed twice for it.
+
 ## 0.91.0 — 2026-10-21
 
 ### Added
