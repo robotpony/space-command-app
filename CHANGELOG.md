@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.89.1 — 2026-10-21
+
+### Changed
+
+- The teaser site's screenshots are retaken with the panel's default header: the red and green window buttons at its top left, with no ␣⌘ badge. A Debug build's `--snapshot` draws the window buttons in red and green, as they look in use, rather than in an inactive window's grey.
+
 ## 0.89.0 — 2026-10-21
 
 ### Added

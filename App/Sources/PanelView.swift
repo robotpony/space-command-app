@@ -644,6 +644,13 @@ struct WindowButtons: NSViewRepresentable {
     let hide: () -> Void
     let floatOrDock: (Bool) -> Void
 
+    #if DEBUG
+    /// `--snapshot`: the lights in red and green, as they look in use. The
+    /// system's buttons draw an inactive window's grey off screen, since
+    /// the app is never active in a snapshot run, so they're drawn here.
+    static var drawnActive = false
+    #endif
+
     final class Lights: NSView {
         let close = NSWindow.standardWindowButton(.closeButton, for: [.titled, .closable, .utilityWindow])!
         let zoom = NSWindow.standardWindowButton(.zoomButton, for: [.titled, .closable, .resizable, .utilityWindow])!
@@ -676,6 +683,27 @@ struct WindowButtons: NSViewRepresentable {
         }
 
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        #if DEBUG
+        override func draw(_ dirtyRect: NSRect) {
+            guard WindowButtons.drawnActive else { return }
+            close.isHidden = true
+            zoom.isHidden = true
+            func colour(_ rgb: Int) -> NSColor {
+                NSColor(srgbRed: CGFloat(rgb >> 16 & 0xFF) / 255, green: CGFloat(rgb >> 8 & 0xFF) / 255, blue: CGFloat(rgb & 0xFF) / 255, alpha: 1)
+            }
+            for (button, fill, edge) in [(close, 0xFF5F57, 0xE0443E), (zoom, 0x28C840, 0x1AAB29)] {
+                let side = min(button.frame.width, button.frame.height) - 1
+                let dot = NSRect(x: button.frame.midX - side / 2, y: button.frame.midY - side / 2, width: side, height: side)
+                let path = NSBezierPath(ovalIn: dot.insetBy(dx: 0.25, dy: 0.25))
+                colour(fill).setFill()
+                path.fill()
+                colour(edge).setStroke()
+                path.lineWidth = 0.5
+                path.stroke()
+            }
+        }
+        #endif
 
         @objc private func closeClicked() { hide() }
         /// ⌥ as the click itself had it, not the keyboard's state now.

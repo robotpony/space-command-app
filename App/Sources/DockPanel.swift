@@ -612,7 +612,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func snapshot(to path: String, searching: Bool, scopeMenu: Bool = false, done: @escaping () -> Void = {}) {
         if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
         #if DEBUG
-        panel.drawsAsKey = true
+        WindowButtons.drawnActive = true
         #endif
         panel.contentView?.layoutSubtreeIfNeeded()
         if searching {
@@ -866,16 +866,6 @@ private final class Panel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
 
-    #if DEBUG
-    /// `--snapshot`: drawn as the key window, so the window buttons are red
-    /// and green, as they look in use, rather than an inactive window's grey.
-    var drawsAsKey = false
-    override var isKeyWindow: Bool { drawsAsKey || super.isKeyWindow }
-    /// AppKit's own check for an active window's look, which also asks
-    /// whether the app is active; a snapshot run never is.
-    @objc func _hasActiveAppearance() -> Bool { drawsAsKey || isKeyWindow && NSApp.isActive }
-    @objc func _hasActiveAppearanceIgnoringKeyFocus() -> Bool { drawsAsKey || NSApp.isActive }
-    #endif
 
     override func sendEvent(_ event: NSEvent) {
         #if DEBUG
