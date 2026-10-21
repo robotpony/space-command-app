@@ -56,6 +56,8 @@ final class SettingsWindow {
         self.openAt = openAt
     }
 
+    var isVisible: Bool { window?.isVisible == true }
+
     func show(_ tab: SettingsTab? = nil) {
         makeWindow(tab)
         // A menu bar app isn't active on its own, and macOS may decline to

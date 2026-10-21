@@ -212,13 +212,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let on = on && !CommandLine.arguments.contains("--snapshot")
         #endif
         panel.appMode = on
-        statusItem?.appMode = on
         NSApp.mainMenu = on
             ? menu.makeMain(hidePanel: { [unowned self] in panel.hide() },
                             pickTab: { [unowned self] in panel.show(tab: $0) },
                             search: { [unowned self] in panel.search() })
             : menu.makeHidden()
+        let settingsOpen = settings.isVisible
         NSApp.setActivationPolicy(on ? .regular : .accessory)
+        // Once macOS has made (or dropped) the Dock tile and moved the app
+        // out of the way: a badge written before is lost with the tile, and
+        // Settings, where the switch is, went behind (BUGS.md, T28).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [self] in
+            statusItem?.appMode = on
+            if settingsOpen { settings.show() }
+        }
     }
 
     /// A click on the Dock icon: shows the panel when it's hidden, and

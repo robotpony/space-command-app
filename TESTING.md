@@ -281,3 +281,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. In a note field, select some text and press ⌘C: only the selection is copied.
     5. With Show in Dock on, use Edit › Copy with a tile open: it copies the tile.
     Result:
+- [ ] T37. Show in Dock keeps Settings and the badge (0.88.2). Run `/debug` and test on your own copy. Needs an open `#p0` task.
+    1. With Show in Dock off, open Settings › Appearance.
+    2. Turn on Show in Dock and app switcher: the Dock icon appears, and Settings stays in front.
+    3. The Dock icon has the red badge, counting your `#p0` tasks.
+    4. Turn it off: the Dock icon goes, and Settings stays in front.
+    5. Turn it on again: Settings stays in front, and the badge is back.
+    Result:
+- [ ] T38. Rows keep their file order (0.88.1). Run `/debug` and test on your own copy.
+    1. Open this repo's scope and find `TESTING.md`'s Hand tests: the open ones read in T order (T30, T31, T32 …), not newest first.
+    2. Add a new `- [ ] ` line in the middle of a project's `TODO.md`: in the project's scope it shows where you put it, not at the top.
+    3. A `#p1` line still sits above the untagged ones, and ideas still come after tasks.
+    4. On Today, the new line still leads its section (Today's order is unchanged until decided).
+    Result:

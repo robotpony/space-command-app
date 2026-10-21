@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.2 — 2026-10-21
+
+### Fixed
+
+- Turning Settings › Appearance › Show in Dock and app switcher on or off no longer sends Settings behind other windows: it comes forward again once the Dock icon has come or gone. The Dock's `#p0` badge is written once the icon is there, so it survives hiding and showing the icon.
+
 ## 0.88.1 — 2026-10-21
 
 ### Changed
