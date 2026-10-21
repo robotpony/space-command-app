@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.7 — 2026-10-21
+
+### Changed
+
+- Items from test files (`TESTING.md`, `TESTS.md`) show only under Show › All and Show › Tests, on every scope, Today included. Show › Tasks and Show › Ideas leave them out, and the progress line doesn't count them, since a test round is a checklist, not work to plan. Plan and Bugs items stay in Tasks.
+
 ## 0.88.6 — 2026-10-21
 
 ### Changed

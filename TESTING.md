@@ -312,3 +312,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Show the panel and click its ␣⌘ badge (or ⋮ › About): About shows over the full-screen app, and closes each way as above.
     5. Open About, then swipe to another Space: it closes, and isn't waiting on either Space when you come back.
     Result:
+- [ ] T42. Tests stay out of Tasks (0.88.7). Run `/debug` and test on your own copy.
+    1. Open this repo's scope with Show › Tasks: no T-rows from `TESTING.md`. `PLAN.md` and `BUGS.md` items are still there.
+    2. Show › Ideas: no T-rows either.
+    3. Show › All: the T-rows are back, in `TESTING.md`'s section. Show › Tests: only the T-rows.
+    4. On All, note the progress line, then tick a T-row: the line doesn't change. Untick it again.
+    5. On Today with Show › Tasks, no T-rows show, even ones you just changed.
+    Result:

@@ -873,15 +873,17 @@ final class TasksController {
     }
 
     /// The progress line's counts: tasks in the list and on its cards, each once, done over
-    /// all. Ideas aren't progress, and snoozed items are set aside. Finished
-    /// rows count until they roll off.
+    /// all. Ideas aren't progress, nor are a test file's items (a checklist
+    /// worked through in a sitting), and snoozed items are set aside.
+    /// Finished rows count until they roll off.
     static func progress(of list: TaskList) -> (done: Int, total: Int) {
         var seen = Set<TaskList.Key>()
         var done = 0
         let cards = ([list.focus] + list.groups.map(\.focus)).compactMap(\.self)
         // A plan's other phases aren't listed, but they're still the scope's tasks.
         for item in cards + list.groups.flatMap({ $0.sections.flatMap { $0.rows + $0.folded } })
-        where item.item.kind != .idea && !item.item.isSnoozed && seen.insert(TaskList.Key(item)).inserted {
+        where item.item.kind != .idea && !item.item.isSnoozed && !ShowFile.tests.matches(item.item.path)
+            && seen.insert(TaskList.Key(item)).inserted {
             if item.item.isDone { done += 1 }
         }
         return (done, seen.count)

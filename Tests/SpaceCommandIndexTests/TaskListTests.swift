@@ -105,6 +105,24 @@ import SpaceCommandCore
                                                                   "app|TODO.md|T21"])
     }
 
+    @Test func testFilesShowUnderAllAndTestsOnly() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TESTING.md": "- [ ] T1. A hand test\n",
+            "app/TODO.md": "- [ ] Real work\n- A thought #idea\n",
+            "app/BUGS.md": "- [ ] A bug\n",
+        ])
+        let app = TaskList.Scope.project(RootPath(root: root, path: "app"))
+        func listed(tasks: Bool = true, ideas: Bool = false, files: ShowFile? = nil) -> [String] {
+            rows(TaskList.build(snapshot, scope: app, tasks: tasks, ideas: ideas, files: files)).sorted()
+        }
+        // Tasks and Ideas leave tests out; Bugs stay work.
+        #expect(listed() == ["app|BUGS.md|A bug", "app|TODO.md|Real work"])
+        #expect(listed(tasks: false, ideas: true) == ["app|TODO.md|A thought #idea"])
+        // All and Tests show them.
+        #expect(listed(ideas: true).contains("app|TESTING.md|T1. A hand test"))
+        #expect(listed(ideas: true, files: .tests) == ["app|TESTING.md|T1. A hand test"])
+    }
+
     @Test func oneProjectScope() async throws {
         let (snapshot, root, _) = try await snapshot([
             "app/TODO.md": "- [ ] In the app\n",

@@ -316,10 +316,15 @@ public struct TaskList: Equatable, Sendable {
             keep.contains(Key(indexed)) && (clearFinished.delay == nil || indexed.doneSince == nil)
         }
         let matched = search.isEmpty ? [] : Self.matching(snapshot, search)
+        // A test file's items are a checklist, not work to plan: they show
+        // under All and Tests, never Tasks or Ideas (docs/design/panel.md,
+        // Tests stay out of Tasks).
+        let testsShown = files == .tests || files == nil && tasks && ideas
         func shown(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
             if let files, !files.matches(item.path) { return false }
+            if !testsShown, ShowFile.tests.matches(item.path) { return false }
             if !search.isEmpty { return matched.contains(Key(indexed)) }
             guard !item.isSnoozed else { return false }
             // Squash Done rolls it off now, even one finished in this view.
