@@ -488,7 +488,8 @@ public struct TaskList: Equatable, Sendable {
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             func group(_ fits: (IndexedItem) -> Bool) -> Group? {
                 let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
-                                             raising: cards[index], layout: layout, shown: fits)
+                                             raising: cards[index], layout: layout, newestFirst: scope == .today,
+                                             shown: fits)
                 return sections.isEmpty ? nil : Group(title: entry.title, project: entry.project, folder: entry.folder,
                                                       health: health, focus: cards[index], sections: sections)
             }
@@ -596,12 +597,12 @@ public struct TaskList: Equatable, Sendable {
     /// with its `#focus` chip, so you see it in context (2026-10-19).
     private static func sections(_ items: [IndexedItem], project: RootPath?,
                                  raising: IndexedItem? = nil, layout: Layout = Layout(),
-                                 shown: (IndexedItem) -> Bool) -> [Section] {
+                                 newestFirst: Bool = false, shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
         let raised = raising.map { sectionID($0, headings: headings, layout: layout) }
         var built = sections(items, headings: headings, project: project, layout: layout, shown: shown)
         for index in built.indices {
-            built[index].rows.sort(by: rowOrder)
+            built[index].rows.sort { rowOrder($0, $1, newestFirst: newestFirst) }
             // A plan's rows go phase by phase, under each open phase's line.
             if built[index].phases != nil {
                 let section = built[index]
@@ -629,13 +630,18 @@ public struct TaskList: Equatable, Sendable {
         indexed.item.priority?.rawValue ?? 5
     }
 
-    private static func rowOrder(_ a: IndexedItem, _ b: IndexedItem) -> Bool {
+    /// Tasks, then ideas; by priority, then the file's order, which is the
+    /// user's (tasks.md, 2026-10-21). Today alone still lists newest first,
+    /// until that's confirmed.
+    private static func rowOrder(_ a: IndexedItem, _ b: IndexedItem, newestFirst: Bool) -> Bool {
         let (ia, ib) = (a.item.kind == .idea, b.item.kind == .idea)
         if ia != ib { return ib }
         if rank(a) != rank(b) { return rank(a) < rank(b) }
-        let (na, nb) = (a.openSince ?? .distantPast, b.openSince ?? .distantPast)
-        if na != nb { return na > nb }
-        return a.item.line < b.item.line
+        if newestFirst {
+            let (na, nb) = (a.openSince ?? .distantPast, b.openSince ?? .distantPast)
+            if na != nb { return na > nb }
+        }
+        return (a.file, a.item.line) < (b.file, b.item.line)
     }
 
     private static func sections(_ items: [IndexedItem], headings: [IndexedItem], project: RootPath?,

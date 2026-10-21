@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.88.1 — 2026-10-21
+
+### Changed
+
+- In a project's sections (task files, tagged sections, a plan's phases), rows go by priority, then the file's order, with ideas still after tasks. A line's newness no longer moves it up, so a list like `TESTING.md`'s reads in its own order. Today still lists new lines first, until its order is decided.
+
 ## 0.88.0 — 2026-10-20
 
 ### Added

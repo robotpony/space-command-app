@@ -88,6 +88,23 @@ import SpaceCommandCore
         #expect(list.focus == nil)
     }
 
+    @Test func aProjectsRowsKeepTheirFileOrderWithinAPriority() async throws {
+        var (snapshot, root, _) = try await snapshot([
+            "app/TODO.md": "- [ ] T19\n- [ ] T20\n- [ ] Urgent #p1\n- [ ] T21\n",
+        ])
+        // T21 then T19 are new, which no longer moves them in a project.
+        for (text, ago) in [("T21", 0.0), ("T19", 60.0)] {
+            let at = try #require(snapshot.items.firstIndex { $0.item.displayText == text })
+            snapshot.items[at].openSince = Date().addingTimeInterval(-ago)
+        }
+        let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        #expect(rows(app) == ["app|TODO.md|Urgent #p1", "app|TODO.md|T19", "app|TODO.md|T20", "app|TODO.md|T21"])
+        #expect(rows(TaskList.build(snapshot, scope: .all)) == rows(app))
+        // Today still lists newest first, until that's decided.
+        #expect(rows(TaskList.build(snapshot, scope: .today)) == ["app|TODO.md|Urgent #p1", "app|TODO.md|T21",
+                                                                  "app|TODO.md|T19"])
+    }
+
     @Test func oneProjectScope() async throws {
         let (snapshot, root, _) = try await snapshot([
             "app/TODO.md": "- [ ] In the app\n",
@@ -130,12 +147,14 @@ import SpaceCommandCore
         // Open and new today, so Today lists it too.
         let open = try #require(snapshot.items.firstIndex { $0.item.displayText == "Open" })
         snapshot.items[open].openSince = now
-        // New lines lead their section, so Open comes first.
-        let expected = ["app|TODO.md|Open", "app|TODO.md|This morning", "app|TODO.md|Last night"]
-        // The same rule in every list, Today included.
-        for scope in [TaskList.Scope.all, .project(RootPath(root: root, path: "app")), .today] {
+        // The same roll-off in every list, Today included. Rows keep the
+        // file's order, but Today still lists new lines first.
+        let expected = ["app|TODO.md|This morning", "app|TODO.md|Last night", "app|TODO.md|Open"]
+        for scope in [TaskList.Scope.all, .project(RootPath(root: root, path: "app"))] {
             #expect(rows(TaskList.build(snapshot, scope: scope, now: now)) == expected)
         }
+        #expect(rows(TaskList.build(snapshot, scope: .today, now: now)) == ["app|TODO.md|Open", "app|TODO.md|This morning",
+                                                                            "app|TODO.md|Last night"])
     }
 
     @Test func clearFinishedSetsTheDelay() async throws {
