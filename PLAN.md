@@ -148,7 +148,8 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 Keyed beta, in this order of work:
 
-- [ ] `SpaceCommandLicence` and `sc-licence` (`plan.md` steps 2–3): licence agent
+- [x] `SpaceCommandLicence` and `sc-licence` (`plan.md` steps 2–3): licence agent. Built 2026-10-21 (4c23ba3, 110ae98), 24 tests; the app links the library
+- [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it)
 - [ ] App side: Settings › Licence with Licensed and Beta states, beta expiry (`plan.md` step 6), and read-only with a banner asking for a beta key when there's none: coder, once the user confirms the split
 - [ ] `tools/release.sh`: clean Release build, notarize, staple, zip, `generate_appcast` into the `beta` channel, upload: coder, once the user confirms the split
 - [ ] Unlisted beta page on space-command.ca and a tester note (how to install, report by email or Slack): content session
