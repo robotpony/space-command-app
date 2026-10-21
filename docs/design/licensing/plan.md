@@ -49,11 +49,15 @@ Each step is small enough to build, test and review on its own. Steps 1–4 need
 - [ ] The privacy page names the merchant and the email service; About's links match
 - [ ] A real purchase end to end, then a refund, then the order on the next release's revoked list
 
-## 6. Beta builds (later)
+## 6. Beta builds
+
+Moved ahead of step 5 (2026-10-21): the first beta needs steps 2, 3, the Licensed and Beta parts of 4, and this step. The demo limit and selling can follow.
 
 - [ ] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
-- [ ] A beta build needs a beta key; without one it runs as the demo
-- [ ] Sparkle's beta feed
+- [ ] A beta build needs a beta key; without one it's read-only, with a banner asking for one
+- [ ] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
+- [ ] Sparkle's `beta` channel in `https://space-command.ca/appcast.xml`
+- [ ] The unlisted beta page and a note for testers (the content session): email and Slack for reports
 
 ## 7. Review (Phase 19)
 

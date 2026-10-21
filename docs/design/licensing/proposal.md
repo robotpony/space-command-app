@@ -4,6 +4,7 @@ How Space Command is sold, how a licence key is made and checked, what the demo 
 
 - **Status:** proposed, 2026-10-19, for review. Nothing here is decided unless it says so. The open choices are the numbered questions at the end.
 - **Decided 2026-10-20 (the user):** the signer is a PHP script on its own vhost on the existing host, not a serverless function, since the host's vhost tool is easier to reach (section 11).
+- **Decided 2026-10-21 (the user):** a keyed beta ships before any merchant is set up. Phase 18 restarts at `plan.md` step 2; beta keys are issued by hand with `sc-licence`, and selling (step 5) waits. A beta build without a beta key is read-only, with a clear banner asking for one (question 10, section 13). Testers report by email and on Slack (warpedvisions.slack.com), and download from an unlisted beta page.
 - **Mock:** [`../mocks/licence.html`](../mocks/licence.html). Open it with `tools/preview-mocks.sh licence.html`.
 - **Build order:** [`plan.md`](plan.md).
 
@@ -204,13 +205,14 @@ The three candidates, all in the mock:
 
 ## 13. Beta builds
 
-Designed now, built later:
+Built first, before selling (decided 2026-10-21):
 
 - The build date is stamped into `Info.plist` at build time, and a beta runs for 30 days from it. Counting from the build, not from first launch, means reinstalling doesn't reset it.
 - From day 27, the panel shows a banner under the focus card (focus always comes first): "This beta ends Thursday. Update to keep going.", with Check for Updates.
 - After day 30, the beta is read-only. Everything shows, and every write is refused in place, as in [`../writes.md`](../writes.md): "This beta has ended. Update to make changes."
-- A beta needs a beta key (edition `beta`). A beta build with a paid key, or none, runs as the demo (question 10).
-- Sparkle's beta feed offers the next beta well before day 27.
+- A beta needs a beta key (edition `beta`), issued by hand with `sc-licence issue --edition beta`. A beta build with a paid key, or none, is read-only, as an ended beta is, with a clear banner: "This beta needs a beta key. Add Key…" (decided 2026-10-21, question 10). The demo limit isn't needed for the beta.
+- Betas ride Sparkle's `beta` channel (`sparkle:channel="beta"`) in the one appcast, `https://space-command.ca/appcast.xml`, and keep the normal `0.x.y` versions. Sparkle offers the next beta well before day 27.
+- Testers download from an unlisted page on space-command.ca, and report by email or on Slack (warpedvisions.slack.com).
 
 ## 14. In the app
 
@@ -383,6 +385,6 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 7. Should a team licence cover up to 10 people, or 5?
 8. Should a key cover every 1.x release, with 2.0's terms decided then?
 9. Should the Clipboard tab offer Add Licence when you copy a key?
-10. Should a beta build with a paid key, or no key, run as the demo until a beta key is added?
+10. ~~Should a beta build with a paid key, or no key, run as the demo until a beta key is added?~~ Decided 2026-10-21: no, it's read-only with a banner asking for a beta key (section 13).
 11. Should education or student pricing wait until after launch?
 12. May this session build `SpaceCommandLicence` and `sc-licence` itself, or should the coder session build them?
