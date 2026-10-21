@@ -41,7 +41,7 @@ To tag a group of tasks once, tag the heading. Every list item under it, up to t
 
 ```
 ### Standup notes #todos
-- [ ] Check the token refresh logic @sarah #p1
+- [ ] Check the token refresh logic @sam #p1
 - [ ] Write a regression test once the fix lands
 ```
 
@@ -66,8 +66,6 @@ Click a task's box and its tag changes with it, the way Space Command writes it:
 | `- [ ] Review the API spec #todo` | `- [x] Review the API spec #todone` |
 | `- [ ] Pack for the trip #todos` | `- [x] Pack for the trip #todones` |
 | `- [ ] Call the bank #TODO` | `- [x] Call the bank #TODONE` |
-
-Some things to know:
 
 - A box under a tagged heading only ticks. The heading carries the tag, so there's nothing else to change.
 - Unticking a box reverses it, `#todone` back to `#todo`.
@@ -117,9 +115,9 @@ In Live Preview and Reading view, priority, idea, and snooze tags are coloured a
 
 Right-click in a note, or use the command palette (<kbd>⌘P</kbd>). Each command works on:
 
-- the line at the cursor,
-- every task or idea in a selection, or
-- on a tagged heading, every item under it.
+- The line at the cursor.
+- Every task or idea in a selection.
+- Every item under a tagged heading, when the cursor is on the heading.
 
 <kbd>⌘Z</kbd> takes back the whole command.
 
@@ -162,7 +160,7 @@ Tags inside the sentence, or in backticks, stay where they are.
 
 ## Blocks under a heading
 
-A tagged heading and the lines under it make a block:
+A tagged heading and the lines under it make a block. Here the `2/5` is the plugin's progress count, shown beside the heading, not text in the file:
 
 ```
 ### Launch prep #todos  2/5
@@ -250,7 +248,7 @@ The `@` suggestions come from a note listing your team, `team.md` by default:
 
 ```
 - @bruce — Bruce Alderson (me)
-- @eric.m — Eric Mitchell
+- @sam — Sam Ortiz
 - @dana — Dana Park
 ```
 
@@ -290,24 +288,28 @@ opens `cherry-tomato-and-garlic-spaghetti.md`, and hover previews, backlinks, an
 
 ## Commands
 
-| Command | Key |
-| --- | --- |
-| Quick Add TODO | <kbd>⇧⌘A</kbd> |
-| Mark done / reopen | |
-| Toggle focus | |
-| Toggle snooze | |
-| Set priority: P0 … P4 | |
-| Remove priority | |
-| Make task from idea | |
-| Convert to tasks | |
-| Tidy tags | |
-| Complete all under heading | |
-| Sort block at cursor | |
-| Move TODO to another file | |
-| Open in Space Command | |
-| Update team note | |
+Every command is in the command palette (<kbd>⌘P</kbd>):
 
-To give any of them a key, open Obsidian's **Settings › Hotkeys** and search for "Space Command".
+- **Quick Add TODO** (<kbd>⇧⌘A</kbd>)
+- **Mark done / reopen**
+- **Toggle focus**
+- **Toggle snooze**
+- **Set priority: P0** to **P4**
+- **Remove priority**
+- **Make task from idea**
+- **Convert to tasks**
+- **Tidy tags**
+- **Complete all under heading**
+- **Sort block at cursor**
+- **Move TODO to another file**
+- **Open in Space Command**
+- **Update team note**
+
+Only Quick Add has a key to start with. To give another one a key:
+
+1. Open Obsidian's **Settings › Hotkeys**.
+2. Search for "Space Command".
+3. Click the + beside the command, and press the keys.
 
 ## Settings
 
@@ -319,4 +321,3 @@ To give any of them a key, open Obsidian's **Settings › Hotkeys** and search f
 | Space Command | Show Open in Space Command | On |
 | Space Command | Ribbon icon | Off |
 | Team | Team file path | `team.md` |
-| Help | Create help note | Not made |
