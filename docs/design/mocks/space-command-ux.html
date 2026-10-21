@@ -852,7 +852,7 @@ Tags in code, like `#todo`, are never items.
     if (s.variant === 'D') return `<div class="card wl">${s.folders.map(folderRow).join('')}</div>`
       + `<div class="card wl"><div class="wrow"><span class="lab">Show posts for Hugo sites (${sites})<span class="meta">Each site can be turned off on the Posts tab.</span></span>${tg(s.allSites, 'allSites')}</div>`
       + `<div class="wrow"><span class="lab">Suggest projects (${sg})<span class="meta">Folders that look like projects, on the All projects board.</span></span>${tg(s.allSuggest, 'allSuggest')}</div>`
-      + `<div class="wrow"><span class="lab">All ${total(s)} projects included</span><button class="lnk" data-settings>Choose…</button></div></div>` + settingsNote(s);
+      + `<div class="wrow"><span class="lab">All ${total(s)} projects included</span><button class="lnk" data-open-settings>Choose…</button></div></div>` + settingsNote(s);
     if (s.variant === 'B') return `<div class="card wl">${s.folders.map(folderRow).join('')}</div>`
       + `<div class="card wl"><div class="wrow"><span class="lab">${sites} Hugo sites<span class="meta">Turn on the ones you post to from the Posts tab.</span></span></div><div class="wrow"><span class="lab">${sg} folders look like projects<span class="meta">They wait on the All projects board, for when you like.</span></span></div></div>`;
     // C: one folder open at a time.
@@ -889,7 +889,7 @@ Tags in code, like `#todo`, are never items.
         + `<div class="card wl">${s.folders.map(f => `<div class="wrow"><span class="lab"><span class="wmono">${f}</span></span><span class="meta">${PROJECTS[f]} ${PROJECTS[f] === 1 ? 'project' : 'projects'}</span></div>`).join('')}</div>`
         + (lot ? `<p class="nest">To leave some out, review them in Settings › Folders, where each folder lists what it ignores. Quiet Mode also folds away projects with no recent activity.</p>` : '')
         + tour(s) + settingsNote(s)
-        + `<span class="do">${lot ? '<button data-settings>Review in Settings…</button>' : ''}${back}<button data-next>${lot ? 'Proceed' : 'Continue'}</button></span>`; }
+        + `<span class="do">${lot ? '<button data-open-settings>Review in Settings…</button>' : ''}${back}<button data-next>${lot ? 'Proceed' : 'Continue'}</button></span>`; }
     if (page === 'try') el.innerHTML = dots(n, list.length) + `<h3>Try it out</h3>` + clip + tour(s) + `<span class="do">${back}${next}</span>`;
     if (page === 'key') el.innerHTML = dots(n, list.length) + `<h3>Keep it a key away</h3><p class="sub">A shortcut opens the panel from anywhere. ␣⌘ in the menu bar always works too.</p>`
       + `<div class="card wl"><div class="wrow"><span class="lab">Show the panel</span><span class="recw">${s.key ? '' : '<button class="sug">Use ⌃⌥Space</button>'}<button class="rec${s.key ? ' set' : ''}">${s.key ? '⌃⌥Space' : 'Record Shortcut'}</button></span></div>`
@@ -913,7 +913,7 @@ Tags in code, like `#todo`, are never items.
     else if (b.hasAttribute('data-next')) return welcome(el, Math.min(el._n + 1, last));
     else if (b.hasAttribute('data-back')) return welcome(el, el._n - 1);
     else if (b.matches('.tg')) { const k = b.dataset.k; if (['login', 'dock', 'allSites', 'allSuggest', 'microsites'].includes(k)) s[k] = !s[k]; else s.sites[k] = !s.sites[k]; }
-    else if (b.hasAttribute('data-settings')) s.settings = true;
+    else if (b.hasAttribute('data-open-settings')) s.settings = true;
     else if (b.dataset.sg) s.done[b.dataset.sg] = true;
     else if (b.dataset.open) s.open = s.open === b.dataset.open ? '' : b.dataset.open;
     else if (b.dataset.icon) s.icon = b.dataset.icon;
