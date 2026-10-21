@@ -32,7 +32,7 @@ Settings › General › Panel › Show or hide the panel: a hotkey for the pane
 
 Settings › Appearance › Appearance (System by default): the panel, About and Settings follow the system's light or dark mode, or stay Light or Dark.
 
-Settings › General › Panel › Keep panel in front (off by default): the panel floats over other windows.
+Settings › General › Panel › Keep panel in front (off by default): a floating panel stays over other windows; a docked one always does. Show over full-screen apps (on by default): the panel follows you into a full-screen app's Space; off, it stays on your desktops.
 
 Quiet Mode (off by default), in the header's ⋮, the menu bar mark's right-click menu, Settings › General › Projects, or on a hotkey set beside its switch there: projects with no activity past the stale threshold fold away. The scope menus end their project list with "Quiet (N) ▸", All projects and All tasks end with a "Quiet (N)" line that opens in place, and the menu bar mark hides its #p0 dot. A project with an open focus or #p0 stays out, and so does the scope you're in. Search still finds everything.
 
