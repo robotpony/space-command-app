@@ -43,9 +43,9 @@ To clean up a copy:
 1. Click a copy to open it.
 2. Click clean-ups to turn them on or off. The suggested one is already on.
 3. Check the preview. Click it to see the original. A long copy scrolls in its own box.
-4. Click **Copy**.
+4. Click **Copy**, or press <kbd>⌘C</kbd>.
 
-Nothing changes until you click **Copy**, which puts plain text, HTML, and rich text on the clipboard at once, so the copy pastes well anywhere.
+Nothing changes until you copy, which puts plain text, HTML, and rich text on the clipboard at once, so the copy pastes well anywhere.
 
 | Clean-up | Does |
 | --- | --- |
@@ -196,8 +196,8 @@ A recommended option ("(B, recommended)", "I recommend A") starts picked, with a
 To answer:
 
 1. Click a chip for each question you can answer quickly.
-2. To add words, click the pencil at the end of the chips' line and type. The pencil fills in once it holds a note.
-3. Click **Copy Answers**.
+2. To add words, click the pencil button at the end of the chips. It opens into a note field. Press <kbd>Return</kbd> or click elsewhere to close it. The pencil fills in once it holds a note.
+3. Click **Copy Answers**, or press <kbd>⌘C</kbd>.
 4. Paste into the session.
 
 Copy Answers writes one line per answered question, in the list's own numbering, such as `3. Yes` or `4. B, but keep the hint`, and skips the ones you left. It isn't listed as a new copy. Answers stay with their copy until you remove it.

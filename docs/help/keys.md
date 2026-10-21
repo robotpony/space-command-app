@@ -54,6 +54,7 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | <kbd>Esc</kbd> | Put search away. From the list, go back to search's field first. |
 | <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, a promotion or its stop, or a cleared or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
+| <kbd>⌘C</kbd> | On the Clipboard tab, with a copy open, copy it as you see it: with its clean-ups, or your answers when Q&A is on. With text selected in a field, copy the selection. |
 
 On Tasks, search shows only the focus card and the results. The other cards come back when you clear the search.
 
