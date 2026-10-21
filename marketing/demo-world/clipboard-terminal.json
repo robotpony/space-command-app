@@ -8,5 +8,10 @@
   {
     "text": "## Questions for you (in docs/REVIEW.md)\n\n1. **Hosting:** this repo ignores .dh-diag/ and has the empty favicon.gif DreamHost leaves behind. That suggests the same DreamHost account as space-command. Is the site folder ~/brucealderson.ca?\n2. **Default resumé:** which one should the splash link and the old PDF URL point to: technical leadership or engineering management?\n3. **Facts that disagree between the two resumés:** \"$300M daily platform volume\" vs \"$300B ecommerce revenue\", your Mailchimp title for 2023–2024, and two different LinkedIn URLs.\n4. **Phone number:** show it on the public HTML and Markdown, or keep it to the PDF and DOCX?\n5. **Copy fixes:** the technical leadership source has a stray \"(\" and several hyphens standing in for dashes. Should I fix them during import?\n6. **Headshot:** which photo should the splash use?\n",
     "minutesAgo": 3
+  },
+  {
+    "text": "⏺ Intro sentence here.\n  Before I send the stoplights to the coder, I need these three answered:\n\n  14. Should the lights always show (A), or only while the pointer is over the\n      header (B)? I recommend A.\n  15. Should green float a docked panel and dock a floating one, with ⌥-click for\n      full height? Yes or no?\n  16. Should the switch be called \"Window buttons\"? Yes, or suggest a name.\n",
+    "minutesAgo": 5,
+    "qa": true
   }
 ]

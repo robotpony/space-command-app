@@ -134,4 +134,37 @@ struct QuestionListTests {
         let plain = "1. Is it done?\n2. Should it ship?\n"
         #expect(try #require(QuestionList.parse(plain)).withoutLeadHeading(plain) == nil)
     }
+
+    /// A Claude Code reply: "⏺ " at the margin, the rest indented two
+    /// columns, and long questions wrapped deeper.
+    @Test func aClaudeCodeReplyCopiedFromTheTerminal() throws {
+        let flat = """
+        ⏺ Intro sentence here.
+          Before I send the stoplights to the coder, I need these three answered:
+          14. Should the lights always show (A), or only while the pointer is over the header (B)? I recommend A.
+          15. Should green float a docked panel and dock a floating one, with ⌥-click for full height? Yes or no?
+          16. Should the switch be called "Window buttons"? Yes, or suggest a name.
+        """
+        let wrapped = """
+        ⏺ Intro sentence here.
+          Before I send the stoplights to the coder, I need these three answered:
+
+          14. Should the lights always show (A), or only while the pointer is over the
+              header (B)? I recommend A.
+          15. Should green float a docked panel and dock a floating one, with ⌥-click for
+              full height? Yes or no?
+          16. Should the switch be called "Window buttons"? Yes, or suggest a name.
+        """
+        for text in [flat, wrapped] {
+            let list = try #require(QuestionList.parse(text))
+            #expect(list.questions.map(\.number) == [14, 15, 16])
+            #expect(list.parts.prefix(2) == [.heading("Intro sentence here."),
+                                             .heading("Before I send the stoplights to the coder, I need these three answered:")])
+            #expect(list.questions.map(\.choices) == [["A", "B"], ["Yes", "No"], ["Yes", "No"]])
+            #expect(list.questions[0].recommended == "A")
+            #expect(list.questions[0].text.hasSuffix("over the header (B)? I recommend A."))
+            // The tile doesn't repeat the intro the card heads with.
+            #expect(list.withoutLeadHeading(text)?.hasPrefix("  Before I send") == true)
+        }
+    }
 }

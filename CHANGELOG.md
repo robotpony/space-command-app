@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.85.1 — 2026-10-20
+
+### Fixed
+
+- A Claude Code reply copied from the terminal wasn't read as questions: its first line starts "⏺ " at the margin while the rest are indented two columns, so no indent was shared. A leading "⏺ " (or "● ") now counts as that indent, and the tile no longer repeats the reply's first line when the card heads with it.
+
 ## 0.85.0 — 2026-10-20
 
 ### Removed

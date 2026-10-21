@@ -243,3 +243,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Pick Technical leadership and click Copy Answers: it pastes as "2. Technical leadership".
     7. Copy a list of questions from a Claude Code session in the terminal and check it reads the same way.
     Result:
+- [ ] T32. A Claude Code reply as Q&A (0.85.1). Run `/reset-tests`, then `/debug`, and test on your own copy.
+    1. Copy all of `~/projects/test/clipboard/claude-reply.txt`, open its tile and turn Q&A on.
+    2. Check 14 has A · B with A picked, and 15 and 16 have Yes · No.
+    3. Check the intro shows once, as the card's first heading.
+    4. In a Claude Code session in the terminal, select a reply holding numbered questions (from its ⏺ line) and copy it.
+    5. Check its tile offers Q&A and reads each question whole, wrapped lines included.
+    Result:

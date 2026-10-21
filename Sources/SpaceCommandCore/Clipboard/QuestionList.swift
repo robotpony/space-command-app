@@ -66,8 +66,18 @@ public struct QuestionList: Equatable, Sendable {
         return list
     }
 
-    /// The lines without the indent every non-empty one shares.
+    /// Claude Code's gutter marks, which start a reply's first line at the
+    /// margin where the rest are indented two columns.
+    static let gutterMarks: [Character] = ["⏺", "●"]
+
+    /// The lines without the indent every non-empty one shares. A leading
+    /// gutter mark ("⏺ ") counts as two columns of indent, so a reply copied
+    /// from the terminal loses its indent like the rest.
     static func dedented(_ lines: [String]) -> [String] {
+        let lines = lines.map { line in
+            guard let first = line.first, gutterMarks.contains(first), line.dropFirst().first == " " else { return line }
+            return "  " + line.dropFirst(2)
+        }
         let indents = lines.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             .map { $0.prefix { $0 == " " || $0 == "\t" }.count }
         guard let shared = indents.min(), shared > 0 else { return lines }
@@ -237,7 +247,7 @@ public struct QuestionList: Equatable, Sendable {
         guard caption == nil, case .heading(let first)? = parts.first else { return nil }
         var lines = original.components(separatedBy: .newlines)
         guard let at = lines.firstIndex(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }),
-              Self.heading(lines[at].trimmingCharacters(in: .whitespaces)) == first else { return nil }
+              Self.heading(Self.dedented([lines[at]])[0].trimmingCharacters(in: .whitespaces)) == first else { return nil }
         lines.removeSubrange(...at)
         while let line = lines.first, line.trimmingCharacters(in: .whitespaces).isEmpty { lines.removeFirst() }
         return lines.joined(separator: "\n")
