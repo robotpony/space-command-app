@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.95.1 — 2026-10-21
+
+### Fixed
+
+- Settings and the welcome take your clicks and typing as soon as they're in front, even when macOS doesn't make the app active (a menu bar app's request can be refused). Before, such a window came forward inactive: its switches stayed grey when on, and a first click only made it active, so it seemed missed. Untested by hand (T59).
+
 ## 0.95.0 — 2026-10-21
 
 ### Added

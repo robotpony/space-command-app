@@ -97,7 +97,7 @@ final class SettingsWindow {
             }
             let window = SettingsPanelWindow(contentViewController: tabs)
             window.undo = { [library] in Task { _ = await library.undoLast() } }
-            window.styleMask = [.titled, .closable]
+            window.styleMask = [.titled, .closable, .nonactivatingPanel]
             window.toolbarStyle = .preference
             window.isReleasedWhenClosed = false
             // Opens on the desktop you're on, not the one it was first shown on.
@@ -183,7 +183,7 @@ final class SettingsWindow {
 /// ⌘Z here takes back the last write Settings made (a format added,
 /// removed or fixed, an ignore), unless a text field is being edited,
 /// where it undoes the typing.
-private final class SettingsPanelWindow: NSWindow {
+private final class SettingsPanelWindow: KeyWindow {
     var undo: () -> Void = {}
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

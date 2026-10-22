@@ -423,10 +423,10 @@ final class WindowPresenter<Content: View> {
                 panel.onClose = { [weak self] in self?.closedAt = .now }
                 window = panel
             } else {
-                window = NSWindow(contentViewController: host)
+                window = KeyWindow(contentViewController: host)
             }
             window.title = title
-            window.styleMask = [.titled, .closable]
+            window.styleMask = [.titled, .closable, .nonactivatingPanel]
             if transient {
                 // A panel that takes key without activating the app, like the
                 // dock panel: a menu bar app often can't bring itself forward.
@@ -488,6 +488,22 @@ final class WindowPresenter<Content: View> {
         }
     }
     #endif
+}
+
+/// A window that takes key, and so its clicks and typing, without the app
+/// being active. A menu bar app's request to activate can be refused, and
+/// a plain window then comes to the front inactive: grey switches, and a
+/// first click that only activates it (BUGS.md, Settings' switches).
+class KeyWindow: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { true }
+
+    override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
+        super.init(contentRect: contentRect, styleMask: style.union(.nonactivatingPanel), backing: backing, defer: flag)
+        isFloatingPanel = false
+        hidesOnDeactivate = false
+        becomesKeyOnlyIfNeeded = false
+    }
 }
 
 /// Closes like a popover: on Esc, on ⌘W, or on a click anywhere outside it,

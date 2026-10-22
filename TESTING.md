@@ -466,3 +466,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Note whether the list is useful as a review, and whether Rename should sit beside Leave Out.
     5. Run `git status` in the folder, and revert what you don't want.
     Result:
+- [ ] T59. Settings takes clicks straight away (0.95.1). Run `/debug`, and test on your own copy, with Show in Dock and app switcher off (the menu bar app).
+    1. Click in another app (Safari, say), then open Settings from the menu bar mark's menu.
+    2. Settings › General: click Keep panel in front, then Show over full-screen apps. Each turns on with the first click, in Sage, and back off with the next.
+    3. Type in a field (Settings › Advanced › + under Ignored in every folder): the text goes in. Press Esc.
+    4. Work in Settings for a minute, opening the panel with its hotkey now and then. Note whether Settings ever jumps forward on its own, or loses your clicks.
+    5. With nothing granted (a test run, as in T56), the welcome's buttons work on the first click too.
+    Result:
