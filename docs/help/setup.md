@@ -23,19 +23,26 @@ The app's menu has **Show Panel**, **Quiet Mode**, **Settings…**, **About Spac
 
 ## 2. Follow the welcome
 
-When Space Command opens with no folders, a welcome window takes you through four steps. Nothing is read until you click **Scan Folders**, and nothing is written to your folders unless you add the tour.
+When Space Command opens with no folders, a welcome window takes you through four steps, with the ␣⌘ mark at the top of each. Nothing is read until you click **Scan Folders**, and nothing is written to your folders unless you add the tour.
+
+The welcome has no title bar. Drag it by its background to move it, and press <kbd>Esc</kbd> or <kbd>⌘W</kbd> to close it.
 
 ![The welcome's first step, "Choose the folders you work in". A dashed box holds ~/projects, with Drop more here under it. Below it are Add Folder… and Continue.](shot:welcome-folders "The welcome's first step.")
 
 ### Choose the folders you work in
 
+The step offers two ways in. Both open the folder picker:
+
+| Card | Reads |
+| --- | --- |
+| **A folder of projects** | A folder such as `~/projects`. Every repo, vault, and site inside is added at once, however deep it sits. |
+| **Projects one at a time** | Only the folders you pick, so there's nothing to filter later. |
+
 To choose your folders:
 
-1. Drop folders from the Finder onto the dashed box, or click **Choose Folders…**.
+1. Click one of the cards and pick your folders, or drop folders from the Finder onto the dashed box.
 2. Add more with **Add Folder…**. To take one out, click its ⊖.
 3. Click **Continue**.
-
-A good first choice is the folder that holds your repos, such as `~/projects`. Each repo, vault, and Hugo site in it becomes its own project, however deep it sits.
 
 ### How should it read them?
 
@@ -48,6 +55,10 @@ Three defaults, set before anything is scanned. Each can be changed later in Set
 | **Treat Hugo sites inside a project as projects** | Off | Makes a site inside a repo, like its `docs/` site, a project of its own |
 
 Click **Scan Folders** to read your folders.
+
+While it reads them, the welcome shows how far it's got, such as "312 folders read · 14 projects so far", and each folder you chose appears with its project count as its scan finishes. A card under it shows a tip about Space Command every few seconds; **More tips** opens [Tips and special interactions](tips.md). The count so far is a rough one; the next step has the real count.
+
+![The welcome during the first scan, "Reading your folders…". ~/projects shows with its 5 projects, then a spinner and "13 folders read · 5 projects so far", then a card with a tip about tags, and More tips under it.](shot:welcome-scanning "The first scan, with a tip.")
 
 ### The count
 
@@ -108,14 +119,16 @@ If you've changed the tour beyond ticks and tags, Space Command asks before remo
 
 To add a folder:
 
-1. Open **Settings › Folders**, or press <kbd>⌘,</kbd> and click the **Folders** tab.
-2. Click **+**.
+1. Open **Settings › Folders**: press <kbd>⌘,</kbd> and click **Folders** in the sidebar.
+2. Under "Watched folders", click **+**.
 3. Choose a folder you keep your work in, such as `~/projects`, `~/writing`, or an Obsidian vault.
 4. Click **Add**.
 
 You can also drop folders from the Finder onto the Folders list.
 
-Each folder shows "Scanning…" while the app reads it. Its row then shows what it found: projects, an Obsidian vault, symlinked folders, or files not downloaded from iCloud.
+Each folder shows "Scanning…" while the app reads it. Its row then shows what it found: projects, an Obsidian vault, or files not downloaded from iCloud.
+
+![Settings › Folders. The sidebar lists the panes, with Search at its top. The form shows Watched folders with ~/projects selected, then the projects in it, each marked repo, vault, or site, with Leave Out, then what's ignored in ~/projects. Advanced and Licence sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
 
 To stop watching a folder:
 
@@ -150,16 +163,23 @@ Dot folders, `node_modules`, `.build`, and `DerivedData` are skipped everywhere,
 2. Find the project in its list.
 3. Click **Leave Out**.
 
-The project's folder joins that folder's ignores, and its tasks leave the panel. Press <kbd>⌘Z</kbd> to bring it back, or remove it from the ignores with **−**.
+The project's folder joins that folder's ignores, and its tasks leave the panel at once. Press <kbd>⌘Z</kbd> to bring it back, or select it in the ignores and click **−**. "Updating…" shows beside the list's header until the change is read.
+
+Each project is marked as a Git repo, an Obsidian vault, a Hugo site, or a folder you made a project.
+
+A subfolder holding two or more projects, such as an `archive/`, is one row with its count, folded. Click anywhere on its row to see the projects in it, and again to fold it. **Leave Out All** leaves out the whole subfolder.
 
 To skip more in one folder:
 
 1. In **Settings › Folders**, select the folder.
 2. Under "Ignored in", click **+**.
-3. Choose the folders inside it to leave out.
-4. Click **Ignore**.
+3. Choose **Choose Folder…** to pick folders inside it, then click **Ignore**. Or choose **Add Pattern**, type a pattern such as `*.bak` or `build/`, and press <kbd>Return</kbd>.
 
-The list is kept in a `.spacecommand.toml` file in that folder, so it travels with the folder. The same file can name test sites to keep out of projects, with `not_sites` (see [Posts](posts.md)).
+To change an ignore, double-click it, edit it, and press <kbd>Return</kbd>. It stays where it is in the list. Press <kbd>Esc</kbd> to cancel, or <kbd>⌘Z</kbd> afterwards to take it back.
+
+A folder whose name starts with `!` or `#` is written with a backslash before it, such as `\!old-projects/`, since a leading `!` would let a folder back in and a leading `#` starts a comment.
+
+The list is kept in a `.spacecommand.toml` file in that folder, so it travels with the folder. Space Command writes it one ignore a line, so it's easy to read and edit by hand. The same file can name test sites to keep out of projects, with `not_sites` (see [Posts](posts.md)).
 
 To skip a Git submodule:
 
@@ -173,11 +193,17 @@ Space Command doesn't follow symlinked folders on its own.
 
 To watch where a link points:
 
-1. In **Settings › Folders**, select the folder that holds the link.
-2. Under "Symlinked folders", click **Follow** beside the link.
-3. Approve its target in the dialog that opens.
+A link that isn't followed is offered in Sage under its folder in "Watched folders", as "shared/ → ~/elsewhere/shared". To watch where it points:
 
-The target is listed under the folder it's linked from, marked "Followed from". To stop, click **Unfollow** beside the link.
+1. In **Settings › Folders**, click **Follow** beside the link.
+2. Approve its target in the dialog that opens.
+
+The target is listed in Watched folders after the folder holding the link, with a link glyph and "Followed from …". The folder's `.spacecommand.toml` notes the link, as `follow = ["shared/"]`.
+
+To stop following it:
+
+1. In **Settings › Folders**, select the followed folder.
+2. Click **−**.
 
 ## 3. Choose your editors
 
@@ -271,7 +297,7 @@ With **Settings › Appearance › Show in Dock and app switcher** on:
 - The menu bar has the app's own menus: Space Command, Edit, View, Window, and Help.
 - Hiding the panel hides the app too, so you land back where you were.
 
-Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and your hotkey still show the panel.
+Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and your hotkey still show the panel. Opening it takes the keyboard, with Space Command's menus in the menu bar while it's up, and hiding it hands the keyboard back to the app you were in.
 
 **Settings › Appearance › Menu bar icon** picks how the ␣⌘ mark looks:
 
@@ -304,13 +330,13 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | --- | --- |
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
 | **Settings › General › Keep panel in front** | Keeps a floating panel over other apps' windows. A docked panel always stays over them (off by default) |
-| **Settings › General › Show over full-screen apps** | Lets the panel follow you into a full-screen app's Space. Off, it stays on your desktops, though the hotkey or the mark still shows it in a full-screen Space (on by default) |
+| **Settings › General › Show over full-screen apps** | Lets the panel follow you into a full-screen app's Space. Off, the panel steps away as a full-screen app's Space slides in, on a display with a notch too, and comes back about a second after you leave. The hotkey or the mark still shows it there (on by default) |
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the All projects board (on by default) |
 | **Settings › Hugo Sites › Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Posts](posts.md#which-sites-show)) |
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
-| **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` is open (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
-| **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, as with the system's Reduce Motion, without changing other apps (off by default) |
+| **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
+| **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |
 | **Settings › General › Stale after** and **Docs may be out of date** | Set when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Appearance › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Settings › Appearance › Dates** | Picks how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or always absolute) |
@@ -324,6 +350,18 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › Tasks › Clear finished items** | Sets how long finished items stay in the list (until the next day, by default) |
 | **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |
+
+## Alpha builds
+
+Until licences go on sale, a build without a key is an alpha. It runs for 14 days from the day it was built.
+
+| When | You see |
+| --- | --- |
+| Before then | **Settings › Licence** reads "Alpha", with the day it runs until, and **What's New…**, which opens the [changelog](/changelog/) |
+| The last 3 days | "This alpha ends Thursday. Update to keep going.", with **Check for Updates** |
+| After the 14th day | "This alpha has ended. Everything still shows; update to make changes." Nothing is changed until you update |
+
+A beta key lifts it: add one in **Settings › Licence**, as below.
 
 ## Beta builds
 

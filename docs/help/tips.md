@@ -1,6 +1,6 @@
 # Tips and special interactions
 
-Space Command keeps its controls out of the way, so some of what it does is only a click, a double-click, or a right-click away. This page gathers them by where they are, then a few habits that help.
+Space Command keeps its controls out of the way, so some of what it does is only a click, a double-click, or a right-click away. This page gathers them by where they are, then a few habits that help. It's where the welcome's **More tips** leads, from the tips it shows during your first scan.
 
 ## The menu bar mark
 
@@ -95,7 +95,9 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 
 | To | Do this |
 | --- | --- |
+| Find a setting | Press <kbd>⌘F</kbd> in Settings and type its name, or a word for it, such as "hotkey" or "dock". Click a match to open its pane. |
 | Add folders | Drop them from the Finder onto **Settings › Folders**. |
+| Edit an ignore | Double-click it in **Settings › Folders**, change it, and press <kbd>Return</kbd>. |
 | Open a folder's `.spacecommand.toml` | Click it in **Settings › Folders**. |
 | Copy the app's version | Click the version in About. |
 | Close About | Press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click outside it. |

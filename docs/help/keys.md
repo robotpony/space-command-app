@@ -1,5 +1,5 @@
 ---
-description: Every Space Command shortcut: anywhere in the app, your own hotkeys, the panel, a Tasks list, and About.
+description: Every Space Command shortcut: anywhere in the app, your own hotkeys, the panel, a Tasks list, Settings, the welcome, and About.
 ---
 
 # Key commands
@@ -97,10 +97,26 @@ After clicking the **+** on a group's line:
 
 | Key | Does |
 | --- | --- |
-| <kbd>Return</kbd> | Write the task, and leave the field open for the next one |
-| <kbd>Esc</kbd> | Close the field |
+| <kbd>Return</kbd> | Add the task and close the row |
+| <kbd>⌘Return</kbd> | Add the task and open a fresh row for the next one |
+| <kbd>Esc</kbd> | Cancel |
 
 Type `#p0` to `#p4` in the text to set its priority as you go.
+
+## Settings
+
+| Keys | Does |
+| --- | --- |
+| <kbd>⌘F</kbd> | Search Settings |
+| <kbd>⌘Z</kbd> | Take back the last change to a folder's ignores, follows, or task formats |
+
+In an ignore you're editing in **Settings › Folders**, <kbd>Return</kbd> saves it and <kbd>Esc</kbd> cancels.
+
+## The welcome
+
+| Keys | Does |
+| --- | --- |
+| <kbd>Esc</kbd> or <kbd>⌘W</kbd> | Close the welcome |
 
 ## About
 

@@ -59,11 +59,14 @@ else
   # Under a stand-in home, so the welcome and Settings show the world as ~/projects (--home).
   WORLD="$PWD/.build/help-home/projects"
   OUT="docs/help/shots"
-  # In the order setup.md shows them, then focus.md's, posts.md's, and clipboard.md's.
+  # In the order setup.md shows them, then tasks.md's, focus.md's, posts.md's, and clipboard.md's.
   SHOTS=(
     "welcome-folders 380x440 --welcome folders"
+    "welcome-scanning 380x440 --welcome count --scanning"
+    "settings-folders 380x440 --settings folders"
     "tour           380x520 --add-tour --tab tasks --scope Space_Command_Tour"
     "tour-done      380x290 --add-tour --tour-done --tab tasks"
+    "add-task       380x290 --tab tasks --scope sourdough-book --add-task"
     "focus          380x440 --tab tasks --scope sourdough-book"
     "focus-ask      380x440 --tab tasks --scope kitchen-notes --snapshot-part focus"
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"

@@ -127,6 +127,8 @@ A project inside another project is indented under it in the menu.
 
 Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
+On a first run, when nothing is new yet, Today fills from the open lines in your most recently changed files, newest first, with a line saying so: "Little is new yet, so these are from your most recently changed files." Once a line changes, Today goes back to its own rules.
+
 Today keeps to a budget, so a busy day still reads at a glance. Your focus, the `#p0` card, every `#p1`, and ideas always show. The other rows fill up to 3 per project and 12 in all: finished rows first, then lines changed today, then yesterday, newest first.
 
 | You see | Click it to |
@@ -136,9 +138,11 @@ Today keeps to a budget, so a busy day still reads at a glance. Your focus, the 
 
 Finished rows keep their place until you choose **Squash Done**. The rows that take their place arrive with a Sage tint that fades.
 
+When a file changes, rows it adds open into the list, and rows it takes out fade before the gap closes. With the system's Reduce Motion, or **Settings › Appearance › Show fewer animations**, they appear in place with the Sage tint and leave without sliding.
+
 In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
 
-The scope menu's **Show** submenu picks **All**, **Tasks**, or **Ideas**. Clicking the Tasks tab while it's open steps through those three. With one kind hidden, the title says so, as in "Today · Ideas".
+The scope menu's **Show** submenu sits right after Today, All tasks, and All projects, ahead of the projects, so a long project list never pushes it off the screen. It picks **All**, **Tasks**, or **Ideas**. Clicking the Tasks tab while it's open steps through those three. With one kind hidden, the title says so, as in "Today · Ideas".
 
 Below a line, **Show** also narrows the list to one kind of file, tasks and ideas alike:
 
@@ -289,11 +293,19 @@ To add a task:
 2. Type the task. Add `#p0` to `#p4` to set its priority.
 3. Press <kbd>Return</kbd>.
 
-The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the field stays open for the next one. Press <kbd>Esc</kbd> to close it.
+The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the row closes.
+
+| Keys | Does |
+| --- | --- |
+| <kbd>Return</kbd> | Adds the task and closes the row |
+| <kbd>⌘Return</kbd> | Adds the task and opens a fresh row for the next one |
+| <kbd>Esc</kbd> | Cancels |
+
+![The +'s new-task row under a group's line. A rounded text field holds the task, with a chip at its right end reading TODO.md ▾.](shot:add-task "A new task, before it's added.")
 
 To choose where the task goes:
 
-1. Under the field, click the line that says where it goes, such as "to TODO.md › Methods".
+1. Click the chip at the right end of the field, such as "TODO.md ▾" or "PLAN.md › Methods ▾".
 2. Pick **Top of file**, one of the file's `##` sections, or another of the group's task files.
 
 The section you last used in a file is picked next time.
@@ -314,6 +326,6 @@ If the project has no `TODO.md`, you're asked before it's made: **Create TODO.md
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](focus.md#quiet-mode) is on. Today lists them in a card of their own; see [The menu bar dot](focus.md#the-menu-bar-dot).
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](focus.md#quiet-mode) is on. Today lists them in a card of their own; see [The menu bar dot](focus.md#the-menu-bar-dot).
 
 In a notes file, a `### heading #p0` makes the items under it `#p0`; the heading itself doesn't count. In a task file like `TODO.md`, a heading's tags don't pass to its items.

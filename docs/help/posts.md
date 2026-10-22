@@ -53,7 +53,7 @@ Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Projec
 
 The scope menu offers **All sites**, then each site, with a nested site indented under its project. With [Quiet Mode](focus.md#quiet-mode) on, quiet sites fold into **Quiet (N) ▸** at the end.
 
-The scope menu's **Show** submenu picks **Drafts and Published**, **Drafts**, or **Published**. Clicking the Posts tab while it's open steps through the same three. The title follows, as in "w42 · Drafts", and each scope keeps its choice. A site with nothing to show says "No drafts." or "No published posts."
+The scope menu's **Show** submenu, right after **All sites**, picks **Drafts and Published**, **Drafts**, or **Published**. Clicking the Posts tab while it's open steps through the same three. The title follows, as in "w42 · Drafts", and each scope keeps its choice. A site with nothing to show says "No drafts." or "No published posts."
 
 Coming from a project on another tab, Posts opens on that project's site.
 
@@ -67,6 +67,7 @@ A hollow Sage ring marks a draft, and a filled Oak dot a published post. Each ro
 | To | Do this |
 | --- | --- |
 | Jump to a year's posts, in one site | Click the year in the row of years over the list. |
+| See every year, when the row is cut short | The row of years keeps to one line, newest first. Click the "…" at its end to see the rest, and "less" to fold it again. |
 | Find a post by its title, section, or note | Press <kbd>⌘F</kbd>, then type. |
 
 ### Draft notes
@@ -189,7 +190,7 @@ Servers stop when you quit Space Command, when you choose **Hide Posts** on the 
 
 `hugo` runs in the site's folder, found on your login shell's `PATH` (fish, zsh, or bash), so it works even when Space Command starts from the Dock.
 
-To change the command, such as to add a flag, edit **Settings › Hugo Sites › Preview**. It's `hugo server -D` by default (`-D` shows drafts). Clear the field to put the default back.
+To change the command, such as to add a flag, edit **Settings › Hugo Sites › Preview**. It's `hugo server -D -F` by default (`-D` shows drafts, and `-F` posts dated in the future). If you'd kept the old default, `hugo server -D`, it reads as the new one. Clear the field to put the default back.
 
 ### The log
 
