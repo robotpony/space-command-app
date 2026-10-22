@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.1 — 2026-10-22
+
+### Changed
+
+- The first scan's tip card has a "More tips" link to the help site's tips page, and its progress line has room of its own above and below.
+- Debug: `--trace-windows` also logs the welcome's folder picker opening, each selection and folder it shows, and closing, with times, to find where a slow pick waits.
+
 ## 0.100.0 — 2026-10-22
 
 ### Added

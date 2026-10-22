@@ -48,9 +48,31 @@ final class WelcomeFlow {
         panel.directoryURL = URL.homeDirectory
         panel.prompt = "Choose"
         panel.message = "Choose the folders you work in."
+        #if DEBUG
+        // --trace-windows: when the picker opens, each selection, and when
+        // it closes, to find where a slow pick spends its time (BUGS.md).
+        let tracer = CommandLine.arguments.contains("--trace-windows") ? PanelTracer() : nil
+        panel.delegate = tracer
+        NSLog("[windows] open panel: showing")
+        defer { NSLog("[windows] open panel: closed") }
+        #endif
         if panel.runModal() == .OK { add(panel.urls) }
     }
 }
+
+#if DEBUG
+/// Logs an open panel's selections, with times, for `--trace-windows`. It
+/// only watches: it never reads or checks what's picked.
+private final class PanelTracer: NSObject, NSOpenSavePanelDelegate {
+    func panelSelectionDidChange(_ sender: Any?) {
+        NSLog("[windows] open panel: selection %@", (sender as? NSOpenPanel)?.url?.path ?? "none")
+    }
+
+    func panel(_ sender: Any, didChangeToDirectoryURL url: URL?) {
+        NSLog("[windows] open panel: in %@", url?.path ?? "none")
+    }
+}
+#endif
 
 struct WelcomeView: View {
     let flow: WelcomeFlow
@@ -571,6 +593,8 @@ private struct ScanTips: View {
     let library: Library
     @State private var tip = 0
 
+    static let tipsPage = URL(string: "https://space-command.ca/help/tips/")!
+
     static let tips: [String] = [
         "Tag a line `#todo` and it's a task. `#idea` makes it an idea.",
         "`#focus` marks the one thing that matters most. It leads every view.",
@@ -596,6 +620,8 @@ private struct ScanTips: View {
                         .monospacedDigit()
                 }
                 .frame(maxWidth: .infinity)
+                // Room of its own, apart from the subtitle and the tip.
+                .padding(.vertical, SettingsType.scaled(8))
             }
             // Built as the focus card is, in Amber, which reads warm, like a
             // tip; the bulb says what it is, so there's no label.
@@ -627,6 +653,12 @@ private struct ScanTips: View {
             .shadow(color: Palette.amber.opacity(0.18), radius: 8)
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text("Tip: ") + Text(LocalizedStringKey(Self.tips[tip])))
+            // The help site's tips page, for more while it reads.
+            Link("More tips", destination: Self.tipsPage)
+                .font(WelcomeType.meta(.medium))
+                .foregroundStyle(Palette.sage)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, -6)
         }
         .task {
             while !Task.isCancelled {
