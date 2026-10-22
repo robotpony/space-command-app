@@ -378,7 +378,8 @@ private struct YearRow: View {
     let years: [String]
     let jump: (String) -> Void
     @State private var picked: String?
-    @State private var open = false
+    /// Folded; `--unfold` starts it open, for `--snapshot`.
+    @State private var open = TaggedText.unfolds
 
     var body: some View {
         Group {
