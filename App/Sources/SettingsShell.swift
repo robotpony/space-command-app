@@ -78,6 +78,9 @@ struct SettingsEntry: Hashable {
 }
 
 extension SettingsTab {
+    /// The panes pinned to the sidebar's bottom, in order.
+    static let pinned: [SettingsTab] = [.advanced, .licence]
+
     /// Each pane's colour, as the teaser's feature cards have them; Dim
     /// for the app-wide panes. Terracotta is kept for #p0.
     var colour: Color {
@@ -164,13 +167,18 @@ struct SettingsSidebar: View {
             .padding(.vertical, SettingsType.scaled(6))
             .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: SettingsType.scaled(8)))
             .padding(.bottom, SettingsType.scaled(10))
-            ForEach(SettingsTab.shown.filter { $0 != .licence }, id: \.self) { tab in
+            ForEach(SettingsTab.shown.filter { !SettingsTab.pinned.contains($0) }, id: \.self) { tab in
                 PaneRow(tab: tab, nav: nav)
             }
-            if SettingsTab.shown.contains(.licence) {
-                // Apart, at the bottom, as System Settings has its account panes.
-                Spacer(minLength: SettingsType.scaled(16))
-                PaneRow(tab: .licence, nav: nav)
+            // Set once but they matter: pinned to the bottom under a rule, so
+            // the list above keeps to everyday panes (docs/design/settings.md,
+            // Advanced and Licence pinned).
+            Spacer(minLength: SettingsType.scaled(16))
+            Rectangle().fill(.separator).frame(height: 1)
+                .padding(.horizontal, SettingsType.scaled(6))
+                .padding(.bottom, SettingsType.scaled(6))
+            ForEach(SettingsTab.shown.filter(SettingsTab.pinned.contains), id: \.self) { tab in
+                PaneRow(tab: tab, nav: nav)
             }
         }
         .padding(SettingsType.scaled(10))

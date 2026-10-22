@@ -519,4 +519,5 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Click anywhere on a folder of projects' row (not its button): it opens and closes. There's no triangle.
     6. Hover a repo, vault or site glyph in the projects list: its tooltip says what it is.
     7. The sidebar's icons read in their colours.
+    8. Advanced and Licence sit at the bottom of the sidebar, under a rule, and stay there as you resize the window (0.99.1). With `/debug store`, Advanced is there alone.
     Result:

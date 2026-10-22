@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.99.1 — 2026-10-22
+
+### Changed
+
+- Advanced and Licence are pinned to the bottom of Settings' sidebar, under a rule, so the list above keeps to the panes you use day to day. The store build has no Licence, so Advanced sits there alone.
+
 ## 0.99.0 — 2026-10-22
 
 ### Added
