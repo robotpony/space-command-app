@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.95.3 — 2026-10-22
+
+### Changed
+
+- Debug builds take `--home <dir>`: paths under `<dir>` show as `~/…` in the welcome and Settings, so a help shot of the demo world granted as `<dir>/projects` reads `~/projects`.
+
 ## 0.95.2 — 2026-10-21
 
 ### Changed

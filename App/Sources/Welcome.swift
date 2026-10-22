@@ -355,8 +355,26 @@ struct WelcomeView: View {
         .foregroundStyle(Palette.dim)
 
     static func abbreviated(_ url: URL) -> String {
-        (url.path as NSString).abbreviatingWithTildeInPath
+        #if DEBUG
+        if let home = debugHome {
+            let path = url.resolvingSymlinksInPath().path
+            if path == home { return "~" }
+            if path.hasPrefix(home + "/") { return "~" + path.dropFirst(home.count) }
+        }
+        #endif
+        return (url.path as NSString).abbreviatingWithTildeInPath
     }
+
+    #if DEBUG
+    /// `--home <dir>`: paths under `<dir>` show as `~/…`, so a snapshot of a
+    /// demo folder reads `~/projects` rather than its real path.
+    private static let debugHome: String? = {
+        let args = CommandLine.arguments
+        guard let flag = args.firstIndex(of: "--home"), flag + 1 < args.count else { return nil }
+        let path = URL(filePath: args[flag + 1]).standardizedFileURL.resolvingSymlinksInPath().path
+        return path.hasSuffix("/") && path.count > 1 ? String(path.dropLast()) : path
+    }()
+    #endif
 
     static func count(_ n: Int, _ noun: String) -> String {
         "\(n) \(noun)\(n == 1 ? "" : "s")"

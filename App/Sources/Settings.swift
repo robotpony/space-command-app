@@ -1626,7 +1626,7 @@ private struct PlusMinus: View {
 
 /// `~/projects` rather than `/Users/…/projects`.
 private func abbreviated(_ url: URL) -> String {
-    (url.path as NSString).abbreviatingWithTildeInPath
+    WelcomeView.abbreviated(url)
 }
 
 private func count(_ n: Int, _ noun: String) -> String {
