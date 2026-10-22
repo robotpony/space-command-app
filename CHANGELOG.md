@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.101.1 — 2026-10-22
+
+### Changed
+
+- Add Task has room (`docs/design/tasks.md` › Add Task needs room, layout B). The field is the system's rounded text field at its standard size, with its own focus ring, in a row padded like a list row, with no Overlay band. Where the task goes is a chip inside the field's trailing end ("PLAN.md › Methods ▾", Dim on Overlay), which opens the same file and section choices under the field, and the text stops short of it. The key line under the field is gone. Return adds the task and closes the row, ⌘Return adds it and opens a fresh row, and Esc cancels. Before, Return kept the row open.
+
+### Fixed
+
+- Preview skipped posts dated in the future, so their Preview link opened a 404. The default command is now `hugo server -D -F`. A Settings › Hugo Sites › Preview command that was the old default, `hugo server -D`, reads as the new one.
+
 ## 0.101.0 — 2026-10-22
 
 ### Added

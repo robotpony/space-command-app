@@ -2538,12 +2538,14 @@ struct AddTaskButton: View {
     }
 }
 
-/// A new task at the top of its group: a dashed box and the field. Return
-/// writes it and leaves the field open for the next; Esc closes. Underneath,
-/// where it goes: "to PLAN.md › Methods ▾". A click lists the top of the
-/// file, its `##` sections and the group's other files; another file is for
-/// this one task, and a section is remembered for the file. A file that
-/// isn't there yet is made only once you say so.
+/// A new task at the top of its group: a dashed box and the system's text
+/// field, padded like a row (docs/design/tasks.md, Add Task needs room).
+/// Return writes it and closes the row, ⌘Return writes it and starts the
+/// next, Esc cancels. Where it goes is a chip inside the field's trailing
+/// end, "PLAN.md › Methods ▾". A click lists the top of the file, its `##`
+/// sections and the group's other files; another file is for this one
+/// task, and a section is remembered for the file. A file that isn't there
+/// yet is made only once you say so.
 private struct NewTaskRow: View {
     let group: TaskList.Group
     let target: TasksController.NewTaskTarget
@@ -2563,7 +2565,12 @@ private struct NewTaskRow: View {
     /// The line waiting on "has no TODO.md. Create it?"
     @State private var asking: String?
     @State private var refusal: RefusalText?
-    @FocusState private var focused: Bool
+    /// Bumped to give the field the keyboard.
+    @State private var focus = 0
+    /// ⌘Return: the next row opens once this task is written.
+    @State private var again = false
+    /// The chip's width, which the field's text keeps clear of.
+    @State private var chipWidth: CGFloat = 0
 
     private var file: RootPath { picked ?? target.file }
 
@@ -2572,26 +2579,20 @@ private struct NewTaskRow: View {
             RoundedRectangle(cornerRadius: 4)
                 .strokeBorder(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
                 .frame(width: 14, height: 14)
-                .padding(.top, 5)
+                .padding(.top, 4)
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 4) {
-                TextField("New task", text: $text)
-                    .textFieldStyle(.plain)
-                    .font(Typeface.body())
-                    .foregroundStyle(Palette.text)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Palette.overlay, in: .rect(cornerRadius: 6))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 6)
-                            .strokeBorder(Palette.sage.opacity(focused ? 0.6 : 0), lineWidth: 2)
+                NewTaskField(text: $text, placeholder: "New task", trailing: chipWidth + 6, focus: focus,
+                             label: "New task in \(group.title)",
+                             onSubmit: { again in self.again = again; submit() },
+                             onCancel: { _ = tasks.stopAdding() })
+                    .frame(height: 22)
+                    .overlay(alignment: .trailing) {
+                        destination
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
+                            .padding(.trailing, 3)
                     }
-                    .padding(.leading, -7)
-                    .focused($focused)
-                    .onSubmit(submit)
-                    .onExitCommand { tasks.stopAdding() }
                     .onChange(of: text) { asking = nil; refusal = nil }
-                    .accessibilityLabel("New task in \(group.title)")
                 if let asking {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(group.title) has no \(target.name). Create it, with this task?")
@@ -2602,13 +2603,11 @@ private struct NewTaskRow: View {
                         ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…") {
                             self.asking = nil
                             choosing = true
-                        }]) + [Choice(title: "Cancel") { self.asking = nil; focused = true },
+                        }]) + [Choice(title: "Cancel") { self.asking = nil; focus += 1 },
                                Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
                     }
                 } else if choosing {
                     choices
-                } else {
-                    destination
                 }
                 if let refusal {
                     Text(refusal.message)
@@ -2620,46 +2619,45 @@ private struct NewTaskRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.horizontal, 16)
-        .padding(.top, 2)
-        .padding(.bottom, 8)
+        .padding(.vertical, 6)
         .onAppear {
             if let here, here.file != target.file { picked = here.file }
-            focused = true
         }
         .task(id: file) { readSections() }
     }
 
-    /// "to PLAN.md › Methods ▾", and the keys.
+    /// Where it goes, as a chip inside the field: "PLAN.md › Methods ▾",
+    /// Dim on Overlay. A click opens the choices under the field.
     private var destination: some View {
-        HStack(spacing: 6) {
-            Text("to")
-            Button {
-                choosing = true
-            } label: {
-                HStack(spacing: 4) {
-                    // The file in mono, as the section headings show it; the section as written.
-                    Text("\(Text(name(of: file)).font(Typeface.code(byMeta: true)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
-                        .font(Typeface.meta())
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    if canChoose {
-                        Chevron()
-                            .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                            .frame(width: 12, height: 12)
-                    }
+        Button {
+            choosing.toggle()
+        } label: {
+            HStack(spacing: 2) {
+                // The file in mono, as the section headings show it; the section as written.
+                Text("\(Text(name(of: file)).font(Typeface.code(byMeta: true)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
+                    .font(Typeface.meta())
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if canChoose {
+                    Chevron()
+                        .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                        .frame(width: 12, height: 12)
                 }
-                .foregroundStyle(Palette.dim)
-                .contentShape(.rect)
             }
-            .buttonStyle(.plain)
-            .disabled(!canChoose)
-            .help(canChoose ? "Choose where it goes" : "")
-            Spacer(minLength: 0)
-            Text("↩ add · esc done")
-                .fixedSize()
+            .foregroundStyle(Palette.dim)
+            .padding(.horizontal, 5)
+            .frame(height: 16)
+            .background(Palette.overlay, in: .rect(cornerRadius: 4))
+            .frame(maxWidth: 150, alignment: .trailing)
+            // The 24 pt hit area, reaching past the field's edge as little as it can.
+            .frame(minHeight: 22)
+            .contentShape(.rect)
         }
-        .font(Typeface.meta())
-        .foregroundStyle(Palette.faint)
+        .buttonStyle(.plain)
+        .fixedSize(horizontal: false, vertical: true)
+        .disabled(!canChoose)
+        .help(canChoose ? "Choose where it goes" : "")
+        .accessibilityLabel("Where it goes: \(name(of: file))")
     }
 
     /// Top of file and the file's sections, then the group's other files.
@@ -2670,7 +2668,7 @@ private struct NewTaskRow: View {
                     FileChoice(name: label(option), mono: false, current: option == placement) {
                         placement = option
                         choosing = false
-                        focused = true
+                        focus += 1
                     }
                 }
             }
@@ -2682,7 +2680,7 @@ private struct NewTaskRow: View {
                 FileChoice(name: name(of: choice), current: false) {
                     picked = choice == target.file ? nil : choice
                     choosing = false
-                    focused = true
+                    focus += 1
                 }
             }
         }
@@ -2762,14 +2760,143 @@ private struct NewTaskRow: View {
         Task {
             if let refused = await tasks.addTask(line, to: file, at: placement, named: named, creating: creating) {
                 refusal = refused
+            } else if !again {
+                // Return: written, so the row's done.
+                _ = tasks.stopAdding()
+                return
             } else {
                 text = ""
                 asking = nil
                 refusal = nil
                 if picked != nil { picked = nil } else { readSections() }
             }
-            focused = true
+            focus += 1
         }
+    }
+}
+
+/// The system's rounded text field at its standard size, with its own
+/// focus ring, keeping its text clear of `trailing` points at its end for
+/// a chip drawn over it (Add Task's destination). Return, ⌘Return and Esc
+/// go to the row; SwiftUI's field can't keep the room or tell ⌘Return.
+private struct NewTaskField: NSViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let trailing: CGFloat
+    /// Bumped to take the keyboard; it's taken once the field is shown, too.
+    let focus: Int
+    let label: String
+    /// True for ⌘Return.
+    let onSubmit: (Bool) -> Void
+    let onCancel: () -> Void
+
+    func makeNSView(context: Context) -> Field {
+        let field = Field(frame: .zero)
+        field.isBezeled = true
+        field.bezelStyle = .roundedBezel
+        field.controlSize = .regular
+        field.isEditable = true
+        field.isSelectable = true
+        field.usesSingleLineMode = true
+        field.lineBreakMode = .byTruncatingTail
+        field.cell?.isScrollable = true
+        field.cell?.wraps = false
+        field.font = NSFont.systemFont(ofSize: Typeface.bodySize).withDesign(.rounded)
+        field.placeholderString = placeholder
+        field.setAccessibilityLabel(label)
+        field.delegate = context.coordinator
+        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return field
+    }
+
+    func updateNSView(_ field: Field, context: Context) {
+        context.coordinator.parent = self
+        if field.stringValue != text { field.stringValue = text }
+        if (field.cell as? Field.Cell)?.trailing != trailing {
+            (field.cell as? Field.Cell)?.trailing = trailing
+            field.needsDisplay = true
+            // An edit in progress takes the new room at once.
+            if let editor = field.currentEditor() {
+                let selected = editor.selectedRange
+                field.cell?.stringValue = editor.string
+                field.cell?.select(withFrame: field.bounds, in: field, editor: editor, delegate: field,
+                                   start: selected.location, length: selected.length)
+            }
+        }
+        field.commandReturn = { onSubmit(true) }
+        if context.coordinator.focus != focus || !context.coordinator.focused {
+            context.coordinator.focus = focus
+            // Once it's in the window.
+            DispatchQueue.main.async {
+                guard let window = field.window else { return }
+                context.coordinator.focused = true
+                if field.currentEditor() == nil { window.makeFirstResponder(field) }
+            }
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
+
+    final class Coordinator: NSObject, NSTextFieldDelegate {
+        var parent: NewTaskField
+        var focus = -1
+        var focused = false
+
+        init(parent: NewTaskField) { self.parent = parent }
+
+        func controlTextDidChange(_ note: Notification) {
+            guard let field = note.object as? NSTextField else { return }
+            parent.text = field.stringValue
+        }
+
+        func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
+            switch selector {
+            case #selector(NSResponder.insertNewline(_:)):
+                parent.onSubmit(NSApp.currentEvent?.modifierFlags.contains(.command) == true)
+                return true
+            case #selector(NSResponder.cancelOperation(_:)):
+                parent.onCancel()
+                return true
+            default:
+                return false
+            }
+        }
+    }
+
+    final class Field: NSTextField {
+        var commandReturn: () -> Void = {}
+
+        override class var cellClass: AnyClass? {
+            get { Cell.self }
+            set {}
+        }
+
+        /// ⌘Return isn't a text command, so it's caught on its way to the menus.
+        override func performKeyEquivalent(with event: NSEvent) -> Bool {
+            if currentEditor() != nil, [36, 76].contains(event.keyCode),
+               event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
+                commandReturn()
+                return true
+            }
+            return super.performKeyEquivalent(with: event)
+        }
+
+        final class Cell: NSTextFieldCell {
+            var trailing: CGFloat = 0
+
+            override func drawingRect(forBounds rect: NSRect) -> NSRect {
+                var drawn = super.drawingRect(forBounds: rect)
+                drawn.size.width = max(drawn.width - trailing, 0)
+                return drawn
+            }
+        }
+    }
+}
+
+private extension NSFont {
+    func withDesign(_ design: NSFontDescriptor.SystemDesign) -> NSFont {
+        fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: pointSize) } ?? self
     }
 }
 

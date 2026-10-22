@@ -428,7 +428,8 @@ final class Preferences {
         postsForSites = defaults.object(forKey: Key.postsForSites) as? Bool ?? true
         suggestProjects = defaults.object(forKey: Key.suggestProjects) as? Bool ?? true
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
-        previewCommand = defaults.string(forKey: Key.previewCommand).flatMap { $0.isEmpty ? nil : $0 } ?? HugoServer.defaultCommand
+        previewCommand = defaults.string(forKey: Key.previewCommand)
+            .flatMap { $0.isEmpty || HugoServer.oldDefaults.contains($0) ? nil : $0 } ?? HugoServer.defaultCommand
         newPostLayouts = defaults.data(forKey: Key.newPostLayouts)
             .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         draftNoteFields = defaults.data(forKey: Key.draftNoteFields)

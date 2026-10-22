@@ -556,3 +556,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Turn on Settings › General › Show fewer animations. Run `/reset-tests` and the script again. The row still fades out, the rows jump closed, and the new rows appear in place with a Sage tint that fades. Make a Task changes the ring at once.
     5. Run `/debug-test` (it asks before quitting your copy). In the welcome, each step crossfades into the next. Pick two folders. While "Reading your folders…" shows, each folder appears with its project count as its scan finishes.
     Result:
+- [ ] T71. Add Task with room, and Preview's future posts (0.101.1). Run `/debug`.
+    1. On Tasks, in a project's scope, click a group's +. The row holds a dashed box and the system's rounded field, with its blue focus ring and the cursor in it. "PLAN.md ▾" (or the group's file) is a chip at the field's right end. There's no key line under it and no band behind the row.
+    2. Type a long task: the text scrolls before it reaches the chip and never runs under it.
+    3. Click the chip: the file and section choices open under the field. Pick a section: the chip reads "PLAN.md › <section> ▾", and the cursor is back in the field.
+    4. Press Return: the task is written and the row closes. Open it again, type a task, and press ⌘Return: it's written, and the field is empty and ready for the next. Press Esc: the row closes and nothing is written.
+    5. In a folder without a TODO.md, the + still asks "has no TODO.md. Create it, with this task?" under the field.
+    6. On Posts, ▶ w42's preview. Click Preview on "manifesto-and-what-im-about" (dated 2026-11-24): the post opens rather than a 404.
+    Result:

@@ -288,8 +288,14 @@ public enum HugoContent {
 
 /// What Preview reads from `hugo server`'s output.
 public enum HugoServer {
-    /// The command Preview runs in a site's folder, unless Settings changes it.
-    public static let defaultCommand = "hugo server -D"
+    /// The command Preview runs in a site's folder, unless Settings changes
+    /// it: drafts (`-D`) and posts dated in the future (`-F`) too, so every
+    /// post Posts lists has a page.
+    public static let defaultCommand = "hugo server -D -F"
+
+    /// Defaults before this one, read as the default, so a field that was
+    /// only ever the default follows it.
+    public static let oldDefaults = ["hugo server -D"]
 
     /// The server's address from `hugo`'s "Web Server is available at …"
     /// line: its scheme, host and port, without the site's path. `hugo`
