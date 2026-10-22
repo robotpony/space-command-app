@@ -37,6 +37,9 @@ HTACCESS=docs/design/mocks/.htaccess
 SHOTS="docs/design/mocks/shots"
 # The help docs, staged as help/<topic>/index.html by tools/help-pages.
 HELP="docs/help"
+# The UX mocks, staged as they are under mocks/, for sharing a link: nothing links
+# there, it's left out of the sitemap, and its own .htaccess asks search engines not to index it.
+MOCKS="docs/design/mocks"
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
 HOST_FILES=(.dh-diag favicon.gif)
@@ -125,6 +128,10 @@ build() {
       cp "$SRC/$HELP/downloads"/* "$OUT/help/downloads/"
     fi
   fi
+  mkdir -p "$OUT/mocks"
+  rsync -a --exclude=.htaccess "$SRC/$MOCKS/" "$OUT/mocks/"
+  printf '# Unlinked mocks: kept out of search results.\nHeader set X-Robots-Tag "noindex, nofollow"\n' > "$OUT/mocks/.htaccess"
+  echo "Staged $MOCKS as $OUT/mocks/, $(find "$OUT/mocks" -name '*.html' | wc -l | tr -d ' ') pages."
   # CHANGELOG.md, staged as changelog/index.html, for About's Changelog link.
   (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages --changelog "$ROOT/$OUT/changelog")
   sitemap
@@ -144,7 +151,7 @@ sitemap() {
     while IFS= read -r page; do
       path="${page#"$OUT"/}"
       case "$path" in
-        404.html) continue ;;
+        404.html|mocks/*) continue ;;
         index.html) source="$SOURCE"; path="" ;;
         changelog/index.html) source="CHANGELOG.md"; path="changelog/" ;;
         help/index.html) source="$HELP/index.md"; path="help/" ;;
