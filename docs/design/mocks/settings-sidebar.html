@@ -89,6 +89,11 @@
 .count { margin-left:4px; font-size:11px; color:var(--w-dim); }
 .upd { display:inline-flex; gap:6px; align-items:center; font-size:11px; font-weight:400; color:var(--w-dim); margin-left:auto; }
 .spin { width:10px; height:10px; border-radius:50%; border:1.5px solid var(--w-sep); border-top-color:var(--w-dim); animation:spin .8s linear infinite; }
+/* Larger text: the whole window drawn at 15/13, as a 15 pt body with large controls would lay out. */
+.win.big { zoom:1.154; }
+.win.big .sb button { padding:7px 8px; }
+.win.big .sb .ic { width:28px; height:28px; border-radius:7px; }
+.win.big .sb .ic svg { width:15px; height:15px; }
 @keyframes spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spin { animation:none; } .disc svg, .row.leaving { transition:none; } }
 .edit { flex:1; font-family:var(--mono); font-size:12px; border:2px solid var(--w-accent); border-radius:5px; padding:1px 5px; background:var(--w-bg); color:var(--w-text); }
@@ -111,6 +116,7 @@ code { font-family:var(--mono); font-size:.92em; }
   <div class="bar-top">
     <span class="seg" id="opt"><button aria-pressed="false" data-v="now">Now · tabs</button><button aria-pressed="true" data-v="side">Sidebar</button></span>
     <span class="seg" id="icons"><button aria-pressed="true" data-v="colour">Coloured icons</button><button aria-pressed="false" data-v="plain">Plain icons</button></span>
+    <span class="seg" id="size"><button aria-pressed="false" data-v="13">13 pt · macOS</button><button aria-pressed="true" data-v="15">15 pt · larger</button></span>
     <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
   </div>
 
@@ -122,6 +128,7 @@ code { font-family:var(--mono); font-size:.92em; }
     <ol>
       <li><b>A sidebar of panes.</b> The window is 740 pt: a 200 pt sidebar and the same 520 pt form as today, so no pane’s layout changes. Every pane’s name shows at once, there’s room for more, and a title bar reads Settings, with the pane’s name heading the form. Licence sits apart at the bottom, as Apple ID and the account panes do there.</li>
       <li><b>Coloured icons, from the teaser.</b> Each pane’s glyph is drawn in a palette colour on a pale tile of the same colour, as the teaser’s feature cards are: Folders Sage, Tasks Moss, Hugo Sites Oak, Clipboard Amber, the same pairs the site uses, and Dim for General and Advanced. Terracotta is kept for <code>#p0</code>. On the selected row the tile goes white on Sage.</li>
+      <li><b>Larger text</b> (the user, 2026-10-22): 13 pt is macOS’s standard, as System Settings uses, but beside 1Password’s 15 pt it reads small, and its fields with it. The 15 pt view scales the whole window, sidebar rows to about 40 pt and icon tiles to 28 pt, which takes it to about 850 pt wide. In SwiftUI: a 15 pt body font on the form and sidebar, and large controls, so fields, pop-ups and recorders grow with it.</li>
       <li><b>Search</b> at the sidebar’s top (the user, question 3), as System Settings has: it matches every setting’s name, its group and its pane. The panes without a match dim, and the form lists the matches, each with its pane’s icon and “Pane › Group”; a click opens that pane. ⌘F focuses it. Try “hot”, “dock” or “ignore”.</li>
       <li><b>Watched folders hold the followed links.</b> A followed symlink is a row of its own with a link folder icon and “Followed from …”, instead of a separate Symlinked folders section. A link not yet followed is offered in Sage, nested under the folder that holds it, with Follow, as submodules are offered with Ignore.</li>
       <li><b>Projects grouped by parent folder.</b> Projects directly in the folder are listed as today. A subfolder holding two or more, like <code>archive/</code>, is one row in Sage with a folder icon, its count and Leave Out All, folded; its disclosure lists its projects on a guide line, each with a quieter Leave Out. Every project shows what it is: a repo, a vault or a site.</li>
@@ -178,7 +185,7 @@ const rec = t => t ? `<span class="rec set">${t}</span>` : `<span class="rec">Re
 const row = (lab, ctl = '', sub = '', cls = '', attrs = '') => `<div class="row ${cls}" ${attrs}><span class="lab">${lab}${sub ? `<span class="sub">${sub}</span>` : ''}</span>${ctl}</div>`;
 const grp = (h, rows, note, extra = '') => `<div class="grp">${h ? `<div class="h6row"><h6>${h}</h6>${extra}</div>` : ''}<div class="rows">${rows.join('')}</div>${note || ''}</div>`;
 
-let opt = 'side', icons = 'colour', look = 'light', pane = 'Folders';
+let size = '15', opt = 'side', icons = 'colour', look = 'light', pane = 'Folders';
 // Folders' state, so the mock's clicks show the instant change.
 const S = {
   sel: 0,
@@ -257,7 +264,7 @@ function paint() {
     return;
   }
   head.innerHTML = '<b>Sidebar: every pane named, the form unchanged</b><span>740 pt wide: a 200 pt sidebar and today’s 520 pt form. A title bar reads Settings, as in 1Password’s. Each pane’s icon is tinted in the teaser’s colours, its glyph in the colour on a pale tile of it. Licence sits apart at the bottom.</span>';
-  stage.innerHTML = `<figure><figcaption><b>Settings › ${pane}</b> · 740 pt</figcaption><div class="win side" data-os="${look}"><div class="tbar"><span class="lights"><i></i><i></i><i></i></span><b>Settings</b></div>${sidebar()}<div class="pane"><div class="pane-bar">${q.trim() ? 'Search' : pane}</div><div class="form">${body(pane).join('')}</div></div></div></figure>`;
+  stage.innerHTML = `<figure><figcaption><b>Settings › ${pane}</b> · ${size === '15' ? 'about 850 pt, text at 15 pt' : '740 pt, text at 13 pt'}</figcaption><div class="win side ${size === '15' ? 'big' : ''}" data-os="${look}"><div class="tbar"><span class="lights"><i></i><i></i><i></i></span><b>Settings</b></div>${sidebar()}<div class="pane"><div class="pane-bar">${q.trim() ? 'Search' : pane}</div><div class="form">${body(pane).join('')}</div></div></div></figure>`;
   const ed = stage.querySelector('.edit');
   if (ed) { ed.focus(); ed.select?.(); }
 }
@@ -272,7 +279,7 @@ const seg = (id, set) => document.querySelectorAll(`#${id} button`).forEach(b =>
   document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b));
   set(b.dataset.v); paint();
 }));
-seg('opt', v => opt = v); seg('icons', v => icons = v);
+seg('opt', v => opt = v); seg('size', v => size = v); seg('icons', v => icons = v);
 seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
 
 const stage = document.getElementById('stage');
