@@ -90,7 +90,7 @@ struct WelcomeView: View {
             // Two ways in, through the same picker: the choice only frames it.
             HStack(alignment: .top, spacing: 10) {
                 AddWay(symbol: "folder", title: "A folder of projects",
-                       detail: "Like ~/projects. Every repo, vault and site inside is added at once.",
+                       detail: "Like ~/projects. Every repo, vault, and site inside is added at once.",
                        action: flow.chooseFolders)
                 AddWay(symbol: "square.stack", title: "Projects one at a time",
                        detail: "Only the folders you pick are read, so there's nothing to filter later.",

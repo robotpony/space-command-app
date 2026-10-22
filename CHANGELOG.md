@@ -2,11 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.99.4 — 2026-10-22
+
+### Changed
+
+- The welcome's "A folder of projects" card reads "Every repo, vault, and site inside is added at once", with the serial comma.
+
 ## 0.99.3 — 2026-10-22
 
 ### Changed
 
-- The welcome's first step offers two ways in: a folder of projects (like ~/projects, every repo, vault and site inside at once) or projects one at a time (only those are read, so there's nothing to filter later). Each is a card that opens the folder picker; dropping folders still works.
+- The welcome's first step offers two ways in: a folder of projects (like ~/projects, every repo, vault, and site inside at once) or projects one at a time (only those are read, so there's nothing to filter later). Each is a card that opens the folder picker; dropping folders still works.
 - A test run (`tools/debug.sh test`, `/debug-test`) is self-contained: each folder's `.spacecommand.toml` is its own, in `.build/test-run/config`, so Leave Out, ignores, follows, promotions and task formats stay in the test, and your folders' own never show in it. Debug builds take `--config-dir <dir>` for it; `--reset-all` empties that folder.
 
 ### Fixed
