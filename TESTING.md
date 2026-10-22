@@ -580,3 +580,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On one of your own drafts, expand it on Posts, then edit its intro and `working_on:` in Obsidian and save. The intro and the note under the title change within a second or two, with the row still open.
     2. Change its title and `date:` and save: the row's title and date follow, and it moves if the date reorders it.
     Result:
+- [ ] T75. New post's row, redesigned (0.102.3). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › New post and A failed New post, then check:
+    1. The row's field sits in the column, lined up with the post titles under it, and matches Add Task's field on Tasks (height, ring, the chip's place).
+    2. Type a long title: the text scrolls before it reaches the chip and never runs under it.
+    3. On one of your own sites, + then a title: the path under the field is the one you'd have made by hand.
+    4. Does the Amber clash ring read clearly against the system's blue focus ring?
+    Result:

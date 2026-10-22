@@ -143,10 +143,12 @@ extension PostsController {
     }
 }
 
-/// The new-post row, at the top of a site's Drafts: a dashed ring, the
-/// title (focused), then "Create in" with the site's sections. A click on
-/// "Create in" shows the file it will make and a Folder / Single file
-/// switch for this post. Return or Create Draft writes it; Esc cancels.
+/// The new-post row, at the top of a site's Drafts, in Add Task's shape
+/// (docs/design/posts.md, New post's row, redesigned): a dashed ring, the
+/// system's field (focused) with the section as a chip at its end, and the
+/// file it will make under it in Faint mono. The chip's menu picks the
+/// section, then Folder or Single file. Return writes it, Esc cancels; a
+/// file that's already there turns the ring Amber, and Return waits.
 struct NewPostRow: View {
     let site: HugoSite
     let posts: PostsController
@@ -155,14 +157,20 @@ struct NewPostRow: View {
     @State private var section = 0
     /// This post's Folder / Single file, where it differs from the section's habit.
     @State private var bundle: Bool?
-    @State private var details = false
     @State private var working = false
     @State private var problem: PostsController.HugoError?
-    @FocusState private var focused: Bool
+    @State private var focus = 0
+    @State private var chipWidth: CGFloat = 0
+    @State private var hovering = false
 
     #if DEBUG
-    /// `--new-post`: a title typed, and with `--unfold`, Create in's details open.
-    private static let fixture = CommandLine.arguments.contains("--new-post")
+    /// `--new-post`: a title typed, "Sidebars, revisited" or `--new-post-title`'s.
+    private static let fixture: String? = {
+        let arguments = CommandLine.arguments
+        guard arguments.contains("--new-post") else { return nil }
+        return arguments.firstIndex(of: "--new-post-title").flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
+            ?? "Sidebars, revisited"
+    }()
     #endif
 
     var body: some View {
@@ -176,64 +184,37 @@ struct NewPostRow: View {
             Circle()
                 .strokeBorder(Palette.sage, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
                 .frame(width: 10, height: 10)
-                .padding(.top, 7)
+                .padding(.top, 6)
                 .padding(.leading, 2.5)
                 .frame(width: 18, alignment: .leading)
-            VStack(alignment: .leading, spacing: 6) {
-                TextField("Title", text: $title)
-                    .textFieldStyle(.plain)
-                    .font(Typeface.body(.medium))
-                    .foregroundStyle(Palette.text)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 3)
-                    .background(Palette.overlay, in: .rect(cornerRadius: 6))
+            VStack(alignment: .leading, spacing: 4) {
+                NewTaskField(text: $title, placeholder: "Title", trailing: chipWidth + 6, focus: focus,
+                             label: "New post title in \(site.name)",
+                             onSubmit: { _ in if !slug.isEmpty && !taken { create(current, folders) } },
+                             onCancel: { posts.composing = nil })
+                    .frame(height: 22)
                     .overlay {
-                        RoundedRectangle(cornerRadius: 6)
-                            .strokeBorder(Palette.sage.opacity(focused ? 0.6 : 0), lineWidth: 2)
-                    }
-                    .padding(.leading, -7)
-                    .focused($focused)
-                    .onSubmit { if !slug.isEmpty && !taken { create(current, folders) } }
-                    .onExitCommand { posts.composing = nil }
-                    .onChange(of: title) { problem = nil }
-                    .accessibilityLabel("New post title in \(site.name)")
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Button { details.toggle() } label: {
-                        HStack(spacing: 3) {
-                            Text("Create in")
-                            Chevron()
-                                .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                                .frame(width: 12, height: 12)
-                                .rotationEffect(.degrees(details ? 0 : -90))
+                        // The system's ring can't be tinted: a clash draws its own.
+                        if taken {
+                            RoundedRectangle(cornerRadius: 6)
+                                .strokeBorder(Palette.amber, lineWidth: 2)
+                                .allowsHitTesting(false)
                         }
-                        .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
-                    .font(Typeface.meta())
-                    .foregroundStyle(Palette.dim)
-                    .help(details ? "Hide the file it makes" : "Show the file it makes")
-                    Segments(options: sections.map { $0.path.isEmpty ? site.contentDir : $0.path }, picked: section) {
-                        section = $0
-                        bundle = nil
-                        problem = nil
+                    .overlay(alignment: .trailing) {
+                        chip(current.path.isEmpty ? site.contentDir : current.path,
+                             sections: sections, current: current, folders: folders)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
+                            // Capped from outside, so the chip is only as wide as it reads, and
+                            // the field keeps the rest of its room and its clicks.
+                            .frame(maxWidth: 150, alignment: .trailing)
+                            .padding(.trailing, 3)
                     }
-                }
-                if details {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(path)
-                            .font(Typeface.code(byMeta: true))
-                            .foregroundStyle(Palette.faint)
-                            .lineLimit(2)
-                            .truncationMode(.middle)
-                            .textSelection(.enabled)
-                        Segments(options: ["Folder", "Single file"], picked: folders ? 0 : 1) { bundle = $0 == 0 }
-                    }
-                    .transition(Motion.reveal)
-                }
-                if taken || problem?.failure == nil, let line = taken ? "\(path) already exists." : problem?.line {
-                    Text(line)
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.terracotta)
+                    .onChange(of: title) { problem = nil }
+                if taken {
+                    (Text(path).font(Typeface.code(byMeta: true)) + Text(" already exists."))
+                        .font(Typeface.meta())
+                        .foregroundStyle(Palette.amber)
                         .fixedSize(horizontal: false, vertical: true)
                         .textSelection(.enabled)
                 } else if let problem, let failure = problem.failure {
@@ -245,26 +226,82 @@ struct NewPostRow: View {
                         .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: true)
                         .environment(\.openURL, PreviewNote.links(for: site, state: state))
+                } else if let problem {
+                    Text(problem.line)
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.terracotta)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                } else {
+                    Text(working ? "Creating \(path)…" : path)
+                        .font(Typeface.code(byMeta: true))
+                        .foregroundStyle(Palette.faint)
+                        .lineLimit(2)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled)
                 }
-                ChoiceRow(choices: [
-                    Choice(title: "Cancel") { posts.composing = nil },
-                    Choice(title: working ? "Creating…" : "Create Draft", action: { create(current, folders) },
-                           enabled: !slug.isEmpty && !taken && !working),
-                ])
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 4)
         .onAppear {
-            focused = true
             #if DEBUG
-            if Self.fixture {
-                title = "Sidebars, revisited"
-                details = CommandLine.arguments.contains("--unfold")
-            }
+            if let fixture = Self.fixture { title = fixture }
             #endif
         }
+    }
+
+    /// The section, as Add Task's destination chip; its menu lists the
+    /// sections, then Folder and Single file, each group checked.
+    private func chip(_ name: String, sections: [HugoNewPost.Section], current: HugoNewPost.Section,
+                      folders: Bool) -> some View {
+        HStack(spacing: 2) {
+            Text(name)
+                .font(Typeface.meta())
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Chevron()
+                .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                .frame(width: 12, height: 12)
+        }
+        .foregroundStyle(hovering ? Palette.text : Palette.dim)
+        .padding(.horizontal, 5)
+        .frame(height: 16)
+        .background(Palette.overlay, in: .rect(cornerRadius: 4))
+        .frame(minHeight: 22)
+        .fixedSize(horizontal: false, vertical: true)
+        .overlay(ClickTarget(toolTip: "Choose where it goes", opensMenu: true, onHover: { hovering = $0 }) {
+            menu(sections: sections, current: current, folders: folders).popUp(below: $0, trailing: true)
+        })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Section: \(name)")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func menu(sections: [HugoNewPost.Section], current: HugoNewPost.Section, folders: Bool) -> NSMenu {
+        let menu = NSMenu()
+        for (index, option) in sections.enumerated() {
+            let item = ClosureMenuItem(title: option.path.isEmpty ? site.contentDir : option.path) {
+                section = index
+                bundle = nil
+                problem = nil
+                focus += 1
+            }
+            item.state = option == current ? .on : .off
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        for folder in [true, false] {
+            let item = ClosureMenuItem(title: folder ? "Folder" : "Single file") {
+                bundle = folder
+                problem = nil
+                focus += 1
+            }
+            item.state = folder == folders ? .on : .off
+            menu.addItem(item)
+        }
+        return menu
     }
 
     private func create(_ section: HugoNewPost.Section, _ folders: Bool) {
@@ -276,35 +313,6 @@ struct NewPostRow: View {
                                              bundle: folders, in: site)
             working = false
         }
-    }
-}
-
-/// A few choices in a row, one picked, as a segmented control drawn in the
-/// panel's colours; it wraps when the choices don't fit.
-private struct Segments: View {
-    let options: [String]
-    let picked: Int
-    let pick: (Int) -> Void
-
-    var body: some View {
-        WrappingRow(spacing: 2) {
-            ForEach(Array(options.enumerated()), id: \.offset) { index, option in
-                Button { pick(index) } label: {
-                    Text(option)
-                        .font(Typeface.meta(index == picked ? .semibold : .regular))
-                        .foregroundStyle(index == picked ? Palette.text : Palette.dim)
-                        .lineLimit(1)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(index == picked ? Palette.surface : .clear, in: .rect(cornerRadius: 5))
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(index == picked ? .isSelected : [])
-            }
-        }
-        .padding(2)
-        .background(Palette.overlay, in: .rect(cornerRadius: 7))
     }
 }
 

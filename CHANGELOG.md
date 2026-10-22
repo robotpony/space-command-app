@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.102.3 — 2026-10-22
+
+### Fixed
+
+- Add Task's field (on Tasks and in a post) kept 150 pt free for its chip whatever the chip's size, so a long task was cut short well before the chip, and a click in that part of the field opened the chip's choices. The field now keeps only the chip's own width.
+
+### Changed
+
+- New post's row takes Add Task's shape (`docs/design/posts.md` › New post's row, redesigned).
+  - The title is the system's rounded field, inside the column, with the section as a chip at its end.
+  - The chip's menu lists the sections, newest post's first, then Folder and Single file, each group checked.
+  - The file the draft will get shows under the field in Faint mono, and follows the title, section and layout as they change.
+  - Return makes the draft and Esc cancels. Create Draft, Cancel, "Create in" and both pickers are gone.
+  - When the file already exists, the ring turns Amber, the line under the field says so, and Return waits. A failed `hugo new` shows on the same line, with its links.
+- Debug builds' `--new-post` draws the new row with its path, so `--unfold` no longer changes it. `--new-post-title <text>` types that title instead of "Sidebars, revisited" (an existing post's title draws the clash).
+
 ## 0.102.2 — 2026-10-22
 
 ### Fixed

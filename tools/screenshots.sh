@@ -74,7 +74,7 @@ else
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
     "quiet          380x360 --tab tasks --scope All_projects --quiet-mode"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running"
-    "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post --unfold"
+    "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post"
     "post-tasks     380x560 --tab posts --scope crumb-notes.blog --show-posts --expand-post What_a_starter_actually_is"
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json"
   )

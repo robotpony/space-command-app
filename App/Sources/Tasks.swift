@@ -2690,6 +2690,9 @@ private struct NewTaskRow: View {
                     .overlay(alignment: .trailing) {
                         destination
                             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
+                            // Capped from outside, so the chip is only as wide as it reads, and
+                            // the field keeps the rest of its room and its clicks.
+                            .frame(maxWidth: 150, alignment: .trailing)
                             .padding(.trailing, 3)
                     }
                     .onChange(of: text) { asking = nil; refusal = nil }
@@ -2748,7 +2751,6 @@ private struct NewTaskRow: View {
             .padding(.horizontal, 5)
             .frame(height: 16)
             .background(Palette.overlay, in: .rect(cornerRadius: 4))
-            .frame(maxWidth: 150, alignment: .trailing)
             // The 24 pt hit area, reaching past the field's edge as little as it can.
             .frame(minHeight: 22)
             .contentShape(.rect)
