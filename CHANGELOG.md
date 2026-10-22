@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.95.2 — 2026-10-21
+
+### Changed
+
+- `tools/debug.sh test` (and `/debug-test`) builds and runs the Debug app on a throwaway index and settings in `.build/test-run`, fresh each run, so the welcome opens and your own folders and settings are left alone. `--folder <path>` grants a folder instead, skipping the welcome. It won't quit your running copy unless `--quit` says so; `--beside` runs next to it.
+
 ## 0.95.1 — 2026-10-21
 
 ### Fixed

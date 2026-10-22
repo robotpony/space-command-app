@@ -3,6 +3,13 @@
 #
 #   tools/debug.sh          the direct build (SpaceCommand), Debug
 #   tools/debug.sh store    the sandboxed build (SpaceCommandStore)
+#   tools/debug.sh test [--folder <path>] [--quit | --beside]
+#                           the direct build on a throwaway index and settings
+#                           (.build/test-run, cleared each run with --reset-all), so
+#                           the welcome opens and your folders and settings are left
+#                           alone; --folder grants that folder instead, skipping the
+#                           welcome. It won't stop a running copy unless --quit says
+#                           so; --beside runs next to it.
 #
 # Regenerates the Xcode project from project.yml first, so new files are
 # picked up. Builds into .build/xcode.
@@ -10,11 +17,41 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-case "${1:-direct}" in
-  direct) SCHEME=SpaceCommand;      APP="Space Command" ;;
+MODE="${1:-direct}"
+case "$MODE" in
+  direct|test) SCHEME=SpaceCommand;  APP="Space Command" ;;
   store)  SCHEME=SpaceCommandStore; APP="Space Command Store" ;;
-  *) echo "usage: tools/debug.sh [direct|store]" >&2; exit 1 ;;
+  *) echo "usage: tools/debug.sh [direct|store|test [--folder <path>] [--quit|--beside]]" >&2; exit 1 ;;
 esac
+shift || true
+
+# Test runs: a scratch index beside the build; its settings live in the
+# test preferences domain that --store selects.
+TEST_STORE="$PWD/.build/test-run/index.sqlite"
+FOLDER=""
+RUNNING_COPY="stop"
+if [[ "$MODE" == "test" ]]; then
+  RUNNING_COPY="refuse"
+  while (( $# )); do
+    case "$1" in
+      --folder) FOLDER="${2:?--folder needs a path}"; shift 2 ;;
+      --quit) RUNNING_COPY="stop"; shift ;;
+      --beside) RUNNING_COPY="beside"; shift ;;
+      *) echo "error: unknown option $1" >&2; exit 1 ;;
+    esac
+  done
+  if [[ -n "$FOLDER" && ! -d "$FOLDER" ]]; then
+    echo "error: $FOLDER isn't a folder." >&2
+    exit 1
+  fi
+  # Before building, so a refusal costs nothing.
+  # A copy that isn't an earlier test run (that one is always replaced).
+  if [[ "$RUNNING_COPY" == "refuse" ]] && ps -axo command= | grep -E "Space Command( Store)?\.app/Contents/MacOS/" \
+       | grep -v -e "grep" -e "--store $TEST_STORE" | grep -q .; then
+    echo "error: Space Command is running. Pass --quit to stop it first (one copy at a time for hand tests), or --beside to run next to it." >&2
+    exit 2
+  fi
+fi
 BUNDLE=".build/xcode/Build/Products/Debug/$APP.app"
 
 xcodegen generate --quiet
@@ -38,6 +75,26 @@ git checkout -q -- Package.resolved 2>/dev/null || true
 # makes it read the bundle's icon again; the Dock picks it up on its next
 # restart (killall Dock).
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$BUNDLE"
+
+if [[ "$MODE" == "test" ]]; then
+  # An earlier test run always goes; your own copy only with --quit.
+  pkill -f -- "--store $TEST_STORE" 2>/dev/null && { echo "Stopped the earlier test run."; sleep 0.5; } || true
+  if [[ "$RUNNING_COPY" == "stop" ]]; then
+    for RUNNING in "Space Command" "Space Command Store"; do
+      if pkill -f "$RUNNING.app/Contents/MacOS/" 2>/dev/null; then
+        echo "Stopped the running $RUNNING."
+        sleep 0.5
+      fi
+    done
+  fi
+  mkdir -p "$(dirname "$TEST_STORE")"
+  ARGS=(--store "$TEST_STORE" --reset-all)
+  if [[ -n "$FOLDER" ]]; then ARGS+=(--grant "$(cd "$FOLDER" && pwd)"); fi
+  # -n: a second instance, since a --store run may sit beside your copy.
+  open -n "$BUNDLE" --args "${ARGS[@]}"
+  echo "Running $BUNDLE as a test run (${FOLDER:-the welcome}), on $TEST_STORE"
+  exit 0
+fi
 
 # Either build: only one copy runs at a time, so a copy of the other build
 # left running would take this launch's place.

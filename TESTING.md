@@ -473,3 +473,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Work in Settings for a minute, opening the panel with its hotkey now and then. Note whether Settings ever jumps forward on its own, or loses your clicks.
     5. With nothing granted (a test run, as in T56), the welcome's buttons work on the first click too.
     Result:
+- [ ] T60. `/debug-test` (0.95.2).
+    1. Run `/debug-test`. With your copy running, it asks whether to quit it or run beside it. Say quit.
+    2. The welcome opens. Rehearse it, but leave Open at login off, and add the tour only to a scratch folder.
+    3. Quit the test copy, and run `/debug-test` again: the welcome opens fresh, with nothing remembered.
+    4. Quit it, then run `/debug-test` with `--folder ~/projects/test` (after `/reset-tests`): no welcome, and the panel shows the playtest folder.
+    5. Quit it and run `/debug`: your own copy is back, with your folders and settings as they were.
+    Result:
