@@ -325,6 +325,16 @@ struct ShortcutRecorder: View {
 /// line with ▸ (docs/design/settings.md, Settings regroup, B). All on by
 /// default.
 struct ClipboardSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Keep copies while the panel is closed", group: "Copies", also: "history"),
+        SettingsEntry("Latest copy in Today", group: "Copies"),
+        SettingsEntry("Chips and their hotkeys", group: "Chips", also: "shortcut hotkey services transforms"),
+        SettingsEntry("Unindent", group: "Chips", also: "indent flush"),
+        SettingsEntry("Markdown styles", group: "Chips", also: "markdown"),
+        SettingsEntry("Clean Link", group: "Chips", also: "tracking utm url"),
+        SettingsEntry("Save references to", group: "References", also: "reference file"),
+    ]
     @Bindable private var prefs = Preferences.shared
     /// Clean Link's list as typed, so a trailing comma survives until the next name.
     @State private var linkDraft = Preferences.shared.linkParameters.joined(separator: ", ")
@@ -342,12 +352,12 @@ struct ClipboardSettings: View {
 
     var body: some View {
         Form {
-            Section("Copies") {
+            Section(settings: "Copies") {
                 Toggle(isOn: $prefs.keepCopiesClosed) {
                     Text("Keep copies while the panel is closed")
                     Text(prefs.keepCopiesClosed && NSPasteboard.general.accessBehavior != .alwaysAllow
                          ? "Needs Allow in Paste from Other Apps: without it, macOS would ask on every copy. Until then, copies show only while the panel is open."
-                         : "Copies made with the panel hidden are listed when you open it. Needs Allow in Paste from Other Apps.")
+                         : "Copies made with the panel hidden are listed when you open it. Needs Allow in Paste from Other Apps.").font(SettingsType.note)
                 }
                 if prefs.keepCopiesClosed, NSPasteboard.general.accessBehavior != .alwaysAllow {
                     HStack {
@@ -357,7 +367,7 @@ struct ClipboardSettings: View {
                 }
                 Toggle(isOn: $prefs.latestCopyInToday) {
                     Text("Latest copy in Today")
-                    Text("One line under the focus card; a click opens it on Clipboard. Quiet Mode hides it.")
+                    Text("One line under the focus card; a click opens it on Clipboard. Quiet Mode hides it.").font(SettingsType.note)
                 }
             }
             Section {
@@ -365,23 +375,25 @@ struct ClipboardSettings: View {
                     chipRow(transform)
                     if open.contains(transform) { options(transform) }
                 }
-            } header: {
+            } header: { Group {
                 Text("Chips")
-            } footer: {
+            }.font(SettingsType.header)
+            } footer: { Group {
                 Text("Off hides the chip only: its shortcut and Services entry stay as set. ▸ shows a chip's own options.")
-                    .font(.caption)
+                    .font(SettingsType.caption)
                     .foregroundStyle(.secondary)
+            }.font(SettingsType.note)
             }
-            Section("References") {
+            Section(settings: "References") {
                 LabeledContent {
                     TextField("Save references to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
                         .labelsHidden()
-                        .font(.body.monospaced())
+                        .font(SettingsType.mono)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 180)
                 } label: {
                     Text("Save references to")
-                    Text("In each project's top folder, never read for tasks. You're asked before it's made.")
+                    Text("In each project's top folder, never read for tasks. You're asked before it's made.").font(SettingsType.note)
                 }
             }
         }
@@ -432,7 +444,7 @@ struct ClipboardSettings: View {
         case .unindent:
             Toggle(isOn: $prefs.unindentByDefault) {
                 Text("On by default")
-                Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.")
+                Text("A copy with an indent, blank lines at its ends or trailing spaces opens with Unindent on. Off, it's on only for a copy started mid-line.").font(SettingsType.note)
             }
             .padding(.leading, 32)
             Picker(selection: $prefs.unindentMode) {
@@ -442,7 +454,7 @@ struct ClipboardSettings: View {
                 }
             } label: {
                 Text("Starts at")
-                Text("Flush takes every line to the margin, for messy terminal and editor copies. Unindent takes out the indent every line shares, and Unindent ↳ the one the lines after the first share, for a copy started mid-line. A click on the chip steps through them.")
+                Text("Flush takes every line to the margin, for messy terminal and editor copies. Unindent takes out the indent every line shares, and Unindent ↳ the one the lines after the first share, for a copy started mid-line. A click on the chip steps through them.").font(SettingsType.note)
             }
             .padding(.leading, 32)
         case .markdown:
@@ -458,7 +470,7 @@ struct ClipboardSettings: View {
                 .padding(.leading, 32)
             }
             Text("The chip's menu lists the styles that are on.")
-                .font(.caption)
+                .font(SettingsType.caption)
                 .foregroundStyle(.secondary)
                 .padding(.leading, 32)
         case .cleanLink:
@@ -468,7 +480,7 @@ struct ClipboardSettings: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Takes out")
                         Text("Separated by commas. A name ending in * matches any that start with it.")
-                            .font(.callout)
+                            .font(SettingsType.note)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -478,7 +490,7 @@ struct ClipboardSettings: View {
                 TextField("Parameters", text: $linkDraft, prompt: Text("utm_*, fbclid"), axis: .vertical)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
-                    .font(.body.monospaced())
+                    .font(SettingsType.mono)
                     .lineLimit(2...4)
                     .onChange(of: linkDraft) { _, typed in
                         prefs.linkParameters = typed.split(separator: ",").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }

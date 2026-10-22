@@ -8,6 +8,10 @@ import SwiftUI
 /// licensed to, or a beta's key and its last day, or the field to paste a
 /// key into. A link's key waits here for Add Licence.
 struct LicenceSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Licence key", also: "license key beta purchase"),
+    ]
     let updates: Updates
     @Bindable private var store = LicenceStore.shared
     @State private var confirmingRemove = false
@@ -26,7 +30,7 @@ struct LicenceSettings: View {
                             EmptyView()
                         } label: {
                             Text("This beta needs a beta key")
-                            Text("Until it has one, everything shows and nothing is changed.")
+                            Text("Until it has one, everything shows and nothing is changed.").font(SettingsType.note)
                         }
                     }
                 }
@@ -58,7 +62,7 @@ struct LicenceSettings: View {
                 }
             } label: {
                 Text("Add the licence for \(offered.name)?")
-                Text("\(LicenceStore.edition(offered)) · \(offered.email)")
+                Text("\(LicenceStore.edition(offered)) · \(offered.email)").font(SettingsType.note)
             }
         }
     }
@@ -70,7 +74,7 @@ struct LicenceSettings: View {
                     EmptyView()
                 } label: {
                     Text("Licensed to \(licence.name)")
-                    Text("\(LicenceStore.edition(licence)) · \(licence.email) · \(Self.date(licence.issued, utc: true))")
+                    Text("\(LicenceStore.edition(licence)) · \(licence.email) · \(Self.date(licence.issued, utc: true))").font(SettingsType.note)
                 }
                 LabeledContent("Licence key") {
                     Button("Copy Key") { copy(licence) }
@@ -81,7 +85,7 @@ struct LicenceSettings: View {
                     Button("Remove Licence…") { confirmingRemove = true }
                 } label: {
                     Text("Remove licence")
-                    Text("Takes the key off this Mac.")
+                    Text("Takes the key off this Mac.").font(SettingsType.note)
                 }
             }
         }
@@ -112,7 +116,7 @@ struct LicenceSettings: View {
     private var keyField: some View {
         let problem = saveFailed ? "Couldn't save the key. Try again." : store.problem(with: store.draft)
         let addable = store.addable(store.draft)
-        return Section(BuildInfo.isBeta ? "Beta key" : "Licence key") {
+        return Section(settings: BuildInfo.isBeta ? "Beta key" : "Licence key") {
             TextField("Licence key", text: $store.draft,
                       prompt: Text(BuildInfo.isBeta ? "Paste your beta key, or the whole email"
                                                     : "Paste your licence key, or the whole email"),
@@ -124,11 +128,11 @@ struct LicenceSettings: View {
             HStack {
                 if let problem {
                     Text(problem)
-                        .font(.callout)
+                        .font(SettingsType.note)
                         .foregroundStyle(.red)
                 } else if let addable {
                     Text("\(LicenceStore.edition(addable)) · \(addable.name)")
-                        .font(.callout)
+                        .font(SettingsType.note)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()

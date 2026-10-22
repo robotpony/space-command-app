@@ -495,3 +495,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Press Esc: the welcome closes. Quit the test copy, run `/debug-test` again, and press ⌘W on the welcome: it closes too.
     5. Run `/debug` to get your own copy back.
     Result:
+- [ ] T63. Settings' sidebar, search and 14 pt (0.97.0). Run `/debug`, and test on your own copy.
+    1. Open Settings: a title bar reads Settings, the sidebar lists the panes with coloured icons, and Licence sits apart at the bottom. The pane's name heads the form.
+    2. Click through every pane: the window fits each one, keeping its top edge, and nothing is cut off or left with a big gap below. Folders and Tasks especially.
+    3. Press ⌘F, type "dock": Appearance stays bright, the other panes dim, and four settings list with "Appearance › Menu bar and Dock". Click one: Appearance opens and search clears. Try "hot" and "ignore". Press Esc in the field: it clears.
+    4. Text reads at 14 pt, fields and pop-ups are larger, and switches are their usual size. Note whether 14 pt is right, or 13 or 15 would be better.
+    5. System Settings › Accessibility › Display › Text size: make it larger, then quit and reopen Space Command and open Settings. Note whether Settings grew. (macOS may not pass its text size to apps outside its list; say what you see.) Put it back.
+    6. Switch to dark mode: the sidebar, panes and search read well.
+    Result:

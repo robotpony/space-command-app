@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.97.0 — 2026-10-22
+
+### Added
+
+- Search in Settings, at the top of its sidebar (⌘F). It matches each setting's name, its group and its pane, and words it goes by (hotkey, dock, ignore). Panes without a match dim, and the matches list in the form's place, each with its pane's icon and "Pane › Group"; a click opens the pane. Each pane lists what search finds beside its form.
+- Debug: `--settings-search <text>` with `--settings <tab> --snapshot` draws search's matches; `--text-size <pt>` stands in for a larger system text size (13 is the default).
+
+### Changed
+
+- Settings is a sidebar of panes, as System Settings has, rather than nine tabs that didn't fit (Licence fell under »). Each pane's icon is its glyph in a palette colour on a pale tile of it, as the teaser's feature cards are: Folders and Licence Sage, Tasks Moss, Hugo Sites Oak, Clipboard Amber, Appearance Clay, Open In Leaf, General and Advanced Dim; white on the selected Sage row. The title bar reads Settings, the pane's name heads its form, and Licence sits apart at the bottom (direct build only).
+- Settings' text is 14 pt where macOS's is 13, with large fields, pop-ups and shortcut recorders, and switches at their own size. Every size is scaled from the system's body text size, so a larger one scales Settings too. The window is about 780 pt wide.
+- `--snapshot --settings <tab>` draws the sidebar beside the form.
+
 ## 0.96.0 — 2026-10-22
 
 ### Added

@@ -56,7 +56,8 @@ final class SettingsWindow {
     private let folderInView: () -> RootID?
     private let openAt: (URL, Int) -> Void
     private var window: NSWindow?
-    private var tabs: NSTabViewController?
+    private var container: SettingsContainer?
+    private let nav = SettingsNav()
 
     init(library: Library, updates: Updates, resetPanel: @escaping () -> Void,
          folderInView: @escaping () -> RootID? = { nil }, openAt: @escaping (URL, Int) -> Void = { _, _ in }) {
@@ -81,35 +82,27 @@ final class SettingsWindow {
 
     /// The window, made once, on `tab` if one's given, but not shown.
     private func makeWindow(_ tab: SettingsTab?) {
+        if let tab, SettingsTab.shown.contains(tab) { nav.open(tab) }
         if window == nil {
-            let tabs = SettingsTabs()
-            tabs.tabStyle = .toolbar
-            for tab in SettingsTab.shown {
-                let host = NSHostingController(rootView: view(for: tab))
-                host.sizingOptions = [.preferredContentSize]
-                // The window takes its title from the selected tab's controller.
-                host.title = tab.title
-                let item = NSTabViewItem(viewController: host)
-                item.label = tab.title
-                item.image = NSImage(systemSymbolName: tab.symbol, accessibilityDescription: tab.title)
-                item.identifier = tab.rawValue
-                tabs.addTabViewItem(item)
-            }
-            let window = SettingsPanelWindow(contentViewController: tabs)
+            #if DEBUG
+            // --settings-search <text>: search's matches, for --snapshot.
+            let args = CommandLine.arguments
+            if let flag = args.firstIndex(of: "--settings-search"), flag + 1 < args.count { nav.query = args[flag + 1] }
+            #endif
+            let container = SettingsContainer(nav: nav) { [unowned self] in view(for: $0) }
+            let window = SettingsPanelWindow(contentViewController: container)
             window.undo = { [library] in Task { _ = await library.undoLast() } }
             window.styleMask = [.titled, .closable, .nonactivatingPanel]
-            window.toolbarStyle = .preference
+            window.title = "Settings"
             window.isReleasedWhenClosed = false
             // Opens on the desktop you're on, not the one it was first shown on.
             window.collectionBehavior.insert(.moveToActiveSpace)
+            container.sizeWindow()
             window.center()
             self.window = window
-            self.tabs = tabs
+            self.container = container
         }
         library.retryUnavailable()
-        if let tab, let index = SettingsTab.shown.firstIndex(of: tab) {
-            tabs?.selectedTabViewItemIndex = index
-        }
     }
 
     private func view(for tab: SettingsTab) -> AnyView {
@@ -124,7 +117,7 @@ final class SettingsWindow {
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         case .licence: licenceView
         }
-        return AnyView(content.tint(Palette.sage).frame(width: 520))
+        return content
     }
 
     private var licenceView: AnyView {
@@ -136,8 +129,9 @@ final class SettingsWindow {
     }
 
     #if DEBUG
-    /// Draws a tab to a PNG, like the panel's `--snapshot`, then runs `done`.
-    /// The toolbar isn't part of the content view, so only the form is drawn.
+    /// Draws a pane to a PNG, like the panel's `--snapshot`, then runs `done`.
+    /// The title bar isn't part of the content view, so only the sidebar and
+    /// the form are drawn.
     /// Never shown: it's laid out and drawn off screen, so a test run
     /// doesn't take the screen or the keyboard.
     func snapshot(_ tab: SettingsTab, to path: String, done: @escaping () -> Void = {}) {
@@ -196,43 +190,46 @@ private final class SettingsPanelWindow: KeyWindow {
     }
 }
 
-/// Fits the window to each tab, keeping its top edge where it is, and titles
-/// it with the tab as it's picked rather than once it's shown.
-private final class SettingsTabs: NSTabViewController {
-    override func tabView(_ tabView: NSTabView, willSelect item: NSTabViewItem?) {
-        super.tabView(tabView, willSelect: item)
-        if let label = item?.label { view.window?.title = label }
+extension SettingsTab {
+    /// What search finds on each pane, listed beside its form.
+    var entries: [SettingsEntry] {
+        switch self {
+        case .general: GeneralSettings.search
+        case .appearance: AppearanceSettings.search
+        case .folders: FoldersSettings.search
+        case .openIn: OpenInSettings.search
+        case .tasks: TasksSettings.search
+        case .hugoSites: HugoSitesSettings.search
+        case .clipboard: ClipboardSettings.search
+        case .advanced: AdvancedSettings.search
+        case .licence: licenceEntries
+        }
     }
 
-    override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: item)
-        fit(item?.viewController)
-    }
-
-    /// The open tab grew or shrank (a switch showed a section, an update
-    /// arrived), so the window follows it.
-    override func preferredContentSizeDidChange(for viewController: NSViewController) {
-        super.preferredContentSizeDidChange(for: viewController)
-        guard tabViewItems.indices.contains(selectedTabViewItemIndex),
-              viewController === tabViewItems[selectedTabViewItemIndex].viewController else { return }
-        fit(viewController)
-    }
-
-    private func fit(_ controller: NSViewController?) {
-        guard let size = controller?.preferredContentSize, size != .zero,
-              let window = view.window else { return }
-        let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: size))
-        guard content.size != window.frame.size else { return }
-        var frame = window.frame
-        frame.origin.y += frame.height - content.height
-        frame.size = content.size
-        window.setFrame(frame, display: true, animate: window.isVisible)
+    private var licenceEntries: [SettingsEntry] {
+        #if LICENSING
+        LicenceSettings.search
+        #else
+        []
+        #endif
     }
 }
 
 // MARK: General
 
 private struct GeneralSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Launch at login", also: "startup open at login"),
+        SettingsEntry("Show or hide the panel", group: "Panel", also: "hotkey shortcut keyboard"),
+        SettingsEntry("Keep panel in front", group: "Panel", also: "floating float"),
+        SettingsEntry("Show over full-screen apps", group: "Panel", also: "fullscreen spaces"),
+        SettingsEntry("Quiet Mode", group: "Projects", also: "hotkey shortcut stale quiet"),
+        SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
+        SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
+        SettingsEntry("Docs may be out of date", group: "Projects", also: "drift readme docs"),
+        SettingsEntry("Check for updates automatically", group: "Updates", also: "sparkle version"),
+    ]
     let updates: Updates
     @Bindable private var prefs = Preferences.shared
 
@@ -245,37 +242,37 @@ private struct GeneralSettings: View {
             Section {
                 Toggle("Launch at login", isOn: Binding(get: { prefs.launchAtLogin }, set: { prefs.setLaunchAtLogin($0) }))
             }
-            Section("Panel") {
+            Section(settings: "Panel") {
                 LabeledContent {
                     ShortcutRecorder(action: .panel)
                 } label: {
                     Text("Show or hide the panel")
-                    Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.")
+                    Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.keepPanelInFront) {
                     Text("Keep panel in front")
-                    Text("A floating panel stays over other apps' windows. A docked one always does.")
+                    Text("A floating panel stays over other apps' windows. A docked one always does.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.showOverFullScreen) {
                     Text("Show over full-screen apps")
-                    Text("The panel follows you into a full-screen app's Space. Off, it stays on your desktops.")
+                    Text("The panel follows you into a full-screen app's Space. Off, it stays on your desktops.").font(SettingsType.note)
                 }
             }
-            Section("Projects") {
+            Section(settings: "Projects") {
                 LabeledContent {
                     HStack(spacing: 10) {
                         ShortcutRecorder(action: .quietMode)
                         Toggle("Quiet Mode", isOn: $prefs.quietMode)
                             .labelsHidden()
-                            .toggleStyle(.switch)
+                            .toggleStyle(SettingsSwitch())
                     }
                 } label: {
                     Text("Quiet Mode")
-                    Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.")
+                    Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.suggestProjects) {
                     Text("Suggest folders that look like projects")
-                    Text("A PLAN.md or numbered chapters, offered on the All projects board. Nothing is added without your say.")
+                    Text("A PLAN.md or numbered chapters, offered on the All projects board. Nothing is added without your say.").font(SettingsType.note)
                 }
                 Picker("Stale after", selection: $prefs.staleDays) {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
@@ -285,14 +282,14 @@ private struct GeneralSettings: View {
                 }
             }
             if updates.isAvailable {
-                Section("Updates") {
+                Section(settings: "Updates") {
                     Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks },
                                                                            set: { updates.automaticallyChecks = $0 }))
                     LabeledContent {
                         Button("Check Now") { updates.checkNow() }
                     } label: {
                         Text(Self.version)
-                        Text("Updates come from space-command.ca, signed.")
+                        Text("Updates come from space-command.ca, signed.").font(SettingsType.note)
                     }
                 }
             }
@@ -319,6 +316,17 @@ private struct GeneralSettings: View {
 /// the window buttons), then dates (docs/design/settings.md, Settings
 /// regroup, B).
 private struct AppearanceSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Appearance", also: "light dark system theme"),
+        SettingsEntry("Show fewer animations", also: "reduce motion"),
+        SettingsEntry("Menu bar icon", group: "Menu bar and Dock", also: "monochrome colour color hidden"),
+        SettingsEntry("Show a dot in the menu bar for #p0 tasks", group: "Menu bar and Dock", also: "p0 badge"),
+        SettingsEntry("Show in Dock and app switcher", group: "Menu bar and Dock", also: "dock cmd-tab"),
+        SettingsEntry("Window buttons", group: "Menu bar and Dock", also: "traffic lights red green"),
+        SettingsEntry("Format", group: "Dates", also: "date format"),
+        SettingsEntry("Relative dates", group: "Dates", also: "ago yesterday"),
+    ]
     @Bindable private var prefs = Preferences.shared
 
     /// Sep 4th, 2026: the date the design log uses for its examples.
@@ -332,10 +340,10 @@ private struct AppearanceSettings: View {
                 }
                 Toggle(isOn: $prefs.fewerAnimations) {
                     Text("Show fewer animations")
-                    Text("The panel fades instead of sliding, as with Reduce Motion, without changing other apps.")
+                    Text("The panel fades instead of sliding, as with Reduce Motion, without changing other apps.").font(SettingsType.note)
                 }
             }
-            Section("Menu bar and Dock") {
+            Section(settings: "Menu bar and Dock") {
                 // Hidden only with another way to the panel (the Dock, ⌘-Tab or a hotkey).
                 Picker(selection: $prefs.menuBarIcon) {
                     ForEach(Preferences.MenuBarIcon.allCases, id: \.self) { icon in
@@ -349,22 +357,22 @@ private struct AppearanceSettings: View {
                          ? "It's back in the menu bar: Hidden needs Show in Dock and app switcher, or a panel hotkey."
                          : prefs.hasOtherWayIn
                          ? "Colour draws the ␣ in Sage. Hidden leaves the Dock, ⌘-Tab or your hotkey to bring the panel."
-                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a panel hotkey.")
+                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a panel hotkey.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.menuBarDot) {
                     Text("Show a dot in the menu bar for #p0 tasks")
-                    Text("A Terracotta dot beside ␣⌘ while any #p0 is open, and a Dock badge while it's in the Dock. Today lists them either way.")
+                    Text("A Terracotta dot beside ␣⌘ while any #p0 is open, and a Dock badge while it's in the Dock. Today lists them either way.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.showInDock) {
                     Text("Show in Dock and app switcher")
-                    Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.")
+                    Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.windowButtons) {
                     Text("Window buttons")
-                    Text("Red and green buttons at the panel's top left: red hides it, green floats or docks it, ⌥-green makes a floating panel full height. About moves to the ⋮ menu.")
+                    Text("Red and green buttons at the panel's top left: red hides it, green floats or docks it, ⌥-green makes a floating panel full height. About moves to the ⋮ menu.").font(SettingsType.note)
                 }
             }
-            Section("Dates") {
+            Section(settings: "Dates") {
                 Picker("Format", selection: $prefs.dateStyle) {
                     ForEach(FriendlyDate.Style.allCases, id: \.self) { style in
                         Text(FriendlyDate(style: style, relativeWithin: nil).string(for: Self.example))
@@ -386,6 +394,13 @@ private struct AppearanceSettings: View {
 
 /// Where new tasks go.
 private struct TasksSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
+        SettingsEntry("Clear finished items", group: "Finished items", also: "done ticked"),
+        SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
+        SettingsEntry("Your formats", group: "Task files", also: "custom glob pattern format"),
+    ]
     let library: Library
     let folderInView: () -> RootID?
     let openAt: (URL, Int) -> Void
@@ -393,24 +408,24 @@ private struct TasksSettings: View {
 
     var body: some View {
         Form {
-            Section("New tasks") {
+            Section(settings: "New tasks") {
                 LabeledContent {
                     TextField("Add new tasks to", text: $prefs.newTasksFile, prompt: Text(Preferences.defaultNewTasksFile))
                         .labelsHidden()
-                        .font(.body.monospaced())
+                        .font(SettingsType.mono)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 180)
                 } label: {
                     Text("Add new tasks to")
-                    Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.")
+                    Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.").font(SettingsType.note)
                 }
             }
-            Section("Finished items") {
+            Section(settings: "Finished items") {
                 Picker(selection: $prefs.clearFinished) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Clear finished items")
-                    Text("Counted from when it was finished. Cleared items are still found by search.")
+                    Text("Counted from when it was finished. Cleared items are still found by search.").font(SettingsType.note)
                 }
             }
             TaskFilesSections(library: library, folderInView: folderInView, openAt: openAt)
@@ -444,15 +459,17 @@ private struct TaskFilesSections: View {
             ForEach(WellKnownFile.allCases, id: \.self) { file in
                 Toggle(isOn: Binding(get: { !prefs.wellKnownOff.contains(file) },
                                      set: { on in if on { prefs.wellKnownOff.remove(file) } else { prefs.wellKnownOff.insert(file) } })) {
-                    Text(file.names[0]).font(.body.monospaced())
-                    Text(wellKnownNote(file))
+                    Text(file.names[0]).font(SettingsType.mono)
+                    Text(wellKnownNote(file)).font(SettingsType.note)
                 }
                 .accessibilityLabel("Read \(file.names[0]) as \(file.shape)")
             }
-        } header: {
+        } header: { Group {
             Text("Well-known files")
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             Text("Read by name in any folder, ignoring case.").foregroundStyle(.secondary)
+        }.font(SettingsType.note)
         }
         Section {
             if entries.isEmpty {
@@ -467,7 +484,7 @@ private struct TaskFilesSections: View {
                     }
                 }
             }
-        } header: {
+        } header: { Group {
             HStack {
                 Text("Your formats")
                 Spacer()
@@ -478,16 +495,18 @@ private struct TaskFilesSections: View {
                     .labelsHidden()
                     .frame(maxWidth: 260)
                 } else if let root {
-                    Text(abbreviated(root.info.url)).font(.body.monospaced()).fontWeight(.regular)
+                    Text(abbreviated(root.info.url)).font(SettingsType.mono).fontWeight(.regular)
                         .lineLimit(1).truncationMode(.middle)
                 }
             }
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: { adding = true }, remove: remove, canRemove: selection != nil)
                 Text("Tried before the well-known files, in this order.").foregroundStyle(.secondary)
                 if let refusal { Text(refusal).foregroundStyle(Palette.terracotta) }
             }
+        }.font(SettingsType.note)
         }
         .sheet(isPresented: $adding) {
             if let root {
@@ -516,13 +535,13 @@ private struct TaskFilesSections: View {
     @ViewBuilder private func formatRow(_ entry: RootConfig.TaskEntry, selected: Bool) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.glob ?? "(no glob)").font(.body.monospaced())
+                Text(entry.glob ?? "(no glob)").font(SettingsType.mono)
                 if let problem = entry.problem {
                     Text("\(problem.prefix(1).uppercased() + problem.dropFirst()) · line \(entry.problemLine + 1)")
-                        .font(.callout)
+                        .font(SettingsType.note)
                         .foregroundStyle(Palette.terracotta)
                 } else {
-                    Text(note(entry)).font(.callout).foregroundStyle(.secondary)
+                    Text(note(entry)).font(SettingsType.note).foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -620,16 +639,16 @@ private struct AddFormatSheet: View {
             // The folder on one line, as Folders shows it.
             HStack(spacing: 4) {
                 Text("Add a task format to").fixedSize()
-                Text(abbreviated(root.info.url)).lineLimit(1).truncationMode(.middle)
+                Text(abbreviated(root.info.url)).font(SettingsType.note).lineLimit(1).truncationMode(.middle)
             }
-            .font(.headline)
+            .font(SettingsType.header)
             Form {
                 LabeledContent("Files") {
                     TextField("Files", text: $glob, prompt: Text("notes/*.txt"))
                         .labelsHidden()
-                        .font(.body.monospaced())
+                        .font(SettingsType.mono)
                 }
-                Text(matchNote).font(.callout).foregroundStyle(.secondary)
+                Text(matchNote).font(SettingsType.note).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Picker("Read as", selection: $shape) {
                     ForEach(TaskFilesSections.shapes, id: \.shape) { Text($0.title).tag($0.shape) }
@@ -642,9 +661,9 @@ private struct AddFormatSheet: View {
             if creates {
                 HStack(spacing: 4) {
                     Text("Creates").fixedSize()
-                    Text(abbreviated(root.info.url) + "/.spacecommand.toml.").lineLimit(1).truncationMode(.middle)
+                    Text(abbreviated(root.info.url) + "/.spacecommand.toml.").font(SettingsType.note).lineLimit(1).truncationMode(.middle)
                 }
-                .font(.callout)
+                .font(SettingsType.note)
                 .foregroundStyle(.secondary)
             }
             HStack {
@@ -674,6 +693,13 @@ private struct AddFormatSheet: View {
 
 /// Which folders are watched, and (with Phase 11) what each one skips.
 private struct FoldersSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Watched folders", also: "add remove grant"),
+        SettingsEntry("Projects", also: "leave out review"),
+        SettingsEntry("Ignored in", also: "ignore ignores skip exclude pattern"),
+        SettingsEntry("Follow a symlinked folder", also: "symlink link follow"),
+    ]
     let library: Library
     @Bindable private var prefs = Preferences.shared
     @State private var selection: RootID?
@@ -695,8 +721,8 @@ private struct FoldersSettings: View {
                         ForEach(library.adding, id: \.self) { url in
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(abbreviated(url)).font(.body.monospaced())
-                                    Text("Scanning…").font(.callout).foregroundStyle(.secondary)
+                                    Text(abbreviated(url)).font(SettingsType.mono)
+                                    Text("Scanning…").font(SettingsType.note).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 ProgressView().controlSize(.small)
@@ -704,15 +730,17 @@ private struct FoldersSettings: View {
                         }
                     }
                 }
-            } header: {
+            } header: { Group {
                 Text("Watched folders")
-            } footer: {
+            }.font(SettingsType.header)
+            } footer: { Group {
                 VStack(alignment: .leading, spacing: 8) {
                     PlusMinus(add: chooseFolders, remove: removeSelected, canRemove: selection != nil)
                     if let problem = library.problem {
                         Text(problem).foregroundStyle(.red)
                     }
                 }
+            }.font(SettingsType.note)
             }
             if let root = library.roots.first(where: { $0.id == selection }) {
                 ProjectsSection(root: root, library: library)
@@ -796,9 +824,10 @@ private struct ProjectsSection: View {
                     }
                 }
             }
-        } header: {
+        } header: { Group {
             FolderHeader(title: "\(count(projects.count, "project")) in", url: root.info.url)
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Leave Out adds a project's folder to what's ignored below. ⌘Z brings it back.")
                     .foregroundStyle(.secondary)
@@ -806,6 +835,7 @@ private struct ProjectsSection: View {
                     Text(refusal).foregroundStyle(.red)
                 }
             }
+        }.font(SettingsType.note)
         }
     }
 
@@ -827,6 +857,13 @@ private struct ProjectsSection: View {
 /// command. It's to take post defaults too
 /// (docs/design/settings.md, A Hugo Sites tab).
 private struct HugoSitesSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Show posts for Hugo sites", also: "blog posts"),
+        SettingsEntry("Treat Hugo sites inside a project as projects", also: "microsite docs"),
+        SettingsEntry("Never treat these as Hugo sites", also: "not sites fixtures"),
+        SettingsEntry("Command", group: "Preview", also: "hugo server preview"),
+    ]
     @Bindable private var prefs = Preferences.shared
 
     var body: some View {
@@ -834,14 +871,15 @@ private struct HugoSitesSettings: View {
             Section {
                 Toggle(isOn: $prefs.postsForSites) {
                     Text("Show posts for Hugo sites")
-                    Text("Off, a site's posts wait until you show them from the Posts tab.")
+                    Text("Off, a site's posts wait until you show them from the Posts tab.").font(SettingsType.note)
                 }
             }
             Section {
                 Toggle("Treat Hugo sites inside a project as projects", isOn: $prefs.micrositesAreProjects)
-            } footer: {
+            } footer: { Group {
                 Text("A Hugo site inside a project, like a docs/ site, gets its own scope instead of a suggestion.")
                     .foregroundStyle(.secondary)
+            }.font(SettingsType.note)
             }
             if prefs.micrositesAreProjects {
                 NotSitesSection()
@@ -865,18 +903,20 @@ private struct PreviewSection: View {
             LabeledContent("Command") {
                 TextField("Command", text: $text, prompt: Text(HugoServer.defaultCommand))
                     .labelsHidden()
-                    .font(.body.monospaced())
+                    .font(SettingsType.mono)
                     .multilineTextAlignment(.trailing)
             }
                 .focused($editing)
                 .onAppear { text = prefs.previewCommand }
                 .onSubmit(save)
                 .onChange(of: editing) { _, now in if !now { save() } }
-        } header: {
+        } header: { Group {
             Text("Preview")
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             Text("Runs in the site's folder, from your shell's PATH. It's stopped when you quit.")
                 .foregroundStyle(.secondary)
+        }.font(SettingsType.note)
         }
     }
 
@@ -902,7 +942,7 @@ private struct NotSitesSection: View {
             CappedList(maxHeight: 160) {
                 ForEach(prefs.notSites, id: \.self) { entry in
                     Text(entry)
-                        .font(.body.monospaced())
+                        .font(SettingsType.mono)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 2)
                         .padding(.horizontal, 6)
@@ -913,20 +953,22 @@ private struct NotSitesSection: View {
             }
             if newEntry != nil {
                 TextField("Folder name or pattern", text: Binding(get: { newEntry ?? "" }, set: { newEntry = $0 }))
-                    .font(.body.monospaced())
+                    .font(SettingsType.mono)
                     .labelsHidden()
                     .focused($editing)
                     .onSubmit(commit)
                     .onExitCommand { newEntry = nil }
             }
-        } header: {
+        } header: { Group {
             Text("Never treat these as Hugo sites")
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: { newEntry = ""; editing = true }, remove: remove, canRemove: selection != nil)
                 Text("Their files are still read. To skip files, use a folder's ignores in Folders. A folder's .spacecommand.toml can add its own as not_sites.")
                     .foregroundStyle(.secondary)
             }
+        }.font(SettingsType.note)
         }
     }
 
@@ -963,7 +1005,7 @@ private struct IgnoresSection: View {
                 CappedList(maxHeight: 160) {
                     ForEach(ignores, id: \.self) { entry in
                         Text(entry)
-                            .font(.body.monospaced())
+                            .font(SettingsType.mono)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, 2)
                             .padding(.horizontal, 6)
@@ -975,8 +1017,8 @@ private struct IgnoresSection: View {
                     ForEach(root.info.submodules, id: \.self) { path in
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(path + "/").font(.body.monospaced())
-                                Text("A submodule, from .gitmodules").font(.callout).foregroundStyle(Palette.sage)
+                                Text(path + "/").font(SettingsType.mono)
+                                Text("A submodule, from .gitmodules").font(SettingsType.note).foregroundStyle(Palette.sage)
                             }
                             Spacer()
                             Button("Ignore") { change(adding: [IgnoreRules.entry(forFolder: path)]) }
@@ -985,9 +1027,10 @@ private struct IgnoresSection: View {
                     }
                 }
             }
-        } header: {
+        } header: { Group {
             FolderHeader(title: "Ignored in", url: root.info.url)
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: chooseFolders, remove: { selection.map { change(removing: [$0]) } },
                           canRemove: selection != nil)
@@ -1006,6 +1049,7 @@ private struct IgnoresSection: View {
                     Text(refusal).foregroundStyle(.red)
                 }
             }
+        }.font(SettingsType.note)
         }
     }
 
@@ -1050,9 +1094,9 @@ private struct LinksSection: View {
                 ForEach(root.info.links, id: \.path) { link in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(link.path + "/").font(.body.monospaced())
+                            Text(link.path + "/").font(SettingsType.mono)
                             Text("→ " + abbreviated(link.target))
-                                .font(.caption.monospaced())
+                                .font(SettingsType.captionMono)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
@@ -1069,9 +1113,10 @@ private struct LinksSection: View {
                     }
                 }
             }
-        } header: {
+        } header: { Group {
             FolderHeader(title: "Symlinked folders in", url: root.info.url)
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Links aren't followed on their own. Follow watches where one points as a folder of its own.")
                     .foregroundStyle(.secondary)
@@ -1079,6 +1124,7 @@ private struct LinksSection: View {
                     Text(refusal).foregroundStyle(.red)
                 }
             }
+        }.font(SettingsType.note)
         }
     }
 
@@ -1103,19 +1149,19 @@ private struct FolderRow: View {
                             .accessibilityLabel("Followed link")
                     }
                     Text(abbreviated(root.info.url))
-                        .font(.body.monospaced())
+                        .font(SettingsType.mono)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 if let from = root.info.followedFrom {
                     Text("Followed from \(abbreviated(from))/")
-                        .font(.caption)
+                        .font(SettingsType.caption)
                         .foregroundStyle(Palette.dim)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 details
-                    .font(.caption)
+                    .font(SettingsType.caption)
             }
             Spacer()
             if root.info.hasConfig {
@@ -1123,7 +1169,7 @@ private struct FolderRow: View {
                     NSWorkspace.shared.open(root.info.url.appending(path: ".spacecommand.toml"))
                 }
                 .buttonStyle(.link)
-                .font(.caption.monospaced())
+                .font(SettingsType.captionMono)
                 .help("Open this folder's settings file")
             }
         }
@@ -1162,6 +1208,13 @@ private struct FolderRow: View {
 /// Which editors files open in, when where they live doesn't decide it
 /// (docs/architecture.md, Opening files).
 private struct OpenInSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Code editor", also: "editor vscode zed xcode"),
+        SettingsEntry("Markdown editor", also: "editor typora"),
+        SettingsEntry("Vault Markdown opens in Obsidian", also: "obsidian vault"),
+        SettingsEntry("Project overrides", also: "editor per project"),
+    ]
     let library: Library
     @Bindable private var prefs = Preferences.shared
     @State private var selection: String?
@@ -1181,7 +1234,7 @@ private struct OpenInSettings: View {
                         Text("Code editor")
                         if prefs.codeEditor == nil {
                             Text("Detected")
-                                .font(.caption)
+                                .font(SettingsType.caption)
                                 .foregroundStyle(Palette.sage)
                                 .help("Picked from the editors installed. Choose one to keep it.")
                         }
@@ -1195,10 +1248,11 @@ private struct OpenInSettings: View {
                 if installed.contains(.obsidian) {
                     Toggle("Vault Markdown opens in Obsidian", isOn: $prefs.vaultMarkdownInObsidian)
                 }
-            } footer: {
+            } footer: { Group {
                 Text("Xcode projects, .vscode folders, and a folder’s .spacecommand.toml choose their own editor first.")
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+            }.font(SettingsType.note)
             }
             Section {
                 let names = projectNames
@@ -1209,7 +1263,7 @@ private struct OpenInSettings: View {
                         ForEach(overridden(names), id: \.self) { folder in
                             HStack {
                                 Text(names[folder] ?? (folder as NSString).lastPathComponent)
-                                    .font(.body.monospaced())
+                                    .font(SettingsType.mono)
                                     .foregroundStyle(names[folder] == nil ? .secondary : .primary)
                                     .help((folder as NSString).abbreviatingWithTildeInPath)
                                 Spacer()
@@ -1228,9 +1282,10 @@ private struct OpenInSettings: View {
                         }
                     }
                 }
-            } header: {
+            } header: { Group {
                 Text("Project overrides")
-            } footer: {
+            }.font(SettingsType.header)
+            } footer: { Group {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 2) {
                         Menu {
@@ -1253,6 +1308,7 @@ private struct OpenInSettings: View {
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+            }.font(SettingsType.note)
             }
         }
         .formStyle(.grouped)
@@ -1343,11 +1399,13 @@ private struct HiddenSection: View {
             } else {
                 CappedList(maxHeight: 220) { entries(hidden) }
             }
-        } header: {
+        } header: { Group {
             Text("Hidden")
-        } footer: {
+        }.font(SettingsType.header)
+        } footer: { Group {
             Text("Suggestions, health checks and tag links you put away, and sites kept inside their project.")
                 .foregroundStyle(.secondary)
+        }.font(SettingsType.note)
         }
     }
 
@@ -1382,7 +1440,7 @@ private struct HiddenSection: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                Text(detail).font(.callout).foregroundStyle(.secondary)
+                Text(detail).font(SettingsType.note).foregroundStyle(.secondary)
             }
             Spacer()
             Button(action, action: run)
@@ -1413,6 +1471,15 @@ private struct HiddenSection: View {
 }
 
 private struct AdvancedSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Ignored in every folder", also: "ignore global node_modules"),
+        SettingsEntry("Honour .gitignore", also: "gitignore ignore"),
+        SettingsEntry("Hidden", also: "suggestions health checks tag links restore"),
+        SettingsEntry("Space Command for Obsidian", also: "plugin obsidian"),
+        SettingsEntry("Rebuild index", also: "rescan"),
+        SettingsEntry("Reset panel state", also: "reset"),
+    ]
     let library: Library
     let resetPanel: () -> Void
     @Bindable private var prefs = Preferences.shared
@@ -1427,7 +1494,7 @@ private struct AdvancedSettings: View {
                 CappedList(maxHeight: 160) {
                     ForEach(prefs.globalIgnores, id: \.self) { pattern in
                         HStack {
-                            Text(pattern).font(.body.monospaced())
+                            Text(pattern).font(SettingsType.mono)
                             if pattern == ".*" { Text("Dot folders").foregroundStyle(.secondary) }
                             Spacer()
                         }
@@ -1441,17 +1508,19 @@ private struct AdvancedSettings: View {
                 }
                 if newIgnore != nil {
                     TextField("Folder name or pattern", text: Binding(get: { newIgnore ?? "" }, set: { newIgnore = $0 }))
-                        .font(.body.monospaced())
+                        .font(SettingsType.mono)
                         .labelsHidden()
                         .focused($editing)
                         .onSubmit(commitIgnore)
                         .onExitCommand { newIgnore = nil }
                 }
-            } header: {
+            } header: { Group {
                 Text("Ignored in every folder")
-            } footer: {
+            }.font(SettingsType.header)
+            } footer: { Group {
                 PlusMinus(add: { newIgnore = ""; editing = true },
                           remove: removeIgnore, canRemove: selection != nil)
+            }.font(SettingsType.note)
             }
             Section {
                 Toggle("Honour .gitignore", isOn: $prefs.honourGitignore)
@@ -1464,7 +1533,7 @@ private struct AdvancedSettings: View {
                     Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
                 } label: {
                     Text("Space Command for Obsidian")
-                    Text(pluginNote)
+                    Text(pluginNote).font(SettingsType.note)
                 }
             }
             Section {
@@ -1476,13 +1545,13 @@ private struct AdvancedSettings: View {
                     }
                 } label: {
                     Text("Rebuild index")
-                    Text("Rescans every folder. Settings and history are kept.")
+                    Text("Rescans every folder. Settings and history are kept.").font(SettingsType.note)
                 }
                 LabeledContent {
                     Button("Reset…") { confirmingReset = true }
                 } label: {
                     Text("Reset panel state")
-                    Text("Starts the panel over, as on first launch. Folders and settings are kept.")
+                    Text("Starts the panel over, as on first launch. Folders and settings are kept.").font(SettingsType.note)
                 }
             }
         }
@@ -1529,18 +1598,41 @@ private struct AdvancedSettings: View {
 
 // MARK: Shared
 
-/// A tab at its content's height, so the form doesn't scroll, up to the
-/// screen's visible height (less the title bar and toolbar), past which it does.
+/// A pane at its content's height, so the form doesn't scroll, up to the
+/// screen's visible height (less the title bar), past which it does. A form
+/// only measures the rows in view, so while its content fills it there may
+/// be more below: it looks further, and the window follows, until what it
+/// measures falls short of what it shows, then it settles on that.
 private struct FitsContent: ViewModifier {
     @State private var height: CGFloat = 300
+    @State private var settled: CGFloat?
+    @Environment(\.settingsRefit) private var refit
 
     func body(content: Content) -> some View {
         content
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height + $0.contentInsets.top + $0.contentInsets.bottom }
-                action: { _, new in height = new.rounded(.up) }
-            .frame(height: min(height, Self.cap))
+            // The content and what's in view: a frame that grew reports again,
+            // so it can settle.
+            .onScrollGeometryChange(for: [CGFloat].self) { geometry in
+                [geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom,
+                 geometry.containerSize.height]
+            } action: { _, new in
+                    // A content filling its frame may be a frame too short, unless
+                    // it's the height it settled on (a form's content is never
+                    // shorter than its frame).
+                    let measured = new[0].rounded(.up)
+                    if measured >= new[1] - 1, measured != settled {
+                        height = min(measured + Self.lookAhead, Self.cap)
+                    } else {
+                        height = min(measured, Self.cap)
+                        settled = measured
+                    }
+                    // Once it's laid out at its new height.
+                    DispatchQueue.main.async { refit() }
+                }
+            .frame(height: height)
     }
 
+    static let lookAhead: CGFloat = 160
     static var cap: CGFloat { (NSScreen.main?.visibleFrame.height ?? 800) - 90 }
 }
 
@@ -1606,10 +1698,10 @@ private struct FolderHeader: View {
             Text(title)
             Group {
                 Image(systemName: "folder")
-                    .font(.body)
+                    .font(SettingsType.body)
                     .accessibilityHidden(true)
                 Text(abbreviated(url))
-                    .font(.body.monospaced())
+                    .font(SettingsType.mono)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
