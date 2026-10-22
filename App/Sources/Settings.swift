@@ -57,6 +57,7 @@ final class SettingsWindow {
     private let openAt: (URL, Int) -> Void
     private var window: NSWindow?
     private var container: SettingsContainer?
+    private static let frameName = "Settings"
     private let nav = SettingsNav()
 
     init(library: Library, updates: Updates, resetPanel: @escaping () -> Void,
@@ -97,8 +98,22 @@ final class SettingsWindow {
             window.isReleasedWhenClosed = false
             // Opens on the desktop you're on, not the one it was first shown on.
             window.collectionBehavior.insert(.moveToActiveSpace)
-            container.sizeWindow()
-            window.center()
+            // One size for every pane, kept between them and between opens,
+            // that you can change (docs/design/settings.md, Settings sidebar).
+            window.styleMask.insert(.resizable)
+            window.contentMinSize = container.minimumSize
+            window.setContentSize(container.defaultSize)
+            var remembers = true
+            #if DEBUG
+            // --settings-size <w>x<h>: a fixed size, for --snapshot, not saved.
+            if let flag = args.firstIndex(of: "--settings-size"), flag + 1 < args.count {
+                let parts = args[flag + 1].lowercased().split(separator: "x").compactMap { Double($0) }
+                if parts.count == 2 { window.setContentSize(NSSize(width: parts[0], height: parts[1])) }
+                remembers = false
+            }
+            #endif
+            if !remembers || !window.setFrameUsingName(Self.frameName) { window.center() }
+            if remembers { window.setFrameAutosaveName(Self.frameName) }
             self.window = window
             self.container = container
         }
@@ -295,7 +310,7 @@ private struct GeneralSettings: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 
     /// The presets, plus the current value if it was set some other way.
@@ -386,7 +401,7 @@ private struct AppearanceSettings: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 }
 
@@ -431,7 +446,7 @@ private struct TasksSettings: View {
             TaskFilesSections(library: library, folderInView: folderInView, openAt: openAt)
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 }
 
@@ -556,10 +571,7 @@ private struct TaskFilesSections: View {
                 Button("Edit in File…") { openEntry(entry) }
             }
         }
-        .padding(.vertical, 2)
-        .padding(.horizontal, 6)
-        .background(selected ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-        .padding(.horizontal, -6)
+        .selectableRow(selected)
     }
 
     /// "Checkbox list · Tasks · 14 files", or "Custom pattern".
@@ -757,7 +769,7 @@ private struct FoldersSettings: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
         // The first folder is selected to start, so its projects show
         // straight away, as Review in Settings… from the welcome expects.
         .onChange(of: library.roots.first?.id, initial: true) { _, first in
@@ -978,8 +990,15 @@ private struct ProjectsSection: View {
         .padding(.vertical, 1)
     }
 
+    /// A folder of projects: the whole row opens and closes it; the folder
+    /// glyph says it opens (no triangle, so the glyphs stay in line).
     private func groupRow(_ path: String, _ members: [ProjectInfo]) -> some View {
         let isOpen = open.contains(path) || unfold
+        func toggle() {
+            withAnimation(Preferences.shared.reducesMotion ? nil : .easeOut(duration: 0.15)) {
+                if isOpen { open.remove(path) } else { open.insert(path) }
+            }
+        }
         return HStack(spacing: SettingsType.scaled(8)) {
             Image(systemName: "folder.fill")
                 .font(.system(size: SettingsType.scaled(14)))
@@ -997,24 +1016,17 @@ private struct ProjectsSection: View {
                 .padding(.vertical, 1)
                 .background(.quaternary, in: Capsule())
                 .accessibilityLabel(count(members.count, "project"))
-            Button {
-                withAnimation(Preferences.shared.reducesMotion ? nil : .easeOut(duration: 0.15)) {
-                    if isOpen { open.remove(path) } else { open.insert(path) }
-                }
-            } label: {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: SettingsType.scaled(11), weight: .semibold))
-                    .rotationEffect(.degrees(isOpen ? 90 : 0))
-                    .frame(width: 24, height: 24)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .accessibilityLabel(isOpen ? "Hide \(path)/" : "Show \(path)/")
             Spacer()
             Button("Leave Out All") { leaveOut(path) }
         }
         .padding(.vertical, 1)
+        .contentShape(.rect)
+        .onTapGesture(perform: toggle)
+        .help(isOpen ? "Hide its projects" : "Show its projects")
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel("\(path)/, \(count(members.count, "project")), \(isOpen ? "open" : "closed")")
+        .accessibilityAction(named: isOpen ? "Hide projects" : "Show projects", toggle)
     }
 
     private func leaveOut(_ path: String) {
@@ -1031,15 +1043,18 @@ private struct ProjectKind: View {
     let project: Project
 
     var body: some View {
-        let (symbol, label) = project.signals.contains(.vault) ? ("shippingbox", "Vault")
+        let (symbol, label) = project.signals.contains(.vault) ? ("shippingbox", "Obsidian vault")
             : project.signals.contains(.hugo) ? ("globe", "Hugo site")
-            : project.signals.contains(.git) ? ("arrow.triangle.branch", "Repo")
-            : ("folder", "Marked as a project")
+            : project.signals.contains(.git) ? ("arrow.triangle.branch", "Git repo")
+            : ("folder", "Folder marked as a project")
         Image(systemName: symbol)
             .font(.system(size: SettingsType.scaled(13)))
-            .frame(width: SettingsType.scaled(20))
+            .frame(width: SettingsType.scaled(20), height: SettingsType.scaled(20))
             .foregroundStyle(.secondary)
+            // The whole glyph's square shows the tooltip, not only its strokes.
+            .contentShape(.rect)
             .help(label)
+            .accessibilityElement()
             .accessibilityLabel(label)
     }
 }
@@ -1120,7 +1135,7 @@ private struct HugoSitesSettings: View {
             PreviewSection()
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 }
 
@@ -1177,9 +1192,7 @@ private struct NotSitesSection: View {
                     Text(entry)
                         .font(SettingsType.mono)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 2)
-                        .padding(.horizontal, 6)
-                        .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                        .selectableRow(entry == selection)
                         .contentShape(Rectangle())
                         .onTapGesture { selection = entry }
                 }
@@ -1249,10 +1262,7 @@ private struct IgnoresSection: View {
                             Text(entry)
                                 .font(SettingsType.mono)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, 2)
-                                .padding(.horizontal, 6)
-                                .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                                .padding(.horizontal, -6)
+                                .selectableRow(entry == selection)
                                 .contentShape(Rectangle())
                                 .onTapGesture(count: 2) { startEditing(entry) }
                                 .onTapGesture { selection = entry }
@@ -1417,10 +1427,7 @@ private struct FolderRow: View {
                 .help("Open this folder's settings file")
             }
         }
-        .padding(.vertical, 2)
-        .padding(.horizontal, 6)
-        .background(selected ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-        .padding(.horizontal, -6)
+        .selectableRow(selected)
     }
 
     /// What was found, in grey; anything that needs a look, in Amber.
@@ -1517,10 +1524,7 @@ private struct OpenInSettings: View {
                                 .labelsHidden()
                                 .fixedSize()
                             }
-                            .padding(.vertical, 2)
-                            .padding(.horizontal, 6)
-                            .background(folder == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                            .padding(.horizontal, -6)
+                            .selectableRow(folder == selection)
                             .contentShape(Rectangle())
                             .onTapGesture { selection = folder }
                         }
@@ -1556,7 +1560,7 @@ private struct OpenInSettings: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 
     /// Every project and vault by its folder, named as the scope menu names them.
@@ -1742,10 +1746,7 @@ private struct AdvancedSettings: View {
                             if pattern == ".*" { Text("Dot folders").foregroundStyle(.secondary) }
                             Spacer()
                         }
-                        .padding(.vertical, 2)
-                        .padding(.horizontal, 6)
-                        .background(pattern == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                        .padding(.horizontal, -6)
+                        .selectableRow(pattern == selection)
                         .contentShape(Rectangle())
                         .onTapGesture { selection = pattern }
                     }
@@ -1810,7 +1811,7 @@ private struct AdvancedSettings: View {
             """)
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 
     /// "On in 2 vaults", with "· 1 needs an update" for one too old to open
@@ -1842,56 +1843,23 @@ private struct AdvancedSettings: View {
 
 // MARK: Shared
 
-/// A pane at its content's height, so the form doesn't scroll, up to the
-/// screen's visible height (less the title bar), past which it does. A form
-/// only measures the rows in the window, and its content is never shorter
-/// than its frame, so while it fills its frame there may be more below: it
-/// looks further, waits for the window to follow and the rows below to be
-/// measured, and settles on the height it ends with.
-private struct FitsContent: ViewModifier {
-    @State private var height: CGFloat = 300
-    @State private var settled: CGFloat?
-    /// The latest measure, and whether it's still looking further.
-    @State private var measured: CGFloat = 0
-    @State private var looking = 0
-    @Environment(\.settingsRefit) private var refit
-
-    func body(content: Content) -> some View {
-        content
-            .onScrollGeometryChange(for: [CGFloat].self) { geometry in
-                [geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom,
-                 geometry.containerSize.height]
-            } action: { _, new in
-                measured = new[0].rounded(.up)
-                if measured >= new[1] - 1, measured != settled {
-                    height = min(measured + Self.lookAhead, Self.cap)
-                    looking += 1
-                    let round = looking
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                        // Nothing more turned up: settle on what it measured.
-                        guard round == looking else { return }
-                        looking = 0
-                        height = min(measured, Self.cap)
-                        settled = measured
-                        refit()
-                    }
-                } else if looking == 0 {
-                    height = min(measured, Self.cap)
-                    settled = measured
-                }
-                // Once it's laid out at its new height.
-                DispatchQueue.main.async { refit() }
-            }
-            .frame(height: height)
+extension View {
+    /// A row in one of Settings' lists that can be selected: its content
+    /// padded inside a rounded Sage highlight, inset from the list's edges,
+    /// as an inset list draws it. Every row gets the padding, so they line up.
+    func selectableRow(_ selected: Bool) -> some View {
+        padding(.vertical, SettingsType.scaled(4))
+            .padding(.horizontal, SettingsType.scaled(8))
+            .background(selected ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: SettingsType.scaled(7)))
     }
-
-    static let lookAhead: CGFloat = 240
-    static var cap: CGFloat { (NSScreen.main?.visibleFrame.height ?? 800) - 90 }
 }
 
 extension View {
-    /// Settings: the tab at its content's height (`FitsContent`).
-    func fitsContent() -> some View { modifier(FitsContent()) }
+    /// Settings: a pane's form fills the window, and scrolls inside it when
+    /// it's longer, as System Settings' panes do.
+    func fillsPane() -> some View {
+        frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
 }
 
 /// A list inside a form row that grows with its rows up to `maxHeight`,

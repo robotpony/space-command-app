@@ -2,6 +2,24 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.99.0 — 2026-10-22
+
+### Added
+
+- Today on a first run fills from the open lines in your most recently changed files, newest first, within its usual budget, with a line saying so. Before, every line was there when Space Command first read it, so none counted as new, and Today showed only your focus, #p0 and #p1: one idea, on a first run with 49 projects. Once any line is seen new, Today is its own again. An empty Today says what it lists.
+- Debug: `--settings-size <w>x<h>` with `--settings <tab> --snapshot` draws Settings at that size, so a long pane shows whole.
+
+### Changed
+
+- Settings keeps one size for every pane, which you can resize and which it remembers, and a long pane's form scrolls inside it, as System Settings does. Before, the window fitted each pane as it was picked, and lagged doing it.
+- A folder of projects in Settings › Folders opens and closes with a click anywhere on its row; the disclosure triangle is gone, so the glyphs line up.
+- The sidebar's glyphs are bolder, so they read as their colour.
+- The repo, vault, site and folder glyphs in the projects list show what they are on hover, and to VoiceOver ("Git repo", "Obsidian vault", "Hugo site", "Folder marked as a project").
+
+### Fixed
+
+- The selection in Settings' lists (Watched folders, Ignored in, Open In's overrides, Advanced's ignores) sat flush against its text and glyph. It's a rounded highlight inset from the list's edges, with its content padded inside.
+
 ## 0.98.0 — 2026-10-22
 
 ### Added

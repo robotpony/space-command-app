@@ -347,4 +347,26 @@ import SpaceCommandCore
         #expect(try await index.snapshot().items.map(\.item.path) == ["lists/home.list"])
         await index.stop()
     }
+
+    @Test func leaveOutThroughTheWriterDropsTheProjectAndItsItems() async throws {
+        // BUGS.md: Leave Out in Settings changed nothing in the panel. As the
+        // app does it: the Writer edits .spacecommand.toml, then reads it back.
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/TODO.md", "- [ ] Keep me #todo\n")
+        try tree.gitRepo("archive/old", committed: Date())
+        try tree.write("archive/old/TODO.md", "- [ ] Leave me #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let config = RootPath(root: root, path: ".spacecommand.toml")
+        try await index.perform("Add Ignore", FileChange(config, .create(ConfigEditor.newFile("ignore", ["archive/old/"]))))
+        var snapshot = try await index.snapshot()
+        #expect(snapshot.projects.map(\.ref.path).sorted() == ["app"])
+        #expect(snapshot.items.map(\.item.path) == ["app/TODO.md"])
+        try await index.perform("Remove Ignore", FileChange(config, .edit { ConfigEditor.remove(["archive/old/"], from: "ignore", in: $0) }))
+        snapshot = try await index.snapshot()
+        #expect(snapshot.projects.map(\.ref.path).sorted() == ["app", "archive/old"])
+        #expect(snapshot.items.map(\.item.path).sorted() == ["app/TODO.md", "archive/old/TODO.md"])
+        await index.stop()
+    }
 }

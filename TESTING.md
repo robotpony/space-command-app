@@ -511,3 +511,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Watched folders: `test/test-project/`'s symlinked folder is offered in Sage under `~/projects`, with Follow. Click Follow and approve: the target joins Watched folders after `~/projects`, with a link glyph and "Followed from …". Select it and click −: it's unfollowed, and the offer is back.
     6. Run `git status` in `~/projects` if it's a repo, or check `~/projects/.spacecommand.toml`, and revert what you don't want.
     Result:
+- [ ] T65. Today on a first run, and Settings' window (0.99.0).
+    1. Run `/debug-test` (it asks before quitting your copy), choose `~/projects` and `~/writing` in the welcome, and open Space Command. Today lists open lines from your most recently changed files, a few per project, with "Little is new yet, so these are from your most recently changed files." above them.
+    2. In that test copy, Settings › Folders: Leave Out a project that has lines on Today. They leave Today, and the project leaves All projects and the scope menu. ⌘Z brings it back.
+    3. Quit the test copy and run `/debug`. Open Settings: it opens at one size. Click through every pane: the window stays that size, and Clipboard and Tasks scroll inside it. Resize it, close it and open it again: your size is kept.
+    4. Settings › Folders: select a watched folder. Its highlight is rounded and inset, with its glyph and text padded inside, not flush. The same in Ignored in.
+    5. Click anywhere on a folder of projects' row (not its button): it opens and closes. There's no triangle.
+    6. Hover a repo, vault or site glyph in the projects list: its tooltip says what it is.
+    7. The sidebar's icons read in their colours.
+    Result:

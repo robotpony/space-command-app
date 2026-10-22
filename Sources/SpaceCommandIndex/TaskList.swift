@@ -146,6 +146,9 @@ public struct TaskList: Equatable, Sendable {
     /// moves from one to the other was let in, and arrives tinted.
     public var budgeted: Set<Key> = []
     public var heldBack: Set<Key> = []
+    /// Today had almost nothing new and filled from the most recently
+    /// changed files, which the view says.
+    public var filledFromRecent = false
 
     /// How many of Today's rows show, past focus, `#p0`, `#p1` and ideas,
     /// which always do (docs/design/tasks.md, Today's budget, decided
@@ -161,6 +164,10 @@ public struct TaskList: Equatable, Sendable {
 
         public static let today = Budget(perProject: 3, total: 12)
     }
+
+    /// Fewer of Today's own rows than this (beside focus, `#p0` and `#p1`)
+    /// and it fills from the most recently changed files.
+    static let thinToday = 4
 
     static func id(_ ref: RootPath) -> String { "\(ref.root)/\(ref.path)" }
 
@@ -324,6 +331,12 @@ public struct TaskList: Equatable, Sendable {
         // Tests stay out of Tasks).
         let testsShown = files == .tests || files == nil && tasks && ideas
         func shown(_ indexed: IndexedItem) -> Bool {
+            guard listable(indexed) else { return false }
+            if !search.isEmpty || scope != .today { return true }
+            return isToday(indexed) || filled.contains(Key(indexed))
+        }
+        /// Every filter but Today's window.
+        func listable(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
             if let files, !files.matches(item.path) { return false }
@@ -333,7 +346,10 @@ public struct TaskList: Equatable, Sendable {
             // Squash Done rolls it off now, even one finished in this view.
             guard !item.isDone || !indexed.squashed && (isRecentlyDone(indexed) || isKept(indexed))
             else { return false }
-            guard scope == .today else { return true }
+            return true
+        }
+        func isToday(_ indexed: IndexedItem) -> Bool {
+            let item = indexed.item
             // Focus items stay rows, whatever their age, the one on the card
             // included, for context (docs/design/focus.md, Queued focus
             // items stay in the list).
@@ -346,6 +362,31 @@ public struct TaskList: Equatable, Sendable {
             // PLAN.md no longer brings in all of it. A line already there when
             // the app first read its file stays old.
             return indexed.openSince.map { $0 >= since } == true || keep.contains(Key(indexed))
+        }
+        // A Today with almost nothing in it on a first run (every line was
+        // there when the app first read it) fills from the open lines in the
+        // most recently changed files, newest first; the budget caps them
+        // (BUGS.md, Today nearly empty after a first run).
+        var filled: Set<Key> = []
+        if scope == .today, search.isEmpty {
+            func plain(_ indexed: IndexedItem) -> Bool {
+                !indexed.item.isDone && !isOpenFocus(indexed.item) && indexed.item.priority.map { $0 <= .p1 } != true
+            }
+            // Only before anything's been seen new: on a later quiet day,
+            // Today is quiet, and says what it lists.
+            let listed = snapshot.items.filter { shown($0) && plain($0) }
+            if listed.count < Self.thinToday, !snapshot.items.contains(where: { $0.openSince != nil }) {
+                let changed = { (indexed: IndexedItem) in snapshot.changed[indexed.file] ?? .distantPast }
+                let older = snapshot.items.filter { indexed in
+                    indexed.openSince == nil && plain(indexed) && indexed.item.source != .taggedHeading
+                        && listable(indexed) && !isToday(indexed)
+                }
+                .sorted { a, b in
+                    let (ca, cb) = (changed(a), changed(b))
+                    return ca != cb ? ca > cb : (a.file, a.item.line) < (b.file, b.item.line)
+                }
+                filled = Set(older.prefix((budget?.total ?? Budget.today.total) * 2).map(Key.init))
+            }
         }
 
         var placed: [(title: String, project: RootPath?, folder: RootPath?, items: [IndexedItem])] = []
@@ -457,9 +498,13 @@ public struct TaskList: Equatable, Sendable {
                     pool.append((index, indexed))
                 }
             }
+            // A line filled in from a recent file goes by its file's change.
+            func newness(_ indexed: IndexedItem) -> Date {
+                indexed.openSince ?? (filled.contains(Key(indexed)) ? snapshot.changed[indexed.file] : nil) ?? .distantPast
+            }
             pool.sort { a, b in
                 if a.item.item.isDone != b.item.item.isDone { return a.item.item.isDone }
-                let (na, nb) = (a.item.openSince ?? .distantPast, b.item.openSince ?? .distantPast)
+                let (na, nb) = (newness(a.item), newness(b.item))
                 if na != nb { return na > nb }
                 return (a.item.file, a.item.item.line) < (b.item.file, b.item.item.line)
             }
@@ -522,6 +567,7 @@ public struct TaskList: Equatable, Sendable {
         var list = TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
                             offer: offer, groups: groups + (foldOpen ? folded : []), promptID: Self.promptID(scope))
         list.foldedGroups = folded.map(\.title)
+        list.filledFromRecent = !filled.isEmpty && list.groups.contains { $0.sections.contains { $0.rows.contains { filled.contains(Key($0)) } } }
         list.foldedRows = folded.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } }
         list.firstFoldedGroup = foldOpen ? folded.first?.id : nil
         list.budgeted = Set(allowed.values.joined())

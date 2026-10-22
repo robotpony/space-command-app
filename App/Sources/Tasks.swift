@@ -1286,6 +1286,9 @@ final class TasksController {
 /// The Tasks tab: the focus card (or the day's prompt), any interrupted
 /// writes, then the scope's groups by project.
 struct TasksView: View {
+    /// Today with nothing in it says what it lists.
+    static let emptyToday = "Nothing for today. Today lists your focus, #p0 and #p1, and lines added or changed in the last two days."
+
     let state: PanelState
     let tasks: TasksController
     /// For Today's line showing the latest copy.
@@ -1392,7 +1395,10 @@ struct TasksView: View {
                         }
                         if list.groups.isEmpty, list.quietGroups == 0, list.foldedGroups.isEmpty {
                             EmptyNote(text: !search.isEmpty ? "No matching tasks."
-                                          : scope == .today ? "Nothing for today." : "Nothing to do here.")
+                                          : scope == .today ? Self.emptyToday : "Nothing to do here.")
+                        } else if scope == .today, search.isEmpty, list.filledFromRecent {
+                            // Why lines that aren't new are here (BUGS.md, Today after a first run).
+                            EmptyNote(text: "Little is new yet, so these are from your most recently changed files.")
                         }
                         ForEach(list.groups) { group in
                             if group.id == list.firstQuietGroup { quietFold(list) }

@@ -48,12 +48,6 @@ extension Section where Parent == Text, Content: View, Footer == EmptyView {
     }
 }
 
-extension EnvironmentValues {
-    /// Fits the Settings window to the open pane, for a pane whose height
-    /// changes as it measures itself (`FitsContent`).
-    @Entry var settingsRefit: @MainActor () -> Void = {}
-}
-
 /// Switches at their own size among Settings' large controls, which would
 /// make them twice as heavy as the text beside them.
 struct SettingsSwitch: ToggleStyle {
@@ -132,7 +126,6 @@ private struct SettingsStyle: ViewModifier {
 struct SettingsPane: View {
     let title: String
     let content: AnyView
-    var refit: @MainActor () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -143,13 +136,10 @@ struct SettingsPane: View {
                 .accessibilityAddTraits(.isHeader)
             content
         }
-        // At the top when the sidebar is the taller.
-        .frame(width: SettingsType.formWidth, alignment: .topLeading)
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(minWidth: SettingsType.formWidth, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // Its own, so a snapshot (which leaves out the window's) matches.
         .background(Color(nsColor: .windowBackgroundColor))
         .modifier(SettingsStyle())
-        .environment(\.settingsRefit, refit)
     }
 }
 
@@ -237,7 +227,8 @@ struct PaneIcon: View {
     var body: some View {
         let side = SettingsType.scaled(size)
         Image(systemName: tab.symbol)
-            .font(.system(size: side * 0.52, weight: .medium))
+            // Bold enough that a thin glyph reads as its colour.
+            .font(.system(size: side * 0.54, weight: .semibold))
             .foregroundStyle(selected ? .white : tab.colour)
             .frame(width: side, height: side)
             .background(selected ? Color.white.opacity(0.24) : tab.colour.opacity(0.16),
@@ -290,7 +281,7 @@ struct SettingsSearchResults: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 
     /// The name with what was typed marked in it.
@@ -304,13 +295,13 @@ struct SettingsSearchResults: View {
 }
 
 /// The sidebar beside the open pane. Each pane is a hosting controller of
-/// its own in a tab view without tabs, as Settings' tabs were, so the window
-/// fits each pane as it's picked and as it grows or shrinks, keeping its top
-/// edge where it is. Search's matches are one more pane.
+/// its own in a tab view without tabs; the window keeps one size for every
+/// pane, and a pane's form scrolls inside it. Search's matches are one more
+/// pane.
 final class SettingsContainer: NSViewController {
     private let nav: SettingsNav
     private let sidebar: NSHostingView<SettingsSidebar>
-    private let tabs = PaneTabs()
+    private let tabs = NSTabViewController()
     private static let searchID = "search"
 
     init(nav: SettingsNav, pane: (SettingsTab) -> AnyView) {
@@ -319,12 +310,10 @@ final class SettingsContainer: NSViewController {
         super.init(nibName: nil, bundle: nil)
         tabs.tabStyle = .unspecified
         tabs.transitionOptions = []
-        let refit: @MainActor () -> Void = { [weak self] in self?.refit() }
         for tab in SettingsTab.shown {
-            add(SettingsPane(title: tab.title, content: pane(tab), refit: refit), id: tab.rawValue)
+            add(SettingsPane(title: tab.title, content: pane(tab)), id: tab.rawValue)
         }
-        add(SettingsPane(title: "Search", content: AnyView(SettingsSearchResults(nav: nav)), refit: refit), id: Self.searchID)
-        tabs.fit = { [weak self] _ in self?.refit() }
+        add(SettingsPane(title: "Search", content: AnyView(SettingsSearchResults(nav: nav))), id: Self.searchID)
     }
 
     @available(*, unavailable)
@@ -332,7 +321,8 @@ final class SettingsContainer: NSViewController {
 
     private func add(_ pane: SettingsPane, id: String) {
         let host = NSHostingController(rootView: pane)
-        host.sizingOptions = [.preferredContentSize]
+        // The window's size is the user's: no pane resizes it.
+        host.sizingOptions = []
         let item = NSTabViewItem(viewController: host)
         item.identifier = id
         tabs.addTabViewItem(item)
@@ -343,8 +333,6 @@ final class SettingsContainer: NSViewController {
         addChild(tabs)
         tabs.tabView.tabViewType = .noTabsNoBorder
         tabs.tabView.drawsBackground = false
-        // Laid out with constraints, so a pane's own size holds the window
-        // open as it grows, as Settings' tabs did.
         for child in [sidebar, tabs.view] {
             child.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(child)
@@ -361,6 +349,17 @@ final class SettingsContainer: NSViewController {
         ])
         select()
         follow()
+    }
+
+    /// The sidebar's rows, and a form at its own width.
+    var minimumSize: NSSize {
+        NSSize(width: SettingsType.sidebarWidth + SettingsType.formWidth, height: sidebar.fittingSize.height)
+    }
+
+    /// Before it's been resized: room for most panes without scrolling.
+    var defaultSize: NSSize {
+        let screen = NSScreen.main?.visibleFrame.height ?? 900
+        return NSSize(width: minimumSize.width, height: max(minimumSize.height, min(SettingsType.scaled(660), screen - 80)))
     }
 
     /// Shows the pane `nav` names, or search's matches while searching.
@@ -382,56 +381,5 @@ final class SettingsContainer: NSViewController {
                 self?.follow()
             }
         }
-    }
-
-    /// The window's content for the open pane: the sidebar beside it, at
-    /// least as tall as the sidebar's own rows.
-    func contentSize(for pane: NSSize) -> NSSize {
-        NSSize(width: SettingsType.sidebarWidth + pane.width, height: max(pane.height, sidebar.fittingSize.height))
-    }
-
-    /// The window at the open pane's size, before it's first shown.
-    func sizeWindow() {
-        guard let pane = selectedPane else { return }
-        view.window?.setContentSize(contentSize(for: pane.fittingSize))
-    }
-
-    private var selectedPane: NSView? {
-        tabs.tabViewItems.indices.contains(tabs.selectedTabViewItemIndex)
-            ? tabs.tabViewItems[tabs.selectedTabViewItemIndex].viewController?.view : nil
-    }
-
-    /// Fits the window to the open pane as it lays out now.
-    func refit() {
-        guard let pane = selectedPane else { return }
-        fit(pane.fittingSize)
-    }
-
-    private func fit(_ pane: NSSize) {
-        guard pane != .zero, let window = view.window else { return }
-        let content = window.frameRect(forContentRect: NSRect(origin: .zero, size: contentSize(for: pane)))
-        guard content.size != window.frame.size else { return }
-        var frame = window.frame
-        frame.origin.y += frame.height - content.height
-        frame.size = content.size
-        window.setFrame(frame, display: true, animate: window.isVisible)
-    }
-}
-
-/// The panes, without tabs: each one fits the window as it's picked and as
-/// it grows or shrinks (a switch shows a section, an update arrives).
-private final class PaneTabs: NSTabViewController {
-    var fit: (NSSize) -> Void = { _ in }
-
-    override func tabView(_ tabView: NSTabView, didSelect item: NSTabViewItem?) {
-        super.tabView(tabView, didSelect: item)
-        if let size = item?.viewController?.preferredContentSize { fit(size) }
-    }
-
-    override func preferredContentSizeDidChange(for viewController: NSViewController) {
-        super.preferredContentSizeDidChange(for: viewController)
-        guard tabViewItems.indices.contains(selectedTabViewItemIndex),
-              viewController === tabViewItems[selectedTabViewItemIndex].viewController else { return }
-        fit(viewController.preferredContentSize)
     }
 }

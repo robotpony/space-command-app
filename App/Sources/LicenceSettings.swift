@@ -44,7 +44,7 @@ struct LicenceSettings: View {
             Text("The key is taken off this Mac. Your folders and files aren't touched.")
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 
     /// "Add the licence for Ada Lovelace?", from a link.

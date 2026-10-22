@@ -398,7 +398,7 @@ struct ClipboardSettings: View {
             }
         }
         .formStyle(.grouped)
-        .fitsContent()
+        .fillsPane()
     }
 
     /// One line: ▸ for a chip with options, its name (described in its

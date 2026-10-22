@@ -348,6 +348,31 @@ import SpaceCommandCore
         #expect(TaskList.build(snapshot, scope: .all).groups.flatMap(\.sections).flatMap(\.rows).count == 3)
     }
 
+    @Test func aFirstRunsTodayFillsFromTheNewestFiles() async throws {
+        // BUGS.md: a first run's Today showed one idea, since every line was
+        // there when the app first read it.
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.gitRepo("old", committed: Date())
+        try tree.write("app/TODO.md", "- [ ] Fresh one\n- [ ] Fresh two\n- [ ] Urgent #p1\n")
+        try tree.write("old/TODO.md", "- [ ] Stale one\n")
+        try tree.touch("old/TODO.md", daysAgo: 40)
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let snapshot = try await index.snapshot()
+        let list = TaskList.build(snapshot, scope: .today, budget: TaskList.Budget(perProject: 3, total: 2))
+        // The newest file's lines first (#p1 always shows); the budget holds back the rest.
+        #expect(rows(list) == ["app|TODO.md|Urgent #p1", "app|TODO.md|Fresh one", "app|TODO.md|Fresh two"])
+        #expect(list.filledFromRecent)
+
+        // Once a line is seen new, Today is its own again.
+        try tree.write("old/TODO.md", "- [ ] Stale one\n- [ ] Added today\n")
+        await index.apply(paths: [tree.absolute("old/TODO.md")], root: root)
+        let later = TaskList.build(try await index.snapshot(), scope: .today)
+        #expect(rows(later) == ["app|TODO.md|Urgent #p1", "old|TODO.md|Added today"])
+        #expect(!later.filledFromRecent)
+    }
+
     @Test func vaultsAreProjectsAndLooseItemsGroupByRoot() async throws {
         let (snapshot, _, _) = try await snapshot([
             "notes/.obsidian/app.json": "{}",
