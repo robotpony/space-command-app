@@ -77,6 +77,8 @@ Held for a mock or a check first (commander and user, not the coder yet):
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one. Decided from the descriptions (the user, 2026-10-20, questions 95–101; `docs/design/motion.md`), sent to the coder; a look in the running app once built
 - [x] 0.78.0: Settings › Tasks: task files and their shapes, in this release (the user, 2026-10-19, question 26). Spec proposed 2026-10-20 (`docs/design/settings.md` › Settings › Tasks › Task files); the well-known switches are app-wide (question 50); mocked in `docs/design/mocks/task-files.html` and approved, sent to the coder 2026-10-20 (questions 51–57); it was "needs a short spec first, from the commander (`docs/design/settings.md` › Small Settings items)": edit the root `.spacecommand.toml`'s `[[tasks]]` formats, or pick which well-known files count
 - [ ] Revisit the activity sparklines (the user, 2026-10-21): the board's bars and the health card's "Active today" row. Today they're always eight weekly bars, and quiet weeks are 2 pt Overlay stubs that vanish on the card, so a young project shows one bar and it isn't clear what the line is. Let the span follow the project's age, picked automatically: 1 week (daily bars), 1 month (weekly), 3 months (weekly or fortnightly), so early progress shows while a project is new and ongoing progress once it's older. Open points: what each span's bars count, whether a light week still shows beside a busy one (a square-root scale), how quiet slots show (Faint rather than Overlay), and how the span is labelled (the tooltip, "Activity, last 8 weeks", at least). Mock first. Replaces questions 73–74.
+- [ ] Review the panel's type sizes, once onboarding's is done (the user, 2026-10-22): the same check against Settings' 14 pt, row by row.
+- [ ] Add task needs room (the user, 2026-10-22): the + row is tight and its field feels small, short of padding. Proposed: it adds one task and closes, with a key to add another; mock it first, checked against macOS's own inline-add patterns.
 
 Open:
 
@@ -112,6 +114,8 @@ Finishing it now (the user, 2026-10-21): Preview first, then New post, each a re
 - [x] Preview: tape-deck control on every site header, `hugo server -D` run by the app from the login shell's `PATH` (it says how to install `hugo` when it can't find it), the port read from `hugo`'s output, pulsing dot, ■ to stop, Preview on an expanded post, stop on quit, the command in Settings › Hugo Sites. Built in 0.91.0 with question 34's links and log, T46
 - [x] New post: + on a site header, sections from the content folders, single file or folder by section habit, `hugo new content` when `hugo` is found, else written by the app through the Writer, ⌘Z removes it; the expanded post's ⓘ with its front-matter. Sent to the coder 2026-10-21 (question 37). Built in 0.92.0, T48
 - [x] Post detail (Read): dropped (the user, 2026-10-21, question 31). Preview shows the post rendered; the expanded row is the detail
+- [ ] New post's row, redesigned (the user, 2026-10-22): it's tight and awkward as built in 0.92.0. Mock it first.
+- [ ] Preview reachable from Tasks (the user, 2026-10-22): starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock.
 
 ## Phase 15 · Onboarding
 
@@ -135,6 +139,8 @@ Waits until the tabs have been playtested.
   - [ ] A project group has no disclosure triangle: the whole row toggles, and its folder icon says it opens, keeping the icons aligned (the user, question 8; to playtest).
 - [ ] The welcome's first step offers two ways to add (the user, 2026-10-22): a folder of projects, like `~/projects`, adding every repo, vault and site inside at once, or projects one at a time, reading only those. One at a time is called out for anyone who'd rather not filter a big folder afterwards. Both use the same picker, and the choice only frames it.
 - [ ] Settings › Licence shows the app's state without a key (the user, 2026-10-22): demo mode once licensing is on; for now, that this is an alpha. Copy from the licence agent.
+- [ ] Onboarding's type, reviewed (the user, 2026-10-22, playtest of 0.99.3): every step's text reads small beside Settings' (14 pt, following the system's text size since 0.97.0), the tip card's most of all. Check every font in the welcome against Settings' sizes and bring them up to match.
+- [ ] The first-scan tip wraps when it runs long, rather than being cut (the user, 2026-10-22).
 - [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
@@ -236,6 +242,7 @@ Ideas past launch, not yet scheduled.
 - [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 - [ ] Q&A for triage lists (the user, 2026-10-21, question 63): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. The user is pondering it; nothing sent
 - [ ] Search the clipboard history (the user, 2026-10-19, queued for later).
+- [ ] Search or filter Today (the user, 2026-10-22): with many projects it runs long.
 - [ ] Blogging systems other than Hugo (the user, 2026-10-22): post 1.0; Posts and the welcome's defaults assume Hugo today.
 - [ ] Images and files on the Clipboard tab (the user, 2026-10-19, queued for later): today only text is listed.
 - [ ] Questions from a session, answered in the panel: sending answers straight to the session (a file it reads, or a message), after the clipboard round trip, which moved to Small work as Q&A (2026-10-20)
