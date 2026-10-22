@@ -252,7 +252,7 @@ Beta
 - Add Licence is enabled only once the field holds a valid key, so a problem is said once, under the field, never in an alert.
 - A team key reads "Licensed to Warped Visions", with "Team of 10 · bruce@example.com · Oct 19th, 2026".
 - Remove Licence… asks "Remove this licence?", says the app goes back to five projects and nothing is deleted, and has Remove Licence (destructive) and Cancel (the default).
-- Buy… opens space-command.ca/buy/, and Find My Key… opens its form there.
+- Buy… opens space-command.ca/buy/, and Find My Key… opens space-command.ca/find-my-key.html, its own page (a placeholder, with the form shown but off, until the signer is built; the user, 2026-10-22). Its URL stays put once shipped: if the form moves, the old address redirects.
 
 ### The link
 
