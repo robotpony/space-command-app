@@ -576,3 +576,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. A `(#p1)` written in prose now reads as a priority. If a file of yours changes meaning because of this, note it here.
     4. How does a whole file as the focus feel, finishing on its own when its last task is ticked? (The user: "This still feels weird, but we'll playtest.")
     Result:
+- [ ] T74. A post edited elsewhere (0.102.2). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Post edits, then check:
+    1. On one of your own drafts, expand it on Posts, then edit its intro and `working_on:` in Obsidian and save. The intro and the note under the title change within a second or two, with the row still open.
+    2. Change its title and `date:` and save: the row's title and date follow, and it moves if the date reorders it.
+    Result:

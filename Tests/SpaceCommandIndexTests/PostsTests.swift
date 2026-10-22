@@ -66,6 +66,32 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    @Test func aPostSavedInPlaceUpdatesItsRow() async throws {
+        // As Obsidian saves (BUGS.md, 0.102.1): the same file rewritten, one path.
+        let tree = try makeSite()
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        let path = "cookbook/writing/essays/technique-essays/stew.md"
+        func stew() async throws -> Post? {
+            try await index.snapshot().sites.first?.posts.first { $0.file.path == path }
+        }
+        let before = try #require(try await stew())
+        let handle = try FileHandle(forWritingTo: tree.url.appending(path: path))
+        try handle.truncate(atOffset: 0)
+        try handle.write(contentsOf: Data("---\ntitle: \"Stew, condensed\"\ndate: 2026-10-20\ndraft: false\n---\nA new intro.\n".utf8))
+        try handle.close()
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: 5)],
+                                              ofItemAtPath: tree.absolute(path))
+        await index.apply(paths: [tree.absolute(path)], root: root)
+        let after = try #require(try await stew())
+        #expect(after.title == "Stew, condensed")
+        #expect(after.isDraft == false)
+        #expect(after.note == nil)
+        #expect(after.date != before.date)
+        #expect(after.modified != before.modified)
+        await index.stop()
+    }
+
     @Test func aSiteInsideAProjectIsListedAsNested() async throws {
         let tree = try makeSite()
         try tree.write("cookbook/themes/fugu/exampleSite/hugo.toml", "baseURL = 'https://demo.example/'\n")

@@ -805,6 +805,11 @@ private struct SiteInfoView: View {
 /// with its ⓘ, then Open, Preview, then Publish on a draft, or View on
 /// Site on a published post whose page is built.
 /// A double-click opens it in its editor. Unpublish is in the right-click menu.
+private struct IntroKey: Equatable {
+    var expanded: Bool
+    var modified: Date?
+}
+
 private struct PostRow: View {
     let post: Post
     let site: HugoSite
@@ -839,7 +844,9 @@ private struct PostRow: View {
             .padding(.horizontal, 4)
             .background(hovering && !expanded ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
             .onHover { hovering = $0 }
-            .task(id: expanded) {
+            // Again on each save, as its tasks follow the index: the intro
+            // is read from the file, not kept in it (BUGS.md, 0.102.1).
+            .task(id: IntroKey(expanded: expanded, modified: post.modified)) {
                 if expanded {
                     intro = posts.intro(of: post)
                     live = posts.liveURL(of: post, in: site)

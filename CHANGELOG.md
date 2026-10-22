@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.102.2 — 2026-10-22
+
+### Fixed
+
+- An expanded post's intro follows the file. Saving a post in another editor (Obsidian, say) left the intro as it was when the row opened, while its tasks updated; it's now read again on each save, as the title, note, date and draft state already were.
+
 ## 0.102.1 — 2026-10-22
 
 ### Changed

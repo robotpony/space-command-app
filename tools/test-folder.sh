@@ -508,6 +508,50 @@ printf -- '---\ntitle: "Bread"\ndate: 2026-09-01\n---\n\nBody.\n' > "$S/content/
 mkdir -p "$S/plan"
 printf '# Plan\n\n## Now\n\n- [ ] Write the stew post\n- [ ] Pick a photo\n' > "$S/plan/PLAN.md"
 
+# post-edits: a draft that save.sh rewrites in place, as Obsidian saves,
+# so its row and expanded intro follow the file (0.102.2).
+S="$T/post-edits"
+mkdir -p "$S/content/posts"
+printf 'baseURL = "https://example.org/"\ntitle = "Post edits"\n' > "$S/hugo.toml"
+cat > "$S/content/posts/soup.md" <<'EOF'
+---
+title: "Soup, first try"
+date: 2026-10-01
+draft: true
+working_on: "Rough outline"
+---
+
+The first intro, before the edit.
+
+## Stock
+
+Start with bones (#todo weigh the bones).
+EOF
+cat > "$S/save.sh" <<'EOF'
+#!/bin/bash
+# Rewrites soup.md in place (same file, not a new one), as Obsidian saves.
+cd "$(dirname "$0")"
+cat > content/posts/soup.md <<'POST'
+---
+title: "Soup, second try"
+date: 2026-10-20
+draft: true
+working_on: "Needs photos"
+---
+
+A new intro, after the edit.
+
+## Stock
+
+Start with bones (#todo weigh the bones).
+
+## Simmer
+
+Two hours at least (#todo time the simmer).
+POST
+EOF
+chmod +x "$S/save.sh"
+
 # motion: a project whose TODO.md change.sh edits from outside the app, so
 # rows arrive and leave with a file change, and an idea to make a task (0.101.0).
 mkdir -p "$T/motion"
@@ -611,6 +655,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - New Round (0.90.0): in \`test-rounds/\`'s scope with Show › Tests, hover "Hand tests": ↺ shows before →. Click it (or right-click the heading › New Round…): a New round box opens with "For version 0.90.0 from CHANGELOG.md", Clear Result lines ticked, and "Log failures in BUGS.md:" with T2 greyed "already there" and T3 ticked. Click New Round: TESTING.md gets \`- <today> · 1 passed, 2 failed (T2, T3), 2 not run · new round for 0.90.0\` under its title, T1 unticked, T2 and T3 still failed, and every Result line emptied; BUGS.md gets \`- [ ] **T3 failed: Failed with a [!] box.**\` under T2's entry. ⌘Z puts both files back. Run every test (pass or fail each), and the tally line offers "New Round…" itself. \`git -C ~/projects/test/test-rounds checkout .\` to start over.
 - Motion (0.101.0): in \`motion/\`'s scope, run \`~/projects/test/motion/change.sh\` in Terminal: "Oil the shelf once it's dry" fades out and the rows close up, then "Buy wall anchors" and "Find the stud finder" open in from no height under "Hang the shelf". Pick Show › All from the title's menu, click "A pegboard for the tools", then Make a Task: its Sage ring turns into a box. Turn on Settings › General › Show fewer animations, run /reset-tests and the script again: the row still fades out, but the rows jump closed and the new ones appear in place with a Sage tint that fades.
 - Tasks in a post (0.102.0): on Posts, in \`post-tasks\`, "Stew night" shows "☐ 3" beside its title. Click it: "Tasks · 3 open" with + at its right, then "find the old photo" (Top of the post · line 12), "GAP: why batches matter, in one line" (Brown the beef · line 16) and "check the time in the notebook" (Into the oven · line 20), their boxes in line with the post's ring. Click a task's words: the post opens at that line. Click +: type "Pick a bowl", click the "Top ▾" chip and pick Serving, press Return: the task is written at the end of Serving and the row closes. Click + again, type "One", press ⌘Return, type "Two", press Return: both go at the top, after the draft notes. Press Esc in an open row: nothing is written. Click Publish: "6 tasks still open in this post." with Cancel and Publish Anyway; Cancel. Click Focus (or press F, or right-click › Focus): \`#focus\` goes on its own line after the front matter, Focus reads Focused, a "focus" chip shows on the row, and the focus card reads "Stew night", "post-tasks · 6 open tasks", "Next: One". Tick all six: the last tick also takes the \`#focus\` line out, and ⌘Z puts both back. Then on Tasks, in \`post-tasks\`'s scope, put a \`#focus\` line in \`plan/PLAN.md\` by hand: the card shows "PLAN.md" with its 2 open tasks. A heading's \`#focus\` (\`focus-heading/\`) still focuses its section's items.
+- Post edits (0.102.2): on Posts, in \`post-edits\`, "Soup, first try" reads "Rough outline" under its title and "☐ 1". Click it: the intro reads "The first intro, before the edit." Leave it open and run \`~/projects/test/post-edits/save.sh\` in Terminal: the title becomes "Soup, second try", the note "Needs photos", the intro "A new intro, after the edit.", and its tasks read "Tasks · 2 open" with "time the simmer" added. Click it closed: "☐ 2". Edit the file in Obsidian (or your editor) and save: the row and the open intro follow each save.
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 EOF
