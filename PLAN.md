@@ -142,6 +142,8 @@ Waits until the tabs have been playtested.
 - [ ] Settings › Licence shows the app's state without a key (the user, 2026-10-22; copy approved, `docs/design/licensing/proposal.md` › Already decided). Alpha while `LicenceKeys.published` is empty: "Alpha", with "An early build, for testing. It runs until Nov 5th, 2026, then asks for an update." (build date plus 14 days, formatted as the Beta row's), a What's New… button opening https://space-command.ca/changelog/ (the user, question 6), and the key field below; About reads "Alpha". Demo once a key is published: "Demo" (not "Demo mode": "mode is a programmer word"), "Follows five projects. A licence follows all of them.", Buy… opening https://space-command.ca/buy/, Find My Key… beside Add Licence; About reads "Demo · follows five projects" in Sage, linking here. A beta with no key keeps 0.94.0's read-only banner. Alpha expiry is in Phase 18.
 - [ ] Onboarding's type, reviewed (the user, 2026-10-22, playtest of 0.99.3): every step's text reads small beside Settings' (14 pt, following the system's text size since 0.97.0), the tip card's most of all. Check every font in the welcome against Settings' sizes and bring them up to match.
 - [ ] The first-scan tip wraps when it runs long, rather than being cut (the user, 2026-10-22).
+- [ ] The first scan's tips get a small link to the help site's tips page, https://space-command.ca/help/tips/ (the user, 2026-10-22, playtest of 0.99.5).
+- [ ] The first scan's progress line ("13 folders read · 5 projects so far") gets more space above and below it, apart from the subtitle and the tip card (the user, 2026-10-22).
 - [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
