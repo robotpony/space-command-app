@@ -36,6 +36,7 @@
 .detail .lbl2 .plus:hover { background:var(--overlay); color:var(--text); }
 .detail .item { padding:3px 0; }
 .detail .item:hover { background:none; }
+.detail .item .t2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .detail .item .box { cursor:pointer; }
 .detail .item .box:hover { border-color:var(--moss); }
 .where { display:block; font-size:10.5px; color:var(--faint); font-family:var(--mono); }
@@ -71,7 +72,7 @@
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Tasks in a post</h1>
-    <p class="lede">You're reviewing a draft on Posts and think of things to do. Click the post to expand it. Its tasks are listed there, including the ones already written in its text, like “(#todo find link)”, which the app reads today. Click + to add one and Return to write it. Then make the post the focus. The post's file on the right changes as you go, with new lines highlighted. Use the switches to try where tasks are written and how a post becomes the focus.</p>
+    <p class="lede">You're reviewing a draft on Posts and think of things to do. Click the post to expand it. Its tasks are listed there: the post's own seven, each written in brackets where the writing is needed, like “[#todo PERSONAL: …]”, which the app reads today, listed in the post's order under their section. Click + to add one and Return to write it. Then make the post the focus. The post's file on the right changes as you go, with new lines highlighted. Use the switches to try where tasks are written and how a post becomes the focus.</p>
   </header>
   <div class="bar-top">
     <label>Tasks go <span class="seg" id="where"><button aria-pressed="true" data-v="notes">A · in the notes comment</button><button aria-pressed="false" data-v="end">B · at the end, in a comment</button></span></label>
@@ -101,14 +102,20 @@ let s = S0(), where = 'notes', how = 'task', look = 'light';
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 
 // The tasks already in the post's text: tagged inline in the prose.
+// The real post's seven, each in brackets where the writing is needed (w42, 2026-10-22).
 const INLINE = [
-  { t:'link history', line:31, ctx:'John Carmack’s .plan file' },
-  { t:'find link', line:31, ctx:'The Unix Way' },
+  { t:'link history', line:36, sec:'Plain text is the foundation' },
+  { t:'find link', line:36, sec:'Plain text is the foundation' },
+  { t:'PERSONAL: what showing the work has gotten you. Feedback, accountability, people learning from the messy middle?', line:65, sec:'Show the work' },
+  { t:'GAP: no direct statement in your notes yet. Material to draw on: comparing batches of recipes side by side to find the best one (how-to-find-great-recipes); dailyweather’s notes on Environment Canada feeds; prototyping four looks for Scorekeep before choosing one. What’s the belief? Maybe “try several, compare honestly, write down why”.', line:87, sec:'Research in the open' },
+  { t:'PERSONAL: “feed the muse”, and why scrolling usually doesn’t.', line:98, sec:'Make it fun' },
+  { t:'Expand: simplicity as things fitting _just so_ (from the about page). Who we are is had inch by inch, failure by failure. Tie the sections together without summarizing them.', line:102, sec:'Craft, inch by inch' },
+  { t:'CLOSE: how you’ll use this list. Possibly a short checklist you hold new projects to. Or point at what’s coming: Space Command, warped-next, more writing. End on action, not summary.', line:108, sec:'What this means for what’s next' },
 ];
 const FOCUS_TEXT = 'Write this post';
 
 function tasks() {
-  const list = INLINE.map((x, i) => ({ id:'i' + i, t:x.t, line:x.line, inline:true }));
+  const list = INLINE.map((x, i) => ({ id:'i' + i, t:x.t, line:x.line, sec:x.sec, inline:true }));
   s.added.forEach((t, i) => list.push({ id:'a' + i, t, line:0 }));
   if (s.focused && how === 'task') list.unshift({ id:'f', t:FOCUS_TEXT, focus:true });
   return list;
@@ -127,10 +134,20 @@ function source() {
   if (where === 'notes' && own.length) { n(''); n('Tasks', 'new'); own.forEach(l => n(l, 'new')); }
   n('-->'); n('');
   n('I have, yet again, revived WarpedVisions. …', 'dim'); n('');
+  const d = i => s.done['i' + i], tg = i => d(i) ? 'todone' : 'todo';
+  const ln = (i, text) => n(text, d(i) ? 'new' : '');
   n('## Plain text is the foundation', 'dim'); n('…', 'dim');
-  const d = i => s.done['i' + i];
-  n(`My love of text started a long time ago, but the real inspiration was John Carmack's \`.plan\` file (#${d(0) ? 'todone' : 'todo'} link history). Around that time I read a book called *The Unix Way* (#${d(1) ? 'todone' : 'todo'} find link), which cemented the principles.`, d(0) || d(1) ? 'new' : '');
-  n('…', 'dim');
+  n(`My love of text started a long time ago, but the real inspiration was John Carmack's \`.plan\` file (#${tg(0)} link history). Around that time I read a book called *The Unix Way* (#${tg(1)} find link), which cemented the principles. …`, d(0) || d(1) ? 'new' : '');
+  n(''); n('## Show the work', 'dim'); n('…', 'dim');
+  ln(2, `[#${tg(2)} ${INLINE[2].t}]`);
+  n(''); n('## Research in the open', 'dim'); n('…', 'dim');
+  ln(3, `[#${tg(3)} ${INLINE[3].t}]`);
+  n(''); n('## Make it fun', 'dim'); n('…', 'dim');
+  ln(4, `[#${tg(4)} ${INLINE[4].t}]`);
+  n(''); n('## Craft, inch by inch', 'dim'); n('…', 'dim');
+  ln(5, `[#${tg(5)} ${INLINE[5].t}]`);
+  n(''); n("## What this means for what's next", 'dim'); n('…', 'dim');
+  ln(6, `[#${tg(6)} ${INLINE[6].t}]`);
   if (where === 'end' && own.length) { n(''); n('<!-- Tasks', 'new'); own.forEach(l => n(l, 'new')); n('-->', 'new'); }
   return L.join('');
 }
@@ -144,7 +161,7 @@ function focusCard() {
 
 function panel() {
   const open = tasks().filter(x => !s.done[x.id]);
-  const rows = tasks().map(x => `<div class="item${s.done[x.id] ? ' done' : ''}"><span class="box" data-tick="${x.id}"></span><span class="txt">${esc(x.t)}${x.focus ? ' <span class="tag" style="color:var(--leaf);background:color-mix(in srgb,var(--leaf) 14%,transparent)">#focus</span>' : ''}${x.inline ? `<span class="where">in the text · line ${x.line}</span>` : ''}</span></div>`).join('');
+  const rows = tasks().map(x => `<div class="item${s.done[x.id] ? ' done' : ''}"><span class="box" data-tick="${x.id}"></span><span class="txt"><span class="t2">${esc(x.t)}</span>${x.focus ? ' <span class="tag" style="color:var(--leaf);background:color-mix(in srgb,var(--leaf) 14%,transparent)">#focus</span>' : ''}${x.inline ? `<span class="where">${esc(x.sec)} · line ${x.line}</span>` : ''}</span></div>`).join('');
   const adding = s.adding ? `<div class="newrow"><span class="dashed"></span><div class="fieldwrap"><input class="sysfield" data-field placeholder="New task" value="${esc(s.draft)}"><span class="dest">${where === 'notes' ? 'notes ▾' : 'end ▾'}</span></div></div>` : '';
   const detail = s.open ? `<div class="detail">
       <span class="intro">I have, yet again, revived WarpedVisions. It's been my blog since the 90s…</span>
