@@ -248,6 +248,9 @@ final class TasksController {
         foldOpen = false
         heldBack = []
         arrivals = [:]
+        lastShown = nil
+        leaving = nil
+        leavingFaded = false
     }
 
     /// A focus seen today puts its prompt away for the day, and the one
@@ -325,9 +328,93 @@ final class TasksController {
         heldBack = list.heldBack
     }
 
-    /// Whether the budget just let `item` in.
+    /// Whether the budget just let `item` in, or a file change brought it.
     func arrived(_ item: IndexedItem) -> Bool {
         arrivals[TaskList.Key(item)].map { Date().timeIntervalSince($0) < 2 } == true
+    }
+
+    // MARK: Rows a file change brings in and takes out
+
+    /// The list the Tasks tab last drew, the view it was for (scope,
+    /// filters and search) and the refresh it came from, to tell what the
+    /// next refresh brought in and took out.
+    @ObservationIgnored private var lastShown: (view: String, refresh: Int, list: TaskList)?
+    /// Rows a file change took out, drawn from the list before it while they
+    /// fade (docs/design/motion.md, Item leaving a view).
+    @ObservationIgnored private var leaving: (view: String, list: TaskList, keys: Set<TaskList.Key>, id: Int)?
+    private var leavingFaded = false
+    /// Bumped as a leave ends, so the live list is drawn again.
+    private var leaveSteps = 0
+    @ObservationIgnored private var leaves = 0
+    /// Past this many rows at once (a checkout, a folder added) the list
+    /// just changes: motion is for noticing a few.
+    private static let noticed = 12
+
+    /// The list the Tasks tab draws for `view`: a completion's hold, or a
+    /// file change's leaving rows, or the live list. A refresh that brings
+    /// rows in marks them arrived, so they open from nothing; one that takes
+    /// rows out keeps the list as it was while they fade over 0.2 s, then
+    /// the rows around close the gap (Items arriving from a file change).
+    func shown(_ live: TaskList, view: String) -> TaskList {
+        _ = leaveSteps
+        let list = displayed(live)
+        let refresh = library.refreshes
+        defer { lastShown = (view, refresh, live) }
+        if let leaving, leaving.view != view { self.leaving = nil }
+        // A completion's own motion leads, and the first scan isn't news.
+        guard hold == nil, library.adding.isEmpty,
+              let last = lastShown, last.view == view, last.refresh != refresh else {
+            return leaving?.list ?? list
+        }
+        let before = Self.groupRows(last.list), after = Self.groupRows(live)
+        let came = Self.new(after, since: before), went = Self.new(before, since: after)
+        if (1...Self.noticed).contains(came.count) {
+            let now = Date()
+            for key in came { arrivals[key] = now }
+        }
+        if (1...Self.noticed).contains(went.count), leaving == nil {
+            leaves += 1
+            let id = leaves
+            leaving = (view, last.list, went, id)
+            Task { [weak self] in
+                // Drawn as they were first, then faded.
+                try? await Task.sleep(for: .milliseconds(20))
+                guard self?.leaving?.id == id else { return }
+                withAnimation(Motion.fade) { self?.leavingFaded = true }
+                try? await Task.sleep(for: .milliseconds(200))
+                guard let self, self.leaving?.id == id else { return }
+                self.leaving = nil
+                withAnimation(Motion.move) {
+                    self.leavingFaded = false
+                    self.leaveSteps += 1
+                }
+            }
+        }
+        return leaving?.list ?? list
+    }
+
+    /// A file change's row, fading out of the list as it was.
+    func isLeaving(_ item: IndexedItem) -> Bool {
+        guard leavingFaded, let leaving else { return false }
+        return leaving.keys.contains(TaskList.Key(item))
+    }
+
+    private static func groupRows(_ list: TaskList) -> [IndexedItem] {
+        list.groups.flatMap { $0.sections.flatMap(\.rows) }
+    }
+
+    /// The rows in `rows` that `earlier` didn't have: not by text, as a
+    /// line moved by an edit above it, nor edited in place (a priority set,
+    /// a tag added), its line's earlier row gone.
+    private static func new(_ rows: [IndexedItem], since earlier: [IndexedItem]) -> Set<TaskList.Key> {
+        let keys = Set(earlier.map(TaskList.Key.init)), now = Set(rows.map(TaskList.Key.init))
+        let byLine = Dictionary(earlier.map { ($0.rowID, TaskList.Key($0)) }, uniquingKeysWith: { first, _ in first })
+        return Set(rows.filter { row in
+            let key = TaskList.Key(row)
+            if keys.contains(key) { return false }
+            if let was = byLine[row.rowID], !now.contains(was) { return false }
+            return true
+        }.map(TaskList.Key.init))
     }
 
     /// Bumped when a finished row is due to clear (Settings › Tasks › Clear
@@ -1354,8 +1441,10 @@ struct TasksView: View {
         let search = SearchQuery(state.query)
         if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
                                  files: state.fileChoice) {
-            // A ticked row that moves holds its place a moment first.
-            let list = tasks.displayed(live)
+            // A ticked row that moves holds its place a moment first, and a
+            // row a file change took out fades before the list closes up.
+            let list = tasks.shown(live, view: "\(state.scope(of: .tasks))|\(state.showsTasks)|\(state.showsIdeas)|"
+                                       + "\(state.query)|\(String(describing: state.fileChoice))")
             let selection = tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
@@ -1861,10 +1950,11 @@ private struct TaskRow: View {
                 FocusPlacement(item: item, current: focus, tasks: tasks)
             }
         }
-        .background { ArrivalTint(arrived: tasks.arrived(item)) }
+        .modifier(Arrival(arrived: tasks.arrived(item)))
         .environment(\.refused, tasks.refusal?.key == key)
-        // Out of its old place and into its new one, after a tick moves it.
-        .opacity(tasks.isFading(item) ? 0 : 1)
+        // Out of its old place and into its new one, after a tick moves it;
+        // out of the list, when a file change took it.
+        .opacity(tasks.isFading(item) || tasks.isLeaving(item) ? 0 : 1)
         .environment(\.wikiNotes, tasks.wikiNotes(item.root))
     }
 
@@ -1873,8 +1963,34 @@ private struct TaskRow: View {
     }
 }
 
-/// A row Today's budget just let in arrives with a Sage tint that fades
-/// over about a second (docs/design/motion.md, Items arriving).
+/// A row a file change brought, or Today's budget just let in, opens from
+/// no height as search does, pushing the rows under it down. Under Reduce
+/// Motion or Show fewer animations it appears in place with a Sage tint
+/// that fades over about a second (docs/design/motion.md, Items arriving).
+private struct Arrival: ViewModifier {
+    let arrived: Bool
+    /// Settled when the row is first drawn, so the row keeps one shape.
+    @State private var opens: Bool
+    @State private var fraction: CGFloat
+
+    init(arrived: Bool) {
+        self.arrived = arrived
+        let opens = arrived && !Motion.reduced
+        _opens = State(initialValue: opens)
+        _fraction = State(initialValue: opens ? 0 : 1)
+    }
+
+    func body(content: Content) -> some View {
+        if opens {
+            content
+                .modifier(Reveal(fraction: fraction))
+                .onAppear { withAnimation(Motion.open) { fraction = 1 } }
+        } else {
+            content.background { ArrivalTint(arrived: arrived) }
+        }
+    }
+}
+
 private struct ArrivalTint: View {
     let arrived: Bool
     @State private var shown = 0.0

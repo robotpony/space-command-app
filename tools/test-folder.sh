@@ -473,6 +473,35 @@ for n in range(1, 41):
 open(sys.argv[1], "w").write("\n".join(lines) + "\n")
 EOF
 
+# motion: a project whose TODO.md change.sh edits from outside the app, so
+# rows arrive and leave with a file change, and an idea to make a task (0.101.0).
+mkdir -p "$T/motion"
+cat > "$T/motion/TODO.md" <<'EOF'
+# Motion
+
+- [ ] Sand the kitchen shelf #todo
+- [ ] Oil the shelf once it's dry #todo
+- [ ] Hang the shelf #todo
+- A pegboard for the tools #idea
+EOF
+cat > "$T/motion/change.sh" <<'EOF'
+#!/bin/bash
+# Takes "Oil the shelf" out and adds two tasks, as an editor saving would.
+cd "$(dirname "$0")"
+python3 - <<'PY'
+lines = open("TODO.md").read().splitlines()
+out = []
+for line in lines:
+    if "Oil the shelf" in line:
+        continue
+    out.append(line)
+    if line.startswith("- [ ] Hang the shelf"):
+        out += ["- [ ] Buy wall anchors #todo", "- [ ] Find the stud finder #todo"]
+open("TODO.md", "w").write("\n".join(out) + "\n")
+PY
+EOF
+chmod +x "$T/motion/change.sh"
+
 cat > "$T/README.md" <<EOF
 $MARK
 
@@ -545,6 +574,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Focus from a heading (0.91.0, 0.91.1): in \`focus-heading/\`'s scope, the focus card holds "Ship the heading test". Right-click it: Snooze sits where Remove Focus would be, and there's no second Snooze lower down. Pick it: the line gains \`#snooze\`, the heading is unchanged, and "Then the next goal" takes the focus. ⌘Z puts it back. Select "Ship the heading test" and press F: snoozed again. Search for it and pick Unsnooze: it's the focus again.
 - Test boxes (0.89.0, 0.90.0): in \`test-rounds/\`'s scope, pick Show › Tests. Under "Hand tests", a bar and "1 passed · 2 failed · 2 to run"; T2 and T3 show a Terracotta box with ×, and no #fail chip. Click T4's box: ticked (pass), and the file reads \`- [x] T4. Not run yet\`. Click again: failed, \`- [ ] T4. Not run yet #fail\`. Again: passed, \`- [x] T4. Not run yet\`, #fail gone. ⌥-click T5: failed in one go; ⌥-click again: cleared, \`- [ ] T5. Not run either\`. Click T3's box: passed, \`- [x] T3. Failed with a [!] box\`. ⌘Z after each puts the line back. Show › Tasks shows only "Real work, not a test". \`git -C ~/projects/test/test-rounds checkout TESTING.md\` to start over.
 - New Round (0.90.0): in \`test-rounds/\`'s scope with Show › Tests, hover "Hand tests": ↺ shows before →. Click it (or right-click the heading › New Round…): a New round box opens with "For version 0.90.0 from CHANGELOG.md", Clear Result lines ticked, and "Log failures in BUGS.md:" with T2 greyed "already there" and T3 ticked. Click New Round: TESTING.md gets \`- <today> · 1 passed, 2 failed (T2, T3), 2 not run · new round for 0.90.0\` under its title, T1 unticked, T2 and T3 still failed, and every Result line emptied; BUGS.md gets \`- [ ] **T3 failed: Failed with a [!] box.**\` under T2's entry. ⌘Z puts both files back. Run every test (pass or fail each), and the tally line offers "New Round…" itself. \`git -C ~/projects/test/test-rounds checkout .\` to start over.
+- Motion (0.101.0): in \`motion/\`'s scope, run \`~/projects/test/motion/change.sh\` in Terminal: "Oil the shelf once it's dry" fades out and the rows close up, then "Buy wall anchors" and "Find the stud finder" open in from no height under "Hang the shelf". Pick Show › All from the title's menu, click "A pegboard for the tools", then Make a Task: its Sage ring turns into a box. Turn on Settings › General › Show fewer animations, run /reset-tests and the script again: the row still fades out, but the rows jump closed and the new ones appear in place with a Sage tint that fades.
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 EOF

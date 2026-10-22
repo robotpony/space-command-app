@@ -549,3 +549,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Turn Show in Dock and app switcher on and repeat 2 to 5: the same, plus the Dock icon.
     7. If anything opens without taking the keyboard, run with `--trace-windows` and look for "activation refused".
     Result:
+- [ ] T70. Motion's open rows (0.101.0). Run `/reset-tests`, then `/debug`.
+    1. Open the `motion` project's scope on Tasks. In Terminal, run `~/projects/test/motion/change.sh`. "Oil the shelf once it's dry" fades out and the rows close up. Then "Buy wall anchors" and "Find the stud finder" open in from no height under "Hang the shelf".
+    2. Pick Show › All from the title's menu. Click "A pegboard for the tools", then Make a Task: its Sage ring turns into a box.
+    3. Set a priority on a row from its menu: the row changes in place, with no fade and no opening.
+    4. Turn on Settings › General › Show fewer animations. Run `/reset-tests` and the script again. The row still fades out, the rows jump closed, and the new rows appear in place with a Sage tint that fades. Make a Task changes the ring at once.
+    5. Run `/debug-test` (it asks before quitting your copy). In the welcome, each step crossfades into the next. Pick two folders. While "Reading your folders…" shows, each folder appears with its project count as its scan finishes.
+    Result:

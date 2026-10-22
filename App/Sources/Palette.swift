@@ -119,17 +119,30 @@ struct AppMarkImage: View {
     }
 }
 
-/// Opening and folding rows and cards (docs/design/motion.md, decided 95):
-/// the system's snappy spring, or under Reduce Motion or Show fewer
-/// animations no movement at all, the layout changing in place while what
-/// appears fades in, as search does.
+/// The app's motion in one place (docs/design/motion.md): the system's
+/// snappy spring for opening, moving and morphing, short fades, and under
+/// Reduce Motion or Show fewer animations no movement at all, the layout
+/// changing in place while what appears fades in, as search does (95).
 @MainActor
 enum Motion {
-    static var open: Animation? { Preferences.shared.reducesMotion ? nil : .snappy(duration: 0.2) }
+    /// Reduce Motion, or Show fewer animations: movement goes, fades stay.
+    static var reduced: Bool { Preferences.shared.reducesMotion }
+
+    static var open: Animation? { reduced ? nil : .snappy(duration: 0.2) }
+
+    /// Rows closing a gap or making room: the list's default move, or none.
+    static var move: Animation? { reduced ? nil : .snappy(duration: 0.25) }
+
+    /// A fade in or out, kept under Reduce Motion: fading isn't movement.
+    static let fade = Animation.easeOut(duration: 0.2)
+
+    /// One shape becoming another (an idea's ring into a task's box), or
+    /// an instant change.
+    static var morph: Animation? { reduced ? nil : .snappy(duration: 0.3) }
 
     /// What an opened row or card shows: a fade, which carries its own
     /// timing when `open` has none.
     static var reveal: AnyTransition {
-        Preferences.shared.reducesMotion ? .opacity.animation(.easeOut(duration: 0.2)) : .opacity
+        reduced ? .opacity.animation(.easeOut(duration: 0.2)) : .opacity
     }
 }

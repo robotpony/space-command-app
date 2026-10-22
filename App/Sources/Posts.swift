@@ -991,7 +991,7 @@ private struct LiveDot: View {
     let period: Double
 
     var body: some View {
-        let still = Preferences.shared.reducesMotion
+        let still = Motion.reduced
         TimelineView(.animation(paused: still)) { context in
             // The ring grows over the first 70% of each beat, then rests.
             let beat = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period

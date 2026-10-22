@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.101.0 — 2026-10-22
+
+### Added
+
+- Motion's open rows (`docs/design/motion.md`, questions 95–101). Every one goes through `Motion`, so Reduce Motion and Show fewer animations get the same fallbacks.
+  - Rows a file change brings into the Tasks list open from no height, pushing the rows under them down. Today's budget letting rows in does the same. Under Reduce Motion they appear in place with the Sage tint that fades. A row edited in place, or moved by a line added above it, isn't news.
+  - Rows a file change takes out fade over 0.2 s, then the rows around close the gap. Under Reduce Motion the fade stays and the gap closes at once. More than 12 rows at once (a checkout, a folder added) just change.
+  - An idea made a task morphs its Sage ring into the box. Under Reduce Motion it changes at once.
+  - The welcome's steps crossfade, and while the first scan runs, each chosen folder appears with its project count as its scan finishes, rather than all at the end.
+  - The preview's pulsing dot (0.91.0) reads the same Reduce Motion setting through `Motion`.
+
 ## 0.100.7 — 2026-10-22
 
 ### Fixed

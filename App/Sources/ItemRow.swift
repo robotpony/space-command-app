@@ -107,21 +107,22 @@ struct ItemMarker: View {
     @State private var hovering = false
     @Environment(\.refused) private var refused
 
+    /// An open idea: its ring, which isn't a control.
+    private var ring: Bool { kind == .idea && !done }
+
     var body: some View {
-        if kind == .idea && !done {
-            Circle()
-                .strokeBorder(Palette.sage, lineWidth: 1.5)
-                .frame(width: 12, height: 12)
-                .padding(.top, 3.5)
-                .padding(.leading, 1)
-        } else if let onToggle {
-            Button(action: onToggle) { box }
+        // One shape for both, so an idea made a task morphs its ring into
+        // the box (docs/design/motion.md, Idea → task).
+        if let onToggle {
+            Button(action: onToggle) { mark }
                 .buttonStyle(.plain)
-                .onHover { hovering = $0 }
-                .help(test.map(Self.testHelp) ?? "")
+                .allowsHitTesting(!ring)
+                .onHover { hovering = $0 && !ring }
+                .help(ring ? "" : test.map(Self.testHelp) ?? "")
                 .accessibilityLabel(test.map(Self.testLabel) ?? (done ? "Reopen" : "Complete"))
+                .accessibilityHidden(ring)
         } else {
-            box
+            mark
         }
     }
 
@@ -142,13 +143,16 @@ struct ItemMarker: View {
         }
     }
 
-    private var box: some View {
+    /// The 14 pt box, or the 12 pt Sage ring centred where it sits.
+    private var mark: some View {
         let failed = test == .fail
         let fill = failed ? Palette.terracotta : done ? Palette.moss : Color.clear
-        let edge = refused || failed ? Palette.terracotta : done || hovering ? Palette.moss : Palette.faint
-        return RoundedRectangle(cornerRadius: 4)
+        let edge = ring ? Palette.sage : refused || failed ? Palette.terracotta : done || hovering ? Palette.moss : Palette.faint
+        let side: CGFloat = ring ? 12 : 14
+        let corner: CGFloat = ring ? 6 : 4
+        return RoundedRectangle(cornerRadius: corner)
             .strokeBorder(edge, lineWidth: 1.5)
-            .background(fill, in: .rect(cornerRadius: 4))
+            .background(fill, in: .rect(cornerRadius: corner))
             .overlay {
                 if done || failed {
                     Image(systemName: failed ? "xmark" : "checkmark")
@@ -156,7 +160,9 @@ struct ItemMarker: View {
                         .foregroundStyle(Palette.base)
                 }
             }
+            .frame(width: side, height: side)
             .frame(width: 14, height: 14)
+            .animation(Motion.morph, value: ring)
             // A 24pt hit area around the 14pt box.
             .padding(5)
             .contentShape(.rect)

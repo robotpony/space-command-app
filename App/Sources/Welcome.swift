@@ -93,12 +93,20 @@ struct WelcomeView: View {
             AppMarkImage()
                 .frame(width: 48, height: 48)
                 .frame(maxWidth: .infinity)
-            switch flow.step {
-            case .folders: folders
-            case .defaults: defaults
-            case .count: count
-            case .key: key
+            // Each step crossfades into the next (docs/design/motion.md, Onboarding).
+            ZStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 14) {
+                    switch flow.step {
+                    case .folders: folders
+                    case .defaults: defaults
+                    case .count: count
+                    case .key: key
+                    }
+                }
+                .id(flow.step)
+                .transition(.opacity)
             }
+            .animation(Motion.fade, value: flow.step)
         }
         .padding(EdgeInsets(top: 24, leading: 24, bottom: 20, trailing: 24))
         // Wider with its larger type, as Settings is.
@@ -204,6 +212,11 @@ struct WelcomeView: View {
             || roots.count < flow.folders.count && library.problem == nil
         if scanning {
             Title("Reading your folders…", sub: "This takes a moment the first time.")
+            // Each folder as its scan finishes, with its count: no counters ticking up.
+            VStack(spacing: 0) {
+                if !roots.isEmpty { found(roots) }
+            }
+            .animation(Motion.fade, value: roots.isEmpty)
             ScanTips(library: library)
             Buttons {
                 Button("Back") { flow.step = .defaults }
@@ -217,34 +230,7 @@ struct WelcomeView: View {
                   sub: lot ? "\(total) projects across \(Self.count(roots.count, "folder")), with \(Self.count(sites, "Hugo site")). "
                              + "Space Command handles that fine, but the lists will be long."
                            : "Ready when you are.")
-            Card {
-                ForEach(roots) { root in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack {
-                            Text(Self.abbreviated(root.info.url))
-                                .font(WelcomeType.code())
-                                .foregroundStyle(Palette.text)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            Spacer()
-                            Text(Self.count(root.projects, "project"))
-                                .font(WelcomeType.meta())
-                                .foregroundStyle(Palette.dim)
-                        }
-                        if needsPlugin(root) {
-                            HStack(spacing: 4) {
-                                Text("Open notes at their line with Space Command for Obsidian.")
-                                    .font(WelcomeType.meta())
-                                    .foregroundStyle(Palette.dim)
-                                Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
-                                    .buttonStyle(.plain)
-                                    .font(WelcomeType.meta(.medium))
-                                    .foregroundStyle(Palette.sage)
-                            }
-                        }
-                    }
-                }
-            }
+            found(roots)
             if let problem = library.problem {
                 Text(problem).font(WelcomeType.meta()).foregroundStyle(Palette.terracotta)
             }
@@ -379,6 +365,40 @@ struct WelcomeView: View {
 
     private func root(for url: URL) -> Library.Root? {
         library.roots.first { $0.info.url.standardizedFileURL.path == url.standardizedFileURL.path }
+    }
+
+    /// The chosen folders scanned so far, each fading in as its scan
+    /// finishes, with its projects and any vault wanting the plugin.
+    private func found(_ roots: [Library.Root]) -> some View {
+        Card {
+            ForEach(roots) { root in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(Self.abbreviated(root.info.url))
+                            .font(WelcomeType.code())
+                            .foregroundStyle(Palette.text)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer()
+                        Text(Self.count(root.projects, "project"))
+                            .font(WelcomeType.meta())
+                            .foregroundStyle(Palette.dim)
+                    }
+                    if needsPlugin(root) {
+                        HStack(spacing: 4) {
+                            Text("Open notes at their line with Space Command for Obsidian.")
+                                .font(WelcomeType.meta())
+                                .foregroundStyle(Palette.dim)
+                            Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
+                                .buttonStyle(.plain)
+                                .font(WelcomeType.meta(.medium))
+                                .foregroundStyle(Palette.sage)
+                        }
+                    }
+                }
+            }
+        }
+        .animation(Motion.fade, value: roots.map(\.id))
     }
 
     /// A vault in this folder whose Space Command plugin isn't there to open notes at their line.
@@ -667,7 +687,7 @@ private struct ScanTips: View {
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(6))
-                withAnimation(Preferences.shared.reducesMotion ? nil : .easeInOut(duration: 0.4)) {
+                withAnimation(Motion.reduced ? nil : .easeInOut(duration: 0.4)) {
                     tip = (tip + 1) % Self.tips.count
                 }
             }
