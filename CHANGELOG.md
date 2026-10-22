@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.102.1 — 2026-10-22
+
+### Changed
+
+- Debug builds take `--expand-post <title>`, which opens the post with that title (on any site, ignoring case) on Posts at launch, for `--snapshot`. Pair it with `--tab posts`, and `--scope <site>` when the post is older than All sites' recent three.
+
 ## 0.102.0 — 2026-10-22
 
 ### Added

@@ -334,6 +334,13 @@ final class PostsController {
 struct PostsView: View {
     #if DEBUG
     @MainActor private static var openedNewPost = false
+    @MainActor private static var expandedAtLaunch = false
+    /// `--expand-post <title>`: the post with that title, on any site.
+    private static let expandTitle: String? = {
+        let args = CommandLine.arguments
+        guard let flag = args.firstIndex(of: "--expand-post"), flag + 1 < args.count else { return nil }
+        return args[flag + 1]
+    }()
     #endif
     let state: PanelState
     let posts: PostsController
@@ -404,6 +411,15 @@ struct PostsView: View {
                           let site = posts.site(named: state.scope(of: .posts)) ?? posts.shownSites.first else { return }
                     Self.openedNewPost = true
                     posts.composing = site.ref
+                }
+                // --expand-post opens the post with that title, for --snapshot.
+                .task {
+                    guard let title = Self.expandTitle, !Self.expandedAtLaunch,
+                          let post = posts.sites.lazy.flatMap(\.posts)
+                              .first(where: { $0.title.localizedCaseInsensitiveCompare(title) == .orderedSame })
+                    else { return }
+                    Self.expandedAtLaunch = true
+                    posts.expanded = post.file
                 }
                 #endif
             }
