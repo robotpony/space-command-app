@@ -39,9 +39,15 @@ final class Library {
         var adding: [String] = []
         var removing: [String] = []
 
-        /// The root's ignores as they'll be once the index has the edit.
+        /// The root's ignores as they'll be once the index has the edit: an
+        /// entry edited in place keeps its place.
         func applied(to ignores: [String]) -> [String] {
-            ignores.filter { !removing.contains($0) } + adding.filter { !ignores.contains($0) }
+            if removing.count == 1, adding.count == 1, let at = ignores.firstIndex(of: removing[0]) {
+                var edited = ignores
+                edited[at] = adding[0]
+                return edited
+            }
+            return ignores.filter { !removing.contains($0) } + adding.filter { !ignores.contains($0) }
         }
     }
 
@@ -336,7 +342,7 @@ final class Library {
         ignoreEdits[root.id] = IgnoreEdit(adding: adding, removing: removing)
         defer { ignoreEdits[root.id] = nil }
         return await edit("ignore", in: root, adding: adding, removing: removing,
-                          label: adding.isEmpty ? "Remove Ignore" : "Add Ignore")
+                          label: removing.isEmpty ? "Add Ignore" : adding.isEmpty ? "Remove Ignore" : "Edit Ignore")
     }
 
     /// An array in a root's `.spacecommand.toml` (`ignore`, `follow`).
@@ -344,7 +350,10 @@ final class Library {
         let file = RootPath(root: root.id, path: ".spacecommand.toml")
         let exists = FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
         let kind: FileChange.Kind
-        if !adding.isEmpty {
+        if adding.count == 1, removing.count == 1 {
+            // An entry edited in place, where it stands.
+            kind = .edit { ConfigEditor.replace(removing[0], with: adding[0], in: key, text: $0) }
+        } else if !adding.isEmpty {
             kind = exists ? .edit { ConfigEditor.add(adding, to: key, in: $0) } : .create(ConfigEditor.newFile(key, adding))
         } else {
             kind = .edit { ConfigEditor.remove(removing, from: key, in: $0) }

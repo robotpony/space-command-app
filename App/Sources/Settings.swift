@@ -691,18 +691,21 @@ private struct AddFormatSheet: View {
 
 // MARK: Folders
 
-/// Which folders are watched, and (with Phase 11) what each one skips.
+/// Which folders are watched, the followed links among them, and the
+/// selected folder's projects and ignores (docs/design/settings.md,
+/// Settings sidebar: Folders).
 private struct FoldersSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Watched folders", also: "add remove grant"),
-        SettingsEntry("Projects", also: "leave out review"),
+        SettingsEntry("Projects", also: "leave out review archive"),
         SettingsEntry("Ignored in", also: "ignore ignores skip exclude pattern"),
         SettingsEntry("Follow a symlinked folder", also: "symlink link follow"),
     ]
     let library: Library
     @Bindable private var prefs = Preferences.shared
     @State private var selection: RootID?
+    @State private var linkProblem: String?
 
     var body: some View {
         Form {
@@ -712,11 +715,16 @@ private struct FoldersSettings: View {
                         .foregroundStyle(.secondary)
                 }
                 if !library.roots.isEmpty || !library.adding.isEmpty {
-                    CappedList(maxHeight: 220) {
+                    CappedList(maxHeight: SettingsType.scaled(260)) {
                         ForEach(library.roots) { root in
                             FolderRow(root: root, selected: root.id == selection)
                                 .contentShape(Rectangle())
                                 .onTapGesture { selection = root.id }
+                            // A link not followed yet, offered under the folder
+                            // that holds it, as a submodule is offered an ignore.
+                            ForEach(root.info.links.filter(\.isOffered), id: \.path) { link in
+                                LinkOffer(link: link, root: root) { follow(link, in: root) }
+                            }
                         }
                         ForEach(library.adding, id: \.self) { url in
                             HStack {
@@ -730,13 +738,12 @@ private struct FoldersSettings: View {
                         }
                     }
                 }
-            } header: { Group {
-                Text("Watched folders")
-            }.font(SettingsType.header)
+            } header: {
+                Text("Watched folders").font(SettingsType.header)
             } footer: { Group {
                 VStack(alignment: .leading, spacing: 8) {
                     PlusMinus(add: chooseFolders, remove: removeSelected, canRemove: selection != nil)
-                    if let problem = library.problem {
+                    if let problem = linkProblem ?? library.problem {
                         Text(problem).foregroundStyle(.red)
                     }
                 }
@@ -747,10 +754,6 @@ private struct FoldersSettings: View {
                     .id("projects-\(root.id)")
                 IgnoresSection(root: root, library: library)
                     .id(root.id)
-                if !root.info.links.isEmpty {
-                    LinksSection(root: root, library: library)
-                        .id("links-\(root.id)")
-                }
             }
         }
         .formStyle(.grouped)
@@ -778,25 +781,133 @@ private struct FoldersSettings: View {
         if panel.runModal() == .OK { library.add(panel.urls) }
     }
 
+    /// − on a followed folder unfollows its link, so the folder holding it
+    /// stops noting it; on any other, stops watching it.
     private func removeSelected() {
         guard let selection else { return }
-        library.remove(selection)
+        let source = library.roots.lazy.compactMap { root in
+            root.info.links.first { $0.state == .followed(selection) }.map { (root, $0) }
+        }.first
+        if let (root, link) = source {
+            Task { linkProblem = await library.unfollow(link, in: root) }
+        } else {
+            library.remove(selection)
+        }
         self.selection = nil
+    }
+
+    private func follow(_ link: FolderLink, in root: Library.Root) {
+        Task { linkProblem = await library.follow(link, in: root) }
     }
 }
 
-/// The selected folder's projects, to review (question 71): Leave Out
-/// writes the project's folder to the folder's ignores, as + under Ignored
-/// in does, with ⌘Z. The folder itself, when it's a project, can't be
-/// left out here; removing the folder does that.
+extension FolderLink {
+    /// Not watched yet: offered with Follow.
+    var isOffered: Bool { state == .notFollowed || state == .followedNotGranted }
+}
+
+/// A symlinked folder that isn't watched, in Sage under its folder.
+private struct LinkOffer: View {
+    let link: FolderLink
+    let root: Library.Root
+    let follow: () -> Void
+
+    var body: some View {
+        HStack(spacing: SettingsType.scaled(8)) {
+            FolderGlyph(link: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(link.path)/ → \(abbreviated(link.target))")
+                    .font(SettingsType.mono)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Text("A symlink in \(abbreviated(root.info.url)), not watched")
+                    .font(SettingsType.note)
+                    .opacity(0.85)
+            }
+            Spacer()
+            Button("Follow", action: follow)
+        }
+        .foregroundStyle(Palette.sage)
+        .padding(.leading, SettingsType.scaled(24))
+        .help("Links aren't followed on their own. Follow watches where this one points as a folder of its own.")
+    }
+}
+
+/// A folder's glyph in Settings' lists: a folder, or a folder with a link
+/// arrow for a symlinked one.
+private struct FolderGlyph: View {
+    var link = false
+
+    var body: some View {
+        Image(systemName: "folder")
+            .font(.system(size: SettingsType.scaled(15)))
+            .overlay(alignment: .bottomTrailing) {
+                if link {
+                    Image(systemName: "arrow.turn.down.right")
+                        .font(.system(size: SettingsType.scaled(8), weight: .bold))
+                        .offset(x: SettingsType.scaled(2), y: SettingsType.scaled(1))
+                }
+            }
+            .frame(width: SettingsType.scaled(20))
+            .accessibilityLabel(link ? "Symlinked folder" : "Folder")
+    }
+}
+
+/// The selected folder's projects, to review (question 71). Projects
+/// directly in it list one by one; a subfolder holding two or more (an
+/// `archive/`) is one row, folded, with its own Leave Out (docs/design/
+/// settings.md, Settings sidebar). Leave Out writes the folder to the
+/// folder's ignores, as + under Ignored in does, with ⌘Z. The folder
+/// itself, when it's a project, can't be left out here; removing the
+/// folder does that.
 private struct ProjectsSection: View {
     let root: Library.Root
     let library: Library
     @State private var refusal: String?
+    @State private var open: Set<String> = []
+    #if DEBUG
+    /// `--unfold` opens every group, for `--snapshot`.
+    private let unfold = CommandLine.arguments.contains("--unfold")
+    #else
+    private let unfold = false
+    #endif
+
+    enum Row: Identifiable {
+        case project(ProjectInfo)
+        case group(String, [ProjectInfo])
+
+        var id: String {
+            switch self {
+            case .project(let project): "p:" + project.ref.path
+            case .group(let path, _): "g:" + path
+            }
+        }
+
+        var path: String {
+            switch self {
+            case .project(let project): project.ref.path
+            case .group(let path, _): path
+            }
+        }
+    }
+
+    /// Projects one by one, with each subfolder that holds two or more (and
+    /// isn't a project itself) as one row, in path order.
+    static func rows(_ projects: [ProjectInfo]) -> [Row] {
+        func parent(_ path: String) -> String { path.split(separator: "/").dropLast().joined(separator: "/") }
+        let paths = Set(projects.map(\.ref.path))
+        let groups = Dictionary(grouping: projects.filter { !$0.ref.path.isEmpty }) { parent($0.ref.path) }
+            .filter { !$0.key.isEmpty && $0.value.count >= 2 && !paths.contains($0.key) }
+        let grouped = Set(groups.values.joined().map(\.ref.path))
+        let rows = projects.filter { !grouped.contains($0.ref.path) }.map(Row.project)
+            + groups.map { Row.group($0.key, $0.value) }
+        return rows.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+    }
 
     var body: some View {
         // A project being left out goes at once, before the index has it.
-        let leaving = library.ignoreEdits[root.id]?.adding.map(IgnoreRules.folder(ofEntry:)) ?? []
+        let edit = library.ignoreEdits[root.id]
+        let leaving = edit?.adding.map(IgnoreRules.folder(ofEntry:)) ?? []
         let projects = (library.snapshot?.projects ?? [])
             .filter { $0.ref.root == root.id }
             .filter { project in !leaving.contains { project.ref.path == $0 || project.ref.path.hasPrefix($0 + "/") } }
@@ -806,30 +917,30 @@ private struct ProjectsSection: View {
                 Text("No projects found here yet.")
                     .foregroundStyle(.secondary)
             } else {
-                CappedList(maxHeight: 220) {
-                    ForEach(projects, id: \.ref) { project in
-                        HStack {
-                            Text(project.ref.path.isEmpty ? "This folder" : project.ref.path + "/")
-                                .font(project.ref.path.isEmpty ? .body : .body.monospaced())
-                                .foregroundStyle(project.ref.path.isEmpty ? .secondary : .primary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                            Spacer()
-                            if !project.ref.path.isEmpty {
-                                Button("Leave Out") { leaveOut(project.ref.path) }
-                                    .controlSize(.small)
+                CappedList(maxHeight: SettingsType.scaled(300)) {
+                    ForEach(Self.rows(projects)) { row in
+                        switch row {
+                        case .project(let project):
+                            projectRow(project)
+                        case .group(let path, let members):
+                            groupRow(path, members)
+                            if open.contains(path) || unfold {
+                                ForEach(members, id: \.ref) { projectRow($0, under: path) }
                             }
                         }
-                        .padding(.vertical, 1)
                     }
                 }
             }
-        } header: { Group {
-            FolderHeader(title: "\(count(projects.count, "project")) in", url: root.info.url)
-        }.font(SettingsType.header)
+        } header: {
+            HStack {
+                FolderHeader(title: "\(count(projects.count, "project")) in", url: root.info.url)
+                Spacer()
+                if edit != nil { Updating() }
+            }
+            .font(SettingsType.header)
         } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Leave Out adds a project's folder to what's ignored below. ⌘Z brings it back.")
+                Text("Leave Out adds a folder to what's ignored below. ⌘Z brings it back.")
                     .foregroundStyle(.secondary)
                 if let refusal {
                     Text(refusal).foregroundStyle(.red)
@@ -839,11 +950,133 @@ private struct ProjectsSection: View {
         }
     }
 
+    @ViewBuilder private func projectRow(_ project: ProjectInfo, under group: String? = nil) -> some View {
+        let path = project.ref.path
+        HStack(spacing: SettingsType.scaled(8)) {
+            ProjectKind(project: project.project)
+            Text(path.isEmpty ? "This folder" : (group.map { String(path.dropFirst($0.count + 1)) } ?? path) + "/")
+                .font(path.isEmpty ? SettingsType.body : SettingsType.mono)
+                .foregroundStyle(path.isEmpty ? .secondary : .primary)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Spacer()
+            if !path.isEmpty {
+                if group == nil {
+                    Button("Leave Out") { leaveOut(path) }
+                } else {
+                    QuietButton("Leave Out") { leaveOut(path) }
+                }
+            }
+        }
+        .padding(.leading, group == nil ? 0 : SettingsType.scaled(30))
+        .overlay(alignment: .leading) {
+            if group != nil {
+                // The guide line from the folder row above.
+                Rectangle().fill(.separator).frame(width: 1).padding(.leading, SettingsType.scaled(10))
+            }
+        }
+        .padding(.vertical, 1)
+    }
+
+    private func groupRow(_ path: String, _ members: [ProjectInfo]) -> some View {
+        let isOpen = open.contains(path) || unfold
+        return HStack(spacing: SettingsType.scaled(8)) {
+            Image(systemName: "folder.fill")
+                .font(.system(size: SettingsType.scaled(14)))
+                .frame(width: SettingsType.scaled(20))
+                .foregroundStyle(Palette.sage)
+                .accessibilityHidden(true)
+            Text(path + "/")
+                .font(SettingsType.mono.weight(.semibold))
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Text("\(members.count)")
+                .font(SettingsType.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, SettingsType.scaled(7))
+                .padding(.vertical, 1)
+                .background(.quaternary, in: Capsule())
+                .accessibilityLabel(count(members.count, "project"))
+            Button {
+                withAnimation(Preferences.shared.reducesMotion ? nil : .easeOut(duration: 0.15)) {
+                    if isOpen { open.remove(path) } else { open.insert(path) }
+                }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: SettingsType.scaled(11), weight: .semibold))
+                    .rotationEffect(.degrees(isOpen ? 90 : 0))
+                    .frame(width: 24, height: 24)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(isOpen ? "Hide \(path)/" : "Show \(path)/")
+            Spacer()
+            Button("Leave Out All") { leaveOut(path) }
+        }
+        .padding(.vertical, 1)
+    }
+
     private func leaveOut(_ path: String) {
         Task {
             let refused = await library.editIgnores(root, adding: [IgnoreRules.entry(forFolder: path)])
             refusal = refused.flatMap { RefusalText($0, rootName: { _ in root.info.name })?.message }
         }
+    }
+}
+
+/// What a project is: a repo, an Obsidian vault, a Hugo site, or a folder
+/// marked as a project.
+private struct ProjectKind: View {
+    let project: Project
+
+    var body: some View {
+        let (symbol, label) = project.signals.contains(.vault) ? ("shippingbox", "Vault")
+            : project.signals.contains(.hugo) ? ("globe", "Hugo site")
+            : project.signals.contains(.git) ? ("arrow.triangle.branch", "Repo")
+            : ("folder", "Marked as a project")
+        Image(systemName: symbol)
+            .font(.system(size: SettingsType.scaled(13)))
+            .frame(width: SettingsType.scaled(20))
+            .foregroundStyle(.secondary)
+            .help(label)
+            .accessibilityLabel(label)
+    }
+}
+
+/// A button drawn as an outline, for a row's less prominent action.
+private struct QuietButton: View {
+    let title: String
+    let action: () -> Void
+
+    init(_ title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .padding(.horizontal, SettingsType.scaled(10))
+                .padding(.vertical, SettingsType.scaled(3))
+                .overlay(RoundedRectangle(cornerRadius: SettingsType.scaled(6)).strokeBorder(.separator))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+    }
+}
+
+/// "Updating…" by a section's header, while an edit waits for the index.
+private struct Updating: View {
+    var body: some View {
+        HStack(spacing: 6) {
+            ProgressView().controlSize(.mini)
+            Text("Updating…")
+        }
+        .font(SettingsType.note)
+        .fontWeight(.regular)
+        .foregroundStyle(.secondary)
     }
 }
 
@@ -991,28 +1224,42 @@ private struct IgnoresSection: View {
     let library: Library
     @State private var selection: String?
     @State private var refusal: String?
+    /// The entry being edited in place, and its text so far.
+    @State private var editing: String?
+    @State private var text = ""
+    /// Add Pattern's new row, while it's open.
+    @State private var newPattern: String?
+    @FocusState private var fieldFocused: Bool
 
     var body: some View {
         // An edit shows at once, before the index has it.
         let pending = library.ignoreEdits[root.id]
         let ignores = pending?.applied(to: root.info.ignores) ?? root.info.ignores
         Section {
-            if ignores.isEmpty && root.info.submodules.isEmpty {
+            if ignores.isEmpty && root.info.submodules.isEmpty && newPattern == nil {
                 Text("Nothing ignored here yet.")
                     .foregroundStyle(.secondary)
             }
-            if !ignores.isEmpty || !root.info.submodules.isEmpty {
-                CappedList(maxHeight: 160) {
+            if !ignores.isEmpty || !root.info.submodules.isEmpty || newPattern != nil {
+                CappedList(maxHeight: SettingsType.scaled(180)) {
                     ForEach(ignores, id: \.self) { entry in
-                        Text(entry)
-                            .font(SettingsType.mono)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 2)
-                            .padding(.horizontal, 6)
-                            .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
-                            .padding(.horizontal, -6)
-                            .contentShape(Rectangle())
-                            .onTapGesture { selection = entry }
+                        if editing == entry {
+                            field(prompt: entry) { commitEdit(of: entry) }
+                        } else {
+                            Text(entry)
+                                .font(SettingsType.mono)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 2)
+                                .padding(.horizontal, 6)
+                                .background(entry == selection ? Palette.sage.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                                .padding(.horizontal, -6)
+                                .contentShape(Rectangle())
+                                .onTapGesture(count: 2) { startEditing(entry) }
+                                .onTapGesture { selection = entry }
+                        }
+                    }
+                    if newPattern != nil {
+                        field(prompt: "build/ or *.bak", commit: commitNew)
                     }
                     ForEach(root.info.submodules, id: \.self) { path in
                         HStack {
@@ -1027,30 +1274,87 @@ private struct IgnoresSection: View {
                     }
                 }
             }
-        } header: { Group {
-            FolderHeader(title: "Ignored in", url: root.info.url)
-        }.font(SettingsType.header)
+        } header: {
+            HStack {
+                FolderHeader(title: "Ignored in", url: root.info.url)
+                Spacer()
+                if pending != nil { Updating() }
+            }
+            .font(SettingsType.header)
         } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
-                PlusMinus(add: chooseFolders, remove: { selection.map { change(removing: [$0]) } },
-                          canRemove: selection != nil)
-                if pending != nil {
-                    HStack(spacing: 6) {
-                        ProgressView().controlSize(.mini)
-                        Text("Updating…")
+                HStack(spacing: 2) {
+                    Menu {
+                        Button("Choose Folder…", action: chooseFolders)
+                        Button("Add Pattern") {
+                            editing = nil
+                            text = ""
+                            newPattern = ""
+                            fieldFocused = true
+                        }
+                    } label: {
+                        Image(systemName: "plus").frame(width: 16, height: 16)
                     }
-                    .foregroundStyle(.secondary)
-                } else {
-                    Text(root.info.hasConfig ? "Saved in its .spacecommand.toml."
-                                             : "Adding one creates its .spacecommand.toml.")
-                        .foregroundStyle(.secondary)
+                    .menuStyle(.button)
+                    .menuIndicator(.hidden)
+                    .tint(.primary)
+                    // A menu draws shorter than a button at the same size.
+                    .controlSize(.regular)
+                    .fixedSize()
+                    .help("Add")
+                    Button { selection.map { change(removing: [$0]) } } label: {
+                        Image(systemName: "minus").frame(width: 16, height: 16)
+                    }
+                    .help("Remove")
+                    .disabled(selection == nil)
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                Text(root.info.hasConfig ? "Double-click an entry to edit it. Saved in its .spacecommand.toml."
+                                         : "Adding one creates its .spacecommand.toml.")
+                    .foregroundStyle(.secondary)
                 if let refusal {
                     Text(refusal).foregroundStyle(.red)
                 }
             }
         }.font(SettingsType.note)
         }
+    }
+
+    /// An entry being typed: Return saves it, Esc puts it back.
+    private func field(prompt: String, commit: @escaping () -> Void) -> some View {
+        TextField(prompt, text: $text)
+            .font(SettingsType.mono)
+            .textFieldStyle(.roundedBorder)
+            .focused($fieldFocused)
+            .onSubmit(commit)
+            .onExitCommand {
+                editing = nil
+                newPattern = nil
+            }
+            .accessibilityLabel("Ignore pattern")
+    }
+
+    private func startEditing(_ entry: String) {
+        newPattern = nil
+        selection = entry
+        text = entry
+        editing = entry
+        fieldFocused = true
+    }
+
+    private func commitEdit(of entry: String) {
+        let new = text.trimmingCharacters(in: .whitespaces)
+        editing = nil
+        guard !new.isEmpty, new != entry else { return }
+        change(adding: [new], removing: [entry])
+    }
+
+    private func commitNew() {
+        let new = text.trimmingCharacters(in: .whitespaces)
+        newPattern = nil
+        guard !new.isEmpty else { return }
+        change(adding: [new])
     }
 
     /// Folders inside this one, as `path/` entries.
@@ -1074,62 +1378,8 @@ private struct IgnoresSection: View {
         Task {
             let refused = await library.editIgnores(root, adding: adding, removing: removing)
             refusal = refused.flatMap { RefusalText($0, rootName: { _ in root.info.name })?.message }
-            if refused == nil, !removing.isEmpty { selection = nil }
+            if refused == nil, !removing.isEmpty { selection = adding.first }
         }
-    }
-}
-
-/// The selected folder's symlinked folders. The scanner doesn't follow a
-/// link: Follow watches its target as a folder of its own, and the folder's
-/// `.spacecommand.toml` notes it. A target inside a watched folder is
-/// watched already.
-private struct LinksSection: View {
-    let root: Library.Root
-    let library: Library
-    @State private var refusal: String?
-
-    var body: some View {
-        Section {
-            CappedList(maxHeight: 160) {
-                ForEach(root.info.links, id: \.path) { link in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(link.path + "/").font(SettingsType.mono)
-                            Text("→ " + abbreviated(link.target))
-                                .font(SettingsType.captionMono)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                        }
-                        Spacer()
-                        switch link.state {
-                        case .watched:
-                            Text("Already watched").foregroundStyle(.secondary)
-                        case .followed:
-                            Button("Unfollow") { run { await library.unfollow(link, in: root) } }
-                        case .followedNotGranted, .notFollowed:
-                            Button("Follow") { run { await library.follow(link, in: root) } }
-                        }
-                    }
-                }
-            }
-        } header: { Group {
-            FolderHeader(title: "Symlinked folders in", url: root.info.url)
-        }.font(SettingsType.header)
-        } footer: { Group {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Links aren't followed on their own. Follow watches where one points as a folder of its own.")
-                    .foregroundStyle(.secondary)
-                if let refusal {
-                    Text(refusal).foregroundStyle(.red)
-                }
-            }
-        }.font(SettingsType.note)
-        }
-    }
-
-    private func run(_ action: @escaping () async -> String?) {
-        Task { refusal = await action() }
     }
 }
 
@@ -1138,21 +1388,15 @@ private struct FolderRow: View {
     let selected: Bool
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack(alignment: .firstTextBaseline, spacing: SettingsType.scaled(8)) {
+            // A folder watched because a link was followed has the link's glyph.
+            FolderGlyph(link: root.info.followedFrom != nil)
+                .foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 5) {
-                    if root.info.followedFrom != nil {
-                        // A folder watched because a link was followed.
-                        Image(systemName: "link")
-                            .font(.system(size: 12))
-                            .foregroundStyle(Palette.dim)
-                            .accessibilityLabel("Followed link")
-                    }
-                    Text(abbreviated(root.info.url))
-                        .font(SettingsType.mono)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                }
+                Text(abbreviated(root.info.url))
+                    .font(SettingsType.mono)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
                 if let from = root.info.followedFrom {
                     Text("Followed from \(abbreviated(from))/")
                         .font(SettingsType.caption)
@@ -1185,9 +1429,9 @@ private struct FolderRow: View {
         if let unavailable = info.unavailable {
             Text("Isn't available").foregroundStyle(Palette.amber).help(unavailable)
         } else {
+            // Links not followed are offered under the row, so aren't counted here.
             let found = [root.isVault ? "Obsidian vault" : nil,
-                         root.projects > 0 || !root.isVault ? count(root.projects, "project") : nil,
-                         info.skippedSymlinks > 0 ? "\(count(info.skippedSymlinks, "symlinked folder")) not followed" : nil]
+                         root.projects > 0 || !root.isVault ? count(root.projects, "project") : nil]
             let warnings = [info.evictedFiles > 0 ? "\(count(info.evictedFiles, "file")) not downloaded" : nil,
                             info.configProblems.isEmpty ? nil : "\(count(info.configProblems.count, "problem")) in .spacecommand.toml"]
             HStack(spacing: 0) {
@@ -1600,39 +1844,48 @@ private struct AdvancedSettings: View {
 
 /// A pane at its content's height, so the form doesn't scroll, up to the
 /// screen's visible height (less the title bar), past which it does. A form
-/// only measures the rows in view, so while its content fills it there may
-/// be more below: it looks further, and the window follows, until what it
-/// measures falls short of what it shows, then it settles on that.
+/// only measures the rows in the window, and its content is never shorter
+/// than its frame, so while it fills its frame there may be more below: it
+/// looks further, waits for the window to follow and the rows below to be
+/// measured, and settles on the height it ends with.
 private struct FitsContent: ViewModifier {
     @State private var height: CGFloat = 300
     @State private var settled: CGFloat?
+    /// The latest measure, and whether it's still looking further.
+    @State private var measured: CGFloat = 0
+    @State private var looking = 0
     @Environment(\.settingsRefit) private var refit
 
     func body(content: Content) -> some View {
         content
-            // The content and what's in view: a frame that grew reports again,
-            // so it can settle.
             .onScrollGeometryChange(for: [CGFloat].self) { geometry in
                 [geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom,
                  geometry.containerSize.height]
             } action: { _, new in
-                    // A content filling its frame may be a frame too short, unless
-                    // it's the height it settled on (a form's content is never
-                    // shorter than its frame).
-                    let measured = new[0].rounded(.up)
-                    if measured >= new[1] - 1, measured != settled {
-                        height = min(measured + Self.lookAhead, Self.cap)
-                    } else {
+                measured = new[0].rounded(.up)
+                if measured >= new[1] - 1, measured != settled {
+                    height = min(measured + Self.lookAhead, Self.cap)
+                    looking += 1
+                    let round = looking
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        // Nothing more turned up: settle on what it measured.
+                        guard round == looking else { return }
+                        looking = 0
                         height = min(measured, Self.cap)
                         settled = measured
+                        refit()
                     }
-                    // Once it's laid out at its new height.
-                    DispatchQueue.main.async { refit() }
+                } else if looking == 0 {
+                    height = min(measured, Self.cap)
+                    settled = measured
                 }
+                // Once it's laid out at its new height.
+                DispatchQueue.main.async { refit() }
+            }
             .frame(height: height)
     }
 
-    static let lookAhead: CGFloat = 160
+    static let lookAhead: CGFloat = 240
     static var cap: CGFloat { (NSScreen.main?.visibleFrame.height ?? 800) - 90 }
 }
 

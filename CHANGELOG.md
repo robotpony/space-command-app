@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.98.0 — 2026-10-22
+
+### Added
+
+- Settings › Folders groups projects by parent folder: a subfolder holding two or more (an `archive/`) is one Sage row with its count, a disclosure and Leave Out All, folded; its projects list under it on a guide line, each with a quieter Leave Out. Every project shows whether it's a repo, a vault, a Hugo site, or a folder marked as a project.
+- Ignores edit in place: double-click an entry, then Return saves it where it stands (one ⌘Z takes it back) and Esc cancels. + under Ignored in offers Choose Folder… or Add Pattern, which adds a row to type a pattern into, such as `*.bak` or `build/`.
+- Debug: `--unfold` with `--settings folders` opens every group.
+
+### Changed
+
+- Followed symlinks sit in Watched folders, after the folder holding the link, with a link-folder glyph and "Followed from …"; − on one unfollows it. A link not followed yet is offered in Sage under its folder, with Follow. "Updating…" shows by the Projects and Ignored in headers while a change waits for the index.
+
+### Removed
+
+- Settings › Folders' Symlinked folders section, and the "N symlinked folders not followed" count, now that the links are offered in Watched folders.
+
 ## 0.97.0 — 2026-10-22
 
 ### Added

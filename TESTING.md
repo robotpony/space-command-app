@@ -503,3 +503,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. System Settings › Accessibility › Display › Text size: make it larger, then quit and reopen Space Command and open Settings. Note whether Settings grew. (macOS may not pass its text size to apps outside its list; say what you see.) Put it back.
     6. Switch to dark mode: the sidebar, panes and search read well.
     Result:
+- [ ] T64. Settings › Folders: groups, links and editable ignores (0.98.0). Run `/reset-tests`, then `/debug`, and test on your own copy.
+    1. Settings › Folders, select `~/projects`. A subfolder with two or more projects (`!!!projects-to-archive/`, `test/grouped/`) is one Sage row with its count, ›, and Leave Out All. Click ›: its projects list under it on a guide line, each with an outlined Leave Out. Every project row has a repo, vault, site or folder glyph.
+    2. Click Leave Out All on `test/grouped/`: the row goes at once, "Updating…" shows by the headers for a moment, and `test/grouped/` is added under Ignored in. ⌘Z brings it back.
+    3. Under Ignored in, double-click an entry: it becomes a field. Change it and press Return: it's saved where it stood (check the `.spacecommand.toml`). Double-click again and press Esc: nothing changes. ⌘Z puts back your edit.
+    4. Click + under Ignored in: Choose Folder… and Add Pattern. Pick Add Pattern, type `*.bak`, press Return: it's added. Select it and click −.
+    5. Watched folders: `test/test-project/`'s symlinked folder is offered in Sage under `~/projects`, with Follow. Click Follow and approve: the target joins Watched folders after `~/projects`, with a link glyph and "Followed from …". Select it and click −: it's unfollowed, and the offer is back.
+    6. Run `git status` in `~/projects` if it's a repo, or check `~/projects/.spacecommand.toml`, and revert what you don't want.
+    Result:

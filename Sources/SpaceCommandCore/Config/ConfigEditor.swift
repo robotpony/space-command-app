@@ -89,6 +89,23 @@ public enum ConfigEditor {
     public static func remove(_ entries: [String], from key: String, in text: String) -> Result<String, Refusal> {
         let removing = Set(entries).intersection(values(key, in: text))
         guard !removing.isEmpty else { return .failure(.notApplicable("Nothing to change.")) }
+        return rewrite(key, in: text) { removing.contains($0) ? .some(nil) : nil }
+    }
+
+    /// Puts `new` in place of `old` in the top-level `key` array, where it
+    /// stands (Settings › Folders, an ignore edited in place). One already
+    /// there just loses `old`.
+    public static func replace(_ old: String, with new: String, in key: String, text: String) -> Result<String, Refusal> {
+        let existing = values(key, in: text)
+        guard existing.contains(old), old != new else { return .failure(.notApplicable("Nothing to change.")) }
+        if existing.contains(new) { return remove([old], from: key, in: text) }
+        return rewrite(key, in: text) { $0 == old ? .some(new) : nil }
+    }
+
+    /// Rewrites the `key` array's entries: `change` returns nil to keep an
+    /// entry, `.some(nil)` to take it out, or `.some(new)` to put `new` in
+    /// its place.
+    private static func rewrite(_ key: String, in text: String, _ change: (String) -> String??) -> Result<String, Refusal> {
         var lines = TextLines(text)
         let contents = lines.contents
         guard let start = keyLine(key, contents) else { return .failure(.notApplicable("Couldn't read \(key).")) }
@@ -112,7 +129,12 @@ public enum ConfigEditor {
             var changed = false
             for item in splitEntries(body) {
                 let value = RootConfig.value(item.trimmingWhitespace())
-                if case .string(let entry) = value, removing.contains(entry) { changed = true } else { kept.append(item.trimmingWhitespace()) }
+                if case .string(let entry) = value, let replacement = change(entry) {
+                    changed = true
+                    if let replacement { kept.append(quoted(replacement)) }
+                } else {
+                    kept.append(item.trimmingWhitespace())
+                }
             }
             guard changed else { continue }
             let trailingComma = body.trimmingWhitespace().hasSuffix(",") && index != end
@@ -123,6 +145,8 @@ public enum ConfigEditor {
             let indent = index == start ? "" : String(body.prefix { $0 == " " || $0 == "\t" })
             var rebuilt = kept.joined(separator: ", ")
             if trailingComma, !kept.isEmpty { rebuilt += "," }
+            // The space before a comment that follows, as written.
+            if !kept.isEmpty { rebuilt += String(body.reversed().prefix { $0 == " " || $0 == "\t" }.reversed()) }
             lines[index] = String(code[..<from]) + indent + rebuilt + String(code[to...]) + comment
         }
         for index in dropped.reversed() { lines.lines.remove(at: index) }

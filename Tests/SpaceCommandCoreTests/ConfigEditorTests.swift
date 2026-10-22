@@ -23,6 +23,21 @@ import Testing
         #expect(RootConfig(toml: remove(["drafts/", "b"], text) ?? "").ignore == ["tests/", "a"])
     }
 
+    @Test func replacingEditsAnEntryWhereItStands() {
+        // Settings › Folders: an ignore edited in place keeps its place.
+        func replace(_ old: String, _ new: String, _ text: String) -> String? {
+            try? ConfigEditor.replace(old, with: new, in: "ignore", text: text).get()
+        }
+        #expect(replace("tests/", "test*/", "ignore = [\"drafts/\", \"tests/\", \"x\"] # keep\n")
+            == "ignore = [\"drafts/\", \"test*/\", \"x\"] # keep\n")
+        let text = "ignore = [\n  \"drafts/\", # old work\n  \"tests/\",\n]\n"
+        #expect(replace("drafts/", "notes/", text) == "ignore = [\n  \"notes/\", # old work\n  \"tests/\",\n]\n")
+        // Already there: the old one just goes.
+        #expect(RootConfig(toml: replace("drafts/", "tests/", text) ?? "").ignore == ["tests/"])
+        #expect(replace("nope/", "x/", text) == nil)
+        #expect(replace("tests/", "tests/", text) == nil)
+    }
+
     @Test func removingWhatIsntThereChangesNothing() {
         #expect(remove(["nope/"], "ignore = [\"tests/\"]\n") == nil)
         #expect(remove(["tests/"], "editor = \"zed\"\n") == nil)
