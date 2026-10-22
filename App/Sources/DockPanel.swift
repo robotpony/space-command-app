@@ -458,6 +458,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if Preferences.shared.showOverFullScreen {
             if let spaceChange { NSWorkspace.shared.notificationCenter.removeObserver(spaceChange) }
             spaceChange = nil
+            spaceWatch?.cancel()
             if outForFullScreen {
                 outForFullScreen = false
                 panel.orderFrontRegardless()
@@ -467,21 +468,39 @@ final class DockPanel: NSObject, NSWindowDelegate {
         guard spaceChange == nil else { return }
         spaceChange = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            // The window list catches up a moment after the switch, later
-            // still at the end of a slide between Spaces.
-            for delay in [0.3, 1.0] {
-                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                    MainActor.assumeIsolated { self?.stepAroundFullScreen() }
-                }
-            }
+            MainActor.assumeIsolated { self?.watchSpaceChange() }
         }
     }
 
-    private func stepAroundFullScreen() {
+    private var spaceWatch: Task<Void, Never>?
+
+    /// The window list catches up with a Space change only as the slide
+    /// between Spaces runs, and the panel slides in with it. So it's read
+    /// every 50 ms for 1.2 s, and the panel goes out the moment a full-screen
+    /// app shows; it comes back only once the slide is over, so a pass
+    /// through a desktop between two full-screen apps doesn't flash it, and
+    /// a misreading mid-slide is put right at the end.
+    private func watchSpaceChange() {
+        spaceWatch?.cancel()
+        spaceWatch = Task { @MainActor [weak self] in
+            let start = ContinuousClock.now
+            while ContinuousClock.now - start < .milliseconds(1200) {
+                try? await Task.sleep(for: .milliseconds(50))
+                guard !Task.isCancelled, let self else { return }
+                self.stepAroundFullScreen(comingBack: false)
+            }
+            guard !Task.isCancelled else { return }
+            self?.stepAroundFullScreen(comingBack: true)
+        }
+    }
+
+    /// Orders the panel out over a full-screen app, and, with `comingBack`,
+    /// back in once there's none.
+    private func stepAroundFullScreen(comingBack: Bool) {
         guard !Preferences.shared.showOverFullScreen else { return }
         let fullScreen = Self.fullScreenAppInFront(on: panel.screen ?? Self.screenUnderPointer)
         #if DEBUG
-        if CommandLine.arguments.contains("--trace-windows") {
+        if CommandLine.arguments.contains("--trace-windows"), (fullScreen && panel.isVisible) || comingBack {
             NSLog("[windows] space change: full-screen app %d, visible %d, out for full screen %d",
                   fullScreen ? 1 : 0, panel.isVisible ? 1 : 0, outForFullScreen ? 1 : 0)
         }
@@ -489,7 +508,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if fullScreen, panel.isVisible {
             outForFullScreen = true
             panel.orderOut(nil)
-        } else if !fullScreen, outForFullScreen {
+        } else if !fullScreen, outForFullScreen, comingBack {
             outForFullScreen = false
             panel.orderFrontRegardless()
         }

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.7 — 2026-10-22
+
+### Fixed
+
+- With Show over full-screen apps off, switching to a full-screen app still showed the panel for a moment before it went: it slid in with the full-screen Space, and the checks at 0.3 s and 1 s missed the slide. The window list is now read every 50 ms for 1.2 s after a Space change, and the panel goes out as soon as a full-screen app shows; it comes back on leaving only once the slide is over.
+
 ## 0.100.6 — 2026-10-22
 
 ### Fixed
