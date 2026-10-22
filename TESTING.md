@@ -564,3 +564,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. In a folder without a TODO.md, the + still asks "has no TODO.md. Create it, with this task?" under the field.
     6. On Posts, ▶ w42's preview. Click Preview on "manifesto-and-what-im-about" (dated 2026-11-24): the post opens rather than a 404.
     Result:
+- [ ] T72. The year row on one line (0.101.2). Run `/debug`.
+    1. On Posts, pick w42. The years read 2026 2025 … on one line, ending in "…", with no second line.
+    2. Click "…": the row opens to every year, wrapping, with Undated and then "less" at the end. Click a year: the list jumps to it.
+    3. Click "less": the row folds back to one line.
+    4. Widen the panel: more years show before "…". With room for every year, there's no "…".
+    Result:

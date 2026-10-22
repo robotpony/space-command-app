@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.101.2 — 2026-10-22
+
+### Changed
+
+- On Posts, a site's year row keeps to one line. The years that don't fit fold behind a trailing "…", in the years' style. A click opens the row to its full wrap, ending in "less", which folds it again. Newest years stay first, so Undated is the first to fold.
+
 ## 0.101.1 — 2026-10-22
 
 ### Changed

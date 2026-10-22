@@ -370,29 +370,60 @@ struct PostsView: View {
 
 /// One site's years, newest first, over its card: a click jumps to that
 /// year's posts, and the year picked stays lit. Shown once a site's posts
-/// span more than one year (docs/design/posts.md, Posts scope).
+/// span more than one year (docs/design/posts.md, Posts scope). It keeps
+/// to one line: the years that don't fit fold behind a trailing "…", which
+/// opens the row to its full wrap, ending in "less". Undated, last, is the
+/// first to fold.
 private struct YearRow: View {
     let years: [String]
     let jump: (String) -> Void
     @State private var picked: String?
+    @State private var open = false
 
     var body: some View {
-        WrappingRow(spacing: 2) {
-            ForEach(years, id: \.self) { year in
-                YearButton(year: year, current: year == picked) {
-                    picked = year
-                    jump(year)
+        Group {
+            if open {
+                WrappingRow(spacing: 2) {
+                    buttons(years)
+                    YearButton(year: "less", help: "Show fewer years", current: false, action: toggle)
+                }
+                .transition(Motion.reveal)
+            } else {
+                // The most years that fit, then "…" for the rest.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 2) { buttons(years) }
+                    ForEach(Array(stride(from: years.count - 1, through: 1, by: -1)), id: \.self) { shown in
+                        HStack(spacing: 2) {
+                            buttons(Array(years.prefix(shown)))
+                            YearButton(year: "…", help: "Show \(years.count - shown) more", current: false, action: toggle)
+                        }
+                    }
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 8)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Jump to year")
+    }
+
+    private func buttons(_ years: [String]) -> some View {
+        ForEach(years, id: \.self) { year in
+            YearButton(year: year, current: year == picked) {
+                picked = year
+                jump(year)
+            }
+        }
+    }
+
+    private func toggle() {
+        withAnimation(Motion.open) { open.toggle() }
     }
 }
 
 private struct YearButton: View {
     let year: String
+    var help: String?
     let current: Bool
     let action: () -> Void
     @State private var hovering = false
@@ -407,8 +438,9 @@ private struct YearButton: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .fixedSize()
         .onHover { hovering = $0 }
-        .help("Jump to \(year)")
+        .help(help ?? "Jump to \(year)")
     }
 }
 
