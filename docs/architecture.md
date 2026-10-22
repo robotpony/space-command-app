@@ -145,7 +145,7 @@ Git working state (dirty, unpushed, branch) is out of scope for v1.
 These decisions are directional; mocks are needed to verify utility.
 
 - **Tray popover** from the menu bar item for a quick glance. The item is an AppKit `NSStatusItem`, not SwiftUI's `MenuBarExtra`: left-click opens the tray and right-click opens a menu with About, Settings, Show Panel and Quit, which `MenuBarExtra` can't tell apart.
-- **Dockable panel:** a floating, non-activating panel that can attach to a screen edge, for working sessions. A hotkey toggles it.
+- **Dockable panel:** a floating panel (activating since 2026-10-22: any window of ours that takes the keyboard makes the app active first; see `docs/design/panel.md` › One focus rule) that can attach to a screen edge, for working sessions. A hotkey toggles it.
 - **Hotkeys ship unbound.** Onboarding suggests ⌃⌥Space (⌘Space is Spotlight, and ⌥⌘Space is Finder search), with a recorder to change it.
 - **Notifications are off by default.** A Terracotta dot beside the menu bar mark carries the signal, shown when any `#p0` exists. The mark and dot are one non-template image, drawn at display time: the glyph in the label colour and the dot in Terracotta (the bright tone on a dark menu bar, the deeper one on a light one). That's the look chosen in the menu bar spike, over a template mark with the dot as a separate view. No count. Each notification type is opt-in.
 - **Settings:** the native Settings window. Short and plain.
