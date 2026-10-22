@@ -224,6 +224,25 @@ describe("findTags", () => {
     expect(findTags("a#b #c http://x.ca/#frag").map((t) => t.raw)).toEqual(["#c"]);
   });
 
+  it("starts a tag right after ( or [", () => {
+    expect(findTags("A book (#todo find link).").map((t) => t.name)).toEqual(["#todo"]);
+    expect(findTags("[#todo GAP: no statement yet]").map((t) => t.name)).toEqual(["#todo"]);
+    expect(findTags("Ship it (#p1)").map((t) => t.name)).toEqual(["#p1"]);
+    expect(findTags("Fixed in (#123) and [#45]")).toEqual([]);
+    expect(findTags("See `(#todo)`")).toEqual([]);
+    expect(findTags("{#todo} <#todo>")).toEqual([]);
+  });
+
+  it("skips link targets and images, not link text", () => {
+    expect(findTags("[jump](#setup) and [x][#ref]")).toEqual([]);
+    expect(findTags('[docs](http://x.ca "title #todo")')).toEqual([]);
+    expect(findTags("![alt #todo](a.png) ![#idea][img]")).toEqual([]);
+    expect(findTags("[#todo find link](http://x.ca)").map((t) => t.name)).toEqual(["#todo"]);
+    expect(findTags("[![#todo](a.png) #idea](http://x.ca)").map((t) => t.name)).toEqual(["#idea"]);
+    expect(findTags("\\[#todo](x)").map((t) => t.name)).toEqual(["#todo"]);
+    expect(findTags("`[a]`(#todo)").map((t) => t.name)).toEqual(["#todo"]);
+  });
+
   it("skips issue numbers and code spans of any length", () => {
     expect(findTags("fix #123 ``#todo `x` `` #todo").map((t) => t.raw)).toEqual(["#todo"]);
   });

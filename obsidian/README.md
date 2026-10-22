@@ -118,7 +118,7 @@ Ideas and principles are finished by striking the line through, which **Mark don
 
 `@today`, `@tomorrow` and `@yesterday` insert the date (`@date` is the same as `@today`), in the "Insert date format" setting (default `dddd, MMMM Do`, like "Tuesday, July 10th"). `@me` inserts your own handle. Other names come from your [team note](#team-note), then handles already used on tasks in the vault, and a handle that isn't in the note yet offers **Add @handle to team**. An email address and `@2026-10-17` aren't treated as handles.
 
-### `#` at the start of a line or after a space
+### `#` at the start of a line, after a space, or after `(` or `[`
 
 Space Command's tags come first, each with a short hint ("priority", "snooze"), then the other tags in your vault, most used first. In Live Preview and Reading view, priority, idea and snooze tags are coloured the way Space Command colours them.
 

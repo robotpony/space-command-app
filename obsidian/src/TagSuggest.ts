@@ -46,8 +46,10 @@ export class TagSuggest extends EditorSuggest<TagSuggestion> {
 
   onTrigger(cursor: EditorPosition, editor: Editor, _file: TFile | null): EditorSuggestTriggerInfo | null {
     const before = editor.getLine(cursor.line).substring(0, cursor.ch);
-    // Space Command's tag rule: `#` at line start or after whitespace.
-    const match = before.match(/(?:^|\s)#([\p{L}\p{N}_/-]*)$/u);
+    // Space Command's tag rule: `#` at line start, after whitespace, or
+    // right after `(` or `[`. Not after `[[`, where `#` starts Obsidian's
+    // own heading link.
+    const match = before.match(/(?:^|\s|\(|(?<!\[)\[)#([\p{L}\p{N}_/-]*)$/u);
     if (!match) return null;
     // `#` alone at column 0 is probably a heading on its way.
     if (match[1] === "" && before === "#") return null;

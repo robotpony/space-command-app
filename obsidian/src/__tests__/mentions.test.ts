@@ -15,6 +15,10 @@ describe("findMentions", () => {
     expect(findMentions("@sam ping (@alex) and @jo")).toEqual(["sam", "alex", "jo"]);
   });
 
+  it("skips link targets and images", () => {
+    expect(findMentions("[ask](x.ca/@sam \"@alex\") ![@jo](a.png) [ask @kim](x.ca)")).toEqual(["kim"]);
+  });
+
   it("skips email addresses and URL paths", () => {
     expect(findMentions("mail sam@example.com or https://x.com/@alex")).toEqual([]);
   });

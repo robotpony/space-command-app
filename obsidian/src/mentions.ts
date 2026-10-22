@@ -7,12 +7,12 @@
  * starts with a letter and runs over letters, digits, `_`, `-` and `.`,
  * with a trailing `.` or `-` left out as punctuation. `@2026-10-17` doesn't
  * start with a letter, and `@today`/`@tomorrow`/`@yesterday` are dates.
- * Mentions in inline code spans are skipped; fenced code is the caller's
- * job (`taskLineHandles` handles it).
+ * Mentions in inline code spans, images and link targets are skipped;
+ * fenced code is the caller's job (`taskLineHandles` handles it).
  */
 
 import { fencedLines, headingLevel } from "./blocks";
-import { codeSpanMask, DONE_TAGS, hasAnyTag, ownKind, taggedHeadingKind, TASK_TAGS } from "./tags";
+import { DONE_TAGS, hasAnyTag, ownKind, skipMask, taggedHeadingKind, TASK_TAGS } from "./tags";
 import { TeamMember } from "./types";
 
 const DAY_WORDS = new Set(["today", "tomorrow", "yesterday"]);
@@ -22,8 +22,8 @@ const isHandleChar = (ch: string) => /[\p{L}\p{N}_.-]/u.test(ch);
 /** Handles mentioned on a line, `@` left off, in order (duplicates kept). */
 export function findMentions(line: string): string[] {
   const chars = Array.from(line);
-  // codeSpanMask indexes UTF-16 units; map each code point to its offset.
-  const mask = codeSpanMask(line);
+  // skipMask indexes UTF-16 units; map each code point to its offset.
+  const mask = skipMask(line);
   const offsets: number[] = [];
   let offset = 0;
   for (const ch of chars) {

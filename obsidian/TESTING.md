@@ -89,3 +89,9 @@ A bug goes in `BUGS.md`. A question about Space Command's rules goes to the comm
     1. A fresh install creates no note and opens nothing.
     2. Settings › Help › Create help note makes it. After that the button reads Open help note.
     Result:
+- [ ] W16. Tags after ( and [ (1.1.2).
+    1. Write `A book (#todo find link).` and run **Toggle focus** on it: `#focus` should be added.
+    2. Run **Mark done**: `(#todo` should become `(#todone`.
+    3. Type `[#p`: tags should be offered. Type `[[#`: only Obsidian's heading suggest should show.
+    4. On `See [setup](#setup) #todo`, run **Mark done**: only the trailing `#todo` changes.
+    Result:

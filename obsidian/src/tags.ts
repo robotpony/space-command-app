@@ -112,24 +112,73 @@ export function codeSpanMask(line: string): boolean[] {
 const TAG = /#[\p{L}\p{N}_/-]+/gu;
 
 /**
- * Tags on a line, Space Command's way: a `#` at the start of the line or
- * after whitespace, running over letters, digits, `_`, `-` and `/`, with at
+ * Per-index flag: true for every unit of an image, `![alt](src)` or
+ * `![alt][ref]`, and of a link's target, the `(url)` or `[ref]` after its
+ * text. Brackets nest; a `[` with no target after its `]` is plain text.
+ * Code spans are skipped, so a bracket in one doesn't count
+ * (TagExtractor.linkMask).
+ */
+export function linkMask(line: string, code: boolean[]): boolean[] {
+  const mask: boolean[] = new Array(line.length).fill(false);
+  /** The index of the closer matching the opener at `start`, or null. */
+  const closer = (start: number, open: string, close: string): number | null => {
+    let depth = 0;
+    for (let i = start; i < line.length; i++) {
+      if (code[i]) continue;
+      // An escaped bracket is text.
+      if (line[i] === "\\") { i++; continue; }
+      if (line[i] === open) depth++;
+      if (line[i] === close && --depth === 0) return i;
+    }
+    return null;
+  };
+  let i = 0;
+  while (i < line.length) {
+    const text = line[i] === "[" && !code[i] && (i === 0 || line[i - 1] !== "\\") ? closer(i, "[", "]") : null;
+    if (text === null || text + 1 >= line.length) { i++; continue; }
+    const next = line[text + 1];
+    const target = next === "(" ? closer(text + 1, "(", ")") : next === "[" ? closer(text + 1, "[", "]") : null;
+    if (target === null) { i++; continue; }
+    const isImage = i > 0 && line[i - 1] === "!" && !code[i - 1];
+    mask.fill(true, isImage ? i - 1 : text + 1, target + 1);
+    // A link's text is read on, for an image inside it.
+    i = isImage ? target + 1 : i + 1;
+  }
+  return mask;
+}
+
+/**
+ * Per-index flag: true where a tag or mention can't come from: inline code
+ * spans, images (alt text and source), and links' targets
+ * (TagExtractor.skipMask).
+ */
+export function skipMask(line: string): boolean[] {
+  const code = codeSpanMask(line);
+  const links = linkMask(line, code);
+  return code.map((c, i) => c || links[i]);
+}
+
+/**
+ * Tags on a line, Space Command's way: a `#` at the start of the line,
+ * after whitespace, or right after `(` or `[` (so "(#todo find link)" in
+ * prose is a task), running over letters, digits, `_`, `-` and `/`, with at
  * least one non-digit (`#123` is an issue number). Tags in inline code
- * spans are skipped; fenced code is the caller's job.
+ * spans, images and link targets are skipped; fenced code is the caller's
+ * job.
  */
 export function findTags(line: string): FoundTag[] {
-  const mask = codeSpanMask(line);
+  const mask = skipMask(line);
   const tags: FoundTag[] = [];
   for (const match of line.matchAll(TAG)) {
     const from = match.index!;
-    if (mask[from] || (from > 0 && !/\s/.test(line[from - 1]))) continue;
+    if (mask[from] || (from > 0 && !/[\s([]/.test(line[from - 1]))) continue;
     if (/^#\d+$/.test(match[0])) continue;
     tags.push({ raw: match[0], name: match[0].toLowerCase(), from, to: from + match[0].length });
   }
   return tags;
 }
 
-/** Tags on the line outside code spans, lower-cased. */
+/** Tags on the line outside code spans and link targets, lower-cased. */
 export function lineTags(line: string): string[] {
   return findTags(line).map((t) => t.name);
 }

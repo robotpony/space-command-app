@@ -2,6 +2,19 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.1.2] - 2026-10-22
+
+### Changed
+
+- A tag now starts right after `(` or `[` too, as in Space Command (its
+  question 25): "(#todo find link)" and "[#todo GAP: …]" in prose are
+  tasks, and "(#p1)" is a priority, so tag commands and checkbox sync see
+  them. `(#123)` still isn't a tag. Typing `#` after `(` or `[` offers tags,
+  but not after `[[`, where Obsidian's heading links start.
+- Tags and `@handle`s in a link's target or an image (`[x](#setup)`,
+  `![alt #todo](a.png)`) are skipped, as Space Command skips them. A link's
+  text still counts.
+
 ## [1.1.1] - 2026-10-20
 
 ### Fixed

@@ -378,12 +378,54 @@ function codeSpanMask(line) {
   return mask;
 }
 var TAG = /#[\p{L}\p{N}_/-]+/gu;
+function linkMask(line, code) {
+  const mask = new Array(line.length).fill(false);
+  const closer = (start, open, close) => {
+    let depth = 0;
+    for (let i2 = start; i2 < line.length; i2++) {
+      if (code[i2])
+        continue;
+      if (line[i2] === "\\") {
+        i2++;
+        continue;
+      }
+      if (line[i2] === open)
+        depth++;
+      if (line[i2] === close && --depth === 0)
+        return i2;
+    }
+    return null;
+  };
+  let i = 0;
+  while (i < line.length) {
+    const text = line[i] === "[" && !code[i] && (i === 0 || line[i - 1] !== "\\") ? closer(i, "[", "]") : null;
+    if (text === null || text + 1 >= line.length) {
+      i++;
+      continue;
+    }
+    const next = line[text + 1];
+    const target = next === "(" ? closer(text + 1, "(", ")") : next === "[" ? closer(text + 1, "[", "]") : null;
+    if (target === null) {
+      i++;
+      continue;
+    }
+    const isImage = i > 0 && line[i - 1] === "!" && !code[i - 1];
+    mask.fill(true, isImage ? i - 1 : text + 1, target + 1);
+    i = isImage ? target + 1 : i + 1;
+  }
+  return mask;
+}
+function skipMask(line) {
+  const code = codeSpanMask(line);
+  const links = linkMask(line, code);
+  return code.map((c, i) => c || links[i]);
+}
 function findTags(line) {
-  const mask = codeSpanMask(line);
+  const mask = skipMask(line);
   const tags = [];
   for (const match of line.matchAll(TAG)) {
     const from = match.index;
-    if (mask[from] || from > 0 && !/\s/.test(line[from - 1]))
+    if (mask[from] || from > 0 && !/[\s([]/.test(line[from - 1]))
       continue;
     if (/^#\d+$/.test(match[0]))
       continue;
@@ -768,7 +810,7 @@ var DAY_WORDS = /* @__PURE__ */ new Set(["today", "tomorrow", "yesterday"]);
 var isHandleChar = (ch) => /[\p{L}\p{N}_.-]/u.test(ch);
 function findMentions(line) {
   const chars = Array.from(line);
-  const mask = codeSpanMask(line);
+  const mask = skipMask(line);
   const offsets = [];
   let offset = 0;
   for (const ch of chars) {
@@ -2243,7 +2285,7 @@ var TagSuggest = class extends import_obsidian9.EditorSuggest {
   }
   onTrigger(cursor, editor, _file) {
     const before = editor.getLine(cursor.line).substring(0, cursor.ch);
-    const match = before.match(/(?:^|\s)#([\p{L}\p{N}_/-]*)$/u);
+    const match = before.match(/(?:^|\s|\(|(?<!\[)\[)#([\p{L}\p{N}_/-]*)$/u);
     if (!match)
       return null;
     if (match[1] === "" && before === "#")
