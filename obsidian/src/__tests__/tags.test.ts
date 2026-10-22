@@ -243,6 +243,13 @@ describe("findTags", () => {
     expect(findTags("`[a]`(#todo)").map((t) => t.name)).toEqual(["#todo"]);
   });
 
+  it("skips wikilinks and embeds whole", () => {
+    expect(findTags("See [[#Setup]], [[Note#Setup|#alias]] and ![[#Shot]]")).toEqual([]);
+    expect(findTags("[[#Setup]] (#todo link it)").map((t) => t.name)).toEqual(["#todo"]);
+    expect(findTags("[[ unclosed #todo").map((t) => t.name)).toEqual(["#todo"]);
+    expect(findTags("`[[` #todo ]]").map((t) => t.name)).toEqual(["#todo"]);
+  });
+
   it("skips issue numbers and code spans of any length", () => {
     expect(findTags("fix #123 ``#todo `x` `` #todo").map((t) => t.raw)).toEqual(["#todo"]);
   });

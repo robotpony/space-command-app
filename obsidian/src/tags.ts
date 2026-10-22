@@ -112,9 +112,9 @@ export function codeSpanMask(line: string): boolean[] {
 const TAG = /#[\p{L}\p{N}_/-]+/gu;
 
 /**
- * Per-index flag: true for every unit of an image, `![alt](src)` or
- * `![alt][ref]`, and of a link's target, the `(url)` or `[ref]` after its
- * text. Brackets nest; a `[` with no target after its `]` is plain text.
+ * Per-index flag: true for every unit of a wikilink or embed (`[[…]]`,
+ * `![[…]]`), of an image, `![alt](src)` or `![alt][ref]`, and of a link's
+ * target, the `(url)` or `[ref]` after its text. Brackets nest; a `[` with no target after its `]` is plain text.
  * Code spans are skipped, so a bracket in one doesn't count
  * (TagExtractor.linkMask).
  */
@@ -134,6 +134,17 @@ export function linkMask(line: string, code: boolean[]): boolean[] {
   };
   let i = 0;
   while (i < line.length) {
+    // A wikilink, `[[Note#Heading]]` or embed `![[…]]`, is masked whole, so
+    // `[[#Setup]]` isn't a tag (the user, 2026-10-22, question 26).
+    if (line.startsWith("[[", i) && !code[i] && !code[i + 1]) {
+      const end = line.indexOf("]]", i + 2);
+      if (end !== -1 && !code[end]) {
+        const isEmbed = i > 0 && line[i - 1] === "!" && !code[i - 1];
+        mask.fill(true, isEmbed ? i - 1 : i, end + 2);
+        i = end + 2;
+        continue;
+      }
+    }
     const text = line[i] === "[" && !code[i] && (i === 0 || line[i - 1] !== "\\") ? closer(i, "[", "]") : null;
     if (text === null || text + 1 >= line.length) { i++; continue; }
     const next = line[text + 1];

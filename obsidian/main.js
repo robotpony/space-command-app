@@ -398,6 +398,15 @@ function linkMask(line, code) {
   };
   let i = 0;
   while (i < line.length) {
+    if (line.startsWith("[[", i) && !code[i] && !code[i + 1]) {
+      const end = line.indexOf("]]", i + 2);
+      if (end !== -1 && !code[end]) {
+        const isEmbed = i > 0 && line[i - 1] === "!" && !code[i - 1];
+        mask.fill(true, isEmbed ? i - 1 : i, end + 2);
+        i = end + 2;
+        continue;
+      }
+    }
     const text = line[i] === "[" && !code[i] && (i === 0 || line[i - 1] !== "\\") ? closer(i, "[", "]") : null;
     if (text === null || text + 1 >= line.length) {
       i++;

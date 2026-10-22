@@ -2,6 +2,14 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.1.3] - 2026-10-22
+
+### Changed
+
+- Wikilinks and embeds (`[[…]]`, `![[…]]`) are skipped whole, as in Space
+  Command (its question 26), so a same-note heading link like
+  `[[#Setup]]` isn't read as a tag.
+
 ## [1.1.2] - 2026-10-22
 
 ### Changed
