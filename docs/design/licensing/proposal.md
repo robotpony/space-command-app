@@ -42,6 +42,7 @@ From `PLAN.md` Phase 18, `docs/architecture.md` (principle 6, Distribution), and
 - **The buy page:** checkout, the key on the thank-you page and by email, and Find My Key for a lost key.
 - **Tests:** valid, tampered and wrong-product keys, a key from a later version, and the demo limit.
 - **Beta builds:** each lasts 30 days, then asks for a newer one. An expired beta goes read-only, still showing everything, with a banner offering the update. The warning starts 3 days before the end. Betas need a special beta key (2026-10-17).
+- **Alpha builds** (the user, 2026-10-22): until licensing is on, a build with no key is an alpha. It lasts 14 days, then asks for a newer one, ending as a beta does: the warning starts 3 days before, then it goes read-only with a banner. Settings › Licence reads "Alpha", with the note "An early build, for testing. It runs until <date>, then asks for an update." Once licensing is on, the same state reads "Demo", with the note "Follows five projects. A licence follows all of them." and Buy…. The user's call: "Demo", not "Demo mode", since "mode" is a programmer word.
 - **Security review:** the key check and the buy page go through Phase 19's review.
 
 ## 5. How it works, end to end
