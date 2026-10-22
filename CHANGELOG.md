@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.99.5 — 2026-10-22
+
+### Changed
+
+- The welcome's text is at Settings' sizes, in its own rounded face: 20 pt titles, 14 pt text, 12 pt notes and 13 pt code, with large buttons, all scaled from the system's body text size as Settings' are. It's wider to match (about 540 pt). Before, it was 11 to 13 pt, and read small beside Settings.
+- The first-scan tip wraps when it runs long, and its card is as tall as the longest tip, so it doesn't jump as the tips change.
+
 ## 0.99.4 — 2026-10-22
 
 ### Changed

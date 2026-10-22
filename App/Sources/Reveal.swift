@@ -127,11 +127,12 @@ struct SuggestionCard: View {
 extension AttributedString {
     /// Markdown for short strings with a bold subject; plain text if it
     /// doesn't parse. Bold lifts the subject to Text.
-    static func suggestion(_ markdown: String) -> AttributedString {
+    /// `bold` is the bold run's font, the text's own at semibold.
+    static func suggestion(_ markdown: String, bold: Font = Typeface.prose(.semibold)) -> AttributedString {
         var string = (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
         for run in string.runs where run.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
             string[run.range].foregroundColor = Palette.text
-            string[run.range].font = Typeface.prose(.semibold)
+            string[run.range].font = bold
         }
         return string
     }

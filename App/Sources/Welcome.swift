@@ -75,7 +75,10 @@ struct WelcomeView: View {
             }
         }
         .padding(EdgeInsets(top: 24, leading: 24, bottom: 20, trailing: 24))
-        .frame(width: 480)
+        // Wider with its larger type, as Settings is.
+        .frame(width: SettingsType.scaled(540))
+        .font(WelcomeType.body())
+        .controlSize(.large)
         .fixedSize(horizontal: false, vertical: true)
         .background(Palette.base)
         .tint(Palette.sage)
@@ -101,7 +104,7 @@ struct WelcomeView: View {
             ForEach(flow.folders, id: \.self) { url in
                 HStack {
                     Text(Self.abbreviated(url))
-                        .font(Typeface.code())
+                        .font(WelcomeType.code())
                         .foregroundStyle(Palette.text)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -120,7 +123,7 @@ struct WelcomeView: View {
                 }
             }
             Text(flow.folders.isEmpty ? "Or drop folders here" : "Drop more here")
-                .font(Typeface.prose())
+                .font(WelcomeType.prose())
                 .foregroundStyle(Palette.faint)
                 .frame(maxWidth: .infinity, minHeight: flow.folders.isEmpty ? 44 : 30)
         }
@@ -134,7 +137,7 @@ struct WelcomeView: View {
             return true
         } isTargeted: { dropping = $0 }
         Text("Read on this Mac. Nothing is written until you ask.")
-            .font(Typeface.meta())
+            .font(WelcomeType.meta())
             .foregroundStyle(Palette.faint)
         Buttons {
             if !flow.folders.isEmpty {
@@ -193,23 +196,23 @@ struct WelcomeView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
                             Text(Self.abbreviated(root.info.url))
-                                .font(Typeface.code())
+                                .font(WelcomeType.code())
                                 .foregroundStyle(Palette.text)
                                 .lineLimit(1)
                                 .truncationMode(.middle)
                             Spacer()
                             Text(Self.count(root.projects, "project"))
-                                .font(Typeface.meta())
+                                .font(WelcomeType.meta())
                                 .foregroundStyle(Palette.dim)
                         }
                         if needsPlugin(root) {
                             HStack(spacing: 4) {
                                 Text("Open notes at their line with Space Command for Obsidian.")
-                                    .font(Typeface.meta())
+                                    .font(WelcomeType.meta())
                                     .foregroundStyle(Palette.dim)
                                 Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
                                     .buttonStyle(.plain)
-                                    .font(Typeface.meta(.medium))
+                                    .font(WelcomeType.meta(.medium))
                                     .foregroundStyle(Palette.sage)
                             }
                         }
@@ -217,7 +220,7 @@ struct WelcomeView: View {
                 }
             }
             if let problem = library.problem {
-                Text(problem).font(Typeface.meta()).foregroundStyle(Palette.terracotta)
+                Text(problem).font(WelcomeType.meta()).foregroundStyle(Palette.terracotta)
             }
             if lot {
                 Note("To leave some out, review them in Settings › Folders, where each folder lists its projects. "
@@ -226,7 +229,7 @@ struct WelcomeView: View {
             tourOffer(hugo: sites > 0)
             if flow.settingsOpened {
                 Text("Settings › Folders opened beside this window.")
-                    .font(Typeface.meta())
+                    .font(WelcomeType.meta())
                     .foregroundStyle(Palette.faint)
             }
             Buttons {
@@ -248,12 +251,12 @@ struct WelcomeView: View {
         Title("Keep it a key away", sub: "A shortcut opens the panel from anywhere. ␣⌘ in the menu bar always works too.")
         Card {
             HStack {
-                Text("Show the panel").font(Typeface.body()).foregroundStyle(Palette.text)
+                Text("Show the panel").font(WelcomeType.body()).foregroundStyle(Palette.text)
                 Spacer()
                 if hotKeys.shortcuts[.panel] == nil {
                     Button("Use ⌃⌥Space") { _ = hotKeys.set(.suggestedPanel, for: .panel) }
                         .buttonStyle(.plain)
-                        .font(Typeface.control(.semibold))
+                        .font(WelcomeType.control(.semibold))
                         .foregroundStyle(Palette.sage)
                         .frame(minHeight: 24)
                         .contentShape(.rect)
@@ -261,7 +264,7 @@ struct WelcomeView: View {
                 ShortcutRecorder(action: .panel)
             }
             HStack {
-                Text("Menu bar icon").font(Typeface.body()).foregroundStyle(Palette.text)
+                Text("Menu bar icon").font(WelcomeType.body()).foregroundStyle(Palette.text)
                 Spacer()
                 // Hidden only with another way to the panel, as in Settings › Appearance.
                 Picker("Menu bar icon", selection: $prefs.menuBarIcon) {
@@ -293,18 +296,19 @@ struct WelcomeView: View {
         case .ask:
             VStack(alignment: .leading, spacing: 6) {
                 Text(.suggestion("**Add a tour?** A small project with a few tasks to try things on"
-                                 + (hugo ? ", and your Hugo site" : "") + ". Once they're done, it offers to remove itself."))
-                    .font(Typeface.prose())
+                                 + (hugo ? ", and your Hugo site" : "") + ". Once they're done, it offers to remove itself.",
+                                 bold: WelcomeType.prose(.semibold)))
+                    .font(WelcomeType.prose())
                     .foregroundStyle(Palette.dim)
                 HStack(spacing: 6) {
-                    Text("In").font(Typeface.meta()).foregroundStyle(Palette.dim)
+                    Text("In").font(WelcomeType.meta()).foregroundStyle(Palette.dim)
                     Menu {
                         ForEach(flow.folders, id: \.self) { url in
                             Button(Self.abbreviated(url)) { flow.tourFolder = url }
                         }
                     } label: {
                         Text((flow.tourFolder?.lastPathComponent ?? "") + "/\(Tour.folderName)/")
-                            .font(Typeface.code(byMeta: true))
+                            .font(WelcomeType.code(byMeta: true))
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
@@ -314,7 +318,7 @@ struct WelcomeView: View {
                     .fixedSize(horizontal: true, vertical: false)
                 }
                 if let problem = flow.tourProblem {
-                    Text(problem).font(Typeface.meta()).foregroundStyle(Palette.terracotta)
+                    Text(problem).font(WelcomeType.meta()).foregroundStyle(Palette.terracotta)
                 }
                 ChoiceRow(choices: [Choice(title: "Not Now") { flow.tour = .declined },
                                     Choice(title: "Add Tour") { addTour(hugo: hugo) }])
@@ -327,7 +331,7 @@ struct WelcomeView: View {
             }
         case .added:
             Text("Added \((flow.tourFolder.map(Self.abbreviated) ?? ""))/\(Tour.folderName)/")
-                .font(Typeface.meta())
+                .font(WelcomeType.meta())
                 .foregroundStyle(Palette.dim)
         case .declined:
             EmptyView()
@@ -360,8 +364,8 @@ struct WelcomeView: View {
     }
 
     static let clipboardNote = Text(.suggestion("**Clipboard** The Clipboard tab reads what you copy only while the panel is open. "
-                                                + "Settings can keep copies while it's closed."))
-        .font(Typeface.prose())
+                                                + "Settings can keep copies while it's closed.", bold: WelcomeType.prose(.semibold)))
+        .font(WelcomeType.prose())
         .foregroundStyle(Palette.dim)
 
     static func abbreviated(_ url: URL) -> String {
@@ -423,10 +427,10 @@ private struct Title: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
-                .font(Typeface.ui(18, weight: .semibold))
+                .font(WelcomeType.title())
                 .foregroundStyle(Palette.text)
             Text(sub)
-                .font(Typeface.prose())
+                .font(WelcomeType.prose())
                 .foregroundStyle(Palette.dim)
         }
     }
@@ -445,16 +449,16 @@ private struct AddWay: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: SettingsType.scaled(16), weight: .semibold))
                     .foregroundStyle(Palette.sage)
-                    .frame(width: 28, height: 28)
+                    .frame(width: SettingsType.scaled(30), height: SettingsType.scaled(30))
                     .background(Palette.sage.opacity(0.16), in: RoundedRectangle(cornerRadius: 7))
                     .accessibilityHidden(true)
                 Text(title)
-                    .font(Typeface.prose(.semibold))
+                    .font(WelcomeType.prose(.semibold))
                     .foregroundStyle(Palette.text)
                 Text(detail)
-                    .font(Typeface.meta())
+                    .font(WelcomeType.meta())
                     .foregroundStyle(Palette.dim)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -477,7 +481,7 @@ private struct Note: View {
 
     var body: some View {
         Text(text)
-            .font(Typeface.meta())
+            .font(WelcomeType.meta())
             .foregroundStyle(Palette.dim)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -509,9 +513,9 @@ private struct Switch: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Typeface.body()).foregroundStyle(Palette.text)
+                Text(title).font(WelcomeType.body()).foregroundStyle(Palette.text)
                 if let detail {
-                    Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
+                    Text(detail).font(WelcomeType.meta()).foregroundStyle(Palette.dim)
                 }
             }
             Spacer()
@@ -524,6 +528,20 @@ private struct Switch: View {
 }
 
 /// The step's buttons, trailing, the primary last.
+/// The welcome's type: the panel's rounded face at Settings' sizes (14 pt
+/// text, 12 pt notes), scaled from the system's body size as Settings' is,
+/// so onboarding doesn't read small beside it.
+private enum WelcomeType {
+    static func title() -> Font { Typeface.ui(SettingsType.scaled(20), weight: .semibold) }
+    static func body(_ weight: Font.Weight = .regular) -> Font { Typeface.ui(SettingsType.scaled(14), weight: weight) }
+    static func prose(_ weight: Font.Weight = .regular) -> Font { Typeface.ui(SettingsType.scaled(14), weight: weight) }
+    static func control(_ weight: Font.Weight = .medium) -> Font { Typeface.ui(SettingsType.scaled(13), weight: weight) }
+    static func meta(_ weight: Font.Weight = .regular) -> Font { Typeface.ui(SettingsType.scaled(12), weight: weight) }
+    static func code(byMeta: Bool = false, weight: Font.Weight = .regular) -> Font {
+        Typeface.mono(SettingsType.scaled(byMeta ? 12 : 13), weight: weight)
+    }
+}
+
 private struct Buttons<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -573,7 +591,7 @@ private struct ScanTips: View {
                     Text(counts.folders == 0 ? "Starting…"
                          : "\(WelcomeView.count(counts.folders, "folder")) read · "
                            + "\(WelcomeView.count(counts.projects, "project")) so far")
-                        .font(Typeface.meta())
+                        .font(WelcomeType.meta())
                         .foregroundStyle(Palette.dim)
                         .monospacedDigit()
                 }
@@ -583,17 +601,25 @@ private struct ScanTips: View {
             // tip; the bulb says what it is, so there's no label.
             HStack(spacing: 12) {
                 Image(systemName: "lightbulb")
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.system(size: SettingsType.scaled(16), weight: .semibold))
                     .foregroundStyle(Palette.amber)
-                    .frame(width: 28, height: 28)
+                    .frame(width: SettingsType.scaled(30), height: SettingsType.scaled(30))
                     .background(Palette.amber.opacity(0.16), in: RoundedRectangle(cornerRadius: 7))
                     .accessibilityHidden(true)
-                Text(LocalizedStringKey(Self.tips[tip]))
-                    .font(Typeface.prose())
-                    .foregroundStyle(Palette.text)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .id(tip)
-                    .transition(.opacity)
+                // Every tip laid out unseen, so the card is as tall as the
+                // longest and a long one wraps rather than being cut.
+                ZStack(alignment: .leading) {
+                    ForEach(Self.tips, id: \.self) { text in
+                        Text(LocalizedStringKey(text)).hidden()
+                    }
+                    Text(LocalizedStringKey(Self.tips[tip]))
+                        .foregroundStyle(Palette.text)
+                        .id(tip)
+                        .transition(.opacity)
+                }
+                .font(WelcomeType.prose())
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(12)
             .background(Palette.raised, in: .rect(cornerRadius: 12))
