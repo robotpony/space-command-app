@@ -60,6 +60,37 @@ Tick off the focus and the card offers what's next, without picking it for you. 
 
 The offer stays until you answer it.
 
+### A file as the focus
+
+A whole file can be the focus, such as a post you're writing or a `PLAN.md` you're working through. Put `#focus` on a line of its own, at the left margin, anywhere in the file's body:
+
+```
+---
+title: "Proofing in the cold"
+draft: true
+---
+#focus
+
+The fridge slows everything down…
+```
+
+Front matter is never read for it. A `#focus` on a heading still focuses the items in that section, not the file.
+
+The focus card then shows the file's title (a post's title, or else the file's name), its site or project with how many tasks are open, such as "crumb-notes.blog · 3 open tasks", and "Next:" with the first open task. Click **Next** to open the file at that task's line. The card shows a page glyph in place of a box, since the file is done when its tasks are.
+
+![The focus card for a post. Beside a page glyph it reads "What a starter actually is", then "crumb-notes.blog · 3 open tasks", then "Next: find the link to the Ghent study".](shot:file-focus "A post as the focus.")
+
+Right-click the card for **Open** and **Remove Focus**.
+
+To focus a post from the Posts tab:
+
+1. Click the post.
+2. Click **Focus**, or press <kbd>F</kbd>.
+
+Space Command writes the `#focus` line at the top of the post's body, after its front matter. **Remove Focus** takes it out.
+
+The focus is finished once the file has no open tasks. Ticking the last one also takes out the `#focus` line, as one change: <kbd>⌘Z</kbd> brings both back.
+
 ### The progress line
 
 Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas and snoozed items are left out. It hides when the scope has no tasks, or when Show is set to **Ideas**.

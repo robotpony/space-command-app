@@ -70,6 +70,7 @@ else
     "focus          380x440 --tab tasks --scope sourdough-book"
     "focus-ask      380x440 --tab tasks --scope kitchen-notes --snapshot-part focus"
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"
+    "file-focus     380x440 --tab posts --scope crumb-notes.blog --show-posts --snapshot-part focus"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
     "quiet          380x360 --tab tasks --scope All_projects --quiet-mode"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running"

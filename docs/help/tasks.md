@@ -29,9 +29,13 @@ Some notes about the week.
 Oh, I randomly had an #idea
 
 ~~Call the printer #todo~~
+
+The old bakery had a sign (#todo find link) in the window.
 ```
 
 A struck-through line reads as done.
+
+A tag can start right after `(` or `[`, so a task can sit inside a sentence, as "(#todo find link)" or "[#todo GAP: the bake times]" does. It lists as the words in its brackets, such as "find link". `(#p1)` sets a priority the same way. A number, such as "(#123)", is never a tag.
 
 ### Well-known task files
 
@@ -72,7 +76,7 @@ A format that can't be read shows why, and its line in the file, in terracotta. 
 
 Changes keep the file's comments and layout. Press <kbd>⌘Z</kbd> in Settings to take one back.
 
-Tags inside fenced code blocks or inline backticks are never items, so you can write about a tag without making one. Neither are tags in an image's alt text or in a link's address; a link's text still counts.
+Tags inside fenced code blocks or inline backticks are never items, so you can write about a tag without making one. Neither are tags in an image's alt text or in a link's address; a link's text still counts. A wiki link, `[[…]]` or `![[…]]`, never holds a tag, so `[[#Setup]]` stays a link to a heading.
 
 ## Tags
 
