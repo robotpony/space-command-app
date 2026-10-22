@@ -480,3 +480,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Quit it, then run `/debug-test` with `--folder ~/projects/test` (after `/reset-tests`): no welcome, and the panel shows the playtest folder.
     5. Quit it and run `/debug`: your own copy is back, with your folders and settings as they were.
     Result:
+- [ ] T61. Leave Out and ignores are quick (0.95.4). Run `/reset-tests`, then `/debug`, and test on your own copy.
+    1. Settings › Folders, select `~/projects`. Click Leave Out on a project: its row goes at once, the entry shows under "Ignored in" with "Updating…" for a moment, and the panel drops the project within a second.
+    2. Select that entry and click −: the project's back in both lists within a second or so.
+    3. Leave Out a project inside `!!!projects-to-archive`: the entry reads `\!!!projects-to-archive/<name>/`, and the project goes (before 0.95.4 it stayed).
+    4. Click + under Ignored in and pick `!!!projects-to-archive` itself: every project in it goes. Keep it or take it out with −, as you like.
+    5. ⌘Z after a Leave Out brings the project back.
+    6. Run `git status` and `git diff` in `~/projects` if it's a repo, or check `~/projects/.spacecommand.toml`, and revert what you don't want.
+    Result:

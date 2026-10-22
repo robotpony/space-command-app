@@ -293,4 +293,58 @@ import SpaceCommandCore
         await index.apply(paths: [tree.absolute("chef/.git/modules/fugu/logs/HEAD")], root: root)
         #expect(try await lastCommit() == Date(timeIntervalSince1970: 1_700_000_900))
     }
+
+    @Test func anIgnoreAddedOrRemovedChangesOnlyWhatItCovers() async throws {
+        // Leave Out and − in Settings › Folders (BUGS.md): no walk of the whole root.
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/notes.md", "- Ship it #todo\n")
+        try tree.gitRepo("archive/old", committed: Date())
+        try tree.write("archive/old/notes.md", "- Long gone #todo\n")
+        try tree.write("archive/old/build/out.md", "- Built #todo\n")
+        try tree.write("archive/old/.gitignore", "build/\n")
+        try tree.write("drafts/a.md", "- Draft #todo\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        func projects() async throws -> [String] { try await index.snapshot().projects.map(\.ref.path).sorted() }
+        func paths() async throws -> [String] { try await index.snapshot().items.map(\.item.path).sorted() }
+        func config(_ text: String) async throws {
+            try tree.write(".spacecommand.toml", text)
+            await index.apply(paths: [tree.absolute(".spacecommand.toml")], root: root)
+        }
+        #expect(try await projects() == ["app", "archive/old"])
+
+        try await config("ignore = [\"archive/old/\", \"*.md\"]\n")
+        #expect(try await projects() == ["app"])
+        #expect(try await paths().isEmpty)
+        #expect(try await index.snapshot().roots.first?.ignores == ["archive/old/", "*.md"])
+
+        // Removing lets back in what it covered, and the .gitignore still holds.
+        try await config("ignore = [\"archive/old/\"]\n")
+        #expect(try await paths() == ["app/notes.md", "drafts/a.md"])
+        try await config("ignore = []\n")
+        #expect(try await projects() == ["app", "archive/old"])
+        #expect(try await paths() == ["app/notes.md", "archive/old/notes.md", "drafts/a.md"])
+
+        // The same bytes again (FSEvents re-reporting our own write) change nothing.
+        await index.apply(paths: [tree.absolute(".spacecommand.toml")], root: root)
+        #expect(try await paths() == ["app/notes.md", "archive/old/notes.md", "drafts/a.md"])
+        await index.stop()
+    }
+
+    @Test func aChangedTaskFormatStillRereadsTheRoot() async throws {
+        let tree = try TempTree()
+        try tree.write("lists/home.list", "[ ] Fix the gate\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        #expect(try await index.snapshot().items.isEmpty)
+        try tree.write(".spacecommand.toml", """
+        [[tasks]]
+        glob = "lists/*.list"
+        pattern = '^\\[(?<done> |x)\\] (?<text>.+)$'
+        """)
+        await index.apply(paths: [tree.absolute(".spacecommand.toml")], root: root)
+        #expect(try await index.snapshot().items.map(\.item.path) == ["lists/home.list"])
+        await index.stop()
+    }
 }

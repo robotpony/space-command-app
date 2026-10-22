@@ -767,8 +767,11 @@ private struct ProjectsSection: View {
     @State private var refusal: String?
 
     var body: some View {
+        // A project being left out goes at once, before the index has it.
+        let leaving = library.ignoreEdits[root.id]?.adding.map(IgnoreRules.folder(ofEntry:)) ?? []
         let projects = (library.snapshot?.projects ?? [])
             .filter { $0.ref.root == root.id }
+            .filter { project in !leaving.contains { project.ref.path == $0 || project.ref.path.hasPrefix($0 + "/") } }
             .sorted { $0.ref.path.localizedStandardCompare($1.ref.path) == .orderedAscending }
         Section {
             if projects.isEmpty {
@@ -808,7 +811,7 @@ private struct ProjectsSection: View {
 
     private func leaveOut(_ path: String) {
         Task {
-            let refused = await library.editIgnores(root, adding: [path + "/"])
+            let refused = await library.editIgnores(root, adding: [IgnoreRules.entry(forFolder: path)])
             refusal = refused.flatMap { RefusalText($0, rootName: { _ in root.info.name })?.message }
         }
     }
@@ -948,14 +951,17 @@ private struct IgnoresSection: View {
     @State private var refusal: String?
 
     var body: some View {
+        // An edit shows at once, before the index has it.
+        let pending = library.ignoreEdits[root.id]
+        let ignores = pending?.applied(to: root.info.ignores) ?? root.info.ignores
         Section {
-            if root.info.ignores.isEmpty && root.info.submodules.isEmpty {
+            if ignores.isEmpty && root.info.submodules.isEmpty {
                 Text("Nothing ignored here yet.")
                     .foregroundStyle(.secondary)
             }
-            if !root.info.ignores.isEmpty || !root.info.submodules.isEmpty {
+            if !ignores.isEmpty || !root.info.submodules.isEmpty {
                 CappedList(maxHeight: 160) {
-                    ForEach(root.info.ignores, id: \.self) { entry in
+                    ForEach(ignores, id: \.self) { entry in
                         Text(entry)
                             .font(.body.monospaced())
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -973,7 +979,7 @@ private struct IgnoresSection: View {
                                 Text("A submodule, from .gitmodules").font(.callout).foregroundStyle(Palette.sage)
                             }
                             Spacer()
-                            Button("Ignore") { change(adding: [path + "/"]) }
+                            Button("Ignore") { change(adding: [IgnoreRules.entry(forFolder: path)]) }
                                 .tint(Palette.sage)
                         }
                     }
@@ -985,9 +991,17 @@ private struct IgnoresSection: View {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: chooseFolders, remove: { selection.map { change(removing: [$0]) } },
                           canRemove: selection != nil)
-                Text(root.info.hasConfig ? "Saved in its .spacecommand.toml."
-                                         : "Adding one creates its .spacecommand.toml.")
+                if pending != nil {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.mini)
+                        Text("Updating…")
+                    }
                     .foregroundStyle(.secondary)
+                } else {
+                    Text(root.info.hasConfig ? "Saved in its .spacecommand.toml."
+                                             : "Adding one creates its .spacecommand.toml.")
+                        .foregroundStyle(.secondary)
+                }
                 if let refusal {
                     Text(refusal).foregroundStyle(.red)
                 }
@@ -1008,7 +1022,7 @@ private struct IgnoresSection: View {
         let base = root.info.url.standardizedFileURL.path + "/"
         let inside = panel.urls.map(\.standardizedFileURL.path).filter { $0.hasPrefix(base) }
         refusal = inside.count < panel.urls.count ? "Only folders inside \(abbreviated(root.info.url)) can be ignored here." : nil
-        let entries = inside.map { String($0.dropFirst(base.count)) + "/" }
+        let entries = inside.map { IgnoreRules.entry(forFolder: String($0.dropFirst(base.count))) }
         if !entries.isEmpty { change(adding: entries) }
     }
 

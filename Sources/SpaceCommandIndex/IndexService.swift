@@ -266,17 +266,25 @@ public actor IndexService {
         guard let root = live[id] else { return }
         do {
             var changedFiles = 0
+            var paths = batch.paths
+            // The root's own config first, so the rest of the batch reads
+            // with its new ignores.
+            let config = paths.remove(root.context.absolute(RootScanner.configName)) != nil
             if batch.needsFullScan {
                 try fullWalk(id, reparse: false)
                 changedFiles = 1
-            } else if !batch.paths.isEmpty {
-                let report = try scanner.apply(batch.paths, root: root.context)
-                if let walk = report.needsFullWalk {
-                    try fullWalk(id, reparse: walk.reparse)
-                    changedFiles = 1
-                } else {
-                    try refreshProjects(id, gitChanged: report.gitChanged)
-                    changedFiles = report.changedFiles + report.gitChanged.count
+            } else {
+                let change = config ? try rootConfigChanged(id) : .unchanged
+                if change != .unchanged { changedFiles = 1 }
+                if change != .walked, !paths.isEmpty, let context = live[id]?.context {
+                    let report = try scanner.apply(paths, root: context)
+                    if let walk = report.needsFullWalk {
+                        try fullWalk(id, reparse: walk.reparse)
+                        changedFiles = 1
+                    } else {
+                        try refreshProjects(id, gitChanged: report.gitChanged)
+                        changedFiles += report.changedFiles + report.gitChanged.count
+                    }
                 }
             }
             if batch.lastEventID > 0 { try saveState(id, eventID: batch.lastEventID) }
@@ -294,6 +302,32 @@ public actor IndexService {
         var batch = RootWatcher.Batch()
         batch.paths = paths
         handle(batch, root: id)
+    }
+
+    private enum ConfigChange { case unchanged, updated, walked }
+
+    /// The root's `.spacecommand.toml` changed. Our own write is re-reported
+    /// by FSEvents, so the same bytes again are nothing. Changed task formats
+    /// read every file differently, so they walk and re-read the root; changed
+    /// ignores only drop or add what they cover; the rest (promotions,
+    /// not_sites, follow, the editor) only re-derives projects.
+    private func rootConfigChanged(_ id: RootID) throws -> ConfigChange {
+        guard let old = live[id]?.context else { return .unchanged }
+        let new = RootContext.load(id: id, url: old.url, others: otherRoots(than: id))
+        guard new.configHash != old.configHash || new.nested != old.nested else { return .unchanged }
+        guard Self.formats(old.config) == Self.formats(new.config), new.nested == old.nested else {
+            try fullWalk(id, reparse: true)
+            return .walked
+        }
+        live[id]?.context = new
+        try scanner.updateIgnores(from: old, to: new)
+        try refreshProjects(id, gitChanged: [])
+        return .updated
+    }
+
+    /// The `[[tasks]]` tables as written, to tell whether files read differently.
+    private static func formats(_ config: RootConfig) -> [[String?]] {
+        config.taskEntries.map { [$0.glob, $0.shape, $0.kind, $0.pattern] }
     }
 
     private func fullWalk(_ id: RootID, reparse: Bool) throws {
@@ -466,7 +500,7 @@ public actor IndexService {
     /// The submodules each `.gitmodules` under a root names, root-relative,
     /// leaving out those its `ignore` entries already name.
     static func submodules(in url: URL, folders: [FolderRecord], ignoring ignores: [String]) -> [String] {
-        let ignored = Set(ignores.map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 })
+        let ignored = Set(ignores.map(IgnoreRules.folder(ofEntry:)))
         return folders.filter { $0.markers.contains(".gitmodules") }.sorted { $0.path < $1.path }.flatMap { folder in
             let file = url.appending(path: folder.path.isEmpty ? ".gitmodules" : folder.path + "/.gitmodules")
             let text = (try? String(contentsOf: file, encoding: .utf8)) ?? ""

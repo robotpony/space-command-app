@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.95.4 — 2026-10-22
+
+### Fixed
+
+- Leave Out, − and + under Ignored in, in Settings › Folders, take effect in well under a second instead of 10 s or more on a big folder. Before, every change to a folder's `.spacecommand.toml` re-read every file in it, twice (once for the write, once when macOS reported it), and read every repo's git history again. Now a changed ignore only forgets what it covers, or reads what it lets back in. On a real ~/projects (Release build): 2.4 s per re-read before, 0.06 s to add an ignore and 0.5 s to remove one now. Changed promotions, not_sites and follow only re-derive projects; only changed task formats still re-read the folder.
+- The change shows at once: a left-out project's row goes, and the ignore is added to or dropped from the list, with "Updating…" until the index has it.
+- Leave Out on a project in a folder whose name starts with `!` (like `!!!projects-to-archive`) ignored nothing, since a leading `!` un-ignores. Folder entries now escape a leading `!` or `#` (`\!!!projects-to-archive/old/`). The same goes for + under Ignored in and a submodule's Ignore. Untested by hand (T61).
+
 ## 0.95.3 — 2026-10-22
 
 ### Changed

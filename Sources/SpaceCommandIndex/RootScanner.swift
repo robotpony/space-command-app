@@ -132,6 +132,73 @@ struct RootScanner {
         return report
     }
 
+    // MARK: Changed ignores
+
+    /// After the root's own `ignore` entries change (and nothing that reads
+    /// files differently): forgets what's newly ignored without touching the
+    /// disk, and walks only what's newly let back in, rather than the whole
+    /// root. Returns how many files came or went.
+    @discardableResult
+    func updateIgnores(from old: RootContext, to new: RootContext) throws -> Int {
+        let (before, after) = (baseRules(old), baseRules(new))
+        let filesBefore = try store.files(in: new.id).count
+        let folders = try store.folders(in: new.id).map(\.path)
+
+        // Newly ignored: the topmost folders and files under no such folder.
+        // The root's own rules win over every .gitignore, so they decide alone.
+        var dropped: [String] = []
+        func under(_ path: String) -> Bool { dropped.contains { path == $0 || path.hasPrefix($0 + "/") } }
+        for folder in folders.sorted() where !folder.isEmpty && !under(folder)
+            && after.ignoresAnywhere(folder, isDirectory: true) {
+            dropped.append(folder)
+        }
+        for file in try store.files(in: new.id).keys.sorted() where !under(file)
+            && after.ignoresAnywhere(file, isDirectory: false) {
+            dropped.append(file)
+        }
+        for path in dropped { try store.forget(new.id, under: path) }
+        var touched = Set(dropped.map { parentFolder($0) })
+
+        // Newly let in: entries of the folders still indexed that the old
+        // rules ignored and the new ones don't. Only when an entry went.
+        if !Set(old.config.ignore).subtracting(new.config.ignore).isEmpty {
+            for folder in try store.folders(in: new.id).map(\.path) {
+                guard let names = try? FileManager.default.contentsOfDirectory(atPath: new.absolute(folder)) else { continue }
+                var rules: IgnoreRules?
+                for name in names {
+                    let child = join(folder, name)
+                    guard !new.isNested(child),
+                          before.ignores(child, isDirectory: true) || before.ignores(child, isDirectory: false),
+                          let stat = FileStat(path: new.absolute(child)) else { continue }
+                    let isDirectory = stat.kind == .directory
+                    guard before.ignores(child, isDirectory: isDirectory), !after.ignores(child, isDirectory: isDirectory) else { continue }
+                    if rules == nil { rules = rulesAbove(folder, new, including: true) }
+                    guard rules?.ignores(child, isDirectory: isDirectory) == false else { continue }
+                    switch stat.kind {
+                    case .directory:
+                        try walk(new, under: child)
+                    case .file where indexable(child, new):
+                        _ = try process(child, stat: stat, existing: nil, root: new, reparse: false)
+                    default:
+                        continue
+                    }
+                    touched.insert(folder)
+                }
+            }
+        }
+
+        // Their folders' symlinks leave out ignored ones.
+        for folder in touched {
+            guard let names = try? FileManager.default.contentsOfDirectory(atPath: new.absolute(folder)) else { continue }
+            try store.save(folderRecord(folder, names: names, root: new, rules: rulesAbove(folder, new, including: true)))
+        }
+        return abs(try store.files(in: new.id).count - filesBefore) + dropped.count
+    }
+
+    private func parentFolder(_ path: String) -> String {
+        path.split(separator: "/").dropLast().joined(separator: "/")
+    }
+
     // MARK: Event paths
 
     /// A submodule commits into its parent's `.git/modules/<name>/`, not

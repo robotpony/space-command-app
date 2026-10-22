@@ -31,6 +31,19 @@ final class Library {
     private(set) var rebuilding = false
     /// The last thing that went wrong, shown in Folders until the next success.
     private(set) var problem: String?
+    /// Ignore edits written but not yet in the snapshot, by root, so
+    /// Settings › Folders shows them at once.
+    private(set) var ignoreEdits: [RootID: IgnoreEdit] = [:]
+
+    struct IgnoreEdit {
+        var adding: [String] = []
+        var removing: [String] = []
+
+        /// The root's ignores as they'll be once the index has the edit.
+        func applied(to ignores: [String]) -> [String] {
+            ignores.filter { !removing.contains($0) } + adding.filter { !ignores.contains($0) }
+        }
+    }
 
     /// After each refresh: the menu bar's `#p0` dot follows.
     @ObservationIgnored var onRefresh: (IndexSnapshot) -> Void = { _ in }
@@ -314,8 +327,10 @@ final class Library {
     /// through the Writer, so ⌘Z takes it back. Adding to a root without a
     /// `.spacecommand.toml` creates one.
     func editIgnores(_ root: Root, adding: [String] = [], removing: [String] = []) async -> WriteRefusal? {
-        await edit("ignore", in: root, adding: adding, removing: removing,
-                   label: adding.isEmpty ? "Remove Ignore" : "Add Ignore")
+        ignoreEdits[root.id] = IgnoreEdit(adding: adding, removing: removing)
+        defer { ignoreEdits[root.id] = nil }
+        return await edit("ignore", in: root, adding: adding, removing: removing,
+                          label: adding.isEmpty ? "Remove Ignore" : "Add Ignore")
     }
 
     /// An array in a root's `.spacecommand.toml` (`ignore`, `follow`).

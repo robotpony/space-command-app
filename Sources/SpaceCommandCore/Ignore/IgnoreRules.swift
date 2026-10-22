@@ -51,6 +51,21 @@ public struct IgnoreRules: Sendable {
         }
     }
 
+    /// The entry that ignores exactly the folder at `path` (root-relative):
+    /// `path/`, with a leading `!` or `#` escaped, since a folder named
+    /// `!!!archive` would otherwise read as a negation, or `#notes` as a comment.
+    public static func entry(forFolder path: String) -> String {
+        (path.hasPrefix("!") || path.hasPrefix("#") ? "\\" + path : path) + "/"
+    }
+
+    /// The folder an entry from `entry(forFolder:)` names.
+    public static func folder(ofEntry entry: String) -> String {
+        var path = Substring(entry)
+        if path.hasPrefix("\\") { path = path.dropFirst() }
+        while path.hasSuffix("/") { path = path.dropLast() }
+        return String(path)
+    }
+
     /// The default global list: dot folders (which covers `.git` and
     /// `.obsidian`), `node_modules`, `.build` and `DerivedData`.
     public static let defaultGlobal = [".*", "node_modules", ".build", "DerivedData"]

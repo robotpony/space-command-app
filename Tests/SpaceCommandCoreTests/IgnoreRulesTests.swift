@@ -69,4 +69,16 @@ import Testing
         #expect(rules.ignoresAnywhere("vendor/lib/README.md", isDirectory: false))
         #expect(IgnoreRules().ignoresAnywhere("app/.git/HEAD", isDirectory: false))
     }
+
+    @Test func aFolderEntryEscapesALeadingBangOrHash() {
+        // Leave Out on a project in "!!!projects-to-archive" (BUGS.md).
+        let entry = IgnoreRules.entry(forFolder: "!!!archive/old")
+        #expect(entry == "\\!!!archive/old/")
+        let rules = IgnoreRules(global: [], root: [entry, IgnoreRules.entry(forFolder: "#notes")])
+        #expect(rules.ignores("!!!archive/old", isDirectory: true))
+        #expect(rules.ignores("#notes", isDirectory: true))
+        #expect(IgnoreRules.entry(forFolder: "app") == "app/")
+        #expect(IgnoreRules.folder(ofEntry: entry) == "!!!archive/old")
+        #expect(IgnoreRules.folder(ofEntry: "app/") == "app")
+    }
 }
