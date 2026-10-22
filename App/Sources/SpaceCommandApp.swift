@@ -34,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var menu: AppMenu?
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
     private let welcomeFlow = WelcomeFlow()
-    private lazy var welcome: WindowPresenter<WelcomeView> = WindowPresenter(title: "Welcome to Space Command") { [unowned self] in
+    private lazy var welcome: WindowPresenter<WelcomeView> = WindowPresenter(title: "Welcome to Space Command", bare: true) { [unowned self] in
         WelcomeView(flow: welcomeFlow, library: library,
                     showSettings: { [unowned self] in settings.show($0) },
                     finish: { [unowned self] in
@@ -204,6 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             welcomeFlow.folders = grants
             welcomeFlow.tourFolder = grants.first
             welcomeFlow.step = step
+            welcomeFlow.drawsScanning = args.contains("--scanning")
             waitForFirstScan { [self] in
                 welcome.snapshot(to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
             }
@@ -384,16 +385,20 @@ final class WindowPresenter<Content: View> {
     private let title: String
     private let content: () -> Content
     private let transient: Bool
+    private let bare: Bool
     private var window: NSWindow?
     /// When a transient window last closed, so the click that closed it
     /// doesn't open it again straight away.
     private var closedAt: Date = .distantPast
 
     /// A `transient` window runs its content up to the top edge, with no
-    /// title bar buttons, and closes like a popover.
-    init(title: String, transient: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+    /// title bar buttons, and closes like a popover. A `bare` one looks the
+    /// same but stays until it's closed (Esc or ⌘W), and moves by its
+    /// background: the welcome.
+    init(title: String, transient: Bool = false, bare: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.title = title
         self.transient = transient
+        self.bare = bare || transient
         self.content = content
     }
 
@@ -414,7 +419,7 @@ final class WindowPresenter<Content: View> {
     private func makeWindow() {
         if window == nil {
             let host = NSHostingController(rootView: content())
-            if transient { host.safeAreaRegions = [] }
+            if bare { host.safeAreaRegions = [] }
             // The window follows its content, as About's Acknowledgements open.
             host.sizingOptions = [.preferredContentSize]
             let window: NSWindow
@@ -423,15 +428,18 @@ final class WindowPresenter<Content: View> {
                 panel.onClose = { [weak self] in self?.closedAt = .now }
                 window = panel
             } else {
-                window = KeyWindow(contentViewController: host)
+                let key = KeyWindow(contentViewController: host)
+                key.closesOnEscape = bare
+                window = key
             }
             window.title = title
             window.styleMask = [.titled, .closable, .nonactivatingPanel]
-            if transient {
+            if bare {
                 // A panel that takes key without activating the app, like the
                 // dock panel: a menu bar app often can't bring itself forward.
                 window.styleMask.insert(.nonactivatingPanel)
                 window.styleMask.insert(.fullSizeContentView)
+                window.isMovableByWindowBackground = !transient
                 window.titlebarAppearsTransparent = true
                 window.titleVisibility = .hidden
                 for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
@@ -495,8 +503,15 @@ final class WindowPresenter<Content: View> {
 /// a plain window then comes to the front inactive: grey switches, and a
 /// first click that only activates it (BUGS.md, Settings' switches).
 class KeyWindow: NSPanel {
+    /// A bare window has no close button to click, so Esc closes it.
+    var closesOnEscape = false
+
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    override func cancelOperation(_ sender: Any?) {
+        if closesOnEscape { close() } else { super.cancelOperation(sender) }
+    }
 
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
         super.init(contentRect: contentRect, styleMask: style.union(.nonactivatingPanel), backing: backing, defer: flag)

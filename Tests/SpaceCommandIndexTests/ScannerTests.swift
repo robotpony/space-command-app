@@ -197,4 +197,20 @@ import SpaceCommandCore
         #expect(folders["app"]?.markers == [".git", "README.md"])
         #expect(folders["book"]?.chapterFiles == 3)
     }
+
+    @Test func aWalkCountsItsProgress() throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/notes.md", "- One #todo\n")
+        try tree.write("vault/.obsidian/app.json", "{}")
+        try tree.write("misc/a.md", "x\n")
+        let harness = try Harness(tree)
+        let progress = ScanProgress()
+        try RootScanner(store: harness.store, settings: harness.settings, progress: progress).walk(harness.root)
+        // The root, app, vault and misc; .git and .obsidian are ignored.
+        #expect(progress.current.folders == 4)
+        #expect(progress.current.projects == 2)
+        progress.reset()
+        #expect(progress.current == ScanProgress.Counts())
+    }
 }

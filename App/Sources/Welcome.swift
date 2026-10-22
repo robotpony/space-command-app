@@ -25,6 +25,9 @@ final class WelcomeFlow {
     var tourProblem: String?
     /// Review in Settings… opened Settings › Folders beside the welcome.
     var settingsOpened = false
+    /// `--scanning` with `--welcome count`: the first scan's wait, drawn
+    /// with the finished scan's counts, for `--snapshot`.
+    var drawsScanning = false
 
     /// Past this, the count step says "That's a lot of projects".
     static let lot = 40
@@ -60,6 +63,10 @@ struct WelcomeView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             StepDots(step: flow.step)
+            // The mark leads every step, as it does About.
+            AppMarkImage()
+                .frame(width: 48, height: 48)
+                .frame(maxWidth: .infinity)
             switch flow.step {
             case .folders: folders
             case .defaults: defaults
@@ -67,7 +74,7 @@ struct WelcomeView: View {
             case .key: key
             }
         }
-        .padding(EdgeInsets(top: 34, leading: 24, bottom: 20, trailing: 24))
+        .padding(EdgeInsets(top: 24, leading: 24, bottom: 20, trailing: 24))
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
         .background(Palette.base)
@@ -77,9 +84,6 @@ struct WelcomeView: View {
     // MARK: Steps
 
     @ViewBuilder private var folders: some View {
-        AppMarkImage()
-            .frame(width: 48, height: 48)
-            .frame(maxWidth: .infinity)
         Title("Choose the folders you work in",
               sub: "Code, notes, and blogs. Space Command finds the projects, tasks, and ideas already in them.")
         Note("Pick a parent like ~/projects: each repo, vault, and site in it becomes its own project, at any depth, "
@@ -160,12 +164,11 @@ struct WelcomeView: View {
 
     @ViewBuilder private var count: some View {
         let roots = flow.folders.compactMap(root)
-        let scanning = library.snapshot == nil || !library.adding.isEmpty || roots.count < flow.folders.count && library.problem == nil
+        let scanning = flow.drawsScanning || library.snapshot == nil || !library.adding.isEmpty
+            || roots.count < flow.folders.count && library.problem == nil
         if scanning {
             Title("Reading your folders…", sub: "This takes a moment the first time.")
-            ProgressView()
-                .controlSize(.small)
-                .frame(maxWidth: .infinity)
+            ScanTips(library: library)
             Buttons {
                 Button("Back") { flow.step = .defaults }
                 Button("Continue") {}.disabled(true)
@@ -497,4 +500,56 @@ extension Shortcut {
 
     /// ⌃⌥Space, suggested for the panel: free on most Macs.
     static let suggestedPanel = Shortcut(keyCode: 49, modifiers: UInt32(controlKey | optionKey), key: "Space")
+}
+
+/// The first scan's wait: what's been read so far, and a tip every few
+/// seconds about what the app does with it (PLAN.md, Phase 15).
+private struct ScanTips: View {
+    let library: Library
+    @State private var tip = 0
+
+    static let tips: [String] = [
+        "Tag a line `#todo` and it's a task. `#idea` makes it an idea.",
+        "`#focus` marks the one thing that matters most. It leads every view.",
+        "A `PLAN.md` needs no tags: its checkboxes are tasks, phase by phase.",
+        "`#p0` to `#p4` set priority. `#snooze` puts a task away until you want it.",
+        "Ticking a task writes to its file: `[x]`, or `#todo` becomes `#todone`. ⌘Z takes it back.",
+        "Tags in code blocks and `backticks` are never tasks.",
+        "Quiet Mode folds away projects with no recent activity.",
+        "The Clipboard tab reformats what you copy: Markdown, clean links, unindented code.",
+    ]
+
+    var body: some View {
+        VStack(spacing: 14) {
+            TimelineView(.periodic(from: .now, by: 0.25)) { _ in
+                let counts = library.scanProgress ?? ScanProgress.Counts()
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(counts.folders == 0 ? "Starting…"
+                         : "\(WelcomeView.count(counts.folders, "folder")) read · "
+                           + "\(WelcomeView.count(counts.projects, "project")) so far")
+                        .font(Typeface.meta())
+                        .foregroundStyle(Palette.dim)
+                        .monospacedDigit()
+                }
+                .frame(maxWidth: .infinity)
+            }
+            Card {
+                Text(LocalizedStringKey(Self.tips[tip]))
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.text)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .id(tip)
+                    .transition(.opacity)
+            }
+        }
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(6))
+                withAnimation(Preferences.shared.reducesMotion ? nil : .easeInOut(duration: 0.4)) {
+                    tip = (tip + 1) % Self.tips.count
+                }
+            }
+        }
+    }
 }

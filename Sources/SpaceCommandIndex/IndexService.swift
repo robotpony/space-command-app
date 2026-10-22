@@ -7,6 +7,8 @@ import SpaceCommandCore
 public actor IndexService {
     public nonisolated let store: Store
     public private(set) var settings: IndexSettings
+    /// How far the walks have got, for the welcome's first scan.
+    public nonisolated let progress = ScanProgress()
     /// The root that changed, after each scan that changed something.
     public nonisolated let changes: AsyncStream<RootID>
     private let changed: AsyncStream<RootID>.Continuation
@@ -41,7 +43,7 @@ public actor IndexService {
         (changes, changed) = AsyncStream.makeStream(of: RootID.self)
     }
 
-    private var scanner: RootScanner { RootScanner(store: store, settings: settings) }
+    private var scanner: RootScanner { RootScanner(store: store, settings: settings, progress: progress) }
 
     // MARK: Roots
 

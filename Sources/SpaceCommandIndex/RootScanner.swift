@@ -73,6 +73,7 @@ struct ScanReport: Sendable {
 struct RootScanner {
     let store: Store
     let settings: IndexSettings
+    var progress: ScanProgress?
 
     /// Text types the scanner reads, beyond any a custom format names.
     static let textExtensions: Set<String> = ["md", "markdown", "txt"]
@@ -108,6 +109,7 @@ struct RootScanner {
             }
             if !current.isEmpty, names.contains(Self.configName) { addProjectIgnores(in: current, to: &rules, root) }
             try store.save(folderRecord(current, names: names, root: root, rules: rules))
+            progress?.read(folder: names, files: names.count)
 
             for name in names.sorted().reversed() {
                 let child = join(current, name)

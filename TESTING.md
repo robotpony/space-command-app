@@ -488,3 +488,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. ⌘Z after a Leave Out brings the project back.
     6. Run `git status` and `git diff` in `~/projects` if it's a repo, or check `~/projects/.spacecommand.toml`, and revert what you don't want.
     Result:
+- [ ] T62. The welcome's window and its first scan (0.96.0). Run `/debug-test` (it asks before quitting your copy).
+    1. The welcome has no title bar or close button, and the ␣⌘ mark heads it. Drag it by its background: it moves.
+    2. Step through to the key step and back: the mark heads every step.
+    3. On step 1, choose a big folder (`~/projects`), then Scan Folders. While it reads, the line under the title counts folders read and projects so far, rising, and a tip changes every six seconds. Note whether the tips read well and the wait feels shorter.
+    4. Press Esc: the welcome closes. Quit the test copy, run `/debug-test` again, and press ⌘W on the welcome: it closes too.
+    5. Run `/debug` to get your own copy back.
+    Result:

@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.96.0 — 2026-10-22
+
+### Added
+
+- The first scan's wait in the welcome shows how far it's got ("312 folders read · 14 projects so far"), and a tip every six seconds about what Space Command does with your files: tags, #focus, PLAN.md, priorities and snoozing, ticking, code blocks, Quiet Mode, and the Clipboard tab. The projects count is an early one (repos, vaults and sites seen); the next step has the real count.
+- Debug: `--scanning` with `--welcome count --snapshot` draws that wait, with the finished scan's counts.
+
+### Changed
+
+- The welcome is a bare window, like About: no title bar or its buttons, moved by its background, and closed with Esc or ⌘W. Space Command's mark leads every step, not only the first.
+
 ## 0.95.4 — 2026-10-22
 
 ### Fixed

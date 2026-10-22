@@ -99,6 +99,11 @@ final class Library {
         }
     }
 
+    /// How far the scan of folders being added has got.
+    var scanProgress: ScanProgress.Counts? {
+        index?.progress.current
+    }
+
     /// Where a granted folder is now.
     func url(of root: RootID) -> URL? {
         roots.first { $0.id == root }?.info.url
@@ -122,6 +127,7 @@ final class Library {
         guard let index else { return }
         let granted = Set(roots.map { $0.info.url.standardizedFileURL.path })
         let new = urls.filter { !granted.contains($0.standardizedFileURL.path) && !adding.contains($0) }
+        if adding.isEmpty { index.progress.reset() }
         adding += new
         Task { [forgetting] in
             await forgetting?.value
