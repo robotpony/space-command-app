@@ -118,6 +118,13 @@ Finishing it now (the user, 2026-10-21): Preview first, then New post, each a re
 - [ ] New post's row, redesigned (the user, 2026-10-22): it's tight and awkward as built in 0.92.0. Mock it first.
 - [ ] Preview reachable from Tasks (the user, 2026-10-22): starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock.
 
+Posts follow-up (the user, 2026-10-22, playtest while offline):
+
+- [ ] Tasks in a post: while reviewing a post, add its to-dos without switching views. The user's vote: they're written into the post's Markdown as a block (a task list), and show when the post's row is expanded on Posts. Open: where the block sits in the post (end of the body, or an HTML comment so it never publishes), its heading, and whether Hugo renders it. Mock first.
+- [ ] A post as the focus: some days the focus is writing, so a post can be made the focus, as a task can. Open: what `#focus` means in a post (front matter, or the tasks block), and what ticking it does (publish, or just clear the focus). Follows the tasks block.
+- [ ] A post's detail, like a project's: its to-dos, state and links in one view. Revisits question 31 (Post detail dropped 2026-10-21), now that posts carry tasks. Ideate with the two above.
+- [ ] Preview misses future-dated posts: `hugo server -D` builds drafts but skips posts dated after today (w42's manifesto-and-what-im-about, dated 2026-11-24, 404s at its URL; restarting doesn't help). Fix idea: run `hugo server -D -F` (`--buildFuture`), since a preview is for unpublished work. Small; for the coder (`Preview.swift`).
+
 ## Phase 15 · Onboarding
 
 Waits until the tabs have been playtested.
