@@ -1,11 +1,14 @@
 /// Finds `#tags` on a single line.
 ///
-/// A tag starts at a `#` at the start of the line or after whitespace, and
+/// A tag starts at a `#` at the start of the line, after whitespace, or
+/// right after `(` or `[`, so "(#todo find link)" in prose is a task (the
+/// user, 2026-10-22, question 25), and
 /// runs over letters, digits, `_`, `-` and `/`. It needs at least one
 /// non-digit, so `#123` (an issue number) isn't a tag. Anything inside an
 /// inline code span is skipped, however many backticks open it, as is an
 /// image's alt text and a link's target: `![alt #todo](src)` and
-/// `[text](url "title #todo")` hold no tags, though a link's text can.
+/// `[text](url "title #todo")` hold no tags, though a link's text can, nor
+/// does a wiki link, `[[#Setup]]`.
 /// Fenced code blocks are the caller's job: lines inside one never reach
 /// here.
 public enum TagExtractor {
@@ -27,7 +30,7 @@ public enum TagExtractor {
         while index < scalars.count {
             defer { index += 1 }
             guard scalars[index] == "#", !masked[index] else { continue }
-            if index > 0, !scalars[index - 1].properties.isWhitespace { continue }
+            if index > 0, !scalars[index - 1].properties.isWhitespace, !["(", "["].contains(scalars[index - 1]) { continue }
 
             var end = index + 1
             var hasNonDigit = false
@@ -56,7 +59,28 @@ public enum TagExtractor {
     static func skipMask(_ scalars: [Unicode.Scalar]) -> [Bool] {
         let code = codeSpanMask(scalars)
         let links = linkMask(scalars, code: code)
-        return zip(code, links).map { $0 || $1 }
+        let wiki = wikiLinkMask(scalars, code: code)
+        return scalars.indices.map { code[$0] || links[$0] || wiki[$0] }
+    }
+
+    /// True for every scalar of a wiki link, `[[…]]`, or an embed, `![[…]]`,
+    /// whole, from `[[` to the first `]]` with no nesting, so a link to a
+    /// heading in the same note, `[[#Setup]]`, is never a tag (question 26).
+    /// An unclosed `[[` is text, and one in a code span opens nothing, as in
+    /// Space Command for Obsidian 1.1.3.
+    static func wikiLinkMask(_ scalars: [Unicode.Scalar], code: [Bool]) -> [Bool] {
+        var mask = Array(repeating: false, count: scalars.count)
+        var index = 0
+        while index + 1 < scalars.count {
+            guard !code[index], scalars[index] == "[", scalars[index + 1] == "[" else { index += 1; continue }
+            var end = index + 2
+            while end + 1 < scalars.count, !(scalars[end] == "]" && scalars[end + 1] == "]") { end += 1 }
+            guard end + 1 < scalars.count else { break }
+            let from = index > 0 && scalars[index - 1] == "!" ? index - 1 : index
+            for at in from...(end + 1) { mask[at] = true }
+            index = end + 2
+        }
+        return mask
     }
 
     /// True for every scalar of an image, `![alt](src)` or `![alt][ref]`,

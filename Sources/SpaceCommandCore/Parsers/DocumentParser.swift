@@ -6,6 +6,8 @@ public struct ParsedDocument: Sendable {
     /// For `PLAN.md`-shaped files.
     public var plan: Plan?
     public var frontMatter: FrontMatter?
+    /// A bare `#focus` line, which makes the whole file the focus.
+    public var focusLine: Int?
 }
 
 /// The one entry point the index calls: text in, items out.
@@ -19,6 +21,12 @@ public enum DocumentParser {
     }
 
     public static func parse(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {
+        var parsed = read(document, path: path, format: format)
+        parsed.focusLine = FileFocus.line(in: document)
+        return parsed
+    }
+
+    private static func read(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {
         let frontMatter = FrontMatter(document)
         switch format.reader {
         case .pattern(let pattern):

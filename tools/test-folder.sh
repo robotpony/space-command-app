@@ -473,6 +473,41 @@ for n in range(1, 41):
 open(sys.argv[1], "w").write("\n".join(lines) + "\n")
 EOF
 
+# post-tasks: a draft holding tasks in brackets in its prose, as the user
+# writes them, a list at the top, and a plan to make the focus (0.102.0).
+S="$T/post-tasks"
+mkdir -p "$S/content/posts/stew-night"
+printf 'baseURL = "https://example.org/"\ntitle = "Post tasks"\n' > "$S/hugo.toml"
+cat > "$S/content/posts/stew-night/index.md" <<'EOF'
+---
+title: "Stew night"
+date: 2026-11-24
+draft: true
+---
+
+<!--
+DRAFT NOTES (delete before publishing)
+Keep it short.
+-->
+
+Stew is the meal I make when the week has gone sideways (#todo find the old photo).
+
+## Brown the beef
+
+Dry it first, then brown it in batches [#todo GAP: why batches matter, in one line].
+
+## Into the oven
+
+Low and slow, about three hours (#todo check the time in the notebook).
+
+## Serving
+
+Bowls, bread, and nothing fancy.
+EOF
+printf -- '---\ntitle: "Bread"\ndate: 2026-09-01\n---\n\nBody.\n' > "$S/content/posts/bread.md"
+mkdir -p "$S/plan"
+printf '# Plan\n\n## Now\n\n- [ ] Write the stew post\n- [ ] Pick a photo\n' > "$S/plan/PLAN.md"
+
 # motion: a project whose TODO.md change.sh edits from outside the app, so
 # rows arrive and leave with a file change, and an idea to make a task (0.101.0).
 mkdir -p "$T/motion"
@@ -575,6 +610,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Test boxes (0.89.0, 0.90.0): in \`test-rounds/\`'s scope, pick Show › Tests. Under "Hand tests", a bar and "1 passed · 2 failed · 2 to run"; T2 and T3 show a Terracotta box with ×, and no #fail chip. Click T4's box: ticked (pass), and the file reads \`- [x] T4. Not run yet\`. Click again: failed, \`- [ ] T4. Not run yet #fail\`. Again: passed, \`- [x] T4. Not run yet\`, #fail gone. ⌥-click T5: failed in one go; ⌥-click again: cleared, \`- [ ] T5. Not run either\`. Click T3's box: passed, \`- [x] T3. Failed with a [!] box\`. ⌘Z after each puts the line back. Show › Tasks shows only "Real work, not a test". \`git -C ~/projects/test/test-rounds checkout TESTING.md\` to start over.
 - New Round (0.90.0): in \`test-rounds/\`'s scope with Show › Tests, hover "Hand tests": ↺ shows before →. Click it (or right-click the heading › New Round…): a New round box opens with "For version 0.90.0 from CHANGELOG.md", Clear Result lines ticked, and "Log failures in BUGS.md:" with T2 greyed "already there" and T3 ticked. Click New Round: TESTING.md gets \`- <today> · 1 passed, 2 failed (T2, T3), 2 not run · new round for 0.90.0\` under its title, T1 unticked, T2 and T3 still failed, and every Result line emptied; BUGS.md gets \`- [ ] **T3 failed: Failed with a [!] box.**\` under T2's entry. ⌘Z puts both files back. Run every test (pass or fail each), and the tally line offers "New Round…" itself. \`git -C ~/projects/test/test-rounds checkout .\` to start over.
 - Motion (0.101.0): in \`motion/\`'s scope, run \`~/projects/test/motion/change.sh\` in Terminal: "Oil the shelf once it's dry" fades out and the rows close up, then "Buy wall anchors" and "Find the stud finder" open in from no height under "Hang the shelf". Pick Show › All from the title's menu, click "A pegboard for the tools", then Make a Task: its Sage ring turns into a box. Turn on Settings › General › Show fewer animations, run /reset-tests and the script again: the row still fades out, but the rows jump closed and the new ones appear in place with a Sage tint that fades.
+- Tasks in a post (0.102.0): on Posts, in \`post-tasks\`, "Stew night" shows "☐ 3" beside its title. Click it: "Tasks · 3 open" with + at its right, then "find the old photo" (Top of the post · line 12), "GAP: why batches matter, in one line" (Brown the beef · line 16) and "check the time in the notebook" (Into the oven · line 20), their boxes in line with the post's ring. Click a task's words: the post opens at that line. Click +: type "Pick a bowl", click the "Top ▾" chip and pick Serving, press Return: the task is written at the end of Serving and the row closes. Click + again, type "One", press ⌘Return, type "Two", press Return: both go at the top, after the draft notes. Press Esc in an open row: nothing is written. Click Publish: "6 tasks still open in this post." with Cancel and Publish Anyway; Cancel. Click Focus (or press F, or right-click › Focus): \`#focus\` goes on its own line after the front matter, Focus reads Focused, a "focus" chip shows on the row, and the focus card reads "Stew night", "post-tasks · 6 open tasks", "Next: One". Tick all six: the last tick also takes the \`#focus\` line out, and ⌘Z puts both back. Then on Tasks, in \`post-tasks\`'s scope, put a \`#focus\` line in \`plan/PLAN.md\` by hand: the card shows "PLAN.md" with its 2 open tasks. A heading's \`#focus\` (\`focus-heading/\`) still focuses its section's items.
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 EOF

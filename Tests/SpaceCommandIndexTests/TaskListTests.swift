@@ -39,6 +39,37 @@ import SpaceCommandCore
         #expect(list.groups.first?.health == .healthy)
     }
 
+    @Test func aFileWithABareFocusLineIsTheFocus() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/PLAN.md": "# Plan\n\n#focus\n\n## Build\n\n- [x] Sketch\n- [ ] Wire the index\n- [ ] Ship\n",
+            "app/notes.md": "- Other work #todo\n",
+        ])
+        let file = RootPath(root: root, path: "app/PLAN.md")
+        #expect(snapshot.focusFiles[file] == 2)
+        let list = TaskList.build(snapshot, scope: .all)
+        #expect(list.focus?.fileFocus == FileFocusFacts(title: "PLAN.md", place: "app", open: 2, next: "Wire the index", nextLine: 8))
+        #expect(list.focus?.file == file)
+        // The file's own rows stay; the card isn't one of them.
+        #expect(rows(list).contains("app|Build|Wire the index"))
+        #expect(!rows(list).contains { $0.hasSuffix("#focus") })
+    }
+
+    @Test func aFileWithNothingOpenIsntTheFocus() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/PLAN.md": "# Plan\n\n#focus\n\n## Build\n\n- [x] Sketch\n",
+            "app/notes.md": "- Other work #todo\n",
+        ])
+        #expect(TaskList.build(snapshot, scope: .all).focus == nil)
+    }
+
+    @Test func aHeadingsFocusStillMeansItsItems() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/notes.md": "## Goals #todo #focus\n\n- [ ] Ship the heading test\n",
+        ])
+        #expect(snapshot.focusFiles.isEmpty)
+        #expect(TaskList.build(snapshot, scope: .all).focus?.item.displayText == "Ship the heading test")
+    }
+
     @Test func theIdeasFilterAddsIdeasToTheirGroups() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/notes.md": "- Ship it #todo\n- Ligatures as a service #idea\n- Old thought #idea #snooze\n",

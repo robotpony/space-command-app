@@ -168,3 +168,34 @@ public struct Item: Sendable, Equatable {
         }.min()
     }
 }
+
+extension Item {
+    /// What a task asks, for a list of a file's tasks (docs/design/posts.md,
+    /// Tasks in a post): a `#todo` written inside brackets in prose, "(#todo
+    /// find link)" or "[#todo GAP: …]", is its bracket's words, without the
+    /// tag, each such bracket on the line joined with " · ". Any other item
+    /// is its display text.
+    public var taskText: String {
+        let units = Array(text.utf16)
+        let opening: [UInt16: UInt16] = [UInt16(UInt8(ascii: "(")): UInt16(UInt8(ascii: ")")),
+                                         UInt16(UInt8(ascii: "[")): UInt16(UInt8(ascii: "]"))]
+        let closing = Set(opening.values)
+        var parts: [String] = []
+        for tag in tags where [.todo, .todone].contains(tag.role) && tag.range.upperBound <= units.count {
+            var at = tag.range.lowerBound - 1
+            var open: Int?
+            while at >= 0 {
+                if opening[units[at]] != nil { open = at; break }
+                if closing.contains(units[at]) { break }
+                at -= 1
+            }
+            guard let open, let close = opening[units[open]],
+                  let end = units[tag.range.upperBound...].firstIndex(of: close) else { continue }
+            let words = String(decoding: units[(open + 1)..<tag.range.lowerBound], as: UTF16.self) + " "
+                + String(decoding: units[tag.range.upperBound..<end], as: UTF16.self)
+            let part = words.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            if !part.isEmpty { parts.append(part) }
+        }
+        return parts.isEmpty ? displayText : parts.joined(separator: " · ")
+    }
+}

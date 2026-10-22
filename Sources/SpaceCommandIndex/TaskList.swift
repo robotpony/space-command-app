@@ -23,7 +23,7 @@ public struct TaskList: Equatable, Sendable {
         public var text: String
         public var heading: String?
 
-        init(file: RootPath, text: String, heading: String?) {
+        public init(file: RootPath, text: String, heading: String?) {
             self.file = file
             self.text = text
             self.heading = heading
@@ -222,6 +222,34 @@ public struct TaskList: Equatable, Sendable {
     /// tab's momentum board will use.
     static func activity(_ items: [IndexedItem], in snapshot: IndexSnapshot) -> Date? {
         Set(items.map(\.file)).compactMap { snapshot.changed[$0] }.max()
+    }
+
+    /// A file made the focus by its bare `#focus` line, as the item its card
+    /// shows, standing at that line; nil once the file has no open tasks,
+    /// its focus done (docs/design/posts.md, Tasks in a post, question 19).
+    public static func fileFocus(_ file: RootPath, line: Int, in snapshot: IndexSnapshot) -> IndexedItem? {
+        let open = snapshot.items.filter { indexed in
+            indexed.file == file && (indexed.item.kind == .todo || indexed.item.kind == .bug) && !indexed.item.isDone
+                && !indexed.item.isSnoozed && indexed.item.source != .taggedHeading
+        }.sorted { $0.item.line < $1.item.line }
+        guard let first = open.first else { return nil }
+        var item = first.item
+        item.line = line
+        item.text = "#focus"
+        item.tags = TagExtractor.tags(in: "#focus")
+        item.inheritedTags = []
+        item.section = nil
+        item.childLines = []
+        item.block = nil
+        item.patternText = nil
+        item.anchor = Anchor(path: file.path, text: "#focus", heading: nil, neighbours: 0)
+        let post = snapshot.sites.lazy.compactMap { site in site.posts.first { $0.file == file }.map { (site: site, post: $0) } }.first
+        let place = post?.site.name ?? snapshot.project(containing: file).flatMap { snapshot.project($0)?.project.name }
+            ?? snapshot.roots.first { $0.id == file.root }?.name ?? ""
+        var focus = IndexedItem(root: file.root, item: item, project: first.project)
+        focus.fileFocus = FileFocusFacts(title: post?.post.title ?? (file.path as NSString).lastPathComponent, place: place,
+                                         open: open.count, next: first.item.taskText, nextLine: first.item.lineNumber)
+        return focus
     }
 
     /// The card's pick from a group's focus items: the front of its queue.
@@ -432,10 +460,23 @@ public struct TaskList: Equatable, Sendable {
             guard !linked.isEmpty else { return false }
             return project.map { !linked.contains($0) } ?? true
         }
-        let candidates = placed.map { entry in
+        var candidates = placed.map { entry in
             entry.items.filter {
                 isOpenFocus($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
                     && !trackedElsewhere($0, from: entry.project)
+            }
+        }
+        // A file made the focus is its own group's candidate while it has
+        // open tasks, queued and ranked like any focus.
+        if tasks {
+            for (file, line) in snapshot.focusFiles {
+                guard let focus = Self.fileFocus(file, line: line, in: snapshot), !notNow.contains(Key(focus)) else { continue }
+                let owner = snapshot.project(containing: file)
+                let at = placed.firstIndex { entry in
+                    owner.map { entry.project == $0 }
+                        ?? (entry.project == nil && entry.folder?.root == file.root && entry.items.contains { $0.file == file })
+                }
+                if let at { candidates[at].append(focus) }
             }
         }
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in

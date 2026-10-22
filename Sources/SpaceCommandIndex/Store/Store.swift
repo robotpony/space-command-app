@@ -250,6 +250,13 @@ public final class Store: Sendable {
             // as a task file.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v16: file focus") { db in
+            try db.alter(table: "file") { t in
+                t.add(column: "focusLine", .integer)
+            }
+            // Every root reads its files again at launch, to find them.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

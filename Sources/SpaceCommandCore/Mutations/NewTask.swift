@@ -124,7 +124,7 @@ public enum NewTask {
 
     /// The line, with a blank line apart from any neighbour that isn't a
     /// list item or blank, so it doesn't run into a heading or a paragraph.
-    private static func spaced(_ line: String, at index: Int, in document: MarkdownDocument) -> [String] {
+    static func spaced(_ line: String, at index: Int, in document: MarkdownDocument) -> [String] {
         let joins = { (other: MarkdownLine) in other.isBlank || other.listItem != nil }
         var contents = [line]
         if index > 0, !joins(document[index - 1]) { contents.insert("", at: 0) }

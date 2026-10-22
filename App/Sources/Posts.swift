@@ -42,9 +42,15 @@ final class PostsController {
     private static let showsAll = CommandLine.arguments.contains("--show-posts")
     #endif
 
-    init(library: Library, opener: Opener) {
+    /// Its tasks are ticked, added and focused as on Tasks.
+    let tasks: TasksController
+    /// The post whose new-task row is open, by its +.
+    var addingTask: RootPath?
+
+    init(library: Library, opener: Opener, tasks: TasksController) {
         self.library = library
         self.opener = opener
+        self.tasks = tasks
         shown = Set(UserDefaults.app.stringArray(forKey: Self.shownKey) ?? [])
         hidden = Set(UserDefaults.app.stringArray(forKey: Self.hiddenKey) ?? [])
     }
@@ -216,6 +222,49 @@ final class PostsController {
 
     func url(of file: RootPath) -> URL? {
         library.url(of: file.root).map { $0.appending(path: file.path) }
+    }
+
+    // MARK: Tasks in a post (docs/design/posts.md, Tasks in a post)
+
+    /// The post's tasks in file order: the open ones, and those finished
+    /// today, struck through, until they clear.
+    func tasks(in post: Post) -> [IndexedItem] {
+        (library.snapshot?.items ?? []).filter { indexed in
+            let item = indexed.item
+            guard indexed.file == post.file, item.kind == .todo || item.kind == .bug, item.source != .taggedHeading else { return false }
+            guard item.isDone else { return true }
+            return !indexed.doneBeforeFirstRead && !indexed.squashed
+                && indexed.doneSince.map { Calendar.current.isDateInToday($0) } == true
+        }
+        .sorted { $0.item.line < $1.item.line }
+    }
+
+    func openTasks(in post: Post) -> Int {
+        tasks(in: post).count { !$0.item.isDone && !$0.item.isSnoozed }
+    }
+
+    func isFocus(_ file: RootPath) -> Bool { tasks.isFocusFile(file) }
+
+    /// Focus, or Remove Focus: the post's `#focus` line, written or taken out.
+    func toggleFocus(_ file: RootPath) {
+        refusal = nil
+        if isFocus(file) { tasks.unfocusFile(file) } else { tasks.focusFile(file) }
+    }
+
+    /// The post's `##` sections, where a new task can go.
+    func sections(of file: RootPath) -> [String] {
+        url(of: file).flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(NewTask.sections) ?? []
+    }
+
+    /// A task typed on the post, at the top of its body or the end of a
+    /// section. A refusal comes back to show under the field.
+    func addTask(_ typed: String, to file: RootPath, at placement: NewTask.PostPlacement) async -> RefusalText? {
+        guard let line = NewTask.line(typed) else { return nil }
+        let change = FileChange(file, .edit { text in
+            NewTask.appending(line, toPost: text, at: placement).map { .success($0) } ?? .failure(.notApplicable("No such section."))
+        })
+        guard let refused = await library.perform("Add Task", [change]) else { return nil }
+        return RefusalText(refused, rootName: rootName)
     }
 
     func publish(_ post: Post) {
@@ -752,86 +801,113 @@ private struct PostRow: View {
     @State private var intro: String?
     @State private var live: URL?
     @State private var showsInfo = false
+    /// Publish pressed with tasks still open: it asks first.
+    @State private var warning = false
 
     private var expanded: Bool { posts.expanded == post.file }
 
     var body: some View {
+        let open = posts.openTasks(in: post)
+        let focus = posts.isFocus(post.file)
         VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .top, spacing: 8) {
-                PostMark(draft: post.isDraft)
-                    .frame(width: 18, alignment: .leading)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(post.title, marking: search)
-                        .textRenderer(ChipRenderer())
-                        .font(Typeface.body(.medium))
-                        .foregroundStyle(Palette.text)
-                        .fixedSize(horizontal: false, vertical: true)
-                    // Prose is read; metadata is scanned (docs/design/README.md).
-                    if let note = post.note {
-                        Text(note, marking: search)
-                            .textRenderer(ChipRenderer())
-                            .font(Typeface.prose())
-                            .foregroundStyle(Palette.dim)
-                            .lineLimit(expanded ? nil : 2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if expanded {
-                        details
-                            .padding(.top, 4)
-                            .transition(Motion.reveal)
-                    } else if post.note == nil, let meta {
-                        Text(meta, marking: search)
-                            .textRenderer(ChipRenderer())
-                            .font(Typeface.meta())
-                            .foregroundStyle(Palette.faint)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                    }
+            VStack(alignment: .leading, spacing: 6) {
+                header(open: open, focus: focus)
+                // The detail spans the row, so its tasks' boxes sit where a
+                // task row's would; the post's own box groups them.
+                if expanded {
+                    details(open: open, focus: focus)
+                        .transition(Motion.reveal)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 5)
             .padding(.horizontal, 4)
-            .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
-            .contentShape(.rect)
+            .background(hovering && !expanded ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
             .onHover { hovering = $0 }
-            // The first click of a double-click shows the post for a moment
-            // and the second puts it away, as it opens (docs/design/tasks.md).
-            .onTapGesture { withAnimation(Motion.open) { posts.toggle(post) } }
-            .simultaneousGesture(TapGesture(count: 2).onEnded { posts.open(post.file) })
             .task(id: expanded) {
                 if expanded {
                     intro = posts.intro(of: post)
                     live = posts.liveURL(of: post, in: site)
+                } else {
+                    warning = false
                 }
             }
-            .contextMenu {
-                Button(post.isDraft ? "Publish" : "Unpublish") { posts.publish(post) }
-                Divider()
-                Button("Open") { posts.open(post.file) }
-                Button("Preview") { posts.preview(post, in: site) }
-                // When the page is built, as the row's View on Site.
-                if let live = posts.liveURL(of: post, in: site) {
-                    Button("View on Site") { NSWorkspace.shared.open(live) }
-                }
-                if let url = posts.url(of: post.file) {
-                    OpenWithMenu(url: url, opener: posts.opener)
-                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(post.isDraft ? "Draft" : "Published"): \(post.title)")
-            .accessibilityAddTraits(.isButton)
             if let refusal = posts.refusal, refusal.file == post.file {
                 PostRefusal(text: refusal.text, posts: posts)
             }
         }
     }
 
-    /// The expanded post: its intro, then the section and full date, then
-    /// its path, then the choices.
-    private var details: some View {
-        VStack(alignment: .leading, spacing: 4) {
+    /// The mark, the title with its counts, and the note or date. A click
+    /// expands the post.
+    private func header(open: Int, focus: Bool) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            PostMark(draft: post.isDraft)
+                .frame(width: 18, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(post.title, marking: search)
+                        .textRenderer(ChipRenderer())
+                        .font(Typeface.body(.medium))
+                        .foregroundStyle(Palette.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                    // A folded draft's open tasks, and the focus, at a glance.
+                    if !expanded, post.isDraft, open > 0 {
+                        Count(text: "☐ \(open)", colour: Palette.dim, fill: Palette.overlay)
+                            .accessibilityLabel("\(open) open \(open == 1 ? "task" : "tasks")")
+                    }
+                    if focus {
+                        Count(text: "focus", colour: Palette.leaf, fill: Palette.leaf.opacity(0.14))
+                    }
+                }
+                // Prose is read; metadata is scanned (docs/design/README.md).
+                if let note = post.note {
+                    Text(note, marking: search)
+                        .textRenderer(ChipRenderer())
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.dim)
+                        .lineLimit(expanded ? nil : 2)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if !expanded, let meta {
+                    Text(meta, marking: search)
+                        .textRenderer(ChipRenderer())
+                        .font(Typeface.meta())
+                        .foregroundStyle(Palette.faint)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .contentShape(.rect)
+        // The first click of a double-click shows the post for a moment
+        // and the second puts it away, as it opens (docs/design/tasks.md).
+        .onTapGesture { withAnimation(Motion.open) { posts.toggle(post) } }
+        .simultaneousGesture(TapGesture(count: 2).onEnded { posts.open(post.file) })
+        .contextMenu {
+            Button(post.isDraft ? "Publish" : "Unpublish") { posts.publish(post) }
+            Button(focus ? "Remove Focus" : "Focus") { posts.toggleFocus(post.file) }
+            Divider()
+            Button("Open") { posts.open(post.file) }
+            Button("Preview") { posts.preview(post, in: site) }
+            // When the page is built, as the row's View on Site.
+            if let live = posts.liveURL(of: post, in: site) {
+                Button("View on Site") { NSWorkspace.shared.open(live) }
+            }
+            if let url = posts.url(of: post.file) {
+                OpenWithMenu(url: url, opener: posts.opener)
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(post.isDraft ? "Draft" : "Published"): \(post.title)")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// The expanded post, the same 6 pt between every part: its intro, the
+    /// section and full date, its tasks with their +, its path, then the
+    /// choices (docs/design/posts.md, Tasks in a post).
+    private func details(open: Int, focus: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             if let intro {
                 Text(intro)
                     .font(Typeface.prose())
@@ -847,27 +923,59 @@ private struct PostRow: View {
                     .foregroundStyle(Palette.faint)
                     .monospacedDigit()
             }
+            let tasks = posts.tasks(in: post)
+            if post.isDraft || !tasks.isEmpty {
+                HStack(spacing: 8) {
+                    Text("Tasks · \(open) open")
+                        .font(Typeface.meta(.medium))
+                        .foregroundStyle(Palette.dim)
+                    Spacer(minLength: 0)
+                    AddTaskButton(group: post.title, open: posts.addingTask == post.file) {
+                        posts.addingTask = posts.addingTask == post.file ? nil : post.file
+                    }
+                }
+                if posts.addingTask == post.file {
+                    PostTaskRow(post: post, posts: posts)
+                }
+                ForEach(tasks, id: \.rowID) { task in
+                    PostTaskLine(task: task, posts: posts)
+                }
+            }
             Text(post.file.path)
                 .font(Typeface.code(byMeta: true))
                 .foregroundStyle(Palette.faint)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
-            // Its ⓘ beside Open; Publish leads a draft's choices, View on Site a published post's.
-            HStack(spacing: 10) {
-                Spacer(minLength: 0)
-                InfoButton(label: "Post Info") { showsInfo = true }
-                    .padding(.top, 5)
-                    .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
-                        PostInfoView(post: post, site: site, posts: posts)
-                    }
-                ChoiceRow(choices: [Choice(title: "Open") { posts.open(post.file) },
-                                    Choice(title: "Preview") { posts.preview(post, in: site) }]
-                    + (post.isDraft ? [Choice(title: "Publish") { posts.publish(post) }]
-                       : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
-                    .fixedSize()
+            if warning {
+                // Publish with tasks still open asks once more (question 16).
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(open) \(open == 1 ? "task" : "tasks") still open in this post.")
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.text)
+                    ChoiceRow(choices: [Choice(title: "Cancel") { warning = false },
+                                        Choice(title: "Publish Anyway") { warning = false; posts.publish(post) }])
+                }
+            } else {
+                // Its ⓘ beside Focus; Publish leads a draft's choices, View on Site a published post's.
+                HStack(spacing: 10) {
+                    Spacer(minLength: 0)
+                    InfoButton(label: "Post Info") { showsInfo = true }
+                        .padding(.top, 5)
+                        .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
+                            PostInfoView(post: post, site: site, posts: posts)
+                        }
+                    ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
+                                                               help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
+                        + [Choice(title: "Open") { posts.open(post.file) },
+                           Choice(title: "Preview") { posts.preview(post, in: site) }]
+                        + (post.isDraft ? [Choice(title: "Publish") {
+                            if posts.openTasks(in: post) > 0 { warning = true } else { posts.publish(post) }
+                        }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
+                        .fixedSize()
+                }
             }
-            .padding(.top, 2)
         }
+        .padding(.leading, 0)
     }
 
     /// `section (date)`, for a post without a note.
@@ -885,6 +993,175 @@ private struct PostRow: View {
 private extension String {
     var nilIfBlank: String? { isEmpty ? nil : self }
 }
+
+/// "☐ 3" or "focus" beside a post's title: Typeface.meta on a soft fill.
+private struct Count: View {
+    let text: String
+    let colour: Color
+    let fill: Color
+
+    var body: some View {
+        Text(text)
+            .font(Typeface.meta(.medium))
+            .monospacedDigit()
+            .foregroundStyle(colour)
+            .padding(.horizontal, 5)
+            .background(fill, in: .rect(cornerRadius: 4))
+            .fixedSize()
+    }
+}
+
+/// One of a post's tasks: its box ticks it, as on Tasks; its words, cut to
+/// two lines, open the post at its line, with its `##` section and line
+/// under them in Faint ("Show the work · line 65").
+private struct PostTaskLine: View {
+    let task: IndexedItem
+    let posts: PostsController
+
+    var body: some View {
+        let key = TaskList.Key(task)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .top, spacing: 8) {
+                ItemMarker(kind: task.item.kind, done: task.item.isDone, onToggle: { posts.tasks.toggle(task) })
+                    .frame(width: 18, alignment: .leading)
+                    .environment(\.refused, posts.tasks.refusal?.key == key)
+                Button {
+                    posts.tasks.open(task)
+                } label: {
+                    VStack(alignment: .leading, spacing: 1) {
+                        TaggedText(text: task.item.taskText, done: task.item.isDone, dim: task.item.isSnoozed, lineLimit: 2)
+                        Text("\(task.item.section ?? "Top of the post") · line \(task.item.lineNumber)")
+                            .font(Typeface.meta())
+                            .foregroundStyle(Palette.faint)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .help("Open at line \(task.item.lineNumber)")
+            }
+            if let refusal = posts.tasks.refusal, refusal.key == key {
+                Text(refusal.text.message)
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.terracotta)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 26)
+            }
+        }
+    }
+}
+
+/// A new task on a post: the dashed box, then Add Task's field with its
+/// destination chip, "Top ▾" or a `##` section, which the task joins the
+/// end of. Return adds it and closes the row, ⌘Return adds it and starts
+/// the next, Esc cancels.
+private struct PostTaskRow: View {
+    let post: Post
+    let posts: PostsController
+    @State private var text = ""
+    @State private var placement = NewTask.PostPlacement.top
+    @State private var sections: [String] = []
+    @State private var choosing = false
+    @State private var refusal: RefusalText?
+    @State private var focus = 0
+    @State private var chipWidth: CGFloat = 0
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
+                .frame(width: 14, height: 14)
+                .padding(.top, 4)
+                .frame(width: 18, alignment: .leading)
+            VStack(alignment: .leading, spacing: 4) {
+                NewTaskField(text: $text, placeholder: "New task", trailing: chipWidth + 6, focus: focus,
+                             label: "New task in \(post.title)",
+                             onSubmit: submit, onCancel: { posts.addingTask = nil })
+                    .frame(height: 22)
+                    .overlay(alignment: .trailing) {
+                        chip
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
+                            .padding(.trailing, 3)
+                    }
+                    .onChange(of: text) { refusal = nil }
+                if choosing {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach([NewTask.PostPlacement.top] + sections.map { .section($0) }, id: \.self) { option in
+                            FileChoice(name: label(option, long: true), mono: false, current: option == placement) {
+                                placement = option
+                                choosing = false
+                                focus += 1
+                            }
+                        }
+                    }
+                }
+                if let refusal {
+                    Text(refusal.message)
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.terracotta)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .onAppear { sections = posts.sections(of: post.file) }
+    }
+
+    private var chip: some View {
+        Button {
+            choosing.toggle()
+        } label: {
+            HStack(spacing: 2) {
+                Text(label(placement, long: false))
+                    .font(Typeface.meta())
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if !sections.isEmpty {
+                    Chevron()
+                        .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                        .frame(width: 12, height: 12)
+                }
+            }
+            .foregroundStyle(Palette.dim)
+            .padding(.horizontal, 5)
+            .frame(height: 16)
+            .background(Palette.overlay, in: .rect(cornerRadius: 4))
+            .frame(maxWidth: 150, alignment: .trailing)
+            .frame(minHeight: 22)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .fixedSize(horizontal: false, vertical: true)
+        .disabled(sections.isEmpty)
+        .help(sections.isEmpty ? "" : "Choose where it goes")
+        .accessibilityLabel("Where it goes: \(label(placement, long: true))")
+    }
+
+    private func label(_ placement: NewTask.PostPlacement, long: Bool) -> String {
+        switch placement {
+        case .top: long ? "Top of the post" : "Top"
+        case .section(let name): name
+        }
+    }
+
+    private func submit(again: Bool) {
+        let typed = text
+        Task {
+            if let refused = await posts.addTask(typed, to: post.file, at: placement) {
+                refusal = refused
+            } else if again {
+                text = ""
+            } else {
+                posts.addingTask = nil
+                return
+            }
+            focus += 1
+        }
+    }
+}
+
 
 /// A draft is a hollow Sage ring, not out yet, as an idea's ring is; a
 /// published post a filled Oak dot. The ring is a touch larger than the

@@ -544,6 +544,8 @@ final class TasksController {
     // MARK: Actions
 
     func toggle(_ item: IndexedItem) {
+        // A file's focus has no box: it's done when its tasks are.
+        guard item.fileFocus == nil else { return }
         if let state = item.item.testState { return stepTest(item, from: state) }
         let key = TaskList.Key(item)
         if item.item.isDone {
@@ -871,7 +873,49 @@ final class TasksController {
     }
 
     func unfocus(_ item: IndexedItem) {
+        if item.fileFocus != nil { return unfocusFile(item.file) }
         write("Remove Focus", item, .unfocus)
+    }
+
+    // MARK: A file as the focus
+
+    /// Whether a bare `#focus` line makes `file` the focus.
+    func isFocusFile(_ file: RootPath) -> Bool {
+        library.snapshot?.focusFiles[file] != nil
+    }
+
+    /// Writes `#focus` on its own line at the top of the file's body
+    /// (docs/design/posts.md, Tasks in a post).
+    func focusFile(_ file: RootPath) {
+        perform("Focus", key: Self.fileKey(file), [FileChange(file, .edit { text in
+            FileFocus.adding(to: text).map { .success($0) } ?? .failure(.notApplicable("It's the focus already."))
+        })])
+    }
+
+    /// Takes the file's `#focus` line out.
+    func unfocusFile(_ file: RootPath) {
+        perform("Remove Focus", key: Self.fileKey(file), [FileChange(file, .edit { text in
+            FileFocus.removing(from: text).map { .success($0) } ?? .failure(.notApplicable("It isn't the focus."))
+        })])
+    }
+
+    /// A file's focus card, by its `#focus` line, for a refusal to land on.
+    private static func fileKey(_ file: RootPath) -> TaskList.Key {
+        TaskList.Key(file: file, text: "#focus", heading: nil)
+    }
+
+    /// Ticking a task in a file that's the focus: once the file has no open
+    /// tasks, the same write takes its `#focus` line out, so one ⌘Z undoes
+    /// both (question 23).
+    private func finishingFocus(_ item: IndexedItem, _ mutation: Mutation) -> [FileChange] {
+        guard mutation == .complete, isFocusFile(item.file) else { return [] }
+        let path = item.item.path
+        return [FileChange(item.file, .edit { text in
+            let open = DocumentParser.parse(text, path: path).items.contains { item in
+                (item.kind == .todo || item.kind == .bug) && !item.isDone && !item.isSnoozed && item.source != .taggedHeading
+            }
+            return .success(open ? text : FileFocus.removing(from: text) ?? text)
+        })]
     }
 
     /// ⌘Z. A refusal shows on a row from the file it would have changed,
@@ -1306,8 +1350,8 @@ final class TasksController {
         opener.open(item.file, line: item.item.lineNumber, anchor: item.item.anchor)
     }
 
-    func open(_ file: RootPath) {
-        opener.open(file)
+    func open(_ file: RootPath, line: Int? = nil) {
+        opener.open(file, line: line)
     }
 
     /// Wiki links in `root`'s rows: a note opens only when its name matches
@@ -1329,9 +1373,10 @@ final class TasksController {
 
     private func write(_ label: String, _ item: IndexedItem, _ mutation: Mutation, onRefusal: (() -> Void)? = nil) {
         let key = TaskList.Key(item)
-        perform(label, key: key, [.item(item.item, in: item.root, mutation)], onRefusal: onRefusal) { [weak self] line in
+        let after = finishingFocus(item, mutation)
+        perform(label, key: key, [.item(item.item, in: item.root, mutation)] + after, onRefusal: onRefusal) { [weak self] line in
             // The same change, on the line picked.
-            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation))], onRefusal: onRefusal)
+            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation))] + after, onRefusal: onRefusal)
         }
     }
 
@@ -2210,6 +2255,76 @@ private struct FocusCard: View {
                 }
             }
             .padding(.leading, 26)
+            if let file = item.fileFocus {
+                fileRow(file)
+            } else {
+                itemRow
+            }
+            if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
+                RefusalLine(text: refusal.text, tasks: tasks)
+            }
+        }
+        .padding(12)
+        // The card reads as one object, so all of it folds and unfolds,
+        // its header row too; the box and buttons keep their own clicks.
+        .contentShape(.rect)
+        .onTapGesture { withAnimation(Motion.open) { tasks.toggleCard() } }
+        .background(Palette.raised, in: .rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
+        .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
+        .contextMenu {
+            if item.fileFocus != nil {
+                Button("Open") { tasks.open(item.file) }
+                Divider()
+                Button("Remove Focus") { tasks.unfocus(item) }
+            } else {
+                ItemMenu(item: item, tasks: tasks, focus: item, toggle: { tasks.finishFocus(item, in: list) })
+            }
+        }
+        .opacity(tasks.isFading(item) ? 0 : 1)
+        .environment(\.wikiNotes, tasks.wikiNotes(item.root))
+    }
+
+    /// A whole file as the focus: its title, where it lives and how much is
+    /// open, then its next task, which opens the file at its line. No box:
+    /// it's done once the file has no open tasks (docs/design/posts.md,
+    /// Tasks in a post, question 19).
+    private func fileRow(_ file: FileFocusFacts) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "doc.text")
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.dim)
+                .padding(.top, 2)
+                .frame(width: 18, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(file.title)
+                    .font(Typeface.body(.semibold))
+                    .foregroundStyle(Palette.text)
+                    .lineLimit(tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                Text("\(file.place) · \(file.open) open \(file.open == 1 ? "task" : "tasks")")
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.dim)
+                Button {
+                    tasks.open(item.file, line: file.nextLine)
+                } label: {
+                    Text("Next: \(file.next)")
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.text)
+                        .lineLimit(tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                        .multilineTextAlignment(.leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .help("Open at line \(file.nextLine)")
+                .padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Focus: \(file.title), \(file.open) open tasks. Next: \(file.next)")
+    }
+
+    private var itemRow: some View {
             HStack(alignment: .top, spacing: 8) {
                 ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.finishFocus(item, in: list) })
                     .frame(width: 18, alignment: .leading)
@@ -2228,21 +2343,6 @@ private struct FocusCard: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
-                RefusalLine(text: refusal.text, tasks: tasks)
-            }
-        }
-        .padding(12)
-        // The card reads as one object, so all of it folds and unfolds,
-        // its header row too; the box and buttons keep their own clicks.
-        .contentShape(.rect)
-        .onTapGesture { withAnimation(Motion.open) { tasks.toggleCard() } }
-        .background(Palette.raised, in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
-        .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
-        .contextMenu { ItemMenu(item: item, tasks: tasks, focus: item, toggle: { tasks.finishFocus(item, in: list) }) }
-        .opacity(tasks.isFading(item) ? 0 : 1)
-        .environment(\.wikiNotes, tasks.wikiNotes(item.root))
     }
 
     private var projectName: String {
@@ -2779,7 +2879,7 @@ private struct NewTaskRow: View {
 /// focus ring, keeping its text clear of `trailing` points at its end for
 /// a chip drawn over it (Add Task's destination). Return, ⌘Return and Esc
 /// go to the row; SwiftUI's field can't keep the room or tell ⌘Return.
-private struct NewTaskField: NSViewRepresentable {
+struct NewTaskField: NSViewRepresentable {
     @Binding var text: String
     let placeholder: String
     let trailing: CGFloat
@@ -2901,7 +3001,7 @@ private extension NSFont {
 }
 
 /// A place to send a task: a section of the file, or another file.
-private struct FileChoice: View {
+struct FileChoice: View {
     let name: String
     var mono = true
     let current: Bool
@@ -2998,7 +3098,7 @@ struct EmptyNote: View {
     }
 }
 
-private extension IndexedItem {
+extension IndexedItem {
     /// Unique in a section, which can gather several files ("Tagged #app").
     var rowID: String { "\(root)/\(item.path)#\(item.line)" }
 }

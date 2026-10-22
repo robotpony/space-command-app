@@ -2,6 +2,29 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.102.0 — 2026-10-22
+
+### Added
+
+- Tasks in a post (`docs/design/posts.md` › Tasks in a post, questions 14–25).
+  - An expanded post is its detail. Its parts are 6 pt apart and span the row, so its tasks' boxes line up with a task row's.
+  - "Tasks · N open" sits above the list, with a + at its right.
+  - The post's tasks show in file order. Each is cut to two lines, with its `##` section and line under it in Faint. Its box ticks it, and its words open the post at that line.
+  - A folded draft with open tasks shows "☐ N" beside its title.
+  - + opens Add Task's field. Its chip picks the top of the post (after the front matter, a `#focus` line and the draft notes' HTML comment) or one of its `##` sections, where the task goes at the section's end.
+  - Return adds the task and closes the row, ⌘Return adds it and opens a fresh one, and Esc cancels.
+  - A draft's buttons are Focus (Focused once on), Open, Preview and Publish. Publish with tasks open asks first: "N tasks still open in this post.", with Cancel and Publish Anyway.
+  - The post's right-click menu has Focus or Remove Focus, and F does the same for the expanded post.
+- A file as the focus. A bare `#focus` line at the left margin, anywhere in a file's body, makes the whole file the focus, in any file, `PLAN.md` included.
+  - A heading's `#focus` still means its section's items, and front matter is never read for it.
+  - Focus on a post writes the line at the top of the body, after the front matter. Remove Focus takes it out.
+  - The focus card shows the file's title (a post's title, else the file's name), "site · N open tasks", and "Next:" with the first open task, which opens the file at its line. It has no box.
+  - It's done once the file has no open tasks: the write that ticks the last one also takes the `#focus` line out, as one change for ⌘Z.
+
+### Changed
+
+- A `#` right after `(` or `[` starts a tag, in every file, so "(#todo find link)" and "[#todo GAP: …]" in prose are tasks (question 25). A task written in brackets lists as its bracket's words ("find link"). Numbers like "(#123)" still aren't tags, and code spans, link targets and alt text still hold none. A wiki link holds none either, so `[[#Setup]]` isn't a tag (question 26). Every folder is read again at launch.
+
 ## 0.101.2 — 2026-10-22
 
 ### Changed

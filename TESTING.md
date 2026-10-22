@@ -570,3 +570,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Click "less": the row folds back to one line.
     4. Widen the panel: more years show before "…". With room for every year, there's no "…".
     Result:
+- [ ] T73. Tasks in a post, and a file as the focus (0.102.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Tasks in a post, then check:
+    1. In the expanded post, the tasks' boxes line up with the post's ring, and the gaps above and below the list are even.
+    2. On w42, the manifesto draft lists its seven bracketed tasks, each by its bracket's words, and its folded row shows "☐ 7".
+    3. A `(#p1)` written in prose now reads as a priority. If a file of yours changes meaning because of this, note it here.
+    4. How does a whole file as the focus feel, finishing on its own when its last task is ticked? (The user: "This still feels weird, but we'll playtest.")
+    Result:

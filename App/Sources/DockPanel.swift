@@ -55,7 +55,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     init(library: Library, opener: Opener) {
         tasks = TasksController(library: library, opener: opener)
-        posts = PostsController(library: library, opener: opener)
+        posts = PostsController(library: library, opener: opener, tasks: tasks)
         clipboard = ClipboardController(library: library)
         // A copy belongs to the project the Clipboard tab is scoped to when it's made.
         clipboard.currentProject = { [state, tasks] in
@@ -106,7 +106,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.copyHandler = { [weak self] in self?.copyOpenTile() ?? false }
         panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.clearSelection()
             || tasks.closeCard() }
-        panel.listKeyHandler = { [state, tasks] event in
+        panel.listKeyHandler = { [state, tasks, posts] event in
+            // F on Posts: the expanded post becomes the focus, or stops being it.
+            if state.tab == .posts {
+                guard event.charactersIgnoringModifiers?.lowercased() == "f",
+                      event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
+                      let file = posts.expanded else { return false }
+                posts.toggleFocus(file)
+                return true
+            }
             // The board isn't a list of items.
             guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects,
                   let key = TasksController.ListKey(event),

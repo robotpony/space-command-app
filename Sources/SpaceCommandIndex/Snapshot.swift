@@ -176,8 +176,25 @@ public struct IndexedItem: Equatable, Sendable {
     /// When any open item was first seen, if after the app first read its
     /// file: what's new since a project was last reviewed.
     public var openSince: Date?
+    /// A whole file as the focus, standing in as a card's item at its
+    /// `#focus` line; nil for every real item.
+    public var fileFocus: FileFocusFacts? = nil
 
     public var file: RootPath { RootPath(root: root, path: item.path) }
+}
+
+/// What a file's focus card shows (docs/design/posts.md, Tasks in a post):
+/// the file's title, where it lives, how many tasks it has open, and the
+/// first of them.
+public struct FileFocusFacts: Equatable, Sendable {
+    /// A post's title, else the file's name.
+    public var title: String
+    /// Its site, else its project or folder.
+    public var place: String
+    public var open: Int
+    public var next: String
+    /// The first open task's line, one-based, which the card opens.
+    public var nextLine: Int
 }
 
 public struct RootInfo: Hashable, Sendable {
@@ -284,6 +301,9 @@ public struct IndexSnapshot: Sendable {
     /// Each root's Markdown files, relative to it, for resolving a row's
     /// wiki links (`WikiLink.resolve`).
     public var notes: [RootID: [String]] = [:]
+    /// Files made the focus by a bare `#focus` line, with that line
+    /// (docs/design/posts.md, Tasks in a post).
+    public var focusFiles: [RootPath: Int] = [:]
 
     /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
     public var tagChoices: [String] {

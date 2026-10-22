@@ -709,6 +709,9 @@ public actor IndexService {
             snapshot.changed[file.rootPath] = Date(timeIntervalSince1970: file.mtime)
         }
         snapshot.mentions = Mention.gather(items)
+        for file in files {
+            if let line = file.focusLine { snapshot.focusFiles[file.rootPath] = line }
+        }
         for file in files where ["md", "markdown"].contains((file.path as NSString).pathExtension.lowercased()) {
             snapshot.notes[file.rootID, default: []].append(file.path)
         }

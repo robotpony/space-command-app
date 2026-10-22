@@ -53,6 +53,8 @@ struct FileRecord: Codable, FetchableRecord, PersistableRecord {
     var plan: [PlanPhaseRecord]?
     /// What front-matter says about a post, for files that could be one.
     var post: PostFacts? = nil
+    /// A bare `#focus` line: the whole file is the focus.
+    var focusLine: Int? = nil
 
     var rootPath: RootPath { RootPath(root: rootID, path: path) }
 }
