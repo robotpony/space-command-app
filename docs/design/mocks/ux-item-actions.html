@@ -1,0 +1,51 @@
+<meta charset="utf-8">
+<title>Item Actions</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="sketch.css">
+
+<div class="wrap">
+  <p class="crumb"><a href="space-command-ux.html">← Space Command mocks</a></p>
+
+  <section>
+    <h2>Item actions</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" data-act></div>
+        <figcaption>The box is the control. Clicking it writes <code>[x]</code> or <code>#todone</code> to the file. The item stays where it is, struck through, until you leave the view, so undoing a misclick takes one more click. ⌘Z undoes the last change. Try it: the progress line follows.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-act></div>
+        <figcaption>Click a row to see its actions: the tier strip, Snooze, and Focus. Clicking a tier sets it, and clicking the current tier clears it. Snooze adds <code>#snooze</code> and the item leaves Today. Its text and source stay as they are. Try a tier.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-act="confirm"></div>
+        <figcaption>Each group (a project or a vault) has its own focus. Focusing a task in a group that already has one replaces it, so it's the one action that asks first and names what it replaces. Both lines are journalled as one change, so ⌘Z undoes both. Other groups' focus items stay put.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-prompt></div>
+        <figcaption>No focus in a group yet today: the card asks, once a day per group. Later puts it away until tomorrow. Select a #todo lets you pick from the tasks below. No glow, since nothing is the focus yet. Try either.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-prompt="picking"></div>
+        <figcaption>Picking: the next task clicked becomes the focus, and Esc cancels. There's no separate picker. Once the day's prompt is answered, or the day's focus is done, adding another is up to you: right-click a task and choose Focus, or type <code>#focus</code> in your editor.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-refused></div>
+        <figcaption>Every write re-reads the file first. If the line is gone, nothing is written and the row says so in Terracotta. If it matches more than one line, you pick by line number and section; nothing is guessed.</figcaption>
+      </figure>
+      <figure>
+        <div class="menu" data-look="dark"><span class="hl">Complete <small>Space</small></span><span>Priority <small>0–4 ▸</small></span><span>Focus <small>F</small></span><span>Snooze <small>S</small></span><hr><span>Open TODO.md <small>↩</small></span><span>Show in Finder</span><hr><span>Copy Text</span></div>
+        <figcaption>Right-click shows the same actions. The menu is where the keys are taught, since the row shows none: arrows move between items, and the keys act on the selected one. Focus here works on any task, loose items included, and is how you set a focus once the day's prompt has gone.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-recover></div>
+        <figcaption>If the app quits partway through a write, the next launch checks the journal. Terracotta, because it's an error, not a suggestion. Restore Original puts back the bytes from before the write. Keep File leaves the file as it is.</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<script src="sketch-templates.js"></script>
+<script src="sketch.js"></script>

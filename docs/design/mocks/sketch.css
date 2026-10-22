@@ -1,4 +1,4 @@
-/* The UX sketch's styles, shared by space-command-ux.html and the other mocks, so each opens from disk
+/* The UX sketch's styles, shared by the ux-*.html pages, their index (space-command-ux.html) and the other mocks, so each opens from disk
    or from tools/preview-mocks.sh alike. Edit here; every mock follows. */
 /* Layout: a design-board page. Palette + roles up top, then the dockable panel mocked side by side in dark and light. */
 :root {
@@ -616,3 +616,7 @@ html { scroll-behavior:smooth; }
 .piece span { color:var(--ink-dim); }
 .piece.drop b::before { content:"Drop · "; color:var(--d-terracotta); }
 .piece.keep b::before { content:"Keep · "; color:var(--d-oak); }
+
+/* The mock pages: the index's lists and each page's way back to it. */
+.crumb { margin:0 0 8px; font-size:13px; }
+.crumb a, .mocks a { color:var(--l-sage); }

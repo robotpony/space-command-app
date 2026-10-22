@@ -1,0 +1,32 @@
+<meta charset="utf-8">
+<title>About Window</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="sketch.css">
+
+<div class="wrap">
+  <p class="crumb"><a href="space-command-ux.html">← Space Command mocks</a></p>
+
+  <section>
+    <h2>About</h2>
+    <p class="lede">Settings has its own mock: <a href="settings-sidebar.html">settings-sidebar.html</a>, decided 2026-10-22, supersedes the Settings windows this page drew (toolbar tabs, with a Shortcuts tab that 0.87.0 retired). They’re in git history.</p>
+    <div class="board">
+      <figure>
+        <div class="sc about" data-look="dark" data-about></div>
+        <figcaption>About is the app's own window, in its palette. The version copies on click. What's new is the top CHANGELOG entry.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc about" data-look="light" data-about></div>
+        <figcaption>Acknowledgements are one quiet line that opens in place (shown open).</figcaption>
+      </figure>
+      <figure>
+        <div class="menu" data-look="light"><span>About Space Command</span><span class="hl">Settings… <small>⌘,</small></span><span>Show Panel</span><hr><span>Quit Space Command <small>⌘Q</small></span></div>
+        <figcaption>Right-click the menu bar icon, or click the ⋮ in a header, to reach both. The menu is alphabetical, with Quit last. ⌘, also opens Settings from the panel.</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<script src="sketch-templates.js"></script>
+<script src="sketch.js"></script>

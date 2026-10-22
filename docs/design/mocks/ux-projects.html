@@ -1,0 +1,31 @@
+<meta charset="utf-8">
+<title>Projects Mock</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="sketch.css">
+
+<div class="wrap">
+  <p class="crumb"><a href="space-command-ux.html">← Space Command mocks</a></p>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" data-projects></div>
+        <figcaption>A momentum board for reviewing ongoing work. Every project on one screen, busiest first, each with eight weeks of activity (commits and file changes) and its current phase. A project with news since you last looked has its name in full; the rest go quiet.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-projects="open"></div>
+        <figcaption>Click a project to see what changed since you last looked: what got done, what's new, and anything that needs a look. Review Complete resets "since" and quiets the name. It's kept on this Mac, not written to the project. Click a name to open project detail.</figcaption>
+      </figure>
+      <figure>
+        <div class="menu" data-look="dark"><span class="hl">Open Project <small>↩</small></span><span>Open in Xcode <small>⌘O</small></span><span>Review Complete <small>R</small></span><hr><span>Show in Finder</span><span>Project Info</span></div>
+        <figcaption>Right-click for the rest. Review Complete is separate from Mark Reviewed on a health row, which writes the doc's <code>reviewed:</code> date.</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<script src="sketch-templates.js"></script>
+<script src="sketch.js"></script>

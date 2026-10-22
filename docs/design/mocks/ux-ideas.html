@@ -1,0 +1,35 @@
+<meta charset="utf-8">
+<title>Ideas Mock</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="sketch.css">
+
+<div class="wrap">
+  <p class="crumb"><a href="space-command-ux.html">← Space Command mocks</a></p>
+
+  <section>
+    <h2>Ideas</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" data-ideas></div>
+        <figcaption>Ideas group by project, like tasks. Within a project, the most important come first, then by section, newest first. A tag with no project gets its own group, and a vault's loose ideas group under the vault. A Sage ring marks an idea: it isn't a task yet, so there's no box to tick. The scope menu narrows to one group.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-ideas="open"></div>
+        <figcaption>Click an idea for its choices. Make a Task, the primary, swaps <code>#idea</code> for <code>#todo</code> in place, and the ring becomes a box. Let Go strikes the line through (or ticks it, matching the file), so the thought stays where you wrote it. Priority and Snooze work as they do on tasks. Try them.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-ideas="after"></div>
+        <figcaption>Like a completed task, a changed idea stays put until you leave the view, so a misclick is one ⌘Z away. Here one idea became a task and another was let go. A snoozed idea stays, dimmed, at the end of its section.</figcaption>
+      </figure>
+      <figure>
+        <div class="menu" data-look="light"><span class="hl">Make a Task <small>T</small></span><span>Let Go <small>L</small></span><span>Priority <small>0–4 ▸</small></span><span>Snooze <small>S</small></span><hr><span>Open IDEAS.md <small>↩</small></span><span>Show in Finder</span><hr><span>Copy Text</span></div>
+        <figcaption>Right-click teaches the keys, as it does on tasks.</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<script src="sketch-templates.js"></script>
+<script src="sketch.js"></script>

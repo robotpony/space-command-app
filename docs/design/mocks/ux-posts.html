@@ -1,0 +1,43 @@
+<meta charset="utf-8">
+<title>Posts Mock</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="sketch.css">
+
+<div class="wrap">
+  <p class="crumb"><a href="space-command-ux.html">← Space Command mocks</a></p>
+
+  <section>
+    <h2>Posts</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" data-posts></div>
+        <figcaption>All sites is a summary: each site's drafts, then its 3 most recent posts (configurable), however big the site is. Sage dot is a draft, green is published. The scope menu, a site's name, or More narrows to one site. Shown with the menu open.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-posts></div>
+        <figcaption>Click a post to read its opening section, with Read, Preview, and Publish (or View on site). Each site has a tape-deck control: ▶ starts its preview server, then a pulsing Sage dot and the port (click to open) with ■ to stop. Try both sites. Publish flips <code>draft: false</code> through the same journalled writer as everything else.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" data-posts data-site="eat.warpedvisions.org"></div>
+        <figcaption>One site shows every post: drafts first, then by year, newest first, each with its section. The years jump through a long archive, and ⌘F searches just this site. Dates drop the year under its heading. Try the years, or pick All sites to go back.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-compose></div>
+        <figcaption>+ on a site starts a post in place. Pick where it goes. Click “Create in” to see the file it will make, and switch folder or single file for this post. Try it.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-post-detail></div>
+        <figcaption>Read opens the post as it reads, not as Markdown. Date and status are shown as what they are. The title opens the file in your editor; the globe opens the live page (published posts only).</figcaption>
+      </figure>
+      <figure>
+        <div class="sc info" data-look="light" data-site-info></div>
+        <figcaption>A site's ⓘ sets the default for new posts and how many recent posts to show. Mixed sites match each section by default.</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<script src="sketch-templates.js"></script>
+<script src="sketch.js"></script>

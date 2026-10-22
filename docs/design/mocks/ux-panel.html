@@ -1,0 +1,31 @@
+<meta charset="utf-8">
+<title>Dockable Panel</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="sketch.css">
+
+<div class="wrap">
+  <p class="crumb"><a href="space-command-ux.html">← Space Command mocks</a></p>
+
+  <section>
+    <h2>Dockable panel</h2>
+    <div class="board">
+      <figure>
+        <div class="sc" data-look="dark" id="panel-dark"></div>
+        <figcaption>Dark. Leaf glow marks the one #focus item; Sage marks anything the app inferred.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="light" id="panel-light"></div>
+        <figcaption>Light. Same hues pulled darker so tags pass contrast on warm paper. Shown with search (⌘F) and the suggestion open. Press ⌘F on this page to try it.</figcaption>
+      </figure>
+      <figure>
+        <div class="sc" data-look="dark" data-scope-demo></div>
+        <figcaption>The title is the scope menu. On Tasks: Today (your focus, <code>#p0</code> and <code>#p1</code>, and items in files changed in the last two days; snoozed items stay out), All tasks, or one project. Each tab has its own list. Pick a project to try it.</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<script src="sketch-templates.js"></script>
+<script src="sketch.js"></script>

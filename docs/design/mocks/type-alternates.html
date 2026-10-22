@@ -8,8 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=IBM+Plex+Mono:wght@400;600&family=Geist+Mono:wght@400;600&display=swap">
 <!--
   The font tuning pass (PLAN.md, Phase 1). The same panel, tray and refused rows in a few typefaces side by side.
-  Sizes are the UX sketch's own: this page links its stylesheet (sketch.css) and borrows its templates at load, so it stays in step with it.
-  Serve it with tools/preview-mocks.sh type-alternates.html (it fetches the sketch, so file:// won't do).
+  Sizes are the UX sketch's own: this page links its stylesheet (sketch.css) and borrows its templates (sketch-templates.js), so it stays in step with it.
 -->
 <link rel="stylesheet" href="sketch.css">
 <style id="local">
@@ -27,7 +26,6 @@
 .col > header .warn { color:#c0392b; }
 .col select { font:inherit; font-size:12px; color:var(--ink); background:var(--card); border:1px solid var(--rule); border-radius:6px; padding:2px 4px; }
 .col .tray .pop { margin-right:24px; }
-.err-load { color:#c0392b; }
 @media (max-width:420px) { .col { flex-basis:calc(100vw - 32px); } }
 </style>
 
@@ -43,6 +41,7 @@
   <div class="cols" id="cols"></div>
 </div>
 
+<script src="sketch-templates.js"></script>
 <script>
 const UI = {
   'SF Pro':                 '-apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif',
@@ -83,11 +82,7 @@ function reachable(stack) {
 const state = { look:'dark', show:'all' };
 
 async function main() {
-  let html;
-  try { html = await (await fetch('space-command-ux.html')).text(); }
-  catch { document.getElementById('cols').innerHTML = '<p class="err-load">Couldn’t load the UX sketch. Open this page with tools/preview-mocks.sh type-alternates.html.</p>'; return; }
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const tpl = id => doc.getElementById(id).content;
+  const tpl = id => document.getElementById(id).content;
 
   await document.fonts.ready;
   const cols = document.getElementById('cols');
