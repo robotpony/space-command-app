@@ -1,0 +1,174 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Task Room</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The + row is tight and its field feels small (the user, 2026-10-22, PLAN.md › Small work).
+  Decided (question 7): Return adds and closes, ⌘Return adds and opens a fresh row, Esc cancels;
+  the system's text field at its standard size, padded like the rows around it.
+  This page compares the row as built (0.100.x) with two ways to lay that out, at 380 pt.
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.act:hover { color:var(--ink); }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; margin-top:20px; }
+.col { display:grid; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:150px; align-content:start; margin-bottom:12px; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+
+/* The group header's +, lined up with the → of a section. */
+.proj > header .plus { margin-left:auto; width:24px; height:24px; margin-block:-6px; display:grid; place-items:center; color:var(--dim); border-radius:6px; font-size:15px; }
+.proj > header .plus:hover { color:var(--text); background:var(--overlay); }
+.proj > header .count + .plus { margin-left:4px; }
+
+.dashed { box-sizing:border-box; width:14px; height:14px; border-radius:4px; border:1.5px dashed var(--faint); margin-top:2.5px; }
+.hint { font-size:10.5px; color:var(--faint); display:flex; gap:6px; align-items:center; white-space:nowrap; }
+.hint .to { color:var(--dim); }
+.hint .to code { font-family:var(--mono); font-size:10.5px; }
+.hint .keys { margin-left:auto; }
+.chev { display:inline-block; width:8px; color:var(--dim); font-size:9px; }
+
+/* Now: the plain field on an Overlay fill, 3 pt above and below. */
+.new-now { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:2px 4px 8px; }
+.new-now .wrapf { display:grid; gap:4px; }
+.new-now input { font:inherit; color:var(--text); border:0; outline:0; background:var(--overlay); border-radius:6px; padding:3px 7px; margin-left:-7px; box-shadow:0 0 0 2px color-mix(in srgb, var(--sage) 60%, transparent); }
+
+/* The system's rounded text field at its standard size: 22 pt tall at 13 pt, a bezel and the focus ring. */
+.sysfield { font:13px -apple-system, system-ui, sans-serif; color:var(--text); height:22px; box-sizing:border-box; border-radius:6px; padding:0 7px; width:100%;
+  background:var(--field-bg); border:.5px solid var(--field-edge); box-shadow:0 0 0 3.5px color-mix(in srgb, var(--sage) 45%, transparent); outline:0; }
+[data-look="light"] { --field-bg:#fff; --field-edge:rgba(0,0,0,.22); }
+[data-look="dark"] { --field-bg:rgba(255,255,255,.07); --field-edge:rgba(255,255,255,.16); }
+
+/* A: the field where a row's text sits, padded as a row, the destination line under it. */
+.new-a { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:6px 4px 8px; border-radius:7px; background:var(--overlay); margin:2px 0 4px; }
+.new-a .dashed { margin-top:4px; }
+.new-a .wrapf { display:grid; gap:6px; }
+
+/* B: the same field, with the destination inside it at its trailing end, and no key line. */
+.new-b { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:6px 4px; border-radius:7px; background:var(--overlay); margin:2px 0 4px; }
+.new-b .dashed { margin-top:4px; }
+.new-b .fieldwrap { position:relative; }
+.new-b .sysfield { padding-right:104px; }
+.new-b .dest { position:absolute; right:6px; top:3px; font-family:var(--mono); font-size:10.5px; line-height:16px; color:var(--dim); padding:0 5px; border-radius:4px; background:var(--overlay); cursor:pointer; }
+
+.added { animation:arrive .6s ease-out; }
+@keyframes arrive { from { background:color-mix(in srgb, var(--sage) 20%, transparent); } to { background:transparent; } }
+@media (prefers-reduced-motion: reduce) { .added { animation:none; } }
+
+.log { margin-top:8px; font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+.decide { margin-top:36px; max-width:760px; font-size:13px; color:var(--ink-dim); }
+.decide h2 { margin-bottom:8px; }
+.decide ol { padding-left:20px; display:grid; gap:6px; }
+.decide b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Add Task room</h1>
+    <p class="lede">The + row as built, beside two layouts of what was decided: the system's text field at its standard size, padded like the rows around it. Every column works the same way. Type a task, then press <kbd>Return</kbd> to add it and close the row, <kbd>⌘Return</kbd> to add it and open a fresh row, or <kbd>Esc</kbd> to cancel. Click + on the group's header to open the row again.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <button class="act" id="reset">Reset</button>
+  </div>
+  <div class="cols" id="cols"></div>
+
+  <section class="decide">
+    <h2>Open questions</h2>
+    <ol start="10">
+      <li><b>Which layout?</b> A, the destination and keys on a line under the field (recommended, since the keys are new), or B, the destination inside the field's trailing end, with no key line.</li>
+      <li><b>Should the row get the Overlay fill</b>, so it reads as one unit with its field (yes/no)?</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const ROWS0 = [
+  ['The line picker for ambiguous matches', 'p1'],
+  ['Search keeps a stale query after a tab switch', ''],
+  ['Panel width resets after a display change', ''],
+];
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const HINT = (keys) => `<div class="hint"><span>to</span><span class="to"><code>PLAN.md</code> › Methods <span class="chev">▾</span></span>${keys ? `<span class="keys">${keys}</span>` : ''}</div>`;
+
+const LAYOUTS = [
+  { title:'Now · as built',
+    notes:['The field is a plain fill, 3 pt above and below, its text flush with the rows.', 'The Sage ring sits right on the text, so it feels cramped.', 'Return adds and leaves the row open; Esc closes it.', 'Shown here with the decided keys, so the three columns behave the same.'],
+    field: v => `<div class="new-now"><span class="dashed"></span><div class="wrapf"><input data-field placeholder="New task" value="${esc(v)}">${HINT('↩ add · esc done')}</div></div>` },
+  { title:'A · System field, keys under it (recommended)',
+    notes:['The system’s rounded field, 22 pt tall, with its own focus ring.', 'The row is padded as a list row (6 pt) and filled in Overlay, so it reads as one unit.', 'Under it: where the task goes, then the three keys, in Faint.', 'Esc says “cancel” now, since it drops what you typed.'],
+    field: v => `<div class="new-a"><span class="dashed"></span><div class="wrapf"><input class="sysfield" data-field placeholder="New task" value="${esc(v)}">${HINT('↩ add · ⌘↩ another · esc cancel')}</div></div>` },
+  { title:'B · System field, destination inside it',
+    notes:['The same field and padding, one line tall.', 'Where it goes sits inside the field’s trailing end, as a chip that opens the same picker.', 'No key line: the row is as tall as a list row.', 'The keys have to be learned, or found in help.'],
+    field: v => `<div class="new-b"><span class="dashed"></span><div class="fieldwrap"><input class="sysfield" data-field placeholder="New task" value="${esc(v)}"><span class="dest" title="Choose where it goes">PLAN.md ▾</span></div></div>` },
+];
+
+const panels = [];
+function panel(l, look) {
+  const s = { rows: structuredClone(ROWS0), open: true, draft: '', fresh: -1, log: '' };
+  const el = document.createElement('div');
+  const paint = (focus) => {
+    const rows = s.rows.map(([t, g], i) => `<div class="item${i === s.fresh ? ' added' : ''}"><span class="box"></span><span class="txt">${esc(t)}${g ? ` <span class="tag ${g}">#${g}</span>` : ''}</span></div>`).join('');
+    el.innerHTML = `<div class="sc" data-look="${look}">
+      <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">warped-space-command <small>▾</small></span></div>
+      <div class="proj"><header><span class="health" style="background:var(--moss)"></span><span class="name">Methods</span><span class="count">${s.rows.length}</span><button class="plus" data-plus title="Add Task">+</button></header>
+      <div class="sec">${s.open ? l.field(s.draft) : ''}${rows}</div></div></div>
+      <div class="log">${s.log}</div>`;
+    const f = el.querySelector('[data-field]');
+    if (f) {
+      f.addEventListener('input', () => { s.draft = f.value; });
+      f.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { s.open = false; s.draft = ''; s.fresh = -1; s.log = 'Esc: cancelled, nothing written.'; paint(); }
+        else if (e.key === 'Enter') {
+          e.preventDefault();
+          const t = f.value.trim();
+          if (!t) return;
+          s.rows.unshift([t, '']); s.fresh = 0; s.draft = '';
+          s.open = e.metaKey;
+          s.log = e.metaKey ? '⌘Return: added, and a fresh row is open.' : 'Return: added, and the row closed.';
+          paint(e.metaKey);
+        }
+      });
+      if (focus) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+    }
+  };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-plus]')) { s.open = true; s.fresh = -1; s.log = ''; paint(true); }
+  });
+  panels.push(() => paint(false));
+  paint(false);
+  return el;
+}
+
+let look = 'light';
+function render() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = ''; panels.length = 0;
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(panel(l, look));
+    cols.append(col);
+  }
+}
+document.getElementById('reset').addEventListener('click', render);
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  document.body.dataset.look = look;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+render();
+</script>
