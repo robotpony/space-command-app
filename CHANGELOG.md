@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.4 — 2026-10-22
+
+### Fixed
+
+- `tools/release.sh` read `tools/config.toml` with whatever `python3` came first on PATH; the system's is 3.9, without tomllib, so the upload step failed with a traceback and the script still finished. It now picks a Python with tomllib (3.11 or later), as `tools/deploy.sh` does, and stops with an error when there's none or the config can't be read.
+
 ## 0.100.3 — 2026-10-22
 
 ### Changed

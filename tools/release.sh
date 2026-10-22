@@ -58,20 +58,34 @@ lock() {
   trap cleanup EXIT
 }
 
+# The system python3 can be older than 3.11 and lack tomllib; prefer one
+# that has it, and stop loudly when there's none.
+find_python() {
+  for candidate in python3.15 python3.14 python3.13 python3.12 python3.11 python3; do
+    if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c 'import tomllib' >/dev/null 2>&1; then
+      echo "$candidate"
+      return
+    fi
+  done
+  echo "error: no python3 with tomllib (3.11+) found on PATH." >&2
+  exit 1
+}
+
 read_target() {
   if [[ ! -f "$CONFIG" ]]; then
     echo "error: $CONFIG not found; copy tools/config.toml.example and fill in [deploy]." >&2
     exit 1
   fi
+  PYTHON=$(find_python) || exit 1
   read_field() {
-    python3 -c "
+    "$PYTHON" -c "
 import tomllib
 with open('$CONFIG', 'rb') as f:
     print(tomllib.load(f).get('deploy', {}).get('$1', ''))
 "
   }
-  HOST=$(read_field host)
-  REMOTE_PATH=$(read_field remote_path)
+  HOST=$(read_field host) || { echo "error: couldn't read $CONFIG" >&2; exit 1; }
+  REMOTE_PATH=$(read_field remote_path) || { echo "error: couldn't read $CONFIG" >&2; exit 1; }
   if [[ -z "$HOST" || -z "$REMOTE_PATH" ]]; then
     echo "error: [deploy] host and remote_path must both be set in $CONFIG" >&2
     exit 1
