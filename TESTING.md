@@ -534,3 +534,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. In your own copy, Settings › Folders: Leave Out a project in `~/projects/test`. Open `~/projects/.spacecommand.toml` in vim: `ignore = [` then one entry a line, your earlier entries kept as written. Revert it with git, or ⌘Z.
     3. Ask me (or the commander) for snapshots with `--alpha 12` and `--alpha 15` to see the warning and ended banners, and `--test-keys` for Demo; no need to wait two weeks.
     Result:
+- [ ] T68. Show in the scope menu (0.100.2). Run `/debug`.
+    1. On Tasks, open the scope menu (the title): Today, All tasks and All projects, a separator, Show ▸, a separator, then your projects, with Quiet (N) at the end if Quiet Mode is on.
+    2. With many projects (your ~/projects), Show is in reach without scrolling the menu.
+    3. On Posts: All sites, then Show ▸ between separators, then your sites.
+    4. ⌥⌘1 and ⌥⌘2 still pick the first two options.
+    Result:

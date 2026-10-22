@@ -56,6 +56,7 @@ struct LicenceSettings: View {
 
     static let changelog = URL(string: "https://space-command.ca/changelog/")!
     static let buy = URL(string: "https://space-command.ca/buy/")!
+    static let findMyKey = URL(string: "https://space-command.ca/find-my-key.html")!
 
     /// The app's state without a key: a title, a Dim note, and a button at
     /// the trailing edge, as the mock's Demo row (`mocks/licence.html`).
@@ -161,7 +162,7 @@ struct LicenceSettings: View {
                 Spacer()
                 // In the demo, a lost key is a click away (Find My Key on the buy page).
                 if !BuildInfo.isBeta, !BuildInfo.isAlpha {
-                    Button("Find My Key…") { NSWorkspace.shared.open(Self.buy) }
+                    Button("Find My Key…") { NSWorkspace.shared.open(Self.findMyKey) }
                 }
                 Button(BuildInfo.isBeta ? "Add Key" : "Add Licence") { addable.map(add) }
                     .disabled(addable == nil)

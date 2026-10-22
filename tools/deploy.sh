@@ -26,7 +26,7 @@ WORKTREE=".build/deploy-worktree"
 
 SOURCE="docs/design/mocks/teaser-site.html"
 # Further pages, staged under their own names. 404.html is the host's ErrorDocument (.htaccess).
-PAGES=(docs/design/mocks/privacy.html docs/design/mocks/404.html)
+PAGES=(docs/design/mocks/privacy.html docs/design/mocks/404.html docs/design/mocks/find-my-key.html)
 # Files the pages link (and favicon.ico, which browsers fetch on their own), copied beside it.
 ASSETS=(docs/design/mocks/favicon.svg docs/design/mocks/favicon-32.png docs/design/mocks/apple-touch-icon.png docs/design/mocks/favicon.ico)
 # The image a shared link shows (og:image), staged as social.png.

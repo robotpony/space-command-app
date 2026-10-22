@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.2 — 2026-10-22
+
+### Changed
+
+- The scope menu's Show sits right after the fixed options (Today, All tasks and All projects on Tasks; All sites on Posts), between separators, ahead of the projects, so a long project list can't scroll it off the screen. Quiet (N) still ends the list; ⌥⌘1 and ⌥⌘2 are unchanged.
+- Find My Key… opens space-command.ca/find-my-key.html, and `tools/deploy.sh` stages that page at the site's root.
+
 ## 0.100.1 — 2026-10-22
 
 ### Changed
