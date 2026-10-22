@@ -467,9 +467,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         guard spaceChange == nil else { return }
         spaceChange = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            // The window list catches up a moment after the switch.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                MainActor.assumeIsolated { self?.stepAroundFullScreen() }
+            // The window list catches up a moment after the switch, later
+            // still at the end of a slide between Spaces.
+            for delay in [0.3, 1.0] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    MainActor.assumeIsolated { self?.stepAroundFullScreen() }
+                }
             }
         }
     }
@@ -492,19 +495,35 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Another app's window fills `screen`, menu bar included, as only a
-    /// full-screen window does.
+    /// A full-screen app's Space is showing on `screen`: Finder's desktop
+    /// window isn't on it, and another app's window spans it from the menu
+    /// bar down. A full-screen window sits below a notch (1728×1084 of
+    /// 1728×1117), so it's no bigger than a zoomed one; the missing desktop
+    /// tells them apart.
     private static func fullScreenAppInFront(on screen: NSScreen?) -> Bool {
-        guard let screen,
-              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        guard let screen, let main = NSScreen.screens.first,
+              let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
                 as? [[String: Any]] else { return false }
+        // The window server's coordinates: top-left origin, on the main display.
+        let frame = CGRect(x: screen.frame.minX, y: main.frame.maxY - screen.frame.maxY,
+                           width: screen.frame.width, height: screen.frame.height)
         let ours = Int(ProcessInfo.processInfo.processIdentifier)
+        let desktopIcons = Int(CGWindowLevelForKey(.desktopIconWindow))
+        func bounds(_ info: [String: Any]) -> CGRect? {
+            (info[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
+        }
+        let desktop = list.contains { info in
+            info[kCGWindowOwnerName as String] as? String == "Finder"
+                && info[kCGWindowLayer as String] as? Int == desktopIcons
+                && bounds(info) == frame
+        }
+        guard !desktop else { return false }
         return list.contains { info in
             guard info[kCGWindowLayer as String] as? Int == 0,
                   info[kCGWindowOwnerPID as String] as? Int != ours,
-                  let bounds = info[kCGWindowBounds as String] as? NSDictionary,
-                  let rect = CGRect(dictionaryRepresentation: bounds) else { return false }
-            return rect.size == screen.frame.size
+                  let rect = bounds(info) else { return false }
+            return rect.minX == frame.minX && rect.width == frame.width
+                && rect.maxY == frame.maxY && rect.height >= screen.visibleFrame.height
         }
     }
 

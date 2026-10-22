@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.6 — 2026-10-22
+
+### Fixed
+
+- With Show over full-screen apps off, the panel still showed over a full-screen app on a display with a notch: the app's window sits below the notch (1728×1084 on a 1728×1117 display), and the check wanted a window the display's exact size. A full-screen Space is now told by Finder's desktop window being absent from the display, with another app's window spanning it from the menu bar down, checked again a second after the switch, once the slide between Spaces ends.
+
 ## 0.100.5 — 2026-10-22
 
 ### Fixed
