@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.99.2 — 2026-10-22
+
+### Changed
+
+- The welcome's first-scan tip is a card built as the focus card is, in Amber, with a lightbulb in a pale Amber tile beside the tip. It still changes every six seconds, with a fade unless motion is reduced.
+
 ## 0.99.1 — 2026-10-22
 
 ### Changed

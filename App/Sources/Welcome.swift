@@ -534,7 +534,15 @@ private struct ScanTips: View {
                 }
                 .frame(maxWidth: .infinity)
             }
-            Card {
+            // Built as the focus card is, in Amber, which reads warm, like a
+            // tip; the bulb says what it is, so there's no label.
+            HStack(spacing: 12) {
+                Image(systemName: "lightbulb")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.amber)
+                    .frame(width: 28, height: 28)
+                    .background(Palette.amber.opacity(0.16), in: RoundedRectangle(cornerRadius: 7))
+                    .accessibilityHidden(true)
                 Text(LocalizedStringKey(Self.tips[tip]))
                     .font(Typeface.prose())
                     .foregroundStyle(Palette.text)
@@ -542,6 +550,12 @@ private struct ScanTips: View {
                     .id(tip)
                     .transition(.opacity)
             }
+            .padding(12)
+            .background(Palette.raised, in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.amber.opacity(0.7), lineWidth: 1.5))
+            .shadow(color: Palette.amber.opacity(0.18), radius: 8)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text("Tip: ") + Text(LocalizedStringKey(Self.tips[tip])))
         }
         .task {
             while !Task.isCancelled {
