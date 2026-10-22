@@ -93,7 +93,7 @@ Later:
 
 Finishing it now (the user, 2026-10-21): Preview first, then New post, each a release with a hand test (questions 31–33; `docs/design/posts.md` › Finishing Phase 11).
 
-- [ ] New post's row, redesigned (the user, 2026-10-22): it's tight and awkward as built in 0.92.0. Mock it first.
+- [ ] New post's row, redesigned (the user, 2026-10-22): it's tight and awkward as built in 0.92.0. Mock it first. Mocked 2026-10-22 (`docs/design/mocks/new-post.html`): Add Task's field and chip, A or B (questions 13–14).
 - [ ] Preview reachable from Tasks (the user, 2026-10-22): starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock.
 
 Posts follow-up (the user, 2026-10-22, playtest while offline):
