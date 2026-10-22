@@ -121,6 +121,13 @@ Waits until the tabs have been playtested.
 - [x] Welcome window, E (decided 2026-10-21, question 67; `docs/design/settings.md` › Onboarding): folders, defaults, the count ("That's a lot of projects" with Review in Settings…), a key away (hotkey, menu bar icon, Dock, Open at login). Sent to the coder 2026-10-21 (question 72), for the beta. Built in 0.95.0, with the tour (T56, T57)
 - [x] Settings › Folders lists each folder's projects, to review and leave out (question 71); needs playtesting. Sent with the welcome window. Built in 0.95.0 (T58)
 - [ ] Tour project (`Space Command Tour/` with `TODO.md`, a Hugo section when a site was found), offered and written through the Writer, never recreated; "Tour done" card with Keep Tour · Remove Tour and the setup help link; Remove Tour… in its right-click menu. Sent with the welcome window
+- [ ] Onboarding fixes from the user's first run (2026-10-22), to retest once built. The slow Leave Out, − and ignores are in `BUGS.md`, first.
+  - [ ] The welcome as a bare window like About, with no standard title bar, and the app's mark leading every step (today it shows only on the first, at 48 pt).
+  - [ ] The first scan's wait ("Reading your folders…" with a spinner) was long enough to write a long message: fill it with tips, a short slideshow or an animation, and show progress (folders read, projects found so far).
+  - [ ] Leave Out for a whole parent folder, not only a project (an `archive/` holding many): the projects list groups by parent folder, each with its own Leave Out.
+  - [ ] Ignores editable in place: today an entry can only be added with + (a folder picker) and removed with −; double-click to edit the pattern, and + could also take a typed pattern.
+  - [ ] Settings wide enough to show every tab: at 520 pt its nine tabs (General to Licence) don't all fit the toolbar. Or a sidebar of panes, as System Settings has (the user, question 1).
+  - [ ] Symlinked folders folded into the watched-folders list, marked with their own icon, rather than a section of their own.
 - [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
@@ -222,6 +229,7 @@ Ideas past launch, not yet scheduled.
 - [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 - [ ] Q&A for triage lists (the user, 2026-10-21, question 63): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. The user is pondering it; nothing sent
 - [ ] Search the clipboard history (the user, 2026-10-19, queued for later).
+- [ ] Blogging systems other than Hugo (the user, 2026-10-22): post 1.0; Posts and the welcome's defaults assume Hugo today.
 - [ ] Images and files on the Clipboard tab (the user, 2026-10-19, queued for later): today only text is listed.
 - [ ] Questions from a session, answered in the panel: sending answers straight to the session (a file it reads, or a message), after the clipboard round trip, which moved to Small work as Q&A (2026-10-20)
 - [ ] Claude knows the user's own edits made in Space Command (idea, 2026-10-19). The user tracks progress in the app, so ticking a box or adding a task writes `PLAN.md`, `BUGS.md` or `TODO.md`, and a Claude session then finds uncommitted changes it didn't make and doesn't know whether it may commit them. Space Command already keeps an undo journal of every write; let a session read it, so it can tell "the user ticked this in Space Command" from "another session is mid-edit". Decided 2026-10-19 (question 70): the app keeps a log of its writes app-side, never in the repo; a small command prints the recent ones for the current folder (`sc writes --since 1h`), and nothing when there are none; a Claude Code hook runs it at session start (or before each prompt), so a session sees "the user ticked 2 boxes in PLAN.md 10 minutes ago" at no cost when nothing changed. An MCP server comes later, if questions-in-the-panel and the reveal link need a session to talk back to the app. Until it's built, a `CLAUDE.md` rule covers this repo.
