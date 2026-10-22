@@ -114,8 +114,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         library.onRefresh = { [unowned self] snapshot in
             // A site's preview stops when its folder goes, or it's no longer a site.
             HugoPreview.shared.keep(only: Set(snapshot.sites.map { library.folder(of: $0.ref) }))
-            // Tags left out of the tooltip, which names the item.
-            statusItem?.p0 = TasksController.p0(in: snapshot).map { indexed in
+            // Tasks and bugs only: a #p0 idea shows on Today's p0 card, not
+            // the dot. Tags left out of the tooltip, which names the item.
+            statusItem?.p0 = TasksController.p0(in: snapshot).filter { [.todo, .bug].contains($0.item.kind) }.map { indexed in
                 indexed.item.displayText.split(separator: " ").filter { !$0.hasPrefix("#") }.joined(separator: " ")
             }
         }

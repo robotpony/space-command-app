@@ -376,7 +376,7 @@ private struct AppearanceSettings: View {
                 }
                 Toggle(isOn: $prefs.menuBarDot) {
                     Text("Show a dot in the menu bar for #p0 tasks")
-                    Text("A Terracotta dot beside ␣⌘ while any #p0 is open, and a Dock badge while it's in the Dock. Today lists them either way.").font(SettingsType.note)
+                    Text("A Terracotta dot beside ␣⌘ while any #p0 task or bug is open, and a Dock badge while it's in the Dock. Today lists them either way, #p0 ideas too.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.showInDock) {
                     Text("Show in Dock and app switcher")

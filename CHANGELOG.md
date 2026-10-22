@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.5 — 2026-10-22
+
+### Fixed
+
+- The menu bar's #p0 dot and the Dock badge counted #p0 ideas, though the setting says "#p0 tasks", so the badge could point at nothing Today showed with ideas hidden. They count open #p0 tasks and bugs; a #p0 idea still shows on Today's p0 card.
+
 ## 0.100.4 — 2026-10-22
 
 ### Fixed
