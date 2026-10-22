@@ -116,13 +116,15 @@ A post can hold its own tasks, written as in any note, such as `- [ ] Check the 
 
 A folded draft with open tasks shows a count beside its title, such as "☐ 3". Click the post to see them: "Tasks · 3 open" heads the list, in the order they're written, each with its `##` section and line under it, such as "Shaping · line 42".
 
+![The crumb-notes.blog site with the draft "What a starter actually is" open, marked focus. Under its opening line and date, "Tasks · 3 open" with a + lists find the link to the Ghent study and Photograph the jar at its peak, both under The guests, and Check the 1:5:5 ratio against chapter 3, under Feeding, each with its line. Below are the post's file, then Focused, Open, Preview, and Publish.](shot:post-tasks "A draft with its tasks, as the focus.")
+
 | To | Do this |
 | --- | --- |
 | Tick a task off | Click its box. |
 | Open the post at the task | Click the task's words. |
 | Add a task | Click the **+** beside "Tasks · N open", type it, and press <kbd>Return</kbd>. |
 | Choose where it goes | Click the chip at the field's right end, such as "Top ▾", and pick the top of the post or one of its `##` sections. |
-| Make the post your focus | Click **Focus**, press <kbd>F</kbd>, or right-click it and choose **Focus** (see [A file as the focus](focus.md#a-file-as-the-focus)). |
+| Make the post your focus | Click **Focus**, press <kbd>F</kbd>, or right-click it and choose **Focus** The button then reads **Focused**, and the post carries a focus chip (see [A file as the focus](focus.md#a-file-as-the-focus)). |
 
 A task added at the top goes after the front matter, any `#focus` line, and the draft note's comment. One added to a section goes at the section's end. The keys are Add Task's: <kbd>Return</kbd> adds it and closes the row, <kbd>⌘Return</kbd> adds it and opens another, and <kbd>Esc</kbd> cancels.
 
