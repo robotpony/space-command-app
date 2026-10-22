@@ -44,6 +44,12 @@ extension TasksController {
         })
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Project Info") { [weak self] in self?.infoProject = ref })
+        // The tour goes as a whole, to the Trash, rather than as a promotion.
+        if Tour.shared.isTour(ref) {
+            menu.addItem(.separator())
+            menu.addItem(ClosureMenuItem(title: "Remove Tour…") { Tour.shared.remove(asking: true) })
+            return menu
+        }
         // Only an app-side promotion: one from the folder's .spacecommand.toml is the file's.
         if snapshot.project(ref)?.canStopPromotion == true {
             menu.addItem(.separator())
@@ -706,7 +712,8 @@ struct ProjectBoard: View {
                         .padding(.vertical, 4)
                         .background(Palette.surface, in: .rect(cornerRadius: 12))
                     }
-                    if state.query.isEmpty {
+                    // Settings › General can turn the suggestions off.
+                    if state.query.isEmpty, Preferences.shared.suggestProjects {
                         ForEach(snapshot.suggestions, id: \.folder) { suggestion in
                             ProjectSuggestionCard(suggestion: suggestion, snapshot: snapshot, library: tasks.library)
                         }

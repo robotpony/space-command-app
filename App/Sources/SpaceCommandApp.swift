@@ -33,6 +33,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var appKeys: Any?
     private var menu: AppMenu?
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
+    private let welcomeFlow = WelcomeFlow()
+    private lazy var welcome: WindowPresenter<WelcomeView> = WindowPresenter(title: "Welcome to Space Command") { [unowned self] in
+        WelcomeView(flow: welcomeFlow, library: library,
+                    showSettings: { [unowned self] in settings.show($0) },
+                    finish: { [unowned self] in
+                        welcome.close()
+                        panel.show()
+                    })
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Before anything else: a second copy hands over to the running one.
@@ -47,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let resetAll = CommandLine.arguments.contains("--reset-all")
         if resetAll || CommandLine.arguments.contains("--reset-state") { DockPanel.forgetState() }
         if resetAll {
-            for key in Preferences.editorKeys + PostsController.keys { UserDefaults.app.removeObject(forKey: key) }
+            for key in Preferences.editorKeys + PostsController.keys + Tour.keys { UserDefaults.app.removeObject(forKey: key) }
             forgettingFolders = true
         }
         #endif
@@ -66,6 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // A beta without its key, or one that's ended, writes nothing.
         let licence = LicenceStore.shared
         library.readOnly = { licence.readOnlyReason }
+        Tour.shared.library = library
         licence.showSettings = { [unowned self] in settings.show(.licence) }
         licence.checkForUpdates = { [updates] in updates.checkNow() }
         library.start(settings: prefs.indexSettings, forgettingFolders: forgettingFolders)
@@ -111,6 +121,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         SingleCopy.answer { [unowned self] in panel.show() }
         updates.start()
+        offerWelcome()
         #if DEBUG
         // Each --grant adds a folder; it can be given more than once.
         let args = CommandLine.arguments
@@ -187,6 +198,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
+           let step = args.firstIndex(of: "--welcome").flatMap({ $0 + 1 < args.count ? WelcomeFlow.Step(rawValue: args[$0 + 1]) : nil }) {
+            // `--welcome <step>`: the welcome at that step, with the --grant
+            // folders as its choice, once they're scanned.
+            welcomeFlow.folders = grants
+            welcomeFlow.tourFolder = grants.first
+            welcomeFlow.step = step
+            waitForFirstScan { [self] in
+                welcome.snapshot(to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
+            }
+        } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
            CommandLine.arguments.contains("--about") {
             about.snapshot(to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
@@ -199,7 +220,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
             // Waits for the first scan of a --grant folder, then quits once it's drawn.
-            waitForFirstScan { [panel] in
+            waitForFirstScan { [panel, library] in
                 let draw = {
                     panel.snapshot(to: CommandLine.arguments[flag + 1], searching: CommandLine.arguments.contains("--search"),
                                    scopeMenu: CommandLine.arguments.contains("--scope-menu")) {
@@ -219,6 +240,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     panel.togglePhase(named: args[at + 1])
                 }
                 if args.contains("--new-round") { panel.openFirstRound() }
+                // `--add-tour`: the tour, written into the first --grant folder,
+                // as the welcome's Add Tour does.
+                if args.contains("--add-tour"), let root = library.roots.first {
+                    let hugo = !(library.snapshot?.sites.isEmpty ?? true)
+                    Task {
+                        if let problem = await Tour.shared.add(in: root.id, hugo: hugo) { NSLog("Add Tour: \(problem)") }
+                        try? await Task.sleep(for: .seconds(2))
+                        draw()
+                    }
+                    return
+                }
                 if CommandLine.arguments.contains("--finish-focus") {
                     panel.finishFocus(then: draw)
                 } else if args.contains("--start-preview") {
@@ -229,6 +261,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         #endif
+    }
+
+    /// The welcome, once the index has read what it has, when no folder is
+    /// granted: a first launch, or one after every folder was removed.
+    private func offerWelcome(since start: Date = .now) {
+        #if DEBUG
+        if CommandLine.arguments.contains("--snapshot") || CommandLine.arguments.contains("--grant") { return }
+        #endif
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in
+            guard library.snapshot != nil else {
+                if Date.now.timeIntervalSince(start) < 10 { offerWelcome(since: start) }
+                return
+            }
+            if library.roots.isEmpty, library.adding.isEmpty { welcome.show() }
+        }
     }
 
     /// App mode on: a regular app with the full main menu, and a panel that
@@ -348,6 +395,10 @@ final class WindowPresenter<Content: View> {
         self.title = title
         self.transient = transient
         self.content = content
+    }
+
+    func close() {
+        window?.close()
     }
 
     func show() {

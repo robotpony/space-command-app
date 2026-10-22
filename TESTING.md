@@ -440,3 +440,29 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Untick it, quit, and open the beta again: it stays unticked.
     5. Quit it, then put your value back with `defaults write ca.space-command.SpaceCommand SUEnableAutomaticChecks -bool NO` (or `YES`, or `defaults delete …` if it didn't exist), and run `/debug`.
     Result:
+- [ ] T56. The welcome (0.95.0). Quit Space Command first, so only the test copy runs. It uses a test index and test settings, and adds `~/projects/test` only.
+    1. In Terminal, from the repo, run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-welcome.sqlite --reset-all`. The welcome opens on step 1, "Choose the folders you work in".
+    2. Drop `~/projects/test` from the Finder onto the dashed box: it's listed, and Continue appears. Click Add Folder…: the open panel starts at your home folder. Cancel it.
+    3. Continue. Step 2 has the three switches (on, on, off) and the Clipboard line. Turn "Show posts for Hugo sites" off, then click Scan Folders.
+    4. Step 3 reads "Reading your folders…", then "Found N projects" with the folder's count, or "That's a lot of projects" past 40. Note which, and whether the count looks right.
+    5. If it's the long one, click Review in Settings…: Settings › Folders opens beside the welcome, with the folder selected and its projects listed.
+    6. Continue. Step 4: click Use ⌃⌥Space: the shortcut reads ⌃⌥Space, and Hidden joins the Menu bar icon choices. Click Open Space Command: the welcome closes and the panel shows.
+    7. On Posts, the playtest folder's sites wait to be shown (Show posts was off). Settings › Hugo Sites shows "Show posts for Hugo sites" off.
+    8. Quit, run `rm /tmp/sc-welcome.*`, then `/debug`.
+    Result:
+- [ ] T57. The tour (0.95.0). Quit Space Command first. Uses a scratch copy of the playtest folder, so nothing of yours is written.
+    1. Run `rm -rf /tmp/sc-tour && mkdir /tmp/sc-tour && cp -R ~/projects/test/newpost-mixed /tmp/sc-tour/`.
+    2. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-tour.sqlite --reset-all`. In the welcome, choose `/tmp/sc-tour`, Scan Folders, then on step 3 click Add Tour (In: sc-tour/Space Command Tour/). It reads "Added …". Open Space Command.
+    3. Tasks shows the Space Command Tour project with "Try these", and "Your Hugo site" (newpost-mixed is a site). `/tmp/sc-tour/Space Command Tour/TODO.md` matches.
+    4. Do each task as it says (tick, p1, focus, snooze, then the site's two), then tick the rest. Once the last box is ticked, a "Tour done." card leads Tasks, with Setting up Space Command (opens the help's setup page), Keep Tour and Remove Tour.
+    5. Click Remove Tour: no question (only ticks and tags changed), and the folder goes to the Trash. Press ⌘Z in the panel: it's back.
+    6. Add a line of your own to the tour's TODO.md. Right-click the project's name (its scope title) and choose Remove Tour…: it asks, and says something was edited or added. Cancel.
+    7. Quit, run `rm -rf /tmp/sc-tour /tmp/sc-tour.*`, then `/debug`.
+    Result:
+- [ ] T58. Projects in Settings › Folders (0.95.0). Run `/reset-tests`, then `/debug`, and test on your own copy.
+    1. Open Settings › Folders: the first folder is selected, and "N projects in …" lists its projects.
+    2. Select `~/projects/test` (or add it): click Leave Out on one project. It's added under "Ignored in", the folder's `.spacecommand.toml` has it, and the project leaves the panel.
+    3. Press ⌘Z in Settings: it's back, in the list and in the panel.
+    4. Note whether the list is useful as a review, and whether Rename should sit beside Leave Out.
+    5. Run `git status` in the folder, and revert what you don't want.
+    Result:

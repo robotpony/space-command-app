@@ -59,7 +59,9 @@ final class PostsController {
         if Self.showsAll { return true }
         #endif
         let folder = library.folder(of: site.ref)
-        return site.nestedIn == nil ? !hidden.contains(folder) : shown.contains(folder)
+        // A project's site shows unless hidden, or with Settings › Hugo Sites'
+        // default off, only once shown; a nested one only once shown.
+        return site.nestedIn == nil && Preferences.shared.postsForSites ? !hidden.contains(folder) : shown.contains(folder)
     }
 
     /// Sites with posts that show: All sites lists these. A site with no
@@ -108,14 +110,16 @@ final class PostsController {
 
     func show(_ site: HugoSite) {
         let folder = library.folder(of: site.ref)
-        if site.nestedIn == nil { hidden.remove(folder) } else { shown.insert(folder) }
+        hidden.remove(folder)
+        shown.insert(folder)
     }
 
     /// Hide Posts: the site goes back to being offered, and its preview stops.
     func hide(_ site: HugoSite) {
         let folder = library.folder(of: site.ref)
         preview.stop(folder)
-        if site.nestedIn == nil { hidden.insert(folder) } else { shown.remove(folder) }
+        if site.nestedIn == nil { hidden.insert(folder) }
+        shown.remove(folder)
     }
 
     func leave() {

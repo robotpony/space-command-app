@@ -74,6 +74,19 @@ final class Preferences {
         didSet { defaults.set(try? JSONEncoder().encode(newPostLayouts), forKey: Key.newPostLayouts) }
     }
 
+    /// Settings › Hugo Sites: a project's Hugo site shows its posts until
+    /// it's hidden. Off, each one waits to be shown from the Posts tab.
+    /// The welcome sets it before the first scan.
+    var postsForSites: Bool {
+        didSet { defaults.set(postsForSites, forKey: Key.postsForSites) }
+    }
+
+    /// Settings › General: folders that look like projects are suggested on
+    /// the All projects board. The welcome sets it before the first scan.
+    var suggestProjects: Bool {
+        didSet { defaults.set(suggestProjects, forKey: Key.suggestProjects) }
+    }
+
     /// Settings › Folders: a Hugo site inside a project is a project too.
     var micrositesAreProjects: Bool {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
@@ -367,6 +380,8 @@ final class Preferences {
         static let honourGitignore = "honourGitignore"
         static let wellKnownOff = "wellKnownOff"
         static let micrositesAreProjects = "micrositesAreProjects"
+        static let postsForSites = "postsForSites"
+        static let suggestProjects = "suggestProjects"
         static let notSites = "notSites"
         static let previewCommand = "previewCommand"
         static let draftNoteFields = "draftNoteFields"
@@ -410,6 +425,8 @@ final class Preferences {
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         wellKnownOff = Set((defaults.stringArray(forKey: Key.wellKnownOff) ?? []).compactMap(WellKnownFile.init(rawValue:)))
         micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
+        postsForSites = defaults.object(forKey: Key.postsForSites) as? Bool ?? true
+        suggestProjects = defaults.object(forKey: Key.suggestProjects) as? Bool ?? true
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
         previewCommand = defaults.string(forKey: Key.previewCommand).flatMap { $0.isEmpty ? nil : $0 } ?? HugoServer.defaultCommand
         newPostLayouts = defaults.data(forKey: Key.newPostLayouts)

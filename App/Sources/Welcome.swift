@@ -1,0 +1,482 @@
+import AppKit
+import Carbon.HIToolbox
+import SpaceCommandCore
+import SpaceCommandIndex
+import SwiftUI
+
+/// The welcome, flow E (docs/design/settings.md, Onboarding, questions 67
+/// and 72): on a launch with no folders, four short steps. Choose folders,
+/// set the defaults before the scan, confirm the count, then keep it a key
+/// away. Onboarding stays simple: Settings is where everything is set, and
+/// the welcome links there rather than repeating it.
+@MainActor @Observable
+final class WelcomeFlow {
+    enum Step: String, CaseIterable {
+        case folders, defaults, count, key
+    }
+
+    enum TourOffer { case ask, added, declined }
+
+    var step = Step.folders
+    var folders: [URL] = []
+    var tour = TourOffer.ask
+    /// Where the tour goes: one of the chosen folders.
+    var tourFolder: URL?
+    var tourProblem: String?
+    /// Review in Settings… opened Settings › Folders beside the welcome.
+    var settingsOpened = false
+
+    /// Past this, the count step says "That's a lot of projects".
+    static let lot = 40
+
+    func add(_ urls: [URL]) {
+        let dirs = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        for url in dirs where !folders.contains(where: { $0.standardizedFileURL == url.standardizedFileURL }) {
+            folders.append(url)
+        }
+    }
+
+    func chooseFolders() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = true
+        // The app can't look around until something's granted, so it starts at home.
+        panel.directoryURL = URL.homeDirectory
+        panel.prompt = "Choose"
+        panel.message = "Choose the folders you work in."
+        if panel.runModal() == .OK { add(panel.urls) }
+    }
+}
+
+struct WelcomeView: View {
+    let flow: WelcomeFlow
+    let library: Library
+    let showSettings: (SettingsTab) -> Void
+    let finish: () -> Void
+    @Bindable private var prefs = Preferences.shared
+    @State private var dropping = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            StepDots(step: flow.step)
+            switch flow.step {
+            case .folders: folders
+            case .defaults: defaults
+            case .count: count
+            case .key: key
+            }
+        }
+        .padding(EdgeInsets(top: 34, leading: 24, bottom: 20, trailing: 24))
+        .frame(width: 480)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Palette.base)
+        .tint(Palette.sage)
+    }
+
+    // MARK: Steps
+
+    @ViewBuilder private var folders: some View {
+        AppMarkImage()
+            .frame(width: 48, height: 48)
+            .frame(maxWidth: .infinity)
+        Title("Choose the folders you work in",
+              sub: "Code, notes, and blogs. Space Command finds the projects, tasks, and ideas already in them.")
+        Note("Pick a parent like ~/projects: each repo, vault, and site in it becomes its own project, at any depth, "
+             + "so a repo inside another shows under it. Folders that only look like projects are suggested, never added.")
+        VStack(spacing: 8) {
+            ForEach(flow.folders, id: \.self) { url in
+                HStack {
+                    Text(Self.abbreviated(url))
+                        .font(Typeface.code())
+                        .foregroundStyle(Palette.text)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer()
+                    Button {
+                        flow.folders.removeAll { $0 == url }
+                    } label: {
+                        Image(systemName: "minus.circle")
+                            .frame(width: 24, height: 24)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(Palette.dim)
+                    .help("Remove")
+                    .accessibilityLabel("Remove \(url.lastPathComponent)")
+                }
+            }
+            Text(flow.folders.isEmpty ? "Drop folders here" : "Drop more here")
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.faint)
+                .frame(maxWidth: .infinity, minHeight: flow.folders.isEmpty ? 70 : 30)
+        }
+        .padding(12)
+        .background {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(dropping ? Palette.sage : Palette.faint.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            flow.add(urls)
+            return true
+        } isTargeted: { dropping = $0 }
+        Text("Read on this Mac. Nothing is written until you ask.")
+            .font(Typeface.meta())
+            .foregroundStyle(Palette.faint)
+        Buttons {
+            if flow.folders.isEmpty {
+                Button("Choose Folders…", action: flow.chooseFolders)
+                    .keyboardShortcut(.defaultAction)
+            } else {
+                Button("Add Folder…", action: flow.chooseFolders)
+                Button("Continue") { flow.step = .defaults }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+
+    @ViewBuilder private var defaults: some View {
+        Title("How should it read them?",
+              sub: "Defaults for everything it finds. Each one can be changed later in Settings.")
+        Card {
+            Switch("Show posts for Hugo sites", "Drafts and posts on the Posts tab.", isOn: $prefs.postsForSites)
+            Switch("Suggest folders that look like projects", "A PLAN.md or numbered chapters; you say yes to each.",
+                   isOn: $prefs.suggestProjects)
+            Switch("Treat Hugo sites inside a project as projects", "A repo's docs/ site, say.",
+                   isOn: $prefs.micrositesAreProjects)
+        }
+        Self.clipboardNote
+        Buttons {
+            Button("Back") { flow.step = .folders }
+            Button("Scan Folders") {
+                // The defaults are already set, so the first scan reads with them.
+                library.add(flow.folders, opening: false)
+                flow.tourFolder = flow.tourFolder ?? flow.folders.first
+                flow.step = .count
+            }
+            .keyboardShortcut(.defaultAction)
+        }
+    }
+
+    @ViewBuilder private var count: some View {
+        let roots = flow.folders.compactMap(root)
+        let scanning = library.snapshot == nil || !library.adding.isEmpty || roots.count < flow.folders.count && library.problem == nil
+        if scanning {
+            Title("Reading your folders…", sub: "This takes a moment the first time.")
+            ProgressView()
+                .controlSize(.small)
+                .frame(maxWidth: .infinity)
+            Buttons {
+                Button("Back") { flow.step = .defaults }
+                Button("Continue") {}.disabled(true)
+            }
+        } else {
+            let total = roots.reduce(0) { $0 + $1.projects }
+            let lot = total > WelcomeFlow.lot
+            let sites = (library.snapshot?.sites ?? []).count { site in roots.contains { $0.id == site.ref.root } }
+            Title(lot ? "That's a lot of projects" : "Found \(Self.count(total, "project"))",
+                  sub: lot ? "\(total) projects across \(Self.count(roots.count, "folder")), with \(Self.count(sites, "Hugo site")). "
+                             + "Space Command handles that fine, but the lists will be long."
+                           : "Ready when you are.")
+            Card {
+                ForEach(roots) { root in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(Self.abbreviated(root.info.url))
+                                .font(Typeface.code())
+                                .foregroundStyle(Palette.text)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            Text(Self.count(root.projects, "project"))
+                                .font(Typeface.meta())
+                                .foregroundStyle(Palette.dim)
+                        }
+                        if needsPlugin(root) {
+                            HStack(spacing: 4) {
+                                Text("Open notes at their line with Space Command for Obsidian.")
+                                    .font(Typeface.meta())
+                                    .foregroundStyle(Palette.dim)
+                                Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
+                                    .buttonStyle(.plain)
+                                    .font(Typeface.meta(.medium))
+                                    .foregroundStyle(Palette.sage)
+                            }
+                        }
+                    }
+                }
+            }
+            if let problem = library.problem {
+                Text(problem).font(Typeface.meta()).foregroundStyle(Palette.terracotta)
+            }
+            if lot {
+                Note("To leave some out, review them in Settings › Folders, where each folder lists its projects. "
+                     + "Quiet Mode also folds away projects with no recent activity.")
+            }
+            tourOffer(hugo: sites > 0)
+            if flow.settingsOpened {
+                Text("Settings › Folders opened beside this window.")
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+            }
+            Buttons {
+                if lot {
+                    Button("Review in Settings…") {
+                        flow.settingsOpened = true
+                        showSettings(.folders)
+                    }
+                }
+                Button("Back") { flow.step = .defaults }
+                Button(lot ? "Proceed" : "Continue") { flow.step = .key }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+    }
+
+    @ViewBuilder private var key: some View {
+        let hotKeys = HotKeys.shared
+        Title("Keep it a key away", sub: "A shortcut opens the panel from anywhere. ␣⌘ in the menu bar always works too.")
+        Card {
+            HStack {
+                Text("Show the panel").font(Typeface.body()).foregroundStyle(Palette.text)
+                Spacer()
+                if hotKeys.shortcuts[.panel] == nil {
+                    Button("Use ⌃⌥Space") { _ = hotKeys.set(.suggestedPanel, for: .panel) }
+                        .buttonStyle(.plain)
+                        .font(Typeface.control(.semibold))
+                        .foregroundStyle(Palette.sage)
+                        .frame(minHeight: 24)
+                        .contentShape(.rect)
+                }
+                ShortcutRecorder(action: .panel)
+            }
+            HStack {
+                Text("Menu bar icon").font(Typeface.body()).foregroundStyle(Palette.text)
+                Spacer()
+                // Hidden only with another way to the panel, as in Settings › Appearance.
+                Picker("Menu bar icon", selection: $prefs.menuBarIcon) {
+                    ForEach(Preferences.MenuBarIcon.allCases, id: \.self) { icon in
+                        if icon != .hidden || prefs.hasOtherWayIn || prefs.menuBarIcon == .hidden {
+                            Text(icon.title)
+                        }
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+            Switch("Show in Dock and app switcher", nil, isOn: $prefs.showInDock)
+            Switch("Open at login", nil, isOn: Binding(get: { prefs.launchAtLogin }, set: { prefs.setLaunchAtLogin($0) }))
+        }
+        Buttons {
+            Button("Back") { flow.step = .count }
+            Button("Open Space Command", action: finish)
+                .keyboardShortcut(.defaultAction)
+        }
+    }
+
+    // MARK: The tour
+
+    /// Offered once the count is known, never added on its own.
+    @ViewBuilder private func tourOffer(hugo: Bool) -> some View {
+        switch flow.tour {
+        case .ask:
+            VStack(alignment: .leading, spacing: 6) {
+                Text(.suggestion("**Add a tour?** A small project with a few tasks to try things on"
+                                 + (hugo ? ", and your Hugo site" : "") + ". Once they're done, it offers to remove itself."))
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.dim)
+                HStack(spacing: 6) {
+                    Text("In").font(Typeface.meta()).foregroundStyle(Palette.dim)
+                    Menu {
+                        ForEach(flow.folders, id: \.self) { url in
+                            Button(Self.abbreviated(url)) { flow.tourFolder = url }
+                        }
+                    } label: {
+                        Text((flow.tourFolder?.lastPathComponent ?? "") + "/\(Tour.folderName)/")
+                            .font(Typeface.code(byMeta: true))
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
+                    .menuStyle(.button)
+                    .help(flow.tourFolder.map { Self.abbreviated($0) + "/\(Tour.folderName)/" } ?? "")
+                    .frame(maxWidth: 320, alignment: .leading)
+                    .fixedSize(horizontal: true, vertical: false)
+                }
+                if let problem = flow.tourProblem {
+                    Text(problem).font(Typeface.meta()).foregroundStyle(Palette.terracotta)
+                }
+                ChoiceRow(choices: [Choice(title: "Not Now") { flow.tour = .declined },
+                                    Choice(title: "Add Tour") { addTour(hugo: hugo) }])
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background {
+                DashedCard(radius: 12)
+                    .stroke(Palette.sage.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+            }
+        case .added:
+            Text("Added \((flow.tourFolder.map(Self.abbreviated) ?? ""))/\(Tour.folderName)/")
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.dim)
+        case .declined:
+            EmptyView()
+        }
+    }
+
+    private func addTour(hugo: Bool) {
+        guard let url = flow.tourFolder, let root = root(for: url) else { return }
+        Task {
+            if let problem = await Tour.shared.add(in: root.id, hugo: hugo) {
+                flow.tourProblem = problem
+            } else {
+                flow.tour = .added
+            }
+        }
+    }
+
+    // MARK: Helpers
+
+    private func root(for url: URL) -> Library.Root? {
+        library.roots.first { $0.info.url.standardizedFileURL.path == url.standardizedFileURL.path }
+    }
+
+    /// A vault in this folder whose Space Command plugin isn't there to open notes at their line.
+    private func needsPlugin(_ root: Library.Root) -> Bool {
+        (library.snapshot?.vaults ?? []).contains { vault in
+            vault.root == root.id
+                && Opener.plugin(in: vault.path.isEmpty ? root.info.url : root.info.url.appending(path: vault.path)) != .opensLines
+        }
+    }
+
+    static let clipboardNote = Text(.suggestion("**Clipboard** The Clipboard tab reads what you copy only while the panel is open. "
+                                                + "Settings can keep copies while it's closed."))
+        .font(Typeface.prose())
+        .foregroundStyle(Palette.dim)
+
+    static func abbreviated(_ url: URL) -> String {
+        (url.path as NSString).abbreviatingWithTildeInPath
+    }
+
+    static func count(_ n: Int, _ noun: String) -> String {
+        "\(n) \(noun)\(n == 1 ? "" : "s")"
+    }
+}
+
+// MARK: Pieces
+
+private struct StepDots: View {
+    let step: WelcomeFlow.Step
+
+    var body: some View {
+        let all = WelcomeFlow.Step.allCases
+        HStack(spacing: 6) {
+            ForEach(all, id: \.self) { each in
+                Circle()
+                    .fill(each == step ? Palette.sage : Palette.faint.opacity(0.5))
+                    .frame(width: 6, height: 6)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement()
+        .accessibilityLabel("Step \((all.firstIndex(of: step) ?? 0) + 1) of \(all.count)")
+    }
+}
+
+private struct Title: View {
+    let title: String
+    let sub: String
+
+    init(_ title: String, sub: String) {
+        self.title = title
+        self.sub = sub
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(Typeface.ui(18, weight: .semibold))
+                .foregroundStyle(Palette.text)
+            Text(sub)
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.dim)
+        }
+    }
+}
+
+private struct Note: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(Typeface.meta())
+            .foregroundStyle(Palette.dim)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct Card<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) { content }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface, in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
+    }
+}
+
+private struct Switch: View {
+    let title: String
+    let detail: String?
+    @Binding var isOn: Bool
+
+    init(_ title: String, _ detail: String?, isOn: Binding<Bool>) {
+        self.title = title
+        self.detail = detail
+        _isOn = isOn
+    }
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Typeface.body()).foregroundStyle(Palette.text)
+                if let detail {
+                    Text(detail).font(Typeface.meta()).foregroundStyle(Palette.dim)
+                }
+            }
+            Spacer()
+            Toggle(title, isOn: $isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+        }
+    }
+}
+
+/// The step's buttons, trailing, the primary last.
+private struct Buttons<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Spacer()
+            content
+        }
+        .padding(.top, 4)
+    }
+}
+
+extension Shortcut {
+    init(keyCode: UInt32, modifiers: UInt32, key: String) {
+        self.keyCode = keyCode
+        self.modifiers = modifiers
+        self.key = key
+    }
+
+    /// ⌃⌥Space, suggested for the panel: free on most Macs.
+    static let suggestedPanel = Shortcut(keyCode: 49, modifiers: UInt32(controlKey | optionKey), key: "Space")
+}

@@ -115,7 +115,8 @@ struct Shortcut: Codable, Hashable {
         if modifiers & UInt32(optionKey) != 0 { text += "⌥" }
         if modifiers & UInt32(shiftKey) != 0 { text += "⇧" }
         if modifiers & UInt32(cmdKey) != 0 { text += "⌘" }
-        return text + key.uppercased()
+        // A named key (Space) as written; a character in capitals.
+        return text + (key.count > 1 ? key : key.uppercased())
     }
 
     /// From a key press, when it has ⌘, ⌃ or ⌥: a bare key or ⇧ alone would

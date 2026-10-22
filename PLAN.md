@@ -117,8 +117,8 @@ Finishing it now (the user, 2026-10-21): Preview first, then New post, each a re
 Waits until the tabs have been playtested.
 
 - [x] Designed: the first run is mocked
-- [ ] Welcome window, E (decided 2026-10-21, question 67; `docs/design/settings.md` › Onboarding): folders, defaults, the count ("That's a lot of projects" with Review in Settings…), a key away (hotkey, menu bar icon, Dock, Open at login). Sent to the coder 2026-10-21 (question 72), for the beta
-- [ ] Settings › Folders lists each folder's projects, to review and leave out (question 71); needs playtesting. Sent with the welcome window
+- [x] Welcome window, E (decided 2026-10-21, question 67; `docs/design/settings.md` › Onboarding): folders, defaults, the count ("That's a lot of projects" with Review in Settings…), a key away (hotkey, menu bar icon, Dock, Open at login). Sent to the coder 2026-10-21 (question 72), for the beta. Built in 0.95.0, with the tour (T56, T57)
+- [x] Settings › Folders lists each folder's projects, to review and leave out (question 71); needs playtesting. Sent with the welcome window. Built in 0.95.0 (T58)
 - [ ] Tour project (`Space Command Tour/` with `TODO.md`, a Hugo section when a site was found), offered and written through the Writer, never recreated; "Tour done" card with Keep Tour · Remove Tour and the setup help link; Remove Tour… in its right-click menu. Sent with the welcome window
 - [ ] Later, after review: consider onboarding inside the panel
 

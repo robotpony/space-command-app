@@ -273,6 +273,10 @@ private struct GeneralSettings: View {
                     Text("Quiet Mode")
                     Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.")
                 }
+                Toggle(isOn: $prefs.suggestProjects) {
+                    Text("Suggest folders that look like projects")
+                    Text("A PLAN.md or numbered chapters, offered on the All projects board. Nothing is added without your say.")
+                }
                 Picker("Stale after", selection: $prefs.staleDays) {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
                 }
@@ -711,6 +715,8 @@ private struct FoldersSettings: View {
                 }
             }
             if let root = library.roots.first(where: { $0.id == selection }) {
+                ProjectsSection(root: root, library: library)
+                    .id("projects-\(root.id)")
                 IgnoresSection(root: root, library: library)
                     .id(root.id)
                 if !root.info.links.isEmpty {
@@ -721,12 +727,11 @@ private struct FoldersSettings: View {
         }
         .formStyle(.grouped)
         .fitsContent()
-        #if DEBUG
-        // A --snapshot of this tab shows the first folder selected, with its ignores.
+        // The first folder is selected to start, so its projects show
+        // straight away, as Review in Settings… from the welcome expects.
         .onChange(of: library.roots.first?.id, initial: true) { _, first in
-            if selection == nil, CommandLine.arguments.contains("--snapshot") { selection = first }
+            if selection == nil { selection = first }
         }
-        #endif
         .dropDestination(for: URL.self) { urls, _ in
             let folders = urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
             library.add(folders)
@@ -752,6 +757,63 @@ private struct FoldersSettings: View {
     }
 }
 
+/// The selected folder's projects, to review (question 71): Leave Out
+/// writes the project's folder to the folder's ignores, as + under Ignored
+/// in does, with ⌘Z. The folder itself, when it's a project, can't be
+/// left out here; removing the folder does that.
+private struct ProjectsSection: View {
+    let root: Library.Root
+    let library: Library
+    @State private var refusal: String?
+
+    var body: some View {
+        let projects = (library.snapshot?.projects ?? [])
+            .filter { $0.ref.root == root.id }
+            .sorted { $0.ref.path.localizedStandardCompare($1.ref.path) == .orderedAscending }
+        Section {
+            if projects.isEmpty {
+                Text("No projects found here yet.")
+                    .foregroundStyle(.secondary)
+            } else {
+                CappedList(maxHeight: 220) {
+                    ForEach(projects, id: \.ref) { project in
+                        HStack {
+                            Text(project.ref.path.isEmpty ? "This folder" : project.ref.path + "/")
+                                .font(project.ref.path.isEmpty ? .body : .body.monospaced())
+                                .foregroundStyle(project.ref.path.isEmpty ? .secondary : .primary)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            if !project.ref.path.isEmpty {
+                                Button("Leave Out") { leaveOut(project.ref.path) }
+                                    .controlSize(.small)
+                            }
+                        }
+                        .padding(.vertical, 1)
+                    }
+                }
+            }
+        } header: {
+            FolderHeader(title: "\(count(projects.count, "project")) in", url: root.info.url)
+        } footer: {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Leave Out adds a project's folder to what's ignored below. ⌘Z brings it back.")
+                    .foregroundStyle(.secondary)
+                if let refusal {
+                    Text(refusal).foregroundStyle(.red)
+                }
+            }
+        }
+    }
+
+    private func leaveOut(_ path: String) {
+        Task {
+            let refused = await library.editIgnores(root, adding: [path + "/"])
+            refusal = refused.flatMap { RefusalText($0, rootName: { _ in root.info.name })?.message }
+        }
+    }
+}
+
 /// The selected folder's own ignores, saved in its `.spacecommand.toml`,
 /// and its submodules, each offered as an ignore in Sage. Nothing is
 /// ignored until it's added.
@@ -766,6 +828,12 @@ private struct HugoSitesSettings: View {
 
     var body: some View {
         Form {
+            Section {
+                Toggle(isOn: $prefs.postsForSites) {
+                    Text("Show posts for Hugo sites")
+                    Text("Off, a site's posts wait until you show them from the Posts tab.")
+                }
+            }
             Section {
                 Toggle("Treat Hugo sites inside a project as projects", isOn: $prefs.micrositesAreProjects)
             } footer: {

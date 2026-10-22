@@ -360,6 +360,25 @@ final class Library {
         }
     }
 
+    /// Moves a folder the app wrote (the tour) to the Trash, and ⌘Z moves it
+    /// back while it's still there. Returns what went wrong, or nil.
+    func trash(_ folder: RootPath) async -> String? {
+        if let reason = readOnly() { return reason }
+        guard let base = url(of: folder.root), !folder.path.isEmpty else { return "Its folder isn't available." }
+        let original = base.appending(path: folder.path)
+        var trashed: NSURL?
+        do {
+            try FileManager.default.trashItem(at: original, resultingItemURL: &trashed)
+        } catch {
+            return "Couldn't move it to the Trash: \(error.localizedDescription)"
+        }
+        if let back = trashed as URL? {
+            appSide.append((Date(), { _ in try FileManager.default.moveItem(at: back, to: original) }))
+        }
+        await refresh()
+        return nil
+    }
+
     /// Squash Done: finished items roll off now. App-side, and undone with ⌘Z.
     func squash(_ items: [IndexedItem]) async {
         guard let index, !items.isEmpty else { return }

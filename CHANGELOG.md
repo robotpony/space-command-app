@@ -2,6 +2,24 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.95.0 — 2026-10-21
+
+### Added
+
+- The welcome, on a launch with no folders, in four steps:
+  - **Choose the folders you work in.** Drop them or choose them, starting at your home folder, with a line on how nesting works and a privacy line.
+  - **How should it read them?** The defaults, set before anything is scanned: Show posts for Hugo sites (on), Suggest folders that look like projects (on), and Treat Hugo sites inside a project as projects (off). A line says when the Clipboard tab reads. Scan Folders runs the first scan.
+  - **The count.** Under 40 projects, "Found N projects" and Continue. Past that, "That's a lot of projects", with a count per folder, a Quiet Mode note, and Review in Settings… (opens Settings › Folders beside the welcome), Back, and Proceed. A folder with an Obsidian vault offers Space Command for Obsidian. The tour is offered here.
+  - **Keep it a key away.** The panel's hotkey, unbound, with Use ⌃⌥Space. The menu bar icon (Hidden only with a hotkey or the Dock), Show in Dock and app switcher, and Open at login (off). Open Space Command hands off to the panel.
+- The tour. Add Tour writes `Space Command Tour/TODO.md` into the chosen folder, through the Writer, and treats it as a project. It's never written again. When a Hugo site was found, the file has a section for ▶ Preview and + New post. Once every box is ticked, a card leads Tasks: "Tour done…", with a link to the help's setup page, and Keep Tour · Remove Tour. Remove Tour moves the folder to the Trash, ⌘Z brings it back, and it asks first if anything in it was edited or added. The tour project's right-click menu has Remove Tour… at any time.
+- Settings › Folders lists the selected folder's projects, each with Leave Out, which adds the project's folder to the folder's ignores in its `.spacecommand.toml`, with ⌘Z. The first folder is selected when the tab opens.
+- Settings › General › Projects › Suggest folders that look like projects, and Settings › Hugo Sites › Show posts for Hugo sites, both on by default and set by the welcome. Off, a site's posts wait until it's shown from the Posts tab.
+- Debug: `--welcome <folders|defaults|count|key>` with `--snapshot` draws the welcome at that step, with the `--grant` folders as its choice. `--add-tour` writes the tour into the first `--grant` folder before a `--snapshot`. `--tour-done` shows the Tour done card.
+
+### Changed
+
+- A shortcut on a named key shows its name, as ⌃⌥Space.
+
 ## 0.94.3 — 2026-10-21
 
 ### Changed
