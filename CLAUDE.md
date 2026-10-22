@@ -57,6 +57,7 @@ The starting vocabulary from warped-command. It's open to revision like everythi
 - Completing writes to the source: a tagged line gets `[x]` if it has a box and `#todo` becomes `#todone`; a checkbox under a tagged `###` section gets `[x]` only. No date stamp. Scanning never writes; a mismatch between box and tag reads as done.
 - Tasks come from three sources (see README): checkbox items under a tagged `###` section, individual tagged lines (`~~struck-through~~` lines count as complete), and well-known task files like `PLAN.md` that need no tags. Custom task-file formats will be configurable.
 - **Code-block safety**: tags inside fenced code blocks or inline backticks are never items, nor are tags in an image's alt text or a link's target (decided 2026-10-19).
+- **Where a tag starts**: at the start of a line, after a space, or right after `(` or `[`, so "(#todo find link)" and "[#todo GAP: …]" in prose are tasks; `(#123)` is still not a tag (decided 2026-10-22, question 25).
 
 ## Versioning
 
