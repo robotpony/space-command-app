@@ -22,7 +22,8 @@ struct LicenceSettings: View {
             if let offered = store.offered {
                 confirmation(offered)
             } else if let licence = store.licence, !BuildInfo.isBeta || licence.edition == .beta {
-                if BuildInfo.isBeta { beta(licence) } else { licensed(licence) }
+                // A beta key in an alpha shows as it would in a beta.
+                if BuildInfo.isBeta || licence.edition == .beta { beta(licence) } else { licensed(licence) }
             } else {
                 if BuildInfo.isBeta {
                     Section {
@@ -33,6 +34,12 @@ struct LicenceSettings: View {
                             Text("Until it has one, everything shows and nothing is changed.").font(SettingsType.note)
                         }
                     }
+                } else if BuildInfo.isAlpha {
+                    state("Alpha", note: BuildInfo.lastDay.map {
+                        "An early build, for testing. It runs until \(Self.date($0)), then asks for an update."
+                    } ?? "An early build, for testing.", action: "What's New…", opening: Self.changelog)
+                } else {
+                    state("Demo", note: "Follows five projects. A licence follows all of them.", action: "Buy…", opening: Self.buy)
                 }
                 keyField
             }
@@ -45,6 +52,22 @@ struct LicenceSettings: View {
         }
         .formStyle(.grouped)
         .fillsPane()
+    }
+
+    static let changelog = URL(string: "https://space-command.ca/changelog/")!
+    static let buy = URL(string: "https://space-command.ca/buy/")!
+
+    /// The app's state without a key: a title, a Dim note, and a button at
+    /// the trailing edge, as the mock's Demo row (`mocks/licence.html`).
+    private func state(_ title: String, note: String, action: String, opening url: URL) -> some View {
+        Section {
+            LabeledContent {
+                Button(action) { NSWorkspace.shared.open(url) }
+            } label: {
+                Text(title)
+                Text(note).font(SettingsType.note)
+            }
+        }
     }
 
     /// "Add the licence for Ada Lovelace?", from a link.
@@ -136,6 +159,10 @@ struct LicenceSettings: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+                // In the demo, a lost key is a click away (Find My Key on the buy page).
+                if !BuildInfo.isBeta, !BuildInfo.isAlpha {
+                    Button("Find My Key…") { NSWorkspace.shared.open(Self.buy) }
+                }
                 Button(BuildInfo.isBeta ? "Add Key" : "Add Licence") { addable.map(add) }
                     .disabled(addable == nil)
                     .keyboardShortcut(.defaultAction)
@@ -158,8 +185,8 @@ struct LicenceSettings: View {
     }
 }
 
-/// About's line under the version: who it's licensed to, or a beta's key.
-/// Nothing without a licence, while the demo isn't built.
+/// About's line under the version: who it's licensed to, a beta's key,
+/// "Alpha", or the demo's line, a Sage link to Settings › Licence.
 struct AboutLicenceLine: View {
     private let store = LicenceStore.shared
 
@@ -168,6 +195,15 @@ struct AboutLicenceLine: View {
             Text(licence.edition == .beta ? "Beta key · \(licence.name)" : "Licensed to \(licence.name)")
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.dim)
+        } else if BuildInfo.isAlpha {
+            Text("Alpha")
+                .font(Typeface.ui(12))
+                .foregroundStyle(Palette.dim)
+        } else if !BuildInfo.isBeta {
+            Button("Demo · follows five projects") { store.showSettings() }
+                .buttonStyle(.plain)
+                .font(Typeface.ui(12))
+                .foregroundStyle(Palette.sage)
         }
     }
 }

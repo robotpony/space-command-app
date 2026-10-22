@@ -6,9 +6,11 @@ import SwiftUI
 import SpaceCommandLicence
 #endif
 
-/// The build: whether it's a beta, and the day it was made, both stamped
-/// into `Info.plist` by `tools/release.sh` (`SC_BETA`, `SC_BUILD_DATE`). Only
-/// a release is ever a beta, so `/debug` and other local builds stay writable.
+/// The build: whether it's a beta or an alpha, and the day it was made. A
+/// release has its day stamped into `Info.plist` by `tools/release.sh`
+/// (`SC_BETA`, `SC_BUILD_DATE`); a local build goes by its executable's day,
+/// so each rebuild starts an alpha's 14 days again. Only a release is ever
+/// a beta.
 enum BuildInfo {
     static let isBeta: Bool = {
         #if DEBUG
@@ -17,36 +19,77 @@ enum BuildInfo {
         return Bundle.main.infoDictionary?["SCBeta"] as? String == "YES"
     }()
 
-    /// The build's day, at its start in the Mac's time zone.
-    static let builtOn: Date? = {
+    /// Until licensing is on (no published key), a build that isn't a beta
+    /// is an alpha: it runs 14 days, then asks for a newer one
+    /// (`docs/design/licensing/proposal.md` › Alpha builds). The store build
+    /// has no licensing, so it's never one.
+    static let isAlpha: Bool = {
+        guard !isBeta else { return false }
         #if DEBUG
-        if let days = debugBetaDays {
-            return Calendar.current.date(byAdding: .day, value: -days, to: Calendar.current.startOfDay(for: .now))
-        }
+        if debugAlphaDays != nil { return true }
+        // --test-keys stands for licensing being on: the demo, not an alpha.
+        if CommandLine.arguments.contains("--test-keys") { return false }
         #endif
-        guard let stamp = Bundle.main.infoDictionary?["SCBuildDate"] as? String, !stamp.isEmpty else { return nil }
-        let format = DateFormatter()
-        format.locale = Locale(identifier: "en_US_POSIX")
-        format.dateFormat = "yyyy-MM-dd"
-        return format.date(from: stamp)
+        #if LICENSING
+        return LicenceKeys.published.isEmpty
+        #else
+        return false
+        #endif
     }()
 
-    /// A beta runs for 30 days from its build day, through the 30th; the
-    /// banner warns from the 27th (`docs/design/licensing/proposal.md` › Beta builds).
+    /// The build's day, at its start in the Mac's time zone: the stamped
+    /// day, or for a local build, the day its executable was built.
+    static let builtOn: Date? = {
+        let calendar = Calendar.current
+        #if DEBUG
+        if let days = debugBetaDays ?? debugAlphaDays {
+            return calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: .now))
+        }
+        #endif
+        if let stamp = Bundle.main.infoDictionary?["SCBuildDate"] as? String, !stamp.isEmpty {
+            let format = DateFormatter()
+            format.locale = Locale(identifier: "en_US_POSIX")
+            format.dateFormat = "yyyy-MM-dd"
+            return format.date(from: stamp)
+        }
+        let built = Bundle.main.executableURL.flatMap { try? $0.resourceValues(forKeys: [.contentModificationDateKey]) }
+        return built?.contentModificationDate.map(calendar.startOfDay(for:))
+    }()
+
+    /// A beta runs for 30 days from its build day, through the 30th, and an
+    /// alpha for 14; the banner warns from three days before the last.
     static let betaDays = 30
+    static let alphaDays = 14
     static let warningDays = 3
 
-    /// The beta's last day, or nil for a build that isn't one.
+    /// The beta's or alpha's last day, or nil for a build that's neither.
     static var lastDay: Date? {
-        guard isBeta, let builtOn else { return nil }
-        return Calendar.current.date(byAdding: .day, value: betaDays, to: builtOn)
+        guard isBeta || isAlpha, let builtOn else { return nil }
+        return Calendar.current.date(byAdding: .day, value: isBeta ? betaDays : alphaDays, to: builtOn)
     }
+
+    /// A test run (`--store`) keeps working past an alpha's end, unless
+    /// `--alpha` asks for it.
+    static let alphaExempt: Bool = {
+        #if DEBUG
+        return CommandLine.arguments.contains("--store") && debugAlphaDays == nil
+        #else
+        return false
+        #endif
+    }()
 
     #if DEBUG
     /// `--beta <days>`: runs as a beta built that many days ago.
     static let debugBetaDays: Int? = {
         let args = CommandLine.arguments
         return args.firstIndex(of: "--beta").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil }
+    }()
+
+    /// `--alpha <days>`: runs as an alpha built that many days ago (11
+    /// warns, 15 has ended), test run or not.
+    static let debugAlphaDays: Int? = {
+        let args = CommandLine.arguments
+        return args.firstIndex(of: "--alpha").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil }
     }()
     #endif
 }
@@ -68,6 +111,9 @@ final class LicenceStore {
         case betaEnding(lastDay: Date)
         /// Past the beta's last day: read-only, offering the update.
         case betaEnded
+        /// An alpha's last few days, and past its last day, as a beta's.
+        case alphaEnding(lastDay: Date)
+        case alphaEnded
     }
 
     /// Settings › Licence, from the banner's Add Key….
@@ -76,18 +122,41 @@ final class LicenceStore {
     @ObservationIgnored var checkForUpdates: () -> Void = {}
 
     func access(on date: Date) -> Access {
+        if BuildInfo.isAlpha {
+            // A key, of any edition, lifts the alpha's end.
+            #if LICENSING
+            guard licence == nil else { return .full }
+            #endif
+            guard !BuildInfo.alphaExempt, let lastDay = BuildInfo.lastDay else { return .full }
+            return switch Self.stage(of: date, lastDay: lastDay) {
+            case .ended: .alphaEnded
+            case .ending: .alphaEnding(lastDay: lastDay)
+            case .running: .full
+            }
+        }
         guard BuildInfo.isBeta else { return .full }
         #if LICENSING
         guard licence?.edition == .beta else { return .needsBetaKey }
         #endif
         guard let lastDay = BuildInfo.lastDay else { return .full }
+        return switch Self.stage(of: date, lastDay: lastDay) {
+        case .ended: .betaEnded
+        case .ending: .betaEnding(lastDay: lastDay)
+        case .running: .full
+        }
+    }
+
+    private enum Stage { case running, ending, ended }
+
+    /// Past the last day, within the warning's days of it, or neither.
+    private static func stage(of date: Date, lastDay: Date) -> Stage {
         let calendar = Calendar.current
         let day = calendar.startOfDay(for: date)
-        if day > lastDay { return .betaEnded }
+        if day > lastDay { return .ended }
         if let warnFrom = calendar.date(byAdding: .day, value: -BuildInfo.warningDays, to: lastDay), day >= warnFrom {
-            return .betaEnding(lastDay: lastDay)
+            return .ending
         }
-        return .full
+        return .running
     }
 
     /// What a refused write says, or nil while writes are allowed. Read at
@@ -96,7 +165,8 @@ final class LicenceStore {
         switch access(on: .now) {
         case .needsBetaKey: "This beta needs a beta key to make changes."
         case .betaEnded: "This beta has ended. Update to make changes."
-        case .full, .betaEnding: nil
+        case .alphaEnded: "This alpha has ended. Update to make changes."
+        case .full, .betaEnding, .alphaEnding: nil
         }
     }
 
@@ -212,8 +282,8 @@ final class LicenceStore {
 
 // MARK: The beta banner
 
-/// One line under the focus card, in a beta's last days, after it ends, or
-/// while it waits for a beta key (`docs/design/licensing/proposal.md` › Beta
+/// One line under the focus card, in a beta's or alpha's last days, after
+/// it ends, or while a beta waits for a beta key (`docs/design/licensing/proposal.md` › Beta
 /// builds). Nothing in a build that isn't a beta.
 struct BetaBanner: View {
     private let store = LicenceStore.shared
@@ -222,7 +292,7 @@ struct BetaBanner: View {
     private let hourly = Timer.publish(every: 3600, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        if BuildInfo.isBeta {
+        if BuildInfo.isBeta || BuildInfo.isAlpha {
             Group {
                 switch store.access(on: now) {
                 case .full:
@@ -234,6 +304,12 @@ struct BetaBanner: View {
                          action: "Check for Updates", ended: false, store.checkForUpdates)
                 case .betaEnded:
                     line("This beta has ended. Update to make changes.",
+                         action: "Check for Updates", ended: true, store.checkForUpdates)
+                case .alphaEnding(let lastDay):
+                    line("This alpha ends \(Self.day(lastDay, from: now)). Update to keep going.",
+                         action: "Check for Updates", ended: false, store.checkForUpdates)
+                case .alphaEnded:
+                    line("This alpha has ended. Everything still shows; update to make changes.",
                          action: "Check for Updates", ended: true, store.checkForUpdates)
                 }
             }

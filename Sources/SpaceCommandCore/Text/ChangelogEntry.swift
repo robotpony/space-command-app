@@ -31,7 +31,7 @@ public struct ChangelogEntry: Equatable, Sendable {
                 inAdded = false
             } else if line.hasPrefix("### ") {
                 inAdded = line.dropFirst(4).trimmingCharacters(in: .whitespaces) == "Added"
-            } else if inAdded, entries > 0, line.hasPrefix("- ") {
+            } else if inAdded, entries > 0, line.hasPrefix("- "), !isDebug(line) {
                 added.append(gist(String(line.dropFirst(2))))
                 if added.count == count { break }
             }
@@ -55,6 +55,12 @@ public struct ChangelogEntry: Equatable, Sendable {
         }
         guard let version else { return nil }
         return ChangelogEntry(version: version, items: items)
+    }
+
+    /// A Debug build's flag ("- Debug: `--alpha <days>` …"), which isn't a
+    /// feature to show in About.
+    static func isDebug(_ line: String) -> Bool {
+        line.dropFirst(2).hasPrefix("Debug")
     }
 
     static func gist(_ item: String) -> String {

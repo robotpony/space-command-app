@@ -529,3 +529,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Quit the test copy and run `/debug-test` again: the welcome is fresh, and Ignored in is empty again.
     6. Run `/debug` for your own copy: your ignores are as they were.
     Result:
+- [ ] T67. Alpha, Demo, and ignores a line each (0.100.0).
+    1. Run `/debug`. Settings › Licence reads "Alpha", "An early build, for testing. It runs until <14 days from today>, then asks for an update.", with What's New…. Click it: the changelog opens in your browser. About's line under the version reads "Alpha".
+    2. In your own copy, Settings › Folders: Leave Out a project in `~/projects/test`. Open `~/projects/.spacecommand.toml` in vim: `ignore = [` then one entry a line, your earlier entries kept as written. Revert it with git, or ⌘Z.
+    3. Ask me (or the commander) for snapshots with `--alpha 12` and `--alpha 15` to see the warning and ended banners, and `--test-keys` for Demo; no need to wait two weeks.
+    Result:

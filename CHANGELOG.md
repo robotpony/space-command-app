@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.0 — 2026-10-22
+
+### Added
+
+- Alpha builds end. Until licensing is on, a build with no key is an alpha: it runs 14 days from its build date (a local build counts from when it was built, so each rebuild starts again), warns from three days before ("This alpha ends Thursday. Update to keep going."), then goes read-only, still showing everything ("This alpha has ended. Everything still shows; update to make changes."), as an ended beta does. A key lifts it. Test runs (`--store`) keep working past it.
+- Settings › Licence without a key says what the build is. An alpha reads "Alpha", "An early build, for testing. It runs until <date>, then asks for an update.", with What's New…, which opens the changelog. Once licensing is on, it reads "Demo", "Follows five projects. A licence follows all of them.", with Buy…, and Find My Key… beside Add Licence. A beta key added to an alpha shows as a beta's. About's line reads "Alpha", or in the demo "Demo · follows five projects", in Sage, opening Settings › Licence.
+- Debug: `--alpha <days>` runs as an alpha built that many days ago (11 warns, 15 has ended), test run or not. `--test-keys` now also stands for licensing being on, so the demo shows.
+
+### Changed
+
+- `.spacecommand.toml` arrays the app writes (ignore, follow) have one entry a line, to read and edit easily. A one-line array becomes one when the app adds to it, each entry as written, with a comment after it moved up to its first line; an array already over several lines keeps its layout.
+- About's Recently added leaves out Debug flags.
+
 ## 0.99.5 — 2026-10-22
 
 ### Changed

@@ -64,6 +64,11 @@ import Testing
         #expect(tweaks.title == "What’s new in 0.3.1")
     }
 
+    @Test func debugFlagsArentFeatures() throws {
+        let markdown = "## 0.2.0 — 2026-10-22\n\n### Added\n\n- Debug: `--alpha <days>` fakes the age.\n- Alpha builds end.\n"
+        #expect(try #require(ChangelogEntry.whatsNew(in: markdown)).items == ["Alpha builds end."])
+    }
+
     @Test func noEntry() {
         #expect(ChangelogEntry.latest(in: "# Changelog\n\nNothing yet.\n") == nil)
     }

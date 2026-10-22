@@ -20,9 +20,14 @@ public enum ConfigEditor {
         remove(entries, from: "ignore", in: text)
     }
 
-    /// A new file holding just these entries in the `key` array.
+    /// A new file holding just these entries in the `key` array, one a line.
     public static func newFile(_ key: String, _ entries: [String]) -> String {
-        "\(key) = [\(entries.map(quoted).joined(separator: ", "))]\n"
+        multiline(key, entries.map(quoted), newline: "\n").joined(separator: "\n") + "\n"
+    }
+
+    /// `key = [`, an entry a line, then `]`: readable, and easy to edit in vim.
+    private static func multiline(_ key: String, _ items: [String], newline: String, comment: String = "") -> [String] {
+        ["\(key) = [" + comment] + items.map { "  \($0)," } + ["]"]
     }
 
     /// Adds `entries` to the top-level `key` array (`ignore`, `follow`),
@@ -38,15 +43,15 @@ public enum ConfigEditor {
         let start = keyLine(key, contents)
 
         guard let start else {
-            let line = TextLines.Line("\(key) = [\(adding.map(quoted).joined(separator: ", "))]", terminator: lines.newline)
+            let block = multiline(key, adding.map(quoted), newline: lines.newline).map { TextLines.Line($0, terminator: lines.newline) }
             let firstTable = contents.firstIndex { RootConfig.stripComment($0).trimmingWhitespace().hasPrefix("[") }
             if let firstTable {
-                lines.lines.insert(contentsOf: [line, TextLines.Line("", terminator: lines.newline)], at: firstTable)
+                lines.lines.insert(contentsOf: block + [TextLines.Line("", terminator: lines.newline)], at: firstTable)
             } else {
                 if let last = lines.lines.indices.last, lines.lines[last].terminator.isEmpty {
                     lines.lines[last].terminator = lines.newline
                 }
-                lines.lines.append(line)
+                lines.lines.append(contentsOf: block)
             }
             return .success(lines.text)
         }
@@ -63,12 +68,18 @@ public enum ConfigEditor {
         let before = closing[..<bracket]
         let inside = before.trimmingWhitespace()
         if start == end {
-            // One line: `ignore = ["a"]` becomes `ignore = ["a", "b"]`.
-            let empty = inside.hasSuffix("[")
-            let separator = empty ? "" : inside.hasSuffix(",") ? " " : ", "
-            let trimmed = String(before.reversed().drop { $0 == " " || $0 == "\t" }.reversed())
-            lines[end] = trimmed + separator + adding.map(quoted).joined(separator: ", ")
-                + closing[bracket...]
+            // One line becomes an entry a line, each entry as written, and a
+            // comment after the array moves up to its first line.
+            let code = RootConfig.stripComment(closing)
+            let comment = String(closing.dropFirst(code.count))
+            guard let open = code.firstIndex(of: "["), let shut = code.lastIndex(of: "]"), open < shut else {
+                return .failure(.notApplicable("Couldn't read \(key)."))
+            }
+            let written = splitEntries(code[code.index(after: open)..<shut]).map { $0.trimmingWhitespace() }
+            let head = String(code[..<open]).trimmingWhitespace()
+            let block = [head + " [" + (comment.isEmpty ? "" : " " + comment.trimmingWhitespace())]
+                + (written + adding.map(quoted)).map { "  \($0)," } + ["]"]
+            lines.lines.replaceSubrange(end...end, with: block.map { TextLines.Line($0, terminator: lines.lines[end].terminator) })
         } else {
             // Several lines: one new line per entry, indented like the last.
             let previous = contents[end - 1]

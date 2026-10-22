@@ -50,7 +50,7 @@ import Testing
         #expect(RootConfig(toml: added).ignore == ["old/"])
         let removed = try ConfigEditor.remove(["shared/"], from: "follow", in: added).get()
         #expect(RootConfig(toml: removed).follow.isEmpty)
-        #expect(ConfigEditor.newFile("follow", ["a/"]) == "follow = [\"a/\"]\n")
+        #expect(ConfigEditor.newFile("follow", ["a/"]) == "follow = [\n  \"a/\",\n]\n")
     }
 
     @Test func gitmodulesGiveEachPath() {
@@ -59,14 +59,17 @@ import Testing
     }
 
     @Test func aNewFileHoldsJustTheIgnores() {
-        #expect(ConfigEditor.newFile(ignoring: ["tests/", "Fixtures/"]) == "ignore = [\"tests/\", \"Fixtures/\"]\n")
+        // An entry a line, to read and edit easily (BUGS.md, one long ignore line).
+        #expect(ConfigEditor.newFile(ignoring: ["tests/", "Fixtures/"]) == "ignore = [\n  \"tests/\",\n  \"Fixtures/\",\n]\n")
         #expect(RootConfig(toml: ConfigEditor.newFile(ignoring: ["tests/"])).ignore == ["tests/"])
     }
 
-    @Test func oneLineArraysGrowInPlace() {
-        #expect(add(["tests/"], "# Mine\nignore = [\"drafts/\"] # keep\neditor = \"zed\"\n")
-            == "# Mine\nignore = [\"drafts/\", \"tests/\"] # keep\neditor = \"zed\"\n")
-        #expect(add(["tests/"], "ignore = []\n") == "ignore = [\"tests/\"]\n")
+    @Test func oneLineArraysBecomeALinePerEntry() {
+        // Each entry as written, and the comment moves up to the array's first line.
+        #expect(add(["tests/"], "# Mine\nignore = [\"drafts/\", 'raw'] # keep\neditor = \"zed\"\n")
+            == "# Mine\nignore = [ # keep\n  \"drafts/\",\n  'raw',\n  \"tests/\",\n]\neditor = \"zed\"\n")
+        #expect(add(["tests/"], "ignore = []\n") == "ignore = [\n  \"tests/\",\n]\n")
+        #expect(RootConfig(toml: add(["tests/"], "ignore = [\"a\", \"b\"] # keep\n") ?? "").ignore == ["a", "b", "tests/"])
     }
 
     @Test func multiLineArraysGetALinePerEntry() {
@@ -77,8 +80,8 @@ import Testing
 
     @Test func aMissingKeyGoesAboveTheFirstTable() {
         #expect(add(["tests/"], "editor = \"zed\"\n\n[[tasks]]\nglob = \"x\"\n")
-            == "editor = \"zed\"\n\nignore = [\"tests/\"]\n\n[[tasks]]\nglob = \"x\"\n")
-        #expect(add(["tests/"], "editor = \"zed\"") == "editor = \"zed\"\nignore = [\"tests/\"]\n")
+            == "editor = \"zed\"\n\nignore = [\n  \"tests/\",\n]\n\n[[tasks]]\nglob = \"x\"\n")
+        #expect(add(["tests/"], "editor = \"zed\"") == "editor = \"zed\"\nignore = [\n  \"tests/\",\n]\n")
     }
 
     @Test func entriesAlreadyThereChangeNothing() {
