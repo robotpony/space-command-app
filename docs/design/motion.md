@@ -50,7 +50,7 @@ Every built animation, read from the code on 2026-10-18, for the review in the r
 - The progress line's fill and the health card's plan bar animate to their new values over 0.3s, and the count rolls its digits.
 - Posts' year row scrolls to the year with a spring, and jumps under Reduce Motion.
 
-Not built yet: items arriving from a file change (decided, on trial), an item leaving a view, idea → task, the preview server's pulse, and the rows decided below (95–101), which were settled from their descriptions rather than in the running app:
+Built since (see below, 0.83.3 and 0.101.0): items arriving from a file change (on trial), an item leaving a view, idea → task, the preview server's pulse, and the rows decided below (95–101), which were settled from their descriptions rather than in the running app:
 
 **Decided from the descriptions (the user, 2026-10-20, questions 95–101).** Each took the recommendation, so the table's proposed rows are now decided:
 
@@ -64,4 +64,12 @@ Not built yet: items arriving from a file change (decided, on trial), an item le
 
 **Decided rows, as built (0.83.3).** (95) Rows and cards that open (an item's details, a post, a clip, a health flag, the focus card's source, a Suggestion card, a section's source, Since, Today's "N more" and the folds) use `Motion.open` and `Motion.reveal` (`Palette.swift`): a 0.2 s `.snappy` spring, or under Reduce Motion or Show fewer animations no animation at all, so the layout changes in place while what appears fades in over 0.2 s, as the plan's phases already did. (96) Tabs switch with no animation. (97) A scope change crossfades the list over 0.15 s: the tab's content is keyed by tab and scope in a `ZStack`, and only `setScope` animates, so a tab switch stays instant; the new scope starts at its top. (98) A refused write turns the box's border Terracotta (the `refused` environment value, set on the row, the focus card and the `#p0` card) beside the reason, until the next action clears the refusal; no shake. (99) The focus card is keyed by its item, so a new focus crossfades onto it over 0.2 s while the list moves the old one into its group. (100) A Clipboard chip updates its row in place, with no animation, as it already did. (101) Waits for onboarding (Phase 15).
 
-Still to see in the running app once built: items arriving from a file change (on trial), an item leaving a view, idea → task, and the preview server's pulse.
+**The rest, as built (0.101.0, T70).** Every row in the table is now built, through `Motion` (`Palette.swift`: `reduced`, `open`, `move`, `fade`, `morph`, `reveal`); movement drops under Reduce Motion or Show fewer animations, fades stay.
+
+- Items arriving from a file change (on trial): on the Tasks list, rows new after a refresh open from no height, as search does, pushing the rows under them down; under Reduce Motion they appear in place with the Sage tint, fading. A row edited in place or shifted by a line added above isn't new. Today's budget letting rows in (0.80.0) opens the same way and gets the tint only under Reduce Motion, where before it always did: a change to show at the review.
+- An item leaving a view: rows a file change takes out fade over 0.2 s with the list held, then the rows around close the gap with a snappy move (under Reduce Motion the gap closes at once). A ticked row keeps its own hold (0.65.3). The first scan, and any change of more than 12 rows at once (a checkout, a folder added), just update. Tasks' main list only, not Posts, Clipboard or the board.
+- Idea → task: one marker shape for both, so Make a Task morphs the 12 pt Sage ring into the 14 pt box over 0.3 s; at once under Reduce Motion.
+- The preview's pulse was built in 0.91.0 (`LiveDot`: fast while starting, slow while running, a still halo under Reduce Motion), and now reads `Motion.reduced`.
+- Onboarding (101): the welcome's steps crossfade over 0.2 s, kept under Reduce Motion as a fade; while "Reading your folders…" shows, each chosen folder appears in a card with its project count as its scan finishes, with no counter ticking.
+
+Left: the review in the running app with the user (T70, playtest case `~/projects/test/motion/`).
