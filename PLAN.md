@@ -132,7 +132,7 @@ Waits until the tabs have been playtested.
   - [ ] A fixed, larger, resizable Settings window that keeps its size between panes, its form scrolling inside, as System Settings does (reverses 2026-10-18's "each tab fits its content"; the per-pane resize came with a delay).
   - [ ] Project rows' repo, vault and site glyphs get tooltips (and accessibility labels) saying which they are.
   - [ ] Sidebar icons: glyphs a little bolder, so a light colour like Sage reads as colour.
-  - [ ] A project group's disclosure moves to the row's left edge, as outline lists have it, and the whole row toggles (question 8).
+  - [ ] A project group has no disclosure triangle: the whole row toggles, and its folder icon says it opens, keeping the icons aligned (the user, question 8; to playtest).
 - [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
