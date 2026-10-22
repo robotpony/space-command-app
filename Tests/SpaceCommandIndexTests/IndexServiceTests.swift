@@ -369,4 +369,33 @@ import SpaceCommandCore
         #expect(snapshot.items.map(\.item.path).sorted() == ["app/TODO.md", "archive/old/TODO.md"])
         await index.stop()
     }
+
+    @Test func aConfigDirectoryKeepsTheFoldersOwnConfigUntouched() async throws {
+        // A test run (--config-dir): the real .spacecommand.toml is neither read nor written.
+        let tree = try TempTree()
+        let configs = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/TODO.md", "- [ ] Mine #todo\n")
+        try tree.gitRepo("old", committed: Date())
+        try tree.write("old/TODO.md", "- [ ] Old #todo\n")
+        let real = "ignore = [\"app/\"]\n"
+        try tree.write(".spacecommand.toml", real)
+        let index = IndexService(store: try Store(), watching: false, configDirectory: configs.url)
+        let root = try await index.addRoot(tree.url)
+        #expect(try await index.snapshot().projects.map(\.ref.path).sorted() == ["app", "old"])
+
+        let config = RootPath(root: root, path: ".spacecommand.toml")
+        try await index.perform("Add Ignore", FileChange(config, .create(ConfigEditor.newFile("ignore", ["old/"]))))
+        #expect(try await index.snapshot().projects.map(\.ref.path) == ["app"])
+        #expect(try await index.snapshot().roots.first?.ignores == ["old/"])
+        #expect(try String(contentsOf: tree.url.appending(path: ".spacecommand.toml"), encoding: .utf8) == real)
+        let own = IndexService.configFile(for: tree.url, in: configs.url)
+        #expect(RootConfig(toml: try String(contentsOf: own, encoding: .utf8)).ignore == ["old/"])
+
+        // A change to the real one, as FSEvents reports it, changes nothing here.
+        try tree.write(".spacecommand.toml", "ignore = [\"app/\", \"old/\"]\n")
+        await index.apply(paths: [tree.absolute(".spacecommand.toml")], root: root)
+        #expect(try await index.snapshot().projects.map(\.ref.path) == ["app"])
+        await index.stop()
+    }
 }

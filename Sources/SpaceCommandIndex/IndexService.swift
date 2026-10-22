@@ -34,8 +34,18 @@ public actor IndexService {
         writerHooks = hooks
     }
 
+    /// Where each folder's `.spacecommand.toml` is kept instead of in the
+    /// folder: a test run's own (`--config-dir`). Nil reads the folder's.
+    private let configDirectory: URL?
+
+    /// Where `folder`'s `.spacecommand.toml` is kept in a directory of them.
+    public nonisolated static func configFile(for folder: URL, in directory: URL) -> URL {
+        RootContext.configFile(for: folder, in: directory)
+    }
+
     public init(store: Store, settings: IndexSettings = IndexSettings(), latency: TimeInterval = 0.3,
-                watching: Bool = true) {
+                watching: Bool = true, configDirectory: URL? = nil) {
+        self.configDirectory = configDirectory
         self.store = store
         self.settings = settings
         self.latency = latency
@@ -225,7 +235,7 @@ public actor IndexService {
 
     private func open(_ id: RootID, url: URL) throws {
         let access = HeldAccess(url)
-        let context = RootContext.load(id: id, url: url, others: otherRoots(than: id))
+        let context = RootContext.load(id: id, url: url, others: otherRoots(than: id), configDirectory: configDirectory)
         live[id] = Live(context: context, access: access)
 
         let state = try store.rootState(id)
@@ -315,7 +325,7 @@ public actor IndexService {
     /// not_sites, follow, the editor) only re-derives projects.
     private func rootConfigChanged(_ id: RootID) throws -> ConfigChange {
         guard let old = live[id]?.context else { return .unchanged }
-        let new = RootContext.load(id: id, url: old.url, others: otherRoots(than: id))
+        let new = RootContext.load(id: id, url: old.url, others: otherRoots(than: id), configDirectory: configDirectory)
         guard new.configHash != old.configHash || new.nested != old.nested else { return .unchanged }
         guard Self.formats(old.config) == Self.formats(new.config), new.nested == old.nested else {
             try fullWalk(id, reparse: true)
@@ -334,7 +344,7 @@ public actor IndexService {
 
     private func fullWalk(_ id: RootID, reparse: Bool) throws {
         guard let root = live[id] else { return }
-        let context = RootContext.load(id: id, url: root.context.url, others: otherRoots(than: id))
+        let context = RootContext.load(id: id, url: root.context.url, others: otherRoots(than: id), configDirectory: configDirectory)
         live[id]?.context = context
         try scanner.walk(context, reparse: reparse)
         try refreshProjects(id, gitChanged: nil)

@@ -172,7 +172,7 @@ final class SettingsWindow {
             let paths = await library.paths(in: root.id)
             let args = CommandLine.arguments
             let glob = args.firstIndex(of: "--format-glob").flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } ?? ""
-            let creates = !FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
+            let creates = !FileManager.default.fileExists(atPath: Library.configURL(of: root.info.url).path)
             let host = NSHostingView(rootView: AddFormatSheet(root: root, paths: paths, creates: creates, glob: glob,
                                                               add: { _, _, _ in }, cancel: {})
                 .background(Color(nsColor: .windowBackgroundColor)).tint(Palette.sage))
@@ -598,7 +598,7 @@ private struct TaskFilesSections: View {
         for root in library.roots { found[root.id] = await library.paths(in: root.id) }
         paths = found
         guard let root else { return entries = [] }
-        let text = try? String(contentsOf: root.info.url.appending(path: ".spacecommand.toml"), encoding: .utf8)
+        let text = try? String(contentsOf: Library.configURL(of: root.info.url), encoding: .utf8)
         hasConfig = text != nil
         entries = text.map { RootConfig(toml: $0).taskEntries } ?? []
         if let selected = selection, !entries.indices.contains(selected) { selection = nil }
@@ -606,7 +606,7 @@ private struct TaskFilesSections: View {
 
     private func openEntry(_ entry: RootConfig.TaskEntry) {
         guard let root else { return }
-        openAt(root.info.url.appending(path: ".spacecommand.toml"), entry.problemLine + 1)
+        openAt(Library.configURL(of: root.info.url), entry.problemLine + 1)
     }
 
     private func remove() {
@@ -1420,7 +1420,7 @@ private struct FolderRow: View {
             Spacer()
             if root.info.hasConfig {
                 Button(".spacecommand.toml") {
-                    NSWorkspace.shared.open(root.info.url.appending(path: ".spacecommand.toml"))
+                    NSWorkspace.shared.open(Library.configURL(of: root.info.url))
                 }
                 .buttonStyle(.link)
                 .font(SettingsType.captionMono)

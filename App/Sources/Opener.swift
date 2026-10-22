@@ -45,7 +45,7 @@ final class Opener {
 
     /// The editors to try for a file, best first, ending with the system default.
     func resolve(_ file: URL, root: URL?) -> [EditorResolver.Choice] {
-        let rootConfig = root.flatMap { try? String(contentsOf: $0.appending(path: ".spacecommand.toml"), encoding: .utf8) }
+        let rootConfig = root.flatMap { try? String(contentsOf: Library.configURL(of: $0), encoding: .utf8) }
             .map(RootConfig.init(toml:))
         let choices = EditorResolver.Choices(projectOverride: projectFolder(of: file).flatMap { prefs.projectEditors[$0] },
                                              rootEditor: rootConfig?.editor,

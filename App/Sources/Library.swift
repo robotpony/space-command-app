@@ -81,10 +81,35 @@ final class Library {
         return URL.applicationSupportDirectory.appending(path: "Space Command/index.sqlite")
     }
 
+    /// Debug builds take `--config-dir <dir>`: each folder's
+    /// `.spacecommand.toml` is read from and written to a file of its own
+    /// there, never the folder's, so a test run keeps its ignores, follows,
+    /// promotions and formats to itself (`tools/debug.sh test`).
+    static let configDirectory: URL? = {
+        #if DEBUG
+        let args = CommandLine.arguments
+        if let flag = args.firstIndex(of: "--config-dir"), flag + 1 < args.count {
+            return URL(filePath: args[flag + 1], directoryHint: .isDirectory)
+        }
+        #endif
+        return nil
+    }()
+
+    /// A folder's `.spacecommand.toml`: in the folder, or a test run's own.
+    static func configURL(of folder: URL) -> URL {
+        configDirectory.map { IndexService.configFile(for: folder, in: $0) } ?? folder.appending(path: ".spacecommand.toml")
+    }
+
     /// `forgettingFolders` removes every granted folder first: `--reset-all`.
     func start(settings: IndexSettings, forgettingFolders: Bool = false) {
+        if let directory = Self.configDirectory {
+            // --reset-all starts a test run's configs empty too.
+            if forgettingFolders { try? FileManager.default.removeItem(at: directory) }
+            try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        }
         do {
-            let index = IndexService(store: try Store(url: Self.storeURL), settings: settings)
+            let index = IndexService(store: try Store(url: Self.storeURL), settings: settings,
+                                     configDirectory: Self.configDirectory)
             self.index = index
             let forgetting: Task<Void, Never>? = forgettingFolders ? Task { _ = try? await index.removeAllRoots() } : nil
             self.forgetting = forgetting
@@ -322,7 +347,7 @@ final class Library {
 
     func editFormats(_ root: Root, _ edit: FormatEdit) async -> WriteRefusal? {
         let file = RootPath(root: root.id, path: ".spacecommand.toml")
-        let exists = FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
+        let exists = FileManager.default.fileExists(atPath: Self.configURL(of: root.info.url).path)
         let (label, kind): (String, FileChange.Kind) = switch edit {
         case let .add(glob, shape, kind):
             ("Add Format", exists ? .edit { ConfigEditor.addTask(glob: glob, shape: shape, kind: kind, to: $0) }
@@ -348,7 +373,7 @@ final class Library {
     /// An array in a root's `.spacecommand.toml` (`ignore`, `follow`).
     private func edit(_ key: String, in root: Root, adding: [String], removing: [String], label: String) async -> WriteRefusal? {
         let file = RootPath(root: root.id, path: ".spacecommand.toml")
-        let exists = FileManager.default.fileExists(atPath: root.info.url.appending(path: ".spacecommand.toml").path)
+        let exists = FileManager.default.fileExists(atPath: Self.configURL(of: root.info.url).path)
         let kind: FileChange.Kind
         if adding.count == 1, removing.count == 1 {
             // An entry edited in place, where it stands.

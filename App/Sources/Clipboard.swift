@@ -126,6 +126,10 @@ final class ClipboardController {
     @ObservationIgnored private var cleared = false
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var lastChange = NSPasteboard.general.changeCount
+    #if DEBUG
+    private static let launchChange = NSPasteboard.general.changeCount
+    private static let testRun = CommandLine.arguments.contains("--store")
+    #endif
     /// Our own Copy, which isn't a new copy to list.
     @ObservationIgnored private var ownChange: Int?
     @ObservationIgnored private var fixture = false
@@ -144,6 +148,7 @@ final class ClipboardController {
         self.library = library
         accessCardSeen = UserDefaults.app.bool(forKey: Self.accessCardKey)
         #if DEBUG
+        _ = Self.launchChange
         loadFixture()
         #endif
     }
@@ -239,6 +244,11 @@ final class ClipboardController {
         guard force || change != lastChange else { return }
         lastChange = change
         if change == ownChange { return }
+        #if DEBUG
+        // A test run (--store) is its own: what was on the clipboard when it
+        // started isn't listed, only what's copied while it runs.
+        if Self.testRun, change == Self.launchChange { return }
+        #endif
         let types = pasteboard.types ?? []
         // Password managers mark what they copy; it's never read or listed.
         if types.contains(where: { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }) {

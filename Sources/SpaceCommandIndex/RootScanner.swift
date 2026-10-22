@@ -12,8 +12,19 @@ struct RootContext: Sendable {
     /// once, as its own root, so this one skips them (docs/design/settings.md,
     /// Adding folders).
     var nested: [String] = []
+    /// Where its `.spacecommand.toml` is read and written, when that isn't
+    /// in the folder: a test run's own (`--config-dir`), so it never reads
+    /// or changes the real one.
+    var configFile: String?
 
     var path: String { url.path }
+
+    /// The file that stands for `folder`'s `.spacecommand.toml` in a
+    /// directory of them, named by the folder's real path.
+    static func configFile(for folder: URL, in directory: URL) -> URL {
+        let name = folder.realPath.path.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? folder.lastPathComponent
+        return directory.appending(path: name + ".toml")
+    }
 
     /// What a saved event ID was recorded against: the config, and which
     /// folders are left to nested roots. When it differs, the root is walked.
@@ -24,11 +35,12 @@ struct RootContext: Sendable {
 
     /// Reads the root's `.spacecommand.toml`, if it has one. `others` are
     /// the real paths of the other granted roots.
-    static func load(id: RootID, url: URL, others: [String] = []) -> RootContext {
+    static func load(id: RootID, url: URL, others: [String] = [], configDirectory: URL? = nil) -> RootContext {
         let real = url.realPath
         var context = RootContext(id: id, url: real, config: RootConfig(), configHash: nil)
         context.nested = others.compactMap { context.relative($0) }.filter { !$0.isEmpty }.sorted()
-        let configURL = real.appending(path: ".spacecommand.toml")
+        context.configFile = configDirectory.map { configFile(for: real, in: $0).path }
+        let configURL = URL(filePath: context.absolute(RootScanner.configName))
         guard let data = try? Data(contentsOf: configURL), let text = FileText.decode(data) else { return context }
         context.config = RootConfig(toml: text)
         context.configHash = FileText.sha256(data)
@@ -46,11 +58,13 @@ struct RootContext: Sendable {
     }
 
     func absolute(_ relative: String) -> String {
-        relative.isEmpty ? path : path + "/" + relative
+        if relative == RootScanner.configName, let configFile { return configFile }
+        return relative.isEmpty ? path : path + "/" + relative
     }
 
     /// The root-relative path for an absolute one, or nil if it's outside.
     func relative(_ absolute: String) -> String? {
+        if absolute == configFile { return RootScanner.configName }
         if absolute == path { return "" }
         guard absolute.hasPrefix(path + "/") else { return nil }
         return String(absolute.dropFirst(path.count + 1))
@@ -246,6 +260,8 @@ struct RootScanner {
             let parent = parts.dropLast().joined(separator: "/")
             let name = parts.last ?? relative
             if relative == ".spacecommand.toml" {
+                // A test run's config is kept elsewhere: the folder's own is just a file.
+                if root.configFile != nil, absolute != root.configFile { continue }
                 report.needsFullWalk = (true, "the root's .spacecommand.toml changed")
                 return report
             }

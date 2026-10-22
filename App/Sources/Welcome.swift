@@ -86,8 +86,17 @@ struct WelcomeView: View {
     @ViewBuilder private var folders: some View {
         Title("Choose the folders you work in",
               sub: "Code, notes, and blogs. Space Command finds the projects, tasks, and ideas already in them.")
-        Note("Pick a parent like ~/projects: each repo, vault, and site in it becomes its own project, at any depth, "
-             + "so a repo inside another shows under it. Folders that only look like projects are suggested, never added.")
+        if flow.folders.isEmpty {
+            // Two ways in, through the same picker: the choice only frames it.
+            HStack(alignment: .top, spacing: 10) {
+                AddWay(symbol: "folder", title: "A folder of projects",
+                       detail: "Like ~/projects. Every repo, vault and site inside is added at once.",
+                       action: flow.chooseFolders)
+                AddWay(symbol: "square.stack", title: "Projects one at a time",
+                       detail: "Only the folders you pick are read, so there's nothing to filter later.",
+                       action: flow.chooseFolders)
+            }
+        }
         VStack(spacing: 8) {
             ForEach(flow.folders, id: \.self) { url in
                 HStack {
@@ -110,10 +119,10 @@ struct WelcomeView: View {
                     .accessibilityLabel("Remove \(url.lastPathComponent)")
                 }
             }
-            Text(flow.folders.isEmpty ? "Drop folders here" : "Drop more here")
+            Text(flow.folders.isEmpty ? "Or drop folders here" : "Drop more here")
                 .font(Typeface.prose())
                 .foregroundStyle(Palette.faint)
-                .frame(maxWidth: .infinity, minHeight: flow.folders.isEmpty ? 70 : 30)
+                .frame(maxWidth: .infinity, minHeight: flow.folders.isEmpty ? 44 : 30)
         }
         .padding(12)
         .background {
@@ -128,14 +137,12 @@ struct WelcomeView: View {
             .font(Typeface.meta())
             .foregroundStyle(Palette.faint)
         Buttons {
-            if flow.folders.isEmpty {
-                Button("Choose Folders…", action: flow.chooseFolders)
-                    .keyboardShortcut(.defaultAction)
-            } else {
+            if !flow.folders.isEmpty {
                 Button("Add Folder…", action: flow.chooseFolders)
-                Button("Continue") { flow.step = .defaults }
-                    .keyboardShortcut(.defaultAction)
             }
+            Button("Continue") { flow.step = .defaults }
+                .keyboardShortcut(.defaultAction)
+                .disabled(flow.folders.isEmpty)
         }
     }
 
@@ -422,6 +429,44 @@ private struct Title: View {
                 .font(Typeface.prose())
                 .foregroundStyle(Palette.dim)
         }
+    }
+}
+
+/// One way to add folders on the welcome's first step: the card is the
+/// button, and opens the folder picker.
+private struct AddWay: View {
+    let symbol: String
+    let title: String
+    let detail: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Palette.sage)
+                    .frame(width: 28, height: 28)
+                    .background(Palette.sage.opacity(0.16), in: RoundedRectangle(cornerRadius: 7))
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(Typeface.prose(.semibold))
+                    .foregroundStyle(Palette.text)
+                Text(detail)
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.dim)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Palette.surface, in: .rect(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(hovering ? Palette.sage : Palette.edge))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .accessibilityHint("Opens the folder picker")
     }
 }
 

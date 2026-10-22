@@ -1203,7 +1203,9 @@ final class TasksController {
         let ref = suggestion.project
         let file = RootPath(root: ref.root, path: ref.path.isEmpty ? ".spacecommand.toml" : ref.path + "/.spacecommand.toml")
         let entries = suggestion.folders.map { $0 + "/" }
-        let exists = url(of: file).map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        // A folder's own is a test run's own with --config-dir.
+        let at = ref.path.isEmpty ? library.url(of: ref.root).map(Library.configURL(of:)) : url(of: file)
+        let exists = at.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         let kind: FileChange.Kind = exists ? .edit { ConfigEditor.addIgnores(entries, to: $0) }
                                            : .create(ConfigEditor.newFile(ignoring: entries))
         testFoldersRefusal = nil

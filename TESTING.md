@@ -521,3 +521,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     7. The sidebar's icons read in their colours.
     8. Advanced and Licence sit at the bottom of the sidebar, under a rule, and stay there as you resize the window (0.99.1). With `/debug store`, Advanced is there alone.
     Result:
+- [ ] T66. A self-contained test run, and the welcome's two ways in (0.99.3).
+    1. Copy something (any text). Run `/debug-test` (it asks before quitting your copy). The welcome's first step shows two cards: A folder of projects, and Projects one at a time. Each opens the folder picker. Choose `~/projects`.
+    2. Finish the welcome. Settings › Folders › Ignored in for `~/projects` is empty: your own ignores (`sites/w31/` and the rest) don't show.
+    3. The Clipboard tab doesn't list what you copied before the test run started. Copy something new: it shows.
+    4. Leave Out a project. Then check `~/projects/.spacecommand.toml`: unchanged. The test run's own is in `.build/test-run/config/`.
+    5. Quit the test copy and run `/debug-test` again: the welcome is fresh, and Ignored in is empty again.
+    6. Run `/debug` for your own copy: your ignores are as they were.
+    Result:

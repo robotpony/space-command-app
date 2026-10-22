@@ -4,9 +4,11 @@
 #   tools/debug.sh          the direct build (SpaceCommand), Debug
 #   tools/debug.sh store    the sandboxed build (SpaceCommandStore)
 #   tools/debug.sh test [--folder <path>] [--quit | --beside]
-#                           the direct build on a throwaway index and settings
-#                           (.build/test-run, cleared each run with --reset-all), so
-#                           the welcome opens and your folders and settings are left
+#                           the direct build on a throwaway index, settings and
+#                           folder configs (.build/test-run, cleared each run with
+#                           --reset-all; each folder's .spacecommand.toml is its own
+#                           in .build/test-run/config), so the welcome opens and your
+#                           folders, their ignores and your settings are left
 #                           alone; --folder grants that folder instead, skipping the
 #                           welcome. It won't stop a running copy unless --quit says
 #                           so; --beside runs next to it.
@@ -88,7 +90,9 @@ if [[ "$MODE" == "test" ]]; then
     done
   fi
   mkdir -p "$(dirname "$TEST_STORE")"
-  ARGS=(--store "$TEST_STORE" --reset-all)
+  # Its own .spacecommand.toml for each folder, never the folder's, so
+  # Leave Out, ignores, follows and formats stay in the test run.
+  ARGS=(--store "$TEST_STORE" --reset-all --config-dir "$(dirname "$TEST_STORE")/config")
   if [[ -n "$FOLDER" ]]; then ARGS+=(--grant "$(cd "$FOLDER" && pwd)"); fi
   # -n: a second instance, since a --store run may sit beside your copy.
   open -n "$BUNDLE" --args "${ARGS[@]}"
