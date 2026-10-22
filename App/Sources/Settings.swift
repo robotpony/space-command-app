@@ -93,7 +93,7 @@ final class SettingsWindow {
             let container = SettingsContainer(nav: nav) { [unowned self] in view(for: $0) }
             let window = SettingsPanelWindow(contentViewController: container)
             window.undo = { [library] in Task { _ = await library.undoLast() } }
-            window.styleMask = [.titled, .closable, .nonactivatingPanel]
+            window.styleMask = [.titled, .closable]
             window.title = "Settings"
             window.isReleasedWhenClosed = false
             // Opens on the desktop you're on, not the one it was first shown on.
@@ -790,6 +790,8 @@ private struct FoldersSettings: View {
         panel.directoryURL = URL.homeDirectory
         panel.prompt = "Add"
         panel.message = "Choose folders for Space Command to watch."
+        // One focus rule: the app is active before a picker opens.
+        NSApp.activate()
         if panel.runModal() == .OK { library.add(panel.urls) }
     }
 
@@ -1376,6 +1378,8 @@ private struct IgnoresSection: View {
         panel.directoryURL = root.info.url
         panel.prompt = "Ignore"
         panel.message = "Choose folders inside \(abbreviated(root.info.url)) to leave out."
+        // One focus rule: the app is active before a picker opens.
+        NSApp.activate()
         guard panel.runModal() == .OK else { return }
         let base = root.info.url.standardizedFileURL.path + "/"
         let inside = panel.urls.map(\.standardizedFileURL.path).filter { $0.hasPrefix(base) }

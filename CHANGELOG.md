@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.100.3 — 2026-10-22
+
+### Changed
+
+- One focus rule, in both modes: any window of ours that takes the keyboard makes the app active first: the panel, Settings, the welcome, About, and every folder picker. Menu bar mode and app mode now differ only in the Dock icon and the app switcher. In menu bar mode, opening the panel takes the keyboard from the app you're in, and Space Command's menus show while it's up; hiding it hands the keyboard back. The panel's first click, held until the app is active and then replayed, works in both modes. If macOS ever refuses to make the app active, the panel still takes the keyboard, and `[windows] activation refused` is logged.
+
+### Fixed
+
+- The welcome's first folder pick could wait 20 to 45 seconds before the folder showed as selected: the welcome had the keyboard without the app being active, and the system's picker waited on that. The app is made active before any picker opens.
+- ⌘, did nothing in menu bar mode until Settings had been opened from the menu, since the app wasn't active while the panel had the keyboard.
+
 ## 0.100.2 — 2026-10-22
 
 ### Changed

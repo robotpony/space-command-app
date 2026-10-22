@@ -56,6 +56,10 @@ final class WelcomeFlow {
         NSLog("[windows] open panel: showing")
         defer { NSLog("[windows] open panel: closed") }
         #endif
+        // Shown at launch, the welcome may be up without the app active, and
+        // the picker then waits a long while on its first pick (BUGS.md).
+        // One focus rule: the app is active before a picker opens.
+        NSApp.activate()
         if panel.runModal() == .OK { add(panel.urls) }
     }
 }

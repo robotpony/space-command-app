@@ -540,3 +540,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. On Posts: All sites, then Show ▸ between separators, then your sites.
     4. ⌥⌘1 and ⌥⌘2 still pick the first two options.
     Result:
+- [ ] T69. One focus rule (0.100.3). Each step starts with another app in front (Safari, say).
+    1. Run `/debug-test` (it asks before quitting your copy). Click "A folder of projects", pick ~/projects: it's selected at once, with no wait. Cancel and try again: still instant.
+    2. Finish the welcome. With Settings › General › Show in Dock and app switcher off (menu bar mode), click in Safari, then open the panel with its hotkey: the menu bar shows Space Command's menus, and ⌘, opens Settings.
+    3. Click in Safari, then click a task's box in the panel: one click ticks it.
+    4. Hide the panel with its hotkey: Safari has the keyboard again.
+    5. Open Settings from the ␣⌘ menu with Safari in front: its switches are coloured, and the first click on one lands. The same in About.
+    6. Turn Show in Dock and app switcher on and repeat 2 to 5: the same, plus the Dock icon.
+    7. If anything opens without taking the keyboard, run with `--trace-windows` and look for "activation refused".
+    Result:

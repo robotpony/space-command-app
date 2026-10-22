@@ -396,6 +396,8 @@ final class Library {
         panel.directoryURL = link.target
         panel.prompt = "Follow"
         panel.message = "\(link.path)/ points here. Follow it to watch this folder too."
+        // One focus rule: the app is active before a picker opens.
+        NSApp.activate()
         guard panel.runModal() == .OK, let picked = panel.url else { return nil }
         guard picked.realPath == link.target.realPath else {
             return "That isn't where \(link.path)/ points. Choose \((link.target.path as NSString).abbreviatingWithTildeInPath)."

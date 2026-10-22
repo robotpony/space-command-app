@@ -65,8 +65,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // The width you last dragged it to, never narrower than the default.
         let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
-                      styleMask: [.borderless, .nonactivatingPanel, .resizable], backing: .buffered, defer: true)
+                      styleMask: [.borderless, .resizable], backing: .buffered, defer: true)
         super.init()
+        // One focus rule: the panel takes the keyboard by making the app
+        // active, in both modes (docs/design/panel.md, One focus rule).
+        panel.activatesOnClick = true
         library.onAdded = { [weak self] added in self?.open(added) }
         // Keep copies while the panel is closed: from launch, and as the setting changes.
         clipboard.watchWhileClosed(panelOpen: false)
@@ -223,29 +226,27 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.contentView = host
     }
 
-    /// Settings › General › Show in Dock and app switcher. On, the panel
-    /// activates the app when it opens or takes a click, so the menu bar
-    /// shows Space Command's menus; off, it's non-activating and leaves
-    /// your work in front, as before (docs/design/panel.md, App mode).
-    var appMode = false {
-        didSet {
-            restoreActivation()
-            panel.activatesOnClick = appMode
-        }
-    }
+    /// Settings › General › Show in Dock and app switcher: the Dock icon and
+    /// the app switcher, and nothing else. In both modes the panel makes the
+    /// app active when it opens or takes a click, and hands the keyboard
+    /// back when it hides (docs/design/panel.md, One focus rule).
+    var appMode = false
 
     /// Waiting for the app to come forward with the panel non-activating.
     private var awaitingActivation: NSObjectProtocol?
 
-    /// Makes the panel key now, whether or not the app comes forward. In
-    /// app mode it activates the app, but macOS may decline, as it did for
-    /// the menu bar mark: the panel was then shown without the keyboard,
-    /// and ⌘, and the other keys went to the app in front (BUGS.md,
-    /// 0.75.3). So until the app is active the panel is non-activating,
-    /// which can be key without it, and it goes back once the app is
-    /// active or the panel is hidden.
+    /// Makes the panel key now by making the app active. macOS may decline,
+    /// as it did once for the menu bar mark (BUGS.md, 0.75.3): then, until
+    /// the app is active, the panel is non-activating, which can be key
+    /// without it, and the refusal is logged (`[windows]`), so it's seen
+    /// rather than worked around quietly.
     private func takeKeyboard() {
-        if appMode, !NSApp.isActive {
+        activate()
+        if !NSApp.isActive {
+            // Activation lands a moment later; still not by then, it was refused.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                if !NSApp.isActive { NSLog("[windows] activation refused: the panel is key without the app active") }
+            }
             panel.styleMask.insert(.nonactivatingPanel)
             if awaitingActivation == nil {
                 awaitingActivation = NotificationCenter.default.addObserver(
@@ -254,14 +255,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 }
             }
         }
-        activateInAppMode()
     }
 
-    /// The panel as the mode has it: activating in app mode, otherwise not.
+    /// The panel as it should be: activating.
     private func restoreActivation() {
         if let awaitingActivation { NotificationCenter.default.removeObserver(awaitingActivation) }
         awaitingActivation = nil
-        if appMode { panel.styleMask.remove(.nonactivatingPanel) } else { panel.styleMask.insert(.nonactivatingPanel) }
+        panel.styleMask.remove(.nonactivatingPanel)
     }
 
     /// The panel's level: floating while docked, and while let go only
@@ -631,16 +631,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
         _ = state.startSearch()
     }
 
-    private func activateInAppMode() {
-        guard appMode else { return }
+    private func activate() {
         if NSApp.isHidden { NSApp.unhide(nil) }
         NSApp.activate()
     }
 
-    /// In app mode, putting the panel away hands the keyboard back to the
-    /// app you came from, unless one of ours (Settings, About) is still up.
-    private func stepAsideInAppMode() {
-        guard appMode, NSApp.isActive,
+    /// Putting the panel away hands the keyboard back to the app you came
+    /// from, unless one of ours (Settings, About) is still up.
+    private func stepAside() {
+        guard NSApp.isActive,
               !NSApp.windows.contains(where: { $0 !== panel && $0.isVisible && $0.styleMask.contains(.titled) })
         else { return }
         NSApp.hide(nil)
@@ -655,7 +654,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         restoreActivation()
         guard panel.isVisible, let screen = panel.screen else {
             panel.orderOut(nil)
-            return stepAsideInAppMode()
+            return stepAside()
         }
         animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false)
     }
@@ -837,7 +836,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 if !appearing {
                     self.panel.orderOut(nil)
                     self.panel.alphaValue = 1
-                    self.stepAsideInAppMode()
+                    self.stepAside()
                 }
             }
         }

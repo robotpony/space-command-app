@@ -408,9 +408,9 @@ final class WindowPresenter<Content: View> {
 
     func show() {
         makeWindow()
-        // A menu bar app isn't active on its own, and macOS may refuse to
-        // activate it, so the window is also put in front regardless.
-        if !transient { NSApp.activate() }
+        // One focus rule: a window of ours that takes the keyboard makes
+        // the app active first (docs/design/panel.md, One focus rule).
+        NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
     }
@@ -433,11 +433,8 @@ final class WindowPresenter<Content: View> {
                 window = key
             }
             window.title = title
-            window.styleMask = [.titled, .closable, .nonactivatingPanel]
+            window.styleMask = [.titled, .closable]
             if bare {
-                // A panel that takes key without activating the app, like the
-                // dock panel: a menu bar app often can't bring itself forward.
-                window.styleMask.insert(.nonactivatingPanel)
                 window.styleMask.insert(.fullSizeContentView)
                 window.isMovableByWindowBackground = !transient
                 window.titlebarAppearsTransparent = true
@@ -498,10 +495,9 @@ final class WindowPresenter<Content: View> {
     #endif
 }
 
-/// A window that takes key, and so its clicks and typing, without the app
-/// being active. A menu bar app's request to activate can be refused, and
-/// a plain window then comes to the front inactive: grey switches, and a
-/// first click that only activates it (BUGS.md, Settings' switches).
+/// A window of ours that takes key: Settings, the welcome. It's shown with
+/// the app made active first (docs/design/panel.md, One focus rule), so its
+/// switches are coloured and its first click lands.
 class KeyWindow: NSPanel {
     /// A bare window has no close button to click, so Esc closes it.
     var closesOnEscape = false
@@ -514,7 +510,7 @@ class KeyWindow: NSPanel {
     }
 
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
-        super.init(contentRect: contentRect, styleMask: style.union(.nonactivatingPanel), backing: backing, defer: flag)
+        super.init(contentRect: contentRect, styleMask: style, backing: backing, defer: flag)
         isFloatingPanel = false
         hidesOnDeactivate = false
         becomesKeyOnlyIfNeeded = false
