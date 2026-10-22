@@ -144,6 +144,7 @@ Waits until the tabs have been playtested.
 - [ ] The first-scan tip wraps when it runs long, rather than being cut (the user, 2026-10-22).
 - [ ] The first scan's tips get a small link to the help site's tips page, https://space-command.ca/help/tips/ (the user, 2026-10-22, playtest of 0.99.5).
 - [ ] The first scan's progress line ("13 folders read · 5 projects so far") gets more space above and below it, apart from the subtitle and the tip card (the user, 2026-10-22).
+- [ ] The scope menu's Show submenu moves up, right under the fixed options (Today, All tasks, All projects on Tasks; All sites on Posts), with a separator above and below, ahead of the project list (the user, 2026-10-22, question 4). At the list's end it scrolled off a long menu. Quiet (N) stays at the end of the list.
 - [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
