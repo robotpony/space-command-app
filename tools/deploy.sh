@@ -130,7 +130,7 @@ build() {
   fi
   mkdir -p "$OUT/mocks"
   rsync -a --exclude=.htaccess "$SRC/$MOCKS/" "$OUT/mocks/"
-  printf '# Unlinked mocks: kept out of search results.\nHeader set X-Robots-Tag "noindex, nofollow"\n' > "$OUT/mocks/.htaccess"
+  printf '# Unlinked mocks: kept out of search results.\nHeader set X-Robots-Tag "noindex, nofollow"\n# /mocks/ opens the index of every mock.\nDirectoryIndex space-command-ux.html\n' > "$OUT/mocks/.htaccess"
   echo "Staged $MOCKS as $OUT/mocks/, $(find "$OUT/mocks" -name '*.html' | wc -l | tr -d ' ') pages."
   # CHANGELOG.md, staged as changelog/index.html, for About's Changelog link.
   (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages --changelog "$ROOT/$OUT/changelog")
