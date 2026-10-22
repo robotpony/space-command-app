@@ -54,11 +54,16 @@ if [[ $SET == teaser ]]; then
     "clipboard  380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard.json"
   )
   WORLD_ARGS=()
+  HOME_ARGS=()
 else
-  WORLD="$PWD/.build/demo-world-help"
+  # Under a stand-in home, so the welcome and Settings show the world as ~/projects (--home).
+  WORLD="$PWD/.build/help-home/projects"
   OUT="docs/help/shots"
-  # In the order focus.md shows them, then posts.md's, then clipboard.md's.
+  # In the order setup.md shows them, then focus.md's, posts.md's, and clipboard.md's.
   SHOTS=(
+    "welcome-folders 380x440 --welcome folders"
+    "tour           380x520 --add-tour --tab tasks --scope Space_Command_Tour"
+    "tour-done      380x290 --add-tour --tour-done --tab tasks"
     "focus          380x440 --tab tasks --scope sourdough-book"
     "focus-ask      380x440 --tab tasks --scope kitchen-notes --snapshot-part focus"
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"
@@ -69,6 +74,8 @@ else
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json"
   )
   WORLD_ARGS=(--help-shots)
+  HOME_ARGS=(--home "$(dirname "$WORLD")")
+  mkdir -p "$(dirname "$WORLD")"
 fi
 
 mkdir -p "$OUT"
@@ -86,7 +93,7 @@ for shot in "${SHOTS[@]}"; do
     store=$(mktemp -d)
     png="$PWD/$OUT/$name-$theme.png"
     "$APP" --store "$store/index.sqlite" --reset-all --grant "$WORLD" --panel-size "$size" \
-      "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
+      ${HOME_ARGS[@]+"${HOME_ARGS[@]}"} "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
     rm -rf "$store"
     echo "Wrote $OUT/$name-$theme.png"
   done

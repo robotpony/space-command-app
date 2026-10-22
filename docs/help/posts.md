@@ -4,7 +4,7 @@ The Posts tab lists the posts of every Hugo site among your projects, drafts fir
 
 ## Which sites show
 
-A Hugo site that's a project shows its posts straight away. Space Command reads its config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`.
+A Hugo site that's a project shows its posts straight away, while **Settings › Hugo Sites › Show posts for Hugo sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads its config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`.
 
 A Hugo site inside another project, such as a theme's example site, waits on a dashed card in that project's site scope, such as "**exampleSite** is a Hugo site inside fugu".
 
@@ -117,9 +117,9 @@ In one site's scope, the card's header is the site's own control row.
 | --- | --- |
 | Open the live site, from its `baseURL` | Click the site's name. |
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
-| Start a new post | Click **+** (see [New post](#new-post)). |
-| See Site Info | Click the ⓘ. |
-| Start or stop the site's preview server | Click **▶** or **■** at the header's right (see [Preview](#preview)). |
+| See Site Info | Click the ⓘ, left of **▶**. |
+| Start or stop the site's preview server | Click **▶** or **■** (see [Preview](#preview)). |
+| Start a new post | Click **+**, always at the header's right (see [New post](#new-post)). |
 
 Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**.
 
@@ -165,7 +165,7 @@ Either way, the new draft opens expanded at the top of Drafts, and in your edito
 
 Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it.
 
-![The crumb-notes.blog site with its preview server running. At the header's right, a Sage dot and :1313 show, then ■ to stop it, + for a new post, and the ⓘ.](shot:preview "A site's preview server, running on port 1313.")
+![The crumb-notes.blog site with its preview server running. At the header's right are the ⓘ, then a Sage dot and :1313, ■ to stop it, and + for a new post.](shot:preview "A site's preview server, running on port 1313.")
 
 The deck at the right of each site's header, left of **+**, runs it:
 
