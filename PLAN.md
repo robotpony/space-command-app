@@ -133,6 +133,8 @@ Waits until the tabs have been playtested.
   - [ ] Project rows' repo, vault and site glyphs get tooltips (and accessibility labels) saying which they are.
   - [ ] Sidebar icons: glyphs a little bolder, so a light colour like Sage reads as colour.
   - [ ] A project group has no disclosure triangle: the whole row toggles, and its folder icon says it opens, keeping the icons aligned (the user, question 8; to playtest).
+- [ ] The welcome's first step offers two ways to add (the user, 2026-10-22): a folder of projects, like `~/projects`, adding every repo, vault and site inside at once, or projects one at a time, reading only those. One at a time is called out for anyone who'd rather not filter a big folder afterwards. Both use the same picker, and the choice only frames it.
+- [ ] Settings › Licence shows the app's state without a key (the user, 2026-10-22): demo mode once licensing is on; for now, that this is an alpha. Copy from the licence agent.
 - [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
