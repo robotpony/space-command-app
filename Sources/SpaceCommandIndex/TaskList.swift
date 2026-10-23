@@ -248,7 +248,7 @@ public struct TaskList: Equatable, Sendable {
             ?? snapshot.roots.first { $0.id == file.root }?.name ?? ""
         var focus = IndexedItem(root: file.root, item: item, project: first.project)
         focus.fileFocus = FileFocusFacts(title: post?.post.title ?? (file.path as NSString).lastPathComponent, place: place,
-                                         open: open.count, next: first.item.taskText, nextLine: first.item.lineNumber)
+                                         open: open.count, next: first.item.displayText, nextLine: first.item.lineNumber)
         return focus
     }
 

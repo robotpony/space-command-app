@@ -1210,7 +1210,7 @@ struct PostTaskLine: View {
                     posts.tasks.open(task)
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
-                        TaggedText(text: task.item.taskText, done: task.item.isDone, dim: task.item.isSnoozed, lineLimit: 2)
+                        TaggedText(text: task.item.displayText, done: task.item.isDone, dim: task.item.isSnoozed, lineLimit: 2)
                         Text(withSection ? "\(task.item.section ?? "Top of the post") · line \(task.item.lineNumber)" : "line \(task.item.lineNumber)")
                             .font(Typeface.meta())
                             .foregroundStyle(Palette.faint)

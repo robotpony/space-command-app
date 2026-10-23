@@ -585,6 +585,33 @@ tags: [focus]
 Only the title counts (#todo check this stays a plain draft).
 EOF
 
+# tags-in-place: tags at the start, middle and end of lines, in brackets
+# and backticks, a long row to clamp, and a tagged heading (0.106.0).
+mkdir -p "$T/tags-in-place"
+git -C "$T/tags-in-place" init -q
+cat > "$T/tags-in-place/TODO.md" <<'EOF'
+# Tags in place
+
+- [ ] Ship the #docs pass before Friday #todo
+- [ ] A long task that runs well past two lines, so the clamp shows where a #design chip in the middle sits once it's cut, and one more #later near the end of it all #todo
+- [ ] Written with `#notatag` in backticks #todo
+
+### Tagged heading #todo #writing
+
+- [ ] Under the heading, no tags of its own
+- [ ] Under the heading, with its own #p2
+EOF
+# Tagged lines in prose, read as tasks wherever the tag sits.
+cat > "$T/tags-in-place/notes.md" <<'EOF'
+# Notes
+
+#todo Start-of-line task, its tag first
+
+It's a .plan file (#todo link history). Around that time I kept a log.
+
+A note with a [#todo GAP: one line here] bracket and #p1 mid-sentence.
+EOF
+
 # motion: a project whose TODO.md change.sh edits from outside the app, so
 # rows arrive and leave with a file change, and an idea to make a task (0.101.0).
 mkdir -p "$T/motion"
@@ -692,6 +719,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Title focus (0.103.0): in \`post-title-focus\`'s scope on Tasks, the focus card reads "Sidebars, revisited" (no \`#focus\`), "post-title-focus · 2 open tasks", "Next: find the old screenshot". On Posts, the draft's row reads "Sidebars, revisited" with the "focus" chip, and "Tagged, not focused" has none. Search Posts for \`focus\`: "Sidebars, revisited" isn't matched by its tag. Click + on the site and type "Sidebars, revisited": the clash shows. Tick both of the post's tasks: the last tick also takes \`#focus\` out of the title (\`"Sidebars, revisited"\`, quotes kept), and ⌘Z puts both back. Right-click the card › Remove Focus also takes it out of the title. With \`#focus\` back in the title (⌘Z), expand the draft and click Publish (0.103.1): "2 tasks still open in this post, and its title has #focus." with Cancel and Publish Anyway; Cancel. On "Tagged, not focused", Publish reads "1 task still open in this post." as before; Cancel.
 - Post detail (0.104.0): on Posts, in \`post-tasks\`, click "Stew night", then its title ("Stew night →"): the header reads ‹ Stew night, and the scope menu lists it under post-tasks. The card reads "Draft · Nov 24th · 0 of 3 done" with an empty bar; click it: State, Tasks, Words, Preview and File rows. Click ⓘ: Post Info. The tasks card lists "Top of the post", "Brown the beef" and "Into the oven", one task each, with "line N" under each. Click → on "Into the oven": the post opens at that heading. Tick "find the old photo": the card reads "1 of 3 done" and its bar moves. Press ⌘F and type \`batches\`: only that task stays. Press F: Focus reads Focused. Click Publish: the open-tasks warning; Cancel. Click ‹: back to post-tasks, and the post is gone from the scope menu. Press ⌘Z twice to put back the focus and the tick.
 - Preview on Tasks (0.105.0): needs \`hugo\`. On Tasks, in \`post-title-focus\`'s scope, the health card has a Preview row ("Preview", with \`hugo server -D -F\` under it) and ▶ at its right, and the focus card ("Sidebars, revisited") has ▶ at its top right. Click ▶ on the focus card: both decks pulse "starting", then show \`● :1313\` and ■ together. Click \`:1313\` on the focus card: the browser opens http://localhost:1313/posts/sidebars-revisited/. Click the health card's \`:1313\`: http://localhost:1313/. Switch to All tasks: \`post-title-focus\`'s group header shows the same running deck; \`motion\`'s shows none. Click ■ there: every deck goes back to ▶, and the group's deck goes away. On Posts, right-click the site › Hide Posts: the decks leave Tasks too; Show Posts brings them back. In \`preview-broken\`'s scope on Tasks, ▶ on its Preview row fails with its template error and Posts Help · Show Log under the row.
+- Tags in place (0.106.0): in \`tags-in-place/\`'s scope on Tasks, every row reads as its line is written, each tag a chip where it sits: "Ship the [docs] pass before Friday [todo]", "[todo] Start-of-line task, its tag first", "It's a .plan file ([todo] link history). Around that time I kept a log." with no gap after "(", and "A note with a [[todo] GAP: one line here] bracket and [p1] mid-sentence.". The long row is cut to two lines with its [design] chip in place and "…" at the cut; click it: [later] and [todo] show at the end. "\`#notatag\`" shows as code, not a chip. Under "Tagged heading", neither row shows [todo] or [writing] (the heading's tags); one shows its own [p2] in place. The three prose lines are under notes.md. Press ⌘F and type \`design\`: the long row leads with "…" a few words before "design", and no chip from before the cut shows. Focus the first row: the focus card shows "Ship the [docs] pass before Friday [todo] [focus]".
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 EOF

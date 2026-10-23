@@ -605,3 +605,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Is the focus card's deck (top right, beside "1 of N" when there's a queue) easy to find, and out of the way when you don't want it?
     4. Does the Preview row read well on the health card, between the health flags and the plan?
     Result:
+- [ ] T79. Tags stay where they're written (0.106.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Tags in place, then check:
+    1. On your own Today and All tasks, lines read as you wrote them. Note any row that now reads worse.
+    2. A row cut to two lines: is the "…" in a sensible place when a chip sits near the cut?
+    3. The focus card now shows its own [todo] and [focus] chips. Is that noise there?
+    4. On Posts, an expanded draft's bracketed tasks show the whole line, not just the bracket's words. Better or worse for reviewing a draft?
+    5. A tag at the very end of a line: should it go back to an end chip, or hide for `#todo`? (Deferred by the user: "we can ignore that to start".)
+    Result:

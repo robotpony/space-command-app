@@ -65,7 +65,7 @@ import SpaceCommandCore
         #expect(snapshot.sites.flatMap(\.posts).first { $0.file == file }?.titleFocus == true)
         let focus = TaskList.build(snapshot, scope: .all).focus?.fileFocus
         #expect(focus?.title == "Sidebars, revisited")
-        #expect(focus?.next == "find link")
+        #expect(focus?.next == "Opening (#todo find link).")
     }
 
     @Test func aFileWithNothingOpenIsntTheFocus() async throws {

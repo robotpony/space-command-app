@@ -168,7 +168,7 @@ struct SectionHeading: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 8) {
-                TaggedText(text: title, done: done, size: Typeface.controlSize, weight: .medium, dim: true)
+                TaggedText(text: title, done: done, hides: TaggedText.hidesLifecycle, size: Typeface.controlSize, weight: .medium, dim: true)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
                 if hovering, let onNewRound {

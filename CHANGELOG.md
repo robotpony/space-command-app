@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.106.0 — 2026-10-23
+
+### Changed
+
+- Tags stay where they're written (`docs/design/tasks.md` › Tags stay where they're written, question 40). This replaces 0.6.1's rule, which hid `#todo` and `#todone` and moved other tags to the row's end.
+  - A row shows its line as written, each tag as its chip in place, `#todo`, `#todone`, `#idea` and `#focus` included. A tag in brackets leaves no gap: "a .plan file ([todo] link history)".
+  - A row cut to two lines keeps its chips in place, and a chip past the cut goes with the words. Search's lead-in drops the chips before it too.
+  - The focus card, the focus offer, Today's #p0 rows and the card's "Next:" follow the same rule.
+  - Posts' task lists show each task's line as written, as Tasks does, rather than only its bracket's words.
+  - A tagged heading's tags still don't show on the items under it, and a section heading still leaves out its own `#todo` and its kind tags. A tag in backticks still shows as code.
+
 ## 0.105.0 — 2026-10-23
 
 ### Added

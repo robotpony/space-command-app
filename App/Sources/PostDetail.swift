@@ -19,7 +19,7 @@ struct PostDetail: View {
 
     var body: some View {
         let search = SearchQuery(state.query)
-        let tasks = posts.tasks(in: post).filter { search.isEmpty || search.matches([$0.item.taskText, $0.item.section ?? ""]) }
+        let tasks = posts.tasks(in: post).filter { search.isEmpty || search.matches([$0.item.displayText, $0.item.section ?? ""]) }
         let open = posts.openTasks(in: post)
         VStack(alignment: .leading, spacing: 12) {
             PostSummaryCard(post: post, site: site, posts: posts, outline: outline, live: live)

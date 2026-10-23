@@ -2325,11 +2325,9 @@ private struct FocusCard: View {
                 Button {
                     tasks.open(item.file, line: file.nextLine)
                 } label: {
-                    Text("Next: \(file.next)")
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.text)
-                        .lineLimit(tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                        .multilineTextAlignment(.leading)
+                    // The task's line as written, its tags in place (question 40).
+                    TaggedText(text: "Next: \(file.next)", size: 12,
+                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -2348,8 +2346,7 @@ private struct FocusCard: View {
                     .frame(width: 18, alignment: .leading)
                     .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
                 VStack(alignment: .leading, spacing: 2) {
-                    TaggedText(text: item.item.displayText, done: item.item.isDone,
-                               hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold,
+                    TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold,
                                lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
                     if tasks.cardOpen {
                         Button("\(projectName) · \(item.item.path):\(item.item.lineNumber)") { tasks.open(item) }
@@ -2463,7 +2460,6 @@ private struct P0Card: View {
                         .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
                     VStack(alignment: .leading, spacing: 2) {
                         TaggedText(text: item.item.displayText, done: item.item.isDone,
-                                   hides: { TaggedText.hidesLifecycle($0) || $0 == .priority(.p0) },
                                    lineLimit: TaggedText.unfolds ? nil : 2)
                         Button("\(source(of: item)) · \(file(of: item)):\(item.item.lineNumber)") { tasks.open(item) }
                             .buttonStyle(.plain)
@@ -2544,8 +2540,7 @@ private struct FocusOffer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             FocusLabel()
-            TaggedText(text: candidate.item.displayText,
-                       hides: { TaggedText.hidesLifecycle($0) || $0 == .focus }, weight: .semibold,
+            TaggedText(text: candidate.item.displayText, weight: .semibold,
                        lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             ChoiceRow(choices: [Choice(title: "Not Now") { tasks.declineOffer(list) },

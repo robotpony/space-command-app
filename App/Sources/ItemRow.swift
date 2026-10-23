@@ -9,9 +9,10 @@ struct ItemRow<Detail: View>: View {
     let item: Item
     /// Project and source, when the row isn't already under them.
     var context: String?
-    /// Tags the view already says (the box says `#todo`; the Ideas tab drops
-    /// `#idea`).
-    var hides: (TagRole) -> Bool = TaggedText.hidesLifecycle
+    /// Tags to leave out. None by default: a row shows its line as written,
+    /// each tag where it is (docs/design/tasks.md, Tags stay where they're
+    /// written, question 40).
+    var hides: (TagRole) -> Bool = TaggedText.hidesNone
     /// Completes or reopens the item. Without it, the box is just a marker.
     var onToggle: (() -> Void)?
     /// Opens the item in its editor: a click on a row without detail, a
@@ -86,7 +87,7 @@ struct ItemRow<Detail: View>: View {
 }
 
 extension ItemRow where Detail == EmptyView {
-    init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesLifecycle,
+    init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesNone,
          onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil, selected: Bool = false,
          onSelect: (() -> Void)? = nil, dim: Bool = false) {
         self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen, onPick: onPick,
@@ -172,20 +173,21 @@ struct ItemMarker: View {
 }
 
 /// An item's text with its tags drawn as chips, in place, and its inline
-/// Markdown drawn as bold, italic and SF Mono code. Hidden tags are
-/// taken out with their space. Done strikes the words through and takes the
-/// colour out of the chips: done isn't a current priority.
+/// Markdown drawn as bold, italic and SF Mono code. Hidden tags (a section
+/// heading's own `#todo`) are taken out with their space. Done strikes the
+/// words through and takes the colour out of the chips: done isn't a
+/// current priority.
 struct TaggedText: View {
     let text: String
     var done = false
-    var hides: (TagRole) -> Bool = Self.hidesLifecycle
+    var hides: (TagRole) -> Bool = Self.hidesNone
     var size: CGFloat = Typeface.bodySize
     var weight: Font.Weight = .regular
     /// Section labels sit in Dim.
     var dim = false
     /// At most this many lines, ending in "…", while the row is folded
-    /// (docs/design/tasks.md, Long items). Only the words are cut: the
-    /// chips move to the end of the last line. nil shows it all.
+    /// (docs/design/tasks.md, Long items). Chips stay where they're
+    /// written, so a chip past the cut goes with the words. nil shows it all.
     var lineLimit: Int?
     @Environment(\.search) private var search
     @Environment(\.wikiNotes) private var wikiNotes
@@ -203,10 +205,12 @@ struct TaggedText: View {
         #endif
     }
 
-    /// `#todo` and `#todone` are said by the box, and `#idea` by the Sage
-    /// ring. `#focus` shows, since a group can hold several and the card
-    /// shows one (on trial; see docs/design/playtest.md).
-    /// The box says these: a task, an idea, a failed test.
+    /// Every tag shows, where it's written (question 40).
+    nonisolated static func hidesNone(_ role: TagRole) -> Bool { false }
+
+    /// A section heading's block tags: the box says these (a task, an idea,
+    /// a failed test), and `#focus` says the section is the focus. Only
+    /// headings hide them now.
     nonisolated static func hidesLifecycle(_ role: TagRole) -> Bool {
         role == .todo || role == .todone || role == .idea || role == .fail
     }
@@ -214,18 +218,8 @@ struct TaggedText: View {
     var body: some View {
         Group {
             if let lineLimit, fullHeight > limitHeight + 1 {
-                let chips = segments.filter { if case .words = $0 { false } else { true } }
                 let words = segments.filter { if case .words = $0 { true } else { false } }
-                let start = leadIn(words, lines: lineLimit)
-                if chips.isEmpty {
-                    styled(compose(segments, from: start)).lineLimit(lineLimit)
-                } else {
-                    // The words take what's left beside the chips.
-                    HStack(alignment: .lastTextBaseline, spacing: 4) {
-                        styled(compose(words, from: start)).lineLimit(lineLimit)
-                        styled(compose(chips)).fixedSize()
-                    }
-                }
+                styled(compose(segments, from: leadIn(words, lines: lineLimit))).lineLimit(lineLimit)
             } else {
                 styled(compose(segments))
             }
@@ -312,12 +306,15 @@ struct TaggedText: View {
                     .strikethrough(done, color: Palette.faint)
                     + Text(words.dropFirst(trimmed.count)).font(Typeface.ui(size, weight: weight))
             case .tag(let tag):
+                // Before a search's lead-in, it goes with the words cut.
+                if skip > 0 { return line }
                 // A word joiner in the body font, so a line holding only a
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
                 return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
                     + TagChip.text(tag, done: done, found: !search.isEmpty && search.matches(["#" + tag.raw]))
             case .mention(let handle):
+                if skip > 0 { return line }
                 return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
                     + TagChip.text(mention: handle, done: done, found: !search.isEmpty && search.matches(["@" + handle]))
             }
