@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.3 — 2026-10-23
+
+### Changed
+
+- A click on a post's focus card opens the post's detail on Posts (question 44). "Next:" still opens the post at that task's line.
+  - The card has no Preview deck when the focus is a post, since the detail has it on its title line (0.107.2). A task's focus card is unchanged, with its deck when the task is in a site's project.
+  - On the post's own detail, a click on the card folds and unfolds it, as before.
+
 ## 0.107.2 — 2026-10-23
 
 ### Changed

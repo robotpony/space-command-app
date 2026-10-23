@@ -293,12 +293,10 @@ final class PostsController {
         return sites.first { $0.ref == project && $0.nestedIn == nil && isShown($0) && !$0.posts.isEmpty }
     }
 
-    /// The post at `file` and its site, for a post that's the focus.
-    func previewPost(_ file: RootPath) -> (post: Post, site: HugoSite)? {
-        for site in sites where site.nestedIn == nil && isShown(site) {
-            if let post = site.posts.first(where: { $0.file == file }) { return (post, site) }
-        }
-        return nil
+    /// The post at `file`, for a post that's the focus: a click on its card
+    /// opens its detail (question 44), so only a listed site's post.
+    func focusedPost(_ file: RootPath) -> Post? {
+        scopeSites.lazy.compactMap { $0.posts.first { $0.file == file } }.first
     }
 
     /// Starting or running: a group header on Tasks shows the deck only then.
@@ -479,6 +477,9 @@ final class PostsController {
 extension EnvironmentValues {
     /// Posts' sites and previews, for the decks on Tasks.
     @Entry var posts: PostsController?
+    /// The panel's tab and scopes, for a post's focus card, which opens the
+    /// post's detail on Posts.
+    @Entry var panelState: PanelState?
 }
 
 /// The Posts tab: today's focus, then each site you've turned on (All

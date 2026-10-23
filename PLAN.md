@@ -89,7 +89,7 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 
 Open:
 
-- [ ] A post's focus card: a click opens the post's detail, with no Preview on the card (the user, 2026-10-23, question 44; sent to the coder)
+- [x] A post's focus card: a click opens the post's detail, with no Preview on the card (the user, 2026-10-23, question 44; built in 0.107.3, T84)
 
 ## Phase 15 · Onboarding
 

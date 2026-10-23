@@ -2252,6 +2252,7 @@ private struct FocusCard: View {
     let list: TaskList
     let tasks: TasksController
     @Environment(\.posts) private var posts
+    @Environment(\.panelState) private var state
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -2267,10 +2268,11 @@ private struct FocusCard: View {
                         .foregroundStyle(Palette.dim)
                         .accessibilityLabel("First of \(list.queued) in the focus queue")
                 }
-                // Preview, when the focus is a post or a task in a site: its
-                // port opens the post's page, or the site's home (question 34).
-                if let posts, let (site, page) = previewTarget(posts) {
-                    PreviewDeck(site: site, posts: posts, pagePath: page)
+                // Preview, when the focus is a task in a site: its port opens
+                // the site's home (question 34). A post has none here, since
+                // its detail has the deck (question 44).
+                if let posts, post == nil, let site = posts.previewSite(of: item.project) {
+                    PreviewDeck(site: site, posts: posts, pagePath: "")
                 }
             }
             .padding(.leading, 26)
@@ -2286,8 +2288,18 @@ private struct FocusCard: View {
         .padding(12)
         // The card reads as one object, so all of it folds and unfolds,
         // its header row too; the box and buttons keep their own clicks.
+        // A post's card opens its detail instead (question 44), or folds
+        // when that's already in view.
         .contentShape(.rect)
-        .onTapGesture { withAnimation(Motion.open) { tasks.toggleCard() } }
+        .onTapGesture {
+            if let post, let posts, let state, !inDetail(post, posts, state) {
+                state.tab = .posts
+                posts.enter(post, state: state)
+            } else {
+                withAnimation(Motion.open) { tasks.toggleCard() }
+            }
+        }
+        .help(post == nil ? "" : "Open the post's detail")
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
@@ -2304,10 +2316,15 @@ private struct FocusCard: View {
         .environment(\.wikiNotes, tasks.wikiNotes(item.root))
     }
 
-    /// The site whose deck the card shows, and the page its port opens.
-    private func previewTarget(_ posts: PostsController) -> (HugoSite, String)? {
-        if item.fileFocus != nil, let (post, site) = posts.previewPost(item.file) { return (site, post.pagePath) }
-        return posts.previewSite(of: item.project).map { ($0, "") }
+    /// The post that's the focus, when it is one.
+    private var post: Post? {
+        guard item.fileFocus != nil else { return nil }
+        return posts?.focusedPost(item.file)
+    }
+
+    /// Whether Posts already shows this post's detail.
+    private func inDetail(_ post: Post, _ posts: PostsController, _ state: PanelState) -> Bool {
+        state.tab == .posts && posts.detailScope == state.scope(of: .posts) && posts.detailPost?.post.file == post.file
     }
 
     /// A whole file as the focus: its title, where it lives and how much is

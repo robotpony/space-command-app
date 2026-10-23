@@ -432,6 +432,7 @@ struct PanelView: View {
                 .id("\(state.tab)|\(state.scope(of: state.tab))")
                 .transition(.opacity)
                 .environment(\.posts, posts)
+                .environment(\.panelState, state)
             }
             .frame(maxHeight: .infinity, alignment: .top)
             // What search found is marked wherever it shows.
