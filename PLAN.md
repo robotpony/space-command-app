@@ -73,7 +73,6 @@ Open (commander and user, not the coder yet):
 
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one. Decided from the descriptions (the user, 2026-10-20, questions 95–101; `docs/design/motion.md`), sent to the coder; a look in the running app once built. Rules (the `Motion` enum, `Palette.swift`) and 95–100 built in 0.83.3. The rest built in 0.101.0 (101, file-change arrivals, leaving a view, idea ring to box; the pulse was in 0.91.0). Left: the review in the app with the user (T70), last: once every other open item and bug is closed (the user, 2026-10-22, question 13)
 - [ ] Revisit the activity sparklines (the user, 2026-10-21): the board's bars and the health card's "Active today" row. Today they're always eight weekly bars, and quiet weeks are 2 pt Overlay stubs that vanish on the card, so a young project shows one bar and it isn't clear what the line is. Let the span follow the project's age, picked automatically: 1 week (daily bars), 1 month (weekly), 3 months (weekly or fortnightly), so early progress shows while a project is new and ongoing progress once it's older. Open points: what each span's bars count, whether a light week still shows beside a busy one (a square-root scale), how quiet slots show (Faint rather than Overlay), and how the span is labelled (the tooltip, "Activity, last 8 weeks", at least). Mock first. Replaces questions 73–74.
-- [ ] Tags at the very end of a line: keep in place, back to an end chip, or hide `#todo` there; decide from T79's playtest (the user, 2026-10-23)
 - [ ] Review the panel's type sizes, once onboarding's is done (the user, 2026-10-22): the same check against Settings' 14 pt, row by row.
 
 ## Phase 14 · Teaser site
@@ -90,7 +89,7 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 
 Open:
 
-- [ ] A post's focus card: a click opens the post's detail, with no Preview on the card (question 44, waiting on the user)
+- [ ] A post's focus card: a click opens the post's detail, with no Preview on the card (the user, 2026-10-23, question 44; sent to the coder)
 
 ## Phase 15 · Onboarding
 
