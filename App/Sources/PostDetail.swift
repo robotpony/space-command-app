@@ -113,7 +113,8 @@ struct PostDetail: View {
 /// The post's state and links on a raised card, as a project's health card
 /// leads its scope. Folded by default to one line (the user, 2026-10-23):
 /// the state, the date and how many tasks are done, with a bar. A click
-/// opens its rows. Its ⓘ is Post Info, the front matter.
+/// opens its rows. Preview's deck sits at the line's right, outside the
+/// click, its port opening this post's page (the user, playtest).
 private struct PostSummaryCard: View {
     let post: Post
     let site: HugoSite
@@ -124,7 +125,8 @@ private struct PostSummaryCard: View {
     /// Folded; `--unfold` starts it open, for `--snapshot`.
     @State private var open = TaggedText.unfolds
     @State private var hovering = false
-    @State private var showsInfo = false
+    /// The front matter the other rows don't show, as Post Info has it.
+    @State private var fields: [(label: String, value: String)] = []
 
     var body: some View {
         let counts = posts.taskCounts(in: post)
@@ -136,34 +138,9 @@ private struct PostSummaryCard: View {
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                Chevron()
-                    .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
-                    .rotationEffect(.degrees(open ? 0 : -90))
-                    .frame(width: 12, height: 12)
-                Text(summary(counts))
-                    .font(Typeface.prose())
-                    .foregroundStyle(Palette.text)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                if counts.total > 0 {
-                    ProgressBar(fraction: Double(counts.done) / Double(counts.total))
-                        .frame(maxWidth: 60)
-                }
-                Spacer(minLength: 0)
-                InfoButton(label: "Post Info") { showsInfo = true }
-                    .padding(.top, 5)
-                    .padding(.vertical, -6)
-                    .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
-                        PostInfoView(post: post, site: site, posts: posts)
-                    }
+                foldLine(counts)
+                PreviewDeck(site: site, posts: posts, pagePath: post.pagePath)
             }
-            .contentShape(.rect)
-            .onHover { hovering = $0 }
-            .onTapGesture { withAnimation(Motion.open) { open.toggle() } }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel(summary(counts))
-            .accessibilityHint(open ? "Folds the post's details" : "Shows the post's details")
-            .accessibilityAddTraits(.isButton)
             if open {
                 rows(counts)
                     .padding(.leading, 20)
@@ -172,6 +149,34 @@ private struct PostSummaryCard: View {
         }
         .padding(12)
         .background(Palette.raised, in: .rect(cornerRadius: 12))
+        .task(id: post.modified) { fields = PostInfoView.fields(of: post, in: site, posts: posts) }
+    }
+
+    /// The chevron, the summary and its bar: a click folds or opens the rows.
+    private func foldLine(_ counts: (done: Int, total: Int)) -> some View {
+        HStack(spacing: 8) {
+            Chevron()
+                .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                .rotationEffect(.degrees(open ? 0 : -90))
+                .frame(width: 12, height: 12)
+            Text(summary(counts))
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.text)
+                .monospacedDigit()
+                .lineLimit(1)
+            if counts.total > 0 {
+                ProgressBar(fraction: Double(counts.done) / Double(counts.total))
+                    .frame(maxWidth: 60)
+            }
+            Spacer(minLength: 0)
+        }
+        .contentShape(.rect)
+        .onHover { hovering = $0 }
+        .onTapGesture { withAnimation(Motion.open) { open.toggle() } }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(summary(counts))
+        .accessibilityHint(open ? "Folds the post's details" : "Shows the post's details")
+        .accessibilityAddTraits(.isButton)
     }
 
     /// "Draft · Nov 24th · 3 of 7 done".
@@ -182,7 +187,8 @@ private struct PostSummaryCard: View {
             .compactMap(\.self).joined(separator: " · ")
     }
 
-    /// State, Working on, Tasks, Words, Preview, Site and File (question 37).
+    /// State, Working on, Tasks, Words, the rest of the front matter, Site
+    /// and File (question 37).
     private func rows(_ counts: (done: Int, total: Int)) -> some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
             row("State") {
@@ -212,11 +218,12 @@ private struct PostSummaryCard: View {
                         .monospacedDigit()
                 }
             }
-            row("Preview") {
-                HStack(spacing: 8) {
-                    LinkButton(title: "This Post's Page", help: "Preview this post") { posts.preview(post, in: site) }
-                    Spacer(minLength: 0)
-                    PreviewDeck(site: site, posts: posts)
+            ForEach(fields, id: \.label) { field in
+                row(field.label) {
+                    Text(field.value)
+                        .foregroundStyle(Palette.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
                 }
             }
             if let live {

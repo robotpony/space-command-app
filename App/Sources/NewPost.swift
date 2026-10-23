@@ -374,11 +374,12 @@ struct PostInfoView: View {
         .foregroundStyle(Palette.text)
         .padding(14)
         .frame(width: 300, alignment: .leading)
-        .task { fields = read() }
+        .task { fields = Self.fields(of: post, in: site, posts: posts) }
     }
 
-    /// Every field but what the row already says: title, date, draft and the note.
-    private func read() -> [(label: String, value: String)] {
+    /// Every field but what the row already says: title, date, draft and the
+    /// note. The post detail's card shows them as rows too.
+    static func fields(of post: Post, in site: HugoSite, posts: PostsController) -> [(label: String, value: String)] {
         guard let url = posts.url(of: post.file), let data = try? Data(contentsOf: url),
               let text = String(data: data, encoding: .utf8), let frontMatter = FrontMatter(MarkdownDocument(text)) else { return [] }
         let shown: Set<String> = ["title", "date", "draft", site.noteField]

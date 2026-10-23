@@ -625,3 +625,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Do the warning's three choices read right: Publish As Is, Cancel, Publish and End Focus? (The commander's labels; yours to revise.)
     3. On your own sites, focus a draft and publish it with Publish and End Focus. Then check `git status` in that site.
     Result:
+- [ ] T83. Preview on the post detail's card (0.107.1). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Post detail, then check:
+    1. On one of your own drafts, open its detail: the folded line ends in ▶, with no ⓘ. Start it, and the port opens this post's page.
+    2. Clicking ▶, the port or ■ never folds or unfolds the card; clicking the rest of the line still does.
+    3. Unfold the card: its front matter rows (Tags, Categories, and so on) read well between Words and Site, or are they too much there?
+    Result:

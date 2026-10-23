@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.1 — 2026-10-23
+
+### Changed
+
+- A post's detail has Preview's deck at the right of its card's folded line, where the ⓘ was (the user, playtest). It's the same deck as elsewhere: ▶, then the pulsing port with ■, and the port opens this post's page. A click on the deck never folds or unfolds the card.
+  - The ⓘ and the unfolded card's Preview row are gone.
+  - What Post Info showed beyond the card's rows, the rest of the front matter (Tags, Categories, Slug, and so on), is now rows on the unfolded card, after Words. Post Info stays on the expanded post on Posts.
+
 ## 0.107.0 — 2026-10-23
 
 ### Added
