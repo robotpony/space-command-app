@@ -204,7 +204,60 @@ Copy Answers writes one line per answered question, in the list's own numbering,
 
 ## Copies by project
 
-The scope menu offers **All copies**, then each project, with a nested project indented under its parent. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end. A copy belongs to the project in view when it's made, so a project's scope shows the copies you made while working on it. Coming from a project on another tab, Clipboard opens on that project's copies.
+The scope menu offers **All copies**, then each project, with a nested project indented under its parent, then each site on Posts that isn't a project. A site that shares a project's name reads "<name> (site)". With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end.
+
+A copy belongs to the place in view when it's made, on whichever tab is open:
+
+| In view | The copy goes to |
+| --- | --- |
+| A project, on Tasks | That project |
+| A site, on Posts, or a post on its own | That site |
+| A project or site, on Clipboard | That scope |
+| Today, All tasks, All sites, or All copies | All copies only |
+
+With the panel closed, a copy goes to the place last in view. Every copy shows in **All copies** too.
+
+Coming from a project or site on another tab, Clipboard opens on its copies.
+
+## Naming a copy's place
+
+A copy can say where it belongs, so a script, a Claude session, or another tool can file it without your switching scopes. Start it with a ␣⌘ line:
+
+```
+␣⌘ Copy · in w42
+
+The paragraph to file under w42.
+```
+
+The line is `␣⌘`, then the kind, then any of a sender, a date, and `in <scope>`, each after " · ", with `in` last:
+
+| Line | Means |
+| --- | --- |
+| `␣⌘ Copy · in w42` | A plain copy, filed under w42 |
+| `␣⌘ Questions · commander · 2026-10-23 · in w42` | A question list (see [Answering questions](#answering-questions)), from the commander, filed under w42 |
+
+The scope is either:
+
+- A name as the scope menu shows it, in any case, such as `w42` or `Docs (site)`.
+- A folder's path, such as `~/projects/sites/w42`. It goes to the deepest project or site holding that folder.
+
+A `␣⌘ Copy` line only files the copy. The tile doesn't show it, and **Copy** leaves it out, along with the blank lines after it. A `␣⌘ Questions` line stays, as it always has.
+
+From a script, in Terminal:
+
+```
+printf '␣⌘ Copy · in w42\n\nThe paragraph to file.\n' | pbcopy
+```
+
+If the scope matches nothing, the copy goes to the place in view, and its tile ends its date line with " · in w42?" in Dim. Nothing is made for the name.
+
+### For apps
+
+An app can put a `ca.space-command.scope` type on the pasteboard instead, holding a folder's path. It means what a path after `in` means, and what's pasted doesn't change.
+
+Space Command's own copies carry it: a tile's **Copy**, **Copy Answers**, and a saved reference, so they stay in the scope they came from. The Services and hotkeys don't.
+
+When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line, then the place in view.
 
 ## Clearing copies
 

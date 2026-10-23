@@ -64,12 +64,13 @@ BADGE = '<img class="badge-inline" src="/favicon.svg" alt="␣⌘">'
 def marks(body: str) -> str:
     """␣⌘ in prose is drawn as it looks: the badge in the panel's header, the bare mark in the menu bar.
     The other icons get the mark's pill, so every control the pages point at looks alike."""
-    # The mark first, then the badge: the badge's alt text is ␣⌘ too, and mustn't be drawn over.
-    body = re.sub("␣⌘(?! badge)", lambda m: MARK, body).replace("␣⌘ badge", BADGE + " badge")
-    # The app's other icons the pages name (+, −, ⋮, ⓘ, →) sit on the same pill, outside code blocks.
-    parts = re.split(r"(<pre>.*?</pre>)", body, flags=re.S)
+    # Code keeps them as text, so a ␣⌘ line copied from a page still reads as one.
+    parts = re.split(r"(<pre>.*?</pre>|<code>.*?</code>)", body, flags=re.S)
     for i in range(0, len(parts), 2):
-        part = re.sub(r"<strong>([+−])</strong>", r'<span class="mark glyph">\1</span>', parts[i])
+        # The mark first, then the badge: the badge's alt text is ␣⌘ too, and mustn't be drawn over.
+        part = re.sub("␣⌘(?! badge)", lambda m: MARK, parts[i]).replace("␣⌘ badge", BADGE + " badge")
+        # The app's other icons the pages name (+, −, ⋮, ⓘ, →) sit on the same pill.
+        part = re.sub(r"<strong>([+−])</strong>", r'<span class="mark glyph">\1</span>', part)
         parts[i] = re.sub(r"[⋮ⓘ→]", lambda m: f'<span class="mark glyph">{m.group(0)}</span>', part)
     return "".join(parts)
 
