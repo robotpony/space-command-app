@@ -274,8 +274,8 @@ struct TaggedText: View {
     /// the words as shown, for a "…" instead.
     private func compose(_ segments: [Segment], from start: Int = 0) -> Text {
         var skip = start
-        return segments.reduce(start > 0 ? Text("…").font(Typeface.ui(size, weight: weight)) : Text("")) { line, segment in
-            switch segment {
+        return segments.indices.reduce(start > 0 ? Text("…").font(Typeface.ui(size, weight: weight)) : Text("")) { line, index in
+            switch segments[index] {
             case .words(let words):
                 // The space before a chip isn't struck through.
                 let trimmed = Self.trimmed(words)
@@ -311,14 +311,30 @@ struct TaggedText: View {
                 // A word joiner in the body font, so a line holding only a
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
-                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
+                return line + Text(touches(segments, index - 1, \.last) ? Self.gap : "\u{2060}").font(Typeface.ui(size, weight: weight))
                     + TagChip.text(tag, done: done, found: !search.isEmpty && search.matches(["#" + tag.raw]))
+                    + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             case .mention(let handle):
                 if skip > 0 { return line }
-                return line + Text("\u{2060}").font(Typeface.ui(size, weight: weight))
+                return line + Text(touches(segments, index - 1, \.last) ? Self.gap : "\u{2060}").font(Typeface.ui(size, weight: weight))
                     + TagChip.text(mention: handle, done: done, found: !search.isEmpty && search.matches(["@" + handle]))
+                    + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             }
         }
+    }
+
+    /// About 2.5 pt between a chip and a word or punctuation it touches: two
+    /// hair spaces, held by word joiners so neither a line's start nor its
+    /// end can take the gap.
+    private static let gap = "\u{2060}\u{200A}\u{200A}\u{2060}"
+
+    /// Whether the words at `index` meet the chip with no space between:
+    /// their last character before it, or their first after it. A space
+    /// already parts them, as it parts two chips.
+    private func touches(_ segments: [Segment], _ index: Int, _ side: KeyPath<String, Character?>) -> Bool {
+        guard segments.indices.contains(index), case .words(let words) = segments[index],
+              let character = words[keyPath: side] else { return false }
+        return !character.isWhitespace
     }
 
     private func styled(_ text: Text) -> some View {

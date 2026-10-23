@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.106.1 — 2026-10-23
+
+### Changed
+
+- A post's detail shows its title in full, up to two lines, as the first line of its card, above "Draft · Nov 24th", since the header cuts it to one line.
+- A tag's chip keeps about 2.5 pt from a word or punctuation it touches, as in "([todo] link history)" or "[p1],", rather than meeting it. A space already parts a chip from its words, and the gap never starts or ends a line.
+
 ## 0.106.0 — 2026-10-23
 
 ### Changed

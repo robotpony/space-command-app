@@ -139,6 +139,12 @@ private struct PostSummaryCard: View {
     var body: some View {
         let counts = posts.taskCounts(in: post)
         VStack(alignment: .leading, spacing: 8) {
+            // The title in full, as the header cuts it to one line.
+            Text(post.title)
+                .font(Typeface.body(.semibold))
+                .foregroundStyle(Palette.text)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Chevron()
                     .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))

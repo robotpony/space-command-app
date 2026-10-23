@@ -612,3 +612,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. On Posts, an expanded draft's bracketed tasks show the whole line, not just the bracket's words. Better or worse for reviewing a draft?
     5. A tag at the very end of a line: should it go back to an end chip, or hide for `#todo`? (Deferred by the user: "we can ignore that to start".)
     Result:
+- [ ] T80. Post titles and chip spacing (0.106.1). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Tags in place, then check:
+    1. On Posts, open a long-titled draft's detail: the card's first line shows the whole title, up to two lines, above "Draft · …".
+    2. In `tags-in-place/`, a chip next to "(", "[" or "," has a small gap now. Does 2.5 pt read right at this size, or should it be tighter (1 pt) or wider?
+    Result:
