@@ -316,7 +316,9 @@ struct SinceLine: View {
 struct ProjectSummary: View {
     let project: RootPath
     let tasks: TasksController
+    let state: PanelState
     @Environment(\.friendlyDate) private var dates
+    @Environment(\.posts) private var posts
 
     var body: some View {
         let health = tasks.library.snapshot?.health[project]
@@ -326,6 +328,10 @@ struct ProjectSummary: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 6) {
                     HealthRows(project: project, tasks: tasks)
+                    // A site shown on Posts: its preview, as a row (question 32, C).
+                    if let posts, let site = posts.previewSite(of: project) {
+                        PreviewRow(site: site, posts: posts, state: state)
+                    }
                     // No phase line: the progress line above sums the scope,
                     // and the plan below shows each phase (2026-10-19).
                     if health?.signals.isEmpty ?? true {
@@ -346,6 +352,37 @@ struct ProjectSummary: View {
             .padding(12)
         }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
+    }
+}
+
+/// "Preview" with its command under it in Faint, and the site's deck at
+/// the right; a failed start's line and links under that, as on Posts.
+private struct PreviewRow: View {
+    let site: HugoSite
+    let posts: PostsController
+    let state: PanelState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                // A health row's dot column, empty: it's a tool, not a signal.
+                Color.clear.frame(width: 7, height: 7)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Preview")
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.text)
+                    Text(Preferences.shared.previewCommand)
+                        .font(Typeface.code(byMeta: true))
+                        .foregroundStyle(Palette.faint)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Spacer(minLength: 8)
+                PreviewDeck(site: site, posts: posts)
+            }
+            PreviewNote(site: site, posts: posts, state: state, inset: false)
+                .padding(.leading, 14)
+        }
     }
 }
 

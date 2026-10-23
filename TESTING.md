@@ -599,3 +599,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Spacing: the card, the tasks card and the buttons sit as Tasks' project scope does (health card, then group cards). Note anything that looks off.
     4. Quit and relaunch while in a detail: it comes back to the same post. Reset Panel State… takes you to All sites.
     Result:
+- [ ] T78. Preview on Tasks (0.105.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Preview on Tasks, then check:
+    1. On one of your own sites, focus a draft and start Preview from the focus card: the port opens the draft's own page.
+    2. With a site running, Today's group header shows its deck; is it useful there, or noise? (The user: "cut it back where it's noise.")
+    3. Is the focus card's deck (top right, beside "1 of N" when there's a queue) easy to find, and out of the way when you don't want it?
+    4. Does the Preview row read well on the health card, between the health flags and the plan?
+    Result:

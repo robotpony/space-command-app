@@ -1427,6 +1427,7 @@ struct TasksView: View {
     let tasks: TasksController
     /// For Today's line showing the latest copy.
     var clipboard: ClipboardController?
+    @Environment(\.posts) private var posts
     #if DEBUG
     @MainActor private static var openedAddTask = false
     #endif
@@ -1505,7 +1506,7 @@ struct TasksView: View {
                         if search.isEmpty {
                             if case .project(let ref) = scope {
                                 // Its own identity per project, so the news line is closed on each visit.
-                                ProjectSummary(project: ref, tasks: tasks)
+                                ProjectSummary(project: ref, tasks: tasks, state: state)
                                     .id(ref)
                                 if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == ref }) {
                                     TestFoldersCard(suggestion: found, tasks: tasks)
@@ -1549,6 +1550,11 @@ struct TasksView: View {
                                     GroupName(name: group.title, health: group.health.map(Self.colour),
                                               onOpen: projectScope.map { name in { tasks.showScope(name) } })
                                     Spacer(minLength: 0)
+                                    // A site's preview, only while it runs, on Today and All tasks (question 33).
+                                    if projectScope != nil, let posts, let site = posts.previewSite(of: group.project),
+                                       posts.isPreviewing(site) {
+                                        PreviewDeck(site: site, posts: posts)
+                                    }
                                     if target != nil {
                                         AddTaskButton(group: group.title, open: tasks.adding == group.id) {
                                             tasks.toggleAdding(group)
@@ -2238,6 +2244,7 @@ private struct FocusCard: View {
     let item: IndexedItem
     let list: TaskList
     let tasks: TasksController
+    @Environment(\.posts) private var posts
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -2252,6 +2259,11 @@ private struct FocusCard: View {
                         .monospacedDigit()
                         .foregroundStyle(Palette.dim)
                         .accessibilityLabel("First of \(list.queued) in the focus queue")
+                }
+                // Preview, when the focus is a post or a task in a site: its
+                // port opens the post's page, or the site's home (question 34).
+                if let posts, let (site, page) = previewTarget(posts) {
+                    PreviewDeck(site: site, posts: posts, pagePath: page)
                 }
             }
             .padding(.leading, 26)
@@ -2283,6 +2295,12 @@ private struct FocusCard: View {
         }
         .opacity(tasks.isFading(item) ? 0 : 1)
         .environment(\.wikiNotes, tasks.wikiNotes(item.root))
+    }
+
+    /// The site whose deck the card shows, and the page its port opens.
+    private func previewTarget(_ posts: PostsController) -> (HugoSite, String)? {
+        if item.fileFocus != nil, let (post, site) = posts.previewPost(item.file) { return (site, post.pagePath) }
+        return posts.previewSite(of: item.project).map { ($0, "") }
     }
 
     /// A whole file as the focus: its title, where it lives and how much is

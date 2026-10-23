@@ -283,6 +283,29 @@ final class PostsController {
 
     // MARK: Preview
 
+    /// Preview on Tasks (docs/design/posts.md, Preview on Tasks, questions
+    /// 32–34): the site that's this project, when Posts shows it.
+    func previewSite(of project: RootPath?) -> HugoSite? {
+        guard let project else { return nil }
+        return sites.first { $0.ref == project && $0.nestedIn == nil && isShown($0) && !$0.posts.isEmpty }
+    }
+
+    /// The post at `file` and its site, for a post that's the focus.
+    func previewPost(_ file: RootPath) -> (post: Post, site: HugoSite)? {
+        for site in sites where site.nestedIn == nil && isShown(site) {
+            if let post = site.posts.first(where: { $0.file == file }) { return (post, site) }
+        }
+        return nil
+    }
+
+    /// Starting or running: a group header on Tasks shows the deck only then.
+    func isPreviewing(_ site: HugoSite) -> Bool {
+        switch previewState(of: site) {
+        case .starting?, .running?: true
+        default: false
+        }
+    }
+
     func previewState(of site: HugoSite) -> HugoPreview.State? {
         preview.state(of: library.folder(of: site.ref))
     }
@@ -427,6 +450,11 @@ final class PostsController {
             query.isEmpty ? site.drafts + site.published.prefix(Self.recentCount) : Self.matching(site.posts, query)
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Posts' sites and previews, for the decks on Tasks.
+    @Entry var posts: PostsController?
 }
 
 /// The Posts tab: today's focus, then each site you've turned on (All
@@ -1370,6 +1398,9 @@ struct PostRefusal: View {
 struct PreviewDeck: View {
     let site: HugoSite
     let posts: PostsController
+    /// The page its port opens, under the server's address: the site's
+    /// home unless a post's (the focus card, when the focus is a post).
+    var pagePath = ""
 
     var body: some View {
         let state = posts.previewState(of: site)
@@ -1384,7 +1415,7 @@ struct PreviewDeck: View {
             case .running(let server)?:
                 HStack(spacing: 5) {
                     LiveDot(period: 2)
-                    PortButton(server: server, site: site)
+                    PortButton(server: server, site: site, pagePath: pagePath)
                 }
             default:
                 EmptyView()
@@ -1429,10 +1460,11 @@ private struct DeckButton: View {
 private struct PortButton: View {
     let server: URL
     let site: HugoSite
+    var pagePath = ""
     @State private var hovering = false
 
     var body: some View {
-        let address = HugoServer.pageURL(server: server, baseURL: site.baseURL)
+        let address = HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: pagePath)
         Text(":\(server.port.map(String.init) ?? "")")
             .monospacedDigit()
             .underline(hovering, color: Palette.sage)
@@ -1484,6 +1516,8 @@ struct PreviewNote: View {
     let site: HugoSite
     let posts: PostsController
     let state: PanelState
+    /// Under a site card's header; off on a project's health card, which pads its own.
+    var inset = true
 
     var body: some View {
         Group {
@@ -1501,9 +1535,9 @@ struct PreviewNote: View {
         .foregroundStyle(Palette.dim)
         .tint(Palette.sage)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 12)
-        .padding(.top, -4)
-        .padding(.bottom, 8)
+        .padding(.horizontal, inset ? 12 : 0)
+        .padding(.top, inset ? -4 : 0)
+        .padding(.bottom, inset ? 8 : 0)
         .environment(\.openURL, Self.links(for: site, state: state))
     }
 

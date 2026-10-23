@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.105.0 — 2026-10-23
+
+### Added
+
+- Preview on Tasks (`docs/design/posts.md` › Preview on Tasks, questions 32–34). The site's tape deck from Posts shows in three more places, all driven by the same server, so a start or stop shows everywhere at once. Only a site that's a project and shown on Posts gets one.
+  - The focus card, when the focus is a post or a task in the site's project, at the card's top right. When the focus is a post, its port opens that post's page. Otherwise it opens the site's home.
+  - The site's group header on Today and All tasks, only while its server is starting or running, so it can be seen and stopped from Tasks.
+  - The site's own scope on Tasks, as a Preview row on its health card, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
+
 ## 0.104.0 — 2026-10-23
 
 ### Added
