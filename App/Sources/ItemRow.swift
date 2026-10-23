@@ -314,12 +314,12 @@ struct TaggedText: View {
                 // A word joiner in the body font, so a line holding only a
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
-                return line + Text(touches(segments, index - 1, \.last) ? Self.gap : "\u{2060}").font(Typeface.ui(size, weight: weight))
+                return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
                     + TagChip.text(tag, done: done, found: !search.isEmpty && search.matches(["#" + tag.raw]))
                     + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             case .mention(let handle):
                 if skip > 0 { return line }
-                return line + Text(touches(segments, index - 1, \.last) ? Self.gap : "\u{2060}").font(Typeface.ui(size, weight: weight))
+                return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
                     + TagChip.text(mention: handle, done: done, found: !search.isEmpty && search.matches(["@" + handle]))
                     + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             }
@@ -330,6 +330,16 @@ struct TaggedText: View {
     /// hair spaces, held by word joiners so neither a line's start nor its
     /// end can take the gap.
     private static let gap = "\u{2060}\u{200A}\u{200A}\u{2060}"
+
+    /// What goes before the chip at `index`: the gap when words touch it,
+    /// except after an opening "(" or "[", which sits against the chip as
+    /// ")" sits against its words (the user, 2026-10-23). A word joiner
+    /// either way, so the chip never wraps apart from what's before it.
+    private func lead(_ segments: [Segment], _ index: Int) -> String {
+        guard touches(segments, index - 1, \.last) else { return "\u{2060}" }
+        if case .words(let words) = segments[index - 1], words.last == "(" || words.last == "[" { return "\u{2060}" }
+        return Self.gap
+    }
 
     /// Whether the words at `index` meet the chip with no space between:
     /// their last character before it, or their first after it. A space

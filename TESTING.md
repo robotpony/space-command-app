@@ -645,3 +645,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. The offer's line under a task reads only "TODO.md:4" in its project's scope, and "focus-queue · TODO.md:4" on Today. A click opens the file there.
     3. On your own folders, rows with a tag mid-sentence still read evenly: is the gap beside a chip right, or too wide?
     Result:
+- [ ] T87. A bracket against its chip (0.107.6). Run `/reset-tests`, then `/debug`. On Posts, in `post-tasks`, open "Stew night"'s tasks, then check:
+    1. In "(#todo find the old photo)" and "[#todo GAP: …]", the "(" and "[" sit against the chip, about as close as ")" sits to the word before it. Does it read right?
+    2. Narrow the panel until a bracket wraps: it goes to the next line with its chip, never alone at a line's end.
+    3. Elsewhere ("peak #todo", "#todo #focus"), the gap beside a chip is as it was.
+    Result:

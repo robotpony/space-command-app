@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.6 — 2026-10-23
+
+### Changed
+
+- An opening "(" or "[" sits against the tag chip after it, as a closing ")" sits against its words: "(#todo find the link…)" no longer reads loose (the user). They still can't wrap apart, and a chip keeps its small gap from any other word or punctuation it touches. This is the same on rows, the focus card, the offer, and "Next:".
+
 ## 0.107.5 — 2026-10-23
 
 ### Fixed
