@@ -249,6 +249,8 @@ final class PanelState {
     /// The header's title: the scope, and the filter that's on when the
     /// other is off ("Today · Ideas"), or the file choice ("Today · Plan").
     var title: String {
+        // A post's title doesn't fit the header: "w42 Post" (question 41).
+        if tab == .posts, let site = detailSite(scope) { return "\(site) Post" }
         if tab == .posts, postsShow != .both { return "\(scope) · \(postsShow.title)" }
         if tab == .tasks, let fileChoice { return "\(scope) · \(fileChoice.title)" }
         guard tab == .tasks, filters.count == 1, let only = filters.first else { return scope }
@@ -281,6 +283,8 @@ final class PanelState {
 
     /// Where a post's detail goes back to, by the Posts scope; nil outside it.
     @ObservationIgnored var postsBack: (String) -> String? = { _ in nil }
+    /// The site of the post whose detail is the Posts scope; nil outside it.
+    @ObservationIgnored var detailSite: (String) -> String? = { _ in nil }
 
     /// Where the header's ‹ leads, in a Tasks project scope or a post's
     /// detail; nil elsewhere.
@@ -495,10 +499,19 @@ private struct ScopeTitle: View {
     var body: some View {
         let options = state.scopeOptions(for: state.tab)
         let label = HStack(spacing: 4) {
-            Text(state.title)
-                .font(Typeface.title())
-                .foregroundStyle(Palette.text)
-                .lineLimit(1)
+            Group {
+                // A long site name is cut, keeping "Post".
+                if state.tab == .posts, let site = state.detailSite(state.scope) {
+                    HStack(spacing: 0) {
+                        Text(site).lineLimit(1)
+                        Text("\u{00A0}Post").fixedSize()
+                    }
+                } else {
+                    Text(state.title).lineLimit(1)
+                }
+            }
+            .font(Typeface.title())
+            .foregroundStyle(Palette.text)
             if !options.isEmpty {
                 Chevron()
                     .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))

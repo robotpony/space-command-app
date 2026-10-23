@@ -616,3 +616,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On Posts, open a long-titled draft's detail: the card's first line shows the whole title, up to two lines, above "Draft · …".
     2. In `tags-in-place/`, a chip next to "(", "[" or "," has a small gap now. Does 2.5 pt read right at this size, or should it be tighter (1 pt) or wider?
     Result:
+- [ ] T81. The post detail's header (0.106.2). Run `/debug`. On Posts, open a draft's detail:
+    1. The header reads "<site> Post ▾", and a click opens the scope menu as before.
+    2. Narrow the panel as far as it goes: the site name is cut with "…", and "Post" stays.
+    Result:

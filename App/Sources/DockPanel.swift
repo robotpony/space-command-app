@@ -147,6 +147,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 : tasks.healthImage(scope: name)
         }
         state.postsBack = { [posts] in posts.back(from: $0) }
+        state.detailSite = { [posts] in $0 == posts.detailScope ? posts.detailPost?.site.name : nil }
         state.quietScopes = { [tasks, posts] tab in
             guard Preferences.shared.quietMode else { return [] }
             switch tab {

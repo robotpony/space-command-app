@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.106.2 — 2026-10-23
+
+### Changed
+
+- A post's detail is headed "<site> Post", as "w42 Post ▾", rather than the post's title, which the header cut off (question 41). It's still the scope menu, with the same right-click menu. A long site name is cut, keeping "Post". The title stays as the card's first line.
+
 ## 0.106.1 — 2026-10-23
 
 ### Changed
