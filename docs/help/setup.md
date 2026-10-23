@@ -322,6 +322,8 @@ The panel has two window buttons at its top left, red and green, as other Mac wi
 
 A docked panel always stays over other apps' windows, on every desktop. A floating one stays over them only with **Settings › General › Keep panel in front** on.
 
+The panel lives on your desktops, and stays off full-screen apps. To see it over one, open it there with the hotkey, the ␣⌘ mark, or **Show Panel**. It stays for that time only, and leaves when you move to another Space or hide it.
+
 The buttons are coloured while the panel is in front, and grey while it isn't. With them showing, **About Space Command** is in the ⋮ menu, in place of the ␣⌘ badge. To turn them off, clear **Settings › Appearance › Window buttons**.
 
 ## Other settings to know
@@ -330,7 +332,6 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | --- | --- |
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
 | **Settings › General › Keep panel in front** | Keeps a floating panel over other apps' windows. A docked panel always stays over them (off by default) |
-| **Settings › General › Show over full-screen apps** | Lets the panel follow you into a full-screen app's Space. Off, the panel steps away as a full-screen app's Space slides in, on a display with a notch too, and comes back about a second after you leave. The hotkey or the mark still shows it there (on by default) |
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the All projects board (on by default) |
 | **Settings › Hugo Sites › Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Posts](posts.md#which-sites-show)) |
