@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.5 — 2026-10-23
+
+### Fixed
+
+- Two chips a space apart no longer touch, as "#todo #focus" did (the user, playtest). The space between them was dropped. This fixes every place chips draw in a line: rows, the focus card, the offer, and "Next:".
+
+### Changed
+
+- An offered task's context line is only its file from the project's folder, with its line ("TODO.md:4"), not "project · path:line" (the user). A click still opens the file at that line.
+
 ## 0.107.4 — 2026-10-23
 
 ### Fixed

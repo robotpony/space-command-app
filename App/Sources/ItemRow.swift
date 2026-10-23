@@ -279,6 +279,9 @@ struct TaggedText: View {
             case .words(let words):
                 // The space before a chip isn't struck through.
                 let trimmed = Self.trimmed(words)
+                // Only a space, as between two chips: it stays, so they
+                // never touch.
+                if trimmed.isEmpty { return skip > 0 ? line : line + Text(words).font(Typeface.ui(size, weight: weight)) }
                 var spans = InlineMarkdown.spans(trimmed)
                 while skip > 0, !spans.isEmpty {
                     let count = spans[0].text.count

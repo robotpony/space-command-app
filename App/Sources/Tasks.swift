@@ -2349,11 +2349,21 @@ private struct FocusCard: View {
 
 }
 
-/// Where a focus lives, "project · path:line", under the card's item when
-/// it's open and always under an offer's, which has no other context.
+/// Where a focus lives: "project · path:line" under the card's item when
+/// it's open, and under an offer's, which has no other context, only the
+/// file from its project's root, "TODO.md:4" (the user, 2026-10-23).
 enum FocusSource {
     @MainActor static func text(_ item: IndexedItem, tasks: TasksController) -> String {
         "\(projectName(item, tasks: tasks)) · \(item.item.path):\(item.item.lineNumber)"
+    }
+
+    static func file(_ item: IndexedItem) -> String { "\(path(item)):\(item.item.lineNumber)" }
+
+    /// The file from its project's folder, when the project is named beside
+    /// it or the line is all the context there is.
+    static func path(_ item: IndexedItem) -> String {
+        guard let project = item.project?.path, !project.isEmpty, item.item.path.hasPrefix(project + "/") else { return item.item.path }
+        return String(item.item.path.dropFirst(project.count + 1))
     }
 
     @MainActor private static func projectName(_ item: IndexedItem, tasks: TasksController) -> String {
@@ -2504,7 +2514,7 @@ private struct P0Card: View {
                     VStack(alignment: .leading, spacing: 2) {
                         TaggedText(text: item.item.displayText, done: item.item.isDone,
                                    lineLimit: TaggedText.unfolds ? nil : 2)
-                        Button("\(source(of: item)) · \(file(of: item)):\(item.item.lineNumber)") { tasks.open(item) }
+                        Button("\(source(of: item)) · \(FocusSource.file(item))") { tasks.open(item) }
                             .buttonStyle(.plain)
                             .font(Typeface.meta())
                             .foregroundStyle(Palette.faint)
@@ -2523,12 +2533,6 @@ private struct P0Card: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.terracotta.opacity(0.45)))
-    }
-
-    /// The file from its project's folder, since the project is named beside it.
-    private func file(of item: IndexedItem) -> String {
-        guard let project = item.project?.path, !project.isEmpty, item.item.path.hasPrefix(project + "/") else { return item.item.path }
-        return String(item.item.path.dropFirst(project.count + 1))
     }
 
     /// The project's name, or the folder's for a line outside any project.
@@ -2591,7 +2595,7 @@ private struct FocusOffer: View {
                 VStack(alignment: .leading, spacing: 2) {
                     TaggedText(text: candidate.item.displayText, weight: .semibold,
                                lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                    Button(FocusSource.text(candidate, tasks: tasks)) { tasks.open(candidate) }
+                    Button(FocusSource.file(candidate)) { tasks.open(candidate) }
                         .buttonStyle(.plain)
                         .font(Typeface.meta())
                         .foregroundStyle(Palette.dim)

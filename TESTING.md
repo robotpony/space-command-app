@@ -640,3 +640,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On your own folders, finish a focus on Today: the offer names its project and file, or reads as a file's card.
     2. Does the "project · file:line" line under an offered task read as context, or is it too much on the offer?
     Result:
+- [ ] T86. Chips apart, and the offer's file line (0.107.5). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › An offer says where it's from, then check:
+    1. On the offer, and on any row with two tags side by side ("#todo #focus"), the chips have a clear gap between them.
+    2. The offer's line under a task reads only "TODO.md:4", and a click opens the file there.
+    3. On your own folders, rows with a tag mid-sentence still read evenly: is the gap beside a chip right, or too wide?
+    Result:
