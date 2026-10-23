@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.0 — 2026-10-23
+
+### Added
+
+- Publish and End Focus (question 42). Publish on a focused draft always asks, tasks open or not. The warning reads "Its title has #focus." (or "This post is the focus." for a bare `#focus` line), after "3 tasks still open in this post." when any are. Its choices are Publish As Is, Cancel and Publish and End Focus.
+  - Publish and End Focus writes `draft: false` and takes the `#focus` out in one write, so one ⌘Z undoes both.
+  - Publish As Is keeps the tag (question 31: it can be meant).
+  - Publish from a right-click menu asks too, opening the row to show it.
+
+### Changed
+
+- A post's focus ends when it's published or you end it, not when its tasks run out (`docs/design/posts.md`, question 42). This replaces 0.103.0's rule for posts.
+  - A focused draft with no open tasks stays on the focus card, reading "w42 · no open tasks" with no "Next:". The card and the post's "Focused" now agree.
+  - Ticking a post's last open task no longer takes its `#focus` out. Any other file's bare `#focus` line, a `PLAN.md`'s included, still goes with its last task.
+  - A published post is never the focus, so a `#focus` left in its title is only text, and its right-click menus have no Focus. Unpublish makes it the focus again while the tag is there.
+
 ## 0.106.2 — 2026-10-23
 
 ### Changed

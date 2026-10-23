@@ -14,8 +14,6 @@ struct PostDetail: View {
     let state: PanelState
     @State private var outline: HugoContent.Outline?
     @State private var live: URL?
-    /// Publish pressed with tasks still open: it asks first.
-    @State private var warning = false
 
     var body: some View {
         let search = SearchQuery(state.query)
@@ -78,26 +76,18 @@ struct PostDetail: View {
     }
 
     /// Focus, Open and Publish, as the expanded row has them less Preview,
-    /// which is on the card. Publish with tasks open asks first (question 16).
+    /// which is on the card. Publish with tasks open, or on the focus, asks
+    /// first (questions 16 and 42).
     @ViewBuilder
     private func choices(open: Int) -> some View {
         let focus = posts.isFocus(post.file)
-        if warning {
-            VStack(alignment: .leading, spacing: 6) {
-                // A title's #focus stays as written; the warning names it (question 31).
-                Text("\(open) \(open == 1 ? "task" : "tasks") still open in this post\(post.titleFocus ? ", and its title has #focus" : "").")
-                    .font(Typeface.prose())
-                    .foregroundStyle(Palette.text)
-                ChoiceRow(choices: [Choice(title: "Cancel") { warning = false },
-                                    Choice(title: "Publish Anyway") { warning = false; posts.publish(post) }])
-            }
+        if posts.publishAsking == post.file {
+            PublishWarning(post: post, posts: posts, open: open, focus: focus)
         } else {
             ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
                                                        help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
                 + [Choice(title: "Open") { posts.open(post.file) }]
-                + (post.isDraft ? [Choice(title: "Publish") {
-                    if posts.openTasks(in: post) > 0 { warning = true } else { posts.publish(post) }
-                }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []),
+                + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []),
                       hasPrimary: post.isDraft || live != nil)
         }
     }

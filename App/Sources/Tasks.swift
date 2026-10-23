@@ -879,9 +879,15 @@ final class TasksController {
 
     // MARK: A file as the focus
 
-    /// Whether a bare `#focus` line makes `file` the focus.
+    /// Whether a bare `#focus` line, or a post's title, makes `file` the
+    /// focus. A published post never is (question 42).
     func isFocusFile(_ file: RootPath) -> Bool {
-        library.snapshot?.focusFiles[file] != nil
+        guard let snapshot = library.snapshot, snapshot.focusFiles[file] != nil else { return false }
+        return snapshot.sites.lazy.flatMap(\.posts).first { $0.file == file }?.isDraft ?? true
+    }
+
+    private func isPost(_ file: RootPath) -> Bool {
+        library.snapshot?.sites.contains { $0.posts.contains { $0.file == file } } ?? false
     }
 
     /// Writes `#focus` on its own line at the top of the file's body
@@ -906,9 +912,10 @@ final class TasksController {
 
     /// Ticking a task in a file that's the focus: once the file has no open
     /// tasks, the same write takes its `#focus` line out, so one ⌘Z undoes
-    /// both (question 23).
+    /// both (question 23). Not a post's: its focus lasts until it's
+    /// published or removed (question 42).
     private func finishingFocus(_ item: IndexedItem, _ mutation: Mutation) -> [FileChange] {
-        guard mutation == .complete, isFocusFile(item.file) else { return [] }
+        guard mutation == .complete, isFocusFile(item.file), !isPost(item.file) else { return [] }
         let path = item.item.path
         return [FileChange(item.file, .edit { text in
             let open = DocumentParser.parse(text, path: path).items.contains { item in
@@ -2306,7 +2313,9 @@ private struct FocusCard: View {
     /// A whole file as the focus: its title, where it lives and how much is
     /// open, then its next task, which opens the file at its line. No box:
     /// it's done once the file has no open tasks (docs/design/posts.md,
-    /// Tasks in a post, question 19).
+    /// Tasks in a post, question 19), or for a post, once it's published or
+    /// its focus is removed, so a draft with none open has no "Next:"
+    /// (question 42).
     private func fileRow(_ file: FileFocusFacts) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "doc.text")
@@ -2319,25 +2328,27 @@ private struct FocusCard: View {
                     .font(Typeface.body(.semibold))
                     .foregroundStyle(Palette.text)
                     .lineLimit(tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                Text("\(file.place) · \(file.open) open \(file.open == 1 ? "task" : "tasks")")
+                Text("\(file.place) · \(file.open == 0 ? "no" : "\(file.open)") open \(file.open == 1 ? "task" : "tasks")")
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.dim)
-                Button {
-                    tasks.open(item.file, line: file.nextLine)
-                } label: {
-                    // The task's line as written, its tags in place (question 40).
-                    TaggedText(text: "Next: \(file.next)", size: 12,
-                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                        .contentShape(.rect)
+                if let next = file.next, let line = file.nextLine {
+                    Button {
+                        tasks.open(item.file, line: line)
+                    } label: {
+                        // The task's line as written, its tags in place (question 40).
+                        TaggedText(text: "Next: \(next)", size: 12,
+                                   lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Open at line \(line)")
+                    .padding(.top, 2)
                 }
-                .buttonStyle(.plain)
-                .help("Open at line \(file.nextLine)")
-                .padding(.top, 2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Focus: \(file.title), \(file.open) open tasks. Next: \(file.next)")
+        .accessibilityLabel("Focus: \(file.title), \(file.open) open tasks\(file.next.map { ". Next: \($0)" } ?? "")")
     }
 
     private var itemRow: some View {

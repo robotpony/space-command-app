@@ -227,28 +227,25 @@ public struct TaskList: Equatable, Sendable {
     /// A file made the focus by its bare `#focus` line, as the item its card
     /// shows, standing at that line; nil once the file has no open tasks,
     /// its focus done (docs/design/posts.md, Tasks in a post, question 19).
+    /// A post's focus is done when it's published or the user ends it, so a
+    /// draft stays the focus with nothing open, and a published post is
+    /// never the focus (question 42).
     public static func fileFocus(_ file: RootPath, line: Int, in snapshot: IndexSnapshot) -> IndexedItem? {
         let open = snapshot.items.filter { indexed in
             indexed.file == file && (indexed.item.kind == .todo || indexed.item.kind == .bug) && !indexed.item.isDone
                 && !indexed.item.isSnoozed && indexed.item.source != .taggedHeading
         }.sorted { $0.item.line < $1.item.line }
-        guard let first = open.first else { return nil }
-        var item = first.item
-        item.line = line
-        item.text = "#focus"
-        item.tags = TagExtractor.tags(in: "#focus")
-        item.inheritedTags = []
-        item.section = nil
-        item.childLines = []
-        item.block = nil
-        item.patternText = nil
-        item.anchor = Anchor(path: file.path, text: "#focus", heading: nil, neighbours: 0)
         let post = snapshot.sites.lazy.compactMap { site in site.posts.first { $0.file == file }.map { (site: site, post: $0) } }.first
+        if let post, !post.post.isDraft { return nil }
+        guard post != nil || !open.isEmpty else { return nil }
+        let item = Item(path: file.path, line: line, text: "#focus", kind: .todo, status: .open, source: .taggedLine, form: .line,
+                        tags: TagExtractor.tags(in: "#focus"), inheritedTags: [], section: nil, childLines: [], block: nil,
+                        anchor: Anchor(path: file.path, text: "#focus", heading: nil, neighbours: 0))
         let place = post?.site.name ?? snapshot.project(containing: file).flatMap { snapshot.project($0)?.project.name }
             ?? snapshot.roots.first { $0.id == file.root }?.name ?? ""
-        var focus = IndexedItem(root: file.root, item: item, project: first.project)
+        var focus = IndexedItem(root: file.root, item: item, project: open.first?.project ?? snapshot.project(containing: file))
         focus.fileFocus = FileFocusFacts(title: post?.post.title ?? (file.path as NSString).lastPathComponent, place: place,
-                                         open: open.count, next: first.item.displayText, nextLine: first.item.lineNumber)
+                                         open: open.count, next: open.first?.item.displayText, nextLine: open.first?.item.lineNumber)
         return focus
     }
 

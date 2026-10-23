@@ -620,3 +620,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. The header reads "<site> Post ▾", and a click opens the scope menu as before.
     2. Narrow the panel as far as it goes: the site name is cut with "…", and "Post" stays.
     Result:
+- [ ] T82. A post's focus ends on publish (0.107.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › A post's focus ends on publish, then check:
+    1. A focused draft with nothing open stays on the card as "… · no open tasks". Is that the right nudge to publish, or does it need words like "ready to publish"?
+    2. Do the warning's three choices read right: Publish As Is, Cancel, Publish and End Focus? (The commander's labels; yours to revise.)
+    3. On your own sites, focus a draft and publish it with Publish and End Focus. Then check `git status` in that site.
+    Result:

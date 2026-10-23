@@ -121,8 +121,11 @@ final class PostsController {
     /// The right-click menu on the detail's title: the post's own.
     func postMenu(_ post: Post, in site: HugoSite) -> NSMenu {
         let menu = NSMenu()
-        menu.addItem(ClosureMenuItem(title: post.isDraft ? "Publish" : "Unpublish") { [weak self] in self?.publish(post) })
-        menu.addItem(ClosureMenuItem(title: isFocus(post.file) ? "Remove Focus" : "Focus") { [weak self] in self?.toggleFocus(post.file) })
+        menu.addItem(ClosureMenuItem(title: post.isDraft ? "Publish" : "Unpublish") { [weak self] in self?.askToPublish(post) })
+        // A published post is never the focus (question 42).
+        if post.isDraft {
+            menu.addItem(ClosureMenuItem(title: isFocus(post.file) ? "Remove Focus" : "Focus") { [weak self] in self?.toggleFocus(post.file) })
+        }
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Open") { [weak self] in self?.open(post.file) })
         menu.addItem(ClosureMenuItem(title: "Preview") { [weak self] in self?.preview(post, in: site) })
@@ -392,6 +395,27 @@ final class PostsController {
 
     func publish(_ post: Post) {
         perform(post.isDraft ? "Publish" : "Unpublish", post.file, post.isDraft ? .publish : .unpublish)
+    }
+
+    /// The draft whose Publish asks first, with its row open to show it.
+    var publishAsking: RootPath?
+
+    /// Publish, asking first when the draft has tasks open (question 16) or
+    /// is the focus, whether tasks are open or not (question 42).
+    /// Unpublish never asks.
+    func askToPublish(_ post: Post) {
+        refusal = nil
+        guard post.isDraft, openTasks(in: post) > 0 || isFocus(post.file) else { return publish(post) }
+        if detailScope != post.title { expanded = post.file }
+        publishAsking = post.file
+    }
+
+    /// Publish and End Focus: `draft: false` and the `#focus` taken out, in
+    /// one write, so one ⌘Z undoes both (question 42).
+    func publishEndingFocus(_ post: Post) {
+        perform("Publish", post.file, .edit { text in
+            FrontMatterEditor.publish(text).map { FileFocus.removing(from: $0) ?? $0 }
+        })
     }
 
     /// ⌘Z. A refusal shows on the row of the file it would have changed,
@@ -972,9 +996,6 @@ private struct PostRow: View {
     @State private var intro: String?
     @State private var live: URL?
     @State private var showsInfo = false
-    /// Publish pressed with tasks still open: it asks first.
-    @State private var warning = false
-
     private var expanded: Bool { posts.expanded == post.file }
 
     var body: some View {
@@ -1000,8 +1021,8 @@ private struct PostRow: View {
                 if expanded {
                     intro = posts.intro(of: post)
                     live = posts.liveURL(of: post, in: site)
-                } else {
-                    warning = false
+                } else if posts.publishAsking == post.file {
+                    posts.publishAsking = nil
                 }
             }
             if let refusal = posts.refusal, refusal.file == post.file {
@@ -1062,8 +1083,10 @@ private struct PostRow: View {
         .onTapGesture { withAnimation(Motion.open) { posts.toggle(post) } }
         .simultaneousGesture(TapGesture(count: 2).onEnded { posts.open(post.file) })
         .contextMenu {
-            Button(post.isDraft ? "Publish" : "Unpublish") { posts.publish(post) }
-            Button(focus ? "Remove Focus" : "Focus") { posts.toggleFocus(post.file) }
+            Button(post.isDraft ? "Publish" : "Unpublish") { withAnimation(Motion.open) { posts.askToPublish(post) } }
+            if post.isDraft {
+                Button(focus ? "Remove Focus" : "Focus") { posts.toggleFocus(post.file) }
+            }
             Divider()
             Button("Open") { posts.open(post.file) }
             Button("Preview") { posts.preview(post, in: site) }
@@ -1124,16 +1147,8 @@ private struct PostRow: View {
                 .foregroundStyle(Palette.faint)
                 .fixedSize(horizontal: false, vertical: true)
                 .textSelection(.enabled)
-            if warning {
-                // Publish with tasks still open asks once more (question 16).
-                VStack(alignment: .leading, spacing: 6) {
-                    // A title's #focus stays as written; the warning names it (question 31).
-                    Text("\(open) \(open == 1 ? "task" : "tasks") still open in this post\(post.titleFocus ? ", and its title has #focus" : "").")
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.text)
-                    ChoiceRow(choices: [Choice(title: "Cancel") { warning = false },
-                                        Choice(title: "Publish Anyway") { warning = false; posts.publish(post) }])
-                }
+            if posts.publishAsking == post.file {
+                PublishWarning(post: post, posts: posts, open: open, focus: focus)
             } else {
                 // Its ⓘ beside Focus; Publish leads a draft's choices, View on Site a published post's.
                 HStack(spacing: 10) {
@@ -1147,9 +1162,7 @@ private struct PostRow: View {
                                                                help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
                         + [Choice(title: "Open") { posts.open(post.file) },
                            Choice(title: "Preview") { posts.preview(post, in: site) }]
-                        + (post.isDraft ? [Choice(title: "Publish") {
-                            if posts.openTasks(in: post) > 0 { warning = true } else { posts.publish(post) }
-                        }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
+                        + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
                         .fixedSize()
                 }
             }
@@ -1588,4 +1601,39 @@ struct PreviewNote: View {
         }
         return note
     }
+}
+
+/// Publish asking first (questions 16 and 42): a draft with tasks open, or
+/// one that's the focus. A focused draft can publish as is, keeping its
+/// `#focus` (question 31: it can be meant), or end its focus in the same
+/// write.
+struct PublishWarning: View {
+    let post: Post
+    let posts: PostsController
+    let open: Int
+    let focus: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(text)
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.text)
+                .fixedSize(horizontal: false, vertical: true)
+            ChoiceRow(choices: focus
+                ? [Choice(title: "Publish As Is") { done(); posts.publish(post) },
+                   Choice(title: "Cancel") { done() },
+                   Choice(title: "Publish and End Focus") { done(); posts.publishEndingFocus(post) }]
+                : [Choice(title: "Cancel") { done() },
+                   Choice(title: "Publish Anyway") { done(); posts.publish(post) }])
+        }
+    }
+
+    /// "3 tasks still open in this post. Its title has #focus."
+    private var text: String {
+        [open > 0 ? "\(open) \(open == 1 ? "task" : "tasks") still open in this post." : nil,
+         focus ? (post.titleFocus ? "Its title has #focus." : "This post is the focus.") : nil]
+            .compactMap(\.self).joined(separator: " ")
+    }
+
+    private func done() { posts.publishAsking = nil }
 }

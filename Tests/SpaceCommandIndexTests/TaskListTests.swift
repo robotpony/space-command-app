@@ -68,6 +68,27 @@ import SpaceCommandCore
         #expect(focus?.next == "Opening (#todo find link).")
     }
 
+    @Test func aDraftPostStaysTheFocusWithNothingOpen() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/hugo.toml": "title = \"App\"\n",
+            "app/content/posts/sidebars.md": "---\ntitle: \"Sidebars, revisited #focus\"\ndraft: true\n---\n\n- [x] Find the link\n",
+            "app/content/posts/notes.md": "---\ntitle: \"Notes\"\ndraft: true\n---\n\n#focus\n\nNothing to do.\n",
+        ])
+        let focus = TaskList.build(snapshot, scope: .all).focus
+        #expect(focus?.fileFocus?.open == 0)
+        #expect(focus?.fileFocus?.next == nil)
+        #expect([RootPath(root: root, path: "app/content/posts/sidebars.md"), RootPath(root: root, path: "app/content/posts/notes.md")]
+            .contains(try #require(focus?.file)))
+    }
+
+    @Test func aPublishedPostIsNeverTheFocus() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/hugo.toml": "title = \"App\"\n",
+            "app/content/posts/sidebars.md": "---\ntitle: \"Sidebars, revisited #focus\"\ndraft: false\n---\n\nOpening (#todo find link).\n",
+        ])
+        #expect(TaskList.build(snapshot, scope: .all).focus?.fileFocus == nil)
+    }
+
     @Test func aFileWithNothingOpenIsntTheFocus() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/PLAN.md": "# Plan\n\n#focus\n\n## Build\n\n- [x] Sketch\n",

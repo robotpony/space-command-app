@@ -192,9 +192,18 @@ public struct FileFocusFacts: Equatable, Sendable {
     /// Its site, else its project or folder.
     public var place: String
     public var open: Int
-    public var next: String
+    /// The first open task; nil when a draft post is the focus with none.
+    public var next: String?
     /// The first open task's line, one-based, which the card opens.
-    public var nextLine: Int
+    public var nextLine: Int?
+
+    public init(title: String, place: String, open: Int, next: String? = nil, nextLine: Int? = nil) {
+        self.title = title
+        self.place = place
+        self.open = open
+        self.next = next
+        self.nextLine = nextLine
+    }
 }
 
 public struct RootInfo: Hashable, Sendable {
