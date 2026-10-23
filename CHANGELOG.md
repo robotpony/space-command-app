@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.7 — 2026-10-23
+
+### Changed
+
+- A Debug flag, `--fixed-spaces`, to see whether macOS keeps the panel off full-screen apps' Spaces by itself (the user, via the commander). It sets the panel's Spaces behaviour once at launch, from Show over full-screen apps, and never again (not at show, wake or a display change, nor when the setting changes), never makes the panel non-activating, and leaves Space changes alone (no ordering out over a full-screen app, nor back after). Debug builds only.
+- With `--trace-windows`, each Space change logs the panel's visibility, whether it's on the active Space, and whether a full-screen app is in front, at once and 0.3 s and 1 s on, so a blink of macOS's can be told from one of ours.
+- `tools/debug.sh` passes the app flags after `--` (`tools/debug.sh -- --fixed-spaces --trace-windows`), with the app's stderr in `.build/debug.log`.
+
 ## 0.107.6 — 2026-10-23
 
 ### Changed

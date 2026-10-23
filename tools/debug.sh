@@ -3,6 +3,10 @@
 #
 #   tools/debug.sh          the direct build (SpaceCommand), Debug
 #   tools/debug.sh store    the sandboxed build (SpaceCommandStore)
+#   tools/debug.sh [store] -- <flags…>
+#                           either, launched with those Debug flags (say
+#                           --fixed-spaces --trace-windows); its stderr goes to
+#                           .build/debug.log
 #   tools/debug.sh test [--folder <path>] [--quit | --beside]
 #                           the direct build on a throwaway index, settings and
 #                           folder configs (.build/test-run, cleared each run with
@@ -32,6 +36,14 @@ shift || true
 TEST_STORE="$PWD/.build/test-run/index.sqlite"
 FOLDER=""
 RUNNING_COPY="stop"
+APP_ARGS=()
+if [[ "$MODE" != "test" && "${1:-}" == "--" ]]; then
+  shift
+  APP_ARGS=("$@")
+elif [[ "$MODE" != "test" && $# -gt 0 ]]; then
+  echo "error: put the app's flags after --, as in tools/debug.sh -- --trace-windows" >&2
+  exit 1
+fi
 if [[ "$MODE" == "test" ]]; then
   RUNNING_COPY="refuse"
   while (( $# )); do
@@ -108,5 +120,10 @@ for RUNNING in "Space Command" "Space Command Store"; do
     sleep 0.5
   fi
 done
-open "$BUNDLE"
-echo "Running $BUNDLE"
+if (( ${#APP_ARGS[@]} )); then
+  open "$BUNDLE" --stderr "$PWD/.build/debug.log" --args "${APP_ARGS[@]}"
+  echo "Running $BUNDLE with ${APP_ARGS[*]}; stderr in .build/debug.log"
+else
+  open "$BUNDLE"
+  echo "Running $BUNDLE"
+fi

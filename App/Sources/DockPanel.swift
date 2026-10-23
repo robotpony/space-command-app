@@ -93,6 +93,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 MainActor.assumeIsolated { self?.joinEveryDesktop() }
             }
         }
+        traceSpaceChanges()
         panel.isMovableByWindowBackground = true
         panel.backgroundColor = .clear
         panel.isOpaque = false
@@ -262,6 +263,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                 if !NSApp.isActive { NSLog("[windows] activation refused: the panel is key without the app active") }
             }
+            // `--fixed-spaces` never changes the style mask.
+            guard !Self.fixedSpaces else { return }
             panel.styleMask.insert(.nonactivatingPanel)
             if awaitingActivation == nil {
                 awaitingActivation = NotificationCenter.default.addObserver(
@@ -457,9 +460,47 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// Sets the Spaces behaviour afresh: setting the same value again
     /// doesn't reach the window server, so it's cleared first.
     func joinEveryDesktop() {
+        if Self.fixedSpaces {
+            // Set once, at launch, and left to macOS from then on.
+            guard !spacesFixed else { return }
+            spacesFixed = true
+            panel.collectionBehavior = everyDesktop
+            return
+        }
         panel.collectionBehavior = []
         panel.collectionBehavior = everyDesktop
         followFullScreen()
+    }
+
+    /// Debug's `--fixed-spaces`: the Spaces behaviour is set once at launch,
+    /// from Show over full-screen apps, the panel is never non-activating,
+    /// and Space changes are left to macOS (no ordering out or back), to
+    /// tell whether it keeps the panel off full-screen Spaces by itself.
+    #if DEBUG
+    static let fixedSpaces = CommandLine.arguments.contains("--fixed-spaces")
+    #else
+    static let fixedSpaces = false
+    #endif
+    private var spacesFixed = false
+
+    /// `--trace-windows`: the panel's visibility at each Space change, at
+    /// once and 0.3 s and 1 s on, to tell a blink of macOS's from one of ours.
+    private func traceSpaceChanges() {
+        #if DEBUG
+        guard CommandLine.arguments.contains("--trace-windows") else { return }
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            for delay in [0, 0.3, 1] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    guard let panel = self?.panel else { return }
+                    NSLog("[windows] Space change, %.1f s on: visible %d, on active Space %d, full-screen app %d, out for full screen %d, fixed spaces %d",
+                          delay, panel.isVisible ? 1 : 0, panel.isOnActiveSpace ? 1 : 0,
+                          Self.fullScreenAppInFront(on: panel.screen ?? Self.screenUnderPointer) ? 1 : 0,
+                          self?.outForFullScreen == true ? 1 : 0, Self.fixedSpaces ? 1 : 0)
+                }
+            }
+        }
+        #endif
     }
 
     /// Ordered out on a full-screen app's Space, to come back on the next

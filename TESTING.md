@@ -650,3 +650,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Narrow the panel until a bracket wraps: it goes to the next line with its chip, never alone at a line's end.
     3. Elsewhere ("peak #todo", "#todo #focus"), the gap beside a chip is as it was.
     Result:
+- [ ] T88. Full-screen Spaces left to macOS (0.107.7). In Terminal, from the repo, run `tools/debug.sh -- --fixed-spaces --trace-windows` (it stops your running copy and relaunches with the flags; the trace goes to `.build/debug.log`). Have two apps in full screen. With `--fixed-spaces` the setting is read only at launch, so relaunch after each change.
+    1. Turn Settings › General › Show over full-screen apps off, then run the command again.
+    2. Show the panel on a desktop.
+    3. Switch desktop → full-screen app → desktop → full-screen app → the other full-screen app.
+    4. At each switch, note whether the panel flashes onto a full-screen app's Space, and whether it's back on the desktop at once or late.
+    5. Turn Show over full-screen apps on, run the command again, and repeat steps 2 to 4: does the panel stay steady on the full-screen Spaces, or blink?
+    Result:
