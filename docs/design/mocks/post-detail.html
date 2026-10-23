@@ -191,7 +191,7 @@ document.getElementById('board').addEventListener('click', e => {
     clearTimeout(timer); timer = setTimeout(() => { s.server = 'running'; paint(); }, 1400); return;
   }
   if (q('[data-stop]')) { clearTimeout(timer); s.server = 'off'; return paint(); }
-  if (q('[data-port]')) { s.log = 'Opens http://localhost:1313/blog/2026/manifesto-and-what-im-about/.'; return paint(); }
+  if (q('[data-port]')) { s.log = 'Opens :1313/blog/2026/manifesto-and-what-im-about/.'; return paint(); }
 });
 document.getElementById('look').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;

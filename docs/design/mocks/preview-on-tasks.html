@@ -136,7 +136,7 @@ document.getElementById('board').addEventListener('click', e => {
   }
   if (q('[data-stop]')) { clearTimeout(timer); s.server = 'off'; s.log = 'Stopped.'; return paint(); }
   if (q('[data-port]')) {
-    s.log = q('.focus') ? 'Opens http://localhost:1313/blog/2026/manifesto-and-what-im-about/ (the focused post).' : 'Opens http://localhost:1313/ in the browser.';
+    s.log = q('.focus') ? 'Opens :1313/blog/2026/manifesto-and-what-im-about/ (the focused post).' : 'Opens :1313/ in the browser.';
     return paint();
   }
 });
