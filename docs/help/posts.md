@@ -150,35 +150,36 @@ Site Info shows the site's folder, its config file (click it to open it), its co
 
 ## New post
 
-![The crumb-notes.blog site with a new post row at the top of Drafts. The title reads "Sidebars, revisited". Under it, Create in offers posts, recipes, and notes, with posts picked. The file it will make, content/posts/sidebars-revisited.md, shows above a Folder and Single file switch, then Cancel and Create Draft.](shot:new-post "A new post, before it's made.")
+![The crumb-notes.blog site with a new post row at the top of Drafts. The title field reads "Sidebars, revisited", with a posts chip at its end. Under the field, the file it will make, content/posts/sidebars-revisited.md.](shot:new-post "A new post, before it's made.")
 
 To start a post:
 
 1. Click **+** on the site's header, right of ▶.
 2. Type its title.
-3. Pick a section under **Create in**.
-4. Press <kbd>Return</kbd>, or click **Create Draft**.
+3. Press <kbd>Return</kbd>.
 
-The row opens at the top of Drafts, even when the site has none yet. Press <kbd>Esc</kbd>, or click **Cancel**, to close it.
+The row opens at the top of Drafts, even when the site has none yet. Press <kbd>Esc</kbd> to close it.
 
-**Create in** lists the site's sections: the content folders that hold posts, nested ones too, with the newest post's section first. A site with no posts offers `posts`.
+The chip at the field's end is the section the post goes in. Click it to choose another: its menu lists the site's sections, the content folders that hold posts (nested ones too), with the newest post's section first. A site with no posts offers `posts`.
 
-Click **Create in** to see the file it will make, and a **Folder** · **Single file** switch:
+Under the sections, the same menu picks how the post is laid out:
 
 | Choice | Makes |
 | --- | --- |
 | **Folder** | `content/<section>/<slug>/index.md`, a page bundle, with room for its images |
 | **Single file** | `content/<section>/<slug>.md` |
 
-The switch starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, click the ⓘ in the site's header and choose under **New posts**: **Match each section** (the default; its note names each section's habit), **Folders**, or **Single files**.
+It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, click the ⓘ in the site's header and choose under **New posts**: **Match each section** (the default; its note names each section's habit), **Folders**, or **Single files**.
 
-The file's name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`. If that file already exists, its path shows in Terracotta, and **Create Draft** waits until you change the title.
+The file it will make shows under the field, and follows the title, section, and layout as you change them. Its name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`.
+
+If that file already exists, the field's ring turns Amber, the line under it reads "… already exists.", and <kbd>Return</kbd> waits until you change the title.
 
 ### What goes in it
 
 With `hugo` installed, Space Command runs `hugo new content`, so the site's archetypes fill in as Hugo fills them. It then sets the title as you typed it, and adds `draft: true` if the archetype left it out.
 
-If `hugo new` fails, the row ends as a failed [Preview start](#when-it-doesnt-start) does: `hugo`'s error, then **Posts Help** when the site has an error (a broken archetype, config, or template) or **Preview Settings…** when `hugo` itself couldn't run, then **Show Log**. Its output goes to the site's [log](#the-log).
+If `hugo new` fails, the line under the field shows what a failed [Preview start](#when-it-doesnt-start) shows: `hugo`'s error, then **Posts Help** when the site has an error (a broken archetype, config, or template) or **Preview Settings…** when `hugo` itself couldn't run, then **Show Log**. Its output goes to the site's [log](#the-log).
 
 Without `hugo`, Space Command writes the front matter itself, in the site's YAML or TOML: the title, the date, and `draft: true`, plus the archetype's fields and body lines that hold no `{{ }}`.
 
