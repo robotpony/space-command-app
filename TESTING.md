@@ -642,6 +642,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     Result:
 - [ ] T86. Chips apart, and the offer's file line (0.107.5). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › An offer says where it's from, then check:
     1. On the offer, and on any row with two tags side by side ("#todo #focus"), the chips have a clear gap between them.
-    2. The offer's line under a task reads only "TODO.md:4", and a click opens the file there.
+    2. The offer's line under a task reads only "TODO.md:4" in its project's scope, and "focus-queue · TODO.md:4" on Today. A click opens the file there.
     3. On your own folders, rows with a tag mid-sentence still read evenly: is the gap beside a chip right, or too wide?
     Result:

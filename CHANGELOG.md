@@ -10,7 +10,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- An offered task's context line is only its file from the project's folder, with its line ("TODO.md:4"), not "project · path:line" (the user). A click still opens the file at that line.
+- An offered task's context line is its file from the project's folder, with its line ("TODO.md:4"), not "project · path:line" (the user). The project's name stays before it when the offer comes from another project than the scope in view, as on Today ("focus-queue · TODO.md:4"). A click still opens the file at that line.
 
 ## 0.107.4 — 2026-10-23
 

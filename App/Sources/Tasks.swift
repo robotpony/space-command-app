@@ -2350,9 +2350,16 @@ private struct FocusCard: View {
 }
 
 /// Where a focus lives: "project · path:line" under the card's item when
-/// it's open, and under an offer's, which has no other context, only the
-/// file from its project's root, "TODO.md:4" (the user, 2026-10-23).
+/// it's open. Under an offer's, which has no other context, the file from
+/// its project's root, "TODO.md:4", with the project before it when the
+/// offer comes from another project than the scope's, as on Today:
+/// "focus-queue · TODO.md:4" (the user, 2026-10-23, question 4).
 enum FocusSource {
+    @MainActor static func offer(_ item: IndexedItem, in list: TaskList, tasks: TasksController) -> String {
+        if let project = item.project, list.promptID == TaskList.promptID(.project(project)) { return file(item) }
+        return "\(projectName(item, tasks: tasks)) · \(file(item))"
+    }
+
     @MainActor static func text(_ item: IndexedItem, tasks: TasksController) -> String {
         "\(projectName(item, tasks: tasks)) · \(item.item.path):\(item.item.lineNumber)"
     }
@@ -2595,7 +2602,7 @@ private struct FocusOffer: View {
                 VStack(alignment: .leading, spacing: 2) {
                     TaggedText(text: candidate.item.displayText, weight: .semibold,
                                lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                    Button(FocusSource.file(candidate)) { tasks.open(candidate) }
+                    Button(FocusSource.offer(candidate, in: list, tasks: tasks)) { tasks.open(candidate) }
                         .buttonStyle(.plain)
                         .font(Typeface.meta())
                         .foregroundStyle(Palette.dim)
