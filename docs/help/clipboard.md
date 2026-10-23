@@ -215,7 +215,7 @@ A copy belongs to the place in view when it's made, on whichever tab is open:
 | A project or site, on Clipboard | That scope |
 | Today, All tasks, All sites, or All copies | All copies only |
 
-With the panel closed, a copy goes to the place last in view. Every copy shows in **All copies** too.
+With the panel closed, only a ␣⌘ line or an app's tag places a copy (see [Naming a copy's place](#naming-a-copys-place)). Any other copy goes to **All copies** only, as does one that waits for [access](#allowing-access) while the panel is closed. Every copy shows in **All copies** too.
 
 Coming from a project or site on another tab, Clipboard opens on its copies.
 
@@ -249,7 +249,7 @@ From a script, in Terminal:
 printf '␣⌘ Copy · in w42\n\nThe paragraph to file.\n' | pbcopy
 ```
 
-If the scope matches nothing, the copy goes to the place in view, and its tile ends its date line with " · in w42?" in Dim. Nothing is made for the name.
+If the scope matches nothing, the copy goes to **All copies** only, whether the panel is open or closed, never to the place in view. Its tile ends its date line with " · in w42?" in Dim. Nothing is made for the name.
 
 ### For apps
 
@@ -257,7 +257,7 @@ An app can put a `ca.space-command.scope` type on the pasteboard instead, holdin
 
 Space Command's own copies carry it: a tile's **Copy**, **Copy Answers**, and a saved reference, so they stay in the scope they came from. The Services and hotkeys don't.
 
-When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line, then the place in view.
+When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line, then the place in view, which counts only while the panel is open.
 
 ## Clearing copies
 
