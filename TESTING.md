@@ -656,7 +656,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Switch desktop → full-screen app → desktop → full-screen app → the other full-screen app.
     4. At each switch, note whether the panel flashes onto a full-screen app's Space, and whether it's back on the desktop at once or late.
     5. Turn Show over full-screen apps on, run the command again, and repeat steps 2 to 4: does the panel stay steady on the full-screen Spaces, or blink?
-    Result:
+    Result: passed with the setting off (the user, 2026-10-23, via the commander): no flash, and no presence on full-screen apps. With the setting on, the panel also stayed off full-screen apps, checked twice, so "on" didn't work in this mode. A click on the mark and its menu's Show Panel didn't show the panel over a full-screen app either. Decided: this is the only behaviour (0.110.0, T91).
 - [ ] T89. A copy goes to the place in view (0.108.0, 0.109.1). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Copies go to the place in view, then check:
     1. On your own folders, open a w42 post on Posts and copy a line from it in your editor: the copy shows in Clipboard's w42 scope.
     2. On Tasks, pick `hugo-site`, then close the panel and copy a line of text from any app: on Clipboard, it's only in All copies, not under hugo-site.
@@ -669,4 +669,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Run `printf '␣⌘ Copy · in nowhere\n\nNot filed\n' | pbcopy`. It's only in All copies, and its line under the text ends "in nowhere?" in Dim.
     4. On Tasks, pick `repo-with-plan`, then run `printf '␣⌘ Copy · in hugo-site\n\nWins over the tab\n' | pbcopy`. It's under hugo-site, not repo-with-plan.
     5. Run `printf '␣⌘ Questions · commander · 2026-10-23 · in hugo-site\n\n1. Does it file?\n2. Does Q&A still open?\n' | pbcopy`. It's under hugo-site, with its dot and Q&A, and the ␣⌘ line still shows.
+    Result:
+- [ ] T91. Desktops, full-screen apps, and a show over one (0.110.0). Run `/debug`. Have two apps in full screen. Settings › General › Panel no longer has Show over full-screen apps.
+    1. Show the panel on a desktop, then switch desktop → full-screen app → desktop → full-screen app → the other full-screen app → desktop. The panel never flashes onto a full-screen app, and it's on each desktop at once.
+    2. On a full-screen app, press the panel's hotkey: the panel slides in over the app. Type in search: the keys reach it.
+    3. Press the hotkey again: it hides. Click the menu bar mark: it shows again over the app. Hide it, then right-click the mark and pick Show Panel: it shows.
+    4. With it shown over the full-screen app, switch to a desktop: the panel is there. Switch back to the full-screen app: it isn't (it shows there only when you ask).
+    5. Show it over one full-screen app, then switch straight to the other: say what the panel does there (stays, goes, or blinks).
+    6. On a desktop, is ⌘, and ⌘W still working with the panel open, as before?
     Result:

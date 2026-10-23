@@ -71,7 +71,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HotKeys.shared.start()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
         prefs.onPanelLevelChange = { [unowned self] _ in panel.updateLevel() }
-        prefs.onFullScreenChange = { [unowned self] in panel.joinEveryDesktop() }
         // A beta without its key, or one that's ended, writes nothing.
         let licence = LicenceStore.shared
         library.readOnly = { licence.readOnlyReason }

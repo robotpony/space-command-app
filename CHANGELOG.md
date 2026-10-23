@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.110.0 — 2026-10-23
+
+### Removed
+
+- Settings › General › Show over full-screen apps (the user, via the commander, questions 9–12, T88; docs/design/panel.md › Full-screen apps: set once, left to macOS). The panel lives on your desktops. Its Spaces behaviour is set once at launch and left to macOS, which keeps it off full-screen apps' Spaces with no flash and no late return. Gone with it: the watch on every Space change that ordered the panel out over a full-screen app and back after, the re-set at each show, wake and display change, and the panel turning non-activating when activation was refused. The Debug `--fixed-spaces` flag goes too, since it's now the only behaviour; `--trace-windows` still logs each Space change.
+
+### Changed
+
+- The hotkey, a click on the menu bar mark, and Show Panel show the panel over a full-screen app when you use them there (question 12). For that show only, the panel joins the full-screen app's Space and is non-activating, since macOS won't make the app active over another app's full-screen window. Leaving that Space, or hiding the panel, puts it back on your desktops alone, so an ordinary Space change never brings it onto a full-screen app.
+
 ## 0.109.1 — 2026-10-23
 
 ### Changed

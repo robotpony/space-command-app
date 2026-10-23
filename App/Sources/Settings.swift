@@ -238,7 +238,6 @@ private struct GeneralSettings: View {
         SettingsEntry("Launch at login", also: "startup open at login"),
         SettingsEntry("Show or hide the panel", group: "Panel", also: "hotkey shortcut keyboard"),
         SettingsEntry("Keep panel in front", group: "Panel", also: "floating float"),
-        SettingsEntry("Show over full-screen apps", group: "Panel", also: "fullscreen spaces"),
         SettingsEntry("Quiet Mode", group: "Projects", also: "hotkey shortcut stale quiet"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
@@ -267,10 +266,6 @@ private struct GeneralSettings: View {
                 Toggle(isOn: $prefs.keepPanelInFront) {
                     Text("Keep panel in front")
                     Text("A floating panel stays over other apps' windows. A docked one always does.").font(SettingsType.note)
-                }
-                Toggle(isOn: $prefs.showOverFullScreen) {
-                    Text("Show over full-screen apps")
-                    Text("The panel follows you into a full-screen app's Space. Off, it stays on your desktops.").font(SettingsType.note)
                 }
             }
             Section(settings: "Projects") {

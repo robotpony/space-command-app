@@ -5,7 +5,7 @@
 #   tools/debug.sh store    the sandboxed build (SpaceCommandStore)
 #   tools/debug.sh [store] -- <flags…>
 #                           either, launched with those Debug flags (say
-#                           --fixed-spaces --trace-windows); its stderr goes to
+#                           --trace-windows --dark); its stderr goes to
 #                           .build/debug.log
 #   tools/debug.sh test [--folder <path>] [--quit | --beside]
 #                           the direct build on a throwaway index, settings and
