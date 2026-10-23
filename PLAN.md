@@ -90,7 +90,8 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 Open (the user, 2026-10-22):
 
 - [x] `#focus` in a post's title makes the post the focus, like a heading's `#focus` (the user, 2026-10-23; `docs/design/posts.md`): read as the bare `#focus` line is, shown without the tag, taken out of the title when the last task is ticked. Sent to the coder 2026-10-23. Built in 0.103.0 (T76)
-- [ ] Preview reachable from Tasks: starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock. Mocked 2026-10-23 (`docs/design/mocks/preview-on-tasks.html`; questions 32–34)
+- [ ] Polish, deferred (the user, 2026-10-23, question 39): Publish warns on a title's `#focus` with no open tasks too ("Its title has #focus.", Cancel · Publish Anyway); 0.103.1 warns only with tasks open
+- [ ] Preview reachable from Tasks: starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock. Mocked 2026-10-23 (`docs/design/mocks/preview-on-tasks.html`); decided as proposed (questions 32–34: all three places, the group header only while running, the focus card opens the focused post's page), to cut back by playtest where it's noise; sent to the coder 2026-10-23
 - [ ] A post's detail, like a project's: its to-dos, state and links in one view. Revisits question 31 (Post detail dropped 2026-10-21), now that posts carry tasks (0.102.0). Ideate, then mock. Mocked 2026-10-23 (`docs/design/mocks/post-detail.html`); decided as mocked (questions 35–38, A), being built
 
 ## Phase 15 · Onboarding
@@ -103,8 +104,9 @@ Waits until the tabs have been playtested.
 ## Phase 16 · Docs
 
 - [x] Done (squashed): docs reorganised into `docs/` (2026-10-17: the design log by area, `docs/architecture.md`, task files at the root), and help screenshots from the demo world (content session, 34f8319: `tools/screenshots.sh help`, the `--help-shots` overlay, `![alt](shot:<name>)`).
-- [ ] User guide: tags, task files and shapes, `.spacecommand.toml`, custom formats, updates, and following symlinked folders (offered per link, never on its own)
-- [ ] Privacy policy, matching the promise in About
+- [x] User guide: tags, task files and shapes, `.spacecommand.toml`, updates, and following symlinked folders, covered by `docs/help/` (2026-10-23, question 29)
+- [ ] Help for custom task formats (Settings › Tasks' + sheet): the one user-guide topic `docs/help/` doesn't cover yet. Content session
+- [x] Privacy policy, matching the promise in About: live at space-command.ca/privacy.html since deploy-2026-10-17, reworded in deploy-2026-10-21-3 (question 28)
 - [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
 
 ## Phase 17 · Testing
@@ -126,23 +128,21 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 
 Keyed beta, in this order of work:
 
-- [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/`): `SpaceCommandLicence` and `sc-licence` (licence agent, 4c23ba3, 110ae98, 24 tests); the app side, Settings › Licence with Licensed and Beta, beta expiry and the read-only banner (0.94.0, T51–); `tools/release.sh` with `dry-run` (0.94.0, T54); and alpha expiry, 14 days from the build date (0.100.0, `--alpha <days>`).
+- [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/`): `SpaceCommandLicence` and `sc-licence` (licence agent, 4c23ba3, 110ae98, 24 tests); the app side, Settings › Licence with Licensed and Beta, beta expiry and the read-only banner (0.94.0, T51–); `tools/release.sh` with `dry-run` (0.94.0, T54); and alpha expiry, 14 days from the build date (0.100.0, `--alpha <days>`). Folded in (question 27, 2026-10-23): the key research (Ed25519, checked offline with the shipped public key), the Settings › Licence mock (`docs/design/mocks/licence.html`), the licence mechanism (verify, store, unlock with no relaunch), and beta expiry (30 days from the build date, read-only after, a beta key needed).
 - [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it)
 - [ ] Unlisted beta page on space-command.ca and a tester note (how to install, report by email or Slack): content session
 - [ ] Name the Slack channel on warpedvisions.slack.com (`#space-command-beta` proposed)
 - [ ] Move the feed to `https://space-command.ca/appcast.xml`, backing up the Sparkle EdDSA key first (needed for the beta)
 
+Paid launch, after the beta (grouped 2026-10-23, question 30):
+
 - [ ] Answer the licensing proposal's open questions (1–11; 10 answered 2026-10-21: a beta without a key is read-only; `docs/design/licensing/proposal.md`, with the mock `docs/design/mocks/licence.html`). The approach and plan are approved (2026-10-19)
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
-- [ ] Research: the key and how it's checked. Hybrid, with offline as the base: a key signed with Ed25519 (name, email, edition, date) that the app checks with the public key it ships with, and needs no network. On top of that, an optional online check, and what it would add (refunded or shared keys, a device count) against the cost to "Nothing leaves this Mac". Any failure or no network falls back to the offline check, never to demo.
 - [ ] Research: the demo's limit. Candidates: one folder, a few projects, or one tab's worth of features. It must leave the app useful, and reaching it must never hide or lock anything already shown.
 - [ ] Pricing details, within the direction (one-time, $10 for one person and $50 for a team, decided 2026-10-16): the currency, what a key covers (major versions, number of Macs), a team's size, and whether education or kid pricing happens
-- [ ] Design: mock Settings › Licence (paste a key, who it's licensed to, Buy…, Find My Key), and how the demo's limit shows where you reach it, in the app's voice. Mocked (proposed, 2026-10-19): `docs/design/mocks/licence.html`
 - [ ] Updates move to the Licence tab (the user, 2026-10-19, for later): Settings › General's Updates (check automatically, the version, Check Now) join Settings › Licence, as "Licence and Updates" or similar. Both are about which build you have and what it's allowed: a key covers versions, an expired beta asks for an update. The App Store build has neither keys nor Sparkle, so it drops the whole tab rather than parts of General (`docs/design/settings.md` › Updates)
-- [ ] Licence mechanism: verify the key, store it, unlock at once with no relaunch. Sandbox-compatible, and kept apart from a future App Store build, which wouldn't use keys.
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today. Decided 2026-10-20: keys are signed by one PHP script on its own vhost, keys.space-command.ca, with no database (`docs/architecture.md` › Platform)
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
-- [ ] Beta mode (future, 2026-10-17): a beta build lasts 30 days, then asks for a newer one. Leaning: count from the build date stamped into the app (not first launch, so reinstalling doesn't reset it), and have Sparkle's beta feed offer the newer build well before the end. Decided 2026-10-17: an expired beta goes read-only, still showing everything, with a banner offering the update; the warning starts 3 days before; betas need a special beta key, so the beta also tests how keys work
 
 ## Phase 19 · Review
 
