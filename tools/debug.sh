@@ -24,6 +24,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODE="${1:-direct}"
+# A leading -- is the direct build with app flags.
+if [[ "$MODE" == "--" ]]; then MODE=direct; set -- direct "$@"; fi
 case "$MODE" in
   direct|test) SCHEME=SpaceCommand;  APP="Space Command" ;;
   store)  SCHEME=SpaceCommandStore; APP="Space Command Store" ;;

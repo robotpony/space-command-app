@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.8 — 2026-10-23
+
+### Fixed
+
+- `tools/debug.sh -- <flags…>` runs the direct build with those flags, as 0.107.7 said it would; before, a leading `--` was taken for the build's name and refused (the commander). `tools/debug.sh direct -- …` and `store -- …` work as before.
+
 ## 0.107.7 — 2026-10-23
 
 ### Changed
