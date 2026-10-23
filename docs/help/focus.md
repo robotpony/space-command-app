@@ -89,7 +89,7 @@ Only the title counts: `tags: [focus]` and other fields don't. The panel shows t
 
 The focus card then shows the file's title (a post's title, or else the file's name), its site or project with how many tasks are open, such as "crumb-notes.blog · 3 open tasks", and "Next:" with the first open task. Click **Next** to open the file at that task's line. The card shows a page glyph in place of a box, since a file isn't ticked off. When the focus is a post, click the card to open [the post on its own](posts.md#a-post-on-its-own).
 
-![The focus card for a post. Beside a page glyph it reads "What a starter actually is", then "crumb-notes.blog · 3 open tasks", then "Next: find the link to the Ghent study".](shot:file-focus "A post as the focus.")
+![The focus card for a post. Beside a page glyph it reads "What a starter actually is", then "crumb-notes.blog · 3 open tasks", then "Next: Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." with the tag as a chip.](shot:file-focus "A post as the focus.")
 
 Right-click the card for **Open** and **Remove Focus**.
 
