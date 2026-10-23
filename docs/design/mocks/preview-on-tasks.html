@@ -1,0 +1,152 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview on Tasks</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Phase 11 (the user, 2026-10-22): starting `hugo server` lives only on Posts, so it takes a tab switch
+  to remember. Where could Preview's tape deck sit on Tasks? Three places, side by side, sharing one
+  server per site, so starting it in one panel shows it running in the others (as in the app).
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.board figure { max-width:380px; }
+.board figcaption b { color:var(--ink); }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+.focus .t small { display:block; font-weight:400; font-size:11px; color:var(--faint); margin-top:2px; }
+.focus .next { display:block; font-weight:400; font-size:12px; color:var(--dim); margin-top:6px; }
+.focus .deck { position:absolute; right:8px; top:6px; }
+.focus .box { position:absolute; right:12px; top:12px; }
+.proj > header .deck { margin-left:6px; }
+.proj > header .count + .deck { margin-left:6px; }
+.hrow.pv { grid-template-columns:7px 1fr auto; align-items:center; }
+.hrow.pv .health { margin-top:0; background:var(--sage); }
+.hrow.pv .deck { margin:-6px 0; }
+.lead-card { display:grid; }
+.lead-card .ptop { display:flex; align-items:center; gap:8px; padding:9px 12px; font-weight:600; }
+.lead-card .ptop .ph { margin-left:auto; font-size:11px; font-weight:400; color:var(--dim); font-variant-numeric:tabular-nums; }
+.err { font-size:11px; color:var(--dim); padding:0 12px 8px; }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Preview on Tasks</h1>
+    <p class="lede">Preview's tape deck lives on Posts' site headers, so starting <code>hugo server</code> means a tab switch. Here are three places it could sit on Tasks. There's one server per site, so press ▶ in any panel and the other two show it running, as the app would. Click the port to open the preview, and ■ to stop it.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span class="seg" id="b-mode"><button aria-pressed="true" data-v="running">B: only while running</button><button aria-pressed="false" data-v="always">B: always</button></span>
+    <button class="act" id="reset">Reset</button>
+    <span class="log" id="log"></span>
+  </div>
+  <div class="board" id="board"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>A, on the focus card, when the focus is a post or a task in a site.</b> A post's focus card has no box (a file's focus finishes with its last task), so the deck takes the box's corner. When the focus is a task in a site's project, the deck sits left of its box. This is where the writing day starts, so it's the spot most likely to be remembered.</li>
+      <li><b>B, on the site's group header, on Today and All tasks.</b> Shown only while the server runs (the switch above shows the other choice), so a running preview can be seen and stopped from Tasks without a ▶ on every site's group.</li>
+      <li><b>C, on the site's own scope, as a row of its health and plan card.</b> "Preview" with the deck, and <code>hugo</code>'s error line under it when a start fails, with the same links Posts gives.</li>
+      <li><b>Recommended: all three, with B only while running.</b> ▶ to start is on the focus card and the project's card. A running server shows wherever its site does.</li>
+      <li>Only sites you've turned on with Show Posts get a deck, and only when the site is a project (its group exists on Tasks).</li>
+    </ul>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol start="32">
+      <li><b>Take all three places, A, B and C?</b> (yes, or name the ones to keep)</li>
+      <li><b>On the group header (B), show the deck only while the server runs, or always, with a faint ▶ when stopped?</b> (running or always)</li>
+      <li><b>On the focus card (A), should Preview open the focused post's own page rather than the site's home?</b> (yes/no; recommended yes when the focus is a post, the home otherwise)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const PLAY = '<svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z"/></svg>';
+const STOP = '<svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg>';
+const S0 = () => ({ server:'off', log:'' });
+let s = S0(), look = 'light', bMode = 'running', timer = null;
+
+function deck() {
+  if (s.server === 'off') return `<span class="deck"><button class="pp" data-play title="Preview the site">${PLAY}</button></span>`;
+  if (s.server === 'starting') return `<span class="deck" data-on="starting"><span class="port"><i></i></span><button class="pp" data-stop title="Stop">${STOP}</button></span>`;
+  return `<span class="deck" data-on="running"><span class="port"><i></i><button data-port title="Open the preview">:1313</button></span><button class="pp" data-stop title="Stop">${STOP}</button></span>`;
+}
+const top = scope => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${scope} <small>▾</small></span></div>`;
+const item = (t, tag) => `<div class="item"><span class="box"></span><span class="txt">${t}${tag ? ` <span class="tag cat">${tag}</span>` : ''}</span></div>`;
+
+function group(name, count, items, withDeck) {
+  const showDeck = withDeck && (bMode === 'always' || s.server !== 'off');
+  return `<div class="proj"><header><span class="health" style="background:var(--moss)"></span><span class="name">${name}</span><span class="count">${count}</span>${showDeck ? deck() : ''}</header><div class="sec">${items}</div></div>`;
+}
+
+function panelA() {
+  return `<div class="sc" data-look="${look}">${top('Today')}
+    <div class="focus"><span class="k">Focus</span><span class="t">Manifesto and what I’m about<small>w42 · 7 open tasks</small><span class="next">Next: link history</span></span>${deck()}</div>
+    <div class="progress"><span>2 of 9 today</span><span class="bar"><i style="width:22%"></i></span></div>
+    ${group('w42', '7', item('link history') + item('find link'), false)}
+    ${group('space-command', '12', item('Review the panel’s type sizes', 'p1') + item('Preview reachable from Tasks'), false)}
+  </div>`;
+}
+function panelB() {
+  return `<div class="sc" data-look="${look}">${top('Today')}
+    <div class="focus"><span class="k">Focus</span><span class="t">Finish T73–T75 hand tests</span><span class="box"></span></div>
+    <div class="progress"><span>2 of 9 today</span><span class="bar"><i style="width:22%"></i></span></div>
+    ${group('w42', '7', item('link history') + item('find link'), true)}
+    ${group('crumb-notes.blog', '2', item('Photograph the crumb shot'), true)}
+    ${group('space-command', '12', item('Review the panel’s type sizes', 'p1'), false)}
+  </div>`;
+}
+function panelC() {
+  const err = '';
+  return `<div class="sc" data-look="${look}">${top('w42')}
+    <div class="focus"><span class="k">Focus</span><span class="t">Manifesto and what I’m about<small>w42 · 7 open tasks</small><span class="next">Next: link history</span></span>${deck()}</div>
+    <div class="card lead lead-card">
+      <div class="ptop"><span class="health" style="background:var(--moss)"></span>w42<span class="ph">Active today</span></div>
+      <div class="hrow pv"><span class="health"></span><span class="what">Preview<span class="ctx">hugo server -D -F</span></span>${deck()}</div>${err}
+    </div>
+    <div class="proj"><div class="sec"><h4>Manifesto and what I’m about</h4>${item('link history') + item('find link') + item('PERSONAL: what showing the work has gotten you')}</div></div>
+  </div>`;
+}
+
+function paint() {
+  const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
+  document.getElementById('board').innerHTML =
+    fig('<b>A · The focus card.</b> The focus is a post, so the deck takes the box’s corner.', panelA()) +
+    fig(`<b>B · The site’s group header</b>, on Today and All tasks, ${bMode === 'running' ? 'shown only while the server runs (press ▶ in A or C)' : 'always, with a faint ▶'}.`, panelB()) +
+    fig('<b>C · The site’s own scope</b>: a Preview row on its health and plan card.', panelC());
+  document.getElementById('log').textContent = s.log;
+}
+
+document.getElementById('board').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  if (q('[data-play]')) {
+    s.server = 'starting'; s.log = 'Starting hugo server -D -F in w42…'; paint();
+    clearTimeout(timer); timer = setTimeout(() => { s.server = 'running'; s.log = 'Running on :1313, shown in every place the site appears.'; paint(); }, 1400);
+    return;
+  }
+  if (q('[data-stop]')) { clearTimeout(timer); s.server = 'off'; s.log = 'Stopped.'; return paint(); }
+  if (q('[data-port]')) {
+    s.log = q('.focus') ? 'Opens http://localhost:1313/blog/2026/manifesto-and-what-im-about/ (the focused post).' : 'Opens http://localhost:1313/ in the browser.';
+    return paint();
+  }
+});
+const seg = (id, fn) => document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  fn(b.dataset.v); paint();
+});
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('b-mode', v => { bMode = v; });
+document.getElementById('reset').addEventListener('click', () => { clearTimeout(timer); s = S0(); paint(); });
+paint();
+</script>
