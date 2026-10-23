@@ -2277,7 +2277,7 @@ private struct FocusCard: View {
             }
             .padding(.leading, 26)
             if let file = item.fileFocus {
-                fileRow(file)
+                FileFocusRow(item: item, file: file, tasks: tasks)
             } else {
                 itemRow
             }
@@ -2327,13 +2327,55 @@ private struct FocusCard: View {
         state.tab == .posts && posts.detailScope == state.scope(of: .posts) && posts.detailPost?.post.file == post.file
     }
 
-    /// A whole file as the focus: its title, where it lives and how much is
-    /// open, then its next task, which opens the file at its line. No box:
-    /// it's done once the file has no open tasks (docs/design/posts.md,
-    /// Tasks in a post, question 19), or for a post, once it's published or
-    /// its focus is removed, so a draft with none open has no "Next:"
-    /// (question 42).
-    private func fileRow(_ file: FileFocusFacts) -> some View {
+    private var itemRow: some View {
+            HStack(alignment: .top, spacing: 8) {
+                ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.finishFocus(item, in: list) })
+                    .frame(width: 18, alignment: .leading)
+                    .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
+                VStack(alignment: .leading, spacing: 2) {
+                    TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold,
+                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                    if tasks.cardOpen {
+                        Button(FocusSource.text(item, tasks: tasks)) { tasks.open(item) }
+                            .buttonStyle(.plain)
+                            .font(Typeface.meta())
+                            .foregroundStyle(Palette.dim)
+                            .transition(Motion.reveal)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+    }
+
+}
+
+/// Where a focus lives, "project · path:line", under the card's item when
+/// it's open and always under an offer's, which has no other context.
+enum FocusSource {
+    @MainActor static func text(_ item: IndexedItem, tasks: TasksController) -> String {
+        "\(projectName(item, tasks: tasks)) · \(item.item.path):\(item.item.lineNumber)"
+    }
+
+    @MainActor private static func projectName(_ item: IndexedItem, tasks: TasksController) -> String {
+        guard let project = item.project, let info = tasks.library.snapshot?.project(project) else {
+            return tasks.library.roots.first { $0.id == item.root }?.info.name ?? ""
+        }
+        return info.project.name
+    }
+}
+
+/// A whole file as the focus: its title, where it lives and how much is
+/// open, then its next task, which opens the file at its line. No box:
+/// it's done once the file has no open tasks (docs/design/posts.md,
+/// Tasks in a post, question 19), or for a post, once it's published or
+/// its focus is removed, so a draft with none open has no "Next:"
+/// (question 42). The focus card and its offer both show it this way.
+private struct FileFocusRow: View {
+    let item: IndexedItem
+    let file: FileFocusFacts
+    let tasks: TasksController
+
+    var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "doc.text")
                 .font(.system(size: 12))
@@ -2366,33 +2408,6 @@ private struct FocusCard: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Focus: \(file.title), \(file.open) open tasks\(file.next.map { ". Next: \($0)" } ?? "")")
-    }
-
-    private var itemRow: some View {
-            HStack(alignment: .top, spacing: 8) {
-                ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.finishFocus(item, in: list) })
-                    .frame(width: 18, alignment: .leading)
-                    .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
-                VStack(alignment: .leading, spacing: 2) {
-                    TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold,
-                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                    if tasks.cardOpen {
-                        Button("\(projectName) · \(item.item.path):\(item.item.lineNumber)") { tasks.open(item) }
-                            .buttonStyle(.plain)
-                            .font(Typeface.meta())
-                            .foregroundStyle(Palette.dim)
-                            .transition(Motion.reveal)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-    }
-
-    private var projectName: String {
-        guard let project = item.project, let info = tasks.library.snapshot?.project(project) else {
-            return tasks.library.roots.first { $0.id == item.root }?.info.name ?? ""
-        }
-        return info.project.name
     }
 }
 
@@ -2568,9 +2583,21 @@ private struct FocusOffer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             FocusLabel()
-            TaggedText(text: candidate.item.displayText, weight: .semibold,
-                       lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+            // What's offered and where it lives, since the offer may come
+            // from another project or file than the focus just finished.
+            if let file = candidate.fileFocus {
+                FileFocusRow(item: candidate, file: file, tasks: tasks)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    TaggedText(text: candidate.item.displayText, weight: .semibold,
+                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                    Button(FocusSource.text(candidate, tasks: tasks)) { tasks.open(candidate) }
+                        .buttonStyle(.plain)
+                        .font(Typeface.meta())
+                        .foregroundStyle(Palette.dim)
+                }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            }
             ChoiceRow(choices: [Choice(title: "Not Now") { tasks.declineOffer(list) },
                                 Choice(title: "Make It the Focus") { tasks.takeOffer(list) }])
         }

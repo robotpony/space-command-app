@@ -18,6 +18,17 @@ import Testing
         #expect(FileFocus.line(in: MarkdownDocument(doc("Ship it #focus"))) == nil)
     }
 
+    /// A help page's example: a fence holding front matter and the line, so
+    /// the fenced `---` is never read as front matter's end (BUGS.md).
+    @Test func notAFencedExampleWithFrontMatter() {
+        let page = doc("# Focus", "", "Put it on a line of its own:", "", "```", "---", "title: \"Proofing\"", "draft: true",
+                       "---", "#focus", "", "The fridge slows everything down.", "```", "", "Or in its title:", "", "```", "---",
+                       "title: \"Proofing #focus\"", "---", "```")
+        #expect(FileFocus.line(in: MarkdownDocument(page)) == nil)
+        #expect(DocumentParser.parse(page, path: "docs/help/focus.md").focusLine == nil)
+        #expect(DocumentParser.parse(page, path: "docs/help/focus.md").items.isEmpty)
+    }
+
     @Test func parsedDocumentCarriesIt() {
         #expect(DocumentParser.parse(doc("#focus", "", "- [ ] A #todo"), path: "notes.md").focusLine == 0)
         #expect(DocumentParser.parse(doc("- [ ] A #todo"), path: "notes.md").focusLine == nil)

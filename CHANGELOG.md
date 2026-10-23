@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.4 — 2026-10-23
+
+### Fixed
+
+- The focus offer says where it's from (the user, playtest). Before, an offered file read as a lone `#focus` chip.
+  - An offered file reads as its focus card does: its title, "project · N open tasks", and "Next: …".
+  - Any other offered item has "project · file:line" under it, and a click on that line opens the file there.
+  - A fenced example of a `#focus` line, front matter and all, is never a focus. That was already so, and a test now covers it.
+
 ## 0.107.3 — 2026-10-23
 
 ### Changed

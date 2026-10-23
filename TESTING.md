@@ -636,3 +636,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. ‹ on the detail goes back to where Posts was, not to Tasks. Is that the right way back?
     3. A task's focus card in a site's project still has its ▶, and a click still folds and unfolds it.
     Result:
+- [ ] T85. The focus offer says where it's from (0.107.4). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › An offer says where it's from, then check:
+    1. On your own folders, finish a focus on Today: the offer names its project and file, or reads as a file's card.
+    2. Does the "project · file:line" line under an offered task read as context, or is it too much on the offer?
+    Result:
