@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.109.1 — 2026-10-23
+
+### Changed
+
+- With the panel closed, only a tag places a copy (the user, via the commander, question 7; docs/design/clipboard.md › With the panel closed, only a tag places a copy). Reverses 0.108.0's "place last in view".
+  - **Panel closed:** an untagged copy goes only to All copies. A tagged one (the ␣⌘ line or `ca.space-command.scope`) goes to its scope.
+  - **A tag that matches nothing** goes only to All copies, panel open or closed, never to the place in view. The tile still says "in w42?" in Dim.
+  - **Panel open, no tag:** the place in view, as before.
+
 ## 0.109.0 — 2026-10-23
 
 ### Added

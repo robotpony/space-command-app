@@ -69,10 +69,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 (names.contains(site.name) ? "\(site.name) (site)" : site.name, site.ref)
             }
         }
+        // The width you last dragged it to, never narrower than the default.
+        let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
+        panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
+                      styleMask: [.borderless, .resizable], backing: .buffered, defer: true)
+        super.init()
         // A copy belongs to the place in view when it's noticed: the project
         // on Tasks, the site (or the post's site) on Posts, or the Clipboard
-        // tab's own scope. Today, All tasks, All sites and All copies give none.
-        clipboard.currentProject = { [state, tasks, posts, clipboard] in
+        // tab's own scope. Today, All tasks, All sites and All copies give none,
+        // and so does a closed panel, where only a tag places a copy.
+        clipboard.currentProject = { [weak self, state, tasks, posts, clipboard] in
+            guard self?.isShown == true else { return nil }
             let scope = state.scope(of: state.tab)
             let place: RootPath? = switch state.tab {
             case .tasks:
@@ -83,11 +90,6 @@ final class DockPanel: NSObject, NSWindowDelegate {
             guard let place, clipboard.scopes().contains(where: { $0.place == place }) else { return nil }
             return place
         }
-        // The width you last dragged it to, never narrower than the default.
-        let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
-        panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
-                      styleMask: [.borderless, .resizable], backing: .buffered, defer: true)
-        super.init()
         // One focus rule: the panel takes the keyboard by making the app
         // active, in both modes (docs/design/panel.md, One focus rule).
         panel.activatesOnClick = true

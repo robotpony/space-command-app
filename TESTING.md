@@ -657,14 +657,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. At each switch, note whether the panel flashes onto a full-screen app's Space, and whether it's back on the desktop at once or late.
     5. Turn Show over full-screen apps on, run the command again, and repeat steps 2 to 4: does the panel stay steady on the full-screen Spaces, or blink?
     Result:
-- [ ] T89. A copy goes to the place in view (0.108.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Copies go to the place in view, then check:
+- [ ] T89. A copy goes to the place in view (0.108.0, 0.109.1). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Copies go to the place in view, then check:
     1. On your own folders, open a w42 post on Posts and copy a line from it in your editor: the copy shows in Clipboard's w42 scope.
-    2. A copy made with the panel closed goes to the place last in view. Is that right, or should it go only to All copies?
+    2. On Tasks, pick `hugo-site`, then close the panel and copy a line of text from any app: on Clipboard, it's only in All copies, not under hugo-site.
+    3. With the panel still closed, run `printf '␣⌘ Copy · in post-tasks\n\nTagged while closed\n' | pbcopy` in Terminal: it's under post-tasks.
+    4. With the panel open on `hugo-site`'s Tasks scope, run `printf '␣⌘ Copy · in nowhere\n\nNot filed\n' | pbcopy`: it's only in All copies, not under hugo-site, and its line ends "in nowhere?" in Dim.
     Result:
 - [ ] T90. A copy's scope annotation (0.109.0). Run `/reset-tests`, then `/debug`. Open the panel on Today, then in Terminal:
     1. Run `printf '␣⌘ Copy · in HUGO-SITE\n\nFiled by name\n' | pbcopy`. On Clipboard, the copy is under hugo-site (the name matched without its case), and the tile reads only "Filed by name". Click Copy, then paste into a text editor: the ␣⌘ line isn't there.
     2. Run `printf '␣⌘ Copy · in ~/projects/test/post-tasks/content\n\nFiled by path\n' | pbcopy`. It's under post-tasks, the scope that holds that folder.
-    3. Run `printf '␣⌘ Copy · in nowhere\n\nNot filed\n' | pbcopy`. It's only in All copies (Today is in view), and its line under the text ends "in nowhere?" in Dim.
+    3. Run `printf '␣⌘ Copy · in nowhere\n\nNot filed\n' | pbcopy`. It's only in All copies, and its line under the text ends "in nowhere?" in Dim.
     4. On Tasks, pick `repo-with-plan`, then run `printf '␣⌘ Copy · in hugo-site\n\nWins over the tab\n' | pbcopy`. It's under hugo-site, not repo-with-plan.
     5. Run `printf '␣⌘ Questions · commander · 2026-10-23 · in hugo-site\n\n1. Does it file?\n2. Does Q&A still open?\n' | pbcopy`. It's under hugo-site, with its dot and Q&A, and the ␣⌘ line still shows.
     Result:

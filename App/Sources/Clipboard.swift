@@ -25,7 +25,7 @@ final class ClipboardController {
         /// The Unindent chip's mode, which its clicks step through.
         var unindent: UnindentMode
         /// The project or site it's filed under: its annotation's, or the one
-        /// in view when it was copied; nil for All.
+        /// in view when it was copied with the panel open; nil for All.
         var project: RootPath?
         /// An annotation's scope that matched nothing, shown as "in w42?".
         var unfiled: String?
@@ -79,7 +79,8 @@ final class ClipboardController {
     }
 
     let library: Library
-    /// The project or site in view, which a new copy belongs to.
+    /// The project or site in view, which an untagged copy belongs to; nil
+    /// while the panel is closed.
     @ObservationIgnored var currentProject: () -> RootPath? = { nil }
     /// The tab's scopes after All copies: each project, as Tasks names it,
     /// then each site on Posts that isn't one, with the folder it stands for.
@@ -324,10 +325,11 @@ final class ClipboardController {
     private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil) {
         let plain = pasteboard.string(forType: .string)
         // An annotation says where it goes, first on the pasteboard, then on
-        // its ␣⌘ line; then the place in view, as when one matches nothing.
+        // its ␣⌘ line; one that matches nothing goes to All copies. Without
+        // one, the place in view.
         let annotation = pasteboard.string(forType: Self.scopeType) ?? plain.flatMap { CopyMarker.parse($0)?.scope }
         let filed = annotation.flatMap(place(annotated:))
-        let project = filed ?? project ?? currentProject()
+        let project = annotation != nil ? filed : project ?? currentProject()
         var entry: Entry?
         if let rich = Self.attributed(from: pasteboard), let text = plain ?? Optional(rich.string) {
             let runs = Self.runs(rich)
@@ -962,7 +964,7 @@ private struct ClipRow: View {
                     if !dotted { Text(" · ").foregroundStyle(Palette.faint) }
                     Text(hint).foregroundStyle(Palette.sage)
                 }
-                // Its annotation named a scope that isn't there, so it's filed by the tab.
+                // Its annotation named a scope that isn't there, so it's only in All copies.
                 if let unfiled = entry.unfiled {
                     Text(" · ").foregroundStyle(Palette.faint)
                     Text("in \(unfiled)?").foregroundStyle(Palette.dim)
