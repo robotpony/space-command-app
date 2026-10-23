@@ -972,7 +972,8 @@ private struct PostRow: View {
             if warning {
                 // Publish with tasks still open asks once more (question 16).
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(open) \(open == 1 ? "task" : "tasks") still open in this post.")
+                    // A title's #focus stays as written; the warning names it (question 31).
+                    Text("\(open) \(open == 1 ? "task" : "tasks") still open in this post\(post.titleFocus ? ", and its title has #focus" : "").")
                         .font(Typeface.prose())
                         .foregroundStyle(Palette.text)
                     ChoiceRow(choices: [Choice(title: "Cancel") { warning = false },

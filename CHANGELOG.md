@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.103.1 — 2026-10-23
+
+### Changed
+
+- Publish's open-tasks warning names a `#focus` in the post's title: "3 tasks still open in this post, and its title has #focus." Publish leaves the title as written, since the tag may be meant (question 31). Without one, the wording is unchanged. Every folder is read again at launch.
+
 ## 0.103.0 — 2026-10-23
 
 ### Added

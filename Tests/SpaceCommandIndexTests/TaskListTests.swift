@@ -62,6 +62,7 @@ import SpaceCommandCore
         let file = RootPath(root: root, path: "app/content/posts/sidebars.md")
         #expect(snapshot.focusFiles[file] == 1)
         #expect(snapshot.sites.flatMap(\.posts).first { $0.file == file }?.title == "Sidebars, revisited")
+        #expect(snapshot.sites.flatMap(\.posts).first { $0.file == file }?.titleFocus == true)
         let focus = TaskList.build(snapshot, scope: .all).focus?.fileFocus
         #expect(focus?.title == "Sidebars, revisited")
         #expect(focus?.next == "find link")

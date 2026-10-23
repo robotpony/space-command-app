@@ -262,6 +262,11 @@ public final class Store: Sendable {
             // post's title makes it the focus and leaves the shown title.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v18: title focus for Publish") { db in
+            // Every root reads its files again at launch, so a post records
+            // that its title carries `#focus`, for Publish's warning.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

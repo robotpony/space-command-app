@@ -13,6 +13,9 @@ public struct PostFacts: Codable, Sendable, Equatable {
     /// The front-matter's other one-line values, by key, so a site can name
     /// its own note field (its ⓘ's "Draft note").
     public var fields: [String: String]?
+    /// True when the title carries `#focus`, which Publish leaves in place
+    /// (question 31); nil otherwise. Set by the scanner, from the file.
+    public var titleFocus: Bool?
 
     public init(title: String? = nil, date: String? = nil, draft: Bool = false, note: String? = nil,
                 fields: [String: String]? = nil) {

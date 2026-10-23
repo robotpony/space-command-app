@@ -46,6 +46,11 @@ import Testing
         #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: \"A #focus\"", "---", "", "#focus"))) == 1)
     }
 
+    @Test func parsedDocumentSaysWhenItsTheTitle() {
+        #expect(DocumentParser.parse(doc("---", "title: \"A #focus\"", "---", "- [ ] B #todo"), path: "p.md").titleFocus)
+        #expect(!DocumentParser.parse(doc("---", "title: A", "---", "", "#focus"), path: "p.md").titleFocus)
+    }
+
     @Test func onlyTheTitleCounts() {
         #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: Sidebars", "tags: [focus]", "---"))) == nil)
         #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: Sidebars", "summary: \"Ship it #focus\"", "---"))) == nil)

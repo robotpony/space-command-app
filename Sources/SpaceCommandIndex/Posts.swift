@@ -40,6 +40,8 @@ public struct Post: Hashable, Sendable {
     /// When its file last changed, so a view of its body (the expanded
     /// row's intro) reads it again after an edit.
     public var modified: Date?
+    /// Its title carries `#focus` (the shown title doesn't).
+    public var titleFocus = false
 }
 
 enum PostIndex {
@@ -78,7 +80,7 @@ enum PostIndex {
                         date: facts.date.flatMap(HealthCheck.date), isDraft: facts.draft,
                         note: facts.draft ? facts.note(field: noteField) : nil, section: HugoContent.section(of: inside),
                         pagePath: HugoContent.pagePath(of: inside, slug: facts.fields?["slug"], url: facts.fields?["url"]),
-                        modified: Date(timeIntervalSince1970: file.mtime))
+                        modified: Date(timeIntervalSince1970: file.mtime), titleFocus: facts.titleFocus == true)
         }
         let baseURL = config.baseURL.flatMap(URL.init(string:)).flatMap { $0.scheme?.hasPrefix("http") == true ? $0 : nil }
         return HugoSite(ref: ref, name: name, nestedIn: nestedIn, contentDir: contentDir, configFile: configFile,

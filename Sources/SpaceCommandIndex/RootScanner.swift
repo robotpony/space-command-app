@@ -359,13 +359,15 @@ struct RootScanner {
         let reviewedDay = reviewedKey.flatMap { parsed.frontMatter?.day($0) }.map { day in
             String(format: "%04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)
         }
+        var post = parsed.frontMatter.flatMap(PostFacts.init)
+        if parsed.titleFocus { post?.titleFocus = true }
         let record = FileRecord(
             rootID: root.id, path: path, inode: Int64(bitPattern: stat.inode), mtime: stat.mtime, size: stat.size,
             hash: hash, evicted: false, shape: parsed.shape.rawValue,
             reviewedKey: reviewedKey, reviewedDay: reviewedDay,
             declaresProject: parsed.frontMatter?["project"] != nil,
             plan: parsed.plan.map { $0.phases.map { PlanPhaseRecord(name: $0.name, line: $0.line, done: $0.done, total: $0.total) } },
-            post: parsed.frontMatter.flatMap(PostFacts.init), focusLine: parsed.focusLine)
+            post: post, focusLine: parsed.focusLine)
         try store.save(record, items: parsed.items)
         return true
     }

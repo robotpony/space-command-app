@@ -591,4 +591,5 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Try a bare title (`title: Sidebars #focus`, no quotes) and a TOML one (`title = "Sidebars #focus"`): both make it the focus.
     3. Finish its last task: the tag leaves the title, and the title's quotes and spacing are as they were.
     4. Does a title's `#focus` feel better or worse than the bare `#focus` line?
+    5. (0.103.1) Publish a draft whose title has `#focus` and tasks open: the warning reads "N tasks still open in this post, and its title has #focus." Publish Anyway leaves the title as it was.
     Result:

@@ -8,6 +8,8 @@ public struct ParsedDocument: Sendable {
     public var frontMatter: FrontMatter?
     /// A bare `#focus` line, which makes the whole file the focus.
     public var focusLine: Int?
+    /// Whether that's a `#focus` in the front matter's title.
+    public var titleFocus = false
 }
 
 /// The one entry point the index calls: text in, items out.
@@ -23,6 +25,7 @@ public enum DocumentParser {
     public static func parse(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {
         var parsed = read(document, path: path, format: format)
         parsed.focusLine = FileFocus.line(in: document)
+        parsed.titleFocus = FileFocus.titleTag(in: document) != nil
         return parsed
     }
 
