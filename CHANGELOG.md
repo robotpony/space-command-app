@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.104.0 — 2026-10-23
+
+### Added
+
+- A post's detail, as a Posts scope of its own (`docs/design/posts.md` › A post's detail, questions 35–38).
+  - An expanded post's title reads "Title →". A click opens the detail, and the header's ‹ goes back to where you were.
+  - While you're in it, the scope menu lists the post under its site. Right-click on its title has the post's own menu: Publish, Focus, Open, Preview, View on Site, Open With and Show in Finder.
+  - A raised card leads, folded to one line: "Draft · Nov 24th · 3 of 7 done", with a bar. A click opens its rows: State, Working on, Tasks, Words (the prose's count and its `##` sections), Preview (this post's page, beside the site's deck), Site (View on Site, once built) and File (the path, with Show in Finder). Its ⓘ is Post Info.
+  - The post's tasks follow on a card, by section in file order. Each section's → opens the post at its heading, and + adds a task with Add Task's chip. Search filters them.
+  - Focus, Open and Publish (or View on Site) close the view. Publish keeps its warning, and F focuses the post.
+- Debug builds take `--post-detail <title>`, which opens that post's detail at launch, for `--snapshot`. `--unfold` opens its card.
+
+### Fixed
+
+- An expanded post's intro skipped only the first line of an HTML comment over several lines, so draft notes in a comment showed as the intro ("DRAFT NOTES … -->"). The whole comment is skipped now.
+
 ## 0.103.1 — 2026-10-23
 
 ### Changed

@@ -29,13 +29,28 @@ final class PostsController {
     var expanded: RootPath?
     /// The site whose new-post row is open, by +.
     var composing: RootPath?
+    /// The post whose detail is the Posts scope, and the scope ‹ goes back
+    /// to (docs/design/posts.md, A post's detail, questions 35–38). Kept
+    /// across launches, as the scope is; Reset Panel State… clears it.
+    private(set) var detail: (file: RootPath, from: String)? {
+        didSet {
+            if let detail {
+                UserDefaults.app.set(["root": detail.file.root, "path": detail.file.path, "from": detail.from], forKey: Self.detailKey)
+            } else {
+                UserDefaults.app.removeObject(forKey: Self.detailKey)
+            }
+        }
+    }
 
     /// The most recent posts each site shows in All sites.
     static let recentCount = 3
     private static let shownKey = "posts.sites"
     private static let hiddenKey = "posts.hidden"
+    private static let detailKey = "posts.detail"
     /// Cleared by `--reset-all`, with the folders.
     static let keys = [shownKey, hiddenKey]
+    /// Panel state, for Reset Panel State….
+    static let stateKeys = [detailKey]
 
     #if DEBUG
     /// `--show-posts`: every site's posts show, without saving that.
@@ -53,6 +68,72 @@ final class PostsController {
         self.tasks = tasks
         shown = Set(UserDefaults.app.stringArray(forKey: Self.shownKey) ?? [])
         hidden = Set(UserDefaults.app.stringArray(forKey: Self.hiddenKey) ?? [])
+        if let saved = UserDefaults.app.dictionary(forKey: Self.detailKey) as? [String: String],
+           let root = saved["root"], let path = saved["path"] {
+            detail = (RootPath(root: root, path: path), saved["from"] ?? PanelState.allSites)
+        }
+    }
+
+    // MARK: A post's detail
+
+    /// The post in detail, and its site, while it's still listed.
+    var detailPost: (post: Post, site: HugoSite)? {
+        guard let file = detail?.file else { return nil }
+        for site in scopeSites {
+            if let post = site.posts.first(where: { $0.file == file }) { return (post, site) }
+        }
+        return nil
+    }
+
+    /// The detail's scope name: the post's title.
+    var detailScope: String? { detailPost?.post.title }
+
+    /// The expanded row's title: the post's detail opens as the scope, and
+    /// ‹ comes back to where you were.
+    func enter(_ post: Post, state: PanelState) {
+        detail = (post.file, state.scope(of: .posts))
+        state.setScope(post.title)
+    }
+
+    /// Where ‹ goes from the detail; nil anywhere else.
+    func back(from scope: String) -> String? {
+        guard let detail, scope == detailScope else { return nil }
+        return scopeNames.contains(detail.from) || detail.from == PanelState.allSites ? detail.from : detailPost?.site.name
+    }
+
+    /// The scope moved on: the detail leaves the scope menu.
+    func left(to scope: String) {
+        if detail != nil, scope != detailScope { detail = nil }
+    }
+
+    func resetDetail() { detail = nil }
+
+    /// What the detail's card counts, read from the file.
+    func outline(of post: Post) -> HugoContent.Outline? {
+        guard let url = url(of: post.file), let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) else { return nil }
+        return HugoContent.outline(of: text)
+    }
+
+    func open(_ file: RootPath, line: Int) {
+        opener.open(file, line: line)
+    }
+
+    /// The right-click menu on the detail's title: the post's own.
+    func postMenu(_ post: Post, in site: HugoSite) -> NSMenu {
+        let menu = NSMenu()
+        menu.addItem(ClosureMenuItem(title: post.isDraft ? "Publish" : "Unpublish") { [weak self] in self?.publish(post) })
+        menu.addItem(ClosureMenuItem(title: isFocus(post.file) ? "Remove Focus" : "Focus") { [weak self] in self?.toggleFocus(post.file) })
+        menu.addItem(.separator())
+        menu.addItem(ClosureMenuItem(title: "Open") { [weak self] in self?.open(post.file) })
+        menu.addItem(ClosureMenuItem(title: "Preview") { [weak self] in self?.preview(post, in: site) })
+        if let live = liveURL(of: post, in: site) {
+            menu.addItem(ClosureMenuItem(title: "View on Site") { NSWorkspace.shared.open(live) })
+        }
+        if let url = url(of: post.file) {
+            menu.addItem(opener.openWithItem(for: url))
+            menu.addItem(ClosureMenuItem(title: "Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) })
+        }
+        return menu
     }
 
     /// Every site the index found, by name, a nested one after its parent.
@@ -98,16 +179,25 @@ final class PostsController {
         return Set(scopeSites.filter { snapshot.isQuiet($0, quiet: quiet, staleDays: staleDays) }.map(\.name))
     }
 
-    /// The scope menu's sites, after All sites.
-    var scopeNames: [String] { scopeSites.map(\.name) }
+    /// The scope menu's sites, after All sites, and the post in detail
+    /// under its site while you're in it (question 38).
+    var scopeNames: [String] {
+        var names = scopeSites.map(\.name)
+        if let (post, site) = detailPost, let at = names.firstIndex(of: site.name), !names.contains(post.title) {
+            names.insert(post.title, at: at + 1)
+        }
+        return names
+    }
 
     /// How many listed sites each site sits inside, by name, to indent it in
     /// the site menu under its project, as the Tasks scope menu does.
     func scopeDepths() -> [String: Int] {
         let listed = scopeSites
-        return Dictionary(listed.map { site in
+        var depths = Dictionary(listed.map { site in
             (site.name, listed.count { $0.ref != site.ref && $0.ref.contains(site.ref) })
         }, uniquingKeysWith: { first, _ in first })
+        if let (post, site) = detailPost, depths[post.title] == nil { depths[post.title] = (depths[site.name] ?? 0) + 1 }
+        return depths
     }
 
     func site(named name: String) -> HugoSite? {
@@ -168,6 +258,7 @@ final class PostsController {
     /// name's: open its folder or the live site, or hide its posts, which
     /// goes back to All sites.
     func siteMenu(scope name: String, state: PanelState) -> NSMenu? {
+        if name == detailScope, let (post, site) = detailPost { return postMenu(post, in: site) }
         guard let site = site(named: name), let root = library.url(of: site.ref.root) else { return nil }
         let folder = URL(filePath: library.folder(of: site.ref))
         let menu = NSMenu()
@@ -237,6 +328,15 @@ final class PostsController {
                 && indexed.doneSince.map { Calendar.current.isDateInToday($0) } == true
         }
         .sorted { $0.item.line < $1.item.line }
+    }
+
+    /// Done and all, for the detail's card: every task the file holds.
+    func taskCounts(in post: Post) -> (done: Int, total: Int) {
+        let all = (library.snapshot?.items ?? []).filter { indexed in
+            indexed.file == post.file && (indexed.item.kind == .todo || indexed.item.kind == .bug)
+                && indexed.item.source != .taggedHeading && !indexed.item.isSnoozed
+        }
+        return (all.count { $0.item.isDone }, all.count)
     }
 
     func openTasks(in post: Post) -> Int {
@@ -321,6 +421,7 @@ final class PostsController {
 
     /// Every row the view shows, for placing an undo's refusal.
     func visiblePosts(scope: String, query: String) -> [Post] {
+        if scope == detailScope, let post = detailPost?.post { return [post] }
         if let site = site(named: scope) { return Self.matching(site.posts, query) }
         return shownSites.flatMap { site in
             query.isEmpty ? site.drafts + site.published.prefix(Self.recentCount) : Self.matching(site.posts, query)
@@ -335,12 +436,17 @@ struct PostsView: View {
     #if DEBUG
     @MainActor private static var openedNewPost = false
     @MainActor private static var expandedAtLaunch = false
+    @MainActor private static var detailAtLaunch = false
     /// `--expand-post <title>`: the post with that title, on any site.
-    private static let expandTitle: String? = {
+    private static let expandTitle = argument("--expand-post")
+    /// `--post-detail <title>`: that post's detail, as `--expand-post` finds it.
+    private static let detailTitle = argument("--post-detail")
+
+    private static func argument(_ flag: String) -> String? {
         let args = CommandLine.arguments
-        guard let flag = args.firstIndex(of: "--expand-post"), flag + 1 < args.count else { return nil }
-        return args[flag + 1]
-    }()
+        guard let at = args.firstIndex(of: flag), at + 1 < args.count else { return nil }
+        return args[at + 1]
+    }
     #endif
     let state: PanelState
     let posts: PostsController
@@ -362,7 +468,9 @@ struct PostsView: View {
                         // A beta's last days, its end, or its missing key, first under focus.
                         BetaBanner()
                         ObsidianHintCard()
-                        if let site = posts.site(named: state.scope(of: .posts)) {
+                        if let (post, site) = posts.detailPost, state.scope(of: .posts) == post.title {
+                            PostDetail(post: post, site: site, posts: posts, state: state)
+                        } else if let site = posts.site(named: state.scope(of: .posts)) {
                             if !site.posts.isEmpty {
                                 let years = SiteCard.years(PostsController.matching(site.published, state.query)).map(\.title)
                                 if years.count > 1 {
@@ -421,14 +529,27 @@ struct PostsView: View {
                     Self.expandedAtLaunch = true
                     posts.expanded = post.file
                 }
+                // --post-detail opens that post's detail, for --snapshot.
+                .task {
+                    guard let title = Self.detailTitle, !Self.detailAtLaunch,
+                          let post = posts.scopeSites.lazy.flatMap(\.posts)
+                              .first(where: { $0.title.localizedCaseInsensitiveCompare(title) == .orderedSame })
+                    else { return }
+                    Self.detailAtLaunch = true
+                    posts.enter(post, state: state)
+                }
                 #endif
             }
             // A site that's a project leads with the project's focus; a
-            // nested site isn't one, so it leads with Today's.
+            // nested site isn't one, so it leads with Today's. A post's
+            // detail leads with its site's.
             .pinned {
-                TodaysFocus(state: state, tasks: tasks,
-                            project: posts.site(named: state.scope(of: .posts)).flatMap { $0.nestedIn == nil ? $0.ref : nil })
+                let scope = state.scope(of: .posts)
+                let site = scope == posts.detailScope ? posts.detailPost?.site : posts.site(named: scope)
+                TodaysFocus(state: state, tasks: tasks, project: site.flatMap { $0.nestedIn == nil ? $0.ref : nil })
             }
+            // Leaving the post's detail takes it out of the scope menu.
+            .task(id: state.scope(of: .posts)) { posts.left(to: state.scope(of: .posts)) }
         }
     }
 }
@@ -606,19 +727,19 @@ struct SiteCard: View {
             if !drafts.isEmpty || composing {
                 ItemSection(title: "Drafts") {
                     if composing { NewPostRow(site: site, posts: posts, state: state) }
-                    ForEach(drafts, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: true) }
+                    ForEach(drafts, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
                 }
             }
             if everything {
                 ForEach(Self.years(recent), id: \.title) { year in
                     ItemSection(title: year.title) {
-                        ForEach(year.posts, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: year.posts.first?.date == nil) }
+                        ForEach(year.posts, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: year.posts.first?.date == nil) }
                     }
                     .id(Self.yearID(year.title))
                 }
             } else if !recent.isEmpty {
                 ItemSection(title: "Published") {
-                    ForEach(recent, id: \.file) { PostRow(post: $0, site: site, posts: posts, withYear: true) }
+                    ForEach(recent, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
                     if !searching, published.count > recent.count {
                         Button("More") { state.setScope(site.name) }
                             .buttonStyle(.plain)
@@ -814,6 +935,7 @@ private struct PostRow: View {
     let post: Post
     let site: HugoSite
     let posts: PostsController
+    let state: PanelState
     /// Off under a year heading, which already says it.
     var withYear: Bool
     @Environment(\.friendlyDate) private var dates
@@ -868,11 +990,16 @@ private struct PostRow: View {
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(post.title, marking: search)
-                        .textRenderer(ChipRenderer())
-                        .font(Typeface.body(.medium))
-                        .foregroundStyle(Palette.text)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if expanded {
+                        // Expanded, the title is the way into the post's detail (question 36).
+                        DetailLink(title: post.title, search: search) { posts.enter(post, state: state) }
+                    } else {
+                        Text(post.title, marking: search)
+                            .textRenderer(ChipRenderer())
+                            .font(Typeface.body(.medium))
+                            .foregroundStyle(Palette.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     // A folded draft's open tasks, and the focus, at a glance.
                     if !expanded, post.isDraft, open > 0 {
                         Count(text: "☐ \(open)", colour: Palette.dim, fill: Palette.overlay)
@@ -1038,9 +1165,11 @@ private struct Count: View {
 /// One of a post's tasks: its box ticks it, as on Tasks; its words, cut to
 /// two lines, open the post at its line, with its `##` section and line
 /// under them in Faint ("Show the work · line 65").
-private struct PostTaskLine: View {
+struct PostTaskLine: View {
     let task: IndexedItem
     let posts: PostsController
+    /// Off under its section's heading, in the post's detail: the line only.
+    var withSection = true
 
     var body: some View {
         let key = TaskList.Key(task)
@@ -1054,7 +1183,7 @@ private struct PostTaskLine: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         TaggedText(text: task.item.taskText, done: task.item.isDone, dim: task.item.isSnoozed, lineLimit: 2)
-                        Text("\(task.item.section ?? "Top of the post") · line \(task.item.lineNumber)")
+                        Text(withSection ? "\(task.item.section ?? "Top of the post") · line \(task.item.lineNumber)" : "line \(task.item.lineNumber)")
                             .font(Typeface.meta())
                             .foregroundStyle(Palette.faint)
                             .lineLimit(1)
@@ -1081,7 +1210,7 @@ private struct PostTaskLine: View {
 /// destination chip, "Top ▾" or a `##` section, which the task joins the
 /// end of. Return adds it and closes the row, ⌘Return adds it and starts
 /// the next, Esc cancels.
-private struct PostTaskRow: View {
+struct PostTaskRow: View {
     let post: Post
     let posts: PostsController
     @State private var text = ""
@@ -1212,7 +1341,7 @@ private struct PostMark: View {
     }
 }
 
-private struct PostRefusal: View {
+struct PostRefusal: View {
     let text: RefusalText
     let posts: PostsController
 
@@ -1238,7 +1367,7 @@ private struct PostRefusal: View {
 /// stopped; while `hugo` starts, a quickly pulsing dot; once it's up, the
 /// port in Sage beside a slowly pulsing dot, a still one under Reduce
 /// Motion. The port opens the site's local address, and ■ stops it.
-private struct PreviewDeck: View {
+struct PreviewDeck: View {
     let site: HugoSite
     let posts: PostsController
 

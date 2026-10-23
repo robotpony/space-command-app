@@ -20,7 +20,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// settings and the index aren't part of it.
     static let stateKeys = [edgeKey, widthKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
         + [ObsidianHint.key]
-        + ClipboardController.keys
+        + ClipboardController.keys + PostsController.stateKeys
 
     /// Clears the panel's state before it's built: `--reset-state`.
     static func forgetState() {
@@ -107,11 +107,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.clearSelection()
             || tasks.closeCard() }
         panel.listKeyHandler = { [state, tasks, posts] event in
-            // F on Posts: the expanded post becomes the focus, or stops being it.
+            // F on Posts: the expanded post, or the one in detail, becomes
+            // the focus, or stops being it.
             if state.tab == .posts {
+                let detail = state.scope(of: .posts) == posts.detailScope ? posts.detailPost?.post.file : nil
                 guard event.charactersIgnoringModifiers?.lowercased() == "f",
                       event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
-                      let file = posts.expanded else { return false }
+                      let file = posts.expanded ?? detail else { return false }
                 posts.toggleFocus(file)
                 return true
             }
@@ -140,7 +142,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
             case .clipboard: tasks.projectScopeNames
             }
         }
-        state.scopeImage = { [tasks] in tasks.healthImage(scope: $0) }
+        state.scopeImage = { [state, tasks, posts] name in
+            state.tab == .posts && name == posts.detailScope ? NSImage(systemSymbolName: "doc.text", accessibilityDescription: nil)
+                : tasks.healthImage(scope: name)
+        }
+        state.postsBack = { [posts] in posts.back(from: $0) }
         state.quietScopes = { [tasks, posts] tab in
             guard Preferences.shared.quietMode else { return [] }
             switch tab {
@@ -157,7 +163,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             case .tasks, .clipboard:
                 guard case .project(let ref)? = tasks.scope(named: name) else { return nil }
                 return ref
-            case .posts: return posts.site(named: name)?.ref
+            case .posts: return name == posts.detailScope ? posts.detailPost?.site.ref : posts.site(named: name)?.ref
             }
         }
         state.scopeAt = { [tasks, posts] tab, ref in
@@ -348,6 +354,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         Self.forgetState()
         state.reset()
         tasks.reset()
+        posts.resetDetail()
         clipboard.reset()
         state.dockedLeft = false
         var narrowed = panel.frame

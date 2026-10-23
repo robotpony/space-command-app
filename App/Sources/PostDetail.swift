@@ -1,0 +1,301 @@
+import AppKit
+import SpaceCommandCore
+import SpaceCommandIndex
+import SwiftUI
+
+/// A post's detail, as its own Posts scope (docs/design/posts.md, A post's
+/// detail, questions 35–38): a raised card with its state and links, folded
+/// to one line, then its tasks by section, each section's → opening the post
+/// at its heading, then Focus, Open and Publish. ‹ in the header goes back.
+struct PostDetail: View {
+    let post: Post
+    let site: HugoSite
+    let posts: PostsController
+    let state: PanelState
+    @State private var outline: HugoContent.Outline?
+    @State private var live: URL?
+    /// Publish pressed with tasks still open: it asks first.
+    @State private var warning = false
+
+    var body: some View {
+        let search = SearchQuery(state.query)
+        let tasks = posts.tasks(in: post).filter { search.isEmpty || search.matches([$0.item.taskText, $0.item.section ?? ""]) }
+        let open = posts.openTasks(in: post)
+        VStack(alignment: .leading, spacing: 12) {
+            PostSummaryCard(post: post, site: site, posts: posts, outline: outline, live: live)
+            tasksCard(tasks, open: open, searching: !search.isEmpty)
+            if let refusal = posts.refusal, refusal.file == post.file {
+                PostRefusal(text: refusal.text, posts: posts)
+            }
+            choices(open: open)
+                .padding(.horizontal, 12)
+        }
+        .environment(\.search, search)
+        // Again on each save, as the tasks follow the index.
+        .task(id: post.modified) {
+            outline = posts.outline(of: post)
+            live = posts.liveURL(of: post, in: site)
+        }
+    }
+
+    /// "Tasks · N open" with its +, then the tasks by section in file order.
+    private func tasksCard(_ tasks: [IndexedItem], open: Int, searching: Bool) -> some View {
+        GroupCard {
+            Text("Tasks")
+                .font(Typeface.body(.semibold))
+                .foregroundStyle(Palette.text)
+            Text("\(open) open")
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.faint)
+                .monospacedDigit()
+            Spacer(minLength: 0)
+            AddTaskButton(group: post.title, open: posts.addingTask == post.file) {
+                posts.addingTask = posts.addingTask == post.file ? nil : post.file
+            }
+        } lead: {
+            if posts.addingTask == post.file {
+                PostTaskRow(post: post, posts: posts)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 6)
+            }
+        } content: {
+            if tasks.isEmpty {
+                Text(searching ? "No matching tasks." : "No tasks in this post.")
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.faint)
+            }
+            ForEach(Self.sections(tasks), id: \.title) { section in
+                let line = section.title == nil ? 1 : outline?.line(of: section.title!).map { $0 + 1 }
+                ItemSection(title: section.title ?? "Top of the post",
+                            source: line.map { "\(Self.fileName(post.file)):\($0)" },
+                            onOpenSource: line.map { line in { posts.open(post.file, line: line) } }) {
+                    ForEach(section.tasks, id: \.rowID) { task in
+                        PostTaskLine(task: task, posts: posts, withSection: false)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Focus, Open and Publish, as the expanded row has them less Preview,
+    /// which is on the card. Publish with tasks open asks first (question 16).
+    @ViewBuilder
+    private func choices(open: Int) -> some View {
+        let focus = posts.isFocus(post.file)
+        if warning {
+            VStack(alignment: .leading, spacing: 6) {
+                // A title's #focus stays as written; the warning names it (question 31).
+                Text("\(open) \(open == 1 ? "task" : "tasks") still open in this post\(post.titleFocus ? ", and its title has #focus" : "").")
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.text)
+                ChoiceRow(choices: [Choice(title: "Cancel") { warning = false },
+                                    Choice(title: "Publish Anyway") { warning = false; posts.publish(post) }])
+            }
+        } else {
+            ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
+                                                       help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
+                + [Choice(title: "Open") { posts.open(post.file) }]
+                + (post.isDraft ? [Choice(title: "Publish") {
+                    if posts.openTasks(in: post) > 0 { warning = true } else { posts.publish(post) }
+                }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []),
+                      hasPrimary: post.isDraft || live != nil)
+        }
+    }
+
+    /// Tasks by their section, in the order the file has them.
+    static func sections(_ tasks: [IndexedItem]) -> [(title: String?, tasks: [IndexedItem])] {
+        var sections: [(title: String?, tasks: [IndexedItem])] = []
+        for task in tasks {
+            if let at = sections.firstIndex(where: { $0.title == task.item.section }) {
+                sections[at].tasks.append(task)
+            } else {
+                sections.append((task.item.section, [task]))
+            }
+        }
+        return sections
+    }
+
+    static func fileName(_ file: RootPath) -> String {
+        (file.path as NSString).lastPathComponent
+    }
+}
+
+/// The post's state and links on a raised card, as a project's health card
+/// leads its scope. Folded by default to one line (the user, 2026-10-23):
+/// the state, the date and how many tasks are done, with a bar. A click
+/// opens its rows. Its ⓘ is Post Info, the front matter.
+private struct PostSummaryCard: View {
+    let post: Post
+    let site: HugoSite
+    let posts: PostsController
+    let outline: HugoContent.Outline?
+    let live: URL?
+    @Environment(\.friendlyDate) private var dates
+    /// Folded; `--unfold` starts it open, for `--snapshot`.
+    @State private var open = TaggedText.unfolds
+    @State private var hovering = false
+    @State private var showsInfo = false
+
+    var body: some View {
+        let counts = posts.taskCounts(in: post)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Chevron()
+                    .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                    .rotationEffect(.degrees(open ? 0 : -90))
+                    .frame(width: 12, height: 12)
+                Text(summary(counts))
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.text)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                if counts.total > 0 {
+                    ProgressBar(fraction: Double(counts.done) / Double(counts.total))
+                        .frame(maxWidth: 60)
+                }
+                Spacer(minLength: 0)
+                InfoButton(label: "Post Info") { showsInfo = true }
+                    .padding(.top, 5)
+                    .padding(.vertical, -6)
+                    .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
+                        PostInfoView(post: post, site: site, posts: posts)
+                    }
+            }
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .onTapGesture { withAnimation(Motion.open) { open.toggle() } }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(summary(counts))
+            .accessibilityHint(open ? "Folds the post's details" : "Shows the post's details")
+            .accessibilityAddTraits(.isButton)
+            if open {
+                rows(counts)
+                    .padding(.leading, 20)
+                    .transition(Motion.reveal)
+            }
+        }
+        .padding(12)
+        .background(Palette.raised, in: .rect(cornerRadius: 12))
+    }
+
+    /// "Draft · Nov 24th · 3 of 7 done".
+    private func summary(_ counts: (done: Int, total: Int)) -> String {
+        [post.isDraft ? "Draft" : "Published",
+         post.date.map { dates.absolute($0, withYear: !Calendar.current.isDate($0, equalTo: .now, toGranularity: .year)) },
+         counts.total > 0 ? "\(counts.done) of \(counts.total) done" : nil]
+            .compactMap(\.self).joined(separator: " · ")
+    }
+
+    /// State, Working on, Tasks, Words, Preview, Site and File (question 37).
+    private func rows(_ counts: (done: Int, total: Int)) -> some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
+            row("State") {
+                Text([post.isDraft ? "Draft" : "Published", post.date.map { dates.absolute($0) }, post.section]
+                    .compactMap(\.self).joined(separator: " · "))
+                    .foregroundStyle(Palette.text)
+            }
+            if let note = post.note {
+                row("Working on") {
+                    Text(note)
+                        .italic()
+                        .foregroundStyle(Palette.dim)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if counts.total > 0 {
+                row("Tasks") {
+                    Text("\(counts.done) of \(counts.total) done")
+                        .foregroundStyle(Palette.text)
+                        .monospacedDigit()
+                }
+            }
+            if let outline {
+                row("Words") {
+                    Text("\(outline.words.formatted()) · \(outline.sections) \(outline.sections == 1 ? "section" : "sections")")
+                        .foregroundStyle(Palette.text)
+                        .monospacedDigit()
+                }
+            }
+            row("Preview") {
+                HStack(spacing: 8) {
+                    LinkButton(title: "This Post's Page", help: "Preview this post") { posts.preview(post, in: site) }
+                    Spacer(minLength: 0)
+                    PreviewDeck(site: site, posts: posts)
+                }
+            }
+            if let live {
+                row("Site") {
+                    LinkButton(title: "View on Site", help: "Open \(live.absoluteString)") { NSWorkspace.shared.open(live) }
+                }
+            }
+            row("File") {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(post.file.path)
+                        .font(Typeface.code(byMeta: true))
+                        .foregroundStyle(Palette.faint)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                    if let url = posts.url(of: post.file) {
+                        LinkButton(title: "Show in Finder", help: "Show \(PostDetail.fileName(post.file)) in Finder") {
+                            NSWorkspace.shared.activateFileViewerSelecting([url])
+                        }
+                    }
+                }
+            }
+        }
+        .font(Typeface.prose())
+    }
+
+    private func row(_ label: String, @ViewBuilder value: () -> some View) -> some View {
+        GridRow {
+            Text(label)
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.faint)
+                .gridColumnAlignment(.leading)
+            value()
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// A link in Sage, underlined under the pointer.
+private struct LinkButton: View {
+    let title: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typeface.prose(.medium))
+                .foregroundStyle(Palette.sage)
+                .underline(hovering, color: Palette.sage.opacity(0.5))
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .onHover { hovering = $0 }
+        .help(help)
+    }
+}
+
+/// The expanded post's title, with a → after it: opens the post's detail.
+struct DetailLink: View {
+    let title: String
+    let search: SearchQuery
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        (Text(title, marking: search).foregroundStyle(Palette.text) + Text(" →").foregroundStyle(hovering ? Palette.text : Palette.dim))
+            .textRenderer(ChipRenderer())
+            .font(Typeface.body(.medium))
+            .underline(hovering, color: Palette.faint)
+            .fixedSize(horizontal: false, vertical: true)
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .onTapGesture(perform: action)
+            .help("Open the post's detail")
+            .accessibilityAddTraits(.isLink)
+    }
+}

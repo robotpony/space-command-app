@@ -259,10 +259,21 @@ public enum HugoContent {
         let start = document.frontMatterRange?.upperBound ?? 0
         var lines: [String] = []
         var fence = false
+        var comment = false
         for index in start..<document.lines.count {
             let line = document[index].text.trimmingWhitespace()
             if line.hasPrefix("```") || line.hasPrefix("~~~") { fence.toggle(); continue }
             if fence { continue }
+            // An HTML comment over several lines (the draft notes) is skipped whole.
+            if comment {
+                if line.contains("-->") { comment = false }
+                continue
+            }
+            if line.hasPrefix("<!--"), !line.contains("-->") {
+                if !lines.isEmpty { break }
+                comment = true
+                continue
+            }
             if line.isEmpty {
                 if !lines.isEmpty { break }
                 continue
@@ -276,6 +287,64 @@ public enum HugoContent {
             lines.append(line)
         }
         return lines.isEmpty ? nil : lines.joined(separator: " ")
+    }
+
+    /// What a post's detail card counts: the words of its prose, leaving out
+    /// headings, code, HTML comments (the draft notes) and shortcodes, and
+    /// its headings, each at its zero-based line, so a section's → can
+    /// open the post there (docs/design/posts.md, A post's detail).
+    public struct Outline: Sendable, Equatable {
+        public var words: Int
+        public var headings: [(text: String, level: Int, line: Int)]
+
+        /// Its `##` sections.
+        public var sections: Int { headings.count { $0.level == 2 } }
+
+        /// The first heading with this text, at any level.
+        public func line(of heading: String) -> Int? {
+            headings.first { $0.text == heading }?.line
+        }
+
+        public static func == (a: Outline, b: Outline) -> Bool {
+            a.words == b.words && a.headings.map(\.text) == b.headings.map(\.text)
+                && a.headings.map(\.level) == b.headings.map(\.level) && a.headings.map(\.line) == b.headings.map(\.line)
+        }
+    }
+
+    public static func outline(of text: String) -> Outline {
+        let document = MarkdownDocument(text)
+        var outline = Outline(words: 0, headings: [])
+        var comment = false
+        for line in document.lines where line.isBody {
+            var text = Substring(line.text)
+            if comment {
+                guard let close = text.range(of: "-->") else { continue }
+                comment = false
+                text = text[close.upperBound...]
+            }
+            if let heading = line.heading {
+                outline.headings.append((heading.text, heading.level, line.index))
+                continue
+            }
+            // Comments within the line, and one left open to a later line.
+            var prose = ""
+            while let open = text.range(of: "<!--") {
+                prose += text[..<open.lowerBound]
+                guard let close = text[open.upperBound...].range(of: "-->") else {
+                    comment = true
+                    text = ""
+                    break
+                }
+                text = text[close.upperBound...]
+            }
+            prose += text
+            let trimmed = prose.trimmingWhitespace()
+            if trimmed.hasPrefix("{{") { continue }
+            outline.words += trimmed.split(whereSeparator: \.isWhitespace).count { word in
+                word.contains { $0.isLetter || $0.isNumber }
+            }
+        }
+        return outline
     }
 
     /// A title for a post without one, from its file or bundle name:

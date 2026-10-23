@@ -593,3 +593,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Does a title's `#focus` feel better or worse than the bare `#focus` line?
     5. (0.103.1) Publish a draft whose title has `#focus` and tasks open: the warning reads "N tasks still open in this post, and its title has #focus." Publish Anyway leaves the title as it was.
     Result:
+- [ ] T77. A post's detail (0.104.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Post detail, then check:
+    1. On one of your own drafts with tasks, open its detail: the card's folded line reads right, and the sections match the post's `##` headings.
+    2. A section's → opens the post at that heading in your editor (Obsidian too, if you use its plugin).
+    3. Spacing: the card, the tasks card and the buttons sit as Tasks' project scope does (health card, then group cards). Note anything that looks off.
+    4. Quit and relaunch while in a detail: it comes back to the same post. Reset Panel State… takes you to All sites.
+    Result:

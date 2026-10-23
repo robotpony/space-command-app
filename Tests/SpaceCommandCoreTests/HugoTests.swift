@@ -131,5 +131,17 @@ import Testing
         #expect(HugoContent.intro(of: text) == "I like to tell people that I'm proactively lazy.")
         #expect(HugoContent.intro(of: "---\ntitle: x\n---\n## Only a heading\n") == nil)
         #expect(HugoContent.intro(of: "```\ncode\n```\nAfter the code.\n") == "After the code.")
+        #expect(HugoContent.intro(of: "---\ntitle: x\n---\n\n<!--\nDRAFT NOTES\nKeep it short.\n-->\n\nStew is good.\n") == "Stew is good.")
+    }
+
+    @Test func anOutlineCountsProseAndFindsHeadings() {
+        let text = "---\ntitle: \"Stew\"\n---\n\n<!--\nDraft notes, not counted\n-->\n\nStew is good (#todo find a photo).\n\n"
+            + "## Brown the beef\n\nDry it <!-- skip --> first — then brown.\n\n```\nnot counted\n```\n\n{{< figure src=\"x\" >}}\n\n### Tip\n\nSalt.\n"
+        let outline = HugoContent.outline(of: text)
+        #expect(outline.words == 13)
+        #expect(outline.sections == 1)
+        #expect(outline.line(of: "Brown the beef") == 10)
+        #expect(outline.line(of: "Tip") == 20)
+        #expect(outline.line(of: "Gone") == nil)
     }
 }

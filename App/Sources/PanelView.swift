@@ -279,9 +279,17 @@ final class PanelState {
     /// All tasks left, Today until then.
     private(set) var lastList = PanelState.today
 
-    /// Where the header's ‹ leads, in a Tasks project scope; nil elsewhere.
+    /// Where a post's detail goes back to, by the Posts scope; nil outside it.
+    @ObservationIgnored var postsBack: (String) -> String? = { _ in nil }
+
+    /// Where the header's ‹ leads, in a Tasks project scope or a post's
+    /// detail; nil elsewhere.
     var backScope: String? {
-        tab == .tasks && !tab.scopes.contains(scope) ? lastList : nil
+        switch tab {
+        case .tasks: !tab.scopes.contains(scope) ? lastList : nil
+        case .posts: postsBack(scope)
+        case .clipboard: nil
+        }
     }
 
     func goBack() {
