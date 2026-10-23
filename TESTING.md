@@ -661,3 +661,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On your own folders, open a w42 post on Posts and copy a line from it in your editor: the copy shows in Clipboard's w42 scope.
     2. A copy made with the panel closed goes to the place last in view. Is that right, or should it go only to All copies?
     Result:
+- [ ] T90. A copy's scope annotation (0.109.0). Run `/reset-tests`, then `/debug`. Open the panel on Today, then in Terminal:
+    1. Run `printf '␣⌘ Copy · in HUGO-SITE\n\nFiled by name\n' | pbcopy`. On Clipboard, the copy is under hugo-site (the name matched without its case), and the tile reads only "Filed by name". Click Copy, then paste into a text editor: the ␣⌘ line isn't there.
+    2. Run `printf '␣⌘ Copy · in ~/projects/test/post-tasks/content\n\nFiled by path\n' | pbcopy`. It's under post-tasks, the scope that holds that folder.
+    3. Run `printf '␣⌘ Copy · in nowhere\n\nNot filed\n' | pbcopy`. It's only in All copies (Today is in view), and its line under the text ends "in nowhere?" in Dim.
+    4. On Tasks, pick `repo-with-plan`, then run `printf '␣⌘ Copy · in hugo-site\n\nWins over the tab\n' | pbcopy`. It's under hugo-site, not repo-with-plan.
+    5. Run `printf '␣⌘ Questions · commander · 2026-10-23 · in hugo-site\n\n1. Does it file?\n2. Does Q&A still open?\n' | pbcopy`. It's under hugo-site, with its dot and Q&A, and the ␣⌘ line still shows.
+    Result:

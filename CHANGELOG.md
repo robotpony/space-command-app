@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.109.0 — 2026-10-23
+
+### Added
+
+- A copy can say where it's filed: the scope annotation (the user, via the commander; docs/design/clipboard.md › Scope annotation).
+  - **In the text:** the ␣⌘ line at the top of a copy is `␣⌘ <Kind>`, then the sender, the date and `in <scope>`, separated by " · ", each optional, with `in` last: "␣⌘ Questions · commander · 2026-10-23 · in w42".
+  - **The scope:** a project's or site's name as the Clipboard scope menu shows it, ignoring case, or a folder path (`~/` allowed), which goes to the deepest scope holding that folder.
+  - **`␣⌘ Copy` only files:** its line isn't shown on the tile, and Copy leaves it out. A `␣⌘ Questions` line stays, as before.
+  - **On the pasteboard, for apps:** a `ca.space-command.scope` type holding a folder's path means the same. The app's own copies (a tile's Copy, Copy Answers, a saved item) carry it for the scope they're in. What's pasted doesn't change.
+  - **Order:** the pasteboard's type, then the ␣⌘ line, then the place in view. A scope that matches nothing is filed by the place in view, and the tile says "in w42?" in Dim. Nothing is ever created for it.
+
 ## 0.108.0 — 2026-10-23
 
 ### Added

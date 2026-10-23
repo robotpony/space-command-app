@@ -24,8 +24,11 @@ final class ClipboardController {
         var on: Set<ClipTransform>
         /// The Unindent chip's mode, which its clicks step through.
         var unindent: UnindentMode
-        /// The project the tab was scoped to when it was copied; nil for All.
+        /// The project or site it's filed under: its annotation's, or the one
+        /// in view when it was copied; nil for All.
         var project: RootPath?
+        /// An annotation's scope that matched nothing, shown as "in w42?".
+        var unfiled: String?
         /// Its numbered questions, when it holds some; Q&A shows them as a
         /// card to answer, on from the start for a copy with the marker.
         let questions: QuestionList?
@@ -40,8 +43,10 @@ final class ClipboardController {
              linkParameters: [String] = LinkCleaner.defaults) {
             self.date = date
             self.project = project
+            // A ␣⌘ Copy line only files the copy: it isn't shown, or copied.
+            let text = CopyMarker.removingFilingLine(text)
             self.text = text
-            self.original = original ?? text
+            self.original = original.map(CopyMarker.removingFilingLine) ?? text
             isRich = rich
             analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault, unindentMode: unindentMode,
                                        linkParameters: linkParameters)
@@ -84,6 +89,30 @@ final class ClipboardController {
     func place(named name: String) -> RootPath? {
         scopes().first { $0.name == name }?.place
     }
+
+    /// The pasteboard type that files a copy, for apps (the Obsidian plugin,
+    /// our own copies): a folder's path, as `in <scope>` on a ␣⌘ line.
+    static let scopeType = NSPasteboard.PasteboardType("ca.space-command.scope")
+
+    /// The scope an annotation names: a scope's name as the menu shows it,
+    /// ignoring case, or a folder path, which goes to the deepest scope
+    /// holding it. Nil when none matches; nothing is ever made for it.
+    func place(annotated scope: String) -> RootPath? {
+        let scopes = scopes()
+        guard CopyMarker.isPath(scope) else {
+            return scopes.first { $0.name.caseInsensitiveCompare(scope) == .orderedSame }?.place
+        }
+        let path = CopyMarker.expand(scope, home: Self.home)
+        return scopes.map { ($0.place, library.folder(of: $0.place)) }
+            .filter { path == $1 || path.hasPrefix($1 + "/") }
+            .max { $0.1.count < $1.1.count }?.0
+    }
+
+    /// The user's own home, even in the sandbox, for `~/` in an annotation.
+    private static let home: String = {
+        guard let entry = getpwuid(getuid()), let dir = entry.pointee.pw_dir else { return NSHomeDirectory() }
+        return String(cString: dir)
+    }()
 
     /// Whether a scope is a site's of its own, rather than a project's.
     func isSite(_ place: RootPath) -> Bool {
@@ -293,8 +322,12 @@ final class ClipboardController {
     }
 
     private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil) {
-        let project = project ?? currentProject()
         let plain = pasteboard.string(forType: .string)
+        // An annotation says where it goes, first on the pasteboard, then on
+        // its ␣⌘ line; then the place in view, as when one matches nothing.
+        let annotation = pasteboard.string(forType: Self.scopeType) ?? plain.flatMap { CopyMarker.parse($0)?.scope }
+        let filed = annotation.flatMap(place(annotated:))
+        let project = filed ?? project ?? currentProject()
         var entry: Entry?
         if let rich = Self.attributed(from: pasteboard), let text = plain ?? Optional(rich.string) {
             let runs = Self.runs(rich)
@@ -309,7 +342,10 @@ final class ClipboardController {
             entry = Entry(text: plain, project: project, unindentByDefault: Preferences.shared.unindentByDefault, unindentMode: Preferences.shared.unindentMode,
                           linkParameters: Preferences.shared.linkParameters)
         }
-        guard let entry else { return }
+        guard var entry else { return }
+        if filed == nil, let annotation {
+            entry.unfiled = CopyMarker.isPath(annotation) ? (annotation as NSString).lastPathComponent : annotation
+        }
         cleared = false
         add(entry)
     }
@@ -415,6 +451,7 @@ final class ClipboardController {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
+        if let project = entry.project { pasteboard.setString(library.folder(of: project), forType: Self.scopeType) }
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
         answersCopied = entry.id
@@ -476,7 +513,7 @@ final class ClipboardController {
     /// the format it understands. A verbatim result is a monospaced block.
     func copy(_ entry: Entry) {
         let pasteboard = NSPasteboard.general
-        Self.write(result(entry), to: pasteboard)
+        Self.write(result(entry), to: pasteboard, scope: entry.project.map(library.folder(of:)))
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
         copied = entry.id
@@ -530,8 +567,9 @@ final class ClipboardController {
         entry.result(markdownStyle, hiding: Preferences.shared.hiddenTransforms, linkParameters: Preferences.shared.linkParameters)
     }
 
-    /// `result` as plain (Markdown), HTML and rich text in one item.
-    static func write(_ result: String, to pasteboard: NSPasteboard) {
+    /// `result` as plain (Markdown), HTML and rich text in one item, with
+    /// the folder it's filed under, if any, as `scopeType`.
+    static func write(_ result: String, to pasteboard: NSPasteboard, scope: String? = nil) {
         let html = ClipFormats.html(result)
         pasteboard.clearContents()
         let item = NSPasteboardItem()
@@ -541,6 +579,7 @@ final class ClipboardController {
            let rtf = rich.rtf(from: NSRange(location: 0, length: rich.length), documentAttributes: [:]) {
             item.setData(rtf, forType: .rtf)
         }
+        if let scope { item.setString(scope, forType: scopeType) }
         pasteboard.writeObjects([item])
     }
 
@@ -609,7 +648,7 @@ final class ClipboardController {
     /// A click on a saved item copies its text, as Copy writes it.
     func copy(_ item: ReferenceFile.Item, from project: RootPath) {
         let pasteboard = NSPasteboard.general
-        Self.write(item.text, to: pasteboard)
+        Self.write(item.text, to: pasteboard, scope: library.folder(of: project))
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
         let key = "\(referenceFile(for: project).path):\(item.line)"
@@ -922,6 +961,11 @@ private struct ClipRow: View {
                 if let hint = entry.questions != nil ? "Questions" : entry.analysis.hint {
                     if !dotted { Text(" · ").foregroundStyle(Palette.faint) }
                     Text(hint).foregroundStyle(Palette.sage)
+                }
+                // Its annotation named a scope that isn't there, so it's filed by the tab.
+                if let unfiled = entry.unfiled {
+                    Text(" · ").foregroundStyle(Palette.faint)
+                    Text("in \(unfiled)?").foregroundStyle(Palette.dim)
                 }
             }
             .font(Typeface.meta())
