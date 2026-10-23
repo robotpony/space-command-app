@@ -4,8 +4,8 @@ import SpaceCommandIndex
 import SwiftUI
 
 /// The Clipboard tab: the last few text copies, made while the panel was
-/// open, in memory only, each in the project the tab was scoped to when it
-/// was copied (docs/architecture.md, Clipboard tools). Watching
+/// open, in memory only, each in the project or site in view when it was
+/// copied (docs/architecture.md, Clipboard tools). Watching
 /// polls `changeCount` only while the panel is open, since macOS has no
 /// change notification. Copies marked concealed or transient (password
 /// managers) are never read. When macOS asks before each read, nothing is
@@ -74,8 +74,21 @@ final class ClipboardController {
     }
 
     let library: Library
-    /// The project the tab is scoped to, which a new copy belongs to.
+    /// The project or site in view, which a new copy belongs to.
     @ObservationIgnored var currentProject: () -> RootPath? = { nil }
+    /// The tab's scopes after All copies: each project, as Tasks names it,
+    /// then each site on Posts that isn't one, with the folder it stands for.
+    @ObservationIgnored var scopes: () -> [(name: String, place: RootPath)] = { [] }
+
+    /// The folder a scope stands for; nil for All copies.
+    func place(named name: String) -> RootPath? {
+        scopes().first { $0.name == name }?.place
+    }
+
+    /// Whether a scope is a site's of its own, rather than a project's.
+    func isSite(_ place: RootPath) -> Bool {
+        library.snapshot?.project(place) == nil
+    }
     private(set) var entries: [Entry] = []
     private(set) var waiting: Waiting?
     /// The row opened by a click; the capture form when adding it as an
@@ -742,14 +755,14 @@ struct ClipboardView: View {
     let clipboard: ClipboardController
     let tasks: TasksController
 
-    /// The project the tab is scoped to; nil for All copies.
+    /// The project or site the tab is scoped to; nil for All copies.
     private var project: RootPath? {
-        guard case .project(let ref)? = tasks.scope(named: state.scope(of: .clipboard)) else { return nil }
-        return ref
+        clipboard.place(named: state.scope(of: .clipboard))
     }
 
     var body: some View {
         let entries = clipboard.entries(in: project)
+        let place = project.map { clipboard.isSite($0) ? "site" : "project" } ?? ""
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 // A beta's last days, its end, or its missing key, first under focus.
@@ -768,10 +781,10 @@ struct ClipboardView: View {
                     // Said plainly: what the tab watches, and when.
                     EmptyNote(text: clipboard.keepsWatching
                         ? (project == nil ? "Text copied to the clipboard shows here, with the panel open or closed."
-                                          : "Text copied to the clipboard while this project is in view shows here.")
+                                          : "Text copied to the clipboard while this \(place) is in view shows here.")
                         : project == nil
                         ? "Text copied to the clipboard shows here, on any tab, while the panel is open."
-                        : "Text copied to the clipboard while this project is in view shows here. Copies made while the panel is closed aren't kept.")
+                        : "Text copied to the clipboard while this \(place) is in view shows here. Copies made while the panel is closed aren't kept.")
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
                         if let waiting = clipboard.waiting {

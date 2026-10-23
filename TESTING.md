@@ -657,3 +657,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. At each switch, note whether the panel flashes onto a full-screen app's Space, and whether it's back on the desktop at once or late.
     5. Turn Show over full-screen apps on, run the command again, and repeat steps 2 to 4: does the panel stay steady on the full-screen Spaces, or blink?
     Result:
+- [ ] T89. A copy goes to the place in view (0.108.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Copies go to the place in view, then check:
+    1. On your own folders, open a w42 post on Posts and copy a line from it in your editor: the copy shows in Clipboard's w42 scope.
+    2. A copy made with the panel closed goes to the place last in view. Is that right, or should it go only to All copies?
+    Result:

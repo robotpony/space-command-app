@@ -57,10 +57,31 @@ final class DockPanel: NSObject, NSWindowDelegate {
         tasks = TasksController(library: library, opener: opener)
         posts = PostsController(library: library, opener: opener, tasks: tasks)
         clipboard = ClipboardController(library: library)
-        // A copy belongs to the project the Clipboard tab is scoped to when it's made.
-        clipboard.currentProject = { [state, tasks] in
-            guard case .project(let ref)? = tasks.scope(named: state.scope(of: .clipboard)) else { return nil }
-            return ref
+        // The Clipboard tab's scopes: the projects, then the sites on Posts
+        // that aren't projects, so a site's copies have somewhere to show.
+        clipboard.scopes = { [tasks, posts] in
+            guard let snapshot = tasks.library.snapshot else { return [] }
+            let projects: [(name: String, place: RootPath)] = TaskList.scopes(in: snapshot).compactMap { entry in
+                if case .project(let ref) = entry.scope { (entry.name, ref) } else { nil }
+            }
+            let names = Set(projects.map(\.name)), places = Set(projects.map(\.place))
+            return projects + posts.scopeSites.filter { !places.contains($0.ref) }.map { site in
+                (names.contains(site.name) ? "\(site.name) (site)" : site.name, site.ref)
+            }
+        }
+        // A copy belongs to the place in view when it's noticed: the project
+        // on Tasks, the site (or the post's site) on Posts, or the Clipboard
+        // tab's own scope. Today, All tasks, All sites and All copies give none.
+        clipboard.currentProject = { [state, tasks, posts, clipboard] in
+            let scope = state.scope(of: state.tab)
+            let place: RootPath? = switch state.tab {
+            case .tasks:
+                if case .project(let ref)? = tasks.scope(named: scope) { ref } else { nil }
+            case .posts: scope == posts.detailScope ? posts.detailPost?.site.ref : posts.site(named: scope)?.ref
+            case .clipboard: clipboard.place(named: scope)
+            }
+            guard let place, clipboard.scopes().contains(where: { $0.place == place }) else { return nil }
+            return place
         }
         // The width you last dragged it to, never narrower than the default.
         let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
@@ -136,11 +157,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
             if tasks.selection(in: list) == nil { _ = tasks.press(.down, in: list) }
             return true
         }
-        state.moreScopes = { [tasks, posts] tab in
+        state.moreScopes = { [tasks, posts, clipboard] tab in
             switch tab {
             case .tasks: tasks.scopeNames
             case .posts: posts.scopeNames
-            case .clipboard: tasks.projectScopeNames
+            case .clipboard: clipboard.scopes().map(\.name)
             }
         }
         state.scopeImage = { [state, tasks, posts] name in
@@ -160,19 +181,19 @@ final class DockPanel: NSObject, NSWindowDelegate {
             guard let snapshot = tasks.library.snapshot else { return false }
             return TaskList.has(file, in: snapshot, scope: tasks.scope(named: state.scope(of: .tasks)) ?? .today)
         }
-        state.placeOf = { [tasks, posts] tab, name in
+        state.placeOf = { [tasks, posts, clipboard] tab, name in
             switch tab {
-            case .tasks, .clipboard:
+            case .tasks:
                 guard case .project(let ref)? = tasks.scope(named: name) else { return nil }
                 return ref
+            case .clipboard: return clipboard.place(named: name)
             case .posts: return name == posts.detailScope ? posts.detailPost?.site.ref : posts.site(named: name)?.ref
             }
         }
-        state.scopeAt = { [tasks, posts] tab, ref in
+        state.scopeAt = { [tasks, posts, clipboard] tab, ref in
             switch tab {
-            case .tasks, .clipboard:
-                guard let name = tasks.scopeName(.project(ref)) else { return nil }
-                return tab == .clipboard && !tasks.projectScopeNames.contains(name) ? nil : name
+            case .tasks: return tasks.scopeName(.project(ref))
+            case .clipboard: return clipboard.scopes().first { $0.place == ref }?.name
             case .posts: return posts.scopeSites.first { $0.ref == ref }?.name
             }
         }

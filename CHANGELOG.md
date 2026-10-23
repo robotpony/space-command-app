@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.108.0 — 2026-10-23
+
+### Added
+
+- A site on Posts that isn't a project has a Clipboard scope of its own, after the projects, so its copies have somewhere to show ("Docs (site)" if a project has its name).
+
+### Changed
+
+- A copy belongs to the place in view when it's noticed, not to the Clipboard tab's own scope (the user, via the commander). Found editing a w42 post: the copy went only to All copies.
+  - On Tasks, the project in view.
+  - On Posts, the site in view, or the site of the post in detail.
+  - On Clipboard, its own scope, as before.
+  - Today, All tasks, All sites and All copies give none, so the copy is only in All copies.
+- With the panel closed, a copy goes to the place last in view.
+- Switching tabs carries a site's scope over to Clipboard, as a project's already was.
+
 ## 0.107.8 — 2026-10-23
 
 ### Fixed
