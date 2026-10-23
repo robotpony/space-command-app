@@ -91,7 +91,7 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 Open (the user, 2026-10-22):
 
 - [x] `#focus` in a post's title makes the post the focus, like a heading's `#focus` (the user, 2026-10-23; `docs/design/posts.md`): read as the bare `#focus` line is, shown without the tag, taken out of the title when the last task is ticked. Sent to the coder 2026-10-23. Built in 0.103.0 (T76)
-- [ ] A post's focus ends on Publish or by the user, not with its last task; Publish warns whenever the post is the focus, with Publish and End Focus (the user, 2026-10-23, question 42, folding in 39; `docs/design/posts.md`). Sent to the coder
+- [ ] A post's focus ends on Publish or by the user, not with its last task; Publish warns whenever the post is the focus, with Publish and End Focus (the user, 2026-10-23, question 42, folding in 39; `docs/design/posts.md`). Built in 0.107.0 (T82)
 - [x] Preview reachable from Tasks: starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock. Mocked 2026-10-23 (`docs/design/mocks/preview-on-tasks.html`); decided as proposed (questions 32–34: all three places, the group header only while running, the focus card opens the focused post's page), to cut back by playtest where it's noise; sent to the coder 2026-10-23. Built in 0.105.0 (T78)
 - [x] A post's detail, like a project's: its to-dos, state and links in one view. Revisits question 31 (Post detail dropped 2026-10-21), now that posts carry tasks (0.102.0). Ideate, then mock. Mocked 2026-10-23 (`docs/design/mocks/post-detail.html`); decided as mocked (questions 35–38, A). Built in 0.104.0 (T77)
 
