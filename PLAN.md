@@ -69,13 +69,11 @@ Smaller features and open bugs from Phases 6–13, gathered by area (2026-10-17)
 
 **Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Finish the open items below cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build. No rush: the user can wait a few weeks to release, which may be simpler once back at the home office (question 74).
 
-Held for a mock or a check first (commander and user, not the coder yet):
+Open (commander and user, not the coder yet):
 
 - [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one. Decided from the descriptions (the user, 2026-10-20, questions 95–101; `docs/design/motion.md`), sent to the coder; a look in the running app once built. Rules (the `Motion` enum, `Palette.swift`) and 95–100 built in 0.83.3. The rest built in 0.101.0 (101, file-change arrivals, leaving a view, idea ring to box; the pulse was in 0.91.0). Left: the review in the app with the user (T70), last: once every other open item and bug is closed (the user, 2026-10-22, question 13)
 - [ ] Revisit the activity sparklines (the user, 2026-10-21): the board's bars and the health card's "Active today" row. Today they're always eight weekly bars, and quiet weeks are 2 pt Overlay stubs that vanish on the card, so a young project shows one bar and it isn't clear what the line is. Let the span follow the project's age, picked automatically: 1 week (daily bars), 1 month (weekly), 3 months (weekly or fortnightly), so early progress shows while a project is new and ongoing progress once it's older. Open points: what each span's bars count, whether a light week still shows beside a busy one (a square-root scale), how quiet slots show (Faint rather than Overlay), and how the span is labelled (the tooltip, "Activity, last 8 weeks", at least). Mock first. Replaces questions 73–74.
 - [ ] Review the panel's type sizes, once onboarding's is done (the user, 2026-10-22): the same check against Settings' 14 pt, row by row.
-
-Open:
 
 ## Phase 14 · Teaser site
 
@@ -87,20 +85,12 @@ Open:
 
 Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work waits until then, keeping its number so references to Phase 11 still hold.
 
-- [x] Done (squashed; 0.31.0–0.101.2; `docs/design/posts.md`): config-folder detection, Show Posts per site, All sites and one site, rows with the section and the draft's note, click to expand, double-click to open, Publish and Unpublish, sites that are projects shown without asking, and the one-site header. Then Preview, the tape deck on each site header running `hugo server -D -F` (0.91.0; future-dated posts since 0.101.1); New post (0.92.0); Post detail (Read) dropped for the expanded row (question 31); and the year row on one line (0.101.2, T72).
+- [x] Done (squashed; 0.31.0–0.102.3; `docs/design/posts.md`): config-folder detection, Show Posts per site, All sites and one site, rows with the section and the draft's note, click to expand, double-click to open, Publish and Unpublish, sites that are projects shown without asking, and the one-site header. Then Preview, the tape deck on each site header running `hugo server -D -F` (0.91.0; future-dated posts since 0.101.1); New post (0.92.0); Post detail (Read) dropped for the expanded row (question 31); the year row on one line (0.101.2, T72); tasks in a post and a post (any file) as the focus by a bare `#focus` line (0.102.0, T73); and New post's row redesigned in Add Task's shape, the path under the field (0.102.3, T75).
 
-Later:
+Open (the user, 2026-10-22):
 
-Finishing it now (the user, 2026-10-21): Preview first, then New post, each a release with a hand test (questions 31–33; `docs/design/posts.md` › Finishing Phase 11).
-
-- [x] New post's row, redesigned (the user, 2026-10-22): it's tight and awkward as built in 0.92.0. Mock it first. Mocked 2026-10-22 (`docs/design/mocks/new-post.html`): Add Task's field and chip; decided A, the path under the field, and a plain + (questions 13–14); sent to the coder 2026-10-22. Built in 0.102.3 (T75).
-- [ ] Preview reachable from Tasks (the user, 2026-10-22): starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock.
-
-Posts follow-up (the user, 2026-10-22, playtest while offline):
-
-- [x] Tasks in a post (decided 2026-10-22, questions 14, 16, 17; `docs/design/posts.md`; sent to the coder 2026-10-22): while reviewing a post, add its to-dos without switching views. The user's vote: they're written into the post's Markdown as a block (a task list), and show when the post's row is expanded on Posts. Open: where the block sits in the post (end of the body, or an HTML comment so it never publishes), its heading, and whether Hugo renders it. Mock first. Built in 0.102.0 (T73)
-- [x] A post as the focus (a bare `#focus` line at the body's left margin makes any file the focus, finishing with its last task; questions 15, 18–19, 21–23; sent to the coder 2026-10-22, playtest how it feels): some days the focus is writing, so a post can be made the focus, as a task can. Open: what `#focus` means in a post (front matter, or the tasks block), and what ticking it does (publish, or just clear the focus). Follows the tasks block. Built in 0.102.0 (T73)
-- [ ] A post's detail, like a project's: its to-dos, state and links in one view. Revisits question 31 (Post detail dropped 2026-10-21), now that posts carry tasks. Ideate with the two above.
+- [ ] Preview reachable from Tasks: starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock.
+- [ ] A post's detail, like a project's: its to-dos, state and links in one view. Revisits question 31 (Post detail dropped 2026-10-21), now that posts carry tasks (0.102.0). Ideate, then mock.
 
 ## Phase 15 · Onboarding
 
@@ -119,7 +109,7 @@ Waits until the tabs have been playtested.
 ## Phase 17 · Testing
 
 - [x] Usage log, Debug only (0.71.2; decided 2026-10-19, question 86): count each menu item, row choice and button the user picks, app-side (Application Support, never in a repo, never sent), with a Debug flag to print the counts; built only under `#if DEBUG`, so release builds have none of it. Used to back decisions like the row menu's order (question 81)
-- [ ] Settings rationalised before 1.0 (the user, 2026-10-21): balanced now after the 0.87.0 regroup, but it keeps growing (Show over full-screen apps is the latest). Review every setting with the usage log's counts: combine, move to a default, or cut
+- [ ] Settings rationalised before 1.0 (the user, 2026-10-21): balanced now after the 0.87.0 regroup, but it keeps growing (Show over full-screen apps is the latest). Review every setting with the usage log's counts: combine, move to a default, or cut; and the language of every label and note (asked 2026-10-19; each pane's size and grouping settled in 0.97.0–0.99.0)
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; check in Phase 19 · Review)
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [ ] Performance: idle CPU, first scan of about 200 repos, relaunch replay. The background benchmark and idle check sent to the coder 2026-10-21 (question 39), while the user runs the hand tests. Expanded 2026-10-18, after the user saw occasional lag in the Debug build:
@@ -139,7 +129,7 @@ Keyed beta, in this order of work:
 - [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it)
 - [ ] Unlisted beta page on space-command.ca and a tester note (how to install, report by email or Slack): content session
 - [ ] Name the Slack channel on warpedvisions.slack.com (`#space-command-beta` proposed)
-- [ ] Move the feed to `https://space-command.ca/appcast.xml` (Phase 20's item, needed for the beta)
+- [ ] Move the feed to `https://space-command.ca/appcast.xml`, backing up the Sparkle EdDSA key first (needed for the beta)
 
 - [ ] Answer the licensing proposal's open questions (1–11; 10 answered 2026-10-21: a beta without a key is read-only; `docs/design/licensing/proposal.md`, with the mock `docs/design/mocks/licence.html`). The approach and plan are approved (2026-10-19)
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
@@ -158,14 +148,14 @@ Keyed beta, in this order of work:
 - [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; today's work had its own review)
 - [ ] Every inference visible and overridable, nothing written without the user's say
 - [ ] Licensing: the key check and the buy page in the security review
-- [x] Doc pass on what the app reads (the user, 2026-10-19, question 6): since 0.73.0's "Keep copies while the panel is closed", the privacy page (`docs/design/mocks/privacy.html`) and the teaser's "Nothing leaves your Mac" line say the clipboard is read only while the panel is open. Reword both ("while the panel is open, or all the time if you turn that on"), with About's blurb if it follows, and deploy Done in b1d242e (deploy-2026-10-21-3)
+- [x] Doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (b1d242e, deploy-2026-10-21-3)
 - [ ] Name check: keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42
 - [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
 
 ## Phase 20 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
-- [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29), and move the appcast to `https://space-command.ca/appcast.xml`. Back up the Sparkle EdDSA key first.
+- [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 18's, for the beta.
 
 **Search and sharing (reviewed 2026-10-18; to settle with the user once the www redirect is tested)**
 
@@ -209,5 +199,4 @@ Ideas past launch, not yet scheduled.
 - [ ] Tray popover, out of scope since 2026-10-16: focus, the next few items by priority, one "needs a look" health row, and the header ⋮. Its design stays in `docs/design/panel.md`.
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
-- [ ] Review Settings as a whole: each tab's size, how settings are grouped and which tab they sit on, and the language of every label and note (user request 2026-10-19)
 - [ ] Rename a project: a name option when adding a folder (and later in Settings › Folders), so a project shows under a name other than its folder's (`warped-space-command` as `space-command`), without renaming the folder. The name is kept app-side, both `#tag`s are read (the old as an alias), new tags use the new name, and files are never rewritten (decided 2026-10-18)
