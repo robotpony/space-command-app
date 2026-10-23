@@ -32,7 +32,7 @@ public struct PostFacts: Codable, Sendable, Equatable {
 
     public init?(_ frontMatter: FrontMatter) {
         guard ["title", "date", "draft"].contains(where: { frontMatter[$0] != nil }) else { return nil }
-        title = frontMatter.string("title")
+        title = frontMatter.string("title").map(FileFocus.displayTitle)?.nilIfEmpty
         date = ["date", "publishDate"].lazy.compactMap { frontMatter.day($0) }.first.map { day in
             String(format: "%04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)
         }

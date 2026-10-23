@@ -37,6 +37,40 @@ import Testing
         #expect(FileFocus.removing(from: doc("# Plan", "#focus", "- [ ] A")) == doc("# Plan", "- [ ] A"))
     }
 
+    @Test func aTitlesFocusMakesThePostTheFocus() {
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: \"Sidebars, revisited #focus\"", "---", "Body"))) == 1)
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: 'Sidebars #focus'", "---"))) == 1)
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: Sidebars, revisited #focus", "---"))) == 1)
+        #expect(FileFocus.line(in: MarkdownDocument(doc("+++", "title = \"#focus Sidebars\"", "+++"))) == 1)
+        // The title's comes first, where there's a bare line too.
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: \"A #focus\"", "---", "", "#focus"))) == 1)
+    }
+
+    @Test func onlyTheTitleCounts() {
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: Sidebars", "tags: [focus]", "---"))) == nil)
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: Sidebars", "summary: \"Ship it #focus\"", "---"))) == nil)
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: \"Sidebars #focused\"", "---"))) == nil)
+        #expect(FileFocus.line(in: MarkdownDocument(doc("---", "title: \"See `#focus`\"", "---"))) == nil)
+    }
+
+    @Test func removingTakesItOutOfTheTitle() {
+        #expect(FileFocus.removing(from: doc("---", "title: \"Sidebars, revisited #focus\"", "---", "Body"))
+            == doc("---", "title: \"Sidebars, revisited\"", "---", "Body"))
+        #expect(FileFocus.removing(from: doc("+++", "title = '#focus Sidebars'", "+++")) == doc("+++", "title = 'Sidebars'", "+++"))
+        #expect(FileFocus.removing(from: doc("---", "title: Sidebars #focus", "---", "", "#focus", "", "Body"))
+            == doc("---", "title: Sidebars", "---", "", "Body"))
+        // Focus has nothing to add.
+        #expect(FileFocus.adding(to: doc("---", "title: \"A #focus\"", "---")) == nil)
+    }
+
+    @Test func theTitleShowsWithoutIt() {
+        #expect(PostFacts(FrontMatter(MarkdownDocument(doc("---", "title: \"Sidebars, revisited #focus\"", "---")))!)?.title
+            == "Sidebars, revisited")
+        #expect(PostFacts(FrontMatter(MarkdownDocument(doc("---", "title: \"#focus Sidebars\"", "---")))!)?.title == "Sidebars")
+        #expect(PostFacts(FrontMatter(MarkdownDocument(doc("---", "title: \"#Focus\"", "draft: true", "---")))!)?.title == nil)
+        #expect(FileFocus.displayTitle("Sidebars #todo") == "Sidebars #todo")
+    }
+
     @Test func postTopIsAfterTheDraftNotes() {
         let once = NewTask.appending("- [ ] Pick a photo #todo", toPost: post, at: .top)
         #expect(once == doc("---", "title: \"Stew\"", "draft: true", "---", "", "<!--", "Draft notes", "-->", "",

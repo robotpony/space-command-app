@@ -257,6 +257,11 @@ public final class Store: Sendable {
             // Every root reads its files again at launch, to find them.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v17: title focus") { db in
+            // Every root reads its files again at launch, so a `#focus` in a
+            // post's title makes it the focus and leaves the shown title.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

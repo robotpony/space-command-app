@@ -54,6 +54,19 @@ import SpaceCommandCore
         #expect(!rows(list).contains { $0.hasSuffix("#focus") })
     }
 
+    @Test func aPostWithFocusInItsTitleIsTheFocus() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/hugo.toml": "title = \"App\"\n",
+            "app/content/posts/sidebars.md": "---\ntitle: \"Sidebars, revisited #focus\"\ndraft: true\n---\n\nOpening (#todo find link).\n",
+        ])
+        let file = RootPath(root: root, path: "app/content/posts/sidebars.md")
+        #expect(snapshot.focusFiles[file] == 1)
+        #expect(snapshot.sites.flatMap(\.posts).first { $0.file == file }?.title == "Sidebars, revisited")
+        let focus = TaskList.build(snapshot, scope: .all).focus?.fileFocus
+        #expect(focus?.title == "Sidebars, revisited")
+        #expect(focus?.next == "find link")
+    }
+
     @Test func aFileWithNothingOpenIsntTheFocus() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/PLAN.md": "# Plan\n\n#focus\n\n## Build\n\n- [x] Sketch\n",

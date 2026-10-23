@@ -586,3 +586,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. On one of your own sites, + then a title: the path under the field is the one you'd have made by hand.
     4. Does the Amber clash ring read clearly against the system's blue focus ring?
     Result:
+- [ ] T76. `#focus` in a post's title (0.103.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Title focus, then check:
+    1. On one of your own drafts, add `#focus` to its title in Obsidian and save: within a second or two it's the focus card, titled without the tag, and its row shows the "focus" chip.
+    2. Try a bare title (`title: Sidebars #focus`, no quotes) and a TOML one (`title = "Sidebars #focus"`): both make it the focus.
+    3. Finish its last task: the tag leaves the title, and the title's quotes and spacing are as they were.
+    4. Does a title's `#focus` feel better or worse than the bare `#focus` line?
+    Result:

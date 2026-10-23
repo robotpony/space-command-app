@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.103.0 — 2026-10-23
+
+### Added
+
+- A `#focus` in a post's title makes the post the focus (`docs/design/posts.md` › `#focus` in a post's title).
+  - `title: "Sidebars, revisited #focus"` works as a bare `#focus` line does, quoted, single-quoted, bare, or in TOML. The card shows the post, its open count and its next task.
+  - Only the title counts: `tags: [focus]` and other fields still don't.
+  - The title shows without the tag everywhere: rows, the focus card, and search.
+  - The write that ticks the post's last open task also takes `#focus` out of the title, as one change for ⌘Z. Remove Focus takes it out too.
+  - Every folder is read again at launch.
+
 ## 0.102.3 — 2026-10-22
 
 ### Fixed

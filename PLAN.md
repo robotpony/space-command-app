@@ -89,7 +89,7 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 
 Open (the user, 2026-10-22):
 
-- [ ] `#focus` in a post's title makes the post the focus, like a heading's `#focus` (the user, 2026-10-23; `docs/design/posts.md`): read as the bare `#focus` line is, shown without the tag, taken out of the title when the last task is ticked. Sent to the coder 2026-10-23
+- [x] `#focus` in a post's title makes the post the focus, like a heading's `#focus` (the user, 2026-10-23; `docs/design/posts.md`): read as the bare `#focus` line is, shown without the tag, taken out of the title when the last task is ticked. Sent to the coder 2026-10-23. Built in 0.103.0 (T76)
 - [ ] Preview reachable from Tasks: starting `hugo server` lives only on Posts, so it takes a tab switch to remember. Ideate where it could sit on Tasks, perhaps near the focus card or a project's active block, then mock.
 - [ ] A post's detail, like a project's: its to-dos, state and links in one view. Revisits question 31 (Post detail dropped 2026-10-21), now that posts carry tasks (0.102.0). Ideate, then mock.
 
