@@ -33,12 +33,20 @@
 .detail { grid-column:1 / -1; display:grid; gap:6px; margin-top:6px; font-size:12px; color:var(--dim); }
 .lbl2 { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; display:flex; align-items:center; min-height:20px; }
 .lbl2 .plus { margin-left:auto; width:24px; height:24px; display:grid; place-items:center; color:var(--dim); border-radius:6px; font-size:15px; font-weight:400; }
-.where { display:block; font-size:10.5px; color:var(--faint); }
+.where { display:block; font-size:10.5px; color:var(--faint); line-height:1.25; margin-top:1px; }
+.item .t2 { line-height:1.25; }
 .path { font-size:10.5px; color:var(--faint); font-family:var(--mono); overflow-wrap:anywhere; }
 .acts { display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; }
 .btn { font:inherit; font-size:12px; border-radius:6px; padding:3px 10px; border:1px solid var(--edge) !important; color:var(--text); background:var(--base); }
 .btn.primary { background:var(--sage); color:#fff; border-color:var(--sage) !important; }
 .item .t2 { color:var(--text); }
+.sum { display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:12px; color:var(--dim); cursor:pointer; border-radius:12px; }
+.sum:hover { background:color-mix(in srgb, var(--text) 4%, transparent); }
+.sum .chev { color:var(--faint); width:10px; font-size:10px; }
+.sum .bar { max-width:80px; margin-left:auto; }
+.pcard.open .sum { border-bottom:1px solid var(--edge); border-radius:12px 12px 0 0; }
+.tasks-head { display:flex; align-items:center; padding:0 4px; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; min-height:24px; }
+.tasks-head .plus { margin-left:auto; width:24px; height:24px; display:grid; place-items:center; color:var(--dim); border-radius:6px; font-size:15px; font-weight:400; letter-spacing:0; }
 
 /* A: the post's scope */
 .pcard { display:grid; }
@@ -77,8 +85,8 @@
     <h2>Proposed (A)</h2>
     <ul>
       <li><b>A post's scope, like a project's.</b> ‹ goes back to the site. The title opens the post in its editor, as a project's name opens the project.</li>
-      <li><b>One raised card for the post's state and links</b>, as a project's health and plan card. Its rows are State (draft, its date, the <code>working_on:</code> note), Tasks (a count and a bar), Words (the body's count and its sections), Preview (the tape deck, opening this post's page), Site (View on Site, published posts only) and File (the path, with Show in Finder). Front matter goes in the ⓘ, as decided on 2026-10-21.</li>
-      <li><b>Its tasks below, grouped by <code>##</code> section</b>, the way Tasks groups a file's items. Each group has its own + to add at that section's end, and a task's text opens the post at its line.</li>
+      <li><b>One raised card for the post's state and links, folded by default</b> (the user, 2026-10-23) to one line: the state, the date and how many tasks are done, with a bar. A click opens it. Its rows are State (draft, its date, the <code>working_on:</code> note), Tasks (a count and a bar), Words (the body's count and its sections), Preview (the tape deck, opening this post's page), Site (View on Site, published posts only) and File (the path, with Show in Finder). Front matter goes in the ⓘ, as decided on 2026-10-21.</li>
+      <li><b>Its tasks below, grouped by <code>##</code> section</b>, the way Tasks groups a file's items. Each section's → opens the post at that heading (the user, 2026-10-23: the → used elsewhere to open a file). + beside "Tasks" adds one, with Add Task's chip picking the section, and a task's text opens the post at its line.</li>
       <li><b>Focus, Open and Publish at the foot.</b> Publish keeps its warning about open tasks. The focus card leads, as on every view.</li>
       <li><b>The expanded row stays</b> for a quick look: its title becomes the way in, with a → after it.</li>
     </ul>
@@ -105,7 +113,8 @@ const TASKS = [
   { t:'Expand: simplicity as things fitting just so. Tie the sections together without summarizing them.', sec:'Craft, inch by inch', line:102 },
   { t:'CLOSE: how you’ll use this list. End on action, not summary.', sec:'What this means for what’s next', line:108 },
 ];
-const S0 = () => ({ inPost:false, open:true, server:'off', done:{}, log:'' });
+const SEC_LINE = { 'Plain text is the foundation':27, 'Show the work':55, 'Research in the open':85, 'Make it fun':89, 'Craft, inch by inch':100, 'What this means for what’s next':106 };
+const S0 = () => ({ inPost:false, open:true, meta:false, server:'off', done:{}, log:'' });
 let s = S0(), look = 'light', timer = null;
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
 const openCount = () => TASKS.filter((_, i) => !s.done[i]).length;
@@ -138,18 +147,20 @@ function siteView(asA) {
 function postView() {
   const o = openCount(), n = TASKS.length, pct = Math.round((n - o) / n * 100);
   const secs = [...new Set(TASKS.map(x => x.sec))];
-  const groups = secs.map(sec => `<div class="sec"><h4>${esc(sec)}<button class="go" title="Add a task at this section’s end">+</button></h4>${TASKS.map((x, i) => x.sec === sec ? task(x, i) : '').join('')}</div>`).join('');
+  const groups = secs.map(sec => `<div class="sec"><h4>${esc(sec)}<button class="go" data-sec="${SEC_LINE[sec]}" title="Open the post at this section">→</button></h4>${TASKS.map((x, i) => x.sec === sec ? task(x, i) : '').join('')}</div>`).join('');
   return `<div class="sc" data-look="${look}">
     <div class="dt-top"><button class="back" data-back title="Back to w42">‹</button><button class="title" data-title title="Open in its editor">${TITLE}</button><button class="icon-btn" title="Front matter"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.6"/><path d="M7 6.2v3.6M7 4.2v.1"/></svg></button></div>
     <div class="focus ask"><span class="k">Focus</span><span class="t" style="font-weight:400;color:var(--dim);font-size:13px">What is your focus today?</span></div>
-    <div class="card lead pcard">
-      <div class="row"><span>State</span><span class="v"><span class="chip draft">Draft</span> dated Nov 24 · blog</span></div>
+    <div class="card lead pcard${s.meta ? ' open' : ''}">
+      <div class="sum" data-meta><span class="chev">${s.meta ? '▾' : '▸'}</span><span>Draft · Nov 24 · ${n - o} of ${n} done</span><span class="bar"><i style="width:${pct}%"></i></span></div>
+      ${s.meta ? `<div class="row"><span>State</span><span class="v"><span class="chip draft">Draft</span> dated Nov 24 · blog</span></div>
       <div class="row"><span>Working on</span><span class="v note">the close, and the two PERSONAL bits</span></div>
       <div class="row"><span>Tasks</span><span class="v">${n - o} of ${n} done <span class="bar"><i style="width:${pct}%"></i></span></span></div>
       <div class="row"><span>Words</span><span class="v">2,140 · 9 sections</span></div>
       <div class="row"><span>Preview</span><span class="v">${s.server === 'running' ? 'this post’s page' : 'hugo server -D -F'}${deck()}</span></div>
-      <div class="row"><span>File</span><span class="v"><span class="path">content/blog/2026/manifesto-and-what-im-about/index.md</span><a data-finder>Show in Finder</a></span></div>
+      <div class="row"><span>File</span><span class="v"><span class="path">content/blog/2026/manifesto-and-what-im-about/index.md</span><a data-finder>Show in Finder</a></span></div>` : ''}
     </div>
+    <div class="tasks-head">Tasks · ${o} open<button class="plus" title="Add Task">+</button></div>
     <div class="proj">${groups}</div>
     <div class="foot-acts"><button class="btn">Focus</button><button class="btn">Open</button><button class="btn primary" data-publish>Publish</button></div>
   </div>`;
@@ -166,6 +177,8 @@ function paint() {
 document.getElementById('board').addEventListener('click', e => {
   const q = sel => e.target.closest(sel);
   let t;
+  if (q('[data-meta]')) { s.meta = !s.meta; return paint(); }
+  if ((t = q('[data-sec]'))) { s.log = `Opens index.md:${t.dataset.sec}, at the section’s heading.`; return paint(); }
   if (q('[data-enter]')) { s.inPost = true; s.log = 'The post’s scope opens; the scope menu gains it under w42.'; return paint(); }
   if (q('[data-back]')) { s.inPost = false; s.log = ''; return paint(); }
   if (q('[data-title]')) { s.log = 'Opens index.md in its editor.'; return paint(); }
