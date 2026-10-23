@@ -35,7 +35,7 @@ The old bakery had a sign (#todo find link) in the window.
 
 A struck-through line reads as done.
 
-A tag can start right after `(` or `[`, so a task can sit inside a sentence, as "(#todo find link)" or "[#todo GAP: the bake times]" does. It lists as the words in its brackets, such as "find link". `(#p1)` sets a priority the same way. A number, such as "(#123)", is never a tag.
+A tag can start right after `(` or `[`, so a task can sit inside a sentence, as `(#todo find link)` or `[#todo GAP: the bake times]` does. Its row shows the whole line, with the tag as a chip inside the brackets. `(#p1)` sets a priority the same way. A number, such as "(#123)", is never a tag.
 
 ### Well-known task files
 
@@ -81,6 +81,8 @@ Tags inside fenced code blocks or inline backticks are never items, so you can w
 ## Tags
 
 The tags look in these pages as they do in the panel.
+
+A row shows its line as written, with each tag as a chip where you wrote it, `#todo` and `#focus` included. So `Read about the .plan file (#todo link history)` keeps its words and its brackets in order. To write a tag without making one, put it in backticks: `` `#todo` `` shows as code, and the line isn't a task.
 
 | Tag | Meaning | Also read as |
 | --- | --- | --- |
