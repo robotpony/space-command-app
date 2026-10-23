@@ -113,7 +113,7 @@ struct PostDetail: View {
 /// The post's state and links on a raised card, as a project's health card
 /// leads its scope. Folded by default to one line (the user, 2026-10-23):
 /// the state, the date and how many tasks are done, with a bar. A click
-/// opens its rows. Preview's deck sits at the line's right, outside the
+/// opens its rows. Preview's deck sits at the title's right, outside the
 /// click, its port opening this post's page (the user, playtest).
 private struct PostSummaryCard: View {
     let post: Post
@@ -131,16 +131,18 @@ private struct PostSummaryCard: View {
     var body: some View {
         let counts = posts.taskCounts(in: post)
         VStack(alignment: .leading, spacing: 8) {
-            // The title in full, as the header cuts it to one line.
-            Text(post.title)
-                .font(Typeface.body(.semibold))
-                .foregroundStyle(Palette.text)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                foldLine(counts)
+            // The title in full, as the header cuts it to one line, wrapping
+            // beside the deck, never under it.
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(post.title)
+                    .font(Typeface.body(.semibold))
+                    .foregroundStyle(Palette.text)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 PreviewDeck(site: site, posts: posts, pagePath: post.pagePath)
             }
+            foldLine(counts)
             if open {
                 rows(counts)
                     .padding(.leading, 20)

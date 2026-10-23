@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.107.2 — 2026-10-23
+
+### Changed
+
+- Preview's deck on a post's detail moves up to the card's title line, at the right of the title (the user, playtest). A long title wraps beside the deck, never under it, and a click on the deck still never folds or unfolds the card. The folded line ("› Draft · Nov 24th") keeps its fold, with nothing at its right.
+
 ## 0.107.1 — 2026-10-23
 
 ### Changed

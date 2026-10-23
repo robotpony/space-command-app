@@ -629,4 +629,5 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On one of your own drafts, open its detail: the folded line ends in ▶, with no ⓘ. Start it, and the port opens this post's page.
     2. Clicking ▶, the port or ■ never folds or unfolds the card; clicking the rest of the line still does.
     3. Unfold the card: its front matter rows (Tags, Categories, and so on) read well between Words and Site, or are they too much there?
+    4. (0.107.2) The deck sits at the right of the card's title, not on the folded line, which ends in nothing. On a post with a long title, the title wraps beside the deck, never under it.
     Result:
