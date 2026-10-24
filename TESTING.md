@@ -724,4 +724,4 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Hover it: the tooltip reads Close (⌘W). Click it: Settings closes. Open it again and press ⌘W: it closes.
     4. Drag the stripe: the window moves. Drag from an edge: it still resizes.
     5. In Settings search, type a word: search and the panes work as before. Window › Settings is still listed while it's open.
-    Result:
+    Result: looks good (the user, 2026-10-24, on /debug 0.112.3); steps 3–5 not yet reported.
