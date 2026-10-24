@@ -80,18 +80,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 - With the panel closed, a copy goes to the place last in view.
 - Switching tabs carries a site's scope over to Clipboard, as a project's already did.
 
-## 0.107.8 — 2026-10-23
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.107.7 — 2026-10-23
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
 ## 0.107.6 — 2026-10-23
 
 ### Changed
@@ -214,12 +202,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - An expanded post's intro didn't update when you saved the post in another editor, such as Obsidian.
 
-## 0.102.1 — 2026-10-22
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
 ## 0.102.0 — 2026-10-22
 
 ### Added
@@ -278,12 +260,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Fixed
 
 - The menu bar's #p0 dot and the Dock badge counted #p0 ideas, so they could point at nothing Today showed. They now count only open #p0 tasks and bugs.
-
-## 0.100.4 — 2026-10-22
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
 
 ## 0.100.3 — 2026-10-22
 
@@ -410,18 +386,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 - Leave Out, and − and + under Ignored in, in Settings › Folders, took 10 seconds or more on a big folder. They now take well under a second, and the change shows at once.
 - Leave Out on a project in a folder whose name starts with `!` (like `!!!projects-to-archive`) ignored nothing.
 
-## 0.95.3 — 2026-10-22
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.95.2 — 2026-10-21
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
 ## 0.95.1 — 2026-10-21
 
 ### Fixed
@@ -450,12 +414,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Changed
 
 - A beta checks for updates on its own, so you're offered the next beta before this one's last days. Turning "Check for updates automatically" off in Settings › General sticks. A release build keeps its setting as before.
-
-## 0.94.2 — 2026-10-21
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
 
 ## 0.94.1 — 2026-10-21
 
@@ -547,12 +505,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Changed
 
 - A click on a failed test now passes it rather than clearing it; ⌥-click still clears a fail.
-
-## 0.89.1 — 2026-10-21
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
 
 ## 0.89.0 — 2026-10-21
 
@@ -851,12 +803,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - A project's health card shows its current phase as a line of text ("Phase 11 · Posts tab · 11 of 14") without a second bar under the progress line. The plan below still shows each phase's bar.
 
-## 0.75.3 — 2026-10-19
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
 ## 0.75.2 — 2026-10-19
 
 ### Changed
@@ -947,18 +893,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Changed
 
 - Today shows a task when its own line was first seen or changed in the last two days, as it already did for ideas, so one edit to a busy `PLAN.md` no longer brings every open task into Today. `#focus`, `#p0` and `#p1` keep their places.
-
-## 0.71.2 — 2026-10-19
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.71.1 — 2026-10-19
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
 
 ## 0.71.0 — 2026-10-19
 
@@ -1204,12 +1138,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - About could show, then hide, on the first click of the ␣⌘ badge after launch or after switching apps.
 
-## 0.62.2 — 2026-10-18
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
 ## 0.62.1 — 2026-10-18
 
 ### Changed
@@ -1245,12 +1173,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - A new app icon: Paper in light mode (␣ in Sage, ⌘ in charcoal) and Charcoal in dark (␣ in Sage, ⌘ in cream), with a larger, heavier mark that draws solid in the Dock and ⌘-Tab.
 - About's mark and the panel header's badge follow the app's appearance: Paper in light mode and Charcoal in dark.
-
-## 0.61.7 — 2026-10-18
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
 
 ## 0.61.6 — 2026-10-18
 
@@ -1499,18 +1421,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - An `@handle` on a task or idea shows as a chip, like a category tag: who it's assigned to or waiting on. It isn't clickable yet.
 
-## 0.45.4 — 2026-10-17
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.45.3 — 2026-10-17
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
 ## 0.45.2 — 2026-10-17
 
 ### Changed
@@ -1705,12 +1615,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - A `#focus` you just added now comes ahead of an older `#p0` focus on a group's focus card, as on Today.
 - A draft's `working_on:` note on a Posts row is larger and dimmed, so it reads as prose.
-
-## 0.31.1 — 2026-10-17
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
 
 ## 0.31.0 — 2026-10-17
 
@@ -1968,12 +1872,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - The panel no longer stays in front of a full-screen app. It still follows you across desktops.
 
-## 0.13.1 — 2026-10-17
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
 ## 0.13.0 — 2026-10-17
 
 ### Added
@@ -2209,12 +2107,6 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - With the panel open, clicking the menu bar mark puts it away instead of opening the tray. The next click opens the tray.
 
-## 0.6.1 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work on the pieces the Tasks tab is built from: item rows, section headings, project cards, friendly dates, and the suggestion card. Nothing you'll notice yet.
-
 ## 0.6.0 — 2026-10-16
 
 ### Added
@@ -2241,46 +2133,4 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Added
 
 - The first app: the ␣⌘ mark in the menu bar, with a menu holding About, Settings…, and Quit. Settings and About are placeholders for now.
-
-## 0.3.1 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.3.0 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.2.3 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.2.2 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.2.1 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.2.0 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
-
-## 0.1.0 — 2026-10-16
-
-### Changed
-
-- Behind-the-scenes work; nothing you'll notice.
 

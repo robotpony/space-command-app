@@ -13,7 +13,7 @@
 ## The rules
 
 1. **No provenance.** No "(the user, via the commander, question 14)", T-numbers, `BUGS.md`, or `docs/design/` paths. They go in the commit message.
-2. **No developer-only work.** Debug flags, `tools/` scripts, tests, `sc-*` tools, and usage counting stay out. A build with nothing a user would notice gets one line: "Behind-the-scenes work; nothing you'll notice." (A build still gets an entry, since the version must match the top one.)
+2. **No developer-only work.** Debug flags, `tools/` scripts, tests, `sc-*` tools, and usage counting stay out. A build with nothing a user would notice gets no entry at all; its version and what it did go in the commit message. The version still bumps, so the top entry can be older than the build (the user, 2026-10-24).
 3. **Lead with what the user sees or does.** The first sentence is the change, as they'd meet it. Leave out how it works (window levels, watchers, caches, which view redraws).
 4. **A fix names what went wrong for the user,** not its cause: "Squash Done on Today needed a second press", not "the budget's held-back rows refilled the freed slots".
 5. **Always say what carries over.** A renamed or moved setting, a new default, a saved choice mapped to a new one, or anything the user has to redo.
