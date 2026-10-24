@@ -272,7 +272,8 @@ final class TasksController {
         // Read so the list is built again when a finished row's time comes.
         _ = clock
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished,
-                                  budget: .today, opened: moreOpen, foldOpen: foldOpen, setToday: setToday,
+                                  budget: .today, opened: moreOpen, foldOpen: foldOpen,
+                                  heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
                                   carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
                                   clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, files: files,

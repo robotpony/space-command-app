@@ -678,3 +678,15 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Show it over one full-screen app, then switch straight to the other: say what the panel does there (stays, goes, or blinks).
     6. On a desktop, is ⌘, and ⌘W still working with the panel open, as before?
     Result:
+- [ ] T92. One Squash Done is enough (0.110.1). Run `/reset-tests`, then `/debug`. Uses `~/projects/test/today-budget/`.
+    1. Open the panel, wait a moment, then run `~/projects/test/today-budget/fill.sh` (about 20 s).
+    2. In Tasks › Today, tick bakery's three shown rows. In an editor, also tick "Fresh task 1 in bakery", which is held back under bakery's "N more".
+    3. Choose ⋮ › Squash Done in Today: every finished row goes, and the rows that fill the slots are all open. Open the ⋮ again: Squash Done is greyed out.
+    4. Press ⌘Z: all four come back.
+    5. Right-click bakery's group line and choose Squash Done: the same four go, and none arrive finished.
+    6. Press ⌘Z, then wait five minutes with the panel open (Squash done items is After 5 minutes, the default): the finished rows fade, and only open rows take their slots.
+    Result:
+- [ ] T93. Squash done items (0.110.1). Run `/debug`.
+    1. Open Settings › Tasks: the group reads "Squash Done", its setting "Squash done items", with three choices: After 5 minutes, After 15 minutes and The next day. If you'd never changed it, it reads After 5 minutes; a choice you'd saved stays (or moves to the nearest: 1 or 3 minutes to 5, an hour to 15, end of day to the next day).
+    2. In Settings search, type "squash", then "roll off", "automatic", "delay", "clean up" and "clear finished": each finds Squash done items.
+    Result:

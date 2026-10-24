@@ -57,7 +57,7 @@ public struct TaskList: Equatable, Sendable {
         /// The folded phases' items: not listed, but still in the progress line.
         public var folded: [IndexedItem] = []
         /// Finished phases, by index, that keep their own row a while: one
-        /// of their items is still shown, finished within the Clear finished
+        /// of their items is still shown, finished within the Squash done
         /// items delay. The rest fold into "✓ N phases done"
         /// (docs/design/tasks.md, Finished phases fold into one line).
         public var justFinished: Set<Int> = []
@@ -73,8 +73,11 @@ public struct TaskList: Equatable, Sendable {
         }
         /// A tagged section strikes through once its items are all done.
         public var isDone: Bool { heading != nil && !rows.isEmpty && rows.allSatisfy(\.item.isDone) }
-        /// Its finished rows, for Squash Done.
-        public var finished: [IndexedItem] { rows.filter(\.item.isDone) }
+        /// Its finished rows, for Squash Done, those Today's budget held
+        /// back included, so one squash clears the block.
+        public var finished: [IndexedItem] { heldFinished + rows.filter(\.item.isDone) }
+        /// Finished rows of this block the budget held back.
+        public var heldFinished: [IndexedItem] = []
 
         /// The phase a plan's row sits in, by index.
         public func phase(of row: IndexedItem) -> Int? {
@@ -104,7 +107,9 @@ public struct TaskList: Equatable, Sendable {
             return ref.map(TaskList.id) ?? "other/\(title)"
         }
 
-        public var finished: [IndexedItem] { sections.flatMap(\.finished) }
+        public var finished: [IndexedItem] { sections.flatMap(\.finished) + heldFinished }
+        /// Finished rows the budget held back from blocks not shown at all.
+        public var heldFinished: [IndexedItem] = []
     }
 
     /// What the card offers once its focus is finished: one candidate,
@@ -171,12 +176,16 @@ public struct TaskList: Equatable, Sendable {
 
     static func id(_ ref: RootPath) -> String { "\(ref.root)/\(ref.path)" }
 
-    /// The finished rows in view, each once (an item tagged for two
-    /// projects has a row in each group), for Squash Done in the header.
+    /// The scope's finished rows, each once (an item tagged for two
+    /// projects has a row in each group), for Squash Done in the header:
+    /// those Today's budget held back, or folded into its closing line,
+    /// included, so one squash is always enough.
     public var finished: [IndexedItem] {
         var seen = Set<Key>()
-        return groups.flatMap(\.finished).filter { seen.insert(Key($0)).inserted }
+        return (groups.flatMap(\.finished) + foldedFinished).filter { seen.insert(Key($0)).inserted }
     }
+    /// Finished rows in groups folded into the closing line while it's shut.
+    public var foldedFinished: [IndexedItem] = []
 
     /// The scope's daily prompt, as `promptID`.
     public static func promptID(_ scope: Scope) -> String {
@@ -322,11 +331,13 @@ public struct TaskList: Equatable, Sendable {
     /// (docs/design/tasks.md, Search on Tasks). The filters still apply.
     /// A `budget` caps Today's other rows, per project and in all; `opened`
     /// are the groups whose "N more" is open, by id, and `foldOpen` opens
-    /// the closing line. A search passes over it.
+    /// the closing line. A search passes over it. `heldBefore` is what the
+    /// budget held back last time: a finished row among them stays held,
+    /// so a slot freed by Squash Done or a timed clear goes to an open row.
     public static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
                              budget: Budget? = nil, opened: Set<String> = [], foldOpen: Bool = false,
-                             setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
+                             heldBefore: Set<Key> = [], setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              clearFinished: ClearFinished = .nextDay, phaseStates: [RootPath: [String: Bool]] = [:],
                              files: ShowFile? = nil,
@@ -549,7 +560,8 @@ public struct TaskList: Equatable, Sendable {
             var used: [Int: Int] = [:]
             var spent = 0
             for (index, indexed) in pool {
-                if used[index, default: 0] < budget.perProject, spent < budget.total {
+                let stillHeld = indexed.item.isDone && heldBefore.contains(Key(indexed))
+                if !stillHeld, used[index, default: 0] < budget.perProject, spent < budget.total {
                     allowed[index, default: []].insert(Key(indexed))
                     used[index, default: 0] += 1
                     spent += 1
@@ -590,6 +602,16 @@ public struct TaskList: Equatable, Sendable {
             if var built = group(fits) {
                 built.held = held[index] ?? 0
                 built.opened = opens && built.held > 0
+                // Squash Done reaches the finished rows held back too.
+                if built.held > 0, let all = group(shown) {
+                    for at in built.sections.indices {
+                        let full = all.sections.first { $0.id == built.sections[at].id }
+                        let shownKeys = Set(built.sections[at].rows.map(Key.init))
+                        built.sections[at].heldFinished = full?.rows.filter { $0.item.isDone && !shownKeys.contains(Key($0)) } ?? []
+                    }
+                    built.heldFinished = all.sections.filter { full in !built.sections.contains { $0.id == full.id } }
+                        .flatMap { $0.rows.filter(\.item.isDone) }
+                }
                 groups.append(built)
             } else if held[index] != nil, let all = group(shown) {
                 // No room at all: it folds into the closing line.
@@ -605,6 +627,7 @@ public struct TaskList: Equatable, Sendable {
         var list = TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
                             offer: offer, groups: groups + (foldOpen ? folded : []), promptID: Self.promptID(scope))
         list.foldedGroups = folded.map(\.title)
+        if !foldOpen { list.foldedFinished = folded.flatMap(\.finished) }
         list.filledFromRecent = !filled.isEmpty && list.groups.contains { $0.sections.contains { $0.rows.contains { filled.contains(Key($0)) } } }
         list.foldedRows = folded.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } }
         list.firstFoldedGroup = foldOpen ? folded.first?.id : nil
@@ -876,20 +899,29 @@ extension TaskList {
     }
 }
 
-/// Settings › Tasks › Clear finished items: how long a finished item stays,
+/// Settings › Tasks › Squash done items: how long a finished item stays,
 /// struck through, counted from when the app first saw it done
-/// (docs/design/tasks.md, Roll-off). The next day is the default.
+/// (docs/design/tasks.md, Roll-off). After 5 minutes is the default.
 public enum ClearFinished: String, CaseIterable, Sendable {
-    case oneMinute, threeMinutes, fifteenMinutes, oneHour, endOfDay, nextDay
+    case fiveMinutes, fifteenMinutes, nextDay
+
+    /// A saved choice, a retired one moved to the nearest left
+    /// (docs/design/tasks.md, Clear finished items: three choices).
+    public init?(saved: String) {
+        switch saved {
+        case "oneMinute", "threeMinutes": self = .fiveMinutes
+        case "oneHour": self = .fifteenMinutes
+        case "endOfDay": self = .nextDay
+        default: self.init(rawValue: saved)
+        }
+    }
 
     /// A delay in minutes, or nil for one counted in calendar days.
     public var delay: TimeInterval? {
         switch self {
-        case .oneMinute: 60
-        case .threeMinutes: 3 * 60
+        case .fiveMinutes: 5 * 60
         case .fifteenMinutes: 15 * 60
-        case .oneHour: 60 * 60
-        case .endOfDay, .nextDay: nil
+        case .nextDay: nil
         }
     }
 
@@ -897,6 +929,6 @@ public enum ClearFinished: String, CaseIterable, Sendable {
     public func clears(doneAt done: Date, calendar: Calendar = .current) -> Date {
         if let delay { return done.addingTimeInterval(delay) }
         let day = calendar.startOfDay(for: done)
-        return calendar.date(byAdding: .day, value: self == .endOfDay ? 1 : 2, to: day) ?? done
+        return calendar.date(byAdding: .day, value: 2, to: day) ?? done
     }
 }

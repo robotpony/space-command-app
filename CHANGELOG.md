@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.110.1 — 2026-10-23
+
+### Fixed
+
+- Squash Done on Today works the first time, every time (the user, via the commander, question 13, A; `BUGS.md`). It squashed only the rows on screen, so finished rows Today's budget held back filled the freed slots, and another squash was needed. Now Squash Done squashes every finished row in its reach, shown or held back: the ⋮'s in the whole scope (a group folded into the closing line included), a group's in that group, and a block's in that block. ⌘Z brings the whole set back.
+- A finished row the budget held back stays held when a slot frees, whether Squash Done or the timed squash freed it, so the slot goes to an open row and nothing arrives already finished. It's still in its group's "N more".
+- Settings search finds the timed squash by squash, roll off, rolled off, automatic, auto, delay and clean up, as well as clear finished.
+
+### Changed
+
+- Settings › Tasks › Clear finished items is now Squash done items, in a group named Squash Done, to match the menu item (the user, questions 14–15; docs/design/tasks.md › Clear finished items: three choices). It has three choices, After 5 minutes, After 15 minutes and The next day, and defaults to After 5 minutes. A saved choice that's gone moves to the nearest one left: 1 or 3 minutes to 5, an hour to 15 minutes, end of day to the next day. If you'd never changed it, it moves from The next day to 5 minutes.
+
 ## 0.110.0 — 2026-10-23
 
 ### Removed

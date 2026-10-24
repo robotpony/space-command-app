@@ -272,15 +272,24 @@ import SpaceCommandCore
             rows(TaskList.build(snapshot, scope: .all, keep: keep ? [TaskList.Key(unseen)] : [], clearFinished: clear, now: now))
                 .map { $0.replacingOccurrences(of: "app|TODO.md|", with: "") }
         }
-        #expect(shown(.oneMinute) == ["A minute ago", "Unseen"])
+        #expect(shown(.fiveMinutes) == ["A minute ago", "Unseen"])
         #expect(shown(.fifteenMinutes) == ["A minute ago", "Five minutes ago", "Unseen"])
-        #expect(shown(.oneHour) == ["A minute ago", "Five minutes ago", "Unseen"])
-        #expect(shown(.endOfDay) == ["A minute ago", "Five minutes ago", "This morning", "Unseen"])
         #expect(shown(.nextDay) == ["A minute ago", "Five minutes ago", "This morning", "Yesterday", "Unseen"])
-        #expect(shown(.oneMinute, keep: false) == ["A minute ago"])
-        // The view knows when to look again: the minute-old one, 10 s on.
-        let list = TaskList.build(snapshot, scope: .all, clearFinished: .oneMinute, now: now)
-        #expect(list.nextClear == now.addingTimeInterval(10))
+        #expect(shown(.fiveMinutes, keep: false) == ["A minute ago"])
+        // The view knows when to look again: the minute-old one, 250 s on.
+        let list = TaskList.build(snapshot, scope: .all, clearFinished: .fiveMinutes, now: now)
+        #expect(list.nextClear == now.addingTimeInterval(250))
+    }
+
+    /// A saved choice that's gone reads as the nearest one left.
+    @Test func retiredClearChoicesMoveToTheNearest() {
+        #expect(ClearFinished(saved: "oneMinute") == .fiveMinutes)
+        #expect(ClearFinished(saved: "threeMinutes") == .fiveMinutes)
+        #expect(ClearFinished(saved: "oneHour") == .fifteenMinutes)
+        #expect(ClearFinished(saved: "endOfDay") == .nextDay)
+        #expect(ClearFinished(saved: "nextDay") == .nextDay)
+        #expect(ClearFinished(saved: "fifteenMinutes") == .fifteenMinutes)
+        #expect(ClearFinished(saved: "nonsense") == nil)
     }
 
     /// Kept in view, a row ticked with a delay in minutes still clears once
@@ -289,11 +298,11 @@ import SpaceCommandCore
         var (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [x] Ticked\n"])
         let index = try #require(snapshot.items.firstIndex { $0.item.displayText == "Ticked" })
         let now = Date()
-        snapshot.items[index].doneSince = now.addingTimeInterval(-120)
+        snapshot.items[index].doneSince = now.addingTimeInterval(-400)
         snapshot.items[index].doneBeforeFirstRead = false
         let key = TaskList.Key(snapshot.items[index])
-        #expect(rows(TaskList.build(snapshot, scope: .all, keep: [key], clearFinished: .oneMinute, now: now)).isEmpty)
-        #expect(rows(TaskList.build(snapshot, scope: .all, keep: [key], clearFinished: .endOfDay, now: now)).count == 1)
+        #expect(rows(TaskList.build(snapshot, scope: .all, keep: [key], clearFinished: .fiveMinutes, now: now)).isEmpty)
+        #expect(rows(TaskList.build(snapshot, scope: .all, keep: [key], clearFinished: .nextDay, now: now)).count == 1)
     }
 
     @Test func aTaggedSectionGoesOnceAllItsItemsRollOff() async throws {
@@ -398,6 +407,61 @@ import SpaceCommandCore
 
         // Search passes over the budget.
         #expect(rows(TaskList.build(snapshot, scope: .today, search: SearchQuery("A"), budget: budget, now: now)).count >= 4)
+    }
+
+    /// Squash Done takes every finished row in its scope, block or list,
+    /// those the budget held back included, so one squash is enough; and a
+    /// finished row held back stays held when a slot frees, so it never
+    /// arrives already finished (BUGS.md, Squash Done on Today works only once).
+    @Test func squashDoneReachesFinishedRowsTheBudgetHeldBack() async throws {
+        let tree = try TempTree()
+        try tree.gitRepo("app", committed: Date())
+        try tree.write("app/TODO.md", "- [ ] A1\n- [ ] A2\n- [x] D1\n- [x] D2\n- [x] D3\n")
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        var snapshot = try await index.snapshot()
+        let now = Date()
+        for (at, text) in ["D1", "D2", "D3", "A1", "A2"].enumerated() {
+            let item = try #require(snapshot.items.firstIndex { $0.item.displayText == text })
+            snapshot.items[item].openSince = now.addingTimeInterval(-Double(at) * 60)
+            if text.hasPrefix("D") {
+                snapshot.items[item].doneSince = now
+                snapshot.items[item].doneBeforeFirstRead = false
+            }
+        }
+        let budget = TaskList.Budget(perProject: 2, total: 4)
+        func build(heldBefore: Set<TaskList.Key> = []) -> TaskList {
+            TaskList.build(snapshot, scope: .today, budget: budget, heldBefore: heldBefore, now: now)
+        }
+        func names(_ items: [IndexedItem]) -> [String] { items.map(\.item.displayText).sorted() }
+        let first = build()
+        #expect(Set(rows(first)) == ["app|TODO.md|D1", "app|TODO.md|D2"])
+        // The header's, the group's and the block's Squash Done take D3 too.
+        #expect(names(first.finished) == ["D1", "D2", "D3"])
+        let app = try #require(first.groups.first)
+        #expect(names(app.finished) == ["D1", "D2", "D3"])
+        #expect(names(try #require(app.sections.first).finished) == ["D1", "D2", "D3"])
+
+        // Squashing them all leaves only open rows.
+        func squash(_ texts: Set<String>) {
+            for at in snapshot.items.indices where texts.contains(snapshot.items[at].item.displayText) {
+                snapshot.items[at].squashed = true
+            }
+        }
+        var squashed = snapshot
+        swap(&squashed, &snapshot)
+        squash(["D1", "D2", "D3"])
+        #expect(Set(rows(build(heldBefore: first.heldBack))) == ["app|TODO.md|A1", "app|TODO.md|A2"])
+        swap(&squashed, &snapshot)
+
+        // D1 and D2 go (a timed clear, or the shown rows squashed): D3 was
+        // held back, so it stays held, and the slots go to open rows.
+        squash(["D1", "D2"])
+        let after = build(heldBefore: first.heldBack)
+        #expect(Set(rows(after)) == ["app|TODO.md|A1", "app|TODO.md|A2"])
+        #expect(names(after.finished) == ["D3"])
+        // Without that memory (a first build), the finished row leads.
+        #expect(rows(build()).contains("app|TODO.md|D3"))
     }
 
     @Test func anEditToABusyFileBringsOnlyItsNewLineToToday() async throws {
@@ -931,7 +995,7 @@ import SpaceCommandCore
     }
 
     /// A finished phase folds, unless one of its items is still shown,
-    /// finished within the Clear finished items delay.
+    /// finished within the Squash done items delay.
     @Test func aPhaseThatJustFinishedKeepsItsRow() async throws {
         var (snapshot, root, _) = try await twoProjects([
             "app/PLAN.md": "## One\n- [x] Start\n## Two\n- [x] Sketch\n## Three\n- [ ] Ship\n",
@@ -943,10 +1007,10 @@ import SpaceCommandCore
         // Done before the app first read them: both long finished.
         #expect(try plan().justFinished.isEmpty)
         let at = try #require(snapshot.items.firstIndex { $0.item.displayText == "Sketch" })
-        snapshot.items[at].doneSince = Date().addingTimeInterval(-120)
+        snapshot.items[at].doneSince = Date().addingTimeInterval(-400)
         snapshot.items[at].doneBeforeFirstRead = false
         #expect(try plan().justFinished == [1])
-        #expect(try plan(.oneMinute).justFinished.isEmpty)
+        #expect(try plan(.fiveMinutes).justFinished.isEmpty)
     }
 
     @Test func mentionsAreGatheredFromTheTasks() async throws {

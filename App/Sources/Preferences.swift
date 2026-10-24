@@ -197,8 +197,9 @@ final class Preferences {
         fewerAnimations || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
-    /// Settings › Tasks › Clear finished items: how long a finished row
-    /// stays, struck through. The next day is the default.
+    /// Settings › Tasks › Squash done items: how long a finished row
+    /// stays, struck through. After 5 minutes is the default; a choice
+    /// that's gone reads as the nearest one left.
     var clearFinished: ClearFinished {
         didSet { defaults.set(clearFinished.rawValue, forKey: Key.clearFinished) }
     }
@@ -438,7 +439,7 @@ final class Preferences {
         menuBarDot = defaults.object(forKey: Key.menuBarDot) as? Bool ?? true
         menuBarIcon = defaults.string(forKey: Key.menuBarIcon).flatMap(MenuBarIcon.init(rawValue:)) ?? .monochrome
         fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
-        clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(rawValue:)) ?? .nextDay
+        clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(saved:)) ?? .fiveMinutes
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))
         linkParameters = defaults.stringArray(forKey: Key.linkParameters) ?? LinkCleaner.defaults
         let styles = Set((defaults.stringArray(forKey: Key.markdownStyles) ?? []).compactMap(MarkdownStyle.init(rawValue:)))

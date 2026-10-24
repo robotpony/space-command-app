@@ -407,7 +407,7 @@ private struct TasksSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
-        SettingsEntry("Clear finished items", group: "Finished items", also: "done ticked"),
+        SettingsEntry("Squash done items", group: "Squash Done", also: "clear finished done ticked squash roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
         SettingsEntry("Your formats", group: "Task files", also: "custom glob pattern format"),
     ]
@@ -430,11 +430,11 @@ private struct TasksSettings: View {
                     Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.").font(SettingsType.note)
                 }
             }
-            Section(settings: "Finished items") {
+            Section(settings: "Squash Done") {
                 Picker(selection: $prefs.clearFinished) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
-                    Text("Clear finished items")
+                    Text("Squash done items")
                     Text("Counted from when it was finished. Cleared items are still found by search.").font(SettingsType.note)
                 }
             }
@@ -1962,11 +1962,8 @@ private func count(_ n: Int, _ noun: String) -> String {
 extension ClearFinished {
     var title: String {
         switch self {
-        case .oneMinute: "After 1 minute"
-        case .threeMinutes: "After 3 minutes"
+        case .fiveMinutes: "After 5 minutes"
         case .fifteenMinutes: "After 15 minutes"
-        case .oneHour: "After an hour"
-        case .endOfDay: "At the end of the day"
         case .nextDay: "The next day"
         }
     }
