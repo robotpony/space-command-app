@@ -90,6 +90,8 @@ Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work w
 Open:
 
 - [x] A post's focus card: a click opens the post's detail, with no Preview on the card (the user, 2026-10-23, question 44; built in 0.107.3, T84)
+- [x] Tasks kept in HTML comments (`<!-- #todo … -->`) read without `<!--` and `-->` (the user, 2026-10-24; built in 0.112.4, T99 passed)
+- [ ] Ticking a task kept in an HTML comment in a post deletes it, ⌘Z restores it (the user, 2026-10-24, via the coder; `docs/design/posts.md`)
 
 ## Phase 15 · Onboarding
 
