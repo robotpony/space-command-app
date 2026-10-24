@@ -461,7 +461,7 @@ struct PanelView: View {
             .mask(alignment: .top) { Color.black.padding(.top, Self.stripe) })
     }
 
-    private static let stripe: CGFloat = 4
+    private static let stripe: CGFloat = 6
 
     /// Rounded, but square where a docked panel meets the screen's edge.
     private var outline: UnevenRoundedRectangle {

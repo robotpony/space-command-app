@@ -244,7 +244,7 @@ struct CloseLight: NSViewRepresentable {
 /// thick: Moss, Amber, Clay and Terracotta blocks at each end of a long
 /// Sage bar.
 struct AboutStripe: View {
-    /// The panel's is thinner, 4 pt with 12 pt blocks.
+    /// The panel's is thinner, 6 pt with 12 pt blocks.
     var height: CGFloat = 16
     var block: CGFloat = 24
 

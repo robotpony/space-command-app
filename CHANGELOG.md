@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.7 — 2026-10-24
+
+### Changed
+
+- The panel's stripe is a little thicker, so its rounded corners don't cut it so thin.
+
 ## 0.112.6 — 2026-10-24
 
 ### Changed

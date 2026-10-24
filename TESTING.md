@@ -730,16 +730,20 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. On Tasks, in its scope, the same three rows have no comment marks either.
     3. The post's last line, with a prose arrow (`-->`), isn't a task.
     Result: passed (the user, 2026-10-24, on /debug 0.112.4: looks good).
-- [ ] T100. The panel's thin stripe, and a docked top that joins the menu bar (0.112.5). Run `/debug`.
+- [x] T100. The panel's thin stripe, and a docked top that joins the menu bar (0.112.5). Run `/debug`.
     1. Show the panel docked: a thin coloured stripe runs along its top, right under the menu bar, with no line above or below it. The corner away from the screen's edge is rounded, at the top and the bottom; the corners against the screen's side are square.
     2. Float it (the green light): the stripe still runs along its top, following its rounded corners, and the border runs round the rest.
     3. In light mode the stripe's colours are a little softer, as on About.
     4. Drag the header and double-click it: both still work through the stripe.
-    Result:
-- [ ] T101. Ticking a task in a post's HTML comment takes it out (0.112.6). Run `/reset-tests`, then `/debug`.
+    Result: passed, with one change (the user, 2026-10-24, on /debug 0.112.6): "let's make it 6px instead of 4. Looks good, but the corner cuts it a bit sharply, a few more px should fix that." Done in 0.112.7, T102.
+- [x] T101. Ticking a task in a post's HTML comment takes it out (0.112.6). Run `/reset-tests`, then `/debug`.
     1. On Posts, in `post-comment-tasks`, click "Soup", then tick "find the soup photo": its comment line goes from the post (open the file to see).
     2. Tick "check the stock ratio": the comment goes from the sentence, which reads "…without a recipe. It takes an hour."
     3. Tick "ask about the blender": its line goes, and the comment keeps "Longer notes for later."
     4. Press ⌘Z three times: the post is as it was.
     5. Tick a task in a post that isn't in a comment (`post-tasks`, "find the old photo"): it's marked done as before. ⌘Z.
+    Result: passed (the user, 2026-10-24, on /debug 0.112.6): "ticking looks good, as does revert."
+- [ ] T102. The panel's stripe at 6 pt (0.112.7). Run `/debug`.
+    1. Float the panel: at its rounded top corners the stripe still shows clearly, not cut to a sliver.
+    2. Dock it: the stripe is a little thicker under the menu bar, with no line above or below it, and the inner corner is still rounded.
     Result:
