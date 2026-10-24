@@ -34,7 +34,7 @@ Settings › General › Panel › Show or hide the panel: a hotkey for the pane
 
 Settings › Appearance › Appearance (System by default): the panel, About and Settings follow the system's light or dark mode, or stay Light or Dark.
 
-Settings › General › Panel › Keep panel in front (off by default): a floating panel stays over other windows; a docked one always does. The panel lives on your desktops and stays off full-screen apps; opening it on one (the hotkey, the menu bar mark or Show Panel) shows it there for that time only (0.110.0).
+A docked panel sits flush against its screen edge, the menu bar and the Dock, and its top or bottom edge can be dragged to change its height while it stays docked; dragging the header lets it go (0.111.0). Settings › General › Panel › Keep panel in front: Never, When docked (the default) or Always, whether the panel stays over other apps' windows (0.111.0). The panel lives on your desktops and stays off full-screen apps; opening it on one (the hotkey, the menu bar mark or Show Panel) shows it there for that time only (0.110.0).
 
 Settings › General › Projects › Suggest folders that look like projects (on by default): off, no "Treat as project?" suggestions are made (0.95.0).
 
