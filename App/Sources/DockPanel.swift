@@ -269,8 +269,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
     var appMode = false
 
     /// Makes the panel key now by making the app active. macOS may decline,
-    /// as it does over a full-screen app and did once for the menu bar mark
-    /// (BUGS.md, 0.75.3): the refusal is logged (`[windows]`), so it's seen
+    /// as it does over a full-screen app, and always does for a click on the
+    /// menu bar mark, which `activate()` insists on: the refusal is logged (`[windows]`), so it's seen
     /// rather than worked around quietly.
     private func takeKeyboard() {
         activate()
@@ -394,7 +394,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// it here from another desktop or display. Decided from the window
     /// server's on-screen list, not key status, which went stale overnight
     /// and left the click doing nothing (BUGS.md, 0.65.4).
-    func toggleHere() {
+    func toggleHere(fromMark: Bool = false) {
+        self.fromMark = fromMark
+        defer { self.fromMark = false }
         if appActivation == nil {
             appActivation = NSWorkspace.shared.notificationCenter.addObserver(
                 forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
@@ -664,8 +666,18 @@ final class DockPanel: NSObject, NSWindowDelegate {
 
     private func activate() {
         if NSApp.isHidden { NSApp.unhide(nil) }
-        NSApp.activate()
+        if fromMark {
+            // A click on a menu bar item never lets the app in front yield,
+            // so the cooperative `activate()` is always refused there
+            // (BUGS.md, 0.112.0); the click is the user's ask, so insist.
+            NSApp.activate(ignoringOtherApps: true)
+        } else {
+            NSApp.activate()
+        }
     }
+
+    /// Set while a click on the menu bar mark is handled.
+    private var fromMark = false
 
     /// Putting the panel away hands the keyboard back to the app you came
     /// from, unless one of ours (Settings, About) is still up.

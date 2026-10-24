@@ -98,7 +98,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
             // Shown here and uncovered hides it; covered, it comes forward;
             // anywhere else, it comes here.
-            panel.toggleHere()
+            panel.toggleHere(fromMark: true)
         })
         // A Terracotta dot beside the mark while any open #p0 exists
         // (docs/architecture.md, UI surface): the signal, without notifications.

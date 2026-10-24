@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.2 — 2026-10-24
+
+### Fixed
+
+- The panel opened by clicking the menu bar icon takes the keyboard straight away, as it does from its shortcut, so you no longer have to click in it first.
+
 ## 0.112.1 — 2026-10-24
 
 ### Fixed
