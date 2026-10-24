@@ -718,3 +718,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Turn Show in Dock and app switcher off and repeat steps 1 and 2.
     4. Press the panel's hotkey: it still shows and takes the keyboard as before.
     Result: passed (the user, 2026-10-24, on /debug 0.112.2: "Fix works").
+- [ ] T98. Settings like About (0.112.3). Run `/debug`, then open Settings (⌘,).
+    1. The stripe runs across the top, with no title bar or "Settings" title. In light mode its colours are a little softer, as on About.
+    2. Only a small red button shows, in the sidebar's top corner above Search: no minimize or zoom. It's red while Settings is in front, grey behind another window.
+    3. Hover it: the tooltip reads Close (⌘W). Click it: Settings closes. Open it again and press ⌘W: it closes.
+    4. Drag the stripe: the window moves. Drag from an edge: it still resizes.
+    5. In Settings search, type a word: search and the panes work as before. Window › Settings is still listed while it's open.
+    Result:

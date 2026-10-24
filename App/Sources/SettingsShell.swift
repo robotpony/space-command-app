@@ -153,6 +153,10 @@ struct SettingsSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: SettingsType.scaled(1)) {
+            // The window's one button, under the stripe, as About's is.
+            CloseLight(hint: "Close (⌘W)")
+                .padding(.leading, -SettingsType.scaled(2))
+                .padding(.bottom, SettingsType.scaled(4))
             HStack(spacing: SettingsType.scaled(6)) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
@@ -182,6 +186,7 @@ struct SettingsSidebar: View {
             }
         }
         .padding(SettingsType.scaled(10))
+        .padding(.top, -SettingsType.scaled(6))
         .frame(width: SettingsType.sidebarWidth)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(.background.secondary)
@@ -308,6 +313,7 @@ struct SettingsSearchResults: View {
 /// pane.
 final class SettingsContainer: NSViewController {
     private let nav: SettingsNav
+    private let stripe = StripeView(rootView: AboutStripe())
     private let sidebar: NSHostingView<SettingsSidebar>
     private let tabs = NSTabViewController()
     private static let searchID = "search"
@@ -315,6 +321,9 @@ final class SettingsContainer: NSViewController {
     init(nav: SettingsNav, pane: (SettingsTab) -> AnyView) {
         self.nav = nav
         sidebar = NSHostingView(rootView: SettingsSidebar(nav: nav))
+        // The window has no title bar to keep clear of: the stripe is its top.
+        sidebar.safeAreaRegions = []
+        stripe.safeAreaRegions = []
         super.init(nibName: nil, bundle: nil)
         tabs.tabStyle = .unspecified
         tabs.transitionOptions = []
@@ -331,6 +340,7 @@ final class SettingsContainer: NSViewController {
         let host = NSHostingController(rootView: pane)
         // The window's size is the user's: no pane resizes it.
         host.sizingOptions = []
+        host.safeAreaRegions = []
         let item = NSTabViewItem(viewController: host)
         item.identifier = id
         tabs.addTabViewItem(item)
@@ -341,18 +351,22 @@ final class SettingsContainer: NSViewController {
         addChild(tabs)
         tabs.tabView.tabViewType = .noTabsNoBorder
         tabs.tabView.drawsBackground = false
-        for child in [sidebar, tabs.view] {
+        for child in [stripe, sidebar, tabs.view] {
             child.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(child)
         }
         NSLayoutConstraint.activate([
+            stripe.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            stripe.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            stripe.topAnchor.constraint(equalTo: view.topAnchor),
+            stripe.heightAnchor.constraint(equalToConstant: 16),
             sidebar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            sidebar.topAnchor.constraint(equalTo: view.topAnchor),
+            sidebar.topAnchor.constraint(equalTo: stripe.bottomAnchor),
             sidebar.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             sidebar.widthAnchor.constraint(equalToConstant: SettingsType.sidebarWidth),
             tabs.view.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor),
             tabs.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tabs.view.topAnchor.constraint(equalTo: view.topAnchor),
+            tabs.view.topAnchor.constraint(equalTo: stripe.bottomAnchor),
             tabs.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         select()
@@ -361,7 +375,7 @@ final class SettingsContainer: NSViewController {
 
     /// The sidebar's rows, and a form at its own width.
     var minimumSize: NSSize {
-        NSSize(width: SettingsType.sidebarWidth + SettingsType.formWidth, height: sidebar.fittingSize.height)
+        NSSize(width: SettingsType.sidebarWidth + SettingsType.formWidth, height: 16 + sidebar.fittingSize.height)
     }
 
     /// Before it's been resized: room for most panes without scrolling.
@@ -390,4 +404,10 @@ final class SettingsContainer: NSViewController {
             }
         }
     }
+}
+
+/// The stripe across Settings' top, where you drag the window, as its
+/// title bar was.
+private final class StripeView: NSHostingView<AboutStripe> {
+    override var mouseDownCanMoveWindow: Bool { true }
 }

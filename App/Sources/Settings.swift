@@ -93,8 +93,17 @@ final class SettingsWindow {
             let container = SettingsContainer(nav: nav) { [unowned self] in view(for: $0) }
             let window = SettingsPanelWindow(contentViewController: container)
             window.undo = { [library] in Task { _ = await library.undoLast() } }
-            window.styleMask = [.titled, .closable]
+            // Dressed as About is: the stripe in place of the title bar, and
+            // only a small close button, in the sidebar's corner
+            // (docs/design/settings.md, Settings like About). The title
+            // stays for the Window menu and Mission Control.
+            window.styleMask = [.titled, .closable, .fullSizeContentView]
             window.title = "Settings"
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+                window.standardWindowButton(button)?.isHidden = true
+            }
             window.isReleasedWhenClosed = false
             // Opens on the desktop you're on, not the one it was first shown on.
             window.collectionBehavior.insert(.moveToActiveSpace)
@@ -145,8 +154,7 @@ final class SettingsWindow {
 
     #if DEBUG
     /// Draws a pane to a PNG, like the panel's `--snapshot`, then runs `done`.
-    /// The title bar isn't part of the content view, so only the sidebar and
-    /// the form are drawn.
+    /// The window is all content view, stripe and close button included.
     /// Never shown: it's laid out and drawn off screen, so a test run
     /// doesn't take the screen or the keyboard.
     func snapshot(_ tab: SettingsTab, to path: String, done: @escaping () -> Void = {}) {
@@ -191,14 +199,21 @@ final class SettingsWindow {
 
 /// ⌘Z here takes back the last write Settings made (a format added,
 /// removed or fixed, an ignore), unless a text field is being edited,
-/// where it undoes the typing.
+/// where it undoes the typing. ⌘W closes it here, since its own close
+/// button is hidden.
 private final class SettingsPanelWindow: KeyWindow {
     var undo: () -> Void = {}
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
-           event.charactersIgnoringModifiers == "z", !(firstResponder is NSText) {
+        guard event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else {
+            return super.performKeyEquivalent(with: event)
+        }
+        if event.charactersIgnoringModifiers == "z", !(firstResponder is NSText) {
             undo()
+            return true
+        }
+        if event.charactersIgnoringModifiers == "w" {
+            close()
             return true
         }
         return super.performKeyEquivalent(with: event)

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.3 — 2026-10-24
+
+### Changed
+
+- Settings is dressed as About is: the coloured stripe runs across its top in place of the title bar, and drags the window. A small close button sits in the sidebar's corner, above Search; minimize and zoom are gone. ⌘W still closes it.
+
 ## 0.112.2 — 2026-10-24
 
 ### Fixed

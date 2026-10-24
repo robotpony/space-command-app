@@ -177,9 +177,12 @@ private struct AboutLink: View {
 }
 
 /// The red stoplight: the system's small utility-window close button, as
-/// the panel's, which closes the window it's in, as Esc does. Coloured
-/// while that window is key. A click anywhere in its 24×24 closes too.
-private struct CloseLight: NSViewRepresentable {
+/// the panel's, which closes the window it's in, as Esc does (⌘W in
+/// Settings). Coloured while that window is key. A click anywhere in its
+/// 24×24 closes too.
+struct CloseLight: NSViewRepresentable {
+    var hint = "Close (Esc)"
+
     final class Light: NSView {
         let close = NSWindow.standardWindowButton(.closeButton, for: [.titled, .closable, .utilityWindow])!
         private static let side: CGFloat = 24
@@ -189,7 +192,6 @@ private struct CloseLight: NSViewRepresentable {
             close.target = self
             close.action = #selector(closeClicked)
             close.isEnabled = true
-            close.toolTip = "Close (Esc)"
             close.setAccessibilityLabel("Close")
             addSubview(close)
         }
@@ -229,16 +231,19 @@ private struct CloseLight: NSViewRepresentable {
 
     func makeNSView(context: Context) -> Light { Light() }
 
-    func updateNSView(_ view: Light, context: Context) {}
+    func updateNSView(_ view: Light, context: Context) {
+        view.close.toolTip = hint
+    }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: Light, context: Context) -> CGSize? {
         nsView.intrinsicContentSize
     }
 }
 
-/// The teaser site's stripe across About's top edge, 16pt thick: Moss,
-/// Amber, Clay and Terracotta blocks at each end of a long Sage bar.
-private struct AboutStripe: View {
+/// The teaser site's stripe across About's and Settings' top edge, 16pt
+/// thick: Moss, Amber, Clay and Terracotta blocks at each end of a long
+/// Sage bar.
+struct AboutStripe: View {
     var body: some View {
         let ends = [Palette.stripe.moss, Palette.stripe.amber, Palette.stripe.clay, Palette.stripe.terracotta]
         HStack(spacing: 0) {
