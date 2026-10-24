@@ -1,0 +1,179 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings Window</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Settings dressed like About (the user, 2026-10-24): the teaser's stripe across the top, and fewer
+  window buttons, since Settings needs neither zoom nor all three. The sidebar and forms are as built
+  (0.97.0–0.111.0); only the window's top changes. Spec in docs/design/settings.md › Settings like About.
+  The sketch's styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.stage { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+.stage figure { margin:0; display:grid; gap:8px; max-width:100%; }
+.stage figcaption { font-size:12px; color:var(--ink-dim); max-width:780px; }
+.stage figcaption b { color:var(--ink); font-size:13px; }
+
+.win.side { position:relative; width:780px; max-width:100%; display:grid; grid-template-columns:210px 1fr; grid-template-rows:auto 1fr; height:600px; overflow:hidden; }
+.win.side .tbar { grid-column:1 / -1; display:grid; grid-template-columns:auto 1fr auto; align-items:center; padding:9px 14px; background:var(--w-chrome); border-bottom:1px solid var(--w-sep); }
+.win.side .tbar b { text-align:center; font-size:13px; }
+.win.side .tbar .lights + b { margin-right:52px; }
+
+/* The stripe, as About has it: 16 px, the bright tones, lifted toward the window in light mode. */
+.stripe { grid-column:1 / -1; height:16px; --b:24px; --soft:100%; --under:var(--w-chrome);
+  --s-moss:color-mix(in srgb, #85c54c var(--soft), var(--under)); --s-amber:color-mix(in srgb, #f5ae2e var(--soft), var(--under));
+  --s-clay:color-mix(in srgb, #d0633d var(--soft), var(--under)); --s-terracotta:color-mix(in srgb, #ff645a var(--soft), var(--under));
+  --s-sage:color-mix(in srgb, #1398b9 var(--soft), var(--under));
+  background:linear-gradient(to right,
+  var(--s-moss) 0 var(--b), var(--s-amber) 0 calc(var(--b) * 2), var(--s-clay) 0 calc(var(--b) * 3), var(--s-terracotta) 0 calc(var(--b) * 4),
+  var(--s-sage) 0 calc(100% - var(--b) * 4),
+  var(--s-terracotta) 0 calc(100% - var(--b) * 3), var(--s-clay) 0 calc(100% - var(--b) * 2), var(--s-amber) 0 calc(100% - var(--b)), var(--s-moss) 0); }
+.win[data-os="light"] .stripe { --soft:85%; }
+.win.dressed { grid-template-rows:16px 1fr; }
+
+/* The small window buttons, as on About and the panel: 10 px, in the sidebar's top corner, under the stripe. */
+.slights { display:flex; gap:6px; padding:10px 6px 8px; }
+.slights i { width:10px; height:10px; border-radius:50%; background:#ff5f57; box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2); position:relative; cursor:pointer; }
+.slights i.min { background:#febc2e; }
+.slights:hover i::after { position:absolute; inset:0; display:grid; place-items:center; font-size:8px; line-height:1; color:rgba(0,0,0,.55); font-weight:700; }
+.slights:hover i.close::after { content:"×"; }
+.slights:hover i.min::after { content:"−"; }
+.win:not(.key) .slights i { background:var(--w-ctl); }
+
+.sb { background:var(--w-chrome); border-right:1px solid var(--w-sep); padding:10px 8px; display:flex; flex-direction:column; gap:1px; min-height:0; }
+.dressed .sb { padding-top:0; }
+.sb .pinned { margin-top:auto; padding-top:8px; border-top:1px solid var(--w-sep); display:flex; flex-direction:column; gap:1px; }
+.sb .search { margin:0 2px 10px; padding:4px 8px; border-radius:7px; background:var(--w-ctl); color:var(--w-faint); font-size:12px; display:flex; gap:6px; align-items:center; }
+.sb .search svg { width:11px; height:11px; stroke:currentColor; fill:none; stroke-width:1.6; }
+.sb button { display:flex; align-items:center; gap:9px; padding:6px 8px; border-radius:8px; text-align:left; font-size:13.5px; }
+.sb button[aria-current="page"] { background:var(--w-accent); color:#fff; }
+.sb .ic { width:26px; height:26px; border-radius:7px; display:grid; place-items:center; flex:none; background:color-mix(in srgb, var(--c) 16%, transparent); color:var(--c); }
+.sb button[aria-current="page"] .ic { background:rgba(255,255,255,.24); color:#fff; }
+.sb .ic svg { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.win[data-os="light"] { --c-sage:var(--l-sage); --c-moss:var(--l-moss); --c-oak:var(--l-oak); --c-amber:var(--l-amber); --c-clay:var(--l-clay); --c-leaf:var(--l-leaf); --c-dim:var(--l-dim); }
+.win[data-os="dark"] { --c-sage:var(--d-sage); --c-moss:var(--d-moss); --c-oak:var(--d-oak); --c-amber:var(--d-amber); --c-clay:var(--d-clay); --c-leaf:var(--d-leaf); --c-dim:var(--d-dim); }
+.pane { display:grid; grid-template-rows:auto 1fr; min-width:0; min-height:0; }
+.pane-bar { padding:14px 22px 8px; font-weight:650; font-size:17px; }
+.dressed .pane-bar { padding-top:12px; }
+.form { padding:6px 22px 20px; display:grid; gap:16px; align-content:start; overflow:auto; min-height:0; }
+.grp h6 { font-size:12px; }
+.row { font-size:13.5px; }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings Window</h1>
+    <p class="lede">Settings dressed like About: the teaser’s stripe across the top, and only the window buttons it needs, small, as About and the panel have them. The sidebar and every pane stay as built. Hover the buttons to see their glyphs; click the window to see it in front or behind.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="opt"><button aria-pressed="false" data-v="now">Now</button><button aria-pressed="true" data-v="a">A · Close only</button><button aria-pressed="false" data-v="b">B · Close and Minimize</button></span>
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span class="log" id="log"></span>
+  </div>
+  <section class="stage" id="stage"></section>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>The stripe runs across the top</b>, 16 pt, as on About and the site, in place of the title bar. Its bright tones are lifted toward the window in light mode, as About’s are. It’s also where you drag the window.</li>
+      <li><b>No title bar, and no “Settings” title.</b> The pane’s name already heads the form. The window is still called Settings in the Window menu, Mission Control and the Dock’s window list.</li>
+      <li><b>Small window buttons</b> in the sidebar’s top corner, under the stripe, above Search, at the size About and the panel use. <b>A, close only</b> (recommended): Settings is set and closed, like About. <b>B, close and minimize</b>, for keeping it a click away. Zoom goes in both: one window size fits every pane (0.99.0), and the window stays resizable from its edges.</li>
+      <li>Closing is as now: the red button or ⌘W. The window keeps its size and place.</li>
+      <li>The sidebar, search, panes and their system greys don’t change. The stripe is the one touch of the app’s palette, as About’s is.</li>
+    </ul>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol start="54">
+      <li><b>A or B: close only, or close and minimize?</b> (A recommended)</li>
+      <li><b>Drop the “Settings” title with the title bar?</b> (yes/no; recommended yes, since the pane’s name heads the form)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const IC = {
+  General: '<circle cx="8" cy="8" r="2.3"/><path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6L5 5M11 11l1.4 1.4M3.6 12.4L5 11M11 5l1.4-1.4"/>',
+  Appearance: '<circle cx="8" cy="8" r="5.6"/><path d="M8 2.4v11.2A5.6 5.6 0 0 0 8 2.4z" fill="currentColor"/>',
+  Folders: '<path d="M1.8 4.2h4.4l1.4 1.6h6.6v7.6H1.8z"/>',
+  'Open In': '<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
+  Tasks: '<rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.2l2 2 4-4.4"/>',
+  'Hugo Sites': '<circle cx="8" cy="8" r="5.6"/><path d="M2.4 8h11.2M8 2.4c2 2 2 9.2 0 11.2M8 2.4c-2 2-2 9.2 0 11.2"/>',
+  Clipboard: '<rect x="3" y="2.5" width="10" height="11.5" rx="1.5"/><path d="M6 2.5h4v2H6z"/>',
+  Advanced: '<path d="M2.5 4.5h5M10.5 4.5h3M2.5 11.5h2M7.5 11.5h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/>',
+  Licence: '<rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M4.5 6.5h4M4.5 9h2.5"/><circle cx="11" cy="8.5" r="1.3"/>',
+};
+const TILE = { General:'dim', Appearance:'clay', Folders:'sage', 'Open In':'leaf', Tasks:'moss', 'Hugo Sites':'oak', Clipboard:'amber', Advanced:'dim', Licence:'sage' };
+const PANES = ['General', 'Appearance', 'Folders', 'Open In', 'Tasks', 'Hugo Sites', 'Clipboard'];
+const PINNED = ['Advanced', 'Licence'];
+const CHEV = '<svg viewBox="0 0 7 10"><path d="M1 3.5 3.5 1 6 3.5M1 6.5 3.5 9 6 6.5"/></svg>';
+const tg = (on = true) => `<span class="tg" role="switch" aria-checked="${on}"></span>`;
+const pu = t => `<span class="pu">${t} ${CHEV}</span>`;
+const rec = t => t ? `<span class="rec set">${t}</span>` : `<span class="rec">Record Shortcut</span>`;
+const row = (lab, ctl = '', sub = '') => `<div class="row"><span class="lab">${lab}${sub ? `<span class="sub">${sub}</span>` : ''}</span>${ctl}</div>`;
+const grp = (h, rows, note = '') => `<div class="grp">${h ? `<h6>${h}</h6>` : ''}<div class="rows">${rows.join('')}</div>${note}</div>`;
+
+let opt = 'a', look = 'light', pane = 'General', key = true;
+
+function general() {
+  return [
+    grp('', [row('Launch at login', tg())]),
+    grp('Panel', [
+      row('Show or hide the panel', rec('⌃⌥Space')),
+      row('Dock to screen edges', tg()),
+      row('Keep panel in front', pu('When docked'), 'Whether the panel stays over other apps’ windows. With When docked, a panel you’ve let go is covered like any window.'),
+    ]),
+    grp('Projects', [row('Quiet Mode', rec('') + ' ' + tg(false), 'Projects with no activity past the stale threshold fold into Quiet.'), row('Suggest folders that look like projects', tg()), row('Stale after', pu('30 days without activity'))]),
+    grp('Updates', [row('Check for updates automatically', tg()), row('Version 0.111.0', '<span class="btn">Check Now</span>')]),
+  ];
+}
+const stub = name => [grp('', [row(`Settings › ${name}, as built.`)])];
+
+function sidebar(lights) {
+  const btn = nm => `<button data-pane="${nm}" ${nm === pane ? 'aria-current="page"' : ''}><span class="ic" style="--c:var(--c-${TILE[nm]})"><svg viewBox="0 0 16 16">${IC[nm]}</svg></span>${nm}</button>`;
+  return `<nav class="sb" aria-label="Settings panes">${lights}<label class="search"><svg viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.6"/><path d="M7.7 7.7 10.8 10.8"/></svg>Search</label>${PANES.map(btn).join('')}<div class="pinned">${PINNED.map(btn).join('')}</div></nav>`;
+}
+
+function paint() {
+  const form = (pane === 'General' ? general() : stub(pane)).join('');
+  const paneHTML = `<div class="pane"><div class="pane-bar">${pane}</div><div class="form">${form}</div></div>`;
+  let win, cap;
+  if (opt === 'now') {
+    cap = '<b>Now (0.111.0).</b> A title bar reading Settings, with all three window buttons at full size; zoom does little, since every pane shares one size.';
+    win = `<div class="win side ${key ? 'key' : ''}" data-os="${look}"><div class="tbar"><span class="lights"><i></i><i></i><i></i></span><b>Settings</b><span></span></div>${sidebar('')}${paneHTML}</div>`;
+  } else {
+    const lights = `<div class="slights" title=""><i class="close" title="Close (⌘W)" data-act="close"></i>${opt === 'b' ? '<i class="min" title="Minimize (⌘M)" data-act="min"></i>' : ''}</div>`;
+    cap = opt === 'a'
+      ? '<b>A · Close only</b> (recommended). The stripe across the top, the small red button under it in the sidebar’s corner, as About has it.'
+      : '<b>B · Close and Minimize.</b> As A, with the small yellow button beside red.';
+    win = `<div class="win side dressed ${key ? 'key' : ''}" data-os="${look}"><div class="stripe" title="Drag to move the window"></div>${sidebar(lights)}${paneHTML}</div>`;
+  }
+  document.getElementById('stage').innerHTML = `<figure><figcaption>${cap}</figcaption>${win}</figure>`;
+}
+
+const seg = (id, set) => document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b));
+  set(b.dataset.v); paint();
+}));
+seg('opt', v => opt = v);
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+const log = t => { document.getElementById('log').textContent = t; };
+document.getElementById('stage').addEventListener('click', e => {
+  const a = e.target.closest('[data-act]');
+  if (a) { log(a.dataset.act === 'close' ? 'Closes Settings, as ⌘W does. It reopens at the same size and place.' : 'Minimizes Settings to the Dock, as ⌘M does.'); return; }
+  const p = e.target.closest('[data-pane]');
+  if (p) { pane = p.dataset.pane; key = true; paint(); return; }
+  key = !key; log(key ? 'In front: the buttons in colour.' : 'Behind another window: the buttons go grey, as macOS draws them.'); paint();
+});
+paint();
+</script>
