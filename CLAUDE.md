@@ -68,6 +68,8 @@ The starting vocabulary from warped-command. It's open to revision like everythi
 - **major**: never bump without the user explicitly asking.
 - Borderline changes default to patch. A change that bundles a fix and a feature bumps minor.
 
+`CHANGELOG.md` is published as space-command.ca/changelog/, so its entries are written for users, following `docs/changelog-style.md`: what changed for them, in the names on screen. Who asked, question and T-numbers, `BUGS.md` and design-log references, Debug flags and how it's built go in the commit message (the user, 2026-10-24: user-facing content is tested from now on).
+
 ## Sessions
 
 Several Claude Code sessions work in this one checkout at once, each with a lane. Message one by its name with SendMessage (`ListAgents` shows which are running). The map is `docs/agent-map.png`, drawn from `docs/agent-map.html` (the redraw command is at the top of that file).
