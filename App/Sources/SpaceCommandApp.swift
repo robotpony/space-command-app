@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         HotKeys.shared.togglePanel = { [unowned self] in panel.toggleHere() }
         HotKeys.shared.start()
         prefs.onIndexSettingsChange = { [library] in library.update($0) }
-        prefs.onPanelLevelChange = { [unowned self] _ in panel.updateLevel() }
+        prefs.onPanelLevelChange = { [unowned self] in panel.updateLevel() }
         // A beta without its key, or one that's ended, writes nothing.
         let licence = LicenceStore.shared
         library.readOnly = { licence.readOnlyReason }

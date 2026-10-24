@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.111.0 — 2026-10-24
+
+### Added
+
+- Settings › General › Keep panel in front is a choice of three: Never, When docked (the default) and Always (the user, via the commander, question 45; docs/design/panel.md › Docked is flush, and Keep in front gets three choices). Never puts the panel at the normal window level, docked or not, so a docked panel can be covered like any window. When docked is the old off: docked, it floats; let go, it's covered. Always is the old on. The old switch carries over: on becomes Always, off becomes When docked. Settings search also finds it by docked, cover, covered, never and always.
+- A docked panel's height can be changed: drag its top or bottom edge, and it stays docked, the other edge where it was. The height is kept across launches, as the width is, and fits itself to a smaller screen. An edge let go within 16 pt of the screen's goes flush again, and Reset Panel State goes back to full height.
+
+### Changed
+
+- A docked panel is flush with its side of the screen, the menu bar and the Dock (or the screen's bottom), where it sat 8 pt in from each. Its corners against the screen are square; the others, and a floating panel's, stay rounded. Floating it with the green light, and ⌥ for full height, still keep the 8 pt inset. A display change (one added, removed or rearranged, or the Dock moving) puts a docked panel back flush.
+
 ## 0.110.1 — 2026-10-23
 
 ### Fixed

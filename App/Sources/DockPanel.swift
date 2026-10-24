@@ -3,8 +3,8 @@ import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI
 
-/// The dockable panel: floating, non-activating (but see `appMode`), attached to the left or
-/// right edge of a screen at its full height. Dragging it toward the other
+/// The dockable panel: floating, non-activating (but see `appMode`), flush with the left or
+/// right edge of a screen, at its full height unless its top or bottom was dragged. Dragging it toward the other
 /// edge docks it there. It slides in from its edge (Reduce Motion: fades in
 /// place) and takes keys without pulling the app in front of your work.
 @MainActor
@@ -15,10 +15,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private static let gap: CGFloat = 8
     private static let edgeKey = "panel.edge"
     private static let widthKey = "panel.width"
+    /// A docked height apart from full: the gap above it, and its height.
+    private static let heightKeys = ("panel.dockedTop", "panel.dockedHeight")
     /// The panel's state kept across launches: its side, the tab and
     /// scopes, the focus prompts, open cards and offers. Folders, editor
     /// settings and the index aren't part of it.
-    static let stateKeys = [edgeKey, widthKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
+    static let stateKeys = [edgeKey, widthKey, heightKeys.0, heightKeys.1] + PanelState.keys + TasksController.keys + ProjectLooks.keys
         + [ObsidianHint.key]
         + ClipboardController.keys + PostsController.stateKeys
 
@@ -46,6 +48,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         didSet {
             state.floating = floating
             updateLevel()
+            updateCorners()
         }
     }
     /// A drag in progress, watched until the button comes up.
@@ -100,15 +103,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
             guard let self else { return }
             clipboard.watchWhileClosed(panelOpen: isShown)
         }
-        // Docked, it floats over other apps' windows, since a docked panel
-        // that's covered has failed. Let go, it floats only with Keep panel
-        // in front, and otherwise is covered like any window you leave open.
+        // Keep panel in front: by default it floats while docked, since a
+        // docked panel that's covered has failed, and let go it's covered
+        // like any window you leave open. Never and Always are the user's.
         updateLevel()
         panel.hidesOnDeactivate = false
         // It follows you across your desktops, set once and left to macOS,
         // which keeps it off full-screen apps' Spaces by itself (T88).
         panel.collectionBehavior = Self.everyDesktop
         traceSpaceChanges()
+        watchDisplays()
         panel.isMovableByWindowBackground = true
         panel.backgroundColor = .clear
         panel.isOpaque = false
@@ -277,11 +281,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
     }
 
-    /// The panel's level: floating while docked, and while let go only
-    /// with Settings › General › Keep panel in front. Set again on every
-    /// dock and drop.
+    /// The panel's level, from Settings › General › Keep panel in front:
+    /// floating while docked by default, never, or always. Set again on
+    /// every dock and drop.
     func updateLevel() {
-        let on = !floating || Preferences.shared.keepPanelInFront
+        let on = Preferences.shared.keepInFront.floats(docked: !floating)
         panel.level = on ? .floating : .normal
         panel.isFloatingPanel = on
     }
@@ -712,6 +716,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// `scopeMenu` draws the open tab's scope menu instead of the panel.
     func snapshot(to path: String, searching: Bool, scopeMenu: Bool = false, done: @escaping () -> Void = {}) {
         if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
+        updateCorners()
         #if DEBUG
         WindowButtons.drawnActive = true
         #endif
@@ -814,17 +819,62 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }()
     #endif
 
+    /// Docked: flush with its edge, the menu bar and the Dock, at the
+    /// height kept from a drag of its top or bottom, clamped to `screen`.
     private func frame(on screen: NSScreen, edge: Edge) -> NSRect {
-        let visible = screen.visibleFrame.insetBy(dx: Self.gap, dy: Self.gap)
+        let visible = screen.visibleFrame
         #if DEBUG
         if let size = Self.fixedSize {
             let x = edge == .left ? visible.minX : visible.maxX - size.width
             return NSRect(x: x, y: visible.maxY - size.height, width: size.width, height: size.height)
         }
         #endif
-        let width = min(max(panel.frame.width, Self.width), visible.width)
-        let x = edge == .left ? visible.minX : visible.maxX - width
-        return NSRect(x: x, y: visible.minY, width: width, height: visible.height)
+        return DockedFrame.frame(in: visible, left: edge == .left, width: max(panel.frame.width, Self.width),
+                                 height: dockedHeight)
+    }
+
+    private var dockedHeight: DockedFrame.Height? {
+        get {
+            let defaults = UserDefaults.app
+            guard defaults.object(forKey: Self.heightKeys.1) != nil else { return nil }
+            return DockedFrame.Height(top: defaults.double(forKey: Self.heightKeys.0),
+                                      height: defaults.double(forKey: Self.heightKeys.1))
+        }
+        set {
+            let defaults = UserDefaults.app
+            if let newValue {
+                defaults.set(Double(newValue.top), forKey: Self.heightKeys.0)
+                defaults.set(Double(newValue.height), forKey: Self.heightKeys.1)
+            } else {
+                defaults.removeObject(forKey: Self.heightKeys.0)
+                defaults.removeObject(forKey: Self.heightKeys.1)
+            }
+        }
+    }
+
+    /// Square where a docked panel meets the screen's edge; a floating
+    /// one is rounded all round.
+    private func updateCorners() {
+        guard let screen = panel.screen ?? NSScreen.main else { return }
+        let corners = floating ? .rounded
+            : DockedFrame.squareCorners(of: panel.frame, in: screen.visibleFrame, left: edge == .left)
+        if state.squareCorners != corners { state.squareCorners = corners }
+    }
+
+    /// A display added, removed or rearranged (or the Dock moved): a
+    /// docked panel goes back flush, its kept height clamped to the screen.
+    private func watchDisplays() {
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.panel.isVisible, !self.floating, !self.moving, let screen = self.panel.screen else { return }
+                self.panel.setFrame(self.frame(on: screen, edge: self.edge), display: true)
+            }
+        }
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        updateCorners()
     }
 
     private func offscreen(_ frame: NSRect, on screen: NSScreen) -> NSRect {
@@ -871,6 +921,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// aside to see something.
     func windowDidMove(_ notification: Notification) {
         traceFrame("move")
+        updateCorners()
         // A resize from the bottom or left edge moves the origin too, with
         // the button down, but it's not a drag (BUGS.md, resizing near full height).
         guard !moving, !panel.inLiveResize, dragWatch == nil, NSEvent.pressedMouseButtons & 1 != 0 else { return }
@@ -965,8 +1016,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         traceFrame("resize ends")
         defer { traceFrame("after resize") }
         guard let screen = panel.screen else { return }
-        // A floating panel keeps its place; only its width is kept.
-        if !floating { panel.setFrame(frame(on: screen, edge: edge), display: true) }
+        // Docked, a dragged top or bottom keeps its height and it stays
+        // docked; a floating panel keeps its place. Either way its width is kept.
+        if !floating {
+            dockedHeight = DockedFrame.height(after: panel.frame, in: screen.visibleFrame)
+            panel.setFrame(frame(on: screen, edge: edge), display: true)
+        }
         UserDefaults.app.set(Double(panel.frame.width), forKey: Self.widthKey)
     }
 }

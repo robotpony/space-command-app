@@ -167,6 +167,8 @@ final class PanelState {
     var dockedLeft = false
     /// Let go away from both edges, or floated by the green light.
     var floating = false
+    /// Docked, the corners that meet the screen's edge are square.
+    var squareCorners = DockedFrame.Corners.rounded
 
     private static let tabKey = "panel.tab"
     private static let scopesKey = "panel.scopes"
@@ -446,8 +448,16 @@ struct PanelView: View {
         // Solid charcoal, not Liquid Glass: an anchor, not a toy.
         .background(Palette.base)
         // The fade reaches the bottom corners, so it's kept inside them.
-        .clipShape(.rect(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Palette.edge))
+        .clipShape(outline)
+        .overlay(outline.strokeBorder(Palette.edge))
+    }
+
+    /// Rounded, but square where a docked panel meets the screen's edge.
+    private var outline: UnevenRoundedRectangle {
+        let square = state.squareCorners
+        func radius(_ isSquare: Bool) -> CGFloat { isSquare ? 0 : 18 }
+        return UnevenRoundedRectangle(topLeadingRadius: radius(square.topLeft), bottomLeadingRadius: radius(square.bottomLeft),
+                                      bottomTrailingRadius: radius(square.bottomRight), topTrailingRadius: radius(square.topRight))
     }
 }
 

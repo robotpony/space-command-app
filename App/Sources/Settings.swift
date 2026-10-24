@@ -237,7 +237,7 @@ private struct GeneralSettings: View {
     static let search: [SettingsEntry] = [
         SettingsEntry("Launch at login", also: "startup open at login"),
         SettingsEntry("Show or hide the panel", group: "Panel", also: "hotkey shortcut keyboard"),
-        SettingsEntry("Keep panel in front", group: "Panel", also: "floating float"),
+        SettingsEntry("Keep panel in front", group: "Panel", also: "floating float docked cover covered never always"),
         SettingsEntry("Quiet Mode", group: "Projects", also: "hotkey shortcut stale quiet"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
@@ -263,9 +263,11 @@ private struct GeneralSettings: View {
                     Text("Show or hide the panel")
                     Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.").font(SettingsType.note)
                 }
-                Toggle(isOn: $prefs.keepPanelInFront) {
+                Picker(selection: $prefs.keepInFront) {
+                    ForEach(KeepInFront.allCases, id: \.self) { Text($0.title) }
+                } label: {
                     Text("Keep panel in front")
-                    Text("A floating panel stays over other apps' windows. A docked one always does.").font(SettingsType.note)
+                    Text("Whether the panel stays over other apps' windows. With When docked, a panel you've let go is covered like any window.").font(SettingsType.note)
                 }
             }
             Section(settings: "Projects") {
@@ -1957,6 +1959,16 @@ private func abbreviated(_ url: URL) -> String {
 
 private func count(_ n: Int, _ noun: String) -> String {
     "\(n) \(noun)\(n == 1 ? "" : "s")"
+}
+
+extension KeepInFront {
+    var title: String {
+        switch self {
+        case .never: "Never"
+        case .whenDocked: "When docked"
+        case .always: "Always"
+        }
+    }
 }
 
 extension ClearFinished {

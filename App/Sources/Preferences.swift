@@ -313,17 +313,17 @@ final class Preferences {
     /// Told when anything the index reads changes.
     var onIndexSettingsChange: ((IndexSettings) -> Void)?
 
-    /// Settings › General › Keep panel in front: a floating (let go) panel
-    /// stays over other apps' windows, as a docked one always does. Off by
-    /// default, so a floating one is covered like any window you leave open.
-    var keepPanelInFront: Bool {
+    /// Settings › General › Keep panel in front: Never, When docked (the
+    /// default) or Always. Never lets a docked panel be covered like any
+    /// window; Always keeps a let-go one over other apps' windows too.
+    var keepInFront: KeepInFront {
         didSet {
-            defaults.set(keepPanelInFront, forKey: Key.keepPanelInFront)
-            onPanelLevelChange?(keepPanelInFront)
+            defaults.set(keepInFront.rawValue, forKey: Key.keepInFront)
+            onPanelLevelChange?()
         }
     }
 
-    var onPanelLevelChange: ((Bool) -> Void)?
+    var onPanelLevelChange: (() -> Void)?
 
     /// Settings › General › Show in Dock and app switcher: a regular app,
     /// in the Dock and ⌘-Tab, with its own menu bar while it's in front.
@@ -378,6 +378,8 @@ final class Preferences {
         static let newPostLayouts = "newPostLayouts"
         static let changelogProjects = "changelogProjects"
         static let ownership = "ownership"
+        static let keepInFront = "keepInFront"
+        /// The switch it replaced (0.111.0), read once to carry it over.
         static let keepPanelInFront = "keepPanelInFront"
         static let showInDock = "showInDock"
         static let windowButtons = "windowButtons"
@@ -425,7 +427,8 @@ final class Preferences {
             .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         changelogProjects = defaults.data(forKey: Key.changelogProjects)
             .flatMap { try? JSONDecoder().decode(Set<RootPath>.self, from: $0) } ?? []
-        keepPanelInFront = defaults.bool(forKey: Key.keepPanelInFront)
+        keepInFront = defaults.string(forKey: Key.keepInFront).flatMap(KeepInFront.init(rawValue:))
+            ?? (defaults.object(forKey: Key.keepPanelInFront) as? Bool).map(KeepInFront.init(oldSwitch:)) ?? .whenDocked
         showInDock = defaults.object(forKey: Key.showInDock) as? Bool ?? true
         windowButtons = defaults.object(forKey: Key.windowButtons) as? Bool ?? true
         ownership = defaults.data(forKey: Key.ownership)

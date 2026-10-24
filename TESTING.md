@@ -690,3 +690,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Open Settings › Tasks: the group reads "Squash Done", its setting "Squash done items", with three choices: After 5 minutes, After 15 minutes and The next day. If you'd never changed it, it reads After 5 minutes; a choice you'd saved stays (or moves to the nearest: 1 or 3 minutes to 5, an hour to 15, end of day to the next day).
     2. In Settings search, type "squash", then "roll off", "automatic", "delay", "clean up" and "clear finished": each finds Squash done items.
     Result:
+- [ ] T94. A flush docked panel, its height, and Keep panel in front (0.111.0). Before `/debug`, note whether Settings › General › Keep panel in front was on. Run `/debug`. Have a window (Safari, say) that reaches the panel's edge.
+    1. Settings › General › Panel › Keep panel in front is a menu: Never, When docked, Always. It reads Always if the switch was on, When docked if it was off.
+    2. Show the panel docked right: it touches the screen's right edge, the menu bar, and the Dock (or the screen's bottom), with no strip of the window behind showing. Its corners are square. Drag the header to the left edge and let go: the same there. If you have a second display, do both there too.
+    3. Drag the panel's bottom edge up and let go: it stays docked, its top still under the menu bar, and its bottom corner away from the screen edge is rounded. Drag its top edge down: the bottom stays put. Hide and show it, then quit and `/debug` again: the height is kept.
+    4. Drag the bottom edge back down near the Dock and let go: it goes flush again.
+    5. Drag the panel by its header away from both edges and let go: it floats, rounded all round, with its shadow.
+    6. With When docked: docked, click the window behind and it stays over it; let go, the window covers it. With Always: let go, it stays over the window. With Never: docked, clicking the window covers the panel.
+    7. In Settings search, type "covered", then "docked": each finds Keep panel in front.
+    Result:
