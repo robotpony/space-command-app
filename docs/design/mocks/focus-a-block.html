@@ -103,7 +103,7 @@ const d = () => DATA[which];
 const sec = id => d().sections.find(x => x.id === id);
 const open = x => x.items.filter((_, i) => !s.done[x.id + i]);
 const allOpen = () => d().sections.flatMap(x => open(x));
-const top = scope => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${scope} <small>▾</small></span></div>`;
+const topBar = scope => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${scope} <small>▾</small></span></div>`;
 
 function card() {
   const f = s.focus, D = d();
@@ -129,7 +129,7 @@ function panel() {
   const D = d();
   let secs = D.sections.slice();
   if (s.focus && s.focus.kind === 'section') secs.sort((a, b) => (b.id === s.focus.id) - (a.id === s.focus.id));
-  return `<div class="sc" data-look="${look}" style="position:relative">${top(D.scope)}
+  return `<div class="sc" data-look="${look}" style="position:relative">${topBar(D.scope)}
     ${card()}
     <div class="proj"><header><span class="name">${D.file}</span><span class="count">${allOpen().length}</span></header>${secs.map(section).join('')}</div>
     ${s.menu ? menu() : ''}

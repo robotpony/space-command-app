@@ -81,7 +81,7 @@ function deck() {
   if (s.server === 'starting') return `<span class="deck" data-on="starting"><span class="port"><i></i></span><button class="pp" data-stop title="Stop">${STOP}</button></span>`;
   return `<span class="deck" data-on="running"><span class="port"><i></i><button data-port title="Open the preview">:1313</button></span><button class="pp" data-stop title="Stop">${STOP}</button></span>`;
 }
-const top = scope => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${scope} <small>▾</small></span></div>`;
+const topBar = scope => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${scope} <small>▾</small></span></div>`;
 const item = (t, tag) => `<div class="item"><span class="box"></span><span class="txt">${t}${tag ? ` <span class="tag cat">${tag}</span>` : ''}</span></div>`;
 
 function group(name, count, items, withDeck) {
@@ -90,7 +90,7 @@ function group(name, count, items, withDeck) {
 }
 
 function panelA() {
-  return `<div class="sc" data-look="${look}">${top('Today')}
+  return `<div class="sc" data-look="${look}">${topBar('Today')}
     <div class="focus"><span class="k">Focus</span><span class="t">Manifesto and what I’m about<small>w42 · 7 open tasks</small><span class="next">Next: link history</span></span>${deck()}</div>
     <div class="progress"><span>2 of 9 today</span><span class="bar"><i style="width:22%"></i></span></div>
     ${group('w42', '7', item('link history') + item('find link'), false)}
@@ -98,7 +98,7 @@ function panelA() {
   </div>`;
 }
 function panelB() {
-  return `<div class="sc" data-look="${look}">${top('Today')}
+  return `<div class="sc" data-look="${look}">${topBar('Today')}
     <div class="focus"><span class="k">Focus</span><span class="t">Finish T73–T75 hand tests</span><span class="box"></span></div>
     <div class="progress"><span>2 of 9 today</span><span class="bar"><i style="width:22%"></i></span></div>
     ${group('w42', '7', item('link history') + item('find link'), true)}
@@ -108,7 +108,7 @@ function panelB() {
 }
 function panelC() {
   const err = '';
-  return `<div class="sc" data-look="${look}">${top('w42')}
+  return `<div class="sc" data-look="${look}">${topBar('w42')}
     <div class="focus"><span class="k">Focus</span><span class="t">Manifesto and what I’m about<small>w42 · 7 open tasks</small><span class="next">Next: link history</span></span>${deck()}</div>
     <div class="card lead lead-card">
       <div class="ptop"><span class="health" style="background:var(--moss)"></span>w42<span class="ph">Active today</span></div>
