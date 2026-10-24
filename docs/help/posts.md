@@ -262,7 +262,7 @@ The same deck shows on the Tasks tab for a site that's a project, and one server
 - On the site's group in **Today** and **All tasks**, left of its **+**, only while the server is starting or running, so you can stop it from there.
 - In the site's own scope, as a **Preview** row under its health card, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
 
-![The crumb-notes.blog project on the Tasks tab, with its preview server running. Its health card reads "Active 3 days ago", and under that a Preview row shows hugo server -D -F, with a Sage dot, :1313, and ■ at the right.](shot:preview-tasks "Preview on the Tasks tab.")
+![The crumb-notes.blog project on the Tasks tab, with its preview server running. Its health card reads "Active 3 days ago", and under that a Preview row shows hugo server -D -F, with a Sage dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview on the Tasks tab.")
 
 ### The command
 
