@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.1 — 2026-10-24
+
+### Fixed
+
+- Search on Tasks keeps up as you type, even with lots of projects. The first letters used to lag behind your typing.
+
 ## 0.112.0 — 2026-10-24
 
 ### Added

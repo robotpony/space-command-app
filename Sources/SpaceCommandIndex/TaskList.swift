@@ -642,11 +642,17 @@ public struct TaskList: Equatable, Sendable {
     /// text, tags or handles, its tagged heading's, its section's name, or
     /// its file's name. A heading or file that matches brings in all it holds.
     static func matching(_ snapshot: IndexSnapshot, _ search: SearchQuery) -> Set<Key> {
-        let headings = Dictionary(grouping: snapshot.items.filter { $0.item.source == .taggedHeading }, by: \.file)
+        // Each tagged heading by the lines it holds, looked up rather than searched for.
+        var headings: [RootPath: [Int: IndexedItem]] = [:]
+        for heading in snapshot.items where heading.item.source == .taggedHeading {
+            for line in heading.item.childLines where headings[heading.file]?[line] == nil {
+                headings[heading.file, default: [:]][line] = heading
+            }
+        }
         var found = Set<Key>()
         for indexed in snapshot.items where indexed.item.source != .taggedHeading {
             var fields = SearchQuery.fields(of: indexed.item.displayText)
-            if let heading = heading(of: indexed, among: headings[indexed.file] ?? []) {
+            if indexed.item.source == .sectionChild, let heading = headings[indexed.file]?[indexed.item.line] {
                 fields += SearchQuery.fields(of: heading.item.displayText)
             } else if let section = indexed.item.section {
                 fields += SearchQuery.fields(of: section)

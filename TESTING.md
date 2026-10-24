@@ -670,7 +670,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. On Tasks, pick `repo-with-plan`, then run `printf '␣⌘ Copy · in hugo-site\n\nWins over the tab\n' | pbcopy`. It's under hugo-site, not repo-with-plan.
     5. Run `printf '␣⌘ Questions · commander · 2026-10-23 · in hugo-site\n\n1. Does it file?\n2. Does Q&A still open?\n' | pbcopy`. It's under hugo-site, with its dot and Q&A, and the ␣⌘ line still shows.
     Result:
-- [ ] T91. Desktops, full-screen apps, and a show over one (0.110.0). Run `/debug`. Have two apps in full screen. Settings › General › Panel no longer has Show over full-screen apps. #focus
+- [x] T91. Desktops, full-screen apps, and a show over one (0.110.0). Run `/debug`. Have two apps in full screen. Settings › General › Panel no longer has Show over full-screen apps. #focus
     1. Show the panel on a desktop, then switch desktop → full-screen app → desktop → full-screen app → the other full-screen app → desktop. The panel never flashes onto a full-screen app, and it's on each desktop at once.
     2. On a full-screen app, press the panel's hotkey: the panel slides in over the app. Type in search: the keys reach it.
     3. Press the hotkey again: it hides. Click the menu bar mark: it shows again over the app. Hide it, then right-click the mark and pick Show Panel: it shows.

@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// What's typed in search, as words (docs/design/tasks.md, Search on Tasks).
 /// Each word must turn up somewhere, ignoring case and accents, as Finder's
@@ -6,20 +7,43 @@ import Foundation
 public struct SearchQuery: Equatable, Sendable {
     public let terms: [String]
 
+    /// The words without case or accents, for `matches`.
+    private let folded: [String]
+
     public init(_ text: String) {
         terms = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        folded = terms.map(Self.fold)
     }
+
+    public static func == (a: SearchQuery, b: SearchQuery) -> Bool { a.terms == b.terms }
 
     public var isEmpty: Bool { terms.isEmpty }
 
     private static let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
 
-    /// Every word is in one of `fields`.
+    /// Every word is in one of `fields`. Both sides are compared folded,
+    /// each field folded once and kept: a compare that ignored case and
+    /// accents itself cost most of a keystroke's search.
     public func matches(_ fields: [String]) -> Bool {
-        terms.allSatisfy { term in
-            fields.contains { $0.range(of: term, options: Self.options, locale: .current) != nil }
-        }
+        let fields = fields.map(Self.foldedField)
+        return folded.allSatisfy { term in fields.contains { $0.contains(term) } }
     }
+
+    private static func fold(_ text: String) -> String {
+        text.folding(options: options, locale: .current)
+    }
+
+    private static func foldedField(_ text: String) -> String {
+        if let known = foldedFields.withLock({ $0[text] }) { return known }
+        let found = fold(text)
+        foldedFields.withLock { cache in
+            if cache.count >= 40_000 { cache.removeAll(keepingCapacity: true) }
+            cache[text] = found
+        }
+        return found
+    }
+
+    private static let foldedFields = Mutex<[String: String]>([:])
 
     /// Where any word turns up in `text`, in order, with overlapping and
     /// touching runs joined: what the highlight marks.
@@ -72,6 +96,21 @@ public struct SearchQuery: Equatable, Sendable {
     /// tags a row never shows (`#todo`, `#todone`, `#idea`, said by the box
     /// or ring) aren't read, so "todo" doesn't find every task.
     public static func fields(of text: String) -> [String] {
+        if let known = known.withLock({ $0[text] }) { return known }
+        let found = readFields(of: text)
+        known.withLock { cache in
+            // A bound, so edits over a long run don't keep every old line.
+            if cache.count >= 20_000 { cache.removeAll(keepingCapacity: true) }
+            cache[text] = found
+        }
+        return found
+    }
+
+    /// Fields by text, read once: each keystroke searches every item, and
+    /// reading a line's tags and Markdown again each time was most of it.
+    private static let known = Mutex<[String: [String]]>([:])
+
+    private static func readFields(of text: String) -> [String] {
         let tags = TagExtractor.tags(in: text)
         let mentions = MentionExtractor.matches(in: text)
         let chips = (tags.map(\.range) + mentions.map(\.range)).sorted { $0.lowerBound < $1.lowerBound }

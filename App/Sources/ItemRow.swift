@@ -9,10 +9,6 @@ struct ItemRow<Detail: View>: View {
     let item: Item
     /// Project and source, when the row isn't already under them.
     var context: String?
-    /// Tags to leave out. None by default: a row shows its line as written,
-    /// each tag where it is (docs/design/tasks.md, Tags stay where they're
-    /// written, question 40).
-    var hides: (TagRole) -> Bool = TaggedText.hidesNone
     /// Completes or reopens the item. Without it, the box is just a marker.
     var onToggle: (() -> Void)?
     /// Opens the item in its editor: a click on a row without detail, a
@@ -40,7 +36,7 @@ struct ItemRow<Detail: View>: View {
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 // Folded to two lines until the row is opened.
-                TaggedText(text: item.displayText, done: item.isDone, hides: hides, dim: dim,
+                TaggedText(text: item.displayText, done: item.isDone, dim: dim,
                            lineLimit: expanded || TaggedText.unfolds ? nil : 2)
                 if let context {
                     Text(context)
@@ -87,10 +83,10 @@ struct ItemRow<Detail: View>: View {
 }
 
 extension ItemRow where Detail == EmptyView {
-    init(item: Item, context: String? = nil, hides: @escaping (TagRole) -> Bool = TaggedText.hidesNone,
+    init(item: Item, context: String? = nil,
          onToggle: (() -> Void)? = nil, onOpen: (() -> Void)? = nil, onPick: (() -> Void)? = nil, selected: Bool = false,
          onSelect: (() -> Void)? = nil, dim: Bool = false) {
-        self.init(item: item, context: context, hides: hides, onToggle: onToggle, onOpen: onOpen, onPick: onPick,
+        self.init(item: item, context: context, onToggle: onToggle, onOpen: onOpen, onPick: onPick,
                   selected: selected, onSelect: onSelect, dim: dim) {
             EmptyView()
         }
@@ -180,7 +176,11 @@ struct ItemMarker: View {
 struct TaggedText: View {
     let text: String
     var done = false
-    var hides: (TagRole) -> Bool = Self.hidesNone
+    /// A section heading's block tags: the box says these (a task, an idea,
+    /// a failed test), and `#focus` says the section is the focus. Only
+    /// headings hide them; a row shows every tag where it's written
+    /// (question 40).
+    var hidesLifecycle = false
     var size: CGFloat = Typeface.bodySize
     var weight: Font.Weight = .regular
     /// Section labels sit in Dim.
@@ -191,9 +191,6 @@ struct TaggedText: View {
     var lineLimit: Int?
     @Environment(\.search) private var search
     @Environment(\.wikiNotes) private var wikiNotes
-    @State private var fullHeight: CGFloat = 0
-    @State private var limitHeight: CGFloat = .infinity
-    @State private var width: CGFloat = 0
 
     /// Debug `--unfold`: every row, and the focus card, shows its whole
     /// text, for `--snapshot`.
@@ -205,84 +202,71 @@ struct TaggedText: View {
         #endif
     }
 
-    /// Every tag shows, where it's written (question 40).
-    nonisolated static func hidesNone(_ role: TagRole) -> Bool { false }
-
-    /// A section heading's block tags: the box says these (a task, an idea,
-    /// a failed test), and `#focus` says the section is the focus. Only
-    /// headings hide them now.
-    nonisolated static func hidesLifecycle(_ role: TagRole) -> Bool {
+    nonisolated static func isLifecycle(_ role: TagRole) -> Bool {
         role == .todo || role == .todone || role == .idea || role == .fail
     }
 
     var body: some View {
-        Group {
-            if let lineLimit, fullHeight > limitHeight + 1 {
-                let words = segments.filter { if case .words = $0 { true } else { false } }
-                styled(compose(segments, from: leadIn(words, lines: lineLimit))).lineLimit(lineLimit)
-            } else {
-                styled(compose(segments))
+        let parsed = Parsed.of(text, hidingLifecycle: hidesLifecycle)
+        let found = search.isEmpty ? [] : search.offsets(in: parsed.shown)
+        // Chips and marks need the renderer; plain words draw as Text does.
+        let drawn = parsed.hasChips || !found.isEmpty
+        if let lineLimit, let first = found.first, let start = leadIn(parsed, first) {
+            // A match that may sit past the fold: the folded words, or the
+            // lead-in when the words up to the match need more lines than
+            // the fold shows. Decided in one layout, with nothing written back.
+            FoldLayout {
+                Self.unseenWhenLaidOutFlat(styled(compose(parsed), parsed, drawn: drawn).lineLimit(lineLimit))
+                Self.unseenWhenLaidOutFlat(styled(compose(parsed, from: start), parsed, drawn: drawn).lineLimit(lineLimit))
+                (compose(parsed, through: first.upperBound) + Text(" …").font(Typeface.ui(size, weight: weight)))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .hidden()
             }
-        }
-        .background(alignment: .topLeading) {
-            // How tall it all is, and how tall the limit is, measured unseen.
-            if let lineLimit {
-                ZStack(alignment: .topLeading) {
-                    compose(segments)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .onGeometryChange(for: CGSize.self) { $0.size } action: {
-                            fullHeight = $0.height
-                            width = $0.width
-                        }
-                    Text(Array(repeating: "X", count: lineLimit).joined(separator: "\n"))
-                        .font(Typeface.ui(size, weight: weight))
-                        .fixedSize()
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { limitHeight = $0 }
-                }
-                .hidden()
-            }
+        } else {
+            styled(compose(parsed), parsed, drawn: drawn).lineLimit(lineLimit)
         }
     }
 
-    /// Where folded words start while searching: a match past what two
-    /// lines hold leads them, after "…" and a few words before it, so the
-    /// row shows why it's there (docs/design/tasks.md, Search on Tasks).
-    /// In characters of the words as shown; 0 leaves them as they are.
-    private func leadIn(_ words: [Segment], lines: Int) -> Int {
-        guard !search.isEmpty, width > 0 else { return 0 }
-        let shown = words.map { segment -> String in
-            guard case .words(let words) = segment else { return "" }
-            return InlineMarkdown.spans(Self.trimmed(words)).map(\.text).joined()
-        }.joined()
-        guard let first = search.offsets(in: shown).first else { return 0 }
-        // About half an em a character, less a margin for the "…".
-        let fits = Int(width / (size * 0.5)) * lines - 12
-        guard first.upperBound > fits else { return 0 }
+    /// How many characters of the words always fit before the fold: about
+    /// a line at the panel's narrowest. A match ending sooner shows as it is.
+    private static let alwaysShown = 40
+
+    /// Where folded words start while searching, when the first match is
+    /// late enough that two lines may not reach it: "…" and a few words
+    /// before it lead them, so the row shows why it's there
+    /// (docs/design/tasks.md, Search on Tasks). In characters of the words
+    /// as shown; nil leaves them as they are.
+    private func leadIn(_ parsed: Parsed, _ first: Range<Int>) -> Int? {
+        guard first.upperBound > Self.alwaysShown else { return nil }
         // A few words back, from the start of a word.
-        let characters = Array(shown)
+        let characters = Array(parsed.shown)
         var start = max(first.lowerBound - 16, 0)
         while start > 0, characters[start - 1] != " " { start -= 1 }
-        return start
+        return start > 0 ? start : nil
     }
 
-    private static func trimmed(_ words: String) -> String {
-        String(words.reversed().drop { $0 == " " }.reversed())
+    /// A candidate in `FoldLayout`: its own height when laid out with no
+    /// height given, nothing drawn when given none.
+    private static func unseenWhenLaidOutFlat(_ view: some View) -> some View {
+        view.frame(maxHeight: .infinity, alignment: .top).clipped()
     }
 
     /// The words, with their inline Markdown, and the chips, as one Text,
     /// with what search found marked. `start` drops that many characters of
-    /// the words as shown, for a "…" instead.
-    private func compose(_ segments: [Segment], from start: Int = 0) -> Text {
+    /// the words as shown, for a "…" instead; `end` stops after that many.
+    private func compose(_ parsed: Parsed, from start: Int = 0, through end: Int? = nil) -> Text {
+        let segments = parsed.segments
         var skip = start
+        // Characters of the words still to show, when `end` cuts them.
+        var budget = end.map { $0 - start } ?? .max
         return segments.indices.reduce(start > 0 ? Text("…").font(Typeface.ui(size, weight: weight)) : Text("")) { line, index in
+            guard budget > 0 else { return line }
             switch segments[index] {
             case .words(let words):
-                // The space before a chip isn't struck through.
-                let trimmed = Self.trimmed(words)
                 // Only a space, as between two chips: it stays, so they
                 // never touch.
-                if trimmed.isEmpty { return skip > 0 ? line : line + Text(words).font(Typeface.ui(size, weight: weight)) }
-                var spans = InlineMarkdown.spans(trimmed)
+                if words.trailing == words.text { return skip > 0 ? line : line + Text(words.text).font(Typeface.ui(size, weight: weight)) }
+                var spans = words.spans
                 while skip > 0, !spans.isEmpty {
                     let count = spans[0].text.count
                     if count <= skip {
@@ -293,8 +277,17 @@ struct TaggedText: View {
                         skip = 0
                     }
                 }
+                if budget < .max {
+                    var kept: [InlineMarkdown.Span] = []
+                    for var span in spans where budget > 0 {
+                        if span.text.count > budget { span.text = String(span.text.prefix(budget)) }
+                        budget -= span.text.count
+                        kept.append(span)
+                    }
+                    spans = kept
+                }
                 guard !spans.isEmpty else { return line }
-                let found = search.offsets(in: spans.map(\.text).joined())
+                let found = search.isEmpty ? [] : search.offsets(in: spans.map(\.text).joined())
                 var offset = 0
                 let styled = spans.reduce(Text("")) { text, span in
                     defer { offset += span.text.count }
@@ -304,10 +297,11 @@ struct TaggedText: View {
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
                         .italic(span.italic)
                 }
+                // The space before a chip isn't struck through.
                 return line + styled
                     .foregroundStyle(done ? Palette.faint : dim ? Palette.dim : Palette.text)
                     .strikethrough(done, color: Palette.faint)
-                    + Text(words.dropFirst(trimmed.count)).font(Typeface.ui(size, weight: weight))
+                    + Text(words.trailing).font(Typeface.ui(size, weight: weight))
             case .tag(let tag):
                 // Before a search's lead-in, it goes with the words cut.
                 if skip > 0 { return line }
@@ -337,7 +331,7 @@ struct TaggedText: View {
     /// either way, so the chip never wraps apart from what's before it.
     private func lead(_ segments: [Segment], _ index: Int) -> String {
         guard touches(segments, index - 1, \.last) else { return "\u{2060}" }
-        if case .words(let words) = segments[index - 1], words.last == "(" || words.last == "[" { return "\u{2060}" }
+        if case .words(let words) = segments[index - 1], words.text.last == "(" || words.text.last == "[" { return "\u{2060}" }
         return Self.gap
     }
 
@@ -346,23 +340,26 @@ struct TaggedText: View {
     /// already parts them, as it parts two chips.
     private func touches(_ segments: [Segment], _ index: Int, _ side: KeyPath<String, Character?>) -> Bool {
         guard segments.indices.contains(index), case .words(let words) = segments[index],
-              let character = words[keyPath: side] else { return false }
+              let character = words.text[keyPath: side] else { return false }
         return !character.isWhitespace
     }
 
-    private func styled(_ text: Text) -> some View {
-        text
-            .textRenderer(ChipRenderer())
-            .fixedSize(horizontal: false, vertical: true)
-            // Links keep the text's colour, underlined; a click on one opens
-            // it, and a click anywhere else is the row's.
-            .tint(done ? Palette.faint : dim ? Palette.dim : Palette.text)
-            .environment(\.openURL, OpenURLAction { url in
-                // A wiki link's note opens in its editor, as a row's file does.
-                if url.isFileURL, let wikiNotes { wikiNotes.open(url) } else { NSWorkspace.shared.open(url) }
-                return .handled
-            })
-            .help(links.joined(separator: "\n"))
+    @ViewBuilder
+    private func styled(_ text: Text, _ parsed: Parsed, drawn: Bool) -> some View {
+        let view = Group {
+            if drawn { text.textRenderer(ChipRenderer()) } else { text }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Links keep the text's colour, underlined; a click on one opens
+        // it, and a click anywhere else is the row's.
+        .tint(done ? Palette.faint : dim ? Palette.dim : Palette.text)
+        .environment(\.openURL, OpenURLAction { url in
+            // A wiki link's note opens in its editor, as a row's file does.
+            if url.isFileURL, let wikiNotes { wikiNotes.open(url) } else { NSWorkspace.shared.open(url) }
+            return .handled
+        })
+        // Where the text's links go, for the tooltip.
+        if parsed.links.isEmpty { view } else { view.help(parsed.links.joined(separator: "\n")) }
     }
 
     /// A span as text, the runs in `found` marked (character offsets in the
@@ -370,6 +367,7 @@ struct TaggedText: View {
     /// click opens it. A wiki link that names no one note has none, and
     /// reads as plain text.
     private static func text(_ span: InlineMarkdown.Span, url: URL?, found: [Range<Int>], at offset: Int) -> Text {
+        if found.isEmpty, url == nil { return Text(span.text) }
         let characters = Array(span.text)
         // Each run of the span, cut where a mark starts or stops.
         var cuts = Set([0, characters.count])
@@ -389,60 +387,123 @@ struct TaggedText: View {
         }
     }
 
-    /// Where the text's links go, for the tooltip.
-    private var links: [String] {
-        segments.flatMap { segment -> [String] in
-            guard case .words(let words) = segment else { return [] }
-            return InlineMarkdown.spans(words).compactMap(\.link)
-        }
+    fileprivate struct Words {
+        /// As written, spaces collapsed.
+        var text: String
+        /// Its inline Markdown, without the trailing space.
+        var spans: [InlineMarkdown.Span]
+        /// The space after it, before a chip, which isn't struck through.
+        var trailing: String
     }
 
     fileprivate enum Segment {
-        case words(String)
+        case words(Words)
         case tag(Tag)
         /// An `@handle`: who the task is assigned to or waiting on.
         case mention(String)
     }
 
-    private var segments: [Segment] {
-        let utf16 = Array(text.utf16)
-        var segments: [Segment] = []
-        var position = 0
-        var words = ""
-        // Tags and mentions in the order written; neither starts inside the other.
-        let chips = (TagExtractor.tags(in: text).map { (range: $0.range, segment: Segment.tag($0)) }
-            + MentionExtractor.matches(in: text).map { (range: $0.range, segment: Segment.mention($0.handle)) })
-            .sorted { $0.range.lowerBound < $1.range.lowerBound }
-        for chip in chips {
-            words += String(decoding: utf16[position..<chip.range.lowerBound], as: UTF16.self)
-            position = chip.range.upperBound
-            if case .tag(let tag) = chip.segment, hides(tag.role) { continue }
-            segments.append(.words(words))
-            words = ""
-            segments.append(chip.segment)
+    /// A line read into words and chips, once: every list and keystroke
+    /// draws it again, and reading its tags, mentions and Markdown each
+    /// time was most of a long list's cost.
+    fileprivate struct Parsed {
+        var segments: [Segment]
+        /// The words as shown, for search's lead-in.
+        var shown: String
+        var links: [String]
+        var hasChips: Bool
+
+        private struct Key: Hashable {
+            var text: String
+            var hidingLifecycle: Bool
         }
-        words += String(decoding: utf16[position...], as: UTF16.self)
-        segments.append(.words(words))
-        // Spaces left behind by hidden tags.
-        return segments.compactMap { segment in
-            guard case .words(let words) = segment else { return segment }
-            let collapsed = words.replacing(/\s+/, with: " ")
-            return collapsed.isEmpty ? nil : .words(collapsed)
-        }.trimmingTrailingSpace()
+
+        @MainActor private static var known: [Key: Parsed] = [:]
+
+        @MainActor static func of(_ text: String, hidingLifecycle: Bool) -> Parsed {
+            let key = Key(text: text, hidingLifecycle: hidingLifecycle)
+            if let parsed = known[key] { return parsed }
+            let parsed = Parsed(text, hidingLifecycle: hidingLifecycle)
+            // A bound, so edits over a long run don't keep every old line.
+            if known.count >= 10_000 { known.removeAll(keepingCapacity: true) }
+            known[key] = parsed
+            return parsed
+        }
+
+        private init(_ text: String, hidingLifecycle: Bool) {
+            let utf16 = Array(text.utf16)
+            var pieces: [(words: String?, chip: Segment?)] = []
+            var position = 0
+            var words = ""
+            // Tags and mentions in the order written; neither starts inside the other.
+            let chips = (TagExtractor.tags(in: text).map { (range: $0.range, segment: Segment.tag($0)) }
+                + MentionExtractor.matches(in: text).map { (range: $0.range, segment: Segment.mention($0.handle)) })
+                .sorted { $0.range.lowerBound < $1.range.lowerBound }
+            for chip in chips {
+                words += String(decoding: utf16[position..<chip.range.lowerBound], as: UTF16.self)
+                position = chip.range.upperBound
+                if case .tag(let tag) = chip.segment, hidingLifecycle, TaggedText.isLifecycle(tag.role) { continue }
+                pieces.append((words, nil))
+                words = ""
+                pieces.append((nil, chip.segment))
+            }
+            words += String(decoding: utf16[position...], as: UTF16.self)
+            pieces.append((words, nil))
+            // Spaces left behind by hidden tags.
+            var segments: [Segment] = pieces.compactMap { piece in
+                guard let words = piece.words else { return piece.chip }
+                let collapsed = words.replacing(/\s+/, with: " ")
+                return collapsed.isEmpty ? nil : .words(Words(text: collapsed, spans: [], trailing: ""))
+            }
+            if case .words(let last) = segments.last {
+                segments[segments.count - 1] = .words(Words(text: Self.trimmed(last.text), spans: [], trailing: ""))
+            }
+            if case .words(let first) = segments.first {
+                segments[0] = .words(Words(text: String(first.text.drop { $0 == " " }), spans: [], trailing: ""))
+            }
+            var shown = ""
+            var links: [String] = []
+            self.segments = segments.map { segment in
+                guard case .words(var words) = segment else { return segment }
+                let trimmed = Self.trimmed(words.text)
+                words.trailing = String(words.text.dropFirst(trimmed.count))
+                words.spans = trimmed.isEmpty ? [] : InlineMarkdown.spans(trimmed)
+                shown += words.spans.map(\.text).joined()
+                links += InlineMarkdown.spans(words.text).compactMap(\.link)
+                return .words(words)
+            }
+            self.shown = shown
+            self.links = links
+            hasChips = self.segments.contains { if case .words = $0 { false } else { true } }
+        }
+
+        private static func trimmed(_ words: String) -> String {
+            String(words.reversed().drop { $0 == " " }.reversed())
+        }
     }
 }
 
-private extension Array where Element == TaggedText.Segment {
-    func trimmingTrailingSpace() -> Self {
-        var segments = self
-        if case .words(let words) = segments.last {
-            let trimmed = String(words.reversed().drop { $0 == " " }.reversed())
-            segments[segments.count - 1] = .words(trimmed)
+/// Shows the first of two texts, or the second when the third, measured
+/// unseen, needs more lines than the first shows: a fold that's decided
+/// from one layout, not from sizes written back to state, which laid every
+/// row out twice. The text not chosen is given no height, so draws nothing.
+private struct FoldLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = ProposedViewSize(width: proposal.width, height: nil)
+        return subviews[choice(width, subviews)].sizeThatFits(width)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let width = ProposedViewSize(width: bounds.width, height: nil)
+        let chosen = choice(width, subviews)
+        for index in 0..<2 {
+            subviews[index].place(at: bounds.origin, proposal: index == chosen ? width : ProposedViewSize(width: bounds.width, height: 0))
         }
-        if case .words(let words) = segments.first {
-            segments[0] = .words(String(words.drop { $0 == " " }))
-        }
-        return segments
+        subviews[2].place(at: bounds.origin, proposal: width)
+    }
+
+    private func choice(_ width: ProposedViewSize, _ subviews: Subviews) -> Int {
+        subviews[2].sizeThatFits(width).height > subviews[0].sizeThatFits(width).height + 1 ? 1 : 0
     }
 }
 
@@ -522,6 +583,12 @@ struct ChipRenderer: TextRenderer {
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         for line in layout {
+            // A line with nothing behind its words draws as it is, without
+            // sizing each run.
+            guard line.contains(where: { $0[TagChip.Look.self] != nil || $0[SearchMark.self] != nil }) else {
+                context.draw(line)
+                continue
+            }
             for run in line {
                 if let look = run[TagChip.Look.self] {
                     let bounds = run.typographicBounds.rect.insetBy(dx: 0, dy: -1.5)
