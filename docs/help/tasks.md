@@ -53,7 +53,7 @@ Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for task
 To read a project's changelog for tasks:
 
 1. Open the project's scope.
-2. Click the ⓘ on its health card.
+2. Click the **Project info** line at the foot of its card.
 3. Turn on **Read CHANGELOG.md for tasks**.
 
 ### Your own task files

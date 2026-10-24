@@ -20,6 +20,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | --- | --- |
 | Dock the panel on the other side of the screen | Drag its header toward that side. |
 | Make the panel wider or narrower | Drag its inner edge. |
+| Make a docked panel shorter or taller | Drag its top or bottom edge. |
 | Hide the panel | Click the red button at its top left or the ␣⌘ mark in the menu bar, choose **Hide Panel** from the ⋮, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
 | Float or dock the panel | Click the green button at its top left. <kbd>⌥</kbd>-click it to make a floating panel full height. |
 | Open About | Choose **About Space Command** from the ⋮, or click the ␣⌘ badge at the left of the header when the window buttons are off. |
@@ -66,7 +67,7 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 | Open a project's scope | Click the project on the All projects board. |
 | See a health flag's evidence and choices | Click the flag. |
 | See what got done and what's new | Click the "Since" line on the health card. |
-| Open Project Info | Click the ⓘ on the health card. |
+| Open Project Info | Click the **Project info** line at the foot of the project's card. |
 | Unlink or redirect a tag | Click the tag in Project Info. |
 
 ## The Posts tab

@@ -320,7 +320,17 @@ The panel has two window buttons at its top left, red and green, as other Mac wi
 | Green, on a floating panel | Docks it to the nearer edge |
 | <kbd>⌥</kbd>-click green, on a floating panel | Makes it full height where it is |
 
-A docked panel always stays over other apps' windows, on every desktop. A floating one stays over them only with **Settings › General › Keep panel in front** on.
+A docked panel sits flush against its side of the screen, the menu bar, and the Dock. To change its height, drag its top or bottom edge; it stays docked. Let an edge go near the screen's edge and it goes flush again. To let the panel go, drag its header.
+
+**Settings › General › Panel › Keep panel in front** sets whether the panel stays over other apps' windows:
+
+| Choice | Does |
+| --- | --- |
+| **Never** | The panel can be covered like any window, docked or not |
+| **When docked** | A docked panel stays in front; a floating one can be covered (the default) |
+| **Always** | The panel stays in front, docked or not |
+
+To keep the panel from docking at all, clear **Settings › General › Panel › Dock to screen edges**. A panel dropped near an edge then stays where you let it go, and opens where you last left it. The green button makes it full height where it is, and **When docked** works as **Never**.
 
 The panel lives on your desktops, and stays off full-screen apps. To see it over one, open it there with the hotkey, the ␣⌘ mark, or **Show Panel**. It stays for that time only, and leaves when you move to another Space or hide it.
 
@@ -331,7 +341,8 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | Setting | Does |
 | --- | --- |
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
-| **Settings › General › Keep panel in front** | Keeps a floating panel over other apps' windows. A docked panel always stays over them (off by default) |
+| **Settings › General › Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** (see [Window buttons](#window-buttons)) |
+| **Settings › General › Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the All projects board (on by default) |
 | **Settings › Hugo Sites › Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Posts](posts.md#which-sites-show)) |

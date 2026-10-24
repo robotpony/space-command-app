@@ -86,7 +86,7 @@ To act on a flag:
 
 ### Project Info
 
-To open Project Info, click the ⓘ on the health card, or right-click the project's name in the header and choose **Project Info**.
+Project Info is the folded **Project info** line at the foot of a project's card. To open it, click that line, or right-click the project's name in the header and choose **Project Info**.
 
 It shows:
 
