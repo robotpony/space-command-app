@@ -27,7 +27,23 @@ enum ItemText {
         if isStruckThrough(content: text) {
             text = text.replacing("~~", with: "")
         }
+        text = removingCommentMarks(from: text)
         return text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    /// A task kept in an HTML comment, as in a post (`<!-- #todo … -->`),
+    /// reads without the comment's marks. `-->` goes only after a `<!--` or
+    /// at the line's end, where a longer comment closes, so prose arrows stay.
+    static func removingCommentMarks(from text: String) -> String {
+        guard text.contains("<!--") || text.contains("-->") else { return text }
+        var text = text.trimmingWhitespace()
+        if text.hasSuffix("-->") { text = String(text.dropLast(3)) }
+        while let open = text.range(of: "<!--") {
+            let close = text[open.upperBound...].range(of: "-->")
+            if let close { text.removeSubrange(close) }
+            text.removeSubrange(open)
+        }
+        return text
     }
 
     /// True when the content, ignoring trailing tags, is wrapped in `~~`.

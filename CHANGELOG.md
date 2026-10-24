@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.4 — 2026-10-24
+
+### Changed
+
+- A task kept in an HTML comment, such as `<!-- #todo find the photo -->` in a post, shows without the comment's `<!--` and `-->`, so it reads like any other task.
+
 ## 0.112.3 — 2026-10-24
 
 ### Changed

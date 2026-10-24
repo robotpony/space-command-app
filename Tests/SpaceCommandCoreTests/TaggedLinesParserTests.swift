@@ -165,4 +165,11 @@ An issue number #123 and a link https://example.com/#todo aren't tags.
         let items = parse(doc("### Week #todo", "**Monday**", "- [ ] call"))
         #expect(items[1].section == "Week")
     }
+
+    @Test func htmlCommentWrappingIsDroppedFromTheText() {
+        let items = parse(doc("<!-- #todo find the old photo -->", "Prose <!-- #todo check the date --> goes on",
+                              "#todo end of a longer comment -->", "a --> b #todo"))
+        #expect(items.map(\.displayText) == ["#todo find the old photo", "Prose #todo check the date goes on",
+                                              "#todo end of a longer comment", "a --> b #todo"])
+    }
 }

@@ -725,3 +725,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Drag the stripe: the window moves. Drag from an edge: it still resizes.
     5. In Settings search, type a word: search and the panes work as before. Window › Settings is still listed while it's open.
     Result: looks good (the user, 2026-10-24, on /debug 0.112.3); steps 3–5 not yet reported.
+- [ ] T99. Tasks in HTML comments read without the comment's marks (0.112.4). Run `/reset-tests`, then `/debug`.
+    1. On Posts, in `post-comment-tasks`, click "Soup": its three tasks show without `<!--` or `-->`.
+    2. On Tasks, in its scope, the same three rows have no comment marks either.
+    3. The post's last line, with a prose arrow (`-->`), isn't a task.
+    Result:
