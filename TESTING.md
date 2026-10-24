@@ -712,9 +712,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. With Keep panel in front set to When docked, click a window behind the panel: the window covers it, as with Never. Set Always: it stays in front.
     6. Turn Dock to screen edges back on, then hide and show the panel: it's docked again.
     Result:
-- [ ] T97. The menu bar mark's click takes the keyboard (0.112.2). Run `/debug`. Show in Dock and app switcher on.
+- [x] T97. The menu bar mark's click takes the keyboard (0.112.2). Run `/debug`. Show in Dock and app switcher on.
     1. With another app in front (Finder, say), click the menu bar mark: the panel shows with its window buttons in colour, not grey. Press ⌘F, or type: it goes to the panel without clicking in it first.
     2. Click the mark again: it hides, and the keyboard goes back to the app you came from.
     3. Turn Show in Dock and app switcher off and repeat steps 1 and 2.
     4. Press the panel's hotkey: it still shows and takes the keyboard as before.
-    Result:
+    Result: passed (the user, 2026-10-24, on /debug 0.112.2: "Fix works").
