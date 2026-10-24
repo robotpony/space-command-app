@@ -51,7 +51,7 @@
   var(--s-sage) 0 calc(100% - var(--b) * 4),
   var(--s-terracotta) 0 calc(100% - var(--b) * 3), var(--s-clay) 0 calc(100% - var(--b) * 2), var(--s-amber) 0 calc(100% - var(--b)), var(--s-moss) 0); }
 .screen[data-os="light"] .stripe { --soft:85%; }
-.stripe.thin { --h:4px; --b:12px; }
+.stripe.thin { --h:6px; --b:12px; }
 
 .notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
 .notes h2 { margin-bottom:8px; }
@@ -65,7 +65,7 @@
     <p class="lede">About and Settings now wear the teaser’s stripe across their tops. Should the panel too? Each choice is drawn docked (under the menu bar, its top joined to it, as 0.112.x is heading) and floating.</p>
   </header>
   <div class="bar-top">
-    <span class="seg" id="opt"><button aria-pressed="true" data-v="now">Now · No stripe</button><button aria-pressed="false" data-v="a">A · Stripe, both</button><button aria-pressed="false" data-v="b">B · Stripe, floating only</button><button aria-pressed="false" data-v="c">C · Thin stripe, both</button></span>
+    <span class="seg" id="opt"><button aria-pressed="true" data-v="now">Now · No stripe</button><button aria-pressed="false" data-v="a">A · Stripe, both</button><button aria-pressed="false" data-v="b">B · Stripe, floating only</button><button aria-pressed="false" data-v="c">C · Thin stripe, both (6 pt)</button></span>
     <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
   </div>
   <p class="cap" id="cap"></p>
@@ -77,7 +77,7 @@
       <li><b>Now, no stripe</b> (recommended). The stripe marks the app’s occasional windows, About and Settings, and the site. The panel is open all day, so 16 pt of bright colour would sit in view all day, and the focus card should be the brightest thing on it. Docked, the top joins the menu bar, which you asked for in T96.</li>
       <li><b>A, the stripe on both</b>, 16 pt, as About and Settings have it. Docked, it runs right along the menu bar’s bottom edge, so the panel reads as a separate band under the bar rather than joined to it. It pushes the header down 16 pt.</li>
       <li><b>B, floating only.</b> A floating panel is a window like About, so it gets the stripe; a docked one is part of the screen’s edge, so it doesn’t. The stripe would come and go as you dock and float.</li>
-      <li><b>C, a thin stripe on both</b>, 4 pt, with shorter blocks. The palette’s accent without the weight. Docked, it reads as a coloured underline to the menu bar.</li>
+      <li><b>C, a thin stripe on both</b>, 6 pt (4 pt at first; 6 since T100, so the corner doesn’t clip it to a sliver), with shorter blocks. The palette’s accent without the weight. Docked, it reads as a coloured underline to the menu bar.</li>
       <li>In every choice the docked panel’s top line goes (0.112.x), and its inner corners stay rounded.</li>
     </ul>
     <h2 style="margin-top:20px">Question</h2>
@@ -93,7 +93,7 @@ const CAPS = {
   now: '<b>Now · No stripe</b> (recommended). Docked, the panel’s top meets the menu bar with no line; floating, it’s a plain rounded window.',
   a: '<b>A · Stripe on both,</b> 16 pt, as About and Settings. Docked, it runs along the menu bar’s bottom edge.',
   b: '<b>B · Stripe on a floating panel only.</b> Docked stays joined to the menu bar; floating wears it like About.',
-  c: '<b>C · Thin stripe on both,</b> 4 pt. An accent rather than a band.',
+  c: '<b>C · Thin stripe on both,</b> 6 pt. An accent rather than a band.',
 };
 function stripeFor(docked) {
   if (opt === 'a') return '<div class="stripe"></div>';
