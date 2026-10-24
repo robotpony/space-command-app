@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.111.1 — 2026-10-24
+
+### Changed
+
+- Project Info is part of a project's card, as a post's details are part of its card (the user, via the commander; docs/design/projects.md › Project Info moves into the card). The ⓘ is gone, so the activity line's sparkline and Preview's ▶ end at the card's right edge. The card ends with a "Project info" line, folded, which opens Folder, Detected, Project, Whose, Opens in, Changelog and Tags under it, in the post card's row style (the user, 2026-10-24: a fold line, not always shown). Project Info in the project's right-click menu opens it, going to the project on Tasks from another tab. `--unfold` starts it open.
+
 ## 0.111.0 — 2026-10-24
 
 ### Added

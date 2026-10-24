@@ -670,14 +670,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. On Tasks, pick `repo-with-plan`, then run `printf '␣⌘ Copy · in hugo-site\n\nWins over the tab\n' | pbcopy`. It's under hugo-site, not repo-with-plan.
     5. Run `printf '␣⌘ Questions · commander · 2026-10-23 · in hugo-site\n\n1. Does it file?\n2. Does Q&A still open?\n' | pbcopy`. It's under hugo-site, with its dot and Q&A, and the ␣⌘ line still shows.
     Result:
-- [ ] T91. Desktops, full-screen apps, and a show over one (0.110.0). Run `/debug`. Have two apps in full screen. Settings › General › Panel no longer has Show over full-screen apps.
+- [ ] T91. Desktops, full-screen apps, and a show over one (0.110.0). Run `/debug`. Have two apps in full screen. Settings › General › Panel no longer has Show over full-screen apps. #focus
     1. Show the panel on a desktop, then switch desktop → full-screen app → desktop → full-screen app → the other full-screen app → desktop. The panel never flashes onto a full-screen app, and it's on each desktop at once.
     2. On a full-screen app, press the panel's hotkey: the panel slides in over the app. Type in search: the keys reach it.
     3. Press the hotkey again: it hides. Click the menu bar mark: it shows again over the app. Hide it, then right-click the mark and pick Show Panel: it shows.
     4. With it shown over the full-screen app, switch to a desktop: the panel is there. Switch back to the full-screen app: it isn't (it shows there only when you ask).
     5. Show it over one full-screen app, then switch straight to the other: say what the panel does there (stays, goes, or blinks).
     6. On a desktop, is ⌘, and ⌘W still working with the panel open, as before?
-    Result:
+    Result: steps 1–3 passed (the user, 2026-10-24, on 0.111.0, via the commander): it never flashes onto a full-screen app, and the hotkey, the mark and Show Panel all show the panel over one, staying in front. "These all feel expected." Steps 4–6 not reported yet.
 - [ ] T92. One Squash Done is enough (0.110.1). Run `/reset-tests`, then `/debug`. Uses `~/projects/test/today-budget/`.
     1. Open the panel, wait a moment, then run `~/projects/test/today-budget/fill.sh` (about 20 s).
     2. In Tasks › Today, tick bakery's three shown rows. In an editor, also tick "Fresh task 1 in bakery", which is held back under bakery's "N more".
@@ -690,7 +690,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Open Settings › Tasks: the group reads "Squash Done", its setting "Squash done items", with three choices: After 5 minutes, After 15 minutes and The next day. If you'd never changed it, it reads After 5 minutes; a choice you'd saved stays (or moves to the nearest: 1 or 3 minutes to 5, an hour to 15, end of day to the next day).
     2. In Settings search, type "squash", then "roll off", "automatic", "delay", "clean up" and "clear finished": each finds Squash done items.
     Result:
-- [ ] T94. A flush docked panel, its height, and Keep panel in front (0.111.0). Before `/debug`, note whether Settings › General › Keep panel in front was on. Run `/debug`. Have a window (Safari, say) that reaches the panel's edge.
+- [x] T94. A flush docked panel, its height, and Keep panel in front (0.111.0). Before `/debug`, note whether Settings › General › Keep panel in front was on. Run `/debug`. Have a window (Safari, say) that reaches the panel's edge.
     1. Settings › General › Panel › Keep panel in front is a menu: Never, When docked, Always. It reads Always if the switch was on, When docked if it was off.
     2. Show the panel docked right: it touches the screen's right edge, the menu bar, and the Dock (or the screen's bottom), with no strip of the window behind showing. Its corners are square. Drag the header to the left edge and let go: the same there. If you have a second display, do both there too.
     3. Drag the panel's bottom edge up and let go: it stays docked, its top still under the menu bar, and its bottom corner away from the screen edge is rounded. Drag its top edge down: the bottom stays put. Hide and show it, then quit and `/debug` again: the height is kept.
@@ -698,4 +698,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Drag the panel by its header away from both edges and let go: it floats, rounded all round, with its shadow.
     6. With When docked: docked, click the window behind and it stays over it; let go, the window covers it. With Always: let go, it stays over the window. With Never: docked, clicking the window covers the panel.
     7. In Settings search, type "covered", then "docked": each finds Keep panel in front.
+    Result: passed (the user, 2026-10-24, via the commander): docked looks good, and Keep panel in front's three choices look good. Two changes asked for (docs/design/panel.md › T94 playtest): no border along a docked panel's top edge, and a Dock to screen edges setting (T96).
+- [ ] T95. Project info in the project card (0.111.1). Run `/debug`. On Tasks, pick a project that's a site shown on Posts (it has a Preview row), then one that isn't.
+    1. The card has no ⓘ. The activity line's sparkline and Preview's ▶ end at the card's right edge, in line with the + below.
+    2. The card ends with "› Project info", folded. Click it: Folder, Detected, Opens in (and Project, Whose, Changelog and Tags where they apply) open under it, labels in Faint as on a post's card, each control working as it did in the popover. Click it again: it folds.
+    3. Right-click the project's name in the title and choose Project Info: its card's Project info opens. On Clipboard, do the same on a project scope: the panel goes to that project on Tasks, with Project info open.
     Result:

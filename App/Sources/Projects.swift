@@ -43,7 +43,11 @@ extension TasksController {
             NSWorkspace.shared.activateFileViewerSelecting([folder])
         })
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem(title: "Project Info") { [weak self] in self?.infoProject = ref })
+        // Its card's Project info, opened, on the project's own scope.
+        menu.addItem(ClosureMenuItem(title: "Project Info") { [weak self] in
+            self?.infoProject = ref
+            if let self, let scope = scopeName(.project(ref)) { showScope(scope) }
+        })
         // The tour goes as a whole, to the Trash, rather than as a promotion.
         if Tour.shared.isTour(ref) {
             menu.addItem(.separator())
@@ -311,8 +315,8 @@ struct SinceLine: View {
 }
 
 /// A project's scope opens with its health, on a raised card, above its
-/// items, with the news since you last hid it as its top
-/// row. Its ⓘ opens Project Info.
+/// items, with the news since you last hid it as its top row. Project
+/// info ends it, folded, as a post's details end its card.
 struct ProjectSummary: View {
     let project: RootPath
     let tasks: TasksController
@@ -325,30 +329,23 @@ struct ProjectSummary: View {
         let plan = tasks.plan(of: project)
         VStack(alignment: .leading, spacing: 0) {
             SinceLine(project: project, tasks: tasks)
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 6) {
-                    HealthRows(project: project, tasks: tasks)
-                    // A site shown on Posts: its preview, as a row (question 32, C).
-                    if let posts, let site = posts.previewSite(of: project) {
-                        PreviewRow(site: site, posts: posts, state: state)
-                    }
-                    // No phase line: the progress line above sums the scope,
-                    // and the plan below shows each phase (2026-10-19).
-                    if health?.signals.isEmpty ?? true {
-                        Text(plan == nil ? "No health or plan yet" : "No health signals yet")
-                            .font(Typeface.prose())
-                            .foregroundStyle(Palette.dim)
-                    }
+            VStack(alignment: .leading, spacing: 6) {
+                HealthRows(project: project, tasks: tasks)
+                // A site shown on Posts: its preview, as a row (question 32, C).
+                if let posts, let site = posts.previewSite(of: project) {
+                    PreviewRow(site: site, posts: posts, state: state)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                InfoButton { tasks.infoProject = project }
-                    .popover(isPresented: Binding(get: { tasks.infoProject == project },
-                                                  set: { if !$0 { tasks.infoProject = nil } }),
-                             arrowEdge: .bottom) {
-                        ProjectInfoView(project: project, tasks: tasks)
-                    }
+                // No phase line: the progress line above sums the scope,
+                // and the plan below shows each phase (2026-10-19).
+                if health?.signals.isEmpty ?? true {
+                    Text(plan == nil ? "No health or plan yet" : "No health signals yet")
+                        .font(Typeface.prose())
+                        .foregroundStyle(Palette.dim)
+                }
+                ProjectInfoFold(project: project, tasks: tasks)
             }
-            // The ⓘ's 24pt box ends at the same 12pt inset as the + and the sections' →.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Ends at the same 12pt inset as the + and the sections' →.
             .padding(12)
         }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
@@ -383,6 +380,47 @@ private struct PreviewRow: View {
             PreviewNote(site: site, posts: posts, state: state, inset: false)
                 .padding(.leading, 14)
         }
+    }
+}
+
+/// "Project info" with its chevron, ending the card: a click opens its
+/// rows under it, as a post card's line does (the user, 2026-10-24). The
+/// project's right-click Project Info opens it too.
+private struct ProjectInfoFold: View {
+    let project: RootPath
+    let tasks: TasksController
+    @State private var hovering = false
+
+    var body: some View {
+        let open = tasks.infoProject == project
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 7) {
+                // The health rows' dot column.
+                Chevron()
+                    .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    .rotationEffect(.degrees(open ? 0 : -90))
+                    .frame(width: 10, height: 10)
+                    .frame(width: 7)
+                Text("Project info")
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.text)
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: 24)
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .onTapGesture { withAnimation(Motion.open) { tasks.infoProject = open ? nil : project } }
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(open ? "Folds the project's details" : "Shows the project's details")
+            .accessibilityAddTraits(.isButton)
+            if open {
+                ProjectInfoView(project: project, tasks: tasks)
+                    .padding(.leading, 14)
+                    .transition(Motion.reveal)
+            }
+        }
+        // `--unfold` starts it open, for `--snapshot`.
+        .onAppear { if TaggedText.unfolds { tasks.infoProject = project } }
     }
 }
 
@@ -421,7 +459,7 @@ private struct ProjectInfoView: View {
         let library = tasks.library
         let folder = library.folder(of: project)
         let url = URL(filePath: folder)
-        VStack(alignment: .leading, spacing: 10) {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
             row("Folder") {
                 Button((folder as NSString).abbreviatingWithTildeInPath) {
                     NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -498,8 +536,6 @@ private struct ProjectInfoView: View {
         }
         .font(Typeface.prose())
         .foregroundStyle(Palette.text)
-        .padding(14)
-        .frame(width: 300, alignment: .leading)
     }
 
     /// "Someone else's: nunocoracao on GitHub, no commits here", and that
@@ -530,11 +566,14 @@ private struct ProjectInfoView: View {
         (tasks.library.snapshot?.tagLinks ?? [:]).compactMap { $0.value.project == project ? $0.key : nil }.sorted()
     }
 
+    /// The post card's row: its label in Faint, the value beside it, and
+    /// any context under the value.
     private func row(_ label: String, context: String? = nil, @ViewBuilder value: () -> some View) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        GridRow {
             Text(label)
-                .foregroundStyle(Palette.dim)
-                .frame(width: 64, alignment: .leading)
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.faint)
+                .gridColumnAlignment(.leading)
             VStack(alignment: .leading, spacing: 2) {
                 value()
                 if let context {
@@ -544,6 +583,7 @@ private struct ProjectInfoView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -625,7 +665,7 @@ struct ProgressBar: View {
 /// All projects: every project in one card, busiest first, each with its
 /// health dot and its plan's current phase, or when it was last active.
 /// Clicking one opens its scope. ⌘F matches a name or a folder.
-/// A tag linked to the project, in its ⓘ: a menu to unlink it, or send its
+/// A tag linked to the project, in its Project info: a menu to unlink it, or send its
 /// items to another project instead. Both are kept app-side; Settings ›
 /// Advanced › Hidden links an unlinked tag again.
 private struct TagLinkChip: View {
