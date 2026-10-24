@@ -1,0 +1,223 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus a Block</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Focus a whole block (the user, 2026-10-24, question 49; PLAN.md › Future, "Focus a group of tasks").
+  A post can be the focus from the app; any other file, or a section, only by typing #focus into it.
+  This adds Focus Section and Focus File to a section heading's right-click menu. Both write what you'd
+  type by hand: #focus at the end of the heading line, or a bare #focus line at the top of the file.
+  A project's whole group (no heading in a file to tag) is left out of this cut.
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.board figure { max-width:380px; }
+.board figcaption b { color:var(--ink); }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+.focus .t small { display:block; font-weight:400; font-size:11px; color:var(--faint); margin-top:2px; }
+.focus .next { display:block; font-weight:400; font-size:12px; color:var(--dim); margin-top:6px; }
+.focus .box { position:absolute; right:12px; top:12px; }
+.sec h4 { cursor:context-menu; border-radius:5px; }
+.sec h4:hover { color:var(--text); }
+.sec h4 .tag { font-size:10px; }
+.fchip { color:var(--leaf); background:color-mix(in srgb, var(--leaf) 14%, transparent); }
+.menu-at { position:absolute; z-index:5; }
+.menu span { cursor:default; }
+.menu span:hover { background:var(--sage); color:var(--base); }
+.menu span.off { opacity:.45; pointer-events:none; }
+.file { font-family:var(--mono); font-size:11px; line-height:1.55; white-space:pre-wrap; background:var(--surface); color:var(--dim); border:1px solid var(--edge); border-radius:10px; padding:10px 12px; margin:0; }
+.file b { color:var(--leaf); font-weight:600; }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Focus a Block</h1>
+    <p class="lede">A post can be the focus from the app. Any other file, or one section of it, only by typing <code>#focus</code> into it. Here a section heading's right-click menu gains <b>Focus Section</b> and <b>Focus File</b>. Click a section heading in the panel to open its menu, and pick one: the file on the right shows what's written.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span class="seg" id="which"><button aria-pressed="true" data-v="tests">Tests (TESTING.md)</button><button aria-pressed="false" data-v="todo">A list (TODO.md)</button></span>
+    <button class="act" id="reset">Reset</button>
+    <span class="log" id="log"></span>
+  </div>
+  <div class="board" id="board"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>Two items lead a section heading's right-click menu:</b> Focus Section and Focus File, then the menu as now (New Round… on a test file, Add Task Here, Squash Done). When the section or file is the focus, the item reads Remove Focus.</li>
+      <li><b>Focus Section</b> writes <code>#focus</code> at the end of the heading's line, as you'd type it. It works on any heading the app shows as a section, <code>##</code> or <code>###</code>.</li>
+      <li><b>Focus File</b> writes a bare <code>#focus</code> line at the top of the file's body, the same write a post's Focus makes (0.102.0).</li>
+      <li><b>The card shows the block, not one task:</b> its title (the heading, or the file's title or name), "project · file · N open", and "Next: …", the first open task, which opens at its line. No box, as with a file today. A heading focus typed by hand reads the same way, replacing today's one-task-at-a-time card for a <code>#focus</code> heading.</li>
+      <li><b>It ends with its last open task.</b> The tick that leaves no open task also takes the <code>#focus</code> out, one ⌘Z, as a file's line does now. For a test file, that's every test run.</li>
+      <li><b>It joins the queue.</b> If the project already has a focus, the usual Focus Now · Focus Next ask comes first, as for a task.</li>
+      <li><b>Not in this cut:</b> a project's whole group, which has no heading in a file to tag.</li>
+    </ul>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol start="50">
+      <li><b>Take Focus Section and Focus File as proposed?</b> (yes, or say what to change)</li>
+      <li><b>Should a section focus show on the card as the block ("Round 12 · 4 open · Next: …"), also for a <code>#focus</code> heading you type by hand?</b> (yes/no; recommended yes. Today a focused heading shows one of its tasks at a time.)</li>
+      <li><b>Should the last tick take <code>#focus</code> off the heading, as it does for a file?</b> (yes/no; recommended yes)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const DATA = {
+  tests: {
+    scope: 'space-command', file: 'TESTING.md', fileTitle: 'Testing',
+    sections: [
+      { id: 's1', title: 'Round 12 · 0.110–0.111', line: 640, items: ['T91. Desktops, full-screen apps, and a show over one', 'T92. One Squash Done is enough', 'T93. Squash done items', 'T94. A flush docked panel, its height, and Keep panel in front'] },
+      { id: 's2', title: 'Round 11 · 0.105–0.109', line: 560, items: ['T82. A post’s focus ends on publish', 'T89. A copy goes to the place in view', 'T90. A copy’s scope annotation'] },
+    ],
+    extra: ['New Round…'],
+    taskFocus: 'Fix search’s first keystroke',
+  },
+  todo: {
+    scope: 'space-command', file: 'TODO.md', fileTitle: 'TODO',
+    sections: [
+      { id: 's1', title: 'Before the beta', line: 3, items: ['Check the Release build’s ⌘,', 'Write the beta email', 'Pick the beta testers'] },
+      { id: 's2', title: 'Someday', line: 12, items: ['Tray popover', 'A Store build'] },
+    ],
+    extra: [],
+    taskFocus: 'Fix search’s first keystroke',
+  },
+};
+let which = 'tests', look = 'light';
+const S0 = () => ({ focus: null, menu: null, done: {}, log: '' });   // focus: {kind:'section', id} | {kind:'file'}
+let s = S0();
+
+const d = () => DATA[which];
+const sec = id => d().sections.find(x => x.id === id);
+const open = x => x.items.filter((_, i) => !s.done[x.id + i]);
+const allOpen = () => d().sections.flatMap(x => open(x));
+const top = scope => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${scope} <small>▾</small></span></div>`;
+
+function card() {
+  const f = s.focus, D = d();
+  if (!f) return `<div class="focus"><span class="k">Focus</span><span class="t">${D.taskFocus}</span><span class="box"></span></div>`;
+  if (f.kind === 'section') {
+    const x = sec(f.id), o = open(x);
+    return `<div class="focus x"><span class="k">Focus</span><span class="t">${x.title}<small>${D.scope} · ${D.file} · ${o.length} open</small>${o.length ? `<span class="next">Next: ${o[0]}</span>` : ''}</span></div>`;
+  }
+  const o = allOpen();
+  return `<div class="focus x"><span class="k">Focus</span><span class="t">${D.fileTitle}<small>${D.scope} · ${D.file} · ${o.length} open</small>${o.length ? `<span class="next">Next: ${o[0]}</span>` : ''}</span></div>`;
+}
+
+function section(x) {
+  const focused = s.focus && s.focus.kind === 'section' && s.focus.id === x.id;
+  const rows = x.items.map((t, i) => {
+    const done = s.done[x.id + i];
+    return `<div class="item act${done ? ' done' : ''}" data-tick="${x.id + i}"><span class="box"></span><span class="txt">${t}</span></div>`;
+  }).join('');
+  return `<div class="sec"><h4 data-head="${x.id}"><span class="t">${x.title}${focused ? ' <span class="tag fchip">#focus</span>' : ''}</span><button class="go" title="Open ${d().file}">→</button></h4>${rows}</div>`;
+}
+
+function panel() {
+  const D = d();
+  let secs = D.sections.slice();
+  if (s.focus && s.focus.kind === 'section') secs.sort((a, b) => (b.id === s.focus.id) - (a.id === s.focus.id));
+  return `<div class="sc" data-look="${look}" style="position:relative">${top(D.scope)}
+    ${card()}
+    <div class="proj"><header><span class="name">${D.file}</span><span class="count">${allOpen().length}</span></header>${secs.map(section).join('')}</div>
+    ${s.menu ? menu() : ''}
+  </div>`;
+}
+
+function menu() {
+  const m = s.menu, D = d();
+  const secFocused = s.focus && s.focus.kind === 'section' && s.focus.id === m.id;
+  const fileFocused = s.focus && s.focus.kind === 'file';
+  const items = [
+    `<span data-do="section">${secFocused ? 'Remove Focus' : 'Focus Section'}</span>`,
+    `<span data-do="file">${fileFocused ? 'Remove Focus from File' : 'Focus File'}</span>`,
+    '<hr>',
+    ...D.extra.map(t => `<span class="off">${t}</span>`),
+    '<span class="off">Add Task Here</span>',
+    '<span class="off">Squash Done</span>',
+  ];
+  return `<div class="menu menu-at" style="left:${m.x}px; top:${m.y}px">${items.join('')}</div>`;
+}
+
+function file() {
+  const D = d(), lines = [];
+  if (which === 'tests') lines.push('# Testing', '');
+  else lines.push('# TODO', '');
+  if (s.focus && s.focus.kind === 'file') lines.push('<b>#focus</b>', '');
+  D.sections.forEach(x => {
+    const focused = s.focus && s.focus.kind === 'section' && s.focus.id === x.id;
+    lines.push(`## ${x.title}${focused ? ' <b>#focus</b>' : ''}`, '');
+    x.items.forEach((t, i) => lines.push(`- [${s.done[x.id + i] ? 'x' : ' '}] ${t}`));
+    lines.push('');
+  });
+  return `<pre class="file">${lines.join('\n')}</pre>`;
+}
+
+function paint() {
+  const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
+  document.getElementById('board').innerHTML =
+    fig(`<b>The panel.</b> ${which === 'tests' ? 'Tasks › Show › Tests' : 'The project’s scope'}. Click a section heading for its menu; tick rows to finish the block.`, panel()) +
+    fig(`<b>${d().file}</b>, as written. Nothing else in it changes.`, file());
+  document.getElementById('log').textContent = s.log;
+}
+
+function setFocus(f) {
+  const D = d();
+  if (!f) { s.focus = null; s.log = 'Removed the #focus. The card goes back to the project’s other focus.'; return; }
+  s.focus = f;
+  s.log = f.kind === 'section'
+    ? `Wrote #focus at the end of “## ${sec(f.id).title}”. Its section rises to the top.`
+    : `Wrote a bare #focus line at the top of ${D.file}.`;
+}
+
+document.getElementById('board').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  const host = q('.sc');
+  if (q('[data-do]')) {
+    const what = q('[data-do]').dataset.do, m = s.menu;
+    s.menu = null;
+    if (what === 'section') setFocus(s.focus && s.focus.kind === 'section' && s.focus.id === m.id ? null : { kind: 'section', id: m.id });
+    else setFocus(s.focus && s.focus.kind === 'file' ? null : { kind: 'file' });
+    return paint();
+  }
+  if (q('.go')) { s.menu = null; s.log = `Opens ${d().file} at the section’s line.`; return paint(); }
+  if (q('[data-head]') && host) {
+    const r = host.getBoundingClientRect(), h = q('[data-head]').getBoundingClientRect();
+    s.menu = { id: q('[data-head]').dataset.head, x: Math.min(e.clientX - r.left, r.width - 220), y: h.bottom - r.top + 2 };
+    s.log = ''; return paint();
+  }
+  if (q('[data-tick]')) {
+    const k = q('[data-tick]').dataset.tick;
+    s.done[k] = !s.done[k]; s.menu = null;
+    const f = s.focus;
+    if (f) {
+      const left = f.kind === 'section' ? open(sec(f.id)).length : allOpen().length;
+      if (!left) { s.focus = null; s.log = 'That was the block’s last open task: the same write took its #focus out (one ⌘Z).'; return paint(); }
+    }
+    s.log = s.done[k] ? 'Ticked.' : 'Unticked.';
+    return paint();
+  }
+  if (s.menu) { s.menu = null; paint(); }
+});
+const seg = (id, fn) => document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  fn(b.dataset.v); paint();
+});
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('which', v => { which = v; s = S0(); });
+document.getElementById('reset').addEventListener('click', () => { s = S0(); paint(); });
+paint();
+</script>
