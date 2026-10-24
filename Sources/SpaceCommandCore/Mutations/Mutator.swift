@@ -38,6 +38,14 @@ public enum Mutator {
 
     static func apply(_ mutation: Mutation, to item: Item, lines: TextLines,
                       document: MarkdownDocument, format: TaskFormat) -> Result<Edit, Refusal> {
+        if mutation == .completeInPost {
+            guard item.status == .open else { return .failure(.notApplicable("Already done.")) }
+            if item.form != .pattern, item.form != .headerNested, item.source != .taggedHeading,
+               let removed = CommentTask.removing(line: item.line, in: lines) {
+                return .success(Edit(text: removed.text, line: min(item.line, max(removed.count - 1, 0))))
+            }
+            return apply(.complete, to: item, lines: lines, document: document, format: format)
+        }
         if item.form == .pattern, mutation == .complete || mutation == .reopen {
             guard case .pattern(let pattern) = format.reader else {
                 return .failure(.notApplicable("Its format has no pattern."))
@@ -57,7 +65,7 @@ public enum Mutator {
         let line = document[item.line]
         let edited: Result<String, Refusal>
         switch mutation {
-        case .complete: edited = complete(item, line)
+        case .complete, .completeInPost: edited = complete(item, line)
         case .reopen: edited = reopen(item, line)
         case .setPriority(let priority): edited = setPriority(priority, item, line)
         case .snooze: edited = snooze(item, line)

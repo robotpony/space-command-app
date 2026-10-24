@@ -7,6 +7,10 @@ public enum Mutation: Equatable, Sendable {
     /// (decided 2026-10-16: warped-command's `@date` was an Obsidian-era
     /// necessity, and done items are decorated by the app, not by `~~`).
     case complete
+    /// Done in a post: a task kept in an HTML comment there is taken out,
+    /// and its comment with it when nothing else is left in it; any other
+    /// is done as `complete` does (`CommentTask`).
+    case completeInPost
     /// The reverse of `complete`.
     case reopen
     /// Sets the priority tag, or clears it with `nil`. An existing tag is

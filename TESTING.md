@@ -736,3 +736,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. In light mode the stripe's colours are a little softer, as on About.
     4. Drag the header and double-click it: both still work through the stripe.
     Result:
+- [ ] T101. Ticking a task in a post's HTML comment takes it out (0.112.6). Run `/reset-tests`, then `/debug`.
+    1. On Posts, in `post-comment-tasks`, click "Soup", then tick "find the soup photo": its comment line goes from the post (open the file to see).
+    2. Tick "check the stock ratio": the comment goes from the sentence, which reads "…without a recipe. It takes an hour."
+    3. Tick "ask about the blender": its line goes, and the comment keeps "Longer notes for later."
+    4. Press ⌘Z three times: the post is as it was.
+    5. Tick a task in a post that isn't in a comment (`post-tasks`, "find the old photo"): it's marked done as before. ⌘Z.
+    Result:

@@ -555,7 +555,8 @@ final class TasksController {
             write("Reopen", item, .reopen)
         } else {
             finished.insert(key)
-            write("Complete", item, .complete) { [weak self] in self?.finished.remove(key) }
+            // In a post, a task kept in an HTML comment is taken out (`CommentTask`).
+            write("Complete", item, isPost(item.file) ? .completeInPost : .complete) { [weak self] in self?.finished.remove(key) }
         }
     }
 

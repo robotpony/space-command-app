@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.6 — 2026-10-24
+
+### Changed
+
+- Ticking a task kept in an HTML comment in a post takes it out of the post, rather than marking it `#todone`. A one-line comment goes whole. In a longer comment only the task's line goes, and the comment goes too once nothing is left in it. ⌘Z puts it back. Tasks anywhere else are marked done as before.
+
 ## 0.112.5 — 2026-10-24
 
 ### Changed

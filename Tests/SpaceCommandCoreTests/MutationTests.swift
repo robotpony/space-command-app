@@ -305,3 +305,33 @@ func refusal(_ mutation: Mutation, _ prefix: String, in text: String, path: Stri
         #expect(Health.missingSetup(fileNames: ["README", "LICENSE.txt", "CHANGELOG.md", "CLAUDE.md"]) == nil)
     }
 }
+
+@Suite struct CommentTaskTests {
+    @Test func aOneLineCommentGoesWithItsBlankLine() throws {
+        let text = doc("Intro.", "", "<!-- #todo find the photo -->", "", "Body.")
+        #expect(try mutated(.completeInPost, "#todo find", in: text) == doc("Intro.", "", "Body."))
+    }
+
+    @Test func aCommentInProseGoesAndTheProseCloses() throws {
+        let text = doc("Leek soup. <!-- #todo check the ratio --> An hour.")
+        #expect(try mutated(.completeInPost, "Leek", in: text) == doc("Leek soup. An hour."))
+    }
+
+    @Test func inALongerCommentOnlyItsLineGoes() throws {
+        let text = doc("<!--", "Notes for later.", "#todo ask about the blender -->", "", "Body.")
+        #expect(try mutated(.completeInPost, "#todo ask", in: text) == doc("<!--", "Notes for later.", "-->", "", "Body."))
+        let middle = doc("<!--", "#todo one", "Notes.", "-->")
+        #expect(try mutated(.completeInPost, "#todo one", in: middle) == doc("<!--", "Notes.", "-->"))
+    }
+
+    @Test func aCommentLeftEmptyGoes() throws {
+        let text = doc("Intro.", "", "<!--", "#todo only task", "-->", "", "Body.")
+        #expect(try mutated(.completeInPost, "#todo only", in: text) == doc("Intro.", "", "Body."))
+    }
+
+    @Test func outsideACommentItIsDoneAsUsual() throws {
+        let text = doc("<!-- a note -->", "Call the bank #todo")
+        #expect(try mutated(.completeInPost, "Call", in: text) == doc("<!-- a note -->", "Call the bank #todone"))
+        #expect(try mutated(.complete, "#todo find", in: doc("<!-- #todo find it -->")) == doc("<!-- #todone find it -->"))
+    }
+}
