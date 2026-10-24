@@ -167,6 +167,9 @@ final class PanelState {
     var dockedLeft = false
     /// Let go away from both edges, or floated by the green light.
     var floating = false
+    /// Settings › General › Dock to screen edges: off, the green light
+    /// never docks it.
+    var docks = true
     /// Docked, the corners that meet the screen's edge are square.
     var squareCorners = DockedFrame.Corners.rounded
 
@@ -449,8 +452,12 @@ struct PanelView: View {
         .background(Palette.base)
         // The fade reaches the bottom corners, so it's kept inside them.
         .clipShape(outline)
-        .overlay(outline.strokeBorder(Palette.edge))
+        // Docked against the menu bar, no line along the top: the border
+        // is lifted past the window's top edge (the user, T94).
+        .overlay(outline.strokeBorder(Palette.edge).padding(.top, flushTop ? -1 : 0))
     }
+
+    private var flushTop: Bool { state.squareCorners.topLeft && state.squareCorners.topRight }
 
     /// Rounded, but square where a docked panel meets the screen's edge.
     private var outline: UnevenRoundedRectangle {
@@ -474,7 +481,7 @@ private struct PanelHeader: View {
             // About is in the ⋮ menu (docs/design/panel.md, Stoplights).
             let lights = Preferences.shared.windowButtons
             if lights {
-                WindowButtons(floating: state.floating, hide: { state.hide() },
+                WindowButtons(floating: state.floating, docks: state.docks, hide: { state.hide() },
                               floatOrDock: { state.floatOrDock($0) })
             } else {
                 MarkButton(action: { state.showAbout() })
@@ -695,6 +702,8 @@ private struct TabBar: View {
 /// height where it is.
 struct WindowButtons: NSViewRepresentable {
     let floating: Bool
+    /// Off, the green light makes a floating panel full height instead.
+    var docks = true
     let hide: () -> Void
     let floatOrDock: (Bool) -> Void
 
@@ -786,8 +795,9 @@ struct WindowButtons: NSViewRepresentable {
     func updateNSView(_ view: Lights, context: Context) {
         view.hide = hide
         view.floatOrDock = floatOrDock
-        view.zoom.toolTip = floating ? "Dock Panel" : "Float Panel"
-        view.zoom.setAccessibilityLabel(floating ? "Dock Panel" : "Float Panel")
+        let title = !docks ? "Full Height" : floating ? "Dock Panel" : "Float Panel"
+        view.zoom.toolTip = title
+        view.zoom.setAccessibilityLabel(title)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: Lights, context: Context) -> CGSize? {

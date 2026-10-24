@@ -704,3 +704,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. The card ends with "› Project info", folded. Click it: Folder, Detected, Opens in (and Project, Whose, Changelog and Tags where they apply) open under it, labels in Faint as on a post's card, each control working as it did in the popover. Click it again: it folds.
     3. Right-click the project's name in the title and choose Project Info: its card's Project info opens. On Clipboard, do the same on a project scope: the panel goes to that project on Tasks, with Project info open.
     Result:
+- [ ] T96. No top border docked, and Dock to screen edges (0.112.0). Run `/debug`.
+    1. Show the panel docked: no line runs along its top edge, under the menu bar. Drag its top edge down: the border shows along the top again.
+    2. Settings › General › Panel has Dock to screen edges, on, above Keep panel in front. In Settings search, type "snap", then "sidebar": each finds it.
+    3. With the panel docked, turn it off: the panel stays where it is, now let go. Drag it to an edge and let go: it stays where you dropped it, rounded, without docking.
+    4. Hide it and show it: it fades in where you left it. Click the green light: it goes full height where it is (its tooltip reads Full Height).
+    5. With Keep panel in front set to When docked, click a window behind the panel: the window covers it, as with Never. Set Always: it stays in front.
+    6. Turn Dock to screen edges back on, then hide and show the panel: it's docked again.
+    Result:

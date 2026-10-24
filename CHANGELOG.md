@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.0 — 2026-10-24
+
+### Added
+
+- Settings › General › Panel › Dock to screen edges, on by default, beside Keep panel in front (the user, T94 playtest, via the commander; docs/design/panel.md › T94 playtest). Off, the panel never docks: a drop near an edge leaves it where you let it go, and it shows again where you last left it (fading in and out rather than sliding), or where the green light floats it if that's off the screen under the pointer. A panel docked when it's turned off is let go where it is. The green light makes a floating panel full height where it is, with or without ⌥, and its tooltip says Full Height. Keep panel in front's When docked then works as Never; its menu is unchanged. Settings search finds it by dock, docking, snap, edge and sidebar.
+
+### Fixed
+
+- A docked panel has no border along its top edge, against the menu bar (the user, T94). A top dragged down from the menu bar keeps its border.
+
 ## 0.111.1 — 2026-10-24
 
 ### Changed

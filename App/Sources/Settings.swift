@@ -237,6 +237,7 @@ private struct GeneralSettings: View {
     static let search: [SettingsEntry] = [
         SettingsEntry("Launch at login", also: "startup open at login"),
         SettingsEntry("Show or hide the panel", group: "Panel", also: "hotkey shortcut keyboard"),
+        SettingsEntry("Dock to screen edges", group: "Panel", also: "dock docking snap edge sidebar"),
         SettingsEntry("Keep panel in front", group: "Panel", also: "floating float docked cover covered never always"),
         SettingsEntry("Quiet Mode", group: "Projects", also: "hotkey shortcut stale quiet"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
@@ -262,6 +263,10 @@ private struct GeneralSettings: View {
                 } label: {
                     Text("Show or hide the panel")
                     Text("⌃⌥Space is free on most Macs: ⌘Space is Spotlight, and ⌥⌘Space is Finder search.").font(SettingsType.note)
+                }
+                Toggle(isOn: $prefs.dockToEdges) {
+                    Text("Dock to screen edges")
+                    Text("Dropped near the left or right edge, the panel docks there at full height. Off, it stays where you let it go.").font(SettingsType.note)
                 }
                 Picker(selection: $prefs.keepInFront) {
                     ForEach(KeepInFront.allCases, id: \.self) { Text($0.title) }

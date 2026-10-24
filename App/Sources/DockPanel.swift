@@ -215,6 +215,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.hide = { [weak self] in self?.hide() }
         state.floatOrDock = { [weak self] option in self?.floatOrDock(fullHeight: option) }
         state.dockedLeft = edge == .left
+        state.docks = Preferences.shared.dockToEdges
         // An undo refused for a row out of view: switch to the row's view,
         // then show it there. Switching clears refusals, so it goes first.
         let elsewhere: (RootPath, RefusalText) -> Void = { [state, tasks, posts] file, text in
@@ -363,7 +364,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         var narrowed = panel.frame
         narrowed.size.width = Self.width
         panel.setFrame(narrowed, display: false)
-        if panel.isVisible, let screen = panel.screen {
+        if panel.isVisible, Preferences.shared.dockToEdges, let screen = panel.screen {
+            floating = false
             moving = true
             panel.setFrame(frame(on: screen, edge: .right), display: true, animate: true)
             moving = false
@@ -583,13 +585,15 @@ final class DockPanel: NSObject, NSWindowDelegate {
         } else {
             leaveFullScreen()
         }
-        floating = false
-        let docked = frame(on: screen, edge: edge)
+        // Dock to screen edges off: where it was last let go, fading in.
+        let docks = Preferences.shared.dockToEdges
+        floating = !docks
+        let target = docks ? frame(on: screen, edge: edge) : placed(on: screen)
         takeKeyboard()
         panel.makeKeyAndOrderFront(nil)
         // Over the frontmost app's windows, though the app isn't active.
         panel.orderFrontRegardless()
-        animate(to: docked, from: offscreen(docked, on: screen), appearing: true)
+        animate(to: target, from: docks ? offscreen(target, on: screen) : target, appearing: true, fade: !docks)
         traceKey("show")
     }
 
@@ -682,7 +686,49 @@ final class DockPanel: NSObject, NSWindowDelegate {
             leaveFullScreen()
             return stepAside()
         }
-        animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false)
+        let docks = Preferences.shared.dockToEdges
+        if !docks { lastPlace = panel.frame }
+        animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false, fade: !docks)
+    }
+
+    /// Dock to screen edges off: where it was last let go, if that's on
+    /// `screen`, or where the green light floats it.
+    private var lastPlace: NSRect?
+
+    private func placed(on screen: NSScreen) -> NSRect {
+        let visible = screen.visibleFrame
+        guard var place = lastPlace, visible.contains(NSPoint(x: place.midX, y: place.midY)) else { return floated(on: screen) }
+        // Kept on the screen, should it have shrunk.
+        place.size.width = min(place.width, visible.width)
+        place.size.height = min(place.height, visible.height)
+        place.origin.x = min(max(place.minX, visible.minX), visible.maxX - place.width)
+        place.origin.y = min(max(place.minY, visible.minY), visible.maxY - place.height)
+        return place
+    }
+
+    /// Where the green light floats it: clear of its edge's snap distance,
+    /// at its own width and about two-thirds of the screen's height.
+    private func floated(on screen: NSScreen) -> NSRect {
+        let visible = screen.visibleFrame.insetBy(dx: Self.gap, dy: Self.gap)
+        let inset = Self.snapDistance + 24
+        var target = panel.frame
+        target.size.width = min(max(target.width, Self.width), visible.width)
+        target.size.height = (visible.height * 2 / 3).rounded()
+        target.origin.y = visible.midY - target.height / 2
+        target.origin.x = edge == .left ? visible.minX + inset : visible.maxX - inset - target.width
+        return target
+    }
+
+    /// Settings › General › Dock to screen edges changed. Turned off, a
+    /// docked panel is let go where it is; turned on, a floating one docks
+    /// at its next show, as a let-go one does.
+    func dockingChanged() {
+        state.docks = Preferences.shared.dockToEdges
+        if !Preferences.shared.dockToEdges, !floating {
+            floating = true
+            lastPlace = panel.frame
+        }
+        updateLevel()
     }
 
     #if DEBUG
@@ -883,8 +929,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         return away
     }
 
-    private func animate(to target: NSRect, from start: NSRect, appearing: Bool) {
-        let reduceMotion = Preferences.shared.reducesMotion
+    private func animate(to target: NSRect, from start: NSRect, appearing: Bool, fade: Bool = false) {
+        let reduceMotion = fade || Preferences.shared.reducesMotion
         moving = true
         if reduceMotion {
             // Fades in place instead of sliding.
@@ -942,6 +988,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private func dropped() {
         traceFrame("dropped")
         guard let screen = panel.screen else { return }
+        guard Preferences.shared.dockToEdges else {
+            floating = true
+            lastPlace = panel.frame
+            return
+        }
         let visible = screen.visibleFrame
         let near: Edge? = if panel.frame.minX - visible.minX <= Self.snapDistance { .left }
                           else if visible.maxX - panel.frame.maxX <= Self.snapDistance { .right }
@@ -965,7 +1016,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         guard let screen = panel.screen else { return }
         let visible = screen.visibleFrame.insetBy(dx: Self.gap, dy: Self.gap)
         var target = panel.frame
-        if floating, fullHeight {
+        // Dock to screen edges off: it never docks, so a click goes full height.
+        if floating, fullHeight || !Preferences.shared.dockToEdges {
             target.origin.y = visible.minY
             target.size.height = visible.height
         } else if floating {
@@ -974,15 +1026,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
             target = frame(on: screen, edge: edge)
         } else {
             // Clear of the edge's snap distance, so it reads as let go.
-            let inset = Self.snapDistance + 24
-            target.size.height = (visible.height * 2 / 3).rounded()
-            target.origin.y = visible.midY - target.height / 2
-            target.origin.x = edge == .left ? visible.minX + inset : visible.maxX - inset - target.width
+            target = floated(on: screen)
             floating = true
         }
         moving = true
         panel.setFrame(target, display: true, animate: !Preferences.shared.reducesMotion)
         moving = false
+        if floating { lastPlace = panel.frame }
     }
 
     private static func isCopy(_ event: NSEvent) -> Bool {
@@ -1021,6 +1071,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if !floating {
             dockedHeight = DockedFrame.height(after: panel.frame, in: screen.visibleFrame)
             panel.setFrame(frame(on: screen, edge: edge), display: true)
+        } else {
+            lastPlace = panel.frame
         }
         UserDefaults.app.set(Double(panel.frame.width), forKey: Self.widthKey)
     }
