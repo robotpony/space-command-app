@@ -1,0 +1,120 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel Stripe</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Should the panel wear the stripe About and Settings have? (the user, 2026-10-24, after T98 on 0.112.3.)
+  The panel body is the teaser's Today shot (shots/today-*.png); only the top edge is drawn here.
+  Spec in docs/design/panel.md › Panel stripe. The sketch's styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cap { font-size:13px; color:var(--ink-dim); max-width:820px; min-height:40px; }
+.cap b { color:var(--ink); }
+.stage { display:flex; flex-wrap:wrap; gap:28px; align-items:flex-start; }
+.stage figure { margin:0; display:grid; gap:8px; }
+.stage figcaption { font-size:12px; color:var(--ink-dim); }
+.stage figcaption b { color:var(--ink); font-size:13px; }
+
+/* A slice of the screen: the menu bar across the top, the desktop under it. */
+.screen { position:relative; width:560px; max-width:100%; height:590px; overflow:hidden; border-radius:10px; border:1px solid var(--rule); }
+.screen[data-os="light"] { --desk:linear-gradient(160deg,#c9d6dc,#e8ddcf 60%,#d9c7b4); --mb:rgba(246,244,241,.82); --mb-ink:#1d1d1f; }
+.screen[data-os="dark"]  { --desk:linear-gradient(160deg,#25313a,#2d2722 60%,#1b1815); --mb:rgba(28,27,25,.82); --mb-ink:#ececec; }
+.screen { background:var(--desk); }
+.mbar { position:absolute; inset:0 0 auto 0; height:24px; background:var(--mb); color:var(--mb-ink); display:flex; align-items:center; gap:16px; padding:0 12px; font-size:13px; backdrop-filter:blur(20px); }
+.mbar .sp { flex:1; }
+.mbar .mark { font-weight:700; letter-spacing:-.5px; }
+.mbar .mark .s { color:#1398b9; }
+
+/* The panel: the stripe (when there is one) over the Today shot, cropped of its own border. */
+.panel { position:absolute; width:380px; overflow:hidden; display:flex; flex-direction:column; }
+.panel img { display:block; width:382px; margin:-1px; }
+.panel.docked { right:0; top:24px; bottom:0; border-radius:12px 0 0 12px; }
+.panel.floating { right:56px; top:64px; height:470px; border-radius:12px; box-shadow:0 18px 50px rgba(0,0,0,.28), 0 0 0 .5px rgba(0,0,0,.25); }
+.panel .body { flex:1; overflow:hidden; }
+.screen[data-os="light"] .panel { background:#f4f1ec; }
+.screen[data-os="dark"] .panel { background:#221f1b; }
+
+/* The stripe, as About and Settings have it: the bright tones, lifted toward the panel in light mode. */
+.stripe { flex:none; height:var(--h,16px); --b:24px; --soft:100%; --under:#f4f1ec;
+  --s-moss:color-mix(in srgb, #85c54c var(--soft), var(--under)); --s-amber:color-mix(in srgb, #f5ae2e var(--soft), var(--under));
+  --s-clay:color-mix(in srgb, #d0633d var(--soft), var(--under)); --s-terracotta:color-mix(in srgb, #ff645a var(--soft), var(--under));
+  --s-sage:color-mix(in srgb, #1398b9 var(--soft), var(--under));
+  background:linear-gradient(to right,
+  var(--s-moss) 0 var(--b), var(--s-amber) 0 calc(var(--b) * 2), var(--s-clay) 0 calc(var(--b) * 3), var(--s-terracotta) 0 calc(var(--b) * 4),
+  var(--s-sage) 0 calc(100% - var(--b) * 4),
+  var(--s-terracotta) 0 calc(100% - var(--b) * 3), var(--s-clay) 0 calc(100% - var(--b) * 2), var(--s-amber) 0 calc(100% - var(--b)), var(--s-moss) 0); }
+.screen[data-os="light"] .stripe { --soft:85%; }
+.stripe.thin { --h:4px; --b:12px; }
+
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Panel Stripe</h1>
+    <p class="lede">About and Settings now wear the teaser’s stripe across their tops. Should the panel too? Each choice is drawn docked (under the menu bar, its top joined to it, as 0.112.x is heading) and floating.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="opt"><button aria-pressed="true" data-v="now">Now · No stripe</button><button aria-pressed="false" data-v="a">A · Stripe, both</button><button aria-pressed="false" data-v="b">B · Stripe, floating only</button><button aria-pressed="false" data-v="c">C · Thin stripe, both</button></span>
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  </div>
+  <p class="cap" id="cap"></p>
+  <section class="stage" id="stage"></section>
+
+  <section class="notes">
+    <h2>The choices</h2>
+    <ul>
+      <li><b>Now, no stripe</b> (recommended). The stripe marks the app’s occasional windows, About and Settings, and the site. The panel is open all day, so 16 pt of bright colour would sit in view all day, and the focus card should be the brightest thing on it. Docked, the top joins the menu bar, which you asked for in T96.</li>
+      <li><b>A, the stripe on both</b>, 16 pt, as About and Settings have it. Docked, it runs right along the menu bar’s bottom edge, so the panel reads as a separate band under the bar rather than joined to it. It pushes the header down 16 pt.</li>
+      <li><b>B, floating only.</b> A floating panel is a window like About, so it gets the stripe; a docked one is part of the screen’s edge, so it doesn’t. The stripe would come and go as you dock and float.</li>
+      <li><b>C, a thin stripe on both</b>, 4 pt, with shorter blocks. The palette’s accent without the weight. Docked, it reads as a coloured underline to the menu bar.</li>
+      <li>In every choice the docked panel’s top line goes (0.112.x), and its inner corners stay rounded.</li>
+    </ul>
+    <h2 style="margin-top:20px">Open question</h2>
+    <ol start="61">
+      <li><b>Now, A, B or C: should the panel wear the stripe?</b> (Now recommended)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+let opt = 'now', look = 'light';
+const CAPS = {
+  now: '<b>Now · No stripe</b> (recommended). Docked, the panel’s top meets the menu bar with no line; floating, it’s a plain rounded window.',
+  a: '<b>A · Stripe on both,</b> 16 pt, as About and Settings. Docked, it runs along the menu bar’s bottom edge.',
+  b: '<b>B · Stripe on a floating panel only.</b> Docked stays joined to the menu bar; floating wears it like About.',
+  c: '<b>C · Thin stripe on both,</b> 4 pt. An accent rather than a band.',
+};
+function stripeFor(docked) {
+  if (opt === 'a') return '<div class="stripe"></div>';
+  if (opt === 'b') return docked ? '' : '<div class="stripe"></div>';
+  if (opt === 'c') return '<div class="stripe thin"></div>';
+  return '';
+}
+function screen(docked) {
+  const panel = `<div class="panel ${docked ? 'docked' : 'floating'}">${stripeFor(docked)}<div class="body"><img src="shots/today-${look}.png" alt="The panel's Today view"></div></div>`;
+  const mbar = '<div class="mbar"><b></b><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span class="sp"></span><span class="mark"><span class="s">␣</span>⌘</span><span>Fri 24 Oct 4:12 PM</span></div>';
+  return `<figure><figcaption><b>${docked ? 'Docked' : 'Floating'}</b></figcaption><div class="screen" data-os="${look}">${mbar}${panel}</div></figure>`;
+}
+function paint() {
+  document.getElementById('cap').innerHTML = CAPS[opt];
+  document.getElementById('stage').innerHTML = screen(true) + screen(false);
+}
+const seg = (id, set) => document.querySelectorAll(`#${id} button`).forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll(`#${id} button`).forEach(x => x.setAttribute('aria-pressed', x === b));
+  set(b.dataset.v); paint();
+}));
+seg('opt', v => opt = v);
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+paint();
+</script>
