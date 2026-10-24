@@ -50,18 +50,25 @@ public enum DockedFrame {
         return (min(max(height.top, 0), visible.height - tall), tall)
     }
 
-    /// The panel's corners: square where they meet the screen's edge.
+    /// The panel's corners: square on the side it's docked to, and whether
+    /// its top and bottom are flush with the menu bar and the screen's
+    /// bottom. The inner corners stay rounded even when flush.
     public struct Corners: Equatable, Sendable {
         public var topLeft = false
         public var topRight = false
         public var bottomLeft = false
         public var bottomRight = false
+        public var flushTop = false
+        public var flushBottom = false
 
-        public init(topLeft: Bool = false, topRight: Bool = false, bottomLeft: Bool = false, bottomRight: Bool = false) {
+        public init(topLeft: Bool = false, topRight: Bool = false, bottomLeft: Bool = false, bottomRight: Bool = false,
+                    flushTop: Bool = false, flushBottom: Bool = false) {
             self.topLeft = topLeft
             self.topRight = topRight
             self.bottomLeft = bottomLeft
             self.bottomRight = bottomRight
+            self.flushTop = flushTop
+            self.flushBottom = flushBottom
         }
 
         /// None square: a floating panel.
@@ -69,12 +76,11 @@ public enum DockedFrame {
     }
 
     /// Which corners of a docked `frame` meet the edge of `visible`: the
-    /// two on its side, and the others along a flush top or bottom.
+    /// two on its side; and whether its top and bottom are flush, where the
+    /// inner corners stay rounded (the user, T96).
     public static func squareCorners(of frame: CGRect, in visible: CGRect, left: Bool) -> Corners {
-        let top = frame.maxY >= visible.maxY - 0.5
-        let bottom = frame.minY <= visible.minY + 0.5
-        return Corners(topLeft: left || top, topRight: !left || top,
-                       bottomLeft: left || bottom, bottomRight: !left || bottom)
+        Corners(topLeft: left, topRight: !left, bottomLeft: left, bottomRight: !left,
+                flushTop: frame.maxY >= visible.maxY - 0.5, flushBottom: frame.minY <= visible.minY + 0.5)
     }
 }
 

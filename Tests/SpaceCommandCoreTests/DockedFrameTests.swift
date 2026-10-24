@@ -50,10 +50,10 @@ import Testing
     @Test func cornersAgainstTheScreenAreSquare() {
         let full = DockedFrame.frame(in: visible, left: false, width: 380, height: nil)
         #expect(DockedFrame.squareCorners(of: full, in: visible, left: false)
-            == .init(topLeft: true, topRight: true, bottomLeft: true, bottomRight: true))
+            == .init(topLeft: false, topRight: true, bottomLeft: false, bottomRight: true, flushTop: true, flushBottom: true))
         let short = DockedFrame.frame(in: visible, left: true, width: 380, height: .init(top: 0, height: 500))
         #expect(DockedFrame.squareCorners(of: short, in: visible, left: true)
-            == .init(topLeft: true, topRight: true, bottomLeft: true, bottomRight: false))
+            == .init(topLeft: true, topRight: false, bottomLeft: true, bottomRight: false, flushTop: true, flushBottom: false))
     }
 
     @Test func keepInFront() {

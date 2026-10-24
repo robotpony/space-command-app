@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.112.5 — 2026-10-24
+
+### Changed
+
+- The panel wears a thin version of About's coloured stripe along its top, docked or floating.
+
+### Fixed
+
+- A docked panel no longer has a line along its top under the menu bar, and its inner corners, away from the screen's edge, stay rounded.
+
 ## 0.112.4 — 2026-10-24
 
 ### Changed

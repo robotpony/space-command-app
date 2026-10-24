@@ -244,13 +244,17 @@ struct CloseLight: NSViewRepresentable {
 /// thick: Moss, Amber, Clay and Terracotta blocks at each end of a long
 /// Sage bar.
 struct AboutStripe: View {
+    /// The panel's is thinner, 4 pt with 12 pt blocks.
+    var height: CGFloat = 16
+    var block: CGFloat = 24
+
     var body: some View {
         let ends = [Palette.stripe.moss, Palette.stripe.amber, Palette.stripe.clay, Palette.stripe.terracotta]
         HStack(spacing: 0) {
-            ForEach(ends.indices, id: \.self) { ends[$0].frame(width: 24) }
+            ForEach(ends.indices, id: \.self) { ends[$0].frame(width: block) }
             Palette.stripe.sage
-            ForEach(ends.indices.reversed(), id: \.self) { ends[$0].frame(width: 24) }
+            ForEach(ends.indices.reversed(), id: \.self) { ends[$0].frame(width: block) }
         }
-        .frame(height: 16)
+        .frame(height: height)
     }
 }

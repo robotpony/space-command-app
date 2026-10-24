@@ -450,14 +450,18 @@ struct PanelView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         // Solid charcoal, not Liquid Glass: an anchor, not a toy.
         .background(Palette.base)
+        // The teaser's stripe, thin, docked or floating (question 61, C).
+        .overlay(alignment: .top) { AboutStripe(height: Self.stripe, block: 12).allowsHitTesting(false) }
         // The fade reaches the bottom corners, so it's kept inside them.
         .clipShape(outline)
-        // Docked against the menu bar, no line along the top: the border
-        // is lifted past the window's top edge (the user, T94).
-        .overlay(outline.strokeBorder(Palette.edge).padding(.top, flushTop ? -1 : 0))
+        // No line along the top, under the stripe, or along a bottom flush
+        // with the screen's: the panel joins the menu bar (the user, T96).
+        .overlay(outline.strokeBorder(Palette.edge)
+            .padding(.bottom, state.squareCorners.flushBottom ? -1 : 0)
+            .mask(alignment: .top) { Color.black.padding(.top, Self.stripe) })
     }
 
-    private var flushTop: Bool { state.squareCorners.topLeft && state.squareCorners.topRight }
+    private static let stripe: CGFloat = 4
 
     /// Rounded, but square where a docked panel meets the screen's edge.
     private var outline: UnevenRoundedRectangle {
