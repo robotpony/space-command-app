@@ -112,7 +112,7 @@ Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 /
 
 Ticking a task never makes it vanish from under your pointer:
 
-- A finished task stays in its list, struck through, through the next day, so a misclick is easy to see and undo. **Settings › Tasks › Clear finished items** shortens that (see [Finished tasks](tasks.md#finished-tasks)).
+- A finished task stays in its list, struck through, for 5 minutes, so a misclick is easy to see and undo. **Settings › Tasks › Squash done items** changes that (see [Finished tasks](tasks.md#finished-tasks)).
 - When a tick moves the item, as the focus card's item does into its list, or a `BUGS.md` report into Fixed, it stays put for a moment, shown finished. Then it fades out and fades in at its new place, while the rows around it close the gap.
 - <kbd>⌘Z</kbd> takes back the last tick, priority, focus, or Squash Done while the panel has the keyboard. There's no toast to dismiss: the change just reverses.
 

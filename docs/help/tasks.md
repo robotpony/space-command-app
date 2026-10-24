@@ -262,20 +262,17 @@ Both files change in one write, and one <kbd>⌘Z</kbd> puts both back.
 
 ## Finished tasks
 
-A task you finish stays in the list, struck through, through the next day, so a misclick is easy to undo. Then it rolls off.
+A task you finish stays in the list, struck through, for 5 minutes, so a misclick is easy to undo. Then it's squashed.
 
-To clear finished items sooner:
+To change how long finished items stay:
 
 1. Open **Settings › Tasks**.
-2. Under **Finished items**, choose **Clear finished items**:
-   - **After 1 minute**
-   - **After 3 minutes**
+2. Under **Squash Done**, choose **Squash done items**:
+   - **After 5 minutes** (the default)
    - **After 15 minutes**
-   - **After an hour**
-   - **At the end of the day**
-   - **The next day** (the default)
+   - **The next day**
 
-The time counts from when Space Command first saw the item done. With a minutes or hour choice, a row clears even while you watch, fading out after its tick. **At the end of the day** and **The next day** wait until you leave the view. Cleared items are still found with <kbd>⌘F</kbd>.
+The time counts from when Space Command first saw the item done. With a minutes choice, a row clears even while you watch, fading out after its tick. **The next day** waits until you leave the view. Squashed items are still found with <kbd>⌘F</kbd>.
 
 To clear one section's or group's finished tasks sooner:
 
@@ -287,7 +284,7 @@ To clear the whole list's finished tasks:
 1. Click the ⋮ at the end of the panel's header.
 2. Choose **Squash Done**, as in "Squash Done in Today".
 
-Your files aren't changed. Press <kbd>⌘Z</kbd> to bring the rows back.
+Squash Done takes every finished task in its reach, including ones Today's budget was holding back, so one squash is always enough. A slot it frees goes to an open task, never a finished one. Your files aren't changed. Press <kbd>⌘Z</kbd> to bring the rows back.
 
 Tasks that were already done the first time Space Command read their file never show, so your lists start clean.
 
