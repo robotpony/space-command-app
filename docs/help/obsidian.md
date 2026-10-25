@@ -282,6 +282,18 @@ If your vault is a Hugo site whose pages link by title, the plugin finds each pa
 
 opens `cherry-tomato-and-garlic-spaghetti.md`, and hover previews, backlinks, and the graph follow it too. Your files aren't changed. Turn it off with **Resolve wiki links by page title**.
 
+### Site links in a Hugo site
+
+Pages in a Hugo site often link by the path the site serves them at:
+
+```
+[a post](/blog/2025/a-post/)
+```
+
+The plugin opens the page Hugo builds at that path. It finds the page from its folder and file name, a bundle's folder, its `slug`, `url` or `aliases`, or a file under `static/`. If no page builds there, clicking the link shows a notice instead of making an empty note. Your files aren't changed. Turn it off with **Resolve site links**.
+
+Custom `[permalinks]` in the site's config aren't read, so a link that relies on one shows the notice.
+
 ### Help note
 
 **Settings › ␣⌘ Space Command for Obsidian › Help › Create help note** makes `Space Command Help.md` in your vault, a note of live examples to try. It's made only when you ask, and never rewritten.
@@ -318,6 +330,7 @@ Only Quick Add has a key to start with. To give another one a key:
 | Editor | Insert date format | `dddd, MMMM Do` ("Tuesday, July 10th") |
 | Editor | Show tab lock buttons | Off |
 | Editor | Resolve wiki links by page title | On |
+| Editor | Resolve site links | On |
 | Space Command | Show Open in Space Command | On |
 | Space Command | Ribbon icon | Off |
 | Team | Team file path | `team.md` |
