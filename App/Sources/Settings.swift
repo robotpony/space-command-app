@@ -77,8 +77,21 @@ final class SettingsWindow {
         // activate it, so the window is also put in front regardless, as
         // About is (BUGS.md, Settings opening behind other windows).
         NSApp.activate()
+        hideWindowButtons()
         window?.makeKeyAndOrderFront(nil)
+        // Nothing takes the keyboard as it opens: search would draw focused
+        // for a frame and blink (BUGS.md, Settings blinks at its top-left).
+        // A click or ⌘F gives it the keyboard.
+        window?.makeFirstResponder(nil)
         window?.orderFrontRegardless()
+    }
+
+    /// Only the sidebar's own close button shows. Hidden again on every
+    /// show, in case AppKit put them back.
+    private func hideWindowButtons() {
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            window?.standardWindowButton(button)?.isHidden = true
+        }
     }
 
     /// The window, made once, on `tab` if one's given, but not shown.
@@ -97,7 +110,11 @@ final class SettingsWindow {
             // only a small close button, in the sidebar's corner
             // (docs/design/settings.md, Settings like About). The title
             // stays for the Window menu and Mission Control.
-            window.styleMask = [.titled, .closable, .fullSizeContentView]
+            // Resizable from the start: one size for every pane, kept between
+            // them and between opens, that you can change (docs/design/settings.md,
+            // Settings sidebar). Changing the style mask later rebuilds the
+            // title bar, and its buttons came back after being hidden.
+            window.styleMask = [.titled, .closable, .fullSizeContentView, .resizable]
             window.title = "Settings"
             window.titlebarAppearsTransparent = true
             window.titleVisibility = .hidden
@@ -107,9 +124,6 @@ final class SettingsWindow {
             window.isReleasedWhenClosed = false
             // Opens on the desktop you're on, not the one it was first shown on.
             window.collectionBehavior.insert(.moveToActiveSpace)
-            // One size for every pane, kept between them and between opens,
-            // that you can change (docs/design/settings.md, Settings sidebar).
-            window.styleMask.insert(.resizable)
             window.contentMinSize = container.minimumSize
             window.setContentSize(container.defaultSize)
             var remembers = true

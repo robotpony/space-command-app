@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.2 — 2026-10-25
+
+### Fixed
+
+- Settings no longer blinks at its top-left as it opens. Search takes the keyboard when you click it or press ⌘F.
+
 ## 0.113.1 — 2026-10-25
 
 ### Fixed
