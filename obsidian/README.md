@@ -173,6 +173,7 @@ Mark yourself with `(me)`; that's who `@me` means. The plugin reads the note on 
 - **Quick Add TODO** (`Cmd/Ctrl+Shift+A`) starts a `- [ ] #todo ` item on an empty line, or adds `#todo` to the end of the current one.
 - **Tab lock** adds a padlock to Obsidian's tab headers. A locked tab opens the links you click in a new tab. Turn it on in Settings › Editor.
 - **Title links in a Hugo vault.** If the vault is a Hugo site and its pages link by title (`[[Cherry tomato and garlic spaghetti]]` for `cherry-tomato-and-garlic-spaghetti.md`), the plugin resolves those links by each page's front-matter `title`, so clicking, hover preview, backlinks and the graph all work. Files are never changed. Turn it off with "Resolve wiki links by page title".
+- **Site links in a Hugo vault.** A link by site path, like `[a post](/blog/2025/a-post/)`, opens the page Hugo builds there: from its folder and file name, a bundle's folder, its `slug`, `url` or `aliases`, or a file under `static/`. Clicking a site path with no page shows a notice instead of making an empty note. Turn it off with "Resolve site links".
 - **Help note.** Settings › Help › Create help note makes `Space Command Help.md`, a note of live examples to try. It's created only when you ask, and never rewritten.
 
 ## Commands
@@ -203,6 +204,7 @@ Set your own hotkeys in Settings › Hotkeys.
 | Editor | Insert date format, used by `@today` and `/today`: a preset, or Custom… for any moment.js format | `dddd, MMMM Do` |
 | Editor | Show tab lock buttons | Off |
 | Editor | Resolve wiki links by page title (Hugo vaults) | On |
+| Editor | Resolve site links (Hugo vaults) | On |
 | Space Command | Show Open in Space Command | On |
 | Space Command | Ribbon icon | Off |
 | Team | Team file path | `team.md` |
