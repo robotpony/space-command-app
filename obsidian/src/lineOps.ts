@@ -49,12 +49,14 @@ function isItemLine(lines: string[], line: number): boolean {
  * Lines a tag command acts on:
  * - a selection over several lines: each item line in it (headings left
  *   out, so a block's priority isn't doubled onto its heading);
- * - the cursor on a tagged heading with children: those children;
+ * - the cursor on a tagged heading with children: those children, unless
+ *   `headingItself` (Toggle focus: block focus goes on the heading, so done
+ *   items drop out of it);
  * - otherwise the cursor's line.
  * With `anyLine`, a selection takes every non-blank, non-heading line
  * (Convert to tasks turns plain lines into items).
  */
-export function targetLines(lines: string[], sel: Selection, anyLine = false): number[] {
+export function targetLines(lines: string[], sel: Selection, anyLine = false, headingItself = false): number[] {
   let last = sel.toLine;
   if (last > sel.fromLine && sel.toCh === 0) last--;
   const fenced = fencedLines(lines);
@@ -70,7 +72,7 @@ export function targetLines(lines: string[], sel: Selection, anyLine = false): n
 
   const line = sel.fromLine;
   const block = blockAtHeading(lines, line);
-  if (block && taggedHeadingKind(lines[line])) {
+  if (block && taggedHeadingKind(lines[line]) && !headingItself) {
     const children = sectionChildren(lines, block);
     if (children.length > 0) return children.map((c) => c.line);
   }

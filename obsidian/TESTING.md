@@ -50,6 +50,7 @@ A bug goes in `BUGS.md`. A question about Space Command's rules goes to the comm
     1. Select three task lines, one already focused, and run **Toggle focus**: all three should end up focused.
     2. Put the cursor on a tagged heading and run **Set priority P1**: its children get it, not the heading.
     3. Run **Mark done** on a heading: it should refuse and point you at Complete all under heading.
+    4. Put the cursor on a tagged heading and run **Toggle focus** (1.3.0): `#focus` goes on the heading, not its children. Run it again: it comes off.
     Result:
 - [ ] W8. Tidy tags (0.59.0).
     1. On `- [ ] Call #client @sam #p1 #todo #p1`, run **Tidy tags**: it should become `#todo #p1 #client @sam`, with the repeat gone.

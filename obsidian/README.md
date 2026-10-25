@@ -129,7 +129,7 @@ Right-click in the editor, or use the command palette. Each command works on the
 | Command | What it does |
 |---|---|
 | Mark done / reopen | Completes or reopens a task. Strikes an idea or principle through, or un-strikes it. On a tagged heading it refuses; use Complete all under heading |
-| Toggle focus | Adds or removes `#focus` |
+| Toggle focus | Adds or removes `#focus`. On a tagged heading it goes on the heading itself, so the whole section is the focus and finished items drop out of it. On the note's `#` title, the whole note is the focus |
 | Toggle snooze | Adds `#snooze`, or removes every snooze tag (`#snooze`, `#snoozed`, `#future`) |
 | Priority › P0–P4 | Replaces the line's priority, or adds one |
 | Remove priority | Removes `#p0`–`#p4` |

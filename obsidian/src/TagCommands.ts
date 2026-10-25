@@ -32,6 +32,8 @@ interface TagAction {
   anyLine?: boolean;
   /** Refuses on a tagged heading with children instead of acting on them. */
   refuseOnHeading?: string;
+  /** On a tagged heading with children, acts on the heading, not the children. */
+  headingItself?: boolean;
 }
 
 const op = (fn: LineOp) => (lines: string[], targets: number[]) => applyOp(lines, targets, fn);
@@ -43,7 +45,7 @@ const ACTIONS: TagAction[] = [
     refuseOnHeading: "Complete the items under this heading one by one, or run Complete all under heading.",
   },
   {
-    id: "toggle-focus", name: "Toggle focus", icon: "target",
+    id: "toggle-focus", name: "Toggle focus", icon: "target", headingItself: true,
     run: (lines, targets) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus),
   },
   {
@@ -68,7 +70,7 @@ function runAction(editor: Editor, action: TagAction): void {
   const lines = editorLines(editor);
   const from = editor.getCursor("from");
   const to = editor.getCursor("to");
-  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine);
+  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine, action.headingItself);
   if (action.refuseOnHeading && from.line === to.line && !targets.includes(from.line)) {
     showNotice(action.refuseOnHeading);
     return;

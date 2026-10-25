@@ -2,6 +2,19 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.3.0] - 2026-10-25
+
+### Changed
+
+- Toggle focus on a tagged heading, like `### Release #todo`, now adds
+  or removes `#focus` on the heading itself, so the whole section is the
+  focus, as with Space Command's Focus Section. Items you finish under it
+  drop out of the focus, with no `#focus` left behind on done lines. It
+  used to tag each item under the heading. Existing `#focus` tags on
+  items stay as they are.
+- Toggle focus on a note's `#` title heading makes the whole note the
+  focus, as Space Command now reads it.
+
 ## [1.2.0] - 2026-10-25
 
 ### Added

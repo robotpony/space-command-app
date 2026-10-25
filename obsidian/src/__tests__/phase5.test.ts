@@ -133,6 +133,19 @@ describe("targetLines", () => {
     expect(targetLines(doc, { fromLine: 4, toLine: 4, toCh: 0 })).toEqual([5]);
   });
 
+  it("takes the tagged heading itself with headingItself", () => {
+    expect(targetLines(doc, { fromLine: 4, toLine: 4, toCh: 0 }, false, true)).toEqual([4]);
+  });
+
+  it("toggles focus on a tagged heading, not its children", () => {
+    const targets = targetLines(doc, { fromLine: 4, toLine: 4, toCh: 0 }, false, true);
+    const on = applyToggle(doc, targets, isFocused, toggleFocus, toggleFocus);
+    expect(on.changes).toEqual([{ line: 4, text: "### Head #todo #focus" }]);
+    const focused = doc.map((l, i) => (i === 4 ? "### Head #todo #focus" : l));
+    expect(applyToggle(focused, targets, isFocused, toggleFocus, toggleFocus).changes)
+      .toEqual([{ line: 4, text: "### Head #todo" }]);
+  });
+
   it("takes the cursor's line otherwise", () => {
     expect(targetLines(doc, { fromLine: 1, toLine: 1, toCh: 0 })).toEqual([1]);
   });

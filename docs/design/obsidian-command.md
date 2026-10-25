@@ -42,7 +42,7 @@ Other writes:
 
 - Make a task from an idea: `#idea` → `#todo`, `#ideas` → `#todos`, in place.
 - Set priority: replace the first `#pN` in place, drop any others, append when there's none. Remove priority drops them all. A priority inherited from the heading isn't on the line, so there's nothing to remove.
-- Focus: append `#focus`; unfocus removes it.
+- Focus: append `#focus`; unfocus removes it. On a tagged heading with children, Toggle focus writes the heading itself (block focus, as Space Command's Focus Section), never each child, so done items drop out of the focus (the user, 2026-10-25, question 86; plugin 1.3.0). On the `#` title heading it's file focus (question 85). Other tag commands still act on the children.
 - Snooze: append `#snooze`. Unsnooze removes every snooze tag on the line, `#future` and `#snoozed` included. Those two are read, never written or renamed.
 - New tags are always appended at the end of the line.
 - Convert to task: `- [ ] text #todo`; under a tagged heading, plain `- [ ] text`.

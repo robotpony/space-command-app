@@ -2099,7 +2099,7 @@ function isItemLine(lines, line) {
   const block = findBlock(lines, line);
   return !!block && sectionChildren(lines, block).some((c) => c.line === line);
 }
-function targetLines(lines, sel, anyLine = false) {
+function targetLines(lines, sel, anyLine = false, headingItself = false) {
   let last = sel.toLine;
   if (last > sel.fromLine && sel.toCh === 0)
     last--;
@@ -2116,7 +2116,7 @@ function targetLines(lines, sel, anyLine = false) {
   }
   const line = sel.fromLine;
   const block = blockAtHeading(lines, line);
-  if (block && taggedHeadingKind(lines[line])) {
+  if (block && taggedHeadingKind(lines[line]) && !headingItself) {
     const children = sectionChildren(lines, block);
     if (children.length > 0)
       return children.map((c) => c.line);
@@ -2161,6 +2161,7 @@ var ACTIONS = [
     id: "toggle-focus",
     name: "Toggle focus",
     icon: "target",
+    headingItself: true,
     run: (lines, targets) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus)
   },
   {
@@ -2189,7 +2190,7 @@ function runAction(editor, action) {
   const lines = editorLines(editor);
   const from = editor.getCursor("from");
   const to = editor.getCursor("to");
-  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine);
+  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine, action.headingItself);
   if (action.refuseOnHeading && from.line === to.line && !targets.includes(from.line)) {
     showNotice2(action.refuseOnHeading);
     return;
