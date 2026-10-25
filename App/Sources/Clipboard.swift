@@ -52,7 +52,9 @@ final class ClipboardController {
                                        linkParameters: linkParameters)
             on = analysis.suggested
             unindent = analysis.unindent
-            questions = rich ? nil : QuestionList.parse(text)
+            // Q&A is a view, never a change to the copy, so a rich copy (a
+            // terminal's styled text) is read for questions as its plain text.
+            questions = QuestionList.parse(self.original)
             qa = questions?.isMarked == true
             unopened = questions?.isMarked == true
             // A recommendation starts picked, so leaving it alone answers with it.

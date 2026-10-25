@@ -760,8 +760,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Tick "find the soup photo": its comment goes from the post, and the card reads "1 of 3 done".
     3. Press ⌘Z: the comment's back, and the card reads "0 of 3 done".
     Result:
-- [ ] T105. Settings opens without a blink (0.113.2). Run `/debug`.
+- [x] T105. Settings opens without a blink (0.113.2). Run `/debug`.
     1. Open Settings (right-click the ␣⌘ mark, then Settings…) several times, closing it each time: nothing blinks at its top-left, and only the sidebar's small close button shows there.
     2. Search isn't focused as it opens. Press ⌘F: search takes the keyboard.
     3. Resize the window, close it, and open it again: it keeps the new size.
+    Result: passed (the user, 2026-10-25, after restarting the app on 0.113.2): "blink appears to be gone."
+- [ ] T106. Questions copied from a terminal offer Q&A (0.113.3). Run `/debug`.
+    1. In Terminal, select a Claude Code reply's numbered questions, from its "Questions" line through the last question, and copy it with the panel open.
+    2. On Clipboard, the copy's tile shows the Q&A chip. Turn it on: each question shows on the card, with its options as chips.
+    3. Copy a plain numbered list that isn't questions (say, three steps from a README): no Q&A chip.
     Result:

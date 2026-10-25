@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.3 — 2026-10-25
+
+### Fixed
+
+- Questions copied from a terminal now offer Q&A on the Clipboard tab, even when the terminal copies styled text along with the plain text.
+
 ## 0.113.2 — 2026-10-25
 
 ### Fixed
