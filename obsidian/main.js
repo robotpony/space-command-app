@@ -27,7 +27,7 @@ __export(main_exports, {
   default: () => SpaceCommandPlugin
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian11 = require("obsidian");
+var import_obsidian12 = require("obsidian");
 var import_path = require("path");
 
 // src/SlashCommandSuggest.ts
@@ -1284,6 +1284,7 @@ var DEFAULT_SETTINGS = {
   // Team file
   teamFilePath: "team.md",
   resolveTitleLinks: true,
+  resolveSiteLinks: true,
   showOpenInSpaceCommand: true,
   showSpaceCommandRibbon: false
 };
@@ -2346,6 +2347,9 @@ function registerTagSuggest(plugin) {
   }
 }
 
+// src/HugoTitleLinks.ts
+var import_obsidian10 = require("obsidian");
+
 // src/HugoParser.ts
 var DEFAULT_CONTENT_DIR = "content";
 var HUGO_CONFIG_CANDIDATES = (() => {
@@ -2380,6 +2384,38 @@ function vaultContentPrefix(contentDir) {
 }
 function normalizeLinkTitle(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function isSitePath(linkpath) {
+  return linkpath.startsWith("/") && !linkpath.startsWith("//");
+}
+function normalizeSitePath(path) {
+  let p = path.split(/[?#]/)[0];
+  try {
+    p = decodeURIComponent(p);
+  } catch (e) {
+  }
+  p = ("/" + p.toLowerCase().replace(/\s+/g, "-")).replace(/\/{2,}/g, "/");
+  const last = p.slice(p.lastIndexOf("/") + 1);
+  return last === "" || last.includes(".") ? p : p + "/";
+}
+function hugoPageUrl(contentPath, frontmatter = {}) {
+  if (!contentPath.endsWith(".md"))
+    return null;
+  if (typeof frontmatter.url === "string" && frontmatter.url.trim())
+    return normalizeSitePath(frontmatter.url.trim());
+  const dirs = contentPath.split("/");
+  const file = dirs.pop();
+  if (file === "_index.md")
+    return normalizeSitePath(dirs.join("/") + "/");
+  const name = file === "index.md" ? dirs.pop() : file.slice(0, -3);
+  if (name === void 0)
+    return "/";
+  const slug = typeof frontmatter.slug === "string" && frontmatter.slug.trim() ? frontmatter.slug.trim() : name;
+  return normalizeSitePath([...dirs, slug].join("/") + "/");
+}
+function hugoPageAliases(aliases) {
+  const list = Array.isArray(aliases) ? aliases : typeof aliases === "string" ? [aliases] : [];
+  return list.filter((a) => typeof a === "string" && isSitePath(a.trim())).map((a) => normalizeSitePath(a.trim()));
 }
 
 // src/HugoTitleLinks.ts
@@ -2455,6 +2491,73 @@ var TitleLinkIndex = class {
       this.byTitle.delete(normalized);
   }
 };
+var SiteUrlIndex = class {
+  constructor() {
+    /** vault path → its URL and aliases, for every indexed page. */
+    this.pages = /* @__PURE__ */ new Map();
+    this.byUrl = /* @__PURE__ */ new Map();
+    this.byAlias = /* @__PURE__ */ new Map();
+  }
+  /**
+   * Sets (or, with a null URL, removes) a page's URL and aliases. Returns
+   * true when the index changed.
+   */
+  set(path, url, aliases = []) {
+    const previous = this.pages.get(path);
+    if (previous && url && previous.url === url && previous.aliases.join("\n") === aliases.join("\n"))
+      return false;
+    if (!previous && !url)
+      return false;
+    if (previous) {
+      removeFrom(this.byUrl, previous.url, path);
+      for (const alias of previous.aliases)
+        removeFrom(this.byAlias, alias, path);
+      this.pages.delete(path);
+    }
+    if (url) {
+      this.pages.set(path, { url, aliases });
+      addTo(this.byUrl, url, path);
+      for (const alias of aliases)
+        addTo(this.byAlias, alias, path);
+    }
+    return true;
+  }
+  delete(path) {
+    return this.set(path, null);
+  }
+  clear() {
+    this.pages.clear();
+    this.byUrl.clear();
+    this.byAlias.clear();
+  }
+  /**
+   * The page a site path resolves to, or null: a page's own URL before any
+   * alias, and the first path in sort order among duplicates.
+   */
+  resolve(linkpath) {
+    var _a, _b, _c, _d;
+    if (!isSitePath(linkpath))
+      return null;
+    const key = normalizeSitePath(linkpath);
+    return (_d = (_c = (_a = this.byUrl.get(key)) == null ? void 0 : _a[0]) != null ? _c : (_b = this.byAlias.get(key)) == null ? void 0 : _b[0]) != null ? _d : null;
+  }
+};
+function addTo(map, key, path) {
+  var _a;
+  const bucket = (_a = map.get(key)) != null ? _a : [];
+  if (!bucket.includes(path))
+    bucket.push(path);
+  bucket.sort();
+  map.set(key, bucket);
+}
+function removeFrom(map, key, path) {
+  var _a;
+  const remaining = ((_a = map.get(key)) != null ? _a : []).filter((p) => p !== path);
+  if (remaining.length)
+    map.set(key, remaining);
+  else
+    map.delete(key);
+}
 function isRegularPagePath(path, contentPrefix) {
   if (!path.endsWith(".md"))
     return false;
@@ -2466,9 +2569,13 @@ var HugoTitleLinkResolver = class {
   constructor(app) {
     this.app = app;
     this.index = new TitleLinkIndex();
+    this.urls = new SiteUrlIndex();
+    this.options = { titles: false, urls: false };
     this.contentPrefix = null;
     this.original = null;
     this.wrapper = null;
+    this.originalOpen = null;
+    this.openWrapper = null;
     this.reresolveTimer = null;
   }
   /** Whether the resolver is currently active (a Hugo site was found). */
@@ -2476,23 +2583,34 @@ var HugoTitleLinkResolver = class {
     return this.contentPrefix !== null;
   }
   /**
-   * Starts resolving title links against the site whose content dir is at
-   * `contentPrefix` (vault-relative, "" for the vault root). Safe to call
-   * again; a second call just rebuilds the index.
+   * Starts resolving title and/or site links against the site whose content
+   * dir is at `contentPrefix` (vault-relative, "" for the vault root). Safe
+   * to call again; a second call just rebuilds the indexes. With neither
+   * option on, it disables.
    */
-  enable(contentPrefix) {
+  enable(contentPrefix, options) {
+    if (!options.titles && !options.urls)
+      return this.disable();
     this.contentPrefix = contentPrefix && !contentPrefix.endsWith("/") ? contentPrefix + "/" : contentPrefix;
+    this.options = { ...options };
     this.rebuild();
     this.install();
+    if (options.urls)
+      this.installOpenGuard();
+    else
+      this.uninstallOpenGuard();
     this.reresolveAll();
   }
-  /** Stops resolving title links and restores Obsidian's own lookup. */
+  /** Stops resolving title and site links and restores Obsidian's own lookup. */
   disable() {
     if (this.contentPrefix === null)
       return;
     this.contentPrefix = null;
+    this.options = { titles: false, urls: false };
     this.index.clear();
+    this.urls.clear();
     this.uninstall();
+    this.uninstallOpenGuard();
     this.reresolveAll();
   }
   /** Disables and drops any pending re-resolve — for plugin unload. */
@@ -2512,25 +2630,47 @@ var HugoTitleLinkResolver = class {
   onFileDeleted(path) {
     if (!this.active)
       return;
-    if (this.index.delete(path))
+    const removed = this.index.delete(path);
+    if (this.urls.delete(path) || removed)
       this.scheduleReresolve();
   }
   onFileRenamed(file, oldPath) {
     if (!this.active)
       return;
     const removed = this.index.delete(oldPath);
+    const removedUrl = this.urls.delete(oldPath);
     const added = this.updateFile(file);
-    if (removed || added)
+    if (removed || removedUrl || added)
       this.scheduleReresolve();
   }
   updateFile(file) {
-    var _a, _b;
-    if (this.contentPrefix === null)
+    var _a;
+    const prefix = this.contentPrefix;
+    if (prefix === null)
       return false;
-    if (!isRegularPagePath(file.path, this.contentPrefix))
-      return this.index.delete(file.path);
-    const title = (_b = (_a = this.app.metadataCache.getFileCache(file)) == null ? void 0 : _a.frontmatter) == null ? void 0 : _b.title;
-    return this.index.set(file.path, typeof title === "string" ? title : void 0);
+    const frontmatter = (_a = this.app.metadataCache.getFileCache(file)) == null ? void 0 : _a.frontmatter;
+    let changed = false;
+    if (this.options.titles) {
+      const title = isRegularPagePath(file.path, prefix) ? frontmatter == null ? void 0 : frontmatter.title : void 0;
+      changed = this.index.set(file.path, typeof title === "string" ? title : void 0);
+    }
+    if (this.options.urls) {
+      const inContent = !prefix || file.path.startsWith(prefix);
+      const url = inContent ? hugoPageUrl(file.path.slice(prefix.length), frontmatter != null ? frontmatter : {}) : null;
+      changed = this.urls.set(file.path, url, url ? hugoPageAliases(frontmatter == null ? void 0 : frontmatter.aliases) : []) || changed;
+    }
+    return changed;
+  }
+  /** A site path's page, or else its file under `static/`; null for anything else. */
+  resolveSitePath(linkpath) {
+    if (!this.options.urls || !isSitePath(linkpath))
+      return null;
+    const path = this.urls.resolve(linkpath);
+    const page = path ? this.app.vault.getFileByPath(path) : null;
+    if (page)
+      return page;
+    const staticPath = "static" + normalizeSitePath(linkpath).replace(/\/$/, "");
+    return this.app.vault.getFileByPath(staticPath);
   }
   rebuild() {
     this.index.clear();
@@ -2547,6 +2687,12 @@ var HugoTitleLinkResolver = class {
       const found = original.call(cache, linkpath, sourcePath);
       if (found.length > 0 || this.contentPrefix === null)
         return found;
+      if (isSitePath(linkpath)) {
+        const page = this.resolveSitePath(linkpath);
+        return page ? [page] : found;
+      }
+      if (!this.options.titles)
+        return found;
       const path = this.index.resolve(linkpath);
       const file = path ? this.app.vault.getFileByPath(path) : null;
       return file ? [file] : found;
@@ -2561,6 +2707,37 @@ var HugoTitleLinkResolver = class {
     }
     this.wrapper = null;
     this.original = null;
+  }
+  /**
+   * Wraps `WorkspaceLeaf.openLinkText` so a click on a site path with no
+   * page shows a notice rather than creating an empty note. Every other
+   * link goes straight through.
+   */
+  installOpenGuard() {
+    if (this.openWrapper)
+      return;
+    const proto = import_obsidian10.WorkspaceLeaf.prototype;
+    const original = proto.openLinkText;
+    this.originalOpen = original;
+    const resolver = this;
+    const wrapper = function(linktext, sourcePath, openViewState) {
+      const path = linktext.split("#")[0];
+      if (resolver.options.urls && isSitePath(path) && !resolver.app.metadataCache.getFirstLinkpathDest(path, sourcePath)) {
+        new import_obsidian10.Notice(`No page in this Hugo site is at ${path}, so no note was made.`);
+        return Promise.resolve();
+      }
+      return original.call(this, linktext, sourcePath, openViewState);
+    };
+    this.openWrapper = wrapper;
+    proto.openLinkText = wrapper;
+  }
+  uninstallOpenGuard() {
+    const proto = import_obsidian10.WorkspaceLeaf.prototype;
+    if (this.openWrapper && proto.openLinkText === this.openWrapper && this.originalOpen) {
+      proto.openLinkText = this.originalOpen;
+    }
+    this.openWrapper = null;
+    this.originalOpen = null;
   }
   /** Debounced reresolveAll — a title being typed changes on every keystroke. */
   scheduleReresolve() {
@@ -2594,7 +2771,7 @@ var HugoTitleLinkResolver = class {
 // src/AppSwitch.ts
 var import_state4 = require("@codemirror/state");
 var import_view3 = require("@codemirror/view");
-var import_obsidian10 = require("obsidian");
+var import_obsidian11 = require("obsidian");
 
 // src/landing.ts
 function nonBodyLines(lines) {
@@ -2715,7 +2892,7 @@ function flash(editor, line) {
 }
 function basePath(plugin) {
   const adapter = plugin.app.vault.adapter;
-  return adapter instanceof import_obsidian10.FileSystemAdapter ? adapter.getBasePath() : null;
+  return adapter instanceof import_obsidian11.FileSystemAdapter ? adapter.getBasePath() : null;
 }
 function openExternal(url) {
   try {
@@ -2761,7 +2938,7 @@ async function openAtLine(plugin, params) {
     await leaf.openFile(file);
   workspace.setActiveLeaf(leaf, { focus: true });
   const view = leaf.view;
-  if (!(view instanceof import_obsidian10.MarkdownView))
+  if (!(view instanceof import_obsidian11.MarkdownView))
     return;
   const lines = view.getViewData().split("\n");
   const line = landingLine(lines, {
@@ -2781,7 +2958,7 @@ async function openAtLine(plugin, params) {
 }
 function openActiveInSpaceCommand(plugin) {
   var _a;
-  const view = plugin.app.workspace.getActiveViewOfType(import_obsidian10.MarkdownView);
+  const view = plugin.app.workspace.getActiveViewOfType(import_obsidian11.MarkdownView);
   const file = (_a = view == null ? void 0 : view.file) != null ? _a : plugin.app.workspace.getActiveFile();
   if (!file || file.extension !== "md") {
     showNotice2("Open a note first.");
@@ -2798,7 +2975,7 @@ function registerAppSwitch(plugin, settings) {
       var _a;
       if (!settings().showOpenInSpaceCommand)
         return false;
-      const view = plugin.app.workspace.getActiveViewOfType(import_obsidian10.MarkdownView);
+      const view = plugin.app.workspace.getActiveViewOfType(import_obsidian11.MarkdownView);
       const file = (_a = view == null ? void 0 : view.file) != null ? _a : plugin.app.workspace.getActiveFile();
       if (!file || file.extension !== "md")
         return false;
@@ -2821,7 +2998,7 @@ function registerAppSwitch(plugin, settings) {
 }
 
 // main.ts
-var SpaceCommandPlugin = class extends import_obsidian11.Plugin {
+var SpaceCommandPlugin = class extends import_obsidian12.Plugin {
   constructor() {
     super(...arguments);
     this.spaceCommandRibbon = null;
@@ -2906,7 +3083,7 @@ var SpaceCommandPlugin = class extends import_obsidian11.Plugin {
     this.registerEvent(this.app.vault.on("delete", (file) => this.titleLinkResolver.onFileDeleted(file.path)));
     this.registerEvent(
       this.app.vault.on("rename", (file, oldPath) => {
-        if (file instanceof import_obsidian11.TFile)
+        if (file instanceof import_obsidian12.TFile)
           this.titleLinkResolver.onFileRenamed(file, oldPath);
       })
     );
@@ -2914,15 +3091,16 @@ var SpaceCommandPlugin = class extends import_obsidian11.Plugin {
     this.addSettingTab(new SpaceCommandSettingTab(this.app, this));
   }
   /**
-   * Turns title-based wiki links on or off per the setting and whether the
-   * vault root is itself a Hugo site (see HugoTitleLinks.ts).
+   * Turns title-based wiki links and site links on or off per their settings
+   * and whether the vault root is itself a Hugo site (see HugoTitleLinks.ts).
    */
   async updateTitleLinkResolver() {
-    const contentPrefix = this.settings.resolveTitleLinks ? await detectVaultContentPrefix(this.app.vault.adapter) : null;
+    const options = { titles: this.settings.resolveTitleLinks, urls: this.settings.resolveSiteLinks };
+    const contentPrefix = options.titles || options.urls ? await detectVaultContentPrefix(this.app.vault.adapter) : null;
     if (contentPrefix === null) {
       this.titleLinkResolver.disable();
     } else {
-      this.titleLinkResolver.enable(contentPrefix);
+      this.titleLinkResolver.enable(contentPrefix, options);
     }
   }
   /** Shows the ribbon icon when both its setting and the command's are on. */
@@ -2997,7 +3175,7 @@ var SpaceCommandPlugin = class extends import_obsidian11.Plugin {
 function chooseVaultPath(vault, kind, title, currentValue) {
   var _a, _b;
   const adapter = vault.adapter;
-  if (!(adapter instanceof import_obsidian11.FileSystemAdapter))
+  if (!(adapter instanceof import_obsidian12.FileSystemAdapter))
     return null;
   const basePath2 = adapter.getBasePath();
   try {
@@ -3023,7 +3201,7 @@ function chooseVaultPath(vault, kind, title, currentValue) {
     return null;
   }
 }
-var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
+var SpaceCommandSettingTab = class extends import_obsidian12.PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
     // Sticky across display() re-renders: true once the user explicitly picks
@@ -3057,7 +3235,7 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
       (p) => p.format === this.plugin.settings.insertDateFormat
     );
     const showCustomInsertField = this.showCustomInsertDateFormat || !insertFormatIsPreset;
-    new import_obsidian11.Setting(containerEl).setName("Insert date format").setDesc(
+    new import_obsidian12.Setting(containerEl).setName("Insert date format").setDesc(
       `Format @today, @tomorrow, @yesterday, @date, /today, and /tomorrow insert into note text. Today: "${formatDate(/* @__PURE__ */ new Date(), this.plugin.settings.insertDateFormat)}"`
     ).addDropdown((dropdown) => {
       for (const preset of DATE_FORMAT_PRESETS) {
@@ -3078,14 +3256,14 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
       });
     });
     if (showCustomInsertField) {
-      new import_obsidian11.Setting(containerEl).setName("Custom insert date format").setDesc("moment.js format string, e.g. dddd, MMMM Do \u2192 Tuesday, July 10th").addText(
+      new import_obsidian12.Setting(containerEl).setName("Custom insert date format").setDesc("moment.js format string, e.g. dddd, MMMM Do \u2192 Tuesday, July 10th").addText(
         (text) => text.setPlaceholder("dddd, MMMM Do").setValue(this.plugin.settings.insertDateFormat).onChange(async (value) => {
           this.plugin.settings.insertDateFormat = value;
           await this.plugin.saveSettings();
         })
       );
     }
-    new import_obsidian11.Setting(containerEl).setName("Show tab lock buttons").setDesc("Add lock buttons to tab headers. Locked tabs force links to open in new tabs.").addToggle(
+    new import_obsidian12.Setting(containerEl).setName("Show tab lock buttons").setDesc("Add lock buttons to tab headers. Locked tabs force links to open in new tabs.").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.showTabLockButton).onChange(async (value) => {
         this.plugin.settings.showTabLockButton = value;
         if (value) {
@@ -3096,15 +3274,22 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
         await this.plugin.saveSettings();
       })
     );
-    new import_obsidian11.Setting(containerEl).setName("Resolve wiki links by page title").setDesc("When the vault is a Hugo site, a [[Page Title]] link that matches no filename resolves to the page whose frontmatter title matches, ignoring case and punctuation (the same rule a Hugo wiki-link render hook uses). Covers clicking, hover preview, link styling, backlinks, and the graph. Files are never changed.").addToggle(
+    new import_obsidian12.Setting(containerEl).setName("Resolve wiki links by page title").setDesc("When the vault is a Hugo site, a [[Page Title]] link that matches no filename resolves to the page whose frontmatter title matches, ignoring case and punctuation (the same rule a Hugo wiki-link render hook uses). Covers clicking, hover preview, link styling, backlinks, and the graph. Files are never changed.").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.resolveTitleLinks).onChange(async (value) => {
         this.plugin.settings.resolveTitleLinks = value;
         await this.plugin.saveSettings();
         await this.plugin.updateTitleLinkResolver();
       })
     );
+    new import_obsidian12.Setting(containerEl).setName("Resolve site links").setDesc("When the vault is a Hugo site, a link by site path, like [a post](/blog/2025/a-post/), opens the page Hugo builds at that path, found from its folder, file name, slug, url or aliases, or a file under static/. Clicking a site path with no page shows a notice instead of making an empty note. Files are never changed.").addToggle(
+      (toggle) => toggle.setValue(this.plugin.settings.resolveSiteLinks).onChange(async (value) => {
+        this.plugin.settings.resolveSiteLinks = value;
+        await this.plugin.saveSettings();
+        await this.plugin.updateTitleLinkResolver();
+      })
+    );
     containerEl.createEl("h3", { text: "Space Command" });
-    new import_obsidian11.Setting(containerEl).setName("Show Open in Space Command").setDesc("A command and editor menu item that opens the note, at the cursor's line, in Space Command. Turn it off if Space Command isn't installed.").addToggle(
+    new import_obsidian12.Setting(containerEl).setName("Show Open in Space Command").setDesc("A command and editor menu item that opens the note, at the cursor's line, in Space Command. Turn it off if Space Command isn't installed.").addToggle(
       (toggle) => toggle.setValue(this.plugin.settings.showOpenInSpaceCommand).onChange(async (value) => {
         this.plugin.settings.showOpenInSpaceCommand = value;
         await this.plugin.saveSettings();
@@ -3113,7 +3298,7 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
       })
     );
     if (this.plugin.settings.showOpenInSpaceCommand) {
-      new import_obsidian11.Setting(containerEl).setName("Ribbon icon").setDesc("Also show Open in Space Command in the ribbon.").addToggle(
+      new import_obsidian12.Setting(containerEl).setName("Ribbon icon").setDesc("Also show Open in Space Command in the ribbon.").addToggle(
         (toggle) => toggle.setValue(this.plugin.settings.showSpaceCommandRibbon).onChange(async (value) => {
           this.plugin.settings.showSpaceCommandRibbon = value;
           await this.plugin.saveSettings();
@@ -3122,7 +3307,7 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
       );
     }
     containerEl.createEl("h3", { text: "Team" });
-    new import_obsidian11.Setting(containerEl).setName("Team file path").setDesc(`Your @handle list, in a vault note. It's written only when you choose "Add @handle to team" or run Update team note.`).addText(
+    new import_obsidian12.Setting(containerEl).setName("Team file path").setDesc(`Your @handle list, in a vault note. It's written only when you choose "Add @handle to team" or run Update team note.`).addText(
       (text) => text.setPlaceholder("team.md").setValue(this.plugin.settings.teamFilePath).onChange(async (value) => {
         this.plugin.settings.teamFilePath = value;
         this.plugin.teamManager.setFilePath(value);
@@ -3141,8 +3326,8 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
       })
     );
     const teamFile = this.app.vault.getAbstractFileByPath(this.plugin.settings.teamFilePath);
-    const teamButtonSetting = new import_obsidian11.Setting(containerEl);
-    if (teamFile instanceof import_obsidian11.TFile) {
+    const teamButtonSetting = new import_obsidian12.Setting(containerEl);
+    if (teamFile instanceof import_obsidian12.TFile) {
       teamButtonSetting.setName("Manage team file").addButton(
         (btn) => btn.setButtonText("Open team file").onClick(async () => {
           await this.app.workspace.getLeaf(false).openFile(teamFile);
@@ -3170,8 +3355,8 @@ var SpaceCommandSettingTab = class extends import_obsidian11.PluginSettingTab {
       }
     }
     containerEl.createEl("h3", { text: "Help" });
-    const helpExists = this.app.vault.getAbstractFileByPath(HELP_NOTE_PATH) instanceof import_obsidian11.TFile;
-    new import_obsidian11.Setting(containerEl).setName("Help note").setDesc(`A note of live #todo/#idea examples you can try, at "${HELP_NOTE_PATH}". Created only when you ask.`).addButton(
+    const helpExists = this.app.vault.getAbstractFileByPath(HELP_NOTE_PATH) instanceof import_obsidian12.TFile;
+    new import_obsidian12.Setting(containerEl).setName("Help note").setDesc(`A note of live #todo/#idea examples you can try, at "${HELP_NOTE_PATH}". Created only when you ask.`).addButton(
       (btn) => btn.setButtonText(helpExists ? "Open help note" : "Create help note").onClick(async () => {
         await this.plugin.helpNoteManager.open();
         this.display();

@@ -4,3 +4,8 @@ export class TFile {}
 export class App {}
 export const moment = () => ({ format: () => "" });
 export class Notice {}
+export class WorkspaceLeaf {
+  openLinkText(): Promise<void> {
+    return Promise.resolve();
+  }
+}

@@ -2,6 +2,19 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.2.0] - 2026-10-25
+
+### Added
+
+- Site links in a Hugo vault. A link by site path, like
+  `[a post](/blog/2025/a-post/)`, now opens the page Hugo builds at that
+  path, even when the page is a bundle's `index.md` or has its own `slug`,
+  `url` or `aliases`. A path to a file under `static/` opens that file.
+  Hover preview, backlinks and the graph follow the same links.
+- Clicking a site path that has no page shows a notice instead of making
+  an empty note at the vault's root. Turn both off with "Resolve site
+  links".
+
 ## [1.1.3] - 2026-10-22
 
 ### Changed

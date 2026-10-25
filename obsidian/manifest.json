@@ -1,7 +1,7 @@
 {
   "id": "space-command",
   "name": "␣⌘ Space Command for Obsidian",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "minAppVersion": "1.14.0",
   "description": "Write tasks in your vault for Space Command: tags, dates, handles, checklists and blocks, and switching between the two apps.",
   "author": "Bruce Alderson",

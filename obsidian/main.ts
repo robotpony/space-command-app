@@ -155,17 +155,17 @@ export default class SpaceCommandPlugin extends Plugin {
   }
 
   /**
-   * Turns title-based wiki links on or off per the setting and whether the
-   * vault root is itself a Hugo site (see HugoTitleLinks.ts).
+   * Turns title-based wiki links and site links on or off per their settings
+   * and whether the vault root is itself a Hugo site (see HugoTitleLinks.ts).
    */
   async updateTitleLinkResolver(): Promise<void> {
-    const contentPrefix = this.settings.resolveTitleLinks
-      ? await detectVaultContentPrefix(this.app.vault.adapter)
-      : null;
+    const options = { titles: this.settings.resolveTitleLinks, urls: this.settings.resolveSiteLinks };
+    const contentPrefix =
+      options.titles || options.urls ? await detectVaultContentPrefix(this.app.vault.adapter) : null;
     if (contentPrefix === null) {
       this.titleLinkResolver.disable();
     } else {
-      this.titleLinkResolver.enable(contentPrefix);
+      this.titleLinkResolver.enable(contentPrefix, options);
     }
   }
 
@@ -401,6 +401,19 @@ class SpaceCommandSettingTab extends PluginSettingTab {
           .setValue(this.plugin.settings.resolveTitleLinks)
           .onChange(async (value) => {
             this.plugin.settings.resolveTitleLinks = value;
+            await this.plugin.saveSettings();
+            await this.plugin.updateTitleLinkResolver();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("Resolve site links")
+      .setDesc("When the vault is a Hugo site, a link by site path, like [a post](/blog/2025/a-post/), opens the page Hugo builds at that path, found from its folder, file name, slug, url or aliases, or a file under static/. Clicking a site path with no page shows a notice instead of making an empty note. Files are never changed.")
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.resolveSiteLinks)
+          .onChange(async (value) => {
+            this.plugin.settings.resolveSiteLinks = value;
             await this.plugin.saveSettings();
             await this.plugin.updateTitleLinkResolver();
           })

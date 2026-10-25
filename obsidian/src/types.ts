@@ -15,6 +15,8 @@ export interface SpaceCommandSettings {
   teamFilePath: string;
   /** Resolve `[[Page Title]]` links by frontmatter title when the vault is a Hugo site. See HugoTitleLinks.ts. */
   resolveTitleLinks: boolean;
+  /** Resolve site-path links (`/blog/a-post/`) to their pages when the vault is a Hugo site, and never make a note for one with no page. See HugoTitleLinks.ts. */
+  resolveSiteLinks: boolean;
   /** "Open in Space Command" in the command palette and editor menu. */
   showOpenInSpaceCommand: boolean;
   /** A ribbon icon for "Open in Space Command" (only while the command shows). */
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: SpaceCommandSettings = {
   // Team file
   teamFilePath: "team.md",
   resolveTitleLinks: true,
+  resolveSiteLinks: true,
   showOpenInSpaceCommand: true,
   showSpaceCommandRibbon: false,
 };

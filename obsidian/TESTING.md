@@ -95,3 +95,9 @@ A bug goes in `BUGS.md`. A question about Space Command's rules goes to the comm
     3. Type `[#p`: tags should be offered. Type `[[#`: only Obsidian's heading suggest should show.
     4. On `See [setup](#setup) and [[#Setup]] #todo`, run **Mark done**: only the trailing `#todo` changes.
     Result:
+- [ ] W17. Site links in a Hugo vault (1.2.0).
+    1. In w42, open `content/blog/2026/manifesto-and-what-im-about/index.md` and click the link to `/blog/2025/the-comfort-of-home-bases-for-creative-work/` (line 207): the 2025 post should open.
+    2. In `content/blog/2026/not-a-chef/01-what-we-learned/index.md`, click the link to `/blog/2026/not-a-chef/smart-content-on-plain-markdown/` (line 107): `03-smart-content-on-markdown/index.md` should open (its `slug` gives that URL).
+    3. Add `[x](/no/such/page/)` to a note and click it: a notice should say there's no page there, and no `no/such/page.md` should appear.
+    4. Turn off "Resolve site links": the first link shows as unresolved again.
+    Result:
