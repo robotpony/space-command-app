@@ -20,6 +20,7 @@ In area order: the panel and its menus, Tasks and focus, projects, Clipboard, th
 
 ## Fixed
 
+- 2026-10-25 (0.113.4, question 84): while searching, a row whose match falls past its first two lines drew both its folded text and the "…" lead-in, one over the other (the user, "T99" on Today). The hidden choice in the row's fold layout kept its text's height, because its frame had no minimum height. Since 0.112.1. Whether the focus card's title still shows a ghost is question 84: offscreen it draws the same before and after, with only the card's glow behind it.
 - 2026-10-25 (0.113.3, to confirm in T106): questions copied from the terminal weren't offered Q&A when the copy came with styled text (a Claude Code reply with bold). Q&A now reads the copy's plain text, rich or not.
 - 2026-10-25 (0.113.2, passed T105): Settings blinked at its top-left as it opened. Not reproduced; both suspects fixed: the window style (resizable included) is set once before the window buttons are hidden, and every show hides them again; and the window opens with nothing taking the keyboard, so Search takes it only on a click or ⌘F.
 - 2026-10-25 (0.113.1, to confirm in T104): a draft's "N of M done" lost a task each time one kept in an HTML comment was ticked, since 0.112.6 deletes those from the post. Ticked tasks are now remembered per draft and counted as done; ⌘Z reopens one, and publishing forgets them. Tasks ticked before 0.113.1 stay uncounted.
