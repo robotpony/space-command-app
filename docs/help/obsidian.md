@@ -10,9 +10,9 @@ You need Obsidian 1.14 or later, on a Mac.
 
 ## Download
 
-[Download Space Command for Obsidian 1.1.3](/help/downloads/space-command-obsidian-1.1.3.zip) (zip, 31 KB)
+[Download Space Command for Obsidian 1.2.0](/help/downloads/space-command-obsidian-1.2.0.zip) (zip, 33 KB)
 
-Its SHA-256 checksum is `c4c345f51119d73fa7294ddd36cbc897f199769f9943ffb6d16dc8a9064a6339`.
+Its SHA-256 checksum is `5ebb9384cbe8dfb668e0d71f33d152d1de63154a847737592ee55e3b06d83980`.
 
 ## Install the plugin
 
