@@ -1,0 +1,226 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus a Group</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Focus a group, the rest of it (the user, 2026-10-25, question 70; PLAN.md › Future, "Focus a group of tasks").
+  0.113.0 built Focus Section and Focus File (mocks/focus-a-block.html). Left out: a project's whole group,
+  which has no heading in a file to tag, and PLAN.md's phase lines, which draw their own header.
+  This mocks both. The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.seg[hidden] { display:none; }
+.board figure { max-width:380px; }
+.board figcaption b { color:var(--ink); }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+.focus .t small { display:block; font-weight:400; font-size:11px; color:var(--faint); margin-top:2px; }
+.focus .next { display:block; font-weight:400; font-size:12px; color:var(--dim); margin-top:6px; }
+.focus .box { position:absolute; right:12px; top:12px; }
+.proj > header .name, .phase { cursor:context-menu; }
+.phase .tag, .proj > header .tag { font-size:10px; margin-left:4px; }
+.fchip { color:var(--leaf); background:color-mix(in srgb, var(--leaf) 14%, transparent); }
+.fold { font-size:11.5px; color:var(--faint); padding:2px 4px 4px; }
+.from { font-size:10.5px; color:var(--faint); margin-left:6px; }
+.menu-at { position:absolute; z-index:5; }
+.menu span { cursor:default; }
+.menu span:hover { background:var(--sage); color:var(--base); }
+.menu span.off { opacity:.45; pointer-events:none; }
+.file { font-family:var(--mono); font-size:11px; line-height:1.55; white-space:pre-wrap; background:var(--surface); color:var(--dim); border:1px solid var(--edge); border-radius:10px; padding:10px 12px; margin:0; }
+.file b { color:var(--leaf); font-weight:600; }
+.file i { font-style:normal; color:var(--faint); }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Focus a Group</h1>
+    <p class="lede">0.113.0 lets a section or a file be the focus. This mock covers the two blocks it left out. The first is a <b>project's whole group</b>, which has no heading to tag. The second is a <b>phase of <code>PLAN.md</code></b>, which draws its own line, not a section heading. Right-click a project's name or a phase's line in the panel to open its menu. The pane on the right shows what's written.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span class="seg" id="which"><button aria-pressed="true" data-v="project">A project (Today)</button><button aria-pressed="false" data-v="phase">A phase (PLAN.md)</button></span>
+    <span class="seg" id="keep"><button aria-pressed="true" data-v="app">A: kept by the app</button><button aria-pressed="false" data-v="file">B: its task file</button><button aria-pressed="false" data-v="toml">C: its .spacecommand.toml</button></span>
+    <button class="act" id="reset">Reset</button>
+    <span class="log" id="log"></span>
+  </div>
+  <div class="board" id="board"></div>
+
+  <section class="notes">
+    <h2>Proposed: a project's whole group</h2>
+    <ul>
+      <li><b>Focus Project leads the group line's right-click menu</b>, on Today and All tasks, then Go to Project and Squash Done as now. It reads Remove Focus once set. In the project's own scope, the scope menu's project line offers it too.</li>
+      <li><b>The card shows the project:</b> its name, "N open tasks in M files", and "Next: …". Next is the project's own top task: its card focus if it has one, then the highest priority, then the most recently changed file, then file order. A click on Next opens that line. There's no box to tick.</li>
+      <li><b>It doesn't end on its own.</b> A project rarely runs out of tasks, so it lasts until Remove Focus, or until another focus is put ahead of it in the queue.</li>
+      <li><b>It joins the queue</b> with the usual Focus Now · Focus Next ask, and its group leads Today, as a focus's group does now.</li>
+      <li><b>Where it's kept is the open call (question 76).</b> Flip A, B and C above to compare them. <b>A, kept by the app</b> (recommended): nothing is written. It's attention, not content: closer to picking a scope than to tagging a task. It's lost by Settings › Advanced › Reset, and Obsidian doesn't see it. <b>B, its task file</b>: the bare <code>#focus</code> line goes into the project's <code>PLAN.md</code> (or <code>TODO.md</code>), as Focus File does. Other tools see it, but then it's that file's focus, not the project's. <b>C, its .spacecommand.toml</b>: <code>focus = true</code> in the project's config. It's in a file, but in the repo's config, so every focus change is a git diff in the project.</li>
+    </ul>
+    <h2 style="margin-top:20px">Proposed: a phase of PLAN.md</h2>
+    <ul>
+      <li><b>Focus Phase leads a phase line's right-click menu</b>, then Squash Done. It reads Remove Focus once set.</li>
+      <li><b>It writes what you'd type:</b> <code>#focus</code> at the end of the phase's <code>##</code> heading, as Focus Section does. Phase names drop the tag, so the line still reads "Phase 18 · Licensing", with a <code>#focus</code> chip after it.</li>
+      <li><b>The focused phase opens and leads the plan</b>, above the current phase, which stays open beside it. The card shows the block: "Phase 18 · Licensing", "space-command · PLAN.md · N open tasks", and Next.</li>
+      <li><b>It ends with its last open task.</b> As for a section, that tick also takes the <code>#focus</code> off the heading, in one ⌘Z.</li>
+    </ul>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol start="76">
+      <li><b>Where is a project's focus kept: A, B or C?</b> (recommended A, kept by the app)</li>
+      <li><b>Is a project focus's Next its own top task, as listed above?</b> (yes/no)</li>
+      <li><b>Should a project focus last until you remove it, never ending on its own?</b> (yes/no; recommended yes)</li>
+      <li><b>Take Focus Phase as proposed?</b> (yes, or say what to change)</li>
+      <li><b>Should a focused phase open beside the current phase, rather than replacing it as current?</b> (yes/no; recommended yes)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const TODAY = [
+  { id: 'sc', name: 'space-command', rows: [
+    { t: 'Search under a second, every keystroke', f: 'PLAN.md', p: 'p0' },
+    { t: 'A focused draft isn’t on the card when its site isn’t a project', f: 'BUGS.md' },
+    { t: 'Help for custom task formats', f: 'PLAN.md' },
+  ], files: 3, open: 9 },
+  { id: 'w42', name: 'w42', rows: [
+    { t: 'Sidebars, revisited: last pass', f: 'TODO.md' },
+    { t: 'Swap the banner on the about page', f: 'TODO.md' },
+  ], files: 1, open: 4 },
+  { id: 'chef', name: 'not-a-chef', rows: [
+    { t: 'Diagram the stock method', f: 'docs/PLAN.md' },
+  ], files: 2, open: 3 },
+];
+const PHASES = [
+  { id: 'p17', name: 'Phase 17 · Testing', now: true, items: ['Search under a second, every keystroke', 'Accessibility: VoiceOver, keyboard-only use', 'Writer under real editors saving at once'], done: 6 },
+  { id: 'p18', name: 'Phase 18 · Licensing', items: ['Name the Slack channel', 'Move the feed to space-command.ca', 'Buy page on space-command.ca', 'Tests: valid, tampered and wrong-product keys'], done: 9 },
+  { id: 'p19', name: 'Phase 19 · Review', items: ['Code review and security review', 'Every inference visible and overridable', 'Release readiness'], done: 2 },
+];
+const CARD_TASK = 'Fix search’s first keystroke';
+let which = 'project', look = 'light', keep = 'app';
+const S0 = () => ({ focus: null, menu: null, done: {}, log: '' });   // focus: project id | phase id
+let s = S0();
+
+const topBar = scope => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${scope} <small>▾</small></span></div>`;
+const chip = '<span class="tag fchip">#focus</span>';
+const ph = id => PHASES.find(x => x.id === id);
+const openOf = x => x.items.filter((_, i) => !s.done[x.id + i]);
+
+function card() {
+  if (!s.focus) return `<div class="focus"><span class="k">Focus</span><span class="t">${CARD_TASK}</span><span class="box"></span></div>`;
+  if (which === 'project') {
+    const g = TODAY.find(x => x.id === s.focus);
+    return `<div class="focus x"><span class="k">Focus</span><span class="t">${g.name}<small>${g.open} open tasks in ${g.files} file${g.files > 1 ? 's' : ''}</small><span class="next">Next: ${g.rows[0].t}</span></span></div>`;
+  }
+  const x = ph(s.focus), o = openOf(x);
+  return `<div class="focus x"><span class="k">Focus</span><span class="t">${x.name}<small>space-command · PLAN.md · ${o.length} open tasks</small>${o.length ? `<span class="next">Next: ${o[0]}</span>` : ''}</span></div>`;
+}
+
+function today() {
+  const groups = TODAY.slice().sort((a, b) => (b.id === s.focus) - (a.id === s.focus));
+  return groups.map(g => `<div class="proj"><header><span class="name" data-group="${g.id}">${g.name}${g.id === s.focus ? chip : ''}</span><span class="count">${g.open}</span></header>
+    ${g.rows.map(r => `<div class="item"><span class="box"></span><span class="txt">${r.t}${r.p ? ` <span class="tag p0">#${r.p}</span>` : ''}<span class="from">${r.f}</span></span></div>`).join('')}</div>`).join('');
+}
+
+function plan() {
+  const shown = PHASES.slice().sort((a, b) => (b.id === s.focus) - (a.id === s.focus));
+  const body = shown.map(x => {
+    const o = openOf(x), total = x.items.length + x.done, doneN = total - o.length;
+    const opened = x.now || x.id === s.focus;
+    const line = `<div class="phase${opened ? ' now' : ''}" data-phase="${x.id}"><span>${x.name}${x.id === s.focus ? chip : ''}</span><span class="bar" style="--w:${Math.round(doneN / total * 100)}%"><i></i></span><span>${doneN}/${total}</span></div>`;
+    const rows = opened ? x.items.map((t, i) => `<div class="item act${s.done[x.id + i] ? ' done' : ''}" data-tick="${x.id + i}"><span class="box"></span><span class="txt">${t}</span></div>`).join('') : '';
+    return line + rows;
+  }).join('');
+  return `<div class="proj"><header><span class="name">PLAN.md</span><span class="count">${PHASES.reduce((n, x) => n + openOf(x).length, 0)}</span></header><div class="fold">✓ 16 phases done</div>${body}</div>`;
+}
+
+function panel() {
+  return `<div class="sc" data-look="${look}" style="position:relative">${topBar(which === 'project' ? 'Today' : 'space-command')}
+    ${card()}${which === 'project' ? today() : plan()}${s.menu ? menu() : ''}</div>`;
+}
+
+function menu() {
+  const m = s.menu, on = s.focus === m.id;
+  const items = which === 'project'
+    ? [`<span data-do="focus">${on ? 'Remove Focus' : 'Focus Project'}</span>`, '<hr>', '<span class="off">Go to Project</span>', '<span class="off">Squash Done</span>']
+    : [`<span data-do="focus">${on ? 'Remove Focus' : 'Focus Phase'}</span>`, '<hr>', '<span class="off">Squash Done</span>'];
+  return `<div class="menu menu-at" style="left:${m.x}px; top:${m.y}px">${items.join('')}</div>`;
+}
+
+function written() {
+  if (which === 'phase') {
+    const lines = ['# Plan', '', '<i>… 16 finished phases …</i>', ''];
+    PHASES.forEach(x => {
+      lines.push(`## ${x.name}${x.id === s.focus ? ' <b>#focus</b>' : ''}`, '');
+      x.items.forEach((t, i) => lines.push(`- [${s.done[x.id + i] ? 'x' : ' '}] ${t}`));
+      lines.push('');
+    });
+    return ['PLAN.md', `<pre class="file">${lines.join('\n')}</pre>`];
+  }
+  const g = s.focus && TODAY.find(x => x.id === s.focus);
+  if (keep === 'app') return ['Nothing is written', `<pre class="file">${g ? `<i>Kept with the panel’s state, as a scope is:</i>\n\nfocus queue\n  1. <b>${g.name}</b> (project)\n  2. ${CARD_TASK}\n\n<i>No file in ${g.name} changes.</i>` : '<i>No project is the focus.</i>'}</pre>`];
+  if (keep === 'file') {
+    const f = g ? (g.id === 'w42' ? 'TODO.md' : g.id === 'chef' ? 'docs/PLAN.md' : 'PLAN.md') : 'PLAN.md';
+    return [`${g ? g.name + ' › ' : ''}${f}`, `<pre class="file"># ${f.includes('PLAN') ? 'Plan' : 'TODO'}\n\n${g ? '<b>#focus</b>\n\n' : ''}## …\n\n- [ ] …</pre>`];
+  }
+  return [`${g ? g.name + ' › ' : ''}.spacecommand.toml`, `<pre class="file">ignore = ["node_modules", ".build"]\n${g ? '<b>focus = true</b>\n' : ''}</pre>`];
+}
+
+function paint() {
+  const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
+  const [title, body] = written();
+  document.getElementById('keep').hidden = which !== 'project';
+  document.getElementById('board').innerHTML =
+    fig(`<b>The panel.</b> ${which === 'project' ? 'Today. Right-click a project’s name for its menu.' : 'The project’s scope, its plan. Right-click a phase’s line; tick rows to finish it.'}`, panel()) +
+    fig(`<b>${title}.</b> ${which === 'project' ? 'What a project’s focus leaves behind.' : 'Nothing else in it changes.'}`, body);
+  document.getElementById('log').textContent = s.log;
+}
+
+function setFocus(id) {
+  if (s.focus === id) { s.focus = null; s.log = 'Removed the focus. The card goes back to the next one in the queue.'; return; }
+  s.focus = id;
+  s.log = which === 'phase' ? `Wrote #focus at the end of “## ${ph(id).name}”. The phase opens and leads the plan.`
+    : keep === 'app' ? 'Nothing written: the app keeps the project at the head of its focus queue. Its group leads Today.'
+    : keep === 'file' ? 'Wrote a bare #focus line at the top of the project’s task file. Its group leads Today.'
+    : 'Wrote focus = true in the project’s .spacecommand.toml. Its group leads Today.';
+}
+
+document.getElementById('board').addEventListener('contextmenu', e => {
+  const t = e.target.closest('[data-group], [data-phase]'), host = e.target.closest('.sc');
+  if (!t || !host) return;
+  e.preventDefault();
+  const r = host.getBoundingClientRect(), h = t.getBoundingClientRect();
+  s.menu = { id: t.dataset.group || t.dataset.phase, x: Math.min(e.clientX - r.left, r.width - 200), y: h.bottom - r.top + 2 };
+  s.log = ''; paint();
+});
+document.getElementById('board').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  if (q('[data-do]')) { const id = s.menu.id; s.menu = null; setFocus(id); return paint(); }
+  if (q('[data-tick]')) {
+    const k = q('[data-tick]').dataset.tick;
+    s.done[k] = !s.done[k]; s.menu = null;
+    if (s.focus && which === 'phase' && !openOf(ph(s.focus)).length) {
+      s.focus = null; s.log = 'That was the phase’s last open task: the same write took its #focus off the heading (one ⌘Z).';
+    } else s.log = s.done[k] ? 'Ticked.' : 'Unticked.';
+    return paint();
+  }
+  if (s.menu) { s.menu = null; paint(); }
+});
+const seg = (id, fn) => document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  fn(b.dataset.v); paint();
+});
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('which', v => { which = v; s = S0(); });
+seg('keep', v => { keep = v; if (s.focus) setFocus(s.focus), setFocus(s.focus); });
+document.getElementById('reset').addEventListener('click', () => { s = S0(); paint(); });
+paint();
+</script>
