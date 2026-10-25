@@ -743,7 +743,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Press ⌘Z three times: the post is as it was.
     5. Tick a task in a post that isn't in a comment (`post-tasks`, "find the old photo"): it's marked done as before. ⌘Z.
     Result: passed (the user, 2026-10-24, on /debug 0.112.6): "ticking looks good, as does revert."
-- [ ] T102. The panel's stripe at 6 pt (0.112.7). Run `/debug`.
+- [x] T102. The panel's stripe at 6 pt (0.112.7). Run `/debug`.
     1. Float the panel: at its rounded top corners the stripe still shows clearly, not cut to a sliver.
     2. Dock it: the stripe is a little thicker under the menu bar, with no line above or below it, and the inner corner is still rounded.
-    Result:
+    Result: passed (the user, 2026-10-24, on /debug 0.112.7): "looking sharp in both modes. Consider this done."
