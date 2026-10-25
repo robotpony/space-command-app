@@ -747,3 +747,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Float the panel: at its rounded top corners the stripe still shows clearly, not cut to a sliver.
     2. Dock it: the stripe is a little thicker under the menu bar, with no line above or below it, and the inner corner is still rounded.
     Result: passed (the user, 2026-10-24, on /debug 0.112.7): "looking sharp in both modes. Consider this done."
+- [ ] T103. Focus a section or a file (0.113.0). Run `/reset-tests`, then `/debug`.
+    1. In `focus-a-block`'s scope, the card shows "Launch", "focus-a-block · notes.md · 2 open tasks" and "Next: Typed by hand", with no box.
+    2. Right-click "Before the beta": Focus Section and Focus File lead the menu. Pick Focus Section: Focus Now · Cancel · Focus Next shows under the heading.
+    3. Pick Focus Now: the card shows "Before the beta", and its heading gets a #focus chip (and `#focus` at the end of its line in TODO.md).
+    4. Tick both its tasks: the second tick takes `#focus` off the heading. Press ⌘Z once: both come back.
+    5. Under Show › Tests, right-click "Round 2" and pick Focus File, then Focus Next: TESTING.md gets a `#focus` line. Pass one test and fail the other: the line goes.
+    6. Right-click a focused heading: its item reads Remove Focus (Remove Focus from File for a focused file), and picking it takes the tag out.
+    Result:

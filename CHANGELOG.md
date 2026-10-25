@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.0 — 2026-10-25
+
+### Added
+
+- A section or a whole file can be the focus. Right-click a section's heading for Focus Section or Focus File. If the project already has a focus, choose Focus Now or Focus Next, as for a task.
+  - **Card:** the section's or file's name, "project · file · N open tasks", and "Next:", its first open task, which opens at its line.
+  - **Ending:** ticking its last open task also takes its #focus out, and one ⌘Z undoes both. In a test file, it ends once every test in it has run.
+  - **Removing:** a focused heading's menu has Remove Focus, or Remove Focus from File.
+
+### Changed
+
+- A #focus heading you type yourself shows on the focus card as its whole section, rather than one of its tasks at a time.
+- A file's focus card names the file after its project.
+
 ## 0.112.7 — 2026-10-24
 
 ### Changed

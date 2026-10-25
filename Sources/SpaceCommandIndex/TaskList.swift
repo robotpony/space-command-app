@@ -66,6 +66,10 @@ public struct TaskList: Equatable, Sendable {
         /// A test file's section: its tests by state, every one of them,
         /// listed or not (docs/design/mocks/test-rounds.html, the tally).
         public var tally: TestTally? = nil
+        /// The `##` or deeper heading it sits under, which Focus Section
+        /// tags; nil under a bold label, a file's name or a `#` title
+        /// (docs/design/focus.md, Focus a block).
+        public var block: SectionFocus.Heading? = nil
 
         public var id: String {
             phases != nil ? "plan#\(file.root)/\(file.path)"
@@ -240,10 +244,8 @@ public struct TaskList: Equatable, Sendable {
     /// draft stays the focus with nothing open, and a published post is
     /// never the focus (question 42).
     public static func fileFocus(_ file: RootPath, line: Int, in snapshot: IndexSnapshot) -> IndexedItem? {
-        let open = snapshot.items.filter { indexed in
-            indexed.file == file && (indexed.item.kind == .todo || indexed.item.kind == .bug) && !indexed.item.isDone
-                && !indexed.item.isSnoozed && indexed.item.source != .taggedHeading
-        }.sorted { $0.item.line < $1.item.line }
+        let open = snapshot.items.filter { $0.file == file && SectionFocus.isOpenTask($0.item) }
+            .sorted { $0.item.line < $1.item.line }
         let post = snapshot.sites.lazy.compactMap { site in site.posts.first { $0.file == file }.map { (site: site, post: $0) } }.first
         if let post, !post.post.isDraft { return nil }
         guard post != nil || !open.isEmpty else { return nil }
@@ -255,7 +257,36 @@ public struct TaskList: Equatable, Sendable {
         var focus = IndexedItem(root: file.root, item: item, project: open.first?.project ?? snapshot.project(containing: file))
         focus.fileFocus = FileFocusFacts(title: post?.post.title ?? (file.path as NSString).lastPathComponent, place: place,
                                          open: open.count, next: open.first?.item.displayText, nextLine: open.first?.item.lineNumber)
+        if post == nil { focus.fileFocus?.source = source(file, project: focus.project) }
         return focus
+    }
+
+    /// A section made the focus by its heading's `#focus`, as the item its
+    /// card shows, standing at the heading; nil once nothing in it is open,
+    /// its focus done (docs/design/focus.md, Focus a block, question 51).
+    /// Its key is the file, `#focus` and the heading's name, so a queue
+    /// place keeps while the file moves.
+    public static func sectionFocus(_ file: RootPath, heading: SectionFocus.Heading, in snapshot: IndexSnapshot) -> IndexedItem? {
+        let open = snapshot.items.filter { $0.file == file && heading.contains($0.item.line) && SectionFocus.isOpenTask($0.item) }
+            .sorted { $0.item.line < $1.item.line }
+        guard let first = open.first else { return nil }
+        let item = Item(path: file.path, line: heading.line, text: "#focus", kind: .todo, status: .open, source: .taggedLine,
+                        form: .line, tags: TagExtractor.tags(in: "#focus"), inheritedTags: [], section: heading.title,
+                        childLines: [], block: nil,
+                        anchor: Anchor(path: file.path, text: "#focus", heading: heading.title, neighbours: 0))
+        let project = first.project ?? snapshot.project(containing: file)
+        let place = project.flatMap { snapshot.project($0)?.project.name } ?? snapshot.roots.first { $0.id == file.root }?.name ?? ""
+        var focus = IndexedItem(root: file.root, item: item, project: project)
+        focus.fileFocus = FileFocusFacts(title: heading.title, place: place, open: open.count,
+                                         next: first.item.displayText, nextLine: first.item.lineNumber)
+        focus.fileFocus?.source = source(file, project: project)
+        focus.fileFocus?.heading = heading
+        return focus
+    }
+
+    /// The key of a section's focus, as `sectionFocus` makes it.
+    public static func sectionKey(_ file: RootPath, heading: String) -> Key {
+        Key(file: file, text: "#focus", heading: heading)
     }
 
     /// The card's pick from a group's focus items: the front of its queue.
@@ -472,6 +503,8 @@ public struct TaskList: Equatable, Sendable {
             entry.items.filter {
                 isOpenFocus($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
                     && !trackedElsewhere($0, from: entry.project)
+                    // Under a `#focus` heading, the block is the focus, not each of its tasks.
+                    && $0.item.tags.contains { $0.role == .focus }
             }
         }
         // A file made the focus is its own group's candidate while it has
@@ -485,6 +518,15 @@ public struct TaskList: Equatable, Sendable {
                         ?? (entry.project == nil && entry.folder?.root == file.root && entry.items.contains { $0.file == file })
                 }
                 if let at { candidates[at].append(focus) }
+            }
+            // So is a section made the focus by its heading's `#focus`.
+            for (file, headings) in snapshot.headings {
+                for heading in headings where heading.focus {
+                    guard let focus = Self.sectionFocus(file, heading: heading, in: snapshot),
+                          !notNow.contains(Key(focus)) else { continue }
+                    let at = placed.firstIndex { $0.items.contains { $0.file == file && heading.contains($0.item.line) } }
+                    if let at { candidates[at].append(focus) }
+                }
             }
         }
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
@@ -588,6 +630,7 @@ public struct TaskList: Equatable, Sendable {
                 // heading, as any file's, since its other phases are folded.
                 if !search.isEmpty { (layout.planFile, layout.plan) = (nil, nil) }
             }
+            layout.headings = snapshot.headings
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             func group(_ fits: (IndexedItem) -> Bool) -> Group? {
                 let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
@@ -680,6 +723,8 @@ public struct TaskList: Equatable, Sendable {
         /// The plan's phases opened (true) or folded (false) by name; the
         /// rest go by default, the current one open.
         var phaseStates: [String: Bool] = [:]
+        /// Each file's headings, for a section's `block`.
+        var headings: [RootPath: [SectionFocus.Heading]] = [:]
 
         init() {}
 
@@ -789,8 +834,10 @@ public struct TaskList: Equatable, Sendable {
             } else {
                 let heading = heading(of: indexed, among: headings)
                 let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
-                sections.append(Section(title: title, file: indexed.file, source: source(indexed.file, project: project),
-                                        heading: heading, rows: [indexed]))
+                var section = Section(title: title, file: indexed.file, source: source(indexed.file, project: project),
+                                      heading: heading, rows: [indexed])
+                section.block = block(of: indexed, heading: heading, in: layout)
+                sections.append(section)
             }
         }
         // A test file's sections count every test they hold, shown or not.
@@ -811,6 +858,19 @@ public struct TaskList: Equatable, Sendable {
             }
         }
         return sections
+    }
+
+    /// The heading a section's first row sits under, when it's `##` or
+    /// deeper: a tagged heading's own, else the nearest above it with the
+    /// section's name.
+    private static func block(of indexed: IndexedItem, heading: IndexedItem?, in layout: Layout) -> SectionFocus.Heading? {
+        guard let headings = layout.headings[indexed.file] else { return nil }
+        let found = if let heading {
+            headings.first { $0.line == heading.item.line }
+        } else {
+            headings.last { $0.line < indexed.item.line }.flatMap { $0.title == indexed.item.section ? $0 : nil }
+        }
+        return found.flatMap { $0.level >= 2 ? $0 : nil }
     }
 
     /// A section child's tagged `###` heading.

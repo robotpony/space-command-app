@@ -711,6 +711,7 @@ public actor IndexService {
         snapshot.mentions = Mention.gather(items)
         for file in files {
             if let line = file.focusLine { snapshot.focusFiles[file.rootPath] = line }
+            if let headings = file.headings { snapshot.headings[file.rootPath] = headings }
         }
         for file in files where ["md", "markdown"].contains((file.path as NSString).pathExtension.lowercased()) {
             snapshot.notes[file.rootID, default: []].append(file.path)

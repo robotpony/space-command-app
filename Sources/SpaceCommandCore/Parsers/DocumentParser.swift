@@ -10,6 +10,8 @@ public struct ParsedDocument: Sendable {
     public var focusLine: Int?
     /// Whether that's a `#focus` in the front matter's title.
     public var titleFocus = false
+    /// Its body headings, for focusing a section (`SectionFocus`).
+    public var headings: [SectionFocus.Heading] = []
 }
 
 /// The one entry point the index calls: text in, items out.
@@ -26,6 +28,7 @@ public enum DocumentParser {
         var parsed = read(document, path: path, format: format)
         parsed.focusLine = FileFocus.line(in: document)
         parsed.titleFocus = FileFocus.titleTag(in: document) != nil
+        parsed.headings = SectionFocus.headings(in: document)
         return parsed
     }
 

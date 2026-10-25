@@ -267,6 +267,14 @@ public final class Store: Sendable {
             // that its title carries `#focus`, for Publish's warning.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v19: section focus") { db in
+            try db.alter(table: "file") { t in
+                t.add(column: "headings", .text)
+            }
+            // Every root reads its files again at launch, to find a
+            // heading's `#focus`.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

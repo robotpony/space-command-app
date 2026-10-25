@@ -196,6 +196,10 @@ public struct FileFocusFacts: Equatable, Sendable {
     public var next: String?
     /// The first open task's line, one-based, which the card opens.
     public var nextLine: Int?
+    /// The file, from its project, for any file but a post.
+    public var source: String? = nil
+    /// The heading, when it's a section that's the focus.
+    public var heading: SectionFocus.Heading? = nil
 
     public init(title: String, place: String, open: Int, next: String? = nil, nextLine: Int? = nil) {
         self.title = title
@@ -313,6 +317,9 @@ public struct IndexSnapshot: Sendable {
     /// Files made the focus by a bare `#focus` line, with that line
     /// (docs/design/posts.md, Tasks in a post).
     public var focusFiles: [RootPath: Int] = [:]
+    /// The body headings of each file with items, for a section's focus
+    /// (docs/design/focus.md, Focus a block).
+    public var headings: [RootPath: [SectionFocus.Heading]] = [:]
 
     /// Ambiguous tags whose choice hasn't been dismissed, for a Sage card each.
     public var tagChoices: [String] {

@@ -47,7 +47,9 @@ import SpaceCommandCore
         let file = RootPath(root: root, path: "app/PLAN.md")
         #expect(snapshot.focusFiles[file] == 2)
         let list = TaskList.build(snapshot, scope: .all)
-        #expect(list.focus?.fileFocus == FileFocusFacts(title: "PLAN.md", place: "app", open: 2, next: "Wire the index", nextLine: 8))
+        var facts = FileFocusFacts(title: "PLAN.md", place: "app", open: 2, next: "Wire the index", nextLine: 8)
+        facts.source = "PLAN.md"
+        #expect(list.focus?.fileFocus == facts)
         #expect(list.focus?.file == file)
         // The file's own rows stay; the card isn't one of them.
         #expect(rows(list).contains("app|Build|Wire the index"))
@@ -97,12 +99,44 @@ import SpaceCommandCore
         #expect(TaskList.build(snapshot, scope: .all).focus == nil)
     }
 
-    @Test func aHeadingsFocusStillMeansItsItems() async throws {
-        let (snapshot, _, _) = try await snapshot([
-            "app/notes.md": "## Goals #todo #focus\n\n- [ ] Ship the heading test\n",
+    /// A `#focus` heading, typed by hand, shows on the card as its block
+    /// (docs/design/focus.md, Focus a block, question 51).
+    @Test func aHeadingsFocusIsItsBlock() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/notes.md": "## Goals #todo #focus\n\n- [ ] Ship the heading test\n- [ ] And another\n",
         ])
         #expect(snapshot.focusFiles.isEmpty)
-        #expect(TaskList.build(snapshot, scope: .all).focus?.item.displayText == "Ship the heading test")
+        let focus = TaskList.build(snapshot, scope: .all).focus
+        #expect(focus.map(TaskList.Key.init) == TaskList.sectionKey(RootPath(root: root, path: "app/notes.md"), heading: "Goals"))
+        #expect(focus?.fileFocus?.title == "Goals")
+        #expect(focus?.fileFocus?.source == "notes.md")
+        #expect(focus?.fileFocus?.open == 2)
+        #expect(focus?.fileFocus?.next == "Ship the heading test")
+        #expect(focus?.fileFocus?.nextLine == 3)
+    }
+
+    /// Any `##` or deeper heading, in a task file too, its subsections
+    /// included; a test file's block waits only on tests not yet run.
+    @Test func aSectionInATaskFileIsTheFocus() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TESTING.md": "# Testing\n\n## Round 2 #focus\n\n- [x] T1. Passed\n- [ ] T2. Failed #fail\n\n### More\n\n- [ ] T3. To run\n\n## Round 1\n\n- [ ] T0. Old\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .all)
+        #expect(list.focus?.fileFocus?.title == "Round 2")
+        #expect(list.focus?.fileFocus?.open == 1)
+        #expect(list.focus?.fileFocus?.next == "T3. To run")
+        let tests = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")), files: .tests)
+        let sections = tests.groups.flatMap(\.sections)
+        #expect(sections.first { $0.title == "Round 2" }?.block?.focus == true)
+        #expect(sections.first { $0.title == "More" }?.block?.focus == false)
+        #expect(sections.first { $0.title == "Round 1" }?.block?.level == 2)
+    }
+
+    @Test func aSectionWithNothingOpenIsntTheFocus() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "## Done #focus\n\n- [x] Finished\n\n## Later\n\n- [ ] Open\n",
+        ])
+        #expect(TaskList.build(snapshot, scope: .all).focus == nil)
     }
 
     @Test func theIdeasFilterAddsIdeasToTheirGroups() async throws {
@@ -565,12 +599,14 @@ import SpaceCommandCore
         #expect(rows(list) == ["app|TODO.md|First #focus", "app|TODO.md|Second #focus"])
     }
 
-    @Test func aFocusHeadingMakesItsItemsFocusItems() async throws {
+    /// The card shows the heading's block, not one of its items (question 51).
+    @Test func aFocusHeadingIsTheBlockOnTheCard() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/notes.md": "### Launch #todo #focus\n- [ ] Write notes\n- [ ] Tag it #p0\n",
         ])
         let list = TaskList.build(snapshot, scope: .all)
-        #expect(list.focus?.item.displayText == "Tag it #p0")
+        #expect(list.focus?.fileFocus?.title == "Launch")
+        #expect(list.focus?.fileFocus?.next == "Write notes")
         #expect(rows(list) == ["app|Launch #todo #focus|Tag it #p0", "app|Launch #todo #focus|Write notes"])
     }
 

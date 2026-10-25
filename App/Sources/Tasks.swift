@@ -24,6 +24,9 @@ final class TasksController {
     /// The item that would join its group's focus queue, waiting for
     /// Focus Now or Focus Next.
     private(set) var confirmingFocus: TaskList.Key?
+    /// A section or file that would join its group's focus queue, asked
+    /// under the section heading it was picked from (`Section.id`).
+    private(set) var confirmingBlock: (section: String, block: Block, current: IndexedItem)?
     /// The prompt whose Select a #todo is waiting for a click on a task.
     private(set) var picking: String?
     /// A focus checked off, and whether it was a row rather than a card.
@@ -238,6 +241,7 @@ final class TasksController {
         refusal = nil
         retryOnLine = nil
         confirmingFocus = nil
+        confirmingBlock = nil
         picking = nil
         notNow = []
         selected = nil
@@ -831,14 +835,16 @@ final class TasksController {
             return write("Focus", item, .focus)
         }
         refusal = nil
+        confirmingBlock = nil
         confirmingFocus = TaskList.Key(item)
     }
 
     /// Cancel, or Esc. False when nothing was asking.
     @discardableResult
     func cancelFocus() -> Bool {
-        guard confirmingFocus != nil else { return false }
+        guard confirmingFocus != nil || confirmingBlock != nil else { return false }
         confirmingFocus = nil
+        confirmingBlock = nil
         return true
     }
 
@@ -875,6 +881,7 @@ final class TasksController {
     }
 
     func unfocus(_ item: IndexedItem) {
+        if let heading = item.fileFocus?.heading { return unfocusBlock(.section(item.file, heading)) }
         if item.fileFocus != nil { return unfocusFile(item.file) }
         write("Remove Focus", item, .unfocus)
     }
@@ -908,23 +915,126 @@ final class TasksController {
     }
 
     /// A file's focus card, by its `#focus` line, for a refusal to land on.
-    private static func fileKey(_ file: RootPath) -> TaskList.Key {
+    nonisolated static func fileKey(_ file: RootPath) -> TaskList.Key {
         TaskList.Key(file: file, text: "#focus", heading: nil)
     }
 
     /// Ticking a task in a file that's the focus: once the file has no open
     /// tasks, the same write takes its `#focus` line out, so one ⌘Z undoes
     /// both (question 23). Not a post's: its focus lasts until it's
-    /// published or removed (question 42).
+    /// published or removed (question 42). A section that's the focus ends
+    /// the same way, its heading's `#focus` taken off, a post's included;
+    /// in a test file, once every test in it has run (Focus a block, 52).
     private func finishingFocus(_ item: IndexedItem, _ mutation: Mutation) -> [FileChange] {
-        guard mutation == .complete, isFocusFile(item.file), !isPost(item.file) else { return [] }
+        let ends = switch mutation {
+        case .complete, .completeInPost: true
+        case .setTest(let state): state != .notRun
+        default: false
+        }
+        guard ends else { return [] }
         let path = item.item.path
-        return [FileChange(item.file, .edit { text in
-            let open = DocumentParser.parse(text, path: path).items.contains { item in
-                (item.kind == .todo || item.kind == .bug) && !item.isDone && !item.isSnoozed && item.source != .taggedHeading
+        var changes: [FileChange] = []
+        if library.snapshot?.headings[item.file]?.contains(where: { $0.focus && $0.contains(item.item.line) }) == true {
+            changes.append(FileChange(item.file, .edit { text in .success(SectionFocus.finishing(text, path: path)) }))
+        }
+        if isFocusFile(item.file), !isPost(item.file) {
+            changes.append(FileChange(item.file, .edit { text in
+                let open = DocumentParser.parse(text, path: path).items.contains(where: SectionFocus.isOpenTask)
+                return .success(open ? text : FileFocus.removing(from: text) ?? text)
+            }))
+        }
+        return changes
+    }
+
+    // MARK: A section or file as the focus
+
+    /// What Focus Section and Focus File tag (docs/design/focus.md, Focus a block).
+    enum Block: Equatable {
+        case section(RootPath, SectionFocus.Heading)
+        case file(RootPath)
+
+        var key: TaskList.Key {
+            switch self {
+            case .section(let file, let heading): TaskList.sectionKey(file, heading: heading.title)
+            case .file(let file): TasksController.fileKey(file)
             }
-            return .success(open ? text : FileFocus.removing(from: text) ?? text)
-        })]
+        }
+    }
+
+    /// Focus Section or Focus File, from a section heading's menu. It joins
+    /// the queue as a task does: with a focus already on the group's card,
+    /// the heading asks Focus Now or Focus Next; without one, it's one write.
+    func focusBlock(_ block: Block, from section: String, behind current: IndexedItem?) {
+        guard let current, TaskList.Key(current) != block.key else { return writeBlock(block) }
+        refusal = nil
+        confirmingFocus = nil
+        confirmingBlock = (section, block, current)
+    }
+
+    func focusBlockNext(_ block: Block, behind current: IndexedItem) {
+        confirmingBlock = nil
+        prompts.place(block.key, behind: TaskList.Key(current), on: FocusPrompts.day(Date()))
+        savePrompts()
+        writeBlock(block)
+    }
+
+    func focusBlockNow(_ block: Block, ahead current: IndexedItem) {
+        confirmingBlock = nil
+        let day = FocusPrompts.day(Date())
+        prompts.place(block.key, behind: nil, on: day)
+        prompts.place(TaskList.Key(current), behind: block.key, on: day)
+        prompts.chose(block.key, on: day)
+        savePrompts()
+        writeBlock(block)
+    }
+
+    private func writeBlock(_ block: Block) {
+        confirmingBlock = nil
+        switch block {
+        case .section(let file, let heading):
+            perform("Focus", key: block.key, [FileChange(file, .edit { text in
+                SectionFocus.adding(to: text, heading: heading.title, near: heading.line).map { .success($0) }
+                    ?? .failure(.notApplicable("It's the focus already."))
+            })])
+        case .file(let file):
+            focusFile(file)
+        }
+    }
+
+    /// A section heading's focus items: Focus Section (Remove Focus once
+    /// it's the focus) when it's a `##` or deeper heading, then Focus File
+    /// (Remove Focus from File), which a published post never offers.
+    func blockActions(_ section: TaskList.Section, in group: TaskList.Group) -> [HeadingAction] {
+        var actions: [HeadingAction] = []
+        if let heading = section.block {
+            let block = Block.section(section.file, heading)
+            actions.append(heading.focus ? HeadingAction(title: "Remove Focus") { [weak self] in self?.unfocusBlock(block) }
+                : HeadingAction(title: "Focus Section") { [weak self] in
+                    self?.focusBlock(block, from: section.id, behind: group.focus)
+                })
+        }
+        let file = section.file
+        if isFocusFile(file) {
+            actions.append(HeadingAction(title: "Remove Focus from File") { [weak self] in self?.unfocusFile(file) })
+        } else if library.snapshot?.sites.lazy.flatMap(\.posts).first(where: { $0.file == file })?.isDraft != false {
+            actions.append(HeadingAction(title: "Focus File") { [weak self] in
+                self?.focusBlock(.file(file), from: section.id, behind: group.focus)
+            })
+        }
+        return actions
+    }
+
+    /// Remove Focus: the heading's `#focus`, or the file's line.
+    func unfocusBlock(_ block: Block) {
+        switch block {
+        case .section(let file, let heading):
+            perform("Remove Focus", key: block.key, [FileChange(file, .edit { text in
+                SectionFocus.removing(from: text, heading: heading.title, near: heading.line).map { .success($0) }
+                    ?? .failure(.notApplicable("It isn't the focus."))
+            })])
+        case .file(let file):
+            unfocusFile(file)
+        }
     }
 
     /// ⌘Z. A refusal shows on a row from the file it would have changed,
@@ -1189,6 +1299,10 @@ final class TasksController {
         }
         // While a row asks where its focus goes, Return is Focus Next, the
         // primary.
+        if case .open = key, let asking = confirmingBlock {
+            focusBlockNext(asking.block, behind: asking.current)
+            return true
+        }
         if case .open = key, let asking = confirmingFocus,
            let (item, group) = rows.first(where: { TaskList.Key($0.item) == asking }), let focus = group.focus {
             focusNext(item, behind: focus)
@@ -1409,6 +1523,7 @@ final class TasksController {
         refusal = nil
         retryOnLine = nil
         confirmingFocus = nil
+        confirmingBlock = nil
         picking = nil
         Task {
             guard let refused = await library.perform(label, changes) else { return }
@@ -1616,12 +1731,20 @@ struct TasksView: View {
                                                     onSquash: squash) { rows($0) }
                                     } else {
                                         // A Tagged section's rows come from several files, so it has no →.
-                                        ItemSection(title: section.title, source: section.showsSources ? nil : section.source,
+                                        // A heading's `#focus` shows as its chip, though the title leaves tags out.
+                                        let focused = section.block?.focus == true && !section.title.contains("#focus")
+                                        ItemSection(title: focused ? section.title + " #focus" : section.title,
+                                                    source: section.showsSources ? nil : section.source,
                                                     done: section.isDone,
                                                     onOpenSource: { tasks.open(section.file) },
                                                     onAddHere: target == nil || section.showsSources ? nil : { tasks.addHere(group, section) },
                                                     onSquash: squash, tally: section.tally,
-                                                    onNewRound: section.tally == nil ? nil : { tasks.openRound(section.file) }) {
+                                                    onNewRound: section.tally == nil ? nil : { tasks.openRound(section.file) },
+                                                    focusActions: section.showsSources ? [] : tasks.blockActions(section, in: group)) {
+                                            if let asking = tasks.confirmingBlock, asking.section == section.id {
+                                                BlockPlacement(block: asking.block, current: asking.current, tasks: tasks)
+                                                    .transition(Motion.reveal)
+                                            }
                                             if let round = tasks.round, round.file == section.file {
                                                 NewRoundRow(round: round, tasks: tasks)
                                                     .transition(Motion.reveal)
@@ -2306,8 +2429,9 @@ private struct FocusCard: View {
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
         .contextMenu {
-            if item.fileFocus != nil {
-                Button("Open") { tasks.open(item.file) }
+            if let file = item.fileFocus {
+                // A section's opens at its heading.
+                Button("Open") { tasks.open(item.file, line: file.heading.map { _ in item.item.lineNumber }) }
                 Divider()
                 Button("Remove Focus") { tasks.unfocus(item) }
             } else {
@@ -2320,7 +2444,7 @@ private struct FocusCard: View {
 
     /// The post that's the focus, when it is one.
     private var post: Post? {
-        guard item.fileFocus != nil else { return nil }
+        guard let file = item.fileFocus, file.heading == nil else { return nil }
         return posts?.focusedPost(item.file)
     }
 
@@ -2383,8 +2507,8 @@ enum FocusSource {
     }
 }
 
-/// A whole file as the focus: its title, where it lives and how much is
-/// open, then its next task, which opens the file at its line. No box:
+/// A whole file or section as the focus: its title, where it lives and how
+/// much is open, then its next task, which opens the file at its line. No box:
 /// it's done once the file has no open tasks (docs/design/posts.md,
 /// Tasks in a post, question 19), or for a post, once it's published or
 /// its focus is removed, so a draft with none open has no "Next:"
@@ -2396,7 +2520,7 @@ private struct FileFocusRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "doc.text")
+            Image(systemName: file.heading == nil ? "doc.text" : "list.bullet")
                 .font(.system(size: 12))
                 .foregroundStyle(Palette.dim)
                 .padding(.top, 2)
@@ -2406,7 +2530,8 @@ private struct FileFocusRow: View {
                     .font(Typeface.body(.semibold))
                     .foregroundStyle(Palette.text)
                     .lineLimit(tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                Text("\(file.place) · \(file.open == 0 ? "no" : "\(file.open)") open \(file.open == 1 ? "task" : "tasks")")
+                Text(([file.place, file.source].compactMap(\.self).filter { !$0.isEmpty }
+                      + ["\(file.open == 0 ? "no" : "\(file.open)") open \(file.open == 1 ? "task" : "tasks")"]).joined(separator: " · "))
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.dim)
                 if let next = file.next, let line = file.nextLine {
@@ -2638,6 +2763,22 @@ private struct FocusPlacement: View {
                             Choice(title: "Cancel") { tasks.cancelFocus() },
                             Choice(title: "Focus Next") { tasks.focusNext(item, behind: current) }])
             .padding(.leading, 30)
+            .padding(.bottom, 4)
+    }
+}
+
+/// Focus Section or Focus File, asked under the heading when the group
+/// already has a focus: where it joins the queue.
+private struct BlockPlacement: View {
+    let block: TasksController.Block
+    let current: IndexedItem
+    let tasks: TasksController
+
+    var body: some View {
+        ChoiceRow(choices: [Choice(title: "Focus Now") { tasks.focusBlockNow(block, ahead: current) },
+                            Choice(title: "Cancel") { tasks.cancelFocus() },
+                            Choice(title: "Focus Next") { tasks.focusBlockNext(block, behind: current) }])
+            .padding(.leading, 4)
             .padding(.bottom, 4)
     }
 }

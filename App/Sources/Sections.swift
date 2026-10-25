@@ -88,12 +88,15 @@ struct ItemSection<Rows: View>: View {
     /// A test file's section: opens New Round, from ↺, the menu, or the
     /// tally once every test has run.
     var onNewRound: (() -> Void)?
+    /// Right-click's Focus Section and Focus File, or their Remove Focus,
+    /// leading the menu (docs/design/focus.md, Focus a block).
+    var focusActions: [HeadingAction] = []
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource, onAddHere: onAddHere,
-                           onSquash: onSquash, onNewRound: onNewRound)
+                           onSquash: onSquash, onNewRound: onNewRound, focusActions: focusActions)
                 .padding(.bottom, 2)
             if let tally { TallyLine(tally: tally, onNewRound: onNewRound).padding(.bottom, 4) }
             rows()
@@ -162,6 +165,7 @@ struct SectionHeading: View {
     var onAddHere: (() -> Void)?
     var onSquash: (() -> Void)?
     var onNewRound: (() -> Void)?
+    var focusActions: [HeadingAction] = []
     @State private var revealed = false
     @State private var hovering = false
 
@@ -194,6 +198,10 @@ struct SectionHeading: View {
             withAnimation(Motion.open) { revealed.toggle() }
         }
         .contextMenu {
+            if !focusActions.isEmpty {
+                ForEach(focusActions) { action in Button(action.title, action: action.perform) }
+                if onNewRound != nil || onAddHere != nil || onSquash != nil { Divider() }
+            }
             if let onNewRound {
                 Button("New Round…", action: onNewRound)
                 if onAddHere != nil || onSquash != nil { Divider() }
@@ -206,6 +214,13 @@ struct SectionHeading: View {
             }
         }
     }
+}
+
+/// One of a section heading's menu items.
+struct HeadingAction: Identifiable {
+    let title: String
+    let perform: () -> Void
+    var id: String { title }
 }
 
 /// A heading's glyph button, as the → is: Dim, brighter on hover, 24×24.

@@ -55,6 +55,9 @@ struct FileRecord: Codable, FetchableRecord, PersistableRecord {
     var post: PostFacts? = nil
     /// A bare `#focus` line: the whole file is the focus.
     var focusLine: Int? = nil
+    /// Its body headings, for a file with items: what a section's focus
+    /// reads (`SectionFocus`).
+    var headings: [SectionFocus.Heading]? = nil
 
     var rootPath: RootPath { RootPath(root: rootID, path: path) }
 }
