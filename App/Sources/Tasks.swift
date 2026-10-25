@@ -1645,7 +1645,7 @@ struct TasksView: View {
             let selection = tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
+                    BenchStack(lazy: TaggedText.bench.contains("lazy"), spacing: 12) {
                         // A beta's last days, its end, or its missing key, first under focus.
                         BetaBanner()
                         // The tour finished: onboarding's last word, leading Tasks.
@@ -1794,6 +1794,7 @@ struct TasksView: View {
                     }
                     // Room for the focus card's glow, which the scroll view clips.
                     .padding(.vertical, 8)
+                    .transaction { if TaggedText.bench.contains("noanim") { $0.animation = nil; $0.disablesAnimations = true } }
                     // A click on a result gives the list the keyboard, with
                     // search left open, so the row keys act on the row.
                     .simultaneousGesture(TapGesture().onEnded { state.leaveSearchField() }, isEnabled: state.searchFocused)
@@ -2096,6 +2097,14 @@ private struct TaskRow: View {
     }
 
     var body: some View {
+        if TaggedText.bench.contains("bare") {
+            Color.clear.frame(height: 27)
+        } else {
+            row
+        }
+    }
+
+    @ViewBuilder private var row: some View {
         let key = TaskList.Key(item)
         VStack(alignment: .leading, spacing: 4) {
             if let project = tasks.trackedElsewhere(item, in: group) {

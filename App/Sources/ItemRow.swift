@@ -36,8 +36,14 @@ struct ItemRow<Detail: View>: View {
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 // Folded to two lines until the row is opened.
-                TaggedText(text: item.displayText, done: item.isDone, dim: dim,
-                           lineLimit: expanded || TaggedText.unfolds ? nil : 2)
+                if TaggedText.bench.contains("empty") {
+                    Color.clear.frame(height: 17)
+                } else if TaggedText.bench.contains("plain") {
+                    Text(item.displayText).font(Typeface.body()).lineLimit(2)
+                } else {
+                    TaggedText(text: item.displayText, done: item.isDone, dim: dim,
+                               lineLimit: expanded || TaggedText.unfolds ? nil : 2)
+                }
                 if let context {
                     Text(context)
                         .font(Typeface.meta())
@@ -194,6 +200,15 @@ struct TaggedText: View {
 
     /// Debug `--unfold`: every row, and the focus card, shows its whole
     /// text, for `--snapshot`.
+    /// `SC_BENCH=<a,b,…>`: Debug-only experiments for `--search-bench`.
+    static let bench: Set<String> = {
+        #if DEBUG
+        Set((ProcessInfo.processInfo.environment["SC_BENCH"] ?? "").components(separatedBy: ","))
+        #else
+        []
+        #endif
+    }()
+
     static var unfolds: Bool {
         #if DEBUG
         CommandLine.arguments.contains("--unfold")

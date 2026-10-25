@@ -351,7 +351,7 @@ private struct GeneralSettings: View {
 
     private static var version: String {
         let info = Bundle.main.infoDictionary
-        return "Version \(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+        return "Version \(info?["CFBundleShortVersionString"] as? String ?? "?")\(AboutView.debugTag) (\(info?["CFBundleVersion"] as? String ?? "?"))"
     }
 }
 

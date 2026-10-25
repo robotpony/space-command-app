@@ -95,11 +95,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.showAbout = { [unowned self] in about.toggle() }
         panel.showSettings = { [unowned self] in settings.show(.folders) }
         panel.showSettingsTab = { [unowned self] in settings.show($0) }
-        statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
-            // Shown here and uncovered hides it; covered, it comes forward;
-            // anywhere else, it comes here.
-            panel.toggleHere(fromMark: true)
-        })
+        // An offscreen run (--snapshot, --search-bench) puts no mark in the
+        // menu bar, so it can't be mistaken for the copy in use.
+        if !Self.offscreenRun {
+            statusItem = StatusItemController(menu: menu, panelClick: { [unowned self] in
+                // Shown here and uncovered hides it; covered, it comes forward;
+                // anywhere else, it comes here.
+                panel.toggleHere(fromMark: true)
+            })
+        }
         // A Terracotta dot beside the mark while any open #p0 exists
         // (docs/architecture.md, UI surface): the signal, without notifications.
         statusItem?.quiet = prefs.quietMode
@@ -198,7 +202,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
-        if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
+        if let flag = args.firstIndex(of: "--search-bench"), flag + 1 < args.count {
+            // `--search-bench <q1,q2,…> [--bench-runs n]`: times each query typed into search, then quits.
+            let runs = args.firstIndex(of: "--bench-runs").flatMap { $0 + 1 < args.count ? Int(args[$0 + 1]) : nil } ?? 3
+            waitForFirstScan { [panel] in
+                panel.benchSearch(args[flag + 1].components(separatedBy: ","), repeat: runs) { Self.quitAfterSnapshot() }
+            }
+        } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count,
            let step = args.firstIndex(of: "--welcome").flatMap({ $0 + 1 < args.count ? WelcomeFlow.Step(rawValue: args[$0 + 1]) : nil }) {
             // `--welcome <step>`: the welcome at that step, with the --grant
             // folders as its choice, once they're scanned.
@@ -269,7 +279,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// granted: a first launch, or one after every folder was removed.
     private func offerWelcome(since start: Date = .now) {
         #if DEBUG
-        if CommandLine.arguments.contains("--snapshot") || CommandLine.arguments.contains("--grant") { return }
+        if Self.offscreenRun || CommandLine.arguments.contains("--grant") { return }
         #endif
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in
             guard library.snapshot != nil else {
@@ -288,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func applyAppMode(_ on: Bool) {
         guard let menu else { return }
         #if DEBUG
-        let on = on && !CommandLine.arguments.contains("--snapshot")
+        let on = on && !Self.offscreenRun
         #endif
         panel.appMode = on
         NSApp.mainMenu = on
@@ -337,6 +347,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard NSApp.isActive, NSApp.keyWindow == nil || panel.isKey else { return }
             panel.show()
         }
+    }
+
+    /// A Debug run that draws or times the panel off screen and quits:
+    /// no mark, no Dock icon, no welcome.
+    static var offscreenRun: Bool {
+        #if DEBUG
+        CommandLine.arguments.contains("--snapshot") || CommandLine.arguments.contains("--search-bench")
+        #else
+        false
+        #endif
     }
 
     #if DEBUG

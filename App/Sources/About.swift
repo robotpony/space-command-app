@@ -9,7 +9,18 @@ struct AboutView: View {
     @State private var acknowledgementsOpen = CommandLine.arguments.contains("--acknowledgements")
 
     private static let info = Bundle.main.infoDictionary
-    private static let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+    private static let version = (info?["CFBundleShortVersionString"] as? String ?? "?") + debugTag
+
+    /// " Debug" after the version in a Debug build, so it's told apart from
+    /// a Release one (the user, question 82). Snapshots leave it out, since
+    /// they're drawn for the help pages and the site.
+    static let debugTag: String = {
+        #if DEBUG
+        CommandLine.arguments.contains("--snapshot") ? "" : " Debug"
+        #else
+        ""
+        #endif
+    }()
     private static let build = info?["CFBundleVersion"] as? String ?? "?"
 
     /// The top CHANGELOG entry, bundled with the app.

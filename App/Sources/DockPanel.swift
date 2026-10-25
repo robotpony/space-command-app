@@ -862,6 +862,83 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         wait()
     }
+
+    /// `--search-bench <q1,q2,…>`: types each query into search in turn, as
+    /// keystrokes would, and prints how long the main thread took to settle
+    /// after each: from the change to the end of the last busy stretch
+    /// (4 ms or more) before 0.5 s of quiet, then a forced draw of the
+    /// panel. `repeat` runs the sequence that many times; the first pass
+    /// is printed as a warm-up.
+    func benchSearch(_ queries: [String], repeat runs: Int, then: @escaping () -> Void) {
+        _ = state.startSearch()
+        var busyStart = CFAbsoluteTimeGetCurrent()
+        var lastBusyEnd = busyStart
+        var busy = 0.0
+        var stretches: [String] = []
+        var stepStart = busyStart
+        let observer = CFRunLoopObserverCreateWithHandler(nil, CFRunLoopActivity.afterWaiting.rawValue
+                                                              | CFRunLoopActivity.beforeWaiting.rawValue, true, 0) { _, activity in
+            let now = CFAbsoluteTimeGetCurrent()
+            if activity == .afterWaiting {
+                busyStart = now
+            } else if now - busyStart >= 0.004 {
+                busy += now - busyStart
+                lastBusyEnd = now
+                stretches.append(String(format: "+%.0f:%.0f", (busyStart - stepStart) * 1000, (now - busyStart) * 1000))
+            }
+        }
+        CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
+        let steps = (0..<runs).flatMap { run in queries.map { (run, $0) } }
+        var results: [Int: [(String, Double, Double, Double, Int)]] = [:]
+        func rows() -> Int {
+            tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today, tasks: state.showsTasks, ideas: state.showsIdeas,
+                       search: SearchQuery(state.query), files: state.fileChoice)?
+                .groups.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } } ?? 0
+        }
+        func step(_ index: Int) {
+            guard index < steps.count else {
+                CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
+                for run in results.keys.sorted() {
+                    for (query, settled, busy, draw, count) in results[run] ?? [] {
+                        let line = String(format: "[search-bench] run %d %@ %-6@ rows %4d  settled %7.1f ms  busy %7.1f ms  draw %6.1f ms\n",
+                                          run, run == 0 ? "warm-up" : "       ", "\"\(query)\"" as NSString, count, settled, busy, draw)
+                        FileHandle.standardError.write(Data(line.utf8))
+                    }
+                }
+                return then()
+            }
+            let (run, query) = steps[index]
+            let start = CFAbsoluteTimeGetCurrent()
+            busyStart = start
+            lastBusyEnd = start
+            busy = 0
+            stepStart = start
+            stretches = []
+            state.query = query
+            func settle() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [self] in
+                    guard CFAbsoluteTimeGetCurrent() - lastBusyEnd >= 0.5 else { return settle() }
+                    let settled = (lastBusyEnd - start) * 1000
+                    let spent = busy * 1000
+                    let drawStart = CFAbsoluteTimeGetCurrent()
+                    if let view = panel.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+                        view.cacheDisplay(in: view.bounds, to: rep)
+                    }
+                    let draw = (CFAbsoluteTimeGetCurrent() - drawStart) * 1000
+                    if ProcessInfo.processInfo.environment["SC_BENCH_TRACE"] != nil {
+                        FileHandle.standardError.write(Data("[search-bench] \"\(query)\" stretches \(stretches.joined(separator: " "))\n".utf8))
+                    }
+                    results[run, default: []].append((query, settled, spent, draw, rows()))
+                    // The draw's own busy stretch ends before the next keystroke.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { step(index + 1) }
+                }
+            }
+            settle()
+        }
+        if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
+        panel.contentView?.layoutSubtreeIfNeeded()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { step(0) }
+    }
     #endif
 
     // MARK: Docking
