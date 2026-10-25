@@ -203,8 +203,8 @@ Set your own hotkeys in Settings › Hotkeys.
 |---|---|---|
 | Editor | Insert date format, used by `@today` and `/today`: a preset, or Custom… for any moment.js format | `dddd, MMMM Do` |
 | Editor | Show tab lock buttons | Off |
-| Editor | Resolve wiki links by page title (Hugo vaults) | On |
-| Editor | Resolve site links (Hugo vaults) | On |
+| Editor | Resolve wiki links by page title, in a Hugo vault | On |
+| Editor | Resolve site links, in a Hugo vault | On |
 | Space Command | Show Open in Space Command | On |
 | Space Command | Ribbon icon | Off |
 | Team | Team file path | `team.md` |
