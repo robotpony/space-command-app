@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.4 — 2026-10-25
+
+### Fixed
+
+- While searching, a row whose match falls past its first two lines no longer draws two versions of its text on top of each other.
+
 ## 0.113.3 — 2026-10-25
 
 ### Fixed

@@ -261,9 +261,11 @@ struct TaggedText: View {
     }
 
     /// A candidate in `FoldLayout`: its own height when laid out with no
-    /// height given, nothing drawn when given none.
+    /// height given, nothing drawn when given none. The frame needs its
+    /// `minHeight`: without one it never shrinks below the text, so the
+    /// candidate not chosen drew over the chosen one.
     private static func unseenWhenLaidOutFlat(_ view: some View) -> some View {
-        view.frame(maxHeight: .infinity, alignment: .top).clipped()
+        view.frame(minHeight: 0, maxHeight: .infinity, alignment: .top).clipped()
     }
 
     /// The words, with their inline Markdown, and the chips, as one Text,
