@@ -76,14 +76,25 @@ if [[ "$MODE" == "test" ]]; then
     exit 1
   fi
   # Before building, so a refusal costs nothing.
-  # A copy that isn't an earlier test run (that one is always replaced).
+  # Your own copy: never a --store run (a test run, a bench or a snapshot).
   if [[ "$RUNNING_COPY" == "refuse" ]] && ps -axo command= | grep -E "Space Command( Store)?\.app/Contents/MacOS/" \
-       | grep -v -e "grep" -e "--store $TEST_STORE" | grep -q .; then
+       | grep -v -e "grep" -e "--store" | grep -q .; then
     echo "error: Space Command is running. Pass --quit to stop it first (one copy at a time for hand tests), or --beside to run next to it." >&2
     exit 2
   fi
 fi
 BUNDLE="$DERIVED/Build/Products/$CONFIG/$APP.app"
+
+# Stops the user's own running copy of one build: never a --store run (a
+# test run, a bench or a snapshot, which sit beside it). Says so if it did.
+stop_own_copy() {
+  local pids
+  pids=$(ps -axo pid=,command= | grep -F "$1.app/Contents/MacOS/" | grep -v -e "grep" -e "--store" | awk '{print $1}')
+  [[ -n "$pids" ]] || return 1
+  kill $pids 2>/dev/null || true
+  echo "Stopped the running $1."
+  sleep 0.5
+}
 
 xcodegen generate --quiet
 echo "Building ${SCHEME} (${CONFIG})…"
@@ -116,10 +127,7 @@ if [[ "$MODE" == "test" ]]; then
   pkill -f -- "--store $TEST_STORE" 2>/dev/null && { echo "Stopped the earlier test run."; sleep 0.5; } || true
   if [[ "$RUNNING_COPY" == "stop" ]]; then
     for RUNNING in "Space Command" "Space Command Store"; do
-      if pkill -f "$RUNNING.app/Contents/MacOS/" 2>/dev/null; then
-        echo "Stopped the running $RUNNING."
-        sleep 0.5
-      fi
+      stop_own_copy "$RUNNING" || true
     done
   fi
   mkdir -p "$(dirname "$TEST_STORE")"
@@ -136,10 +144,7 @@ fi
 # Either build: only one copy runs at a time, so a copy of the other build
 # left running would take this launch's place.
 for RUNNING in "Space Command" "Space Command Store"; do
-  if pkill -f "$RUNNING.app/Contents/MacOS/" 2>/dev/null; then
-    echo "Stopped the running $RUNNING."
-    sleep 0.5
-  fi
+  stop_own_copy "$RUNNING" || true
 done
 if (( ${#APP_ARGS[@]} )); then
   open "$BUNDLE" --stderr "$PWD/.build/debug.log" --args "${APP_ARGS[@]}"
