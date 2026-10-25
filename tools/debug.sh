@@ -7,6 +7,13 @@
 #                           either, launched with those Debug flags (say
 #                           --trace-windows --dark); its stderr goes to
 #                           .build/debug.log
+#   tools/debug.sh release [store] [-- <flags…>]
+#                           either build in the Release configuration, on your
+#                           real folders, built locally (signed, never notarized),
+#                           into .build/xcode-release so it never mixes with
+#                           Debug's products. Debug-only flags (--snapshot,
+#                           --store, --grant, --trace-windows and the rest in
+#                           CLAUDE.md) don't exist in Release and are ignored.
 #   tools/debug.sh test [--folder <path>] [--quit | --beside]
 #                           the direct build on a throwaway index, settings and
 #                           folder configs (.build/test-run, cleared each run with
@@ -26,10 +33,18 @@ cd "$(dirname "$0")/.."
 MODE="${1:-direct}"
 # A leading -- is the direct build with app flags.
 if [[ "$MODE" == "--" ]]; then MODE=direct; set -- direct "$@"; fi
+CONFIG=Debug
+DERIVED=.build/xcode
+if [[ "$MODE" == "release" ]]; then
+  CONFIG=Release
+  DERIVED=.build/xcode-release
+  shift
+  if [[ "${1:-}" == "store" ]]; then MODE=store; else MODE=direct; set -- direct "$@"; fi
+fi
 case "$MODE" in
   direct|test) SCHEME=SpaceCommand;  APP="Space Command" ;;
   store)  SCHEME=SpaceCommandStore; APP="Space Command Store" ;;
-  *) echo "usage: tools/debug.sh [direct|store|test [--folder <path>] [--quit|--beside]]" >&2; exit 1 ;;
+  *) echo "usage: tools/debug.sh [release] [direct|store] [-- <flags…>] | tools/debug.sh [test [--folder <path>] [--quit|--beside]]" >&2; exit 1 ;;
 esac
 shift || true
 
@@ -68,15 +83,19 @@ if [[ "$MODE" == "test" ]]; then
     exit 2
   fi
 fi
-BUNDLE=".build/xcode/Build/Products/Debug/$APP.app"
+BUNDLE="$DERIVED/Build/Products/$CONFIG/$APP.app"
 
 xcodegen generate --quiet
-echo "Building ${SCHEME}…"
+echo "Building ${SCHEME} (${CONFIG})…"
+# Release signs with Developer ID as release.sh does, but without the
+# secure timestamp, so it builds offline and quickly; it's never notarized.
+SIGNING=()
+if [[ "$CONFIG" == "Release" ]]; then SIGNING=(OTHER_CODE_SIGN_FLAGS=); fi
 # -skipPackageUpdates: after the first build, resolve packages from the
 # cached clones in .build/xcode instead of asking GitHub every time (the
 # Package.resolved reset below would otherwise send it there).
-if ! xcodebuild -project SpaceCommand.xcodeproj -scheme "$SCHEME" -configuration Debug \
-     -derivedDataPath .build/xcode -skipPackageUpdates build >.build/xcode-build.log 2>&1; then
+if ! xcodebuild -project SpaceCommand.xcodeproj -scheme "$SCHEME" -configuration "$CONFIG" \
+     -derivedDataPath "$DERIVED" -skipPackageUpdates ${SIGNING[@]+"${SIGNING[@]}"} build >.build/xcode-build.log 2>&1; then
   grep -E "error:" .build/xcode-build.log | sort -u >&2 || true
   echo "error: build failed; the full log is .build/xcode-build.log" >&2
   exit 1
@@ -86,7 +105,7 @@ fi
 # so the churn never gets committed.
 git checkout -q -- Package.resolved 2>/dev/null || true
 
-# Every Debug build lands at the same path with the same build number, so
+# Every build of a configuration lands at the same path with the same build number, so
 # Icon Services keeps serving the icon it cached for this path. Re-registering
 # makes it read the bundle's icon again; the Dock picks it up on its next
 # restart (killall Dock).
