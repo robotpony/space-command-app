@@ -755,3 +755,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Under Show › Tests, right-click "Round 2" and pick Focus File, then Focus Next: TESTING.md gets a `#focus` line. Pass one test and fail the other: the line goes.
     6. Right-click a focused heading: its item reads Remove Focus (Remove Focus from File for a focused file), and picking it takes the tag out.
     Result:
+- [ ] T104. A ticked comment task still counts as done (0.113.1). Run `/reset-tests`, then `/debug`.
+    1. On Posts, in `post-comment-tasks`, open "Soup" (its title →): the card reads "0 of 3 done".
+    2. Tick "find the soup photo": its comment goes from the post, and the card reads "1 of 3 done".
+    3. Press ⌘Z: the comment's back, and the card reads "0 of 3 done".
+    Result:

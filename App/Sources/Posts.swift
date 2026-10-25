@@ -354,13 +354,18 @@ final class PostsController {
         .sorted { $0.item.line < $1.item.line }
     }
 
-    /// Done and all, for the detail's card: every task the file holds.
+    /// Done and all, for the detail's card: every task the file holds, and
+    /// those ticked out of its HTML comments, which are gone from it but
+    /// done (`TasksController.takenOut`).
     func taskCounts(in post: Post) -> (done: Int, total: Int) {
-        let all = (library.snapshot?.items ?? []).filter { indexed in
-            indexed.file == post.file && (indexed.item.kind == .todo || indexed.item.kind == .bug)
+        let items = (library.snapshot?.items ?? []).filter { $0.file == post.file }
+        let all = items.filter { indexed in
+            (indexed.item.kind == .todo || indexed.item.kind == .bug)
                 && indexed.item.source != .taggedHeading && !indexed.item.isSnoozed
         }
-        return (all.count { $0.item.isDone }, all.count)
+        let present = Set(items.map(TaskList.Key.init))
+        let gone = post.isDraft ? tasks.takenOut.count { $0.file == post.file && !present.contains($0) } : 0
+        return (all.count { $0.item.isDone } + gone, all.count + gone)
     }
 
     func openTasks(in post: Post) -> Int {
@@ -392,6 +397,7 @@ final class PostsController {
     }
 
     func publish(_ post: Post) {
+        if post.isDraft { tasks.forgetTakenOut(in: post.file) }
         perform(post.isDraft ? "Publish" : "Unpublish", post.file, post.isDraft ? .publish : .unpublish)
     }
 
@@ -411,6 +417,7 @@ final class PostsController {
     /// Publish and End Focus: `draft: false` and the `#focus` taken out, in
     /// one write, so one ⌘Z undoes both (question 42).
     func publishEndingFocus(_ post: Post) {
+        tasks.forgetTakenOut(in: post.file)
         perform("Publish", post.file, .edit { text in
             FrontMatterEditor.publish(text).map { FileFocus.removing(from: $0) ?? $0 }
         })

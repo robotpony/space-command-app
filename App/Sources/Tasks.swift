@@ -121,6 +121,8 @@ final class TasksController {
     @ObservationIgnored var showScope: (String) -> Void = { _ in }
 
     private static let promptsKey = "focusPrompts"
+    /// Not panel state, so Reset Panel State leaves it.
+    private static let takenOutKey = "postTasksTakenOut"
     private static let openCardsKey = "focusCardOpen"
     /// Per-scope open cards, before 0.36.3: any open counts as open.
     private static let oldOpenCardsKey = "focusCardsOpen"
@@ -144,6 +146,26 @@ final class TasksController {
         offers = UserDefaults.app.data(forKey: Self.offersKey)
             .flatMap { try? JSONDecoder().decode([String: Finished].self, from: $0) } ?? [:]
         leadOffer = UserDefaults.app.string(forKey: Self.leadOfferKey)
+        takenOut = UserDefaults.app.data(forKey: Self.takenOutKey)
+            .flatMap { try? JSONDecoder().decode([TaskList.Key].self, from: $0) }.map(Set.init) ?? []
+    }
+
+    /// Tasks ticked in a post, by key, kept while it's a draft: one kept in
+    /// an HTML comment is taken out of the file when it's ticked, so this
+    /// is all that's left to count it as done (`PostsController.taskCounts`).
+    /// A ticked task still in the file, or put back by ⌘Z, isn't counted
+    /// from here.
+    private(set) var takenOut: Set<TaskList.Key> = []
+
+    private func saveTakenOut() {
+        UserDefaults.app.set(try? JSONEncoder().encode(Array(takenOut)), forKey: Self.takenOutKey)
+    }
+
+    /// Published: its ticked tasks are no longer counted.
+    func forgetTakenOut(in file: RootPath) {
+        guard takenOut.contains(where: { $0.file == file }) else { return }
+        takenOut = takenOut.filter { $0.file != file }
+        saveTakenOut()
     }
 
     /// Plans whose "✓ N phases done" line is open, by plan file: UI
@@ -559,7 +581,12 @@ final class TasksController {
             write("Reopen", item, .reopen)
         } else {
             finished.insert(key)
-            // In a post, a task kept in an HTML comment is taken out (`CommentTask`).
+            // In a post, a task kept in an HTML comment is taken out (`CommentTask`),
+            // so the post's count remembers it.
+            if isPost(item.file) {
+                takenOut.insert(key)
+                saveTakenOut()
+            }
             write("Complete", item, isPost(item.file) ? .completeInPost : .complete) { [weak self] in self?.finished.remove(key) }
         }
     }

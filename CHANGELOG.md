@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.1 — 2026-10-25
+
+### Fixed
+
+- A draft's "N of M done" now counts a task you tick inside an HTML comment as done. Ticking takes it out of the post, so before, it dropped out of both numbers.
+
 ## 0.113.0 — 2026-10-25
 
 ### Added
