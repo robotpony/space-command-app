@@ -62,6 +62,39 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    /// Every project's items come from one pass, and match a filter over
+    /// every item: its own tag doesn't make a located item tagged too, two
+    /// linked tags list it once, and a changed snapshot gathers them again.
+    @Test func eachProjectsItemsMatchAFilterOverEveryItem() async throws {
+        let tree = try makeTree()
+        try tree.write("space-command/NOTES.md", "- Own tag #todo #space-command\n")
+        try tree.write("vault/twice.md", "- Twice #todo #space-command #vault\n")
+        let index = IndexService(store: try Store(), watching: false)
+        _ = try await index.addRoot(tree.url)
+        var snapshot = try await index.snapshot()
+        func filtered(_ snapshot: IndexSnapshot, _ project: RootPath) -> ([String], [String]) {
+            let linked = Set(snapshot.tagLinks.compactMap { $0.value.project == project ? $0.key : nil })
+            return (snapshot.items.filter { $0.project == project }.map(\.item.displayText),
+                    snapshot.items.filter { $0.project != project && !linked.isDisjoint(with: $0.item.categoryTags) }
+                        .map(\.item.displayText))
+        }
+        func check(_ snapshot: IndexSnapshot) {
+            for project in snapshot.projects.map(\.ref) {
+                let (located, tagged) = snapshot.items(in: project)
+                let (wantLocated, wantTagged) = filtered(snapshot, project)
+                #expect(located.map(\.item.displayText) == wantLocated)
+                #expect(tagged.map(\.item.displayText) == wantTagged)
+            }
+        }
+        check(snapshot)
+        let project = try #require(snapshot.projects.first { $0.ref.path == "space-command" }?.ref)
+        #expect(snapshot.items(in: project).tagged.filter { $0.item.displayText.hasPrefix("Twice") }.count == 1)
+        snapshot.items.removeAll { $0.item.displayText.hasPrefix("Twice") }
+        check(snapshot)
+        #expect(!snapshot.items(in: project).tagged.contains { $0.item.displayText.hasPrefix("Twice") })
+        await index.stop()
+    }
+
     @Test func aNestedRootIndexesItsFilesOnceAndTheOuterRootSkipsThem() async throws {
         let tree = try makeTree()
         let index = IndexService(store: try Store(), latency: 0.05)

@@ -327,7 +327,11 @@ public struct TaskList: Equatable, Sendable {
     /// The scope menu's projects, by name, each nested repo right after its
     /// parent.
     public static func projects(in snapshot: IndexSnapshot) -> [ProjectInfo] {
-        let byName = snapshot.projects.sorted { a, b in
+        snapshot.ordered.value { ordered(snapshot.projects) }
+    }
+
+    static func ordered(_ projects: [ProjectInfo]) -> [ProjectInfo] {
+        let byName = projects.sorted { a, b in
             let order = a.project.name.localizedStandardCompare(b.project.name)
             return order == .orderedSame ? a.ref < b.ref : order == .orderedAscending
         }
@@ -684,16 +688,27 @@ public struct TaskList: Equatable, Sendable {
     /// The items `search` finds, by key: every word turns up in the item's
     /// text, tags or handles, its tagged heading's, its section's name, or
     /// its file's name. A heading or file that matches brings in all it holds.
+    /// Each item's fields are read and folded once per snapshot
+    /// (`IndexSnapshot.searchFields`), so a keystroke only compares.
     static func matching(_ snapshot: IndexSnapshot, _ search: SearchQuery) -> Set<Key> {
+        var found = Set<Key>()
+        for entry in snapshot.searchFields() where search.matches(haystack: entry.haystack) {
+            found.insert(entry.key)
+        }
+        return found
+    }
+
+    /// What `matching` reads of every item but tagged headings, folded.
+    static func searchFields(_ items: [IndexedItem]) -> [SearchEntry] {
         // Each tagged heading by the lines it holds, looked up rather than searched for.
         var headings: [RootPath: [Int: IndexedItem]] = [:]
-        for heading in snapshot.items where heading.item.source == .taggedHeading {
+        for heading in items where heading.item.source == .taggedHeading {
             for line in heading.item.childLines where headings[heading.file]?[line] == nil {
                 headings[heading.file, default: [:]][line] = heading
             }
         }
-        var found = Set<Key>()
-        for indexed in snapshot.items where indexed.item.source != .taggedHeading {
+        return items.compactMap { indexed in
+            guard indexed.item.source != .taggedHeading else { return nil }
             var fields = SearchQuery.fields(of: indexed.item.displayText)
             if indexed.item.source == .sectionChild, let heading = headings[indexed.file]?[indexed.item.line] {
                 fields += SearchQuery.fields(of: heading.item.displayText)
@@ -701,9 +716,13 @@ public struct TaskList: Equatable, Sendable {
                 fields += SearchQuery.fields(of: section)
             }
             fields.append((indexed.item.path as NSString).lastPathComponent)
-            if search.matches(fields) { found.insert(Key(indexed)) }
+            return SearchEntry(key: Key(indexed), haystack: SearchQuery.haystack(fields))
         }
-        return found
+    }
+
+    struct SearchEntry: Sendable {
+        var key: Key
+        var haystack: SearchQuery.Haystack
     }
 
     /// Tasks first, then ideas (Principles › Tasks before ideas): sections
@@ -816,8 +835,10 @@ public struct TaskList: Equatable, Sendable {
                                     rows: [], phases: plan.phases, currentPhase: layout.currentPhase,
                                     openPhases: layout.openPhases))
         }
-        let ordered = items.sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
-        for indexed in ordered where indexed.item.source != .taggedHeading && shown(indexed) {
+        // Only the rows shown are sorted: a search shows few of every project's items.
+        let ordered = items.filter { $0.item.source != .taggedHeading && shown($0) }
+            .sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
+        for indexed in ordered {
             let key = sectionID(indexed, headings: headings, layout: layout)
             if let phase = layout.phase(of: indexed), let at = index[key] {
                 if sections[at].openPhases.contains(phase) { sections[at].rows.append(indexed) } else { sections[at].folded.append(indexed) }
@@ -948,8 +969,7 @@ public enum ShowFile: String, CaseIterable, Sendable {
     }
 
     public func matches(_ path: String) -> Bool {
-        let name = path.split(separator: "/").last.map(String.init) ?? path
-        return names.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+        WellKnownFile.named(path, names)
     }
 }
 

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.5 — 2026-10-25
+
+### Fixed
+
+- Tasks builds its lists several times faster with many projects, so search and every scope keep up better as you type. Drawing a long list of results is still slow; that's next.
+
 ## 0.113.4 — 2026-10-25
 
 ### Fixed

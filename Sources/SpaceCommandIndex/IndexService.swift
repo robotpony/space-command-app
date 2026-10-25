@@ -764,6 +764,8 @@ public actor IndexService {
                                                  noteField: settings.draftNoteFields[ref] ?? PostFacts.defaultNoteField,
                                                  files: files, absolute: context.absolute))
         }
+        // Off the main thread, so the lists and a search's first keystroke find them ready.
+        snapshot.warm()
         return snapshot
     }
 }

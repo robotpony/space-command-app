@@ -9,10 +9,13 @@ public struct SearchQuery: Equatable, Sendable {
 
     /// The words without case or accents, for `matches`.
     private let folded: [String]
+    /// The same, as `matches(haystack:)` looks for them.
+    private let needles: [ContiguousArray<UInt8>]
 
     public init(_ text: String) {
         terms = text.split(whereSeparator: \.isWhitespace).map(String.init)
         folded = terms.map(Self.fold)
+        needles = folded.map { ContiguousArray(Self.canonical($0).utf8) }
     }
 
     public static func == (a: SearchQuery, b: SearchQuery) -> Bool { a.terms == b.terms }
@@ -28,6 +31,29 @@ public struct SearchQuery: Equatable, Sendable {
         let fields = fields.map(Self.foldedField)
         return folded.allSatisfy { term in fields.contains { $0.contains(term) } }
     }
+
+    /// `matches` for fields already joined by `haystack(_:)`, as a
+    /// snapshot keeps them, so a keystroke only compares bytes.
+    public func matches(haystack: Haystack) -> Bool {
+        haystack.bytes.withUnsafeBytes { hay in
+            needles.allSatisfy { needle in
+                needle.withUnsafeBytes { memmem(hay.baseAddress, hay.count, $0.baseAddress, $0.count) != nil }
+            }
+        }
+    }
+
+    /// Fields without case or accents, in one canonical form, joined by a
+    /// NUL no word holds, so a word is found within a field, never across two.
+    public struct Haystack: Sendable {
+        let bytes: ContiguousArray<UInt8>
+    }
+
+    public static func haystack(_ fields: [String]) -> Haystack {
+        Haystack(bytes: ContiguousArray(fields.map { canonical(fold($0)) }.joined(separator: "\u{0}").utf8))
+    }
+
+
+    private static func canonical(_ text: String) -> String { text.precomposedStringWithCanonicalMapping }
 
     private static func fold(_ text: String) -> String {
         text.folding(options: options, locale: .current)

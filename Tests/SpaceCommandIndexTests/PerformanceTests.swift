@@ -6,8 +6,8 @@ import SpaceCommandCore
 
 /// The index's background costs (PLAN.md › Phase 17 › Performance): the
 /// first scan of about 200 repos within a budget, idle CPU near zero once
-/// it's done (FSEvents only, no polling), and one changed file rescanning
-/// only that file.
+/// it's done (FSEvents only, no polling), one changed file rescanning
+/// only that file, and search's filter for one keystroke.
 ///
 /// They run in Release, where the budgets hold: `swift test -c release
 /// --filter PerformanceTests`. `SC_PERF=1 swift test --filter
@@ -92,6 +92,36 @@ import SpaceCommandCore
         #expect(report.needsFullWalk == nil)
         #expect(report.changedFiles == 1)
     }
+
+    /// Search's filter on its own, as each keystroke builds the list: about
+    /// 1,000, 4,000 and 100,000 items (the user, question 74), each query
+    /// built fresh (a new keystroke) and again (the same query redrawn).
+    /// Only the 4k filter holds a budget. The 100k world takes minutes to
+    /// write and scan, so it's run on request: `SC_PERF_SIZES=1,4,100`.
+    @Test func searchFilter() async throws {
+        let sizes = (ProcessInfo.processInfo.environment["SC_PERF_SIZES"] ?? "1,4")
+            .split(separator: ",").compactMap { Int($0) }
+        for thousands in sizes {
+            let tree = try Bench.world(copies: max(1, thousands * 1000 / Bench.itemsPerCopy), filler: false)
+            let index = IndexService(store: try Store(), watching: false)
+            let clock = ContinuousClock()
+            let scan = try await clock.measure { _ = try await index.addRoot(tree.url) }
+            let snapshot = try await index.snapshot()
+            Bench.report("first scan, \(thousands)k", scan, "\(snapshot.items.count) items")
+            for query in ["s", "se", "sea", "se", "s"] {
+                var rows = 0
+                let fresh = clock.measure {
+                    rows = TaskList.build(snapshot, scope: .today, search: SearchQuery(query))
+                        .groups.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } }
+                }
+                let again = clock.measure { _ = TaskList.build(snapshot, scope: .today, search: SearchQuery(query)) }
+                Bench.report("filter \"\(query)\", \(snapshot.items.count) items", fresh, "\(rows) rows; again \(Bench.format(again))")
+                if Bench.release, thousands == 4 {
+                    #expect(fresh < Bench.filterBudget, "filter \"\(query)\" took \(fresh), budget \(Bench.filterBudget)")
+                }
+            }
+        }
+    }
 }
 
 /// Counts the index's change notices.
@@ -142,9 +172,17 @@ enum Bench {
     static let scanBudget: Duration = .seconds(3)
     static let idleSpan: Duration = .seconds(3)
     static let idleBudget: Duration = .milliseconds(30)
+    /// Search's filter for one keystroke on about 4,000 items.
+    static let filterBudget: Duration = .milliseconds(30)
+    /// Items in one copy of the demo world, for sizing `world(copies:)`.
+    static let itemsPerCopy = 33
 
     static func report(_ what: String, _ took: Duration, _ detail: String) {
-        print("[bench] \(release ? "release" : "debug"): \(what): \(took.formatted(.units(allowed: [.seconds, .milliseconds], fractionalPart: .show(length: 1)))) (\(detail))")
+        print("[bench] \(release ? "release" : "debug"): \(what): \(format(took)) (\(detail))")
+    }
+
+    static func format(_ took: Duration) -> String {
+        took.formatted(.units(allowed: [.seconds, .milliseconds], fractionalPart: .show(length: 1)))
     }
 
     /// The process's user and system CPU time so far.
@@ -159,7 +197,7 @@ enum Bench {
     /// (templates renamed, `@DAY-N@` dates filled), `copies` times over,
     /// each project with a `.git`, plus the code and `node_modules` a real
     /// repo has for the walk to pass over.
-    static func world() throws -> TempTree {
+    static func world(copies: Int = copies, filler: Bool = true) throws -> TempTree {
         let tree = try TempTree()
         let source = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().appending(path: "marketing/demo-world/world")
@@ -177,6 +215,7 @@ enum Bench {
             for project in projects {
                 let folder = "copy-\(copy)/\(project)"
                 try tree.gitRepo(folder, committed: Date.now.addingTimeInterval(-Double(copy) * 86_400))
+                guard filler else { continue }
                 for n in 0..<20 { try tree.write("\(folder)/Sources/File\(n).swift", "// TODO: not a task\nlet x = \(n)\n") }
                 if project == "starter-timer" {
                     for n in 0..<50 { try tree.write("\(folder)/node_modules/pkg\(n)/README.md", "- Not ours #todo\n") }

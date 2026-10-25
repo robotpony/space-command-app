@@ -21,6 +21,17 @@ import Testing
     }
 }
 
+/// A well-known file is found by its name in any folder, ignoring case.
+@Suite struct WellKnownFileTests {
+    @Test(arguments: [
+        ("TESTING.md", true), ("app/docs/testing.MD", true), ("Tests.md", true), ("app/TESTING.md.bak", false),
+        ("app/MYTESTING.md", false), ("TESTING.md/notes.md", false), ("app/TESTIN@.md", false), ("app/TÉSTING.md", false),
+    ])
+    func testsAreFoundByName(path: String, found: Bool) {
+        #expect(WellKnownFile.tests.matches(path) == found)
+    }
+}
+
 @Suite struct CustomFormatTests {
     @Test func customFormatsComeFirst() {
         let format = TaskFormat(glob: Glob("**/PLAN.md"), reader: .shape(.taggedLines))

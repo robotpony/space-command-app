@@ -109,8 +109,20 @@ public enum WellKnownFile: String, CaseIterable, Sendable, Codable {
 
     /// By name in any folder, ignoring case.
     public func matches(_ path: String) -> Bool {
-        let name = path.split(separator: "/").last.map(String.init) ?? path
-        return names.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
+        Self.named(path, names)
+    }
+
+    /// Whether `path`'s file name is one of `names` (ASCII), ignoring case.
+    /// Each list asks it of every item, so it compares bytes rather than
+    /// splitting the path and comparing strings.
+    public static func named(_ path: String, _ names: [String]) -> Bool {
+        let name = path.utf8.lastIndex(of: UInt8(ascii: "/")).map { path.utf8[path.utf8.index(after: $0)...] } ?? path.utf8[...]
+        return names.contains { candidate in
+            guard candidate.utf8.count == name.count else { return false }
+            return zip(candidate.utf8, name).allSatisfy { a, b in
+                a == b || (b < 0x80 && a | 0x20 == b | 0x20 && (a | 0x20) >= UInt8(ascii: "a") && (a | 0x20) <= UInt8(ascii: "z"))
+            }
+        }
     }
 }
 

@@ -289,14 +289,14 @@ public struct ProjectHealth: Equatable, Sendable {
 /// index reports a change; at personal scale that's cheap.
 public struct IndexSnapshot: Sendable {
     public var roots: [RootInfo]
-    public var projects: [ProjectInfo]
+    public var projects: [ProjectInfo] { didSet { ordered = SnapshotCache<[ProjectInfo]>() } }
     /// Folders with `.obsidian`: sources whose items reach projects by tag.
     public var vaults: [RootPath]
-    public var items: [IndexedItem]
+    public var items: [IndexedItem] { didSet { byProject = SnapshotCache<[RootPath: ProjectLists]>(); search = SnapshotCache<[TaskList.SearchEntry]>() } }
     /// Plans by `PLAN.md` file.
     public var plans: [RootPath: Plan]
     /// Every project or category tag on an item, and where it links.
-    public var tagLinks: [String: TagLink]
+    public var tagLinks: [String: TagLink] { didSet { byProject = SnapshotCache<[RootPath: ProjectLists]>() } }
     /// "Treat as project?" suggestions not yet dismissed.
     public var suggestions: [ProjectSuggestion]
     public var health: [RootPath: ProjectHealth]
@@ -364,15 +364,74 @@ public struct IndexSnapshot: Sendable {
     }
 
     /// A project's items: those in its folder (not in a project nested
-    /// inside it), and those tagged with a tag linked to it.
+    /// inside it), and those tagged with a tag linked to it, each in the
+    /// snapshot's order. Every project's are gathered in one pass on first
+    /// use, since the lists, the board and Quiet ask for every project's
+    /// in turn: a pass per project cost projects × items on each build.
     public func items(in project: RootPath) -> (located: [IndexedItem], tagged: [IndexedItem]) {
-        let linked = Set(tagLinks.compactMap { $0.value.project == project ? $0.key : nil })
-        let located = items.filter { $0.project == project }
-        let tagged = items.filter { indexed in
-            indexed.project != project && !linked.isDisjoint(with: indexed.item.categoryTags)
-        }
-        return (located, tagged)
+        byProject.value { Self.gather(items, tagLinks) }[project].map { ($0.located, $0.tagged) } ?? ([], [])
     }
+
+    /// `items(in:)` for every project with any, in one pass over the items.
+    static func gather(_ items: [IndexedItem], _ tagLinks: [String: TagLink]) -> [RootPath: ProjectLists] {
+        var lists: [RootPath: ProjectLists] = [:]
+        for indexed in items {
+            if let project = indexed.project { lists[project, default: .init()].located.append(indexed) }
+            var linked: Set<RootPath> = []
+            for tag in indexed.item.categoryTags {
+                if let project = tagLinks[tag]?.project, project != indexed.project, linked.insert(project).inserted {
+                    lists[project, default: .init()].tagged.append(indexed)
+                }
+            }
+        }
+        return lists
+    }
+
+    /// Every project's items, gathered once per snapshot; a change to its
+    /// items or tag links starts it over.
+    var byProject = SnapshotCache<[RootPath: ProjectLists]>()
+
+    /// Search's folded fields for every item, read on the first search of
+    /// this snapshot and kept until its items change.
+    func searchFields() -> [TaskList.SearchEntry] {
+        search.value { TaskList.searchFields(items) }
+    }
+
+    var search = SnapshotCache<[TaskList.SearchEntry]>()
+
+    /// `TaskList.projects(in:)`: by name, each nested repo after its parent.
+    var ordered = SnapshotCache<[ProjectInfo]>()
+
+    /// Works out what's kept with the snapshot: each project's items and
+    /// search's fields.
+    func warm() {
+        _ = byProject.value { Self.gather(items, tagLinks) }
+        _ = searchFields()
+        _ = TaskList.projects(in: self)
+    }
+}
+
+/// A value worked out from a snapshot on first use and kept with it. A
+/// class, so a snapshot (a value) can fill it from a read; locked, since
+/// snapshots cross actors.
+final class SnapshotCache<Value: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var built: Value?
+
+    func value(_ make: () -> Value) -> Value {
+        lock.withLock {
+            if let built { return built }
+            let made = make()
+            built = made
+            return made
+        }
+    }
+}
+
+/// A project's items, as `IndexSnapshot.items(in:)` gives them.
+struct ProjectLists: Sendable {
+    var located: [IndexedItem] = []
+    var tagged: [IndexedItem] = []
 }
 
 /// Health from what the index read. Pure, given the rows, so it's tested
