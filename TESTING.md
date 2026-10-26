@@ -802,4 +802,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. In `tag-levels`' scope, "Ship the beta" is listed, and under the list, in Faint: "Someday is snoozed · 2 tasks" and "ideas.md is snoozed · 1 task". Click one: its file opens.
     3. `tag-levels/inbox.md` starts with a bare `#todo` line: "Boxed", "TODO: call the plumber" and "TODO fix the gate" are tasks; "Plain bullet" and the prose are not.
     4. Tick "TODO: call the plumber": the line is struck through in the file. Press ⌘Z: the strike goes.
+    5. `tag-levels/groceries.md`'s title is `# Groceries #todo` (0.116.1): "Milk", "TODO: eggs" and "#todo call the baker" are tasks, "Groceries" and "Bread" are not, and "Party" (a `##` heading tagged `#todo`) still lists "Cake" and "Candles" under it.
+    6. Tick "#todo call the baker": the file reads `#todone call the baker`, with no strike. Press ⌘Z: it's `#todo` again.
     Result:

@@ -182,6 +182,21 @@ import SpaceCommandCore
         #expect(focus("app/content/posts/live.md") == nil)
     }
 
+    /// A folder's loose file can be the focus at file level, kept by the
+    /// app, as a project's file can (question 106).
+    @Test func aKeptLooseFileIsTheFocus() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "loose.md": "- Call the bank #todo\n- Book the car #todo\n",
+            "app/.git/HEAD": "ref: refs/heads/main\n",
+            "app/TODO.md": "- [ ] Ship\n",
+        ])
+        let file = RootPath(root: root, path: "loose.md")
+        let list = TaskList.build(snapshot, scope: .today, kept: KeptFocus(files: [file]))
+        #expect(list.focus?.fileFocus?.open == 2)
+        #expect(list.focus?.fileFocus?.isProject == false)
+        #expect(list.groups.first?.project == nil)
+    }
+
     /// Focus Phase writes `#focus` on the phase's heading: the name leaves
     /// the tag out, the card shows the block, and the phase opens beside
     /// the current one (questions 79 and 80).

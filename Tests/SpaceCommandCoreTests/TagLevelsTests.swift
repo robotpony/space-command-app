@@ -71,6 +71,32 @@ import Testing
         #expect(read.map(\.isDone) == [false, true, false, false, true])
     }
 
+    /// A kind tag on the `#` title is the file's, as a bare line's is: the
+    /// title isn't an item, and plain bullets under it aren't either; a
+    /// `##` heading's kind tag is still a block's (question 110).
+    @Test func aTitlesKindTagCoversTheFile() {
+        let read = items("# Groceries #todo", "", "- [ ] Milk", "- Bread", "TODO: eggs", "", "## Party #todo", "", "- Cake", "- [ ] Candles")
+        #expect(read.map(\.displayText) == ["Milk", "TODO: eggs", "Party #todo", "Cake", "Candles"])
+        #expect(read.allSatisfy { $0.kind == .todo })
+        #expect(read.first { $0.displayText == "Party #todo" }?.source == .taggedHeading)
+        // Only the title: a later `#` heading is still a block.
+        let later = items("# Notes", "", "- Plain", "", "# Errands #todo", "", "- Post office")
+        #expect(later.map(\.displayText) == ["Errands #todo", "Post office"])
+    }
+
+    /// Under a file's kind, a line tagged `#todo` is still a task, and
+    /// ticking it writes `#todone`, not a strike (question 111).
+    @Test func aTodoLineUnderAFileKindTicksToTodone() throws {
+        let text = "# Groceries #todo\n\n- Bread\n#todo call the baker\n- [ ] Milk\n"
+        let read = DocumentParser.parse(text, path: "notes.md").items
+        #expect(read.map(\.displayText) == ["#todo call the baker", "Milk"])
+        let item = try #require(read.first)
+        let done = try Mutator.apply(.complete, to: item.anchor, in: text).get().text
+        #expect(done.contains("#todone call the baker"))
+        #expect(!done.contains("~~"))
+        #expect(try #require(DocumentParser.parse(done, path: "notes.md").items.first).isDone)
+    }
+
     @Test func aBareIdeaLineMakesIdeas() {
         let read = items("#idea", "", "- [ ] A box", "- Not this")
         #expect(read.map(\.kind) == [.idea])

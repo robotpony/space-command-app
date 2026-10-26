@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.116.1 — 2026-10-26
+
+### Changed
+
+- `#todo`, `#idea` or `#principle` at the end of a file's `#` title now covers the whole file, as a line of only that tag does: its checkbox lines and lines starting "TODO" are items, and plain bullets under the title no longer are. The title itself isn't an item. A `##` or deeper heading's tag still covers only its section.
+- On a Q&A copy, the pencil of a question with a note no longer draws as a dark disc. It's the same pencil, in the text colour on a light fill, as heavy as the Yes and No beside it.
+
 ## 0.116.0 — 2026-10-26
 
 ### Added

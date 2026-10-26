@@ -1334,8 +1334,9 @@ private struct QACard: View {
 }
 
 /// A note on a quick answer, folded to a pencil in a button at the end of
-/// the chips' line: Dim while empty, filled in the label colour once it holds text,
-/// with the note as its tooltip (docs/design/clipboard.md, Q&A's note as a
+/// the chips' line: Dim while empty; once it holds text, the same pencil in
+/// the label colour on a faint fill, at the chips' weight, with the note as
+/// its tooltip (docs/design/clipboard.md, Q&A's note as a
 /// pencil).
 private struct NotePencil: View {
     let note: String
@@ -1347,12 +1348,13 @@ private struct NotePencil: View {
     var body: some View {
         // Drawn as the answer chips are: their padding, height, border and corners.
         Button(action: open) {
-            Image(systemName: written ? "pencil.circle.fill" : "pencil")
-                .font(.system(size: 13, weight: .medium))
+            Image(systemName: "pencil")
+                .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(written || hovering ? Palette.text : Palette.dim)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .frame(minWidth: 36, minHeight: 24)
+                .background(written ? Palette.text.opacity(0.08) : .clear, in: .rect(cornerRadius: 5))
                 .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay))
                 .contentShape(.rect)
         }
