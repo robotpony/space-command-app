@@ -833,13 +833,20 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. In any Claude Code session, run `/agent-map`. A tile reads "N sessions in M places", with "Agents" and "from <that session>" under it. It's in All copies, even if a project's scope was in view, and it has no dot.
     2. Open it: each place is a small heading with its path at the right, then its sessions, each with a coloured dot, its short name in bold, "· role", what it works on, and "→ name: what" lines. No chips show.
     3. Click Copy and paste into a note: the text is exactly what `/agent-map` copied, ␣⌘ line included.
-    4. Click Save: a ★ appears before the summary, and the button reads Saved. Quit with ⌘Q and run `/debug` again: the map is still there, starred.
-    5. Run `/agent-map` again: the new copy is starred, and the old one is gone. Squash Copies (⋮) leaves it in place.
-    6. Click its trash, quit and relaunch: it's gone.
+    4. (Save and the ★ went in 0.121.0; T116 covers saving a map.)
     Result:
 - [ ] T115. A heading's project tag covers its section (0.120.0). Run `/reset-tests`, then `/debug`. Uses `tag-levels/sections.md`, whose "## For the group" heading carries `#focus-a-group`.
     1. Open Tasks › `focus-a-group`: "Write the group's docs" and "Take the screenshots" (under a `###` inside the section) list under Tagged #focus-a-group. "Tidy my own notes" doesn't, and "A plain bullet" isn't a task anywhere.
     2. On All tasks, both tasks show in the `focus-a-group` group, and again in `tag-levels`' group.
     3. Open Tasks › `tag-levels`: all three tasks are there, under For the group, Deeper and Mine.
     4. Nothing new is drawn: the heading's chip is the only sign of the tag.
+    Result:
+- [ ] T116. Save as Reference from All copies (0.121.0). Run `/debug`, and open the panel on the Clipboard tab's All copies. This writes `REFERENCE.md` at the top of a granted folder: delete it afterwards if you don't want it.
+    1. Run `/agent-map` in any session, and open its tile. The buttons are Save as Reference and Copy; there's no ★ or Save.
+    2. Click Save as Reference. The title reads "Agent map". With one folder granted, the path under it is that folder's `REFERENCE.md` (for example `~/projects/REFERENCE.md`). With several, "Choose a folder" offers them: pick one.
+    3. If the file isn't there, it asks "~/projects has no REFERENCE.md. Create it, with this item?" Click Create REFERENCE.md. A Saved card leads All copies, with "Agent map" over "N sessions in M places".
+    4. Run `/agent-map` again and save the new copy. The file still has one Agent map section, in the same place, holding the new map. Sections around it are untouched.
+    5. Copy something else, open it, and Save as Reference. With several folders, it no longer asks which: it goes to the one you picked. The new item is added at the end.
+    6. Open Settings › Clipboard. Under References, All copies save to shows that file (with several folders, a menu, Ask among them). Change it, and the next save from All copies goes there.
+    7. Click an item on the Saved card: it reads Copied, and pasting gives its text.
     Result:

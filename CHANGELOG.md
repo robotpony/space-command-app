@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.121.0 — 2026-10-26
+
+### Added
+
+- Save as Reference in All copies saves to `REFERENCE.md` at the top of a granted folder, for example `~/projects/REFERENCE.md`. With one folder, it goes there. With several, the first save asks which, and remembers it. Settings › Clipboard › All copies save to, beside Save references to, shows where it goes and changes it. As always, you're asked before the file is made.
+- All copies shows that file's Saved card, as a project does. Click an item to copy it.
+- Agent maps have Save as Reference. Saving a newer map replaces the old one in the file, in its place, so it keeps only the latest.
+
+### Removed
+
+- The ★ Save on agent maps. A map you'd saved shows again as a copy, once, to save as a reference.
+
 ## 0.120.0 — 2026-10-26
 
 ### Added

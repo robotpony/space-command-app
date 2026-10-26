@@ -39,8 +39,6 @@ final class ClipboardController {
         var unopened: Bool
         /// A "␣⌘ Agents" copy's sessions, drawn as a grouped list.
         let agents: AgentMap?
-        /// Kept past quitting by Save: only an agent map, the latest.
-        var saved = false
 
         /// Q&A is on and a question has no answer yet: it isn't squashed.
         var answering: Bool {
@@ -200,7 +198,8 @@ final class ClipboardController {
     private static let accessCardKey = "clipboard.accessCardSeen"
     private static let lastFileKey = "clipboard.lastFile"
     private static let markdownStyleKey = "clipboard.markdownStyle"
-    /// The saved agent map, `text` and `date`; not cleared by Reset Panel State.
+    /// The agent map kept by 0.119's ★, `text` and `date`: listed again
+    /// once, as a copy to Save as Reference, then forgotten.
     private static let savedMapKey = "clipboard.savedAgentMap"
     /// Cleared by Reset Panel State….
     static let keys = [accessCardKey, lastFileKey]
@@ -214,11 +213,9 @@ final class ClipboardController {
         #endif
         if !fixture, let kept = UserDefaults.app.dictionary(forKey: Self.savedMapKey),
            let text = kept["text"] as? String, let date = kept["date"] as? Double {
-            var entry = Entry(text: text, date: Date(timeIntervalSince1970: date))
-            if entry.agents != nil {
-                entry.saved = true
-                entries = [entry]
-            }
+            let entry = Entry(text: text, date: Date(timeIntervalSince1970: date))
+            if entry.agents != nil { entries = [entry] }
+            UserDefaults.app.removeObject(forKey: Self.savedMapKey)
         }
     }
 
@@ -274,7 +271,7 @@ final class ClipboardController {
     /// Squash Copies: the list in view goes (a project scope's copies, or
     /// all of them). The system clipboard keeps what was copied.
     func squash(in project: RootPath?) {
-        let going = entries(in: project).filter { !$0.saved }
+        let going = entries(in: project)
         guard !going.isEmpty || waiting != nil else { return }
         if !going.isEmpty { removed.append(going) }
         let ids = Set(going.map(\.id))
@@ -293,7 +290,7 @@ final class ClipboardController {
         guard !fixture, let newest = entries.first?.id else { return }
         let delay = Preferences.shared.squashCopies
         let due = entries.filter { entry in
-            entry.id != newest && entry.id != expanded && !entry.answering && !entry.saved && !restored.contains(entry.id)
+            entry.id != newest && entry.id != expanded && !entry.answering && !restored.contains(entry.id)
                 && delay.clears(doneAt: entry.date) <= now
         }
         guard !due.isEmpty else { return }
@@ -307,7 +304,6 @@ final class ClipboardController {
         removed.append([entry])
         entries.removeAll { $0.id == entry.id }
         if expanded == entry.id { expanded = nil }
-        if entry.saved { keep(nil) }
     }
 
     /// ⌘Z on the Clipboard tab: the last squash or removal comes back, in
@@ -318,7 +314,6 @@ final class ClipboardController {
         let present = Set(entries.map(\.original))
         entries = (entries + back.filter { !present.contains($0.original) }).sorted { $0.date > $1.date }
         trim()
-        if let map = back.first(where: \.saved) { keep(map) }
         return true
     }
 
@@ -403,44 +398,15 @@ final class ClipboardController {
     }
 
     private func add(_ entry: Entry) {
-        var entry = entry
-        // A newer agent map replaces the saved one, so only the latest is kept.
-        if entry.agents != nil, entries.contains(where: \.saved) {
-            entries.removeAll(where: \.saved)
-            entry.saved = true
-            keep(entry)
-        }
         // The same text copied again moves to the top, into the scope it's copied in now.
         entries.removeAll { $0.original == entry.original }
         entries.insert(entry, at: 0)
         trim()
     }
 
-    /// The history's cap, which never drops the saved map.
+    /// The history's cap.
     private func trim() {
-        while entries.count > Self.historySize, let last = entries.lastIndex(where: { !$0.saved }) {
-            entries.remove(at: last)
-        }
-    }
-
-    // MARK: The saved agent map
-
-    /// Save, on an agent map: kept past quitting, in All copies.
-    func save(map entry: Entry) {
-        guard entry.agents != nil, let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
-        for other in entries.indices where other != index { entries[other].saved = false }
-        entries[index].saved = true
-        keep(entries[index])
-    }
-
-    /// Stores the map to keep, or forgets it.
-    private func keep(_ entry: Entry?) {
-        guard !fixture else { return }
-        if let entry {
-            UserDefaults.app.set(["text": entry.original, "date": entry.date.timeIntervalSince1970], forKey: Self.savedMapKey)
-        } else {
-            UserDefaults.app.removeObject(forKey: Self.savedMapKey)
-        }
+        if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
     }
 
     static func attributed(from pasteboard: NSPasteboard) -> NSAttributedString? {
@@ -683,8 +649,18 @@ final class ClipboardController {
         saving = entry.id
     }
 
+    /// Where All copies saves: the top of a granted folder, the only one, or
+    /// the one Settings › Clipboard › All copies save to names. Nil while
+    /// there are several and none is picked, so the form asks.
+    var allCopiesPlace: RootPath? {
+        let roots = library.roots
+        let root = roots.count == 1 ? roots[0].id
+            : Preferences.shared.referencesFolder.flatMap { id in roots.contains { $0.id == id } ? id : nil }
+        return root.map { RootPath(root: $0, path: "") }
+    }
+
     /// A project's reference file: Settings › Tasks › Save references to,
-    /// in its top folder.
+    /// in its top folder; for All copies, a granted folder's (`allCopiesPlace`).
     func referenceFile(for project: RootPath) -> RootPath {
         let name = Preferences.shared.referencesName
         return RootPath(root: project.root, path: project.path.isEmpty ? name : project.path + "/" + name)
@@ -700,13 +676,20 @@ final class ClipboardController {
 
     /// Save as Reference: the copy as a `##` section at the end of the
     /// project's reference file, through the Writer. `creating` makes the
-    /// file, which the form asks about first.
-    func save(title: String, from entry: Entry, to project: RootPath) {
+    /// file, which the form asks about first. An agent map takes the place
+    /// of one saved before, so the file keeps only the latest. A folder
+    /// picked in All copies is remembered.
+    func save(title: String, from entry: Entry, to project: RootPath, allCopies: Bool = false) {
         let file = referenceFile(for: project)
         let text = result(entry)
+        let map = entry.agents != nil
         let change = exists(file)
-            ? FileChange(file, .edit { .success(ReferenceFile.appending(title: title, text: text, to: $0)) })
+            ? FileChange(file, .edit { old in
+                .success((map ? ReferenceFile.replacing(title: title, text: text, in: old, where: Self.isAgentMap) : nil)
+                    ?? ReferenceFile.appending(title: title, text: text, to: old))
+            })
             : FileChange(file, .create(ReferenceFile.newFile(title: title, text: text)))
+        if allCopies, project.path.isEmpty, library.roots.count > 1 { Preferences.shared.referencesFolder = project.root }
         refusal = nil
         Task {
             guard let refused = await library.perform("Save as Reference", [change]) else {
@@ -715,6 +698,11 @@ final class ClipboardController {
             }
             if let message = RefusalText(refused, rootName: { _ in nil }) { refusal = (entry.id, message) }
         }
+    }
+
+    /// A saved item that's an agent map, which a newer one replaces.
+    nonisolated static func isAgentMap(_ item: ReferenceFile.Item) -> Bool {
+        AgentMap.parse(item.text) != nil
     }
 
     /// The items saved for a project, read again only when the file changes.
@@ -731,10 +719,11 @@ final class ClipboardController {
         return items
     }
 
-    /// A click on a saved item copies its text, as Copy writes it.
-    func copy(_ item: ReferenceFile.Item, from project: RootPath) {
+    /// A click on a saved item copies its text, as Copy writes it, filed
+    /// under the project, or under nothing from All copies.
+    func copy(_ item: ReferenceFile.Item, from project: RootPath, allCopies: Bool = false) {
         let pasteboard = NSPasteboard.general
-        Self.write(item.text, to: pasteboard, scope: library.folder(of: project))
+        Self.write(item.text, to: pasteboard, scope: allCopies ? nil : library.folder(of: project))
         ownChange = pasteboard.changeCount
         lastChange = ownChange ?? lastChange
         let key = "\(referenceFile(for: project).path):\(item.line)"
@@ -855,8 +844,6 @@ final class ClipboardController {
             }
             // `"qa": true`: Q&A on for a copy without the marker.
             if row["qa"] as? Bool == true, entry.questions != nil { entry.qa = true }
-            // `"saved": true`: an agent map drawn as the saved one.
-            if row["saved"] as? Bool == true, entry.agents != nil { entry.saved = true }
             // `"dot"`: whether it waits with its Terracotta dot, whatever its text.
             if let dot = row["dot"] as? Bool { entry.unopened = dot }
             else if row["open"] as? Bool == true { entry.unopened = false }
@@ -901,8 +888,9 @@ struct ClipboardView: View {
                 } else if clipboard.access == .ask, !clipboard.accessCardSeen {
                     AccessCard(clipboard: clipboard)
                 }
-                if let project, !clipboard.saved(in: project).isEmpty {
-                    SavedCard(project: project, clipboard: clipboard, tasks: tasks)
+                // A project's saved references, or in All copies the granted folder's.
+                if let place = project ?? clipboard.allCopiesPlace, !clipboard.saved(in: place).isEmpty {
+                    SavedCard(project: place, allCopies: project == nil, clipboard: clipboard, tasks: tasks)
                 }
                 if entries.isEmpty, clipboard.waiting == nil {
                     // Said plainly: what the tab watches, and when.
@@ -1021,8 +1009,9 @@ private struct ClipRow: View {
         let target = clipboard.openTarget(entry)
         VStack(alignment: .leading, spacing: 3) {
             if let map = entry.agents {
-                // A map reads as what it holds; the ★ says it's kept.
-                Text("\(entry.saved ? Text("★ ").foregroundStyle(Palette.amber) : Text(""))\(Text(map.summary).foregroundStyle(Palette.text))")
+                // A map reads as what it holds.
+                Text(map.summary)
+                    .foregroundStyle(Palette.text)
                     .font(Typeface.body(.semibold))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1131,9 +1120,9 @@ private struct ClipRow: View {
             // The chips step aside, as for Q&A: the map is for reading.
             AgentMapList(map: map)
                 .padding(.top, 10)
-            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)"),
-                                Choice(title: entry.saved ? "Saved" : "Save", action: { clipboard.save(map: entry) }, enabled: !entry.saved,
-                                       help: "Keep this map past quitting; a newer one replaces it")])
+            ChoiceRow(choices: [Choice(title: "Save as Reference", action: { clipboard.startSave(entry) },
+                                       help: "Keep this map in the reference file; a newer one replaces it"),
+                                Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")])
                 .padding(.top, 10)
         } else if entry.qa, let questions = entry.questions {
             // Q&A is a view, not a transform: the other chips step aside while it's on.
@@ -1770,25 +1759,42 @@ private struct CaptureForm: View {
     }
 }
 
-/// Save as Reference: a title (the copy's first line, to edit), the project
-/// it goes to (picked here in All copies), then Save. Asks before making the
-/// project's reference file, as Add Task asks before making TODO.md.
+/// Save as Reference: a title (the copy's first line, to edit, or "Agent
+/// map"), then Save. A project scope saves to the project's reference file;
+/// All copies to a granted folder's, picked here once when there are
+/// several. Asks before making the file, as Add Task asks before making
+/// TODO.md.
 private struct SaveForm: View {
     let entry: ClipboardController.Entry
     let clipboard: ClipboardController
     let tasks: TasksController
     let scope: RootPath?
     @State private var title = ""
-    @State private var chosen: RootPath?
+    @State private var chosen: RootID?
 
-    private var projects: [(name: String, ref: RootPath)] {
-        tasks.projectScopeNames.compactMap { name in
-            guard case .project(let ref)? = tasks.scope(named: name) else { return nil }
-            return (name, ref)
-        }
+    private var roots: [Library.Root] { clipboard.library.roots }
+
+    /// Where it goes: the project in view, or All copies' folder.
+    private var place: RootPath? {
+        scope ?? clipboard.allCopiesPlace ?? chosen.map { RootPath(root: $0, path: "") }
     }
 
-    private var project: RootPath? { scope ?? chosen }
+    /// The place's name, for the create prompt.
+    private var name: String {
+        guard let place else { return "" }
+        if scope != nil {
+            return tasks.projectScopeNames.first { name in
+                if case .project(let ref)? = tasks.scope(named: name) { ref == place } else { false }
+            } ?? "This project"
+        }
+        return roots.first { $0.id == place.root }.map { WelcomeView.abbreviated($0.info.url) } ?? "This folder"
+    }
+
+    /// The file as shown: root-relative in a project, the whole path in All copies.
+    private func shown(_ file: RootPath) -> String {
+        guard scope == nil, let root = roots.first(where: { $0.id == file.root }) else { return file.path }
+        return WelcomeView.abbreviated(root.info.url.appending(path: file.path))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -1804,50 +1810,53 @@ private struct SaveForm: View {
                 Text("to")
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
-                if scope == nil {
-                    // All copies: which project first.
+                if scope == nil, clipboard.allCopiesPlace == nil {
+                    // All copies, with several folders and none picked yet: which one, once.
                     Menu {
-                        ForEach(projects, id: \.ref) { candidate in
-                            Button(candidate.name) { chosen = candidate.ref }
+                        ForEach(roots) { root in
+                            Button(WelcomeView.abbreviated(root.info.url)) { chosen = root.id }
                         }
                     } label: {
-                        Text(projects.first { $0.ref == chosen }?.name ?? "Choose a project")
+                        Text(roots.first { $0.id == chosen }.map { WelcomeView.abbreviated($0.info.url) } ?? "Choose a folder")
                             .font(Typeface.meta())
                             .foregroundStyle(chosen == nil ? Palette.sage : Palette.dim)
                     }
                     .menuStyle(.button)
                     .buttonStyle(.plain)
                     .fixedSize()
+                    .help("Remembered for All copies; Settings › Clipboard changes it")
                 }
-                if let project {
-                    Text(clipboard.referenceFile(for: project).path)
+                if let place, scope != nil || clipboard.allCopiesPlace != nil {
+                    Text(shown(clipboard.referenceFile(for: place)))
                         .font(Typeface.code(byMeta: true))
                         .foregroundStyle(Palette.dim)
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
             }
-            if let project, !clipboard.exists(clipboard.referenceFile(for: project)) {
-                let name = (clipboard.referenceFile(for: project).path as NSString).lastPathComponent
-                Text("\(projects.first { $0.ref == project }?.name ?? "This project") has no \(name). Create it, with this item?")
+            if let place, !clipboard.exists(clipboard.referenceFile(for: place)) {
+                let file = (clipboard.referenceFile(for: place).path as NSString).lastPathComponent
+                Text("\(name) has no \(file). Create it, with this item?")
                     .font(Typeface.prose())
                     .foregroundStyle(Palette.dim)
                     .fixedSize(horizontal: false, vertical: true)
                 ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.saving = nil },
-                                    Choice(title: "Create \(name)", action: save)])
+                                    Choice(title: "Create \(file)", action: save)])
             } else {
                 ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.saving = nil },
                                     Choice(title: "Save", action: save)])
-                    .opacity(project == nil ? 0.5 : 1)
-                    .disabled(project == nil)
+                    .opacity(place == nil ? 0.5 : 1)
+                    .disabled(place == nil)
             }
         }
-        .onAppear { title = ReferenceFile.defaultTitle(for: clipboard.result(entry)) }
+        .onAppear {
+            title = entry.agents != nil ? "Agent map" : ReferenceFile.defaultTitle(for: clipboard.result(entry))
+        }
     }
 
     private func save() {
-        guard let project else { return }
-        clipboard.save(title: title, from: entry, to: project)
+        guard let place else { return }
+        clipboard.save(title: title, from: entry, to: place, allCopies: scope == nil)
     }
 }
 
@@ -1855,6 +1864,8 @@ private struct SaveForm: View {
 /// its first line. A click copies it; the → opens the file.
 private struct SavedCard: View {
     let project: RootPath
+    /// All copies' card: the granted folder's file, its copies filed under nothing.
+    var allCopies = false
     let clipboard: ClipboardController
     let tasks: TasksController
 
@@ -1864,7 +1875,7 @@ private struct SavedCard: View {
             ItemSection(title: "Saved", source: file.path, onOpenSource: { tasks.open(file) }) {
                 ForEach(clipboard.saved(in: project), id: \.line) { item in
                     SavedRow(item: item, copied: clipboard.isCopied(item, in: project)) {
-                        clipboard.copy(item, from: project)
+                        clipboard.copy(item, from: project, allCopies: allCopies)
                     }
                 }
             }
@@ -1886,7 +1897,8 @@ private struct SavedRow: View {
             Text(item.title)
                 .font(Typeface.body())
                 .foregroundStyle(Palette.text)
-            Text(copied ? "Copied" : item.text.split(whereSeparator: \.isNewline).first { !$0.allSatisfy(\.isWhitespace) }.map(String.init) ?? "")
+            // A map reads as what it holds, as its tile does.
+            Text(copied ? "Copied" : AgentMap.parse(item.text)?.summary ?? item.text.split(whereSeparator: \.isNewline).first { !$0.allSatisfy(\.isWhitespace) }.map(String.init) ?? "")
                 .font(Typeface.meta())
                 .foregroundStyle(copied ? Palette.moss : Palette.faint)
                 .lineLimit(1)

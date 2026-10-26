@@ -151,7 +151,7 @@ final class SettingsWindow {
         case .openIn: AnyView(OpenInSettings(library: library))
         case .tasks: AnyView(TasksSettings(library: library, folderInView: folderInView, openAt: openAt))
         case .hugoSites: AnyView(HugoSitesSettings())
-        case .clipboard: AnyView(ClipboardSettings())
+        case .clipboard: AnyView(ClipboardSettings(library: library))
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         case .licence: licenceView
         }

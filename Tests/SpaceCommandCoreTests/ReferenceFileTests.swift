@@ -21,6 +21,18 @@ import Testing
         #expect(ReferenceFile.items(in: ReferenceFile.newFile(title: "Notes", text: "# Title\nbody")).first?.text == "````\n# Title\nbody\n````")
     }
 
+    @Test func aNewerSectionReplacesTheOldInPlace() {
+        let text = "# References\n\n## Port\n\n1313\n\n## Agent map\n\n␣⌘ Agents · a · 2026-10-25\nold\n\n\n## Last\n\nz\n"
+        let isMap: (ReferenceFile.Item) -> Bool = { $0.text.hasPrefix("␣⌘ Agents") }
+        #expect(ReferenceFile.replacing(title: "Agent map", text: "␣⌘ Agents · a · 2026-10-26\nnew\n", in: text, where: isMap)
+            == "# References\n\n## Port\n\n1313\n\n## Agent map\n\n␣⌘ Agents · a · 2026-10-26\nnew\n\n## Last\n\nz\n")
+        // The last section, with or without a final newline.
+        let last = "## Port\n\n1313\n\n## Agent map\n\n␣⌘ Agents · a · 2026-10-25\nold"
+        #expect(ReferenceFile.replacing(title: "Map", text: "␣⌘ Agents · b\nnew", in: last, where: isMap)
+            == "## Port\n\n1313\n\n## Map\n\n␣⌘ Agents · b\nnew\n")
+        #expect(ReferenceFile.replacing(title: "Map", text: "x", in: "## Port\n\n1313\n", where: isMap) == nil)
+    }
+
     @Test func defaultTitles() {
         #expect(ReferenceFile.defaultTitle(for: "\n**Agents** to try\nmore") == "Agents to try")
         #expect(ReferenceFile.defaultTitle(for: String(repeating: "word ", count: 20)).hasSuffix("…"))

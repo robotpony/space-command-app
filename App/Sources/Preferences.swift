@@ -295,6 +295,13 @@ final class Preferences {
         return name
     }
 
+    /// Settings › Clipboard › All copies save to: the granted folder whose
+    /// top holds All copies' reference file. Nil asks, when several are
+    /// granted; with one, it's that one.
+    var referencesFolder: RootID? {
+        didSet { defaults.set(referencesFolder, forKey: Key.referencesFolder) }
+    }
+
     var codeEditor: EditorSetting? {
         didSet { defaults.set(codeEditor?.rawValue, forKey: Key.codeEditor) }
     }
@@ -419,6 +426,7 @@ final class Preferences {
         static let keepCopiesClosed = "clipboard.keepCopiesClosed"
         static let latestCopyInToday = "clipboard.latestCopyInToday"
         static let referencesFile = "referencesFile"
+        static let referencesFolder = "clipboard.referencesFolder"
         static let codeEditor = "codeEditor"
         static let markdownEditor = "markdownEditor"
         static let vaultMarkdownInObsidian = "vaultMarkdownInObsidian"
@@ -475,6 +483,7 @@ final class Preferences {
         keepCopiesClosed = defaults.bool(forKey: Key.keepCopiesClosed)
         latestCopyInToday = defaults.object(forKey: Key.latestCopyInToday) as? Bool ?? true
         referencesFile = defaults.string(forKey: Key.referencesFile) ?? IndexSettings.defaultReferenceFile
+        referencesFolder = defaults.string(forKey: Key.referencesFolder)
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
         markdownEditor = defaults.string(forKey: Key.markdownEditor).flatMap(Editor.init(rawValue:))
         vaultMarkdownInObsidian = defaults.object(forKey: Key.vaultMarkdownInObsidian) as? Bool ?? true

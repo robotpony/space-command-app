@@ -49,6 +49,26 @@ public enum ReferenceFile {
         return base + (base.isEmpty ? "" : "\n") + section(title: title, text: item)
     }
 
+    /// `text` with the first item `matching` replaces swapped for the new
+    /// one, in its place; nil when none matches. A newer agent map takes the
+    /// old map's place this way.
+    public static func replacing(title: String, text item: String, in text: String,
+                                 where matching: (Item) -> Bool) -> String? {
+        let items = items(in: text)
+        guard let index = items.firstIndex(where: matching) else { return nil }
+        var lines = ClipTransform.lines(text)
+        let start = items[index].line
+        let end = index + 1 < items.count ? items[index + 1].line : lines.count
+        var new = ClipTransform.lines(section(title: title, text: item))
+        if new.last == "" { new.removeLast() }
+        // A blank line before the next section, as `appending` leaves one.
+        if end < lines.count { new.append("") }
+        lines.replaceSubrange(start..<end, with: new)
+        var result = lines.joined(separator: "\n")
+        if !result.hasSuffix("\n") { result += "\n" }
+        return result
+    }
+
     /// `## Title`, a blank line, then the text. Text holding its own `#`
     /// headings goes in a fence, so it can't split into sections.
     static func section(title: String, text: String) -> String {

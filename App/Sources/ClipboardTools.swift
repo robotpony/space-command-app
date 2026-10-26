@@ -325,6 +325,7 @@ struct ShortcutRecorder: View {
 /// line with ▸ (docs/design/settings.md, Settings regroup, B). All on by
 /// default.
 struct ClipboardSettings: View {
+    let library: Library
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Keep copies while the panel is closed", group: "Copies", also: "history"),
@@ -334,6 +335,7 @@ struct ClipboardSettings: View {
         SettingsEntry("Markdown styles", group: "Chips", also: "markdown"),
         SettingsEntry("Clean Link", group: "Chips", also: "tracking utm url"),
         SettingsEntry("Save references to", group: "References", also: "reference file"),
+        SettingsEntry("All copies save to", group: "References", also: "reference file folder agent map"),
     ]
     @Bindable private var prefs = Preferences.shared
     /// Clean Link's list as typed, so a trailing comma survives until the next name.
@@ -395,10 +397,41 @@ struct ClipboardSettings: View {
                     Text("Save references to")
                     Text("In each project's top folder, never read for tasks. You're asked before it's made.").font(SettingsType.note)
                 }
+                allCopiesFolder
             }
         }
         .formStyle(.grouped)
         .fillsPane()
+    }
+
+    /// Where All copies saves: the one granted folder's top, shown, or with
+    /// several a choice of them, "Ask" until Save as Reference picks one.
+    @ViewBuilder private var allCopiesFolder: some View {
+        let roots = library.roots
+        let file = Preferences.shared.referencesName
+        if roots.count == 1 {
+            LabeledContent {
+                Text(WelcomeView.abbreviated(roots[0].info.url.appending(path: file)))
+                    .font(SettingsType.mono)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+            } label: {
+                Text("All copies save to")
+                Text("Saving from All copies, agent maps among them, goes to your folder's top.").font(SettingsType.note)
+            }
+        } else if roots.count > 1 {
+            Picker(selection: Binding(get: { prefs.referencesFolder.flatMap { id in roots.contains { $0.id == id } ? id : nil } },
+                                      set: { prefs.referencesFolder = $0 })) {
+                Text("Ask").tag(RootID?.none)
+                ForEach(roots) { root in
+                    Text(WelcomeView.abbreviated(root.info.url.appending(path: file))).tag(Optional(root.id))
+                }
+            } label: {
+                Text("All copies save to")
+                Text("Saving from All copies, agent maps among them, goes to a folder's top. Ask picks one at the first save.").font(SettingsType.note)
+            }
+        }
     }
 
     /// One line: ▸ for a chip with options, its name (described in its
