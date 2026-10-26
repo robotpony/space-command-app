@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.121.1 — 2026-10-26
+
+### Changed
+
+- When a heading's project tag brings a section into another project, that project's Tasks list shows the section under its own heading and the repo it's in, as "Footer · w42", rather than under Tagged #tag. A line tagged on its own still lists under Tagged #tag.
+
 ## 0.121.0 — 2026-10-26
 
 ### Added

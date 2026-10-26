@@ -884,13 +884,17 @@ public struct TaskList: Equatable, Sendable {
     /// first, then their place in the file.
     /// How a project's own scope lays out its rows (docs/design/projects.md,
     /// Project detail): its PLAN.md as one Plan section, phase by phase, and
-    /// the lines tagged for it from elsewhere as "Tagged #tag". Other lists
-    /// go by file and heading only.
+    /// the lines tagged for it from elsewhere as "Tagged #tag", and the
+    /// sections a heading's tag brings here under that heading, "Footer ·
+    /// w42" (focus.md, question 10). Other lists go by file and heading only.
     struct Layout {
         var planFile: RootPath?
         var plan: Plan?
         /// A line from elsewhere, by its key: the tag that brings it here.
         var tagged: [Key: String] = [:]
+        /// An item from elsewhere that a heading's tag brings here, by its
+        /// key: the name of the repo or folder it's in.
+        var claimed: [Key: String] = [:]
         /// The plan's phases opened (true) or folded (false) by name; the
         /// rest go by default, the current one open.
         var phaseStates: [String: Bool] = [:]
@@ -905,8 +909,13 @@ public struct TaskList: Equatable, Sendable {
                 (planFile, self.plan) = (file, plan)
             }
             for indexed in snapshot.items(in: ref).tagged {
-                if let tag = indexed.item.categoryTags.first(where: { snapshot.tagLinks[$0]?.project == ref }) {
+                guard let tag = indexed.item.categoryTags.first(where: { snapshot.tagLinks[$0]?.project == ref }) else { continue }
+                // Its own line's tag gathers it under Tagged; one handed down keeps its heading.
+                if indexed.item.tags.contains(where: { $0.role == .category && $0.name == tag }) {
                     tagged[Key(indexed)] = tag
+                } else {
+                    let home = snapshot.project(containing: indexed.file).flatMap { snapshot.project($0) }?.project.name
+                    claimed[Key(indexed)] = home ?? snapshot.roots.first { $0.id == indexed.file.root }?.name ?? indexed.file.root
                 }
             }
         }
@@ -1015,7 +1024,8 @@ public struct TaskList: Equatable, Sendable {
                                         showsSources: true))
             } else {
                 let heading = heading(of: indexed, among: headings)
-                let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
+                var title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
+                if let home = layout.claimed[Key(indexed)] { title += " · " + home }
                 var section = Section(title: title, file: indexed.file, source: source(indexed.file, project: project),
                                       heading: heading, rows: [indexed])
                 section.block = block(of: indexed, heading: heading, in: layout)
@@ -1066,7 +1076,8 @@ public struct TaskList: Equatable, Sendable {
         if layout.phase(of: indexed) != nil, let file = layout.planFile { return "plan#\(file.root)/\(file.path)" }
         if let tag = layout.tagged[Key(indexed)] { return "tagged#Tagged #\(tag)" }
         let heading = heading(of: indexed, among: headings)
-        let title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
+        var title = heading?.item.displayText ?? indexed.item.section ?? (indexed.item.path as NSString).lastPathComponent
+        if let home = layout.claimed[Key(indexed)] { title += " · " + home }
         return "\(indexed.file.root)/\(indexed.file.path)#\(heading?.item.line ?? -1)#\(title)"
     }
 

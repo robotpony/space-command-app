@@ -840,6 +840,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. On All tasks, both tasks show in the `focus-a-group` group, and again in `tag-levels`' group.
     3. Open Tasks › `tag-levels`: all three tasks are there, under For the group, Deeper and Mine.
     4. Nothing new is drawn: the heading's chip is the only sign of the tag.
+    5. (0.121.1, replaces step 1's grouping.) In `focus-a-group`'s scope, "Write the group's docs" lists under "For the group · tag-levels" and "Take the screenshots" under "Deeper · tag-levels", not under Tagged #focus-a-group. A line tagged `#focus-a-group` on its own, elsewhere, still lists under Tagged #focus-a-group.
     Result:
 - [ ] T116. Save as Reference from All copies (0.121.0). Run `/debug`, and open the panel on the Clipboard tab's All copies. This writes `REFERENCE.md` at the top of a granted folder: delete it afterwards if you don't want it.
     1. Run `/agent-map` in any session, and open its tile. The buttons are Save as Reference and Copy; there's no ★ or Save.

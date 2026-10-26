@@ -1140,7 +1140,7 @@ import SpaceCommandCore
     }
 
     /// A project tag on a heading claims its section's tasks for that
-    /// project, as a tagged line does: listed under Tagged #app in its
+    /// project: listed under its heading, with its repo, in the app's
     /// scope, in its group on All tasks, and still in their own repo's.
     @Test func aHeadingsProjectTagClaimsItsSection() async throws {
         let (snapshot, root, _) = try await twoProjects([
@@ -1148,11 +1148,23 @@ import SpaceCommandCore
             "site/notes.md": "# Notes\n\n## For the app #app\n\n- Write the docs #todo\n\n### Deeper\n\n- Screenshot #todo\n\n## Mine\n\n- Site work #todo\n",
         ])
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
-        #expect(rows(app) == ["app|TODO.md|Tidy", "app|Tagged #app|Write the docs #todo", "app|Tagged #app|Screenshot #todo"])
+        // In the app's scope each keeps its heading, with the repo it's in (question 10).
+        #expect(rows(app) == ["app|TODO.md|Tidy", "app|For the app · site|Write the docs #todo", "app|Deeper · site|Screenshot #todo"])
         let all = rows(TaskList.build(snapshot, scope: .all))
         #expect(all.filter { $0.hasPrefix("app|") } == ["app|TODO.md|Tidy", "app|For the app|Write the docs #todo", "app|Deeper|Screenshot #todo"])
         let site = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "site")))
         #expect(rows(site) == ["site|For the app|Write the docs #todo", "site|Deeper|Screenshot #todo", "site|Mine|Site work #todo"])
+    }
+
+    /// A line tagged on its own still gathers under Tagged, beside a
+    /// heading-claimed section, which keeps its heading.
+    @Test func ownTagsGatherAndHeadingTagsKeepTheirHeading() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] Tidy\n",
+            "site/notes.md": "# Notes\n\n## Footer #app\n\n- Fix the footer #todo\n\n## Mine\n\n- Ship the icon #todo #app\n- Site work #todo\n",
+        ])
+        let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        #expect(rows(app) == ["app|TODO.md|Tidy", "app|Footer · site|Fix the footer #todo", "app|Tagged #app|Ship the icon #todo #app"])
     }
 
     /// Show's file choices: one kind of well-known file's items, tasks and
