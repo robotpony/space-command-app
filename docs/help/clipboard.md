@@ -259,18 +259,30 @@ Space Command's own copies carry it: a tile's **Copy**, **Copy Answers**, and a 
 
 When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line, then the place in view, which counts only while the panel is open.
 
-## Clearing copies
+## Squashing copies
 
-To empty the list in view:
+A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, a copy you've opened, and questions you haven't answered yet stay.
+
+To change how long copies stay:
+
+1. Open **Settings › General**.
+2. Under **Squash**, choose **Squash copies**:
+   - **After 5 minutes**
+   - **After 15 minutes**
+   - **The next day** (the default)
+
+The time counts from when you copied it. A copy that comes due while the panel is hidden goes when you next open it.
+
+To empty the list in view sooner:
 
 1. Click the ⋮ at the end of the panel's header.
-2. Choose **Clear Clipboard History**.
+2. Choose **Squash Copies**.
 
-In a project's scope, that clears the project's copies. In All copies, it clears every copy.
+In a project's scope, that squashes the project's copies. In All copies, it squashes every copy.
 
 To remove one copy, point at it and click the trash at its top right, or right-click it and choose **Remove**. It goes at once, with no question.
 
-The system clipboard keeps what you copied, but after a clear, opening the panel again doesn't list it until you copy something new. Press <kbd>⌘Z</kbd> to bring back the last clear or removal, one step at a time, until the panel is hidden.
+The system clipboard keeps what you copied, so it still pastes, but after a squash, opening the panel again doesn't list it until you copy something new. Press <kbd>⌘Z</kbd> to bring back the last squash or removal, one step at a time, until the panel is hidden. Copies that roll off on their own don't come back with <kbd>⌘Z</kbd>, as with finished tasks.
 
 ## From any app
 

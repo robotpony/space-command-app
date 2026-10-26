@@ -90,7 +90,7 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 | Step through Markdown styles | Click the **Markdown** chip while it's on. |
 | Step through Unindent's modes | Click the **Unindent** chip. |
 | Copy a saved reference again | Click it under Saved. |
-| Empty the list in view | Click the ⋮, and choose **Clear Clipboard History**. |
+| Empty the list in view | Click the ⋮, and choose **Squash Copies**. |
 
 ## Settings and About
 
@@ -110,7 +110,7 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 - **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue. See [Focus and calm](focus.md).
 - **Snooze rather than delete.** `#snooze` keeps an item out of your lists without losing it. <kbd>⌘F</kbd> finds it, with **Unsnooze** to bring it back.
 - **Tag notes for a project.** A line in your vault tagged with a project's name, such as `#starter-timer`, shows up in that project, under "Tagged `#starter-timer`".
-- **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or cleared copy while the panel has the keyboard.
+- **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or squashed copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd> to <kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).
 - **Set a hotkey.** **Settings › General › Show or hide the panel** puts the panel a keystroke away.
 - **Squash at the end of the day.** **Squash Done** clears finished tasks from the list without touching your files.

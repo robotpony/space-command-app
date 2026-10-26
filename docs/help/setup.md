@@ -349,6 +349,8 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
 | **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |
+| **Settings › General › Squash › Squash done items** | Sets how long finished items stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
+| **Settings › General › Squash › Squash copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)) |
 | **Settings › General › Stale after** and **Docs may be out of date** | Set when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Appearance › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Settings › Appearance › Dates** | Picks how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or always absolute) |
@@ -359,7 +361,6 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Settings › Clipboard › Latest copy in Today** | Shows your latest copy under Today's focus card (on, by default) |
 | **Settings › Tasks › Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
-| **Settings › Tasks › Squash done items** | Sets how long finished items stay in the list (5 minutes, by default) |
 | **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |
 
