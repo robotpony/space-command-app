@@ -92,6 +92,36 @@ import SpaceCommandCore
         await index.stop()
     }
 
+    /// The same save with the real watcher, twice in a row, the second a
+    /// same-length edit (question 99).
+    @Test func aPostSavedInPlaceUpdatesItsRowWhileWatching() async throws {
+        let tree = try makeSite()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        _ = try await index.addRoot(tree.url)
+        let path = "cookbook/writing/essays/technique-essays/stew.md"
+        func save(_ text: String) throws {
+            let handle = try FileHandle(forWritingTo: tree.url.appending(path: path))
+            try handle.truncate(atOffset: 0)
+            try handle.write(contentsOf: Data(text.utf8))
+            try handle.close()
+        }
+        func waitFor(_ check: (Post) -> Bool) async throws -> Post? {
+            for _ in 0..<60 {
+                if let post = try await index.snapshot().sites.first?.posts.first(where: { $0.file.path == path }), check(post) {
+                    return post
+                }
+                try await Task.sleep(for: .milliseconds(50))
+            }
+            return nil
+        }
+        try await Task.sleep(for: .milliseconds(200))
+        try save("---\ntitle: \"Stew, condensed\"\ndate: 2026-10-20\ndraft: true\nworking_on: \"Needs photos\"\n---\nBody\n")
+        #expect(try await waitFor { $0.title == "Stew, condensed" }?.note == "Needs photos")
+        try save("---\ntitle: \"Stew, condensed\"\ndate: 2026-10-21\ndraft: true\nworking_on: \"Needs prints\"\n---\nBody\n")
+        #expect(try await waitFor { $0.note == "Needs prints" } != nil)
+        await index.stop()
+    }
+
     @Test func aSiteInsideAProjectIsListedAsNested() async throws {
         let tree = try makeSite()
         try tree.write("cookbook/themes/fugu/exampleSite/hugo.toml", "baseURL = 'https://demo.example/'\n")
