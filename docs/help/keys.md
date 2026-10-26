@@ -80,7 +80,8 @@ With several words, an item must match them all. Case and accents don't matter, 
 | <kbd>F</kbd> | Make it the focus, or take its focus away |
 | <kbd>S</kbd> | Snooze it |
 | <kbd>Return</kbd> | Open it at its line in your editor |
-| <kbd>Esc</kbd> | Fold an opened row, or clear the selection |
+| <kbd>⌥←</kbd> <kbd>⌥→</kbd> | Peek back and ahead through the focus queue on the card |
+| <kbd>Esc</kbd> | Fold an opened row, or clear the selection. While you peek, return the focus card to the front. |
 
 The selected item gets a Sage ring. The keys don't work on the All projects board, or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 

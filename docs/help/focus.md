@@ -8,11 +8,27 @@ Space Command keeps one thing in front of you and the rest out of the way. It as
 
 The focus card leads every tab and stays put at the top while the list scrolls under it. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
 
-![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3", with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
+![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3" between ‹ and ›, with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
 
 Like a row, the focus card is cut to two lines. Click anywhere on it, the "FOCUS" line included, to unfold its full text. Its box and buttons keep their own clicks.
 
 Today shows one focus across all your projects: the one you set most recently, then yesterday's, then by priority and how busy its project is.
+
+### Peeking ahead
+
+When a queue holds more than one, ‹ and › sit either side of "1 of 4" on the card. Click them, or press <kbd>⌥←</kbd> and <kbd>⌥→</kbd>, to step through the queue without changing it.
+
+A card you're peeking at goes quiet, with a dashed edge, and its task is tinted in the list. While you peek:
+
+- Its box still ticks it off.
+- **Focus Now** makes it the focus, and the old focus waits right behind it.
+- **Skip** sends it to the back of the queue (see [Skipping a focus](#skipping-a-focus)).
+
+‹ back to the start, <kbd>Esc</kbd>, leaving the view, or closing the panel returns the card to the front. Peeking writes nothing to your files.
+
+### Skipping a focus
+
+**Skip**, first on the focus card's right-click menu, sends the task to the back of the queue until tomorrow. It keeps its `#focus`, and nothing is written. Tasks you skip come round again in the order you skipped them, and a skipped task's card says "Skipped today". **Settings › Advanced › Reset panel state** clears your skips.
 
 To open the focus at its line:
 
@@ -71,7 +87,7 @@ To focus a section:
 1. Right-click the section's heading.
 2. Choose **Focus Section**.
 
-To focus the whole file the section is in, choose **Focus File** instead. Focus Section works on any `##` or deeper heading, and a published post never offers Focus File. If the project already has a focus, the heading asks **Focus Now** or **Focus Next**, as a task does.
+To focus the whole file the section is in, choose **Focus File** instead (see [A file as the focus](#a-file-as-the-focus)). Focus Section works on any `##` or deeper heading, and a published post never offers Focus File. If the project already has a focus, the heading asks **Focus Now** or **Focus Next**, as a task does.
 
 **Focus Section** writes `#focus` at the end of the heading's line. You can type it there yourself too:
 
@@ -85,11 +101,22 @@ Ticking the section's last open task also takes the `#focus` off its heading, as
 
 To end it sooner, right-click the heading and choose **Remove Focus**, or **Remove Focus from File** for a file's focus.
 
-A `PLAN.md`'s phases don't offer Focus Section in a project's scope.
+A `PLAN.md`'s phases offer **Focus Phase** instead, on the phase's right-click menu in a project's scope. It writes `#focus` on the phase's heading, as Focus Section does. The phase opens beside the current one, with a `#focus` chip, and ticking its last task takes the tag off again.
 
 ### A file as the focus
 
-A whole file can be the focus, such as a post you're writing or a `PLAN.md` you're working through. Put `#focus` on a line of its own, at the left margin, anywhere in the file's body:
+A whole file can be the focus, such as a post you're writing or a `PLAN.md` you're working through.
+
+To focus a post from the Posts tab:
+
+1. Click the post.
+2. Click **Focus**, or press <kbd>F</kbd>.
+
+To focus any other file, right-click one of its section headings and choose **Focus File**.
+
+Either way, Space Command remembers the focus itself and writes nothing to the file. A focus set this way stays through **Settings › Advanced › Reset panel state**.
+
+You can also type the focus into the file. Put `#focus` on a line of its own, at the left margin, anywhere in the file's body:
 
 ```
 ---
@@ -116,20 +143,24 @@ The focus card then shows the file's title (a post's title, or else the file's n
 
 ![The focus card for a post. Beside a page glyph it reads "What a starter actually is", then "crumb-notes.blog · 3 open tasks", then "Next: Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." with the tag as a chip.](shot:file-focus "A post as the focus.")
 
-Right-click the card for **Open** and **Remove Focus**.
-
-To focus a post from the Posts tab:
-
-1. Click the post.
-2. Click **Focus**, or press <kbd>F</kbd>.
-
-Space Command writes the `#focus` line at the top of the post's body, after its front matter. **Remove Focus** takes it out.
-
-To focus any other file, right-click one of its section headings and choose **Focus File**. It writes the same `#focus` line.
+Right-click the card for **Open** and **Remove Focus**. **Remove Focus** also takes out a `#focus` line you typed in the file.
 
 A post's focus ends when you publish it or choose **Remove Focus**, not when its tasks run out. With none left open, the card reads "crumb-notes.blog · no open tasks". Publishing the focus asks whether to end it (see [Publishing with tasks or a focus](posts.md#publishing-with-tasks-or-a-focus)). A published post is never the focus, so a `#focus` left in its title is only text, until you unpublish it.
 
-Any other file, a `PLAN.md` included, is finished once it has no open tasks. Ticking the last one also takes out the `#focus` line, as one change: <kbd>⌘Z</kbd> brings both back.
+Any other file, a `PLAN.md` included, is finished once it has no open tasks. Ticking the last one also ends its focus, taking out a `#focus` line you typed, as one change: <kbd>⌘Z</kbd> brings both back.
+
+### A project as the focus
+
+A whole project can be the focus, when you're giving it the day rather than one task.
+
+To focus a project:
+
+1. On Today or All tasks, right-click the project's name on its group's line. In the project's own view, right-click its name at the top.
+2. Choose **Focus Project**.
+
+The focus card then shows a folder glyph, the project's name, and how many open tasks it has and in how many files, such as "5 open tasks in 2 files". "Next:" names its focused task if it has one, otherwise its most urgent. Click **Next** to open that task's file at its line.
+
+The project leads Today until you choose **Remove Focus**, from the card's right-click menu or the project's. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset panel state**.
 
 ### The progress line
 
@@ -235,4 +266,4 @@ Space Command notices things, and asks before acting on them. Each suggestion ha
 | A tag matches two projects | Which project the tag means | **Not Now** |
 | A doc may be out of date | A health flag, with its evidence | **Mark Reviewed** |
 
-Nothing is written to your files until you choose. **Settings › Advanced › Hidden** brings back a suggestion you put away (see [Bringing things back](projects.md#bringing-things-back)), and **Settings › Advanced › Reset panel state** brings back the daily questions and offers, keeping your folders and settings.
+Nothing is written to your files until you choose. **Settings › Advanced › Hidden** brings back a suggestion you put away (see [Bringing things back](projects.md#bringing-things-back)), and **Settings › Advanced › Reset panel state** brings back the daily questions and offers and clears skips, keeping your folders, settings, and the focus you set on files and projects.

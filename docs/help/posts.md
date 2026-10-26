@@ -62,7 +62,15 @@ Coming from a project on another tab, Posts opens on that project's site.
 | **All sites** | Each site's drafts, then its three most recent posts, under Published. **More** opens the whole site. |
 | One site | Every post: drafts, then by year, newest first |
 
-A hollow Sage ring marks a draft, and a filled Oak dot a published post. Each row shows the post's section and date.
+Each row's mark shows where the post stands:
+
+| Mark | Means |
+| --- | --- |
+| A hollow Sage ring | A draft |
+| The Sage ring with an Oak half dot in its lower half | A live draft: its page is built in the site's `public/` folder, ready to deploy |
+| A filled Oak dot | A published post |
+
+A live draft stays under Drafts. Click it, and its date line starts with "live". A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date.
 
 | To | Do this |
 | --- | --- |
@@ -125,7 +133,7 @@ A folded draft with open tasks shows a count beside its title, such as "☐ 3". 
 | Open the post at the task | Click the task's words. |
 | Add a task | Click the **+** beside "Tasks · N open", type it, and press <kbd>Return</kbd>. |
 | Choose where it goes | Click the chip at the field's right end, such as "Top ▾", and pick the top of the post or one of its `##` sections. |
-| Make the post your focus | Click **Focus**, press <kbd>F</kbd>, or right-click it and choose **Focus** The button then reads **Focused**, and the post carries a focus chip (see [A file as the focus](focus.md#a-file-as-the-focus)). |
+| Make the post your focus | Click **Focus**, press <kbd>F</kbd>, or right-click it and choose **Focus**. The button then reads **Focused**, and the post carries a focus chip (see [A file as the focus](focus.md#a-file-as-the-focus)). |
 
 A task added at the top goes after the front matter, any `#focus` line, and the draft note's comment. One added to a section goes at the section's end. The keys are Add Task's: <kbd>Return</kbd> adds it and closes the row, <kbd>⌘Return</kbd> adds it and opens another, and <kbd>Esc</kbd> cancels.
 
@@ -157,8 +165,8 @@ Publishing the focus always asks, tasks open or not. The warning says why: "Its 
 
 | Choice | Does |
 | --- | --- |
-| **Publish and End Focus** | Publishes the post and takes out its `#focus`, as one change: <kbd>⌘Z</kbd> undoes both. |
-| **Publish As Is** | Publishes the post and leaves the `#focus` where it is, in case you meant it. |
+| **Publish and End Focus** | Publishes the post and ends its focus, taking out a `#focus` you typed, as one change: <kbd>⌘Z</kbd> undoes both. |
+| **Publish As Is** | Publishes the post and leaves its focus as it is, in case you meant it. |
 | **Cancel** | Leaves the draft as it was. |
 
 Publish from a right-click menu asks too, and opens the post's row to show it.
@@ -175,7 +183,7 @@ The card leads, with the title in full on its first line and Preview's deck at i
 
 | Row | Shows |
 | --- | --- |
-| **State** | Draft or published |
+| **State** | Draft, Live draft, or Published |
 | **Working on** | The draft note (see [Draft notes](#draft-notes)) |
 | **Tasks** | How many are done, of how many |
 | **Words** | The prose's word count, and its `##` sections |

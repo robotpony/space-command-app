@@ -37,6 +37,21 @@ A struck-through line reads as done.
 
 A tag can start right after `(` or `[`, so a task can sit inside a sentence, as `(#todo find link)` or `[#todo GAP: the bake times]` does. Its row shows the whole line, with the tag as a chip inside the brackets. `(#p1)` sets a priority the same way. A number, such as "(#123)", is never a tag.
 
+### A whole file
+
+A line of only `#todo`, `#idea`, or `#principle`, at the left margin, makes every checkbox line in the file an item of that kind, and every line starting "TODO". The same tag at the end of the file's `#` title does too:
+
+```
+# Groceries #todo
+
+- [ ] Rye flour
+- [ ] Sea salt
+TODO: ask about bulk yeast
+- the good butter, if they have it
+```
+
+That's three tasks. Plain bullets and prose stay as they are, and the title itself isn't an item. A `##` or deeper heading's tag still covers only its section. Ticking a "TODO" line with no box strikes it through.
+
 ### Well-known task files
 
 `PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them. Test files have boxes of their own; see [Test rounds](#test-rounds).
@@ -92,6 +107,21 @@ A row shows its line as written, with each tag as a chip where you wrote it, `#t
 | `#focus` | The top priority, first in every view | |
 | `#p0` `#p1` `#p2` `#p3` `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
+
+### Tags on a heading or a whole file
+
+A tag can cover more than its own line:
+
+| Tag | On a `##` or deeper heading | On the file's `#` title, or a line of only tags |
+| --- | --- | --- |
+| `#p0`–`#p4`, `#snooze` | Every task in its section | Every task in the file |
+| A project's name | | Every task in the file, under that project |
+
+A task's own tag still wins, so a `#p1` on a line under a `#p3` heading is `#p1`. A priority that comes from a heading ranks and filters like the task's own, but shows no chip, since the tag isn't on the task's line.
+
+In a project's view, a section or file snoozed as a whole says so under the list, such as "Someday is snoozed · 2 tasks". Click it to open the file.
+
+### Projects and categories
 
 Any other tag names a project or a category. A line tagged with a project's name, such as `#starter-timer`, belongs to that project, wherever the line lives:
 

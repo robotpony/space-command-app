@@ -362,7 +362,7 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › Clipboard › Latest copy in Today** | Shows your latest copy under Today's focus card (on, by default) |
 | **Settings › Tasks › Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
 | **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
-| **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders and settings |
+| **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |
 
 ## Alpha builds
 

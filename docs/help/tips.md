@@ -48,6 +48,7 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 | Show a section's file | Click the section's heading. |
 | Open a section's file | Click the → at the end of its line. |
 | See where the focus lives | Click the focus card, then click the line it shows to open the item. |
+| See what's next in the focus queue | Click › beside "1 of 4" on the focus card, or press <kbd>⌥→</kbd>. <kbd>Esc</kbd> returns to the front. |
 
 ### Right-click menus
 
@@ -56,8 +57,10 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 | A task, on any list or card | **Complete** or **Reopen**, **Focus**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, and **Show in Finder** |
 | An idea | **Snooze** or **Unsnooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, and **Show in Finder** |
 | A section's heading | **Focus Section** and **Focus File** (or **Remove Focus** and **Remove Focus from File** once set), **Add Task Here**, and **Squash Done** when it has finished tasks |
-| A group's line | **Go to Project**, **Add Task Here**, and **Squash Done** when it has finished tasks |
-| The project's name in the header | **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
+| The focus card | **Skip**, when others wait in the queue, then the task's own menu. For a project or file focus, **Go to Project** or **Open**, and **Remove Focus**. |
+| A group's line | **Focus Project** (or **Remove Focus** once set), **Go to Project**, **Add Task Here**, and **Squash Done** when it has finished tasks |
+| A phase in a plan | **Focus Phase** (or **Remove Focus** once set), and **Squash Done** when it has finished tasks |
+| The project's name in the header | **Focus Project** (or **Remove Focus** once set), **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
 | A copy, on the Clipboard tab | **Remove** |
 
 ## Projects
@@ -107,7 +110,7 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 
 ## Habits that help
 
-- **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue. See [Focus and calm](focus.md).
+- **Queue your focus.** Mark several tasks `#focus`, and the card shows one at a time. Tick it off and the card offers the next `#focus` in the same project, so a day can run down the queue. Click › on the card to peek at what's next, and **Skip** one until tomorrow. See [Focus and calm](focus.md).
 - **Snooze rather than delete.** `#snooze` keeps an item out of your lists without losing it. <kbd>⌘F</kbd> finds it, with **Unsnooze** to bring it back.
 - **Tag notes for a project.** A line in your vault tagged with a project's name, such as `#starter-timer`, shows up in that project, under "Tagged `#starter-timer`".
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or squashed copy while the panel has the keyboard.
