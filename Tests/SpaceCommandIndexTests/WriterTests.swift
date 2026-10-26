@@ -203,6 +203,80 @@ import SpaceCommandCore
         #expect(try fixture.journal().map(\.state) == [.abandoned, .written])
     }
 
+    // MARK: - Editors' save styles (PLAN.md › Phase 17, real editors)
+    //
+    // Obsidian and VS Code write the file in place, as `Data.write` without
+    // options does (the tests above). iA Writer, TextEdit and other document
+    // apps save safely: a new file renamed over the old, so the inode changes.
+
+    /// An editor's safe save: the bytes go to a new file, renamed over this one.
+    func saveByReplacing(_ path: String, _ text: String) throws {
+        try Data(text.utf8).write(to: URL(filePath: path), options: .atomic)
+    }
+
+    @Test func retriesWhenAnEditorReplacesTheFileMidWrite() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        let path = fixture.tree.absolute("todo.md")
+        let calls = Mutex(0)
+        let replaced = Mutex<UInt64?>(nil)
+        var hooks = Writer.Hooks()
+        hooks.beforeWrite = { path in
+            let first = calls.withLock { count in
+                count += 1
+                return count == 1
+            }
+            guard first else { return }
+            try saveByReplacing(path, "- Buy milk #todo\n- Added in iA Writer\n")
+            replaced.withLock { $0 = inode(path) }
+        }
+        await fixture.index.setWriterHooks(hooks)
+
+        try await fixture.perform("Complete", .item(item, in: fixture.root, .complete))
+        #expect(try fixture.read("todo.md") == "- Buy milk #todone\n- Added in iA Writer\n")
+        // Written into the editor's new file, not replaced again.
+        #expect(inode(path) == replaced.withLock { $0 })
+        #expect(try fixture.journal().map(\.state) == [.abandoned, .written])
+    }
+
+    @Test func writesIntoAFileAnEditorReplacedSinceIndexing() async throws {
+        let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
+        let item = try await fixture.item("Buy milk")
+        let path = fixture.tree.absolute("todo.md")
+        try saveByReplacing(path, "# Shopping\n\n- Buy milk #todo\n")
+        let saved = inode(path)
+
+        let receipt = try await fixture.perform("Complete", .item(item, in: fixture.root, .complete))
+        #expect(try fixture.read("todo.md") == "# Shopping\n\n- Buy milk #todone\n")
+        #expect(inode(path) == saved)
+        #expect(receipt.files.first?.changedSinceIndexed == true)
+    }
+
+    @Test func undoKeepsWhatAnEditorSavedByReplacing() async throws {
+        let fixture = try await Fixture(["todo.md": "- Ship it #todo\n- Rest #todo\n"])
+        try await fixture.perform("Complete", .item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        try saveByReplacing(fixture.tree.absolute("todo.md"), "- Ship it #todone\n- Rest #todo\n- Added in iA Writer\n")
+
+        try await fixture.index.undoLast()
+        #expect(try fixture.read("todo.md") == "- Ship it #todo\n- Rest #todo\n- Added in iA Writer\n")
+    }
+
+    @Test func undoAfterAnEditorSavedOverOurTick() async throws {
+        // An editor holding the file unsaved saves its older copy over our
+        // tick: the tick is gone, and ⌘Z has nothing of ours left to undo.
+        let fixture = try await Fixture(["todo.md": "- Ship it #todo\n"])
+        try await fixture.perform("Complete", .item(try await fixture.item("Ship it"), in: fixture.root, .complete))
+        try saveByReplacing(fixture.tree.absolute("todo.md"), "- Ship it #todo\n- Typed before the tick\n")
+
+        do {
+            try await fixture.index.undoLast()
+            Issue.record("undo should have been refused")
+        } catch {
+            #expect(error == .changedSince(fixture.file("todo.md")))
+        }
+        #expect(try fixture.read("todo.md") == "- Ship it #todo\n- Typed before the tick\n")
+    }
+
     @Test func givesUpOnAFileThatKeepsChanging() async throws {
         let fixture = try await Fixture(["todo.md": "- Buy milk #todo\n"])
         let item = try await fixture.item("Buy milk")

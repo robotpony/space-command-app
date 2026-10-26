@@ -823,3 +823,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Run `git -C ~/projects/test/bugs-grouped diff`: only those two lines changed. Then run `git -C ~/projects/test/bugs-grouped checkout .`.
     5. In your own copy, look at this repo's BUGS.md on Tasks: its open bugs show one per checkbox, under Search, To diagnose and To fix. Look only; don't tick.
     Result:
+- [ ] T113. Ticking while a real editor has the file open (0.118.1). Run `/reset-tests`, then `/debug`. Use `~/projects/test/editors/`: obsidian.md in Obsidian (open the `editors` folder as a vault), vscode.md in VS Code, ia-writer.md in iA Writer. Do steps 1–3 once per editor, with the file open in it.
+    1. Tick "Tick me while the file is open" in the panel. Does the editor show the tick within a second or two, without asking?
+    2. In the editor, type a new line at the end and don't save. Tick "Tick me after typing, before saving" in the panel. What does the editor do: reload and lose your line, keep your line and miss the tick, or ask? Then save in the editor. Is the tick still in the file?
+    3. Type another line, save it in the editor, and straight away tick "Tick me just after saving". Are both your line and the tick in the file?
+    4. After each editor, run `git -C ~/projects/test/editors diff` and note anything lost.
+    Result (per editor, steps 1–3):
