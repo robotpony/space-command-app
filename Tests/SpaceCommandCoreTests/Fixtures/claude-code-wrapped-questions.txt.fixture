@@ -1,0 +1,18 @@
+⏺ Done on 15–17, and the agent-map mock is open in Chrome
+  (`docs/design/mocks/clipboard-agents.html`, 2b6ad3f).
+
+  Questions:
+  18. Should the map be drawn as A, the grouped list, or B, the boxes and arrows? I
+  recommend A: B gets cramped past about a dozen sessions, and there are 15 today.
+  19. Should a newer Agents copy replace the saved one, so you only ever keep the
+  latest map? (Yes or no.)
+  20. Should /agent-map take each session's role from what's already written down (a
+  project's `CLAUDE.md` › Sessions, or else its name and folder), or message every
+  session to describe itself? I recommend what's written down: messaging 15 sessions
+  costs tokens, interrupts them, and is slow. Outside Space Command, the roles would
+  only be guesses from the names.
+  21. Should the map show whether each session is busy or idle? That's only true at
+  the moment of copying, so I'd leave it out.
+  22. Is /agent-map the right name for the command? (Yes or no.)
+  23. May I add the Agents kind to your global `~/.claude/CLAUDE.md` › Clipboard
+  handoffs once 18–22 are settled? (Yes or no.)

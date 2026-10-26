@@ -186,6 +186,22 @@ struct QuestionListTests {
         }
     }
 
+    /// The terminal's own wrap, flush with the number: questions 18–23 as the
+    /// user copied them (BUGS.md, 0.118.1). 20 kept only its first line, and
+    /// each wrapped line drew as a heading under it.
+    @Test func aQuestionWrappedFlushWithItsNumber() throws {
+        let list = try #require(QuestionList.parse(try Fixture.text("claude-code-wrapped-questions.txt")))
+        #expect(list.questions.map(\.number) == [18, 19, 20, 21, 22, 23])
+        #expect(list.parts.filter { if case .heading = $0 { true } else { false } }.count == 3)
+        #expect(list.questions[2].text.hasPrefix("Should /agent-map take each session's role from what's already written down (a project's"))
+        #expect(list.questions[2].text.hasSuffix("the roles would only be guesses from the names."))
+        #expect(list.questions[0].text.hasSuffix("and there are 15 today."))
+        #expect([1, 4, 5].allSatisfy { list.questions[$0].choices == ["Yes", "No"] })
+        // A blank line still ends a question, and a heading after it stays one.
+        let gap = try #require(QuestionList.parse("1. Is it ready?\n\nNext round\n2. Ship it today?\n## Later\n"))
+        #expect(gap.parts == [.question(0), .heading("Next round"), .question(1), .heading("Later")])
+    }
+
     /// Letters each followed by what they mean, a comma inside one.
     @Test func lettersWithDescriptionsInParentheses() {
         let (choices, recommended) = QuestionList.shape(

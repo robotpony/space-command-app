@@ -42,16 +42,24 @@ public struct QuestionList: Equatable, Sendable {
             lines.removeSubrange(...first)
         }
         var list = QuestionList(caption: caption, questions: [], parts: [])
-        // A line indented under a question carries it on, a soft wrap joined
-        // with a space; any other is a heading.
+        // A line under a question carries it on, a soft wrap joined with a
+        // space: one indented deeper, or one straight after it that the line
+        // above broke off mid-sentence, since a terminal wraps flush with the
+        // number. After a blank line, or after "…?" when it starts a new
+        // sentence ("Still open:"), it's a heading.
+        var above: String?
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            guard !trimmed.isEmpty else { continue }
+            guard !trimmed.isEmpty else {
+                above = nil
+                continue
+            }
+            defer { above = trimmed }
             let indented = line.hasPrefix(" ") || line.hasPrefix("\t")
             if !indented, let (number, rest) = numbered(trimmed) {
                 list.parts.append(.question(list.questions.count))
                 list.questions.append(Question(number: number, text: unbolded(rest), choices: [], recommended: nil))
-            } else if indented, case .question = list.parts.last {
+            } else if case .question = list.parts.last, indented || above.map({ isWrapped(trimmed, after: $0) }) == true {
                 list.questions[list.questions.count - 1].text += " " + trimmed
             } else {
                 list.parts.append(.heading(heading(trimmed)))
@@ -64,6 +72,15 @@ public struct QuestionList: Equatable, Sendable {
             (list.questions[index].choices, list.questions[index].recommended) = shape(list.questions[index].text)
         }
         return list
+    }
+
+    /// Whether `line` reads as the rest of `above`, wrapped by a terminal:
+    /// `above` stops mid-sentence, or `line` starts in lower case.
+    static func isWrapped(_ line: String, after above: String) -> Bool {
+        guard !line.hasPrefix("#") else { return false }
+        if line.first?.isLowercase == true { return true }
+        let end = above.trimmingCharacters(in: CharacterSet(charactersIn: ")\"'”’*_`"))
+        return !(end.last.map { ".?!:".contains($0) } ?? false)
     }
 
     /// Claude Code's gutter marks, which start a reply's first line at the

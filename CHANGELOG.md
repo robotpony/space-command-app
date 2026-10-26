@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.118.2 — 2026-10-26
+
+### Fixed
+
+- Questions copied from the terminal keep their wrapped lines. When a long question wrapped flush with its number, Q&A kept only its first line and showed each line after it as a heading under the answer. A line straight after a question now joins it when the question breaks off mid-sentence; a blank line, or a new sentence after a "?", still starts a heading.
+
 ## 0.118.1 — 2026-10-26
 
 ### Fixed
