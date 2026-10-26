@@ -18,12 +18,11 @@ Grouped by what's next, then in area order within each group.
 
 ### To fix
 
-- [ ] **Q&A's filled pencil reads darker than the other icons (0.84.0).** Found by the user, 2026-10-26, from a screenshot: on a Q&A tile, the pencil of a question with a note (filled, in the label colour, `docs/design/clipboard.md` › Q&A's note as a pencil) draws as a near-black disc beside the Yes and No chips, heavier than any other glyph on the tile. It should still say a note is there, at the weight of the chips beside it.
-
 - [ ] **A zoomed window can read as full screen when Finder has no desktop window (0.100.6), low priority.** Found by the coder, 2026-10-22: with `CreateDesktop` off, or while Finder relaunches, a zoomed window reaching the screen's bottom reads as full screen, so the panel steps aside. The user doesn't use that setting. Fix: fall back to the exact-size check when Finder has no desktop window. Files: `App/Sources/DockPanel.swift`.
 
 ## Fixed
 
+- 2026-10-26 (0.116.1): on a Q&A tile, the pencil of a question with a note drew as a near-black disc, heavier than the Yes and No chips beside it. A written note's pencil is now the same outline pencil as an empty one, in the label colour on a faint fill, so it still shows a note is there; an empty note's pencil stays Dim.
 - 2026-10-26 (0.114.2, to confirm in T108): Add Task's file chip listed its choices inline, pushing the list down and off the panel. It's a pop-up menu now (Top of file and the sections, then the group's files, the current ones checked), and so is a post's "Top ▾". New post's section chip was already a menu.
 - 2026-10-26 (not a bug, 5006492): a focused draft with no open tasks seemed to miss the focus card when its site isn't a project (0.107.0, from reading code). A Hugo config makes its folder a project, and a site inside another project belongs to it, so every post is in a project; a test now covers repo, root, vault and plain folder (question 100).
 - 2026-10-26 (not a bug): during a search, the arrow keys seemed to leave the selection just out of view (reported with 0.113.6). The coder's `--press` test had opened search after the presses, so they ran on the unsearched list. Rechecked with the harness fixed (0.114.1): selected rows stay in view, past line 200 too, with and without search.
