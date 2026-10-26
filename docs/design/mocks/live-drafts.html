@@ -1,0 +1,140 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Drafts</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  A third mark for posts (proposed 2026-10-26): a draft whose page is built in the site's public/,
+  as on not-a-chef, which publishes drafts as Test kitchen recipes (buildDrafts = true).
+  The signal is the one View on Site already uses (App/Sources/Posts.swift liveURL).
+  At 380 pt, the 0.36.2 type scale. Styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:112px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+.top .scope { display:flex; align-items:center; gap:4px; font-weight:600; font-size:16px; }
+.top .scope small { color:var(--dim); font-size:12px; }
+.sc .post .ttl { font-size:13px; display:block; }
+.sc .meta { font-size:11px; }
+.sc .sec h4 { font-size:12px; font-weight:500; }
+.post.x { cursor:default; }
+.more-link { font:inherit; font-size:12px; color:var(--dim); background:none; border:0; padding:4px; margin-left:26px; }
+
+/* The two marks as built (0.39.1). */
+.mark.draft { background:none; border:1.5px solid var(--sage); width:10px; height:10px; margin:3.5px 0 0 2.5px; }
+.mark.pub { background:var(--oak); }
+/* A: the draft's ring with the published dot inside it. */
+.mark.live-a { background:radial-gradient(circle, var(--oak) 0 2.25px, transparent 2.75px); border:1.5px solid var(--sage); width:10px; height:10px; margin:3.5px 0 0 2.5px; }
+/* B: the ring half filled, its lower half Oak. */
+.mark.live-b0 { background:linear-gradient(to top, var(--oak) 50%, transparent 50%); background-clip:padding-box; border:1.5px solid var(--sage); width:10px; height:10px; margin:3.5px 0 0 2.5px; }
+/* Decided, B with A's spacing: the lower half of A's inner dot, the same gap inside the ring. */
+.mark.live-b { background:radial-gradient(circle at 50% 0, var(--oak) 0 2.25px, transparent 2.75px) bottom / 100% 50% no-repeat; border:1.5px solid var(--sage); width:10px; height:10px; margin:3.5px 0 0 2.5px; }
+/* C: the draft's ring in Oak, the published colour. */
+.mark.live-c { background:none; border:1.5px solid var(--oak); width:10px; height:10px; margin:3.5px 0 0 2.5px; }
+
+/* The expanded row, as on the 0.107 panel. */
+.xp { display:grid; gap:6px; padding:2px 4px 8px 30px; font-size:12px; }
+.xp .intro { font-style:italic; color:var(--dim); }
+.xp .m { color:var(--faint); font-size:11px; }
+.xp .path { font-family:var(--mono); font-size:10.5px; color:var(--faint); }
+.xp .do { display:flex; gap:14px; justify-content:flex-end; font-size:12px; color:var(--dim); }
+.xp .do b { color:var(--sage); font-weight:600; }
+.xp .m .live { color:var(--oak); }
+
+/* Close-up of the three marks. */
+.zoom { display:flex; flex-wrap:wrap; gap:24px 40px; padding:16px 20px; border:1px solid var(--rule); border-radius:12px; background:var(--card); }
+.zoom figure { margin:0; display:grid; justify-items:center; gap:8px; font-size:12px; color:var(--ink-dim); }
+.zoom .z { transform:scale(4); transform-origin:center; width:12px; height:12px; margin:22px; display:grid; place-items:center; }
+.zoom .z .mark { margin:0; }
+.zoom .set { display:flex; gap:28px; align-items:end; }
+.zoom.sc { flex-direction:row; box-shadow:none; }
+.zoom h3 { margin:0 0 6px; font-size:13px; color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Live Drafts</h1>
+    <p class="lede">not-a-chef publishes its drafts as Test kitchen recipes, so a draft can be on the site. Space Command shows them as plain drafts. Proposed: a third mark for a draft whose page is built in the site's <code>public/</code>, the same check View on Site makes, so it's per post, needs no setting and works on any site that builds drafts. A live draft stays under Drafts, since it's still <code>draft: true</code>; only its mark changes, plus "live" on its expanded row. <b>Decided (the user, 2026-10-26):</b> B, the half-filled ring, with A's spacing around the inner half dot; the signal is <code>public/</code>, since a page built there is ready to deploy.</p>
+  </header>
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  </div>
+  <section class="zoom" id="zoom"></section>
+  <div class="cols" id="cols"></div>
+</div>
+
+<script>
+const DRAFTS = [
+  ['Bonito soy sauce', 'First batch; testing a short steep against an overnight one.', true],
+  ['Cornmeal fried chicken', 'First test: does salting the buttermilk and adding baking powder give the dark, mealy crust?', true],
+  ['Veg patties', 'recipes (2 days ago)', false],
+];
+const PUB = [['Gari (pickled ginger)', 'recipes (4 days ago)'], ['American bolognese', 'one-pan-pasta (1 week ago)'], ['Food ratios for creating your own recipes', 'methods (2 weeks ago)']];
+
+const row = (kind, t, meta) => `<div class="post x"><span class="mark ${kind}"></span><span><span class="ttl">${t}</span><span class="meta">${meta}</span></span></div>`;
+const expanded = live => `<div class="xp">
+    <span class="intro">We discovered this dipping sauce on our travels recently: it adds a subtle, smoky depth to any sushi, and can be used over rice.</span>
+    <span class="m">${live ? '<span class="live">live</span> · ' : ''}recipes · Oct 26th, 2026</span>
+    <span class="path">content/recipes/bonito-soy-sauce.md</span>
+    <span class="do"><span>ⓘ</span><span>Focus</span><span>Open</span><span>Preview</span><b>Publish</b></span>
+  </div>`;
+
+function panel(look, live, open) {
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = look;
+  el.innerHTML = `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope"><span>All sites</span> <small>▾</small></span></div>`
+    + `<div class="proj"><header><span class="health" style="background:var(--moss)"></span><span class="name go">not-a-chef</span></header>`
+    + `<div class="sec"><h4>Drafts</h4>${DRAFTS.map((d, i) => row(d[2] && live ? live : 'draft', d[0], d[1]) + (open && i === 0 ? expanded(!!live) : '')).join('')}</div>`
+    + `<div class="sec"><h4>Published</h4>${PUB.map(p => row('pub', p[0], p[1])).join('')}<button class="more-link">More</button></div></div>`;
+  return el;
+}
+
+const LAYOUTS = [
+  { title:'Now (0.116)', notes:['Every draft is a hollow Sage ring, live or not.', 'The first two are on the site as Test kitchen recipes; nothing says so.'], live:null },
+  { title:'Decided: B, with A\'s spacing', notes:['A live draft is the draft\'s ring with a half dot of Oak in its lower half, the same gap inside the ring as A\'s dot.', 'Still a draft, part way to published.', 'The expanded row starts its date line with "live" in Oak.'], live:'live-b' },
+  { title:'A: a dot in the ring', notes:['The draft\'s ring holding the published dot.'], live:'live-a' },
+];
+
+function zoom() {
+  const set = (title, kinds) => `<div><h3>${title}</h3><div class="set">${kinds.map(([k, l]) => `<figure><span class="z"><span class="mark ${k}"></span></span><figcaption>${l}</figcaption></figure>`).join('')}</div></div>`;
+  return set('A', [['draft', 'Draft'], ['live-a', 'Live draft'], ['pub', 'Published']])
+    + set('B as mocked', [['draft', 'Draft'], ['live-b0', 'Live draft'], ['pub', 'Published']])
+    + set('Decided: B with A\'s spacing', [['draft', 'Draft'], ['live-b', 'Live draft'], ['pub', 'Published']])
+    + set('C', [['draft', 'Draft'], ['live-c', 'Live draft'], ['pub', 'Published']]);
+}
+
+let look = 'light';
+function render() {
+  const z = document.getElementById('zoom');
+  z.innerHTML = zoom();
+  z.dataset.look = look;
+  z.className = 'zoom sc';
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(panel(look, l.live, true));
+    cols.append(col);
+  }
+}
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+render();
+</script>
