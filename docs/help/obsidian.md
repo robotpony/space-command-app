@@ -10,9 +10,9 @@ You need Obsidian 1.14 or later, on a Mac.
 
 ## Download
 
-[Download Space Command for Obsidian 1.3.0](/help/downloads/space-command-obsidian-1.3.0.zip) (zip, 33 KB)
+[Download Space Command for Obsidian 1.4.0](/help/downloads/space-command-obsidian-1.4.0.zip) (zip, 35 KB)
 
-Its SHA-256 checksum is `ddbf98b241e362b5c3bb874deaf7273e34560017edcc54bc5fe4c5bc44e4f801`.
+Its SHA-256 checksum is `37b9bccf75fa62a416a9a36770922c66988f3588512605124230b5a9b101b412`.
 
 ## Install the plugin
 
@@ -46,6 +46,33 @@ To tag a group of tasks once, tag the heading. Every list item under it, up to t
 ```
 
 Press <kbd>Return</kbd> at the end of a tagged heading to start a checklist item under it.
+
+A priority or `#snooze` on a heading covers every item in its section that doesn't have its own:
+
+```
+### Before the trip #todos #p1
+- [ ] Renew the passport
+- [ ] Book the kennel #p0
+```
+
+The passport is `#p1`, and the kennel keeps its own `#p0`. Sort and the progress count read them that way.
+
+### A whole note
+
+To make a whole note a list, tag its `#` title, or put the tag on a line of its own:
+
+```
+# Groceries #todo
+
+- [ ] Flour
+- [ ] Butter
+TODO pick up the starter from Sam
+- Notes from last week
+```
+
+`#todo`, `#idea`, or `#principle` this way makes every checkbox line in the note an item, and every line starting `TODO`. Plain bullets, like "Notes from last week", aren't items, and nor is the title. A `##` or deeper heading in the note still works as a tagged heading.
+
+`#p0`–`#p4` and `#snooze` on the title, or on a line of only tags, cover every item in the note without its own. Before 1.4.0, a tag on the `#` title opened a list under it, as a heading does.
 
 ### Quick Add
 
@@ -123,7 +150,7 @@ Right-click in a note, or use the command palette (<kbd>⌘P</kbd>). Each comman
 
 | Command | What it does |
 | --- | --- |
-| **Mark done / reopen** | Completes or reopens a task. Strikes an idea or principle through, or un-strikes it |
+| **Mark done / reopen** | Completes or reopens a task. Strikes an idea or principle through, or un-strikes it, and a `TODO` line with no box too |
 | **Toggle focus** | Adds or removes `#focus` |
 | **Toggle snooze** | Adds `#snooze`, or removes every snooze tag (`#snooze`, `#snoozed`, and `#future`) |
 | **Priority › P0–P4** | Sets the line's priority, replacing any it had |
