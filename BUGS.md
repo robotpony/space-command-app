@@ -10,8 +10,7 @@ Grouped by what's next, then in area order within each group.
 
 ### Search (the coder, under way)
 
-- [ ] **Search is too slow a keystroke (0.110.1).** Found by the user, 2026-10-24: the first character took about 30 s. 0.112.1–0.113.8 brought it to about 40–105 ms a keystroke in Release on the user's index; the target is 40–50 ms, typing and deleting alike. Timings, profile and next steps live in `PLAN.md` › Phase 17 › Performance. Next: a cheap id per line, then the first 200 lines with the rest added on scroll (question 98).
-- [ ] **During a search, the arrow keys can leave the selection just below the list's visible edge (0.113.6).** Found by the coder, 2026-10-25, with `--press`: searching "se", 40, 100 and 120 presses down leave it just out of view; 20, 60 and 80 don't. Without search it stays in view. It predates the lazy list. The coder takes it with the search work, and checks it again once lines fill in as you scroll.
+- [ ] **Search is too slow a keystroke (0.110.1).** Found by the user, 2026-10-24: the first character took about 30 s. 0.112.1–0.114.1 brought it to about 45–75 ms a keystroke in Release on the user's index; the target is 40–50 ms, typing and deleting alike. What's left is mostly text layout of the ~30 visible rows. Timings, profile and next steps live in `PLAN.md` › Phase 17 › Performance. Next: the list build off the main thread, for 100,000 items (question 74).
 
 ### To diagnose
 
@@ -25,6 +24,7 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-10-26 (not a bug): during a search, the arrow keys seemed to leave the selection just out of view (reported with 0.113.6). The coder's `--press` test had opened search after the presses, so they ran on the unsearched list. Rechecked with the harness fixed (0.114.1): selected rows stay in view, past line 200 too, with and without search.
 - 2026-10-25 (0.113.4, question 84): while searching, a row whose match falls past its first two lines drew both its folded text and the "…" lead-in, one over the other (the user, "T99" on Today). The hidden choice in the row's fold layout kept its text's height, because its frame had no minimum height. Since 0.112.1. Whether the focus card's title still shows a ghost is question 84: offscreen it draws the same before and after, with only the card's glow behind it.
 - 2026-10-25 (0.113.3, to confirm in T106): questions copied from the terminal weren't offered Q&A when the copy came with styled text (a Claude Code reply with bold). Q&A now reads the copy's plain text, rich or not.
 - 2026-10-25 (0.113.2, passed T105): Settings blinked at its top-left as it opened. Not reproduced; both suspects fixed: the window style (resizable included) is set once before the window buttons are hidden, and every show hides them again; and the window opens with nothing taking the keyboard, so Search takes it only on a click or ⌘F.
