@@ -10,8 +10,7 @@ import { RangeSetBuilder, Text } from "@codemirror/state";
 import { Editor, editorInfoField, MarkdownFileInfo } from "obsidian";
 import { blockAtHeading } from "./blocks";
 import { hasCheckbox, headingProgress, sortableBlockAt, sortBlock, toCharChange } from "./blockOps";
-import { fileKind, TagLevels } from "./levels";
-import { hasAnyTag, TASK_TAGS } from "./tags";
+import { fileKind, sectionKind, TagLevels } from "./levels";
 import { taskFileKind } from "./taskFiles";
 import { showNotice } from "./utils";
 
@@ -112,7 +111,7 @@ class ProgressWidget extends WidgetType {
 function isSortableHeading(lines: string[], lineNumber: number, inTaskFile: boolean): boolean {
   const line = lines[lineNumber];
   if (!/^#{1,6}\s/.test(line)) return false;
-  const tagged = hasAnyTag(line, TASK_TAGS);
+  const tagged = sectionKind(lines, lineNumber) === "task";
   if (!tagged && !inTaskFile) return false;
   const block = blockAtHeading(lines, lineNumber);
   if (!block || (!tagged && !hasCheckbox(lines, block))) return false;

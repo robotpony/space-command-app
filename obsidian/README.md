@@ -92,8 +92,8 @@ Press Enter at the end of a tagged heading and you get a checklist item to fill 
 Tags also work for a whole section or note, as Space Command reads them:
 
 - `#p0`–`#p4` and `#snooze` on a heading cover every item in its section, subsections included. On the note's `#` title, or on a line of only tags, they cover the whole note. An item's own tag wins. Sort and progress count them.
-- A line of only `#todo`, `#idea` or `#principle` makes each checkbox line in the note, and each line starting `TODO`, a task or an idea. Plain bullets and prose stay as they are.
-- `#focus` and `#todo` on a heading aren't passed down to items this way: a tagged heading works as above.
+- A line of only `#todo`, `#idea` or `#principle`, or the same tag on the note's `#` title (`# Groceries #todo`), makes each checkbox line in the note, and each line starting `TODO`, a task or an idea. Plain bullets and prose stay as they are, and the title isn't an item.
+- `#focus` isn't passed down this way, and `#todo` on any other heading works as a tagged heading, as above.
 
 ### Completing a task
 

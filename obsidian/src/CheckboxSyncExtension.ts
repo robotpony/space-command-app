@@ -1,6 +1,7 @@
 import { EditorState, Text, Transaction, TransactionSpec } from "@codemirror/state";
 import { findBlock } from "./blocks";
-import { boxState, syncCheckboxToggle, taggedHeadingKind } from "./tags";
+import { sectionKind } from "./levels";
+import { boxState, syncCheckboxToggle } from "./tags";
 
 /**
  * Checkbox ↔ tag sync as a CodeMirror transaction filter. When an edit
@@ -38,7 +39,7 @@ function syncEdits(tr: Transaction): { from: number; to: number; insert: string 
     lines ??= docLines(tr.newDoc);
     const block = findBlock(lines, newLine.number - 1);
     const headingKind = block && block.headingLine !== newLine.number - 1
-      ? taggedHeadingKind(lines[block.headingLine]) ?? undefined
+      ? sectionKind(lines, block.headingLine) ?? undefined
       : undefined;
 
     const rewritten = syncCheckboxToggle(newLine.text, { headingKind });

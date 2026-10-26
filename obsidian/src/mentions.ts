@@ -12,7 +12,8 @@
  */
 
 import { fencedLines, headingLevel } from "./blocks";
-import { DONE_TAGS, hasAnyTag, ownKind, skipMask, taggedHeadingKind, TASK_TAGS } from "./tags";
+import { fileKind, isFileKindLine, sectionKind } from "./levels";
+import { DONE_TAGS, hasAnyTag, ownKind, skipMask, TASK_TAGS } from "./tags";
 import { TeamMember } from "./types";
 
 const DAY_WORDS = new Set(["today", "tomorrow", "yesterday"]);
@@ -54,20 +55,23 @@ export function isValidHandle(text: string): boolean {
 
 /**
  * Handles mentioned on the task lines of a note: lines carrying a task tag
- * (open or done), and the lines of a section under a tagged task heading,
- * except a child that names another kind itself. Fenced code is skipped.
+ * (open or done), the lines of a section under a tagged task heading, and
+ * the checkbox and TODO lines of a note whose title or bare line is
+ * `#todo` (levels.ts), except a line that names another kind itself.
+ * Fenced code is skipped.
  */
 export function taskLineHandles(content: string): string[] {
   const lines = content.split("\n");
   const fenced = fencedLines(lines);
+  const taskFile = fileKind(lines) === "task";
   const handles: string[] = [];
   let underTaskHeading = false;
   for (let i = 0; i < lines.length; i++) {
     if (fenced[i]) continue;
     const line = lines[i];
-    if (headingLevel(line)) underTaskHeading = taggedHeadingKind(line) === "task";
+    if (headingLevel(line)) underTaskHeading = sectionKind(lines, i) === "task";
     const ownsTask = hasAnyTag(line, TASK_TAGS) || hasAnyTag(line, DONE_TAGS);
-    const inSection = underTaskHeading && ownKind(line) === null;
+    const inSection = (underTaskHeading || (taskFile && isFileKindLine(line))) && ownKind(line) === null;
     if (ownsTask || inSection) handles.push(...findMentions(line));
   }
   return handles;

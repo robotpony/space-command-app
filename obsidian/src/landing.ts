@@ -37,13 +37,17 @@ export function sectionLabels(lines: string[], skip = nonBodyLines(lines)): (str
   const labels: (string | null)[] = [];
   let section: string | null = null;
   let tagged = false;
+  let title = false;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     if (!skip[i]) {
       if (HEADING.test(line)) {
         section = sectionLabel(lineContent(line)) || null;
+        // The first `#` title's kind tag is the file's, so it opens no section.
+        const isTitle: boolean = !title && /^ {0,3}#(?:[ \t]|$)/.test(line);
+        title ||= isTitle;
         // A done heading closes its section, so bold lines under it are labels again.
-        tagged = isTaggedHeading(line) && normalizedText(line) !== "" && !readsAsDone(line);
+        tagged = !isTitle && isTaggedHeading(line) && normalizedText(line) !== "" && !readsAsDone(line);
       } else if (!tagged && !/^\s*(?:[-*+]|\d+[.)])(?:\s|$)/.test(line) && isBoldSubheading(line)) {
         section = sectionLabel(line) || null;
       }

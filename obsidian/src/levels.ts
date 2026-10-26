@@ -8,9 +8,11 @@
  *   `#snooze` cover every item without its own.
  * - Block level: `#p0`–`#p4` and `#snooze` on any later heading cover its
  *   section, subsections included, the nearest heading winning.
- * - A bare `#todo`, `#idea` or `#principle` line gives the file a kind:
- *   every checkbox line and every line marked TODO is then an item of that
- *   kind, never a plain bullet or prose.
+ * - A bare `#todo`, `#idea` or `#principle` line, or one on the first `#`
+ *   title, gives the file a kind: every checkbox line and every line marked
+ *   TODO is then an item of that kind, never a plain bullet or prose. The
+ *   title then opens no section and isn't an item; a later heading's kind
+ *   tag is still a block's (question 110).
  * - `#focus` and kind tags aren't handed down.
  *
  * Pure: `string[]` lines, 0-based line numbers. Reading never writes.
@@ -29,8 +31,24 @@ import {
   lineTags,
   ownKind,
   TagRole,
+  taggedHeadingKind,
   tagRole,
 } from "./tags";
+
+/** The first `#` heading outside code and front matter: the note's title, or -1. */
+export function titleLine(lines: string[], skip = nonBodyLines(lines)): number {
+  for (let i = 0; i < lines.length; i++) if (!skip[i] && headingLevel(lines[i]) === 1) return i;
+  return -1;
+}
+
+/**
+ * Kind of the section the heading at `headingLine` opens, or null: its
+ * kind tag, unless it's the title, whose kind tag is the file's.
+ */
+export function sectionKind(lines: string[], headingLine: number): ItemKind | null {
+  const kind = taggedHeadingKind(lines[headingLine] ?? "");
+  return kind && headingLine !== titleLine(lines) ? kind : null;
+}
 
 /** A line of nothing but tags, at the margin: `#scorekeep #p1` (TagLevels.isBare). */
 export function isBareTagLine(line: string): boolean {
@@ -60,10 +78,11 @@ function covers(have: readonly string[], tag: string): boolean {
   });
 }
 
-/** The kind a bare kind-tag line gives the file, or null (TaggedLinesParser's fileKind). */
+/** The kind the title or a bare kind-tag line gives the file, the first of them, or null (TaggedLinesParser's fileKind). */
 export function fileKind(lines: string[], skip = nonBodyLines(lines)): ItemKind | null {
+  const title = titleLine(lines, skip);
   for (let i = 0; i < lines.length; i++) {
-    if (skip[i] || !isBareTagLine(lines[i])) continue;
+    if (skip[i] || (i !== title && !isBareTagLine(lines[i]))) continue;
     const kind = ownKind(lines[i]) ?? (hasAnyTag(lines[i], DONE_TAGS) ? "task" : null);
     if (kind) return kind;
   }

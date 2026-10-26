@@ -7,15 +7,24 @@ All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.
 ### Added
 
 - Tags on a heading or a whole note now count, as in Space Command
-  0.116.0. `#p0`–`#p4` and `#snooze` on a heading cover the items in its
+  0.116.1. `#p0`–`#p4` and `#snooze` on a heading cover the items in its
   section, and on the note's `#` title or a line of only tags, the whole
   note. Sort and the `2/5` progress count them, and an item's own tag
   still wins.
-- A line of only `#todo`, `#idea` or `#principle` makes each checkbox
-  line in the note, and each line starting `TODO`, an item. Tag commands
+- A line of only `#todo`, `#idea` or `#principle`, or the same tag on
+  the note's `#` title, makes each checkbox line in the note, and each line
+  starting `TODO`, an item. Tag commands
   on a selection take them, Move TODO to another file adds the tag so
   they stay items, and any heading with checkboxes in such a note sorts.
 - **Mark done** on a `TODO` line with no box strikes it through.
+
+### Changed
+
+- A kind tag on the note's `#` title, like `# Groceries #todo`, now
+  covers the whole note rather than opening a list under the title.
+  Plain bullets under it are no longer items, and the title itself isn't
+  one. A later `#` heading, or a `##` or deeper one, still works as a
+  tagged heading.
 
 ## [1.3.0] - 2026-10-25
 

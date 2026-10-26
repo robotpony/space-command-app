@@ -7,7 +7,7 @@
 
 import { blockAtHeading, fencedLines, findBlock, headingLevel } from "./blocks";
 import { sectionChildren } from "./blockOps";
-import { fileKind, isFileKindLine } from "./levels";
+import { fileKind, isFileKindLine, sectionKind, titleLine } from "./levels";
 import {
   completeLine,
   DONE_TAGS,
@@ -36,9 +36,11 @@ export interface Selection {
 export function lineContext(lines: string[], line: number): LineContext {
   const block = findBlock(lines, line);
   if (block?.headingLine === line) {
-    return { headingHasChildren: sectionChildren(lines, block).length > 0 };
+    // A title's kind tag covers the note's items, so it refuses like a heading with children.
+    const titleKind = line === titleLine(lines) && taggedHeadingKind(lines[line]) !== null;
+    return { headingHasChildren: titleKind || sectionChildren(lines, block).length > 0 };
   }
-  const headingKind = block ? taggedHeadingKind(lines[block.headingLine]) : null;
+  const headingKind = block ? sectionKind(lines, block.headingLine) : null;
   if (headingKind) return { headingKind };
   const kind = isFileKindLine(lines[line]) ? fileKind(lines) : null;
   return kind ? { headingKind: kind } : {};
@@ -84,7 +86,7 @@ export function targetLines(lines: string[], sel: Selection, anyLine = false, he
 
   const line = sel.fromLine;
   const block = blockAtHeading(lines, line);
-  if (block && taggedHeadingKind(lines[line]) && !headingItself) {
+  if (block && sectionKind(lines, line) && !headingItself) {
     const children = sectionChildren(lines, block);
     if (children.length > 0) return children.map((c) => c.line);
   }

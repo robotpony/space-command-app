@@ -4,6 +4,8 @@ import { completeLine, isTodoMarked, reopenLine } from "../tags";
 import { blockAtHeading } from "../blocks";
 import { cutForMove, headingProgress, isMovableLine, sortableBlockAt, sortBlock } from "../blockOps";
 import { lineContext, targetLines, toggleDone } from "../lineOps";
+import { taskLineHandles } from "../mentions";
+import { sectionLabels } from "../landing";
 
 // Space Command 0.116.0's tag levels (TagLevels.swift, TaggedLinesParser.swift).
 
@@ -116,5 +118,43 @@ describe("TagLevels", () => {
   it("sets aside items snoozed from above in progress", () => {
     const lines = ["## Someday #snooze", "### Tasks #todo", "- [ ] a", "- [x] b"];
     expect(headingProgress(lines, 1)).toBeNull();
+  });
+});
+
+describe("a kind tag on the title (question 110)", () => {
+  const doc = ["# Groceries #todo", "", "- [ ] eggs @sam", "- plain bullet", "TODO: call the bank", "- [ ] milk #todo", "", "# Errands #todo", "- pick up"];
+
+  it("is the file's kind, and the title opens no section", () => {
+    expect(fileKind(doc)).toBe("task");
+    expect(fileKind(["# Notes #ideas", "- [ ] x"])).toBe("idea");
+    expect(fileKind(["# Notes", "## Later #todo"])).toBeNull();
+    expect(targetLines(doc, { fromLine: 2, toLine: 5, toCh: 3 })).toEqual([2, 4, 5]);
+    expect(isMovableLine(doc, 3)).toBe(false);
+  });
+
+  it("isn't an item: Mark done on it refuses", () => {
+    expect(toggleDone(doc, [0]).changes).toEqual([]);
+  });
+
+  it("ticks a #todo line to #todone, not a strike", () => {
+    expect(toggleDone(doc, [5]).changes).toEqual([{ line: 5, text: "- [x] milk #todone" }]);
+  });
+
+  it("leaves a later # heading's kind tag a block", () => {
+    expect(targetLines(doc, { fromLine: 7, toLine: 7, toCh: 0 })).toEqual([8]);
+    expect(lineContext(doc, 8)).toEqual({ headingKind: "task" });
+  });
+
+  it("reads a ## heading's kind tag as a block", () => {
+    const lines = ["# Notes", "## Errands #todo", "- pick up"];
+    expect(lineContext(lines, 2)).toEqual({ headingKind: "task" });
+  });
+
+  it("counts its checkbox lines' handles as task lines", () => {
+    expect(taskLineHandles(doc.join("\n"))).toEqual(["sam"]);
+  });
+
+  it("isn't a section for landing's bold labels", () => {
+    expect(sectionLabels(["# Groceries #todo", "**Dairy**", "- [ ] milk"])[2]).toBe("Dairy");
   });
 });

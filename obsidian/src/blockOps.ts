@@ -20,11 +20,10 @@ import {
   lineTags,
   ownKind,
   readsAsDone,
-  taggedHeadingKind,
   tagRole,
   tagsRank,
 } from "./tags";
-import { fileKind, isFileKindLine, TagLevels } from "./levels";
+import { fileKind, isFileKindLine, sectionKind, TagLevels } from "./levels";
 import { taskFileKind } from "./taskFiles";
 
 /** A replacement of lines `[from, to)` with `lines`. */
@@ -34,9 +33,10 @@ export interface LineEdit {
   lines: string[];
 }
 
-/** Tagged-heading block at or around `line`, or null. */
+/** Tagged-heading block at or around `line`, or null. The title's kind tag is the file's, so it opens none. */
 export function taggedBlockAt(lines: string[], line: number): Block | null {
-  return findBlock(lines, line, isTaggedHeading);
+  const block = findBlock(lines, line, isTaggedHeading);
+  return block && sectionKind(lines, block.headingLine) ? block : null;
 }
 
 /** True when the block has a checkbox item under its heading. */
@@ -77,7 +77,7 @@ export interface SectionChild {
  * section (untagged, or done).
  */
 export function sectionChildren(lines: string[], block: Block): SectionChild[] {
-  const headingKind = taggedHeadingKind(lines[block.headingLine]);
+  const headingKind = sectionKind(lines, block.headingLine);
   if (!headingKind) return [];
   const children: SectionChild[] = [];
   let outer: number | null = null;
@@ -127,7 +127,7 @@ export function headingProgress(lines: string[], headingLine: number, levels = n
  * alone. Null when nothing is open.
  */
 export function completeAllInBlock(lines: string[], block: Block): LineEdit | null {
-  const headingKind = taggedHeadingKind(lines[block.headingLine]) ?? undefined;
+  const headingKind = sectionKind(lines, block.headingLine) ?? undefined;
   const from = block.headingLine + 1;
   const out = lines.slice(from, block.end);
   let changed = false;

@@ -829,6 +829,204 @@ function isBoldSubheading(line) {
   return /^(\*\*|__)[^*_]+?\1(\s+[#@][\w./-]+)*$/.test(line.trim());
 }
 
+// src/landing.ts
+function nonBodyLines(lines) {
+  var _a;
+  const skip = fencedLines(lines);
+  const first = (_a = lines[0]) == null ? void 0 : _a.trim();
+  if (first === "---" || first === "+++") {
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (line === first || first === "---" && line === "...") {
+        skip.fill(true, 0, i + 1);
+        break;
+      }
+    }
+  }
+  return skip;
+}
+var HEADING = /^ {0,3}#{1,6}(?:[ \t]|$)/;
+function sectionLabels(lines, skip = nonBodyLines(lines)) {
+  const labels = [];
+  let section = null;
+  let tagged = false;
+  let title = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!skip[i]) {
+      if (HEADING.test(line)) {
+        section = sectionLabel(lineContent(line)) || null;
+        const isTitle = !title && /^ {0,3}#(?:[ \t]|$)/.test(line);
+        title || (title = isTitle);
+        tagged = !isTitle && isTaggedHeading(line) && normalizedText(line) !== "" && !readsAsDone(line);
+      } else if (!tagged && !/^\s*(?:[-*+]|\d+[.)])(?:\s|$)/.test(line) && isBoldSubheading(line)) {
+        section = sectionLabel(line) || null;
+      }
+    }
+    labels.push(section);
+  }
+  return labels;
+}
+function landingLine(lines, target) {
+  var _a, _b;
+  const last = Math.max(0, lines.length - 1);
+  const wanted = Number.isFinite(target.line) ? Math.trunc(target.line - 1) : 0;
+  const given = Math.min(Math.max(wanted, 0), last);
+  const text = (_b = (_a = target.text) == null ? void 0 : _a.trim()) != null ? _b : "";
+  if (!text)
+    return given;
+  const skip = nonBodyLines(lines);
+  if (!skip[given] && normalizedText(lines[given]) === text)
+    return given;
+  const labels = target.heading ? sectionLabels(lines, skip) : null;
+  let best = -1;
+  let bestScore = Infinity;
+  for (let i = 0; i < lines.length; i++) {
+    if (skip[i] || normalizedText(lines[i]) !== text)
+      continue;
+    const score = Math.abs(i - given) * 2 + (labels && labels[i] === target.heading ? 0 : 1);
+    if (score < bestScore) {
+      best = i;
+      bestScore = score;
+    }
+  }
+  return best >= 0 ? best : given;
+}
+function lineAnchor(lines, line) {
+  var _a;
+  const skip = nonBodyLines(lines);
+  if (skip[line])
+    return { text: "", heading: "" };
+  return { text: normalizedText(lines[line]), heading: (_a = sectionLabels(lines, skip)[line]) != null ? _a : "" };
+}
+function query(params) {
+  return Object.entries(params).filter(([, value]) => value !== void 0 && value !== "").map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join("&");
+}
+function revealUrl({ path, line, text, heading }) {
+  return `spacecommand://reveal?${query({ path, line: line === void 0 ? void 0 : line + 1, text, heading })}`;
+}
+function vaultRelativePath(path, basePath2) {
+  const clean = path.replace(/\\/g, "/");
+  if (basePath2) {
+    const base = basePath2.replace(/\\/g, "/").replace(/\/+$/, "");
+    if (clean.startsWith(base + "/"))
+      return clean.slice(base.length + 1);
+  }
+  return clean.replace(/^\/+/, "");
+}
+
+// src/levels.ts
+function titleLine(lines, skip = nonBodyLines(lines)) {
+  for (let i = 0; i < lines.length; i++)
+    if (!skip[i] && headingLevel(lines[i]) === 1)
+      return i;
+  return -1;
+}
+function sectionKind(lines, headingLine) {
+  var _a;
+  const kind = taggedHeadingKind((_a = lines[headingLine]) != null ? _a : "");
+  return kind && headingLine !== titleLine(lines) ? kind : null;
+}
+function isBareTagLine(line) {
+  if (!line.startsWith("#") || headingLevel(line) || listIndent(line) >= 0)
+    return false;
+  const tags = findTags(line);
+  if (tags.length === 0)
+    return false;
+  let rest = line;
+  for (const tag of [...tags].reverse())
+    rest = rest.slice(0, tag.from) + rest.slice(tag.to);
+  return rest.trim() === "";
+}
+function isFileLevel(role) {
+  return role === "priority" || role === "snooze" || role === "category";
+}
+function isBlockLevel(role) {
+  return role === "priority" || role === "snooze";
+}
+function covers(have, tag) {
+  const role = tagRole(tag);
+  return have.some((h) => {
+    const r = tagRole(h);
+    if (role === "priority" || role === "snooze")
+      return r === role;
+    return role === "category" && h === tag;
+  });
+}
+function fileKind(lines, skip = nonBodyLines(lines)) {
+  var _a;
+  const title = titleLine(lines, skip);
+  for (let i = 0; i < lines.length; i++) {
+    if (skip[i] || i !== title && !isBareTagLine(lines[i]))
+      continue;
+    const kind = (_a = ownKind(lines[i])) != null ? _a : hasAnyTag(lines[i], DONE_TAGS) ? "task" : null;
+    if (kind)
+      return kind;
+  }
+  return null;
+}
+function isFileKindLine(line) {
+  if (headingLevel(line))
+    return false;
+  if (boxState(line) === null && !isTodoMarked(line))
+    return false;
+  const words = lineContent(line).split(/\s+/).filter((w) => w !== "");
+  const tags = new Set(lineTags(line));
+  return words.some((w) => !tags.has(w.toLowerCase()));
+}
+var TagLevels = class {
+  constructor(lines, skip = nonBodyLines(lines)) {
+    /** The file's own: from its title heading and bare tag lines. */
+    this.file = [];
+    /** Headings below the title that carry a priority or a snooze. */
+    this.blocks = [];
+    let title = false;
+    const open = [];
+    const close = (level, at) => {
+      while (open.length > 0 && open[open.length - 1].level >= level) {
+        const last = open.pop();
+        if (last.tags.length > 0)
+          this.blocks.push({ ...last, end: at });
+      }
+    };
+    for (let i = 0; i < lines.length; i++) {
+      if (skip[i])
+        continue;
+      const level = headingLevel(lines[i]);
+      if (level) {
+        close(level, i);
+        const tags = lineTags(lines[i]);
+        if (level === 1 && !title) {
+          title = true;
+          this.file.push(...tags.filter((t) => isFileLevel(tagRole(t))));
+          continue;
+        }
+        open.push({ line: i, level, tags: tags.filter((t) => isBlockLevel(tagRole(t))) });
+      } else if (isBareTagLine(lines[i])) {
+        this.file.push(...lineTags(lines[i]).filter((t) => isFileLevel(tagRole(t))));
+      }
+    }
+    close(1, lines.length);
+  }
+  /** The tags `line` (its text `text`) takes from above, nearest first, leaving out a role it has already. */
+  inherited(line, text) {
+    const enclosing = this.blocks.filter((b) => b.line < line && line < b.end).sort((a, b) => b.level - a.level);
+    const have = lineTags(text);
+    const added = [];
+    for (const tag of [...enclosing.flatMap((b) => b.tags), ...this.file]) {
+      if (covers(have, tag))
+        continue;
+      have.push(tag);
+      added.push(tag);
+    }
+    return added;
+  }
+  /** The line's own tags plus what it inherits. */
+  tags(line, text) {
+    return [...lineTags(text), ...this.inherited(line, text)];
+  }
+};
+
 // src/mentions.ts
 var DAY_WORDS = /* @__PURE__ */ new Set(["today", "tomorrow", "yesterday"]);
 var isHandleChar = (ch) => /[\p{L}\p{N}_.-]/u.test(ch);
@@ -874,6 +1072,7 @@ function isValidHandle(text) {
 function taskLineHandles(content) {
   const lines = content.split("\n");
   const fenced = fencedLines(lines);
+  const taskFile = fileKind(lines) === "task";
   const handles = [];
   let underTaskHeading = false;
   for (let i = 0; i < lines.length; i++) {
@@ -881,9 +1080,9 @@ function taskLineHandles(content) {
       continue;
     const line = lines[i];
     if (headingLevel(line))
-      underTaskHeading = taggedHeadingKind(line) === "task";
+      underTaskHeading = sectionKind(lines, i) === "task";
     const ownsTask = hasAnyTag(line, TASK_TAGS) || hasAnyTag(line, DONE_TAGS);
-    const inSection = underTaskHeading && ownKind(line) === null;
+    const inSection = (underTaskHeading || taskFile && isFileKindLine(line)) && ownKind(line) === null;
     if (ownsTask || inSection)
       handles.push(...findMentions(line));
   }
@@ -1659,189 +1858,6 @@ var import_view = require("@codemirror/view");
 var import_state = require("@codemirror/state");
 var import_obsidian8 = require("obsidian");
 
-// src/landing.ts
-function nonBodyLines(lines) {
-  var _a;
-  const skip = fencedLines(lines);
-  const first = (_a = lines[0]) == null ? void 0 : _a.trim();
-  if (first === "---" || first === "+++") {
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (line === first || first === "---" && line === "...") {
-        skip.fill(true, 0, i + 1);
-        break;
-      }
-    }
-  }
-  return skip;
-}
-var HEADING = /^ {0,3}#{1,6}(?:[ \t]|$)/;
-function sectionLabels(lines, skip = nonBodyLines(lines)) {
-  const labels = [];
-  let section = null;
-  let tagged = false;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (!skip[i]) {
-      if (HEADING.test(line)) {
-        section = sectionLabel(lineContent(line)) || null;
-        tagged = isTaggedHeading(line) && normalizedText(line) !== "" && !readsAsDone(line);
-      } else if (!tagged && !/^\s*(?:[-*+]|\d+[.)])(?:\s|$)/.test(line) && isBoldSubheading(line)) {
-        section = sectionLabel(line) || null;
-      }
-    }
-    labels.push(section);
-  }
-  return labels;
-}
-function landingLine(lines, target) {
-  var _a, _b;
-  const last = Math.max(0, lines.length - 1);
-  const wanted = Number.isFinite(target.line) ? Math.trunc(target.line - 1) : 0;
-  const given = Math.min(Math.max(wanted, 0), last);
-  const text = (_b = (_a = target.text) == null ? void 0 : _a.trim()) != null ? _b : "";
-  if (!text)
-    return given;
-  const skip = nonBodyLines(lines);
-  if (!skip[given] && normalizedText(lines[given]) === text)
-    return given;
-  const labels = target.heading ? sectionLabels(lines, skip) : null;
-  let best = -1;
-  let bestScore = Infinity;
-  for (let i = 0; i < lines.length; i++) {
-    if (skip[i] || normalizedText(lines[i]) !== text)
-      continue;
-    const score = Math.abs(i - given) * 2 + (labels && labels[i] === target.heading ? 0 : 1);
-    if (score < bestScore) {
-      best = i;
-      bestScore = score;
-    }
-  }
-  return best >= 0 ? best : given;
-}
-function lineAnchor(lines, line) {
-  var _a;
-  const skip = nonBodyLines(lines);
-  if (skip[line])
-    return { text: "", heading: "" };
-  return { text: normalizedText(lines[line]), heading: (_a = sectionLabels(lines, skip)[line]) != null ? _a : "" };
-}
-function query(params) {
-  return Object.entries(params).filter(([, value]) => value !== void 0 && value !== "").map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`).join("&");
-}
-function revealUrl({ path, line, text, heading }) {
-  return `spacecommand://reveal?${query({ path, line: line === void 0 ? void 0 : line + 1, text, heading })}`;
-}
-function vaultRelativePath(path, basePath2) {
-  const clean = path.replace(/\\/g, "/");
-  if (basePath2) {
-    const base = basePath2.replace(/\\/g, "/").replace(/\/+$/, "");
-    if (clean.startsWith(base + "/"))
-      return clean.slice(base.length + 1);
-  }
-  return clean.replace(/^\/+/, "");
-}
-
-// src/levels.ts
-function isBareTagLine(line) {
-  if (!line.startsWith("#") || headingLevel(line) || listIndent(line) >= 0)
-    return false;
-  const tags = findTags(line);
-  if (tags.length === 0)
-    return false;
-  let rest = line;
-  for (const tag of [...tags].reverse())
-    rest = rest.slice(0, tag.from) + rest.slice(tag.to);
-  return rest.trim() === "";
-}
-function isFileLevel(role) {
-  return role === "priority" || role === "snooze" || role === "category";
-}
-function isBlockLevel(role) {
-  return role === "priority" || role === "snooze";
-}
-function covers(have, tag) {
-  const role = tagRole(tag);
-  return have.some((h) => {
-    const r = tagRole(h);
-    if (role === "priority" || role === "snooze")
-      return r === role;
-    return role === "category" && h === tag;
-  });
-}
-function fileKind(lines, skip = nonBodyLines(lines)) {
-  var _a;
-  for (let i = 0; i < lines.length; i++) {
-    if (skip[i] || !isBareTagLine(lines[i]))
-      continue;
-    const kind = (_a = ownKind(lines[i])) != null ? _a : hasAnyTag(lines[i], DONE_TAGS) ? "task" : null;
-    if (kind)
-      return kind;
-  }
-  return null;
-}
-function isFileKindLine(line) {
-  if (headingLevel(line))
-    return false;
-  if (boxState(line) === null && !isTodoMarked(line))
-    return false;
-  const words = lineContent(line).split(/\s+/).filter((w) => w !== "");
-  const tags = new Set(lineTags(line));
-  return words.some((w) => !tags.has(w.toLowerCase()));
-}
-var TagLevels = class {
-  constructor(lines, skip = nonBodyLines(lines)) {
-    /** The file's own: from its title heading and bare tag lines. */
-    this.file = [];
-    /** Headings below the title that carry a priority or a snooze. */
-    this.blocks = [];
-    let title = false;
-    const open = [];
-    const close = (level, at) => {
-      while (open.length > 0 && open[open.length - 1].level >= level) {
-        const last = open.pop();
-        if (last.tags.length > 0)
-          this.blocks.push({ ...last, end: at });
-      }
-    };
-    for (let i = 0; i < lines.length; i++) {
-      if (skip[i])
-        continue;
-      const level = headingLevel(lines[i]);
-      if (level) {
-        close(level, i);
-        const tags = lineTags(lines[i]);
-        if (level === 1 && !title) {
-          title = true;
-          this.file.push(...tags.filter((t) => isFileLevel(tagRole(t))));
-          continue;
-        }
-        open.push({ line: i, level, tags: tags.filter((t) => isBlockLevel(tagRole(t))) });
-      } else if (isBareTagLine(lines[i])) {
-        this.file.push(...lineTags(lines[i]).filter((t) => isFileLevel(tagRole(t))));
-      }
-    }
-    close(1, lines.length);
-  }
-  /** The tags `line` (its text `text`) takes from above, nearest first, leaving out a role it has already. */
-  inherited(line, text) {
-    const enclosing = this.blocks.filter((b) => b.line < line && line < b.end).sort((a, b) => b.level - a.level);
-    const have = lineTags(text);
-    const added = [];
-    for (const tag of [...enclosing.flatMap((b) => b.tags), ...this.file]) {
-      if (covers(have, tag))
-        continue;
-      have.push(tag);
-      added.push(tag);
-    }
-    return added;
-  }
-  /** The line's own tags plus what it inherits. */
-  tags(line, text) {
-    return [...lineTags(text), ...this.inherited(line, text)];
-  }
-};
-
 // src/taskFiles.ts
 var TASK_FILES = {
   "plan.md": "task",
@@ -1863,7 +1879,8 @@ function taskFileKind(path) {
 
 // src/blockOps.ts
 function taggedBlockAt(lines, line) {
-  return findBlock(lines, line, isTaggedHeading);
+  const block = findBlock(lines, line, isTaggedHeading);
+  return block && sectionKind(lines, block.headingLine) ? block : null;
 }
 function hasCheckbox(lines, block) {
   for (let i = block.headingLine + 1; i < block.end; i++) {
@@ -1882,7 +1899,7 @@ function sortableBlockAt(lines, line, path) {
 }
 function sectionChildren(lines, block) {
   var _a;
-  const headingKind = taggedHeadingKind(lines[block.headingLine]);
+  const headingKind = sectionKind(lines, block.headingLine);
   if (!headingKind)
     return [];
   const children = [];
@@ -1925,7 +1942,7 @@ function headingProgress(lines, headingLine, levels = new TagLevels(lines)) {
 }
 function completeAllInBlock(lines, block) {
   var _a;
-  const headingKind = (_a = taggedHeadingKind(lines[block.headingLine])) != null ? _a : void 0;
+  const headingKind = (_a = sectionKind(lines, block.headingLine)) != null ? _a : void 0;
   const from = block.headingLine + 1;
   const out = lines.slice(from, block.end);
   let changed = false;
@@ -2114,7 +2131,7 @@ function isSortableHeading(lines, lineNumber, inTaskFile) {
   const line = lines[lineNumber];
   if (!/^#{1,6}\s/.test(line))
     return false;
-  const tagged = hasAnyTag(line, TASK_TAGS);
+  const tagged = sectionKind(lines, lineNumber) === "task";
   if (!tagged && !inTaskFile)
     return false;
   const block = blockAtHeading(lines, lineNumber);
@@ -2217,7 +2234,7 @@ function syncEdits(tr) {
     seen.add(newLine.number);
     lines != null ? lines : lines = docLines2(tr.newDoc);
     const block = findBlock(lines, newLine.number - 1);
-    const headingKind = block && block.headingLine !== newLine.number - 1 ? (_a = taggedHeadingKind(lines[block.headingLine])) != null ? _a : void 0 : void 0;
+    const headingKind = block && block.headingLine !== newLine.number - 1 ? (_a = sectionKind(lines, block.headingLine)) != null ? _a : void 0 : void 0;
     const rewritten = syncCheckboxToggle(newLine.text, { headingKind });
     if (rewritten !== null && rewritten !== newLine.text) {
       edits.push({ from: newLine.from, to: newLine.to, insert: rewritten });
@@ -2293,9 +2310,10 @@ function createHeaderChecklistExtension() {
 function lineContext(lines, line) {
   const block = findBlock(lines, line);
   if ((block == null ? void 0 : block.headingLine) === line) {
-    return { headingHasChildren: sectionChildren(lines, block).length > 0 };
+    const titleKind = line === titleLine(lines) && taggedHeadingKind(lines[line]) !== null;
+    return { headingHasChildren: titleKind || sectionChildren(lines, block).length > 0 };
   }
-  const headingKind = block ? taggedHeadingKind(lines[block.headingLine]) : null;
+  const headingKind = block ? sectionKind(lines, block.headingLine) : null;
   if (headingKind)
     return { headingKind };
   const kind = isFileKindLine(lines[line]) ? fileKind(lines) : null;
@@ -2328,7 +2346,7 @@ function targetLines(lines, sel, anyLine = false, headingItself = false) {
   }
   const line = sel.fromLine;
   const block = blockAtHeading(lines, line);
-  if (block && taggedHeadingKind(lines[line]) && !headingItself) {
+  if (block && sectionKind(lines, line) && !headingItself) {
     const children = sectionChildren(lines, block);
     if (children.length > 0)
       return children.map((c) => c.line);

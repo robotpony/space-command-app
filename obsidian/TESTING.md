@@ -108,4 +108,6 @@ A bug goes in `BUGS.md`. A question about Space Command's rules goes to the comm
     3. Undo, then run **Move TODO to another file** on `- [ ] eggs`: it arrives as `- [ ] eggs #todo`.
     4. Write `## Someday #snooze`, then `### Errands #todo` with `- [ ] a` and `- [x] b` under it: no progress count shows beside Errands.
     5. Change `#snooze` to `#p1`, and add `- [ ] c #p2` above `- [ ] a`: sorting Errands puts `a` above `c`.
+    6. In another note, write `# Groceries #todo`, then `- [ ] eggs`, `- plain bullet` and `- [ ] milk #todo`. Select the three lines and run **Mark done**: eggs gets `[x]`, milk becomes `- [x] milk #todone`, and the plain bullet doesn't change.
+    7. Run **Mark done** on the title: it refuses, and the title's `#todo` stays.
     Result:
