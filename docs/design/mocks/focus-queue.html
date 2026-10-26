@@ -1,0 +1,216 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Queue</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Peek and skip on the focus card (the user, 2026-10-26; asked before on 2026-10-18 and 2026-10-21,
+  PLAN.md › Future, "See the focus queue"). "Sometimes I want to peek ahead or skip without completing
+  something. Flow state is the goal, which sometimes needs to adapt."
+  Two shapes: A steps through the queue on the card, B opens the queue under it. Both share Later (skip).
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; position:relative; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:150px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; display:grid; gap:3px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:32px; width:380px; max-width:100%; }
+.top .scope { display:flex; align-items:center; gap:4px; font-weight:600; font-size:16px; }
+.top .scope small { color:var(--dim); font-size:12px; }
+
+/* The card. The box sits top right, as built. */
+.focus { cursor:default; }
+.focus .box { position:absolute; right:12px; top:12px; cursor:pointer; }
+.focus .box:hover { border-color:var(--moss); }
+.focus .t { padding-right:22px; }
+.focus .krow { display:flex; align-items:center; gap:6px; min-height:24px; margin:-4px 0 -4px; padding-right:24px; }
+.focus .krow .n { font-size:10px; letter-spacing:.04em; color:var(--dim); font-variant-numeric:tabular-nums; font-weight:600; }
+.focus .krow button.n { padding:4px 6px; margin:-4px -2px; border-radius:6px; cursor:pointer; }
+.focus .krow button.n:hover { background:var(--overlay); color:var(--text); }
+/* Peek arrows: 24 pt hit areas, 12 pt glyphs in Dim (the affordance floor). */
+.focus .step { width:24px; height:24px; display:flex; align-items:center; justify-content:center; border-radius:6px; color:var(--dim); padding:0; }
+.focus .step svg { display:block; }
+.focus .step:hover { background:var(--overlay); color:var(--text); }
+.focus .step[disabled] { opacity:.3; pointer-events:none; }
+/* Peeking: the glow stays on the card's place but the card reads as "not the one yet". */
+.focus.peek { box-shadow:none; border-style:dashed; }
+.focus.peek .k { color:var(--dim); }
+.focus.peek .t { color:var(--dim); }
+.focus .do { margin-top:4px; }
+.focus .do .back { color:var(--dim); }
+.focus .later-note { font-size:10.5px; color:var(--faint); }
+/* B: the queue opened under the card. */
+.queue { display:grid; gap:0; margin:6px -4px 0; border-top:1px solid var(--edge); padding-top:6px; }
+.qrow { display:grid; grid-template-columns:16px 1fr; gap:6px; padding:4px; border-radius:7px; font-size:12.5px; cursor:pointer; }
+.qrow:hover { background:var(--overlay); }
+.qrow .i { color:var(--faint); font-size:11px; font-variant-numeric:tabular-nums; text-align:right; }
+.qrow.front { font-weight:600; }
+.qrow .p { display:block; font-size:10.5px; color:var(--faint); font-weight:400; }
+.qrow.later .qt { color:var(--dim); }
+.qrow.later .p::after { content:" · later today"; }
+.tag.fchip { color:var(--leaf); background:color-mix(in srgb, var(--leaf) 14%, transparent); }
+.item.peeked { background:color-mix(in srgb, var(--leaf) 10%, transparent); }
+.from { font-size:10.5px; color:var(--faint); margin-left:6px; }
+.menu-at { position:absolute; z-index:5; }
+.menu span { cursor:default; }
+.menu span:hover { background:var(--sage); color:var(--base); }
+.menu span.off { opacity:.45; pointer-events:none; }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+kbd { font-family:var(--mono); font-size:11px; border:1px solid var(--rule); border-radius:4px; padding:0 4px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Focus Queue</h1>
+    <p class="lede">The focus card shows one item of a queue: "1 of 4". You asked to <b>peek ahead</b> and to <b>skip without finishing</b>, so the card can follow how the day is going. Two shapes for peeking, A and B, share one way to skip, <b>Later</b>. Neither writes to your files: the queue's order is already kept by the app. Try it: step with ‹ ›, tick a box, right-click the card.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <button class="act" id="reset">Reset</button>
+  </div>
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>Peek (A, recommended): ‹ › beside "1 of 4" step through the queue on the card.</b> A peeked item's card goes quiet, with a dashed edge and no glow, and reads "2 of 4". Its box still ticks it off. <b>Focus Now</b> (primary) makes it the front, the same placement as Focus Now on a row. ‹ back to 1, or <kbd>Esc</kbd>, returns to the front. So does leaving the view, closing the panel, or a new day. The row of the peeked item is tinted in the list below, so you can see where it lives. Keys: <kbd>⌥←</kbd> <kbd>⌥→</kbd> while the panel is open, since plain arrows move through the rows.</li>
+      <li><b>Peek (B): a click on "1 of 4" opens the whole queue under the card,</b> in order, each item with its project and file. A click on an item peeks it, as in A. This is the 2026-10-18 ask, "see the whole queue". It shows more at once but makes the card tall, and the card's own click already opens the text.</li>
+      <li><b>Skip: Later</b>, in the card's right-click menu (key <kbd>L</kbd>), and as an alternative beside Focus Now while peeking at the front item. It moves the item to the back of the queue for today, so the next one comes forward. Nothing is written, and the tag stays. Tomorrow the queue is back in its usual order. When every item is Later, they come round again in the order you put them off. This is a lighter step than Snooze, which takes the item out of the queue until you bring it back.</li>
+      <li><b>What doesn't change:</b> ticking the front item offers the next, as now. Remove Focus and Snooze stay in the menu. The count leaves out what's been finished, and counts Later items, since they're still waiting.</li>
+    </ul>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol start="8">
+      <li><b>Should Later last until tomorrow (A), or only until you close the panel (B)?</b> (recommended A)</li>
+      <li><b>Peek on the card with ‹ › (A), or open the queue under it (B)?</b> (recommended A)</li>
+      <li><b>Is "Later" the right word for skip, or "Skip"?</b> (recommended Later)</li>
+      <li><b>Should peeking reset to the front when the panel closes?</b> (yes/no; recommended yes)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const QUEUE0 = [
+  { id: 'a', t: 'Write the starter-feeding chapter’s intro', p: 'sourdough-book', f: 'PLAN.md:42' },
+  { id: 'b', t: 'Second batch: overnight steep against a short one', p: 'kitchen-notes', f: 'bonito-soy.md:31' },
+  { id: 'c', t: 'Timer drifts after sleep: reschedule on wake', p: 'starter-timer', f: 'BUGS.md:14' },
+  { id: 'd', t: 'Sidebars, revisited: write the ending', p: 'crumb-notes.blog', f: 'sidebars-revisited.md:40' },
+];
+const OTHER = {
+  'sourdough-book': ['Check the hydration table against the 2025 tests'],
+  'kitchen-notes': ['Weigh the bonito flakes per litre'],
+  'starter-timer': ['Snooze button reads too small at 3×'],
+  'crumb-notes.blog': [],
+};
+
+const S0 = () => ({ order: QUEUE0.map(q => q.id), later: [], done: {}, peek: 0, open: false, menu: null, log: '' });
+const state = { A: S0(), B: S0() };
+let look = 'light';
+const by = id => QUEUE0.find(q => q.id === id);
+
+// The queue as the card sees it: open items in order, Later ones moved to the back in the order they were put off.
+function queue(s) {
+  const open = s.order.filter(id => !s.done[id]);
+  return [...open.filter(id => !s.later.includes(id)), ...s.later.filter(id => open.includes(id))];
+}
+
+function card(v, s) {
+  const q = queue(s);
+  if (!q.length) return `<div class="focus ask"><span class="k">Focus</span><span class="t">What is your focus today?</span></div>`;
+  const i = Math.min(s.peek, q.length - 1), it = by(q[i]), peek = i > 0;
+  const count = q.length > 1
+    ? (v === 'A'
+      ? `<button class="step" data-step="-1" aria-label="Previous in the queue" ${i === 0 ? 'disabled' : ''}><svg viewBox="0 0 12 12" width="12" height="12"><path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="n">${i + 1} of ${q.length}</span><button class="step" data-step="1" aria-label="Next in the queue" ${i === q.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 12 12" width="12" height="12"><path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+      : `<button class="n" data-q>${i + 1} of ${q.length}${s.open ? ' ▴' : ' ▾'}</button>`)
+    : '';
+  const later = s.later.includes(it.id) ? '<span class="later-note">Later today</span>' : '';
+  const actions = peek ? `<div class="do"><button class="back" data-later="${it.id}">Later</button><button data-now="${it.id}">Focus Now</button></div>` : '';
+  const list = v === 'B' && s.open ? `<div class="queue">${q.map((id, n) => { const x = by(id); return `<div class="qrow${n === 0 ? ' front' : ''}${s.later.includes(id) ? ' later' : ''}" data-peek="${n}"><span class="i">${n + 1}</span><span class="qt">${x.t}<span class="p">${x.p} · ${x.f}</span></span></div>`; }).join('')}</div>` : '';
+  return `<div class="focus${peek ? ' peek' : ''}" data-card><div class="krow"><span class="k">Focus</span>${count}${later}</div>
+    <span class="t">${it.t}</span><span class="src"><span>${it.p} · ${it.f}</span></span>
+    <span class="box" data-tick="${it.id}" aria-label="Done"></span>${actions}${list}</div>`;
+}
+
+function rows(s) {
+  const q = queue(s), front = q[0], peeked = q[Math.min(s.peek, q.length - 1)];
+  return QUEUE0.map(x => x.p).map(p => {
+    const mine = QUEUE0.filter(x => x.p === p && x.id !== front && !s.done[x.id]);
+    const r = [...mine.map(x => `<div class="item${x.id === peeked && s.peek > 0 ? ' peeked' : ''}"><span class="box"></span><span class="txt">${x.t} <span class="tag fchip">#focus</span><span class="from">${x.f}</span></span></div>`),
+      ...OTHER[p].map(t => `<div class="item"><span class="box"></span><span class="txt">${t}</span></div>`)];
+    return r.length ? `<div class="proj"><header><span class="name">${p}</span><span class="count">${r.length}</span></header>${r.join('')}</div>` : '';
+  }).join('');
+}
+
+function menu(s) {
+  if (!s.menu) return '';
+  const q = queue(s), id = q[Math.min(s.peek, q.length - 1)];
+  return `<div class="menu menu-at" style="left:${s.menu.x}px; top:${s.menu.y}px">
+    <span data-later="${id}">Later <small>L</small></span><hr>
+    <span class="off">Open <small>↩</small></span><span class="off">Snooze <small>S</small></span><span class="off">Remove Focus <small>F</small></span></div>`;
+}
+
+const LAYOUTS = {
+  A: { title: 'A: step on the card (recommended)', notes: ['‹ › beside the count peek at the next item; the card goes quiet while it isn’t the front.', 'Focus Now makes the peeked item the front; ‹ back or Esc returns.', 'Later (right-click, or beside Focus Now) sends an item to the back for today.'] },
+  B: { title: 'B: open the queue', notes: ['A click on “1 of 4 ▾” lists the whole queue under the card.', 'A click on an item peeks it, as in A.', 'Later works the same.'] },
+};
+
+function render() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const v of ['A', 'B']) {
+    const s = state[v], l = LAYOUTS[v];
+    const col = document.createElement('section');
+    col.className = 'col'; col.dataset.v = v;
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>
+      <div class="sc" data-look="${look}"><div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">Today <small>▾</small></span></div>
+      ${card(v, s)}${rows(s)}</div><div class="log">${s.log}</div>${menu(s)}`;
+    cols.append(col);
+  }
+}
+
+document.getElementById('cols').addEventListener('click', e => {
+  const col = e.target.closest('.col'); if (!col) return;
+  const s = state[col.dataset.v], q = queue(s), d = e.target.closest('[data-step],[data-tick],[data-now],[data-later],[data-q],[data-peek]');
+  s.menu = null;
+  if (!d) { render(); return; }
+  if (d.dataset.step) { s.peek = Math.max(0, Math.min(q.length - 1, s.peek + +d.dataset.step)); s.log = s.peek ? 'Peeking. Nothing written; Esc or ‹ goes back to the front.' : 'Back to the front.'; }
+  else if (d.dataset.peek) { s.peek = +d.dataset.peek; s.open = false; s.log = s.peek ? 'Peeking. Nothing written; Esc goes back to the front.' : 'The front of the queue.'; }
+  else if (d.dataset.q !== undefined) { s.open = !s.open; }
+  else if (d.dataset.tick) { s.done[d.dataset.tick] = true; s.log = `Ticked off: wrote #todone to ${by(d.dataset.tick).f}.${s.peek ? ' The card stays where you were in the queue.' : ' The next one comes forward.'}`; s.peek = Math.max(0, Math.min(s.peek, queue(s).length - 1)); }
+  else if (d.dataset.now) { const id = d.dataset.now; s.order = [id, ...s.order.filter(x => x !== id)]; s.later = s.later.filter(x => x !== id); s.peek = 0; s.log = 'Focus Now: it’s the front of the queue. Nothing written; the tag was already there.'; }
+  else if (d.dataset.later) { const id = d.dataset.later; s.later = [...s.later.filter(x => x !== id), id]; s.peek = 0; s.log = `Later: “${by(id).t}” goes to the back for today. Nothing written.`; }
+  render();
+});
+document.getElementById('cols').addEventListener('contextmenu', e => {
+  const c = e.target.closest('[data-card]'); if (!c) return;
+  e.preventDefault();
+  const col = e.target.closest('.col'), r = col.getBoundingClientRect();
+  state[col.dataset.v].menu = { x: e.clientX - r.left, y: e.clientY - r.top };
+  render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  for (const v of ['A', 'B']) { const s = state[v]; s.menu = null; if (s.open) s.open = false; else if (s.peek) { s.peek = 0; s.log = 'Back to the front.'; } }
+  render();
+});
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+document.getElementById('reset').addEventListener('click', () => { state.A = S0(); state.B = S0(); render(); });
+render();
+</script>
