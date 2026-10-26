@@ -18,6 +18,8 @@ Grouped by what's next, then in area order within each group.
 
 ### To fix
 
+- [ ] **Q&A's filled pencil reads darker than the other icons (0.84.0).** Found by the user, 2026-10-26, from a screenshot: on a Q&A tile, the pencil of a question with a note (filled, in the label colour, `docs/design/clipboard.md` › Q&A's note as a pencil) draws as a near-black disc beside the Yes and No chips, heavier than any other glyph on the tile. It should still say a note is there, at the weight of the chips beside it.
+
 - [ ] **A zoomed window can read as full screen when Finder has no desktop window (0.100.6), low priority.** Found by the coder, 2026-10-22: with `CreateDesktop` off, or while Finder relaunches, a zoomed window reaching the screen's bottom reads as full screen, so the panel steps aside. The user doesn't use that setting. Fix: fall back to the exact-size check when Finder has no desktop window. Files: `App/Sources/DockPanel.swift`.
 
 ## Fixed
