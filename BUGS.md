@@ -14,8 +14,6 @@ Grouped by what's next, then in area order within each group.
 
 ### To diagnose
 
-- [ ] **A BUGS.md section moved to the end of the file (0.118.0).** Found 2026-10-26: "Search (the coder, under way)" left the top of `## Open` and landed after the last `## Fixed` line, its heading now ending in `#focus`. The user didn't move it, so the app's write did, most likely setting focus on the group (a heading's tag should be written in place, the section untouched). Under `## Fixed` its open box would read as done. Put back by hand. Files: the heading-tag write in `Sources/SpaceCommandCore/` (mutations) and the group's focus action in `App/Sources/`. To check: focus a `###` group in a task file whose last section is a list, and diff the file.
-
 - [ ] **Editing a post in Obsidian doesn't update its row on Posts (0.102.1).** Found by the user, 2026-10-22; after the search work (the user, 2026-10-26, question 99): after saving in Obsidian, the post's row (title, `working_on:`, date, draft state) stays as it was, while its tasks update. So the change reaches the index's items but not the post's own record. Suspects: the front matter is read only on a full scan, or Posts rebuilds only on a task change; Obsidian writes in place, which FSEvents may report differently. Files: the post record's refresh in `Sources/SpaceCommandIndex/`, Posts in `App/Sources/`. **Not reproduced after 0.102.2 (the coder, 2026-10-26, 1f55b4a):** a test saving a post in place twice under the live watcher sees title, date and `working_on:` reach the record within about 350 ms, and the row, detail and info card re-read on each modified-time change. The stale field the user saw was the expanded row's intro (question 15), fixed in 0.102.2. T74 decides (question 107): a pass moves this to Fixed (0.102.2); a fail needs the field, whether the row was folded, expanded or in detail, and the site.
 
 ### To fix
@@ -24,6 +22,7 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-10-26 (0.118.1, ecc87bc): ticking a bug under a ### group in BUGS.md moved its whole section to the end of the file. A file with ## Open and ## Fixed read as one bug per ### heading; a top-level checkbox now makes it a checkbox list with groups, so a tick changes only its box and Focus Section tags the heading in place.
 - 2026-10-26 (0.116.1): on a Q&A tile, the pencil of a question with a note drew as a near-black disc, heavier than the Yes and No chips beside it. A written note's pencil is now the same outline pencil as an empty one, in the label colour on a faint fill, so it still shows a note is there; an empty note's pencil stays Dim.
 - 2026-10-26 (0.114.2, to confirm in T108): Add Task's file chip listed its choices inline, pushing the list down and off the panel. It's a pop-up menu now (Top of file and the sections, then the group's files, the current ones checked), and so is a post's "Top ▾". New post's section chip was already a menu.
 - 2026-10-26 (not a bug, 5006492): a focused draft with no open tasks seemed to miss the focus card when its site isn't a project (0.107.0, from reading code). A Hugo config makes its folder a project, and a site inside another project belongs to it, so every post is in a project; a test now covers repo, root, vault and plain folder (question 100).
