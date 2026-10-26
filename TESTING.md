@@ -837,3 +837,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Run `/agent-map` again: the new copy is starred, and the old one is gone. Squash Copies (⋮) leaves it in place.
     6. Click its trash, quit and relaunch: it's gone.
     Result:
+- [ ] T115. A heading's project tag covers its section (0.120.0). Run `/reset-tests`, then `/debug`. Uses `tag-levels/sections.md`, whose "## For the group" heading carries `#focus-a-group`.
+    1. Open Tasks › `focus-a-group`: "Write the group's docs" and "Take the screenshots" (under a `###` inside the section) list under Tagged #focus-a-group. "Tidy my own notes" doesn't, and "A plain bullet" isn't a task anywhere.
+    2. On All tasks, both tasks show in the `focus-a-group` group, and again in `tag-levels`' group.
+    3. Open Tasks › `tag-levels`: all three tasks are there, under For the group, Deeper and Mine.
+    4. Nothing new is drawn: the heading's chip is the only sign of the tag.
+    Result:

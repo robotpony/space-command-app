@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.120.0 — 2026-10-26
+
+### Added
+
+- A project tag on a `##` or deeper heading now covers its section, as one on the file's `#` title covers the file. The section's tasks and ideas, its subsections' included, list under that project too: under Tagged in its scope, and in its group on Today, All tasks and All projects. They stay in their own project as well. Plain bullets stay plain.
+
 ## 0.119.1 — 2026-10-26
 
 ### Fixed

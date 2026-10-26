@@ -5,15 +5,16 @@
 ///   line (a line of nothing but tags). A project tag there puts every item
 ///   in the file under that project; `#p0`–`#p4` and `#snooze` cover every
 ///   item that has no tag of its own for them.
-/// - Block level: `#p0`–`#p4` and `#snooze` on a `##` or deeper heading
-///   cover the items in its section, its subsections included. A nearer
-///   heading's priority wins over a farther one's, and the file's.
+/// - Block level: a project tag, `#p0`–`#p4` and `#snooze` on a `##` or
+///   deeper heading cover the items in its section, its subsections
+///   included (project tags, the user, 2026-10-26). A nearer heading's
+///   priority wins over a farther one's, and the file's.
 /// - `#focus` is read where it's written (a block, a file), and kind tags
 ///   keep their own rules, so neither is handed down here.
 public struct TagLevels: Sendable {
     /// The file's own: from its title heading and bare tag lines.
     public private(set) var file: [Tag] = []
-    /// Headings below the title that carry a priority or `#snooze`.
+    /// Headings below the title that carry a project tag, a priority or `#snooze`.
     private var blocks: [(line: Int, level: Int, end: Int, tags: [Tag])] = []
 
     public init(_ document: MarkdownDocument) {
@@ -73,7 +74,7 @@ public struct TagLevels: Sendable {
 
     static func isBlockLevel(_ role: TagRole) -> Bool {
         switch role {
-        case .priority, .snooze: true
+        case .priority, .snooze, .category: true
         default: false
         }
     }

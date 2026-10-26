@@ -44,6 +44,21 @@ import Testing
         #expect(item(read, "Third")?.priority == nil)
     }
 
+    /// A heading's project tag covers its section's items, subsections
+    /// included, as the title's covers the file (the user, 2026-10-26).
+    /// Plain bullets stay plain.
+    @Test func aHeadingsProjectTagCoversItsSection() {
+        let read = items("# Notes", "", "## For the app #app", "", "- Write the docs #todo", "- A plain bullet", "",
+                         "### Deeper", "", "- Screenshot #idea", "", "## Mine", "", "- Site work #todo")
+        #expect(item(read, "Write the docs")?.categoryTags == ["app"])
+        #expect(item(read, "Screenshot")?.categoryTags == ["app"])
+        #expect(item(read, "Site work")?.categoryTags == [])
+        #expect(item(read, "A plain bullet") == nil)
+        // In a task file too.
+        let todo = items("# TODO", "", "## Docs #app", "", "- [ ] Write them", path: "TODO.md")
+        #expect(item(todo, "Write them")?.categoryTags == ["app"])
+    }
+
     /// `#snooze` on a heading or the file snoozes every item under it (92).
     @Test func snoozeCoversAHeadingOrTheFile() {
         let section = items("## Someday #snooze", "", "- [ ] Tray popover #todo", "", "## Now", "", "- [ ] Ship #todo")
