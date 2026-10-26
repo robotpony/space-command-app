@@ -1594,9 +1594,28 @@ struct TasksView: View {
     /// For Today's line showing the latest copy.
     var clipboard: ClipboardController?
     @Environment(\.posts) private var posts
+    /// How many lines the list holds past the first `TaskLines.first`, for
+    /// the view it was grown in: another scope, search or Show starts over.
+    @State private var grown: (view: String, count: Int) = ("", 0)
     #if DEBUG
     @MainActor private static var openedAddTask = false
     #endif
+
+    /// What the list's length is kept for: its scope, search and Show.
+    private var lineView: String {
+        "\(state.scope(of: .tasks))\u{0}\(state.query)\u{0}\(String(describing: state.fileChoice))\u{0}\(state.showsTasks)\(state.showsIdeas)"
+    }
+
+    /// The lines laid out: the first `TaskLines.first`, plus however many
+    /// scrolling near the end, or the arrow keys, have added.
+    private var lineLimit: Int {
+        TaskLines.first + (grown.view == lineView ? grown.count : 0)
+    }
+
+    private func grow(to count: Int) {
+        let more = max(count - TaskLines.first, 0)
+        if grown.view != lineView || grown.count < more { grown = (lineView, more) }
+    }
 
     var body: some View {
         #if DEBUG
@@ -1731,11 +1750,18 @@ struct TasksView: View {
                 // Only as far as it takes to show the selected row.
                 .onChange(of: selection) { _, row in
                     guard let row else { return }
+                    // A row past the lines laid out brings them, and a few after it.
+                    let id = TaskLines.ID.row(row)
+                    if let at = TaskLines(list).lines.firstIndex(where: { $0.id == id }), at >= lineLimit {
+                        grow(to: at + TaskLines.step / 4)
+                    }
                     // Again once it's laid out: the lazy stack scrolls by
                     // estimated heights for rows it hasn't built yet, which
                     // can leave the row just out of view.
-                    scroller.scrollTo(TaskLines.ID.row(row))
-                    DispatchQueue.main.async { scroller.scrollTo(TaskLines.ID.row(row)) }
+                    DispatchQueue.main.async {
+                        scroller.scrollTo(id)
+                        DispatchQueue.main.async { scroller.scrollTo(id) }
+                    }
                 }
             }
             // The card and the progress line stay put; only the list scrolls
@@ -1770,15 +1796,25 @@ struct TasksView: View {
     /// group's card, so a group looks as `GroupCard` draws it, but only the
     /// lines on screen are built. Rows are found by `TaskLines.ID.row`, so
     /// the arrow keys scroll to one that isn't built yet.
+    /// A long list starts with its first `TaskLines.first` lines and grows
+    /// by `TaskLines.step` as its end scrolls near, so a keystroke matching
+    /// a thousand rows sizes a few hundred (question 98). Every match is
+    /// still reached, by scrolling or the arrow keys.
     private func groupLines(_ list: TaskList, scope: TaskList.Scope, selection: TasksController.Row?) -> some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(TaskLines(list).lines) { line in
+        let lines = TaskLines(list).lines
+        let limit = lineLimit
+        return LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(lines.prefix(limit)) { line in
                 // One view per line, whatever its kind, so the stack can count
                 // its lines without building each one.
                 VStack(spacing: 0) {
                     self.line(line, list: list, scope: scope, selection: selection)
                 }
                 .padding(.top, line.leadsGroup && !line.isFirst ? 12 : 0)
+            }
+            if lines.count > limit {
+                Color.clear.frame(height: 1)
+                    .onAppear { grow(to: limit + TaskLines.step) }
             }
         }
     }
@@ -2151,12 +2187,38 @@ private struct ProgressLine: View {
 /// folds, then each group's header, its sections' headings and rows, and
 /// its "N more", in the order `GroupCard` drew them.
 struct TaskLines {
-    enum ID: Hashable {
-        case quiet, budget
-        case header(String)
-        case section(String, String)
-        case row(TasksController.Row)
-        case more(String)
+    /// Lines laid out at first, and how many more each time the end nears.
+    static let first = 200
+    static let step = 200
+
+    /// A line's identity, hashed once when it's made: the lazy stack hashes
+    /// every line's id on each change, and these hold paths and group names.
+    struct ID: Hashable {
+        private enum Of: Hashable {
+            case quiet, budget
+            case header(String)
+            case section(String, String)
+            case row(TasksController.Row)
+            case more(String)
+        }
+
+        private let of: Of
+        private let hash: Int
+
+        private init(_ of: Of) {
+            self.of = of
+            hash = of.hashValue
+        }
+
+        static let quiet = ID(.quiet)
+        static let budget = ID(.budget)
+        static func header(_ group: String) -> ID { ID(.header(group)) }
+        static func section(_ group: String, _ section: String) -> ID { ID(.section(group, section)) }
+        static func row(_ row: TasksController.Row) -> ID { ID(.row(row)) }
+        static func more(_ group: String) -> ID { ID(.more(group)) }
+
+        static func == (a: ID, b: ID) -> Bool { a.hash == b.hash && a.of == b.of }
+        func hash(into hasher: inout Hasher) { hasher.combine(hash) }
     }
 
     enum Kind {

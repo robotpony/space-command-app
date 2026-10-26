@@ -884,7 +884,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
             _ = tasks.press(keys[index], in: shown)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { step(index + 1) }
         }
-        step(0)
+        // At the snapshot's size from the first press, so each scroll is the one it draws,
+        // and on `--search --query`'s results, which the snapshot would only open after.
+        if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
+        let args = CommandLine.arguments
+        if args.contains("--search") {
+            _ = state.startSearch()
+            if let at = args.firstIndex(of: "--query"), at + 1 < args.count { state.query = args[at + 1] }
+        }
+        panel.contentView?.layoutSubtreeIfNeeded()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { step(0) }
     }
 
     /// `--search-bench <q1,q2,…>`: types each query into search in turn, as

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.114.1 — 2026-10-26
+
+### Changed
+
+- A long list on Tasks, such as a search matching hundreds of tasks, shows its first few hundred lines and adds the rest as you scroll near the end, so each keystroke in search shows its results in about half the time. The arrow keys still reach every row.
+
 ## 0.114.0 — 2026-10-26
 
 ### Added
