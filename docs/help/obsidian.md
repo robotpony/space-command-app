@@ -10,9 +10,9 @@ You need Obsidian 1.14 or later, on a Mac.
 
 ## Download
 
-[Download Space Command for Obsidian 1.2.0](/help/downloads/space-command-obsidian-1.2.0.zip) (zip, 33 KB)
+[Download Space Command for Obsidian 1.3.0](/help/downloads/space-command-obsidian-1.3.0.zip) (zip, 33 KB)
 
-Its SHA-256 checksum is `5ebb9384cbe8dfb668e0d71f33d152d1de63154a847737592ee55e3b06d83980`.
+Its SHA-256 checksum is `ddbf98b241e362b5c3bb874deaf7273e34560017edcc54bc5fe4c5bc44e4f801`.
 
 ## Install the plugin
 
@@ -117,7 +117,7 @@ Right-click in a note, or use the command palette (<kbd>⌘P</kbd>). Each comman
 
 - The line at the cursor.
 - Every task or idea in a selection.
-- Every item under a tagged heading, when the cursor is on the heading.
+- Every item under a tagged heading, when the cursor is on the heading. **Toggle focus** is the exception: it tags the heading itself (see [Focus on a block](#focus-on-a-block)).
 
 <kbd>⌘Z</kbd> takes back the whole command.
 
@@ -133,6 +133,18 @@ Right-click in a note, or use the command palette (<kbd>⌘P</kbd>). Each comman
 | **Tidy tags** | Puts the tags at the end of the line in order and drops repeats |
 
 New tags go at the end of the line. Tags already there are changed where they are.
+
+### Focus on a block
+
+With the cursor on a tagged heading that has items under it, **Toggle focus** adds or removes `#focus` on the heading:
+
+```
+### Launch prep #todos #focus
+- [ ] Fix the crash on open #p0
+- [ ] Write the release notes
+```
+
+The whole block is then the focus, and items drop out of it as you finish them. Before 1.3.0, it tagged each item line instead.
 
 For example, **Convert to tasks** on these lines:
 
