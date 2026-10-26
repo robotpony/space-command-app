@@ -135,10 +135,13 @@ public enum HeaderReportParser {
     }
 
     /// True when the file reads as a header report: it has `###` items
-    /// outside code, and either a status section (`## Open`) or no top-level
-    /// bullets. `###` alone isn't enough: an `IDEAS.md` with checkboxes under
-    /// `### History essays` is a list with headings, not a report. And a
-    /// write-up with a list inside one item's body is still a report.
+    /// outside code, no top-level checkboxes, and either a status section
+    /// (`## Open`) or no top-level bullets. `###` alone isn't enough: an
+    /// `IDEAS.md` with checkboxes under `### History essays` is a list with
+    /// headings, not a report, and so is a `BUGS.md` whose `## Open` groups
+    /// its checkboxes under `###`s (a tick there would move the whole group
+    /// to `## Fixed`). A write-up with plain bullets inside one item's body
+    /// is still a report.
     public static func matches(_ document: MarkdownDocument) -> Bool {
         var hasItemHeading = false
         var hasStatusSection = false
@@ -148,6 +151,7 @@ public enum HeaderReportParser {
                 if heading.level == 3 { hasItemHeading = true }
                 if heading.level == 2, SectionStatus.sectionStatus(heading.text) != nil { hasStatusSection = true }
             } else if let item = line.listItem, item.indent == 0, !item.ordered {
+                if item.checkbox != nil { return false }
                 hasTopLevelBullet = true
             }
         }

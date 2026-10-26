@@ -94,6 +94,21 @@ import Testing
         #expect(parsed.items.allSatisfy { $0.kind == .idea })
     }
 
+    @Test func groupedOpenListIsntAReport() throws {
+        // This repo's BUGS.md, once its ## Open grouped checkboxes under ###s,
+        // read as a report: each group one bug, so ticking "Search" moved the
+        // whole group, its open box with it, to the end of ## Fixed.
+        let text = doc("# Bugs", "", "## Open", "", "### Search #focus", "", "- [ ] Search is slow", "",
+                       "### To fix", "", "- [ ] Zoomed reads as full screen", "", "## Fixed", "", "- 2026-10-26: pencil too dark")
+        let parsed = DocumentParser.parse(text, path: "BUGS.md")
+        #expect(parsed.shape == .checkboxList)
+        #expect(parsed.items.map(\.summary) == ["Search is slow", "Zoomed reads as full screen", "2026-10-26: pencil too dark"])
+        #expect(parsed.items.map(\.status) == [.open, .open, .done])
+        #expect(try mutated(.complete, "Search", in: text, path: "BUGS.md")
+            == text.replacingOccurrences(of: "- [ ] Search is slow", with: "- [x] Search is slow"))
+        #expect(SectionFocus.adding(to: text.replacingOccurrences(of: " #focus", with: ""), heading: "Search", near: 4) == text)
+    }
+
     @Test func thisReposBugsFileHasNoItems() {
         let text = doc("# Bugs", "", "Working log.", "", "## Open", "", "_None._", "", "## Fixed", "", "_None yet._")
         #expect(parse(text, path: "BUGS.md").isEmpty)

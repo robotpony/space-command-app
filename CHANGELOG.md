@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.118.1 — 2026-10-26
+
+### Fixed
+
+- A bugs file whose open bugs are grouped under `###` headings, each holding checkboxes, now reads as a list: each checkbox is a bug, and the `###` is its group. It had read each heading as one bug, so ticking it moved the whole group, its open checkboxes with it, to the end of the Fixed section.
+
 ## 0.118.0 — 2026-10-26
 
 ### Added
