@@ -68,6 +68,10 @@ final class Library {
     /// write back too, in the same ⌘Z.
     @ObservationIgnored private var appSide: [(at: Date, withWrite: Bool, undo: @Sendable (IndexService) async throws -> Void)] = []
     private var watch: Task<Void, Never>?
+    private var watchBuilt: Task<Void, Never>?
+    /// How many times each folder's `public/` has changed since launch: a
+    /// site's live drafts look again when its count moves.
+    private(set) var builtChanges: [RootPath: Int] = [:]
     /// Forgetting every folder at launch, which a grant waits for.
     private var forgetting: Task<Void, Never>?
 
@@ -127,6 +131,11 @@ final class Library {
                     await self?.refresh()
                 }
             }
+            watchBuilt = Task { [weak self] in
+                for await folders in index.builtChanges {
+                    for folder in folders { self?.builtChanges[folder, default: 0] += 1 }
+                }
+            }
         } catch {
             problem = "Couldn't open the index: \(error.localizedDescription)"
         }
@@ -150,6 +159,7 @@ final class Library {
 
     func stop() async {
         watch?.cancel()
+        watchBuilt?.cancel()
         await index?.stop()
     }
 

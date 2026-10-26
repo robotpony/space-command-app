@@ -254,6 +254,11 @@ final class PostsController {
         return post.pagePath.isEmpty ? base : base.appending(path: post.pagePath)
     }
 
+    /// How many times the site's `public/` has changed, to look again.
+    func builtChanges(of site: HugoSite) -> Int {
+        library.builtChanges[site.ref] ?? 0
+    }
+
     /// Whether the post's page is built in the site's `public/`, ready to
     /// deploy: a draft built there is a live draft (docs/design/posts.md,
     /// Live drafts). A local build not yet deployed reads as live too.
@@ -997,6 +1002,8 @@ private struct SiteInfoView: View {
 private struct IntroKey: Equatable {
     var expanded: Bool
     var modified: Date?
+    /// The site's `public/` changed: a live draft may have come or gone.
+    var built: Int
 }
 
 private struct PostRow: View {
@@ -1035,7 +1042,7 @@ private struct PostRow: View {
             .onHover { hovering = $0 }
             // Again on each save, as its tasks follow the index: the intro
             // is read from the file, not kept in it (BUGS.md, 0.102.1).
-            .task(id: IntroKey(expanded: expanded, modified: post.modified)) {
+            .task(id: IntroKey(expanded: expanded, modified: post.modified, built: posts.builtChanges(of: site))) {
                 liveDraft = post.isDraft && posts.isBuilt(post, in: site)
                 if expanded {
                     intro = posts.intro(of: post)

@@ -12,6 +12,11 @@ public actor IndexService {
     /// The root that changed, after each scan that changed something.
     public nonisolated let changes: AsyncStream<RootID>
     private let changed: AsyncStream<RootID>.Continuation
+    /// The folders whose `public/` changed in a batch, once per batch: a
+    /// site's built pages, which decide its live drafts. `public/` is never
+    /// scanned; this only says to look again.
+    public nonisolated let builtChanges: AsyncStream<Set<RootPath>>
+    private let builtChanged: AsyncStream<Set<RootPath>>.Continuation
 
     private struct Live {
         var context: RootContext
@@ -51,6 +56,7 @@ public actor IndexService {
         self.latency = latency
         self.watching = watching
         (changes, changed) = AsyncStream.makeStream(of: RootID.self)
+        (builtChanges, builtChanged) = AsyncStream.makeStream(of: Set<RootPath>.self)
     }
 
     private var scanner: RootScanner { RootScanner(store: store, settings: settings, progress: progress) }
@@ -279,6 +285,8 @@ public actor IndexService {
         do {
             var changedFiles = 0
             var paths = batch.paths
+            let built = Self.builtFolders(paths.compactMap { root.context.relative($0) })
+            if !built.isEmpty { builtChanged.yield(Set(built.map { RootPath(root: id, path: $0) })) }
             // The root's own config first, so the rest of the batch reads
             // with its new ignores.
             let config = paths.remove(root.context.absolute(RootScanner.configName)) != nil
@@ -306,6 +314,20 @@ public actor IndexService {
             try? store.save(RootStateRecord(rootID: id, eventID: nil, deviceUUID: nil, configHash: nil,
                                             configProblems: root.context.config.problems, scannedAt: nil))
         }
+    }
+
+    /// The folders holding a `public/` that `paths` (root-relative) are in
+    /// or are: "site" for "site/public/posts/a/index.html", "" for "public".
+    static func builtFolders(_ paths: some Sequence<String>) -> Set<String> {
+        var folders: Set<String> = []
+        for path in paths {
+            if path == "public" || path.hasPrefix("public/") {
+                folders.insert("")
+            } else if let range = path.range(of: "/public/") ?? (path.hasSuffix("/public") ? path.range(of: "/public", options: .backwards) : nil) {
+                folders.insert(String(path[..<range.lowerBound]))
+            }
+        }
+        return folders
     }
 
     /// The test and tool entry point for a batch of paths, as the watcher

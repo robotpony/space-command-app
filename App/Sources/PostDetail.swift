@@ -3,6 +3,11 @@ import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI
 
+private struct DetailKey: Equatable {
+    var modified: Date?
+    var built: Int
+}
+
 /// A post's detail, as its own Posts scope (docs/design/posts.md, A post's
 /// detail, questions 35–38): a raised card with its state and links, folded
 /// to one line, then its tasks by section, each section's → opening the post
@@ -30,8 +35,9 @@ struct PostDetail: View {
                 .padding(.horizontal, 12)
         }
         .environment(\.search, search)
-        // Again on each save, as the tasks follow the index.
-        .task(id: post.modified) {
+        // Again on each save, as the tasks follow the index, and when the
+        // site's public/ changes, for its live draft.
+        .task(id: DetailKey(modified: post.modified, built: posts.builtChanges(of: site))) {
             outline = posts.outline(of: post)
             live = posts.liveURL(of: post, in: site)
             liveDraft = post.isDraft && posts.isBuilt(post, in: site)

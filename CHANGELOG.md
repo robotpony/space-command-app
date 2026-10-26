@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.117.1 — 2026-10-26
+
+### Changed
+
+- A live draft's mark now follows the site's `public/` folder as it changes: build the site and its drafts' marks update on their own, without folding and opening the row.
+
 ## 0.117.0 — 2026-10-26
 
 ### Added

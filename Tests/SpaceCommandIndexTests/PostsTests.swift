@@ -175,4 +175,24 @@ import SpaceCommandCore
         #expect(try await index.snapshot().items.map(\.item.path).sorted() == ["app/REFERENCE.md", "app/TODO.md"])
         await index.stop()
     }
+
+    /// A batch touching a site's public/ says which site, once: live drafts
+    /// look again without public/ being scanned.
+    @Test func builtFoldersAreTheFoldersHoldingPublic() {
+        let paths = ["not-a-chef/public/recipes/bonito/index.html", "not-a-chef/public/index.xml",
+                     "public/index.html", "blog/public", "blog/content/public-notes.md", "notes/TODO.md"]
+        #expect(IndexService.builtFolders(paths) == ["not-a-chef", "", "blog"])
+    }
+
+    @Test func aBatchInPublicSaysWhichSite() async throws {
+        let tree = try makeSite()
+        try tree.write("cookbook/public/recipes/relish/index.html", "<title>Relish</title>\n")
+        let index = IndexService(store: try Store(), watching: false)
+        let root = try await index.addRoot(tree.url)
+        await index.apply(paths: [tree.absolute("cookbook/public/recipes/relish/index.html"),
+                                  tree.absolute("cookbook/public/index.xml")], root: root)
+        var built = index.builtChanges.makeAsyncIterator()
+        #expect(await built.next() == [RootPath(root: root, path: "cookbook")])
+        await index.stop()
+    }
 }
