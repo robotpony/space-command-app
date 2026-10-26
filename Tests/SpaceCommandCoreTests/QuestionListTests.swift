@@ -196,6 +196,9 @@ struct QuestionListTests {
         #expect(list.questions[2].text.hasPrefix("Should /agent-map take each session's role from what's already written down (a project's"))
         #expect(list.questions[2].text.hasSuffix("the roles would only be guesses from the names."))
         #expect(list.questions[0].text.hasSuffix("and there are 15 today."))
+        // "as A, the grouped list, or B, the boxes and arrows": lettered options.
+        #expect(list.questions[0].choices == ["A", "B"])
+        #expect(list.questions[0].recommended == "A")
         #expect([1, 4, 5].allSatisfy { list.questions[$0].choices == ["Yes", "No"] })
         // A blank line still ends a question, and a heading after it stays one.
         let gap = try #require(QuestionList.parse("1. Is it ready?\n\nNext round\n2. Ship it today?\n## Later\n"))
@@ -211,5 +214,7 @@ struct QuestionListTests {
         // Commas and "or" inside parentheses never split named options.
         #expect(QuestionList.shape("Which: tabs (the default, for now) or spaces?").0 == ["Tabs (the default, for now)", "Spaces"])
         #expect(QuestionList.shape("Which: tabs (as the default, for now and later) or spaces?").0 == [])
+        // A letter then a comma, each with its words after it.
+        #expect(QuestionList.shape("Keep A, the list, B, the map, or C, both? I recommend C.") == (["A", "B", "C"], "C"))
     }
 }

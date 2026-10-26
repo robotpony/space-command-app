@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.119.1 — 2026-10-26
+
+### Fixed
+
+- Q&A offers A and B for options written "as A, the grouped list, or B, the boxes and arrows", as it does for other lettered options. It had offered the options' own words instead, and missed the recommended one.
+
 ## 0.119.0 — 2026-10-26
 
 ### Added

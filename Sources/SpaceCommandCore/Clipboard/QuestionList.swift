@@ -135,10 +135,11 @@ public struct QuestionList: Equatable, Sendable {
     /// one. Lettered options come first, so "(A), or only yes/no (B)" is
     /// A · B; then yes/no.
     static func shape(_ text: String) -> ([String], String?) {
-        // (A) … (B), A: … B: …, A (what) … B (what), or "A or B".
+        // (A) … (B), A: … B: …, A (what) … B (what), "as A, what, or B, what", or "A or B".
         var letters: [(letter: String, at: Int)] = matches(#"\(([A-D])(?:,[^)]*)?\)"#, in: text)
         if letters.count < 2 { letters = matches(#"(?:^|[\s(])([A-D]):"#, in: text) }
         if letters.count < 2 { letters = matches(#"\b([A-D])\s+\([^)]+\)"#, in: text) }
+        if letters.count < 2 { letters = matches(#"(?:^|\s)([A-D]),\s"#, in: text) }
         if letters.count < 2 {
             letters = matches(#"\b([A-D])\s+or\s+\(?([A-D])\b"#, in: text, groups: 2)
         }
