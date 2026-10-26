@@ -1,0 +1,185 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Map Copy</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  A new clipboard kind, ␣⌘ Agents, and a command every Claude Code session can run (the user, 2026-10-26):
+  "summarize agent list and show as a map. This will help human remember the agent list (and I'll save the clip item globally)."
+  The command copies a plain-text list; the Clipboard tab draws it as a map. A: a grouped list. B: a drawn map.
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:110px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; display:grid; gap:3px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+.top .scope { display:flex; align-items:center; gap:4px; font-weight:600; font-size:16px; }
+.top .scope small { color:var(--dim); font-size:12px; }
+.clip { cursor:pointer; }
+.clip .first { font-weight:600; }
+.saved { color:var(--amber); margin-right:3px; }
+
+/* A: grouped list. Each place a quiet heading, each session a row, who-sends-what under it. */
+.amap { display:grid; gap:10px; margin-top:8px; }
+.place { display:grid; gap:2px; }
+.place > header { display:flex; white-space:nowrap; align-items:baseline; gap:6px; font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); }
+.place > header .path { font-family:var(--mono); font-size:10px; text-transform:none; letter-spacing:0; font-weight:400; color:var(--faint); margin-left:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.who { display:grid; grid-template-columns:8px 1fr; gap:7px; align-items:start; padding:3px 4px; border-radius:7px; }
+.who:hover { background:var(--overlay); }
+.who .dot { width:8px; height:8px; border-radius:50%; margin-top:5px; }
+.who .nm { font-weight:600; font-size:12.5px; }
+.who .role { color:var(--dim); font-size:12px; }
+.who .lane { display:block; font-size:11.5px; color:var(--dim); }
+.who .to { display:block; font-size:11px; color:var(--faint); }
+.who .to b { font-weight:600; color:var(--dim); }
+
+/* B: a drawn map, fitted to the panel. */
+.bmap { margin-top:8px; border-radius:8px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--edge); padding:6px; }
+.bmap svg { display:block; width:100%; height:auto; }
+.bmap text { font-family:var(--app); fill:var(--text); }
+.bmap .pl { font-size:9px; font-weight:700; letter-spacing:.06em; fill:var(--dim); }
+.bmap .nn { font-size:10.5px; font-weight:600; }
+.bmap .rr { font-size:9px; fill:var(--dim); }
+.bmap .ee { font-size:8.5px; fill:var(--faint); }
+.bmap .nb { fill:var(--base); stroke:var(--edge); }
+.bmap .grp { fill:none; stroke:var(--overlay); stroke-dasharray:3 3; }
+.bmap .ln { stroke:var(--faint); fill:none; stroke-width:1.2; }
+.do { display:flex; gap:6px; justify-content:flex-end; margin-top:8px; }
+.do button { font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:6px; box-shadow:inset 0 0 0 1px var(--overlay); color:var(--text); }
+.do button.primary { background:var(--sage); color:var(--base); box-shadow:none; }
+
+pre.copy { font-family:var(--mono); font-size:11.5px; line-height:1.55; background:var(--card); border:1px solid var(--rule); border-radius:10px; padding:14px 16px; margin:0; overflow-x:auto; white-space:pre; max-width:820px; }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+.notes code { font-family:var(--mono); font-size:12px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Agent Map Copy</h1>
+    <p class="lede">A command any Claude Code session can run, <b>/agents</b>, lists every running session and what each one does, and copies it with a new marker, <b>␣⌘ Agents</b>. The copy is plain text, so it pastes anywhere. On the Clipboard tab it opens as a map, which you can save and keep in All copies. A is a grouped list, B is a drawn map. Try it: click the tile to open it.</p>
+  </header>
+
+  <section>
+    <h2>What /agents copies</h2>
+    <pre class="copy" id="text"></pre>
+  </section>
+
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  </div>
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>The kind:</b> <code>␣⌘ Agents · &lt;sender&gt; · &lt;date&gt;</code>, with no <code>in</code> scope, so it files under All copies. A new kind for the marker grammar in <code>clipboard.md</code> › Scope annotation. It gets no dot: it's for reference, not waiting on you.</li>
+      <li><b>The text:</b> one block per place (a project, a site, or a folder), headed by its name and path. Each session is a <code>- name: role. lane</code> line, and an indented <code>→ name: what</code> line under it for each session it sends work to. It reads fine pasted into a note or a chat.</li>
+      <li><b>The tile:</b> folded, it reads "14 sessions in 9 places" with the hint "Agents". Opened, it's the map, and the chips step aside, as they do for Q&amp;A. Copy writes the text as it came.</li>
+      <li><b>Keeping it:</b> Save keeps the copy past quitting, as a saved item does now. A newer Agents copy replaces the saved one, so there's only ever one map, the latest.</li>
+      <li><b>The command:</b> a global skill in <code>~/.claude/skills/agents/</code>, so it's in every session. It runs ListAgents, takes each session's role and lane from its project's <code>CLAUDE.md</code> › Sessions where there is one, falls back to the session's name and folder, and copies the text with <code>pbcopy</code>. It doesn't message the other sessions. Your global <code>CLAUDE.md</code> › Clipboard handoffs gains the Agents kind.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+// Today's sessions (ListAgents, 2026-10-26). Roles outside space-command are read from the names, so they're guesses.
+const PLACES = [
+  { name: 'space-command', path: '~/projects/utilities/warped-space-command', c: 'sage', who: [
+    { n: 'space-command commander', r: 'product manager', l: 'Docs, plan and bugs; never app code', to: [['space-command agent', 'build work'], ['space-command content', 'help passes']] },
+    { n: 'space-command agent', r: 'coder', l: 'The Mac app, tests, tools and changelog', to: [['space-command commander', 'findings and questions']] },
+    { n: 'space-command content', r: 'help and site', l: 'docs/help, its shots, space-command.ca' },
+    { n: 'space-command license agent', r: 'licensing', l: 'Phase 18: keys and the buy page', to: [['space-command commander', 'decisions']] },
+    { n: 'space-command obsidian helper', r: 'Obsidian plugin', l: 'obsidian/, under its own CLAUDE.md' },
+  ] },
+  { name: 'w42', path: '~/projects/sites/w42', c: 'clay', who: [ { n: 'w42 theme agent', r: 'theme', l: 'The blog’s Hugo theme' } ] },
+  { name: 'hugo-warped', path: '~/projects/…/hugo-warped', c: 'clay', who: [ { n: 'hugo-warped', r: 'Hugo mods', l: 'Render scripts and mods' } ] },
+  { name: 'warped', path: '~/projects/…/warped', c: 'oak', who: [ { n: 'warped-agent', r: 'agent', l: '' }, { n: 'warped.js agent', r: 'agent', l: '' } ] },
+  { name: 'scorekeep', path: '~/projects/…/scorekeep', c: 'amber', who: [ { n: 'SCOREKEEP', r: 'agent', l: '' }, { n: 'scorekeep content', r: 'content', l: '' } ] },
+  { name: 'not-a-chef', path: '~/projects/…/not-a-chef', c: 'moss', who: [ { n: 'not-a-chef content agent', r: 'content', l: '' } ] },
+  { name: 'bruce-loves-to-cook', path: '~/projects/…/bruce-loves-to-cook', c: 'moss', who: [ { n: 'bruce-loves-to-cook commander', r: 'product manager', l: '' } ] },
+  { name: 'fugu', path: '~/projects/…/fugu', c: 'terracotta', who: [ { n: 'fugu-agent', r: 'agent', l: '' } ] },
+  { name: 'job-search', path: '~/projects/…/job-search', c: 'faint', who: [ { n: 'job-search agent', r: 'agent', l: '' } ] },
+];
+const COUNT = PLACES.reduce((n, p) => n + p.who.length, 0);
+const short = (n, p) => n.startsWith(p.name + ' ') ? n.slice(p.name.length + 1) : n;
+
+document.getElementById('text').textContent =
+  `␣⌘ Agents · space-command commander · 2026-10-26\n\n` +
+  PLACES.map(p => `${p.name} (${p.path})\n` + p.who.map(w =>
+    `- ${w.n}: ${w.r}.${w.l ? ' ' + w.l + '.' : ''}` + (w.to || []).map(([t, what]) => `\n  → ${t}: ${what}`).join('')).join('\n')).join('\n\n');
+
+function listMap() {
+  return `<div class="amap">${PLACES.map(p => `<div class="place"><header><span>${p.name}</span><span class="path">${p.path}</span></header>${p.who.map(w =>
+    `<div class="who"><span class="dot" style="background:var(--${p.c})"></span><span><span class="nm">${short(w.n, p)}</span> <span class="role">· ${w.r}</span>${w.l ? `<span class="lane">${w.l}</span>` : ''}${(w.to || []).map(([t, what]) => `<span class="to">→ <b>${short(t, p)}</b>: ${what}</span>`).join('')}</span></div>`).join('')}</div>`).join('')}</div>`;
+}
+
+// B: space-command's five as a hub around the commander, every other place as a row of small boxes under it.
+function drawnMap() {
+  const sc = PLACES[0], W = 340, bw = 100, bh = 34;
+  const pos = { 'space-command commander': [120, 30], 'space-command agent': [10, 100], 'space-command content': [230, 100], 'space-command license agent': [10, 30], 'space-command obsidian helper': [230, 30] };
+  const box = (n, x, y, r, c) => `<rect class="nb" x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6"/><rect x="${x}" y="${y + 8}" width="3" height="${bh - 16}" rx="1.5" fill="var(--${c})"/><text class="nn" x="${x + 9}" y="${y + 15}">${n}</text><text class="rr" x="${x + 9}" y="${y + 27}">${r}</text>`;
+  const mid = n => [pos[n][0] + bw / 2, pos[n][1] + bh / 2];
+  let s = `<rect class="grp" x="2" y="10" width="${W - 4}" height="138" rx="8"/><text class="pl" x="10" y="22">SPACE-COMMAND</text>`;
+  const lines = [['space-command commander', 'space-command agent', 'build work'], ['space-command commander', 'space-command content', 'help'], ['space-command license agent', 'space-command commander', 'decisions']];
+  // Clip each line to the boxes' edges (boxes sit 12 below their pos), so the arrowhead lands on the target's border.
+  const edge = (n, dx, dy) => { const [cx, cy] = mid(n), t = Math.min(Math.abs((bw / 2 + 3) / (dx || 1e-9)), Math.abs((bh / 2 + 3) / (dy || 1e-9))); return [cx + dx * t, cy + 12 + dy * t]; };
+  for (const [a, b, what] of lines) {
+    const [ax, ay] = mid(a), [bx, by] = mid(b), dx = bx - ax, dy = by - ay;
+    const [x1, y1] = edge(a, dx, dy), [x2, y2] = edge(b, -dx, -dy);
+    const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2;
+    s += `<path class="ln" d="M${x1} ${y1}L${x2} ${y2}" marker-end="url(#ar)"/><text class="ee" x="${lx + (dy ? (dx < 0 ? -6 : 6) : 0)}" y="${ly + (dy ? 3 : -4)}" text-anchor="${dy ? (dx < 0 ? 'end' : 'start') : 'middle'}">${what}</text>`;
+  }
+  for (const w of sc.who) { const [x, y] = pos[w.n]; s += box(short(w.n, sc), x, y + 12, w.r, sc.c); }
+  let y = 166, x = 2;
+  s += `<text class="pl" x="10" y="${y}">ELSEWHERE</text>`; y += 8;
+  const rest = PLACES.slice(1).flatMap(p => p.who.map(w => ({ ...w, p })));
+  rest.forEach((w, i) => { const cx = 2 + (i % 3) * 113, cy = y + Math.floor(i / 3) * 42; s += box(w.n.length > 15 ? w.n.slice(0, 14) + '…' : w.n, cx, cy, w.p.name, w.p.c); });
+  const H = y + Math.ceil(rest.length / 3) * 42;
+  return `<div class="bmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${COUNT} sessions"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--faint)"/></marker></defs>${s}</svg></div>`;
+}
+
+const LAYOUTS = {
+  A: { title: 'A: a grouped list', notes: ['Each place a quiet heading, each session a row with its colour.', 'Who sends what sits under the sender.', 'Scales to any number of sessions; long lanes wrap.'], map: listMap },
+  B: { title: 'B: a drawn map', notes: ['Boxes and arrows, like docs/agent-map.png, fitted to the panel.', 'The busiest place is drawn in full; the rest are small boxes.', 'Reads at a glance, but cramps past a dozen sessions.'], map: drawnMap },
+};
+const open = { A: true, B: true };
+let look = 'light';
+
+function render() {
+  const cols = document.getElementById('cols'); cols.innerHTML = '';
+  for (const v of ['A', 'B']) {
+    const l = LAYOUTS[v], o = open[v];
+    const col = document.createElement('section'); col.className = 'col'; col.dataset.v = v;
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>
+      <div class="sc" data-look="${look}"><div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">All copies <small>▾</small></span></div>
+      <div class="clips">
+        <div class="clip${o ? ' open' : ''}" data-clip><span class="cp first"><span class="saved" title="Saved">★</span>${COUNT} sessions in ${PLACES.length} places</span><span class="meta">2 min ago · <span class="hint">Agents</span> · from space-command commander</span>
+          ${o ? l.map() + '<div class="do"><button>Copy</button><button class="primary">Save</button></div>' : ''}</div>
+        <div class="clip"><span class="cp">git log --oneline -12</span><span class="meta">9 min ago · <span class="hint">Code</span></span></div>
+        <div class="clip"><span class="cp">https://space-command.ca/changelog/#0-118-0</span><span class="meta">24 min ago · <span class="hint">Link</span></span></div>
+      </div></div>`;
+    cols.append(col);
+  }
+}
+document.getElementById('cols').addEventListener('click', e => {
+  if (e.target.closest('button') || !e.target.closest('[data-clip] > .cp, [data-clip] > .meta')) return;
+  const v = e.target.closest('.col').dataset.v; open[v] = !open[v]; render();
+});
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  look = b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); render();
+});
+render();
+</script>
