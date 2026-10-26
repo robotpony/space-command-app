@@ -103,6 +103,8 @@ The + on a group's line adds a task there. Type it and press Return: it's writte
 
 Finished tasks stay in the list, struck through, for 5 minutes, then are squashed. Settings › General › Squash › Squash done items sets that: after 5 minutes (the default), after 15 minutes, or the next day. To clear them sooner by hand, right-click a section's heading or a group's line and choose Squash Done, or choose it from the ⋮ for the whole list. Your files aren't changed, ⌘Z brings the rows back, and the focus's section and group lead the list until the focus is done.
 
+A focus can be more than one task. Right-click a section's heading for Focus Section, which writes `#focus` on the heading, or Focus File; a phase's line in `PLAN.md` for Focus Phase, which writes `#focus` on the phase's heading and opens the phase beside the current one; or a project's line for Focus Project. The card then shows the block: its name, how many tasks are open, and Next. A section or phase stays the focus until its last open task is ticked, which also takes its `#focus` off. Focus File, a post's Focus and Focus Project write nothing: Space Command keeps them, and Settings › Advanced › Reset leaves them alone. A project's focus lasts until you choose Remove Focus. A `#focus` you type in a file yourself, on a line of its own or at the end of its title, still makes the whole file the focus, and Remove Focus takes it out.
+
 ### Tags
 
 | Tag | Meaning | Also read as |
