@@ -805,3 +805,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. `tag-levels/groceries.md`'s title is `# Groceries #todo` (0.116.1): "Milk", "TODO: eggs" and "#todo call the baker" are tasks, "Groceries" and "Bread" are not, and "Party" (a `##` heading tagged `#todo`) still lists "Cake" and "Candles" under it.
     6. Tick "#todo call the baker": the file reads `#todone call the baker`, with no strike. Press ⌘Z: it's `#todo` again.
     Result:
+- [ ] T111. Peek and Skip on the focus card (0.118.0). Run `/reset-tests`, then `/debug`, and open Tasks › `peek-queue`.
+    1. The card reads "First up", with ‹ 1 of 4 › on the FOCUS line; ‹ is faint and does nothing.
+    2. Click ›: the card shows "Second in line" and "2 of 4", with a dashed edge, no glow and Dim text. Its row in the list is tinted green. Skip · Focus Now sit at the card's foot, Focus Now in green.
+    3. Press ⌥→ twice: "4 of 4", and › is faint. Press ⌥←: "3 of 4". Press Esc: back on "First up", the card solid again.
+    4. Step to 2 and click Skip: the card returns to "First up". Step through: First up, Third, Fourth, then Second, whose card says "Skipped today" in faint text. Nothing in TODO.md changed.
+    5. Step to "Fourth in line" and click Focus Now: it's the front. Step once: "First up" is right behind it. TODO.md is unchanged.
+    6. Right-click the card: Skip is first, above the usual menu.
+    7. Step to 2, close the panel and open it again: the card is back at the front. Do the same, switching to Today and back.
+    8. Step to 3 and tick its box: it's ticked in TODO.md, no "what's next" offer appears, and the card stays at 3 (now the next item). Press ⌘Z.
+    9. Tomorrow, Second is back in its usual place.
+    Result:

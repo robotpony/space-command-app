@@ -1441,4 +1441,51 @@ import SpaceCommandCore
         #expect(order(prompts) == ["D", "A", "C", "B"])
         #expect(TaskList.build(snapshot, scope: app, queue: prompts.queue).queued == 4)
     }
+
+    /// Skip sends an item to the back for the day, behind those skipped
+    /// before it; the count keeps them; tomorrow the usual order is back.
+    @Test func skippedItemsGoToTheBackInTheOrderSkipped() async throws {
+        let (snapshot, root, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] A #focus #p1\n- [ ] B #focus #p2\n- [ ] C #focus #p3\n",
+        ], touched: [:])
+        let app = TaskList.Scope.project(RootPath(root: root, path: "app"))
+        let items = snapshot.items.filter { $0.item.isFocus }
+        func key(_ text: String) -> TaskList.Key { TaskList.Key(items.first { $0.item.displayText.hasPrefix(text) }!) }
+        func order(_ list: TaskList) -> [String] { list.queue.map { String($0.item.displayText.prefix(1)) } }
+        var prompts = FocusPrompts()
+        #expect(order(TaskList.build(snapshot, scope: app)) == ["A", "B", "C"])
+        prompts.skip(key("A"), on: "2026-10-26")
+        var list = TaskList.build(snapshot, scope: app, skipped: prompts.skipped(on: "2026-10-26"))
+        #expect(order(list) == ["B", "C", "A"])
+        #expect(list.focus.map(TaskList.Key.init) == key("B"))
+        #expect(list.queued == 3 && list.skipped == [key("A")])
+        // Every item skipped: they come round in the order they were.
+        prompts.skip(key("C"), on: "2026-10-26")
+        prompts.skip(key("B"), on: "2026-10-26")
+        list = TaskList.build(snapshot, scope: app, skipped: prompts.skipped(on: "2026-10-26"))
+        #expect(order(list) == ["A", "C", "B"])
+        // Focus Now on a skipped one brings it back.
+        prompts.unskip(key("B"))
+        #expect(order(TaskList.build(snapshot, scope: app, skipped: prompts.skipped(on: "2026-10-26"))) == ["B", "A", "C"])
+        // Tomorrow, the usual order.
+        #expect(prompts.skipped(on: "2026-10-27").isEmpty)
+        _ = prompts.saw(Set(items.map(TaskList.Key.init)), on: "2026-10-27")
+        #expect(prompts.skipped(on: "2026-10-26").isEmpty)
+    }
+
+    /// Today's queue: each group's queue in turn, by how their cards rank,
+    /// and a group whose card was skipped goes after the rest.
+    @Test func todaysQueueRunsGroupByGroupAndSkipsGoLast() async throws {
+        let (snapshot, _, _) = try await twoProjects([
+            "app/TODO.md": "- [ ] A1 #focus #p1\n- [ ] A2 #focus #p3\n",
+            "site/TODO.md": "- [ ] S1 #focus #p2\n",
+        ], touched: [:])
+        let items = snapshot.items.filter { $0.item.isFocus }
+        func key(_ text: String) -> TaskList.Key { TaskList.Key(items.first { $0.item.displayText.hasPrefix(text) }!) }
+        func order(_ list: TaskList) -> [String] { list.queue.map { String($0.item.displayText.prefix(2)) } }
+        #expect(order(TaskList.build(snapshot, scope: .all)) == ["A1", "A2", "S1"])
+        let list = TaskList.build(snapshot, scope: .all, skipped: [key("A1")])
+        #expect(order(list) == ["S1", "A2", "A1"])
+        #expect(list.focus.map(TaskList.Key.init) == key("S1"))
+    }
 }

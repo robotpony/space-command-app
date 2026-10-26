@@ -124,8 +124,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         // Edit › Copy in app mode, when no text view takes it first.
         panel.copyHandler = { [weak self] in self?.copyOpenTile() ?? false }
-        panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.clearSelection()
-            || tasks.closeCard() }
+        panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.endPeek()
+            || tasks.clearSelection() || tasks.closeCard() }
         panel.listKeyHandler = { [state, tasks, posts] event in
             // F on Posts: the expanded post, or the one in detail, becomes
             // the focus, or stops being it.

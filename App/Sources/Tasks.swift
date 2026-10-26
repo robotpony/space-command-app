@@ -43,6 +43,10 @@ final class TasksController {
     private var leadOffer: String?
     /// Focus items turned down with Not Now, kept off the cards until you leave.
     private var notNow: Set<TaskList.Key> = []
+    /// How far ‹ › have stepped the card into its queue, and on what day:
+    /// 0 is the front. Leaving the view or a new day returns to it
+    /// (docs/design/focus.md, Peek and skip on the card).
+    private var peek = (at: 0, day: "")
     /// Changed when a prompt is put away, so the card follows. The prompts
     /// themselves are also marked while a list is built, which mustn't
     /// redraw the view.
@@ -288,6 +292,7 @@ final class TasksController {
         confirmingBlock = nil
         picking = nil
         notNow = []
+        peek = (0, "")
         selected = nil
         adding = nil
         addingHere = nil
@@ -311,6 +316,9 @@ final class TasksController {
         TaggedText.bodies["list()", default: 0] += 1
         #endif
         guard let snapshot = library.snapshot else { return nil }
+        // Skip and Focus Now on a peeked item write nothing, so the list
+        // follows the prompts' changes, not only the files'.
+        _ = promptsChanged
         let day = FocusPrompts.day(now)
         var seen = prompts
         let open = snapshot.items.filter {
@@ -333,7 +341,8 @@ final class TasksController {
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished,
                                   budget: .today, opened: moreOpen, foldOpen: foldOpen,
                                   heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
-                                  carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
+                                  carried: prompts.carried(on: day), queue: prompts.queue,
+                                  skipped: prompts.skipped(on: day), finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
                                   clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, files: files,
                                   kept: kept, now: now)
@@ -917,6 +926,91 @@ final class TasksController {
         write("Focus", item, .focus)
     }
 
+    // MARK: Peek and skip
+
+    /// Where the card is in `list`'s queue: 0, the front, unless ‹ › have
+    /// stepped it on today. Kept within the queue as items leave it.
+    func peekIndex(in list: TaskList) -> Int {
+        var at = peek.day == FocusPrompts.day(Date()) ? peek.at : 0
+        #if DEBUG
+        // --peek <n>: the card starts at the queue's nth item, for --snapshot.
+        if at == 0, let n = Self.debugPeek { at = n - 1 }
+        #endif
+        guard at > 0, list.queue.count > 1 else { return 0 }
+        return min(at, list.queue.count - 1)
+    }
+
+    #if DEBUG
+    private static let debugPeek: Int? = {
+        let arguments = CommandLine.arguments
+        guard let at = arguments.firstIndex(of: "--peek"), at + 1 < arguments.count else { return nil }
+        return Int(arguments[at + 1])
+    }()
+    #endif
+
+    /// The item the card shows: the front, or the one peeked at.
+    func cardItem(in list: TaskList) -> IndexedItem? {
+        let at = peekIndex(in: list)
+        return at > 0 ? list.queue[at] : list.focus
+    }
+
+    /// The item peeked at, when the card isn't at the front.
+    func peeked(in list: TaskList) -> IndexedItem? {
+        let at = peekIndex(in: list)
+        return at > 0 ? list.queue[at] : nil
+    }
+
+    /// ‹ or ›, or ⌥← ⌥→: the card steps through its queue, no wrapping.
+    /// Only the card changes; nothing is written.
+    @discardableResult
+    func step(_ by: Int, in list: TaskList) -> Bool {
+        guard list.offer == nil, list.queue.count > 1 else { return false }
+        let at = max(0, min(list.queue.count - 1, peekIndex(in: list) + by))
+        guard at != peekIndex(in: list) else { return false }
+        peek = (at, FocusPrompts.day(Date()))
+        return true
+    }
+
+    /// Esc: back to the front. False when the card was already there.
+    @discardableResult
+    func endPeek() -> Bool {
+        guard peek.at > 0 else { return false }
+        let peeking = peek.day == FocusPrompts.day(Date())
+        peek = (0, "")
+        return peeking
+    }
+
+    /// Skip: the item goes to the back of the scope's queue until
+    /// tomorrow, behind any skipped before it. The tag stays, nothing is
+    /// written, and the card goes back to the front.
+    func skip(_ item: IndexedItem) {
+        prompts.skip(TaskList.Key(item), on: FocusPrompts.day(Date()))
+        promptsChanged += 1
+        savePrompts()
+        peek = (0, "")
+    }
+
+    /// Focus Now on a peeked item: it's the front, the old front right
+    /// behind it, as Focus Now on a row places them. It's tagged already,
+    /// so nothing is written, and a skip is taken back.
+    func bringForward(_ item: IndexedItem, ahead current: IndexedItem) {
+        let day = FocusPrompts.day(Date())
+        prompts.unskip(TaskList.Key(item))
+        prompts.place(TaskList.Key(item), behind: nil, on: day)
+        prompts.place(TaskList.Key(current), behind: TaskList.Key(item), on: day)
+        prompts.chose(TaskList.Key(item), on: day)
+        promptsChanged += 1
+        savePrompts()
+        peek = (0, "")
+    }
+
+    /// A peeked item's box: ticked off where it lives, with no offer, since
+    /// the front isn't finished. The card stays at its place in the queue.
+    func finishPeeked(_ item: IndexedItem, in list: TaskList) {
+        holdInPlace(list, flipping: item)
+        toggle(item)
+    }
+
     /// Focus Now: tagged, and at the front, with the old focus right behind
     /// it, still tagged. In Today and All tasks it leads, as a focus set
     /// today does. Nothing is untagged, so ⌘Z takes back the one write.
@@ -1343,12 +1437,17 @@ final class TasksController {
 
     /// The list's keys, taught by the right-click menu, not shown on rows.
     enum ListKey {
-        case up, down, complete, priority(Priority), focus, snooze, open
+        case up, down, complete, priority(Priority), focus, snooze, open, peekBack, peekAhead
 
         /// Plain keys only: anything with ⌘, ⌥, ⌃ or ⇧ is the panel's or the app's.
         init?(_ event: NSEvent) {
             let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
                 .subtracting([.numericPad, .function, .capsLock])
+            // ⌥← ⌥→ step the focus card, since plain arrows move through the rows.
+            if modifiers == .option, event.keyCode == 123 || event.keyCode == 124 {
+                self = event.keyCode == 123 ? .peekBack : .peekAhead
+                return
+            }
             guard modifiers.isEmpty else { return nil }
             switch event.keyCode {
             case 126: self = .up
@@ -1437,6 +1536,9 @@ final class TasksController {
             selectedIndex = next
             selected = Row(rows[next].item, in: rows[next].group)
             return true
+        case .peekBack, .peekAhead:
+            if case .peekBack = key { return step(-1, in: list) }
+            return step(1, in: list)
         default:
             break
         }
@@ -1479,7 +1581,7 @@ final class TasksController {
             toggleSnooze(item)
         case .open:
             if picking != nil, !isIdea, !item.item.isDone { pick(item) } else { open(item) }
-        case .up, .down:
+        case .up, .down, .peekBack, .peekAhead:
             break
         }
         return true
@@ -2150,8 +2252,10 @@ struct FocusLead: View {
                     .onAppear { tasks.cardsShown += 1 }
                     .onDisappear { tasks.cardsShown -= 1 }
             } else if let focus = list.focus {
-                FocusCard(item: focus, list: list, tasks: tasks)
-                    .id(TaskList.Key(focus))
+                // The front of the queue, or the item ‹ › have stepped to.
+                let shown = tasks.cardItem(in: list) ?? focus
+                FocusCard(item: shown, list: list, tasks: tasks)
+                    .id(TaskList.Key(shown))
                     .transition(.opacity)
                     .onAppear { tasks.cardsShown += 1 }
                     .onDisappear { tasks.cardsShown -= 1 }
@@ -2159,7 +2263,7 @@ struct FocusLead: View {
                 FocusPrompt(list: list, tasks: tasks, selectTodo: selectTodo)
             }
         }
-        .animation(.easeOut(duration: 0.2), value: list.focus.map(TaskList.Key.init))
+        .animation(.easeOut(duration: 0.2), value: (tasks.cardItem(in: list) ?? list.focus).map(TaskList.Key.init))
     }
 }
 
@@ -2582,6 +2686,9 @@ private struct TaskRow: View {
                 FocusPlacement(item: item, current: focus, tasks: tasks)
             }
         }
+        // The item the card peeks at is tinted where it lives.
+        .background(tasks.peeked(in: list).map(TaskList.Key.init) == key ? Palette.leaf.opacity(0.1) : .clear,
+                    in: .rect(cornerRadius: 7))
         .modifier(Arrival(arrived: tasks.arrived(item)))
         .environment(\.refused, tasks.refusal?.key == key)
         // Out of its old place and into its new one, after a tick moves it;
@@ -2828,14 +2935,38 @@ private struct FocusCard: View {
     @Environment(\.posts) private var posts
     @Environment(\.panelState) private var state
 
+    /// Where the card is in the queue: 0 is the front. Anywhere else it's
+    /// peeking, and goes quiet: a dashed edge, no glow, Dim text.
+    private var place: Int { tasks.peekIndex(in: list) }
+    private var peeking: Bool { place > 0 }
+    private var skipped: Bool { list.skipped.contains(TaskList.Key(item)) }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             // Over the task's text, so the box sits beside the task, with
-            // the queue's length when more wait behind it.
-            HStack(alignment: .firstTextBaseline) {
+            // the queue's length when more wait behind it, and ‹ › either
+            // side of it to step through them.
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
                 FocusLabel()
+                if skipped {
+                    Text("Skipped today")
+                        .font(Typeface.meta())
+                        .foregroundStyle(Palette.faint)
+                }
                 Spacer(minLength: 8)
-                if list.queued > 1 {
+                if list.queue.count > 1 {
+                    HStack(spacing: 0) {
+                        PeekButton(back: true, enabled: peeking) { tasks.step(-1, in: list) }
+                        Text("\(place + 1) of \(list.queue.count)")
+                            .font(Typeface.meta())
+                            .monospacedDigit()
+                            .foregroundStyle(Palette.dim)
+                            .accessibilityLabel("\(place + 1) of \(list.queue.count) in the focus queue")
+                        PeekButton(back: false, enabled: place < list.queue.count - 1) { tasks.step(1, in: list) }
+                    }
+                    // The hit areas reach past the line, not the line's height.
+                    .frame(height: 14)
+                } else if list.queued > 1 {
                     Text("1 of \(list.queued)")
                         .font(Typeface.meta())
                         .monospacedDigit()
@@ -2858,6 +2989,14 @@ private struct FocusCard: View {
             if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
                 RefusalLine(text: refusal.text, tasks: tasks)
             }
+            // Peeking: Skip, or make it the front.
+            if peeking, let front = list.focus {
+                ChoiceRow(choices: [Choice(title: "Skip", action: { withAnimation(Motion.open) { tasks.skip(item) } },
+                                           help: "Move to the back of the queue until tomorrow"),
+                                    Choice(title: "Focus Now", action: { withAnimation(Motion.open) { tasks.bringForward(item, ahead: front) } },
+                                           help: "Make this the focus")])
+                    .padding(.top, 4)
+            }
         }
         .padding(12)
         // The card reads as one object, so all of it folds and unfolds,
@@ -2875,9 +3014,15 @@ private struct FocusCard: View {
         }
         .help(post == nil ? "" : "Open the post's detail")
         .background(Palette.raised, in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
-        .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
+        .overlay(RoundedRectangle(cornerRadius: 12)
+            .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: peeking ? [5, 4] : [])))
+        .shadow(color: Palette.leaf.opacity(peeking ? 0 : 0.18), radius: 8)
         .contextMenu {
+            // Skip leads: to the back of the queue until tomorrow, nothing written.
+            if list.queue.count > 1 {
+                Button("Skip") { withAnimation(Motion.open) { tasks.skip(item) } }
+                Divider()
+            }
             if let file = item.fileFocus, file.isProject, let project = item.project {
                 if let scope = tasks.scopeName(.project(project)) {
                     Button("Go to Project") { tasks.showScope(scope) }
@@ -2890,7 +3035,7 @@ private struct FocusCard: View {
                 Divider()
                 Button("Remove Focus") { tasks.unfocus(item) }
             } else {
-                ItemMenu(item: item, tasks: tasks, focus: item, toggle: { tasks.finishFocus(item, in: list) })
+                ItemMenu(item: item, tasks: tasks, focus: item, toggle: { finish() })
             }
         }
         .opacity(tasks.isFading(item) ? 0 : 1)
@@ -2908,13 +3053,19 @@ private struct FocusCard: View {
         state.tab == .posts && posts.detailScope == state.scope(of: .posts) && posts.detailPost?.post.file == post.file
     }
 
+    /// The box: the front's tick offers the next; a peeked one's doesn't,
+    /// and the card stays at that place in the queue.
+    private func finish() {
+        if peeking { tasks.finishPeeked(item, in: list) } else { tasks.finishFocus(item, in: list) }
+    }
+
     private var itemRow: some View {
             HStack(alignment: .top, spacing: 8) {
-                ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.finishFocus(item, in: list) })
+                ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { finish() })
                     .frame(width: 18, alignment: .leading)
                     .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
                 VStack(alignment: .leading, spacing: 2) {
-                    TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold,
+                    TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold, dim: peeking,
                                lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
                     if tasks.cardOpen {
                         Button(FocusSource.text(item, tasks: tasks)) { tasks.open(item) }
@@ -2928,6 +3079,32 @@ private struct FocusCard: View {
             }
     }
 
+}
+
+/// ‹ or › beside the card's "2 of 4": a drawn chevron in a 24 pt hit area,
+/// Dim, Text on hover, Faint and still at the ends of the queue.
+private struct PeekButton: View {
+    let back: Bool
+    let enabled: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Chevron()
+                .stroke(enabled ? (hovering ? Palette.text : Palette.dim) : Palette.faint,
+                        style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                .rotationEffect(.degrees(back ? 90 : -90))
+                .frame(width: 12, height: 12)
+                .frame(width: 24, height: 24)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .onHover { hovering = $0 }
+        .help(back ? "Back (⌥←)" : "Next in the queue (⌥→)")
+        .accessibilityLabel(back ? "Back in the focus queue" : "Next in the focus queue")
+    }
 }
 
 /// Where a focus lives: "project · path:line" under the card's item when

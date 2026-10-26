@@ -18,6 +18,10 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
     /// Where focus items were put in their group's queue, oldest first
     /// (docs/design/focus.md, Focusing adds to the queue).
     var placements: [Placement]?
+    /// Focus items skipped from the card, oldest first, with the day each
+    /// was: at the back of the queue until tomorrow (docs/design/focus.md,
+    /// Peek and skip on the card).
+    var skips: [Skip]?
 
     /// A focus put in the queue from the app: at the front (Focus Now), or
     /// right behind another (Focus Next, or the focus Focus Now moved back).
@@ -29,7 +33,30 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
         var day: String
     }
 
+    public struct Skip: Codable, Equatable, Sendable {
+        public var key: TaskList.Key
+        var day: String
+    }
+
     public init() {}
+
+    /// Skip: the item goes to the back of its queue for the day, behind any
+    /// skipped before it. Nothing is written.
+    public mutating func skip(_ key: TaskList.Key, on day: String) {
+        var kept = (skips ?? []).filter { $0.key != key && $0.day == day }
+        kept.append(Skip(key: key, day: day))
+        skips = kept
+    }
+
+    /// Focus Now on a skipped item brings it back.
+    public mutating func unskip(_ key: TaskList.Key) {
+        skips = skips?.filter { $0.key != key }
+    }
+
+    /// The items skipped today, in the order they were.
+    public func skipped(on day: String) -> [TaskList.Key] {
+        (skips ?? []).filter { $0.day == day }.map(\.key)
+    }
 
     /// The placements, oldest first, for ranking each group's queue.
     public var queue: [Placement] { placements ?? [] }
@@ -76,6 +103,8 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
         // A placement goes once its item is no longer a focus: today's stay,
         // since the tag they're for may not have been read yet.
         placements = placements?.filter { focus.contains($0.key) || $0.day == day }
+        // A skip lasts the day.
+        if skips?.contains(where: { $0.day != day }) == true { skips = skips?.filter { $0.day == day } }
         return Set(seen.filter { $0.value == day }.keys)
     }
 

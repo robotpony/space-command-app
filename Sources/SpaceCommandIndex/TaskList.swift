@@ -171,6 +171,12 @@ public struct TaskList: Equatable, Sendable {
     /// How many open focus items the scope's queue holds, the card's
     /// included: the card's "1 of 5".
     public var queued = 0
+    /// The scope's focus queue in order, the card's first: its groups as
+    /// they rank for the card, each group's queue in turn, skipped items at
+    /// the back. The card's ‹ › step through it (Peek and skip on the card).
+    public var queue: [IndexedItem] = []
+    /// Of `queue`, those skipped today.
+    public var skipped: Set<Key> = []
     /// When the next finished row shown here clears, so the view can
     /// refresh then.
     public var nextClear: Date?
@@ -379,8 +385,8 @@ public struct TaskList: Equatable, Sendable {
 
     /// The card's pick from a group's focus items: the front of its queue.
     static func card(_ candidates: [IndexedItem], setToday: Set<Key> = [], queue: [FocusPrompts.Placement] = [],
-                     in snapshot: IndexSnapshot) -> IndexedItem? {
-        Self.queue(candidates, setToday: setToday, placements: queue, in: snapshot).first
+                     skipped: [Key] = [], in snapshot: IndexSnapshot) -> IndexedItem? {
+        Self.queue(candidates, setToday: setToday, placements: queue, skipped: skipped, in: snapshot).first
     }
 
     /// A group's focus items in queue order. Those the app has no place for
@@ -390,9 +396,10 @@ public struct TaskList: Equatable, Sendable {
     /// first, puts its item at the front or right behind another; one whose
     /// other has left the queue (finished, or untagged) goes to the front,
     /// so the rest keep their order (docs/design/focus.md, Focusing adds to
-    /// the queue).
+    /// the queue). Last, those `skipped` today go to the back, in the order
+    /// they were skipped (Peek and skip on the card).
     static func queue(_ candidates: [IndexedItem], setToday: Set<Key> = [], placements: [FocusPrompts.Placement] = [],
-                      in snapshot: IndexSnapshot) -> [IndexedItem] {
+                      skipped: [Key] = [], in snapshot: IndexSnapshot) -> [IndexedItem] {
         let placed = placements.filter { placement in candidates.contains { Key($0) == placement.key } }
         let keys = Set(placed.map(\.key))
         var order = candidates.filter { !keys.contains(Key($0)) }.sorted { a, b in
@@ -412,7 +419,15 @@ public struct TaskList: Equatable, Sendable {
             let at = placement.behind.flatMap { behind in order.firstIndex { Key($0) == behind } }.map { $0 + 1 } ?? 0
             order.insert(item, at: at)
         }
-        return order
+        return Self.skipping(order, skipped)
+    }
+
+    /// `order` with the `skipped` items moved to its back, in skip order.
+    static func skipping(_ order: [IndexedItem], _ skipped: [Key]) -> [IndexedItem] {
+        guard !skipped.isEmpty else { return order }
+        let set = Set(skipped)
+        let back = skipped.compactMap { key in order.first { Key($0) == key } }
+        return order.filter { !set.contains(Key($0)) } + back
     }
 
     /// The scope menu's projects, by name, each nested repo right after its
@@ -464,7 +479,7 @@ public struct TaskList: Equatable, Sendable {
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
                              budget: Budget? = nil, opened: Set<String> = [], foldOpen: Bool = false,
                              heldBefore: Set<Key> = [], setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
-                             finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
+                             skipped: [Key] = [], finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              clearFinished: ClearFinished = .nextDay, phaseStates: [RootPath: [String: Bool]] = [:],
                              files: ShowFile? = nil, kept: KeptFocus = KeptFocus(),
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
@@ -635,11 +650,16 @@ public struct TaskList: Equatable, Sendable {
             }
         }
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
-            Self.card(candidates[index], setToday: setToday, queue: queue, in: snapshot)
+            Self.card(candidates[index], setToday: setToday, queue: queue, skipped: skipped, in: snapshot)
                 .map { ($0, Self.activity(entry.items, in: snapshot), index) }
         }
         let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
-        let top = ranked.min { a, b in
+        let skipOrder = Dictionary(skipped.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
+        let order = ranked.sorted { a, b in
+            // A group whose card was skipped today ranks after the rest,
+            // in the order they were skipped.
+            let (sa, sb) = (skipOrder[Key(a.focus)] ?? -1, skipOrder[Key(b.focus)] ?? -1)
+            if sa != sb { return sa < sb }
             let (ta, tb) = (setToday.contains(Key(a.focus)), setToday.contains(Key(b.focus)))
             if ta != tb { return ta }
             // A project that's the focus leads until another is set today
@@ -654,6 +674,7 @@ public struct TaskList: Equatable, Sendable {
             if aa != ab { return aa > ab }
             return a.index < b.index
         }
+        let top = order.first
         let focus = top?.focus
         func groupID(_ index: Int) -> String {
             let entry = placed[index]
@@ -793,6 +814,12 @@ public struct TaskList: Equatable, Sendable {
         list.budgeted = Set(allowed.values.joined())
         list.heldBack = heldBack
         list.queued = Set(candidates.joined().map(Key.init)).count
+        if list.focus != nil {
+            var seen: Set<Key> = []
+            let all = order.flatMap { Self.queue(candidates[$0.index], setToday: setToday, placements: queue, skipped: skipped, in: snapshot) }
+            list.queue = Self.skipping(all.filter { seen.insert(Key($0)).inserted }, skipped)
+            list.skipped = Set(skipped).intersection(list.queue.map(Key.init))
+        }
         list.nextClear = nextClear
         return list
     }

@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.118.0 — 2026-10-26
+
+### Added
+
+- Peek ahead on the focus card: ‹ and › either side of "1 of 4" step through the focus queue, or press ⌥← and ⌥→. A card you're peeking at goes quiet, with a dashed edge, and its task is tinted in the list. Its box still ticks it off, and Focus Now makes it the focus. ‹ back to the start, Esc, leaving the view or closing the panel returns to the front. Nothing is written to your files.
+- Skip, first in the focus card's right-click menu and beside Focus Now while peeking: the task goes to the back of the queue until tomorrow, keeping its `#focus`. Tasks you skip come round again in the order you skipped them, and a skipped task's card says "Skipped today". Reset Panel State clears skips.
+
 ## 0.117.1 — 2026-10-26
 
 ### Changed
