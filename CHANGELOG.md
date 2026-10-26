@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.114.0 — 2026-10-26
+
+### Added
+
+- Copies are squashed as finished tasks are: each leaves the Clipboard tab once Squash copies' delay has passed since it was copied. The next day is the default; after 5 or 15 minutes are the others. Your newest copy, an opened one, and questions you haven't answered yet stay.
+
+### Changed
+
+- Clear Clipboard History in the ⋮ is now Squash Copies. It still empties the list in view, ⌘Z brings it back while the panel is open, and what you last copied still pastes.
+- Squash done items has moved to Settings › General, into a Squash group beside Squash copies.
+
 ## 0.113.7 — 2026-10-25
 
 ### Changed

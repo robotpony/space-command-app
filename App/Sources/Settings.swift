@@ -272,6 +272,8 @@ private struct GeneralSettings: View {
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
         SettingsEntry("Docs may be out of date", group: "Projects", also: "drift readme docs"),
+        SettingsEntry("Squash done items", group: "Squash", also: "clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
+        SettingsEntry("Squash copies", group: "Squash", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Check for updates automatically", group: "Updates", also: "sparkle version"),
     ]
     let updates: Updates
@@ -325,6 +327,20 @@ private struct GeneralSettings: View {
                 }
                 Picker("Docs may be out of date", selection: $prefs.driftDays) {
                     ForEach(Self.dayChoices(prefs.driftDays), id: \.self) { Text("After \($0) days of activity") }
+                }
+            }
+            Section(settings: "Squash") {
+                Picker(selection: $prefs.clearFinished) {
+                    ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
+                } label: {
+                    Text("Squash done items")
+                    Text("Finished tasks leave the list, counted from when each was finished. Search still finds them.").font(SettingsType.note)
+                }
+                Picker(selection: $prefs.squashCopies) {
+                    ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
+                } label: {
+                    Text("Squash copies")
+                    Text("Copies leave the Clipboard tab, counted from when each was copied. The newest, an opened one, and questions not yet answered stay.").font(SettingsType.note)
                 }
             }
             if updates.isAvailable {
@@ -443,7 +459,6 @@ private struct TasksSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
-        SettingsEntry("Squash done items", group: "Squash Done", also: "clear finished done ticked squash roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
         SettingsEntry("Your formats", group: "Task files", also: "custom glob pattern format"),
     ]
@@ -464,14 +479,6 @@ private struct TasksSettings: View {
                 } label: {
                     Text("Add new tasks to")
                     Text("A file in each project's top folder, for the + on a group. If a project doesn't have one, you're asked before it's made.").font(SettingsType.note)
-                }
-            }
-            Section(settings: "Squash Done") {
-                Picker(selection: $prefs.clearFinished) {
-                    ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
-                } label: {
-                    Text("Squash done items")
-                    Text("Counted from when it was finished. Cleared items are still found by search.").font(SettingsType.note)
                 }
             }
             TaskFilesSections(library: library, folderInView: folderInView, openAt: openAt)

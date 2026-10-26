@@ -197,11 +197,18 @@ final class Preferences {
         fewerAnimations || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
-    /// Settings › Tasks › Squash done items: how long a finished row
-    /// stays, struck through. After 5 minutes is the default; a choice
-    /// that's gone reads as the nearest one left.
+    /// Settings › General › Squash › Squash done items: how long a
+    /// finished row stays, struck through. After 5 minutes is the default;
+    /// a choice that's gone reads as the nearest one left.
     var clearFinished: ClearFinished {
         didSet { defaults.set(clearFinished.rawValue, forKey: Key.clearFinished) }
+    }
+
+    /// Settings › General › Squash › Squash copies: how long a copy stays
+    /// on the Clipboard tab, counted from when it was copied. The next day
+    /// is the default, since a copy is often pasted again minutes later.
+    var squashCopies: ClearFinished {
+        didSet { defaults.set(squashCopies.rawValue, forKey: Key.squashCopies) }
     }
 
     /// Settings › Clipboard: transforms whose chips are hidden. Services
@@ -398,6 +405,7 @@ final class Preferences {
         static let windowButtons = "windowButtons"
         static let newTasksFile = "newTasksFile"
         static let clearFinished = "clearFinished"
+        static let squashCopies = "clipboard.squashCopies"
         static let quietMode = "quietMode"
         static let menuBarDot = "menuBarDot"
         static let menuBarIcon = "menuBarIcon"
@@ -457,6 +465,7 @@ final class Preferences {
         menuBarIcon = defaults.string(forKey: Key.menuBarIcon).flatMap(MenuBarIcon.init(rawValue:)) ?? .monochrome
         fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(saved:)) ?? .fiveMinutes
+        squashCopies = defaults.string(forKey: Key.squashCopies).flatMap(ClearFinished.init(saved:)) ?? .nextDay
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))
         linkParameters = defaults.stringArray(forKey: Key.linkParameters) ?? LinkCleaner.defaults
         let styles = Set((defaults.stringArray(forKey: Key.markdownStyles) ?? []).compactMap(MarkdownStyle.init(rawValue:)))

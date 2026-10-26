@@ -38,6 +38,12 @@ final class ClipboardController {
         /// A "␣⌘ Questions" copy not yet opened: its Terracotta dot, and the tab's.
         var unopened: Bool
 
+        /// Q&A is on and a question has no answer yet: it isn't squashed.
+        var answering: Bool {
+            guard qa, let questions else { return false }
+            return questions.questions.indices.contains { answers[$0]?.isEmpty ?? true }
+        }
+
         init(text: String, original: String? = nil, rich: Bool = false, links: Bool = false, date: Date = Date(),
              project: RootPath? = nil, unindentByDefault: Bool = true, unindentMode: UnindentMode = .common,
              linkParameters: [String] = LinkCleaner.defaults) {
@@ -164,9 +170,11 @@ final class ClipboardController {
     private(set) var copied: UUID?
     private(set) var refusal: (id: UUID, text: RefusalText)?
 
-    /// Clears and removals, newest last, for ⌘Z while the panel is open.
+    /// Squashes and removals, newest last, for ⌘Z while the panel is open.
     @ObservationIgnored private var removed: [[Entry]] = []
-    /// Cleared since the last new copy: opening the panel doesn't pick the
+    /// Brought back by ⌘Z: they don't roll off again until the panel closes.
+    @ObservationIgnored private var restored: Set<UUID> = []
+    /// Squashed since the last new copy: opening the panel doesn't pick the
     /// current copy up again, as it does on a fresh launch.
     @ObservationIgnored private var cleared = false
     @ObservationIgnored private var timer: Timer?
@@ -224,11 +232,12 @@ final class ClipboardController {
         }
     }
 
-    /// The panel went away: ⌘Z can't bring cleared copies back after this.
+    /// The panel went away: ⌘Z can't bring squashed copies back after this.
     /// With Keep copies while the panel is closed, and Allow, it keeps
     /// watching.
     func stop() {
         removed = []
+        restored = []
         guard !keepsWatching else { return }
         timer?.invalidate()
         timer = nil
@@ -244,11 +253,11 @@ final class ClipboardController {
         if keepsWatching { start() } else if !panelOpen { stop() }
     }
 
-    // MARK: Clearing
+    // MARK: Squashing
 
-    /// Clear Clipboard History: the list in view goes (a project scope's
-    /// copies, or all of them). The system clipboard keeps what was copied.
-    func clear(in project: RootPath?) {
+    /// Squash Copies: the list in view goes (a project scope's copies, or
+    /// all of them). The system clipboard keeps what was copied.
+    func squash(in project: RootPath?) {
         let going = entries(in: project)
         guard !going.isEmpty || waiting != nil else { return }
         if !going.isEmpty { removed.append(going) }
@@ -259,6 +268,23 @@ final class ClipboardController {
         expanded = nil
     }
 
+    /// Copies roll off once Settings › General › Squash copies' delay has
+    /// passed since they were copied, as finished tasks do
+    /// (docs/design/clipboard.md, Squash details decided). The newest copy,
+    /// an opened tile, and a Q&A copy with questions still unanswered stay
+    /// until they're none of those. Nothing to undo: it's the setting's doing.
+    func squashDue(now: Date = Date()) {
+        guard !fixture, let newest = entries.first?.id else { return }
+        let delay = Preferences.shared.squashCopies
+        let due = entries.filter { entry in
+            entry.id != newest && entry.id != expanded && !entry.answering && !restored.contains(entry.id)
+                && delay.clears(doneAt: entry.date) <= now
+        }
+        guard !due.isEmpty else { return }
+        let ids = Set(due.map(\.id))
+        entries.removeAll { ids.contains($0.id) }
+    }
+
     /// Remove, on one copy's right-click menu.
     func remove(_ entry: Entry) {
         guard entries.contains(where: { $0.id == entry.id }) else { return }
@@ -267,10 +293,11 @@ final class ClipboardController {
         if expanded == entry.id { expanded = nil }
     }
 
-    /// ⌘Z on the Clipboard tab: the last clear or removal comes back, in
+    /// ⌘Z on the Clipboard tab: the last squash or removal comes back, in
     /// its place by when it was copied. False when there's none to undo.
     func undo() -> Bool {
         guard let back = removed.popLast() else { return false }
+        restored.formUnion(back.map(\.id))
         let present = Set(entries.map(\.original))
         entries = (entries + back.filter { !present.contains($0.original) }).sorted { $0.date > $1.date }
         if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
@@ -278,6 +305,7 @@ final class ClipboardController {
     }
 
     private func check(force: Bool = false) {
+        squashDue()
         let pasteboard = NSPasteboard.general
         if pasteboard.accessBehavior != access { access = pasteboard.accessBehavior }
         // Denied, a click couldn't read a copy either, so none waits.

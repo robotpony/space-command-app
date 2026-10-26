@@ -310,11 +310,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if state.tab == .clipboard {
             // The list in view: a project scope's copies, or all of them.
             let project: RootPath? = if case .project(let ref)? = tasks.scope(named: state.scope(of: .clipboard)) { ref } else { nil }
-            let clear = ClosureMenuItem(title: "Clear Clipboard History") { [clipboard] in clipboard.clear(in: project) }
-            clear.isEnabled = !clipboard.entries(in: project).isEmpty
+            let squash = ClosureMenuItem(title: "Squash Copies") { [clipboard] in clipboard.squash(in: project) }
+            squash.isEnabled = !clipboard.entries(in: project).isEmpty
             menu.autoenablesItems = false
             let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0
-            menu.insertItem(clear, at: at)
+            menu.insertItem(squash, at: at)
             menu.insertItem(.separator(), at: at + 1)
             return
         }

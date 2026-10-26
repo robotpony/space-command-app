@@ -770,3 +770,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. On Clipboard, the copy's tile shows the Q&A chip. Turn it on: each question shows on the card, with its options as chips.
     3. Copy a plain numbered list that isn't questions (say, three steps from a README): no Q&A chip.
     Result:
+- [ ] T107. Copies are squashed (0.114.0). Run `/debug`.
+    1. Open Settings › General: a Squash group holds Squash done items and Squash copies, each with a note. Squash copies reads The next day. Settings › Tasks has no Squash Done group any more.
+    2. In Settings search, type "clipboard history", then "clear finished": each finds its setting under General › Squash.
+    3. Set Squash copies to After 5 minutes. With the panel open, copy three short lines one at a time, then open the first one's tile on Clipboard.
+    4. Wait five minutes: the second line goes. The newest copy and the opened tile stay.
+    5. Close the opened tile: it goes within a second.
+    6. Click the ⋮: Squash Copies is where Clear Clipboard History was. Choose it: the list empties, and ⌘V still pastes your last copy.
+    7. Press ⌘Z: the copies come back and stay while the panel is open. Set Squash copies back to The next day.
+    Result:

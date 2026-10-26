@@ -998,7 +998,7 @@ extension TaskList {
     }
 }
 
-/// Settings › Tasks › Squash done items: how long a finished item stays,
+/// Settings › General › Squash: how long a finished item (or a copy) stays,
 /// struck through, counted from when the app first saw it done
 /// (docs/design/tasks.md, Roll-off). After 5 minutes is the default.
 public enum ClearFinished: String, CaseIterable, Sendable {
