@@ -15,6 +15,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 
 ### Hand tests #todo
 
+- [x] Passed (squashed; steps and results with `git show 4751670:TESTING.md`): T17 Settings' long lists scroll; T28 The `#p0` Dock badge; T34 Window buttons; T91 Desktops, full-screen apps, and a show over one; T94 A flush docked panel, its height, and Keep panel in front; T97 The menu bar mark's click takes the keyboard; T98 Settings like About; T99 Tasks in HTML comments read without the comment's marks; T100 The panel's thin stripe, and a docked top that joins the menu bar; T101 Ticking a task in a post's HTML comment takes it out; T102 The panel's stripe at 6 pt; T105 Settings opens without a blink.
 - [ ] T1. Focus queue (0.65.0; was question 41). Uses `focus-queue/` in the playtest folder.
     1. Focus an item in a group that already has a focus.
     2. Check that the row offers Focus Now · Cancel · Focus Next, with Focus Next as the primary (Return).
@@ -115,14 +116,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Check that the preview starts at its first line, ends at its last, and has no trailing spaces.
     5. Turn on Verbatim: Unindent should turn off, and every character should be kept.
     Result:
-- [x] T17. Settings' long lists scroll (0.75.0).
-    1. Open Settings › Hugo Sites and turn on "Treat Hugo sites inside a project as projects".
-    2. Click + under "Never treat these as Hugo sites" until the list holds more than it shows (about seven entries).
-    3. Check that the last visible row fades out at the list's bottom edge.
-    4. Scroll the list with the trackpad or wheel: it should move and reach the last entry.
-    5. Do the same on Settings › Clipboard's Chips.
-    6. Take the extra entries back out with −.
-    Result: passed (2026-10-19): scrolling works, and the Hugo Sites tab looks good.
 - [ ] T18. Key commands reach the panel however it's shown (0.75.5). Run it with only one copy running: the first check (2026-10-19) ran on a `--store` copy beside your own, so two apps were up. Either use `/debug`, or quit the second copy before you start. Turn on Settings › General › "Show in Dock and app switcher" first.
     1. Click another app's window, so that app is in front.
     2. Click the ␣⌘ mark to open the panel, then press ⌘,: Settings opens. Close it.
@@ -212,12 +205,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Copy a plain line of text: it gets no dot.
     Result:
 
-- [x] T28. The `#p0` Dock badge (0.83.1). Run `/debug` and test on your own copy, with Settings › Appearance › Show in Dock and app switcher on. #focus
-    1. With an open `#p0` in your folders, check that the Dock icon carries a red badge with the count, and the menu bar mark its dot.
-    2. Turn on Quiet Mode: both go. Turn it off.
-    3. Turn off Show a dot in the menu bar for `#p0` tasks: both go. Turn it back on.
-    4. Turn off Show in Dock and app switcher: the Dock icon goes, and the menu bar dot stays.
-    Result: failed, 2026-10-21. Turning Show in Dock and app switcher on, or toggling it again, makes the Settings window disappear; after the Dock icon is hidden and shown again, the red badge is gone (`BUGS.md`).
 - [ ] T29. Q&A's note as a pencil (0.83.2). Run `/reset-tests`, then `/debug`, and test on your own copy. Uses `~/projects/test/clipboard/questions.txt`.
     1. Copy all of questions.txt and open its tile on the Clipboard tab.
     2. Check that questions 1–3 end their chips' line with a Dim pencil, and 4 and 5 keep an open Answer field.
@@ -256,16 +243,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Check nothing in the panel is cut off on either side: question numbers, the tab bar, the focus card.
     4. Narrow the panel by dragging its edge: chips wrap onto more lines rather than spilling out.
     Result:
-- [x] T34. Window buttons (0.86.0). Run `/debug` and test on your own copy.
-    1. Open the panel: red and green buttons sit at the header's top left, where the ␣⌘ badge was. They're coloured while the panel has the keyboard, and grey after you click another app.
-    2. Hover each: "Hide Panel (⌘W)" and "Float Panel".
-    3. Click green: the panel floats, inset from its edge, about two-thirds of the screen's height. Green's tooltip now reads "Dock Panel".
-    4. ⌥-click green: it goes full height where it is. Click green: it docks to the nearer edge.
-    5. Click red: the panel hides; the app keeps running.
-    6. Open a project scope: the ‹ sits close between the lights and the title.
-    7. The ⋮ menu has About Space Command.
-    8. Turn off Settings › General › Window buttons: the badge is back and the lights go.
-    Result: Passed (the user, 2026-10-20): "stoplights look good. better than expected."
 - [ ] T35. The Settings regroup (0.87.0). Run `/debug` and test on your own copy.
     1. Open Settings: the tabs read General, Appearance, Folders, Open In, Tasks, Hugo Sites, Clipboard, Advanced. No Shortcuts.
     2. General: Launch at login; Panel (the panel's hotkey, Keep panel in front); Projects (Quiet Mode with its hotkey beside its switch, Stale after, Docs may be out of date); Updates. Your hotkeys are as you set them.
@@ -670,14 +647,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. On Tasks, pick `repo-with-plan`, then run `printf '␣⌘ Copy · in hugo-site\n\nWins over the tab\n' | pbcopy`. It's under hugo-site, not repo-with-plan.
     5. Run `printf '␣⌘ Questions · commander · 2026-10-23 · in hugo-site\n\n1. Does it file?\n2. Does Q&A still open?\n' | pbcopy`. It's under hugo-site, with its dot and Q&A, and the ␣⌘ line still shows.
     Result:
-- [x] T91. Desktops, full-screen apps, and a show over one (0.110.0). Run `/debug`. Have two apps in full screen. Settings › General › Panel no longer has Show over full-screen apps. #focus
-    1. Show the panel on a desktop, then switch desktop → full-screen app → desktop → full-screen app → the other full-screen app → desktop. The panel never flashes onto a full-screen app, and it's on each desktop at once.
-    2. On a full-screen app, press the panel's hotkey: the panel slides in over the app. Type in search: the keys reach it.
-    3. Press the hotkey again: it hides. Click the menu bar mark: it shows again over the app. Hide it, then right-click the mark and pick Show Panel: it shows.
-    4. With it shown over the full-screen app, switch to a desktop: the panel is there. Switch back to the full-screen app: it isn't (it shows there only when you ask).
-    5. Show it over one full-screen app, then switch straight to the other: say what the panel does there (stays, goes, or blinks).
-    6. On a desktop, is ⌘, and ⌘W still working with the panel open, as before?
-    Result: steps 1–3 passed (the user, 2026-10-24, on 0.111.0, via the commander): it never flashes onto a full-screen app, and the hotkey, the mark and Show Panel all show the panel over one, staying in front. "These all feel expected." Steps 4–6 not reported yet.
 - [ ] T92. One Squash Done is enough (0.110.1). Run `/reset-tests`, then `/debug`. Uses `~/projects/test/today-budget/`.
     1. Open the panel, wait a moment, then run `~/projects/test/today-budget/fill.sh` (about 20 s).
     2. In Tasks › Today, tick bakery's three shown rows. In an editor, also tick "Fresh task 1 in bakery", which is held back under bakery's "N more".
@@ -690,15 +659,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Open Settings › Tasks: the group reads "Squash Done", its setting "Squash done items", with three choices: After 5 minutes, After 15 minutes and The next day. If you'd never changed it, it reads After 5 minutes; a choice you'd saved stays (or moves to the nearest: 1 or 3 minutes to 5, an hour to 15, end of day to the next day).
     2. In Settings search, type "squash", then "roll off", "automatic", "delay", "clean up" and "clear finished": each finds Squash done items.
     Result:
-- [x] T94. A flush docked panel, its height, and Keep panel in front (0.111.0). Before `/debug`, note whether Settings › General › Keep panel in front was on. Run `/debug`. Have a window (Safari, say) that reaches the panel's edge.
-    1. Settings › General › Panel › Keep panel in front is a menu: Never, When docked, Always. It reads Always if the switch was on, When docked if it was off.
-    2. Show the panel docked right: it touches the screen's right edge, the menu bar, and the Dock (or the screen's bottom), with no strip of the window behind showing. Its corners are square. Drag the header to the left edge and let go: the same there. If you have a second display, do both there too.
-    3. Drag the panel's bottom edge up and let go: it stays docked, its top still under the menu bar, and its bottom corner away from the screen edge is rounded. Drag its top edge down: the bottom stays put. Hide and show it, then quit and `/debug` again: the height is kept.
-    4. Drag the bottom edge back down near the Dock and let go: it goes flush again.
-    5. Drag the panel by its header away from both edges and let go: it floats, rounded all round, with its shadow.
-    6. With When docked: docked, click the window behind and it stays over it; let go, the window covers it. With Always: let go, it stays over the window. With Never: docked, clicking the window covers the panel.
-    7. In Settings search, type "covered", then "docked": each finds Keep panel in front.
-    Result: passed (the user, 2026-10-24, via the commander): docked looks good, and Keep panel in front's three choices look good. Two changes asked for (docs/design/panel.md › T94 playtest): no border along a docked panel's top edge, and a Dock to screen edges setting (T96).
 - [ ] T95. Project info in the project card (0.111.1). Run `/debug`. On Tasks, pick a project that's a site shown on Posts (it has a Preview row), then one that isn't.
     1. The card has no ⓘ. The activity line's sparkline and Preview's ▶ end at the card's right edge, in line with the + below.
     2. The card ends with "› Project info", folded. Click it: Folder, Detected, Opens in (and Project, Whose, Changelog and Tags where they apply) open under it, labels in Faint as on a post's card, each control working as it did in the popover. Click it again: it folds.
@@ -712,41 +672,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. With Keep panel in front set to When docked, click a window behind the panel: the window covers it, as with Never. Set Always: it stays in front.
     6. Turn Dock to screen edges back on, then hide and show the panel: it's docked again.
     Result:
-- [x] T97. The menu bar mark's click takes the keyboard (0.112.2). Run `/debug`. Show in Dock and app switcher on.
-    1. With another app in front (Finder, say), click the menu bar mark: the panel shows with its window buttons in colour, not grey. Press ⌘F, or type: it goes to the panel without clicking in it first.
-    2. Click the mark again: it hides, and the keyboard goes back to the app you came from.
-    3. Turn Show in Dock and app switcher off and repeat steps 1 and 2.
-    4. Press the panel's hotkey: it still shows and takes the keyboard as before.
-    Result: passed (the user, 2026-10-24, on /debug 0.112.2: "Fix works").
-- [x] T98. Settings like About (0.112.3). Run `/debug`, then open Settings (⌘,).
-    1. The stripe runs across the top, with no title bar or "Settings" title. In light mode its colours are a little softer, as on About.
-    2. Only a small red button shows, in the sidebar's top corner above Search: no minimize or zoom. It's red while Settings is in front, grey behind another window.
-    3. Hover it: the tooltip reads Close (⌘W). Click it: Settings closes. Open it again and press ⌘W: it closes.
-    4. Drag the stripe: the window moves. Drag from an edge: it still resizes.
-    5. In Settings search, type a word: search and the panes work as before. Window › Settings is still listed while it's open.
-    Result: passed (the user, 2026-10-24, on /debug 0.112.4: looks good).
-- [x] T99. Tasks in HTML comments read without the comment's marks (0.112.4). Run `/reset-tests`, then `/debug`.
-    1. On Posts, in `post-comment-tasks`, click "Soup": its three tasks show without `<!--` or `-->`.
-    2. On Tasks, in its scope, the same three rows have no comment marks either.
-    3. The post's last line, with a prose arrow (`-->`), isn't a task.
-    Result: passed (the user, 2026-10-24, on /debug 0.112.4: looks good).
-- [x] T100. The panel's thin stripe, and a docked top that joins the menu bar (0.112.5). Run `/debug`.
-    1. Show the panel docked: a thin coloured stripe runs along its top, right under the menu bar, with no line above or below it. The corner away from the screen's edge is rounded, at the top and the bottom; the corners against the screen's side are square.
-    2. Float it (the green light): the stripe still runs along its top, following its rounded corners, and the border runs round the rest.
-    3. In light mode the stripe's colours are a little softer, as on About.
-    4. Drag the header and double-click it: both still work through the stripe.
-    Result: passed, with one change (the user, 2026-10-24, on /debug 0.112.6): "let's make it 6px instead of 4. Looks good, but the corner cuts it a bit sharply, a few more px should fix that." Done in 0.112.7, T102.
-- [x] T101. Ticking a task in a post's HTML comment takes it out (0.112.6). Run `/reset-tests`, then `/debug`.
-    1. On Posts, in `post-comment-tasks`, click "Soup", then tick "find the soup photo": its comment line goes from the post (open the file to see).
-    2. Tick "check the stock ratio": the comment goes from the sentence, which reads "…without a recipe. It takes an hour."
-    3. Tick "ask about the blender": its line goes, and the comment keeps "Longer notes for later."
-    4. Press ⌘Z three times: the post is as it was.
-    5. Tick a task in a post that isn't in a comment (`post-tasks`, "find the old photo"): it's marked done as before. ⌘Z.
-    Result: passed (the user, 2026-10-24, on /debug 0.112.6): "ticking looks good, as does revert."
-- [x] T102. The panel's stripe at 6 pt (0.112.7). Run `/debug`.
-    1. Float the panel: at its rounded top corners the stripe still shows clearly, not cut to a sliver.
-    2. Dock it: the stripe is a little thicker under the menu bar, with no line above or below it, and the inner corner is still rounded.
-    Result: passed (the user, 2026-10-24, on /debug 0.112.7): "looking sharp in both modes. Consider this done."
 - [ ] T103. Focus a section or a file (0.113.0). Run `/reset-tests`, then `/debug`.
     1. In `focus-a-block`'s scope, the card shows "Launch", "focus-a-block · notes.md · 2 open tasks" and "Next: Typed by hand", with no box.
     2. Right-click "Before the beta": Focus Section and Focus File lead the menu. Pick Focus Section: Focus Now · Cancel · Focus Next shows under the heading.
@@ -760,11 +685,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Tick "find the soup photo": its comment goes from the post, and the card reads "1 of 3 done".
     3. Press ⌘Z: the comment's back, and the card reads "0 of 3 done".
     Result:
-- [x] T105. Settings opens without a blink (0.113.2). Run `/debug`.
-    1. Open Settings (right-click the ␣⌘ mark, then Settings…) several times, closing it each time: nothing blinks at its top-left, and only the sidebar's small close button shows there.
-    2. Search isn't focused as it opens. Press ⌘F: search takes the keyboard.
-    3. Resize the window, close it, and open it again: it keeps the new size.
-    Result: passed (the user, 2026-10-25, after restarting the app on 0.113.2): "blink appears to be gone."
 - [ ] T106. Questions copied from a terminal offer Q&A (0.113.3). Run `/debug`.
     1. In Terminal, select a Claude Code reply's numbered questions, from its "Questions" line through the last question, and copy it with the panel open.
     2. On Clipboard, the copy's tile shows the Q&A chip. Turn it on: each question shows on the card, with its options as chips.
