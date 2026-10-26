@@ -102,3 +102,10 @@ A bug goes in `BUGS.md`. A question about Space Command's rules goes to the comm
     3. Add `[x](/no/such/page/)` to a note and click it: a notice should say there's no page there, and no `no/such/page.md` should appear.
     4. Turn off "Resolve site links": the first link shows as unresolved again.
     Result:
+- [ ] W18. Tags on a heading or a whole note (1.4.0).
+    1. In a new note, write `#todo` on a line of its own, then `- [ ] eggs`, `- plain bullet` and `TODO: call the bank` below it.
+    2. Select all three lines and run **Mark done**: `- [x] eggs` and `~~TODO: call the bank~~` change, the plain bullet doesn't, and no `#todone` is written.
+    3. Undo, then run **Move TODO to another file** on `- [ ] eggs`: it arrives as `- [ ] eggs #todo`.
+    4. Write `## Someday #snooze`, then `### Errands #todo` with `- [ ] a` and `- [x] b` under it: no progress count shows beside Errands.
+    5. Change `#snooze` to `#p1`, and add `- [ ] c #p2` above `- [ ] a`: sorting Errands puts `a` above `c`.
+    Result:

@@ -7,6 +7,7 @@
 
 import { blockAtHeading, fencedLines, findBlock, headingLevel } from "./blocks";
 import { sectionChildren } from "./blockOps";
+import { fileKind, isFileKindLine } from "./levels";
 import {
   completeLine,
   DONE_TAGS,
@@ -27,22 +28,33 @@ export interface Selection {
   toCh: number;
 }
 
-/** The write-rule context for `line`: the tagged heading it sits under, and whether it's a heading with children. */
+/**
+ * The write-rule context for `line`: the kind it takes from above (its
+ * tagged heading, else the file's bare kind line when it's a checkbox or
+ * TODO line), and whether it's a heading with children.
+ */
 export function lineContext(lines: string[], line: number): LineContext {
   const block = findBlock(lines, line);
-  if (!block) return {};
-  if (block.headingLine === line) {
+  if (block?.headingLine === line) {
     return { headingHasChildren: sectionChildren(lines, block).length > 0 };
   }
-  return { headingKind: taggedHeadingKind(lines[block.headingLine]) ?? undefined };
+  const headingKind = block ? taggedHeadingKind(lines[block.headingLine]) : null;
+  if (headingKind) return { headingKind };
+  const kind = isFileKindLine(lines[line]) ? fileKind(lines) : null;
+  return kind ? { headingKind: kind } : {};
 }
 
-/** True for a line Space Command reads as an item: a kind tag of its own, or a child of a tagged heading. */
+/**
+ * True for a line Space Command reads as an item: a kind tag of its own, a
+ * child of a tagged heading, or a checkbox or TODO line in a file with a
+ * bare kind line.
+ */
 function isItemLine(lines: string[], line: number): boolean {
   if (headingLevel(lines[line])) return false;
   if (hasAnyTag(lines[line], [...KIND_TAGS, ...DONE_TAGS])) return true;
   const block = findBlock(lines, line);
-  return !!block && sectionChildren(lines, block).some((c) => c.line === line);
+  if (block && sectionChildren(lines, block).some((c) => c.line === line)) return true;
+  return isFileKindLine(lines[line]) && fileKind(lines) !== null;
 }
 
 /**

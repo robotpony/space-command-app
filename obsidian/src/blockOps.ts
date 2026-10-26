@@ -12,17 +12,19 @@ import {
   completeTaskLine,
   DONE_TAGS,
   hasAnyTag,
-  isSnoozed,
   isTaggedHeading,
   ItemKind,
   KIND_TAGS,
+  kindTagForDetached,
   kindTagForDetachedChild,
   lineTags,
   ownKind,
-  priorityRank,
   readsAsDone,
   taggedHeadingKind,
+  tagRole,
+  tagsRank,
 } from "./tags";
+import { fileKind, isFileKindLine, TagLevels } from "./levels";
 import { taskFileKind } from "./taskFiles";
 
 /** A replacement of lines `[from, to)` with `lines`. */
@@ -47,12 +49,13 @@ export function hasCheckbox(lines: string[], block: Block): boolean {
 
 /**
  * Block to sort at or around `line`: a tagged heading's, or in a
- * well-known task file (taskFiles.ts), any heading's whose block has a
- * checkbox, since Space Command reads those boxes without tags.
+ * well-known task file (taskFiles.ts) or a file with a bare kind line
+ * (levels.ts), any heading's whose block has a checkbox, since Space
+ * Command reads those boxes without tags.
  */
 export function sortableBlockAt(lines: string[], line: number, path?: string | null): Block | null {
   const tagged = taggedBlockAt(lines, line);
-  if (tagged || !taskFileKind(path)) return tagged;
+  if (tagged || !(taskFileKind(path) ?? fileKind(lines))) return tagged;
   const block = findBlock(lines, line);
   return block && hasCheckbox(lines, block) ? block : null;
 }
@@ -100,15 +103,17 @@ function hasContent(line: string): boolean {
 /**
  * "3/7" for a tagged heading: its task children done over all, as Space
  * Command counts progress. Ideas and principles aren't progress, and
- * snoozed items are set aside. Null when it has no task children.
+ * snoozed items, by their own tag or one above them, are set aside. Null
+ * when it has no task children.
  */
-export function headingProgress(lines: string[], headingLine: number): { done: number; total: number } | null {
+export function headingProgress(lines: string[], headingLine: number, levels = new TagLevels(lines)): { done: number; total: number } | null {
   const block = blockAtHeading(lines, headingLine);
   if (!block) return null;
   let done = 0;
   let total = 0;
   for (const child of sectionChildren(lines, block)) {
-    if (child.kind !== "task" || isSnoozed(lines[child.line])) continue;
+    if (child.kind !== "task") continue;
+    if (levels.tags(child.line, lines[child.line]).some((t) => tagRole(t) === "snooze")) continue;
     total++;
     if (readsAsDone(lines[child.line])) done++;
   }
@@ -138,13 +143,15 @@ export function completeAllInBlock(lines: string[], block: Block): LineEdit | nu
 
 /**
  * Sorts the children of a tagged heading's block: open before done, then by
- * priority (`#focus`, `#p0`–`#p4`, none, snoozed), stable otherwise. Each
+ * priority (`#focus`, `#p0`–`#p4`, none, snoozed; a priority or snooze
+ * from a heading or the file counts, levels.ts), stable otherwise. Each
  * contiguous run of top-level list items sorts on its own — blank lines,
  * paragraphs and bold subheadings stay put and split runs — and an item's
  * indented sub-lines travel with it. Returns null when the order wouldn't
  * change.
  */
 export function sortBlock(lines: string[], block: Block): LineEdit | null {
+  const levels = new TagLevels(lines);
   const from = block.headingLine + 1;
   const body = lines.slice(from, block.end);
   const out: string[] = [];
@@ -157,13 +164,18 @@ export function sortBlock(lines: string[], block: Block): LineEdit | null {
       continue;
     }
     // Collect a run of sibling items at this indent.
-    const units: string[][] = [];
+    const units: { lines: string[]; line: number }[] = [];
     while (i < body.length && listIndent(body[i]) === indent) {
       const end = listItemEnd(body, i);
-      units.push(body.slice(i, end));
+      units.push({ lines: body.slice(i, end), line: from + i });
       i = end;
     }
-    const ranked = units.map((unit, index) => ({ unit, index, done: readsAsDone(unit[0]), rank: priorityRank(unit[0]) }));
+    const ranked = units.map(({ lines: unit, line }, index) => ({
+      unit,
+      index,
+      done: readsAsDone(unit[0]),
+      rank: tagsRank(levels.tags(line, unit[0])),
+    }));
     ranked.sort((a, b) =>
       Number(a.done) - Number(b.done) ||
       (a.done ? 0 : a.rank - b.rank) ||
@@ -186,22 +198,25 @@ export interface CutResult {
 
 /**
  * Whether "Move TODO to another file" applies at `line`: a line carrying a
- * kind tag (a tagged heading included), or a non-blank child of a tagged
- * heading's block.
+ * kind tag (a tagged heading included), a non-blank child of a tagged
+ * heading's block, or a checkbox or TODO line in a file with a bare kind
+ * line.
  */
 export function isMovableLine(lines: string[], line: number): boolean {
   const text = lines[line];
   if (text === undefined || text.trim() === "") return false;
   if (hasAnyTag(text, KIND_TAGS)) return true;
   if (headingLevel(text)) return false;
-  return taggedBlockAt(lines, line) !== null;
+  if (taggedBlockAt(lines, line) !== null) return true;
+  return isFileKindLine(text) && fileKind(lines) !== null;
 }
 
 /**
  * Cut for "Move TODO to another file" at `line`: a heading line takes its
  * whole block; a list item takes itself and its indented sub-lines; any
  * other non-blank line takes itself. A child leaving a tagged heading gets
- * the heading's kind tag appended so it's still an item in the target.
+ * the heading's kind tag appended so it's still an item in the target, as
+ * does a checkbox or TODO line leaving a file with a bare kind line.
  * One blank line left doubled by the cut is removed with it. Null on a
  * blank line.
  */
@@ -222,10 +237,12 @@ export function cutForMove(lines: string[], line: number): CutResult | null {
     to = listIndent(lines[line]) >= 0 ? listItemEnd(lines, line) : line + 1;
     moved = lines.slice(from, to);
     const parent = taggedBlockAt(lines, line);
-    if (parent) {
-      const tag = kindTagForDetachedChild(moved[0], lines[parent.headingLine]);
-      if (tag) moved[0] = appendTag(moved[0], tag);
-    }
+    const tag = parent
+      ? kindTagForDetachedChild(moved[0], lines[parent.headingLine])
+      : isFileKindLine(moved[0])
+        ? kindTagForDetached(moved[0], fileKind(lines))
+        : null;
+    if (tag) moved[0] = appendTag(moved[0], tag);
   }
 
   // Don't leave two blank lines (or a leading blank) where the cut was.

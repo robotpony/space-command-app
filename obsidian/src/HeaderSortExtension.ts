@@ -10,6 +10,7 @@ import { RangeSetBuilder, Text } from "@codemirror/state";
 import { Editor, editorInfoField, MarkdownFileInfo } from "obsidian";
 import { blockAtHeading } from "./blocks";
 import { hasCheckbox, headingProgress, sortableBlockAt, sortBlock, toCharChange } from "./blockOps";
+import { fileKind, TagLevels } from "./levels";
 import { hasAnyTag, TASK_TAGS } from "./tags";
 import { taskFileKind } from "./taskFiles";
 import { showNotice } from "./utils";
@@ -105,8 +106,8 @@ class ProgressWidget extends WidgetType {
 
 /**
  * A heading whose block has at least two child lines: a `#todo`/`#todos`
- * heading, or in a well-known task file (PLAN.md, TODO.md, …) any heading
- * with a checkbox under it.
+ * heading, or in a well-known task file (PLAN.md, TODO.md, …) or a note
+ * with a bare `#todo` line, any heading with a checkbox under it.
  */
 function isSortableHeading(lines: string[], lineNumber: number, inTaskFile: boolean): boolean {
   const line = lines[lineNumber];
@@ -142,8 +143,10 @@ export function createHeaderSortPlugin() {
 
       buildDecorations(view: EditorView): DecorationSet {
         const builder = new RangeSetBuilder<Decoration>();
-        let lines: string[] | null = null;
-        const inTaskFile = taskFileKind(viewPath(view)) === "task";
+        // A bare kind line can sit anywhere, so the whole note is read once.
+        const lines = docLines(view.state.doc);
+        const inTaskFile = (taskFileKind(viewPath(view)) ?? fileKind(lines)) === "task";
+        let levels: TagLevels | null = null;
 
         // Iterate through visible lines
         for (const { from, to } of view.visibleRanges) {
@@ -152,8 +155,8 @@ export function createHeaderSortPlugin() {
             const line = view.state.doc.lineAt(pos);
             // Cheap pre-check before splitting the document.
             if (inTaskFile ? /^#{1,6}\s/.test(line.text) : /^#{1,6}\s.*#(?:todos?|ideas?|ideation|principles?)\b/i.test(line.text)) {
-              lines ??= docLines(view.state.doc);
-              const progress = headingProgress(lines, line.number - 1);
+              levels ??= new TagLevels(lines);
+              const progress = headingProgress(lines, line.number - 1, levels);
               if (progress) {
                 builder.add(
                   line.to,

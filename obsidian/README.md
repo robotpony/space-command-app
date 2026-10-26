@@ -89,12 +89,19 @@ To tag a group of tasks once, tag the heading. Every list item under it, up to t
 
 Press Enter at the end of a tagged heading and you get a checklist item to fill in.
 
+Tags also work for a whole section or note, as Space Command reads them:
+
+- `#p0`–`#p4` and `#snooze` on a heading cover every item in its section, subsections included. On the note's `#` title, or on a line of only tags, they cover the whole note. An item's own tag wins. Sort and progress count them.
+- A line of only `#todo`, `#idea` or `#principle` makes each checkbox line in the note, and each line starting `TODO`, a task or an idea. Plain bullets and prose stay as they are.
+- `#focus` and `#todo` on a heading aren't passed down to items this way: a tagged heading works as above.
+
 ### Completing a task
 
 Click the box. The plugin follows Space Command's rules:
 
 - `- [ ] text #todo` becomes `- [x] text #todone`, in place. `#todos` becomes `#todones`, and the case is kept (`#TODO` → `#TODONE`).
-- A box under a tagged heading only toggles: the heading carries the tag.
+- A box under a tagged heading only toggles: the heading carries the tag. The same goes for a box in a note with a line of only `#todo`.
+- **Mark done** on a `TODO` line with no box strikes it through, like `~~TODO: call the bank~~`.
 - Unticking reverses it.
 - No date is ever stamped.
 - The box and the tag change in one edit, so one undo reverts both.
@@ -144,9 +151,9 @@ New tags always go at the end of the line, and existing ones are renamed where t
 A tagged heading and the lines under it make a block:
 
 - **Progress.** In Live Preview, the heading shows how many of its tasks are done, like `2/5`. Ideas and snoozed tasks don't count.
-- **Sort.** The sort button beside the heading, or **Sort block at cursor**, orders the items: open before done, then focus, P0–P4, no priority, snoozed. Sub-items stay with their parents. It only runs when you ask. In `PLAN.md`, `TODO.md`, `BUGS.md`, `TESTING.md` and the other files Space Command reads without tags, any heading with checkboxes under it sorts the same way.
+- **Sort.** The sort button beside the heading, or **Sort block at cursor**, orders the items: open before done, then focus, P0–P4, no priority, snoozed. Sub-items stay with their parents. It only runs when you ask. In `PLAN.md`, `TODO.md`, `BUGS.md`, `TESTING.md` and the other files Space Command reads without tags, and in a note with a line of only `#todo`, any heading with checkboxes under it sorts the same way.
 - **Complete all under heading** completes the open tasks in the block, and leaves ideas and principles alone.
-- **Move TODO to another file** cuts the line at the cursor, with its sub-items, or a whole tagged heading block, and appends it to a note you pick. Nothing is left behind. A line moved out from under a tagged heading gains the heading's tag (`#todo`, `#idea` and so on), so it's still an item.
+- **Move TODO to another file** cuts the line at the cursor, with its sub-items, or a whole tagged heading block, and appends it to a note you pick. Nothing is left behind. A line moved out from under a tagged heading, or out of a note with a line of only `#todo` or `#idea`, gains that tag, so it's still an item.
 
 ## Switching between the apps
 

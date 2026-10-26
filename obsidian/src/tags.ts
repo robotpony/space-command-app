@@ -51,7 +51,11 @@ export function isVocabularyTag(tag: string): boolean {
 
 /** Where a line sits, as far as the write rules care. */
 export interface LineContext {
-  /** Kind of the tagged heading the line sits under, if any; the heading carries the tag. */
+  /**
+   * Kind the line takes from above, if any: the tagged heading it sits
+   * under, or the file's bare kind line (levels.ts). The tag is there, not
+   * on the line.
+   */
   headingKind?: ItemKind;
   /** The line is a tagged heading with child lines (completion refuses). */
   headingHasChildren?: boolean;
@@ -369,6 +373,9 @@ export function completeTaskLine(line: string, ctx: LineContext = {}): WriteResu
   if (ctx.headingKind === "task" && !hasTask && !hasAnyTag(line, DONE_TAGS)) {
     if (box === true) return { ok: false, reason: "That item is already done." };
     if (box === false) return { ok: true, line: setBox(line, true) };
+    // A TODO line with no box or tag of its own is struck through, which
+    // reads as done everywhere (Mutator.complete, question 112).
+    if (isTodoMarked(line)) return strikeResult(line);
     if (BULLET.test(line)) return { ok: true, line: line.replace(BULLET, "$1[x] ") };
     return { ok: false, reason: "That line isn't a task." };
   }
@@ -396,6 +403,10 @@ export function letGoLine(line: string, ctx: LineContext = {}): WriteResult {
     return { ok: false, reason: "Complete the items under this heading one by one." };
   }
   if (boxState(line) === false) return { ok: true, line: setBox(line, true) };
+  return strikeResult(line);
+}
+
+function strikeResult(line: string): WriteResult {
   const struck = strikeThrough(line);
   return struck ? { ok: true, line: struck } : { ok: false, reason: "That line has no text to strike through." };
 }
@@ -602,8 +613,13 @@ export function tidyTags(line: string): WriteResult {
  * carries a kind tag or the heading has none.
  */
 export function kindTagForDetachedChild(line: string, heading: string): string | null {
+  return kindTagForDetached(line, taggedHeadingKind(heading));
+}
+
+/** Kind tag a line taking `kind` from above needs to stay an item elsewhere; null when it has its own. */
+export function kindTagForDetached(line: string, kind: ItemKind | null): string | null {
   if (hasAnyTag(line, KIND_TAGS)) return null;
-  switch (taggedHeadingKind(heading)) {
+  switch (kind) {
     case "task": return boxState(line) === true ? "#todone" : "#todo";
     case "idea": return "#idea";
     case "principle": return "#principle";
@@ -621,7 +637,11 @@ export function readsAsDone(line: string): boolean {
  * then unprioritized, then snoozed. Lower sorts first.
  */
 export function priorityRank(line: string): number {
-  const tags = lineTags(line);
+  return tagsRank(lineTags(line));
+}
+
+/** priorityRank over a list of lower-cased tags: a line's own plus what it inherits (levels.ts). */
+export function tagsRank(tags: readonly string[]): number {
   if (tags.includes(FOCUS_TAG)) return 0;
   for (let p = 0; p < PRIORITY_TAGS.length; p++) if (tags.includes(PRIORITY_TAGS[p])) return 1 + p;
   if (tags.some((t) => tagRole(t) === "snooze")) return 7;
@@ -650,6 +670,19 @@ export function lineContent(line: string): string {
   const box = rest.match(/^\[.\](?:[ \t]+|$)/u);
   if (box) rest = rest.slice(box[0].length);
   return rest;
+}
+
+/**
+ * A line marked TODO: its content starts with `TODO` in capitals, then a
+ * colon, a space or nothing ("TODO: call the bank", "- TODO fix the
+ * link"), struck through or not; not "todo", and not TODO later in the
+ * line (TodoMarker.isMarked, question 111).
+ */
+export function isTodoMarked(line: string): boolean {
+  if (headingLevel(line)) return false;
+  let content = lineContent(line).replace(/^[ \t]+/, "");
+  if (content.startsWith("~~")) content = content.slice(2);
+  return /^TODO(?:$|[: \t])/.test(content);
 }
 
 function removingTags(text: string): string {
