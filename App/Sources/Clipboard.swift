@@ -37,6 +37,10 @@ final class ClipboardController {
         var answers: [Int: QuestionList.Answer] = [:]
         /// A "␣⌘ Questions" copy not yet opened: its Terracotta dot, and the tab's.
         var unopened: Bool
+        /// A "␣⌘ Agents" copy's sessions, drawn as a grouped list.
+        let agents: AgentMap?
+        /// Kept past quitting by Save: only an agent map, the latest.
+        var saved = false
 
         /// Q&A is on and a question has no answer yet: it isn't squashed.
         var answering: Bool {
@@ -56,11 +60,13 @@ final class ClipboardController {
             isRich = rich
             analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault, unindentMode: unindentMode,
                                        linkParameters: linkParameters)
-            on = analysis.suggested
+            agents = AgentMap.parse(self.original)
+            // A map steps the chips aside, so Copy writes it as it came.
+            on = agents == nil ? analysis.suggested : []
             unindent = analysis.unindent
             // Q&A is a view, never a change to the copy, so a rich copy (a
             // terminal's styled text) is read for questions as its plain text.
-            questions = QuestionList.parse(self.original)
+            questions = agents == nil ? QuestionList.parse(self.original) : nil
             qa = questions?.isMarked == true
             unopened = questions?.isMarked == true
             // A recommendation starts picked, so leaving it alone answers with it.
@@ -194,6 +200,8 @@ final class ClipboardController {
     private static let accessCardKey = "clipboard.accessCardSeen"
     private static let lastFileKey = "clipboard.lastFile"
     private static let markdownStyleKey = "clipboard.markdownStyle"
+    /// The saved agent map, `text` and `date`; not cleared by Reset Panel State.
+    private static let savedMapKey = "clipboard.savedAgentMap"
     /// Cleared by Reset Panel State….
     static let keys = [accessCardKey, lastFileKey]
 
@@ -204,6 +212,14 @@ final class ClipboardController {
         _ = Self.launchChange
         loadFixture()
         #endif
+        if !fixture, let kept = UserDefaults.app.dictionary(forKey: Self.savedMapKey),
+           let text = kept["text"] as? String, let date = kept["date"] as? Double {
+            var entry = Entry(text: text, date: Date(timeIntervalSince1970: date))
+            if entry.agents != nil {
+                entry.saved = true
+                entries = [entry]
+            }
+        }
     }
 
     func reset() {
@@ -258,7 +274,7 @@ final class ClipboardController {
     /// Squash Copies: the list in view goes (a project scope's copies, or
     /// all of them). The system clipboard keeps what was copied.
     func squash(in project: RootPath?) {
-        let going = entries(in: project)
+        let going = entries(in: project).filter { !$0.saved }
         guard !going.isEmpty || waiting != nil else { return }
         if !going.isEmpty { removed.append(going) }
         let ids = Set(going.map(\.id))
@@ -277,7 +293,7 @@ final class ClipboardController {
         guard !fixture, let newest = entries.first?.id else { return }
         let delay = Preferences.shared.squashCopies
         let due = entries.filter { entry in
-            entry.id != newest && entry.id != expanded && !entry.answering && !restored.contains(entry.id)
+            entry.id != newest && entry.id != expanded && !entry.answering && !entry.saved && !restored.contains(entry.id)
                 && delay.clears(doneAt: entry.date) <= now
         }
         guard !due.isEmpty else { return }
@@ -291,6 +307,7 @@ final class ClipboardController {
         removed.append([entry])
         entries.removeAll { $0.id == entry.id }
         if expanded == entry.id { expanded = nil }
+        if entry.saved { keep(nil) }
     }
 
     /// ⌘Z on the Clipboard tab: the last squash or removal comes back, in
@@ -300,7 +317,8 @@ final class ClipboardController {
         restored.formUnion(back.map(\.id))
         let present = Set(entries.map(\.original))
         entries = (entries + back.filter { !present.contains($0.original) }).sorted { $0.date > $1.date }
-        if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
+        trim()
+        if let map = back.first(where: \.saved) { keep(map) }
         return true
     }
 
@@ -359,7 +377,9 @@ final class ClipboardController {
         // one, the place in view.
         let annotation = pasteboard.string(forType: Self.scopeType) ?? plain.flatMap { CopyMarker.parse($0)?.scope }
         let filed = annotation.flatMap(place(annotated:))
-        let project = annotation != nil ? filed : project ?? currentProject()
+        // An agent map is about every project, so it's in All copies only.
+        let everywhere = plain.flatMap(CopyMarker.parse)?.kind == CopyMarker.agents
+        let project = everywhere ? nil : annotation != nil ? filed : project ?? currentProject()
         var entry: Entry?
         if let rich = Self.attributed(from: pasteboard), let text = plain ?? Optional(rich.string) {
             let runs = Self.runs(rich)
@@ -383,10 +403,44 @@ final class ClipboardController {
     }
 
     private func add(_ entry: Entry) {
+        var entry = entry
+        // A newer agent map replaces the saved one, so only the latest is kept.
+        if entry.agents != nil, entries.contains(where: \.saved) {
+            entries.removeAll(where: \.saved)
+            entry.saved = true
+            keep(entry)
+        }
         // The same text copied again moves to the top, into the scope it's copied in now.
         entries.removeAll { $0.original == entry.original }
         entries.insert(entry, at: 0)
-        if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
+        trim()
+    }
+
+    /// The history's cap, which never drops the saved map.
+    private func trim() {
+        while entries.count > Self.historySize, let last = entries.lastIndex(where: { !$0.saved }) {
+            entries.remove(at: last)
+        }
+    }
+
+    // MARK: The saved agent map
+
+    /// Save, on an agent map: kept past quitting, in All copies.
+    func save(map entry: Entry) {
+        guard entry.agents != nil, let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        for other in entries.indices where other != index { entries[other].saved = false }
+        entries[index].saved = true
+        keep(entries[index])
+    }
+
+    /// Stores the map to keep, or forgets it.
+    private func keep(_ entry: Entry?) {
+        guard !fixture else { return }
+        if let entry {
+            UserDefaults.app.set(["text": entry.original, "date": entry.date.timeIntervalSince1970], forKey: Self.savedMapKey)
+        } else {
+            UserDefaults.app.removeObject(forKey: Self.savedMapKey)
+        }
     }
 
     static func attributed(from pasteboard: NSPasteboard) -> NSAttributedString? {
@@ -801,6 +855,8 @@ final class ClipboardController {
             }
             // `"qa": true`: Q&A on for a copy without the marker.
             if row["qa"] as? Bool == true, entry.questions != nil { entry.qa = true }
+            // `"saved": true`: an agent map drawn as the saved one.
+            if row["saved"] as? Bool == true, entry.agents != nil { entry.saved = true }
             // `"dot"`: whether it waits with its Terracotta dot, whatever its text.
             if let dot = row["dot"] as? Bool { entry.unopened = dot }
             else if row["open"] as? Bool == true { entry.unopened = false }
@@ -964,16 +1020,25 @@ private struct ClipRow: View {
     var body: some View {
         let target = clipboard.openTarget(entry)
         VStack(alignment: .leading, spacing: 3) {
-            // A link shows as Clean Link leaves it, so toggling the chip shows what it took out.
-            // With Q&A on, a lead heading the card shows isn't said twice.
-            Text(target.flatMap { if case .link = $0 { clipboard.result(entry) } else { nil } }
-                 ?? (entry.qa ? entry.questions?.withoutLeadHeading(entry.original) : nil) ?? entry.original)
-                .font(entry.isRich ? Typeface.body() : Typeface.code())
-                .foregroundStyle(Palette.text)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // Clear of the trash.
-                .padding(.trailing, 20)
+            if let map = entry.agents {
+                // A map reads as what it holds; the ★ says it's kept.
+                Text("\(entry.saved ? Text("★ ").foregroundStyle(Palette.amber) : Text(""))\(Text(map.summary).foregroundStyle(Palette.text))")
+                    .font(Typeface.body(.semibold))
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.trailing, 20)
+            } else {
+                // A link shows as Clean Link leaves it, so toggling the chip shows what it took out.
+                // With Q&A on, a lead heading the card shows isn't said twice.
+                Text(target.flatMap { if case .link = $0 { clipboard.result(entry) } else { nil } }
+                     ?? (entry.qa ? entry.questions?.withoutLeadHeading(entry.original) : nil) ?? entry.original)
+                    .font(entry.isRich ? Typeface.body() : Typeface.code())
+                    .foregroundStyle(Palette.text)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Clear of the trash.
+                    .padding(.trailing, 20)
+            }
             HStack(spacing: 0) {
                 Text(age)
                     .foregroundStyle(Palette.faint)
@@ -990,9 +1055,12 @@ private struct ClipRow: View {
                     Text(" · " + host).foregroundStyle(Palette.faint)
                 }
                 // A copy that offers Q&A is a question list, whatever else it holds.
-                if let hint = entry.questions != nil ? "Questions" : entry.analysis.hint {
+                if let hint = entry.agents != nil ? "Agents" : entry.questions != nil ? "Questions" : entry.analysis.hint {
                     if !dotted { Text(" · ").foregroundStyle(Palette.faint) }
                     Text(hint).foregroundStyle(Palette.sage)
+                }
+                if let sender = entry.agents?.marker.sender {
+                    Text(" · from \(sender)").foregroundStyle(Palette.faint).lineLimit(1)
                 }
                 // Its annotation named a scope that isn't there, so it's only in All copies.
                 if let unfiled = entry.unfiled {
@@ -1059,7 +1127,15 @@ private struct ClipRow: View {
     }
 
     @ViewBuilder private var details: some View {
-        if entry.qa, let questions = entry.questions {
+        if let map = entry.agents {
+            // The chips step aside, as for Q&A: the map is for reading.
+            AgentMapList(map: map)
+                .padding(.top, 10)
+            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)"),
+                                Choice(title: entry.saved ? "Saved" : "Save", action: { clipboard.save(map: entry) }, enabled: !entry.saved,
+                                       help: "Keep this map past quitting; a newer one replaces it")])
+                .padding(.top, 10)
+        } else if entry.qa, let questions = entry.questions {
             // Q&A is a view, not a transform: the other chips step aside while it's on.
             qaChip
                 .padding(.top, 10)
@@ -1138,6 +1214,70 @@ private struct ClipRow: View {
                             Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")]
                   + (target.map { target in [Choice(title: "Open") { clipboard.open(target, with: tasks.opener) }] } ?? []))
             .padding(.top, 10)
+    }
+}
+
+/// An agent map, opened: each place a quiet heading with its path at the
+/// right, then a row per session with the place's colour, its short name,
+/// its role, its lane and who it hands work to (docs/design/clipboard.md,
+/// Agent map copies; mocks/clipboard-agents.html, A).
+private struct AgentMapList: View {
+    let map: AgentMap
+
+    /// Each place's dot, in turn; `elsewhere` stays Faint.
+    static let colours = [Palette.sage, Palette.clay, Palette.oak, Palette.amber, Palette.moss, Palette.terracotta]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(map.places.enumerated()), id: \.offset) { index, place in
+                let colour = place.path == nil ? Palette.faint : Self.colours[index % Self.colours.count]
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(place.name.uppercased())
+                            .font(Typeface.ui(10.5, weight: .bold))
+                            .tracking(0.6)
+                            .foregroundStyle(Palette.dim)
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                        Spacer(minLength: 0)
+                        if let path = place.path {
+                            Text(path)
+                                .font(Typeface.mono(10))
+                                .foregroundStyle(Palette.faint)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                        }
+                    }
+                    ForEach(Array(place.sessions.enumerated()), id: \.offset) { _, session in
+                        HStack(alignment: .top, spacing: 7) {
+                            Circle().fill(colour)
+                                .frame(width: 8, height: 8)
+                                .padding(.top, 5)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("\(Text(place.shortName(session.name)).font(Typeface.ui(12.5, weight: .semibold)).foregroundStyle(Palette.text))\(Text(" · " + session.role).font(Typeface.prose()).foregroundStyle(Palette.dim))")
+                                if let lane = session.lane {
+                                    Text(lane)
+                                        .font(Typeface.ui(11.5))
+                                        .foregroundStyle(Palette.dim)
+                                }
+                                ForEach(Array(session.handoffs.enumerated()), id: \.offset) { _, handoff in
+                                    Text("→ \(Text(place.shortName(handoff.to)).fontWeight(.semibold).foregroundStyle(Palette.dim)): \(handoff.what)")
+                                        .font(Typeface.meta())
+                                        .foregroundStyle(Palette.faint)
+                                }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 3)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // A click in the map reads it; it doesn't fold the tile.
+        .contentShape(.rect)
+        .onTapGesture {}
     }
 }
 

@@ -829,3 +829,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Type another line, save it in the editor, and straight away tick "Tick me just after saving". Are both your line and the tick in the file?
     4. After each editor, run `git -C ~/projects/test/editors diff` and note anything lost.
     Result (per editor, steps 1–3):
+- [ ] T114. Agent maps on the Clipboard tab (0.119.0). Run `/debug`, and open the panel on the Clipboard tab.
+    1. In any Claude Code session, run `/agent-map`. A tile reads "N sessions in M places", with "Agents" and "from <that session>" under it. It's in All copies, even if a project's scope was in view, and it has no dot.
+    2. Open it: each place is a small heading with its path at the right, then its sessions, each with a coloured dot, its short name in bold, "· role", what it works on, and "→ name: what" lines. No chips show.
+    3. Click Copy and paste into a note: the text is exactly what `/agent-map` copied, ␣⌘ line included.
+    4. Click Save: a ★ appears before the summary, and the button reads Saved. Quit with ⌘Q and run `/debug` again: the map is still there, starred.
+    5. Run `/agent-map` again: the new copy is starred, and the old one is gone. Squash Copies (⋮) leaves it in place.
+    6. Click its trash, quit and relaunch: it's gone.
+    Result:

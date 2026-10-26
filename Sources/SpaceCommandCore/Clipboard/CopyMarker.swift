@@ -10,6 +10,8 @@ public struct CopyMarker: Equatable, Sendable {
     public static let questions = "Questions"
     /// Filing only: the line is hidden on the tile and left out of Copy.
     public static let copy = "Copy"
+    /// The agent map: no scope, no dot, drawn as a grouped list (`AgentMap`).
+    public static let agents = "Agents"
 
     public var kind: String
     public var sender: String?

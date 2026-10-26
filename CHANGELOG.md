@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.119.0 — 2026-10-26
+
+### Added
+
+- Agent maps on the Clipboard tab. Run `/agent-map` in any Claude Code session and it copies who each running session is, what it works on, and who it hands work to. The copy lands in All copies as "15 sessions in 9 places", marked Agents. Open it to see each place with its sessions under it: a coloured dot, the session's name and role, what it works on, and the sessions it sends work to. Copy writes the text as it came.
+- Save on an agent map keeps it past quitting, with a ★. A newer agent map replaces the saved one, so you always have the latest. Squash Copies and the squash delay leave a saved map alone; its trash forgets it.
+
 ## 0.118.2 — 2026-10-26
 
 ### Fixed

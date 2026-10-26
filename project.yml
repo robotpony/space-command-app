@@ -23,7 +23,7 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     ENABLE_HARDENED_RUNTIME: YES
     # Kept in step with SpaceCommandCore.version and the top of CHANGELOG.md.
-    MARKETING_VERSION: "0.118.2"
+    MARKETING_VERSION: "0.119.0"
     CURRENT_PROJECT_VERSION: "1"
     # A beta build, and the day it was made (YYYY-MM-DD), stamped into
     # Info.plist by tools/release.sh: a beta runs 30 days from that day.
