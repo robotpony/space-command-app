@@ -863,6 +863,30 @@ final class DockPanel: NSObject, NSWindowDelegate {
         wait()
     }
 
+    /// `--press <down|up>:<n>,…`: presses those arrow keys on the list in
+    /// view, one every 50 ms, as the list's own keys do, then draws, so a
+    /// snapshot shows the selection scrolled to. Prints the selected row.
+    func press(_ steps: [(TasksController.ListKey, Int)], then: @escaping () -> Void) {
+        let keys = steps.flatMap { Array(repeating: $0.0, count: $0.1) }
+        func list() -> TaskList? {
+            tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today, tasks: state.showsTasks,
+                       ideas: state.showsIdeas, search: SearchQuery(state.query), files: state.fileChoice)
+        }
+        func step(_ index: Int) {
+            guard index < keys.count, let shown = list() else {
+                let selected = list().flatMap { tasks.selection(in: $0) }
+                let lines = list().map { TaskLines($0).lines } ?? []
+                let at = selected.flatMap { row in lines.firstIndex { $0.id == .row(row) } }
+                FileHandle.standardError.write(Data("--press: line \(at.map(String.init) ?? "none") of \(lines.count)\n".utf8))
+                FileHandle.standardError.write(Data("--press: selected \(selected.map { "\($0.group) \($0.file.path):\($0.line + 1)" } ?? "nothing")\n".utf8))
+                return DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: then)
+            }
+            _ = tasks.press(keys[index], in: shown)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { step(index + 1) }
+        }
+        step(0)
+    }
+
     /// `--search-bench <q1,q2,…>`: types each query into search in turn, as
     /// keystrokes would, and prints how long the main thread took to settle
     /// after each: from the change to the end of the last busy stretch
@@ -889,19 +913,22 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         CFRunLoopAddObserver(CFRunLoopGetMain(), observer, .commonModes)
         let steps = (0..<runs).flatMap { run in queries.map { (run, $0) } }
-        var results: [Int: [(String, Double, Double, Double, Int)]] = [:]
-        func rows() -> Int {
-            tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today, tasks: state.showsTasks, ideas: state.showsIdeas,
-                       search: SearchQuery(state.query), files: state.fileChoice)?
-                .groups.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } } ?? 0
+        var results: [Int: [(String, Double, Double, Double, Int, Double)]] = [:]
+        /// The rows, and how long the list took to build, on its own.
+        func rows() -> (Int, Double) {
+            let start = CFAbsoluteTimeGetCurrent()
+            let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today, tasks: state.showsTasks,
+                                  ideas: state.showsIdeas, search: SearchQuery(state.query), files: state.fileChoice)
+            let took = (CFAbsoluteTimeGetCurrent() - start) * 1000
+            return (list?.groups.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } } ?? 0, took)
         }
         func step(_ index: Int) {
             guard index < steps.count else {
                 CFRunLoopRemoveObserver(CFRunLoopGetMain(), observer, .commonModes)
                 for run in results.keys.sorted() {
-                    for (query, settled, busy, draw, count) in results[run] ?? [] {
-                        let line = String(format: "[search-bench] run %d %@ %-6@ rows %4d  settled %7.1f ms  busy %7.1f ms  draw %6.1f ms\n",
-                                          run, run == 0 ? "warm-up" : "       ", "\"\(query)\"" as NSString, count, settled, busy, draw)
+                    for (query, settled, busy, draw, count, build) in results[run] ?? [] {
+                        let line = String(format: "[search-bench] run %d %@ %-6@ rows %4d  settled %7.1f ms  busy %7.1f ms  draw %6.1f ms  list %5.1f ms\n",
+                                          run, run == 0 ? "warm-up" : "       ", "\"\(query)\"" as NSString, count, settled, busy, draw, build)
                         FileHandle.standardError.write(Data(line.utf8))
                     }
                 }
@@ -914,6 +941,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             busy = 0
             stepStart = start
             stretches = []
+            TaggedText.bodies = [:]
             state.query = query
             func settle() {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [self] in
@@ -925,10 +953,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
                         view.cacheDisplay(in: view.bounds, to: rep)
                     }
                     let draw = (CFAbsoluteTimeGetCurrent() - drawStart) * 1000
+                    let bodies = TaggedText.bodies.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ")
+                    FileHandle.standardError.write(Data("[search-bench] \"\(query)\" bodies: \(bodies)\n".utf8))
                     if ProcessInfo.processInfo.environment["SC_BENCH_TRACE"] != nil {
                         FileHandle.standardError.write(Data("[search-bench] \"\(query)\" stretches \(stretches.joined(separator: " "))\n".utf8))
                     }
-                    results[run, default: []].append((query, settled, spent, draw, rows()))
+                    let (count, build) = rows()
+                    results[run, default: []].append((query, settled, spent, draw, count, build))
                     // The draw's own busy stretch ends before the next keystroke.
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { step(index + 1) }
                 }

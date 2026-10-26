@@ -412,6 +412,9 @@ struct PanelView: View {
     @State private var height: CGFloat = 720
 
     var body: some View {
+        #if DEBUG
+        let _ = TaggedText.bodies["PanelView", default: 0] += 1
+        #endif
         VStack(alignment: .leading, spacing: 12) {
             PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode)
                 .zIndex(1)

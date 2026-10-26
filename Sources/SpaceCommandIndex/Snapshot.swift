@@ -304,7 +304,7 @@ public struct IndexSnapshot: Sendable {
     public var changed: [RootPath: Date] = [:]
     /// Every Hugo site, with its posts, whether or not the user has turned
     /// its posts on.
-    public var sites: [HugoSite] = []
+    public var sites: [HugoSite] = [] { didSet { postsByFile = SnapshotCache<[RootPath: Post]>() } }
     /// Projects with tasks in their test folders, offered out once.
     public var testFolders: [TestFolderSuggestion] = []
     /// Every `@handle` on a task or idea, with how many open items mention
@@ -402,12 +402,25 @@ public struct IndexSnapshot: Sendable {
     /// `TaskList.projects(in:)`: by name, each nested repo after its parent.
     var ordered = SnapshotCache<[ProjectInfo]>()
 
+    /// The post a file is, on any site. Each section of a list asks, so
+    /// it's looked up rather than searched for.
+    public func post(at file: RootPath) -> Post? {
+        postsByFile.value {
+            var posts: [RootPath: Post] = [:]
+            for post in sites.lazy.flatMap(\.posts) where posts[post.file] == nil { posts[post.file] = post }
+            return posts
+        }[file]
+    }
+
+    var postsByFile = SnapshotCache<[RootPath: Post]>()
+
     /// Works out what's kept with the snapshot: each project's items and
     /// search's fields.
     func warm() {
         _ = byProject.value { Self.gather(items, tagLinks) }
         _ = searchFields()
         _ = TaskList.projects(in: self)
+        _ = post(at: RootPath(root: "", path: ""))
     }
 }
 

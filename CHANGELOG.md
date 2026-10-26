@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.6 — 2026-10-25
+
+### Fixed
+
+- Search on Tasks keeps up as you type: with hundreds of matches, each keystroke and each deletion now shows its results in about a tenth of a second, where it used to take two. A long list of tasks scrolls more lightly too, since only the rows on screen are drawn.
+
 ## 0.113.5 — 2026-10-25
 
 ### Fixed

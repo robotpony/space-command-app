@@ -919,11 +919,11 @@ final class TasksController {
     /// focus. A published post never is (question 42).
     func isFocusFile(_ file: RootPath) -> Bool {
         guard let snapshot = library.snapshot, snapshot.focusFiles[file] != nil else { return false }
-        return snapshot.sites.lazy.flatMap(\.posts).first { $0.file == file }?.isDraft ?? true
+        return snapshot.post(at: file)?.isDraft ?? true
     }
 
     private func isPost(_ file: RootPath) -> Bool {
-        library.snapshot?.sites.contains { $0.posts.contains { $0.file == file } } ?? false
+        library.snapshot?.post(at: file) != nil
     }
 
     /// Writes `#focus` on its own line at the top of the file's body
@@ -1043,7 +1043,7 @@ final class TasksController {
         let file = section.file
         if isFocusFile(file) {
             actions.append(HeadingAction(title: "Remove Focus from File") { [weak self] in self?.unfocusFile(file) })
-        } else if library.snapshot?.sites.lazy.flatMap(\.posts).first(where: { $0.file == file })?.isDraft != false {
+        } else if library.snapshot?.post(at: file)?.isDraft != false {
             actions.append(HeadingAction(title: "Focus File") { [weak self] in
                 self?.focusBlock(.file(file), from: section.id, behind: group.focus)
             })
@@ -1584,6 +1584,9 @@ struct TasksView: View {
     #endif
 
     var body: some View {
+        #if DEBUG
+        let _ = TaggedText.bodies["TasksView", default: 0] += 1
+        #endif
         let library = tasks.library
         if library.roots.isEmpty, library.adding.isEmpty {
             EmptyNote(text: "Add a folder to see its tasks.", action: ("Open Settings…", state.showSettings))
@@ -1645,7 +1648,7 @@ struct TasksView: View {
             let selection = tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
-                    BenchStack(lazy: TaggedText.bench.contains("lazy"), spacing: 12) {
+                    VStack(alignment: .leading, spacing: 12) {
                         // A beta's last days, its end, or its missing key, first under focus.
                         BetaBanner()
                         // The tour finished: onboarding's last word, leading Tasks.
@@ -1688,113 +1691,12 @@ struct TasksView: View {
                             // Why lines that aren't new are here (BUGS.md, Today after a first run).
                             EmptyNote(text: "Little is new yet, so these are from your most recently changed files.")
                         }
-                        ForEach(list.groups) { group in
-                            if group.id == list.firstQuietGroup { quietFold(list) }
-                            if group.id == list.firstFoldedGroup { budgetFold(list) }
-                            let target = tasks.newTaskTarget(group)
-                            // Another project's group links to its scope; in its own scope it's just the name.
-                            let projectScope = group.project.flatMap { ref in
-                                scope == .project(ref) ? nil : tasks.scopeName(.project(ref))
-                            }
-                            GroupCard {
-                                HStack(spacing: 8) {
-                                    GroupName(name: group.title, health: group.health.map(Self.colour),
-                                              onOpen: projectScope.map { name in { tasks.showScope(name) } })
-                                    Spacer(minLength: 0)
-                                    // A site's preview, only while it runs, on Today and All tasks (question 33).
-                                    if projectScope != nil, let posts, let site = posts.previewSite(of: group.project),
-                                       posts.isPreviewing(site) {
-                                        PreviewDeck(site: site, posts: posts)
-                                    }
-                                    if target != nil {
-                                        AddTaskButton(group: group.title, open: tasks.adding == group.id) {
-                                            tasks.toggleAdding(group)
-                                        }
-                                    }
-                                }
-                                .contentShape(.rect)
-                                // Going somewhere, then changing the list.
-                                .contextMenu {
-                                    if let projectScope {
-                                        Button("Go to Project") { tasks.showScope(projectScope) }
-                                    }
-                                    let finished = group.finished
-                                    if target != nil || !finished.isEmpty {
-                                        if projectScope != nil { Divider() }
-                                        // As a section's menu: adding, then squashing.
-                                        if target != nil {
-                                            Button("Add Task Here") { tasks.startAdding(group) }
-                                        }
-                                        if !finished.isEmpty {
-                                            Button("Squash Done") { tasks.squash(finished) }
-                                        }
-                                    }
-                                }
-                            } lead: {
-                                if let target, tasks.adding == group.id {
-                                    NewTaskRow(group: group, target: target, tasks: tasks, here: tasks.addingHere,
-                                               phase: tasks.addingPhase)
-                                        .id(tasks.addingSeed)
-                                }
-                            } content: {
-                                ForEach(group.sections) { section in
-                                    let rows = { (items: [IndexedItem]) in
-                                        ForEach(items, id: \.rowID) { item in
-                                            let row = TasksController.Row(item, in: group)
-                                            TaskRow(item: item, tasks: tasks, group: group, list: list, selected: row == selection,
-                                                    source: section.showsSources ? item.item.path : nil)
-                                                .id(row)
-                                        }
-                                    }
-                                    let squash = section.finished.isEmpty ? nil : { tasks.squash(section.finished) }
-                                    if let phases = section.phases {
-                                        PlanSection(section: section, phases: phases, foldOpen: tasks.isPlanFoldOpen(section.file),
-                                                    onToggleFold: { tasks.togglePlanFold(section.file) },
-                                                    onTogglePhase: { index in tasks.togglePhase(index, of: section) },
-                                                    onAddToPhase: target == nil ? nil : { index in
-                                                        tasks.addHere(group, section, phase: phases[index].name)
-                                                    },
-                                                    onOpen: { tasks.open(section.file) },
-                                                    onSquash: squash) { rows($0) }
-                                    } else {
-                                        // A Tagged section's rows come from several files, so it has no →.
-                                        // A heading's `#focus` shows as its chip, though the title leaves tags out.
-                                        let focused = section.block?.focus == true && !section.title.contains("#focus")
-                                        ItemSection(title: focused ? section.title + " #focus" : section.title,
-                                                    source: section.showsSources ? nil : section.source,
-                                                    done: section.isDone,
-                                                    onOpenSource: { tasks.open(section.file) },
-                                                    onAddHere: target == nil || section.showsSources ? nil : { tasks.addHere(group, section) },
-                                                    onSquash: squash, tally: section.tally,
-                                                    onNewRound: section.tally == nil ? nil : { tasks.openRound(section.file) },
-                                                    focusActions: section.showsSources ? [] : tasks.blockActions(section, in: group)) {
-                                            if let asking = tasks.confirmingBlock, asking.section == section.id {
-                                                BlockPlacement(block: asking.block, current: asking.current, tasks: tasks)
-                                                    .transition(Motion.reveal)
-                                            }
-                                            if let round = tasks.round, round.file == section.file {
-                                                NewRoundRow(round: round, tasks: tasks)
-                                                    .transition(Motion.reveal)
-                                            }
-                                            rows(section.rows)
-                                        }
-                                    }
-                                }
-                                if group.held > 0 {
-                                    MoreLine(title: group.opened ? "Fewer" : "\(group.held) more", open: group.opened,
-                                             help: group.opened ? "Show only today's share" : "Show the rest of \(group.title)") {
-                                        withAnimation(Motion.open) { tasks.toggleMore(group) }
-                                    }
-                                }
-                            }
-                        }
-                        // Folded, the Quiet line ends the list.
-                        if list.quietGroups > 0, list.firstQuietGroup == nil { quietFold(list) }
-                        if !list.foldedGroups.isEmpty, list.firstFoldedGroup == nil { budgetFold(list) }
+                        // One lazy list of every group's lines, so only those on
+                        // screen are built and laid out, however many match.
+                        groupLines(list, scope: scope, selection: selection)
                     }
                     // Room for the focus card's glow, which the scroll view clips.
                     .padding(.vertical, 8)
-                    .transaction { if TaggedText.bench.contains("noanim") { $0.animation = nil; $0.disablesAnimations = true } }
                     // A click on a result gives the list the keyboard, with
                     // search left open, so the row keys act on the row.
                     .simultaneousGesture(TapGesture().onEnded { state.leaveSearchField() }, isEnabled: state.searchFocused)
@@ -1813,7 +1715,12 @@ struct TasksView: View {
                 #endif
                 // Only as far as it takes to show the selected row.
                 .onChange(of: selection) { _, row in
-                    if let row { scroller.scrollTo(row) }
+                    guard let row else { return }
+                    // Again once it's laid out: the lazy stack scrolls by
+                    // estimated heights for rows it hasn't built yet, which
+                    // can leave the row just out of view.
+                    scroller.scrollTo(TaskLines.ID.row(row))
+                    DispatchQueue.main.async { scroller.scrollTo(TaskLines.ID.row(row)) }
                 }
             }
             // The card and the progress line stay put; only the list scrolls
@@ -1842,6 +1749,160 @@ struct TasksView: View {
         } else {
             EmptyNote(text: "Reading your folders…")
         }
+    }
+
+    /// Every group's lines in one lazy stack: each draws its slice of the
+    /// group's card, so a group looks as `GroupCard` draws it, but only the
+    /// lines on screen are built. Rows are found by `TaskLines.ID.row`, so
+    /// the arrow keys scroll to one that isn't built yet.
+    private func groupLines(_ list: TaskList, scope: TaskList.Scope, selection: TasksController.Row?) -> some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(TaskLines(list).lines) { line in
+                // One view per line, whatever its kind, so the stack can count
+                // its lines without building each one.
+                VStack(spacing: 0) {
+                    self.line(line, list: list, scope: scope, selection: selection)
+                }
+                .padding(.top, line.leadsGroup && !line.isFirst ? 12 : 0)
+            }
+        }
+    }
+
+    @ViewBuilder private func line(_ line: TaskLines.Line, list: TaskList, scope: TaskList.Scope,
+                                   selection: TasksController.Row?) -> some View {
+        switch line.kind {
+        case .quiet:
+            quietFold(list)
+        case .budget:
+            budgetFold(list)
+        case .header(let group):
+            header(group, scope: scope)
+                .cardSlice(top: true, bottom: line.endsGroup)
+        case .section(let group, let section, let index):
+            VStack(alignment: .leading, spacing: 0) {
+                if index > 0 { Rectangle().fill(Palette.edge).frame(height: 1) }
+                sectionLine(group, section, list: list, selection: selection)
+                    .padding(EdgeInsets(top: index > 0 ? 8 : 2, leading: 12, bottom: line.endsSection ? 10 : 0, trailing: 12))
+            }
+            .cardSlice(bottom: line.endsGroup)
+        case .row(let group, let section, let item):
+            row(item, group: group, section: section, list: list, selection: selection)
+                .padding(EdgeInsets(top: 2, leading: 12, bottom: line.endsSection ? 10 : 0, trailing: 12))
+                .cardSlice(bottom: line.endsGroup)
+        case .more(let group):
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(Palette.edge).frame(height: 1)
+                MoreLine(title: group.opened ? "Fewer" : "\(group.held) more", open: group.opened,
+                         help: group.opened ? "Show only today's share" : "Show the rest of \(group.title)") {
+                    withAnimation(Motion.open) { tasks.toggleMore(group) }
+                }
+                .padding(EdgeInsets(top: 8, leading: 12, bottom: 10, trailing: 12))
+            }
+            .cardSlice(bottom: line.endsGroup)
+        }
+    }
+
+    /// A group card's top: the project's name, its preview and +, then the
+    /// new-task row while it's open.
+    @ViewBuilder private func header(_ group: TaskList.Group, scope: TaskList.Scope) -> some View {
+        let target = tasks.newTaskTarget(group)
+        // Another project's group links to its scope; in its own scope it's just the name.
+        let projectScope = group.project.flatMap { ref in
+            scope == .project(ref) ? nil : tasks.scopeName(.project(ref))
+        }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                GroupName(name: group.title, health: group.health.map(Self.colour),
+                          onOpen: projectScope.map { name in { tasks.showScope(name) } })
+                Spacer(minLength: 0)
+                // A site's preview, only while it runs, on Today and All tasks (question 33).
+                if projectScope != nil, let posts, let site = posts.previewSite(of: group.project),
+                   posts.isPreviewing(site) {
+                    PreviewDeck(site: site, posts: posts)
+                }
+                if target != nil {
+                    AddTaskButton(group: group.title, open: tasks.adding == group.id) {
+                        tasks.toggleAdding(group)
+                    }
+                }
+            }
+            .contentShape(.rect)
+            // Going somewhere, then changing the list.
+            .contextMenu {
+                if let projectScope {
+                    Button("Go to Project") { tasks.showScope(projectScope) }
+                }
+                let finished = group.finished
+                if target != nil || !finished.isEmpty {
+                    if projectScope != nil { Divider() }
+                    // As a section's menu: adding, then squashing.
+                    if target != nil {
+                        Button("Add Task Here") { tasks.startAdding(group) }
+                    }
+                    if !finished.isEmpty {
+                        Button("Squash Done") { tasks.squash(finished) }
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            if let target, tasks.adding == group.id {
+                NewTaskRow(group: group, target: target, tasks: tasks, here: tasks.addingHere,
+                           phase: tasks.addingPhase)
+                    .id(tasks.addingSeed)
+            }
+        }
+    }
+
+    /// A section's heading, with its tally and anything asked under it; its
+    /// rows are lines of their own. A plan's section keeps its rows, phase
+    /// by phase (a search lists a plan's matches by heading instead).
+    @ViewBuilder private func sectionLine(_ group: TaskList.Group, _ section: TaskList.Section, list: TaskList,
+                                          selection: TasksController.Row?) -> some View {
+        let target = tasks.newTaskTarget(group)
+        let squash = section.finished.isEmpty ? nil : { tasks.squash(section.finished) }
+        if let phases = section.phases {
+            PlanSection(section: section, phases: phases, foldOpen: tasks.isPlanFoldOpen(section.file),
+                        onToggleFold: { tasks.togglePlanFold(section.file) },
+                        onTogglePhase: { index in tasks.togglePhase(index, of: section) },
+                        onAddToPhase: target == nil ? nil : { index in
+                            tasks.addHere(group, section, phase: phases[index].name)
+                        },
+                        onOpen: { tasks.open(section.file) },
+                        onSquash: squash) { items in
+                ForEach(items, id: \.rowID) { item in
+                    row(item, group: group, section: section, list: list, selection: selection)
+                }
+            }
+        } else {
+            // A Tagged section's rows come from several files, so it has no →.
+            // A heading's `#focus` shows as its chip, though the title leaves tags out.
+            let focused = section.block?.focus == true && !section.title.contains("#focus")
+            ItemSection(title: focused ? section.title + " #focus" : section.title,
+                        source: section.showsSources ? nil : section.source,
+                        done: section.isDone,
+                        onOpenSource: { tasks.open(section.file) },
+                        onAddHere: target == nil || section.showsSources ? nil : { tasks.addHere(group, section) },
+                        onSquash: squash, tally: section.tally,
+                        onNewRound: section.tally == nil ? nil : { tasks.openRound(section.file) },
+                        focusActions: section.showsSources ? [] : tasks.blockActions(section, in: group)) {
+                if let asking = tasks.confirmingBlock, asking.section == section.id {
+                    BlockPlacement(block: asking.block, current: asking.current, tasks: tasks)
+                        .transition(Motion.reveal)
+                }
+                if let round = tasks.round, round.file == section.file {
+                    NewRoundRow(round: round, tasks: tasks)
+                        .transition(Motion.reveal)
+                }
+            }
+        }
+    }
+
+    private func row(_ item: IndexedItem, group: TaskList.Group, section: TaskList.Section, list: TaskList,
+                     selection: TasksController.Row?) -> some View {
+        let row = TasksController.Row(item, in: group)
+        return TaskRow(item: item, tasks: tasks, group: group, list: list, selected: row == selection,
+                       source: section.showsSources ? item.item.path : nil)
     }
 
     static func colour(_ tone: HealthSignal.Tone) -> Color {
@@ -2071,6 +2132,117 @@ private struct ProgressLine: View {
     }
 }
 
+/// The Tasks list as lines, for one lazy stack: Quiet's and the budget's
+/// folds, then each group's header, its sections' headings and rows, and
+/// its "N more", in the order `GroupCard` drew them.
+struct TaskLines {
+    enum ID: Hashable {
+        case quiet, budget
+        case header(String)
+        case section(String, String)
+        case row(TasksController.Row)
+        case more(String)
+    }
+
+    enum Kind {
+        case quiet, budget
+        case header(TaskList.Group)
+        /// A section's heading, and its index in the group.
+        case section(TaskList.Group, TaskList.Section, Int)
+        case row(TaskList.Group, TaskList.Section, IndexedItem)
+        case more(TaskList.Group)
+    }
+
+    struct Line: Identifiable {
+        let id: ID
+        let kind: Kind
+        var isFirst = false
+        /// A fold or a group's header, with the list's spacing above it.
+        var leadsGroup = false
+        /// The last line of its section: the section's bottom margin.
+        var endsSection = false
+        /// The last line of its group: the card's bottom edge.
+        var endsGroup = false
+    }
+
+    private(set) var lines: [Line] = []
+
+    init(_ list: TaskList) {
+        for group in list.groups {
+            if group.id == list.firstQuietGroup { lines.append(Line(id: .quiet, kind: .quiet, leadsGroup: true)) }
+            if group.id == list.firstFoldedGroup { lines.append(Line(id: .budget, kind: .budget, leadsGroup: true)) }
+            lines.append(Line(id: .header(group.id), kind: .header(group), leadsGroup: true))
+            for (index, section) in group.sections.enumerated() {
+                let listed = section.phases == nil ? section.rows : []
+                lines.append(Line(id: .section(group.id, section.id), kind: .section(group, section, index),
+                                  endsSection: listed.isEmpty))
+                for item in listed {
+                    lines.append(Line(id: .row(TasksController.Row(item, in: group)), kind: .row(group, section, item)))
+                }
+                lines[lines.count - 1].endsSection = true
+            }
+            if group.held > 0 { lines.append(Line(id: .more(group.id), kind: .more(group))) }
+            lines[lines.count - 1].endsGroup = true
+        }
+        // Folded, the Quiet line ends the list.
+        if list.quietGroups > 0, list.firstQuietGroup == nil { lines.append(Line(id: .quiet, kind: .quiet, leadsGroup: true)) }
+        if !list.foldedGroups.isEmpty, list.firstFoldedGroup == nil {
+            lines.append(Line(id: .budget, kind: .budget, leadsGroup: true))
+        }
+        if !lines.isEmpty { lines[0].isFirst = true }
+    }
+}
+
+/// A slice of a group's card, for a line in `TaskLines`: the card's
+/// surface, its sides, and its rounded top or bottom edge on the first or
+/// last line, so the lines together draw `GroupCard`'s card.
+private struct CardSlice: ViewModifier {
+    let top: Bool
+    let bottom: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Palette.surface, in: UnevenRoundedRectangle(topLeadingRadius: top ? 12 : 0, bottomLeadingRadius: bottom ? 12 : 0,
+                                                                    bottomTrailingRadius: bottom ? 12 : 0, topTrailingRadius: top ? 12 : 0))
+            .overlay(CardEdge(top: top, bottom: bottom).stroke(Palette.edge, lineWidth: 1))
+    }
+}
+
+/// The card's border for one slice: both sides, and the rounded top or
+/// bottom where the slice has one, half a point in, as `strokeBorder` draws.
+private struct CardEdge: Shape {
+    let top: Bool
+    let bottom: Bool
+
+    func path(in rect: CGRect) -> Path {
+        let (x0, x1) = (rect.minX + 0.5, rect.maxX - 0.5)
+        let (y0, y1) = (top ? rect.minY + 0.5 : rect.minY, bottom ? rect.maxY - 0.5 : rect.maxY)
+        let r: CGFloat = 11.5
+        var path = Path()
+        path.move(to: CGPoint(x: x1, y: top ? y0 + r : y0))
+        path.addLine(to: CGPoint(x: x1, y: bottom ? y1 - r : y1))
+        if bottom {
+            path.addArc(tangent1End: CGPoint(x: x1, y: y1), tangent2End: CGPoint(x: x0, y: y1), radius: r)
+            path.addArc(tangent1End: CGPoint(x: x0, y: y1), tangent2End: CGPoint(x: x0, y: y0), radius: r)
+        } else {
+            path.move(to: CGPoint(x: x0, y: y1))
+        }
+        path.addLine(to: CGPoint(x: x0, y: top ? y0 + r : y0))
+        if top {
+            path.addArc(tangent1End: CGPoint(x: x0, y: y0), tangent2End: CGPoint(x: x1, y: y0), radius: r)
+            path.addArc(tangent1End: CGPoint(x: x1, y: y0), tangent2End: CGPoint(x: x1, y: y1), radius: r)
+        }
+        return path
+    }
+}
+
+private extension View {
+    func cardSlice(top: Bool = false, bottom: Bool) -> some View {
+        modifier(CardSlice(top: top, bottom: bottom))
+    }
+}
+
 /// A row in Tasks: the box completes, a click selects the row and shows its
 /// actions (a finished row opens instead), and the right-click menu holds
 /// the rest. While picking a focus, a click on the row picks it; the box
@@ -2097,11 +2269,10 @@ private struct TaskRow: View {
     }
 
     var body: some View {
-        if TaggedText.bench.contains("bare") {
-            Color.clear.frame(height: 27)
-        } else {
-            row
-        }
+        #if DEBUG
+        let _ = TaggedText.bodies["TaskRow", default: 0] += 1
+        #endif
+        row
     }
 
     @ViewBuilder private var row: some View {

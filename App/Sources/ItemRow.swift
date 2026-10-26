@@ -209,6 +209,11 @@ struct TaggedText: View {
         #endif
     }()
 
+    #if DEBUG
+    /// Body evaluations by view, for `--search-bench`.
+    @MainActor static var bodies: [String: Int] = [:]
+    #endif
+
     static var unfolds: Bool {
         #if DEBUG
         CommandLine.arguments.contains("--unfold")
@@ -222,6 +227,9 @@ struct TaggedText: View {
     }
 
     var body: some View {
+        #if DEBUG
+        let _ = Self.bodies["TaggedText", default: 0] += 1
+        #endif
         let parsed = Parsed.of(text, hidingLifecycle: hidesLifecycle)
         let found = search.isEmpty ? [] : search.offsets(in: parsed.shown)
         // Chips and marks need the renderer; plain words draw as Text does.
@@ -505,22 +513,38 @@ struct TaggedText: View {
 /// from one layout, not from sizes written back to state, which laid every
 /// row out twice. The text not chosen is given no height, so draws nothing.
 private struct FoldLayout: Layout {
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = ProposedViewSize(width: proposal.width, height: nil)
-        return subviews[choice(width, subviews)].sizeThatFits(width)
+    /// The choice and its size at each width asked, since layout asks
+    /// again at the same width (sizing, then placing) and each answer lays
+    /// out two or three texts.
+    struct Cache {
+        var fits: [CGFloat?: (chosen: Int, size: CGSize)] = [:]
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+
+    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        fit(proposal.width, subviews, &cache).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
         let width = ProposedViewSize(width: bounds.width, height: nil)
-        let chosen = choice(width, subviews)
+        let chosen = fit(bounds.width, subviews, &cache).chosen
         for index in 0..<2 {
             subviews[index].place(at: bounds.origin, proposal: index == chosen ? width : ProposedViewSize(width: bounds.width, height: 0))
         }
         subviews[2].place(at: bounds.origin, proposal: width)
     }
 
-    private func choice(_ width: ProposedViewSize, _ subviews: Subviews) -> Int {
-        subviews[2].sizeThatFits(width).height > subviews[0].sizeThatFits(width).height + 1 ? 1 : 0
+    private func fit(_ width: CGFloat?, _ subviews: Subviews, _ cache: inout Cache) -> (chosen: Int, size: CGSize) {
+        if let known = cache.fits[width] { return known }
+        let proposal = ProposedViewSize(width: width, height: nil)
+        let folded = subviews[0].sizeThatFits(proposal)
+        let chosen = subviews[2].sizeThatFits(proposal).height > folded.height + 1 ? 1 : 0
+        let found = (chosen, chosen == 0 ? folded : subviews[1].sizeThatFits(proposal))
+        cache.fits[width] = found
+        return found
     }
 }
 

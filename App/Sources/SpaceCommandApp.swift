@@ -263,7 +263,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                     return
                 }
-                if CommandLine.arguments.contains("--finish-focus") {
+                if let at = args.firstIndex(of: "--press"), at + 1 < args.count {
+                    let steps = args[at + 1].split(separator: ",").compactMap { step -> (TasksController.ListKey, Int)? in
+                        let parts = step.split(separator: ":")
+                        guard let key: TasksController.ListKey = parts.first == "up" ? .up : parts.first == "down" ? .down : nil
+                        else { return nil }
+                        return (key, parts.count > 1 ? Int(parts[1]) ?? 1 : 1)
+                    }
+                    panel.press(steps, then: draw)
+                } else if CommandLine.arguments.contains("--finish-focus") {
                     panel.finishFocus(then: draw)
                 } else if args.contains("--start-preview") {
                     panel.startPreviews(then: draw)

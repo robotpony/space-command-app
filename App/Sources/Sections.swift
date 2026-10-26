@@ -4,21 +4,6 @@ import SwiftUI
 
 /// A group of sections on a card: a project, an unlinked tag, a vault or a
 /// site. Sections are divided by hairlines.
-/// The list's stack: eager, or lazy for `SC_BENCH` experiments.
-struct BenchStack<Content: View>: View {
-    let lazy: Bool
-    let spacing: CGFloat
-    @ViewBuilder var content: () -> Content
-
-    var body: some View {
-        if lazy {
-            LazyVStack(alignment: .leading, spacing: spacing, content: content)
-        } else {
-            VStack(alignment: .leading, spacing: spacing, content: content)
-        }
-    }
-}
-
 struct GroupCard<Header: View, Lead: View, Content: View>: View {
     @ViewBuilder var header: () -> Header
     /// Above the sections, with no rule under it: the new-task row.
@@ -26,7 +11,7 @@ struct GroupCard<Header: View, Lead: View, Content: View>: View {
     @ViewBuilder var content: () -> Content
 
     var body: some View {
-        BenchStack(lazy: TaggedText.bench.contains("lazyrows"), spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) { header() }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 9)
@@ -109,7 +94,7 @@ struct ItemSection<Rows: View>: View {
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
-        BenchStack(lazy: TaggedText.bench.contains("lazyrows"), spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
             SectionHeading(title: title, source: source, done: done, onOpenSource: onOpenSource, onAddHere: onAddHere,
                            onSquash: onSquash, onNewRound: onNewRound, focusActions: focusActions)
                 .padding(.bottom, 2)
