@@ -116,6 +116,18 @@ final class TasksController {
     private var holds = 0
     /// The held view's list as it now reads, from its last draw.
     @ObservationIgnored private var latestLive: TaskList?
+    /// The list the rows on screen share, kept while the list is the same.
+    @ObservationIgnored private var sharedList: ShownList?
+
+    /// The list in view, for its rows: the same one while nothing in it
+    /// changed, so a row compares one reference to tell it's unchanged
+    /// rather than the whole list.
+    func shown(_ list: TaskList) -> ShownList {
+        if let sharedList, sharedList.list == list { return sharedList }
+        let shown = ShownList(list)
+        sharedList = shown
+        return shown
+    }
 
     /// Switches the Tasks tab to a scope, for a row tracked in another project.
     @ObservationIgnored var showScope: (String) -> Void = { _ in }
@@ -285,6 +297,9 @@ final class TasksController {
     /// typed in search.
     func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, search: SearchQuery = SearchQuery(""),
               files: ShowFile? = nil, now: Date = Date()) -> TaskList? {
+        #if DEBUG
+        TaggedText.bodies["list()", default: 0] += 1
+        #endif
         guard let snapshot = library.snapshot else { return nil }
         let day = FocusPrompts.day(now)
         var seen = prompts
@@ -1901,7 +1916,7 @@ struct TasksView: View {
     private func row(_ item: IndexedItem, group: TaskList.Group, section: TaskList.Section, list: TaskList,
                      selection: TasksController.Row?) -> some View {
         let row = TasksController.Row(item, in: group)
-        return TaskRow(item: item, tasks: tasks, group: group, list: list, selected: row == selection,
+        return TaskRow(item: item, tasks: tasks, shown: tasks.shown(list), groupID: group.id, selected: row == selection,
                        source: section.showsSources ? item.item.path : nil)
     }
 
@@ -2248,15 +2263,33 @@ private extension View {
 /// the rest. While picking a focus, a click on the row picks it; the box
 /// still completes. A refusal or a focus confirmation sits under it.
 /// Checking off its group's focus offers the next one.
+/// The list on screen, shared by its rows (`TasksController.shown`).
+final class ShownList {
+    let list: TaskList
+    private let groups: [String: TaskList.Group]
+
+    init(_ list: TaskList) {
+        self.list = list
+        groups = Dictionary(list.groups.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func group(_ id: String) -> TaskList.Group? { groups[id] }
+}
+
 private struct TaskRow: View {
     let item: IndexedItem
     let tasks: TasksController
-    let group: TaskList.Group
-    let list: TaskList
+    /// The list, and the id of the group it's in: one reference, not the
+    /// whole list, for SwiftUI to compare.
+    let shown: ShownList
+    let groupID: String
     /// Picked with the arrow keys.
     var selected = false
     /// Its file, under it, in a section gathering several ("Tagged #app").
     var source: String?
+
+    private var list: TaskList { shown.list }
+    private var group: TaskList.Group { shown.group(groupID)! }
 
     /// The one on its group's card.
     private var focus: IndexedItem? { group.focus }

@@ -412,7 +412,7 @@ public struct TaskList: Equatable, Sendable {
             guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
             if let files, !files.matches(item.path) { return false }
             if !testsShown, ShowFile.tests.matches(item.path) { return false }
-            if !search.isEmpty { return matched.contains(Key(indexed)) }
+            if !search.isEmpty { return matched.contains(Place(indexed)) }
             guard !item.isSnoozed else { return false }
             // Squash Done rolls it off now, even one finished in this view.
             guard !item.isDone || !indexed.squashed && (isRecentlyDone(indexed) || isKept(indexed))
@@ -690,12 +690,25 @@ public struct TaskList: Equatable, Sendable {
     /// its file's name. A heading or file that matches brings in all it holds.
     /// Each item's fields are read and folded once per snapshot
     /// (`IndexSnapshot.searchFields`), so a keystroke only compares.
-    static func matching(_ snapshot: IndexSnapshot, _ search: SearchQuery) -> Set<Key> {
-        var found = Set<Key>()
+    static func matching(_ snapshot: IndexSnapshot, _ search: SearchQuery) -> Set<Place> {
+        var found = Set<Place>()
         for entry in snapshot.searchFields() where search.matches(haystack: entry.haystack) {
-            found.insert(entry.key)
+            found.insert(entry.place)
         }
         return found
+    }
+
+    /// An item by its file and line: one snapshot's items told apart
+    /// without hashing their text, as a `Key` does, for every item a
+    /// keystroke matches.
+    struct Place: Hashable, Sendable {
+        var file: RootPath
+        var line: Int
+
+        init(_ indexed: IndexedItem) {
+            file = indexed.file
+            line = indexed.item.line
+        }
     }
 
     /// What `matching` reads of every item but tagged headings, folded.
@@ -716,12 +729,12 @@ public struct TaskList: Equatable, Sendable {
                 fields += SearchQuery.fields(of: section)
             }
             fields.append((indexed.item.path as NSString).lastPathComponent)
-            return SearchEntry(key: Key(indexed), haystack: SearchQuery.haystack(fields))
+            return SearchEntry(place: Place(indexed), haystack: SearchQuery.haystack(fields))
         }
     }
 
     struct SearchEntry: Sendable {
-        var key: Key
+        var place: Place
         var haystack: SearchQuery.Haystack
     }
 

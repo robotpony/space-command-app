@@ -644,8 +644,10 @@ struct ChipRenderer: TextRenderer {
                     let bounds = run.typographicBounds.rect.insetBy(dx: -1, dy: -1)
                     context.fill(RoundedRectangle(cornerRadius: 3).path(in: bounds), with: .color(Self.found))
                 }
-                context.draw(run)
             }
+            // The words in one go, over every background: drawn run by run,
+            // they cost most of a search's redraw.
+            context.draw(line)
         }
     }
 }
