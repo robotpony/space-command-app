@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.117.0 — 2026-10-26
+
+### Added
+
+- Live drafts. A draft whose page is built in the site's `public/` folder, ready to deploy, now has its own mark on Posts: the draft's ring with an Oak half dot in its lower half. It stays under Drafts. Click it, and its date line starts with "live"; its detail says "Live draft". A local build you haven't deployed yet counts as live too.
+
 ## 0.116.1 — 2026-10-26
 
 ### Changed

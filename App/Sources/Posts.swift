@@ -250,11 +250,18 @@ final class PostsController {
     /// when the page is built in the site's `public/`. Drafts can be live
     /// (not-a-chef publishes them), so the built page decides, not the flag.
     func liveURL(of post: Post, in site: HugoSite) -> URL? {
-        guard let base = site.baseURL, let root = library.url(of: site.ref.root) else { return nil }
+        guard let base = site.baseURL, isBuilt(post, in: site) else { return nil }
+        return post.pagePath.isEmpty ? base : base.appending(path: post.pagePath)
+    }
+
+    /// Whether the post's page is built in the site's `public/`, ready to
+    /// deploy: a draft built there is a live draft (docs/design/posts.md,
+    /// Live drafts). A local build not yet deployed reads as live too.
+    func isBuilt(_ post: Post, in site: HugoSite) -> Bool {
+        guard let root = library.url(of: site.ref.root) else { return false }
         let folder = site.ref.path.isEmpty ? root : root.appending(path: site.ref.path)
         let built = folder.appending(path: "public").appending(path: HugoContent.publishedFile(of: post.pagePath))
-        guard FileManager.default.fileExists(atPath: built.path(percentEncoded: false)) else { return nil }
-        return post.pagePath.isEmpty ? base : base.appending(path: post.pagePath)
+        return FileManager.default.fileExists(atPath: built.path(percentEncoded: false))
     }
 
     /// The right-click menu on a site scope's name, the same as the site
@@ -980,8 +987,8 @@ private struct SiteInfoView: View {
     }
 }
 
-/// A post: a hollow Sage ring for a draft, a filled Oak dot once published,
-/// then its title over
+/// A post: a hollow Sage ring for a draft (half filled when it's live), a
+/// filled Oak dot once published, then its title over
 /// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
 /// the post in place: its intro, the full note, the full date and its path,
 /// with its ⓘ, then Open, Preview, then Publish on a draft, or View on
@@ -1004,6 +1011,8 @@ private struct PostRow: View {
     @State private var hovering = false
     @State private var intro: String?
     @State private var live: URL?
+    /// A draft whose page is built in `public/`.
+    @State private var liveDraft = false
     @State private var showsInfo = false
     private var expanded: Bool { posts.expanded == post.file }
 
@@ -1027,6 +1036,7 @@ private struct PostRow: View {
             // Again on each save, as its tasks follow the index: the intro
             // is read from the file, not kept in it (BUGS.md, 0.102.1).
             .task(id: IntroKey(expanded: expanded, modified: post.modified)) {
+                liveDraft = post.isDraft && posts.isBuilt(post, in: site)
                 if expanded {
                     intro = posts.intro(of: post)
                     live = posts.liveURL(of: post, in: site)
@@ -1044,7 +1054,7 @@ private struct PostRow: View {
     /// expands the post.
     private func header(open: Int, focus: Bool) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            PostMark(draft: post.isDraft)
+            PostMark(draft: post.isDraft, live: liveDraft)
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 1) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -1109,7 +1119,7 @@ private struct PostRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(post.isDraft ? "Draft" : "Published"): \(post.title)")
+        .accessibilityLabel("\(liveDraft ? "Live draft" : post.isDraft ? "Draft" : "Published"): \(post.title)")
         .accessibilityAddTraits(.isButton)
     }
 
@@ -1127,11 +1137,16 @@ private struct PostRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             let date = post.date.map { dates.absolute($0) }
+            // A live draft's starts with "live" in Oak, its mark's colour.
             if let line = [post.section, date].compactMap(\.self).joined(separator: " · ").nilIfBlank {
-                Text(line)
+                (liveDraft ? Text("live").foregroundStyle(Palette.oak) + Text(" · \(line)") : Text(line))
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
                     .monospacedDigit()
+            } else if liveDraft {
+                Text("live")
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.oak)
             }
             let tasks = posts.tasks(in: post)
             if post.isDraft || !tasks.isEmpty {
@@ -1375,14 +1390,25 @@ struct PostTaskRow: View {
 /// A draft is a hollow Sage ring, not out yet, as an idea's ring is; a
 /// published post a filled Oak dot. The ring is a touch larger than the
 /// dot (10 against 9) with the ideas' 1.5 pt stroke, so it doesn't read faint.
+/// A live draft, built in `public/` but still a draft, holds the lower half
+/// of a 4.5 pt Oak dot centred in its ring: part way to published.
 private struct PostMark: View {
     let draft: Bool
+    var live = false
 
     var body: some View {
         if draft {
             Circle()
                 .strokeBorder(Palette.sage, lineWidth: 1.5)
                 .frame(width: 10, height: 10)
+                .overlay {
+                    if live {
+                        Circle()
+                            .fill(Palette.oak)
+                            .frame(width: 4.5, height: 4.5)
+                            .mask(alignment: .bottom) { Rectangle().frame(height: 2.25) }
+                    }
+                }
                 .padding(.top, 3.5)
                 .padding(.leading, 2.5)
         } else {

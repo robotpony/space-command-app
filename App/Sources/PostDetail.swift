@@ -14,13 +14,14 @@ struct PostDetail: View {
     let state: PanelState
     @State private var outline: HugoContent.Outline?
     @State private var live: URL?
+    @State private var liveDraft = false
 
     var body: some View {
         let search = SearchQuery(state.query)
         let tasks = posts.tasks(in: post).filter { search.isEmpty || search.matches([$0.item.displayText, $0.item.section ?? ""]) }
         let open = posts.openTasks(in: post)
         VStack(alignment: .leading, spacing: 12) {
-            PostSummaryCard(post: post, site: site, posts: posts, outline: outline, live: live)
+            PostSummaryCard(post: post, site: site, posts: posts, outline: outline, live: live, liveDraft: liveDraft)
             tasksCard(tasks, open: open, searching: !search.isEmpty)
             if let refusal = posts.refusal, refusal.file == post.file {
                 PostRefusal(text: refusal.text, posts: posts)
@@ -33,6 +34,7 @@ struct PostDetail: View {
         .task(id: post.modified) {
             outline = posts.outline(of: post)
             live = posts.liveURL(of: post, in: site)
+            liveDraft = post.isDraft && posts.isBuilt(post, in: site)
         }
     }
 
@@ -121,6 +123,8 @@ private struct PostSummaryCard: View {
     let posts: PostsController
     let outline: HugoContent.Outline?
     let live: URL?
+    /// A draft whose page is built in `public/`: "Live draft".
+    let liveDraft: Bool
     @Environment(\.friendlyDate) private var dates
     /// Folded; `--unfold` starts it open, for `--snapshot`.
     @State private var open = TaggedText.unfolds
@@ -181,9 +185,11 @@ private struct PostSummaryCard: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    private var stateName: String { liveDraft ? "Live draft" : post.isDraft ? "Draft" : "Published" }
+
     /// "Draft · Nov 24th · 3 of 7 done".
     private func summary(_ counts: (done: Int, total: Int)) -> String {
-        [post.isDraft ? "Draft" : "Published",
+        [stateName,
          post.date.map { dates.absolute($0, withYear: !Calendar.current.isDate($0, equalTo: .now, toGranularity: .year)) },
          counts.total > 0 ? "\(counts.done) of \(counts.total) done" : nil]
             .compactMap(\.self).joined(separator: " · ")
@@ -194,7 +200,7 @@ private struct PostSummaryCard: View {
     private func rows(_ counts: (done: Int, total: Int)) -> some View {
         Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
             row("State") {
-                Text([post.isDraft ? "Draft" : "Published", post.date.map { dates.absolute($0) }, post.section]
+                Text([stateName, post.date.map { dates.absolute($0) }, post.section]
                     .compactMap(\.self).joined(separator: " · "))
                     .foregroundStyle(Palette.text)
             }

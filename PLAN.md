@@ -93,7 +93,7 @@ Open:
 - [x] A post's focus card: a click opens the post's detail, with no Preview on the card (the user, 2026-10-23, question 44; built in 0.107.3, T84)
 - [x] Tasks kept in HTML comments (`<!-- #todo … -->`) read without `<!--` and `-->` (the user, 2026-10-24; built in 0.112.4, T99 passed)
 - [x] Ticking a task kept in an HTML comment in a post deletes it, ⌘Z restores it (the user, 2026-10-24, via the coder; `docs/design/posts.md`; built in 0.112.6, T101)
-- [ ] Live drafts: a draft whose page is built in the site's `public/` gets a third mark, the Sage ring with an Oak half dot inside, and "live" on its expanded row (the user, 2026-10-26; `docs/design/posts.md` › Live drafts; `mocks/live-drafts.html`)
+- [x] Live drafts: a draft whose page is built in the site's `public/` gets a third mark, the Sage ring with an Oak half dot inside, and "live" on its expanded row (the user, 2026-10-26; `docs/design/posts.md` › Live drafts; `mocks/live-drafts.html`) (0.117.0)
 
 ## Phase 15 · Onboarding
 
