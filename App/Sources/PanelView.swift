@@ -899,6 +899,8 @@ struct ClickTarget: NSViewRepresentable {
     var onHover: ((Bool) -> Void)?
     /// The right-click menu, if any.
     var contextMenu: (() -> NSMenu?)?
+    /// Holds the view, for a menu opened from elsewhere ("Choose Another File…").
+    var anchor: MenuAnchor?
     let action: (NSView) -> Void
 
     final class Target: NSView {
@@ -941,12 +943,18 @@ struct ClickTarget: NSViewRepresentable {
     func makeNSView(context: Context) -> Target { Target() }
 
     func updateNSView(_ view: Target, context: Context) {
+        anchor?.view = view
         view.toolTip = toolTip
         view.opensMenu = opensMenu
         view.onHover = onHover
         view.contextMenu = contextMenu
         view.action = action
     }
+}
+
+/// A control's view, kept so its menu can open from another click.
+@MainActor final class MenuAnchor {
+    weak var view: NSView?
 }
 
 @MainActor

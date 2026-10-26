@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.114.2 — 2026-10-26
+
+### Fixed
+
+- Add Task's file chip ("TODO.md ▾") opens a menu from the chip, with the file in use checked, rather than a list that pushed the tasks under it down and could run off the panel. A post's "Top ▾" chip does the same.
+
 ## 0.114.1 — 2026-10-26
 
 ### Changed

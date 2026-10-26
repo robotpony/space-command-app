@@ -3185,7 +3185,8 @@ private struct NewTaskRow: View {
     /// `###` comes only from Add Task Here, and is offered beside them.
     @State private var sections: [String] = []
     @State private var placement: NewTask.Placement = .top
-    @State private var choosing = false
+    @State private var anchor = MenuAnchor()
+    @State private var hovering = false
     /// The line waiting on "has no TODO.md. Create it?"
     @State private var asking: String?
     @State private var refusal: RefusalText?
@@ -3229,12 +3230,10 @@ private struct NewTaskRow: View {
                         // Cancel goes back to the text, as the health row's does.
                         ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…") {
                             self.asking = nil
-                            choosing = true
+                            if let view = anchor.view { choiceMenu().popUp(below: view, trailing: true) }
                         }]) + [Choice(title: "Cancel") { self.asking = nil; focus += 1 },
                                Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
                     }
-                } else if choosing {
-                    choices
                 }
                 if let refusal {
                     Text(refusal.message)
@@ -3254,62 +3253,69 @@ private struct NewTaskRow: View {
     }
 
     /// Where it goes, as a chip inside the field: "PLAN.md › Methods ▾",
-    /// Dim on Overlay. A click opens the choices under the field.
+    /// Dim on Overlay. A click opens its menu, as New post's section chip does.
     private var destination: some View {
-        Button {
-            choosing.toggle()
-        } label: {
-            HStack(spacing: 2) {
-                // The file in mono, as the section headings show it; the section as written.
-                Text("\(Text(name(of: file)).font(Typeface.code(byMeta: true)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
-                    .font(Typeface.meta())
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                if canChoose {
-                    Chevron()
-                        .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                        .frame(width: 12, height: 12)
+        HStack(spacing: 2) {
+            // The file in mono, as the section headings show it; the section as written.
+            Text("\(Text(name(of: file)).font(Typeface.code(byMeta: true)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
+                .font(Typeface.meta())
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if canChoose {
+                Chevron()
+                    .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                    .frame(width: 12, height: 12)
+            }
+        }
+        .foregroundStyle(hovering && canChoose ? Palette.text : Palette.dim)
+        .padding(.horizontal, 5)
+        .frame(height: 16)
+        .background(Palette.overlay, in: .rect(cornerRadius: 4))
+        // The 24 pt hit area, reaching past the field's edge as little as it can.
+        .frame(minHeight: 22)
+        .fixedSize(horizontal: false, vertical: true)
+        .overlay {
+            if canChoose {
+                ClickTarget(toolTip: "Choose where it goes", opensMenu: true, onHover: { hovering = $0 }, anchor: anchor) {
+                    choiceMenu().popUp(below: $0, trailing: true)
                 }
             }
-            .foregroundStyle(Palette.dim)
-            .padding(.horizontal, 5)
-            .frame(height: 16)
-            .background(Palette.overlay, in: .rect(cornerRadius: 4))
-            // The 24 pt hit area, reaching past the field's edge as little as it can.
-            .frame(minHeight: 22)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .fixedSize(horizontal: false, vertical: true)
-        .disabled(!canChoose)
-        .help(canChoose ? "Choose where it goes" : "")
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Where it goes: \(name(of: file))")
+        .accessibilityAddTraits(.isButton)
     }
 
-    /// Top of file and the file's sections, then the group's other files.
-    private var choices: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if !places.isEmpty {
-                ForEach([NewTask.Placement.top] + places, id: \.self) { option in
-                    FileChoice(name: label(option), mono: false, current: option == placement) {
-                        placement = option
-                        choosing = false
-                        focus += 1
-                    }
-                }
-            }
-            let files = ([target.file] + others).filter { $0 != file }
-            if !places.isEmpty, !files.isEmpty {
-                Rectangle().fill(Palette.edge).frame(height: 1).padding(.vertical, 3)
-            }
-            ForEach(files, id: \.self) { choice in
-                FileChoice(name: name(of: choice), current: false) {
-                    picked = choice == target.file ? nil : choice
-                    choosing = false
+    /// Top of file and the file's sections, then the group's files, the
+    /// place and the file in use checked.
+    private func choiceMenu() -> NSMenu {
+        let menu = NSMenu()
+        if !places.isEmpty {
+            for option in [NewTask.Placement.top] + places {
+                let item = ClosureMenuItem(title: label(option)) {
+                    placement = option
                     focus += 1
                 }
+                item.state = option == placement ? .on : .off
+                menu.addItem(item)
             }
         }
+        let files = [target.file] + others
+        if !places.isEmpty, files.count > 1 { menu.addItem(.separator()) }
+        if files.count > 1 || places.isEmpty {
+            for choice in files {
+                let item = ClosureMenuItem(title: name(of: choice)) {
+                    picked = choice == target.file ? nil : choice
+                    focus += 1
+                }
+                // In mono, as the chip and the section headings show a file.
+                item.attributedTitle = NSAttributedString(string: name(of: choice),
+                                                          attributes: [.font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)])
+                item.state = choice == file ? .on : .off
+                menu.addItem(item)
+            }
+        }
+        return menu
     }
 
     private var canChoose: Bool { !places.isEmpty || !others.isEmpty || picked != nil }
@@ -3523,30 +3529,6 @@ struct NewTaskField: NSViewRepresentable {
 private extension NSFont {
     func withDesign(_ design: NSFontDescriptor.SystemDesign) -> NSFont {
         fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: pointSize) } ?? self
-    }
-}
-
-/// A place to send a task: a section of the file, or another file.
-struct FileChoice: View {
-    let name: String
-    var mono = true
-    let current: Bool
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Text(name)
-                .font(mono ? Typeface.code(byMeta: true) : Typeface.meta())
-                .foregroundStyle(hovering ? Palette.base : current ? Palette.text : Palette.dim)
-                .padding(.horizontal, 6)
-                .frame(minHeight: 22)
-                .background(hovering ? Palette.sage : .clear, in: .rect(cornerRadius: 5))
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .padding(.leading, -6)
-        .onHover { hovering = $0 }
     }
 }
 

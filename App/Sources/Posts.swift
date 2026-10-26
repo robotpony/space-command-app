@@ -1265,7 +1265,7 @@ struct PostTaskRow: View {
     @State private var text = ""
     @State private var placement = NewTask.PostPlacement.top
     @State private var sections: [String] = []
-    @State private var choosing = false
+    @State private var hovering = false
     @State private var refusal: RefusalText?
     @State private var focus = 0
     @State private var chipWidth: CGFloat = 0
@@ -1291,17 +1291,6 @@ struct PostTaskRow: View {
                             .padding(.trailing, 3)
                     }
                     .onChange(of: text) { refusal = nil }
-                if choosing {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach([NewTask.PostPlacement.top] + sections.map { .section($0) }, id: \.self) { option in
-                            FileChoice(name: label(option, long: true), mono: false, current: option == placement) {
-                                placement = option
-                                choosing = false
-                                focus += 1
-                            }
-                        }
-                    }
-                }
                 if let refusal {
                     Text(refusal.message)
                         .font(Typeface.prose())
@@ -1314,33 +1303,48 @@ struct PostTaskRow: View {
         .onAppear { sections = posts.sections(of: post.file) }
     }
 
+    /// "Top ▾" or the section: a click opens the post's `##` sections as a menu.
     private var chip: some View {
-        Button {
-            choosing.toggle()
-        } label: {
-            HStack(spacing: 2) {
-                Text(label(placement, long: false))
-                    .font(Typeface.meta())
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                if !sections.isEmpty {
-                    Chevron()
-                        .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                        .frame(width: 12, height: 12)
+        HStack(spacing: 2) {
+            Text(label(placement, long: false))
+                .font(Typeface.meta())
+                .lineLimit(1)
+                .truncationMode(.middle)
+            if !sections.isEmpty {
+                Chevron()
+                    .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
+                    .frame(width: 12, height: 12)
+            }
+        }
+        .foregroundStyle(hovering && !sections.isEmpty ? Palette.text : Palette.dim)
+        .padding(.horizontal, 5)
+        .frame(height: 16)
+        .background(Palette.overlay, in: .rect(cornerRadius: 4))
+        .frame(minHeight: 22)
+        .fixedSize(horizontal: false, vertical: true)
+        .overlay {
+            if !sections.isEmpty {
+                ClickTarget(toolTip: "Choose where it goes", opensMenu: true, onHover: { hovering = $0 }) {
+                    placementMenu().popUp(below: $0, trailing: true)
                 }
             }
-            .foregroundStyle(Palette.dim)
-            .padding(.horizontal, 5)
-            .frame(height: 16)
-            .background(Palette.overlay, in: .rect(cornerRadius: 4))
-            .frame(minHeight: 22)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .fixedSize(horizontal: false, vertical: true)
-        .disabled(sections.isEmpty)
-        .help(sections.isEmpty ? "" : "Choose where it goes")
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Where it goes: \(label(placement, long: true))")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func placementMenu() -> NSMenu {
+        let menu = NSMenu()
+        for option in [NewTask.PostPlacement.top] + sections.map({ .section($0) }) {
+            let item = ClosureMenuItem(title: label(option, long: true)) {
+                placement = option
+                focus += 1
+            }
+            item.state = option == placement ? .on : .off
+            menu.addItem(item)
+        }
+        return menu
     }
 
     private func label(_ placement: NewTask.PostPlacement, long: Bool) -> String {

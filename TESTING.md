@@ -559,7 +559,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 - [ ] T71. Add Task with room, and Preview's future posts (0.101.1). Run `/debug`.
     1. On Tasks, in a project's scope, click a group's +. The row holds a dashed box and the system's rounded field, with its blue focus ring and the cursor in it. "PLAN.md ▾" (or the group's file) is a chip at the field's right end. There's no key line under it and no band behind the row.
     2. Type a long task: the text scrolls before it reaches the chip and never runs under it.
-    3. Click the chip: the file and section choices open under the field. Pick a section: the chip reads "PLAN.md › <section> ▾", and the cursor is back in the field.
+    3. Click the chip: a menu opens from it, over the list, with the place and file in use checked (0.114.2; before, the choices opened under the field). Pick a section: the chip reads "PLAN.md › <section> ▾", and the cursor is back in the field.
     4. Press Return: the task is written and the row closes. Open it again, type a task, and press ⌘Return: it's written, and the field is empty and ready for the next. Press Esc: the row closes and nothing is written.
     5. In a folder without a TODO.md, the + still asks "has no TODO.md. Create it, with this task?" under the field.
     6. On Posts, ▶ w42's preview. Click Preview on "manifesto-and-what-im-about" (dated 2026-11-24): the post opens rather than a 404.
@@ -778,4 +778,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Close the opened tile: it goes within a second.
     6. Click the ⋮: Squash Copies is where Clear Clipboard History was. Choose it: the list empties, and ⌘V still pastes your last copy.
     7. Press ⌘Z: the copies come back and stay while the panel is open. Set Squash copies back to The next day.
+    Result:
+- [ ] T108. Add Task's chip is a menu (0.114.2). Run `/debug`.
+    1. In a project with a PLAN.md and a BUGS.md beside its TODO.md (scorekeep, say), click the group's +, then the "TODO.md ▾" chip in the field.
+    2. A menu opens from the chip, over the list, with Top of file and the file's sections, then the files. TODO.md is checked, and nothing under the row moves.
+    3. Pick PLAN.md: the chip reads PLAN.md, and the cursor is back in the field. Open the menu again: PLAN.md is checked.
+    4. Dock the panel at the screen's bottom-right and open a + low in the list: the menu stays on screen.
+    5. On Posts, open a post's detail, click Tasks' +, then "Top ▾": the post's sections open as a menu the same way.
     Result:
