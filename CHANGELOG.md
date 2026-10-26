@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.114.3 — 2026-10-26
+
+### Changed
+
+- Moving up through Tasks with the arrow keys keeps the selected row clear of the fade under the focus card, with two lines above it in view.
+
 ## 0.114.2 — 2026-10-26
 
 ### Fixed

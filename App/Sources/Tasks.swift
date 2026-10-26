@@ -1748,19 +1748,23 @@ struct TasksView: View {
                 }
                 #endif
                 // Only as far as it takes to show the selected row.
-                .onChange(of: selection) { _, row in
+                .onChange(of: selection) { old, row in
                     guard let row else { return }
-                    // A row past the lines laid out brings them, and a few after it.
+                    let lines = TaskLines(list).lines
                     let id = TaskLines.ID.row(row)
-                    if let at = TaskLines(list).lines.firstIndex(where: { $0.id == id }), at >= lineLimit {
-                        grow(to: at + TaskLines.step / 4)
-                    }
+                    guard let at = lines.firstIndex(where: { $0.id == id }) else { return }
+                    // A row past the lines laid out brings them, and a few after it.
+                    if at >= lineLimit { grow(to: at + TaskLines.step / 4) }
+                    // Going up, the line two above it comes into view, so the
+                    // row clears the fade under the pinned card (question 101).
+                    let before = old.flatMap { old in lines.firstIndex { $0.id == .row(old) } }
+                    let target = before.map { $0 > at } == true ? lines[max(at - 2, 0)].id : id
                     // Again once it's laid out: the lazy stack scrolls by
                     // estimated heights for rows it hasn't built yet, which
                     // can leave the row just out of view.
                     DispatchQueue.main.async {
-                        scroller.scrollTo(id)
-                        DispatchQueue.main.async { scroller.scrollTo(id) }
+                        scroller.scrollTo(target)
+                        DispatchQueue.main.async { scroller.scrollTo(target) }
                     }
                 }
             }
