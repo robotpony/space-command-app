@@ -45,8 +45,8 @@ public struct QuestionList: Equatable, Sendable {
         // A line under a question carries it on, a soft wrap joined with a
         // space: one indented deeper, or one straight after it that the line
         // above broke off mid-sentence, since a terminal wraps flush with the
-        // number. After a blank line, or after "…?" when it starts a new
-        // sentence ("Still open:"), it's a heading.
+        // number. After a blank line, or after "…?" when it reads as a
+        // heading ("Still open:"), it's a heading.
         var above: String?
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
@@ -75,12 +75,23 @@ public struct QuestionList: Equatable, Sendable {
     }
 
     /// Whether `line` reads as the rest of `above`, wrapped by a terminal:
-    /// `above` stops mid-sentence, or `line` starts in lower case.
+    /// `above` stops mid-sentence, or `line` starts in lower case, or it
+    /// doesn't read as a heading, so a wrap that falls just after a "?"
+    /// keeps "I recommend A." or "(Yes or no.)" in the question.
     static func isWrapped(_ line: String, after above: String) -> Bool {
         guard !line.hasPrefix("#") else { return false }
         if line.first?.isLowercase == true { return true }
         let end = above.trimmingCharacters(in: CharacterSet(charactersIn: ")\"'”’*_`"))
-        return !(end.last.map { ".?!:".contains($0) } ?? false)
+        if !(end.last.map { ".?!:".contains($0) } ?? false) { return true }
+        return !isHeadingShaped(line)
+    }
+
+    /// A label ("Still open:"), a bold line, or a few words with no
+    /// sentence's end ("Next round").
+    static func isHeadingShaped(_ line: String) -> Bool {
+        if line.hasSuffix(":") || (line.hasPrefix("**") && line.hasSuffix("**")) { return true }
+        let end = line.trimmingCharacters(in: CharacterSet(charactersIn: "\"'”’*_`"))
+        return line.split(separator: " ").count <= 6 && !(end.last.map { ".?!)".contains($0) } ?? false)
     }
 
     /// Claude Code's gutter marks, which start a reply's first line at the

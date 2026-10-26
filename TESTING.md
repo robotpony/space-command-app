@@ -771,3 +771,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Open Settings › Clipboard. Under References, All copies save to shows that file (with several folders, a menu, Ask among them). Change it, and the next save from All copies goes there.
     7. Click an item on the Saved card: it reads Copied, and pasting gives its text.
     Result:
+- [ ] T117. Questions wrapped by the terminal (0.118.2, 0.121.2). Run `/reset-tests`, then `/debug`, and test on your own copy.
+    1. Copy all of `~/projects/test/clipboard/wrapped-questions.txt`, open its tile and turn Q&A on.
+    2. Check 18 ends "…and there are 15 today." and has A · B, with A picked.
+    3. Check 19 ends "(Yes or no.)" and 20 ends "…and is slow.", each in one piece.
+    4. Check "Still open:" is the only heading between the questions.
+    5. In a Claude Code session in the terminal, narrow the window until a numbered question wraps, copy the reply, and check its tile reads each question whole.
+    Result:

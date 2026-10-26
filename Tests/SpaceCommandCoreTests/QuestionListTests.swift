@@ -205,6 +205,28 @@ struct QuestionListTests {
         #expect(gap.parts == [.question(0), .heading("Next round"), .question(1), .heading("Later")])
     }
 
+    /// A wrap that falls just after a "?" keeps the next sentence in the
+    /// question; a label or a few words straight after it are still headings.
+    @Test func aWrapRightAfterTheQuestionMark() throws {
+        let text = """
+          18. Should the map be drawn as A, the grouped list, or B, the boxes and arrows?
+          I recommend A: B gets cramped past about a dozen sessions.
+          19. Should a newer Agents copy replace the saved one, so you only keep the latest map?
+          (Yes or no.)
+          Still open:
+          20. Is /agent-map the right name for the command?
+          Next round
+          21. May I add the Agents kind to your global CLAUDE.md?
+          """
+        let list = try #require(QuestionList.parse(text))
+        #expect(list.questions.map(\.number) == [18, 19, 20, 21])
+        #expect(list.questions[0].text.hasSuffix("arrows? I recommend A: B gets cramped past about a dozen sessions."))
+        #expect(list.questions[0].recommended == "A")
+        #expect(list.questions[1].text.hasSuffix("latest map? (Yes or no.)"))
+        #expect(list.parts == [.question(0), .question(1), .heading("Still open:"), .question(2),
+                               .heading("Next round"), .question(3)])
+    }
+
     /// Letters each followed by what they mean, a comma inside one.
     @Test func lettersWithDescriptionsInParentheses() {
         let (choices, recommended) = QuestionList.shape(

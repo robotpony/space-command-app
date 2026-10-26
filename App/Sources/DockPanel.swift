@@ -510,7 +510,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// window isn't on it, and another app's window spans it from the menu
     /// bar down. A full-screen window sits below a notch (1728×1084 of
     /// 1728×1117), so it's no bigger than a zoomed one; the missing desktop
-    /// tells them apart.
+    /// tells them apart. With no desktop window at all (Finder's
+    /// `CreateDesktop` off, or Finder relaunching), only a window the
+    /// screen's exact size counts, as before 0.100.6.
     private static func fullScreenAppInFront(on screen: NSScreen?) -> Bool {
         guard let screen, let main = NSScreen.screens.first,
               let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID)
@@ -523,16 +525,20 @@ final class DockPanel: NSObject, NSWindowDelegate {
         func bounds(_ info: [String: Any]) -> CGRect? {
             (info[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
         }
-        let desktop = list.contains { info in
+        func isDesktop(_ info: [String: Any]) -> Bool {
             info[kCGWindowOwnerName as String] as? String == "Finder"
                 && info[kCGWindowLayer as String] as? Int == desktopIcons
                 && bounds(info) == frame
         }
-        guard !desktop else { return false }
+        guard !list.contains(where: isDesktop) else { return false }
+        // Off this Space, Finder's desktop is still in the full list.
+        let hasDesktop = (CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]])?
+            .contains(where: isDesktop) ?? false
         return list.contains { info in
             guard info[kCGWindowLayer as String] as? Int == 0,
                   info[kCGWindowOwnerPID as String] as? Int != ours,
                   let rect = bounds(info) else { return false }
+            guard hasDesktop else { return rect.size == frame.size }
             return rect.minX == frame.minX && rect.width == frame.width
                 && rect.maxY == frame.maxY && rect.height >= screen.visibleFrame.height
         }

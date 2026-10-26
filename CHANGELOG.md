@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.121.2 — 2026-10-26
+
+### Fixed
+
+- Questions copied from the terminal stay whole when a line wraps just after a question mark. The sentence after it, such as "I recommend A." or "(Yes or no.)", no longer shows as a heading under the answer. A short label like "Still open:" still does.
+- With Finder's desktop turned off, or while Finder restarts, the panel no longer steps aside for a zoomed window as if it were full screen.
+
 ## 0.121.1 — 2026-10-26
 
 ### Changed

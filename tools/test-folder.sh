@@ -513,6 +513,23 @@ cat > "$T/clipboard/claude-reply.txt" <<'EOF'
       full height? Yes or no?
   16. Should the switch be called "Window buttons"? Yes, or suggest a name.
 EOF
+# Questions the terminal wrapped flush with their numbers (0.118.2), one of
+# them wrapped just after its "?" (0.121.2).
+cat > "$T/clipboard/wrapped-questions.txt" <<'EOF'
+⏺ Done on 15–17, and the agent-map mock is open in Chrome.
+
+  Questions:
+  18. Should the map be drawn as A, the grouped list, or B, the boxes and arrows?
+  I recommend A: B gets cramped past about a dozen sessions, and there are 15 today.
+  19. Should a newer Agents copy replace the saved one, so you only ever keep the
+  latest map? (Yes or no.)
+  20. Should /agent-map take each session's role from what's already written down (a
+  project's `CLAUDE.md` › Sessions, or else its name and folder), or message every
+  session to describe itself? I recommend what's written down: messaging 15 sessions
+  costs tokens, interrupts them, and is slow.
+  Still open:
+  21. Is /agent-map the right name for the command? (Yes or no.)
+EOF
 python3 - "$T/clipboard/long-list.txt" <<'EOF'
 import sys
 lines = ["Questions from the session, to answer by number:", ""]
@@ -924,6 +941,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Clipboard, Q&A note (0.83.0, 0.83.2): on questions.txt's tile, each question with chips ends its line with a pencil (0.83.2); 4 and 5 have the Answer field alone. Click 1's pencil: a Note field opens beside the chips, with the keyboard. Type "soon" and press Return: it folds back to a filled pencil, whose tooltip reads "soon". Narrow the panel and open it again: the field drops below the chips when they leave little room.
 - Clipboard, Q&A from elsewhere (0.84.0): copy all of \`clipboard/terminal-questions.txt\` and open its tile. It offers Q&A (off): turn it on. 107 has A · B with A picked, 108 Yes · No with Yes picked, each question in one piece though its lines wrapped. Copy all of \`clipboard/agent-questions.md\`, open it and turn Q&A on: "Questions for you (in docs/REVIEW.md)" heads the card with no #s, the labels read without asterisks, 1 and 5 have Yes · No, 2 has "Technical leadership" · "Engineering management", and 3, 4 and 6 have only an Answer field. Pick Technical leadership and Copy Answers: it reads "2. Technical leadership".
 - Clipboard, a Claude Code reply (0.85.1): copy all of \`clipboard/claude-reply.txt\` and open its tile, then turn Q&A on. Expect "Intro sentence here." and "Before I send…" as headings, the tile starting at "Before I send" so the intro shows once, 14 with A · B (A picked), and 15 and 16 with Yes · No. Then copy a real reply with numbered questions from a Claude Code session in the terminal: it reads the same way.
+- Clipboard, wrapped questions (0.121.2): copy all of \`clipboard/wrapped-questions.txt\` and turn Q&A on. 18, 19, 20 and 21 each read whole: 18 ends "…and there are 15 today." with A · B (A picked), 19 ends "(Yes or no.)", and 20 ends "…and is slow.". "Still open:" is the only heading under the questions.
 - Clipboard, long copies (0.67.0): copy all of \`clipboard/long-list.txt\` and open it on the Clipboard tab. The row shows two lines; the opened preview shows all 40 questions, scrolling in its own box past about half the panel's height. A click on it shows the original, scrolling the same way. Plain copies show in SF Mono, in the row and the preview; copy a paragraph from a web page and expect it in the body font while it's shown rich.
 - Clipboard, the tab's note (0.67.0, reworded 0.68.1): under the list, expect "Text copied to the clipboard shows here while the panel is open." With no copies (⋮ › Squash Copies, or a fresh launch), the empty state reads "Text copied to the clipboard shows here, on any tab, while the panel is open." In a project scope with no copies: "…while this project is in view shows here. Copies made while the panel is closed aren't kept."
 - Clipboard, a terminal list (0.67.0): copy \`clipboard/terminal-list.txt\`. Expect Reflow suggested, and the result: three numbered items, each on one line, at the margin (Reflow takes out the indent they share), the nested note joined and still nested under item 2. Unindent is offered beside it.
