@@ -83,6 +83,27 @@ import SpaceCommandCore
             .contains(try #require(focus?.file)))
     }
 
+    /// A focused draft with nothing open leads wherever its site is: in a
+    /// repo, the root itself, in a vault, or in a plain folder, which its
+    /// Hugo config makes a project. A post is never outside every project,
+    /// so it always has a group (BUGS.md, question 100).
+    @Test(arguments: ["app/site/", "", "vault/site/", "loose/site/"])
+    func aDraftIsTheFocusWhereverItsSiteIs(_ at: String) async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "\(at)hugo.toml": "title = \"Blog\"\n",
+            "\(at)content/posts/sidebars.md": "---\ntitle: \"Sidebars, revisited #focus\"\ndraft: true\n---\n\nNothing to do.\n",
+            "vault/.obsidian/app.json": "{}",
+        ])
+        let file = RootPath(root: root, path: "\(at)content/posts/sidebars.md")
+        #expect(snapshot.project(containing: file) != nil)
+        for scope in [TaskList.Scope.all, .today] {
+            let focus = TaskList.build(snapshot, scope: scope).focus
+            #expect(focus?.file == file)
+            #expect(focus?.fileFocus?.title == "Sidebars, revisited")
+            #expect(focus?.fileFocus?.open == 0)
+        }
+    }
+
     @Test func aPublishedPostIsNeverTheFocus() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/hugo.toml": "title = \"App\"\n",
