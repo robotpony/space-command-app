@@ -270,6 +270,30 @@ printf '# Peek queue\n\n- [ ] First up #todo #focus #p1\n- [ ] Second in line #t
 git -C "$T/peek-queue" add TODO.md
 git -C "$T/peek-queue" commit -q -m "Start the queue"
 
+# bugs-grouped: a BUGS.md whose ## Open groups checkboxes under ###s, read as a list (0.118.1).
+mkdir -p "$T/bugs-grouped"
+git -C "$T/bugs-grouped" init -q
+cat > "$T/bugs-grouped/BUGS.md" <<'EOF'
+# Bugs
+
+## Open
+
+### Search
+
+- [ ] Search is slow a keystroke
+- [ ] Results flicker while typing
+
+### To fix
+
+- [ ] A zoomed window reads as full screen
+
+## Fixed
+
+- 2026-10-26: the pencil drew too dark
+EOF
+git -C "$T/bugs-grouped" add BUGS.md
+git -C "$T/bugs-grouped" commit -q -m "Start the bugs"
+
 # tasks-list: a section holding only the focus, wiki links, and a row to tick (0.66.0).
 mkdir -p "$T/tasks-list/notes" "$T/tasks-list/a" "$T/tasks-list/b"
 git -C "$T/tasks-list" init -q
@@ -856,6 +880,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - App mode (0.61.0): with Settings › General › Show in Dock and app switcher on, Space Command is in the Dock and ⌘-Tab. Hide the panel, then ⌘-Tab to Space Command: expect the panel to slide in. Cover it with another app's window, then click the Dock icon: expect it in front. Click into the panel and type in search: expect Space Command's menus in the menu bar (Space Command, Edit, View, Window, Help). Expect ⌘1–⌘3 to switch tabs and ⌥⌘1 and ⌥⌘2 to pick the scope menu's first two options, shown there. Expect the ⋮ and a right-click on the menu bar mark to open their menus and stay open. Press ⌘W: expect the panel to hide and the app you came from to take the keyboard. Turn the setting off: expect the Dock icon to go at once, and the panel to open without taking the menu bar.
 - \`search/\` (0.64.0): in Tasks › All tasks, press ⌘F and type \`marmalade\`. Expect all four tasks, the finished one struck through and the snoozed one dimmed, each with "marmalade" marked in Sage, and the long one starting with "…" a few words before its match. Expect no progress line, and "No matching tasks." for \`zzz\`. Then the keyboard: with \`marmalade\` typed, press ↓. Expect the first row selected; press 2 and expect \`#p2\` on it, not a "2" in the field. Click another row, then press F: expect it to become the focus. Press Esc: expect the field to take the keyboard, with the query kept. Press Esc again: expect search to close. Open it again, click a row, then press ⌘F: expect the field back. Press 2 again on the first task to put back \`#p1\`.
 - \`focus-queue/\` (0.65.0): in its scope, expect the card on "Front of the queue" with "1 of 2". Click "Plain task one", then Focus: expect Focus Now · Cancel · Focus Next under it and no explainer. Press Return: expect "1 of 3", the card unchanged, and only that line gaining \`#focus\`. Press ⌘Z: expect "1 of 2" again. Click "Plain task two", Focus, then Focus Now: expect it on the card, and tick it off: expect the offer to name "Front of the queue". Press F on a row and then Esc: expect the choice to go with nothing written. Afterwards, \`git -C ~/projects/test/focus-queue diff\` should show only \`#focus\` added, never removed.
+- \`bugs-grouped/\` (0.118.1): BUGS.md groups its open bugs under "### Search" and "### To fix". Its scope lists three open bugs, one per checkbox, under Search and To fix, and the Fixed line as done. Tick "Search is slow a keystroke": only its box changes, and the Search section stays under Open. Right-click the Search heading › Focus Section: "### Search #focus", in place. \`git -C ~/projects/test/bugs-grouped diff\` shows only those two lines.
 - \`peek-queue/\` (0.118.0): in its scope, the card reads "First up" with ‹ 1 of 4 ›, ‹ faint. Press ›: "Second in line", "2 of 4", a dashed edge, no glow, Dim text, and its row tinted in the list, with Skip · Focus Now at the card's foot. ⌥→ goes on to 3; ⌥← back; Esc returns to "First up". Peek at 2 and click Skip: the card is back on "First up", and stepping shows the order First, Third, Fourth, Second, with "Skipped today" beside FOCUS on Second's card. Peek at Fourth, click Focus Now: it's the front, "First up" right behind it. Right-click the card: Skip leads the menu. Close the panel while peeking and reopen: back at the front. Peek at 3 and tick its box: it's done in TODO.md, no offer appears, and the card stays at 3. \`git -C ~/projects/test/peek-queue diff\` shows only that tick.
 - Completion pause (0.65.3): in focus-queue's scope, tick the card's box. Expect the card to show it finished (box filled, struck through) for about half a second, then fade, and the item to fade in as a struck-through row in the list while the card offers the next focus. In \`repo-with-plan/\`, tick a row: it stays in place, struck through, with no fade, since it doesn't move. Press ⌘Z after the first tick: expect the row to show open again for a moment, then fade out and back onto the card. With Reduce Motion on (System Settings › Accessibility › Display), expect the same pause and fades.
 - Queued focus rows (0.65.1): in Tasks › Today, expect "Front of the queue" on the card (or another project's focus) and "Waiting behind it" as a row in focus-queue's group, with its \`#focus\` chip, though its file is older than two days. Only the item on the card is left out of the list.

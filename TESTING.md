@@ -816,3 +816,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     8. Step to 3 and tick its box: it's ticked in TODO.md, no "what's next" offer appears, and the card stays at 3 (now the next item). Press ⌘Z.
     9. Tomorrow, Second is back in its usual place.
     Result:
+- [ ] T112. A grouped BUGS.md reads as a list (0.118.1). Run `/reset-tests`, then `/debug`, and open Tasks › `bugs-grouped`.
+    1. Three open bugs show, one per checkbox, under "Search" and "To fix". No row is named "Search" or "To fix" on its own.
+    2. Tick "Search is slow a keystroke": in BUGS.md only its box becomes `[x]`. The Search section stays under ## Open.
+    3. Right-click the Search heading › Focus Section: the heading reads `### Search #focus`, where it was, and the card shows Search.
+    4. Run `git -C ~/projects/test/bugs-grouped diff`: only those two lines changed. Then run `git -C ~/projects/test/bugs-grouped checkout .`.
+    5. In your own copy, look at this repo's BUGS.md on Tasks: its open bugs show one per checkbox, under Search, To diagnose and To fix. Look only; don't tick.
+    Result:
