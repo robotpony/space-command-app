@@ -121,6 +121,8 @@ Wiki links (`[[note]]`, `[[note|alias]]`) show as their text, and open the note 
 
 A tag starts at the start of a line, after a space, or right after `(` or `[`, so a task can sit in your prose where the work is needed: "(#todo find link)". A wikilink (`[[…]]`, `![[…]]`) never holds a tag, so `[[#Setup]]` stays a link. Any other tag is a project or category. A line in one project tagged with another's name (`#b`) belongs to that project: you tick it off there, and where the line lives it shows read-only, with a click taking you to it. When a tag's name matches two projects, it links to neither until you pick one from the card Today and All tasks show. A struck-through line, or a box and tag that disagree, reads as done. Tags inside code blocks or inline backticks are never items.
 
+A tag works on a line, a section, or a whole file. `#p0`–`#p4` and `#snooze` on a heading cover every task in its section without a tag of its own, the nearest heading winning; on the file's `#` title, or on a line of its own, they cover the whole file. A project tag there puts the whole file under that project. A `#todo`, `#idea` or `#principle` on a line of its own makes each checkbox line in the file, and each line starting `TODO`, an item of that kind; plain bullets and prose aren't. Ticking a TODO line strikes it through. In a project's scope, a Faint line under the list says what's snoozed ("Someday is snoozed · 2 tasks"), and a click opens it.
+
 An `@handle` names who a task is assigned to or waiting on, and shows as a chip. There's no team list to keep: the people come from your tasks. Email addresses, dates like `@2026-10-17`, and `@today`, `@tomorrow` and `@yesterday` aren't handles.
 
 ### Keys
