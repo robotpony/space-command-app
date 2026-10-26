@@ -54,6 +54,9 @@ public struct TaskList: Equatable, Sendable {
         /// current one unless folded, and any other opened
         /// (docs/design/tasks.md, Any phase opens in place).
         public var openPhases: Set<Int> = []
+        /// The phases whose heading carries `#focus`, by index: Focus Phase's,
+        /// drawn with the chip (docs/design/focus.md, Focus a group).
+        public var focusedPhases: Set<Int> = []
         /// The folded phases' items: not listed, but still in the progress line.
         public var folded: [IndexedItem] = []
         /// Finished phases, by index, that keep their own row a while: one
@@ -261,6 +264,54 @@ public struct TaskList: Equatable, Sendable {
         return focus
     }
 
+    /// A file's focus card key: its `#focus`, with no heading.
+    public static func fileKey(_ file: RootPath) -> Key {
+        Key(file: file, text: "#focus", heading: nil)
+    }
+
+    /// A project's focus card key: its folder's `#focus`.
+    public static func projectKey(_ project: RootPath) -> Key {
+        Key(file: project, text: "#focus", heading: nil)
+    }
+
+    /// A project made the focus from the app, as the item its card shows,
+    /// standing at the project's folder: its name, its open tasks and the
+    /// files they're in, and Next (question 77): `others`' first in the
+    /// queue (the group's card focus), then its open tasks by priority,
+    /// then the most recently changed file, then file order. It never ends
+    /// on its own (question 78), so it's there with nothing open.
+    public static func projectFocus(_ ref: RootPath, others: [IndexedItem], setToday: Set<Key> = [],
+                                    queue: [FocusPrompts.Placement] = [], in snapshot: IndexSnapshot) -> IndexedItem? {
+        guard let project = snapshot.project(ref) else { return nil }
+        let (located, tagged) = snapshot.items(in: ref)
+        var seen: Set<Key> = []
+        let open = (located + tagged).filter { SectionFocus.isOpenTask($0.item) && seen.insert(Key($0)).inserted }
+        let item = Item(path: ref.path, line: 1, text: "#focus", kind: .todo, status: .open, source: .taggedLine, form: .line,
+                        tags: TagExtractor.tags(in: "#focus"), inheritedTags: [], section: nil, childLines: [], block: nil,
+                        anchor: Anchor(path: ref.path, text: "#focus", heading: nil, neighbours: 0))
+        var focus = IndexedItem(root: ref.root, item: item, project: ref)
+        var facts = FileFocusFacts(title: project.project.name, place: "", open: open.count)
+        facts.files = Set(open.map(\.file)).count
+        let card = Self.queue(others, setToday: setToday, placements: queue, in: snapshot).lazy.compactMap { other -> (String, Int, RootPath)? in
+            if let file = other.fileFocus {
+                return file.next.flatMap { next in file.nextLine.map { (next, $0, file.nextFile ?? other.file) } }
+            }
+            return (other.item.displayText, other.item.lineNumber, other.file)
+        }.first
+        let top = open.min { a, b in
+            let (pa, pb) = (a.item.priority?.rawValue ?? 5, b.item.priority?.rawValue ?? 5)
+            if pa != pb { return pa < pb }
+            let (ca, cb) = (snapshot.changed[a.file] ?? .distantPast, snapshot.changed[b.file] ?? .distantPast)
+            if ca != cb { return ca > cb }
+            return (a.file, a.item.line) < (b.file, b.item.line)
+        }.map { ($0.item.displayText, $0.item.lineNumber, $0.file) }
+        if let (next, line, file) = card ?? top {
+            (facts.next, facts.nextLine, facts.nextFile) = (next, line, file)
+        }
+        focus.fileFocus = facts
+        return focus
+    }
+
     /// A section made the focus by its heading's `#focus`, as the item its
     /// card shows, standing at the heading; nil once nothing in it is open,
     /// its focus done (docs/design/focus.md, Focus a block, question 51).
@@ -308,6 +359,9 @@ public struct TaskList: Equatable, Sendable {
         let placed = placements.filter { placement in candidates.contains { Key($0) == placement.key } }
         let keys = Set(placed.map(\.key))
         var order = candidates.filter { !keys.contains(Key($0)) }.sorted { a, b in
+            // A project that's the focus leads its own focuses (question 105).
+            let (ga, gb) = (a.fileFocus?.isProject == true, b.fileFocus?.isProject == true)
+            if ga != gb { return ga }
             let (ta, tb) = (setToday.contains(Key(a)), setToday.contains(Key(b)))
             if ta != tb { return ta }
             let (pa, pb) = (a.item.priority?.rawValue ?? 5, b.item.priority?.rawValue ?? 5)
@@ -375,7 +429,7 @@ public struct TaskList: Equatable, Sendable {
                              heldBefore: Set<Key> = [], setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
                              clearFinished: ClearFinished = .nextDay, phaseStates: [RootPath: [String: Bool]] = [:],
-                             files: ShowFile? = nil,
+                             files: ShowFile? = nil, kept: KeptFocus = KeptFocus(),
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         // Today's window: the last two days.
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
@@ -514,7 +568,9 @@ public struct TaskList: Equatable, Sendable {
         // A file made the focus is its own group's candidate while it has
         // open tasks, queued and ranked like any focus.
         if tasks {
-            for (file, line) in snapshot.focusFiles {
+            var focusFiles = snapshot.focusFiles
+            for file in kept.files where focusFiles[file] == nil { focusFiles[file] = 1 }
+            for (file, line) in focusFiles {
                 guard let focus = Self.fileFocus(file, line: line, in: snapshot), !notNow.contains(Key(focus)) else { continue }
                 let owner = snapshot.project(containing: file)
                 let at = placed.firstIndex { entry in
@@ -532,6 +588,14 @@ public struct TaskList: Equatable, Sendable {
                     if let at { candidates[at].append(focus) }
                 }
             }
+            // Then a project made the focus, on its own group's card, with
+            // the rest of the group's focuses to take Next from.
+            for ref in kept.projects {
+                guard let at = placed.firstIndex(where: { $0.project == ref }),
+                      let focus = Self.projectFocus(ref, others: candidates[at], setToday: setToday, queue: queue, in: snapshot),
+                      !notNow.contains(Key(focus)) else { continue }
+                candidates[at].append(focus)
+            }
         }
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
             Self.card(candidates[index], setToday: setToday, queue: queue, in: snapshot)
@@ -541,6 +605,10 @@ public struct TaskList: Equatable, Sendable {
         let top = ranked.min { a, b in
             let (ta, tb) = (setToday.contains(Key(a.focus)), setToday.contains(Key(b.focus)))
             if ta != tb { return ta }
+            // A project that's the focus leads until another is set today
+            // (docs/design/focus.md, Focus a group).
+            let (ga, gb) = (a.focus.fileFocus?.isProject == true, b.focus.fileFocus?.isProject == true)
+            if ga != gb { return ga }
             let (ya, yb) = (carried == Key(a.focus), carried == Key(b.focus))
             if ya != yb { return ya }
             let (pa, pb) = (a.focus.item.priority?.rawValue ?? 5, b.focus.item.priority?.rawValue ?? 5)
@@ -782,10 +850,19 @@ public struct TaskList: Equatable, Sendable {
             plan.flatMap { plan in plan.phases.firstIndex { !$0.isComplete } }
         }
 
+        /// The current phase and a focused one open, unless folded by hand
+        /// (question 80: a focused phase opens beside the current one).
         var openPhases: Set<Int> {
             guard let plan else { return [] }
             let current = currentPhase
-            return Set(plan.phases.indices.filter { phaseStates[plan.phases[$0].name] ?? ($0 == current) })
+            let focused = focusedPhases
+            return Set(plan.phases.indices.filter { phaseStates[plan.phases[$0].name] ?? ($0 == current || focused.contains($0)) })
+        }
+
+        var focusedPhases: Set<Int> {
+            guard let plan, let planFile, let headings = headings[planFile] else { return [] }
+            let lines = Set(headings.filter(\.focus).map(\.line))
+            return Set(plan.phases.indices.filter { lines.contains(plan.phases[$0].line) })
         }
     }
 
@@ -846,7 +923,7 @@ public struct TaskList: Equatable, Sendable {
             index["plan#\(planFile.root)/\(planFile.path)"] = 0
             sections.append(Section(title: "Plan", file: planFile, source: source(planFile, project: project),
                                     rows: [], phases: plan.phases, currentPhase: layout.currentPhase,
-                                    openPhases: layout.openPhases))
+                                    openPhases: layout.openPhases, focusedPhases: layout.focusedPhases))
         }
         // Only the rows shown are sorted: a search shows few of every project's items.
         let ordered = items.filter { $0.item.source != .taggedHeading && shown($0) }

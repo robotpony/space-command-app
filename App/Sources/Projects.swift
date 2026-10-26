@@ -34,6 +34,17 @@ extension TasksController {
               let root = library.url(of: ref.root) else { return nil }
         let folder = URL(filePath: library.folder(of: ref))
         let menu = NSMenu()
+        // Focus first, as on the group's line (docs/design/focus.md, Focus a group).
+        if isFocusProject(ref) {
+            menu.addItem(ClosureMenuItem(title: "Remove Focus") { [weak self] in self?.unfocusProject(ref) })
+        } else {
+            menu.addItem(ClosureMenuItem(title: "Focus Project") { [weak self] in
+                guard let self else { return }
+                let group = list(.project(ref))?.groups.first { $0.project == ref }
+                focusProject(ref, from: group?.id ?? "", behind: group?.focus)
+            })
+        }
+        menu.addItem(.separator())
         let editor = opener.resolve(folder: folder, root: root).first?.editor
         menu.addItem(ClosureMenuItem(title: editor.map { "Open in \($0.name)" } ?? "Open") { [opener] in
             opener.open(folder: folder, root: root)

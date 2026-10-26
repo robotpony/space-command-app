@@ -418,9 +418,10 @@ final class PostsController {
     /// one write, so one ⌘Z undoes both (question 42).
     func publishEndingFocus(_ post: Post) {
         tasks.forgetTakenOut(in: post.file)
-        perform("Publish", post.file, .edit { text in
+        let file = post.file
+        perform("Publish", file, .edit { text in
             FrontMatterEditor.publish(text).map { FileFocus.removing(from: $0) ?? $0 }
-        })
+        }, onDone: { [tasks] in tasks.endKeptFocus(file) })
     }
 
     /// ⌘Z. A refusal shows on the row of the file it would have changed,
@@ -450,10 +451,10 @@ final class PostsController {
         refusal = (file, text)
     }
 
-    private func perform(_ label: String, _ file: RootPath, _ kind: FileChange.Kind) {
+    private func perform(_ label: String, _ file: RootPath, _ kind: FileChange.Kind, onDone: (() -> Void)? = nil) {
         refusal = nil
         Task {
-            guard let refused = await library.perform(label, [FileChange(file, kind)]) else { return }
+            guard let refused = await library.perform(label, [FileChange(file, kind)]) else { return onDone?() ?? () }
             if let text = RefusalText(refused, rootName: rootName) { refusal = (file, text) }
         }
     }

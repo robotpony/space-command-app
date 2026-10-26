@@ -56,7 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let resetAll = CommandLine.arguments.contains("--reset-all")
         if resetAll || CommandLine.arguments.contains("--reset-state") { DockPanel.forgetState() }
         if resetAll {
-            for key in Preferences.editorKeys + PostsController.keys + Tour.keys { UserDefaults.app.removeObject(forKey: key) }
+            for key in Preferences.editorKeys + PostsController.keys + Tour.keys + TasksController.keptKeys { UserDefaults.app.removeObject(forKey: key) }
             forgettingFolders = true
         }
         #endif

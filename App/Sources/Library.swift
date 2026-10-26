@@ -63,8 +63,10 @@ final class Library {
 
     private var index: IndexService?
     /// App-side changes ⌘Z takes back (Squash Done, a promotion or stopping
-    /// one), newest last: they take turns with writes by time.
-    @ObservationIgnored private var appSide: [(at: Date, undo: @Sendable (IndexService) async throws -> Void)] = []
+    /// one, a kept focus), newest last: they take turns with writes by time.
+    /// One made with a write (the last tick ending a kept focus) takes that
+    /// write back too, in the same ⌘Z.
+    @ObservationIgnored private var appSide: [(at: Date, withWrite: Bool, undo: @Sendable (IndexService) async throws -> Void)] = []
     private var watch: Task<Void, Never>?
     /// Forgetting every folder at launch, which a grant waits for.
     private var forgetting: Task<Void, Never>?
@@ -270,7 +272,7 @@ final class Library {
         Task {
             do {
                 try await index.setPromoted(folder, promoted)
-                appSide.append((Date(), { try await $0.setPromoted(folder, !promoted) }))
+                appSide.append((Date(), false, { try await $0.setPromoted(folder, !promoted) }))
             } catch {
                 NSSound.beep()
                 return await refresh()
@@ -430,10 +432,16 @@ final class Library {
             return "Couldn't move it to the Trash: \(error.localizedDescription)"
         }
         if let back = trashed as URL? {
-            appSide.append((Date(), { _ in try FileManager.default.moveItem(at: back, to: original) }))
+            appSide.append((Date(), false, { _ in try FileManager.default.moveItem(at: back, to: original) }))
         }
         await refresh()
         return nil
+    }
+
+    /// An app-side change made elsewhere (a kept focus), for ⌘Z to take
+    /// back; `withWrite` when it went with the write just made.
+    func recordAppSide(withWrite: Bool = false, undo: @escaping @MainActor @Sendable () -> Void) {
+        appSide.append((Date(), withWrite, { _ in await undo() }))
     }
 
     /// Squash Done: finished items roll off now. App-side, and undone with ⌘Z.
@@ -441,7 +449,7 @@ final class Library {
         guard let index, !items.isEmpty else { return }
         do {
             try await index.setSquashed(items, true)
-            appSide.append((Date(), { try await $0.setSquashed(items, false) }))
+            appSide.append((Date(), false, { try await $0.setSquashed(items, false) }))
         } catch {
             NSSound.beep()
         }
@@ -480,6 +488,7 @@ final class Library {
             if change.at > write {
                 appSide.removeLast()
                 try? await change.undo(index)
+                if change.withWrite { _ = try? await index.undoLast() }
                 await refresh()
                 return nil
             }

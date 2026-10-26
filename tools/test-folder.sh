@@ -653,6 +653,36 @@ draft: true
 - [ ] Trim the ending
 EOF
 
+# focus-a-group: a project to focus as a whole, and a plan whose second
+# phase can be the focus beside the current one (0.115.0, questions 76-80).
+S="$T/focus-a-group"
+mkdir -p "$S"
+cat > "$S/TODO.md" <<'EOF'
+# To do
+
+- [ ] Ship the beta #p1
+- [ ] Write the release note
+EOF
+cat > "$S/notes.md" <<'EOF'
+# Notes
+
+- [ ] Ask about the icon #todo
+EOF
+cat > "$S/PLAN.md" <<'EOF'
+# Plan
+
+## Build
+
+- [x] Sketch it
+- [ ] Wire it up
+
+## Licensing
+
+- [ ] Keys
+- [ ] The store
+EOF
+git -C "$S" init -q && git -C "$S" add -A && git -C "$S" commit -qm "Start"
+
 # offer-file: a task's focus and a file focused by a bare #focus line in
 # one project, so ticking the task offers the file, which reads as its
 # card does (0.107.4). A fenced example of that line, as the help page
@@ -819,7 +849,8 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Title focus (0.103.0): in \`post-title-focus\`'s scope on Tasks, the focus card reads "Sidebars, revisited" (no \`#focus\`), "post-title-focus · 2 open tasks", "Next: find the old screenshot". On Posts, the draft's row reads "Sidebars, revisited" with the "focus" chip, and "Tagged, not focused" has none. Search Posts for \`focus\`: "Sidebars, revisited" isn't matched by its tag. Click + on the site and type "Sidebars, revisited": the clash shows. Tick both of the post's tasks: the title keeps \`#focus\` and the card stays, reading "post-title-focus · no open tasks" with no "Next:" (0.107.0); ⌘Z twice. Right-click the card › Remove Focus takes it out of the title (\`"Sidebars, revisited"\`, quotes kept); ⌘Z. Expand the draft and click Publish: "2 tasks still open in this post. Its title has #focus." with Publish As Is, Cancel and Publish and End Focus (0.107.0); Cancel. On "Tagged, not focused", Publish reads "1 task still open in this post." as before; Cancel.
 - An offer says where it's from (0.107.4): on Tasks, in \`offer-file\`'s scope, the card reads "Tick me first". Tick it: the offer reads "notes.md", "offer-file · 2 open tasks" and "Next: Sort the receipts", with Not Now and Make It the Focus, never a lone \`#focus\` chip. Click Make It the Focus: nothing is written (the file is the focus already), and the card shows notes.md. \`example.md\`'s fenced \`#focus\` is never offered or on a card. ⌘Z the tick. Then in \`focus-queue\`'s scope, tick "Front of the queue": the offer reads "Waiting behind it" with only "TODO.md:4" under it (0.107.5; on Today the same offer reads "focus-queue · TODO.md:4"), and its \`#todo\` and \`#focus\` chips a space apart, never touching; click that line: TODO.md opens at line 4. Not Now, then ⌘Z the tick.
 - A post's focus card (0.107.3): on Tasks, in \`post-title-focus\`'s scope, the focus card ("Sidebars, revisited") has no ▶. Click the card anywhere but "Next:": Posts opens on the post's detail, its header reading "post-title-focus Post". The detail's own focus card has no ▶ either; a click there folds and unfolds it. Click ‹: back to the site. On Tasks, click "Next: find the old screenshot": the post opens in your editor at that line, and the panel stays on Tasks. In \`focus-queue\`'s scope a task's card still folds and unfolds on a click.
-- Focus a block (0.113.0): in \`focus-a-block\`'s scope, the card shows "Launch", "focus-a-block · notes.md · 2 open tasks" and "Next: Typed by hand", with no box. Right-click "Before the beta": Focus Section and Focus File lead the menu. Pick Focus Section: Focus Now · Cancel · Focus Next shows under the heading; pick Focus Now: the card shows "Before the beta", and the heading line in TODO.md gains \`#focus\`. Tick both its tasks: the second tick takes the \`#focus\` off the heading, and one ⌘Z brings both back. Under Show › Tests, right-click "Round 2" and pick Focus File: TESTING.md gets a \`#focus\` line, and passing or failing both tests ends it. Right-click a focused heading: it reads Remove Focus (or Remove Focus from File).
+- Focus a block (0.113.0): in \`focus-a-block\`'s scope, the card shows "Launch", "focus-a-block · notes.md · 2 open tasks" and "Next: Typed by hand", with no box. Right-click "Before the beta": Focus Section and Focus File lead the menu. Pick Focus Section: Focus Now · Cancel · Focus Next shows under the heading; pick Focus Now: the card shows "Before the beta", and the heading line in TODO.md gains \`#focus\`. Tick both its tasks: the second tick takes the \`#focus\` off the heading, and one ⌘Z brings both back. Under Show › Tests, right-click "Round 2" and pick Focus File: nothing is written (since 0.115.0), and passing or failing both tests ends it. Right-click a focused heading: it reads Remove Focus (or Remove Focus from File).
+- Focus a group (0.115.0): on Today, right-click \`focus-a-group\`'s group line › Focus Project: the card shows a folder, "focus-a-group", "6 open tasks in 3 files" and "Next: Ship the beta #p1", and nothing in the folder changes. It survives a relaunch and Settings › Advanced › Reset; the group line then reads Remove Focus, and ⌘Z undoes either. In its plan, right-click "Licensing" › Focus Phase › Focus Now: the phase opens beside "Build" with a \`#focus\` chip, and PLAN.md's heading gains \`#focus\`; ticking both its tasks takes the tag off, and one ⌘Z brings both back. Right-click "notes.md" › Focus File: nothing is written, and ticking its task ends it.
 - Tasks in HTML comments (0.112.4): on Posts, in \`post-comment-tasks\`, click "Soup": its three tasks, "find the soup photo", "check the stock ratio" and "ask about the blender", show without \`<!--\` or \`-->\` around them. On Tasks, in its scope, the same three rows have no comment marks either. The arrow in the last line of the post is prose, not a task. Tick "find the soup photo": its whole comment line goes from the post. Tick "check the stock ratio": only the comment goes, and the sentence reads "…without a recipe. It takes an hour." Tick "ask about the blender": its line goes, and the comment keeps "Longer notes for later." Press ⌘Z three times: the post is as it was (0.112.6).
 - Post detail (0.104.0): on Posts, in \`post-tasks\`, click "Stew night", then its title ("Stew night →"): the header reads ‹ Stew night, and the scope menu lists it under post-tasks. The card reads "Draft · Nov 24th · 0 of 3 done" with an empty bar and nothing at its right, no ⓘ, and ▶ sits at the right of its title line (0.107.2); click the line: State, Tasks, Words and File rows, no Preview row. Click ▶ (needs \`hugo\`): the card stays as it was, the deck pulses "starting", then shows \`● :1313\` and ■; click \`:1313\`: the browser opens http://localhost:1313/posts/stew-night/; click ■, and the card still doesn't fold. In \`newpost-mixed\`, open "Stew"'s detail and unfold its card: Tags "food, winter" and Slug "stew-night" rows sit after Words, as Post Info has them. The tasks card lists "Top of the post", "Brown the beef" and "Into the oven", one task each, with "line N" under each. Click → on "Into the oven": the post opens at that heading. Tick "find the old photo": the card reads "1 of 3 done" and its bar moves. Press ⌘F and type \`batches\`: only that task stays. Press F: Focus reads Focused. Click Publish: the open-tasks warning; Cancel. Click ‹: back to post-tasks, and the post is gone from the scope menu. Press ⌘Z twice to put back the focus and the tick.
 - A post's focus ends on publish (0.107.0): in \`focus-no-tasks\`'s scope on Tasks, the focus card reads "Manifesto and what I'm still unsure of", "focus-no-tasks · no open tasks", and no "Next:". On Posts, the draft's Focus reads "Focused". Click Publish: "Its title has #focus." with Publish As Is, Cancel and Publish and End Focus. Click Publish and End Focus: the post is published and its title has no \`#focus\`; one ⌘Z brings back both \`draft: true\` and the tag. Publish again and click Publish As Is: the post is published with \`#focus\` still in its title, and the focus card is gone; the published row has no Focus in its right-click menu. Unpublish it: the card is back. In \`focus-bare-line\`'s scope, the card reads "focus-bare-line · 2 open tasks" with "Next: Add the map". Tick both tasks: the \`#focus\` line stays and the card reads "no open tasks". Click Publish on the draft: "This post is the focus." Right-click the folded row › Publish: it opens and asks the same. Cancel.

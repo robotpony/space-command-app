@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.115.0 — 2026-10-26
+
+### Added
+
+- Focus Project, at the top of a project's right-click menu on Today and All tasks, and on its name in its own view. The focus card shows the project, how many open tasks it has and in how many files, and Next: its focused task if it has one, otherwise its most urgent. The project leads Today until you pick Remove Focus. Nothing is written to its files.
+- Focus Phase, on a phase's right-click menu in a plan. It adds `#focus` to the phase's heading in PLAN.md, the phase opens beside the current one with a #focus chip, and ticking its last task takes the tag off again.
+
+### Changed
+
+- Focus File, and a post's Focus, no longer write a `#focus` line into the file: Space Command remembers the focus itself. A `#focus` you type in a file still counts, and Remove Focus still takes it out. A focus set this way stays through Settings › Advanced › Reset.
+
 ## 0.114.3 — 2026-10-26
 
 ### Changed

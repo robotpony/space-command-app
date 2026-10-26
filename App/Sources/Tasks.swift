@@ -48,6 +48,8 @@ final class TasksController {
     /// redraw the view.
     private var promptsChanged = 0
     @ObservationIgnored private var prompts: FocusPrompts
+    /// Projects and files made the focus from the app, nothing written.
+    private(set) var kept: KeptFocus
     /// The focus card shows where its item lives: one state for every tab
     /// and scope, so the card keeps its shape as you move around, and kept
     /// across launches.
@@ -133,6 +135,10 @@ final class TasksController {
     @ObservationIgnored var showScope: (String) -> Void = { _ in }
 
     private static let promptsKey = "focusPrompts"
+    /// Focuses set from the app on a project or file. Not panel state, so
+    /// Reset leaves them (question 93); only `--reset-all` forgets them.
+    private static let keptKey = "focusKept"
+    static let keptKeys = [keptKey]
     /// Not panel state, so Reset Panel State leaves it.
     private static let takenOutKey = "postTasksTakenOut"
     private static let openCardsKey = "focusCardOpen"
@@ -153,6 +159,8 @@ final class TasksController {
         self.opener = opener
         prompts = UserDefaults.app.data(forKey: Self.promptsKey)
             .flatMap { try? JSONDecoder().decode(FocusPrompts.self, from: $0) } ?? FocusPrompts()
+        kept = UserDefaults.app.data(forKey: Self.keptKey)
+            .flatMap { try? JSONDecoder().decode(KeptFocus.self, from: $0) } ?? KeptFocus()
         cardOpen = UserDefaults.app.object(forKey: Self.openCardsKey) as? Bool
             ?? !(UserDefaults.app.stringArray(forKey: Self.oldOpenCardsKey) ?? []).isEmpty
         offers = UserDefaults.app.data(forKey: Self.offersKey)
@@ -227,13 +235,15 @@ final class TasksController {
         let key = "\(section.file.root)/\(section.file.path)"
         let opening = !section.openPhases.contains(index)
         var states = phaseStates[key] ?? [:]
+        // Open by default: the current phase, and a focused one (question 80).
+        func opensByDefault(_ phase: Int) -> Bool { phase == section.currentPhase || section.focusedPhases.contains(phase) }
         if opening, Self.opensOnePhase {
             for other in section.openPhases {
-                states[phases[other].name] = other == section.currentPhase ? false : nil
+                states[phases[other].name] = opensByDefault(other) ? false : nil
             }
         }
         // Only what differs from the default is kept.
-        let isDefault = opening == (index == section.currentPhase)
+        let isDefault = opening == opensByDefault(index)
         states[phases[index].name] = isDefault ? nil : opening
         phaseStates[key] = states.isEmpty ? nil : states
         UserDefaults.app.set(phaseStates, forKey: Self.phaseStatesKey)
@@ -306,7 +316,15 @@ final class TasksController {
         let open = snapshot.items.filter {
             $0.item.isFocus && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading
         }
-        let setToday = seen.saw(Set(open.map(TaskList.Key.init)), on: day)
+        var kept = kept.within(Set(snapshot.roots.map(\.id)))
+        #if DEBUG
+        // `--focus-project <name>`: that project is the focus for the run, unsaved.
+        let arguments = CommandLine.arguments
+        if let at = arguments.firstIndex(of: "--focus-project"), at + 1 < arguments.count {
+            kept.projects.formUnion(snapshot.projects.filter { $0.project.name == arguments[at + 1] }.map(\.ref))
+        }
+        #endif
+        let setToday = seen.saw(Set(open.map(TaskList.Key.init)).union(kept.keys), on: day)
         let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
         let offer = group.flatMap { offers[$0] }
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
@@ -318,7 +336,7 @@ final class TasksController {
                                   carried: prompts.carried(on: day), queue: prompts.queue, finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
                                   clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, files: files,
-                                  now: now)
+                                  kept: kept, now: now)
         scheduleClear(list.nextClear)
         if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
         var shown = list
@@ -923,6 +941,7 @@ final class TasksController {
     }
 
     func unfocus(_ item: IndexedItem) {
+        if item.fileFocus?.isProject == true, let project = item.project { return unfocusProject(project) }
         if let heading = item.fileFocus?.heading { return unfocusBlock(.section(item.file, heading)) }
         if item.fileFocus != nil { return unfocusFile(item.file) }
         write("Remove Focus", item, .unfocus)
@@ -933,7 +952,7 @@ final class TasksController {
     /// Whether a bare `#focus` line, or a post's title, makes `file` the
     /// focus. A published post never is (question 42).
     func isFocusFile(_ file: RootPath) -> Bool {
-        guard let snapshot = library.snapshot, snapshot.focusFiles[file] != nil else { return false }
+        guard let snapshot = library.snapshot, snapshot.focusFiles[file] != nil || kept.files.contains(file) else { return false }
         return snapshot.post(at: file)?.isDraft ?? true
     }
 
@@ -941,16 +960,17 @@ final class TasksController {
         library.snapshot?.post(at: file) != nil
     }
 
-    /// Writes `#focus` on its own line at the top of the file's body
-    /// (docs/design/posts.md, Tasks in a post).
+    /// Kept by the app, nothing written (question 85); ⌘Z takes it back.
     func focusFile(_ file: RootPath) {
-        perform("Focus", key: Self.fileKey(file), [FileChange(file, .edit { text in
-            FileFocus.adding(to: text).map { .success($0) } ?? .failure(.notApplicable("It's the focus already."))
-        })])
+        guard !isFocusFile(file) else { return }
+        changeKept { $0.files.insert(file) }
     }
 
-    /// Takes the file's `#focus` line out.
+    /// Kept, it's let go; a `#focus` line in the file (typed, or written by
+    /// an older build) is taken out (question 103).
     func unfocusFile(_ file: RootPath) {
+        if kept.files.contains(file) { changeKept { $0.files.remove(file) } }
+        guard library.snapshot?.focusFiles[file] != nil else { return }
         perform("Remove Focus", key: Self.fileKey(file), [FileChange(file, .edit { text in
             FileFocus.removing(from: text).map { .success($0) } ?? .failure(.notApplicable("It isn't the focus."))
         })])
@@ -958,7 +978,59 @@ final class TasksController {
 
     /// A file's focus card, by its `#focus` line, for a refusal to land on.
     nonisolated static func fileKey(_ file: RootPath) -> TaskList.Key {
-        TaskList.Key(file: file, text: "#focus", heading: nil)
+        TaskList.fileKey(file)
+    }
+
+    /// A kept file's focus ended by the write just made (Publish and End
+    /// Focus), so one ⌘Z takes back both.
+    func endKeptFocus(_ file: RootPath) {
+        guard kept.files.contains(file) else { return }
+        changeKept(withWrite: true) { $0.files.remove(file) }
+    }
+
+    // MARK: A project as the focus
+
+    func isFocusProject(_ project: RootPath) -> Bool { kept.projects.contains(project) }
+
+    /// Focus Project: kept by the app, nothing written (question 76). It
+    /// joins the queue as a block does, asking Focus Now or Focus Next
+    /// under the group's line when its card has a focus already.
+    func focusProject(_ project: RootPath, from group: String, behind current: IndexedItem?) {
+        focusBlock(.project(project), from: group, behind: current)
+    }
+
+    func unfocusProject(_ project: RootPath) {
+        guard kept.projects.contains(project) else { return }
+        changeKept { $0.projects.remove(project) }
+    }
+
+    /// A kept focus changed and saved, with ⌘Z to put it back; `withWrite`
+    /// when it ends with the write just made, so one ⌘Z takes back both.
+    private func changeKept(withWrite: Bool = false, _ change: (inout KeptFocus) -> Void) {
+        let before = kept
+        change(&kept)
+        saveKept()
+        library.recordAppSide(withWrite: withWrite) { [weak self] in
+            self?.kept = before
+            self?.saveKept()
+        }
+    }
+
+    private func saveKept() {
+        UserDefaults.app.set(try? JSONEncoder().encode(kept), forKey: Self.keptKey)
+    }
+
+    /// Ticking a kept file's last open task ends its focus, unless it's a
+    /// post, whose focus lasts until it's published (question 85).
+    private func endsKeptFile(_ item: IndexedItem, _ mutation: Mutation) -> Bool {
+        let ends = switch mutation {
+        case .complete, .completeInPost: true
+        case .setTest(let state): state != .notRun
+        default: false
+        }
+        guard ends, kept.files.contains(item.file), !isPost(item.file), let snapshot = library.snapshot else { return false }
+        let key = TaskList.Key(item)
+        return !snapshot.items.contains { $0.file == item.file && TaskList.Key($0) != key && SectionFocus.isOpenTask($0.item) }
     }
 
     /// Ticking a task in a file that's the focus: once the file has no open
@@ -994,11 +1066,13 @@ final class TasksController {
     enum Block: Equatable {
         case section(RootPath, SectionFocus.Heading)
         case file(RootPath)
+        case project(RootPath)
 
         var key: TaskList.Key {
             switch self {
             case .section(let file, let heading): TaskList.sectionKey(file, heading: heading.title)
             case .file(let file): TasksController.fileKey(file)
+            case .project(let project): TaskList.projectKey(project)
             }
         }
     }
@@ -1040,6 +1114,8 @@ final class TasksController {
             })])
         case .file(let file):
             focusFile(file)
+        case .project(let project):
+            if !kept.projects.contains(project) { changeKept { $0.projects.insert(project) } }
         }
     }
 
@@ -1066,6 +1142,29 @@ final class TasksController {
         return actions
     }
 
+    /// Where a phase's Focus Now or Focus Next is asked.
+    nonisolated static func phaseID(_ index: Int, of section: TaskList.Section) -> String {
+        "\(section.id)#phase\(index)"
+    }
+
+    /// A phase line's menu: Focus Phase (Remove Focus once it's the focus),
+    /// which tags the phase's `##` heading as Focus Section does, then
+    /// Squash Done for the phase's finished items (questions 79 and 80).
+    func phaseActions(_ index: Int, of section: TaskList.Section, in group: TaskList.Group) -> [HeadingAction] {
+        guard let phases = section.phases, phases.indices.contains(index),
+              let heading = library.snapshot?.headings[section.file]?.first(where: { $0.line == phases[index].line }) else { return [] }
+        let block = Block.section(section.file, heading)
+        var actions = [heading.focus ? HeadingAction(title: "Remove Focus") { [weak self] in self?.unfocusBlock(block) }
+            : HeadingAction(title: "Focus Phase") { [weak self] in
+                self?.focusBlock(block, from: Self.phaseID(index, of: section), behind: group.focus)
+            }]
+        let finished = (section.rows + section.folded).filter { $0.item.isDone && section.phase(of: $0) == index }
+        if !finished.isEmpty {
+            actions.append(HeadingAction(title: "Squash Done") { [weak self] in self?.squash(finished) })
+        }
+        return actions
+    }
+
     /// Remove Focus: the heading's `#focus`, or the file's line.
     func unfocusBlock(_ block: Block) {
         switch block {
@@ -1076,6 +1175,8 @@ final class TasksController {
             })])
         case .file(let file):
             unfocusFile(file)
+        case .project(let project):
+            unfocusProject(project)
         }
     }
 
@@ -1539,9 +1640,15 @@ final class TasksController {
     private func write(_ label: String, _ item: IndexedItem, _ mutation: Mutation, onRefusal: (() -> Void)? = nil) {
         let key = TaskList.Key(item)
         let after = finishingFocus(item, mutation)
-        perform(label, key: key, [.item(item.item, in: item.root, mutation)] + after, onRefusal: onRefusal) { [weak self] line in
+        // A kept file's focus ends with its last task, in the same ⌘Z.
+        let ending = endsKeptFile(item, mutation) ? item.file : nil
+        let done: () -> Void = { [weak self] in
+            if let ending { self?.changeKept(withWrite: true) { $0.files.remove(ending) } }
+        }
+        perform(label, key: key, [.item(item.item, in: item.root, mutation)] + after, onRefusal: onRefusal, onDone: done) { [weak self] line in
             // The same change, on the line picked.
-            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation))] + after, onRefusal: onRefusal)
+            self?.perform(label, key: key, [FileChange(item.file, .itemOnLine(line, mutation))] + after, onRefusal: onRefusal,
+                          onDone: done)
         }
     }
 
@@ -1561,14 +1668,14 @@ final class TasksController {
     /// `onLine` re-runs a one-item change on a line the user picks, when
     /// it's refused for matching several.
     private func perform(_ label: String, key: TaskList.Key, _ changes: [FileChange], onRefusal: (() -> Void)? = nil,
-                         onLine: ((Int) -> Void)? = nil) {
+                         onDone: (() -> Void)? = nil, onLine: ((Int) -> Void)? = nil) {
         refusal = nil
         retryOnLine = nil
         confirmingFocus = nil
         confirmingBlock = nil
         picking = nil
         Task {
-            guard let refused = await library.perform(label, changes) else { return }
+            guard let refused = await library.perform(label, changes) else { return onDone?() ?? () }
             hold = nil
             onRefusal?()
             if let text = RefusalText(refused, rootName: rootName) {
@@ -1884,6 +1991,16 @@ struct TasksView: View {
             .contentShape(.rect)
             // Going somewhere, then changing the list.
             .contextMenu {
+                // Focus first (docs/design/focus.md, Focus a group); a
+                // folder's loose items have no project to focus (question 106).
+                if let project = group.project {
+                    if tasks.isFocusProject(project) {
+                        Button("Remove Focus") { tasks.unfocusProject(project) }
+                    } else {
+                        Button("Focus Project") { tasks.focusProject(project, from: group.id, behind: group.focus) }
+                    }
+                    Divider()
+                }
                 if let projectScope {
                     Button("Go to Project") { tasks.showScope(projectScope) }
                 }
@@ -1901,6 +2018,11 @@ struct TasksView: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
+            if let asking = tasks.confirmingBlock, asking.section == group.id {
+                BlockPlacement(block: asking.block, current: asking.current, tasks: tasks)
+                    .padding(.horizontal, 12)
+                    .transition(Motion.reveal)
+            }
             if let target, tasks.adding == group.id {
                 NewTaskRow(group: group, target: target, tasks: tasks, here: tasks.addingHere,
                            phase: tasks.addingPhase)
@@ -1924,7 +2046,12 @@ struct TasksView: View {
                             tasks.addHere(group, section, phase: phases[index].name)
                         },
                         onOpen: { tasks.open(section.file) },
-                        onSquash: squash) { items in
+                        onSquash: squash,
+                        phaseActions: { index in tasks.phaseActions(index, of: section, in: group) },
+                        asking: { index in
+                            guard let asking = tasks.confirmingBlock, asking.section == TasksController.phaseID(index, of: section) else { return nil }
+                            return AnyView(BlockPlacement(block: asking.block, current: asking.current, tasks: tasks))
+                        }) { items in
                 ForEach(items, id: \.rowID) { item in
                     row(item, group: group, section: section, list: list, selection: selection)
                 }
@@ -2735,7 +2862,13 @@ private struct FocusCard: View {
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
         .shadow(color: Palette.leaf.opacity(0.18), radius: 8)
         .contextMenu {
-            if let file = item.fileFocus {
+            if let file = item.fileFocus, file.isProject, let project = item.project {
+                if let scope = tasks.scopeName(.project(project)) {
+                    Button("Go to Project") { tasks.showScope(scope) }
+                    Divider()
+                }
+                Button("Remove Focus") { tasks.unfocus(item) }
+            } else if let file = item.fileFocus {
                 // A section's opens at its heading.
                 Button("Open") { tasks.open(item.file, line: file.heading.map { _ in item.item.lineNumber }) }
                 Divider()
@@ -2826,7 +2959,7 @@ private struct FileFocusRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: file.heading == nil ? "doc.text" : "list.bullet")
+            Image(systemName: file.isProject ? "folder" : file.heading == nil ? "doc.text" : "list.bullet")
                 .font(.system(size: 12))
                 .foregroundStyle(Palette.dim)
                 .padding(.top, 2)
@@ -2836,13 +2969,12 @@ private struct FileFocusRow: View {
                     .font(Typeface.body(.semibold))
                     .foregroundStyle(Palette.text)
                     .lineLimit(tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                Text(([file.place, file.source].compactMap(\.self).filter { !$0.isEmpty }
-                      + ["\(file.open == 0 ? "no" : "\(file.open)") open \(file.open == 1 ? "task" : "tasks")"]).joined(separator: " · "))
+                Text(([file.place, file.source].compactMap(\.self).filter { !$0.isEmpty } + [Self.count(file)]).joined(separator: " · "))
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.dim)
                 if let next = file.next, let line = file.nextLine {
                     Button {
-                        tasks.open(item.file, line: line)
+                        tasks.open(file.nextFile ?? item.file, line: line)
                     } label: {
                         // The task's line as written, its tags in place (question 40).
                         TaggedText(text: "Next: \(next)", size: 12,
@@ -2857,7 +2989,14 @@ private struct FileFocusRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Focus: \(file.title), \(file.open) open tasks\(file.next.map { ". Next: \($0)" } ?? "")")
+        .accessibilityLabel("Focus: \(file.title), \(Self.count(file))\(file.next.map { ". Next: \($0)" } ?? "")")
+    }
+
+    /// "3 open tasks", or a project's "3 open tasks in 2 files".
+    static func count(_ file: FileFocusFacts) -> String {
+        let tasks = "\(file.open == 0 ? "no" : "\(file.open)") open \(file.open == 1 ? "task" : "tasks")"
+        guard let files = file.files, files > 0 else { return tasks }
+        return tasks + " in \(files) \(files == 1 ? "file" : "files")"
     }
 }
 
@@ -3636,6 +3775,10 @@ private struct PlanSection<Rows: View>: View {
     var onAddToPhase: ((Int) -> Void)?
     let onOpen: () -> Void
     var onSquash: (() -> Void)?
+    /// A phase line's menu, by index.
+    var phaseActions: (Int) -> [HeadingAction] = { _ in [] }
+    /// Focus Now or Focus Next, asked under a phase's line.
+    var asking: (Int) -> AnyView? = { _ in nil }
     @ViewBuilder var rows: ([IndexedItem]) -> Rows
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
@@ -3689,9 +3832,13 @@ private struct PlanSection<Rows: View>: View {
     /// (BUGS.md, 0.75.5).
     @ViewBuilder private func phase(_ index: Int, widest: String) -> some View {
         let open = section.openPhases.contains(index)
-        PhaseLine(phase: phases[index], current: index == section.currentPhase, open: open, widest: widest,
+        PhaseLine(phase: phases[index], current: index == section.currentPhase, open: open,
+                  focused: section.focusedPhases.contains(index), actions: phaseActions(index), widest: widest,
                   toggle: { togglePhase(index, open: open) },
                   add: onAddToPhase.map { add in { add(index) } })
+        if let asking = asking(index) {
+            asking.transition(Motion.reveal)
+        }
         let live = open ? items(of: index) : []
         let items = live.isEmpty ? closing[index] ?? [] : live
         if !items.isEmpty {
@@ -3806,6 +3953,10 @@ private struct PhaseLine: View {
     let phase: Plan.Phase
     let current: Bool
     let open: Bool
+    /// Focus Phase's `#focus` on its heading, drawn as the chip.
+    var focused = false
+    /// Its right-click menu: Focus Phase, then Squash Done.
+    var actions: [HeadingAction] = []
     /// The section's widest count, which sets the count column's width.
     var widest = ""
     let toggle: () -> Void
@@ -3818,11 +3969,18 @@ private struct PhaseLine: View {
         HStack(spacing: 8) {
             Button(action: toggle) {
                 HStack(spacing: 8) {
-                    Text(phase.name)
-                        .font(Typeface.control(current ? .semibold : .regular))
-                        .foregroundStyle(current || hovering ? Palette.text : Palette.dim)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Group {
+                        if focused {
+                            TaggedText(text: phase.name + " #focus", size: Typeface.controlSize,
+                                       weight: current ? .semibold : .regular, dim: !current && !hovering, lineLimit: 1)
+                        } else {
+                            Text(phase.name)
+                                .font(Typeface.control(current ? .semibold : .regular))
+                                .foregroundStyle(current || hovering ? Palette.text : Palette.dim)
+                                .lineLimit(1)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     ProgressBar(fraction: phase.total == 0 ? 1 : Double(phase.done) / Double(phase.total))
                         .frame(width: 54)
                     // Right-aligned in a column as wide as the widest count, digits
@@ -3839,6 +3997,11 @@ private struct PhaseLine: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                ForEach(actions.indices, id: \.self) { index in
+                    Button(actions[index].title, action: actions[index].perform)
+                }
+            }
             .help(open ? "Fold this phase's tasks" : "Show this phase's tasks")
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(phase.name), \(phase.done) of \(phase.total) done\(current ? ", current phase" : "")")

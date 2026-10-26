@@ -200,6 +200,13 @@ public struct FileFocusFacts: Equatable, Sendable {
     public var source: String? = nil
     /// The heading, when it's a section that's the focus.
     public var heading: SectionFocus.Heading? = nil
+    /// The files with open tasks, when it's a project that's the focus.
+    public var files: Int? = nil
+    /// Next's file, when it's a project's: Next can be in any of them.
+    public var nextFile: RootPath? = nil
+
+    /// A project's whole group, rather than a file or a section.
+    public var isProject: Bool { files != nil }
 
     public init(title: String, place: String, open: Int, next: String? = nil, nextLine: Int? = nil) {
         self.title = title
@@ -207,6 +214,29 @@ public struct FileFocusFacts: Equatable, Sendable {
         self.open = open
         self.next = next
         self.nextLine = nextLine
+    }
+}
+
+/// Focuses set from the app on a whole project or file, kept by the app
+/// with nothing written (docs/design/focus.md, Focus a group, questions
+/// 76 and 85). A `#focus` typed in a file is read from the file instead.
+public struct KeptFocus: Codable, Equatable, Sendable {
+    public var projects: Set<RootPath> = []
+    public var files: Set<RootPath> = []
+
+    public init(projects: Set<RootPath> = [], files: Set<RootPath> = []) {
+        self.projects = projects
+        self.files = files
+    }
+
+    /// Each one's card key, as `TaskList.Key` of the item its card shows.
+    public var keys: Set<TaskList.Key> {
+        Set(projects.map(TaskList.projectKey) + files.map(TaskList.fileKey))
+    }
+
+    /// Only those in folders still granted.
+    public func within(_ roots: Set<RootID>) -> KeptFocus {
+        KeptFocus(projects: projects.filter { roots.contains($0.root) }, files: files.filter { roots.contains($0.root) })
     }
 }
 

@@ -104,6 +104,106 @@ import SpaceCommandCore
         }
     }
 
+    /// Focus Project, kept by the app (docs/design/focus.md, Focus a group,
+    /// questions 76–78): the project's name, its open tasks and their
+    /// files, and Next by priority, then the newest file, then file order.
+    @Test func aKeptProjectIsTheFocus() async throws {
+        let (snapshot, root, tree) = try await snapshot([
+            "app/TODO.md": "- [ ] Older #todo\n- [ ] Urgent #todo #p1\n- [x] Done #todo\n",
+            "app/notes.md": "- [ ] Plain #todo\n- Later #todo #snooze\n",
+            "other/TODO.md": "- [ ] Elsewhere #todo\n",
+        ])
+        _ = tree
+        let app = RootPath(root: root, path: "app")
+        #expect(TaskList.build(snapshot, scope: .all).focus == nil)
+        let kept = KeptFocus(projects: [app])
+        let focus = try #require(TaskList.build(snapshot, scope: .all, kept: kept).focus)
+        #expect(TaskList.Key(focus) == TaskList.projectKey(app))
+        #expect(focus.fileFocus?.title == "app")
+        #expect(focus.fileFocus?.isProject == true)
+        #expect(focus.fileFocus?.open == 3)
+        #expect(focus.fileFocus?.files == 2)
+        #expect(focus.fileFocus?.next == "Urgent #todo #p1")
+        #expect(focus.fileFocus?.nextLine == 2)
+        #expect(focus.fileFocus?.nextFile == RootPath(root: root, path: "app/TODO.md"))
+        #expect(TaskList.build(snapshot, scope: .today, kept: kept).focus.map(TaskList.Key.init) == TaskList.projectKey(app))
+        #expect(TaskList.build(snapshot, scope: .project(app), kept: kept).focus.map(TaskList.Key.init) == TaskList.projectKey(app))
+        // Another project's scope never shows it.
+        #expect(TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "other")), kept: kept).focus == nil)
+    }
+
+    /// A project that's the focus leads Today over another project's
+    /// focus, even a `#p0`, until one is set today.
+    @Test func aKeptProjectLeadsToday() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TODO.md": "- [ ] Plain #todo\n",
+            "other/TODO.md": "- [ ] Typed #todo #focus #p0\n",
+        ])
+        let app = RootPath(root: root, path: "app")
+        let kept = KeptFocus(projects: [app])
+        #expect(TaskList.build(snapshot, scope: .today, kept: kept).focus.map(TaskList.Key.init) == TaskList.projectKey(app))
+        let typed = try #require(snapshot.items.first { $0.item.isFocus })
+        let setToday: Set<TaskList.Key> = [TaskList.Key(typed)]
+        #expect(TaskList.build(snapshot, scope: .today, setToday: setToday, kept: kept).focus.map(TaskList.Key.init) == TaskList.Key(typed))
+    }
+
+    /// A project that's the focus leads its `#focus` task, which is its
+    /// Next (question 105, as recommended).
+    @Test func aKeptProjectLeadsItsFocusedTask() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TODO.md": "- [ ] Urgent #todo #p0\n- [ ] The one #todo #focus\n",
+        ])
+        let app = RootPath(root: root, path: "app")
+        let list = TaskList.build(snapshot, scope: .all, kept: KeptFocus(projects: [app]))
+        #expect(list.focus.map(TaskList.Key.init) == TaskList.projectKey(app))
+        #expect(list.focus?.fileFocus?.next == "The one #todo #focus")
+        #expect(list.queued == 2)
+    }
+
+    /// Focus File, kept by the app with nothing written (question 85): a
+    /// file with open tasks, or a draft with none; not a file with nothing
+    /// open, nor a published post.
+    @Test func aKeptFileIsTheFocus() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/notes.md": "- [ ] First #todo\n- [ ] Second #todo\n",
+            "app/empty.md": "- [x] Done #todo\n",
+            "app/hugo.toml": "title = \"App\"\n",
+            "app/content/posts/draft.md": "---\ntitle: \"Draft\"\ndraft: true\n---\n\nNothing.\n",
+            "app/content/posts/live.md": "---\ntitle: \"Live\"\ndraft: false\n---\n\nNothing.\n",
+        ])
+        func focus(_ path: String) -> IndexedItem? {
+            TaskList.build(snapshot, scope: .all, kept: KeptFocus(files: [RootPath(root: root, path: path)])).focus
+        }
+        #expect(snapshot.focusFiles.isEmpty)
+        #expect(focus("app/notes.md")?.fileFocus?.open == 2)
+        #expect(focus("app/notes.md").map(TaskList.Key.init) == TaskList.fileKey(RootPath(root: root, path: "app/notes.md")))
+        #expect(focus("app/empty.md") == nil)
+        #expect(focus("app/content/posts/draft.md")?.fileFocus?.title == "Draft")
+        #expect(focus("app/content/posts/live.md") == nil)
+    }
+
+    /// Focus Phase writes `#focus` on the phase's heading: the name leaves
+    /// the tag out, the card shows the block, and the phase opens beside
+    /// the current one (questions 79 and 80).
+    @Test func aFocusedPhaseOpensBesideTheCurrentOne() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/PLAN.md": "# Plan\n\n## Phase 1 · Setup\n\n- [x] Done\n\n## Phase 2 · Build\n\n- [x] A\n- [ ] B\n\n## Phase 3 · Licensing #focus\n\n- [ ] Keys\n- [ ] Store\n",
+        ])
+        let focus = TaskList.build(snapshot, scope: .all).focus?.fileFocus
+        #expect(focus?.title == "Phase 3 · Licensing")
+        #expect(focus?.open == 2)
+        #expect(focus?.next == "Keys")
+        let plan = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app"))).groups.first?.sections.first
+        #expect(plan?.phases?.map(\.name) == ["Phase 1 · Setup", "Phase 2 · Build", "Phase 3 · Licensing"])
+        #expect(plan?.currentPhase == 1)
+        #expect(plan?.focusedPhases == [2])
+        #expect(plan?.openPhases == [1, 2])
+        // Folded by hand, it stays folded.
+        let folded = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")),
+                                    phaseStates: [RootPath(root: root, path: "app/PLAN.md"): ["Phase 3 · Licensing": false]])
+        #expect(folded.groups.first?.sections.first?.openPhases == [1])
+    }
+
     @Test func aPublishedPostIsNeverTheFocus() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/hugo.toml": "title = \"App\"\n",
