@@ -26,6 +26,8 @@ public enum DocumentParser {
 
     public static func parse(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {
         var parsed = read(document, path: path, format: format)
+        // A file's and a heading's tags reach the items under them.
+        parsed.items = TagLevels(document).apply(to: parsed.items)
         parsed.focusLine = FileFocus.line(in: document)
         parsed.titleFocus = FileFocus.titleTag(in: document) != nil
         parsed.headings = SectionFocus.headings(in: document)

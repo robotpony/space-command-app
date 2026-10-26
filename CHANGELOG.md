@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.116.0 — 2026-10-26
+
+### Added
+
+- A project tag on a file's `#` title, or on a line of only tags, puts every task in the file under that project.
+- `#p0`–`#p4` and `#snooze` on a heading cover every task in its section, and on the title or a line of only tags, every task in the file. A task's own tag still wins.
+- A line of only `#todo`, `#idea` or `#principle` makes each checkbox line in the file, and each line starting "TODO", a task or an idea. Plain bullets and prose stay as they are. Ticking a TODO line with no box strikes it through.
+- In a project's view, a section or file snoozed as a whole says so under the list, for example "Someday is snoozed · 2 tasks". Click it to open the file.
+
 ## 0.115.0 — 2026-10-26
 
 ### Added

@@ -36,6 +36,39 @@ public struct TaskList: Equatable, Sendable {
         }
     }
 
+    /// A heading's or a file's `#snooze`, and the open tasks it keeps out.
+    public struct Snoozed: Equatable, Sendable {
+        /// The heading's name, or the file's, when the whole file is.
+        public var title: String
+        public var file: RootPath
+        public var isFile: Bool
+        public var count: Int
+    }
+
+    /// The open tasks snoozed from above, not by their own `#snooze`, as one
+    /// line per file when all its open tasks are, else per section.
+    static func snoozed(_ items: [IndexedItem]) -> [Snoozed] {
+        func isOpen(_ item: Item) -> Bool { (item.kind == .todo || item.kind == .bug) && !item.isDone && item.source != .taggedHeading }
+        let quiet = items.filter { isOpen($0.item) && $0.item.isSnoozed && !$0.item.tags.contains { $0.role == .snooze } }
+        var lines: [Snoozed] = []
+        for (file, here) in Dictionary(grouping: quiet, by: \.file).sorted(by: { $0.key < $1.key }) {
+            let open = items.count { $0.file == file && isOpen($0.item) }
+            if here.count == open {
+                lines.append(Snoozed(title: (file.path as NSString).lastPathComponent, file: file, isFile: true, count: here.count))
+                continue
+            }
+            var order: [String] = []
+            var counts: [String: Int] = [:]
+            for item in here.sorted(by: { $0.item.line < $1.item.line }) {
+                let title = item.item.section ?? (file.path as NSString).lastPathComponent
+                if counts[title] == nil { order.append(title) }
+                counts[title, default: 0] += 1
+            }
+            lines += order.map { Snoozed(title: $0, file: file, isFile: false, count: counts[$0] ?? 0) }
+        }
+        return lines
+    }
+
     public struct Section: Equatable, Sendable, Identifiable {
         /// The heading's label, tags included, or the file's name.
         public var title: String
@@ -108,6 +141,10 @@ public struct TaskList: Equatable, Sendable {
         /// or its Fewer while `opened` lists them.
         public var held = 0
         public var opened = false
+        /// In a project's scope, the sections and files snoozed as a whole,
+        /// whose tasks are out of the list: said, so the quiet is explained
+        /// (question 92).
+        public var snoozed: [Snoozed] = []
 
         public var id: String {
             let ref = project ?? folder
@@ -714,7 +751,14 @@ public struct TaskList: Equatable, Sendable {
             let fits = { (indexed: IndexedItem) in
                 shown(indexed) && (budget == nil || opens || !spends(indexed) || allowed[index]?.contains(Key(indexed)) == true)
             }
-            if var built = group(fits) {
+            // A project's own scope says what's snoozed as a whole, even
+            // when that's everything in it.
+            var snoozed: [Snoozed] = []
+            if case .project = scope, tasks, search.isEmpty { snoozed = Self.snoozed(entry.items) }
+            if var built = group(fits) ?? (snoozed.isEmpty ? nil : Group(title: entry.title, project: entry.project,
+                                                                         folder: entry.folder, health: health,
+                                                                         focus: cards[index], sections: [])) {
+                built.snoozed = snoozed
                 built.held = held[index] ?? 0
                 built.opened = opens && built.held > 0
                 // Squash Done reaches the finished rows held back too.

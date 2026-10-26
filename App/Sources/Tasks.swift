@@ -1951,6 +1951,17 @@ struct TasksView: View {
             row(item, group: group, section: section, list: list, selection: selection)
                 .padding(EdgeInsets(top: 2, leading: 12, bottom: line.endsSection ? 10 : 0, trailing: 12))
                 .cardSlice(bottom: line.endsGroup)
+        case .snoozed(let group):
+            VStack(alignment: .leading, spacing: 0) {
+                if !group.sections.isEmpty { Rectangle().fill(Palette.edge).frame(height: 1) }
+                VStack(alignment: .leading, spacing: 2) {
+                    ForEach(group.snoozed, id: \.title) { snoozed in
+                        SnoozedLine(snoozed: snoozed) { tasks.open(snoozed.file) }
+                    }
+                }
+                .padding(EdgeInsets(top: 8, leading: 12, bottom: 10, trailing: 12))
+            }
+            .cardSlice(bottom: line.endsGroup)
         case .more(let group):
             VStack(alignment: .leading, spacing: 0) {
                 Rectangle().fill(Palette.edge).frame(height: 1)
@@ -2331,6 +2342,7 @@ struct TaskLines {
             case section(String, String)
             case row(TasksController.Row)
             case more(String)
+            case snoozed(String)
         }
 
         private let of: Of
@@ -2347,6 +2359,7 @@ struct TaskLines {
         static func section(_ group: String, _ section: String) -> ID { ID(.section(group, section)) }
         static func row(_ row: TasksController.Row) -> ID { ID(.row(row)) }
         static func more(_ group: String) -> ID { ID(.more(group)) }
+        static func snoozed(_ group: String) -> ID { ID(.snoozed(group)) }
 
         static func == (a: ID, b: ID) -> Bool { a.hash == b.hash && a.of == b.of }
         func hash(into hasher: inout Hasher) { hasher.combine(hash) }
@@ -2359,6 +2372,8 @@ struct TaskLines {
         case section(TaskList.Group, TaskList.Section, Int)
         case row(TaskList.Group, TaskList.Section, IndexedItem)
         case more(TaskList.Group)
+        /// What's snoozed as a whole, in a project's scope (question 92).
+        case snoozed(TaskList.Group)
     }
 
     struct Line: Identifiable {
@@ -2389,6 +2404,7 @@ struct TaskLines {
                 }
                 lines[lines.count - 1].endsSection = true
             }
+            if !group.snoozed.isEmpty { lines.append(Line(id: .snoozed(group.id), kind: .snoozed(group))) }
             if group.held > 0 { lines.append(Line(id: .more(group.id), kind: .more(group))) }
             lines[lines.count - 1].endsGroup = true
         }
@@ -2997,6 +3013,29 @@ private struct FileFocusRow: View {
         let tasks = "\(file.open == 0 ? "no" : "\(file.open)") open \(file.open == 1 ? "task" : "tasks")"
         guard let files = file.files, files > 0 else { return tasks }
         return tasks + " in \(files) \(files == 1 ? "file" : "files")"
+    }
+}
+
+/// "Someday is snoozed · 2 tasks", Faint, Dim on hover: why a section or
+/// file is quiet in its project's scope. A click opens the file.
+private struct SnoozedLine: View {
+    let snoozed: TaskList.Snoozed
+    let open: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: open) {
+            Text("\(snoozed.title) is snoozed · \(snoozed.count) \(snoozed.count == 1 ? "task" : "tasks")")
+                .font(Typeface.meta())
+                .foregroundStyle(hovering ? Palette.dim : Palette.faint)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Open \((snoozed.file.path as NSString).lastPathComponent)")
     }
 }
 

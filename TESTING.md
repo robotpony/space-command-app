@@ -797,3 +797,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     8. Right-click the "notes.md" heading › Focus File: nothing is written to notes.md, and the card shows it. Tick its task: the focus ends. Press ⌘Z once: the task and the focus come back.
     9. On Posts, in `focus-bare-line`, pick Remove Focus on the draft: its `#focus` line goes from the file, as before.
     Result:
+- [ ] T110. Tags at file and heading level (0.116.0). Run `/reset-tests`, then `/debug`.
+    1. On All tasks, `tag-levels/notes.md`'s two tasks show under `focus-a-group` too, as a tagged line's do: the bare `#focus-a-group #p2` line covers the file. "Urgent" (its own `#p0`) leads "Call the bank" (the file's `#p2`). An inherited priority ranks a task but draws no chip, since the tag isn't on its line.
+    2. In `tag-levels`' scope, "Ship the beta" is listed, and under the list, in Faint: "Someday is snoozed · 2 tasks" and "ideas.md is snoozed · 1 task". Click one: its file opens.
+    3. `tag-levels/inbox.md` starts with a bare `#todo` line: "Boxed", "TODO: call the plumber" and "TODO fix the gate" are tasks; "Plain bullet" and the prose are not.
+    4. Tick "TODO: call the plumber": the line is struck through in the file. Press ⌘Z: the strike goes.
+    Result:

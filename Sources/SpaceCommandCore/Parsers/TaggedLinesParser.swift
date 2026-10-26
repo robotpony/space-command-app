@@ -12,6 +12,9 @@
 ///   `#todone` is a done task even without `#todo`.
 /// - A tagged heading with items under it is done when they all are.
 /// - Lines that are only markers and tags aren't items.
+/// - A bare `#todo`, `#idea` or `#principle` line gives the file its kind:
+///   every checkbox line and every line marked TODO is then an item of that
+///   kind, never a plain bullet or prose (question 90, at file level).
 ///
 /// Reading never writes. warped-command synced `[x]` and `#todone` on scan;
 /// here a mismatch just reads as done.
@@ -20,6 +23,13 @@ public enum TaggedLinesParser {
         var items: [Item] = []
         var section: String?
         var tagged: (itemIndex: Int, kind: ItemKind, tags: [Tag], outerIndent: Int?)?
+        let fileKind = document.lines.lazy
+            .filter { $0.isBody && $0.heading == nil && $0.listItem == nil && TagLevels.isBare($0) }
+            .compactMap { kind(of: $0.tags.map(\.role)) }.first
+        func kindFromFile(_ line: MarkdownLine) -> ItemKind? {
+            guard let fileKind, line.heading == nil, line.listItem?.checkbox != nil || TodoMarker.isMarked(line) else { return nil }
+            return fileKind
+        }
 
         for line in document.lines where line.isBody {
             let roles = line.tags.map(\.role)
@@ -61,7 +71,7 @@ public enum TaggedLinesParser {
                 }
             }
 
-            guard let kind = kind(of: roles), ItemText.hasContent(line) else { continue }
+            guard let kind = kind(of: roles) ?? kindFromFile(line), ItemText.hasContent(line) else { continue }
             items.append(makeItem(line, document: document, path: path, kind: kind,
                                   status: status(of: line, roles: roles),
                                   source: .taggedLine, section: section))
@@ -114,6 +124,20 @@ public enum TaggedLinesParser {
     static func form(of line: MarkdownLine) -> ItemForm {
         guard let listItem = line.listItem else { return .line }
         return listItem.checkbox == nil ? .plainBullet : .checkbox
+    }
+}
+
+/// A line marked TODO: its text starts with `TODO` in capitals, then a
+/// colon, a space or nothing ("TODO: call the bank", "- TODO fix the
+/// link"); not "todo", and not TODO later in the line (question 111).
+public enum TodoMarker {
+    public static func isMarked(_ line: MarkdownLine) -> Bool {
+        // Struck through, it's still marked: done, not gone.
+        var content = line.content.drop { $0 == " " || $0 == "\t" }
+        if content.hasPrefix("~~") { content = content.dropFirst(2) }
+        guard content.hasPrefix("TODO") else { return false }
+        let next = content.dropFirst(4).first
+        return next == nil || next == ":" || next == " " || next == "\t"
     }
 }
 

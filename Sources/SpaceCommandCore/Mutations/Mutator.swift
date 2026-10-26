@@ -115,6 +115,9 @@ public enum Mutator {
         }
         if changed { return .success(text) }
 
+        // A TODO line with no box or tag of its own is struck through,
+        // which reads as done everywhere (question 112).
+        if TodoMarker.isMarked(line) { return .success(LineEdit.strikingThrough(line)) }
         if item.form == .plainBullet, item.kind == .todo || item.kind == .bug,
            let boxed = LineEdit.insertingCheckbox(line, checked: true) {
             return .success(boxed)

@@ -204,6 +204,22 @@ import SpaceCommandCore
         #expect(folded.groups.first?.sections.first?.openPhases == [1])
     }
 
+    /// A heading's or a file's `#snooze` keeps its tasks out, and the
+    /// project's scope says so (question 92); a line's own doesn't.
+    @Test func aSnoozedBlockSaysWhy() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TODO.md": "# TODO\n\n## Now\n\n- [ ] Ship\n\n## Someday #snooze\n\n- [ ] Tray popover\n- [ ] Widgets\n- [ ] Own #snooze\n",
+            "app/ideas.md": "# Ideas #snooze\n\n- Later #todo\n",
+        ])
+        let app = RootPath(root: root, path: "app")
+        let group = TaskList.build(snapshot, scope: .project(app)).groups.first
+        #expect(rows(TaskList.build(snapshot, scope: .project(app))) == ["app|Now|Ship"])
+        #expect(group?.snoozed.map(\.title) == ["Someday", "ideas.md"])
+        #expect(group?.snoozed.map(\.count) == [2, 1])
+        #expect(group?.snoozed.map(\.isFile) == [false, true])
+        #expect(TaskList.build(snapshot, scope: .all).groups.first?.snoozed == [])
+    }
+
     @Test func aPublishedPostIsNeverTheFocus() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/hugo.toml": "title = \"App\"\n",
