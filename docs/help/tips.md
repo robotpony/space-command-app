@@ -55,7 +55,7 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 | --- | --- |
 | A task, on any list or card | **Complete** or **Reopen**, **Focus**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, and **Show in Finder** |
 | An idea | **Snooze** or **Unsnooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, and **Show in Finder** |
-| A section's heading | **Add Task Here**, and **Squash Done** when it has finished tasks |
+| A section's heading | **Focus Section** and **Focus File** (or **Remove Focus** and **Remove Focus from File** once set), **Add Task Here**, and **Squash Done** when it has finished tasks |
 | A group's line | **Go to Project**, **Add Task Here**, and **Squash Done** when it has finished tasks |
 | The project's name in the header | **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
 | A copy, on the Clipboard tab | **Remove** |

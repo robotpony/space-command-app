@@ -62,6 +62,31 @@ An offered task has its file and line under it, such as "chapters/04-mixing.md:7
 
 The offer stays until you answer it.
 
+### A section as the focus
+
+A section can be the focus as a whole, such as a chapter's list of fixes or one round of tests.
+
+To focus a section:
+
+1. Right-click the section's heading.
+2. Choose **Focus Section**.
+
+To focus the whole file the section is in, choose **Focus File** instead. Focus Section works on any `##` or deeper heading, and a published post never offers Focus File. If the project already has a focus, the heading asks **Focus Now** or **Focus Next**, as a task does.
+
+**Focus Section** writes `#focus` at the end of the heading's line. You can type it there yourself too:
+
+```
+## Shaping #focus
+```
+
+The focus card then shows the section as one block: its heading, then the project, the file, and how many tasks are open, such as "sourdough-book · 04-mixing.md · 3 open tasks", and "Next:" with its first open task. Click **Next** to open the file at that task's line.
+
+Ticking the section's last open task also takes the `#focus` off its heading, as one change: <kbd>⌘Z</kbd> brings both back. In a test file, a test counts as open until it's run, so the focus ends once every test in it has passed or failed.
+
+To end it sooner, right-click the heading and choose **Remove Focus**, or **Remove Focus from File** for a file's focus.
+
+A `PLAN.md`'s phases don't offer Focus Section in a project's scope.
+
 ### A file as the focus
 
 A whole file can be the focus, such as a post you're writing or a `PLAN.md` you're working through. Put `#focus` on a line of its own, at the left margin, anywhere in the file's body:
@@ -85,7 +110,7 @@ draft: true
 ---
 ```
 
-Only the title counts: `tags: [focus]` and other fields don't. The panel shows the title without the tag. Otherwise front matter is never read for it. A `#focus` on a heading still focuses the items in that section, not the file.
+Only the title counts: `tags: [focus]` and other fields don't. The panel shows the title without the tag. Otherwise front matter is never read for it. A `#focus` on a `##` or deeper heading focuses that section, not the file (see [A section as the focus](#a-section-as-the-focus)).
 
 The focus card then shows the file's title (a post's title, or else the file's name), its site or project with how many tasks are open, such as "crumb-notes.blog · 3 open tasks", and "Next:" with the first open task. Click **Next** to open the file at that task's line. The card shows a page glyph in place of a box, since a file isn't ticked off. When the focus is a post, click the card to open [the post on its own](posts.md#a-post-on-its-own).
 
@@ -99,6 +124,8 @@ To focus a post from the Posts tab:
 2. Click **Focus**, or press <kbd>F</kbd>.
 
 Space Command writes the `#focus` line at the top of the post's body, after its front matter. **Remove Focus** takes it out.
+
+To focus any other file, right-click one of its section headings and choose **Focus File**. It writes the same `#focus` line.
 
 A post's focus ends when you publish it or choose **Remove Focus**, not when its tasks run out. With none left open, the card reads "crumb-notes.blog · no open tasks". Publishing the focus asks whether to end it (see [Publishing with tasks or a focus](posts.md#publishing-with-tasks-or-a-focus)). A published post is never the focus, so a `#focus` left in its title is only text, until you unpublish it.
 

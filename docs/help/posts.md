@@ -131,6 +131,24 @@ A task added at the top goes after the front matter, any `#focus` line, and the 
 
 A task shows its line as written, tags and all, so `(#todo find the link)` in a sentence reads in full, with the tag as its chip in place.
 
+### Notes to self in comments
+
+A task inside an HTML comment never shows on your site, so it's a handy place for a note to self:
+
+```
+<!-- #todo find the photo of the jar -->
+```
+
+It lists like any other task, without the `<!--` and `-->`.
+
+Ticking it takes it out of the post, rather than marking it `#todone`:
+
+- A comment on a line of its own goes, line and all.
+- In a longer comment, only the task's line goes, and the comment goes too once nothing's left in it.
+- A comment in the middle of a sentence goes, and the sentence closes up.
+
+<kbd>⌘Z</kbd> puts it back. A tagged line outside a comment is marked `#todone`, as in any file, and so is a task in a comment in any file that isn't a post.
+
 ### Publishing with tasks or a focus
 
 Publishing a draft with tasks still open asks first: "3 tasks still open in this post." Click **Publish Anyway** to publish it, or **Cancel**.
