@@ -68,11 +68,11 @@ pre.copy { font-family:var(--mono); font-size:11.5px; line-height:1.55; backgrou
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Agent Map Copy</h1>
-    <p class="lede">A command any Claude Code session can run, <b>/agents</b>, lists every running session and what each one does, and copies it with a new marker, <b>␣⌘ Agents</b>. The copy is plain text, so it pastes anywhere. On the Clipboard tab it opens as a map, which you can save and keep in All copies. A is a grouped list, B is a drawn map. Try it: click the tile to open it.</p>
+    <p class="lede">A command any Claude Code session can run, <b>/agent-map</b>, lists every running session and what each one does, and copies it with a new marker, <b>␣⌘ Agents</b>. The copy is plain text, so it pastes anywhere. On the Clipboard tab it opens as a map, which you can save and keep in All copies. A is a grouped list, B is a drawn map. Try it: click the tile to open it.</p>
   </header>
 
   <section>
-    <h2>What /agents copies</h2>
+    <h2>What /agent-map copies</h2>
     <pre class="copy" id="text"></pre>
   </section>
 
@@ -82,13 +82,14 @@ pre.copy { font-family:var(--mono); font-size:11.5px; line-height:1.55; backgrou
   <div class="cols" id="cols"></div>
 
   <section class="notes">
-    <h2>Proposed</h2>
+    <h2>Decided (the user, 2026-10-26)</h2>
     <ul>
       <li><b>The kind:</b> <code>␣⌘ Agents · &lt;sender&gt; · &lt;date&gt;</code>, with no <code>in</code> scope, so it files under All copies. A new kind for the marker grammar in <code>clipboard.md</code> › Scope annotation. It gets no dot: it's for reference, not waiting on you.</li>
       <li><b>The text:</b> one block per place (a project, a site, or a folder), headed by its name and path. Each session is a <code>- name: role. lane</code> line, and an indented <code>→ name: what</code> line under it for each session it sends work to. It reads fine pasted into a note or a chat.</li>
       <li><b>The tile:</b> folded, it reads "14 sessions in 9 places" with the hint "Agents". Opened, it's the map, and the chips step aside, as they do for Q&amp;A. Copy writes the text as it came.</li>
-      <li><b>Keeping it:</b> Save keeps the copy past quitting, as a saved item does now. A newer Agents copy replaces the saved one, so there's only ever one map, the latest.</li>
-      <li><b>The command:</b> a global skill in <code>~/.claude/skills/agents/</code>, so it's in every session. It runs ListAgents, takes each session's role and lane from its project's <code>CLAUDE.md</code> › Sessions where there is one, falls back to the session's name and folder, and copies the text with <code>pbcopy</code>. It doesn't message the other sessions. Your global <code>CLAUDE.md</code> › Clipboard handoffs gains the Agents kind.</li>
+      <li><b>The map:</b> A, the grouped list (question 18). B is kept for the record. No busy or idle state, since it's stale once copied (question 21).</li>
+      <li><b>Keeping it:</b> Save keeps the copy past quitting, as a saved item does now. A newer Agents copy replaces the saved one, so there's only ever one map, the latest (question 19).</li>
+      <li><b>The command:</b> <code>/agent-map</code> (<code>/agents</code> is Claude Code's own), a global skill in <code>~/.claude/skills/agent-map/</code>, so it's in every session. It runs ListAgents, takes each session's role and lane from its project's <code>CLAUDE.md</code> › Sessions where there is one, falls back to the session's name and folder, and copies the text with <code>pbcopy</code>. It doesn't message the other sessions (question 20). Your global <code>CLAUDE.md</code> › Clipboard handoffs gains the Agents kind.</li>
     </ul>
   </section>
 </div>
@@ -151,8 +152,8 @@ function drawnMap() {
 }
 
 const LAYOUTS = {
-  A: { title: 'A: a grouped list', notes: ['Each place a quiet heading, each session a row with its colour.', 'Who sends what sits under the sender.', 'Scales to any number of sessions; long lanes wrap.'], map: listMap },
-  B: { title: 'B: a drawn map', notes: ['Boxes and arrows, like docs/agent-map.png, fitted to the panel.', 'The busiest place is drawn in full; the rest are small boxes.', 'Reads at a glance, but cramps past a dozen sessions.'], map: drawnMap },
+  A: { title: 'A: a grouped list (decided)', notes: ['Each place a quiet heading, each session a row with its colour.', 'Who sends what sits under the sender.', 'Scales to any number of sessions; long lanes wrap.'], map: listMap },
+  B: { title: 'B: a drawn map (not chosen)', notes: ['Boxes and arrows, like docs/agent-map.png, fitted to the panel.', 'The busiest place is drawn in full; the rest are small boxes.', 'Reads at a glance, but cramps past a dozen sessions.'], map: drawnMap },
 };
 const open = { A: true, B: true };
 let look = 'light';

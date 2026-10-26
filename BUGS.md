@@ -18,6 +18,8 @@ Grouped by what's next, then in area order within each group.
 
 ### To fix
 
+- [ ] **Q&A splits a hard-wrapped question into headings (0.118.1).** Found by the user, 2026-10-26, on the commander's questions 18–23 copied from the terminal: question 20 kept only its first line ("Should /agent-map take each session's role from what's already written down (a"), and every wrapped line after it drew as a quiet heading in bold Dim below the answer field. The terminal wraps long lines at its width and the copy keeps those breaks, with the continuation lines no deeper than the number, so the 0.84.0 rule (a deeper-indented line joins the question above) misses them. Fix idea: an unnumbered line straight after a question line, with no blank line between, joins it as a soft wrap; a blank line ends the question, so headings after a gap still read as headings. Files: `SpaceCommandCore/Clipboard/QuestionList.swift` and its tests (a fixture from a Claude Code copy).
+
 - [ ] **A zoomed window can read as full screen when Finder has no desktop window (0.100.6), low priority.** Found by the coder, 2026-10-22: with `CreateDesktop` off, or while Finder relaunches, a zoomed window reaching the screen's bottom reads as full screen, so the panel steps aside. The user doesn't use that setting. Fix: fall back to the exact-size check when Finder has no desktop window. Files: `App/Sources/DockPanel.swift`.
 
 ## Fixed
