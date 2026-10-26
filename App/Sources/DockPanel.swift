@@ -54,7 +54,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// A drag in progress, watched until the button comes up.
     private var dragWatch: Timer?
     /// How close to an edge a drop has to be to dock there.
-    private static let snapDistance: CGFloat = 40
+    private static let snapDistance: CGFloat = 20
 
     init(library: Library, opener: Opener) {
         tasks = TasksController(library: library, opener: opener)

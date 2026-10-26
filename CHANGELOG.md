@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.113.7 — 2026-10-25
+
+### Changed
+
+- With Dock to screen edges on, the panel docks only when you drop it close to the screen's edge, so dropping it near the edge no longer docks it by surprise.
+
 ## 0.113.6 — 2026-10-25
 
 ### Fixed
