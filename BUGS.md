@@ -8,16 +8,13 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-### Search (the coder, under way) #focus
-
-- [ ] **Search is too slow a keystroke (0.110.1).** Found by the user, 2026-10-24: the first character took about 30 s. 0.112.1–0.114.1 brought it to about 45–75 ms a keystroke in Release on the user's index; the target is 40–50 ms, typing and deleting alike. What's left is mostly text layout of the ~30 visible rows. Timings, profile and next steps live in `PLAN.md` › Phase 17 › Performance. Acceptable for now (the user, 2026-10-26): the coder wraps up, then it's timed again before release. **Very good in Release at the user's scale (the user, 2026-10-27, on `/debug-release` 0.121.2).** Whether that closes this is question 13.
-
 ### To diagnose
 
 - [ ] **Editing a post in Obsidian doesn't update its row on Posts (0.102.1).** Found by the user, 2026-10-22; after the search work (the user, 2026-10-26, question 99): after saving in Obsidian, the post's row (title, `working_on:`, date, draft state) stays as it was, while its tasks update. So the change reaches the index's items but not the post's own record. Suspects: the front matter is read only on a full scan, or Posts rebuilds only on a task change; Obsidian writes in place, which FSEvents may report differently. Files: the post record's refresh in `Sources/SpaceCommandIndex/`, Posts in `App/Sources/`. **Not reproduced after 0.102.2 (the coder, 2026-10-26, 1f55b4a):** a test saving a post in place twice under the live watcher sees title, date and `working_on:` reach the record within about 350 ms, and the row, detail and info card re-read on each modified-time change. The stale field the user saw was the expanded row's intro (question 15), fixed in 0.102.2. T74 decides (question 107): a pass moves this to Fixed (0.102.2); a fail needs the field, whether the row was folded, expanded or in detail, and the site.
 
 ## Fixed
 
+- 2026-10-27 (0.112.1–0.121.2, question 13): search was too slow a keystroke, about 30 s for the first character (0.110.1). A lazy flat list of lines, drawn one line at a time, the first 200 lines then more as you scroll, brought it to 45–75 ms a keystroke in Release, very good at the user's scale. Timing on 4,000 and 100,000 items stays in `PLAN.md` › Phase 17 › Performance, before release.
 - 2026-10-26 (0.118.2, c2cea41; 0.121.2, cc19507, to confirm in T117): Q&A split a question copied from the terminal into headings, since the terminal's line breaks left the wrapped lines no deeper than the number. A line straight after a question now joins it unless it reads as a heading (a label ending in ":", a bold line, a # heading, or a short line with no sentence end), including a sentence wrapped right after the "?"; a blank line still ends the question.
 - 2026-10-26 (0.121.2, cc19507, low priority): with Finder's desktop off (`CreateDesktop`) or Finder relaunching, a zoomed window reaching the screen's bottom read as full screen, so the panel stepped aside. Without Finder's desktop window, only a window the screen's exact size counts now, as before 0.100.6.
 - 2026-10-26 (0.118.1, ecc87bc): ticking a bug under a ### group in BUGS.md moved its whole section to the end of the file. A file with ## Open and ## Fixed read as one bug per ### heading; a top-level checkbox now makes it a checkbox list with groups, so a tick changes only its box and Focus Section tags the heading in place.
