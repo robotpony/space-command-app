@@ -1,0 +1,221 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tab Places</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-27, the user): make the top tabs predictable and the menu's options visible.
+  1. A click on the open tab steps through its places (Tasks: Today, All tasks, All projects; Posts and
+     Clipboard: their equivalents), replacing today's Show cycle (0.32.2, 0.122.2).
+  2. Show (All, Tasks, Ideas; Plan, Tests, Bugs; Posts' Drafts and Published) gets a visible form near the tab bar.
+  As built: the title is an NSMenu (places, then each project, then Show ›), docs/design/panel.md.
+  At 380 pt, the 0.36.2 type scale. Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 22px; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:130px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; min-height:420px; }
+
+.lights { display:flex; gap:6px; margin-right:2px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554; }
+.top .scope { display:flex; align-items:center; gap:2px; cursor:pointer; }
+.top .scope .sub { font-weight:500; color:var(--dim); font-size:14px; }
+
+/* The tab bar, with place dots under the open tab. */
+.tabs button { position:relative; }
+.tabs .dots { position:absolute; left:50%; bottom:-5px; transform:translateX(-50%); display:flex; gap:2px; }
+.tabs .dots i { width:3px; height:3px; border-radius:50%; background:var(--faint); opacity:.6; }
+.tabs .dots i.on { background:var(--text); opacity:1; }
+
+/* A: a segmented row under the header. */
+.seg { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:8px; font-size:12px; font-weight:500; color:var(--dim); margin:0 4px; }
+.seg button { flex:1; padding:3px 0; border-radius:6px; }
+.seg button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.seg .div { width:1px; align-self:stretch; margin:3px 2px; background:var(--faint); opacity:.4; }
+.seg .file { flex:.8; font-size:11.5px; }
+
+/* B: a filter glyph in the header and a pill in the title when one is on. */
+.pill { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:500; color:var(--text); background:var(--overlay); border-radius:6px; padding:1px 4px 1px 7px; margin-left:6px; }
+.pill b { font-weight:500; color:var(--dim); width:16px; height:16px; display:grid; place-items:center; border-radius:4px; }
+.pop-b { margin:-4px 4px 0 auto; width:220px; background:var(--surface); border:1px solid var(--edge); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.14); padding:6px; display:grid; gap:2px; font-size:12.5px; }
+.pop-b button { text-align:left; padding:4px 8px; border-radius:6px; display:flex; justify-content:space-between; }
+.pop-b button[aria-pressed="true"] { background:var(--overlay); font-weight:600; }
+.pop-b hr { border:0; border-top:1px solid var(--edge); margin:3px 0; }
+.pop-b .k { font-size:10px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:2px 8px; }
+
+/* C: words under the tab bar, tied to the open tab. */
+.strip { display:flex; justify-content:flex-end; gap:12px; padding:0 8px; font-size:12px; color:var(--dim); margin-top:-6px; }
+.strip button { padding:2px 0; border-bottom:1.5px solid transparent; }
+.strip button[aria-pressed="true"] { color:var(--text); border-bottom-color:var(--sage); font-weight:600; }
+.strip .sep { color:var(--faint); }
+
+/* The list, roughed in. */
+.list { display:grid; gap:8px; }
+.list .proj { padding:0; }
+.list .row { display:flex; gap:9px; align-items:center; padding:5px 12px; font-size:13px; }
+.list .box { width:13px; height:13px; border:1.5px solid var(--faint); border-radius:3px; flex:none; }
+.list .ring { width:11px; height:11px; border:1.5px solid var(--sage); border-radius:50%; flex:none; }
+.list .dot { width:9px; height:9px; border-radius:50%; flex:none; }
+.list .meta { font-size:11px; color:var(--faint); margin-left:auto; }
+.empty { font-size:12px; color:var(--faint); padding:4px 12px 10px; }
+.notes { max-width:80ch; color:var(--ink-dim); font-size:13px; }
+.notes h2 { margin-top:28px; }
+.notes li { margin:4px 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Tab Places</h1>
+    <p class="lede">Round 1. Make the top tabs predictable and the menu's choices visible. A click on the open tab steps through its places, the way Today, All tasks and All projects already sit at the top of the menu, and the dots under it say where you are. Show (All, Tasks, Ideas; Plan, Tests, Bugs) moves out of the menu into one of three visible forms. Click the tab icons and the choices in each panel; the title's ▾ still opens the full menu.</p>
+  </header>
+
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <label>Place dots <span class="look" id="dots"><button aria-pressed="true" data-v="on">On</button><button aria-pressed="false" data-v="off">Off</button></span></label>
+    <label>In a project <span class="look" id="inproj"><button aria-pressed="false" data-v="no">No</button><button aria-pressed="true" data-v="yes">sourdough-book</button></span></label>
+  </div>
+
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>What a click on the open tab does</h2>
+    <ul>
+      <li><b>Tasks:</b> Today → All tasks → All projects → Today. In a project, the project joins the cycle after All projects, so you can always get back to it: Today → All tasks → All projects → sourdough-book.</li>
+      <li><b>Posts:</b> All sites → the site in view (or the last one opened) → All sites. With one site, there's nothing to step to, and the click does nothing.</li>
+      <li><b>Clipboard:</b> All copies → the project in view → All copies. With no project in view, nothing to step to.</li>
+      <li>A click from another tab only switches tabs, as now. The menu keeps every place and every project.</li>
+      <li>This replaces the Show cycle on a second click (0.32.2, with All projects added in 0.122.2): Show gets its own visible control instead.</li>
+    </ul>
+    <h2>Show, three ways</h2>
+    <ul>
+      <li><b>A · A row under the header.</b> Always there, so every choice is seen: kinds, then files after a rule. Costs about 26 pt of height on every tab. Posts: Both, Drafts, Published. Clipboard has no Show today, so its row is absent.</li>
+      <li><b>B · A filter glyph and a pill.</b> One more icon beside the tabs opens the choices; a choice other than All shows as a pill in the title ("Today [Ideas ✕]"), and ✕ clears it. Costs no height, but the choices are one click away, as now.</li>
+      <li><b>C · Words under the tabs.</b> The open tab's choices as small words, right-aligned under the tab bar, the current one underlined in Sage. Lighter than A, tied visibly to the tab, and the file group can fold behind "Files ▾" when narrow.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const ICON = {
+  tasks: '<svg viewBox="0 0 16 16"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/></svg>',
+  posts: '<svg viewBox="0 0 16 16"><path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M6.2 8h4M6.2 10.5h4"/></svg>',
+  clipboard: '<svg viewBox="0 0 16 16"><rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/></svg>',
+  filter: '<svg viewBox="0 0 16 16"><path d="M3 4.5h10M5 8h6M7 11.5h2"/></svg>',
+  more: '<svg viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
+};
+const PROJECT = 'sourdough-book', SITE = 'crumb-notes.blog';
+const places = (tab, inProj) => ({
+  tasks: ['Today', 'All tasks', 'All projects', ...(inProj ? [PROJECT] : [])],
+  posts: ['All sites', SITE],
+  clipboard: ['All copies', ...(inProj ? [PROJECT] : [])],
+}[tab]);
+const SHOW = {
+  tasks: { kinds: ['All', 'Tasks', 'Ideas'], files: ['Plan', 'Tests', 'Bugs'] },
+  posts: { kinds: ['Both', 'Drafts', 'Published'], files: [] },
+  clipboard: null,
+};
+
+function list(tab, place, show) {
+  if (tab === 'tasks' && place === 'All projects') {
+    return `<div class="proj">${[['sourdough-book', 'moss', 'Drafting · 6 / 9'], ['space-command', 'moss', 'Phase 17 · 6 / 11'], ['fugu', 'amber', 'Quiet since Sep 2nd']]
+      .map(([n, c, d]) => `<div class="row"><span class="dot" style="background:var(--${c})"></span>${n}<span class="meta">${d}</span></div>`).join('')}</div>`;
+  }
+  if (tab === 'tasks') {
+    const t = show === 'Ideas' ? [] : show === 'Tests' ? ['T4 · Squash a long list'] : show === 'Bugs' ? ['Post row stale after an Obsidian save'] : ['Retest the rye starter at 21°C', 'Finish the chapter on starters'];
+    const i = show === 'All' || show === 'Ideas' ? ['A troubleshooting chart for flat loaves'] : [];
+    const name = place === 'Today' || place === 'All tasks' ? PROJECT : place;
+    return `<div class="proj"><header><span class="health" style="background:var(--moss)"></span><span class="name">${name}</span></header>
+      ${t.map(x => `<div class="row"><span class="box"></span>${x}</div>`).join('')}${i.map(x => `<div class="row"><span class="ring"></span>${x}</div>`).join('')}
+      ${!t.length && !i.length ? '<div class="empty">Nothing here.</div>' : ''}<div style="height:6px"></div></div>`;
+  }
+  if (tab === 'posts') {
+    const d = show !== 'Published' ? ['What a starter actually is'] : [];
+    const p = show !== 'Drafts' ? ['Feeding schedules, simplified', 'The weeknight loaf'] : [];
+    return `<div class="proj"><header><span class="name">${SITE}</span></header>${d.map(x => `<div class="row"><span class="ring"></span>${x}</div>`).join('')}${p.map(x => `<div class="row"><span class="dot" style="background:var(--oak)"></span>${x}</div>`).join('')}<div style="height:6px"></div></div>`;
+  }
+  return `<div class="proj"><div class="row">Retest notes for chapter 3<span class="meta">2 min</span></div><div class="row">https://example.com/starter-guide<span class="meta">1 hr</span></div></div>`;
+}
+
+function makePanel(variant, opt) {
+  const st = { tab:'tasks', place:{ tasks:0, posts:0, clipboard:0 }, show:{ tasks:'All', posts:'Both' }, pop:false };
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = opt.look;
+  function render() {
+    const ps = places(st.tab, opt.inproj === 'yes');
+    const pi = st.place[st.tab] % ps.length, place = ps[pi];
+    const show = SHOW[st.tab] && !(st.tab === 'tasks' && place === 'All projects') ? SHOW[st.tab] : null;
+    const cur = st.show[st.tab] || 'All';
+    const tabBtn = t => {
+      const on = st.tab === t, n = places(t, opt.inproj === 'yes').length;
+      const dots = on && opt.dots === 'on' && n > 1 ? `<span class="dots">${Array.from({ length: n }, (_, k) => `<i class="${k === st.place[t] % n ? 'on' : ''}"></i>`).join('')}</span>` : '';
+      return `<button data-tab="${t}" aria-pressed="${on}" title="${on ? 'Next: ' + places(t, opt.inproj === 'yes')[(st.place[t] + 1) % n] : t}">${ICON[t]}${dots}</button>`;
+    };
+    const isDefault = cur === 'All' || cur === 'Both';
+    let title = `<span class="scope">${place}<small>▾</small></span>`;
+    if (variant === 'B' && show && !isDefault) title = `<span class="scope">${place}<span class="pill">${cur}<b data-clear>✕</b></span><small>▾</small></span>`;
+    let head = `<div class="top"><span class="lights"><i></i><i></i></span>${title}<span class="tabs">${['tasks', 'posts', 'clipboard'].map(tabBtn).join('')}</span>`
+      + (variant === 'B' && show ? `<button class="cog" data-filter title="Show">${ICON.filter}</button>` : '')
+      + `<button class="cog">${ICON.more}</button></div>`;
+    let ctl = '';
+    if (show && variant === 'A') {
+      ctl = `<div class="seg">${show.kinds.map(k => `<button data-show="${k}" aria-pressed="${cur === k}">${k}</button>`).join('')}${show.files.length ? '<span class="div"></span>' + show.files.map(k => `<button class="file" data-show="${k}" aria-pressed="${cur === k}">${k}</button>`).join('') : ''}</div>`;
+    }
+    if (show && variant === 'B' && st.pop) {
+      ctl = `<div class="pop-b"><span class="k">Show</span>${show.kinds.map(k => `<button data-show="${k}" aria-pressed="${cur === k}">${k}${cur === k ? '<span>✓</span>' : ''}</button>`).join('')}${show.files.length ? '<hr><span class="k">From</span>' + show.files.map(k => `<button data-show="${k}" aria-pressed="${cur === k}">${k}${cur === k ? '<span>✓</span>' : ''}</button>`).join('') : ''}</div>`;
+    }
+    if (show && variant === 'C') {
+      ctl = `<div class="strip">${show.kinds.map(k => `<button data-show="${k}" aria-pressed="${cur === k}">${k}</button>`).join('')}${show.files.length ? '<span class="sep">·</span>' + show.files.map(k => `<button data-show="${k}" aria-pressed="${cur === k}">${k}</button>`).join('') : ''}</div>`;
+    }
+    el.innerHTML = head + ctl + `<div class="list">${list(st.tab, place, cur)}</div>`;
+  }
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]'), s = e.target.closest('[data-show]');
+    if (t) { const tab = t.dataset.tab; if (st.tab === tab) st.place[tab]++; else st.tab = tab; st.pop = false; }
+    else if (s) { st.show[st.tab] = s.dataset.show; st.pop = false; }
+    else if (e.target.closest('[data-clear]')) { st.show[st.tab] = st.tab === 'posts' ? 'Both' : 'All'; }
+    else if (e.target.closest('[data-filter]')) { st.pop = !st.pop; }
+    else return;
+    render();
+  });
+  render();
+  return el;
+}
+
+const opt = { look:'light', dots:'on', inproj:'yes' };
+const LAYOUTS = [
+  { v:'A', title:'A · A row under the header', notes:['Every choice in view, all the time.', 'Kinds, then files after a rule.', 'About 26 pt taller on Tasks and Posts.'] },
+  { v:'B', title:'B · A filter glyph and a pill', notes:['A fourth icon in the header opens the choices.', 'A choice other than All shows as a pill in the title; ✕ clears it.', 'No height; the choices are a click away.'] },
+  { v:'C', title:'C · Words under the tabs', notes:['The open tab\'s choices as words, under the tab bar.', 'The current one underlined in Sage.', 'Lighter than A, and tied to the tab.'] },
+];
+function renderAll() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(makePanel(l.v, opt));
+    cols.append(col);
+  }
+}
+for (const id of ['look', 'dots', 'inproj']) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    opt[id] = b.dataset.v;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderAll();
+  });
+}
+renderAll();
+</script>
