@@ -830,3 +830,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. On Posts and on Clipboard, click the title: All sites (or All copies), a line, then the sites (or projects).
     3. In light and in dark mode, look at the bar's selected choice on Tasks (pick Plan) and on Posts (pick Drafts): its icon is drawn, not blank. Say if it's blank in either.
     Result:
+- [ ] T125. Hiding the filter bar (0.124.0). Run `/debug`, and open the panel on Tasks.
+    1. The filter bar shows under the header, with a small faint ⓧ at its right end. Click the ⓧ: the bar goes, and the list moves up.
+    2. Pick Ideas from the bar first, then hide it: the title still reads "Today · Ideas". Clicking the Tasks tab still steps through Today, All tasks and All projects.
+    3. Press ⌘F: the bar comes back. Press ⌘F again: search opens in it. Press ⌘F a third time: the bar hides.
+    4. Show the bar and open search, then press Esc: search closes and the bar stays. Press Esc again: the bar hides.
+    5. Quit and reopen with the bar hidden: it's still hidden. Settings › Advanced › Reset: it's back.
+    Result:
+- [ ] T126. Live on Posts (0.124.0). Run `/debug`, and open Posts. You need a site with a draft that's built into `public/` (run `hugo -D` in it), and one that isn't.
+    1. The filter bar reads All, Drafts, Live, Published. Live's icon is a half-filled ring, like a live draft's row.
+    2. Click Live: only the built drafts list, under "Live", and the title reads "All sites · Live".
+    3. Click Drafts: only the unbuilt drafts list. A built draft isn't here.
+    4. Click All: both kinds of draft, and the published posts.
+    Result:

@@ -766,7 +766,7 @@ final class ClipboardController {
         return entries.filter { $0.project == project }
     }
 
-    /// The copies the Show bar's choice and search leave: those with
+    /// The copies the filter bar's choice and search leave: those with
     /// questions for Q&A, a link or a file path for Links; search matches
     /// a copy's text, every word, ignoring case.
     func entries(in project: RootPath?, showing show: PanelState.ClipShow, matching query: String) -> [Entry] {

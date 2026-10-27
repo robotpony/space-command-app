@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.124.0 — 2026-10-27
+
+### Added
+
+- Posts has a Live choice in the filter bar, for drafts already built into the site's `public/` folder, marked with the half-filled ring. Drafts now lists only drafts that aren't built yet, so All, Drafts, Live and Published never overlap.
+- The filter bar can be hidden. Press ⌘F to show it, again to search, and a third time to hide it. Its small ⓧ hides it too. Esc steps back one level, from search to the bar, then from the bar to hidden. It stays as you left it, and the title still names the filter while it's hidden.
+
+### Changed
+
+- The bar under the header is now called the filter bar.
+
 ## 0.123.1 — 2026-10-27
 
 ### Changed

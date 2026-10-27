@@ -125,7 +125,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // Edit › Copy in app mode, when no text view takes it first.
         panel.copyHandler = { [weak self] in self?.copyOpenTile() ?? false }
         panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.endPeek()
-            || tasks.clearSelection() || tasks.closeCard() }
+            || tasks.clearSelection() || tasks.closeCard() || state.hideBar() }
         panel.listKeyHandler = { [state, tasks, posts] event in
             // F on Posts: the expanded post, or the one in detail, becomes
             // the focus, or stops being it.
@@ -770,8 +770,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if let file = ShowFile(rawValue: file.lowercased()) { state.show(file) }
     }
 
-    /// `--show <choice>`: the open tab's Show bar choice at launch, by name:
-    /// all, tasks, ideas, plan, tests, bugs; drafts, published; qa, links, saved.
+    /// `--show <choice>`: the open tab's filter bar choice at launch, by name:
+    /// all, tasks, ideas, plan, tests, bugs; drafts, live, published; qa, links, saved.
     func pick(show name: String) {
         let name = name.lowercased()
         switch state.tab {
@@ -784,6 +784,11 @@ final class DockPanel: NSObject, NSWindowDelegate {
         case .clipboard:
             if let show = PanelState.ClipShow(rawValue: name) { state.show(show) }
         }
+    }
+
+    /// `--hide-bar`: the filter bar hidden at launch, as its ⓧ does.
+    func hideBar() {
+        state.hideBar()
     }
 
     /// `--tab <name>`: the open tab at launch, by its title.

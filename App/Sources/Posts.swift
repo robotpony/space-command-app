@@ -775,9 +775,13 @@ struct SiteCard: View {
 
     var body: some View {
         let searching = !state.query.trimmingCharacters(in: .whitespaces).isEmpty
-        // The Show choice: drafts, published, or both.
-        let drafts = state.postsShow == .published ? [] : PostsController.matching(site.drafts, state.query)
-        let published = state.postsShow == .drafts ? [] : PostsController.matching(site.published, state.query)
+        // The filter bar's choice: drafts not yet built, live drafts (built
+        // in `public/`), published posts, or all of them.
+        let show = state.postsShow
+        let drafts = show == .published ? [] : PostsController.matching(site.drafts, state.query).filter { draft in
+            show == .both || (show == .live) == posts.isBuilt(draft, in: site)
+        }
+        let published = show == .both || show == .published ? PostsController.matching(site.published, state.query) : []
         let recent = everything || searching ? published : Array(published.prefix(PostsController.recentCount))
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
@@ -802,7 +806,7 @@ struct SiteCard: View {
         } content: {
             let composing = posts.composing == site.ref
             if !drafts.isEmpty || composing {
-                ItemSection(title: "Drafts") {
+                ItemSection(title: show == .live ? "Live" : "Drafts") {
                     if composing { NewPostRow(site: site, posts: posts, state: state) }
                     ForEach(drafts, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
                 }
@@ -830,8 +834,9 @@ struct SiteCard: View {
             // A card left empty by the Show choice says so, so the site isn't lost.
             if drafts.isEmpty && recent.isEmpty && !composing {
                 Text(searching ? "No matching posts."
-                     : state.postsShow == .drafts ? "No drafts."
-                     : state.postsShow == .published ? "No published posts." : "No posts yet.")
+                     : show == .drafts ? "No drafts."
+                     : show == .live ? "No live drafts."
+                     : show == .published ? "No published posts." : "No posts yet.")
                     .font(Typeface.prose())
                     .foregroundStyle(Palette.faint)
             }

@@ -64,22 +64,24 @@ final class PanelState {
         var title: String { self == .tasks ? "Tasks" : "Ideas" }
     }
 
-    /// What the Posts tab lists: drafts and published posts, or one of
-    /// them, from the Show bar.
+    /// What the Posts tab lists, from the filter bar: every post, drafts
+    /// not yet built, live drafts (built in `public/`), or published posts.
+    /// The three never overlap.
     enum PostsShow: String, CaseIterable {
-        case both, drafts, published
+        case both, drafts, live, published
 
-        /// In the title, past the scope ("All sites · Drafts").
+        /// In the title, past the scope ("All sites · Live").
         var title: String {
             switch self {
-            case .both: "Drafts and Published"
+            case .both: "All"
             case .drafts: "Drafts"
+            case .live: "Live"
             case .published: "Published"
             }
         }
     }
 
-    /// What the Clipboard tab lists, from the Show bar: every copy, those
+    /// What the Clipboard tab lists, from the filter bar: every copy, those
     /// with questions, links and file paths, or the scope's saved references.
     enum ClipShow: String, CaseIterable {
         case all, qa, links, saved
@@ -149,6 +151,11 @@ final class PanelState {
             UserDefaults.app.set(saved, forKey: Self.scopesKey)
         }
     }
+    /// The filter bar under the header: shown on a new install, and kept
+    /// as last left. ⌘F shows it, Esc or its ⓧ hides it.
+    private(set) var barShown: Bool {
+        didSet { UserDefaults.app.set(barShown, forKey: Self.barShownKey) }
+    }
     private(set) var searching = false
     var query = ""
     /// Search's field has the keyboard. Off while search is open, the list
@@ -192,8 +199,9 @@ final class PanelState {
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
     private static let clipShowKey = "panel.clipShow"
+    private static let barShownKey = "panel.barShown"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey]
+    static let keys = [tabKey, scopesKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey]
 
     init() {
         let defaults = UserDefaults.app
@@ -205,6 +213,7 @@ final class PanelState {
         fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
         clipShow = defaults.string(forKey: Self.clipShowKey).flatMap(ClipShow.init(rawValue:)) ?? .all
+        barShown = defaults.object(forKey: Self.barShownKey) as? Bool ?? true
     }
 
     /// Reset Panel State…: the first tab, each at its first scope, with
@@ -218,13 +227,14 @@ final class PanelState {
         placeProject = nil
         postsShow = .both
         clipShow = .all
+        barShown = true
     }
 
     /// A file choice shows tasks and ideas alike.
     var showsTasks: Bool { fileChoice != nil || filters.contains(.tasks) }
     var showsIdeas: Bool { fileChoice != nil || filters.contains(.ideas) }
 
-    /// The Show bar's choice: both kinds, or one.
+    /// The filter bar's choice: both kinds, or one.
     func show(_ kinds: Set<Filter>) {
         guard !kinds.isEmpty, kinds != filters || fileChoice != nil else { return }
         filters = kinds
@@ -232,7 +242,7 @@ final class PanelState {
         leaveView()
     }
 
-    /// The Show bar's file choice.
+    /// The filter bar's file choice.
     func show(_ file: ShowFile) {
         guard file != fileChoice else { return }
         fileChoice = file
@@ -380,8 +390,9 @@ final class PanelState {
         return true
     }
 
-    /// ⌘F, or the Show bar's magnifier: every tab has search.
+    /// The filter bar's magnifier, or ⌘F on a shown bar: every tab has search.
     func startSearch() -> Bool {
+        barShown = true
         searching = true
         searchFocused = true
         return true
@@ -398,6 +409,21 @@ final class PanelState {
     func returnToSearchField() -> Bool {
         guard searching, !searchFocused else { return false }
         searchFocused = true
+        return true
+    }
+
+    /// ⌘F on a hidden bar.
+    func showBar() {
+        barShown = true
+    }
+
+    /// The bar's ⓧ, a third ⌘F, or Esc once search is away: the bar goes,
+    /// search with it. False when it was already hidden.
+    @discardableResult
+    func hideBar() -> Bool {
+        guard barShown else { return false }
+        endSearch()
+        barShown = false
         return true
     }
 
@@ -425,9 +451,11 @@ final class PanelState {
         }
         guard flags == .command else { return false }
         switch event.charactersIgnoringModifiers {
-        // ⌘F from the list hands the keyboard back to search; from the
-        // field, it puts search away, as Esc does.
-        case "f": return !searching ? startSearch() : searchFocused ? endSearch() : returnToSearchField()
+        // ⌘F shows the filter bar, then opens search in it, then hides it;
+        // from the list, it hands the keyboard back to search.
+        case "f":
+            if !barShown { showBar(); return true }
+            return !searching ? startSearch() : searchFocused ? hideBar() : returnToSearchField()
         // ⌘1–⌘3: the tabs, in the View menu's order.
         case "1", "2", "3":
             tab = Tab.allCases[Int(event.charactersIgnoringModifiers ?? "")! - 1]
@@ -461,9 +489,12 @@ struct PanelView: View {
         VStack(alignment: .leading, spacing: 12) {
             PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode)
                 .zIndex(1)
-            // Search and Show, on every tab (docs/design/panel.md, Tab
-            // places and a visible Show).
-            ShowBar(state: state)
+            // Search and the tab's filters, on every tab (docs/design/panel.md,
+            // The filter bar), unless hidden.
+            if state.barShown {
+                FilterBar(state: state)
+                    .transition(.opacity)
+            }
             // The list runs down to the panel's bottom edge, so a cut-off
             // row fades out there; its scroll view keeps a margin at the end.
             // A new scope crossfades the list, about 0.15 s; a new tab is
@@ -488,6 +519,7 @@ struct PanelView: View {
             .environment(\.search, SearchQuery(state.query))
         }
         .animation(.snappy(duration: 0.2), value: state.searching)
+        .animation(.snappy(duration: 0.2), value: state.barShown)
         .padding(EdgeInsets(top: 14, leading: 12, bottom: 0, trailing: 12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.panelHeight, height)
@@ -1006,8 +1038,8 @@ private struct TabButton: View {
     }
 }
 
-/// One choice in the Show bar: an icon, named when `named`.
-private struct ShowChoice: Identifiable {
+/// One choice in the filter bar: an icon, named when `named`.
+private struct FilterChoice: Identifiable {
     var id: String { title }
     let title: String
     let symbol: String
@@ -1018,13 +1050,14 @@ private struct ShowChoice: Identifiable {
     let pick: () -> Void
 }
 
-/// The bar under the header: a magnifier, a hairline, then the tab's Show
-/// choices, in one Overlay tray with the choice that's on in Surface
-/// (docs/design/panel.md, Tab places and a visible Show; mocks/tab-places.html,
-/// A2). Its buttons are the tabs' size, so it's as tall as the tab bar. A
-/// click on the magnifier, or ⌘F, opens search over the choices; Esc or
-/// the ⓧ folds it back.
-private struct ShowBar: View {
+/// The filter bar under the header: a magnifier, a hairline, then the
+/// tab's choices, in one Overlay tray with the choice that's on in Surface,
+/// and a small ⓧ that hides it (docs/design/panel.md, Tab places and a
+/// visible Show, and The filter bar; mocks/tab-places.html, A2). Its buttons
+/// are the tabs' size, so it's as tall as the tab bar. A click on the
+/// magnifier, or ⌘F, opens search over the choices; Esc or search's ⓧ
+/// folds it back.
+private struct FilterBar: View {
     let state: PanelState
 
     var body: some View {
@@ -1044,14 +1077,27 @@ private struct ShowBar: View {
                         }
                     }
                     Spacer(minLength: 0)
+                    // Hides the bar: smaller and fainter than search's ⓧ.
+                    Button { state.hideBar() } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Palette.faint)
+                            .frame(width: 24, height: 24)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Hide the filter bar (⌘F shows it)")
+                    .accessibilityLabel("Hide the filter bar")
                 }
             }
         }
         .padding(2)
         .background(Palette.overlay, in: .rect(cornerRadius: 9))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Filter bar")
     }
 
-    private func row(_ groups: [[ShowChoice]], kindsNamed: Bool) -> some View {
+    private func row(_ groups: [[FilterChoice]], kindsNamed: Bool) -> some View {
         HStack(spacing: 2) {
             ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                 Rule()
@@ -1074,7 +1120,7 @@ private struct ShowBar: View {
     }
 
     /// The tab's choices, in groups; none on the board, which has no Show.
-    static func groups(_ state: PanelState) -> [[ShowChoice]] {
+    static func groups(_ state: PanelState) -> [[FilterChoice]] {
         switch state.tab {
         case .tasks:
             guard state.scope != PanelState.allProjects else { return [] }
@@ -1086,31 +1132,32 @@ private struct ShowBar: View {
             let files: [(ShowFile, String)] = [(.plan, "list.bullet"), (.tests, "flask"), (.bugs, "ladybug")]
             return [
                 kinds.map { title, symbol, set in
-                    ShowChoice(title: title, symbol: symbol, on: state.fileChoice == nil && state.filters == set) { state.show(set) }
+                    FilterChoice(title: title, symbol: symbol, on: state.fileChoice == nil && state.filters == set) { state.show(set) }
                 },
                 files.map { file, symbol in
-                    ShowChoice(title: file.title, symbol: symbol, on: state.fileChoice == file, enabled: state.hasFile(file),
+                    FilterChoice(title: file.title, symbol: symbol, on: state.fileChoice == file, enabled: state.hasFile(file),
                                named: false) { state.show(file) }
                 },
             ]
         case .posts:
             let choices: [(String, String, PanelState.PostsShow)] = [
-                ("All", "square.grid.2x2", .both), ("Drafts", "circle", .drafts), ("Published", "circle.fill", .published),
+                ("All", "square.grid.2x2", .both), ("Drafts", "circle", .drafts),
+                ("Live", "circle.bottomhalf.filled", .live), ("Published", "circle.fill", .published),
             ]
             return [choices.map { title, symbol, show in
-                ShowChoice(title: title, symbol: symbol, on: state.postsShow == show) { state.show(show) }
+                FilterChoice(title: title, symbol: symbol, on: state.postsShow == show) { state.show(show) }
             }]
         case .clipboard:
             let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",
                                                           .links: "link", .saved: "bookmark"]
             return [PanelState.ClipShow.allCases.map { show in
-                ShowChoice(title: show.title, symbol: symbols[show]!, on: state.clipShow == show) { state.show(show) }
+                FilterChoice(title: show.title, symbol: symbols[show]!, on: state.clipShow == show) { state.show(show) }
             }]
         }
     }
 }
 
-/// A Show bar button, 24×28 with a 15 pt glyph as the tabs: Text when it's
+/// A filter bar button, 24×28 with a 15 pt glyph as the tabs: Text when it's
 /// on or hovered, on Surface when on, Dim otherwise, Faint when disabled.
 private struct BarButton: View {
     let symbol: String
@@ -1152,7 +1199,7 @@ private struct BarButton: View {
     }
 }
 
-/// Search, scoped to the tab, open over the Show bar's choices. Esc, a
+/// Search, scoped to the tab, open over the filter bar's choices. Esc, a
 /// second ⌘F or the ⓧ folds it back. It hands the keyboard to the list
 /// and takes it back as `PanelState.searchFocused` says.
 private struct SearchField: View {
