@@ -1001,8 +1001,8 @@ private struct SiteInfoView: View {
     }
 }
 
-/// A post: a hollow Sage ring for a draft (half filled when it's live), a
-/// filled Oak dot once published, then its title over
+/// A post: a Sage ring for a draft (its lower half filled when it's
+/// live), a filled Oak dot once published, then its title over
 /// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
 /// the post in place: its intro, the full note, the full date and its path,
 /// with its ⓘ, then Open, Preview, then Publish on a draft, or View on
@@ -1403,37 +1403,21 @@ struct PostTaskRow: View {
 }
 
 
-/// A draft is a hollow Sage ring, not out yet, as an idea's ring is; a
-/// published post a filled Oak dot. The ring is a touch larger than the
-/// dot (10 against 9) with the ideas' 1.5 pt stroke, so it doesn't read faint.
-/// A live draft, built in `public/` but still a draft, holds the lower half
-/// of a 4.5 pt Oak dot centred in its ring: part way to published.
+/// The filter bar's marks, in colour: a draft is a Sage ring, not out yet,
+/// as an idea's ring is; a live draft, built in `public/` but still a
+/// draft, the ring with its lower half filled, part way to published; a
+/// published post a filled Oak dot. The same symbols and weight as the bar,
+/// so the two read as one set.
 private struct PostMark: View {
     let draft: Bool
     var live = false
 
     var body: some View {
-        if draft {
-            Circle()
-                .strokeBorder(Palette.sage, lineWidth: 1.5)
-                .frame(width: 10, height: 10)
-                .overlay {
-                    if live {
-                        Circle()
-                            .fill(Palette.oak)
-                            .frame(width: 4.5, height: 4.5)
-                            .mask(alignment: .bottom) { Rectangle().frame(height: 2.25) }
-                    }
-                }
-                .padding(.top, 3.5)
-                .padding(.leading, 2.5)
-        } else {
-            Circle()
-                .fill(Palette.oak)
-                .frame(width: 9, height: 9)
-                .padding(.top, 4)
-                .padding(.leading, 3)
-        }
+        Image(systemName: !draft ? "circle.fill" : live ? "circle.bottomhalf.filled" : "circle")
+            .font(.system(size: Typeface.scaled(12), weight: .bold))
+            .foregroundStyle(draft ? Palette.sage : Palette.oak)
+            .padding(.top, Typeface.scaled(2))
+            .padding(.leading, 1)
     }
 }
 

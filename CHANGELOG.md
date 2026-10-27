@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.124.3 — 2026-10-27
+
+### Changed
+
+- Posts' marks in the list now match the filter bar's: a ring for a draft, the ring half filled for a live draft, and a dot once published, each a little larger than before.
+
 ## 0.124.2 — 2026-10-27
 
 ### Fixed
