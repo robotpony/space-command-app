@@ -70,7 +70,7 @@ Coming from a project on another tab, Posts opens on that project's site.
 
 | Scope | Shows |
 | --- | --- |
-| **All sites** | Each site's drafts, then its three most recent posts, under Published. **More** opens the whole site. |
+| **All sites** | Each site's drafts, then its most recent posts (three, unless the site's **Recent** in Settings › Hugo Sites says otherwise), under Published. **More** opens the whole site. |
 | One site | Every post: drafts, then by year, newest first |
 
 Each row's mark shows where the post stands:
@@ -103,9 +103,11 @@ working_on: "needs the photos from Sunday"
 
 To read notes from another field, such as `status`:
 
-1. Choose the site from the scope menu.
-2. Click the ⓘ in the site's header.
-3. Enter the field's name under **Draft note**.
+1. Open **Settings › Hugo Sites**.
+2. Find the site's group, under its name.
+3. Enter the field's name in **Draft note**.
+
+**Site settings…**, in the site's [details](#a-sites-header), opens the same group.
 
 ## Opening and publishing
 
@@ -222,13 +224,39 @@ In one site's scope, the card's header is the site's own control row.
 | --- | --- |
 | Open the live site, from its `baseURL` | Click the site's name. |
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
-| See Site Info | Click the ⓘ, left of **▶**. |
+| See the site's details | Click the line under the site's name. |
+| Change the site's settings | Open its details, then click **Site settings…**. |
 | Start or stop the site's preview server | Click **▶** or **■** (see [Preview](#preview)). |
 | Start a new post | Click **+**, always at the header's right (see [New post](#new-post)). |
 
 Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**.
 
-Site Info shows the site's folder, its config file (click it to open it), its content folder, its live address, how many posts Recent shows in All sites, the Draft note field, and how [new posts](#new-post) are made.
+### The site's details
+
+The line under the site's name sums it up: where it's published, its drafts, and the years its posts span, such as "crumb-notes.example · 1 draft · 2026". Click it to fold out the details:
+
+| Label | Shows |
+| --- | --- |
+| **Folder** | The site's folder. **Show in Finder** shows it there. |
+| **Config** | The site's config file. Click it to open it. |
+| **Content** | The content folder |
+| **Live** | The live site's address, from `baseURL`. Click it to open it. |
+
+**Site settings…**, at the end, opens the site's group in **Settings › Hugo Sites**. Click the line again to fold the details away.
+
+![The crumb-notes.blog site with its details open, under its focus card. Under the site's header, the line "crumb-notes.example · 1 draft · 2026" has folded out Folder, with Show in Finder, Config (hugo.toml), Content (content/), and Live (https://crumb-notes.example/), then Site settings…. Drafts follow.](shot:site-details "A site's details, folded out.")
+
+### Site settings
+
+**Settings › Hugo Sites** has a group for each site, after **Preview**:
+
+| Setting | Does |
+| --- | --- |
+| **New posts** | How [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". |
+| **Recent** | How many of the site's published posts show in All sites (three, by default) |
+| **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)) |
+
+![Settings › Hugo Sites. Under Show posts for Hugo sites, Treat Hugo sites inside a project as projects, the sites never treated as Hugo sites, and Preview's command, crumb-notes.blog has its own group: New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-hugo-sites "A site's group in Settings › Hugo Sites.")
 
 ## New post
 
@@ -251,7 +279,7 @@ Under the sections, the same menu picks how the post is laid out:
 | **Folder** | `content/<section>/<slug>/index.md`, a page bundle, with room for its images |
 | **Single file** | `content/<section>/<slug>.md` |
 
-It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, click the ⓘ in the site's header and choose under **New posts**: **Match each section** (the default; its note names each section's habit), **Folders**, or **Single files**.
+It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, choose under **New posts** in its group in **Settings › Hugo Sites** (see [Site settings](#site-settings)): **Match each section** (the default), **Folders**, or **Single files**. Its summary names the sections that differ from the rest.
 
 The file it will make shows under the field, and follows the title, section, and layout as you change them. Its name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`.
 
@@ -271,7 +299,7 @@ Either way, the new draft opens expanded at the top of Drafts, and in your edito
 
 Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it.
 
-![The crumb-notes.blog site with its preview server running. At the header's right are the ⓘ, then a Sage dot and :1313, ■ to stop it, and + for a new post.](shot:preview "A site's preview server, running on port 1313.")
+![The crumb-notes.blog site with its preview server running. At the header's right are a Sage dot and :1313, ■ to stop it, and + for a new post.](shot:preview "A site's preview server, running on port 1313.")
 
 The deck at the right of each site's header, left of **+**, runs it:
 

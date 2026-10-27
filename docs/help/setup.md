@@ -346,6 +346,7 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the All projects board (on by default) |
 | **Settings › Hugo Sites › Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Posts](posts.md#which-sites-show)) |
+| **Settings › Hugo Sites ›** a site's group | Sets how the site's new posts are laid out, how many of its posts show in All sites, and its draft note's field (see [Site settings](posts.md#site-settings)) |
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
 | **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |

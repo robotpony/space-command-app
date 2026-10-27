@@ -73,6 +73,8 @@ else
     "file-focus     380x440 --tab posts --scope crumb-notes.blog --show-posts --snapshot-part focus"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
     "quiet          380x420 --tab tasks --scope All_projects --quiet-mode"
+    "site-details   380x600 --tab posts --scope crumb-notes.blog --show-posts --unfold"
+    "settings-hugo-sites 380x440 --settings hugo-sites --show-posts"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running"
     "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post"
     "post-tasks     380x560 --tab posts --scope crumb-notes.blog --show-posts --expand-post What_a_starter_actually_is"
