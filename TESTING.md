@@ -829,7 +829,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On Tasks, click the title: Today, All tasks and All projects, a line, then your projects, with Quiet (N) last when Quiet Mode is on. There's no Show.
     2. On Posts and on Clipboard, click the title: All sites (or All copies), a line, then the sites (or projects).
     3. In light and in dark mode, look at the bar's selected choice on Tasks (pick Plan) and on Posts (pick Drafts): its icon is drawn, not blank. Say if it's blank in either.
-    Result:
+    Result: 3 resolved (the coder, 2026-10-27, 0.124.4): the blank icon was a snapshot fault, fixed there; the real panel was always right. Steps 1 and 2 still to run.
 - [ ] T125. Hiding the filter bar (0.124.0). Run `/debug`, and open the panel on Tasks.
     1. The filter bar shows under the header, with a small faint ⓧ at its right end. Click the ⓧ: the bar goes, and the list moves up.
     2. Pick Ideas from the bar first, then hide it: the title still reads "Today · Ideas". Clicking the Tasks tab still steps through Today, All tasks and All projects.
