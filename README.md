@@ -108,6 +108,8 @@ Finished tasks stay in the list, struck through, for 5 minutes, then are squashe
 
 A focus can be more than one task. Right-click a section's heading for Focus Section, which writes `#focus` on the heading, or Focus File; a phase's line in `PLAN.md` for Focus Phase, which writes `#focus` on the phase's heading and opens the phase beside the current one; or a project's line for Focus Project. The card then shows the block: its name, how many tasks are open, and Next. A section or phase stays the focus until its last open task is ticked, which also takes its `#focus` off. Focus File, a post's Focus and Focus Project write nothing: Space Command keeps them, and Settings › Advanced › Reset panel state leaves them alone. A project's focus lasts until you choose Remove Focus. A `#focus` you type in a file yourself, on a line of its own or at the end of its title, still makes the whole file the focus, and Remove Focus takes it out.
 
+Anything that can be the focus has Copy in its right-click menu: a task or idea row, the focus card and offer, a section, file or phase heading, a project, and a post. An item copies its text without its box or tags; a group copies its title, then its open items as a Markdown list; a post copies its title and its live address, or its file's path while it's a draft. Each copy is filed under its project on the Clipboard tab.
+
 ### Tags
 
 | Tag | Meaning | Also read as |
