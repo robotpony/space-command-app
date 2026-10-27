@@ -26,9 +26,9 @@ Wording for each `WriteRefusal`, as built (`App/Sources/Refusals.swift`). The ru
 | `exists` | posts/hello.md already exists. Nothing was created. (The path, not the name.) | Open hello.md |
 | `changedDuringWrite` | TODO.md kept changing while saving. Nothing was changed. | none |
 | `changedSince` (undo) | TODO.md was edited since. Undoing would lose that edit, so nothing was changed. | Open TODO.md |
-| `rootUnavailable` | ~/Dropbox isn't available. Nothing was changed. | none |
+| `rootUnavailable` | ~/Dropbox isn't available. Nothing was changed. | Open Settings… (Folders); none when its volume under `/Volumes` isn't mounted (0.121.3) |
 | `nothingToUndo` | no text: ⌘Z plays the system alert sound, as elsewhere on the Mac | none |
-| `failed` | Couldn't save. Nothing was changed. The system's reason follows in Dim. | none |
+| `failed` | Couldn't save TODO.md. Nothing was changed. The system's reason follows in Dim. ("Couldn't save." when no one file is involved.) | Open TODO.md (0.121.3) |
 | `readOnly` | the reason as given (a beta without a key, say) | none |
 | `interrupted` | Couldn't finish. NOTES.md changed while this was being written. | none: the file's interrupted card appears (Keep File, Restore Original) |
 
