@@ -1,6 +1,14 @@
 # Bugs
 
-Working log for issues found in testing. An entry starts under `## Open` with the context: what was found, why it matters, a fix idea, and the files involved. When it's fixed, it moves to `## Fixed`, trimmed to the date, the version, and one line on what changed. The full write-up belongs in `CHANGELOG.md`.
+Working log for issues found in testing. An entry under `## Open` is short, since it shows as a task in Space Command (the focus card included): one line with the bug in bold, the version, who found it and when, and the T-number in `TESTING.md` that checks it. The conditions and steps that show the bug go in that test case; diagnosis, suspects and files go in the messages sent to the coder and in commit messages (the user, 2026-10-27, question 43). When it's fixed, it moves to `## Fixed`, trimmed to the date, the version, and one line on what changed. The full write-up belongs in `CHANGELOG.md`.
+
+Keep the `## Open` and `## Fixed` headings as they are. They double as completion markers for Space Command's own task-file parser.
+
+## Open
+
+Grouped by what's next, then in area order within each group.
+
+## Fixed`, trimmed to the date, the version, and one line on what changed. The full write-up belongs in `CHANGELOG.md`.
 
 Keep the `## Open` and `## Fixed` headings as they are. They double as completion markers for Space Command's own task-file parser.
 
@@ -14,6 +22,7 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-10-27 (0.102.2, 1f55b4a): editing a post in Obsidian didn't update its row on Posts; the stale field was the expanded row's intro. Closed by the user from the app; T74 still checks it.
 - 2026-10-27 (0.124.4, 87af695b): light-mode snapshots drew some symbols blank (the selected All grid, the box, the list, the doc icon, the header's tabs); the real panel was always right. Flattening those icons fixed the help shots.
 - 2026-10-27 (0.121.3, 7144418 and ebfdee1): two refusals said less than designed. A folder that's no longer reachable now offers Open Settings… (none while its drive isn't connected), and "Couldn't save TODO.md." names the file with Open TODO.md.
 - 2026-10-27 (0.112.1–0.121.2, question 13): search was too slow a keystroke, about 30 s for the first character (0.110.1). A lazy flat list of lines, drawn one line at a time, the first 200 lines then more as you scroll, brought it to 45–75 ms a keystroke in Release, very good at the user's scale. Timing on 4,000 and 100,000 items stays in `PLAN.md` › Phase 17 › Performance, before release.
