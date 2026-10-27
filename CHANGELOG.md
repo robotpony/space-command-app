@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.122.0 — 2026-10-27
+
+### Added
+
+- The activity bars on All projects and on a project's health card now follow the project's age: a bar a day for a project under 3 weeks old, a bar a week under 4 months, and a bar a fortnight after that. A young project's bars start part way along, from the day it began. On a daily span, today's bar is a brighter green.
+- The health card names the span under its bars: "8 days", "8 weeks" or "16 weeks". Hovering over the bars says the same, as in "Activity, last 8 days".
+
+### Changed
+
+- A light week now shows beside a busy one, rather than as a sliver. Quiet weeks are a faint stub that stays visible on the health card. Each project on All projects has bars on its own scale; Busiest first still ranks by the last four weeks.
+
 ## 0.121.3 — 2026-10-27
 
 ### Changed

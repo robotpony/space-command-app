@@ -198,7 +198,8 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         let facts = GitReader.facts(project: tree.url.appending(path: "app"))
         #expect(facts == GitReader.Facts(lastCommit: Date(timeIntervalSince1970: 1_700_000_000),
                                          commits: [Date(timeIntervalSince1970: 1_700_000_000)], branch: "trunk",
-                                         remote: "git@example.com:me/app.git", localCommits: 1))
+                                         remote: "git@example.com:me/app.git", localCommits: 1,
+                                         started: Date(timeIntervalSince1970: 1_700_000_000)))
     }
 
     @Test func gitFileFollowsItsGitdir() throws {

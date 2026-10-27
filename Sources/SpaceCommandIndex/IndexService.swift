@@ -402,15 +402,18 @@ public actor IndexService {
             // A record from before commits were kept reads its reflog again.
             let reuse = existing[project.path].flatMap { old in
                 gitChanged.map { !$0.contains(project.path) } ?? false ? old : nil
-            }.flatMap { ($0.commits.isEmpty && $0.lastCommit != nil) || $0.localCommits == nil ? nil : $0 }
+            }.flatMap { ($0.commits.isEmpty && $0.lastCommit != nil) || $0.localCommits == nil
+                || (project.signals.contains(.git) && $0.started == nil) ? nil : $0 }
             if let reuse {
                 (record.lastCommit, record.commits, record.branch, record.remote) = (reuse.lastCommit, reuse.commits, reuse.branch, reuse.remote)
                 record.localCommits = reuse.localCommits
+                record.started = reuse.started
             } else if project.signals.contains(.git) {
                 let facts = GitReader.facts(project: context.url.appending(path: project.path))
                 (record.lastCommit, record.branch, record.remote) = (facts.lastCommit, facts.branch, facts.remote)
                 record.commits = facts.commits.map(\.timeIntervalSince1970)
                 record.localCommits = facts.localCommits
+                record.started = facts.started?.timeIntervalSince1970
             } else {
                 record.localCommits = 0
             }
@@ -603,7 +606,8 @@ public actor IndexService {
                         project: Project(name: record.name, path: record.path,
                                          signals: Set(record.signals.compactMap(Project.Signal.init(rawValue:)))),
                         lastCommit: record.lastCommit, commits: record.commits.map(Date.init(timeIntervalSince1970:)),
-                        branch: record.branch, remote: record.remote, localCommits: record.localCommits ?? 0)
+                        branch: record.branch, remote: record.remote, localCommits: record.localCommits ?? 0,
+                        started: record.started.map(Date.init(timeIntervalSince1970:)))
         }
         let appPromotions = Set(try store.promotions().map { RootPath(root: $0.rootID, path: $0.path) })
         for index in projects.indices where projects[index].project.isPromoted {

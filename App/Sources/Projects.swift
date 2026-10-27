@@ -778,11 +778,9 @@ struct ProjectBoard: View {
                     if all.isEmpty {
                         EmptyNote(text: state.query.isEmpty ? "No projects yet." : "No projects match.")
                     } else {
-                        // The bars share one scale, so a busy week reads as busy beside the others.
-                        let tallest = max(all.flatMap { $0.health?.weeks ?? [] }.max() ?? 0, 1)
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
-                                BoardRow(row: row, tallest: tallest, dates: dates) { state.setScope(row.name) }
+                                BoardRow(row: row, dates: dates) { state.setScope(row.name) }
                             }
                             if !quietRows.isEmpty {
                                 QuietFold(count: quietRows.count, open: quietOpen) {
@@ -792,7 +790,7 @@ struct ProjectBoard: View {
                                 .snapshotPart("quiet#board")
                                 if quietOpen {
                                     ForEach(quietRows) { row in
-                                        BoardRow(row: row, tallest: tallest, dates: dates) { state.setScope(row.name) }
+                                        BoardRow(row: row, dates: dates) { state.setScope(row.name) }
                                     }
                                 }
                             }
@@ -844,7 +842,6 @@ struct ProjectBoard: View {
 /// name is dim unless there's been activity since you last looked.
 private struct BoardRow: View {
     let row: ProjectBoard.Row
-    let tallest: Int
     let dates: FriendlyDate
     let open: () -> Void
     @Environment(\.search) private var search
@@ -870,7 +867,7 @@ private struct BoardRow: View {
                     .truncationMode(.middle)
             }
             Spacer(minLength: 8)
-            WeekBars(weeks: row.health?.weeks ?? [], tallest: tallest)
+            ActivityBars(span: row.health?.span ?? ActivitySpan(unit: .week, slots: []))
                 .padding(.top, 3)
         }
         .padding(8)
@@ -895,26 +892,54 @@ private struct BoardRow: View {
     }
 }
 
-/// Eight weeks of activity, oldest first: Moss bars on a shared scale, a
-/// short Overlay stub for a quiet week.
-/// Eight weeks of activity as Moss bars, scaled to `tallest`: the board's,
-/// and the health card's recency row, on the project's own scale.
-struct WeekBars: View {
-    let weeks: [Int]
-    let tallest: Int
+/// A project's activity in eight slots whose unit follows its age (a day,
+/// a week or a fortnight; docs/design/projects.md, Activity span), oldest
+/// first, on its own square-root scale: Moss bars 3–14 pt, a 2 pt Faint stub
+/// for a quiet slot, nothing before the project started, and today's bar in
+/// Leaf on the daily span. The board's rows and the health card's recency row.
+struct ActivityBars: View {
+    let span: ActivitySpan
+    /// The span under the bars in small Faint text ("8 weeks"), on the health card.
+    var caption = false
 
     var body: some View {
-        HStack(alignment: .bottom, spacing: 2) {
-            ForEach(Array(weeks.enumerated()), id: \.offset) { _, count in
-                RoundedRectangle(cornerRadius: 1)
-                    .fill(count > 0 ? Palette.moss : Palette.overlay)
-                    .frame(width: 3, height: count > 0 ? 3 + (11 * Double(count) / Double(tallest)).rounded() : 2)
+        if caption {
+            VStack(alignment: .trailing, spacing: 1) {
+                bars
+                Text(span.caption)
+                    .font(Typeface.meta())
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.faint)
+            }
+        } else {
+            bars
+        }
+    }
+
+    private var bars: some View {
+        let tallest = sqrt(Double(max(span.slots.compactMap(\.self).max() ?? 1, 1)))
+        return HStack(alignment: .bottom, spacing: 2) {
+            ForEach(Array(span.slots.enumerated()), id: \.offset) { index, count in
+                switch count {
+                case nil:
+                    Color.clear.frame(width: 3, height: 2)
+                case 0?:
+                    RoundedRectangle(cornerRadius: 1)
+                        .fill(Palette.faint)
+                        .opacity(0.55)
+                        .frame(width: 3, height: 2)
+                case let count?:
+                    RoundedRectangle(cornerRadius: 1)
+                        .fill(span.unit == .day && index == span.slots.count - 1 ? Palette.leaf : Palette.moss)
+                        .frame(width: 3, height: 3 + (11 * sqrt(Double(count)) / tallest).rounded())
+                }
             }
         }
         .frame(height: 14, alignment: .bottom)
-        .help("Activity, last 8 weeks")
-        .accessibilityLabel("Activity, last 8 weeks")
-        .accessibilityValue(weeks.map(String.init).joined(separator: ", "))
+        .help("Activity, last \(span.caption)")
+        .accessibilityElement()
+        .accessibilityLabel("Activity, last \(span.caption)")
+        .accessibilityValue(span.slots.map { $0.map(String.init) ?? "none" }.joined(separator: ", "))
     }
 }
 

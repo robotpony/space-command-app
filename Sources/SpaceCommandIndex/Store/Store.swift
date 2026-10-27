@@ -275,6 +275,11 @@ public final class Store: Sendable {
             // heading's `#focus`.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v20: project start") { db in
+            try db.alter(table: "project") { t in
+                t.add(column: "started", .double)
+            }
+        }
         return migrator
     }
 

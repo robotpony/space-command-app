@@ -778,3 +778,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Check "Still open:" is the only heading between the questions.
     5. In a Claude Code session in the terminal, narrow the window until a numbered question wraps, copy the reply, and check its tile reads each question whole.
     Result:
+- [ ] T118. Activity bars follow a project's age (0.122.0). Run `/debug`, and open All projects on the Tasks tab.
+    1. A project you've worked on for months shows eight weekly bars; one older than 4 months (or a clone of someone else's repo) shows eight fortnightly bars. Hover over the bars: "Activity, last 8 weeks" or "last 16 weeks".
+    2. Make a new folder with a file in it, in a granted folder, and `git init` it with one commit. On All projects its bars read "Activity, last 8 days", with seven empty slots and one bar at the right end, in a brighter green than the rest.
+    3. A quiet slot shows as a faint stub, not a gap, on the board and on the health card.
+    4. Open that new project and look at its health card's "Active today" row: the bars have "8 days" under them in small faint text. Check whether the row sits taller than the rows beside it, and say if it looks wrong.
+    5. Compare two busy projects on the board: each one's bars use its own scale, so a quiet project's best week reaches full height too.
+    6. Delete the new folder afterwards.
+    Result:

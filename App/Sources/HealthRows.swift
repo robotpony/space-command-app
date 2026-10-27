@@ -191,11 +191,10 @@ struct HealthRows: View {
                         .font(Typeface.prose())
                         .foregroundStyle(Palette.text)
                 }
-                // "Active today" with the board's eight-week bars, on the
-                // project's own scale, since no other row shares one.
-                if case .recency = flag.kind, let weeks = tasks.library.snapshot?.health[project]?.weeks, !weeks.isEmpty {
+                // "Active today" with the board's bars, its span named under them.
+                if case .recency = flag.kind, let span = tasks.library.snapshot?.health[project]?.span, !span.slots.isEmpty {
                     Spacer(minLength: 8)
-                    WeekBars(weeks: weeks, tallest: max(weeks.max() ?? 1, 1))
+                    ActivityBars(span: span, caption: true)
                 }
             }
             .contentShape(.rect)

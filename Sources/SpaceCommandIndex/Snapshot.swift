@@ -14,6 +14,8 @@ public struct ProjectInfo: Hashable, Sendable {
     public var parent: RootPath?
     /// Commits made in this clone, from its reflog.
     public var localCommits = 0
+    /// When its reflog starts (`.distantPast` for a clone), for its age.
+    public var started: Date?
     /// Whether it's yours or someone else's, and why.
     public var ownership = Ownership.top
     /// Promoted by its root's `.spacecommand.toml` (`promote`), which only
@@ -299,6 +301,8 @@ public struct ProjectHealth: Equatable, Sendable {
     /// Commits and file changes in each of the last eight weeks, oldest
     /// first: the board's bars. A file counts once, in the week it last changed.
     public var weeks: [Int] = []
+    /// The board's and health card's bars, in slots that follow its age.
+    public var span = ActivitySpan(unit: .week, slots: [])
 
     /// Activity in the last four weeks, which ranks the board.
     public var recentActivity: Int { weeks.suffix(4).reduce(0, +) }
@@ -516,9 +520,14 @@ enum HealthCheck {
             let shown = files.filter { !hidden.contains(ProjectHealth.hiddenKey(setupFile: $0)) }
             if !shown.isEmpty { signals.append(.missingSetup(files: shown)) }
         }
-        let changes = project.commits + files.filter { !$0.evicted }.map { Date(timeIntervalSince1970: $0.mtime) }
+        let fileTimes = files.filter { !$0.evicted }.map { Date(timeIntervalSince1970: $0.mtime) }
+        let changes = project.commits + fileTimes
+        // Its age: the reflog's start or its oldest file. A clone's reflog
+        // starts far back, and someone else's repo counts as old.
+        let started = project.isYours ? ([project.started, fileTimes.min()].compactMap(\.self).min()) : nil
         return ProjectHealth(project: project.ref, lastActivity: lastActivity, signals: signals,
-                             weeks: weeks(changes, now: now))
+                             weeks: weeks(changes, now: now),
+                             span: ActivitySpan(changes, started: started, now: now))
     }
 
     /// Counts per week for the last eight, oldest first, the last ending now.
@@ -571,5 +580,68 @@ public struct TestFolderSuggestion: Hashable, Sendable {
             count += 1
         }
         return count == 0 ? nil : TestFolderSuggestion(project: project, count: count, folders: folders.sorted())
+    }
+}
+
+/// Eight slots of activity, oldest first, whose unit follows the project's
+/// age (docs/design/projects.md, Activity span): a day each under 3 weeks
+/// old, a week under 4 months, a fortnight after that.
+public struct ActivitySpan: Equatable, Sendable {
+    public enum Unit: Equatable, Sendable {
+        case day, week, fortnight
+    }
+
+    public var unit: Unit
+    /// Changes in each slot, the last ending now; nil for a slot from
+    /// before the project started, drawn empty.
+    public var slots: [Int?]
+
+    public static let count = 8
+
+    /// "8 days", "8 weeks" or "16 weeks".
+    public var caption: String {
+        switch unit {
+        case .day: "\(Self.count) days"
+        case .week: "\(Self.count) weeks"
+        case .fortnight: "\(Self.count * 2) weeks"
+        }
+    }
+
+    public init(unit: Unit, slots: [Int?]) {
+        self.unit = unit
+        self.slots = slots
+    }
+
+    /// `started` nil counts as old.
+    init(_ dates: [Date], started: Date?, now: Date, calendar: Calendar = .current) {
+        let count = Self.count
+        let started = started ?? .distantPast
+        if now.timeIntervalSince(started) < 21 * 86_400 {
+            // Calendar days, so the last slot is today.
+            let today = calendar.startOfDay(for: now)
+            func daysAgo(_ date: Date) -> Int {
+                calendar.dateComponents([.day], from: calendar.startOfDay(for: date), to: today).day ?? 0
+            }
+            let age = daysAgo(started)
+            var slots: [Int?] = (0..<count).map { slot in count - 1 - slot > age ? nil : 0 }
+            for date in dates where date <= now {
+                let ago = daysAgo(date)
+                if ago < count, slots[count - 1 - ago] != nil { slots[count - 1 - ago]! += 1 }
+            }
+            self.init(unit: .day, slots: slots)
+            return
+        }
+        let fourMonths = calendar.date(byAdding: .month, value: -4, to: now) ?? now
+        let unit: Unit = started > fourMonths ? .week : .fortnight
+        let length: TimeInterval = (unit == .week ? 7 : 14) * 86_400
+        // A slot that ended before the project started is empty.
+        var slots: [Int?] = (0..<count).map { slot in
+            now.addingTimeInterval(-Double(count - 1 - slot) * length) <= started ? nil : 0
+        }
+        for date in dates where date <= now {
+            let ago = Int(now.timeIntervalSince(date) / length)
+            if ago < count, slots[count - 1 - ago] != nil { slots[count - 1 - ago]! += 1 }
+        }
+        self.init(unit: unit, slots: slots)
     }
 }

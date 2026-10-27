@@ -14,6 +14,9 @@ enum GitReader {
         /// Reflog entries that are commits made in this clone (`commit:`,
         /// `commit (amend):`, ...), not pulls or checkouts.
         var localCommits = 0
+        /// When the reflog starts: the repo's first work here, or
+        /// `.distantPast` for a clone, whose history began elsewhere.
+        var started: Date?
     }
 
     static func facts(project url: URL) -> Facts {
@@ -26,7 +29,26 @@ enum GitReader {
         let config = (try? String(contentsOf: common.appending(path: "config"), encoding: .utf8)) ?? ""
         let reflog = tail(of: gitDir.appending(path: "logs/HEAD"))
         return Facts(lastCommit: lastCommit(reflog: reflog), commits: commits(reflog: reflog),
-                     branch: branch, remote: originURL(config: config), localCommits: localCommits(reflog: reflog))
+                     branch: branch, remote: originURL(config: config), localCommits: localCommits(reflog: reflog),
+                     started: started(reflog: Self.head(of: gitDir.appending(path: "logs/HEAD"))))
+    }
+
+    /// The reflog's first entry's time; `.distantPast` when it's a `clone:`.
+    static func started(reflog: String) -> Date? {
+        guard let first = reflog.split(whereSeparator: \.isNewline).first else { return nil }
+        let parts = first.split(separator: "\t", maxSplits: 1)
+        guard parts.count == 2 else { return nil }
+        if parts[1].hasPrefix("clone:") { return .distantPast }
+        let fields = parts[0].split(separator: " ")
+        guard fields.count >= 2, let seconds = TimeInterval(fields[fields.count - 2]) else { return nil }
+        return Date(timeIntervalSince1970: seconds)
+    }
+
+    /// The first 4 KB, which holds the first entry.
+    static func head(of url: URL) -> String {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return "" }
+        defer { try? handle.close() }
+        return String(decoding: (try? handle.read(upToCount: 4096)) ?? Data(), as: UTF8.self)
     }
 
     /// `.git` is a folder, or (worktrees, submodules) a file saying `gitdir: <path>`.

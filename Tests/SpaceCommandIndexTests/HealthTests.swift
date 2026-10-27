@@ -39,6 +39,54 @@ import SpaceCommandCore
         #expect(health.recentActivity == 4)
     }
 
+    // MARK: - Activity span
+
+    var utc: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }
+
+    @Test func aYoungProjectCountsDaysAndStartsPartWayAlong() {
+        // 1_800_000_000 is 2027-01-15 08:00 UTC.
+        let span = ActivitySpan([now.addingTimeInterval(-3600), now.addingTimeInterval(-2 * day), now.addingTimeInterval(-2 * day)],
+                                started: now.addingTimeInterval(-4 * day), now: now, calendar: utc)
+        #expect(span.unit == .day)
+        #expect(span.slots == [nil, nil, nil, 0, 0, 2, 0, 1])
+        #expect(span.caption == "8 days")
+    }
+
+    @Test func underFourMonthsCountsWeeksOlderFortnights() {
+        let weekly = ActivitySpan([now.addingTimeInterval(-day), now.addingTimeInterval(-20 * day)],
+                                  started: now.addingTimeInterval(-30 * day), now: now, calendar: utc)
+        #expect(weekly.unit == .week)
+        // 30 days: the slots ending 35 days ago and earlier are before it started.
+        #expect(weekly.slots == [nil, nil, nil, 0, 0, 1, 0, 1])
+        #expect(weekly.caption == "8 weeks")
+        let fortnightly = ActivitySpan([now.addingTimeInterval(-day), now.addingTimeInterval(-15 * day), now.addingTimeInterval(-200 * day)],
+                                       started: now.addingTimeInterval(-400 * day), now: now, calendar: utc)
+        #expect(fortnightly.unit == .fortnight)
+        #expect(fortnightly.slots == [0, 0, 0, 0, 0, 0, 1, 1])
+        #expect(fortnightly.caption == "16 weeks")
+    }
+
+    @Test func ageComesFromTheReflogOrOldestFileAndAClonesIsOld() {
+        var young = project(commit: now.addingTimeInterval(-day))
+        young.started = now.addingTimeInterval(-5 * day)
+        #expect(evaluate(young, files: [file("app/a.md", daysAgo: 2)]).span.unit == .day)
+        // An older file than the reflog makes it older.
+        #expect(evaluate(young, files: [file("app/a.md", daysAgo: 60)]).span.unit == .week)
+        var cloned = young
+        cloned.started = .distantPast
+        #expect(evaluate(cloned, files: [file("app/a.md", daysAgo: 2)]).span.unit == .fortnight)
+        var theirs = young
+        theirs.ownership = Ownership(isYours: false, reason: .otherOwner("github.com/someone"))
+        #expect(evaluate(theirs, files: [file("app/a.md", daysAgo: 2)]).span.unit == .fortnight)
+        #expect(GitReader.started(reflog: "0 1 A <a@b> 1700000000 +0000\tclone: from x\n") == .distantPast)
+        #expect(GitReader.started(reflog: "0 1 A <a@b> 1700000000 +0000\tcommit (initial): Start\n")
+                == Date(timeIntervalSince1970: 1_700_000_000))
+    }
+
     @Test func staleAfterTheThreshold() {
         let quiet = evaluate(project(commit: now.addingTimeInterval(-31 * day)), files: [])
         #expect(quiet.signals == [.recency(lastActivity: now.addingTimeInterval(-31 * day), stale: true)])
