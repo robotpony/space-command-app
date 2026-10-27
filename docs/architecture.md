@@ -148,6 +148,7 @@ These decisions are directional; mocks are needed to verify utility.
 - **Dockable panel:** a floating panel (activating since 2026-10-22: any window of ours that takes the keyboard makes the app active first; see `docs/design/panel.md` › One focus rule) that can attach to a screen edge, for working sessions. A hotkey toggles it.
 - **Hotkeys ship unbound.** Onboarding suggests ⌃⌥Space (⌘Space is Spotlight, and ⌥⌘Space is Finder search), with a recorder to change it.
 - **Notifications are off by default.** A Terracotta dot beside the menu bar mark carries the signal, shown when any `#p0` exists. The mark and dot are one non-template image, drawn at display time: the glyph in the label colour and the dot in Terracotta (the bright tone on a dark menu bar, the deeper one on a light one). That's the look chosen in the menu bar spike, over a template mark with the dot as a separate view. No count. Each notification type is opt-in.
+- **Panel header and filter bar (0.123.0–0.124.0):** the title is the scope menu (places, then projects or sites); a click on the open tab steps through its places; the filter bar under the header holds search and the tab's choices, and can be hidden (`docs/design/panel.md` › Tab places, The filter bar).
 - **Settings:** one window, a sidebar of panes with Search at its top. Short and plain.
 
 ## Configuration
@@ -212,7 +213,7 @@ Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through
 
 - **Hotkey:** transform the clipboard in place (e.g. reflow Markdown copied from a terminal), then paste.
 - **Services menu:** transform selected text in any app.
-- **Panel tool:** the Clipboard tab, the third of three, with a scope menu (All copies, or a project's or site's). It holds recent text copies as tiles. Opening one shows a preview with the suggested transforms as chips, then Copy.
+- **Panel tool:** the Clipboard tab, the third of three, with a scope menu (All copies, or a project's or site's) and the filter bar's All, Q&A, Links and Saved. It holds recent text copies as tiles, searchable. Opening one shows a preview with the suggested transforms as chips, then Copy.
 - **Watching:** only while the panel is open, unless Settings › Clipboard › Keep copies while the panel is closed is on (off by default). Opening the panel picks up the current copy, and `NSPasteboard.changeCount` is polled while watching. Copies made while it's closed are otherwise missed, except the latest one. There's no clipboard-change notification on macOS.
 - **History:** recent text copies, in memory only, cleared on quit, and squashed after Settings › General › Squash › Squash copies' delay (the next day by default). This is a tool for fixing what you just copied, not a clipboard manager. Text only in v1: no images or files.
 - **Clipboard privacy:** macOS 15.4 added a prompt for reading the clipboard without a user paste. On macOS 26 it's still an opt-in developer preview, but Apple will enforce it, and reading on panel open isn't a paste. So the tab checks `NSPasteboard.accessBehavior`:
