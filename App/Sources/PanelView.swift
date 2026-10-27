@@ -39,12 +39,11 @@ final class PanelState {
             }
         }
 
-        /// Clipboard holds a handful of rows, so it has no search.
-        var searchPrompt: String? {
+        var searchPrompt: String {
             switch self {
             case .tasks: "Search tasks, tags, files"
             case .posts: "Search posts"
-            case .clipboard: nil
+            case .clipboard: "Search copies"
             }
         }
     }
@@ -66,7 +65,7 @@ final class PanelState {
     }
 
     /// What the Posts tab lists: drafts and published posts, or one of
-    /// them. A second click on the tab steps through them, as on Tasks.
+    /// them, from the Show bar.
     enum PostsShow: String, CaseIterable {
         case both, drafts, published
 
@@ -78,10 +77,20 @@ final class PanelState {
             case .published: "Published"
             }
         }
+    }
 
-        var next: PostsShow {
-            let all = Self.allCases
-            return all[(all.firstIndex(of: self)! + 1) % all.count]
+    /// What the Clipboard tab lists, from the Show bar: every copy, those
+    /// with questions, links and file paths, or the scope's saved references.
+    enum ClipShow: String, CaseIterable {
+        case all, qa, links, saved
+
+        var title: String {
+            switch self {
+            case .all: "All"
+            case .qa: "Q&A"
+            case .links: "Links"
+            case .saved: "Saved"
+            }
         }
     }
 
@@ -128,6 +137,10 @@ final class PanelState {
     /// The Posts tab's choice, kept with its scope.
     private(set) var postsShow: PostsShow {
         didSet { UserDefaults.app.set(postsShow.rawValue, forKey: Self.postsShowKey) }
+    }
+    /// The Clipboard tab's choice, kept with its scope.
+    private(set) var clipShow: ClipShow {
+        didSet { UserDefaults.app.set(clipShow.rawValue, forKey: Self.clipShowKey) }
     }
     /// Each tab's scope by name, as picked.
     private var scopes: [Tab: String] {
@@ -178,8 +191,9 @@ final class PanelState {
     private static let filtersKey = "panel.filters"
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
+    private static let clipShowKey = "panel.clipShow"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, filtersKey, postsShowKey, fileChoiceKey]
+    static let keys = [tabKey, scopesKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey]
 
     init() {
         let defaults = UserDefaults.app
@@ -190,6 +204,7 @@ final class PanelState {
         filters = kept.isEmpty ? Set(Filter.allCases) : kept
         fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
+        clipShow = defaults.string(forKey: Self.clipShowKey).flatMap(ClipShow.init(rawValue:)) ?? .all
     }
 
     /// Reset Panel State…: the first tab, each at its first scope, with
@@ -200,8 +215,9 @@ final class PanelState {
         lastList = Self.today
         filters = Set(Filter.allCases)
         fileChoice = nil
-        cycledFrom = nil
+        placeProject = nil
         postsShow = .both
+        clipShow = .all
     }
 
     /// A file choice shows tasks and ideas alike.
@@ -229,42 +245,48 @@ final class PanelState {
         leaveView()
     }
 
-    /// A click on the Posts tab while it's open: drafts and published,
-    /// then drafts, then published, then both again.
-    func cyclePostsShow() {
-        show(postsShow.next)
-    }
-
-    /// A click on the Tasks tab while it's open: both filters, then Tasks
-    /// only, then Ideas only, then All projects, then back to the scope it
-    /// came from with both (Today when there's none); from a file choice,
-    /// both (docs/design/panel.md, All projects joins the cycle).
-    func cycleFilters() {
-        // From a file choice, a click goes back to All.
-        if fileChoice != nil {
-            fileChoice = nil
-            filters = Set(Filter.allCases)
-            return leaveView()
-        }
-        if scope == Self.allProjects {
-            let back = cycledFrom ?? Self.today
-            filters = Set(Filter.allCases)
-            return setScope(back)
-        }
-        if filters == [.ideas] {
-            let from = scope
-            filters = Set(Filter.allCases)
-            setScope(Self.allProjects)
-            cycledFrom = from
-            return
-        }
-        filters = filters == [.tasks] ? [.ideas] : [.tasks]
+    func show(_ clip: ClipShow) {
+        guard clip != clipShow else { return }
+        clipShow = clip
         leaveView()
     }
 
-    /// The Tasks scope the click cycle left for All projects, to go back
-    /// to; nil when All projects came from anywhere else.
-    @ObservationIgnored private var cycledFrom: String?
+    /// A tab's places, which a click on the open tab steps through
+    /// (docs/design/panel.md, Tab places and a visible Show). Tasks: Today,
+    /// All tasks, All projects, then the project you came from, if any.
+    /// Posts and Clipboard: All, then each top-level site or project, in
+    /// the menu's order (quiet ones last, as the menu folds them).
+    func places(of tab: Tab) -> [String] {
+        switch tab {
+        case .tasks:
+            return tab.scopes + (placeProject.map { [$0] } ?? [])
+        case .posts, .clipboard:
+            let depths = scopeDepths()
+            let top = moreScopes(tab).filter { (depths[$0] ?? 0) == 0 }
+            let quiet = quietScopes(tab)
+            return tab.scopes + top.filter { !quiet.contains($0) } + top.filter { quiet.contains($0) }
+        }
+    }
+
+    /// Where a click on the open tab goes next; nil when there's nowhere
+    /// to step to. A scope off the list (a nested project, a post's detail)
+    /// steps to the list's first place.
+    func nextPlace(of tab: Tab) -> String? {
+        let places = places(of: tab)
+        let here = scope(of: tab)
+        guard let at = places.firstIndex(of: here) else { return places.first { $0 != here } }
+        guard places.count > 1 else { return nil }
+        return places[(at + 1) % places.count]
+    }
+
+    /// A click on the open tab: its next place, as a menu pick of it.
+    func stepPlace() {
+        guard let next = nextPlace(of: tab) else { return }
+        setScope(next)
+    }
+
+    /// The Tasks project you were last in, the last of Tasks' places.
+    @ObservationIgnored private var placeProject: String?
 
     /// The header's title: the scope, and the filter that's on when the
     /// other is off ("Today · Ideas"), or the file choice ("Today · Plan").
@@ -272,13 +294,16 @@ final class PanelState {
         // A post's title doesn't fit the header: "w42 Post" (question 41).
         if tab == .posts, let site = detailSite(scope) { return "\(site) Post" }
         if tab == .posts, postsShow != .both { return "\(scope) · \(postsShow.title)" }
+        if tab == .clipboard, clipShow != .all { return "\(scope) · \(clipShow.title)" }
+        // The board has no Show.
+        if tab == .tasks, scope == Self.allProjects { return scope }
         if tab == .tasks, let fileChoice { return "\(scope) · \(fileChoice.title)" }
         guard tab == .tasks, filters.count == 1, let only = filters.first else { return scope }
         return "\(scope) · \(only.title)"
     }
 
     /// The board has its own search, for a project or a folder.
-    var searchPrompt: String? {
+    var searchPrompt: String {
         tab == .tasks && scope == Self.allProjects ? "Search projects and folders" : tab.searchPrompt
     }
 
@@ -335,13 +360,13 @@ final class PanelState {
             target = tab.scopes[0]
         }
         if scopes[tab] != target {
-            if tab == .tasks { cycledFrom = nil }
+            if tab == .tasks, !tab.scopes.contains(target) { placeProject = target }
             scopes[tab] = target
         }
     }
 
     func setScope(_ scope: String) {
-        if tab == .tasks { cycledFrom = nil }
+        if tab == .tasks, !tab.scopes.contains(scope) { placeProject = scope }
         guard scopes[tab] != scope else { return }
         if tab == .tasks, [Self.today, Self.allTasks].contains(self.scope) { lastList = self.scope }
         withAnimation(.easeOut(duration: 0.15)) { scopes[tab] = scope }
@@ -355,9 +380,8 @@ final class PanelState {
         return true
     }
 
-    /// ⌘F. False on a tab without search.
+    /// ⌘F, or the Show bar's magnifier: every tab has search.
     func startSearch() -> Bool {
-        guard searchPrompt != nil else { return false }
         searching = true
         searchFocused = true
         return true
@@ -437,11 +461,9 @@ struct PanelView: View {
         VStack(alignment: .leading, spacing: 12) {
             PanelHeader(state: state, clipboardDot: clipboard.hasUnopenedQuestions && !Preferences.shared.quietMode)
                 .zIndex(1)
-            if state.searching, let prompt = state.searchPrompt {
-                SearchField(state: state, prompt: prompt)
-                    // Slides in from under the header (Reduce Motion: fades).
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-            }
+            // Search and Show, on every tab (docs/design/panel.md, Tab
+            // places and a visible Show).
+            ShowBar(state: state)
             // The list runs down to the panel's bottom edge, so a cut-off
             // row fades out there; its scroll view keeps a margin at the end.
             // A new scope crossfades the list, about 0.15 s; a new tab is
@@ -999,10 +1021,9 @@ private struct TabButton: View {
     var body: some View {
         let selected = state.tab == tab
         Button {
-            // Clicking Tasks or Posts again steps through what it shows;
-            // coming from another tab only switches.
-            if selected, tab == .tasks { state.cycleFilters() }
-            else if selected, tab == .posts { state.cyclePostsShow() }
+            // Clicking the open tab steps through its places; coming
+            // from another tab only switches.
+            if selected { state.stepPlace() }
             else { state.tab = tab }
         } label: {
             Image(systemName: tab.symbol)
@@ -1021,15 +1042,162 @@ private struct TabButton: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .help(dot ? "\(tab.title): questions to answer" : tab.title)
+        .help(dot ? "\(tab.title): questions to answer"
+              : selected ? state.nextPlace(of: tab).map { "Next: \($0)" } ?? tab.title : tab.title)
         .accessibilityLabel(dot ? "\(tab.title), questions to answer" : tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-/// Search, scoped to the tab. Hidden until ⌘F; Esc or a second ⌘F puts it
-/// away. It hands the keyboard to the list and takes it back as
-/// `PanelState.searchFocused` says.
+/// One choice in the Show bar: an icon, named when `named`.
+private struct ShowChoice: Identifiable {
+    var id: String { title }
+    let title: String
+    let symbol: String
+    let on: Bool
+    var enabled = true
+    /// The kinds are always named; a file choice only while it's on.
+    var named = true
+    let pick: () -> Void
+}
+
+/// The bar under the header: a magnifier, a hairline, then the tab's Show
+/// choices, in one Overlay tray with the choice that's on in Surface
+/// (docs/design/panel.md, Tab places and a visible Show; mocks/tab-places.html,
+/// A2). Its buttons are the tabs' size, so it's as tall as the tab bar. A
+/// click on the magnifier, or ⌘F, opens search over the choices; Esc or
+/// the ⓧ folds it back.
+private struct ShowBar: View {
+    let state: PanelState
+
+    var body: some View {
+        Group {
+            if state.searching {
+                SearchField(state: state, prompt: state.searchPrompt)
+            } else {
+                let groups = Self.groups(state)
+                HStack(spacing: 2) {
+                    BarButton(symbol: "magnifyingglass", title: "Search", named: false, on: false) { _ = state.startSearch() }
+                        .help("Search (⌘F)")
+                    if !groups.isEmpty {
+                        // The file choices' names give way first, then the kinds'.
+                        ViewThatFits(in: .horizontal) {
+                            row(groups, kindsNamed: true)
+                            row(groups, kindsNamed: false)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(2)
+        .background(Palette.overlay, in: .rect(cornerRadius: 9))
+    }
+
+    private func row(_ groups: [[ShowChoice]], kindsNamed: Bool) -> some View {
+        HStack(spacing: 2) {
+            ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
+                Rule()
+                ForEach(group) { choice in
+                    BarButton(symbol: choice.symbol, title: choice.title,
+                              named: choice.on || (choice.named && kindsNamed), on: choice.on, enabled: choice.enabled,
+                              action: choice.pick)
+                }
+            }
+        }
+        .fixedSize()
+    }
+
+    /// A hairline between the magnifier and the choices, and between the
+    /// kinds and the file choices.
+    private struct Rule: View {
+        var body: some View {
+            Rectangle().fill(Palette.faint).opacity(0.45).frame(width: 1, height: 14).padding(.horizontal, 2)
+        }
+    }
+
+    /// The tab's choices, in groups; none on the board, which has no Show.
+    static func groups(_ state: PanelState) -> [[ShowChoice]] {
+        switch state.tab {
+        case .tasks:
+            guard state.scope != PanelState.allProjects else { return [] }
+            let kinds: [(String, String, Set<PanelState.Filter>)] = [
+                ("All", "square.grid.2x2", Set(PanelState.Filter.allCases)),
+                ("Tasks", "checkmark.square", [.tasks]),
+                ("Ideas", "lightbulb", [.ideas]),
+            ]
+            let files: [(ShowFile, String)] = [(.plan, "list.bullet"), (.tests, "flask"), (.bugs, "ladybug")]
+            return [
+                kinds.map { title, symbol, set in
+                    ShowChoice(title: title, symbol: symbol, on: state.fileChoice == nil && state.filters == set) { state.show(set) }
+                },
+                files.map { file, symbol in
+                    ShowChoice(title: file.title, symbol: symbol, on: state.fileChoice == file, enabled: state.hasFile(file),
+                               named: false) { state.show(file) }
+                },
+            ]
+        case .posts:
+            let choices: [(String, String, PanelState.PostsShow)] = [
+                ("All", "square.grid.2x2", .both), ("Drafts", "circle", .drafts), ("Published", "circle.fill", .published),
+            ]
+            return [choices.map { title, symbol, show in
+                ShowChoice(title: title, symbol: symbol, on: state.postsShow == show) { state.show(show) }
+            }]
+        case .clipboard:
+            let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",
+                                                          .links: "link", .saved: "bookmark"]
+            return [PanelState.ClipShow.allCases.map { show in
+                ShowChoice(title: show.title, symbol: symbols[show]!, on: state.clipShow == show) { state.show(show) }
+            }]
+        }
+    }
+}
+
+/// A Show bar button, 24×28 with a 15 pt glyph as the tabs: Text when it's
+/// on or hovered, on Surface when on, Dim otherwise, Faint when disabled.
+private struct BarButton: View {
+    let symbol: String
+    let title: String
+    let named: Bool
+    let on: Bool
+    var enabled = true
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: symbol)
+                    .font(.system(size: 15, weight: .medium))
+                if named {
+                    Text(title)
+                        .font(Typeface.control())
+                        .lineLimit(1)
+                }
+            }
+            .foregroundStyle(!enabled ? Palette.faint : on || hovering ? Palette.text : Palette.dim)
+            .padding(.horizontal, named ? 6 : 0)
+            .frame(minWidth: 24, minHeight: 28)
+            .background {
+                if on {
+                    RoundedRectangle(cornerRadius: 7).fill(Palette.surface)
+                        .shadow(color: .black.opacity(0.1), radius: 1, y: 1)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .onHover { hovering = $0 }
+        .help(title)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Search, scoped to the tab, open over the Show bar's choices. Esc, a
+/// second ⌘F or the ⓧ folds it back. It hands the keyboard to the list
+/// and takes it back as `PanelState.searchFocused` says.
 private struct SearchField: View {
     let state: PanelState
     let prompt: String
@@ -1037,32 +1205,35 @@ private struct SearchField: View {
 
     var body: some View {
         @Bindable var state = state
-        HStack(spacing: 7) {
+        HStack(spacing: 5) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 12, weight: .medium))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Palette.faint)
+                .frame(width: 24)
             TextField(prompt, text: $state.query, prompt: Text(prompt).foregroundStyle(Palette.faint))
                 .textFieldStyle(.plain)
                 .font(Typeface.body())
                 .foregroundStyle(Palette.text)
                 .focused($focused)
                 .onExitCommand { state.endSearch() }
-            Text("esc")
-                .font(Typeface.code(byMeta: true))
-                .foregroundStyle(Palette.faint)
-                .padding(.horizontal, 4)
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.faint))
-                .opacity(0.8)
-                .onTapGesture { state.endSearch() }
-                .accessibilityAddTraits(.isButton)
-                .accessibilityLabel("Close search")
+            // The system's clear button, as a standard search field ends.
+            Button { state.endSearch() } label: {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.faint)
+                    .frame(width: 24, height: 24)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .help("Clear and close search")
+            .accessibilityLabel("Clear and close search")
         }
-        .padding(.horizontal, 9)
-        .padding(.vertical, 5)
-        .background(Palette.overlay, in: .rect(cornerRadius: 8))
+        .padding(.trailing, 2)
+        .frame(minHeight: 28)
+        .background(Palette.surface, in: .rect(cornerRadius: 7))
         .overlay {
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Palette.sage.opacity(focused ? 0.6 : 0), lineWidth: 2)
+            RoundedRectangle(cornerRadius: 7)
+                .stroke(Palette.sage.opacity(focused ? 0.55 : 0), lineWidth: 2)
         }
         .onAppear { focused = state.searchFocused }
         .onChange(of: state.searchFocused) { _, now in focused = now }

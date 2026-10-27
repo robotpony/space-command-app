@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.123.0 — 2026-10-27
+
+### Added
+
+- A bar under the header on every tab holds search and what the tab shows. Click the magnifier, or press ⌘F, to search. The field opens over the choices, and Esc or its clear button closes it.
+- Tasks shows All, Tasks and Ideas, then Plan, Tests and Bugs as icons. Posts shows All, Drafts and Published.
+- The Clipboard tab has choices too: All, Q&A (copies with questions), Links (links and file paths), and Saved. Search works on Clipboard, matching the copies' text.
+
+### Changed
+
+- Clicking the open tab now steps through its places, and the title says where you are. On Tasks: Today, All tasks, All projects, then the project you were in. On Posts: All sites, then each site. On Clipboard: All copies, then each project. Choosing what a tab shows moved to the bar.
+- Saved references are now the Clipboard tab's Saved choice, rather than a card above the copies.
+
 ## 0.122.2 — 2026-10-27
 
 ### Changed

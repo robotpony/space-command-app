@@ -173,6 +173,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let flag = CommandLine.arguments.firstIndex(of: "--show-file"), flag + 1 < CommandLine.arguments.count {
             panel.pick(file: CommandLine.arguments[flag + 1])
         }
+        if let flag = CommandLine.arguments.firstIndex(of: "--show"), flag + 1 < CommandLine.arguments.count {
+            panel.pick(show: CommandLine.arguments[flag + 1])
+        }
         if CommandLine.arguments.contains("--show-panel") { panel.show() }
         if CommandLine.arguments.contains("--show-about") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { menu.showAbout() }

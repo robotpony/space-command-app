@@ -803,3 +803,25 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Pick Show › Plan, then click the tab: it goes to All first, as before.
     6. Reach All projects by clicking, then switch to Posts and back to Tasks, and click the tab: it goes to Today, not the scope from before.
     Result:
+- [ ] T121. Tab places (0.123.0). Run `/debug`, and open the panel on Tasks, Today.
+    1. Click the Tasks tab (already open): the title steps Today, All tasks, All projects, then back to Today. Hover over the tab: its tooltip names the next place ("Next: All tasks").
+    2. Pick a project from the title's menu, then click the tab: Today, All tasks, All projects, then that project, then Today again.
+    3. Open Posts, then click its tab: All sites, then each site in the menu's order, then All sites. With only one site, a click steps between All sites and it.
+    4. Open Clipboard, then click its tab: All copies, then each project, then All copies.
+    5. From another tab, a click on a tab only switches to it.
+    Result:
+- [ ] T122. The Show bar and search (0.123.0). Run `/debug`.
+    1. Under the header on every tab there's one bar: a magnifier, a thin line, then the choices. It's as tall as the tab buttons.
+    2. On Tasks: All, Tasks and Ideas with their names, then Plan, Tests and Bugs as icons. Click Plan: it's named, the title reads "… · Plan", and the list shows PLAN.md's items. One with no such file in view is greyed out.
+    3. On All projects, the bar has the magnifier only.
+    4. On Posts: All, Drafts and Published. Each one filters the list, and the title follows.
+    5. Click the magnifier: the search field opens over the choices with the keyboard in it, and ends with a ⓧ. Type, then click the ⓧ: the search clears and the choices come back. Do it again with ⌘F and Esc.
+    6. Switch tabs and back: each tab keeps its own choice.
+    Result:
+- [ ] T123. Clipboard's Show choices (0.123.0). Run `/debug`, and open Clipboard.
+    1. Copy a sentence, a link (https://example.com) and a list of numbered questions.
+    2. Q&A lists only the questions; Links only the link (a copied file path counts too); All lists all three.
+    3. Search for a word from the sentence: only that copy shows. Search for nothing that matches: "No copies match."
+    4. Click Saved: your REFERENCE.md items list here, and the Saved card above the copies is gone. With none, it says how to save one. Search filters them too.
+    5. Click a saved item: it reads Copied.
+    Result:

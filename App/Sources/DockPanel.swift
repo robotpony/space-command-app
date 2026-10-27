@@ -770,6 +770,22 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if let file = ShowFile(rawValue: file.lowercased()) { state.show(file) }
     }
 
+    /// `--show <choice>`: the open tab's Show bar choice at launch, by name:
+    /// all, tasks, ideas, plan, tests, bugs; drafts, published; qa, links, saved.
+    func pick(show name: String) {
+        let name = name.lowercased()
+        switch state.tab {
+        case .tasks:
+            if let file = ShowFile(rawValue: name) { state.show(file) }
+            else if let kind = PanelState.Filter(rawValue: name) { state.show([kind]) }
+            else if name == "all" { state.show(Set(PanelState.Filter.allCases)) }
+        case .posts:
+            state.show(name == "all" ? .both : PanelState.PostsShow(rawValue: name) ?? .both)
+        case .clipboard:
+            if let show = PanelState.ClipShow(rawValue: name) { state.show(show) }
+        }
+    }
+
     /// `--tab <name>`: the open tab at launch, by its title.
     func pick(tab: String) {
         if let tab = PanelState.Tab.allCases.first(where: { $0.title.lowercased() == tab.lowercased() }) { state.tab = tab }

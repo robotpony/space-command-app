@@ -766,6 +766,22 @@ final class ClipboardController {
         return entries.filter { $0.project == project }
     }
 
+    /// The copies the Show bar's choice and search leave: those with
+    /// questions for Q&A, a link or a file path for Links; search matches
+    /// a copy's text, every word, ignoring case.
+    func entries(in project: RootPath?, showing show: PanelState.ClipShow, matching query: String) -> [Entry] {
+        let words = query.lowercased().split(whereSeparator: \.isWhitespace)
+        return entries(in: project).filter { entry in
+            switch show {
+            case .qa: guard entry.questions != nil else { return false }
+            case .links: guard openTarget(entry) != nil else { return false }
+            case .all, .saved: break
+            }
+            let text = entry.original.lowercased()
+            return words.allSatisfy { text.contains($0) }
+        }
+    }
+
     /// The files a copy can go to: the last one used, then the copy's
     /// project's new-tasks file (Settings › Tasks › Add new tasks to) and its
     /// TODO.md, PLAN.md and BUGS.md, where they exist, then files holding
@@ -875,7 +891,9 @@ struct ClipboardView: View {
     }
 
     var body: some View {
-        let entries = clipboard.entries(in: project)
+        let show = state.clipShow
+        let entries = clipboard.entries(in: project, showing: show, matching: state.query)
+        let filtered = show != .all || !state.query.isEmpty
         let place = project.map { clipboard.isSite($0) ? "site" : "project" } ?? ""
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
@@ -888,11 +906,21 @@ struct ClipboardView: View {
                 } else if clipboard.access == .ask, !clipboard.accessCardSeen {
                     AccessCard(clipboard: clipboard)
                 }
-                // A project's saved references, or in All copies the granted folder's.
-                if let place = project ?? clipboard.allCopiesPlace, !clipboard.saved(in: place).isEmpty {
-                    SavedCard(project: place, allCopies: project == nil, clipboard: clipboard, tasks: tasks)
-                }
-                if entries.isEmpty, clipboard.waiting == nil {
+                if show == .saved {
+                    // A project's saved references, or in All copies the granted folder's.
+                    let saved = (project ?? clipboard.allCopiesPlace).map { place in
+                        (place, clipboard.saved(in: place).filter { SavedCard.matches($0, state.query) })
+                    }
+                    if let (place, items) = saved, !items.isEmpty {
+                        SavedCard(project: place, items: items, allCopies: project == nil, clipboard: clipboard, tasks: tasks)
+                    } else {
+                        EmptyNote(text: !state.query.isEmpty ? "No saved items match."
+                                  : "Nothing saved here yet. Save as Reference on a copy keeps it in REFERENCE.md.")
+                    }
+                } else if entries.isEmpty, filtered {
+                    EmptyNote(text: !state.query.isEmpty ? "No copies match."
+                              : show == .qa ? "No copies with questions." : "No copies with links or file paths.")
+                } else if entries.isEmpty, clipboard.waiting == nil {
                     // Said plainly: what the tab watches, and when.
                     EmptyNote(text: clipboard.keepsWatching
                         ? (project == nil ? "Text copied to the clipboard shows here, with the panel open or closed."
@@ -902,11 +930,11 @@ struct ClipboardView: View {
                         : "Text copied to the clipboard while this \(place) is in view shows here. Copies made while the panel is closed aren't kept.")
                 } else {
                     VStack(alignment: .leading, spacing: 0) {
-                        if let waiting = clipboard.waiting {
+                        if let waiting = clipboard.waiting, !filtered {
                             WaitingRow(waiting: waiting) { clipboard.readWaiting() }
                         }
                         ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                            if index > 0 || clipboard.waiting != nil {
+                            if index > 0 || (clipboard.waiting != nil && !filtered) {
                                 Rectangle().fill(Palette.edge).frame(height: 1).padding(.horizontal, 8)
                             }
                             ClipRow(entry: entry, clipboard: clipboard, tasks: tasks, scope: project)
@@ -1860,10 +1888,12 @@ private struct SaveForm: View {
     }
 }
 
-/// A project's saved references, above its copies: each item's title over
-/// its first line. A click copies it; the → opens the file.
+/// A project's saved references, the Clipboard tab's Saved choice: each
+/// item's title over its first line. A click copies it; the → opens the file.
 private struct SavedCard: View {
     let project: RootPath
+    /// What the choice and search leave.
+    let items: [ReferenceFile.Item]
     /// All copies' card: the granted folder's file, its copies filed under nothing.
     var allCopies = false
     let clipboard: ClipboardController
@@ -1873,7 +1903,7 @@ private struct SavedCard: View {
         let file = clipboard.referenceFile(for: project)
         VStack(alignment: .leading, spacing: 0) {
             ItemSection(title: "Saved", source: file.path, onOpenSource: { tasks.open(file) }) {
-                ForEach(clipboard.saved(in: project), id: \.line) { item in
+                ForEach(items, id: \.line) { item in
                     SavedRow(item: item, copied: clipboard.isCopied(item, in: project)) {
                         clipboard.copy(item, from: project, allCopies: allCopies)
                     }
@@ -1883,6 +1913,12 @@ private struct SavedCard: View {
         }
         .background(Palette.surface, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.edge))
+    }
+
+    /// Search on Saved: every word in the item's title or text.
+    static func matches(_ item: ReferenceFile.Item, _ query: String) -> Bool {
+        let text = (item.title + "\n" + item.text).lowercased()
+        return query.lowercased().split(whereSeparator: \.isWhitespace).allSatisfy { text.contains($0) }
     }
 }
 
