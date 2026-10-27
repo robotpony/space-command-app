@@ -2301,27 +2301,55 @@ struct TodaysFocus: View {
     }
 }
 
-/// The focus card where it's pinned, over a tab's list: it keeps its
-/// natural height up to about a third of the panel, and scrolls inside
-/// itself past that, as a card opened to its full text can. Room is left
-/// around it for its glow.
+/// The focus card where it's pinned, over a tab's list, at its natural
+/// height. An open card's text stops at about half the panel and scrolls
+/// inside the card (`CappedText`), so its edge, box and source line always
+/// show (docs/design/focus.md, The open card stops at half the panel).
 struct PinnedCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+    }
+}
+
+/// An open card's text: its natural height until the card would pass
+/// about half the panel, then it scrolls in place, with a faint fade at
+/// its foot while there's more below. No scroll bar. Folded, it's as given.
+struct CappedText<Content: View>: View {
+    let open: Bool
     @ViewBuilder let content: Content
     @Environment(\.panelHeight) private var panelHeight
     @State private var height: CGFloat = 0
-
-    private static var glow: CGFloat { 8 }
+    @State private var atEnd = true
 
     var body: some View {
-        ScrollView {
+        if open {
+            // Half the panel, less the card's label, source line and padding.
+            let cap = max(Typeface.scaled(60), panelHeight / 2 - Typeface.scaled(96))
+            ScrollView {
+                content
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+            }
+            .scrollIndicators(.never)
+            .scrollBounceBehavior(.basedOnSize)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 1
+            } action: { _, end in atEnd = end }
+            .frame(height: min(height, cap))
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    if height > cap && !atEnd {
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 18)
+                    }
+                }
+            }
+        } else {
             content
-                .padding(Self.glow)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
-        .scrollIndicators(.never)
-        .scrollBounceBehavior(.basedOnSize)
-        .frame(height: min(height, panelHeight / 3 + 2 * Self.glow))
-        .padding(-Self.glow)
     }
 }
 
@@ -3069,8 +3097,10 @@ private struct FocusCard: View {
                     .frame(width: 18, alignment: .leading)
                     .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
                 VStack(alignment: .leading, spacing: 2) {
-                    TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold, dim: peeking,
-                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                    CappedText(open: tasks.cardOpen || TaggedText.unfolds) {
+                        TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold, dim: peeking,
+                                   lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                    }
                     if tasks.cardOpen {
                         Button(FocusSource.text(item, tasks: tasks)) { tasks.open(item) }
                             .buttonStyle(.plain)
@@ -3392,8 +3422,10 @@ private struct FocusOffer: View {
                 FileFocusRow(item: candidate, file: file, tasks: tasks)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    TaggedText(text: candidate.item.displayText, weight: .semibold,
-                               lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                    CappedText(open: tasks.cardOpen || TaggedText.unfolds) {
+                        TaggedText(text: candidate.item.displayText, weight: .semibold,
+                                   lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                    }
                     Button(FocusSource.offer(candidate, in: list, tasks: tasks)) { tasks.open(candidate) }
                         .buttonStyle(.plain)
                         .font(Typeface.meta())

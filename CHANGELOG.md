@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.125.1 — 2026-10-27
+
+### Fixed
+
+- A long focus, opened, no longer runs off the bottom of its card. The card stops at about half the panel's height, and its text scrolls inside it, fading at the foot while there's more. Its border, box, and source line always show. The "what's next" offer does the same.
+
 ## 0.125.0 — 2026-10-27
 
 ### Added

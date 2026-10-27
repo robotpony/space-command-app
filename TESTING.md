@@ -841,3 +841,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Change New posts to Folders, then make a new post on that site: it's a folder. Set it back.
     7. Click the line again: the details fold back to one line.
     Result:
+- [ ] T128. A long focus stops at half the panel (0.125.1). Run `/reset-tests`, then `/debug`, and open Tasks on `long-focus`.
+    1. Folded, the card shows two lines ending in "…".
+    2. Click the card: it opens, and stops at about half the panel's height. The text fades at its foot. The border, the box, and the source line under the text all show.
+    3. Scroll over the card: its text scrolls, not the list under it. At the end, the fade goes.
+    4. Click the card again, or press Esc: it folds back to two lines.
+    5. Make the panel shorter (drag its bottom edge, or use a smaller screen): the opened card still stops at about half.
+    Result:
