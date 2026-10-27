@@ -10,7 +10,7 @@ Grouped by what's next, then in area order within each group.
 
 ### Search (the coder, under way) #focus
 
-- [ ] **Search is too slow a keystroke (0.110.1).** Found by the user, 2026-10-24: the first character took about 30 s. 0.112.1–0.114.1 brought it to about 45–75 ms a keystroke in Release on the user's index; the target is 40–50 ms, typing and deleting alike. What's left is mostly text layout of the ~30 visible rows. Timings, profile and next steps live in `PLAN.md` › Phase 17 › Performance. Acceptable for now (the user, 2026-10-26): the coder wraps up, then it's timed again before release.
+- [ ] **Search is too slow a keystroke (0.110.1).** Found by the user, 2026-10-24: the first character took about 30 s. 0.112.1–0.114.1 brought it to about 45–75 ms a keystroke in Release on the user's index; the target is 40–50 ms, typing and deleting alike. What's left is mostly text layout of the ~30 visible rows. Timings, profile and next steps live in `PLAN.md` › Phase 17 › Performance. Acceptable for now (the user, 2026-10-26): the coder wraps up, then it's timed again before release. **Very good in Release at the user's scale (the user, 2026-10-27, on `/debug-release` 0.121.2).** Whether that closes this is question 13.
 
 ### To diagnose
 
