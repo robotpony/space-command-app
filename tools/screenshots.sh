@@ -72,7 +72,7 @@ else
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"
     "file-focus     380x440 --tab posts --scope crumb-notes.blog --show-posts --snapshot-part focus"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
-    "quiet          380x360 --tab tasks --scope All_projects --quiet-mode"
+    "quiet          380x420 --tab tasks --scope All_projects --quiet-mode"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running"
     "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post"
     "post-tasks     380x560 --tab posts --scope crumb-notes.blog --show-posts --expand-post What_a_starter_actually_is"
