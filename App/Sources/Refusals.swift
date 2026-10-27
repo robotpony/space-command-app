@@ -10,6 +10,9 @@ struct RefusalText: Equatable {
     var detail: String?
     /// The file to offer with Open, when opening it helps.
     var open: RootPath?
+    /// Offer Open Settings… (Settings › Folders): access to the folder was
+    /// lost, so granting it again is the way back.
+    var openSettings = false
     /// The lines an item could mean, for the row's picker.
     var candidates: [Candidate] = []
 
@@ -22,7 +25,9 @@ struct RefusalText: Equatable {
 
     /// nil when there's nothing to say: the file already says what was asked
     /// ("Nothing to change."), or ⌘Z had nothing to undo (that beeps).
-    init?(_ refusal: WriteRefusal, rootName: (RootID) -> String?) {
+    /// `rootURL` tells a folder whose volume isn't mounted, which needs no
+    /// button, from one whose access was lost.
+    init?(_ refusal: WriteRefusal, rootName: (RootID) -> String?, rootURL: (RootID) -> URL? = { _ in nil }) {
         func name(_ file: RootPath) -> String { (file.path as NSString).lastPathComponent }
         switch refusal {
         case .missing(let file):
@@ -53,15 +58,26 @@ struct RefusalText: Equatable {
             self.init(message: "\(name(file)) was edited since. Undoing would lose that edit, so nothing was changed.", open: file)
         case .rootUnavailable(let root):
             self.init(message: "\(rootName(root) ?? "Its folder") isn't available. Nothing was changed.")
+            openSettings = rootURL(root).map { !Self.isUnmounted($0) } ?? false
         case .interrupted(let files):
             self.init(message: "Couldn't finish. \(files.first.map(name) ?? "A file") changed while this was being written.")
         case .nothingToUndo:
             return nil
         case .readOnly(let reason):
             self.init(message: reason)
-        case .failed(let reason):
+        case .failed(let reason, let file?):
+            self.init(message: "Couldn't save \(name(file)). Nothing was changed.", detail: reason, open: file)
+        case .failed(let reason, nil):
             self.init(message: "Couldn't save. Nothing was changed.", detail: reason)
         }
+    }
+
+    /// The folder is on a volume that isn't mounted (an external drive, a
+    /// network share): it comes back by itself when the volume does.
+    static func isUnmounted(_ url: URL, mounted: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> Bool {
+        let parts = url.standardizedFileURL.pathComponents
+        guard parts.count >= 3, parts[1] == "Volumes" else { return false }
+        return !mounted("/Volumes/" + parts[2])
     }
 
     init(message: String, detail: String? = nil, open: RootPath? = nil) {
@@ -76,7 +92,8 @@ extension WriteRefusal {
     var file: RootPath? {
         switch self {
         case .changedSince(let file), .missing(let file), .evicted(let file), .unreadable(let file),
-             .changedDuringWrite(let file), .ambiguous(let file, _), .notApplicable(let file, _), .exists(let file): file
+             .changedDuringWrite(let file), .ambiguous(let file, _), .notApplicable(let file, _), .exists(let file),
+             .failed(_, let file?): file
         default: nil
         }
     }

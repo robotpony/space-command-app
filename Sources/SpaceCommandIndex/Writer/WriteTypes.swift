@@ -62,8 +62,9 @@ public enum WriteRefusal: Error, Equatable, Sendable {
     /// The app isn't writing at all (a beta without its key, or one that's
     /// ended), with what to say: "This beta has ended. Update to make changes."
     case readOnly(String)
-    /// Disk or database trouble.
-    case failed(String)
+    /// Disk or database trouble, with the file being saved when it was a
+    /// write that failed.
+    case failed(String, file: RootPath? = nil)
 }
 
 public struct WriteReceipt: Equatable, Sendable {

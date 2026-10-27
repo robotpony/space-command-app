@@ -405,7 +405,7 @@ final class PostsController {
             NewTask.appending(line, toPost: text, at: placement).map { .success($0) } ?? .failure(.notApplicable("No such section."))
         })
         guard let refused = await library.perform("Add Task", [change]) else { return nil }
-        return RefusalText(refused, rootName: rootName)
+        return RefusalText(refused, rootName: rootName, rootURL: rootURL)
     }
 
     func publish(_ post: Post) {
@@ -444,7 +444,7 @@ final class PostsController {
         refusal = nil
         Task {
             guard let refused = await library.undoLast() else { return undid() }
-            guard let text = RefusalText(refused, rootName: rootName), let file = refused.file else { return NSSound.beep() }
+            guard let text = RefusalText(refused, rootName: rootName, rootURL: rootURL), let file = refused.file else { return NSSound.beep() }
             if visible.contains(where: { $0.file == file }) {
                 refusal = (file, text)
             } else {
@@ -467,12 +467,16 @@ final class PostsController {
         refusal = nil
         Task {
             guard let refused = await library.perform(label, [FileChange(file, kind)]) else { return onDone?() ?? () }
-            if let text = RefusalText(refused, rootName: rootName) { refusal = (file, text) }
+            if let text = RefusalText(refused, rootName: rootName, rootURL: rootURL) { refusal = (file, text) }
         }
     }
 
     private func rootName(_ id: RootID) -> String? {
         library.roots.first { $0.id == id }.map { ($0.info.url.path as NSString).abbreviatingWithTildeInPath }
+    }
+
+    private func rootURL(_ id: RootID) -> URL? {
+        library.roots.first { $0.id == id }?.info.url
     }
 
     // MARK: What's in view

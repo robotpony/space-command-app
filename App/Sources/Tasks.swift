@@ -736,7 +736,7 @@ final class TasksController {
         }
         Task {
             if let refused = await library.perform("New Round", changes) {
-                editRound { $0.refusal = RefusalText(refused, rootName: rootName) }
+                editRound { $0.refusal = RefusalText(refused, rootName: rootName, rootURL: rootURL) }
             } else {
                 round = nil
             }
@@ -1288,7 +1288,7 @@ final class TasksController {
         Task {
             guard let refused = await library.undoLast() else { return undid() }
             hold = nil
-            guard let text = RefusalText(refused, rootName: rootName), let file = refused.file else { return NSSound.beep() }
+            guard let text = RefusalText(refused, rootName: rootName, rootURL: rootURL), let file = refused.file else { return NSSound.beep() }
             if let row = visible.first(where: { $0.file == file }) {
                 refusal = (TaskList.Key(row), text)
             } else {
@@ -1691,7 +1691,7 @@ final class TasksController {
         if case .notApplicable(_, gone) = refused, let name = named {
             return RefusalText(message: "\((file.path as NSString).lastPathComponent) has no “\(name)” section now. Nothing was added.")
         }
-        return RefusalText(refused, rootName: rootName)
+        return RefusalText(refused, rootName: rootName, rootURL: rootURL)
             ?? RefusalText(message: "Couldn't add it to \((file.path as NSString).lastPathComponent).", open: file)
     }
 
@@ -1710,7 +1710,7 @@ final class TasksController {
         testFoldersRefusal = nil
         Task {
             guard let refused = await library.perform("Leave Test Folders Out", [FileChange(file, kind)]) else { return }
-            testFoldersRefusal = RefusalText(refused, rootName: rootName)
+            testFoldersRefusal = RefusalText(refused, rootName: rootName, rootURL: rootURL)
         }
     }
 
@@ -1780,7 +1780,7 @@ final class TasksController {
             guard let refused = await library.perform(label, changes) else { return onDone?() ?? () }
             hold = nil
             onRefusal?()
-            if let text = RefusalText(refused, rootName: rootName) {
+            if let text = RefusalText(refused, rootName: rootName, rootURL: rootURL) {
                 refusal = (key, text)
                 if !text.candidates.isEmpty { retryOnLine = onLine }
             }
@@ -1789,6 +1789,10 @@ final class TasksController {
 
     private func rootName(_ id: RootID) -> String? {
         library.roots.first { $0.id == id }.map { ($0.info.url.path as NSString).abbreviatingWithTildeInPath }
+    }
+
+    private func rootURL(_ id: RootID) -> URL? {
+        library.roots.first { $0.id == id }?.info.url
     }
 }
 

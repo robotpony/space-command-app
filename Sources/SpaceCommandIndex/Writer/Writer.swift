@@ -165,8 +165,10 @@ struct Writer {
             if hooks.crash == .afterJournal { throw .failed("Stopped after the journal (test crash).") }
 
             var written: [Step] = []
+            var saving: RootPath?
             do {
                 for step in steps {
+                    saving = step.file
                     try write(step)
                     written.append(step)
                 }
@@ -183,7 +185,7 @@ struct Writer {
                     conflicted = conflict.file
                     continue
                 }
-                throw .failed("\(error)")
+                throw .failed("\(error)", file: saving)
             }
             // If this fails, launch finds the entries pending with the
             // written hash on disk, and marks them written then.

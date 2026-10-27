@@ -368,10 +368,12 @@ import SpaceCommandCore
         await fixture.index.setWriterHooks(hooks)
 
         let refusal = await fixture.refusal(.item(old, in: fixture.root, .unfocus), .item(new, in: fixture.root, .focus))
-        guard case .failed = refusal else {
+        guard case .failed(_, let file) = refusal else {
             Issue.record("expected failed, got \(String(describing: refusal))")
             return
         }
+        // The file it couldn't save, for "Couldn't save b.md." and Open.
+        #expect(file == fixture.file("b.md"))
         #expect(try fixture.read("a.md") == "- Old #todo #focus\n")
         #expect(try fixture.read("b.md") == "- New #todo\n")
         #expect(try fixture.journal().map(\.state) == [.abandoned, .abandoned])
