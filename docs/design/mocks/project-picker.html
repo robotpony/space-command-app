@@ -96,7 +96,7 @@ svg.i { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Project Picker</h1>
-    <p class="lede">Round 2. The title is a project picker, the same on every tab, and it stays on the project you pick (All included) as you move between tabs. The tabs run Today, Projects, Tasks, Posts, Clipboard. Click the title to pick (type to filter), the tabs to switch, and the filter bar's choices. <b>Decided in round 1 (the user, 2026-10-27, questions 47–50):</b> Today is a tab of its own, first, since it's the first view you see (B); Posts shows every project's writing, a site's posts, a vault's notes and a repo's docs, with its filter bar as icons only: All, Docs, Drafts, Live (a draft built in <code>public/</code>) and Published; Posts keeps its name until a playtest says otherwise; Projects comes before Tasks, by hierarchy, though the user's habit from the Obsidian plugin pulls the other way, so the playtest watches it. The picker lists All, then recent projects, then each folder's, with type-to-filter.</p>
+    <p class="lede">Round 2. The title is a project picker, the same on every tab, and it stays on the project you pick (All included) as you move between tabs. The tabs run Today, Projects, Tasks, Posts, Clipboard. Click the title to pick (type to filter), a tab to switch, the tab you're on again to step through its filter bar's choices, and the choices themselves. <b>Decided in round 1 (the user, 2026-10-27, questions 47–50):</b> Today is a tab of its own, first, since it's the first view you see (B); Posts shows every project's writing, a site's posts, a vault's notes and a repo's docs, with its filter bar as icons only: All, Docs, Drafts, Live (a draft built in <code>public/</code>) and Published; Posts keeps its name until a playtest says otherwise; Projects comes before Tasks, by hierarchy, though the user's habit from the Obsidian plugin pulls the other way, so the playtest watches it. The picker lists All, then recent projects, then each folder's, with type-to-filter.</p>
   </header>
 
   <div class="bar-top">
@@ -121,11 +121,11 @@ svg.i { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.
       <li><b>49 · Posts keeps its name</b> for now; Writing or Pages if the playtest says so.</li>
       <li><b>50 · Projects before Tasks</b>, by hierarchy: Today, Projects, Tasks, Posts, Clipboard, on ⌘1–⌘5.</li>
     </ul>
-    <h2>Open questions</h2>
-    <ol start="51">
-      <li>A click on the tab you're already on (today, a second click on Tasks steps through Today, All tasks and All projects): with Today and Projects now tabs, should it do nothing, or step through that tab's filter bar choices?</li>
-      <li>Picker keys: All on ⌥⌘1, and nothing for single projects (the picker's filter finds them): yes or no?</li>
-    </ol>
+    <h2>Decided in round 2 (questions 51–52)</h2>
+    <ul>
+      <li><b>51 · A second click on the tab you're on steps through its filter bar's choices</b>, in order, back to All after the last (Tasks: All, Tasks, Ideas, Plan, Tests, Bugs; Posts: All, Docs, Drafts, Live, Published; Clipboard: All, Q&amp;A, Links, Saved). Today and Projects have no choices, so the click does nothing there.</li>
+      <li><b>52 · All on ⌥⌘1</b>, and no keys for single projects: the picker's filter finds them.</li>
+    </ul>
   </section>
 </div>
 
@@ -339,7 +339,7 @@ function makePanel(variant, opt) {
     if (e.target.closest('[data-pq]')) return;
     if (e.target.closest('[data-title]')) { st.open = !st.open; st.q = ''; render(st.open); return; }
     if (st.open && !e.target.closest('.picker')) { st.open = false; render(); return; }
-    if (t) { const tab = t.dataset.tab; if (st.tab === tab && variant === 'C' && tab === 'tasks') st.today = !st.today; st.tab = tab; render(); }
+    if (t) { const tab = t.dataset.tab; if (st.tab === tab && SHOW[tab]) { const c = [...SHOW[tab].kinds, ...SHOW[tab].files]; st.show[tab] = c[(c.indexOf(st.show[tab] || 'All') + 1) % c.length]; } st.tab = tab; render(); }
     else if (s) { st.show[st.tab] = s.dataset.show; render(); }
     else if (e.target.closest('[data-today]')) { st.today = !st.today; render(); }
   });
