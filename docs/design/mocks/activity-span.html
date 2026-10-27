@@ -1,0 +1,223 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Sparklines</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The activity sparklines revisited (PLAN.md › Small work, the user 2026-10-21; replaces questions 73–74).
+  As built (0.121.2): App/Sources/Projects.swift WeekBars, eight weekly bars, 3 pt wide with 2 pt gaps,
+  3–14 pt tall on a linear scale, a 2 pt Overlay stub for a quiet week; the board shares one scale,
+  the health card's "Active today" row uses the project's own. Counts are commits plus file changes
+  (Snapshot.swift weeks()). At 380 pt, the 0.36.2 type scale. Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 22px; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:96px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; }
+.top .scope { display:flex; align-items:center; gap:4px; font-weight:600; font-size:16px; }
+
+/* The board's rows, as on the 0.121 panel. */
+.board-card { background:var(--surface); border-radius:12px; border:1px solid var(--edge); padding:4px 0; }
+.brow { display:flex; align-items:flex-start; gap:10px; padding:8px 12px; border-radius:8px; }
+.brow:hover { background:var(--overlay); }
+.brow .health { margin-top:6px; }
+.brow .txt { display:grid; gap:1px; min-width:0; flex:1; }
+.brow .nm { font-weight:500; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.brow .nm.news { font-weight:600; color:var(--text); }
+.brow .dt { font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; }
+.brow .spark { margin-top:3px; }
+
+/* The health card's "Active today" row. */
+.hcard { background:var(--surface); border-radius:12px; border:1px solid var(--edge); padding:10px 12px; display:grid; gap:6px; }
+.hcard h4 { margin:0; font-size:12px; font-weight:600; color:var(--dim); display:flex; justify-content:space-between; }
+.hrow { display:flex; align-items:center; gap:7px; font-size:12.5px; }
+.hrow .health { width:7px; height:7px; }
+.hrow .spark { margin-left:auto; }
+
+/* The sparkline. */
+.spark { display:flex; align-items:flex-end; gap:2px; height:14px; flex:none; position:relative; }
+.spark i { display:block; width:3px; border-radius:1px; background:var(--moss); }
+.spark i.q-stub { height:2px; background:var(--overlay); }
+.spark i.q-faint { height:2px; background:var(--faint); opacity:.55; }
+.spark i.q-none { height:0; }
+.spark i.before { height:2px; background:none; }
+.spark i.today { background:var(--leaf); }
+.spark-wrap { display:grid; justify-items:end; gap:1px; flex:none; }
+.spark-wrap .cap { font-size:9.5px; color:var(--faint); line-height:1; font-variant-numeric:tabular-nums; }
+
+/* Close-up: each project's line at 4×, with what a slot is. */
+.zoom { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:18px 28px; padding:16px 20px; border:1px solid var(--rule); border-radius:12px; background:var(--base); color:var(--text); margin-bottom:26px; }
+.zoom figure { margin:0; display:grid; gap:10px; font-size:12px; color:var(--dim); }
+.zoom figcaption b { color:var(--text); }
+.zoom .z { height:64px; display:flex; align-items:flex-end; }
+.zoom .z .spark { transform:scale(4); transform-origin:left bottom; }
+.notes { max-width:78ch; color:var(--ink-dim); font-size:13px; }
+.notes h2 { margin-top:28px; }
+.notes ol { padding-left:20px; }
+.notes li { margin:4px 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Activity Sparklines</h1>
+    <p class="lede">The board's bars and the health card's "Active today" row are always eight weekly bars today. A young project shows one bar beside seven stubs, quiet weeks are 2 pt Overlay stubs that vanish on the card, and nothing says what the line is. Proposed: the span follows the project's age, picked for you, so a new project shows its first days and an older one its ongoing pace. Use the switches to compare; the left panel is always as built.</p>
+  </header>
+
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <label>Span <span class="look" id="span">
+      <button aria-pressed="true" data-v="a">A · 8 slots, unit grows</button>
+      <button aria-pressed="false" data-v="b">B · from its start</button></span></label>
+    <label>Scale <span class="look" id="scale">
+      <button aria-pressed="false" data-v="lin">Linear</button>
+      <button aria-pressed="true" data-v="sqrt">Square root</button></span></label>
+    <label>Quiet slot <span class="look" id="quiet">
+      <button aria-pressed="false" data-v="q-stub">Overlay stub</button>
+      <button aria-pressed="true" data-v="q-faint">Faint stub</button>
+      <button aria-pressed="false" data-v="q-none">Gap</button></span></label>
+    <label>Label <span class="look" id="label">
+      <button aria-pressed="false" data-v="tip">Tooltip only</button>
+      <button aria-pressed="true" data-v="cap">Caption on the card</button></span></label>
+  </div>
+
+  <section class="zoom" id="zoom"></section>
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>How each works</h2>
+    <ol>
+      <li><b>A · 8 slots, the unit grows.</b> The line is always eight bars, the same width as today. Under 3 weeks old: the last 8 days, a bar a day. Under 4 months: the last 8 weeks, as now. Older: the last 16 weeks, a bar a fortnight. The tooltip says which: "Activity, last 8 days".</li>
+      <li><b>B · from its start.</b> As A, but a project younger than its span leaves the slots before it started empty, so a 3-day-old project reads as three bars at the right end of the line rather than a long quiet run. Its age shows at a glance.</li>
+      <li><b>Square root scale.</b> A light week (2 changes) beside a busy one (60) is 4 pt rather than a sliver, so steady small work still shows. Bars stay 3–14 pt.</li>
+      <li><b>Quiet slots.</b> Faint at 55% stays visible on the card's Surface, where Overlay all but vanishes; Gap draws nothing, so only work shows.</li>
+      <li><b>The board's scale.</b> Rows now mix days, weeks and fortnights, so one shared tallest bar compares unlike things. Proposed: each row on its own scale (the card already is), with the square root keeping light and busy projects readable. Busiest first still ranks by the last four weeks.</li>
+      <li><b>Today.</b> On the daily span, today's bar is Leaf, so "Active today" points at it.</li>
+      <li><b>Age.</b> The oldest of the project's reflog entries and file times. A fresh clone of an old repo starts its reflog with <code>clone:</code> and its files at the clone time, so a reflog that starts with a clone counts as old (the long span), as do someone else's repos.</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+// Each project: age in days, and changes per day, newest last (as many days as its age, up to 112).
+function series(age, fn) { const n = Math.min(age, 112); return Array.from({ length: n }, (_, i) => fn(n - 1 - i)); }
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(42);
+const PROJECTS = [
+  { name:'sourdough-book', age:5, news:true, tone:'moss', detail:'Shaping · 3 / 9', today:true,
+    days:series(5, ago => [9, 14, 4, 0, 11][ago]) },
+  { name:'space-command', age:16, news:true, tone:'moss', detail:'Phase 17 · Testing · 6 / 11', today:true,
+    days:series(16, ago => ago === 9 ? 0 : 8 + Math.round(rnd() * 30)) },
+  { name:'scorekeep', age:50, news:false, tone:'moss', detail:'Active 3 days ago',
+    days:series(50, ago => ago < 3 ? 0 : (rnd() < 0.4 ? 1 + Math.round(rnd() * 8) : 0)) },
+  { name:'not-a-chef', age:900, news:false, tone:'moss', detail:'Active 2 days ago',
+    days:series(900, ago => rnd() < 0.3 ? 1 + Math.round(rnd() * 3) : 0) },
+  { name:'w42', age:2000, news:true, tone:'moss', detail:'Active yesterday',
+    days:series(2000, ago => ago === 1 ? 60 : (rnd() < 0.12 ? 1 + Math.round(rnd() * 2) : 0)) },
+  { name:'fugu', age:600, news:false, tone:'amber', detail:'Quiet since Sep 2nd',
+    days:series(600, ago => ago > 55 && ago < 75 && rnd() < 0.5 ? 2 + Math.round(rnd() * 6) : 0) },
+];
+
+function slots(p, span) {
+  // Returns { unit, label, slots: [count|null] } oldest first; null is before the project started.
+  let unit, size, count = 8;
+  if (span === 'now') { unit = 'week'; size = 7; }
+  else if (p.age < 21) { unit = 'day'; size = 1; }
+  else if (p.age < 120) { unit = 'week'; size = 7; }
+  else { unit = 'fortnight'; size = 14; }
+  const out = [];
+  for (let s = count - 1; s >= 0; s--) {
+    let sum = 0, any = false;
+    for (let d = s * size; d < (s + 1) * size; d++) {
+      const idx = p.days.length - 1 - d;
+      if (idx >= 0) { sum += p.days[idx]; any = true; }
+    }
+    out.push(any || span !== 'b' ? sum : null);
+  }
+  const label = span === 'now' ? 'last 8 weeks' : unit === 'day' ? 'last 8 days' : unit === 'week' ? 'last 8 weeks' : 'last 16 weeks';
+  const cap = unit === 'day' ? '8 days' : unit === 'week' ? '8 weeks' : '16 weeks';
+  return { unit, label, cap, slots: out };
+}
+
+function spark(p, opt, tallest) {
+  const s = slots(p, opt.span);
+  const top = tallest ?? Math.max(1, ...s.slots.filter(x => x !== null));
+  const f = opt.scale === 'sqrt' ? Math.sqrt : x => x;
+  const bars = s.slots.map((c, i) => {
+    if (c === null) return '<i class="before"></i>';
+    if (c === 0) return `<i class="${opt.quiet}"></i>`;
+    const h = 3 + Math.round(11 * f(c) / f(top));
+    const today = s.unit === 'day' && i === s.slots.length - 1 && p.today && opt.span !== 'now';
+    return `<i class="${today ? 'today' : ''}" style="height:${h}px"></i>`;
+  }).join('');
+  return { html: `<span class="spark" title="Activity, ${s.label}">${bars}</span>`, s };
+}
+
+function panel(opt) {
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = opt.look;
+  const shared = opt.span === 'now' ? Math.max(...PROJECTS.map(p => Math.max(...slots(p, 'now').slots))) : null;
+  const rows = PROJECTS.map(p => {
+    const sp = spark(p, opt, shared);
+    return `<div class="brow"><span class="health" style="background:var(--${p.tone})"></span>
+      <span class="txt"><span class="nm ${p.news ? 'news' : ''}">${p.name}</span><span class="dt">${p.detail}</span></span>${sp.html}</div>`;
+  }).join('');
+  const young = PROJECTS[0];
+  const sp = spark(young, opt, null);
+  const right = opt.label === 'cap' && opt.span !== 'now' ? `<span class="spark-wrap">${sp.html}<span class="cap">${sp.s.cap}</span></span>` : sp.html;
+  el.innerHTML = `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">All projects</span></div>
+    <div class="board-card">${rows}</div>
+    <div class="top"><span class="scope">${young.name}</span></div>
+    <div class="hcard"><h4><span>Health</span><span>Shaping · 3 / 9</span></h4>
+      <div class="hrow"><span class="health" style="background:var(--moss)"></span>Active today${right}</div>
+      <div class="hrow"><span class="health" style="background:var(--amber)"></span>No LICENSE</div></div>`;
+  return el;
+}
+
+function zoom(opt) {
+  return PROJECTS.map(p => {
+    const now = spark(p, { ...opt, span:'now', scale:'lin', quiet:'q-stub' }, null);
+    const prop = spark(p, opt, null);
+    const age = p.age < 30 ? `${p.age} days old` : p.age < 365 ? `${Math.round(p.age / 30)} months old` : `${Math.round(p.age / 365)} years old`;
+    return `<figure><figcaption><b>${p.name}</b> · ${age}</figcaption>
+      <div class="z">${now.html}</div><span>Now: ${now.s.label}</span>
+      <div class="z">${prop.html}</div><span>Proposed: ${prop.s.label}</span></figure>`;
+  }).join('');
+}
+
+const opt = { look:'light', span:'a', scale:'sqrt', quiet:'q-faint', label:'cap' };
+function render() {
+  const z = document.getElementById('zoom');
+  z.dataset.look = opt.look; z.innerHTML = zoom(opt);
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  const layouts = [
+    { title:'Now (0.121)', notes:['Eight weekly bars, linear, one scale across the board.', 'sourdough-book, 5 days old, is one bar and seven stubs.', 'w42\'s light weeks are slivers beside yesterday\'s burst.'], o:{ ...opt, span:'now', scale:'lin', quiet:'q-stub', label:'tip' } },
+    { title:'Proposed', notes:['The span follows each project\'s age; the switches above pick the rest.', 'Each row on its own scale.', 'The health card names its span under the bars when Caption is on.'], o:opt },
+  ];
+  for (const l of layouts) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(panel(l.o));
+    cols.append(col);
+  }
+}
+for (const id of ['look', 'span', 'scale', 'quiet', 'label']) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    opt[id] = b.dataset.v;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+}
+render();
+</script>
