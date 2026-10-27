@@ -83,15 +83,23 @@ enum Typeface {
     /// SF Mono, one step under the text beside it: 12 by body, 11 by meta.
     static func code(byMeta: Bool = false, weight: Font.Weight = .regular) -> Font { mono(byMeta ? 11 : 12, weight: weight) }
 
+    /// Sizes from the 13 pt design; `ui` and `mono` scale them.
     static let bodySize: CGFloat = 13
     static let controlSize: CGFloat = 12
 
+    /// A size from the 13 pt design at the system's text size, as Settings
+    /// scales (`SettingsType.base`, which `--text-size` stands in for): the
+    /// panel's type, and the heights that hold a line of it. Exact at 13.
+    static func scaled(_ points: CGFloat) -> CGFloat {
+        SettingsType.base == 13 ? points : points * SettingsType.base / 13
+    }
+
     static func ui(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+        .system(size: scaled(size), weight: weight, design: .rounded)
     }
 
     static func mono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        .system(size: size, weight: weight, design: .monospaced)
+        .system(size: scaled(size), weight: weight, design: .monospaced)
     }
 }
 

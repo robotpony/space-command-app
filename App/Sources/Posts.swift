@@ -1308,7 +1308,7 @@ struct PostTaskRow: View {
                 NewTaskField(text: $text, placeholder: "New task", trailing: chipWidth + 6, focus: focus,
                              label: "New task in \(post.title)",
                              onSubmit: submit, onCancel: { posts.addingTask = nil })
-                    .frame(height: 22)
+                    .frame(height: Typeface.scaled(22))
                     .overlay(alignment: .trailing) {
                         chip
                             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
@@ -1345,7 +1345,7 @@ struct PostTaskRow: View {
         }
         .foregroundStyle(hovering && !sections.isEmpty ? Palette.text : Palette.dim)
         .padding(.horizontal, 5)
-        .frame(height: 16)
+        .frame(height: Typeface.scaled(16))
         .background(Palette.overlay, in: .rect(cornerRadius: 4))
         .frame(minHeight: 22)
         .fixedSize(horizontal: false, vertical: true)

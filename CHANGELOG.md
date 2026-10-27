@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.122.1 — 2026-10-27
+
+### Changed
+
+- The panel's text now grows with the system's text size, as Settings' does. Its fields and chips grow with it.
+
 ## 0.122.0 — 2026-10-27
 
 ### Added

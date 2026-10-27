@@ -192,7 +192,7 @@ struct NewPostRow: View {
                              label: "New post title in \(site.name)",
                              onSubmit: { _ in if !slug.isEmpty && !taken { create(current, folders) } },
                              onCancel: { posts.composing = nil })
-                    .frame(height: 22)
+                    .frame(height: Typeface.scaled(22))
                     .overlay {
                         // The system's ring can't be tinted: a clash draws its own.
                         if taken {
@@ -267,7 +267,7 @@ struct NewPostRow: View {
         }
         .foregroundStyle(hovering ? Palette.text : Palette.dim)
         .padding(.horizontal, 5)
-        .frame(height: 16)
+        .frame(height: Typeface.scaled(16))
         .background(Palette.overlay, in: .rect(cornerRadius: 4))
         .frame(minHeight: 22)
         .fixedSize(horizontal: false, vertical: true)

@@ -2832,7 +2832,7 @@ private struct TierButton: View {
                 .font(Typeface.control())
                 .foregroundStyle(on ? ink : hovering ? Palette.text : Palette.faint)
                 .padding(.horizontal, 6)
-                .frame(height: 17)
+                .frame(height: Typeface.scaled(17))
                 .background(on ? look.fill : .clear, in: .rect(cornerRadius: 5))
                 .overlay {
                     if !on { RoundedRectangle(cornerRadius: 5).strokeBorder(Palette.overlay) }
@@ -2969,7 +2969,7 @@ private struct FocusCard: View {
                         PeekButton(back: false, enabled: place < list.queue.count - 1) { tasks.step(1, in: list) }
                     }
                     // The hit areas reach past the line, not the line's height.
-                    .frame(height: 14)
+                    .frame(height: Typeface.scaled(14))
                 } else if list.queued > 1 {
                     Text("1 of \(list.queued)")
                         .font(Typeface.meta())
@@ -3577,7 +3577,7 @@ private struct NewTaskRow: View {
                              label: "New task in \(group.title)",
                              onSubmit: { again in self.again = again; submit() },
                              onCancel: { _ = tasks.stopAdding() })
-                    .frame(height: 22)
+                    .frame(height: Typeface.scaled(22))
                     .overlay(alignment: .trailing) {
                         destination
                             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
@@ -3635,7 +3635,7 @@ private struct NewTaskRow: View {
         }
         .foregroundStyle(hovering && canChoose ? Palette.text : Palette.dim)
         .padding(.horizontal, 5)
-        .frame(height: 16)
+        .frame(height: Typeface.scaled(16))
         .background(Palette.overlay, in: .rect(cornerRadius: 4))
         // The 24 pt hit area, reaching past the field's edge as little as it can.
         .frame(minHeight: 22)
@@ -3799,7 +3799,7 @@ struct NewTaskField: NSViewRepresentable {
         field.lineBreakMode = .byTruncatingTail
         field.cell?.isScrollable = true
         field.cell?.wraps = false
-        field.font = NSFont.systemFont(ofSize: Typeface.bodySize).withDesign(.rounded)
+        field.font = NSFont.systemFont(ofSize: Typeface.scaled(Typeface.bodySize)).withDesign(.rounded)
         field.placeholderString = placeholder
         field.setAccessibilityLabel(label)
         field.delegate = context.coordinator

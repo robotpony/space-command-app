@@ -786,3 +786,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Compare two busy projects on the board: each one's bars use its own scale, so a quiet project's best week reaches full height too.
     6. Delete the new folder afterwards.
     Result:
+- [ ] T119. The panel at a larger system text size (0.122.1). Run `/debug`, and test on your own copy.
+    1. System Settings › Accessibility › Display › Text size: make it larger, then quit and reopen Space Command. (macOS may not pass its text size to apps outside its list; say what you see.)
+    2. Open the panel: its rows, chips and meta lines are larger, in the same steps as before.
+    3. On Tasks, click + on a group: the new-task field and its project chip are larger too, and the text isn't cut off.
+    4. Check the focus card's ‹ › and the priority chips on a row's menu: they line up with the larger text.
+    5. On Posts, open a site's new-post row: the field and section chip fit the text.
+    6. Note whether the panel should be wider at this size. Put the text size back.
+    Result:
