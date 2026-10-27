@@ -2,7 +2,7 @@
 
 Part of the [design log](README.md).
 
-Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too different from SwiftUI's, so they're reviewed in the running app and settled there.
+Drafted 2026-10-16. Every row is now decided and built (0.101.0); they weren't mocked, since HTML motion looks too different from SwiftUI's, and the review in the running app is T70.
 
 **Rules**
 
@@ -11,8 +11,8 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 - The app doesn't move things the user didn't cause, with one exception on trial: items that arrive from a file change accordion in, so you see what it noticed. Revert if it's too much.
 - One looping animation: the live dot on a running preview server.
 - Reduce Motion: movement becomes a crossfade or an instant change, the pulse becomes a still halo, and smooth scrolling jumps.
-- **Show fewer animations (decided 2026-10-19, question 66).** A switch in Settings › General, under Appearance, beside Quiet Mode, off by default. On, the app uses its Reduce Motion fallbacks even when the system's Reduce Motion is off: the same fallbacks, not a third set. The system setting still turns them on by itself. Why: some people want a calmer panel without changing every app on the Mac.
-  As built (0.69.0): `Preferences.reducesMotion` is the system setting or the switch, read at the three existing Reduce Motion checks (the panel's slide, search's transition, Posts' year jumps). Rows and cards that open still don't check it (see What's built).
+- **Show fewer animations (decided 2026-10-19, question 66).** A switch in Settings › Appearance, beside Appearance, off by default. On, the app uses its Reduce Motion fallbacks even when the system's Reduce Motion is off: the same fallbacks, not a third set. The system setting still turns them on by itself. Why: some people want a calmer panel without changing every app on the Mac.
+  As built (0.69.0): `Preferences.reducesMotion` is the system setting or the switch, read at the three existing Reduce Motion checks (the panel's slide, search's transition, Posts' year jumps). Rows and cards that open check it too since 0.83.3.
 
 **Moments**
 
@@ -37,7 +37,7 @@ Drafted 2026-10-16. The "proposed" rows aren't mocked: HTML motion looks too dif
 
 **Completing an item that moves, as built (0.65.3).** Ticking a row or the focus card holds the shown list, with the item drawn finished, until the write is read back (2 s at most), plus about 0.6 s. If the item's place then differs (card, or group, section and index), it fades out over 0.2 s, the live list takes over with `.snappy` while it's unseen, and it fades in over 0.2 s at its new place; if its place is the same, the hold just ends. Items are followed by file and anchor text, so a `BUGS.md` report that moves to Fixed is tracked. ⌘Z does the same for every row whose done state flipped. Reduce Motion is the same. A refusal, or leaving the view, drops the hold. Not covered yet: an idea's Let Go from its action row, and undo on other tabs.
 
-**Rows let into Today, as built (0.80.0).** The first built piece of Items arriving: when Squash Done frees budget slots in Today, the rows that come in get a Sage tint at 22% that fades over 1.2 s. The accordion and other file-change arrivals are still to come.
+**Rows let into Today, as built (0.80.0).** The first built piece of Items arriving: when Squash Done frees budget slots in Today, the rows that come in get a Sage tint at 22% that fades over 1.2 s. The accordion and other file-change arrivals followed in 0.101.0.
 
 **As built, for the review (0.56.0)**
 

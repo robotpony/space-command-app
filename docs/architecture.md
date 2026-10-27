@@ -1,12 +1,12 @@
 # Space Command Architecture
 
-Architecture decisions for Space Command (␣⌘): what we've decided, why, and what's still open. `SpaceCommandCore` (Phase 3) and `SpaceCommandIndex` with its Writer (Phases 4 and 5) are built; the app isn't yet.
+Architecture decisions for Space Command (␣⌘): what we've decided, why, and what's still open. `SpaceCommandCore`, `SpaceCommandIndex` with its Writer, and the app are built (0.121.2); where a section says "as built", the decision above it was revised in building.
 
 ## Principles
 
 1. **Smart, but never presumptuous.** The tool notices things (a folder that looks like a project, a tag that matches a repo, docs that have drifted) and *suggests* or *guides*. It does not act on its guesses. Every inference is visible and can be overridden.
 2. **The user's files are sacred.** Files are the source of truth and may be work in progress. Every write is verified, minimal, and can be undone. When in doubt, refuse and explain.
-3. **Supplementary, not primary.** It's a sidebar and a tray icon. It's quiet by default, with no notifications unless the user opts in.
+3. **Supplementary, not primary.** It's a sidebar and a menu bar icon. It's quiet by default, with no notifications unless the user opts in.
 4. **Cheap at rest.** Near-zero idle CPU. Use macOS change tracking instead of polling or rescanning.
 5. **Convention first, configuration second.** Detect by the patterns people already use (`.git`, `PLAN.md`, Hugo config, front-matter). Configuration exists for exceptions and overrides.
 6. **A kind demo.** Without a licence the app is still useful, limited in scope rather than time. Reaching the limit never hides, locks or loses anything, it says plainly what a licence adds, and it doesn't nag.
@@ -113,11 +113,11 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 **A project is a folder that was detected or promoted: a repo, an Obsidian vault, or a plain collection of files.** A granted folder (a root, like `~/projects`) is a handy way to add many projects at once, not a project because it holds them; a granted folder that is itself a repo or a vault (say `~/notes`) is a project like any other. Loose items, the files in a granted folder outside every project, are their own kind of project, since that's how work often starts (decided 2026-10-17).
 
-- **Detected:** `.git` directory, `.obsidian/` (a vault is an Obsidian project), Hugo config, and other conventions. A repo nested inside another project (a submodule, or any nested clone, like a theme inside a site) is a project of its own, detected, with no suggestion step (decided 2026-10-17, replacing "Treat as project?" for nested repos). Its files leave the parent's group: the parent's scope shows only its own tasks, the nested repo gets its own scope (listed under its parent, "fugu (in not-a-chef)"), group and focus card. A Hugo site nested in a repo (a `docs/` site) still isn't a project by itself: it gets the suggestion. A setting, "Treat microsites as projects" (off by default), promotes nested Hugo sites without the suggestion step; turning it on is the user's say (decided 2026-10-16).
+- **Detected:** `.git` directory, `.obsidian/` (a vault is an Obsidian project), Hugo config, and other conventions. A repo nested inside another project (a submodule, or any nested clone, like a theme inside a site) is a project of its own, detected, with no suggestion step (decided 2026-10-17, replacing "Treat as project?" for nested repos). Its files leave the parent's group: the parent's scope shows only its own tasks, the nested repo gets its own scope (listed under its parent, "fugu (in not-a-chef)"), group and focus card. A Hugo site nested in a repo (a `docs/` site) still isn't a project by itself: it gets the suggestion. A setting, "Treat Hugo sites inside a project as projects" (Settings › Hugo Sites, off by default), promotes nested Hugo sites without the suggestion step; turning it on is the user's say (decided 2026-10-16).
 - **Someone else's repo (decided 2026-10-17).** A nested repo is yours if its remote's owner (host and owner, as in `github.com/robotpony`) matches the parent's, or its reflog has `commit:` entries made here; a nested repo with no remote is yours too. Otherwise it's someone else's (a vendored theme, say), and it's a project with its health checks off: no stale, drift or setup flags for a repo you don't maintain. It shows in Tasks only if it has tasks. The ⓘ says which it is and why ("Someone else's: nunocoracao on GitHub, no commits here") and can flip it, kept app-side. Checked on not-a-chef: `themes/fugu` (robotpony, 123 commits here) is yours, `themes/blowfish` (nunocoracao, none) isn't. A submodule's reflog lives in the parent's `.git/modules/<path>/logs/HEAD`, since its `.git` is a file pointing there.
-- **Nested repos, as built (0.33.0).** A nested repo shows under its parent with its own scope and group, named "fugu (in not-a-chef)", and its tasks leave the parent. Ownership is decided as above, so fugu (same owner, 123 commits here) is yours and blowfish (another owner, no commits) isn't. Someone else's repo has no health checks, and stays off the board and the scope menu while it has no tasks. The ⓘ has a Whose row with the reason and a button to flip it, kept app-side. Known gap: a submodule commits into the parent's `.git/modules/…`, so its git facts refresh on the next full walk, not live (`BUGS.md`).
+- **Nested repos, as built (0.33.0):** as above. Known gap: a submodule commits into the parent's `.git/modules/…`, so its git facts refresh on the next full walk, not live.
 - **Test folders are offered out (decided 2026-10-17).** Fixture files carry real-looking tags (fugu's `tests/sites/*` food logs). When a project has tasks under `tests/`, `Tests/`, `fixtures/` or `Fixtures/`, it gets a one-time suggestion: "3 tasks are in tests/. Leave test folders out?" Yes writes the ignore to the project's `.spacecommand.toml`; Not Now is kept app-side. Nothing is left out until the user says so.
-- **Test folders, as built (0.34.0).** The suggestion is a card in the project's Tasks scope, under the health and plan card, with Not Now (kept app-side) and Leave Out (primary). Leave Out adds the folders it found to the `ignore` array of the project's own `.spacecommand.toml` through the Writer, creating the file if needed, so ⌘Z undoes it, and a refusal shows on the card. Comments and layout in the file are kept. The scanner now honours a nested folder's `.spacecommand.toml` `ignore` entries under that folder, as a `.gitignore` there would, and changing one walks again. Only `ignore` is read from nested files; every other key still comes from the root's. The rest of Settings › Folders' ignore editor isn't built. On the cookbook, fugu shows no card: its `tests/sites` logs hold no tagged items, and its 3 stray items come from `exampleSite/`, which isn't a test folder.
+- **Test folders, as built (0.34.0).** The suggestion is a card in the project's Tasks scope, under the health and plan card, with Not Now (kept app-side) and Leave Out (primary). Leave Out adds the folders it found to the `ignore` array of the project's own `.spacecommand.toml` through the Writer, creating the file if needed, so ⌘Z undoes it, and a refusal shows on the card. Comments and layout in the file are kept. The scanner now honours a nested folder's `.spacecommand.toml` `ignore` entries under that folder, as a `.gitignore` there would, and changing one walks again. Only `ignore` is read from nested files; every other key still comes from the root's. On the cookbook, fugu shows no card: its `tests/sites` logs hold no tagged items, and its 3 stray items come from `exampleSite/`, which isn't a test folder.
 - **Example sites are offered out too (decided 2026-10-17).** A theme's `exampleSite/` (Hugo's convention) and `examples/` folders hold demo content with real-looking tags, as fugu's does, so they join the folders the card offers to leave out. When it finds only examples, the card names them: "3 tasks are in exampleSite/. Leave example folders out?"; with both kinds, "Leave test and example folders out?". The rest is unchanged: one card, Not Now or Leave Out, written to the project's `.spacecommand.toml`.
 - **Promoted:** any folder the user marks as a project, such as Markdown files that predate source control, Obsidian or Hugo, or a folder inside a vault (e.g. a book). This is set in the UI (stored app-side) or in the root `.spacecommand.toml`.
 - **Suggested:** non-repo folders with project signals (a `PLAN.md`, chapter-numbered files, a `project:` front-matter note) get a one-time "Treat as project?" suggestion. Promotion is never automatic. Folders inside a project aren't suggested. Chapter-numbered means 3 or more `.md` or `.txt` files named like `01 …`, `Chapter 3` or `ch2…`; date-named notes don't count.
@@ -144,11 +144,11 @@ Git working state (dirty, unpushed, branch) is out of scope for v1.
 
 These decisions are directional; mocks are needed to verify utility.
 
-- **Tray popover** from the menu bar item for a quick glance. The item is an AppKit `NSStatusItem`, not SwiftUI's `MenuBarExtra`: left-click opens the tray and right-click opens a menu with About, Settings, Show Panel and Quit, which `MenuBarExtra` can't tell apart.
+- **Menu bar item:** an AppKit `NSStatusItem`, not SwiftUI's `MenuBarExtra`, so left- and right-click can differ: left-click shows the panel, and right-click opens a menu (Show or Hide Panel, Quiet Mode, Settings, About, Help, Quit). The tray popover once planned for left-click is deferred (`PLAN.md` › Future).
 - **Dockable panel:** a floating panel (activating since 2026-10-22: any window of ours that takes the keyboard makes the app active first; see `docs/design/panel.md` › One focus rule) that can attach to a screen edge, for working sessions. A hotkey toggles it.
 - **Hotkeys ship unbound.** Onboarding suggests ⌃⌥Space (⌘Space is Spotlight, and ⌥⌘Space is Finder search), with a recorder to change it.
 - **Notifications are off by default.** A Terracotta dot beside the menu bar mark carries the signal, shown when any `#p0` exists. The mark and dot are one non-template image, drawn at display time: the glyph in the label colour and the dot in Terracotta (the bright tone on a dark menu bar, the deeper one on a light one). That's the look chosen in the menu bar spike, over a template mark with the dot as a separate view. No count. Each notification type is opt-in.
-- **Settings:** the native Settings window. Short and plain.
+- **Settings:** one window, a sidebar of panes with Search at its top. Short and plain.
 
 ## Configuration
 
@@ -188,7 +188,6 @@ As built (0.8.0):
 - **The detected code editor** is the first installed of VS Code, Cursor, Zed, Windsurf, VSCodium, Nova, BBEdit and Xcode. System default is a choice too.
 - **The Markdown editor** defaults to "Same as code editor" and isn't detected, so it can't presume. Obsidian isn't offered for Markdown outside vaults, since it only opens notes in its own vaults.
 - **Per-project overrides (rule 1, 0.20.0):** set in Settings › Open In and in Project ⓘ (0.22.0). They're UI state, stored app-side in UserDefaults (`projectEditors`, keyed by folder path), not written to files. They cover vaults as well as projects, and `--reset-all` clears them.
-- **Not yet wired:** Open with… is a helper waiting for Phase 7's rows.
 
 ### Built-in editor profiles
 
@@ -213,9 +212,9 @@ Any other installed app (Sublime Text, JetBrains IDEs, …) is reachable through
 
 - **Hotkey:** transform the clipboard in place (e.g. reflow Markdown copied from a terminal), then paste.
 - **Services menu:** transform selected text in any app.
-- **Panel tool:** a Clipboard tab, the fifth tab, after the four file views (the scope menu hides on it). It holds the last few text copies as rows. Clicking one shows a before/after preview with the suggested transform, then copy.
-- **Watching:** only while the panel is open. Opening the panel picks up the current copy, and `NSPasteboard.changeCount` is polled while it stays open. Copies made while it's closed are missed, except the latest one. There's no clipboard-change notification on macOS.
-- **History:** the last few text copies (about 5–10), in memory only, cleared on quit. This is a tool for fixing what you just copied, not a clipboard manager. Text only in v1: no images or files.
+- **Panel tool:** the Clipboard tab, the third of three, with a scope menu (All copies, or a project's or site's). It holds recent text copies as tiles. Opening one shows a preview with the suggested transforms as chips, then Copy.
+- **Watching:** only while the panel is open, unless Settings › Clipboard › Keep copies while the panel is closed is on (off by default). Opening the panel picks up the current copy, and `NSPasteboard.changeCount` is polled while watching. Copies made while it's closed are otherwise missed, except the latest one. There's no clipboard-change notification on macOS.
+- **History:** recent text copies, in memory only, cleared on quit, and squashed after Settings › General › Squash › Squash copies' delay (the next day by default). This is a tool for fixing what you just copied, not a clipboard manager. Text only in v1: no images or files.
 - **Clipboard privacy:** macOS 15.4 added a prompt for reading the clipboard without a user paste. On macOS 26 it's still an opt-in developer preview, but Apple will enforce it, and reading on panel open isn't a paste. So the tab checks `NSPasteboard.accessBehavior`:
   - **Allowed** (Allow, or not yet enforced): rows appear on their own, as above.
   - **Ask or Deny:** the tab never reads on its own. `changeCount`, the type list and `detectedPatterns(for:)` don't prompt (verified), so it can still say that a new copy is waiting and what kind it is. Under the macOS 26 preview every read prompted, a real ⌘V included, despite Apple's docs (see Spike findings), so a ⌘V-only fallback would mean an alert per copy.
@@ -276,7 +275,7 @@ SpaceCommandIndex     actors, file I/O
   Health              recency, doc drift, conventions
 
 SpaceCommandApp       SwiftUI
-  TrayPopover, DockPanel, Settings, ClipboardTools (hotkey, Services, panel)
+  Panel (Tasks, Posts, Clipboard tabs), Welcome, Settings, About, ClipboardTools (hotkeys, Services)
 ```
 
 Testing is concentrated on Core, using a fixture corpus informed by warped-command's `src/__tests__/`. The Writer gets its own adversarial tests: concurrent edits, CRLF, BOM, a file deleted or evicted mid-write, crash between journal and write.
