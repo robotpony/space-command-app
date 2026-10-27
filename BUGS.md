@@ -12,6 +12,10 @@ Grouped by what's next, then in area order within each group.
 
 - [ ] **Editing a post in Obsidian doesn't update its row on Posts (0.102.1).** Found by the user, 2026-10-22; after the search work (the user, 2026-10-26, question 99): after saving in Obsidian, the post's row (title, `working_on:`, date, draft state) stays as it was, while its tasks update. So the change reaches the index's items but not the post's own record. Suspects: the front matter is read only on a full scan, or Posts rebuilds only on a task change; Obsidian writes in place, which FSEvents may report differently. Files: the post record's refresh in `Sources/SpaceCommandIndex/`, Posts in `App/Sources/`. **Not reproduced after 0.102.2 (the coder, 2026-10-26, 1f55b4a):** a test saving a post in place twice under the live watcher sees title, date and `working_on:` reach the record within about 350 ms, and the row, detail and info card re-read on each modified-time change. The stale field the user saw was the expanded row's intro (question 15), fixed in 0.102.2. T74 decides (question 107): a pass moves this to Fixed (0.102.2); a fail needs the field, whether the row was folded, expanded or in detail, and the site.
 
+### To build
+
+- [ ] **Two refusals say less than designed (found in the 2026-10-27 doc pass).** `docs/design/writes.md` › Refusal wording planned Open Settings… on `rootUnavailable` when access was lost (none when a volume is only unmounted), and the file's name with Open <file> on `failed` ("Couldn't save TODO.md."). As built, both have no button and `failed` names no file. The user, 2026-10-27 (question 15): add them. Files: `App/Sources/Refusals.swift`, the Writer's `failed` case if it doesn't carry the path.
+
 ## Fixed
 
 - 2026-10-27 (0.112.1–0.121.2, question 13): search was too slow a keystroke, about 30 s for the first character (0.110.1). A lazy flat list of lines, drawn one line at a time, the first 200 lines then more as you scroll, brought it to 45–75 ms a keystroke in Release, very good at the user's scale. Timing on 4,000 and 100,000 items stays in `PLAN.md` › Phase 17 › Performance, before release.
