@@ -1018,6 +1018,9 @@ private struct TabButton: View {
             Image(systemName: tab.symbol)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(selected || hovering ? Palette.text : Palette.dim)
+                // Flattened, as the filter bar's: unflattened, a snapshot
+                // drew some symbols white in light mode.
+                .drawingGroup()
                 .frame(width: 24, height: 28)
                 .background(selected ? Palette.overlay : .clear, in: .rect(cornerRadius: 7))
                 .overlay(alignment: .topTrailing) {
@@ -1184,6 +1187,9 @@ private struct BarButton: View {
                 Image(systemName: symbol)
                     .font(.system(size: 15 * scale, weight: scale < 1 ? FilterBar.markWeight : .medium))
                     .frame(minWidth: 15)
+                    // Flattened: unflattened, a snapshot (help and teaser
+                    // shots) drew some symbols white in light mode.
+                    .drawingGroup()
                 if named {
                     Text(title)
                         .font(Typeface.control())
