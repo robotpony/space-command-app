@@ -199,7 +199,10 @@ struct SectionHeading: View {
         }
         .contextMenu {
             if !focusActions.isEmpty {
-                ForEach(focusActions) { action in Button(action.title, action: action.perform) }
+                ForEach(focusActions) { action in
+                    if action.divided { Divider() }
+                    Button(action.title, action: action.perform)
+                }
                 if onNewRound != nil || onAddHere != nil || onSquash != nil { Divider() }
             }
             if let onNewRound {
@@ -220,6 +223,8 @@ struct SectionHeading: View {
 struct HeadingAction: Identifiable {
     let title: String
     let perform: () -> Void
+    /// A separator before it: Copy's own group.
+    var divided = false
     var id: String { title }
 }
 

@@ -1213,9 +1213,29 @@ final class TasksController {
         }
     }
 
+    /// Copy (docs/design/tasks.md, Copy on everything that can be focused):
+    /// `body` on the clipboard after a `␣⌘ Copy · in <scope>` line, which
+    /// files it under its project on the Clipboard tab.
+    func copy(_ body: String, project: RootPath?) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(CopyText.filed(body, in: project.map(projectName)), forType: .string)
+    }
+
+    /// An item's text as its row shows it, tags out.
+    func copy(_ item: IndexedItem) {
+        copy(CopyText.untagged(item.item.displayText), project: item.project)
+    }
+
+    /// A section, file, phase or project: its title, then its open items.
+    func copy(title: String, items: [IndexedItem], project: RootPath?) {
+        copy(CopyText.group(title: title, items: items.filter { !$0.item.isDone }.map(\.item.displayText)), project: project)
+    }
+
     /// A section heading's focus items: Focus Section (Remove Focus once
     /// it's the focus) when it's a `##` or deeper heading, then Focus File
-    /// (Remove Focus from File), which a published post never offers.
+    /// (Remove Focus from File), which a published post never offers; then
+    /// Copy, in its own group.
     func blockActions(_ section: TaskList.Section, in group: TaskList.Group) -> [HeadingAction] {
         var actions: [HeadingAction] = []
         if let heading = section.block {
@@ -1233,6 +1253,9 @@ final class TasksController {
                 self?.focusBlock(.file(file), from: section.id, behind: group.focus)
             })
         }
+        actions.append(HeadingAction(title: "Copy", perform: { [weak self] in
+            self?.copy(title: section.title, items: section.rows, project: group.project)
+        }, divided: !actions.isEmpty))
         return actions
     }
 
@@ -1252,9 +1275,13 @@ final class TasksController {
             : HeadingAction(title: "Focus Phase") { [weak self] in
                 self?.focusBlock(block, from: Self.phaseID(index, of: section), behind: group.focus)
             }]
-        let finished = (section.rows + section.folded).filter { $0.item.isDone && section.phase(of: $0) == index }
+        let rows = (section.rows + section.folded).filter { section.phase(of: $0) == index }
+        actions.append(HeadingAction(title: "Copy", perform: { [weak self] in
+            self?.copy(title: phases[index].name, items: rows, project: group.project)
+        }, divided: true))
+        let finished = rows.filter(\.item.isDone)
         if !finished.isEmpty {
-            actions.append(HeadingAction(title: "Squash Done") { [weak self] in self?.squash(finished) })
+            actions.append(HeadingAction(title: "Squash Done", perform: { [weak self] in self?.squash(finished) }, divided: true))
         }
         return actions
     }
@@ -2120,10 +2147,15 @@ struct TasksView: View {
                 }
                 if let projectScope {
                     Button("Go to Project") { tasks.showScope(projectScope) }
+                    Divider()
+                }
+                // Its title, then its open items.
+                Button("Copy") {
+                    tasks.copy(title: group.title, items: group.sections.flatMap(\.rows), project: group.project)
                 }
                 let finished = group.finished
                 if target != nil || !finished.isEmpty {
-                    if projectScope != nil { Divider() }
+                    Divider()
                     // As a section's menu: adding, then squashing.
                     if target != nil {
                         Button("Add Task Here") { tasks.startAdding(group) }
@@ -2671,6 +2703,8 @@ private struct TaskRow: View {
                             OpenWithMenu(url: url, opener: tasks.opener)
                             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                         }
+                        Divider()
+                        Button("Copy") { tasks.copy(item) }
                     }
             } else if item.item.kind == .idea && !item.item.isDone {
                 // An open idea's click shows its choices; Let Go is the same
@@ -2933,6 +2967,8 @@ private struct ItemMenu: View {
             OpenWithMenu(url: url, opener: tasks.opener)
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
         }
+        Divider()
+        Button("Copy") { tasks.copy(item) }
     }
 }
 
@@ -3060,10 +3096,14 @@ private struct FocusCard: View {
                     Button("Go to Project") { tasks.showScope(scope) }
                     Divider()
                 }
+                Button("Copy") { tasks.copy(item) }
+                Divider()
                 Button("Remove Focus") { tasks.unfocus(item) }
             } else if let file = item.fileFocus {
                 // A section's opens at its heading.
                 Button("Open") { tasks.open(item.file, line: file.heading.map { _ in item.item.lineNumber }) }
+                Divider()
+                Button("Copy") { tasks.copy(item) }
                 Divider()
                 Button("Remove Focus") { tasks.unfocus(item) }
             } else {
@@ -3441,6 +3481,7 @@ private struct FocusOffer: View {
         // All of the card folds, as the focus card does; its buttons keep their clicks.
         .contentShape(.rect)
         .onTapGesture { withAnimation(Motion.open) { tasks.toggleCard() } }
+        .contextMenu { Button("Copy") { tasks.copy(candidate) } }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
@@ -4254,6 +4295,7 @@ private struct PhaseLine: View {
             .buttonStyle(.plain)
             .contextMenu {
                 ForEach(actions.indices, id: \.self) { index in
+                    if actions[index].divided { Divider() }
                     Button(actions[index].title, action: actions[index].perform)
                 }
             }

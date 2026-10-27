@@ -848,3 +848,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Click the card again, or press Esc: it folds back to two lines.
     5. Make the panel shorter (drag its bottom edge, or use a smaller screen): the opened card still stops at about half.
     Result:
+- [ ] T129. Copy from anything you can focus (0.126.0). Run `/reset-tests`, then `/debug`, and open Tasks on `focus-heading`. Open the Clipboard tab after each copy to check it.
+    1. Right-click "Ship the heading test". Copy is in its own group, after Open, Open With and Show in Finder. Pick it: the Clipboard tab shows a copy filed under focus-heading that reads "Ship the heading test", with no box or tags.
+    2. Right-click the Goals heading and pick Copy: "Goals", then "- Ship the heading test" and "- Then the next goal". Paste it somewhere: the first line, ␣⌘ Copy, isn't there.
+    3. Right-click the project's name and pick Copy: its name, then its open items as a list.
+    4. Right-click the focus card and pick Copy: the focus's text.
+    5. In a plan with phases, right-click a phase line: Copy sits between Focus Phase and Squash Done. It copies the phase's name and its open items.
+    6. On Posts, right-click a draft and pick Copy: its title, then its file's path. Right-click a published post: its title, then its live address.
+    7. Check each menu's order: the focus items first, then Open, then Copy, then the rest.
+    Result:

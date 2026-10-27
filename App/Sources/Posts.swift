@@ -259,6 +259,17 @@ final class PostsController {
         library.builtChanges[site.ref] ?? 0
     }
 
+    /// Copy: the post's title and link, filed under its site.
+    func copy(_ post: Post, in site: HugoSite) {
+        let link = post.isDraft ? nil : site.baseURL.map { base in
+            (post.pagePath.isEmpty ? base : base.appending(path: post.pagePath)).absoluteString
+        }
+        let path = url(of: post.file).map(WelcomeView.abbreviated) ?? post.file.path
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(CopyText.filed(CopyText.post(title: post.title, link: link ?? path), in: site.name), forType: .string)
+    }
+
     /// Whether the post's page is built in the site's `public/`, ready to
     /// deploy: a draft built there is a live draft (docs/design/posts.md,
     /// Live drafts). A local build not yet deployed reads as live too.
@@ -957,7 +968,7 @@ private struct SiteDetails: View {
         return Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
             row("Folder") {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text((folder as NSString).abbreviatingWithTildeInPath)
+                    Text(WelcomeView.abbreviated(URL(filePath: folder)))
                         .font(Typeface.code(byMeta: true))
                         .foregroundStyle(Palette.faint)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1140,6 +1151,9 @@ private struct PostRow: View {
                 OpenWithMenu(url: url, opener: posts.opener)
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
             }
+            Divider()
+            // Its title and link: the live address once published, its path while a draft.
+            Button("Copy") { posts.copy(post, in: site) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(liveDraft ? "Live draft" : post.isDraft ? "Draft" : "Published"): \(post.title)")

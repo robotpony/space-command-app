@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.126.0 — 2026-10-27
+
+### Added
+
+- Copy in the right-click menu of everything you can focus: tasks and ideas, the focus card and the "what's next" offer, section, file and phase headings, projects, and posts.
+  - A task or idea copies its text as the row shows it, without the box or tags.
+  - A heading or project copies its title, then its open items as a Markdown list.
+  - A post copies its title and its link: the live address once it's published, or its file while it's a draft.
+  - Each copy is filed under its project or site on the Clipboard tab.
+
 ## 0.125.1 — 2026-10-27
 
 ### Fixed
