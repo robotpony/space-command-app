@@ -1,0 +1,385 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Picker</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-27). The user, playtesting tab places (0.123.0–0.124.4): the title could pick only projects, on every
+  tab, staying on the one picked (All included); and projects could be a tab of their own, beside Tasks. Their answers
+  so far: (1) Today is either a tab or the picker's first item, a filtered view; (2) a project that isn't a site is still
+  a site of some sort, or a vault; (3) the picker gets recent projects first, folder groups, and type-to-filter.
+  This page draws the three places Today could go, with Posts reading a repo's docs and a vault's notes.
+  At 380 pt, the 0.36.2 type scale. Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 22px; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:150px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; min-height:560px; }
+
+.lights { display:flex; gap:6px; margin-right:2px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554; }
+svg.i { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.top .scope { display:flex; align-items:center; gap:2px; cursor:pointer; }
+.top .scope .sub { font-weight:500; color:var(--dim); font-size:14px; margin-left:5px; }
+
+/* The picker: a popover under the title. */
+.picker { position:absolute; z-index:6; top:48px; left:44px; width:250px; max-width:calc(100% - 56px); background:var(--surface); border:1px solid var(--edge); border-radius:10px; box-shadow:var(--shadow); padding:6px; display:grid; gap:1px; font-size:12.5px; }
+.picker input { font:inherit; border:0; outline:0; background:var(--overlay); color:var(--text); border-radius:6px; padding:5px 8px; margin-bottom:4px; }
+.picker h6 { margin:6px 8px 2px; font-size:10.5px; font-weight:600; color:var(--faint); text-transform:none; }
+.picker .opt { display:flex; align-items:center; gap:7px; padding:4px 8px; border-radius:6px; cursor:pointer; }
+.picker .opt:hover { background:var(--sage); color:var(--base); }
+.picker .opt .ck { width:12px; flex:none; font-size:11px; }
+.picker .opt .k { margin-left:auto; font-size:10.5px; opacity:.6; }
+.picker .opt .kd { margin-left:auto; font-size:10px; opacity:.55; }
+.picker .opt .k + .kd, .picker .opt .kd + .k { margin-left:6px; }
+.picker hr { border:0; border-top:1px solid var(--edge); margin:4px 6px; width:auto; }
+.picker .none { color:var(--faint); padding:4px 8px; }
+
+/* The filter bar, from tab places (A2). */
+.bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
+.bar2 button { display:flex; align-items:center; justify-content:center; gap:4px; height:28px; min-width:24px; padding:0 5px; border-radius:7px; flex:none; }
+.bar2 button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
+.bar2 svg.i { width:15px; height:15px; }
+.bar2 .lbl2 { white-space:nowrap; }
+.bar2 .today[aria-pressed="true"] { color:var(--amber); }
+
+.list { display:grid; gap:8px; }
+.list .row { display:flex; gap:9px; align-items:center; padding:5px 12px; font-size:13px; min-width:0; }
+.list .row .t { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.list .bx { width:13px; height:13px; border:1.5px solid var(--faint); border-radius:3px; flex:none; box-sizing:border-box; }
+.list .ring { width:11px; height:11px; border:1.5px solid var(--sage); border-radius:50%; flex:none; box-sizing:border-box; }
+.list .half { width:11px; height:11px; border:1.5px solid var(--oak); border-radius:50%; flex:none; box-sizing:border-box; background:linear-gradient(90deg, var(--oak) 50%, transparent 50%); }
+.list .pub { width:9px; height:9px; border-radius:50%; flex:none; background:var(--oak); margin:0 1px; }
+.list .doc { width:11px; height:13px; border:1.5px solid var(--faint); border-radius:2px; flex:none; box-sizing:border-box; }
+.list .clip { width:11px; height:13px; border:1.5px solid var(--dim); border-radius:3px; flex:none; box-sizing:border-box; }
+.list .dot { width:8px; height:8px; border-radius:50%; flex:none; }
+.list .meta { font-size:11px; color:var(--faint); margin-left:auto; flex:none; white-space:nowrap; }
+.list .src2 { font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-left:auto; flex:none; }
+.list .flag { font-size:10.5px; color:var(--amber); margin-left:auto; flex:none; }
+.list .more2 { font-size:11.5px; color:var(--sage); padding:2px 12px 4px 34px; cursor:pointer; }
+.list .head2 { display:flex; align-items:center; gap:8px; padding:9px 12px 4px; }
+.list .head2 .name { font-weight:600; font-size:13px; }
+.list .head2 .kd { font-size:10px; color:var(--dim); border:1px solid var(--overlay); border-radius:5px; padding:0 5px; }
+.list .head2 .meta { margin-left:auto; }
+.list .lab { font-size:11px; font-weight:600; color:var(--dim); padding:6px 12px 0; }
+.list .quiet { font-size:11.5px; color:var(--faint); padding:2px 8px; }
+.list .empty { font-size:12px; color:var(--faint); padding:10px 12px; }
+.list .proj { padding-bottom:6px; }
+.spark { display:flex; gap:2px; align-items:flex-end; height:14px; margin-left:auto; flex:none; }
+.spark i { width:4px; border-radius:1px; background:var(--moss); }
+.spark i.q { background:var(--faint); opacity:.5; }
+.grid2 { display:grid; grid-template-columns:62px 1fr; gap:6px 10px; padding:6px 12px 10px; font-size:12px; }
+.grid2 > span:nth-child(odd) { color:var(--faint); font-size:11px; }
+.grid2 .mono { font-family:var(--mono); font-size:11px; }
+.grid2 a { color:var(--sage); text-decoration:none; }
+.ftext { font-size:12px; color:var(--dim); padding:0 12px 8px; }
+
+.notes { max-width:82ch; color:var(--ink-dim); font-size:13px; }
+.notes h2 { margin-top:28px; }
+.notes li { margin:5px 0; }
+.notes ol { padding-left:22px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Project Picker</h1>
+    <p class="lede">Round 1. The title becomes a project picker, the same on every tab, and it stays on the project you pick (All included) as you move between tabs. Projects becomes a tab beside Tasks. Each column below puts Today in a different place. Click the title to pick, the tabs to switch, and the filter bar's choices. <b>So far (the user, 2026-10-27):</b> Today is either a tab or the picker's first item, a filtered view. A project that isn't a Hugo site is still a site of some sort, or a vault, so Posts shows its writing. The picker lists recent projects first, then folder groups, with type-to-filter.</p>
+  </header>
+
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <label>Start on <span class="look" id="start"><button aria-pressed="true" data-v="tasks">Tasks</button><button aria-pressed="false" data-v="projects">Projects</button><button aria-pressed="false" data-v="posts">Posts</button><button aria-pressed="false" data-v="clipboard">Clipboard</button></span></label>
+    <label>Picked <span class="look" id="pick"><button aria-pressed="true" data-v="">Default</button><button aria-pressed="false" data-v="space-command">a repo</button><button aria-pressed="false" data-v="sourdough-book">a vault</button><button aria-pressed="false" data-v="crumb-notes.blog">a site</button></span></label>
+  </div>
+
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>The model</h2>
+    <ul>
+      <li><b>The title picks where.</b> The same picker on every tab: Today (in A), All, recent projects, then each folder's projects. Picking one stays picked as you switch tabs, which is today's "scope follows you" (0.68.0) made the rule.</li>
+      <li><b>The tabs pick what.</b> Tasks, Projects, Posts, Clipboard (and Today in B). ⌘1–⌘4 (⌘1–⌘5 in B).</li>
+      <li><b>The filter bar picks which.</b> Unchanged from tab places: Tasks' All, Tasks, Ideas, then Plan, Tests, Bugs; Posts' All, Drafts, Live, Published; Clipboard's All, Q&amp;A, Links, Saved. Projects has search only, as the board does now.</li>
+      <li><b>Projects tab.</b> All: the board, Quiet folded at its foot. One project: its page, the health and plan card, activity, what's new, and its details (the site details' grid, for every kind).</li>
+      <li><b>Posts reads every kind.</b> A Hugo site: its posts, as now. A vault: its notes, recently edited first, with drafts (notes with a <code>working_on:</code> or a draft tag) above. A repo: its docs (<code>README.md</code>, <code>docs/</code>), recently edited first, with the doc-drift flag beside one that's behind. The tab may want a wider name: Writing, or Pages.</li>
+    </ul>
+    <h2>Where Today goes</h2>
+    <ul>
+      <li><b>A · Today in the picker.</b> Today is a lens over everything, the picker's first item (⌥⌘1), and it means "what's live now" on every tab: Tasks, the budgeted Today list; Projects, the projects with work this week; Posts, drafts and docs edited in the last few days; Clipboard, today's copies. All is everything. The picker then mixes one lens with projects, as it mixes All today.</li>
+      <li><b>B · Today as a tab.</b> A fifth tab, first, a mixed home: the focus, the next few tasks, the draft you're writing, and the last copy, each from its own tab. The picker narrows it like any tab, so a project's Today is that project's next steps. Five icons fit at 380 pt; the tabs stay the kinds, and Today is the only one that crosses them.</li>
+      <li><b>C · Today on Tasks only.</b> Today stays a Tasks thing: the filter bar's first choice (a sun) on Tasks, and a click on the open Tasks tab flips Today and All tasks. Smallest change, but Today doesn't reach Posts or Clipboard, and with one project picked it's that project's budget.</li>
+    </ul>
+    <h2>Open questions</h2>
+    <ol start="47">
+      <li>Today: A (the picker's first item, a lens on every tab), B (a tab of its own, a mixed home), or C (Tasks only, in its filter bar)?</li>
+      <li>Posts reads a repo's docs and a vault's notes, as drawn: yes or no?</li>
+      <li>If yes to 48, does Posts keep its name, or become Writing (or Pages)?</li>
+      <li>Tab order: Tasks, Projects, Posts, Clipboard, as drawn, or Projects first?</li>
+      <li>A click on the open tab: nothing (the picker and the filter bar cover it), or step through the filter bar's choices?</li>
+      <li>Picker keys: Today ⌥⌘1 and All ⌥⌘2 (A), All ⌥⌘1 (B and C), and nothing for projects: yes?</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const P = d => `<svg class="i" viewBox="0 0 16 16">${d}</svg>`;
+const ICON = {
+  today: P('<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>'),
+  tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  projects: P('<path d="M2.5 5V3.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 6.5h11"/>'),
+  posts: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M6.2 8h4M6.2 10.5h4"/>'),
+  clipboard: P('<rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/>'),
+  more: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
+  search: P('<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>'),
+  All: P('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'),
+  Tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  Ideas: P('<path d="M8 2.2a4 4 0 0 0-2.4 7.2c.5.4.8.9.8 1.5V11h3.2v-.1c0-.6.3-1.1.8-1.5A4 4 0 0 0 8 2.2z"/><path d="M6.6 13.4h2.8"/>'),
+  Plan: P('<path d="M3 4h10M3 8h10M3 12h6"/><circle cx="12" cy="12" r="1.4"/>'),
+  Tests: P('<path d="M6.5 2.5v4L3.2 12a1 1 0 0 0 .9 1.5h7.8a1 1 0 0 0 .9-1.5L9.5 6.5v-4"/><path d="M5.5 2.5h5M4.8 10h6.4"/>'),
+  Bugs: P('<ellipse cx="8" cy="9" rx="3.5" ry="4.5"/><path d="M8 4.5v9M4.5 7.5H2.5M4.5 10.5h-2M11.5 7.5h2M11.5 10.5h2M6 3l1 1.5M10 3 9 4.5"/>'),
+  Drafts: P('<circle cx="8" cy="8" r="4.5"/>'),
+  Live: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/><path d="M8 3.5a4.5 4.5 0 0 0 0 9z" fill="currentColor" stroke="none"/></svg>',
+  Published: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="none"/></svg>',
+  'Q&A': P('<path d="M3 3.5h10v7H7.5L4.5 13v-2.5H3z"/><path d="M6.7 5.8a1.4 1.4 0 1 1 1.9 1.3c-.4.2-.6.5-.6.9"/><path d="M8 9.4v.1"/>'),
+  Links: P('<path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7"/><path d="M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7"/>'),
+  Saved: P('<path d="M4.5 2.5h7v11L8 10.8 4.5 13.5z"/>'),
+};
+const TAB_NAME = { today:'Today', tasks:'Tasks', projects:'Projects', posts:'Posts', clipboard:'Clipboard' };
+
+// The demo world, roughly.
+const PROJECTS = [
+  { name:'space-command', kind:'repo', folder:'~/projects/utilities', dot:'moss', status:'Phase 17 · 6 / 11', active:true, bars:[2,3,5,4,6,8,7,9], since:'Since Oct 20th: 31 commits, 12 tasks done', focus:'Ship the project picker mock' },
+  { name:'crumb-notes.blog', kind:'site', folder:'~/projects/sites', dot:'moss', status:'2 drafts', active:true, bars:[1,0,2,1,3,2,0,3], since:'Since Oct 20th: 1 post, 2 drafts started', live:'crumb-notes.example' },
+  { name:'sourdough-book', kind:'vault', folder:'~/Notes', dot:'moss', status:'Drafting · 6 / 9', active:true, bars:[0,1,2,2,3,2,4,5], since:'Since Oct 20th: 9 notes edited, 3 tasks done', focus:'Finish the chapter on starters' },
+  { name:'w42', kind:'site', folder:'~/projects/sites', dot:'amber', status:'1 draft · Sep', active:false, bars:[2,1,0,0,1,0,0,0], since:'Quiet since Oct 3rd', live:'warpedvisions.org' },
+  { name:'kitchen-notes', kind:'vault', folder:'~/Notes', dot:'amber', status:'Quiet since Oct 2nd', active:false, bars:[1,2,1,0,0,0,0,0], since:'Quiet since Oct 2nd' },
+  { name:'fugu', kind:'repo', folder:'~/projects/utilities', dot:'amber', status:'Quiet since Sep 2nd', active:false, bars:[3,1,0,0,0,0,0,0], since:'Quiet since Sep 2nd' },
+];
+const RECENT = ['space-command', 'sourdough-book', 'crumb-notes.blog'];
+const byName = n => PROJECTS.find(p => p.name === n);
+const KIND = { repo:'repo', site:'site', vault:'vault' };
+
+const TASKS = {
+  'space-command': [['task','Ship the project picker mock','TODO.md','p1'],['task','Time search on 100,000 items','PLAN.md'],['task','Accessibility pass','PLAN.md'],['idea','Search or filter Today','PLAN.md'],['test','T129 · Copy on everything focusable','TESTING.md'],['bug','Copy misses a Tagged section','BUGS.md']],
+  'sourdough-book': [['task','Finish the chapter on starters','Chapters.md','p0'],['task','Retest the rye starter at 21°C','Kitchen log.md'],['idea','A troubleshooting chart for flat loaves','Ideas.md']],
+  'crumb-notes.blog': [['task','Add alt text to the crumb shots','content/posts/crumb.md']],
+  'w42': [['task','Fix the RSS summary length','TODO.md']],
+  'kitchen-notes': [['idea','A pantry inventory page','Pantry.md']],
+  'fugu': [['task','Port the parser to Swift 6','TODO.md']],
+};
+const WRITING = {
+  'crumb-notes.blog': [['live','What a starter actually is','2 days ago'],['draft','Crumb, read like a map','5 days ago'],['pub','Feeding schedules, simplified','1 week ago'],['pub','The weeknight loaf','2 weeks ago']],
+  'w42': [['draft','Sidebars, revisited','Sep 12th'],['pub','Space Command, part one','Oct 3rd']],
+  'sourdough-book': [['draft','Chapter 4 · Starters','today', 'working on: the rye section'],['doc','Hydration table','yesterday'],['doc','Kitchen log','3 days ago'],['doc','Chapter 3 · Flour','Oct 14th']],
+  'kitchen-notes': [['doc','Pantry','Oct 2nd'],['doc','Knife care','Sep 20th']],
+  'space-command': [['doc','docs/design/panel.md','today'],['doc','PLAN.md','today'],['doc','README.md','yesterday'],['doc','docs/architecture.md','Oct 9th','behind'],['doc','docs/help/posts.md','today']],
+  'fugu': [['doc','README.md','Aug 30th','behind']],
+};
+const CLIPS = [
+  ['space-command','␣⌘ Questions · commander · 47–52','4 min','Q&A'],
+  ['space-command','tools/debug.sh test --folder ~/projects/test','20 min','Links'],
+  ['sourdough-book','Rye: 80% hydration, 21°C, 14 h','1 hr',''],
+  ['crumb-notes.blog','https://crumb-notes.example/posts/starter/','2 hr','Links'],
+  ['space-command','Copy on everything that can be focused','yesterday',''],
+];
+const SAVED = { 'space-command':['Release checklist'], 'sourdough-book':['Hydration table'] };
+
+const SHOW = {
+  tasks: { kinds:['All','Tasks','Ideas'], files:['Plan','Tests','Bugs'] },
+  posts: { kinds:['All','Drafts','Live','Published'], files:[] },
+  clipboard: { kinds:['All','Q&A','Links','Saved'], files:[] },
+  projects: null, today: null,
+};
+
+// --- the lists ---
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const mark = k => ({ task:'<span class="bx"></span>', test:'<span class="bx" style="border-style:dashed"></span>', bug:'<span class="bx" style="border-color:var(--clay)"></span>', idea:'<span class="ring"></span>', draft:'<span class="ring" style="border-color:var(--dim)"></span>', live:'<span class="half"></span>', pub:'<span class="pub"></span>', doc:'<span class="doc"></span>' }[k] || '<span class="clip"></span>');
+const tag = p => p ? ` <span class="tag ${p}">#${p}</span>` : '';
+const row = (k, t, right='') => `<div class="row">${mark(k)}<span class="t">${t}</span>${right}</div>`;
+const head = (p, right) => `<div class="head2"><span class="health" style="background:var(--${p.dot})"></span><span class="name">${p.name}</span><span class="kd">${KIND[p.kind]}</span>${right ? `<span class="meta">${right}</span>` : ''}</div>`;
+const card = inner => `<div class="proj">${inner}</div>`;
+const focusCard = (t, src) => `<div class="focus"><span class="k">Focus</span><span class="t">${t}</span><span class="src"><span>${src}</span></span></div>`;
+
+function filterTasks(items, show) {
+  const f = { All: k => k === 'task' || k === 'idea', Tasks: k => k === 'task', Ideas: k => k === 'idea', Plan: (k, s) => s === 'PLAN.md', Tests: k => k === 'test', Bugs: k => k === 'bug' }[show] || (() => true);
+  return items.filter(([k, , s]) => f(k, s));
+}
+function tasksList(scope, today, show) {
+  const ps = scope === 'All' || scope === 'Today' ? PROJECTS : [byName(scope)];
+  const focusP = ps.find(p => p.focus);
+  let out = focusP ? focusCard(focusP.focus, `${focusP.name} · ${TASKS[focusP.name].find(r => r[1] === focusP.focus)?.[2] || ''}`) : '';
+  const shown = today ? ps.filter(p => p.active) : ps;
+  for (const p of shown) {
+    let items = filterTasks(TASKS[p.name] || [], show).filter(r => !p.focus || r[1] !== p.focus);
+    if (!items.length) continue;
+    const cap = today ? 2 : 99, more = items.length - cap;
+    out += card(head(p, `${items.length} open`) + items.slice(0, cap).map(([k, t, s, pr]) => row(k, t + tag(pr), ps.length === 1 ? `<span class="src2">${s}</span>` : '')).join('') + (more > 0 ? `<div class="more2">${more} more</div>` : ''));
+  }
+  if (today) { const q = ps.filter(p => !p.active).length; if (q) out += `<div class="quiet">Quiet (${q}): nothing due from ${ps.filter(p => !p.active).map(p => p.name).join(', ')}</div>`; }
+  return out || '<div class="empty">Nothing open here.</div>';
+}
+function bars(b) { const m = Math.max(...b, 1); return `<span class="spark">${b.map(v => `<i class="${v ? '' : 'q'}" style="height:${v ? 3 + Math.sqrt(v / m) * 11 : 2}px"></i>`).join('')}</span>`; }
+function projectsList(scope, today) {
+  if (scope !== 'All' && scope !== 'Today') {
+    const p = byName(scope);
+    const open = (TASKS[p.name] || []).filter(r => r[0] === 'task').length;
+    const kindRow = p.kind === 'site' ? `<span>Live</span><a href="#">${p.live}</a>` : p.kind === 'repo' ? `<span>Git</span><span>main · 2 unpushed</span>` : `<span>Vault</span><span>Obsidian</span>`;
+    return (p.focus ? focusCard(p.focus, p.name) : '') +
+      `<div class="card lead">${head(p, '')}<div class="row" style="font-size:12px;color:var(--dim)">${p.status}${bars(p.bars)}</div><div class="ftext">${p.since}</div></div>` +
+      card(`<div class="lab">Health</div>` + (WRITING[p.name] || []).filter(w => w[3] === 'behind').map(w => row('doc', w[1], '<span class="flag">behind the code</span>')).join('') + row('task', `${open} open tasks`, `<span class="meta">${p.kind === 'site' ? '2 drafts' : 'plan 6 / 11'}</span>`) + `<div style="height:4px"></div>`) +
+      card(`<div class="lab">Details</div><div class="grid2"><span>Folder</span><span class="mono">${p.folder}/${p.name}</span><span>Kind</span><span>${KIND[p.kind]}</span>${kindRow}<span></span><a href="#">Project settings…</a></div>`);
+  }
+  const shown = today ? PROJECTS.filter(p => p.active) : PROJECTS.filter(p => p.active);
+  const quiet = PROJECTS.filter(p => !p.active);
+  let out = card(shown.map(p => `<div class="row"><span class="dot" style="background:var(--${p.dot})"></span><span class="t">${p.name}</span><span class="meta" style="margin-left:auto">${p.status}</span>${bars(p.bars)}</div>`).join('') + '<div style="height:4px"></div>');
+  out += today ? `<div class="quiet">Quiet this week (${quiet.length}), on All.</div>` : `<div class="quiet">▸ Quiet (${quiet.length})</div>` + card(quiet.map(p => `<div class="row" style="opacity:.7"><span class="dot" style="background:var(--${p.dot})"></span><span class="t">${p.name}</span><span class="meta">${p.status}</span></div>`).join(''));
+  return out;
+}
+const RECENTW = ['today', 'yesterday', '2 days ago', '3 days ago'];
+function postsList(scope, today, show) {
+  const ps = scope === 'All' || scope === 'Today' ? PROJECTS : [byName(scope)];
+  const keep = k => ({ All: true, Drafts: k === 'draft', Live: k === 'live', Published: k === 'pub' }[show] ?? true) && (show === 'All' || k !== 'doc');
+  let out = '';
+  for (const p of ps) {
+    let items = (WRITING[p.name] || []).filter(([k]) => keep(k));
+    if (today) items = items.filter(([k, , when]) => RECENTW.includes(when) || k === 'draft' && p.active);
+    if (!items.length) continue;
+    const label = p.kind === 'site' ? 'posts' : p.kind === 'vault' ? 'notes' : 'docs';
+    out += card(head(p, label) + items.map(([k, t, when, extra]) => {
+      const right = extra === 'behind' ? `<span class="flag">behind · ${when}</span>` : `<span class="meta">${when}</span>`;
+      const t2 = extra && extra !== 'behind' ? `${t}<span style="display:block;font-size:11.5px;color:var(--dim)">${extra}</span>` : t;
+      return row(k, k === 'doc' && p.kind === 'repo' ? `<span style="font-family:var(--mono);font-size:12px">${t2}</span>` : t2, right);
+    }).join('') + (ps.length === 1 && p.kind === 'site' ? `<div class="more2">More, by year</div>` : ''));
+  }
+  return out || '<div class="empty">Nothing written here lately.</div>';
+}
+function clipsList(scope, today, show) {
+  if (show === 'Saved') {
+    const names = scope === 'All' || scope === 'Today' ? Object.keys(SAVED) : [scope];
+    const rows = names.flatMap(n => (SAVED[n] || []).map(s => row('doc', s, `<span class="meta">${n}</span>`)));
+    return rows.length ? card(rows.join('')) : '<div class="empty">Nothing saved for this project.</div>';
+  }
+  let c = CLIPS.filter(x => (scope === 'All' || scope === 'Today' || x[0] === scope) && (show === 'All' || x[3] === show));
+  if (today) c = c.filter(x => x[2] !== 'yesterday');
+  return c.length ? c.map(([p, t, age]) => card(`<div class="row"><span class="t" style="white-space:normal">${esc(t)}</span><span class="meta">${age}</span></div>${scope === 'All' || scope === 'Today' ? `<div class="quiet" style="padding:0 12px 6px">in ${p}</div>` : ''}`)).join('') : '<div class="empty">No copies here yet.</div>';
+}
+function todayHome(scope) {
+  const ps = scope === 'All' ? PROJECTS.filter(p => p.active) : [byName(scope)];
+  const f = ps.find(p => p.focus);
+  let out = f ? focusCard(f.focus, f.name) : '';
+  const next = ps.flatMap(p => (TASKS[p.name] || []).filter(r => r[0] === 'task' && r[1] !== p.focus).slice(0, 2).map(r => [p, r]));
+  if (next.length) out += card(`<div class="lab">Next</div>` + next.slice(0, 4).map(([p, [k, t, , pr]]) => row(k, t + tag(pr), ps.length > 1 ? `<span class="meta">${p.name}</span>` : '')).join('') + (next.length > 4 ? `<div class="more2">${next.length - 4} more, on Tasks</div>` : ''));
+  const writing = ps.flatMap(p => (WRITING[p.name] || []).filter(w => (w[0] === 'draft' || w[0] === 'live') && p.active).slice(0, 1).map(w => [p, w]));
+  if (writing.length) out += card(`<div class="lab">Writing</div>` + writing.map(([p, [k, t, when]]) => row(k, t, `<span class="meta">${ps.length > 1 ? p.name : when}</span>`)).join(''));
+  const c = CLIPS.filter(x => scope === 'All' || x[0] === scope).slice(0, 1);
+  if (c.length) out += card(`<div class="lab">Last copy</div>` + c.map(([, t, age]) => row('clip', esc(t), `<span class="meta">${age}</span>`)).join(''));
+  return out || '<div class="empty">Nothing for today here.</div>';
+}
+
+// --- one panel ---
+function makePanel(variant, opt) {
+  const tabs = variant === 'B' ? ['today', 'tasks', 'projects', 'posts', 'clipboard'] : ['tasks', 'projects', 'posts', 'clipboard'];
+  const st = { tab: opt.start, scope: opt.pick || (variant === 'A' ? 'Today' : 'All'), open: false, q: '', show: { tasks:'All', posts:'All', clipboard:'All' }, today: true };
+  if (variant === 'B' && !opt.pick && opt.start === 'tasks') st.tab = 'today';
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = opt.look;
+  function pickerHTML() {
+    const q = st.q.toLowerCase(), hit = n => !q || n.toLowerCase().includes(q);
+    const opt2 = (n, k, kd) => `<span class="opt" data-pick="${n}"><span class="ck">${st.scope === n ? '✓' : ''}</span>${n}${kd ? `<span class="kd">${kd}</span>` : ''}${k ? `<span class="k">${k}</span>` : ''}</span>`;
+    let h = `<input data-pq placeholder="Filter projects" value="${esc(st.q)}">`;
+    if (!q) h += (variant === 'A' ? opt2('Today', '⌥⌘1') + opt2('All', '⌥⌘2') : opt2('All', '⌥⌘1')) + '<hr>';
+    const rec = RECENT.filter(hit);
+    if (rec.length && !q) h += '<h6>Recent</h6>' + rec.map(n => opt2(n, '', KIND[byName(n).kind])).join('');
+    const folders = [...new Set(PROJECTS.map(p => p.folder))];
+    let any = !!rec.length;
+    for (const f of folders) {
+      const ps = PROJECTS.filter(p => p.folder === f && hit(p.name) && (q || !RECENT.includes(p.name)));
+      if (!ps.length) continue; any = true;
+      h += `<h6>${f}</h6>` + ps.map(p => opt2(p.name, '', KIND[p.kind])).join('');
+    }
+    if (q && !any) h += '<span class="none">No project matches.</span>';
+    return `<div class="picker">${h}</div>`;
+  }
+  function render(focusPicker) {
+    const tab = st.tab;
+    const isToday = variant === 'A' ? st.scope === 'Today' : variant === 'B' ? tab === 'today' : tab === 'tasks' && st.today;
+    let show = SHOW[tab];
+    const cur = st.show[tab] || 'All';
+    let sub = '';
+    if (variant === 'C' && tab === 'tasks') sub = st.today ? 'Today' : '';
+    if (show && cur !== 'All') sub = sub ? `${sub} · ${cur}` : cur;
+    const tabBtn = t => `<button data-tab="${t}" aria-pressed="${tab === t}" title="${TAB_NAME[t]} (⌘${tabs.indexOf(t) + 1})">${ICON[t]}</button>`;
+    const title = `<span class="scope" data-title>${st.scope}${sub ? `<span class="sub">· ${sub}</span>` : ''}<small>▾</small></span>`;
+    const top = `<div class="top"><span class="lights"><i></i><i></i></span>${title}<span class="tabs">${tabs.map(tabBtn).join('')}</span><button class="cog">${ICON.more}</button></div>`;
+    const choice = (k, named) => `<button data-show="${k}" aria-pressed="${cur === k}" title="${k}">${ICON[k]}${named || cur === k ? `<span class="lbl2">${k}</span>` : ''}</button>`;
+    let bar = `<div class="bar2"><button title="Search (⌘F)">${ICON.search}</button>`;
+    if (variant === 'C' && tab === 'tasks') bar += `<span class="rule"></span><button class="today" data-today aria-pressed="${st.today}" title="Today">${ICON.today}${st.today ? '<span class="lbl2">Today</span>' : ''}</button>`;
+    if (show) bar += '<span class="rule"></span>' + show.kinds.map(k => choice(k, !(variant === 'C' && tab === 'tasks' && st.today) && tab !== 'posts')).join('') + (show.files.length ? '<span class="rule"></span>' + show.files.map(k => choice(k, false)).join('') : '');
+    else bar += `<span style="padding:0 6px;color:var(--faint);font-weight:400">Search ${tab === 'today' ? 'today' : 'projects'}</span>`;
+    bar += '</div>';
+    const body = tab === 'today' ? todayHome(st.scope)
+      : tab === 'tasks' ? tasksList(st.scope, isToday, cur)
+      : tab === 'projects' ? projectsList(st.scope, isToday)
+      : tab === 'posts' ? postsList(st.scope, isToday, cur)
+      : clipsList(st.scope, isToday, cur);
+    el.innerHTML = top + bar + `<div class="list">${body}</div>` + (st.open ? pickerHTML() : '');
+    if (focusPicker) { const i = el.querySelector('[data-pq]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  }
+  el.addEventListener('click', e => {
+    const t = e.target.closest('[data-tab]'), s = e.target.closest('[data-show]'), p = e.target.closest('[data-pick]');
+    if (p) { st.scope = p.dataset.pick; st.open = false; st.q = ''; render(); return; }
+    if (e.target.closest('[data-pq]')) return;
+    if (e.target.closest('[data-title]')) { st.open = !st.open; st.q = ''; render(st.open); return; }
+    if (st.open && !e.target.closest('.picker')) { st.open = false; render(); return; }
+    if (t) { const tab = t.dataset.tab; if (st.tab === tab && variant === 'C' && tab === 'tasks') st.today = !st.today; st.tab = tab; render(); }
+    else if (s) { st.show[st.tab] = s.dataset.show; render(); }
+    else if (e.target.closest('[data-today]')) { st.today = !st.today; render(); }
+  });
+  el.addEventListener('input', e => { if (e.target.matches('[data-pq]')) { st.q = e.target.value; render(true); } });
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && st.open) { st.open = false; render(); }
+    if (e.key === 'Enter' && st.open) { const first = el.querySelector('.picker [data-pick]'); if (first) { st.scope = first.dataset.pick; st.open = false; st.q = ''; render(); } }
+  });
+  render();
+  return el;
+}
+
+const opt = { look:'light', start:'tasks', pick:'' };
+const LAYOUTS = [
+  { v:'A', title:'A · Today in the picker', notes:['The picker reads Today, All, Recent, then each folder.', 'Today is a lens on every tab: the budgeted list, this week\'s projects, recent writing, today\'s copies.', 'Pick it once and every tab is "now".'] },
+  { v:'B', title:'B · Today as a tab', notes:['A fifth tab, first: a mixed home with the focus, the next tasks, the draft in progress and the last copy.', 'The picker is All, then projects; it narrows Today too.', 'Every other tab shows everything in the pick.'] },
+  { v:'C', title:'C · Today on Tasks only', notes:['The picker is All, then projects.', 'Tasks\' filter bar leads with a sun for Today; a click on the open Tasks tab flips Today and All tasks.', 'Posts, Projects and Clipboard have no Today.'] },
+];
+function renderAll() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = '';
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    col.append(makePanel(l.v, opt));
+    cols.append(col);
+  }
+}
+for (const id of ['look', 'start', 'pick']) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    opt[id] = b.dataset.v;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderAll();
+  });
+}
+renderAll();
+</script>
