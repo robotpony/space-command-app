@@ -200,6 +200,7 @@ final class PanelState {
         lastList = Self.today
         filters = Set(Filter.allCases)
         fileChoice = nil
+        cycledFrom = nil
         postsShow = .both
     }
 
@@ -235,7 +236,9 @@ final class PanelState {
     }
 
     /// A click on the Tasks tab while it's open: both filters, then Tasks
-    /// only, then Ideas only, then both again; from a file choice, both.
+    /// only, then Ideas only, then All projects, then back to the scope it
+    /// came from with both (Today when there's none); from a file choice,
+    /// both (docs/design/panel.md, All projects joins the cycle).
     func cycleFilters() {
         // From a file choice, a click goes back to All.
         if fileChoice != nil {
@@ -243,13 +246,25 @@ final class PanelState {
             filters = Set(Filter.allCases)
             return leaveView()
         }
-        filters = switch filters {
-        case [.tasks]: [.ideas]
-        case [.ideas]: Set(Filter.allCases)
-        default: [.tasks]
+        if scope == Self.allProjects {
+            let back = cycledFrom ?? Self.today
+            filters = Set(Filter.allCases)
+            return setScope(back)
         }
+        if filters == [.ideas] {
+            let from = scope
+            filters = Set(Filter.allCases)
+            setScope(Self.allProjects)
+            cycledFrom = from
+            return
+        }
+        filters = filters == [.tasks] ? [.ideas] : [.tasks]
         leaveView()
     }
+
+    /// The Tasks scope the click cycle left for All projects, to go back
+    /// to; nil when All projects came from anywhere else.
+    @ObservationIgnored private var cycledFrom: String?
 
     /// The header's title: the scope, and the filter that's on when the
     /// other is off ("Today · Ideas"), or the file choice ("Today · Plan").
@@ -319,10 +334,14 @@ final class PanelState {
         } else {
             target = tab.scopes[0]
         }
-        if scopes[tab] != target { scopes[tab] = target }
+        if scopes[tab] != target {
+            if tab == .tasks { cycledFrom = nil }
+            scopes[tab] = target
+        }
     }
 
     func setScope(_ scope: String) {
+        if tab == .tasks { cycledFrom = nil }
         guard scopes[tab] != scope else { return }
         if tab == .tasks, [Self.today, Self.allTasks].contains(self.scope) { lastList = self.scope }
         withAnimation(.easeOut(duration: 0.15)) { scopes[tab] = scope }

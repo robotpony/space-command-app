@@ -792,5 +792,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. On Tasks, click + on a group: the new-task field and its project chip are larger too, and the text isn't cut off.
     4. Check the focus card's ‹ › and the priority chips on a row's menu: they line up with the larger text.
     5. On Posts, open a site's new-post row: the field and section chip fit the text.
-    6. Note whether the panel should be wider at this size. Put the text size back.
+    6. Note whether the panel should be wider at this size.
+    7. With the same larger text size, open Settings: check that the panel and Settings have grown by the same amount. Put the text size back.
+    Result:
+- [ ] T120. All projects in the Tasks tab's click cycle (0.122.2). Run `/debug`, and open the panel on Tasks, Today.
+    1. Click the Tasks tab (already open) four times: the title reads "Today · Tasks", "Today · Ideas", then "All projects" with the board.
+    2. Click it once more: back to "Today", showing All.
+    3. Pick a project from the scope menu, then click the tab four times: it reaches All projects, and the next click goes back to that project, showing All.
+    4. Pick All projects from the scope menu, then click the tab: it goes to Today.
+    5. Pick Show › Plan, then click the tab: it goes to All first, as before.
+    6. Reach All projects by clicking, then switch to Posts and back to Tasks, and click the tab: it goes to Today, not the scope from before.
     Result:

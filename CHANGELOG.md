@@ -2,9 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
-## 0.122.1 — 2026-10-27
+## 0.122.2 — 2026-10-27
 
 ### Changed
+
+- Clicking the open Tasks tab now steps through All, Tasks, Ideas and then All projects. The next click takes you back to where you were, showing All, or to Today if you opened All projects from the menu. From Plan, Tests or Bugs, the first click still goes back to All.
+
+## 0.122.1 — 2026-10-27
+
+### Added
 
 - The panel's text now grows with the system's text size, as Settings' does. Its fields and chips grow with it.
 
