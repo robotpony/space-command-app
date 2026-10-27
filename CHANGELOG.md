@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.123.1 — 2026-10-27
+
+### Changed
+
+- The title's menu no longer has a Show submenu on Tasks and Posts, since the bar under the header holds the same choices. The menu lists the tab's places, then your projects or sites.
+
 ## 0.123.0 — 2026-10-27
 
 ### Added

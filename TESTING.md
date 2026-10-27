@@ -825,3 +825,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Click Saved: your REFERENCE.md items list here, and the Saved card above the copies is gone. With none, it says how to save one. Search filters them too.
     5. Click a saved item: it reads Copied.
     Result:
+- [ ] T124. The title's menu without Show (0.123.1). Run `/debug`.
+    1. On Tasks, click the title: Today, All tasks and All projects, a line, then your projects, with Quiet (N) last when Quiet Mode is on. There's no Show.
+    2. On Posts and on Clipboard, click the title: All sites (or All copies), a line, then the sites (or projects).
+    3. In light and in dark mode, look at the bar's selected choice on Tasks (pick Plan) and on Posts (pick Drafts): its icon is drawn, not blank. Say if it's blank in either.
+    Result:

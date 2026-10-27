@@ -69,7 +69,7 @@ final class PanelState {
     enum PostsShow: String, CaseIterable {
         case both, drafts, published
 
-        /// In the Show submenu.
+        /// In the title, past the scope ("All sites · Drafts").
         var title: String {
             switch self {
             case .both: "Drafts and Published"
@@ -224,7 +224,7 @@ final class PanelState {
     var showsTasks: Bool { fileChoice != nil || filters.contains(.tasks) }
     var showsIdeas: Bool { fileChoice != nil || filters.contains(.ideas) }
 
-    /// The Show submenu's choice: both kinds, or one.
+    /// The Show bar's choice: both kinds, or one.
     func show(_ kinds: Set<Filter>) {
         guard !kinds.isEmpty, kinds != filters || fileChoice != nil else { return }
         filters = kinds
@@ -232,7 +232,7 @@ final class PanelState {
         leaveView()
     }
 
-    /// The Show submenu's file choice.
+    /// The Show bar's file choice.
     func show(_ file: ShowFile) {
         guard file != fileChoice else { return }
         fileChoice = file
@@ -607,9 +607,9 @@ private struct ScopeTitle: View {
     /// ⌥⌘1 and ⌥⌘2 shown against the first two options. Each option has an
     /// image, to tell places from filters: a sun for Today, a list for All
     /// tasks, a folder for All projects, and a project's health dot. A
-    /// nested project is indented under its parent. In Tasks and Posts, a
-    /// Show submenu sits between separators after the fixed options, ahead
-    /// of the projects (docs/design/README.md, Menu order).
+    /// nested project is indented under its parent. The fixed options, a
+    /// separator, then the projects (or sites), with Quiet last; Show is
+    /// the bar's (docs/design/README.md, Menu order).
     private func showMenu(_ options: [String], from view: NSView) {
         Self.menu(options, state: state).popUp(below: view)
     }
@@ -632,19 +632,13 @@ private struct ScopeTitle: View {
         let quiet = state.quietScopes(state.tab).subtracting(state.tab.scopes + [state.scope])
         let quietMenu = NSMenu(title: "Quiet")
         quietMenu.autoenablesItems = false
-        // The fixed options, then Show between separators, then the
-        // projects (or sites), so a long list can't scroll Show off the
-        // screen (the user, question 4; docs/design/panel.md).
+        // The fixed options, then a separator, then the projects (or sites).
         let fixed = Set(state.tab.scopes)
-        var showPlaced = false
+        var separated = false
         for (index, option) in options.enumerated() {
-            if !showPlaced, !fixed.contains(option) {
-                showPlaced = true
-                if let show = showItem(state) {
-                    menu.addItem(.separator())
-                    menu.addItem(show)
-                    menu.addItem(.separator())
-                }
+            if !separated, !fixed.contains(option), !quiet.contains(option) {
+                separated = true
+                menu.addItem(.separator())
             }
             let item = ClosureMenuItem(title: option, keyEquivalent: index < 2 ? "\(index + 1)" : "") { [state] in
                 state.setScope(option)
@@ -661,50 +655,13 @@ private struct ScopeTitle: View {
             if depth > 0, let image = item.image, !image.isTemplate { item.image = image.nudged(by: -2.5) }
             (quiet.contains(option) ? quietMenu : menu).addItem(item)
         }
-        // No projects yet: Show still follows the fixed options.
-        if !showPlaced, let show = showItem(state) {
-            menu.addItem(.separator())
-            menu.addItem(show)
-        }
         if !quietMenu.items.isEmpty {
+            if !separated { menu.addItem(.separator()) }
             let item = NSMenuItem(title: "Quiet (\(quietMenu.items.count))", action: nil, keyEquivalent: "")
             item.submenu = quietMenu
             menu.addItem(item)
         }
         return menu
-    }
-
-    /// The Show submenu's item: most used first, matching the tab's click
-    /// cycle. On Tasks, by kind, then by file, with one check across both
-    /// (docs/design/panel.md, Show by kind or by file). Nil on Clipboard.
-    private static func showItem(_ state: PanelState) -> NSMenuItem? {
-        typealias Choice = (title: String, on: Bool, enabled: Bool, pick: () -> Void)
-        let groups: [[Choice]] = switch state.tab {
-        case .tasks:
-            [[(title: "All", kinds: Set(PanelState.Filter.allCases)), ("Tasks", [.tasks]), ("Ideas", [.ideas])]
-                .map { choice in (choice.title, state.fileChoice == nil && state.filters == choice.kinds, true,
-                                  { [state] in state.show(choice.kinds) }) },
-             ShowFile.allCases.map { file in (file.title, state.fileChoice == file, state.hasFile(file),
-                                                { [state] in state.show(file) }) }]
-        case .posts:
-            [PanelState.PostsShow.allCases.map { choice in (choice.title, state.postsShow == choice, true, { [state] in state.show(choice) }) }]
-        case .clipboard: []
-        }
-        guard !groups.isEmpty else { return nil }
-        let show = NSMenu(title: "Show")
-        show.autoenablesItems = false
-        for (at, group) in groups.enumerated() {
-            if at > 0 { show.addItem(.separator()) }
-            for choice in group {
-                let item = ClosureMenuItem(title: choice.title, handler: choice.pick)
-                item.state = choice.on ? .on : .off
-                item.isEnabled = choice.enabled
-                show.addItem(item)
-            }
-        }
-        let item = NSMenuItem(title: "Show", action: nil, keyEquivalent: "")
-        item.submenu = show
-        return item
     }
 
     private static func symbol(for option: String) -> NSImage? {
@@ -1289,17 +1246,10 @@ private extension NSImage {
 @MainActor
 func scopeMenuImage(state: PanelState) -> NSBitmapImageRep? {
     let menu = ScopeTitle.menu(state.scopeOptions(for: state.tab), state: state)
-    // The Show submenu, open beside its item: its first row level with it.
-    let at = menu.items.firstIndex { $0.title == "Show" && $0.submenu != nil }
-    let show = at.map { menu.items[$0].submenu }
-    let above: CGFloat = at.map { menu.items[..<$0].reduce(CGFloat(0)) { $0 + ($1.isSeparatorItem ? 11 : 22) } } ?? 0
     var image: NSBitmapImageRep?
     let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
-        let renderer = ImageRenderer(content: HStack(alignment: .top, spacing: -6) {
-            MenuDrawing(items: menu.items, dark: dark)
-            if let show = show ?? nil { MenuDrawing(items: show.items, dark: dark).padding(.top, above) }
-        }
+        let renderer = ImageRenderer(content: MenuDrawing(items: menu.items, dark: dark)
         .environment(\.colorScheme, dark ? .dark : .light))
         renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
         image = renderer.cgImage.map { NSBitmapImageRep(cgImage: $0) }
