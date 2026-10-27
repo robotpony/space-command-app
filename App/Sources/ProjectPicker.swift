@@ -1,0 +1,250 @@
+import AppKit
+import SpaceCommandIndex
+import SwiftUI
+
+/// One project in the picker: its name as the lists give it, the folder
+/// it's under, how deep it's nested, what kind it is, and whether Quiet
+/// Mode folds it.
+struct PickerEntry: Identifiable, Equatable {
+    var ref: RootPath
+    var name: String
+    var folder: String
+    var depth = 0
+    /// "repo", "vault", "site", or "folder" for one you marked.
+    var kind: String
+    var quiet = false
+    var id: RootPath { ref }
+}
+
+/// The title's popover: a filter field, All (⌥⌘1), Recent, then each
+/// folder's projects with their kind, quiet ones folded at the foot of
+/// their folder (docs/design/panel.md, A project picker; questions 52–55,
+/// 64). Typing filters; ↑ and ↓ move, Return picks, Esc closes.
+struct ProjectPicker: View {
+    let state: PanelState
+    /// Drawn for `--scope-menu`, without the field and scroll view an
+    /// offscreen render can't draw.
+    var still = false
+    @State private var query = ""
+    @State private var selected = 0
+    @State private var quietOpen: Set<String> = []
+    @FocusState private var typing: Bool
+
+    /// A row: All, or a project.
+    private struct Row: Identifiable, Equatable {
+        var entry: PickerEntry?
+        var id: String { entry.map { "\($0.ref.root)/\($0.ref.path)" } ?? "all" }
+    }
+
+    var body: some View {
+        let entries = state.pickerEntries()
+        let rows = rows(entries)
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if still {
+                    Text("Find a project")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Palette.faint)
+                        .padding(.horizontal, 7)
+                        .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
+                        .background(Palette.surface, in: .rect(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.edge))
+                } else {
+                    TextField("Find a project", text: $query)
+                        .textFieldStyle(.roundedBorder)
+                        .focused($typing)
+                        .onSubmit { if rows.indices.contains(selected) { choose(rows[selected]) } }
+                        .onKeyPress(.downArrow) { selected = min(selected + 1, rows.count - 1); return .handled }
+                        .onKeyPress(.upArrow) { selected = max(selected - 1, 0); return .handled }
+                        .onChange(of: query) { selected = 0 }
+                }
+            }
+            .padding(10)
+            Rectangle().fill(Palette.edge).frame(height: 1)
+            if still {
+                VStack(alignment: .leading, spacing: 0) {
+                    list(rows, entries: entries)
+                }
+                .padding(.vertical, 6)
+            } else {
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        list(rows, entries: entries)
+                    }
+                    .padding(.vertical, 6)
+                }
+                .scrollIndicators(.automatic)
+                .onChange(of: selected) { if rows.indices.contains(selected) { scroller.scrollTo(rows[selected].id) } }
+            }
+            .frame(maxHeight: 420)
+            }
+        }
+        .frame(width: 300)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(Palette.base)
+        .onAppear { typing = true }
+    }
+
+    /// What Return and the arrows step through: with a filter, All when it
+    /// matches, then each match; without, All, Recent, then the folders'
+    /// projects in view.
+    private func rows(_ entries: [PickerEntry]) -> [Row] {
+        let words = query.lowercased().split(separator: " ").map(String.init)
+        if !words.isEmpty {
+            let matches = entries.filter { entry in words.allSatisfy { entry.name.lowercased().contains($0) } }
+            return (words.allSatisfy { "all".contains($0) } ? [Row()] : []) + matches.map { Row(entry: $0) }
+        }
+        let recent = recentEntries(entries)
+        let rest = entries.filter { entry in !recent.contains(entry) && (!entry.quiet || quietOpen.contains(entry.folder)) }
+        return [Row()] + recent.map { Row(entry: $0) } + rest.map { Row(entry: $0) }
+    }
+
+    private func recentEntries(_ entries: [PickerEntry]) -> [PickerEntry] {
+        state.recent.compactMap { ref in entries.first { $0.ref == ref } }
+    }
+
+    @ViewBuilder private func list(_ rows: [Row], entries: [PickerEntry]) -> some View {
+        if !query.isEmpty {
+            ForEach(rows) { row in line(row, at: rows.firstIndex(of: row) ?? 0, showsFolder: true) }
+            if rows.isEmpty {
+                Text("No project matches.")
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.faint)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+            }
+        } else {
+            line(Row(), at: 0)
+            let recent = recentEntries(entries)
+            if !recent.isEmpty {
+                heading("Recent")
+                ForEach(recent) { entry in line(Row(entry: entry), at: rows.firstIndex(of: Row(entry: entry)) ?? 0, flat: true) }
+            }
+            let rest = entries.filter { !recent.contains($0) }
+            ForEach(folders(rest), id: \.self) { folder in
+                let inFolder = rest.filter { $0.folder == folder }
+                heading(folder)
+                ForEach(inFolder.filter { !$0.quiet }) { entry in
+                    line(Row(entry: entry), at: rows.firstIndex(of: Row(entry: entry)) ?? 0)
+                }
+                let quiet = inFolder.filter(\.quiet)
+                if !quiet.isEmpty {
+                    QuietLine(count: quiet.count, open: quietOpen.contains(folder)) {
+                        if quietOpen.contains(folder) { quietOpen.remove(folder) } else { quietOpen.insert(folder) }
+                    }
+                    if quietOpen.contains(folder) {
+                        ForEach(quiet) { entry in line(Row(entry: entry), at: rows.firstIndex(of: Row(entry: entry)) ?? 0) }
+                    }
+                }
+            }
+        }
+    }
+
+    /// The folders, in the order their projects come.
+    private func folders(_ entries: [PickerEntry]) -> [String] {
+        var seen: [String] = []
+        for entry in entries where !seen.contains(entry.folder) { seen.append(entry.folder) }
+        return seen
+    }
+
+    private func heading(_ title: String) -> some View {
+        Text(title)
+            .font(Typeface.meta(.semibold))
+            .foregroundStyle(Palette.faint)
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            .padding(.bottom, 3)
+    }
+
+    private func line(_ row: Row, at index: Int, flat: Bool = false, showsFolder: Bool = false) -> some View {
+        let entry = row.entry
+        let current = entry?.ref == state.pick && (entry != nil || state.pickName == nil)
+        return PickerLine(name: entry?.name ?? "All", detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? "⌥⌘1",
+                          image: entry.flatMap { state.scopeImage($0.name) }, depth: flat ? 0 : entry?.depth ?? 0,
+                          current: current, selected: index == selected) {
+            choose(row)
+        }
+        .id(row.id)
+    }
+
+    private func choose(_ row: Row) {
+        state.pick(row.entry?.ref)
+        state.pickerOpen = false
+    }
+}
+
+/// A picker line: the health dot (a faint ring without one), the name,
+/// its kind in Faint, and a check by the one picked.
+private struct PickerLine: View {
+    let name: String
+    let detail: String
+    let image: NSImage?
+    let depth: Int
+    let current: Bool
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Group {
+                    if let image { Image(nsImage: image) } else { Circle().strokeBorder(Palette.faint, lineWidth: 1).frame(width: 6, height: 6) }
+                }
+                .frame(width: 12, height: 12)
+                Text(name)
+                    .font(Typeface.body(current ? .semibold : .regular))
+                    .foregroundStyle(Palette.text)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text(detail)
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .lineLimit(1)
+                Image(systemName: "checkmark")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Palette.sage)
+                    .opacity(current ? 1 : 0)
+            }
+            .padding(.leading, 12 + CGFloat(min(depth, 4)) * 14)
+            .padding(.trailing, 12)
+            .frame(minHeight: 26)
+            .background(selected || hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+            .padding(.horizontal, 4)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .accessibilityLabel(name)
+        .accessibilityValue(detail)
+        .accessibilityAddTraits(current ? .isSelected : [])
+    }
+}
+
+/// "Quiet (N)" at the foot of a folder's projects: a click shows them.
+private struct QuietLine: View {
+    let count: Int
+    let open: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        Button(action: toggle) {
+            HStack(spacing: 6) {
+                Chevron()
+                    .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    .rotationEffect(.degrees(open ? 0 : -90))
+                    .frame(width: 10, height: 10)
+                Text("Quiet (\(count))")
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.dim)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .frame(minHeight: 24)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help(open ? "Fold the quiet projects" : "Show the quiet projects")
+    }
+}

@@ -2,6 +2,26 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.127.0 — 2026-10-27
+
+### Added
+
+- Today and Projects are tabs now, first in the row: Today, Projects, Tasks, Posts, and Clipboard, on ⌘1 to ⌘5.
+  - Today lists your focus, #p0 and #p1, and what's new, as it did on Tasks.
+  - Projects shows every project's momentum. Pick one to see its page: its health, its plan, and what's new.
+- The title picks a project, and the pick holds on every tab. Click it to find a project by typing, or choose one from Recent or from its folder. All is ⌥⌘1. Quiet projects fold into a Quiet line at the foot of their folder.
+  - Today narrows to the picked project's tasks.
+  - A tab with nothing for the project says so, such as "No posts in starter-timer."
+
+### Changed
+
+- Clicking the tab you're on steps through its filter bar's choices, then back to All.
+- Tasks with a project picked shows its tasks under its focus card. Its health moved to the project's page on Projects.
+
+### Removed
+
+- ⌥⌘2. ⌥⌘1 picks All.
+
 ## 0.126.0 — 2026-10-27
 
 ### Added

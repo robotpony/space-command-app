@@ -994,3 +994,31 @@ extension Opener {
         return with
     }
 }
+
+/// Projects with one project picked: its page, under its focus card, with
+/// its health and plan, what's new, and a test folder to adopt (questions
+/// 59–60). Its tasks are on Tasks.
+struct ProjectPage: View {
+    let project: RootPath
+    let state: PanelState
+    let tasks: TasksController
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                // Its own identity per project, so the news line is closed on each visit.
+                ProjectSummary(project: project, tasks: tasks, state: state)
+                    .id(project)
+                if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == project }) {
+                    TestFoldersCard(suggestion: found, tasks: tasks)
+                }
+            }
+            // Room for the focus card's glow, which the scroll view clips.
+            .padding(.vertical, 8)
+        }
+        .scrollIndicators(.never)
+        .fadesWhereCutOff()
+        .padding(.top, -8)
+        .pinned { TodaysFocus(state: state, tasks: tasks, project: project) }
+    }
+}

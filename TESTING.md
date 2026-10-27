@@ -857,3 +857,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. On Posts, right-click a draft and pick Copy: its title, then its file's path. Right-click a published post: its title, then its live address.
     7. Check each menu's order: the focus items first, then Open, then Copy, then the rest.
     Result:
+- [ ] T130. Today and Projects as tabs, and the project picker (0.127.0). Run `/debug`.
+    1. The tabs read Today (a sun), Projects (a folder), Tasks, Posts, Clipboard. ⌘1 to ⌘5 open them in that order. After updating, the panel opens where you were: Today if you were on Tasks' Today, Projects if you were on All projects.
+    2. On Today, the title reads All. It lists your focus, #p0 and #p1, and what's new, as Tasks' Today did.
+    3. Click the title: a picker opens under it, with a field to type in. It lists All (⌥⌘1), then each folder's projects with their kind (repo, site, vault, folder). Nested projects are indented under their parent.
+    4. Type part of a project's name: the list narrows to matches. Press ↓, then Return: that project is picked, and the picker closes. Esc closes it without picking.
+    5. With the project picked, open each tab. Today lists only its tasks. Projects shows its page (health, plan, what's new). Tasks lists its tasks under its focus card. Posts shows its site's posts, or "No posts in <name>." for a repo. Clipboard shows its copies.
+    6. Open the picker again: Recent lists the projects you've picked, newest first, and they aren't repeated in their folder.
+    7. Turn on Quiet Mode: each folder's quiet projects fold into "Quiet (N)" at its foot. Click it to show them.
+    8. Press ⌥⌘1: All is picked. On Projects, the board shows every project. Click a row: its page opens, and the title names it.
+    9. On Tasks, click the Tasks tab again: the filter bar steps to Tasks, then Ideas, then Plan, Tests and Bugs where they're there, then back to All. On Posts it steps through Drafts, Live, Published and All. On Today and Projects it does nothing.
+    10. Right-click the title with a project picked: the project's menu (Open, Project Info) opens.
+    11. Settings › Advanced › Reset: the panel opens on Today with All picked.
+    Result:

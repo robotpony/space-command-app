@@ -311,7 +311,7 @@ final class TasksController {
     /// `tasks` and `ideas` are the scope menu's filters, and `search` what's
     /// typed in search.
     func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, search: SearchQuery = SearchQuery(""),
-              files: ShowFile? = nil, now: Date = Date()) -> TaskList? {
+              files: ShowFile? = nil, within project: RootPath? = nil, now: Date = Date()) -> TaskList? {
         #if DEBUG
         TaggedText.bodies["list()", default: 0] += 1
         #endif
@@ -339,7 +339,7 @@ final class TasksController {
         // Read so the list is built again when a finished row's time comes.
         _ = clock
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished,
-                                  budget: .today, opened: moreOpen, foldOpen: foldOpen,
+                                  budget: .today, opened: moreOpen, foldOpen: foldOpen || project != nil,
                                   heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
                                   carried: prompts.carried(on: day), queue: prompts.queue,
                                   skipped: prompts.skipped(on: day), finished: offered,
@@ -359,6 +359,13 @@ final class TasksController {
                 shown.quietGroups = quietGroups.count
                 shown.firstQuietGroup = quietOpen ? quietGroups.first?.id : nil
             }
+        }
+        // Today with a project picked: that project's groups (step 1 of
+        // the picker; Today's own home comes next).
+        if let project {
+            shown.groups = shown.groups.filter { $0.project == project }
+            shown.foldedGroups = []
+            shown.foldedRows = 0
         }
         for group in list.groups where group.focus != nil && group.project != nil {
             seen.putAway(group.id, on: day)
@@ -594,6 +601,35 @@ final class TasksController {
             depths[name] = depth
         }
         return depths
+    }
+
+    /// The title's picker: every project, named as in the lists, under its
+    /// folder, nested ones indented under their parent, with its kind and
+    /// whether Quiet Mode folds it (questions 53–55).
+    func pickerEntries() -> [PickerEntry] {
+        guard let snapshot = library.snapshot else { return [] }
+        let depths = scopeDepths()
+        let quiet = Preferences.shared.quietMode ? quietProjects : []
+        let entries = TaskList.scopes(in: snapshot).compactMap { entry -> PickerEntry? in
+            guard case .project(let ref) = entry.scope else { return nil }
+            let signals = snapshot.project(ref)?.project.signals ?? []
+            let kind = signals.contains(.hugo) ? "site" : signals.contains(.git) ? "repo" : signals.contains(.vault) ? "vault" : "folder"
+            return PickerEntry(ref: ref, name: entry.name, folder: snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root,
+                               depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref))
+        }
+        // Folder by folder, in the order the folders were added.
+        let order = Dictionary(snapshot.roots.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return entries.enumerated().sorted { a, b in
+            let (x, y) = (order[a.element.ref.root] ?? .max, order[b.element.ref.root] ?? .max)
+            return x != y ? x < y : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// The list a Today or Tasks tab shows: its scope, filters, search and
+    /// file choice, Today narrowed to the picked project.
+    func list(in state: PanelState) -> TaskList? {
+        list(scope(named: state.tasksScope) ?? .today, tasks: state.showsTasks, ideas: state.showsIdeas,
+             search: SearchQuery(state.query), files: state.fileChoice, within: state.todayProject)
     }
 
     /// The scope menu's projects, vaults among them, each name unique.
@@ -1843,7 +1879,7 @@ struct TasksView: View {
 
     /// What the list's length is kept for: its scope, search and Show.
     private var lineView: String {
-        "\(state.scope(of: .tasks))\u{0}\(state.query)\u{0}\(String(describing: state.fileChoice))\u{0}\(state.showsTasks)\(state.showsIdeas)"
+        "\(state.tab)\u{0}\(state.tasksScope)\u{0}\(state.query)\u{0}\(String(describing: state.fileChoice))\u{0}\(state.showsTasks)\(state.showsIdeas)"
     }
 
     /// The lines laid out: the first `TaskLines.first`, plus however many
@@ -1870,8 +1906,10 @@ struct TasksView: View {
     }
 
     @ViewBuilder private var chosen: some View {
-        if state.scope(of: .tasks) == PanelState.allProjects {
+        if state.tasksScope == PanelState.allProjects {
             ProjectBoard(state: state, tasks: tasks)
+        } else if state.tab == .projects, case .project(let ref) = scope {
+            ProjectPage(project: ref, state: state, tasks: tasks)
         } else {
             content(scope)
         }
@@ -1908,16 +1946,16 @@ struct TasksView: View {
 
     /// A project that's gone falls back to Today.
     private var scope: TaskList.Scope {
-        tasks.scope(named: state.scope(of: .tasks)) ?? .today
+        tasks.scope(named: state.tasksScope) ?? .today
     }
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
         let search = SearchQuery(state.query)
         if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
-                                 files: state.fileChoice) {
+                                 files: state.fileChoice, within: state.todayProject) {
             // A ticked row that moves holds its place a moment first, and a
             // row a file change took out fades before the list closes up.
-            let list = tasks.shown(live, view: "\(state.scope(of: .tasks))|\(state.showsTasks)|\(state.showsIdeas)|"
+            let list = tasks.shown(live, view: "\(state.tab)|\(state.tasksScope)|\(state.showsTasks)|\(state.showsIdeas)|"
                                        + "\(state.query)|\(String(describing: state.fileChoice))")
             let selection = tasks.selection(in: list)
             ScrollViewReader { scroller in
@@ -1932,14 +1970,6 @@ struct TasksView: View {
                         // While searching, only the results show, under the
                         // focus card: the other cards wait (question 40).
                         if search.isEmpty {
-                            if case .project(let ref) = scope {
-                                // Its own identity per project, so the news line is closed on each visit.
-                                ProjectSummary(project: ref, tasks: tasks, state: state)
-                                    .id(ref)
-                                if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == ref }) {
-                                    TestFoldersCard(suggestion: found, tasks: tasks)
-                                }
-                            }
                             ForEach(tasks.library.interrupted, id: \.id) { write in
                                 InterruptedCard(write: write, tasks: tasks)
                             }
@@ -3997,7 +4027,7 @@ private struct InterruptedCard: View {
 
 /// "3 tasks are in tests/. Leave test folders out?", once per project.
 /// Nothing is left out until you say so.
-private struct TestFoldersCard: View {
+struct TestFoldersCard: View {
     let suggestion: TestFolderSuggestion
     let tasks: TasksController
 

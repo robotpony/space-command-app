@@ -77,19 +77,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: width, height: 600),
                       styleMask: [.borderless, .resizable], backing: .buffered, defer: true)
         super.init()
-        // A copy belongs to the place in view when it's noticed: the project
-        // on Tasks, the site (or the post's site) on Posts, or the Clipboard
-        // tab's own scope. Today, All tasks, All sites and All copies give none,
-        // and so does a closed panel, where only a tag places a copy.
-        clipboard.currentProject = { [weak self, state, tasks, posts, clipboard] in
+        // A copy belongs to the project picked when it's noticed, or a
+        // post's site in its detail. All gives none, and so does a closed
+        // panel, where only a tag places a copy.
+        clipboard.currentProject = { [weak self, state, posts, clipboard] in
             guard self?.isShown == true else { return nil }
-            let scope = state.scope(of: state.tab)
-            let place: RootPath? = switch state.tab {
-            case .tasks:
-                if case .project(let ref)? = tasks.scope(named: scope) { ref } else { nil }
-            case .posts: scope == posts.detailScope ? posts.detailPost?.site.ref : posts.site(named: scope)?.ref
-            case .clipboard: clipboard.place(named: scope)
-            }
+            let place = state.tab == .posts && state.scope == posts.detailScope ? posts.detailPost?.site.ref : state.pick
             guard let place, clipboard.scopes().contains(where: { $0.place == place }) else { return nil }
             return place
         }
@@ -137,50 +130,30 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 posts.toggleFocus(file)
                 return true
             }
-            // The board isn't a list of items.
-            guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects,
+            // Projects isn't a list of items.
+            guard state.showsList,
                   let key = TasksController.ListKey(event),
-                  let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today,
-                                        tasks: state.showsTasks, ideas: state.showsIdeas,
-                                        search: SearchQuery(state.query), files: state.fileChoice) else { return false }
+                  let list = tasks.list(in: state) else { return false }
             return tasks.press(key, in: list)
         }
         panel.searchDownHandler = { [state] in state.searchFocused && state.enterList() }
         state.enterList = { [state, tasks] in
-            guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects,
-                  let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today,
-                                        tasks: state.showsTasks, ideas: state.showsIdeas,
-                                        search: SearchQuery(state.query), files: state.fileChoice) else { return false }
+            guard state.showsList,
+                  let list = tasks.list(in: state) else { return false }
             state.leaveSearchField()
             if tasks.selection(in: list) == nil { _ = tasks.press(.down, in: list) }
             return true
         }
-        state.moreScopes = { [tasks, posts, clipboard] tab in
-            switch tab {
-            case .tasks: tasks.scopeNames
-            case .posts: posts.scopeNames
-            case .clipboard: clipboard.scopes().map(\.name)
-            }
-        }
-        state.scopeImage = { [state, tasks, posts] name in
-            state.tab == .posts && name == posts.detailScope ? NSImage(systemSymbolName: "doc.text", accessibilityDescription: nil)
-                : tasks.healthImage(scope: name)
-        }
+        state.pickerEntries = { [tasks] in tasks.pickerEntries() }
+        state.scopeImage = { [tasks] name in tasks.healthImage(scope: name) }
         state.postsBack = { [posts] in posts.back(from: $0) }
         state.detailSite = { [posts] in $0 == posts.detailScope ? posts.detailPost?.site.name : nil }
-        state.quietScopes = { [tasks, posts] tab in
-            guard Preferences.shared.quietMode else { return [] }
-            switch tab {
-            case .tasks, .clipboard: return tasks.quietScopeNames
-            case .posts: return posts.quietSiteNames
-            }
-        }
         state.hasFile = { [state, tasks] file in
             guard let snapshot = tasks.library.snapshot else { return false }
-            return TaskList.has(file, in: snapshot, scope: tasks.scope(named: state.scope(of: .tasks)) ?? .today)
+            return TaskList.has(file, in: snapshot, scope: tasks.scope(named: state.tasksScope) ?? .today)
         }
-        state.placeOf = { [tasks, posts, clipboard] tab, name in
-            switch tab {
+        state.placeOf = { [tasks, posts, clipboard] kind, name in
+            switch kind {
             case .tasks:
                 guard case .project(let ref)? = tasks.scope(named: name) else { return nil }
                 return ref
@@ -188,20 +161,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
             case .posts: return name == posts.detailScope ? posts.detailPost?.site.ref : posts.site(named: name)?.ref
             }
         }
-        state.scopeAt = { [tasks, posts, clipboard] tab, ref in
-            switch tab {
+        state.scopeAt = { [tasks, posts, clipboard] kind, ref in
+            switch kind {
             case .tasks: return tasks.scopeName(.project(ref))
             case .clipboard: return clipboard.scopes().first { $0.place == ref }?.name
             case .posts: return posts.scopeSites.first { $0.ref == ref }?.name
             }
         }
-        state.scopeDepths = { [state, tasks, posts] in state.tab == .posts ? posts.scopeDepths() : tasks.scopeDepths() }
         state.scopeMenu = { [state, tasks, posts] name in
-            switch state.tab {
-            case .tasks: tasks.projectMenu(scope: name)
-            case .posts: posts.siteMenu(scope: name, state: state)
-            case .clipboard: tasks.projectMenu(scope: name)
-            }
+            if state.tab == .posts, posts.site(named: name) != nil { return posts.siteMenu(scope: name, state: state) }
+            return state.pickName.flatMap { tasks.projectMenu(scope: $0) }
         }
         tasks.showScope = { [state] scope in
             state.endSearch()
@@ -241,14 +210,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
                                   undid: tasks.undid, elsewhere: elsewhere)
             }
             // Other tabs show only Today's card.
-            let onList = state.tab == .tasks && state.scope(of: .tasks) != PanelState.allProjects
-            let scope = onList ? tasks.scope(named: state.scope(of: .tasks)) ?? .today : .today
+            let onList = state.showsList
+            let scope = onList ? tasks.scope(named: state.tasksScope) ?? .today : .today
             let search = onList ? SearchQuery(state.query) : SearchQuery("")
             // The list in view holds while the undo is read back, so a row it
             // reopens can pause before it moves.
             let files = onList ? state.fileChoice : nil
-            let shown = onList ? tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search, files: files)
-                .map(tasks.displayed) : nil
+            let shown = onList ? tasks.list(in: state).map(tasks.displayed) : nil
             tasks.undo(visible: tasks.visibleRows(in: scope, cardOnly: !onList, tasks: state.showsTasks, ideas: state.showsIdeas,
                                                   search: search, files: files),
                        shown: shown, elsewhere: elsewhere)
@@ -318,11 +286,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
             menu.insertItem(.separator(), at: at + 1)
             return
         }
-        guard state.tab == .tasks, state.scope(of: .tasks) != PanelState.allProjects else { return }
-        let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
-        let finished = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas,
-                                  search: SearchQuery(state.query), files: state.fileChoice)?.finished ?? []
-        let squash = ClosureMenuItem(title: "Squash Done in \(state.scope(of: .tasks))") { [tasks] in tasks.squash(finished) }
+        guard state.showsList else { return }
+        let finished = tasks.list(in: state)?.finished ?? []
+        let squash = ClosureMenuItem(title: "Squash Done in \(state.pickName ?? state.tasksScope)") { [tasks] in tasks.squash(finished) }
         squash.isEnabled = !finished.isEmpty
         // Otherwise AppKit enables it, since it has a target.
         menu.autoenablesItems = false
@@ -387,8 +353,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// The granted folder holding the project in view on Tasks, for
     /// Settings › Tasks › Your formats to start on.
     var folderInView: RootID? {
-        guard case .project(let ref)? = tasks.scope(named: state.scope(of: .tasks)) else { return nil }
-        return ref.root
+        return state.pick?.root
     }
 
     /// The last click on the mark brought the panel forward, and no app has
@@ -791,6 +756,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
             state.show(name == "all" ? .both : PanelState.PostsShow(rawValue: name) ?? .both)
         case .clipboard:
             if let show = PanelState.ClipShow(rawValue: name) { state.show(show) }
+        case .today, .projects:
+            break
         }
     }
 
@@ -879,10 +846,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// a snapshot can show it. It writes to whatever folder holds the
     /// focus: use it on the demo world.
     func finishFocus(then: @escaping () -> Void) {
-        let scope = tasks.scope(named: state.scope(of: .tasks)) ?? .today
-        func list() -> TaskList? { tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas) }
+        let scope = tasks.scope(named: state.tasksScope) ?? .today
+        func list() -> TaskList? { tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, within: state.todayProject) }
         guard let shown = list(), let focus = shown.focus else {
-            FileHandle.standardError.write(Data("--finish-focus: no focus in \(state.scope(of: .tasks))\n".utf8))
+            FileHandle.standardError.write(Data("--finish-focus: no focus in \(state.tasksScope)\n".utf8))
             return then()
         }
         tasks.finishFocus(focus, in: shown)
@@ -903,10 +870,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// snapshot shows the selection scrolled to. Prints the selected row.
     func press(_ steps: [(TasksController.ListKey, Int)], then: @escaping () -> Void) {
         let keys = steps.flatMap { Array(repeating: $0.0, count: $0.1) }
-        func list() -> TaskList? {
-            tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today, tasks: state.showsTasks,
-                       ideas: state.showsIdeas, search: SearchQuery(state.query), files: state.fileChoice)
-        }
+        func list() -> TaskList? { tasks.list(in: state) }
         func step(_ index: Int) {
             guard index < keys.count, let shown = list() else {
                 let selected = list().flatMap { tasks.selection(in: $0) }
@@ -961,8 +925,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         /// The rows, and how long the list took to build, on its own.
         func rows() -> (Int, Double) {
             let start = CFAbsoluteTimeGetCurrent()
-            let list = tasks.list(tasks.scope(named: state.scope(of: .tasks)) ?? .today, tasks: state.showsTasks,
-                                  ideas: state.showsIdeas, search: SearchQuery(state.query), files: state.fileChoice)
+            let list = tasks.list(in: state)
             let took = (CFAbsoluteTimeGetCurrent() - start) * 1000
             return (list?.groups.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } } ?? 0, took)
         }

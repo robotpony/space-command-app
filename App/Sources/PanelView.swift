@@ -8,13 +8,29 @@ import SwiftUI
 /// scopes are kept across launches.
 @MainActor @Observable
 final class PanelState {
-    /// Three tabs: Ideas are a filter in Tasks, and projects are its
-    /// scopes (docs/design/panel.md, Three tabs).
+    /// Five tabs, on ⌘1–⌘5: Today, a mixed home; Projects, the board or one
+    /// project's page; then Tasks, Posts and Clipboard. The title picks the
+    /// project, the same on every tab (docs/design/panel.md, A project
+    /// picker, and Projects as a tab).
     enum Tab: String, CaseIterable {
-        case tasks, posts, clipboard
+        case today, projects, tasks, posts, clipboard
+
+        /// Which lists a tab draws from, and so which scope names it reads:
+        /// Today and Projects read Tasks'.
+        enum Kind { case tasks, posts, clipboard }
+
+        var kind: Kind {
+            switch self {
+            case .today, .projects, .tasks: .tasks
+            case .posts: .posts
+            case .clipboard: .clipboard
+            }
+        }
 
         var title: String {
             switch self {
+            case .today: "Today"
+            case .projects: "Projects"
             case .tasks: "Tasks"
             case .posts: "Posts"
             case .clipboard: "Clipboard"
@@ -23,27 +39,41 @@ final class PanelState {
 
         var symbol: String {
             switch self {
+            case .today: "sun.max"
+            case .projects: "folder"
             case .tasks: "checkmark.square"
             case .posts: "doc.text"
             case .clipboard: "clipboard"
             }
         }
 
-        /// The scope menu's fixed options; the first two get ⌥⌘1 and ⌥⌘2. Each
-        /// project or site follows them; in Clipboard, each project.
-        var scopes: [String] {
+        /// What All stands for on the tab, in its lists' own names.
+        var all: String {
             switch self {
-            case .tasks: [PanelState.today, PanelState.allTasks, PanelState.allProjects]
-            case .posts: [PanelState.allSites]
-            case .clipboard: [PanelState.allCopies]
+            case .today: PanelState.today
+            case .projects: PanelState.allProjects
+            case .tasks: PanelState.allTasks
+            case .posts: PanelState.allSites
+            case .clipboard: PanelState.allCopies
             }
         }
 
         var searchPrompt: String {
             switch self {
+            case .today: "Search today"
+            case .projects: "Search projects and folders"
             case .tasks: "Search tasks, tags, files"
             case .posts: "Search posts"
             case .clipboard: "Search copies"
+            }
+        }
+
+        /// What a tab says when the picked project has nothing on it.
+        func nothing(in name: String) -> String {
+            switch self {
+            case .posts: "No posts in \(name)."
+            case .clipboard: "No copies from \(name)."
+            default: "Nothing in \(name)."
             }
         }
     }
@@ -55,6 +85,9 @@ final class PanelState {
     nonisolated static let allSites = "All sites"
     /// Every copy, whichever project it was made in.
     nonisolated static let allCopies = "All copies"
+    /// The names that mean All, each on its own tab.
+    nonisolated static let alls: [String: Tab] = [today: .today, allTasks: .tasks, allProjects: .projects,
+                                                  allSites: .posts, allCopies: .clipboard]
 
     /// The Tasks scope menu's filters: what kinds of item the lists show.
     /// Both on by default, and never both off.
@@ -70,7 +103,7 @@ final class PanelState {
     enum PostsShow: String, CaseIterable {
         case both, drafts, live, published
 
-        /// In the title, past the scope ("All sites · Live").
+        /// In the title, past the project ("fugu · Live").
         var title: String {
             switch self {
             case .both: "All"
@@ -99,31 +132,23 @@ final class PanelState {
     var tab: Tab {
         didSet {
             guard tab != oldValue else { return }
-            carryScope(from: oldValue)
             UserDefaults.app.set(tab.rawValue, forKey: Self.tabKey)
             endSearch()
             leaveView()
         }
     }
-    /// Options after the fixed ones, per tab: each project or site.
-    /// Read when the menu opens.
-    @ObservationIgnored var moreScopes: (Tab) -> [String] = { _ in [] }
-    /// A scope's image in the menu: a project's health dot.
+    /// A scope's image: a project's health dot.
     @ObservationIgnored var scopeImage: (String) -> NSImage? = { _ in nil }
-    /// How deep each scope sits in the menu, by name: a nested project under
-    /// its parent. Worked out once per menu.
-    @ObservationIgnored var scopeDepths: () -> [String: Int] = { [:] }
-    /// Quiet Mode's scopes on a tab, by name: projects (or sites) past the
-    /// stale threshold, folded into "Quiet (N) ▸". Empty with it off.
-    @ObservationIgnored var quietScopes: (Tab) -> Set<String> = { _ in [] }
-    /// The project or site a scope stands for, by its folder; nil for an
-    /// All scope.
-    @ObservationIgnored var placeOf: (Tab, String) -> RootPath? = { _, _ in nil }
-    /// A tab's scope for a folder: its project, or its site; nil when the
-    /// tab has none there.
-    @ObservationIgnored var scopeAt: (Tab, RootPath) -> String? = { _, _ in nil }
-    /// The right-click menu on a scope's name: a project's Open and Project
-    /// Info, or a site's Open and Hide Posts.
+    /// The picker's projects, folder by folder (`ProjectPicker`).
+    @ObservationIgnored var pickerEntries: () -> [PickerEntry] = { [] }
+    /// The project or site a scope name stands for, on a kind of tab; nil
+    /// for an All scope or a name that's gone.
+    @ObservationIgnored var placeOf: (Tab.Kind, String) -> RootPath? = { _, _ in nil }
+    /// A kind of tab's scope name for a project: its project, its site, or
+    /// its copies; nil when that tab has none for it.
+    @ObservationIgnored var scopeAt: (Tab.Kind, RootPath) -> String? = { _, _ in nil }
+    /// The right-click menu on the title: the picked project's Open and
+    /// Project Info, or its site's Open and Hide Posts on Posts.
     @ObservationIgnored var scopeMenu: (String) -> NSMenu? = { _ in nil }
     /// The Tasks tab's filters, kept with its scope.
     private(set) var filters: Set<Filter> {
@@ -144,18 +169,26 @@ final class PanelState {
     private(set) var clipShow: ClipShow {
         didSet { UserDefaults.app.set(clipShow.rawValue, forKey: Self.clipShowKey) }
     }
-    /// Each tab's scope by name, as picked.
-    private var scopes: [Tab: String] {
-        didSet {
-            let saved = Dictionary(uniqueKeysWithValues: scopes.map { ($0.key.rawValue, $0.value) })
-            UserDefaults.app.set(saved, forKey: Self.scopesKey)
-        }
+    /// The project picked in the title, the same on every tab; nil is All.
+    private var picked: RootPath? {
+        didSet { UserDefaults.app.set(picked.flatMap { try? JSONEncoder().encode($0) } ?? Data(), forKey: Self.pickKey) }
     }
+    /// The projects picked lately, newest first: the picker's Recent.
+    private(set) var recent: [RootPath] {
+        didSet { UserDefaults.app.set(try? JSONEncoder().encode(recent), forKey: Self.recentKey) }
+    }
+    /// A Tasks, Posts or Clipboard scope saved before the picker, by name,
+    /// read as the pick until something is picked (question 62).
+    private var legacyPick: (kind: Tab.Kind, name: String)?
+    /// A post's detail open over Posts' list: its scope name.
+    private var postsDetail: String?
     /// The filter bar under the header: shown on a new install, and kept
     /// as last left. ⌘F shows it, Esc or its ⓧ hides it.
     private(set) var barShown: Bool {
         didSet { UserDefaults.app.set(barShown, forKey: Self.barShownKey) }
     }
+    /// The picker is open under the title.
+    var pickerOpen = false
     private(set) var searching = false
     var query = ""
     /// Search's field has the keyboard. Off while search is open, the list
@@ -196,20 +229,39 @@ final class PanelState {
     var squareCorners = DockedFrame.Corners.rounded
 
     private static let tabKey = "panel.tab"
+    /// Each tab's scope before the picker (0.126 and earlier), read once.
     private static let scopesKey = "panel.scopes"
+    private static let pickKey = "panel.pick"
+    private static let recentKey = "panel.recent"
     private static let filtersKey = "panel.filters"
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
     private static let clipShowKey = "panel.clipShow"
     private static let barShownKey = "panel.barShown"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey]
+    static let keys = [tabKey, scopesKey, pickKey, recentKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey]
+    /// How many projects Recent holds.
+    static let recentCount = 5
 
     init() {
         let defaults = UserDefaults.app
-        tab = defaults.string(forKey: Self.tabKey).flatMap(Tab.init(rawValue:)) ?? .tasks
-        let saved = defaults.dictionary(forKey: Self.scopesKey) as? [String: String] ?? [:]
-        scopes = Dictionary(uniqueKeysWithValues: saved.compactMap { key, value in Tab(rawValue: key).map { ($0, value) } })
+        var tab = defaults.string(forKey: Self.tabKey).flatMap(Tab.init(rawValue:)) ?? .today
+        if let data = defaults.data(forKey: Self.pickKey) {
+            picked = data.isEmpty ? nil : try? JSONDecoder().decode(RootPath.self, from: data)
+        } else {
+            picked = nil
+            // Before the picker: Tasks' Today, All projects and All tasks
+            // become their tabs; a project or site on any tab, the pick.
+            let saved = defaults.dictionary(forKey: Self.scopesKey) as? [String: String] ?? [:]
+            let old = saved[tab.rawValue]
+            if let old, let allTab = Self.alls[old] {
+                if tab == .tasks { tab = allTab }
+            } else if let old {
+                legacyPick = (tab.kind, old)
+            }
+        }
+        self.tab = tab
+        recent = defaults.data(forKey: Self.recentKey).flatMap { try? JSONDecoder().decode([RootPath].self, from: $0) } ?? []
         let kept = Set((defaults.stringArray(forKey: Self.filtersKey) ?? []).compactMap(Filter.init(rawValue:)))
         filters = kept.isEmpty ? Set(Filter.allCases) : kept
         fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
@@ -218,15 +270,15 @@ final class PanelState {
         barShown = defaults.object(forKey: Self.barShownKey) as? Bool ?? true
     }
 
-    /// Reset Panel State…: the first tab, each at its first scope, with
-    /// both filters on.
+    /// Reset Panel State…: Today, with All picked and both filters on.
     func reset() {
-        tab = .tasks
-        scopes = [:]
-        lastList = Self.today
+        tab = .today
+        picked = nil
+        legacyPick = nil
+        postsDetail = nil
+        recent = []
         filters = Set(Filter.allCases)
         fileChoice = nil
-        placeProject = nil
         postsShow = .both
         clipShow = .all
         barShown = true
@@ -263,133 +315,152 @@ final class PanelState {
         leaveView()
     }
 
-    /// A tab's places, which a click on the open tab steps through
-    /// (docs/design/panel.md, Tab places and a visible Show). Tasks: Today,
-    /// All tasks, All projects, then the project you came from, if any.
-    /// Posts and Clipboard: All, then each top-level site or project, in
-    /// the menu's order (quiet ones last, as the menu folds them).
-    func places(of tab: Tab) -> [String] {
+    /// A tab's filter bar choices in order, for the click on the tab
+    /// you're on (question 51): Tasks' kinds, then the file choices it
+    /// has files for; Posts' and Clipboard's choices. None on Today and
+    /// Projects.
+    private var choices: [(title: String, on: Bool, pick: () -> Void)] {
         switch tab {
         case .tasks:
-            return tab.scopes + (placeProject.map { [$0] } ?? [])
-        case .posts, .clipboard:
-            let depths = scopeDepths()
-            let top = moreScopes(tab).filter { (depths[$0] ?? 0) == 0 }
-            let quiet = quietScopes(tab)
-            return tab.scopes + top.filter { !quiet.contains($0) } + top.filter { quiet.contains($0) }
+            let kinds: [(String, Set<Filter>)] = [("All", Set(Filter.allCases)), ("Tasks", [.tasks]), ("Ideas", [.ideas])]
+            return kinds.map { title, set in (title, fileChoice == nil && filters == set, { [self] in show(set) }) }
+                + ShowFile.allCases.filter(hasFile).map { file in (file.title, fileChoice == file, { [self] in show(file) }) }
+        case .posts:
+            return PostsShow.allCases.map { choice in (choice.title, postsShow == choice, { [self] in show(choice) }) }
+        case .clipboard:
+            return ClipShow.allCases.map { choice in (choice.title, clipShow == choice, { [self] in show(choice) }) }
+        case .today, .projects:
+            return []
         }
     }
 
-    /// Where a click on the open tab goes next; nil when there's nowhere
-    /// to step to. A scope off the list (a nested project, a post's detail)
-    /// steps to the list's first place.
-    func nextPlace(of tab: Tab) -> String? {
-        let places = places(of: tab)
-        let here = scope(of: tab)
-        guard let at = places.firstIndex(of: here) else { return places.first { $0 != here } }
-        guard places.count > 1 else { return nil }
-        return places[(at + 1) % places.count]
+    /// The choice a click on the tab you're on goes to next; nil where
+    /// there's none.
+    var nextChoice: String? {
+        let choices = choices
+        guard choices.count > 1 else { return nil }
+        let at = choices.firstIndex(where: \.on) ?? -1
+        return choices[(at + 1) % choices.count].title
     }
 
-    /// A click on the open tab: its next place, as a menu pick of it.
-    func stepPlace() {
-        guard let next = nextPlace(of: tab) else { return }
-        setScope(next)
+    /// A click on the tab you're on: its next filter bar choice, back to
+    /// All after the last.
+    func stepChoice() {
+        let choices = choices
+        guard choices.count > 1 else { return }
+        let at = choices.firstIndex(where: \.on) ?? -1
+        choices[(at + 1) % choices.count].pick()
     }
 
-    /// The Tasks project you were last in, the last of Tasks' places.
-    @ObservationIgnored private var placeProject: String?
+    /// The pick in force: the one picked, or one saved before the picker.
+    var pick: RootPath? {
+        picked ?? legacyPick.flatMap { placeOf($0.kind, $0.name) ?? placeOf(.tasks, $0.name) }
+    }
 
-    /// The header's title: the scope, and the filter that's on when the
-    /// other is off ("Today · Ideas"), or the file choice ("Today · Plan").
+    /// The picked project's name, as the picker lists it; nil for All, or
+    /// a project that's gone.
+    var pickName: String? {
+        guard let pick else { return nil }
+        return scopeAt(.tasks, pick) ?? scopeAt(.posts, pick) ?? scopeAt(.clipboard, pick)
+    }
+
+    /// The picked project has nothing on this tab: a repo on Posts, a
+    /// project with no copies on Clipboard (question 56).
+    var pickMissing: Bool {
+        guard tab != .today, postsDetailInView == nil, let pick, pickName != nil else { return false }
+        return scopeAt(tab.kind, pick) == nil
+    }
+
+    private var postsDetailInView: String? {
+        guard let postsDetail, detailSite(postsDetail) != nil else { return nil }
+        return postsDetail
+    }
+
+    /// Picks a project, or All with nil: the same on every tab, and kept
+    /// in Recent.
+    func pick(_ ref: RootPath?) {
+        legacyPick = nil
+        postsDetail = nil
+        if let ref { recent = Array(([ref] + recent.filter { $0 != ref }).prefix(Self.recentCount)) }
+        guard ref != picked else { return }
+        withAnimation(.easeOut(duration: 0.15)) { picked = ref }
+        leaveView()
+    }
+
+    /// The header's title: the picked project, or All, and the filter
+    /// that's on when it isn't All ("fugu · Ideas"), or the file choice
+    /// ("fugu · Plan").
     var title: String {
         // A post's title doesn't fit the header: "w42 Post" (question 41).
         if tab == .posts, let site = detailSite(scope) { return "\(site) Post" }
-        if tab == .posts, postsShow != .both { return "\(scope) · \(postsShow.title)" }
-        if tab == .clipboard, clipShow != .all { return "\(scope) · \(clipShow.title)" }
-        // The board has no Show.
-        if tab == .tasks, scope == Self.allProjects { return scope }
-        if tab == .tasks, let fileChoice { return "\(scope) · \(fileChoice.title)" }
-        guard tab == .tasks, filters.count == 1, let only = filters.first else { return scope }
-        return "\(scope) · \(only.title)"
+        let name = pickName ?? "All"
+        switch tab {
+        case .posts where postsShow != .both: return "\(name) · \(postsShow.title)"
+        case .clipboard where clipShow != .all: return "\(name) · \(clipShow.title)"
+        case .tasks:
+            if let fileChoice { return "\(name) · \(fileChoice.title)" }
+            guard filters.count == 1, let only = filters.first else { return name }
+            return "\(name) · \(only.title)"
+        default: return name
+        }
     }
 
-    /// The board has its own search, for a project or a folder.
-    var searchPrompt: String {
-        tab == .tasks && scope == Self.allProjects ? "Search projects and folders" : tab.searchPrompt
-    }
-
-    /// The scope menu: the fixed options, then the tab's own.
-    func scopeOptions(for tab: Tab) -> [String] {
-        tab.scopes + moreScopes(tab)
-    }
+    var searchPrompt: String { tab.searchPrompt }
 
     var scope: String { scope(of: tab) }
 
-    /// A saved scope that's gone (a project removed or renamed) falls back
-    /// to the tab's first option, and comes back if it does.
+    /// A tab's scope, in its lists' names: the tab's All, the picked
+    /// project's, or a post's detail. Today is Today's list, which the
+    /// picked project narrows (`todayProject`). A picked project with
+    /// nothing on the tab gives its name, and the tab says so.
     func scope(of tab: Tab) -> String {
-        let options = scopeOptions(for: tab)
-        if let saved = scopes[tab], options.contains(saved) { return saved }
-        return options.first ?? tab.title
+        if tab == .posts, let detail = postsDetailInView { return detail }
+        guard tab != .today, let pick, let name = pickName else { return tab.all }
+        return scopeAt(tab.kind, pick) ?? name
     }
 
-    /// The list a project scope's ‹ goes back to: the last of Today and
-    /// All tasks left, Today until then.
-    private(set) var lastList = PanelState.today
+    /// The Tasks list in view: Today's, Tasks', or the project's on Projects.
+    var tasksScope: String { scope(of: tab.kind == .tasks ? tab : .tasks) }
+
+    /// Today and Tasks are lists of items, which the row keys work on.
+    var showsList: Bool { tab == .today || tab == .tasks }
+
+    /// The project Today is narrowed to; nil for All, or on other tabs.
+    var todayProject: RootPath? { tab == .today && pickName != nil ? pick : nil }
 
     /// Where a post's detail goes back to, by the Posts scope; nil outside it.
     @ObservationIgnored var postsBack: (String) -> String? = { _ in nil }
     /// The site of the post whose detail is the Posts scope; nil outside it.
     @ObservationIgnored var detailSite: (String) -> String? = { _ in nil }
 
-    /// Where the header's ‹ leads, in a Tasks project scope or a post's
-    /// detail; nil elsewhere.
+    /// Where the header's ‹ leads: from a post's detail to its list; nil
+    /// elsewhere (question 58).
     var backScope: String? {
-        switch tab {
-        case .tasks: !tab.scopes.contains(scope) ? lastList : nil
-        case .posts: postsBack(scope)
-        case .clipboard: nil
-        }
+        tab == .posts ? postsBack(scope) : nil
     }
 
     func goBack() {
         if let backScope { setScope(backScope) }
     }
 
-    /// The scope follows you between tabs: there's one current place
-    /// (BUGS.md, question 55). A project goes to that project on the new
-    /// tab (its site on Posts); an All scope, or a project the tab has no
-    /// match for, goes to the tab's All, keeping the one of its fixed
-    /// options it last had (Today or All tasks on Tasks).
-    private func carryScope(from old: Tab) {
-        let target: String
-        if let place = placeOf(old, scope(of: old)), let there = scopeAt(tab, place) {
-            target = there
-        } else if let saved = scopes[tab], tab.scopes.contains(saved) {
-            target = saved
+    /// A scope by name, as the lists use them: an All name opens its tab
+    /// with All picked; a post's title opens its detail on Posts; a
+    /// project's or site's name picks it.
+    func setScope(_ name: String) {
+        if let allTab = Self.alls[name] {
+            tab = allTab
+            pick(nil)
+        } else if tab == .posts, detailSite(name) != nil {
+            withAnimation(.easeOut(duration: 0.15)) { postsDetail = name }
+            leaveView()
+        } else if let ref = placeOf(tab.kind, name) ?? placeOf(.tasks, name) {
+            pick(ref)
         } else {
-            target = tab.scopes[0]
+            // Not read yet (`--scope` before the first scan): picked once it is.
+            picked = nil
+            legacyPick = (tab.kind, name)
+            leaveView()
         }
-        if scopes[tab] != target {
-            if tab == .tasks, !tab.scopes.contains(target) { placeProject = target }
-            scopes[tab] = target
-        }
-    }
-
-    func setScope(_ scope: String) {
-        if tab == .tasks, !tab.scopes.contains(scope) { placeProject = scope }
-        guard scopes[tab] != scope else { return }
-        if tab == .tasks, [Self.today, Self.allTasks].contains(self.scope) { lastList = self.scope }
-        withAnimation(.easeOut(duration: 0.15)) { scopes[tab] = scope }
-        leaveView()
-    }
-
-    /// ⌥⌘1 and ⌥⌘2. False when this tab has no such option.
-    func pickScope(_ index: Int) -> Bool {
-        guard tab.scopes.indices.contains(index) else { return false }
-        setScope(tab.scopes[index])
-        return true
     }
 
     /// The filter bar's magnifier, or ⌘F on a shown bar: every tab has search.
@@ -443,13 +514,11 @@ final class PanelState {
     /// here, ahead of the main menu, which holds only the app-wide keys.
     func handleKey(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-        // ⌥⌘1 and ⌥⌘2: the scope menu's first two options.
+        // ⌥⌘1: All, in the picker (question 52).
         if flags == [.command, .option] {
-            switch event.charactersIgnoringModifiers {
-            case "1": return pickScope(0)
-            case "2": return pickScope(1)
-            default: return false
-            }
+            guard event.charactersIgnoringModifiers == "1" else { return false }
+            pick(nil)
+            return true
         }
         guard flags == .command else { return false }
         switch event.charactersIgnoringModifiers {
@@ -458,8 +527,8 @@ final class PanelState {
         case "f":
             if !barShown { showBar(); return true }
             return !searching ? startSearch() : searchFocused ? hideBar() : returnToSearchField()
-        // ⌘1–⌘3: the tabs, in the View menu's order.
-        case "1", "2", "3":
+        // ⌘1–⌘5: the tabs, in the View menu's order.
+        case "1", "2", "3", "4", "5":
             tab = Tab.allCases[Int(event.charactersIgnoringModifiers ?? "")! - 1]
             return true
         case "z" where !searchFocused:
@@ -503,7 +572,10 @@ struct PanelView: View {
             // instant, since only `setScope` animates (docs/design/motion.md).
             ZStack(alignment: .topLeading) {
                 Group {
-                    if state.tab == .tasks {
+                    if state.pickMissing, let name = state.pickName {
+                        // A repo picked on Posts, say (question 56).
+                        EmptyNote(text: state.tab.nothing(in: name))
+                    } else if state.tab.kind == .tasks {
                         TasksView(state: state, tasks: tasks, clipboard: clipboard)
                     } else if state.tab == .posts {
                         PostsView(state: state, posts: posts, tasks: tasks)
@@ -590,15 +662,15 @@ private struct PanelHeader: View {
     }
 }
 
-/// The title names the scope. Clicking it opens the scope menu, except on
-/// Clipboard, which has none.
+/// The title is the project picker, the same on every tab: a click opens
+/// it under the title, a right-click the picked project's menu
+/// (docs/design/panel.md, A project picker, and Projects as a tab).
 private struct ScopeTitle: View {
-    let state: PanelState
+    @Bindable var state: PanelState
     @State private var hovering = false
 
     var body: some View {
-        let options = state.scopeOptions(for: state.tab)
-        let label = HStack(spacing: 4) {
+        HStack(spacing: 4) {
             Group {
                 // A long site name is cut, keeping "Post".
                 if state.tab == .posts, let site = state.detailSite(state.scope) {
@@ -612,102 +684,25 @@ private struct ScopeTitle: View {
             }
             .font(Typeface.title())
             .foregroundStyle(Palette.text)
-            if !options.isEmpty {
-                Chevron()
-                    .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
-                    .frame(width: 12, height: 12)
-            }
+            Chevron()
+                .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                .frame(width: 12, height: 12)
         }
         .padding(.horizontal, 4)
         .frame(minHeight: 24)
-
-        if options.isEmpty {
-            label
-        } else {
-            label
-                .background(hovering ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
-                .padding(.horizontal, -4)
-                .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 },
-                                     contextMenu: { [state] in state.scopeMenu(state.scope) }) {
-                    showMenu(options, from: $0)
-                })
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("Scope: \(state.title)")
-                .accessibilityAddTraits(.isButton)
+        .background(hovering || state.pickerOpen ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
+        .padding(.horizontal, -4)
+        .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 },
+                             contextMenu: { [state] in state.pickName == nil ? nil : state.scopeMenu(state.scope) }) { _ in
+            state.pickerOpen.toggle()
+        })
+        .popover(isPresented: $state.pickerOpen, arrowEdge: .bottom) {
+            ProjectPicker(state: state)
         }
-    }
-
-    /// A native menu under the title, with a check by the current scope and
-    /// ⌥⌘1 and ⌥⌘2 shown against the first two options. Each option has an
-    /// image, to tell places from filters: a sun for Today, a list for All
-    /// tasks, a folder for All projects, and a project's health dot. A
-    /// nested project is indented under its parent. The fixed options, a
-    /// separator, then the projects (or sites), with Quiet last; Show is
-    /// the bar's (docs/design/README.md, Menu order).
-    private func showMenu(_ options: [String], from view: NSView) {
-        Self.menu(options, state: state).popUp(below: view)
-    }
-
-    /// A faint ring the size of a health dot.
-    static let noHealth = NSImage(size: NSSize(width: 12, height: 12), flipped: false) { rect in
-        NSColor(Palette.faint).setStroke()
-        let ring = NSBezierPath(ovalIn: rect.insetBy(dx: 3, dy: 3))
-        ring.lineWidth = 1
-        ring.stroke()
-        return true
-    }
-
-    static func menu(_ options: [String], state: PanelState) -> NSMenu {
-        let menu = NSMenu()
-        menu.autoenablesItems = false
-        let depths = state.scopeDepths()
-        // Quiet Mode folds quiet projects into a submenu that closes the
-        // list; the scope in view stays out, as do the fixed options.
-        let quiet = state.quietScopes(state.tab).subtracting(state.tab.scopes + [state.scope])
-        let quietMenu = NSMenu(title: "Quiet")
-        quietMenu.autoenablesItems = false
-        // The fixed options, then a separator, then the projects (or sites).
-        let fixed = Set(state.tab.scopes)
-        var separated = false
-        for (index, option) in options.enumerated() {
-            if !separated, !fixed.contains(option), !quiet.contains(option) {
-                separated = true
-                menu.addItem(.separator())
-            }
-            let item = ClosureMenuItem(title: option, keyEquivalent: index < 2 ? "\(index + 1)" : "") { [state] in
-                state.setScope(option)
-            }
-            item.keyEquivalentModifierMask = [.command, .option]
-            item.state = option == state.scope ? .on : .off
-            // A project or site with no health (someone else's repo, a site
-            // that isn't a project) gets a faint ring, so its row lines up.
-            item.image = Self.symbol(for: option) ?? state.scopeImage(option) ?? Self.noHealth
-            // A nested row starts where its parent's title does: two of
-            // AppKit's levels (10 pt each), with its dot nudged to its left edge.
-            let depth = depths[option] ?? 0
-            item.indentationLevel = min(depth * 2, 15)
-            if depth > 0, let image = item.image, !image.isTemplate { item.image = image.nudged(by: -2.5) }
-            (quiet.contains(option) ? quietMenu : menu).addItem(item)
-        }
-        if !quietMenu.items.isEmpty {
-            if !separated { menu.addItem(.separator()) }
-            let item = NSMenuItem(title: "Quiet (\(quietMenu.items.count))", action: nil, keyEquivalent: "")
-            item.submenu = quietMenu
-            menu.addItem(item)
-        }
-        return menu
-    }
-
-    private static func symbol(for option: String) -> NSImage? {
-        let name: String? = switch option {
-        case PanelState.today: "sun.max"
-        case PanelState.allTasks: "list.bullet"
-        case PanelState.allProjects: "folder"
-        case PanelState.allSites: "doc.on.doc"
-        case PanelState.allCopies: "clipboard"
-        default: nil
-        }
-        return name.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Project: \(state.title)")
+        .accessibilityHint("Picks the project")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -719,7 +714,7 @@ private struct TabBar: View {
 
     var body: some View {
         HStack(spacing: 2) {
-            ForEach([PanelState.Tab.tasks, .posts], id: \.self) { tab in
+            ForEach([PanelState.Tab.today, .projects, .tasks, .posts], id: \.self) { tab in
                 TabButton(tab: tab, state: state)
             }
             TabButton(tab: .clipboard, state: state, dot: clipboardDot)
@@ -1012,9 +1007,9 @@ private struct TabButton: View {
     var body: some View {
         let selected = state.tab == tab
         Button {
-            // Clicking the open tab steps through its places; coming
-            // from another tab only switches.
-            if selected { state.stepPlace() }
+            // Clicking the open tab steps through its filter bar's
+            // choices (question 51); coming from another tab only switches.
+            if selected { state.stepChoice() }
             else { state.tab = tab }
         } label: {
             Image(systemName: tab.symbol)
@@ -1037,7 +1032,7 @@ private struct TabButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help(dot ? "\(tab.title): questions to answer"
-              : selected ? state.nextPlace(of: tab).map { "Next: \($0)" } ?? tab.title : tab.title)
+              : selected ? state.nextChoice.map { "Next: \($0)" } ?? tab.title : tab.title)
         .accessibilityLabel(dot ? "\(tab.title), questions to answer" : tab.title)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -1132,11 +1127,13 @@ private struct FilterBar: View {
     /// Heavier, so the smaller marks keep 100%'s stroke and fill.
     static let markWeight: Font.Weight = .bold
 
-    /// The tab's choices, in groups; none on the board, which has no Show.
+    /// The tab's choices, in groups; none on Today and Projects, which
+    /// have only search.
     static func groups(_ state: PanelState) -> [[FilterChoice]] {
         switch state.tab {
+        case .today, .projects:
+            return []
         case .tasks:
-            guard state.scope != PanelState.allProjects else { return [] }
             let kinds: [(String, String, Set<PanelState.Filter>)] = [
                 ("All", "square.grid.2x2", Set(PanelState.Filter.allCases)),
                 ("Tasks", "checkmark.square", [.tasks]),
@@ -1305,81 +1302,22 @@ private extension NSImage {
 }
 
 #if DEBUG
-/// `--snapshot <png> --scope-menu`: the open tab's scope menu, drawn from the
-/// same NSMenu the title pops up (its items, indents, checks, images and
-/// shortcuts), since a real menu can't be drawn off screen. The system's
-/// chrome is approximated.
+/// `--snapshot <png> --scope-menu`: the title's picker, as it opens under
+/// it, drawn on its own; the popover's chrome is approximated.
 @MainActor
 func scopeMenuImage(state: PanelState) -> NSBitmapImageRep? {
-    let menu = ScopeTitle.menu(state.scopeOptions(for: state.tab), state: state)
     var image: NSBitmapImageRep?
     let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
-        let renderer = ImageRenderer(content: MenuDrawing(items: menu.items, dark: dark)
-        .environment(\.colorScheme, dark ? .dark : .light))
+        let renderer = ImageRenderer(content: ProjectPicker(state: state, still: true)
+            .clipShape(.rect(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
+            .padding(1)
+            .environment(\.colorScheme, dark ? .dark : .light))
         renderer.scale = NSScreen.main?.backingScaleFactor ?? 2
         image = renderer.cgImage.map { NSBitmapImageRep(cgImage: $0) }
     }
     return image
-}
-
-private struct MenuDrawing: View {
-    let items: [NSMenuItem]
-    let dark: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(items.indices, id: \.self) { index in
-                let item = items[index]
-                if item.isSeparatorItem {
-                    Rectangle().fill(.primary.opacity(0.12)).frame(height: 1)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                } else {
-                    row(item)
-                }
-            }
-        }
-        .padding(5)
-        .frame(minWidth: 220)
-        .fixedSize()
-        .background(Color(white: dark ? 0.17 : 0.98), in: .rect(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.primary.opacity(0.15), lineWidth: 0.5))
-        .padding(1)
-    }
-
-    private func row(_ item: NSMenuItem) -> some View {
-        return HStack(spacing: 6) {
-            Image(systemName: "checkmark").font(.system(size: 11, weight: .semibold))
-                .opacity(item.state == .on ? 1 : 0)
-                .frame(width: 12)
-            Spacer().frame(width: CGFloat(item.indentationLevel) * 10)
-            // NSMenu keeps titles in one column once any item has an image.
-            if let image = item.image {
-                Image(nsImage: image).renderingMode(image.isTemplate ? .template : .original)
-                    .frame(width: 16, height: 16)
-            } else if items.contains(where: { $0.image != nil }) {
-                Spacer().frame(width: 16)
-            }
-            Text(item.title)
-            Spacer(minLength: 24)
-            if !item.keyEquivalent.isEmpty {
-                Text(shortcut(item)).foregroundStyle(.secondary)
-            }
-            if item.submenu != nil {
-                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
-            }
-        }
-        .font(.system(size: 13))
-        .foregroundStyle(item.isEnabled ? .primary : .tertiary)
-        .padding(.horizontal, 8)
-        .frame(height: 22)
-    }
-
-    private func shortcut(_ item: NSMenuItem) -> String {
-        let mask = item.keyEquivalentModifierMask
-        return (mask.contains(.control) ? "⌃" : "") + (mask.contains(.option) ? "⌥" : "")
-            + (mask.contains(.shift) ? "⇧" : "") + (mask.contains(.command) ? "⌘" : "") + item.keyEquivalent.uppercased()
-    }
 }
 #endif
 
