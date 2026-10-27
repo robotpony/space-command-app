@@ -242,6 +242,8 @@ A copy belongs to the place in view when it's made, on whichever tab is open:
 | A project or site, on Clipboard | That scope |
 | Today, All tasks, All sites, or All copies | All copies only |
 
+**Copy**, on a task's, heading's, project's, or post's right-click menu, files its copy under that item's project or site, whatever's in view (see [Copying from a menu](tasks.md#copying-from-a-menu)).
+
 With the panel closed, only a ␣⌘ line or an app's tag places a copy (see [Naming a copy's place](#naming-a-copys-place)). Any other copy goes to **All copies** only, as does one that waits for [access](#allowing-access) while the panel is closed. Every copy shows in **All copies** too.
 
 Coming from a project or site on another tab, Clipboard opens on its copies.

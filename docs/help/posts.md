@@ -128,7 +128,7 @@ To read notes from another field, such as `status`:
 
 An expanded draft shows **Focus**, **Open**, **Preview**, and **Publish**. A published post shows **Open**, **Preview**, and **View on Site**, once its page is built.
 
-The right-click menu also has **Open**, **Preview**, **Open With**, and **Show in Finder**.
+The right-click menu also has **Open**, **Preview**, **Open With**, and **Show in Finder**, then **Copy**, which copies the post's title and its live address, or its file's path while it's a draft. The copy is filed under the site on the Clipboard tab.
 
 An expanded post's ⓘ, left of **Open**, shows Post Info: the post's file (click it to show it in the Finder), then the rest of its front matter, such as tags, categories, and slug, as labelled values.
 

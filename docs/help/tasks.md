@@ -233,9 +233,21 @@ To change an idea:
    - **Let Go** finishes it, the way completing a task does.
    - **Make a Task** turns `#idea` into `#todo` on the same line.
 
-The right-click menu has all of these, plus **Open**, **Open With**, and **Show in Finder**.
+The right-click menu has all of these, plus **Open**, **Open With**, and **Show in Finder**, then **Copy** (see [Copying from a menu](#copying-from-a-menu)).
 
 A row longer than two lines is cut short with "…", with its tags at the end of the second line. Clicking it shows the full text, along with its actions. To fold it again, click it a second time, press <kbd>Esc</kbd>, or pick another row. A finished task, or a line tracked in another project, opens its file instead.
+
+### Copying from a menu
+
+Anything you can make the focus has **Copy** on its right-click menu: a task or idea, the focus card and the "what's next" offer, a section's or file's heading, a phase in a plan, and a project's line on Today or All tasks.
+
+| Copy from | Puts on the clipboard |
+| --- | --- |
+| A task or idea | Its text as the row shows it, without the box or tags |
+| A heading, phase, or project | Its title, then its open items as a Markdown list |
+| A post, on Posts | Its title and its live address, or its file's path while it's a draft |
+
+Each copy is filed under its project, or its post's site, on the [Clipboard tab](clipboard.md#copies-by-project), whatever's in view.
 
 ### Wiki links
 

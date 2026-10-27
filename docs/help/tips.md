@@ -55,12 +55,13 @@ The panel remembers its side and width, and its text grows with the system's tex
 
 | Right-click | For |
 | --- | --- |
-| A task, on any list or card | **Complete** or **Reopen**, **Focus**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, and **Show in Finder** |
-| An idea | **Snooze** or **Unsnooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, and **Show in Finder** |
-| A section's heading | **Focus Section** and **Focus File** (or **Remove Focus** and **Remove Focus from File** once set), **Add Task Here**, and **Squash Done** when it has finished tasks |
-| The focus card | **Skip**, when others wait in the queue, then the task's own menu. For a project or file focus, **Go to Project** or **Open**, and **Remove Focus**. |
-| A group's line | **Focus Project** (or **Remove Focus** once set), **Go to Project**, **Add Task Here**, and **Squash Done** when it has finished tasks |
-| A phase in a plan | **Focus Phase** (or **Remove Focus** once set), and **Squash Done** when it has finished tasks |
+| A task, on any list or card | **Complete** or **Reopen**, **Focus**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
+| An idea | **Snooze** or **Unsnooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
+| A section's heading | **Focus Section** and **Focus File** (or **Remove Focus** and **Remove Focus from File** once set), **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
+| The focus card | **Skip**, when others wait in the queue, then the task's own menu. For a project or file focus, **Go to Project** or **Open**, and **Remove Focus**. Then **Copy**. |
+| The "what's next" offer | **Copy** |
+| A group's line | **Focus Project** (or **Remove Focus** once set), **Go to Project**, **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
+| A phase in a plan | **Focus Phase** (or **Remove Focus** once set), **Copy**, and **Squash Done** when it has finished tasks |
 | The project's name in the header | **Focus Project** (or **Remove Focus** once set), **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
 | A copy, on the Clipboard tab | **Remove** |
 
@@ -81,6 +82,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | See a post's opening paragraph and note | Click the post. |
 | Open a post in your editor | Double-click it. |
 | Publish or unpublish a post | Right-click it. |
+| Copy a post's title and link | Right-click it, and choose **Copy**. |
 | Open the live site, in one site | Click the site's name. |
 | Open a post's live page | Click the post, then click **View on Site**. |
 | Jump to a year's posts, in one site | Click the year. |

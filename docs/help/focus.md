@@ -143,7 +143,7 @@ The focus card then shows the file's title (a post's title, or else the file's n
 
 ![The focus card for a post. Beside a page glyph it reads "What a starter actually is", then "crumb-notes.blog · 3 open tasks", then "Next: Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." with the tag as a chip.](shot:file-focus "A post as the focus.")
 
-Right-click the card for **Open** and **Remove Focus**. **Remove Focus** also takes out a `#focus` line you typed in the file.
+Right-click the card for **Open**, **Remove Focus**, and **Copy** (see [Copying from a menu](tasks.md#copying-from-a-menu)). **Remove Focus** also takes out a `#focus` line you typed in the file.
 
 A post's focus ends when you publish it or choose **Remove Focus**, not when its tasks run out. With none left open, the card reads "crumb-notes.blog · no open tasks". Publishing the focus asks whether to end it (see [Publishing with tasks or a focus](posts.md#publishing-with-tasks-or-a-focus)). A published post is never the focus, so a `#focus` left in its title is only text, until you unpublish it.
 
