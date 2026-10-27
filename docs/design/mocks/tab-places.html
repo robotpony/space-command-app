@@ -34,14 +34,15 @@ svg.i { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.
 
 /* The bar: search and Show as one control under the header. */
 .bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
-.bar2 button { display:flex; align-items:center; justify-content:center; gap:5px; height:24px; min-width:26px; padding:0 6px; border-radius:7px; flex:none; }
+.bar2 button { display:flex; align-items:center; justify-content:center; gap:5px; height:28px; min-width:24px; padding:0 6px; border-radius:7px; flex:none; }
 .bar2 button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
 .bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
-.bar2 .find { flex:1; display:flex; align-items:center; gap:5px; height:24px; padding:0 6px; border-radius:7px; color:var(--faint); font-weight:400; min-width:0; cursor:text; }
+.bar2 .find { flex:1; display:flex; align-items:center; gap:5px; height:28px; padding:0 6px; border-radius:7px; color:var(--faint); font-weight:400; min-width:0; cursor:text; }
 .bar2 .find input { flex:1; min-width:0; border:0; outline:0; background:none; font:inherit; color:var(--text); padding:0; }
 .bar2 .find kbd { font-family:var(--mono); font-size:10px; border:1px solid var(--faint); border-radius:4px; padding:0 4px; opacity:.8; }
 .bar2.searching .find { background:var(--surface); box-shadow:0 0 0 2px color-mix(in srgb, var(--sage) 55%, transparent); color:var(--text); }
 .bar2 .lbl2 { white-space:nowrap; }
+.bar2 svg.i { width:15px; height:15px; }
 .bar2 .find kbd { flex:none; }
 .bar2.compact .find kbd { display:none; }
 .bar2.tight button { padding:0 5px; gap:4px; }
@@ -68,7 +69,7 @@ mark { background:color-mix(in srgb, var(--amber) 30%, transparent); color:inher
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Tab Places</h1>
-    <p class="lede">Round 2. One bar under the header holds search and Show, on every tab, with an icon for each choice. A click on the open tab steps through its places, and the title says where you are. Click the tab icons, the bar's choices and the search field in each panel; the title's ▾ still opens the full menu. <b>Decided in round 1 (the user, 2026-10-27, questions 25–29):</b> Tasks steps Today, All tasks, All projects, then the project you're in; Posts and Clipboard step All, then each top-level site or project; no dots; Clipboard gets Show choices too; Show takes form A, the row, iterated here.</p>
+    <p class="lede">Round 2. One bar under the header holds search and Show, on every tab, with an icon for each choice. A click on the open tab steps through its places, and the title says where you are. Click the tab icons, the bar's choices and the search field in each panel; the title's ▾ still opens the full menu. <b>Decided in round 1 (the user, 2026-10-27, questions 25–29):</b> Tasks steps Today, All tasks, All projects, then the project you're in; Posts and Clipboard step All, then each top-level site or project; no dots; Clipboard gets Show choices too; Show takes form A, the row, iterated here. <b>Decided in round 2 (questions 30–33):</b> A2, to start; its buttons and icons the tabs' size (24×28, 15 pt icons), so the bar is as tall as the tab bar; the icons as drawn; Clipboard's All, Q&amp;A, Links and Saved, with Saved a choice instead of the card above the copies.</p>
   </header>
 
   <div class="bar-top">
@@ -197,8 +198,8 @@ function makePanel(variant, opt) {
 
 const opt = { look:'light', inproj:'yes' };
 const LAYOUTS = [
+  { v:'A2', title:'Decided: A2 · Icons and names, search folded', notes:['Kinds named, files as icons; the one that\'s on is named.', 'The magnifier (or ⌘F) opens the field over the choices; Esc folds it.', 'Buttons 24×28 and icons 15 pt, as the tabs above.'] },
   { v:'A1', title:'A1 · Search, then icons', notes:['The field takes the room left; each choice is an icon.', 'The one that\'s on shows its name; the rest name themselves on hover.', 'One line on every tab.'] },
-  { v:'A2', title:'A2 · Icons and names, search folded', notes:['Kinds named; files as icons (all six named don\'t fit 380 pt).', 'The magnifier (or ⌘F) opens the field over the choices; Esc folds it.', 'One line; search is a click away.'] },
   { v:'A3', title:'A3 · Two lines in one tray', notes:['Search on its own line, the choices under it as in A2.', 'Search always in view.', 'About 26 pt taller than A1.'] },
 ];
 function renderAll() {
