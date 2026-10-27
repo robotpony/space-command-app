@@ -553,10 +553,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. A `(#p1)` written in prose now reads as a priority. If a file of yours changes meaning because of this, note it here.
     4. How does a whole file as the focus feel, finishing on its own when its last task is ticked? (The user: "This still feels weird, but we'll playtest.")
     Result:
-- [ ] T74. A post edited elsewhere (0.102.2). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Post edits, then check:
+- [x] T74. A post edited elsewhere (0.102.2). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Post edits, then check:
     1. On one of your own drafts, expand it on Posts, then edit its intro and `working_on:` in Obsidian and save. The intro and the note under the title change within a second or two, with the row still open.
     2. Change its title and `date:` and save: the row's title and date follow, and it moves if the date reorders it.
-    Result:
+    Result: passed (the user, 2026-10-27).
 - [ ] T75. New post's row, redesigned (0.102.3). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › New post and A failed New post, then check:
     1. The row's field sits in the column, lined up with the post titles under it, and matches Add Task's field on Tasks (height, ring, the chip's place).
     2. Type a long title: the text scrolls before it reaches the chip and never runs under it.
