@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.121.3 — 2026-10-27
+
+### Changed
+
+- When a change can't be saved, the message names the file, as in "Couldn't save TODO.md. Nothing was changed.", with Open TODO.md beside it and the system's reason under it.
+- When a change can't be made because Space Command lost access to its folder, the message offers Open Settings…, which opens Settings › Folders. A folder on a drive that isn't connected comes back by itself when it is, so it gets no button.
+
 ## 0.121.2 — 2026-10-26
 
 ### Fixed

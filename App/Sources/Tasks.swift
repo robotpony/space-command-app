@@ -3452,6 +3452,7 @@ private struct BlockPlacement: View {
 private struct RefusalLine: View {
     let text: RefusalText
     let tasks: TasksController
+    @Environment(\.panelState) private var state
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -3479,6 +3480,8 @@ private struct RefusalLine: View {
                 ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicker() }], hasPrimary: false)
             } else if let file = text.open {
                 ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { tasks.open(file) }])
+            } else if text.openSettings {
+                ChoiceRow(choices: [Choice(title: "Open Settings…") { state?.showSettingsTab(.folders) }])
             }
         }
         .padding(.leading, 30)

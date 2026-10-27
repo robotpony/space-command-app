@@ -1435,6 +1435,7 @@ private struct PostMark: View {
 struct PostRefusal: View {
     let text: RefusalText
     let posts: PostsController
+    @Environment(\.panelState) private var state
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -1447,6 +1448,8 @@ struct PostRefusal: View {
             }
             if let file = text.open {
                 ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { posts.open(file) }])
+            } else if text.openSettings {
+                ChoiceRow(choices: [Choice(title: "Open Settings…") { state?.showSettingsTab(.folders) }])
             }
         }
         .padding(.leading, 30)
