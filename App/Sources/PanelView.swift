@@ -1047,6 +1047,9 @@ private struct FilterChoice: Identifiable {
     var enabled = true
     /// The kinds are always named; a file choice only while it's on.
     var named = true
+    /// Posts' marks are solid shapes, which read larger than the line icons
+    /// beside them, so they're drawn a little smaller.
+    var scale: CGFloat = 1
     let pick: () -> Void
 }
 
@@ -1104,7 +1107,7 @@ private struct FilterBar: View {
                 ForEach(group) { choice in
                     BarButton(symbol: choice.symbol, title: choice.title,
                               named: choice.on || (choice.named && kindsNamed), on: choice.on, enabled: choice.enabled,
-                              action: choice.pick)
+                              scale: choice.scale, action: choice.pick)
                 }
             }
         }
@@ -1118,6 +1121,9 @@ private struct FilterBar: View {
             Rectangle().fill(Palette.faint).opacity(0.45).frame(width: 1, height: 14).padding(.horizontal, 2)
         }
     }
+
+    /// Posts' ring, half-filled ring and dot against the line icons.
+    static let markScale: CGFloat = 0.88
 
     /// The tab's choices, in groups; none on the board, which has no Show.
     static func groups(_ state: PanelState) -> [[FilterChoice]] {
@@ -1145,7 +1151,8 @@ private struct FilterBar: View {
                 ("Live", "circle.bottomhalf.filled", .live), ("Published", "circle.fill", .published),
             ]
             return [choices.map { title, symbol, show in
-                FilterChoice(title: title, symbol: symbol, on: state.postsShow == show) { state.show(show) }
+                FilterChoice(title: title, symbol: symbol, on: state.postsShow == show,
+                             scale: show == .both ? 1 : Self.markScale) { state.show(show) }
             }]
         case .clipboard:
             let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",
@@ -1165,6 +1172,7 @@ private struct BarButton: View {
     let named: Bool
     let on: Bool
     var enabled = true
+    var scale: CGFloat = 1
     let action: () -> Void
     @State private var hovering = false
 
@@ -1172,7 +1180,8 @@ private struct BarButton: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15, weight: .medium))
+                    .font(.system(size: 15 * scale, weight: .medium))
+                    .frame(minWidth: 15)
                 if named {
                     Text(title)
                         .font(Typeface.control())

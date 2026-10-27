@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.124.1 — 2026-10-27
+
+### Changed
+
+- On Posts, the filter bar draws Drafts' ring, Live's half-filled ring and Published's dot a little smaller, so they sit evenly beside the other icons.
+
 ## 0.124.0 — 2026-10-27
 
 ### Added
