@@ -171,7 +171,7 @@ function makePanel(variant, opt) {
     const tabBtn = t => `<button data-tab="${t}" aria-pressed="${st.tab === t}" title="${st.tab === t ? 'Next: ' + places(t, opt.inproj === 'yes')[(st.place[t] + 1) % places(t, opt.inproj === 'yes').length] : t}">${ICON[t]}</button>`;
     const sub = show && cur !== 'All' ? ` <span style="font-weight:500;color:var(--dim);font-size:14px">· ${cur}</span>` : '';
     const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${place}${sub}<small>▾</small></span><span class="tabs">${['tasks', 'posts', 'clipboard'].map(tabBtn).join('')}</span><button class="cog">${ICON.more}</button></div>`;
-    const field = `<span class="find button-like">${ICON.search}<input data-q value="${st.q}" placeholder="Search ${place}"><kbd>⌘F</kbd></span>`;
+    const field = `<span class="find button-like">${ICON.search}<input data-q value="${st.q}" placeholder="Search ${place}"><b data-x title="Clear" style="width:15px;height:15px;border-radius:50%;background:var(--faint);color:var(--surface);display:grid;place-items:center;font-size:10px;line-height:1;flex:none;cursor:pointer">✕</b></span>`;
     const choice = (k, named) => `<button data-show="${k}" aria-pressed="${cur === k}" title="${k}">${ICON[k]}${named || cur === k ? `<span class="lbl2">${k}</span>` : ''}</button>`;
     const choices = (named, filesNamed = named) => show ? show.kinds.map(k => choice(k, named)).join('') + (show.files.length ? '<span class="rule"></span>' + show.files.map(k => choice(k, filesNamed)).join('') : '') : '';
     let bar;
@@ -187,6 +187,7 @@ function makePanel(variant, opt) {
     const t = e.target.closest('[data-tab]'), s = e.target.closest('[data-show]');
     if (t) { const tab = t.dataset.tab; if (st.tab === tab) st.place[tab]++; else st.tab = tab; st.q = ''; st.searching = false; render(); }
     else if (s) { st.show[st.tab] = s.dataset.show; render(); }
+    else if (e.target.closest('[data-x]')) { st.q = ''; st.searching = false; render(); }
     else if (e.target.closest('[data-open]')) { st.searching = true; render(true); }
     else if (e.target.closest('.find')) { st.searching = true; render(true); }
   });
