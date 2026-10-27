@@ -54,19 +54,39 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | <kbd>⌘3</kbd> | Show the Clipboard tab |
 | <kbd>⌥⌘1</kbd> | Pick the first scope in the menu: Today, All sites, or All copies |
 | <kbd>⌥⌘2</kbd> | Pick the second scope: All tasks, on the Tasks tab |
-| <kbd>⌘F</kbd> | Show search, or put it away. From the list, go back to search's field. |
-| <kbd>Esc</kbd> | Put search away. From the list, go back to search's field first. |
+| <kbd>⌘F</kbd> | Show the filter bar, then search, then hide the bar (see [Search and the filter bar](#search-and-the-filter-bar)) |
+| <kbd>Esc</kbd> | Step back one level: from the list to search's field, from search to the bar, then from the bar to hidden |
 | <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, a promotion or its stop, or a squashed or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 | <kbd>⌘C</kbd> | On the Clipboard tab, with a copy open, copy it as you see it: with its clean-ups, or your answers when Q&A is on. With text selected in a field, copy the selection. |
 
+## Search and the filter bar
+
+The filter bar, under the header on every tab, holds search and the tab's choices. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
+
+| Press | With the bar hidden | With the bar shown | While you search |
+| --- | --- | --- | --- |
+| <kbd>⌘F</kbd> | Show the bar | Open search | Close search and hide the bar |
+| <kbd>Esc</kbd> | | Hide the bar | Clear and close search |
+
+From the list, <kbd>⌘F</kbd> or <kbd>Esc</kbd> goes back to search's field first. In a Tasks list, <kbd>Esc</kbd> folds an opened row and clears the selection before it reaches the bar.
+
+You can click too:
+
+- The magnifier opens search, over the choices.
+- Search's ⓧ clears it and folds it back.
+- The small faint ⓧ at the bar's right end hides the bar.
+
+The bar stays as you left it. While it's hidden, the title still names the choice, as in "Today · Ideas".
+
 On Tasks, search shows only the focus card and the results. The other cards come back when you clear the search.
 
-Search covers only the tab and scope you're in, quiet projects included:
+Search covers only the tab, scope, and choice you're in, quiet projects included:
 
 - On Today, All tasks, or a project, it finds items by their text, tags, `@handles`, section heading, or file name, at any age: done, rolled-off, and snoozed items too.
 - On the All projects board, it finds a project by name or folder.
 - On the Posts tab, it finds a post by title, section, or note.
+- On the Clipboard tab, it finds a copy by its text, and on **Saved**, a reference by its title or text.
 
 With several words, an item must match them all. Case and accents don't matter, and what matched is marked in Sage.
 

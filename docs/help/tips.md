@@ -27,18 +27,19 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
 | Switch tabs | Click the tab, or press <kbd>⌘1</kbd>, <kbd>⌘2</kbd>, or <kbd>⌘3</kbd>. |
 | Change the scope | Click the scope name, or press <kbd>⌥⌘1</kbd> or <kbd>⌥⌘2</kbd> for its first two options. |
-| Show tasks or ideas, or drafts or published posts | Click the open tab again, to step through its **Show** choices. |
+| Step through a tab's places | Click the open tab. Tasks goes Today, All tasks, All projects, then your last project. Posts goes All sites, then each site. Clipboard goes All copies, then each project. The tooltip names the next place. |
+| Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
+| Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet Mode**. |
 | Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
 | Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected. |
 
-The panel remembers its side and width. Hiding it never quits the app. The scope follows you between tabs: in a project, Posts shows its site and Clipboard its copies.
+The panel remembers its side and width, and its text grows with the system's text size. Hiding it never quits the app. The scope follows you between tabs: in a project, Posts shows its site and Clipboard its copies.
 
 ## The Tasks tab
 
 | To | Do this |
 | --- | --- |
-| Step through tasks and ideas, tasks only, and ideas only | Click the Tasks tab while it's open. |
 | Show a task's priority strip, Snooze, and Focus | Click the task. |
 | Open an item at its line | Double-click it. |
 | See the full text of a row cut short with "…" | Click it. Click again, or press <kbd>Esc</kbd>, to fold it. |
@@ -92,7 +93,7 @@ The panel remembers its side and width. Hiding it never quits the app. The scope
 | See the original of a cleaned-up copy | Click the preview. |
 | Step through Markdown styles | Click the **Markdown** chip while it's on. |
 | Step through Unindent's modes | Click the **Unindent** chip. |
-| Copy a saved reference again | Click it under Saved. |
+| Copy a saved reference again | Choose **Saved** in the filter bar, then click it. |
 | Empty the list in view | Click the ⋮, and choose **Squash Copies**. |
 
 ## Settings and About

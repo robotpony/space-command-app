@@ -115,7 +115,7 @@ A tag can cover more than its own line:
 | Tag | On a `##` or deeper heading | On the file's `#` title, or a line of only tags |
 | --- | --- | --- |
 | `#p0`–`#p4`, `#snooze` | Every task in its section | Every task in the file |
-| A project's name | | Every task in the file, under that project |
+| A project's name | Every task and idea in its section, its subsections' included, under that project too | Every task in the file, under that project |
 
 A task's own tag still wins, so a `#p1` on a line under a `#p3` heading is `#p1`. A priority that comes from a heading ranks and filters like the task's own, but shows no chip, since the tag isn't on the task's line.
 
@@ -128,6 +128,8 @@ Any other tag names a project or a category. A line tagged with a project's name
 - In that project, it's an ordinary row you can tick off.
 - Where the line lives, it shows read-only, and a click takes you to it.
 - In the project's own scope, it's listed under "Tagged `#starter-timer`", with its file.
+
+A project's name on a `##` or deeper heading brings its whole section into that project. There, the section lists under its own heading and the folder it's in, such as "Footer · w42", rather than under Tagged. On Today, All tasks, and All projects, it shows in that project's group. It stays in its own project as well, and plain bullets stay plain.
 
 A tag no project claims gets a group of its own.
 
@@ -150,7 +152,7 @@ There's no team list to keep: the people come from your tasks. Email addresses, 
 
 ## The Tasks tab
 
-The title at the top of the panel is the scope menu. Click it to choose what the tab shows:
+The title at the top of the panel says where you are. Click it for the scope menu, to choose what the tab shows:
 
 | Scope | Shows |
 | --- | --- |
@@ -178,23 +180,36 @@ When a file changes, rows it adds open into the list, and rows it takes out fade
 
 In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
 
-The scope menu's **Show** submenu sits right after Today, All tasks, and All projects, ahead of the projects, so a long project list never pushes it off the screen. It picks **All**, **Tasks**, or **Ideas**. Clicking the Tasks tab while it's open steps through those three. With one kind hidden, the title says so, as in "Today · Ideas".
-
-Below a line, **Show** also narrows the list to one kind of file, tasks and ideas alike:
-
-- **Plan**: items from `PLAN.md`, with its phases.
-- **Tests**: items from `TESTING.md`, `TESTS.md`, or `TEST.md`. Tests show only under **All** and **Tests**, on every scope, and the progress line doesn't count them.
-- **Bugs**: items from `BUGS.md` or `ISSUES.md`.
-
-The title names the file choice, as in "starter-timer · Bugs", and search looks only in those files. A choice the scope has no file for is greyed out. Clicking the Tasks tab goes back to **All**. The focus card still shows whatever you pick.
-
 The scope follows you between tabs. In a project, the Posts tab opens on that project's site, and the Clipboard tab on its copies. From an All scope, or a project the other tab has nothing for, it opens on that tab's All. Coming back, Tasks returns to whichever of Today, All tasks, or All projects you had last.
-
-While you search, only the focus card and the results show. The project's health and other cards come back when you clear the search.
 
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow. Within a section, rows go by priority, then in the file's order. Today lists its rows the same way.
 
 Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
+
+### Stepping through places
+
+Click the Tasks tab while it's open to step through its places: **Today**, **All tasks**, **All projects**, then the project you were last in. The title says where you are, and the tab's tooltip names the next place. A click from another tab only switches to Tasks.
+
+### The filter bar
+
+The filter bar, under the header, holds search and what the list shows. Each choice has an icon:
+
+| Choice | Shows |
+| --- | --- |
+| **All** | Tasks and ideas |
+| **Tasks** | Tasks only |
+| **Ideas** | Ideas only |
+| **Plan** | Items from `PLAN.md`, with its phases |
+| **Tests** | Items from `TESTING.md`, `TESTS.md`, or `TEST.md` |
+| **Bugs** | Items from `BUGS.md` or `ISSUES.md` |
+
+Plan, Tests, and Bugs narrow the list to one kind of file, tasks and ideas alike, and search looks only in those files. A file choice the scope has no file for is greyed out. Tests show only under **All** and **Tests**, on every scope, and the progress line doesn't count them.
+
+Anything but **All** shows in the title, as in "Today · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
+
+To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The project's health and other cards come back when you clear the search.
+
+To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays as you left it, and while it's hidden, the title still names the choice.
 
 ## Changing an item
 
@@ -246,6 +261,15 @@ Every change goes to the line in your file:
 - Priorities, snoozes, and focus add or remove the tag.
 
 No dates are added. Before writing, Space Command checks that the file hasn't changed since it was read, and only that line changes. Press <kbd>⌘Z</kbd> to undo the last change while the panel has the keyboard.
+
+If a change can't be saved, nothing is changed, and the message says why:
+
+| The message | What to do |
+| --- | --- |
+| "Couldn't save TODO.md. Nothing was changed.", with the system's reason under it | Click **Open TODO.md** to look at the file. |
+| "projects isn't available. Nothing was changed.", when Space Command lost access to the folder | Click **Open Settings…**, which opens **Settings › Folders**, to grant it again. |
+
+A folder on a drive that isn't connected comes back by itself when you connect it, so its message has no button.
 
 Scanning never writes. If a box and a tag disagree, the item reads as done.
 

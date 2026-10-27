@@ -147,26 +147,28 @@ The file you used last is picked next time.
 
 ## Saving a reference
 
-Save as Reference keeps a copy in a project's `REFERENCE.md`, for text you reach for often: links, snippets, a list of commands.
+Save as Reference keeps a copy in a `REFERENCE.md`, for text you reach for often: links, snippets, a list of commands.
 
 To save a reference:
 
 1. Click a copy to open it.
 2. Click **Save as Reference**.
-3. In All copies, choose a project.
-4. Edit the title. It starts as the copy's first line.
-5. Click **Save**.
+3. Edit the title. It starts as the copy's first line.
+4. Click **Save**.
 
-If the project has no `REFERENCE.md`, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. Press <kbd>⌘Z</kbd> to undo the save.
+In a project's scope, it goes to that project's `REFERENCE.md`. In All copies, it goes to the one at the top of a watched folder, such as `~/projects/REFERENCE.md`. With several folders, the first save asks which with **Choose a folder**, and remembers it.
 
-A project's scope lists its references under Saved.
+If the file doesn't exist, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. Press <kbd>⌘Z</kbd> to undo the save.
+
+To see your references, choose **Saved** in the filter bar. A project's scope lists its own, and All copies lists the folder's.
 
 | To | Do this |
 | --- | --- |
-| Copy a reference again | Click it under Saved. |
+| Copy a reference again | Click it under **Saved**. |
+| Find a reference | Search while **Saved** is chosen. It matches each reference's title and text. |
 | Open `REFERENCE.md` | Click the → beside Saved. |
 
-**Settings › Clipboard › Save references to** names a different file. It's never read for tasks.
+**Settings › Clipboard › Save references to** names a different file. It's never read for tasks. **Settings › Clipboard › All copies save to**, beside it, shows which folder All copies saves to, and changes it.
 
 ## Answering questions
 
@@ -202,7 +204,32 @@ To answer:
 
 Copy Answers writes one line per answered question, in the list's own numbering, such as `3. Yes` or `4. B, but keep the hint`, and skips the ones you left. It isn't listed as a new copy. Answers stay with their copy until you remove it.
 
+## Choosing what shows
+
+The filter bar, under the header, holds search and the tab's choices, each with an icon:
+
+| Choice | Shows |
+| --- | --- |
+| **All** | Every copy in the scope |
+| **Q&A** | Copies with questions (see [Answering questions](#answering-questions)) |
+| **Links** | Copied links, and paths to files that exist |
+| **Saved** | Your saved references (see [Saving a reference](#saving-a-reference)) |
+
+Anything but **All** shows in the title, as in "All copies · Links".
+
+To search, click the magnifier, or press <kbd>⌘F</kbd>. Search matches a copy's text, and on **Saved**, each reference's title and text. See [Search and the filter bar](keys.md#search-and-the-filter-bar) for the keys, and how to hide the bar.
+
+## Agent maps
+
+Run `/agent-map` in any Claude Code session, and it copies a map of the sessions running on your Mac: who each one is, what it works on, and who it hands work to. The copy lands in All copies as "15 sessions in 9 places", marked Agents.
+
+Open it to see each place with its sessions under it: a coloured dot, the session's name and role, what it works on, and the sessions it sends work to. **Copy** writes the text as it came.
+
+To keep a map past quitting, click **Save as Reference**. Saving a newer map replaces the old one in the file, in its place, so the file keeps only the latest.
+
 ## Copies by project
+
+Click the Clipboard tab while it's open to step through **All copies**, then each top-level project. The title says where you are, and the tab's tooltip names the next place.
 
 The scope menu offers **All copies**, then each project, with a nested project indented under its parent, then each site on Posts that isn't a project. A site that shares a project's name reads "<name> (site)". With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end.
 

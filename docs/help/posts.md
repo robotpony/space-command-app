@@ -53,7 +53,18 @@ Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Projec
 
 The scope menu offers **All sites**, then each site, with a nested site indented under its project. With [Quiet Mode](focus.md#quiet-mode) on, quiet sites fold into **Quiet (N) ▸** at the end.
 
-The scope menu's **Show** submenu, right after **All sites**, picks **Drafts and Published**, **Drafts**, or **Published**. Clicking the Posts tab while it's open steps through the same three. The title follows, as in "w42 · Drafts", and each scope keeps its choice. A site with nothing to show says "No drafts." or "No published posts."
+Click the Posts tab while it's open to step through **All sites**, then each top-level site. A nested site is in the scope menu. The title says where you are, and the tab's tooltip names the next place.
+
+The filter bar, under the header, picks which posts show:
+
+| Choice | Shows |
+| --- | --- |
+| **All** | Drafts and published posts |
+| **Drafts** | Drafts not yet built into the site's `public/` folder |
+| **Live** | Drafts already built into `public/`, ready to deploy |
+| **Published** | Published posts |
+
+Their icons are the marks rows carry (below). Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
 
 Coming from a project on another tab, Posts opens on that project's site.
 
@@ -70,13 +81,13 @@ Each row's mark shows where the post stands:
 | The Sage ring with an Oak half dot in its lower half | A live draft: its page is built in the site's `public/` folder, ready to deploy |
 | A filled Oak dot | A published post |
 
-A live draft stays under Drafts. Click it, and its date line starts with "live". A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date.
+A live draft lists under Drafts in **All**, and under **Live** in the filter bar. Click it, and its date line starts with "live". A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date.
 
 | To | Do this |
 | --- | --- |
 | Jump to a year's posts, in one site | Click the year in the row of years over the list. |
 | See every year, when the row is cut short | The row of years keeps to one line, newest first. Click the "…" at its end to see the rest, and "less" to fold it again. |
-| Find a post by its title, section, or note | Press <kbd>⌘F</kbd>, then type. |
+| Find a post by its title, section, or note | Click the magnifier in the filter bar, or press <kbd>⌘F</kbd>, then type. |
 
 ### Draft notes
 

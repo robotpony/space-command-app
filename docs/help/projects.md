@@ -13,7 +13,17 @@ Every project is listed, busiest first, with:
 
 - Its health dot.
 - Its `PLAN.md` phase and progress, such as "2. Drafting · 6 of 9", or when it was last active, such as "Active 3 days ago".
-- Eight weeks of activity, from commits and file changes.
+- Its activity bars, from commits and file changes, each project on its own scale.
+
+The bars follow the project's age:
+
+| The project is | Each bar is |
+| --- | --- |
+| Under 3 weeks old | A day, with today's bar a brighter green |
+| Under 4 months old | A week |
+| Older | A fortnight |
+
+A young project's bars start part way along, from the day it began. A light week still shows beside a busy one, and a quiet one is a faint stub. The board still ranks projects by their last four weeks.
 
 A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A name in full has news since you last reviewed it, and the rest are dim.
 
@@ -50,7 +60,7 @@ A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has
 
 ## A project's scope
 
-A project's scope leads with its focus card, then its health card, then its tasks. The health card's activity line, such as "Active today", carries eight weeks of activity bars, as on the board, scaled to the project's own busiest week. Its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done items** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
+A project's scope leads with its focus card, then its health card, then its tasks. The health card's activity line, such as "Active today", carries its activity bars, as on the board. The span shows under them, such as "8 days", "8 weeks", or "16 weeks", and hovering over the bars says the same, as in "Activity, last 8 days". Its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done items** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
 
 To make the whole project the focus, right-click its name and choose **Focus Project** (see [A project as the focus](focus.md#a-project-as-the-focus)).
 

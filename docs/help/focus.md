@@ -164,7 +164,7 @@ The project leads Today until you choose **Remove Focus**, from the card's right
 
 ### The progress line
 
-Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas and snoozed items are left out. It hides when the scope has no tasks, or when Show is set to **Ideas**.
+Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas and snoozed items are left out. It hides when the scope has no tasks, or when the filter bar is set to **Ideas**.
 
 ## Finishing gently
 
