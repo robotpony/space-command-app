@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.124.2 — 2026-10-27
+
+### Fixed
+
+- Posts' smaller marks in the filter bar no longer look faded: they keep the same line weight and colour as the other icons.
+
 ## 0.124.1 — 2026-10-27
 
 ### Changed

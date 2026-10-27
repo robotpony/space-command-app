@@ -1124,6 +1124,8 @@ private struct FilterBar: View {
 
     /// Posts' ring, half-filled ring and dot against the line icons.
     static let markScale: CGFloat = 0.88
+    /// Heavier, so the smaller marks keep 100%'s stroke and fill.
+    static let markWeight: Font.Weight = .bold
 
     /// The tab's choices, in groups; none on the board, which has no Show.
     static func groups(_ state: PanelState) -> [[FilterChoice]] {
@@ -1180,7 +1182,7 @@ private struct BarButton: View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: symbol)
-                    .font(.system(size: 15 * scale, weight: .medium))
+                    .font(.system(size: 15 * scale, weight: scale < 1 ? FilterBar.markWeight : .medium))
                     .frame(minWidth: 15)
                 if named {
                     Text(title)
