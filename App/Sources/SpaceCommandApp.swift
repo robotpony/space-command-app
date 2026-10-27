@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let services = ClipboardServices()
     private lazy var panel = DockPanel(library: library, opener: opener)
     private lazy var settings = SettingsWindow(library: library, updates: updates,
+                                               sites: { [unowned self] in panel.sites },
                                                resetPanel: { [unowned self] in panel.resetState() },
                                                folderInView: { [unowned self] in panel.folderInView },
                                                openAt: { [unowned self] file, line in opener.open(file, root: nil, line: line) })
@@ -95,6 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panel.showAbout = { [unowned self] in about.toggle() }
         panel.showSettings = { [unowned self] in settings.show(.folders) }
         panel.showSettingsTab = { [unowned self] in settings.show($0) }
+        panel.showSiteSettings = { [unowned self] in settings.show(site: $0) }
         // An offscreen run (--snapshot, --search-bench) puts no mark in the
         // menu bar, so it can't be mistaken for the copy in use.
         if !Self.offscreenRun {
@@ -232,7 +234,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if CommandLine.arguments.contains("--add-format") {
                 settings.snapshotAddFormat(to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
             } else {
-                settings.snapshot(tab, to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
+                // After the first scan, so Hugo Sites lists its sites.
+                waitForFirstScan { [settings] in
+                    settings.snapshot(tab, to: CommandLine.arguments[flag + 1]) { Self.quitAfterSnapshot() }
+                }
             }
         } else if let flag = CommandLine.arguments.firstIndex(of: "--snapshot"), flag + 1 < CommandLine.arguments.count {
             // Waits for the first scan of a --grant folder, then quits once it's drawn.

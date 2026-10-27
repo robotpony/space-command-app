@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.125.0 — 2026-10-27
+
+### Added
+
+- Settings › Hugo Sites has a group for each of your sites, with its New posts, Recent, and Draft note. New posts' summary names only the sections that differ, such as "Single files, except recipes/ (folders)".
+
+### Changed
+
+- In a site's own view on Posts, its details fold out under its name, as a post's do: one line with where it's published, its drafts, and the years its posts span. Open, it lists the folder, config, content folder, and live site, then Site settings…, which opens the site's group in Settings.
+
+### Removed
+
+- Site Info's ⓘ on a site's card. Its details are in the fold-out, and its settings are in Settings › Hugo Sites.
+
 ## 0.124.3 — 2026-10-27
 
 ### Changed

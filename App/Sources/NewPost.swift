@@ -16,13 +16,17 @@ extension PostsController {
     }
 
     /// The sections its posts sit in, newest post's first.
-    func sections(of site: HugoSite) -> [HugoNewPost.Section] {
+    func sections(of site: HugoSite) -> [HugoNewPost.Section] { Self.sections(of: site) }
+
+    func layout(of site: HugoSite) -> HugoNewPost.Layout { Self.layout(of: site) }
+
+    static func sections(of site: HugoSite) -> [HugoNewPost.Section] {
         let prefix = (site.ref.path.isEmpty ? "" : site.ref.path + "/") + site.contentDir + "/"
         let sections = HugoNewPost.sections(of: site.posts.map { String($0.file.path.dropFirst(prefix.count)) })
         return sections.isEmpty ? [HugoNewPost.Section(path: "posts", bundles: false)] : sections
     }
 
-    func layout(of site: HugoSite) -> HugoNewPost.Layout {
+    static func layout(of site: HugoSite) -> HugoNewPost.Layout {
         Preferences.shared.newPostLayouts[site.ref].flatMap(HugoNewPost.Layout.init(rawValue:)) ?? .matchSection
     }
 
@@ -316,15 +320,15 @@ struct NewPostRow: View {
     }
 }
 
-/// Site Info's New posts: Match each section, Folders, or Single files.
+/// Settings › Hugo Sites' New posts, per site: Match each section,
+/// Folders, or Single files.
 struct NewPostLayoutPicker: View {
     let site: HugoSite
-    let posts: PostsController
     @Bindable private var prefs = Preferences.shared
 
     var body: some View {
         Picker("New posts", selection: Binding(
-            get: { posts.layout(of: site) },
+            get: { PostsController.layout(of: site) },
             set: { prefs.newPostLayouts[site.ref] = $0 == .matchSection ? nil : $0.rawValue }
         )) {
             Text("Match each section").tag(HugoNewPost.Layout.matchSection)
@@ -334,12 +338,6 @@ struct NewPostLayoutPicker: View {
         .labelsHidden()
         .pickerStyle(.menu)
         .fixedSize()
-    }
-
-    /// "posts/ uses folders, notes/ uses single files", for Match each section.
-    static func habits(_ sections: [HugoNewPost.Section]) -> String {
-        sections.map { "\($0.path.isEmpty ? "the top" : $0.path + "/") uses \($0.bundles ? "folders" : "single files")" }
-            .joined(separator: ", ")
     }
 }
 

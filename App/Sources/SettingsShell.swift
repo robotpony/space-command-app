@@ -1,4 +1,5 @@
 import AppKit
+import SpaceCommandIndex
 import SwiftUI
 
 // The Settings window's frame: a sidebar of panes with search, beside the
@@ -101,6 +102,8 @@ extension SettingsTab {
 final class SettingsNav {
     var pane: SettingsTab
     var query = ""
+    /// Site settings…: Hugo Sites scrolls to this site's group.
+    var site: RootPath?
 
     init(pane: SettingsTab = .general) {
         self.pane = pane
@@ -108,9 +111,10 @@ final class SettingsNav {
 
     var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    func open(_ tab: SettingsTab) {
+    func open(_ tab: SettingsTab, site: RootPath? = nil) {
         pane = tab
         query = ""
+        self.site = site
     }
 }
 

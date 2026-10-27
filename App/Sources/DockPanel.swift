@@ -348,6 +348,14 @@ final class DockPanel: NSObject, NSWindowDelegate {
         set { state.showSettingsTab = newValue }
     }
 
+    var showSiteSettings: (RootPath) -> Void {
+        get { state.showSiteSettings }
+        set { state.showSiteSettings = newValue }
+    }
+
+    /// Every detected site with posts, for Settings › Hugo Sites.
+    var sites: [HugoSite] { posts.sites.filter { !$0.posts.isEmpty } }
+
     var isShown: Bool { panel.isVisible }
 
     var isKey: Bool { panel.isKeyWindow }

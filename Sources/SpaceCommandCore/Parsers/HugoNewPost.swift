@@ -23,6 +23,25 @@ public enum HugoNewPost {
         case matchSection, folders, singleFiles
     }
 
+    /// New posts' layout in a few words, naming only the sections that go
+    /// against the site's habit: "Single files everywhere", or "Single
+    /// files, except recipes/ (folders)". Match each section's habit is
+    /// what most sections do, single files on a tie.
+    public static func summary(_ sections: [Section], layout: Layout) -> String {
+        switch layout {
+        case .folders: return "Folders everywhere"
+        case .singleFiles: return "Single files everywhere"
+        case .matchSection:
+            let folders = sections.filter(\.bundles).count * 2 > sections.count
+            let rule = folders ? "Folders" : "Single files"
+            let others = sections.filter { $0.bundles != folders }.map { $0.path.isEmpty ? "the top level" : $0.path + "/" }
+            guard !others.isEmpty else { return "\(rule) everywhere" }
+            let names = others.count == 1 ? others[0]
+                : others.dropLast().joined(separator: ", ") + (others.count > 2 ? ", and " : " and ") + others.last!
+            return "\(rule), except \(names) (\(folders ? "single files" : "folders"))"
+        }
+    }
+
     /// The slug for a title: lowercased, accents folded, and hyphens
     /// between words. "Crème Brûlée, Again!" gives `creme-brulee-again`.
     public static func slug(_ title: String) -> String {

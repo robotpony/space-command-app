@@ -771,7 +771,6 @@ struct SiteCard: View {
     let posts: PostsController
     let state: PanelState
     let everything: Bool
-    @State private var showsInfo = false
 
     var body: some View {
         let searching = !state.query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -786,22 +785,15 @@ struct SiteCard: View {
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
             Spacer(minLength: 0)
-            // The header is the site's control row: Site Info (in its own
-            // scope), Preview, then New post, always rightmost, which keeps
-            // its place as the deck grows and shrinks.
-            if everything {
-                InfoButton(label: "Site Info") { showsInfo = true }
-                    .padding(.top, 5)
-                    .padding(.vertical, -6)
-                    .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
-                        SiteInfoView(site: site, posts: posts)
-                    }
-            }
+            // The header is the site's control row: Preview, then New post,
+            // always rightmost, which keeps its place as the deck grows and
+            // shrinks. In its own scope, its details fold out under it.
             PreviewDeck(site: site, posts: posts)
             AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
                 withAnimation(Motion.open) { posts.toggleComposing(site) }
             }
         } lead: {
+            if everything { SiteDetails(site: site, posts: posts, state: state) }
             PreviewNote(site: site, posts: posts, state: state)
         } content: {
             let composing = posts.composing == site.ref
@@ -904,99 +896,114 @@ private struct SiteName: View {
     }
 }
 
-/// Site Info: what you need once about a site, not daily.
-/// The site's draft-note field, `working_on` unless it's changed here.
-/// Kept app-side, per site; Return or leaving the field saves it.
-private struct DraftNoteField: View {
-    let site: HugoSite
-    @Bindable private var prefs = Preferences.shared
-    @State private var text = ""
-    @FocusState private var editing: Bool
-
-    var body: some View {
-        TextField(PostFacts.defaultNoteField, text: $text)
-            .textFieldStyle(.plain)
-            .font(Typeface.code(byMeta: true))
-            .focused($editing)
-            .onAppear { text = site.noteField }
-            .onSubmit(save)
-            .onChange(of: editing) { _, now in if !now { save() } }
-    }
-
-    private func save() {
-        let field = text.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: ":"))
-        prefs.draftNoteFields[site.ref] = field.isEmpty || field == PostFacts.defaultNoteField ? nil : field
-        text = field.isEmpty ? PostFacts.defaultNoteField : field
-    }
-}
-
-private struct SiteInfoView: View {
+/// One site's details, under its card's header in its own scope, folded
+/// to one line as a post's are: "▸ crumb-notes.blog · 1 draft · 2025–2026".
+/// Open, facts only, label and value, then Site settings… (docs/design/posts.md,
+/// Site details fold out like a post's).
+private struct SiteDetails: View {
     let site: HugoSite
     let posts: PostsController
+    let state: PanelState
+    /// Folded; `--unfold` starts it open, for `--snapshot`.
+    @State private var open = TaggedText.unfolds
+    @State private var hovering = false
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Chevron()
+                    .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+                    .rotationEffect(.degrees(open ? 0 : -90))
+                    .frame(width: 12, height: 12)
+                Text(Self.summary(site))
+                    .font(Typeface.prose())
+                    .foregroundStyle(Palette.dim)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .contentShape(.rect)
+            .onHover { hovering = $0 }
+            .onTapGesture { withAnimation(Motion.open) { open.toggle() } }
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(open ? "Folds the site's details" : "Shows the site's details")
+            .accessibilityAddTraits(.isButton)
+            if open {
+                rows
+                    .padding(.leading, 20)
+                    .transition(Motion.reveal)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
+    }
+
+    /// Where it's published (or its folder's name), its drafts, and the
+    /// years its posts span.
+    static func summary(_ site: HugoSite) -> String {
+        let drafts = site.drafts.count
+        let years = site.published.compactMap(\.date).map { Calendar.current.component(.year, from: $0) }
+        let span = years.min().map { first in
+            let last = years.max() ?? first
+            return first == last ? "\(first)" : "\(first)–\(last)"
+        }
+        return [site.baseURL?.host() ?? site.name,
+                drafts > 0 ? "\(drafts) \(drafts == 1 ? "draft" : "drafts")" : nil,
+                span].compactMap(\.self).joined(separator: " · ")
+    }
+
+    private var rows: some View {
         let folder = posts.library.folder(of: site.ref)
-        VStack(alignment: .leading, spacing: 10) {
+        return Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
             row("Folder") {
-                Button((folder as NSString).abbreviatingWithTildeInPath) {
-                    NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: folder)])
+                VStack(alignment: .leading, spacing: 2) {
+                    Text((folder as NSString).abbreviatingWithTildeInPath)
+                        .font(Typeface.code(byMeta: true))
+                        .foregroundStyle(Palette.faint)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                    LinkButton(title: "Show in Finder", help: "Show \(site.name) in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([URL(filePath: folder)])
+                    }
                 }
-                .buttonStyle(.plain)
-                .font(Typeface.code(byMeta: true))
-                .help("Show in Finder")
             }
             if let config = site.configFile {
                 row("Config") {
-                    Button(config) {
+                    LinkButton(title: config, help: "Open \(config)", mono: true) {
                         posts.opener.open(URL(filePath: folder).appending(path: config),
                                           root: posts.library.url(of: site.ref.root))
                     }
-                    .buttonStyle(.plain)
-                    .font(Typeface.code(byMeta: true))
-                    .help("Open \(config)")
                 }
             }
             row("Content") {
-                Text(site.contentDir + "/").font(Typeface.code(byMeta: true))
+                Text(site.contentDir + "/")
+                    .font(Typeface.code(byMeta: true))
+                    .foregroundStyle(Palette.text)
             }
             if let url = site.baseURL {
                 row("Live") {
-                    Button(url.absoluteString) { NSWorkspace.shared.open(url) }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Palette.sage)
+                    LinkButton(title: url.absoluteString, help: "Open \(url.absoluteString)") { NSWorkspace.shared.open(url) }
                 }
             }
-            row("New posts", context: posts.layout(of: site) == .matchSection
-                ? NewPostLayoutPicker.habits(posts.sections(of: site)) : "For every section.") {
-                NewPostLayoutPicker(site: site, posts: posts)
-            }
-            row("Recent", context: "In All sites, after the drafts.") {
-                Text("\(PostsController.recentCount) posts")
-            }
-            row("Draft note", context: "The front-matter field a draft's note is read from, shown in place of its date.") {
-                DraftNoteField(site: site)
+            GridRow {
+                Color.clear.frame(width: 1, height: 1)
+                LinkButton(title: "Site settings…", help: "Open \(site.name)'s settings in Settings › Hugo Sites") {
+                    state.showSiteSettings(site.ref)
+                }
+                .padding(.top, 2)
             }
         }
         .font(Typeface.prose())
-        .foregroundStyle(Palette.text)
-        .padding(14)
-        .frame(width: 300, alignment: .leading)
     }
 
-    private func row(_ label: String, context: String? = nil, @ViewBuilder value: () -> some View) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+    private func row(_ label: String, @ViewBuilder value: () -> some View) -> some View {
+        GridRow {
             Text(label)
-                .foregroundStyle(Palette.dim)
-                .frame(width: 64, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                value()
-                if let context {
-                    Text(context)
-                        .font(Typeface.meta())
-                        .foregroundStyle(Palette.faint)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.faint)
+                .gridColumnAlignment(.leading)
+            value()
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

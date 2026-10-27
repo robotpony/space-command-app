@@ -62,4 +62,17 @@ import Testing
         #expect(HugoNewPost.adjusted("---\ndraft: true\n---\nBody\n", title: "Stew")
             == "---\ntitle: \"Stew\"\ndraft: true\n---\nBody\n")
     }
+
+    @Test func summaryNamesOnlyTheSectionsThatDiffer() {
+        let files = [HugoNewPost.Section(path: "drinks", bundles: false), .init(path: "methods", bundles: false)]
+        #expect(HugoNewPost.summary(files, layout: .matchSection) == "Single files everywhere")
+        #expect(HugoNewPost.summary(files + [.init(path: "recipes", bundles: true)], layout: .matchSection)
+            == "Single files, except recipes/ (folders)")
+        #expect(HugoNewPost.summary([.init(path: "posts", bundles: true), .init(path: "essays", bundles: true),
+                                     .init(path: "notes", bundles: false), .init(path: "", bundles: false),
+                                     .init(path: "links", bundles: true), .init(path: "talks", bundles: true)], layout: .matchSection)
+            == "Folders, except notes/ and the top level (single files)")
+        #expect(HugoNewPost.summary(files, layout: .folders) == "Folders everywhere")
+        #expect(HugoNewPost.summary(files + [.init(path: "recipes", bundles: true)], layout: .singleFiles) == "Single files everywhere")
+    }
 }

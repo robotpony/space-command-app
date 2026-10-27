@@ -52,6 +52,7 @@ enum SettingsTab: String, CaseIterable {
 final class SettingsWindow {
     private let library: Library
     private let updates: Updates
+    private let sites: () -> [HugoSite]
     private let resetPanel: () -> Void
     private let folderInView: () -> RootID?
     private let openAt: (URL, Int) -> Void
@@ -60,16 +61,23 @@ final class SettingsWindow {
     private static let frameName = "Settings"
     private let nav = SettingsNav()
 
-    init(library: Library, updates: Updates, resetPanel: @escaping () -> Void,
+    init(library: Library, updates: Updates, sites: @escaping () -> [HugoSite] = { [] }, resetPanel: @escaping () -> Void,
          folderInView: @escaping () -> RootID? = { nil }, openAt: @escaping (URL, Int) -> Void = { _, _ in }) {
         self.library = library
         self.updates = updates
+        self.sites = sites
         self.resetPanel = resetPanel
         self.folderInView = folderInView
         self.openAt = openAt
     }
 
     var isVisible: Bool { window?.isVisible == true }
+
+    /// Site settings…: Hugo Sites, at the site's group.
+    func show(site: RootPath) {
+        show(.hugoSites)
+        nav.open(.hugoSites, site: site)
+    }
 
     func show(_ tab: SettingsTab? = nil) {
         makeWindow(tab)
@@ -150,7 +158,7 @@ final class SettingsWindow {
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
         case .tasks: AnyView(TasksSettings(library: library, folderInView: folderInView, openAt: openAt))
-        case .hugoSites: AnyView(HugoSitesSettings())
+        case .hugoSites: AnyView(HugoSitesSettings(sites: sites, nav: nav))
         case .clipboard: AnyView(ClipboardSettings(library: library))
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         case .licence: licenceView
@@ -1151,10 +1159,33 @@ private struct HugoSitesSettings: View {
         SettingsEntry("Treat Hugo sites inside a project as projects", also: "microsite docs"),
         SettingsEntry("Never treat these as Hugo sites", also: "not sites fixtures"),
         SettingsEntry("Command", group: "Preview", also: "hugo server preview"),
+        SettingsEntry("New posts", group: "Sites", also: "folders single files bundles section layout"),
+        SettingsEntry("Recent", group: "Sites", also: "all sites published count"),
+        SettingsEntry("Draft note", group: "Sites", also: "working_on front matter field"),
     ]
+    /// Read in the body, so the groups follow the index.
+    let sites: () -> [HugoSite]
+    let nav: SettingsNav
     @Bindable private var prefs = Preferences.shared
 
     var body: some View {
+        ScrollViewReader { reader in
+            form
+                .onAppear { scroll(reader) }
+                .onChange(of: nav.site) { scroll(reader) }
+        }
+    }
+
+    /// Site settings… scrolls to its site's group, once.
+    private func scroll(_ reader: ScrollViewProxy) {
+        guard let site = nav.site else { return }
+        DispatchQueue.main.async {
+            withAnimation { reader.scrollTo(site, anchor: .top) }
+            nav.site = nil
+        }
+    }
+
+    private var form: some View {
         Form {
             Section {
                 Toggle(isOn: $prefs.postsForSites) {
@@ -1173,9 +1204,70 @@ private struct HugoSitesSettings: View {
                 NotSitesSection()
             }
             PreviewSection()
+            // One group per site, set once: New posts, Recent, Draft note
+            // (docs/design/settings.md, Per-site settings in Hugo Sites).
+            ForEach(sites(), id: \.ref) { site in
+                SiteSection(site: site)
+                    .id(site.ref)
+            }
         }
         .formStyle(.grouped)
         .fillsPane()
+    }
+}
+
+/// One site's settings: how its new posts are laid out, how many recent
+/// posts All sites shows, and the front-matter field a draft's note is
+/// read from. Kept app-side, per site, as before.
+private struct SiteSection: View {
+    let site: HugoSite
+    @Bindable private var prefs = Preferences.shared
+
+    var body: some View {
+        let layout = PostsController.layout(of: site)
+        Section {
+            LabeledContent {
+                NewPostLayoutPicker(site: site)
+            } label: {
+                Text("New posts")
+                Text(HugoNewPost.summary(PostsController.sections(of: site), layout: layout)).font(SettingsType.note)
+            }
+            LabeledContent("Recent") {
+                Text("\(PostsController.recentCount) posts")
+            }
+            LabeledContent("Draft note") {
+                SiteNoteField(site: site)
+            }
+        } header: { Group {
+            Text(site.name)
+        }.font(SettingsType.header)
+        }
+    }
+}
+
+/// A site's draft note field: Return or leaving the field saves it; blank
+/// is the default, `working_on`.
+private struct SiteNoteField: View {
+    let site: HugoSite
+    @Bindable private var prefs = Preferences.shared
+    @State private var text = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        TextField("Draft note", text: $text, prompt: Text(PostFacts.defaultNoteField))
+            .labelsHidden()
+            .font(SettingsType.mono)
+            .multilineTextAlignment(.trailing)
+            .focused($editing)
+            .onAppear { text = prefs.draftNoteFields[site.ref] ?? site.noteField }
+            .onSubmit(save)
+            .onChange(of: editing) { _, now in if !now { save() } }
+    }
+
+    private func save() {
+        let field = text.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: ":"))
+        prefs.draftNoteFields[site.ref] = field.isEmpty || field == PostFacts.defaultNoteField ? nil : field
+        text = field.isEmpty ? PostFacts.defaultNoteField : field
     }
 }
 

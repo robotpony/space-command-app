@@ -832,3 +832,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Click Drafts: only the unbuilt drafts list. A built draft isn't here.
     4. Click All: both kinds of draft, and the published posts.
     Result:
+- [ ] T127. Site details fold out, and site settings move to Settings (0.125.0). Run `/debug`, and open Posts on one site's own view (pick it from the title's menu).
+    1. The site's card header has ▶ and + only, with no ⓘ.
+    2. Under the header, one line reads like "› bruce-loves-to-cook.ca · 5 drafts · 2021–2026". Click it: it opens, and the chevron turns down.
+    3. Open, it lists Folder (with Show in Finder under it), Config, Content, and Live, with no explanation lines. Click the config file's name: it opens in your editor. Click Live's link: the site opens in your browser.
+    4. Click Site settings…: Settings opens on Hugo Sites, scrolled to that site's group.
+    5. The group has New posts, Recent, and Draft note. On not-a-chef, New posts' line under it is short, like "Single files everywhere", not a list of every section.
+    6. Change New posts to Folders, then make a new post on that site: it's a folder. Set it back.
+    7. Click the line again: the details fold back to one line.
+    Result:

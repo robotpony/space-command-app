@@ -275,17 +275,18 @@ private struct PostSummaryCard: View {
     }
 }
 
-/// A link in Sage, underlined under the pointer.
-private struct LinkButton: View {
+/// A link in Sage, underlined under the pointer; in mono for a file name.
+struct LinkButton: View {
     let title: String
     let help: String
+    var mono = false
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(Typeface.prose(.medium))
+                .font(mono ? Typeface.code(byMeta: true) : Typeface.prose(.medium))
                 .foregroundStyle(Palette.sage)
                 .underline(hovering, color: Palette.sage.opacity(0.5))
         }

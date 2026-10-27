@@ -173,6 +173,8 @@ final class PanelState {
     @ObservationIgnored var showSettings: () -> Void = {}
     /// Opens Settings at a tab: Preview Settings… opens Hugo Sites.
     @ObservationIgnored var showSettingsTab: (SettingsTab) -> Void = { _ in }
+    /// Opens Settings › Hugo Sites at a site: its details' Site settings….
+    @ObservationIgnored var showSiteSettings: (RootPath) -> Void = { _ in }
     /// ⌘Z, while the panel is key.
     @ObservationIgnored var undo: () -> Void = {}
     /// Leaving the view: a tab, a scope, or the panel going away.
