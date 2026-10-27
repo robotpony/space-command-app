@@ -70,14 +70,14 @@
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Activity Sparklines</h1>
-    <p class="lede">The board's bars and the health card's "Active today" row are always eight weekly bars today. A young project shows one bar beside seven stubs, quiet weeks are 2 pt Overlay stubs that vanish on the card, and nothing says what the line is. Proposed: the span follows the project's age, picked for you, so a new project shows its first days and an older one its ongoing pace. Use the switches to compare; the left panel is always as built.</p>
+    <p class="lede">The board's bars and the health card's "Active today" row are always eight weekly bars today. A young project shows one bar beside seven stubs, quiet weeks are 2 pt Overlay stubs that vanish on the card, and nothing says what the line is. Proposed: the span follows the project's age, picked for you, so a new project shows its first days and an older one its ongoing pace. Use the switches to compare; the left panel is always as built. <b>Decided (the user, 2026-10-27, questions 17–21):</b> B, the span from the project's start; a square-root scale; Faint quiet slots; the span as a caption under the card's bars; each board row on its own scale.</p>
   </header>
 
   <div class="bar-top">
     <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
     <label>Span <span class="look" id="span">
-      <button aria-pressed="true" data-v="a">A · 8 slots, unit grows</button>
-      <button aria-pressed="false" data-v="b">B · from its start</button></span></label>
+      <button aria-pressed="false" data-v="a">A · 8 slots, unit grows</button>
+      <button aria-pressed="true" data-v="b">B · from its start</button></span></label>
     <label>Scale <span class="look" id="scale">
       <button aria-pressed="false" data-v="lin">Linear</button>
       <button aria-pressed="true" data-v="sqrt">Square root</button></span></label>
@@ -193,7 +193,7 @@ function zoom(opt) {
   }).join('');
 }
 
-const opt = { look:'light', span:'a', scale:'sqrt', quiet:'q-faint', label:'cap' };
+const opt = { look:'light', span:'b', scale:'sqrt', quiet:'q-faint', label:'cap' };
 function render() {
   const z = document.getElementById('zoom');
   z.dataset.look = opt.look; z.innerHTML = zoom(opt);
@@ -201,7 +201,7 @@ function render() {
   cols.innerHTML = '';
   const layouts = [
     { title:'Now (0.121)', notes:['Eight weekly bars, linear, one scale across the board.', 'sourdough-book, 5 days old, is one bar and seven stubs.', 'w42\'s light weeks are slivers beside yesterday\'s burst.'], o:{ ...opt, span:'now', scale:'lin', quiet:'q-stub', label:'tip' } },
-    { title:'Proposed', notes:['The span follows each project\'s age; the switches above pick the rest.', 'Each row on its own scale.', 'The health card names its span under the bars when Caption is on.'], o:opt },
+    { title:'Decided', notes:['The span follows each project\'s age; the switches above pick the rest.', 'Each row on its own scale.', 'The health card names its span under the bars when Caption is on.'], o:opt },
   ];
   for (const l of layouts) {
     const col = document.createElement('section');
