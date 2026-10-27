@@ -4,6 +4,7 @@
 <title>Project Picker</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <!--
+  Round 2 (2026-10-27). Decided in round 1 (questions 47–50): Today is a tab, first (B); Posts filters Docs, Drafts, Live and Published as icons; Posts keeps its name until a playtest; Projects comes before Tasks, by hierarchy.
   Round 1 (2026-10-27). The user, playtesting tab places (0.123.0–0.124.4): the title could pick only projects, on every
   tab, staying on the one picked (All included); and projects could be a tab of their own, beside Tasks. Their answers
   so far: (1) Today is either a tab or the picker's first item, a filtered view; (2) a project that isn't a site is still
@@ -95,13 +96,11 @@ svg.i { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Project Picker</h1>
-    <p class="lede">Round 1. The title becomes a project picker, the same on every tab, and it stays on the project you pick (All included) as you move between tabs. Projects becomes a tab beside Tasks. Each column below puts Today in a different place. Click the title to pick, the tabs to switch, and the filter bar's choices. <b>So far (the user, 2026-10-27):</b> Today is either a tab or the picker's first item, a filtered view. A project that isn't a Hugo site is still a site of some sort, or a vault, so Posts shows its writing. The picker lists recent projects first, then folder groups, with type-to-filter.</p>
+    <p class="lede">Round 2. The title is a project picker, the same on every tab, and it stays on the project you pick (All included) as you move between tabs. The tabs run Today, Projects, Tasks, Posts, Clipboard. Click the title to pick (type to filter), the tabs to switch, and the filter bar's choices. <b>Decided in round 1 (the user, 2026-10-27, questions 47–50):</b> Today is a tab of its own, first, since it's the first view you see (B); Posts shows every project's writing, a site's posts, a vault's notes and a repo's docs, with its filter bar as icons only: All, Docs, Drafts, Live (a draft built in <code>public/</code>) and Published; Posts keeps its name until a playtest says otherwise; Projects comes before Tasks, by hierarchy, though the user's habit from the Obsidian plugin pulls the other way, so the playtest watches it. The picker lists All, then recent projects, then each folder's, with type-to-filter.</p>
   </header>
 
   <div class="bar-top">
     <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
-    <label>Start on <span class="look" id="start"><button aria-pressed="true" data-v="tasks">Tasks</button><button aria-pressed="false" data-v="projects">Projects</button><button aria-pressed="false" data-v="posts">Posts</button><button aria-pressed="false" data-v="clipboard">Clipboard</button></span></label>
-    <label>Picked <span class="look" id="pick"><button aria-pressed="true" data-v="">Default</button><button aria-pressed="false" data-v="space-command">a repo</button><button aria-pressed="false" data-v="sourdough-book">a vault</button><button aria-pressed="false" data-v="crumb-notes.blog">a site</button></span></label>
   </div>
 
   <div class="cols" id="cols"></div>
@@ -115,20 +114,17 @@ svg.i { width:14px; height:14px; stroke:currentColor; fill:none; stroke-width:1.
       <li><b>Projects tab.</b> All: the board, Quiet folded at its foot. One project: its page, the health and plan card, activity, what's new, and its details (the site details' grid, for every kind).</li>
       <li><b>Posts reads every kind.</b> A Hugo site: its posts, as now. A vault: its notes, recently edited first, with drafts (notes with a <code>working_on:</code> or a draft tag) above. A repo: its docs (<code>README.md</code>, <code>docs/</code>), recently edited first, with the doc-drift flag beside one that's behind. The tab may want a wider name: Writing, or Pages.</li>
     </ul>
-    <h2>Where Today goes</h2>
+    <h2>Decided in round 1 (questions 47–50)</h2>
     <ul>
-      <li><b>A · Today in the picker.</b> Today is a lens over everything, the picker's first item (⌥⌘1), and it means "what's live now" on every tab: Tasks, the budgeted Today list; Projects, the projects with work this week; Posts, drafts and docs edited in the last few days; Clipboard, today's copies. All is everything. The picker then mixes one lens with projects, as it mixes All today.</li>
-      <li><b>B · Today as a tab.</b> A fifth tab, first, a mixed home: the focus, the next few tasks, the draft you're writing, and the last copy, each from its own tab. The picker narrows it like any tab, so a project's Today is that project's next steps. Five icons fit at 380 pt; the tabs stay the kinds, and Today is the only one that crosses them.</li>
-      <li><b>C · Today on Tasks only.</b> Today stays a Tasks thing: the filter bar's first choice (a sun) on Tasks, and a click on the open Tasks tab flips Today and All tasks. Smallest change, but Today doesn't reach Posts or Clipboard, and with one project picked it's that project's budget.</li>
+      <li><b>47 · Today is a tab, first (B).</b> It's the first view you see. Round 1 also drew Today as the picker's first item, a lens on every tab (A), and as a choice on Tasks only (C); B won because it's where you land.</li>
+      <li><b>48 · Posts filters by kind, in icons.</b> All, Docs, Drafts, Live (a published draft, built in <code>public/</code>), Published; no words, names on hover.</li>
+      <li><b>49 · Posts keeps its name</b> for now; Writing or Pages if the playtest says so.</li>
+      <li><b>50 · Projects before Tasks</b>, by hierarchy: Today, Projects, Tasks, Posts, Clipboard, on ⌘1–⌘5.</li>
     </ul>
     <h2>Open questions</h2>
-    <ol start="47">
-      <li>Today: A (the picker's first item, a lens on every tab), B (a tab of its own, a mixed home), or C (Tasks only, in its filter bar)?</li>
-      <li>Posts reads a repo's docs and a vault's notes, as drawn: yes or no?</li>
-      <li>If yes to 48, does Posts keep its name, or become Writing (or Pages)?</li>
-      <li>Tab order: Tasks, Projects, Posts, Clipboard, as drawn, or Projects first?</li>
-      <li>A click on the open tab: nothing (the picker and the filter bar cover it), or step through the filter bar's choices?</li>
-      <li>Picker keys: Today ⌥⌘1 and All ⌥⌘2 (A), All ⌥⌘1 (B and C), and nothing for projects: yes?</li>
+    <ol start="51">
+      <li>A click on the tab you're already on (today, a second click on Tasks steps through Today, All tasks and All projects): with Today and Projects now tabs, should it do nothing, or step through that tab's filter bar choices?</li>
+      <li>Picker keys: All on ⌥⌘1, and nothing for single projects (the picker's filter finds them): yes or no?</li>
     </ol>
   </section>
 </div>
@@ -149,6 +145,7 @@ const ICON = {
   Plan: P('<path d="M3 4h10M3 8h10M3 12h6"/><circle cx="12" cy="12" r="1.4"/>'),
   Tests: P('<path d="M6.5 2.5v4L3.2 12a1 1 0 0 0 .9 1.5h7.8a1 1 0 0 0 .9-1.5L9.5 6.5v-4"/><path d="M5.5 2.5h5M4.8 10h6.4"/>'),
   Bugs: P('<ellipse cx="8" cy="9" rx="3.5" ry="4.5"/><path d="M8 4.5v9M4.5 7.5H2.5M4.5 10.5h-2M11.5 7.5h2M11.5 10.5h2M6 3l1 1.5M10 3 9 4.5"/>'),
+  Docs: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M9.5 2.5v3h3"/>'),
   Drafts: P('<circle cx="8" cy="8" r="4.5"/>'),
   Live: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/><path d="M8 3.5a4.5 4.5 0 0 0 0 9z" fill="currentColor" stroke="none"/></svg>',
   Published: '<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5" fill="currentColor" stroke="none"/></svg>',
@@ -198,7 +195,7 @@ const SAVED = { 'space-command':['Release checklist'], 'sourdough-book':['Hydrat
 
 const SHOW = {
   tasks: { kinds:['All','Tasks','Ideas'], files:['Plan','Tests','Bugs'] },
-  posts: { kinds:['All','Drafts','Live','Published'], files:[] },
+  posts: { kinds:['All','Docs','Drafts','Live','Published'], files:[], iconsOnly:true },
   clipboard: { kinds:['All','Q&A','Links','Saved'], files:[] },
   projects: null, today: null,
 };
@@ -250,7 +247,7 @@ function projectsList(scope, today) {
 const RECENTW = ['today', 'yesterday', '2 days ago', '3 days ago'];
 function postsList(scope, today, show) {
   const ps = scope === 'All' || scope === 'Today' ? PROJECTS : [byName(scope)];
-  const keep = k => ({ All: true, Drafts: k === 'draft', Live: k === 'live', Published: k === 'pub' }[show] ?? true) && (show === 'All' || k !== 'doc');
+  const keep = k => ({ All: true, Docs: k === 'doc', Drafts: k === 'draft', Live: k === 'live', Published: k === 'pub' }[show] ?? true);
   let out = '';
   for (const p of ps) {
     let items = (WRITING[p.name] || []).filter(([k]) => keep(k));
@@ -290,9 +287,8 @@ function todayHome(scope) {
 
 // --- one panel ---
 function makePanel(variant, opt) {
-  const tabs = variant === 'B' ? ['today', 'tasks', 'projects', 'posts', 'clipboard'] : ['tasks', 'projects', 'posts', 'clipboard'];
+  const tabs = variant === 'B' ? ['today', 'projects', 'tasks', 'posts', 'clipboard'] : ['tasks', 'projects', 'posts', 'clipboard'];
   const st = { tab: opt.start, scope: opt.pick || (variant === 'A' ? 'Today' : 'All'), open: false, q: '', show: { tasks:'All', posts:'All', clipboard:'All' }, today: true };
-  if (variant === 'B' && !opt.pick && opt.start === 'tasks') st.tab = 'today';
   const el = document.createElement('div');
   el.className = 'sc'; el.dataset.look = opt.look;
   function pickerHTML() {
@@ -326,7 +322,7 @@ function makePanel(variant, opt) {
     const choice = (k, named) => `<button data-show="${k}" aria-pressed="${cur === k}" title="${k}">${ICON[k]}${named || cur === k ? `<span class="lbl2">${k}</span>` : ''}</button>`;
     let bar = `<div class="bar2"><button title="Search (⌘F)">${ICON.search}</button>`;
     if (variant === 'C' && tab === 'tasks') bar += `<span class="rule"></span><button class="today" data-today aria-pressed="${st.today}" title="Today">${ICON.today}${st.today ? '<span class="lbl2">Today</span>' : ''}</button>`;
-    if (show) bar += '<span class="rule"></span>' + show.kinds.map(k => choice(k, !(variant === 'C' && tab === 'tasks' && st.today) && tab !== 'posts')).join('') + (show.files.length ? '<span class="rule"></span>' + show.files.map(k => choice(k, false)).join('') : '');
+    if (show) bar += '<span class="rule"></span>' + show.kinds.map(k => (show.iconsOnly ? `<button data-show="${k}" aria-pressed="${cur === k}" title="${k}">${ICON[k]}</button>` : choice(k, !(variant === 'C' && tab === 'tasks' && st.today)))).join('') + (show.files.length ? '<span class="rule"></span>' + show.files.map(k => choice(k, false)).join('') : '');
     else bar += `<span style="padding:0 6px;color:var(--faint);font-weight:400">Search ${tab === 'today' ? 'today' : 'projects'}</span>`;
     bar += '</div>';
     const body = tab === 'today' ? todayHome(st.scope)
@@ -356,11 +352,11 @@ function makePanel(variant, opt) {
   return el;
 }
 
-const opt = { look:'light', start:'tasks', pick:'' };
+const opt = { look:'light' };
 const LAYOUTS = [
-  { v:'A', title:'A · Today in the picker', notes:['The picker reads Today, All, Recent, then each folder.', 'Today is a lens on every tab: the budgeted list, this week\'s projects, recent writing, today\'s copies.', 'Pick it once and every tab is "now".'] },
-  { v:'B', title:'B · Today as a tab', notes:['A fifth tab, first: a mixed home with the focus, the next tasks, the draft in progress and the last copy.', 'The picker is All, then projects; it narrows Today too.', 'Every other tab shows everything in the pick.'] },
-  { v:'C', title:'C · Today on Tasks only', notes:['The picker is All, then projects.', 'Tasks\' filter bar leads with a sun for Today; a click on the open Tasks tab flips Today and All tasks.', 'Posts, Projects and Clipboard have no Today.'] },
+  { v:'B', start:'today', pick:'', title:'Today, on All', notes:['The first tab, and the first view: the focus, the next few tasks, the draft in progress, and the last copy.', 'Pick a project and Today narrows to it.'] },
+  { v:'B', start:'projects', pick:'space-command', title:'Projects, one project picked', notes:['Pick All for the board, with Quiet folded at its foot.', 'One project: its card, health, and details.'] },
+  { v:'B', start:'posts', pick:'', title:'Posts, every kind of writing', notes:['A site\'s posts, a vault\'s notes, a repo\'s docs.', 'The bar\'s icons: All, Docs, Drafts, Live, Published (names on hover).'] },
 ];
 function renderAll() {
   const cols = document.getElementById('cols');
@@ -369,11 +365,11 @@ function renderAll() {
     const col = document.createElement('section');
     col.className = 'col';
     col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
-    col.append(makePanel(l.v, opt));
+    col.append(makePanel(l.v, { ...opt, start:l.start, pick:l.pick }));
     cols.append(col);
   }
 }
-for (const id of ['look', 'start', 'pick']) {
+for (const id of ['look']) {
   document.getElementById(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     opt[id] = b.dataset.v;
