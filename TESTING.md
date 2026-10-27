@@ -15,7 +15,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 
 ### Hand tests #todo
 
-- [x] Passed (squashed; steps and results with `git show 4751670:TESTING.md`): T17 Settings' long lists scroll; T28 The `#p0` Dock badge; T34 Window buttons; T91 Desktops, full-screen apps, and a show over one; T94 A flush docked panel, its height, and Keep panel in front; T97 The menu bar mark's click takes the keyboard; T98 Settings like About; T99 Tasks in HTML comments read without the comment's marks; T100 The panel's thin stripe, and a docked top that joins the menu bar; T101 Ticking a task in a post's HTML comment takes it out; T102 The panel's stripe at 6 pt; T105 Settings opens without a blink.
+- [x] Passed (squashed; steps and results with `git show 4751670:TESTING.md`): T17 Settings' long lists scroll; T28 The `#p0` Dock badge; T34 Window buttons; T91 Desktops, full-screen apps, and a show over one; T94 A flush docked panel, its height, and Keep panel in front; T97 The menu bar mark's click takes the keyboard; T98 Settings like About; T99 Tasks in HTML comments read without the comment's marks; T100 The panel's thin stripe, and a docked top that joins the menu bar; T101 Ticking a task in a post's HTML comment takes it out; T102 The panel's stripe at 6 pt; T105 Settings opens without a blink. Then (steps with `git show 82cb6bf1:TESTING.md`): T74 A post edited elsewhere; T88 Full-screen Spaces left to macOS (only with the setting off, now the one behaviour, 0.110.0).
 - [ ] T1. Focus queue (0.65.0; was question 41). Uses `focus-queue/` in the playtest folder.
     1. Focus an item in a group that already has a focus.
     2. Check that the row offers Focus Now · Cancel · Focus Next, with Focus Next as the primary (Return).
@@ -553,10 +553,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. A `(#p1)` written in prose now reads as a priority. If a file of yours changes meaning because of this, note it here.
     4. How does a whole file as the focus feel, finishing on its own when its last task is ticked? (The user: "This still feels weird, but we'll playtest.")
     Result:
-- [x] T74. A post edited elsewhere (0.102.2). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Post edits, then check:
-    1. On one of your own drafts, expand it on Posts, then edit its intro and `working_on:` in Obsidian and save. The intro and the note under the title change within a second or two, with the row still open.
-    2. Change its title and `date:` and save: the row's title and date follow, and it moves if the date reorders it.
-    Result: passed (the user, 2026-10-27).
 - [ ] T75. New post's row, redesigned (0.102.3). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › New post and A failed New post, then check:
     1. The row's field sits in the column, lined up with the post titles under it, and matches Add Task's field on Tasks (height, ring, the chip's place).
     2. Type a long title: the text scrolls before it reaches the chip and never runs under it.
@@ -627,13 +623,6 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Narrow the panel until a bracket wraps: it goes to the next line with its chip, never alone at a line's end.
     3. Elsewhere ("peak #todo", "#todo #focus"), the gap beside a chip is as it was.
     Result:
-- [x] T88. Full-screen Spaces left to macOS (0.107.7). In Terminal, from the repo, run `tools/debug.sh -- --fixed-spaces --trace-windows` (it stops your running copy and relaunches with the flags; the trace goes to `.build/debug.log`). Have two apps in full screen. With `--fixed-spaces` the setting is read only at launch, so relaunch after each change.
-    1. Turn Settings › General › Show over full-screen apps off, then run the command again.
-    2. Show the panel on a desktop.
-    3. Switch desktop → full-screen app → desktop → full-screen app → the other full-screen app.
-    4. At each switch, note whether the panel flashes onto a full-screen app's Space, and whether it's back on the desktop at once or late.
-    5. Turn Show over full-screen apps on, run the command again, and repeat steps 2 to 4: does the panel stay steady on the full-screen Spaces, or blink?
-    Result: passed with the setting off (the user, 2026-10-23, via the commander): no flash, and no presence on full-screen apps. With the setting on, the panel also stayed off full-screen apps, checked twice, so "on" didn't work in this mode. A click on the mark and its menu's Show Panel didn't show the panel over a full-screen app either. Decided: this is the only behaviour (0.110.0, T91).
 - [ ] T89. A copy goes to the place in view (0.108.0, 0.109.1). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Copies go to the place in view, then check:
     1. On your own folders, open a w42 post on Posts and copy a line from it in your editor: the copy shows in Clipboard's w42 scope.
     2. On Tasks, pick `hugo-site`, then close the panel and copy a line of text from any app: on Clipboard, it's only in All copies, not under hugo-site.
