@@ -8,6 +8,10 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+### To fix
+
+- [ ] **In light mode, the selected All choice's grid icon is invisible in the filter bar (0.124.2).** Found by the content session, 2026-10-27, in the retaken help shots (`docs/help/shots/post-tasks-light.png`, `focus-light.png`): the icon draws white on the white selected pill, so All reads as a word with a gap before it. Dark mode is fine. Fix idea: the selected choice's icon takes the same colour as its label. Files: the filter bar in `App/Sources/PanelView.swift`. Sent to the coder by the content session.
+
 ### To diagnose
 
 - [ ] **Editing a post in Obsidian doesn't update its row on Posts (0.102.1).** Found by the user, 2026-10-22; after the search work (the user, 2026-10-26, question 99): after saving in Obsidian, the post's row (title, `working_on:`, date, draft state) stays as it was, while its tasks update. So the change reaches the index's items but not the post's own record. Suspects: the front matter is read only on a full scan, or Posts rebuilds only on a task change; Obsidian writes in place, which FSEvents may report differently. Files: the post record's refresh in `Sources/SpaceCommandIndex/`, Posts in `App/Sources/`. **Not reproduced after 0.102.2 (the coder, 2026-10-26, 1f55b4a):** a test saving a post in place twice under the live watcher sees title, date and `working_on:` reach the record within about 350 ms, and the row, detail and info card re-read on each modified-time change. The stale field the user saw was the expanded row's intro (question 15), fixed in 0.102.2. T74 decides (question 107): a pass moves this to Fixed (0.102.2); a fail needs the field, whether the row was folded, expanded or in detail, and the site.
