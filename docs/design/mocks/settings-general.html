@@ -1,0 +1,246 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings General</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-28). The user: "is general large enough to split into display (or move less used items to
+  Advanced?)", then, of the open questions about it and the Quiet Mode rename: "can we mock this up with a list of
+  things to check instead?" Draws General as it is (13 settings, 0.136.1) beside General slimmed to 9, the panes
+  the moved settings land in, and Quiet Mode renamed Quiet where it shows (the coder's proposal). Each change has a
+  box to tick; Copy Answers gives "1. yes, 2. no, …", a tick being yes. Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1180px; }
+:root { --w-bg:#ececec; --w-group:#fff; --w-sep:#e2e2e2; --w-text:#1d1d1f; --w-dim:#6e6e73; --w-accent:#0a84ff; --w-ctl:#e5e5ea; --old:#b4472c; --new:#1f7a52; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; } }
+:root[data-theme="dark"] { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; }
+
+.bar-top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:12px 0; margin:10px 0 18px; background:var(--page); border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink-dim); }
+.btn { font:inherit; font-size:12px; font-weight:600; border:1px solid var(--rule); background:var(--card); color:var(--ink); border-radius:8px; padding:5px 12px; cursor:pointer; }
+.btn.main { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.tally b { color:var(--ink); }
+.copied { color:var(--new); font-weight:600; opacity:0; transition:opacity .3s; }
+.copied.on { opacity:1; }
+
+section.part { margin:0 0 34px; }
+section.part > h2 { margin:0 0 6px; }
+section.part > p { margin:0 0 14px; color:var(--ink-dim); font-size:13px; max-width:78ch; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
+.k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 6px 2px; color:var(--ink-dim); }
+.k.now { color:var(--old); }
+.k.new { color:var(--new); }
+
+/* A Settings pane, as macOS's grouped form draws it. */
+.pane { background:var(--w-bg); border-radius:12px; padding:12px; display:grid; gap:10px; font:13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color:var(--w-text); }
+.pane > .t { font-weight:700; font-size:15px; padding:0 2px 2px; }
+.grp { background:var(--w-group); border-radius:9px; border:1px solid var(--w-sep); }
+.gh { padding:0 4px 4px; font-weight:600; font-size:11.5px; color:var(--w-dim); }
+.row { display:flex; gap:10px; align-items:center; padding:7px 12px; position:relative; }
+.row + .row { border-top:1px solid var(--w-sep); }
+.lab { flex:1; min-width:0; }
+.sub { font-size:11px; color:var(--w-dim); margin-top:2px; }
+.tg { display:inline-block; width:26px; height:15px; border-radius:8px; background:var(--w-accent); position:relative; flex:none; }
+.tg::after { content:""; position:absolute; right:1.5px; top:1.5px; width:12px; height:12px; border-radius:50%; background:#fff; }
+.pick { display:inline-flex; gap:6px; align-items:center; font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 6px 2px 8px; flex:none; }
+.pick::after { content:"⌃"; transform:rotate(180deg); font-size:9px; opacity:.6; }
+.pbtn { font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 10px; flex:none; }
+.key { font-size:11.5px; border:1px solid var(--w-sep); border-radius:5px; padding:1px 8px; color:var(--w-dim); flex:none; }
+.row.out { background:color-mix(in srgb, var(--old) 10%, transparent); }
+.row.out .lab { text-decoration:line-through; text-decoration-color:var(--old); }
+.row.in { background:color-mix(in srgb, var(--new) 12%, transparent); }
+.tagn { position:absolute; left:-30px; top:50%; transform:translateY(-50%); font:700 12px var(--ui); color:var(--ink); width:22px; text-align:right; }
+.go { font-size:10.5px; color:var(--old); font-weight:600; flex:none; }
+.panes { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px 28px; align-items:start; padding-left:30px; }
+.two .pane { margin-left:30px; }
+.two > div > .k { margin-left:32px; }
+
+/* Menus and panel bits for the rename. */
+.menu { background:var(--w-group); border:1px solid var(--w-sep); border-radius:9px; box-shadow:0 8px 24px rgba(0,0,0,.15); padding:5px; display:grid; font:13px -apple-system, BlinkMacSystemFont, sans-serif; color:var(--w-text); width:230px; }
+.menu span { display:flex; gap:8px; padding:3px 10px 3px 6px; border-radius:5px; }
+.menu span i { width:12px; font-style:normal; }
+.menu span kbd { margin-left:auto; font:inherit; color:var(--w-dim); }
+.menu span.hi { background:var(--w-accent); color:#fff; }
+.menu span.hi kbd { color:#fff; opacity:.8; }
+.menu hr { border:0; border-top:1px solid var(--w-sep); margin:4px 8px; }
+.sc.mini { padding:10px 12px; gap:8px; width:330px; max-width:100%; box-sizing:border-box; }
+.quietline { display:flex; gap:8px; align-items:center; font-size:12.5px; color:var(--dim); padding:4px 8px; }
+.quietline .chev { color:var(--faint); font-size:10px; }
+.welcome { background:var(--w-group); border:1px solid var(--w-sep); border-radius:10px; padding:12px 14px; font:13px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; color:var(--w-text); max-width:420px; }
+mark.d { background:color-mix(in srgb, var(--old) 18%, transparent); color:inherit; border-radius:3px; padding:0 1px; text-decoration:line-through; text-decoration-color:var(--old); }
+mark.a { background:color-mix(in srgb, var(--new) 20%, transparent); color:inherit; border-radius:3px; padding:0 1px; }
+.cells { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:20px 28px; align-items:start; }
+.cell { display:grid; gap:8px; }
+
+/* The checklist. */
+.checks { display:grid; gap:8px; margin-top:16px; max-width:820px; }
+.chk { display:grid; grid-template-columns:22px 26px 1fr; gap:8px; align-items:start; padding:9px 12px; background:var(--card); border:1px solid var(--rule); border-radius:10px; cursor:pointer; font-size:13.5px; color:var(--ink); }
+.chk input { margin:3px 0 0; width:16px; height:16px; accent-color:var(--new); cursor:pointer; }
+.chk .n { font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.chk .why { display:block; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+.chk:has(input:checked) { border-color:color-mix(in srgb, var(--new) 55%, var(--rule)); }
+
+@media (max-width:820px) { .two { grid-template-columns:1fr; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings General</h1>
+    <p class="lede">Round 1. General holds 13 settings, and four belong to other panes. Moving them leaves General with 9: launching, the panel, and projects. Nothing is cut. Below that, Quiet Mode renamed Quiet everywhere it shows. Tick each change you want; Copy Answers gives "1. yes, 2. no, …", a tick being yes. Control values are samples.</p>
+  </header>
+
+  <div class="bar-top">
+    <button class="btn" id="all">Tick All</button>
+    <button class="btn" id="clear">Clear</button>
+    <span class="tally" id="tally"></span>
+    <span style="margin-left:auto" class="copied" id="copied">Copied</span>
+    <button class="btn main" id="copy">Copy Answers</button>
+  </div>
+
+  <section class="part">
+    <h2>General, now and slimmed</h2>
+    <p>Red rows leave General; the numbers match the list under the panes, where each lands.</p>
+    <div class="two">
+      <div>
+        <div class="k now">Now · 13 settings</div>
+        <div class="pane">
+          <div class="t">General</div>
+          <div class="grp"><div class="row"><div class="lab">Launch at login</div><span class="tg"></span></div></div>
+          <div><div class="gh">Panel</div><div class="grp">
+            <div class="row"><div class="lab">Show or hide the panel</div><span class="key">⌃⌥Space</span></div>
+            <div class="row"><div class="lab">Dock to screen edges</div><span class="tg"></span></div>
+            <div class="row"><div class="lab">Keep panel in front</div><span class="pick">When docked</span></div>
+            <div class="row"><div class="lab">Reopen where you left it</div><span class="tg"></span></div>
+            <div class="row"><div class="lab">Show the filter bar by default</div><span class="tg"></span></div>
+          </div></div>
+          <div><div class="gh">Projects</div><div class="grp">
+            <div class="row"><div class="lab">Quiet Mode</div><span class="key">Record Shortcut</span><span class="tg"></span></div>
+            <div class="row"><div class="lab">Suggest folders that look like projects</div><span class="tg"></span></div>
+            <div class="row"><div class="lab">Stale after</div><span class="pick">30 days</span></div>
+            <div class="row out"><span class="tagn">4</span><div class="lab">Docs may be out of date</div><span class="go">→ Advanced</span></div>
+          </div></div>
+          <div><div class="gh">Squash</div><div class="grp">
+            <div class="row out"><span class="tagn">2</span><div class="lab">Squash done tasks</div><span class="go">→ Tasks</span></div>
+            <div class="row out"><span class="tagn">3</span><div class="lab">Squash clipboard copies</div><span class="go">→ Clipboard</span></div>
+          </div></div>
+          <div><div class="gh">Updates</div><div class="grp">
+            <div class="row out"><span class="tagn">5</span><div class="lab">Check for updates automatically</div><span class="go">→ Licence</span></div>
+          </div></div>
+        </div>
+      </div>
+      <div>
+        <div class="k new">Slimmed · 9 settings</div>
+        <div class="pane">
+          <div class="t">General</div>
+          <div class="grp"><div class="row"><div class="lab">Launch at login</div><span class="tg"></span></div></div>
+          <div><div class="gh">Panel</div><div class="grp">
+            <div class="row"><div class="lab">Show or hide the panel</div><span class="key">⌃⌥Space</span></div>
+            <div class="row"><div class="lab">Dock to screen edges</div><span class="tg"></span></div>
+            <div class="row"><div class="lab">Keep panel in front</div><span class="pick">When docked</span></div>
+            <div class="row"><div class="lab">Reopen where you left it</div><span class="tg"></span></div>
+            <div class="row"><div class="lab">Show the filter bar by default</div><span class="tg"></span></div>
+          </div></div>
+          <div><div class="gh">Projects</div><div class="grp">
+            <div class="row in"><span class="tagn">8</span><div class="lab">Quiet<div class="sub">Folds projects with no activity past Stale after into Quiet on All projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.</div></div><span class="key">Record Shortcut</span><span class="tg"></span></div>
+            <div class="row"><div class="lab">Suggest folders that look like projects</div><span class="tg"></span></div>
+            <div class="row"><div class="lab">Stale after</div><span class="pick">30 days</span></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Where the four land</h2>
+    <p>Each joins the pane it's about. Green rows are the arrivals; the rest of each pane is unchanged and shortened here.</p>
+    <div class="panes">
+      <div class="pane">
+        <div class="t">Tasks</div>
+        <div><div class="gh">Today</div><div class="grp">
+          <div class="row"><div class="lab">Draft in progress</div><span class="tg"></span></div>
+          <div class="row"><div class="lab">Latest copy</div><span class="tg"></span></div>
+          <div class="row in"><span class="tagn">2</span><div class="lab">Squash done tasks<div class="sub">Finished tasks leave Today and Tasks, …</div></div><span class="pick">After 5 minutes</span></div>
+        </div></div>
+        <div><div class="gh">New tasks</div><div class="grp"><div class="row"><div class="lab">Add new tasks to</div><span class="pick">TODO.md</span></div></div></div>
+      </div>
+      <div class="pane">
+        <div class="t">Clipboard</div>
+        <div><div class="gh">Copies</div><div class="grp">
+          <div class="row"><div class="lab">Keep copies while the panel is closed</div><span class="tg"></span></div>
+          <div class="row in"><span class="tagn">3</span><div class="lab">Squash clipboard copies<div class="sub">… Your newest copy, an open one, and one with questions still to answer stay.</div></div><span class="pick">After a day</span></div>
+        </div></div>
+      </div>
+      <div class="pane">
+        <div class="t">Advanced</div>
+        <div class="grp">
+          <div class="row"><div class="lab">Ignored in every folder</div></div>
+          <div class="row"><div class="lab">Honour .gitignore</div><span class="tg"></span></div>
+          <div class="row in"><span class="tagn">4</span><div class="lab">Docs may be out of date<div class="sub">After 30 days of changes</div></div><span class="pick">30 days</span></div>
+          <div class="row"><div class="lab">Read every folder again</div><span class="pbtn">Read Again</span></div>
+          <div class="row"><div class="lab">Reset the panel</div><span class="pbtn">Reset…</span></div>
+        </div>
+      </div>
+      <div class="pane">
+        <div class="t">Licence and Updates</div>
+        <div class="grp"><div class="row"><div class="lab">Licence key<div class="sub">Personal · Bruce Alderson</div></div></div></div>
+        <div><div class="gh">Updates</div><div class="grp">
+          <div class="row in"><span class="tagn">5</span><div class="lab">Check for updates automatically<div class="sub">Version 0.136.1</div></div><span class="pbtn">Check Now</span><span class="tg"></span></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Quiet Mode renamed Quiet</h2>
+    <p>The coder found Quiet Mode does more than fold projects: it also hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. So "Fold quiet projects away" undersold it; "Quiet" alone covers it all.</p>
+    <div class="cells">
+      <div class="cell"><div class="k">⋮ and the menu bar mark's menu (a sample)</div>
+        <div class="menu"><span><i></i>Hide Panel<kbd>⌘M</kbd></span><span><i></i>Squash in Today</span><hr><span class="hi"><i>✓</i>Quiet</span><hr><span><i></i>Settings…<kbd>⌘,</kbd></span><span><i></i>About Space Command</span><hr><span><i></i>Quit<kbd>⌘Q</kbd></span></div></div>
+      <div class="cell"><div class="k">The welcome</div>
+        <div class="welcome"><mark class="d">Quiet Mode</mark> <mark class="a">Quiet</mark> folds away projects… <span style="color:var(--w-dim)">(two lines; the rest unchanged)</span></div>
+        <div class="k" style="margin-top:8px">Settings › Tasks › Latest copy, note</div>
+        <div class="welcome"><mark class="d">Quiet Mode</mark> <mark class="a">Quiet</mark> hides both lines.</div></div>
+      <div class="cell"><div class="k">All projects' fold line (unchanged)</div>
+        <div class="sc mini" data-look="light"><div class="quietline"><span class="chev">›</span><span class="tagn" style="position:static;transform:none;width:auto">9</span>Quiet (6)</div></div>
+        <div class="k" style="margin-top:8px">Settings search</div>
+        <div class="welcome">quiet → <mark class="a">Quiet</mark> · General › Projects</div></div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Things to check</h2>
+    <p>Tick each one you want. An unticked box copies as no.</p>
+    <div class="checks" id="checks"></div>
+  </section>
+</div>
+
+<script>
+const CHECKS = [
+  [1, 'Keep Appearance as the display pane, with no new Display pane', 'Appearance already holds how things look: light and dark, the menu bar icon, the Dock, dates.'],
+  [2, 'Move Squash done tasks to Tasks › Today', 'Beside Draft in progress and Latest copy.'],
+  [3, 'Move Squash clipboard copies to Clipboard › Copies', 'Beside Keep copies while the panel is closed.'],
+  [4, 'Move Docs may be out of date to Advanced', 'Rarely tuned, and already a cut candidate for Phase 20.'],
+  [5, 'Move Updates into the Licence pane, renamed Licence and Updates', 'Your call of 2026-10-19, parked for later until now.'],
+  [6, 'Send these moves to the coder now', 'A patch: moves only, nothing cut, the search entries move with them.'],
+  [7, 'Add a Debug flag that fills New, so the help can show it', 'Every snapshot starts from a fresh index, so New is always empty.'],
+  [8, 'Rename Quiet Mode to Quiet everywhere', 'The menus, Settings and its search, its shortcut, the welcome, and the help (the content session’s pass).'],
+  [9, "Keep All projects' Quiet (N) line as it is", 'It shares the word with the setting that makes it appear.'],
+];
+const ans = {};
+try { Object.assign(ans, JSON.parse(localStorage.getItem('settings-general') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('settings-general', JSON.stringify(ans)); } catch (e) {} };
+function render() {
+  document.getElementById('checks').innerHTML = CHECKS.map(([n, t, w]) => `<label class="chk"><input type="checkbox" data-n="${n}" ${ans[n] ? 'checked' : ''}><span class="n">${n}</span><span>${t}<span class="why">${w}</span></span></label>`).join('');
+  tally();
+}
+function tally() { const y = CHECKS.filter(([n]) => ans[n]).length; document.getElementById('tally').innerHTML = `<b>${y}</b> of ${CHECKS.length} ticked`; }
+document.getElementById('checks').addEventListener('change', e => { const n = e.target.dataset.n; if (!n) return; if (e.target.checked) ans[n] = 1; else delete ans[n]; save(); tally(); });
+document.getElementById('all').onclick = () => { CHECKS.forEach(([n]) => ans[n] = 1); save(); render(); };
+document.getElementById('clear').onclick = () => { for (const k in ans) delete ans[k]; save(); render(); };
+document.getElementById('copy').onclick = async () => {
+  const text = '␣⌘ Copy · in warped-space-command\nSettings General answers\n' + CHECKS.map(([n]) => `${n}. ${ans[n] ? 'yes' : 'no'}`).join('\n');
+  try { await navigator.clipboard.writeText(text); const c = document.getElementById('copied'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 1500); } catch (e) {}
+};
+render();
+</script>
