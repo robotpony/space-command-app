@@ -67,7 +67,7 @@ To pick a focus:
 
 ### When you finish the focus
 
-Tick off the focus and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
+Tick off the focus, or finish a section or file you made the focus by ticking its last task or running its last test, and the card offers what's next, without picking it for you. It suggests another `#focus` in the same project, then the next focus in another project, then the next open task in the same file.
 
 ![The card after the focus is ticked off. It offers "Time the folds for a 75 percent dough", the next #focus in the project, with Not Now and Make It the Focus. The progress line under it reads 1 / 7.](shot:focus-offer "After the focus, the card offers the next one.")
 
@@ -77,6 +77,17 @@ Tick off the focus and the card offers what's next, without picking it for you. 
 An offered task has its file and line under it, such as "chapters/04-mixing.md:7", with the project's name before it when it's from another project, as on Today. Click that line to open the file there. An offered file reads as its focus card would, with its title, its open tasks, and "Next:".
 
 The offer stays until you answer it.
+
+### Failed tests as the focus
+
+When a focus on a test section or file ends with some tests failed, the offer leads with **Focus the 3 Failed Tests**, in Sage, with the usual suggestion under a hairline. Its buttons read **Not Now**, **Make It the Focus**, and **Focus the 3 Failed Tests**, or only **Not Now** and the Sage choice when there's nothing else to suggest.
+
+Take it, and the card shows a flask, "3 failed tests", then the project, the file, and the tests' numbers, such as "kiln · TESTING.md · T12, T15, T19". "Next:" names the first one not yet passed; click it to open the file there. Right-click the card for **Open**, **Copy**, and **Remove Focus**, and ‹ › work as for any focus.
+
+- It ends once every one of those tests has passed. A test that fails again, or hasn't been run yet in a new round, keeps it going, and a test you delete drops out.
+- Space Command keeps it, with nothing written to your file, so it lasts through [New Round](tasks.md#a-new-round). Tests are matched by their T-number, or else their name.
+
+You can also focus a file's failures without finishing a focus first. With **Tests** picked in Tasks' filter bar, a test file with failures has a quiet line under its first section, such as "⌖ Focus the 3 failed tests", with their numbers. Click it to make them the focus, and press <kbd>⌘Z</kbd> to take it back. It's hidden when nothing failed, or when they're already the focus.
 
 ### A section as the focus
 
@@ -97,7 +108,7 @@ To focus the whole file the section is in, choose **Focus File** instead (see [A
 
 The focus card then shows the section as one block: its heading, then the project, the file, and how many tasks are open, such as "sourdough-book · 04-mixing.md · 3 open tasks", and "Next:" with its first open task. Click **Next** to open the file at that task's line.
 
-Ticking the section's last open task also takes the `#focus` off its heading, as one change: <kbd>⌘Z</kbd> brings both back. In a test file, a test counts as open until it's run, so the focus ends once every test in it has passed or failed.
+Ticking the section's last open task also takes the `#focus` off its heading, as one change: <kbd>⌘Z</kbd> brings both back. In a test file, a test counts as open until it's run, so the focus ends once every test in it has passed or failed. The card then offers what's next, and to focus any that failed (see [Failed tests as the focus](#failed-tests-as-the-focus)).
 
 To end it sooner, right-click the heading and choose **Remove Focus**, or **Remove Focus from File** for a file's focus.
 

@@ -335,6 +335,8 @@ The passed tests are unticked. A failed test keeps its `#fail` until it passes. 
 
 Those log lines are never read as tests.
 
+A focus on failed tests lasts through a new round, and ends once they've all passed (see [Failed tests as the focus](focus.md#failed-tests-as-the-focus)).
+
 The failures you ticked go to the project's `BUGS.md` (or `ISSUES.md`), or else `TODO.md`, which is made if need be. Each goes at the end of its `## Open` section, or of the file, boxed as that file's open entries are:
 
 ```
