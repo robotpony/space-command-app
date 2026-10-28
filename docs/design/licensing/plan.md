@@ -59,7 +59,7 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [ ] The team's record (proposal §9a): SQLite outside the web root on the signer's vhost, mirrored to the Paddle customer's custom data (confirm in the sandbox)
 - [ ] The Add People page (self-serve, the user, 2026-10-28): seats used, re-send for an address already on the order, a new key for a new one; its details wait on questions 26–30
 - [ ] A refund marks the team's record refunded and keeps it
-- [ ] Caps on swaps and re-sends (proposal §9a, the user, 2026-10-28): counted per key or order on the host, with their kind wording; numbers wait on questions 31–36
+- [ ] Caps on swaps and re-sends (proposal §9a, the user, 2026-10-28): swaps up to the team's seats per rolling 12 months (Bruce can go over), each key re-sent at most 3 a day and 10 in a rolling 30 days, the paused-sending email, Add People's line, and a small record for a single licence at its first re-send; whether the counts are mirrored at Paddle waits on question 36
 - [ ] The privacy page's team line, and the licence mock's Team flow
 - [ ] A real purchase end to end, then a refund, then the order on the next release's revoked list
 
