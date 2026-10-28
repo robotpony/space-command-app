@@ -90,6 +90,7 @@ Smaller features and fixes from Phases 6–13 and the wrap-up, gathered by area 
 
 Finish what's open cleanly, with nothing half-built, so the playtest starts from a settled build (the user, 2026-10-19; no deadline).
 
+- [ ] First: the expanded post row's buttons follow the post detail's foot, and its ⓘ goes (the user, 2026-10-28, reported more than once; `docs/design/posts.md`). With the coder.
 - [ ] Project picker, step 3 of 3 (the user, 2026-10-27, questions 47–68; `docs/design/panel.md`, `mocks/project-picker.html`): Posts lists every project's writing, a site's posts, a vault's notes (65) and a repo's docs (66), with icon-only choices All, Docs, Drafts, Live, Published, and shows a site nested inside the picked project. With the coder. Steps 1–2 are built: the picker and the tabs Today, Projects, Tasks, Posts, Clipboard (0.127.0, T130), and Today's home (0.129.0, T134).
 - [x] A post's Open button reads Edit, on the expanded draft and the detail's foot (the user, 2026-10-28, dropped earlier; `docs/design/posts.md`). Built in 0.131.2 (c8ba4d60, T139); help and its shots in a246cf4c, deployed (deploy-2026-10-28).
 - [x] A setting for the filter bar (the user, 2026-10-28): "Show the filter bar by default" in Settings › General › Panel, on by default, ⌘F beside it as fixed text; it sets the bar at launch, and ⌘F or ⓧ during a run never changes it (`docs/design/panel.md`). Built in 0.132.0 (9df9967c, T140); Reset panel state follows the setting too.
