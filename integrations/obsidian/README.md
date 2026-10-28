@@ -43,10 +43,10 @@ You need Obsidian 1.14 or later, on desktop. Space Command is optional, but most
 
 ### From source
 
-The source lives in the `obsidian/` folder of Space Command's own repository, which isn't public yet. If you have a checkout:
+The source lives in the `integrations/obsidian/` folder of Space Command's own repository, which isn't public yet. If you have a checkout:
 
 ```bash
-cd obsidian
+cd integrations/obsidian
 npm install
 ./install.sh
 ```

@@ -29,7 +29,7 @@ case "$COMMAND" in
   *) exit 0 ;;
 esac
 
-# Run from the plugin folder (obsidian/ in warped-space-command), whichever
+# Run from the plugin folder (integrations/obsidian/ in warped-space-command), whichever
 # directory the session started in, so paths below are relative to it.
 cd "$(dirname "$0")/../.." || exit 0
 

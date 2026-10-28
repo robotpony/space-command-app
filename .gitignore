@@ -4,6 +4,6 @@ tools/config.toml
 /SpaceCommand.xcodeproj/
 /.swiftpm/
 
-# Space Command for Obsidian (obsidian/, folded in from space-command-obsidian)
-obsidian/node_modules/
-obsidian/dist/
+# Space Command for Obsidian (integrations/obsidian/, folded in from space-command-obsidian)
+integrations/obsidian/node_modules/
+integrations/obsidian/dist/

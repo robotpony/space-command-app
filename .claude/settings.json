@@ -22,7 +22,7 @@
           },
           {
             "type": "command",
-            "command": "bash obsidian/.claude/hooks/check-version-bump.sh"
+            "command": "bash integrations/obsidian/.claude/hooks/check-version-bump.sh"
           }
         ]
       }

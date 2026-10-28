@@ -1,6 +1,6 @@
 # Contributing
 
-Space Command for Obsidian is a companion to Space Command and its workflows reflect that. Its source lives in `obsidian/` in Space Command's repository, which isn't public yet, so for now the way to help is to report what you find.
+Space Command for Obsidian is a companion to Space Command and its workflows reflect that. Its source lives in `integrations/obsidian/` in Space Command's repository, which isn't public yet, so for now the way to help is to report what you find.
 
 ## Before you start
 
@@ -11,7 +11,7 @@ Space Command for Obsidian is a companion to Space Command and its workflows ref
 
 ## Setup
 
-From `obsidian/`:
+From `integrations/obsidian/`:
 
 ```bash
 npm install
