@@ -236,7 +236,7 @@ struct WelcomeView: View {
             }
             if lot {
                 Note("To leave some out, review them in Settings › Folders, where each folder lists its projects. "
-                     + "Quiet Mode also folds away projects with no recent activity.")
+                     + "Quiet also folds away projects with no recent activity.")
             }
             tourOffer(hugo: sites > 0)
             if flow.settingsOpened {
@@ -626,7 +626,7 @@ private struct ScanTips: View {
         "`#p0` to `#p4` set priority. `#snooze` puts a task away until you want it.",
         "Ticking a task writes to its file: `[x]`, or `#todo` becomes `#todone`. ⌘Z takes it back.",
         "Tags in code blocks and `backticks` are never tasks.",
-        "Quiet Mode folds away projects with no recent activity.",
+        "Quiet folds away projects with no recent activity.",
         "The Clipboard tab reformats what you copy: Markdown, clean links, unindented code.",
     ]
 

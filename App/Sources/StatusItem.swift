@@ -27,7 +27,7 @@ struct AppMenu {
             menu.addItem(ClosureMenuItem(title: "Show Panel", handler: showPanel))
         }
         // How the panel shows things, with the panel (projects.md, Quiet Mode).
-        let quiet = ClosureMenuItem(title: "Quiet Mode") { Preferences.shared.quietMode.toggle() }
+        let quiet = ClosureMenuItem(title: "Quiet") { Preferences.shared.quietMode.toggle() }
         quiet.state = Preferences.shared.quietMode ? .on : .off
         menu.addItem(quiet)
         menu.addItem(.separator())

@@ -278,7 +278,7 @@ private struct GeneralSettings: View {
         SettingsEntry("Keep panel in front", group: "Panel", also: "floating float docked cover covered never always"),
         SettingsEntry("Reopen where you left it", group: "Panel", also: "restore launch relaunch position frame remember"),
         SettingsEntry("Show the filter bar by default", group: "Panel", also: "search filter bar command f launch hide"),
-        SettingsEntry("Quiet Mode", group: "Projects", also: "hotkey shortcut stale quiet"),
+        SettingsEntry("Quiet", group: "Projects", also: "quiet mode hotkey shortcut stale fold dot"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
         SettingsEntry("Docs may be out of date", group: "Projects", also: "drift readme docs"),
@@ -338,13 +338,13 @@ private struct GeneralSettings: View {
                 LabeledContent {
                     HStack(spacing: 10) {
                         ShortcutRecorder(action: .quietMode)
-                        Toggle("Quiet Mode", isOn: $prefs.quietMode)
+                        Toggle("Quiet", isOn: $prefs.quietMode)
                             .labelsHidden()
                             .toggleStyle(SettingsSwitch())
                     }
                 } label: {
-                    Text("Quiet Mode")
-                    Text("Projects with no activity past Stale after fold into Quiet on All projects. One with a focus or a #p0 stays out. The menu bar's #p0 dot hides too.").font(SettingsType.note)
+                    Text("Quiet")
+                    Text("Folds projects with no activity past Stale after into Quiet on All projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.suggestProjects) {
                     Text("Suggest folders that look like projects")
@@ -508,7 +508,7 @@ private struct TasksSettings: View {
                 }
                 Toggle(isOn: $prefs.latestCopyInToday) {
                     Text("Latest copy")
-                    Text("A click opens it on Clipboard. Quiet Mode hides both lines.").font(SettingsType.note)
+                    Text("A click opens it on Clipboard. Quiet hides both lines.").font(SettingsType.note)
                 }
             }
             Section(settings: "New tasks") {

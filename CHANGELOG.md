@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.136.2 — 2026-10-28
+
+### Changed
+
+- Quiet Mode is now called Quiet, in the menus, Settings, and the welcome. Its note in Settings › General lists everything it does: it folds projects with no activity past Stale after into Quiet on All projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots.
+
 ## 0.136.1 — 2026-10-28
 
 ### Changed
