@@ -122,5 +122,5 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 - **Tag notes for a project.** A line in your vault tagged with a project's name, such as `#starter-timer`, shows up in that project, under "Tagged `#starter-timer`".
 - **Undo freely.** <kbd>⌘Z</kbd> takes back the last tick, priority, publish, Squash Done, promotion, or squashed copy while the panel has the keyboard.
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd> to <kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).
-- **Set a keyboard shortcut.** **Settings › General › Show or hide the panel** puts the panel a keystroke away.
+- **Set a keyboard shortcut.** **Settings › General › Panel › Show or hide the panel** puts the panel a keystroke away.
 - **Squash at the end of the day.** **Squash Done** clears finished tasks from the list without touching your files. On Today, the ⋮'s **Squash in Today** clears old clipboard copies as well.

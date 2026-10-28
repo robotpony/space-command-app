@@ -39,7 +39,7 @@ The filter bar, under the header, narrows the board:
 | Choice | Shows |
 | --- | --- |
 | **All** | Every project |
-| **Active** | Projects active within the stale threshold, **Settings › General › Stale after** |
+| **Active** | Projects active within the stale threshold, **Settings › General › Projects › Stale after** |
 | **Needs a look** | Projects with a [health flag](#health-flags), such as docs behind the code or uncommitted work |
 | **Quiet** | Projects with no activity past the stale threshold |
 

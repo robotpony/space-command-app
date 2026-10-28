@@ -221,7 +221,7 @@ To turn it on or off, use any of these:
 - **Settings › General › Projects › Quiet**.
 - A keyboard shortcut, set beside that switch (none until you set one).
 
-A project is quiet when it's had no activity past the stale threshold, **Settings › General › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the project you've picked. A site that isn't a project goes by its newest post.
+A project is quiet when it's had no activity past the stale threshold, **Settings › General › Projects › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the project you've picked. A site that isn't a project goes by its newest post.
 
 Quiet projects fold away rather than vanish:
 
