@@ -367,7 +367,18 @@ To clear the whole list's finished tasks:
 1. Click the ⋮ at the end of the panel's header.
 2. Choose **Squash Done**, as in "Squash Done in Today".
 
-Squash Done takes every finished task in its reach, including ones Today's budget was holding back, so one squash is always enough. A slot it frees goes to an open task, never a finished one. Your files aren't changed. Press <kbd>⌘Z</kbd> to bring the rows back.
+Squash Done takes every finished task in its reach, including ones Today's budget was holding back, so one squash is always enough. A slot it frees goes to an open task, never a finished one. Your files aren't changed. Press <kbd>⌘Z</kbd>, or the notice's **Undo**, to bring the rows back.
+
+### The squash notice
+
+Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. A small ring empties as the minute runs.
+
+- Click **Undo**, or press <kbd>⌘Z</kbd> while it shows, to bring the rows back.
+- Another squash within the minute adds to the count and starts the minute again.
+- Point at the notice to hold it.
+- A squash while the panel is hidden waits: its minute starts when you open the panel.
+
+<kbd>⌘Z</kbd> undoes in order, a squash among your other changes: a task you ticked after a squash comes back before the squash does. The notice's **Undo** always brings back its own squash at once.
 
 Tasks that were already done the first time Space Command read their file never show, so your lists start clean.
 

@@ -304,7 +304,9 @@ With a project picked, that squashes the project's copies. With All, it squashes
 
 To remove one copy, point at it and click the trash at its top right, or right-click it and choose **Remove**. It goes at once, with no question.
 
-The system clipboard keeps what you copied, so it still pastes, but after a squash, opening the panel again doesn't list it until you copy something new. Press <kbd>⌘Z</kbd> to bring back the last squash or removal, one step at a time, until the panel is hidden. Copies that roll off on their own don't come back with <kbd>⌘Z</kbd>, as with finished tasks.
+The system clipboard keeps what you copied, so it still pastes, but after a squash, opening the panel again doesn't list it until you copy something new. Press <kbd>⌘Z</kbd> to bring back the last squash or removal, one step at a time, until the panel is hidden.
+
+Every squash, including copies rolling off on their own, leaves a notice above the list for a minute, such as "Squashed 4 old copies", with **Undo** and **✕**. **Undo** brings those copies back. It works as the notice for finished tasks does (see [The squash notice](tasks.md#the-squash-notice)).
 
 ## From any app
 

@@ -172,7 +172,7 @@ Ticking a task never makes it vanish from under your pointer:
 
 - A finished task stays in its list, struck through, for 5 minutes, so a misclick is easy to see and undo. **Settings › General › Squash › Squash done items** changes that (see [Finished tasks](tasks.md#finished-tasks)).
 - When a tick moves the item, as the focus card's item does into its list, or a `BUGS.md` report into Fixed, it stays put for a moment, shown finished. Then it fades out and fades in at its new place, while the rows around it close the gap.
-- <kbd>⌘Z</kbd> takes back the last tick, priority, focus, or Squash Done while the panel has the keyboard. There's no toast to dismiss: the change just reverses.
+- <kbd>⌘Z</kbd> takes back the last tick, priority, focus, or Squash Done while the panel has the keyboard. A squash also leaves a notice for a minute, with **Undo** (see [The squash notice](tasks.md#the-squash-notice)).
 
 **Squash Done**, on a section's or group's right-click menu, or the ⋮, clears finished tasks from the list when you're ready. Your files aren't changed.
 
