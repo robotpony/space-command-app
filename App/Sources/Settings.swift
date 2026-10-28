@@ -282,7 +282,7 @@ private struct GeneralSettings: View {
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
         SettingsEntry("Docs may be out of date", group: "Projects", also: "drift readme docs"),
-        SettingsEntry("Squash done items", group: "Squash", also: "clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
+        SettingsEntry("Squash done tasks", group: "Squash", also: "items clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Squash clipboard copies", group: "Squash", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Check for updates automatically", group: "Updates", also: "sparkle version"),
     ]
@@ -313,7 +313,7 @@ private struct GeneralSettings: View {
                     ForEach(KeepInFront.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Keep panel in front")
-                    Text("Whether the panel stays over other apps' windows. With When docked, a panel you've let go is covered like any window.").font(SettingsType.note)
+                    Text("Over other apps' windows. With When docked, other windows can cover a panel you've let go.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.reopenWhereLeft) {
                     Text("Reopen where you left it")
@@ -344,7 +344,7 @@ private struct GeneralSettings: View {
                     }
                 } label: {
                     Text("Quiet Mode")
-                    Text("Projects with no activity past the stale threshold fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.").font(SettingsType.note)
+                    Text("Projects with no activity past Stale after fold into Quiet on All projects. One with a focus or a #p0 stays out. The menu bar's #p0 dot hides too.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.suggestProjects) {
                     Text("Suggest folders that look like projects")
@@ -361,14 +361,14 @@ private struct GeneralSettings: View {
                 Picker(selection: $prefs.clearFinished) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
-                    Text("Squash done items")
-                    Text("Finished tasks leave the list, counted from when each was finished. Search still finds them.").font(SettingsType.note)
+                    Text("Squash done tasks")
+                    Text("Finished tasks leave Today and Tasks, counted from when each was finished. Search still finds them.").font(SettingsType.note)
                 }
                 Picker(selection: $prefs.squashCopies) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Squash clipboard copies")
-                    Text("Copies leave the Clipboard tab, counted from when each was copied. The newest, an opened one, and questions not yet answered stay.").font(SettingsType.note)
+                    Text("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay.").font(SettingsType.note)
                 }
             }
             if updates.isAvailable {
@@ -444,14 +444,14 @@ private struct AppearanceSettings: View {
                 } label: {
                     Text("Menu bar icon")
                     Text(prefs.iconCameBack
-                         ? "It's back in the menu bar: Hidden needs Show in Dock and app switcher, or a panel hotkey."
+                         ? "It's back in the menu bar: Hidden needs Show in Dock and app switcher, or a keyboard shortcut."
                          : prefs.hasOtherWayIn
-                         ? "Colour draws the ␣ in Sage. Hidden leaves the Dock, ⌘-Tab or your hotkey to bring the panel."
-                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a panel hotkey.").font(SettingsType.note)
+                         ? "Colour draws the ␣ in Sage. Hidden leaves the Dock, ⌘-Tab or your keyboard shortcut to bring the panel."
+                         : "Colour draws the ␣ in Sage. Hidden is offered with Show in Dock and app switcher, or a keyboard shortcut.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.menuBarDot) {
                     Text("Show a dot in the menu bar for #p0 tasks")
-                    Text("A Terracotta dot beside ␣⌘ while any #p0 task or bug is open, and a Dock badge while it's in the Dock. Today lists them either way, #p0 ideas too.").font(SettingsType.note)
+                    Text("A Terracotta dot beside ␣⌘ while any #p0 task or bug is open, and a badge on the Dock icon.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.showInDock) {
                     Text("Show in Dock and app switcher")
@@ -459,7 +459,7 @@ private struct AppearanceSettings: View {
                 }
                 Toggle(isOn: $prefs.windowButtons) {
                     Text("Window buttons")
-                    Text("Red and green buttons at the panel's top left: red hides it, green floats or docks it, ⌥-green makes a floating panel full height. About moves to the ⋮ menu.").font(SettingsType.note)
+                    Text("Red hides the panel, and green floats or docks it; ⌥-green makes a floating panel full height. About moves to the ⋮ menu.").font(SettingsType.note)
                 }
             }
             Section(settings: "Dates") {
@@ -471,7 +471,7 @@ private struct AppearanceSettings: View {
                 Picker("Relative dates", selection: $prefs.relativeWithin) {
                     ForEach([7, 14, 30, 60, 90], id: \.self) { Text("Within \($0) days").tag(Int?.some($0)) }
                     Divider()
-                    Text("Always absolute").tag(Int?.none)
+                    Text("Never").tag(Int?.none)
                 }
             }
         }
@@ -504,7 +504,7 @@ private struct TasksSettings: View {
             Section(settings: "Today") {
                 Toggle(isOn: $prefs.draftInToday) {
                     Text("Draft in progress")
-                    Text("The draft you changed last, within the stale threshold. A click opens it on Posts.").font(SettingsType.note)
+                    Text("The draft you changed last, within Stale after. A click opens it.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.latestCopyInToday) {
                     Text("Latest copy")
@@ -1128,7 +1128,7 @@ private struct ProjectKind: View {
         let (symbol, label) = project.signals.contains(.vault) ? ("shippingbox", "Obsidian vault")
             : project.signals.contains(.hugo) ? ("globe", "Hugo site")
             : project.signals.contains(.git) ? ("arrow.triangle.branch", "Git repo")
-            : ("folder", "Folder marked as a project")
+            : ("folder", "Folder you made a project")
         Image(systemName: symbol)
             .font(.system(size: SettingsType.scaled(13)))
             .frame(width: SettingsType.scaled(20), height: SettingsType.scaled(20))
@@ -1230,7 +1230,7 @@ private struct HugoSitesSettings: View {
             Section {
                 Toggle("Treat Hugo sites inside a project as projects", isOn: $prefs.micrositesAreProjects)
             } footer: { Group {
-                Text("A Hugo site inside a project, like a docs/ site, gets its own scope instead of a suggestion.")
+                Text("A Hugo site inside a project, like a docs/ site, is a project of its own in the picker, rather than a suggestion.")
                     .foregroundStyle(.secondary)
             }.font(SettingsType.note)
             }
@@ -1377,7 +1377,7 @@ private struct NotSitesSection: View {
         } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
                 PlusMinus(add: { newEntry = ""; editing = true }, remove: remove, canRemove: selection != nil)
-                Text("Their files are still read. To skip files, use a folder's ignores in Folders. A folder's .spacecommand.toml can add its own as not_sites.")
+                Text("Their files are still read. To skip them, add them to a folder's ignores in Folders.")
                     .foregroundStyle(.secondary)
             }
         }.font(SettingsType.note)
@@ -1632,7 +1632,7 @@ private struct OpenInSettings: View {
         SettingsEntry("Code editor", also: "editor vscode zed xcode"),
         SettingsEntry("Markdown editor", also: "editor typora"),
         SettingsEntry("Vault Markdown opens in Obsidian", also: "obsidian vault"),
-        SettingsEntry("Project overrides", also: "editor per project"),
+        SettingsEntry("Projects with their own editor", also: "editor per project overrides"),
     ]
     let library: Library
     @Bindable private var prefs = Preferences.shared
@@ -1676,7 +1676,7 @@ private struct OpenInSettings: View {
             Section {
                 let names = projectNames
                 if overridden(names).isEmpty {
-                    Text("No overrides yet.").foregroundStyle(.secondary)
+                    Text("No projects with their own editor yet.").foregroundStyle(.secondary)
                 } else {
                     CappedList(maxHeight: 160) {
                         ForEach(overridden(names), id: \.self) { folder in
@@ -1699,7 +1699,7 @@ private struct OpenInSettings: View {
                     }
                 }
             } header: { Group {
-                Text("Project overrides")
+                Text("Projects with their own editor")
             }.font(SettingsType.header)
             } footer: { Group {
                 VStack(alignment: .leading, spacing: 8) {
@@ -1893,8 +1893,8 @@ private struct AdvancedSettings: View {
         SettingsEntry("Honour .gitignore", also: "gitignore ignore"),
         SettingsEntry("Hidden", also: "suggestions health checks tag links restore"),
         SettingsEntry("Space Command for Obsidian", also: "plugin obsidian"),
-        SettingsEntry("Rebuild index", also: "rescan"),
-        SettingsEntry("Reset panel state", also: "reset"),
+        SettingsEntry("Read every folder again", also: "rescan rebuild index"),
+        SettingsEntry("Reset the panel", also: "reset panel state"),
     ]
     let library: Library
     let resetPanel: () -> Void
@@ -1954,22 +1954,22 @@ private struct AdvancedSettings: View {
                     if library.rebuilding {
                         ProgressView().controlSize(.small)
                     } else {
-                        Button("Rebuild") { library.rebuild() }
+                        Button("Read Again") { library.rebuild() }
                     }
                 } label: {
-                    Text("Rebuild index")
-                    Text("Rescans every folder. Settings and history are kept.").font(SettingsType.note)
+                    Text("Read every folder again")
+                    Text("Starts from scratch. Your settings and history stay.").font(SettingsType.note)
                 }
                 LabeledContent {
                     Button("Reset…") { confirmingReset = true }
                 } label: {
-                    Text("Reset panel state")
+                    Text("Reset the panel")
                     Text("Starts the panel over, as on first launch. Folders and settings are kept.").font(SettingsType.note)
                 }
             }
         }
-        .confirmationDialog("Reset panel state?", isPresented: $confirmingReset) {
-            Button("Reset Panel State", role: .destructive, action: resetPanel)
+        .confirmationDialog("Reset the panel?", isPresented: $confirmingReset) {
+            Button("Reset Panel", role: .destructive, action: resetPanel)
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("""

@@ -31,7 +31,7 @@ struct LicenceSettings: View {
                             EmptyView()
                         } label: {
                             Text("This beta needs a beta key")
-                            Text("Until it has one, everything shows and nothing is changed.").font(SettingsType.note)
+                            Text("Until it has one, you can look around, but nothing in your files is changed.").font(SettingsType.note)
                         }
                     }
                 } else if BuildInfo.isAlpha {

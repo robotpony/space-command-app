@@ -269,7 +269,7 @@ struct SettingsSearchResults: View {
                 Section {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("No settings match “\(query)”.")
-                        Text("Try a word from a setting's name, like hotkey, dock or ignore.")
+                        Text("Try a word from a setting's name, like shortcut, dock or ignore.")
                             .font(SettingsType.note)
                             .foregroundStyle(.secondary)
                     }

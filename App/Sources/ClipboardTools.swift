@@ -329,11 +329,11 @@ struct ClipboardSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Keep copies while the panel is closed", group: "Copies", also: "history"),
-        SettingsEntry("Chips and their hotkeys", group: "Chips", also: "shortcut hotkey services transforms"),
+        SettingsEntry("Chips and their shortcuts", group: "Chips", also: "shortcut hotkey services transforms"),
         SettingsEntry("Unindent", group: "Chips", also: "indent flush"),
         SettingsEntry("Markdown styles", group: "Chips", also: "markdown"),
         SettingsEntry("Clean Link", group: "Chips", also: "tracking utm url"),
-        SettingsEntry("Save references to", group: "References", also: "reference file"),
+        SettingsEntry("Save copies to", group: "References", also: "references reference file save"),
         SettingsEntry("All copies save to", group: "References", also: "reference file folder agent map"),
     ]
     @Bindable private var prefs = Preferences.shared
@@ -376,20 +376,20 @@ struct ClipboardSettings: View {
                 Text("Chips")
             }.font(SettingsType.header)
             } footer: { Group {
-                Text("Off hides the chip only: its shortcut and Services entry stay as set. ▸ shows a chip's own options.")
+                Text("Off hides the chip only; its shortcut and Services entry still work.")
                     .font(SettingsType.caption)
                     .foregroundStyle(.secondary)
             }.font(SettingsType.note)
             }
             Section(settings: "References") {
                 LabeledContent {
-                    TextField("Save references to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
+                    TextField("Save copies to", text: $prefs.referencesFile, prompt: Text(IndexSettings.defaultReferenceFile))
                         .labelsHidden()
                         .font(SettingsType.mono)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 180)
                 } label: {
-                    Text("Save references to")
+                    Text("Save copies to")
                     Text("In each project's top folder, never read for tasks. You're asked before it's made.").font(SettingsType.note)
                 }
                 allCopiesFolder
@@ -482,7 +482,7 @@ struct ClipboardSettings: View {
                 }
             } label: {
                 Text("Starts at")
-                Text("Flush takes every line to the margin, for messy terminal and editor copies. Unindent takes out the indent every line shares, and Unindent ↳ the one the lines after the first share, for a copy started mid-line. A click on the chip steps through them.").font(SettingsType.note)
+                Text("Flush takes every line to the margin. Unindent takes out the indent all lines share, and Unindent ↳ the one the lines after the first share. Click the chip to step through them.").font(SettingsType.note)
             }
             .padding(.leading, 32)
         case .markdown:
@@ -515,7 +515,7 @@ struct ClipboardSettings: View {
                     Button("Restore Defaults") { linkDraft = LinkCleaner.defaults.joined(separator: ", ") }
                         .disabled(prefs.linkParameters == LinkCleaner.defaults)
                 }
-                TextField("Parameters", text: $linkDraft, prompt: Text("utm_*, fbclid"), axis: .vertical)
+                TextField("Tracking in links", text: $linkDraft, prompt: Text("utm_*, fbclid"), axis: .vertical)
                     .labelsHidden()
                     .textFieldStyle(.roundedBorder)
                     .font(SettingsType.mono)

@@ -186,7 +186,7 @@ private struct ShelfName: View {
 
 /// A note or a doc: a draft's Sage ring, or a page, then its title (a
 /// doc's path, in code type) over a draft's `working_on:` or when it last
-/// changed, and "behind" when the doc-drift check flags it. A click opens
+/// changed, and "may be out of date" when the doc-drift check flags it. A click opens
 /// it in its editor (question 7 of 2026-10-28).
 private struct DocRow: View {
     let doc: WrittenDoc
@@ -224,7 +224,7 @@ private struct DocRow: View {
                         Text(dates.string(for: doc.modified, withYear: withYear))
                             .foregroundStyle(Palette.faint)
                         if let reviewed = doc.behind {
-                            Text("behind · reviewed \(dates.string(for: reviewed))")
+                            Text("may be out of date · reviewed \(dates.string(for: reviewed))")
                                 .foregroundStyle(Palette.amber)
                         }
                     }
@@ -252,7 +252,7 @@ private struct DocRow: View {
         }
         .help("Open \(doc.title)")
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(doc.isDraft ? "Draft" : doc.kind == .doc ? "Doc" : "Note"): \(doc.title)\(doc.behind != nil ? ", behind" : "")")
+        .accessibilityLabel("\(doc.isDraft ? "Draft" : doc.kind == .doc ? "Doc" : "Note"): \(doc.title)\(doc.behind != nil ? ", may be out of date" : "")")
         .accessibilityAddTraits(.isButton)
     }
 }

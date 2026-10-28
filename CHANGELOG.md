@@ -2,6 +2,20 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.136.1 — 2026-10-28
+
+### Changed
+
+- Settings reads more plainly, pane by pane:
+  - General: "Squash done items" is now "Squash done tasks", and notes name "Stale after" rather than "the stale threshold".
+  - Appearance: Relative dates' last choice is "Never", rather than "Always absolute".
+  - Open In: "Project overrides" is now "Projects with their own editor".
+  - Clipboard: "Save references to" is now "Save copies to", and hotkeys are called keyboard shortcuts, as in the rest of macOS.
+  - Advanced: "Rebuild index" is now "Read every folder again", with Read Again, and "Reset panel state" is now "Reset the panel".
+  - Several notes are shorter, with one idea each.
+  - Settings search still finds each setting by its old name.
+- Posts marks a doc that may be out of date with "may be out of date", the words its health check uses, rather than "behind".
+
 ## 0.136.0 — 2026-10-28
 
 ### Added
