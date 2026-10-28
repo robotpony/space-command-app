@@ -188,11 +188,11 @@ Each `1 + n` field is a length byte followed by that many bytes, so names and em
 
 **Hand-issued keys: `sc-licence`'s ledger** (the user, 2026-10-28: "handy for auditing"). Every `sc-licence issue` writes a row to a SQLite ledger on Bruce's Mac, in Application Support beside nothing else and never in git: order ID, edition, seats, name, email, key ID and date. `sc-licence list [--email …] [--edition …]` reads it back, for auditing and for revoking a beta or comp key by its order ID. Beta keys stay one tester per order, with `sc-licence`'s made-up `beta-<day>-<hex>` IDs; a group of testers under one shared `--order` would work the same way as a Paddle team, if it's ever wanted (the user, 2026-10-28: "one per order for now").
 
-**Caps on swaps and re-sends** (the user, 2026-10-28: "an upper limit for swapping out people (something kind, but prevent weird misuse), same for reminders … tracked by key, not address"; decided the same day, questions 31–35 (asked as 51–55); question 36 still open). Both are counted per key or per order, so the record still holds no address.
+**Caps on swaps and re-sends** (the user, 2026-10-28: "an upper limit for swapping out people (something kind, but prevent weird misuse), same for reminders … tracked by key, not address"; decided the same day, questions 31–36, asked as 51–56). Both are counted per key or per order, so the record still holds no address.
 
 - **Swaps:** at most the team's seats per rolling 12 months (10 for a team of 10). Normal turnover never comes near it; cycling one seat through a crowd does. Swaps go through support, so the cap is a line the signer's support tool shows Bruce ("9 of 10 swaps in the last 12 months"), and he can go over it for a good reason.
 - **Re-sends:** each key is emailed at most 3 times a day and 10 times in a rolling 30 days, counting Find My Key and Add People together. A key here is the order for a single licence, or the order plus an address's fingerprint for a team member. A first send at purchase, or to a new team member, doesn't count.
-- **Where the counts live:** in the order's record on the host, as send and swap times, pruned once they're out of their window. A single licence gets a small record too, made at its first re-send: order ID, refunded mark, send times. Counts aren't mirrored at Paddle: losing them only resets the limits.
+- **Where the counts live:** in the order's record on the host, as send and swap times, pruned once they're out of their window. A single licence gets a small record too, made at its first re-send: order ID, refunded mark, send times. Counts stay on the host, not mirrored at Paddle (the user, 2026-10-28: "host only I think"): losing them only resets the limits.
 - **Hand-issued keys** (beta, comp) aren't Paddle orders, so Find My Key never sends them, and they need no cap.
 
 **What people see at a cap.** Never an error, and always a way to a person:
@@ -469,4 +469,4 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 33. ~~When a key reaches its cap through Find My Key, should its address get one kind email saying sending is paused, with a way to reply, while the page keeps the same answer for every address?~~ Decided 2026-10-28 (the user, as question 53): yes.
 34. ~~Should Add People say it on the page, beside the address, with the support address?~~ Decided 2026-10-28 (the user, as question 54): yes.
 35. ~~Should a single licence get a small record of its own (order ID, refunded mark, send times), made at its first re-send, so its re-sends can be counted?~~ Decided 2026-10-28 (the user, as question 55): yes.
-36. Should the counts stay on the host only, not mirrored at Paddle, since losing them only resets the limits?
+36. ~~Should the counts stay on the host only, not mirrored at Paddle, since losing them only resets the limits?~~ Decided 2026-10-28 (the user, as question 56): yes, host only.
