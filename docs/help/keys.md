@@ -74,7 +74,7 @@ Click the title at the top of the panel to pick a project. The picker opens with
 
 ## Search and the filter bar
 
-The filter bar, under the header on every tab, holds search and the tab's choices. On Today and on a project's page, it's the search field alone: type to search, and <kbd>Esc</kbd> clears it. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
+The filter bar, under the header on every tab, holds search and the tab's choices. On a project's page on Projects, it's the search field alone: type to search, and <kbd>Esc</kbd> clears it. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
 
 | Press | With the bar hidden | With the bar shown | While you search |
 | --- | --- | --- | --- |

@@ -205,9 +205,38 @@ Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, d
 
 A project's health and plan progress are on its page, on the Projects tab (see [Projects and health](projects.md)).
 
+### Today's filter bar
+
+Today's filter bar holds search, then five choices. Only the choice that's on shows its name; point at the others for theirs.
+
+| Choice | Shows |
+| --- | --- |
+| **All** | Today as described above |
+| **Top** | Every `#p0` and `#p1`, however old, with no budget. A row older than two days says how old, such as "3 d" or "5 wk". |
+| **Drafts** | Every open draft: posts on the sites you show, and drafts in your vaults and folders you made projects, by place, the one edited last first. A live draft keeps its half-filled ring. Click a post to open it on its own, or a note to open it in your editor. |
+| **New** | Tasks and ideas added or changed since the start of the day, newest first, each with its time. Finished ones stay, struck through, until they clear. |
+| **Stale** | What's gone untouched, with a count beside its icon (see below) |
+
+The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Click the Today tab while you're on it to step through the choices, and anything but **All** shows in the title, as in "All today · Top".
+
+**Stale** reaches past Today's two days, to what's been untouched longer than **Settings › General › Projects › Stale after** (30 days, by default), by when each line last changed. It lists them in blocks, each with its action on its line:
+
+| Block | Lists | Action |
+| --- | --- | --- |
+| **Stale tasks** | Open tasks, oldest first, with their age in Amber | **Snooze All** and **Squash Stale** |
+| **Snoozed long** | Snoozed tasks unchanged that long | **Squash Stale** |
+| **Gone cold** | Drafts with no edit that long | None, since drafts are never squashed |
+| **Failed tests** | Tests that failed | **Focus** (see [Failed tests as the focus](focus.md#failed-tests-as-the-focus)) |
+| **Finished** | Done tasks and old copies still showing | **Squash**, as **Squash in Today** does |
+
+- **Snooze All** writes `#snooze` to each task's line, and one <kbd>⌘Z</kbd>, or the notice's **Undo**, takes them all back.
+- **Squash Stale** writes nothing: the tasks leave Today and Stale until their line changes. Its notice reads "Squashed 3 stale tasks", with **Undo**.
+
+Changing a task's text or tags, such as giving it a priority or snoozing it, counts as touching it, so it leaves Stale. On a fresh install, Stale fills only from files untouched for 30 days, and New starts empty.
+
 ### The filter bar
 
-The filter bar, under the header, holds search and what the list shows. Each choice has an icon:
+On Tasks, the filter bar, under the header, holds search and what the list shows. Each choice has an icon:
 
 | Choice | Shows |
 | --- | --- |
