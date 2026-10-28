@@ -78,7 +78,7 @@ else
     "settings-hugo-sites 380x440 --settings hugo-sites --show-posts"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running --floating"
     "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post --floating"
-    "post-tasks     380x560 --tab posts --scope crumb-notes.blog --show-posts --expand-post What_a_starter_actually_is --floating"
+    "post-tasks     380x620 --tab posts --scope crumb-notes.blog --show-posts --expand-post What_a_starter_actually_is --floating"
     "post-detail    380x560 --tab posts --show-posts --post-detail What_a_starter_actually_is --floating"
     "preview-tasks  380x440 --tab projects --scope crumb-notes.blog --show-posts --preview-state running --floating"
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json --floating"

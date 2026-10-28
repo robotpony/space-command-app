@@ -114,7 +114,7 @@ To read notes from another field, such as `status`:
 | See a post's opening paragraph, note, date, and file | Click the post. |
 | See a post on its own, with its tasks and front matter | Click the post, then click its title (see [A post on its own](#a-post-on-its-own)). |
 | See the rest of a post's front matter | Click the post, then click its ⓘ. |
-| Open a post in your editor | Double-click the post, or click it and click **Open**. |
+| Open a post in your editor | Double-click the post, or click it and click **Edit**. |
 | Publish a draft | Click the draft, then click **Publish** (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)). |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
 | See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). |
@@ -124,11 +124,11 @@ To read notes from another field, such as `status`:
 
 **View on Site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
 
-An expanded draft shows **Focus**, **Open**, **Preview**, and **Publish**. A published post shows **Open**, **Preview**, and **View on Site**, once its page is built.
+An expanded draft shows **Focus**, **Edit**, **Preview**, and **Publish**. A published post shows **Edit**, **Preview**, and **View on Site**, once its page is built.
 
 The right-click menu also has **Open**, **Preview**, **Open With**, and **Show in Finder**, then **Copy**, which copies the post's title and its live address, or its file's path while it's a draft. The copy is filed under the site on the Clipboard tab.
 
-An expanded post's ⓘ, left of **Open**, shows Post Info: the post's file (click it to show it in the Finder), then the rest of its front matter, such as tags, categories, and slug, as labelled values.
+An expanded post's ⓘ, left of its buttons, shows Post Info: the post's file (click it to show it in the Finder), then the rest of its front matter, such as tags, categories, and slug, as labelled values.
 
 ## Tasks in a post
 
@@ -136,7 +136,7 @@ A post can hold its own tasks, written as in any note, such as `- [ ] Check the 
 
 A folded draft with open tasks shows a count beside its title, such as "☐ 3". Click the post to see them: "Tasks · 3 open" heads the list, in the order they're written, each with its `##` section and line under it, such as "Shaping · line 42".
 
-![The crumb-notes.blog site with the draft "What a starter actually is" open. Its title reads "What a starter actually is →", with a focus chip. Under its opening line and date, "Tasks · 3 open" with a + lists each task as written: "Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." and "Photograph the jar at its peak #todo", both under The guests, and "Check the 1:5:5 ratio against chapter 3 #todo", under Feeding, each with its line. Below are the post's file, then Focused, Open, Preview, and Publish.](shot:post-tasks "A draft with its tasks, as the focus.")
+![The crumb-notes.blog site with the draft "What a starter actually is" open. Its title reads "What a starter actually is →", with a focus chip. Under its opening line and date, "Tasks · 3 open" with a + lists each task as written: "Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." and "Photograph the jar at its peak #todo", both under The guests, and "Check the 1:5:5 ratio against chapter 3 #todo", under Feeding, each with its line. Below are the post's file, then Focused, Edit, Preview, and Publish.](shot:post-tasks "A draft with its tasks, as the focus.")
 
 | To | Do this |
 | --- | --- |
@@ -188,7 +188,7 @@ A published post lists its tasks only when it has some.
 
 An expanded post's title reads "Title →". Click it to see the post on its own, with its tasks and front matter. The header reads "<site> Post", such as "w42 Post ▾", with a long site name cut short, and ‹ goes back to where you were.
 
-![The post "What a starter actually is" on its own, headed "crumb-notes.b… Post". Under the focus card, a raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 20th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Open, and Publish sit at the foot.](shot:post-detail "A post on its own.")
+![The post "What a starter actually is" on its own, headed "crumb-notes.b… Post". Under the focus card, a raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 20th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
 
 The card leads, with the title in full on its first line and Preview's deck at its right (see [Preview](#preview)). Under the title, one line sums up the post, such as "Draft · Nov 24th · 3 of 7 done", with a bar. Click that line to open the card:
 
@@ -212,7 +212,7 @@ The post's tasks follow, by section, in the order they're written.
 | Make the post your focus | Click **Focus**, or press <kbd>F</kbd>. |
 | See the post's menu | Right-click the header's title, for **Publish**, **Focus**, **Open**, **Preview**, **View on Site**, **Open With**, and **Show in Finder**. |
 
-**Focus**, **Open**, and **Publish** (or **View on Site**) close the view.
+**Focus**, **Edit**, and **Publish** (or **View on Site**) close the view.
 
 ## A site's header
 
