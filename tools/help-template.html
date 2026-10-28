@@ -39,6 +39,8 @@
 body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); line-height:1.5; -webkit-font-smoothing:antialiased; }
 a { color:var(--sage); }
 a:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
+.help-button { display:inline-block; padding:7px 14px; border-radius:8px; background:var(--overlay); color:var(--text); font-weight:600; font-size:14.5px; text-decoration:none; }
+.help-button:hover { color:var(--sage); background:color-mix(in srgb, var(--sage) 12%, var(--overlay)); }
 .wrap { max-width:1040px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-left, 0px)); }
 code { font-family:var(--mono); font-size:.88em; overflow-wrap:anywhere; }
 /* Keys, as a chip: mono, on a Sage tint, so they read apart from prose and from code. */

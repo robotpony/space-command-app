@@ -13,8 +13,17 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 - [Projects and health](projects.md): the Projects tab: the board, a project's page, health flags, and Project Info.
 - [Posts](posts.md): Hugo drafts and posts, new posts, publishing, and preview.
 - [Clipboard](clipboard.md): cleaning up copies, Markdown styles, tasks, saved references, and agent maps.
+
+## Integrations
+
+Integrations are optional: Space Command reads your files the same way without them. Each one helps you write tasks where you already work, and switch to Space Command at the line you're on.
+
 - [Space Command for Obsidian](obsidian.md): the optional Obsidian plugin: tags as you type, tag commands, blocks, and switching between the apps.
 - [Space Command for VS Code](vscode.md): an early test of the extension for VS Code, Cursor, and VSCodium: tag commands, and switching between the apps.
+
+Want Space Command in another app? Ask for it, and say how you'd use it.
+
+<a class="help-button" href="mailto:support@space-command.ca?subject=Integration%20request">Request an Integration…</a>
 
 ## Reference
 
