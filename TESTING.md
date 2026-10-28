@@ -930,13 +930,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Click Undo: the copies come back, and the notice goes.
     4. Squash Clipboard Copies again, hide the panel, wait more than a minute, then show it: the notice has gone, and the copies stay squashed.
     Result:
-- [ ] T139. A post's Open button reads Edit (0.131.2). Run `/debug`, and open Posts on a site with a draft and a published post.
+- [x] T139. A post's Open button reads Edit (0.131.2). Run `/debug`, and open Posts on a site with a draft and a published post.
     1. Click the draft: its buttons read Focus · Edit · Preview · Publish. Click Edit: the post opens in your editor.
     2. Click the published post: Edit · Preview, then View on Site once its page is built.
     3. Open the draft's detail (its title's →): the foot reads Focus · Edit · Publish. Click Edit: the post opens.
     4. Right-click the draft's row, and the detail's header title: both menus still say Open, beside Open With and Show in Finder.
     5. Double-click a post's row: it still opens in your editor.
-    Result:
+    Result: Passed (the user, 2026-10-28: "Looks good").
 - [ ] T140. Show the filter bar by default (0.132.0). Run `/debug`.
     1. Settings › General › Panel: "Show the filter bar by default" is on, with ⌘F beside its switch and "⌘F shows it, ⌘F again searches." under it.
     2. Hide the bar with its ⓧ, quit, and run `/debug` again: the panel starts with the bar shown.
