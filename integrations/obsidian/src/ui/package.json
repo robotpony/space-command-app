@@ -1,5 +1,5 @@
 {
-  "name": "@space-command-obsidian/shared",
+  "name": "@space-command-obsidian/ui",
   "version": "1.0.0",
   "description": "Space Command for Obsidian's own copy of the shared plugin utilities, carried over from the old monorepo. Not a package dependency; it drifts independently.",
   "private": true,

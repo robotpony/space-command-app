@@ -4,7 +4,7 @@
  *
  * @example
  * ```ts
- * import { createNoticeFactory } from "../shared";
+ * import { createNoticeFactory } from "../ui";
  * ```
  */
 

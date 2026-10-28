@@ -17,7 +17,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const SUBSTANTIVE_RE = /^(src\/.*\.tsx?|main\.ts|main\.js|styles\.css)$/;
+const SUBSTANTIVE_RE = /^(src\/.*\.tsx?|\.\.\/shared\/src\/.*\.ts|main\.ts|main\.js|styles\.css)$/;
 const TEST_RE = /\/__tests__\//;
 
 function git(args) {
@@ -53,8 +53,15 @@ function main() {
   const untracked = git(["ls-files", "--others", "--exclude-standard"]);
   if (untracked === null) return;
 
+  // The shared rules (integrations/shared/) are bundled into main.js, so a
+  // change there is a plugin change too; listed as ../shared/… from here.
+  const sharedDiff = git(["diff", "--name-only", "HEAD", "--", "../shared/src"]) ?? "";
+  const sharedUntracked = git(["ls-files", "--others", "--exclude-standard", "--", "../shared/src"]) ?? "";
+
   const changed = new Set([
     ...diff.split("\n"),
+    ...sharedDiff.split("\n").map((f) => f.replace(/^integrations\/shared\//, "../shared/")),
+    ...sharedUntracked.split("\n"),
     ...untracked.split("\n"),
   ]);
 

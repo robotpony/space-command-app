@@ -10,7 +10,7 @@ import {
 import { SpaceCommandSettings, TeamMember } from "./types";
 import { TeamManager } from "./TeamManager";
 import { formatDate, showNotice } from "./utils";
-import { isValidHandle } from "./mentions";
+import { isValidHandle } from "../../shared/src/mentions";
 
 interface AtSuggestion {
   /** "add" offers to put a new handle in the team note, on explicit choice only. */

@@ -50,7 +50,7 @@ if [[ "$VERSION" != "$PKG_VERSION" ]]; then
 fi
 
 if ! $ALLOW_DIRTY; then
-    dirty=$(git status --porcelain -- src main.ts styles.css manifest.json package.json esbuild.config.mjs 2>/dev/null || true)
+    dirty=$(git status --porcelain -- src main.ts styles.css manifest.json package.json esbuild.config.mjs ../shared/src ../shared/package.json 2>/dev/null || true)
     if [[ -n "$dirty" ]]; then
         echo "Plugin source has uncommitted changes:" >&2
         echo "$dirty" >&2

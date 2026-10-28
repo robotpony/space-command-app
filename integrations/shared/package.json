@@ -1,0 +1,16 @@
+{
+  "name": "@space-command/shared",
+  "version": "1.0.0",
+  "description": "Space Command's tag and block rules in TypeScript, shared by the integrations (Obsidian, VS Code). Pure: no runtime dependencies, no editor APIs.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "vitest": "^4.1.2"
+  }
+}

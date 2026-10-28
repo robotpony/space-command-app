@@ -1,8 +1,4 @@
-export interface TeamMember {
-  handle: string;
-  name: string;
-  isMe: boolean;
-}
+export type { TeamMember } from "../../shared/src/types";
 
 export interface SpaceCommandSettings {
   /** Format @today/@tomorrow/@yesterday/@date and /today, /tomorrow insert into note text. Free-form (see DATE_FORMAT_PRESETS in utils.ts) since nothing parses these back out. */

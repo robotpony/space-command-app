@@ -2,6 +2,14 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.4.1] - 2026-10-28
+
+### Changed
+
+- Nothing changes in use. The tag rules now come from code shared with
+  Space Command's other editor plugins, so they read and write tags the
+  same way.
+
 ## [1.4.0] - 2026-10-26
 
 ### Added

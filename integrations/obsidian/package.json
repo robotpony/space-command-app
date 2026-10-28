@@ -1,13 +1,14 @@
 {
   "name": "space-command-obsidian",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Space Command for Obsidian - an in-editor authoring companion for Space Command: tags, dates, handles, checklists and blocks",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "prebuild": "node scripts/check-version-bump.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-    "test": "vitest run",
+    "postinstall": "npm --prefix ../shared install --no-audit --no-fund",
+    "test": "vitest run && npm --prefix ../shared test",
     "package": "scripts/package.sh"
   },
   "keywords": [],

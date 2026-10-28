@@ -10,9 +10,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      // Stub out Obsidian and the shared module — the tested functions don't use them
+      // Stub out Obsidian and the UI helpers — the tested functions don't use them
       "obsidian": path.resolve(__dirname, "src/__tests__/stubs/obsidian.ts"),
-      "./shared": path.resolve(__dirname, "src/__tests__/stubs/shared.ts"),
+      "./ui": path.resolve(__dirname, "src/__tests__/stubs/ui.ts"),
     },
   },
 });

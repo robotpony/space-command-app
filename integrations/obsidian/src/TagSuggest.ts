@@ -7,7 +7,7 @@ import {
   EditorSuggestTriggerInfo,
   TFile,
 } from "obsidian";
-import { isVocabularyTag } from "./tags";
+import { isVocabularyTag } from "../../shared/src/tags";
 
 interface TagSuggestion {
   tag: string;

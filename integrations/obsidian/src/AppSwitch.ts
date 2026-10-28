@@ -1,7 +1,7 @@
 import { StateEffect, StateField } from "@codemirror/state";
 import { Decoration, DecorationSet, EditorView } from "@codemirror/view";
 import { Editor, FileSystemAdapter, MarkdownView, Plugin, TFile } from "obsidian";
-import { landingLine, lineAnchor, revealUrl, vaultRelativePath } from "./landing";
+import { landingLine, lineAnchor, revealUrl, vaultRelativePath } from "../../shared/src/landing";
 import { SpaceCommandSettings } from "./types";
 import { showNotice } from "./utils";
 

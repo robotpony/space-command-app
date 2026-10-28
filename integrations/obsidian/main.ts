@@ -19,7 +19,7 @@ import { MoveTargetModal } from "./src/MoveTargetModal";
 import { TabLockManager } from "./src/TabLockManager";
 import { createHeaderSortPlugin, sortBlockAtCursor } from "./src/HeaderSortExtension";
 import { createCheckboxSyncExtension } from "./src/CheckboxSyncExtension";
-import { appendMoved, cutForMove, isMovableLine, toCharChange } from "./src/blockOps";
+import { appendMoved, cutForMove, isMovableLine, toCharChange } from "../shared/src/blockOps";
 import { createHeaderChecklistExtension } from "./src/HeaderChecklistExtension";
 import { registerTagCommands } from "./src/TagCommands";
 import { registerTagSuggest } from "./src/TagSuggest";

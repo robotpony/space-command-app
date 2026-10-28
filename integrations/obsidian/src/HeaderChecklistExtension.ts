@@ -1,6 +1,6 @@
 import { EditorView, keymap } from "@codemirror/view";
 import { Prec } from "@codemirror/state";
-import { taggedHeadingKind } from "./tags";
+import { taggedHeadingKind } from "../../shared/src/tags";
 
 /**
  * Check if a line is a heading that opens a task or idea section

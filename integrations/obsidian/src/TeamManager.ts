@@ -1,7 +1,7 @@
 import { App, TFile, Events } from "obsidian";
 import { TeamMember } from "./types";
-import { appendTeamLines, parseTeam, taskLineHandles, uniqueHandles } from "./mentions";
-import { DONE_TAGS, TASK_TAGS } from "./tags";
+import { appendTeamLines, parseTeam, taskLineHandles, uniqueHandles } from "../../shared/src/mentions";
+import { DONE_TAGS, TASK_TAGS } from "../../shared/src/tags";
 
 const TASK_TAG_NAMES: readonly string[] = [...TASK_TAGS, ...DONE_TAGS];
 

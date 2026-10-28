@@ -1,4 +1,4 @@
-# Shared Utilities
+# UI Utilities
 
 Space Command for Obsidian's own copy of a small set of shared Obsidian-plugin utilities, carried over from before this repo was flattened to a single plugin (see `package.json`'s description). No longer synced with any sibling plugin — this copy drifts independently.
 
@@ -9,7 +9,7 @@ Space Command for Obsidian's own copy of a small set of shared Obsidian-plugin u
 Styled notice display with plugin branding.
 
 ```ts
-import { createNoticeFactory } from "../shared";
+import { createNoticeFactory } from "../ui";
 
 // Create a factory for your plugin
 const showNotice = createNoticeFactory("␣⌘", "space-command-logo");

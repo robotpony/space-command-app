@@ -1,5 +1,5 @@
 import { moment } from "obsidian";
-import { createNoticeFactory } from "./shared";
+import { createNoticeFactory } from "./ui";
 
 /** Logo prefix for Notice messages */
 export const LOGO_PREFIX = "␣⌘";

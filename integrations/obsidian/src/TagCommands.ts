@@ -1,6 +1,6 @@
 import { Editor, Menu, Plugin } from "obsidian";
-import { completeAllInBlock, taggedBlockAt, toCharChange } from "./blockOps";
-import { applyOp, applyToggle, LineOp, OpResult, targetLines, toggleDone } from "./lineOps";
+import { completeAllInBlock, taggedBlockAt, toCharChange } from "../../shared/src/blockOps";
+import { applyOp, applyToggle, LineOp, OpResult, targetLines, toggleDone } from "../../shared/src/lineOps";
 import {
   convertLineToTask,
   isFocused,
@@ -11,7 +11,7 @@ import {
   tidyTags,
   toggleFocus,
   toggleSnooze,
-} from "./tags";
+} from "../../shared/src/tags";
 import { showNotice } from "./utils";
 
 /**

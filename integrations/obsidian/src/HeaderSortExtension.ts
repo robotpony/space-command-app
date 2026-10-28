@@ -8,10 +8,10 @@ import {
 } from "@codemirror/view";
 import { RangeSetBuilder, Text } from "@codemirror/state";
 import { Editor, editorInfoField, MarkdownFileInfo } from "obsidian";
-import { blockAtHeading } from "./blocks";
-import { hasCheckbox, headingProgress, sortableBlockAt, sortBlock, toCharChange } from "./blockOps";
-import { fileKind, sectionKind, TagLevels } from "./levels";
-import { taskFileKind } from "./taskFiles";
+import { blockAtHeading } from "../../shared/src/blocks";
+import { hasCheckbox, headingProgress, sortableBlockAt, sortBlock, toCharChange } from "../../shared/src/blockOps";
+import { fileKind, sectionKind, TagLevels } from "../../shared/src/levels";
+import { taskFileKind } from "../../shared/src/taskFiles";
 import { showNotice } from "./utils";
 
 // SVG icon for sort button

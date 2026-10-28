@@ -1,7 +1,7 @@
 import { EditorState, Text, Transaction, TransactionSpec } from "@codemirror/state";
-import { findBlock } from "./blocks";
-import { sectionKind } from "./levels";
-import { boxState, syncCheckboxToggle } from "./tags";
+import { findBlock } from "../../shared/src/blocks";
+import { sectionKind } from "../../shared/src/levels";
+import { boxState, syncCheckboxToggle } from "../../shared/src/tags";
 
 /**
  * Checkbox ↔ tag sync as a CodeMirror transaction filter. When an edit

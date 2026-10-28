@@ -36,7 +36,7 @@ var import_obsidian3 = require("obsidian");
 // src/utils.ts
 var import_obsidian2 = require("obsidian");
 
-// src/shared/ui/Notice.ts
+// src/ui/ui/Notice.ts
 var import_obsidian = require("obsidian");
 function showNotice(logoPrefix, logoClass, message, timeout) {
   const fragment = document.createDocumentFragment();
@@ -246,7 +246,7 @@ var SlashCommandSuggest = class extends import_obsidian3.EditorSuggest {
 // src/AtSuggest.ts
 var import_obsidian4 = require("obsidian");
 
-// src/blocks.ts
+// ../shared/src/blocks.ts
 function headingLevel(line) {
   const match = line.match(/^(#{1,6})\s+\S/);
   return match ? match[1].length : 0;
@@ -310,7 +310,7 @@ function listItemEnd(lines, line) {
   return end;
 }
 
-// src/tags.ts
+// ../shared/src/tags.ts
 var TASK_TAGS = ["#todo", "#todos"];
 var DONE_TAGS = ["#todone", "#todones"];
 var IDEA_TAGS = ["#idea", "#ideas", "#ideation"];
@@ -829,7 +829,7 @@ function isBoldSubheading(line) {
   return /^(\*\*|__)[^*_]+?\1(\s+[#@][\w./-]+)*$/.test(line.trim());
 }
 
-// src/landing.ts
+// ../shared/src/landing.ts
 function nonBodyLines(lines) {
   var _a;
   const skip = fencedLines(lines);
@@ -915,7 +915,7 @@ function vaultRelativePath(path, basePath2) {
   return clean.replace(/^\/+/, "");
 }
 
-// src/levels.ts
+// ../shared/src/levels.ts
 function titleLine(lines, skip = nonBodyLines(lines)) {
   for (let i = 0; i < lines.length; i++)
     if (!skip[i] && headingLevel(lines[i]) === 1)
@@ -1027,7 +1027,7 @@ var TagLevels = class {
   }
 };
 
-// src/mentions.ts
+// ../shared/src/mentions.ts
 var DAY_WORDS = /* @__PURE__ */ new Set(["today", "tomorrow", "yesterday"]);
 var isHandleChar = (ch) => /[\p{L}\p{N}_.-]/u.test(ch);
 function findMentions(line) {
@@ -1858,7 +1858,7 @@ var import_view = require("@codemirror/view");
 var import_state = require("@codemirror/state");
 var import_obsidian8 = require("obsidian");
 
-// src/taskFiles.ts
+// ../shared/src/taskFiles.ts
 var TASK_FILES = {
   "plan.md": "task",
   "bugs.md": "task",
@@ -1877,7 +1877,7 @@ function taskFileKind(path) {
   return (_a = TASK_FILES[name]) != null ? _a : null;
 }
 
-// src/blockOps.ts
+// ../shared/src/blockOps.ts
 function taggedBlockAt(lines, line) {
   const block = findBlock(lines, line, isTaggedHeading);
   return block && sectionKind(lines, block.headingLine) ? block : null;
@@ -2306,7 +2306,7 @@ function createHeaderChecklistExtension() {
   );
 }
 
-// src/lineOps.ts
+// ../shared/src/lineOps.ts
 function lineContext(lines, line) {
   const block = findBlock(lines, line);
   if ((block == null ? void 0 : block.headingLine) === line) {

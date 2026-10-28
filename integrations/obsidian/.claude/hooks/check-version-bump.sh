@@ -36,11 +36,14 @@ cd "$(dirname "$0")/../.." || exit 0
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 git rev-parse HEAD >/dev/null 2>&1 || exit 0
 
-SUBSTANTIVE_RE='^(src/.*\.(ts|tsx)|main\.ts|main\.js|styles\.css)$'
+SUBSTANTIVE_RE='^(src/.*\.(ts|tsx)|\.\./shared/src/.*\.ts|main\.ts|main\.js|styles\.css)$'
 TEST_RE='/__tests__/'
 
-STAGED="$(git diff --cached --name-only --relative 2>/dev/null)"
-[[ -z "$STAGED" ]] && exit 0
+# The shared rules (integrations/shared/) are bundled into main.js, so a
+# change there is a plugin change too; listed as ../shared/… from here.
+STAGED="$(git diff --cached --name-only --relative 2>/dev/null)
+$(git diff --cached --name-only -- ../shared/src 2>/dev/null | sed 's#^integrations/shared/#../shared/#')"
+[[ -z "${STAGED//$'\n'/}" ]] && exit 0
 
 SUBSTANTIVE=()
 while IFS= read -r f; do
