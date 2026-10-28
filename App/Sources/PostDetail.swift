@@ -83,7 +83,7 @@ struct PostDetail: View {
         }
     }
 
-    /// Focus, Open and Publish, as the expanded row has them less Preview,
+    /// Focus, Edit and Publish, as the expanded row has them less Preview,
     /// which is on the card. Publish with tasks open, or on the focus, asks
     /// first (questions 16 and 42).
     @ViewBuilder
@@ -94,7 +94,7 @@ struct PostDetail: View {
         } else {
             ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
                                                        help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
-                + [Choice(title: "Open") { posts.open(post.file) }]
+                + [Choice(title: "Edit") { posts.open(post.file) }]
                 + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []),
                       hasPrimary: post.isDraft || live != nil)
         }

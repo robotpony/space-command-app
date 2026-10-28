@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.131.2 — 2026-10-28
+
+### Changed
+
+- On Posts, a post's Open button reads Edit, under an expanded post and at the foot of its detail: Focus · Edit · Preview · Publish. Right-click menus still say Open, beside Open With and Show in Finder.
+
 ## 0.131.1 — 2026-10-27
 
 ### Fixed

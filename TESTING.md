@@ -327,8 +327,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Posts › All sites: preview-site's header has ▶ at its right. Click it: the dot pulses fast beside "starting", then `● :<port>` shows in Sage, pulsing slowly, with ■.
     2. Click the port: the browser opens http://localhost:<port>/blog/.
     3. Right-click the port › Show Log: Console opens "Preview preview-site.log".
-    4. Click "A draft to preview": Open · Preview · Publish, with Publish in Sage. Click Preview: …/blog/posts/draft/ opens.
-    5. Click "A post with a slug": Open · Preview. Preview opens …/blog/posts/renamed/.
+    4. Click "A draft to preview": Edit · Preview · Publish, with Publish in Sage. Click Preview: …/blog/posts/draft/ opens.
+    5. Click "A post with a slug": Edit · Preview. Preview opens …/blog/posts/renamed/.
     6. Click ■: ▶ comes back. Click Preview on a post while stopped: the server starts, then the post opens.
     7. Settings › Appearance › Show fewer animations, on: the dot is still. Turn it off again.
     8. Start two sites: each gets its own port.
@@ -929,4 +929,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Within the minute, hide the panel, then show it again: the notice is still there.
     3. Click Undo: the copies come back, and the notice goes.
     4. Squash Copies again, hide the panel, wait more than a minute, then show it: the notice has gone, and the copies stay squashed.
+    Result:
+- [ ] T139. A post's Open button reads Edit (0.131.2). Run `/debug`, and open Posts on a site with a draft and a published post.
+    1. Click the draft: its buttons read Focus · Edit · Preview · Publish. Click Edit: the post opens in your editor.
+    2. Click the published post: Edit · Preview, then View on Site once its page is built.
+    3. Open the draft's detail (its title's →): the foot reads Focus · Edit · Publish. Click Edit: the post opens.
+    4. Right-click the draft's row, and the detail's header title: both menus still say Open, beside Open With and Show in Finder.
+    5. Double-click a post's row: it still opens in your editor.
     Result:
