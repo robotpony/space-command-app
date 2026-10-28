@@ -236,13 +236,16 @@ final class DockPanel: NSObject, NSWindowDelegate {
             switch kind {
             case .tasks: if let id = part.appSide { Task { await library.undo(appSide: id) } }
             case .copies: clipboard.undo(copies: part.copies)
+            // Its undo entry brings the copies back with the tasks.
+            case .today:
+                if let id = part.appSide { Task { await library.undo(appSide: id) } } else { clipboard.undo(copies: part.copies) }
             }
         }
         notices.panelShown = { [weak self] in self?.isShown == true }
         tasks.notices = notices
         clipboard.notices = notices
         #if DEBUG
-        // `--squash-notice <tasks|copies|old-copies>:<n>`: that notice at
+        // `--squash-notice <tasks|copies|old-copies|today>:<n>`: that notice at
         // launch, its minute full, for --snapshot.
         let args = CommandLine.arguments
         if let at = args.firstIndex(of: "--squash-notice"), at + 1 < args.count {
@@ -251,6 +254,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
             switch parts.first {
             case "copies": notices.add(.copies, .init(count: count, automatic: false))
             case "old-copies": notices.add(.copies, .init(count: count, automatic: true))
+            // n done tasks and n old copies, as Squash in Today leaves.
+            case "today": notices.add(.today, .init(count: count * 2, automatic: false, copies: Set((0..<count).map { _ in UUID() })))
             default: notices.add(.tasks, .init(count: count, automatic: true))
             }
         }
@@ -306,8 +311,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Squash Done in the scope ("Squash Done in Today"), after Hide Panel,
-    /// greyed out when nothing in view is finished.
+    /// Squash Done in the scope ("Squash Done in Tasks"), or Squash in
+    /// Today, after Hide Panel, greyed out when there's nothing to squash.
     private func addListItems(to menu: NSMenu) {
         if state.tab == .clipboard {
             // The list in view: a project scope's copies, or all of them.
@@ -322,6 +327,20 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         guard state.showsList else { return }
         let finished = tasks.list(in: state)?.finished ?? []
+        if state.tab == .today {
+            // Today is the mixed home: its squash takes finished tasks and
+            // old copies alike, in the picked project (question 17).
+            let project: RootPath? = if case .project(let ref)? = tasks.scope(named: state.scope(of: .today)) { ref } else { nil }
+            let squash = ClosureMenuItem(title: "Squash in \(state.pickName ?? "Today")") { [weak self] in
+                self?.squashToday(finished, copiesIn: project)
+            }
+            squash.isEnabled = !finished.isEmpty || !clipboard.oldCopies(in: project).isEmpty
+            menu.autoenablesItems = false
+            let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0
+            menu.insertItem(squash, at: at)
+            menu.insertItem(.separator(), at: at + 1)
+            return
+        }
         let squash = ClosureMenuItem(title: "Squash Done in \(state.pickName ?? state.tasksScope)") { [tasks] in tasks.squash(finished) }
         squash.isEnabled = !finished.isEmpty
         // Otherwise AppKit enables it, since it has a target.
@@ -329,6 +348,28 @@ final class DockPanel: NSObject, NSWindowDelegate {
         let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0
         menu.insertItem(squash, at: at)
         menu.insertItem(.separator(), at: at + 1)
+    }
+
+    /// Squash in Today: the finished rows and the old copies go together,
+    /// one notice counting both, and one Undo or ⌘Z bringing both back.
+    private func squashToday(_ finished: [IndexedItem], copiesIn project: RootPath?) {
+        let copies = clipboard.squashOld(in: project)
+        let part = SquashNotices.Part(count: finished.count + copies.count, automatic: false, copies: copies)
+        guard part.count > 0 else { return }
+        notices.add(.today, part)
+        let undone: @MainActor @Sendable () -> Void = { [clipboard, notices] in
+            clipboard.undo(copies: copies)
+            notices.undid(.today, part: part.id)
+        }
+        guard !finished.isEmpty else {
+            notices.attach(.today, part: part.id, appSide: tasks.library.recordAppSide(undo: undone))
+            return
+        }
+        Task {
+            if let undo = await tasks.library.squash(finished, undone: undone) {
+                notices.attach(.today, part: part.id, appSide: undo)
+            }
+        }
     }
 
     /// Opens About, for the mark in the header.

@@ -2134,8 +2134,10 @@ struct TasksView: View {
                     ProgressLine(progress: TasksController.progress(of: list))
                         .snapshotPart("focus#progress")
                 }
-                // What a squash took, above the list (question 69).
+                // What a squash took, above the list (question 69); on
+                // Today, Squash in Today's too (question 17).
                 if let notices = tasks.notices {
+                    if state.tab == .today { SquashNoticeLine(kind: .today, notices: notices) }
                     SquashNoticeLine(kind: .tasks, notices: notices)
                 }
             }

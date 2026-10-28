@@ -10,8 +10,9 @@ import SwiftUI
 /// (question 73); the notice's Undo takes back its own squashes at once.
 @MainActor @Observable
 final class SquashNotices {
-    /// Whose rows went: Today's and Tasks' finished rows, or Clipboard's copies.
-    enum Kind { case tasks, copies }
+    /// Whose rows went: Today's and Tasks' finished rows, Clipboard's
+    /// copies, or both at once by Squash in Today (question 17).
+    enum Kind { case tasks, copies, today }
 
     /// One squash in a notice.
     struct Part: Equatable {
@@ -107,10 +108,12 @@ final class SquashNotices {
         if notice.parts.isEmpty { dismiss(kind) } else { notices[kind] = notice }
     }
 
-    /// ⌘Z on Clipboard brought these copies back: the squash they went in.
+    /// ⌘Z on Clipboard brought these copies back: the squash they went in,
+    /// Squash in Today's included.
     func undid(copies: Set<UUID>) {
-        guard let part = notices[.copies]?.parts.first(where: { !$0.copies.isDisjoint(with: copies) }) else { return }
-        undid(.copies, part: part.id)
+        for kind in [Kind.copies, .today] {
+            if let part = notices[kind]?.parts.first(where: { !$0.copies.isDisjoint(with: copies) }) { undid(kind, part: part.id) }
+        }
     }
 
     func dismiss(_ kind: Kind) {
@@ -202,6 +205,13 @@ struct SquashNoticeLine: View {
         case .copies:
             let noun = one ? "copy" : "copies"
             return "\(notice.count) \(notice.automatic ? "old \(noun)" : noun)"
+        case .today:
+            // A part's count is its tasks and its copies together.
+            let copies = notice.parts.reduce(0) { $0 + $1.copies.count }
+            let tasks = notice.count - copies
+            return [tasks > 0 ? "\(tasks) done \(tasks == 1 ? "task" : "tasks")" : nil,
+                    copies > 0 ? "\(copies) old \(copies == 1 ? "copy" : "copies")" : nil]
+                .compactMap(\.self).joined(separator: " and ")
         }
     }
 

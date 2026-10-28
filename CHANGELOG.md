@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.134.0 — 2026-10-28
+
+### Changed
+
+- Today's ⋮ menu has Squash in Today (Squash in the project's name, with a project picked) in place of Squash Done. It squashes everything old that Today shows: your finished tasks, and your old clipboard copies. As on Clipboard, your newest copy, an open copy, and a copy with questions still to answer stay, and what you copied last still pastes. Drafts are never squashed.
+  - One notice counts both ("Squashed 3 done tasks and 4 old copies"). Its Undo, or ⌘Z, brings both back.
+  - Tasks' Squash Done and Clipboard's Squash Clipboard Copies are unchanged.
+
 ## 0.133.1 — 2026-10-28
 
 ### Changed

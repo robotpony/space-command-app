@@ -965,3 +965,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Run `tools/screenshots.sh --no-build` (a few minutes): your typing never stops landing, and no Space Command window or Dock icon comes forward.
     2. Run `/debug-test`: the welcome comes up behind the app you're typing in, and the keyboard stays there. Click the welcome: it comes forward and works as before.
     Result:
+- [ ] T145. Squash in Today takes done tasks and old copies together (0.134.0).
+    1. Tick two tasks on Today, and copy three bits of text, opening none.
+    2. ⋮ on Today reads "Squash in Today", just under Hide Panel. Pick it: the ticked rows go, Clipboard keeps only the newest copy, and one notice reads "Squashed 2 done tasks and 2 old copies".
+    3. Undo on the notice: the rows and both copies come back. Squash again, then ⌘Z on Today: both come back again.
+    4. Pick a project on Today: the item reads "Squash in <project>", and squashes only that project's done tasks and copies.
+    5. With nothing done and only one copy, the item is greyed out.
+    Result:

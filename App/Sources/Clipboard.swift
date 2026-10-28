@@ -307,6 +307,25 @@ final class ClipboardController {
         expanded = nil
     }
 
+    /// The copies Squash in Today would take: the scope's, but not the
+    /// newest, an opened one, or a Q&A copy with questions unanswered
+    /// (question 17 of 2026-10-28).
+    func oldCopies(in project: RootPath?) -> [Entry] {
+        guard let newest = entries.first?.id else { return [] }
+        return entries(in: project).filter { $0.id != newest && $0.id != expanded && !$0.answering }
+    }
+
+    /// Squash in Today's copies: they go, and their ids come back for the
+    /// notice. The system clipboard keeps what was copied.
+    func squashOld(in project: RootPath?) -> Set<UUID> {
+        let going = oldCopies(in: project)
+        guard !going.isEmpty else { return [] }
+        let ids = Set(going.map(\.id))
+        removed.append(going)
+        entries.removeAll { ids.contains($0.id) }
+        return ids
+    }
+
     /// Copies roll off once Settings › General › Squash clipboard copies' delay has
     /// passed since they were copied, as finished tasks do
     /// (docs/design/clipboard.md, Squash details decided). The newest copy,
