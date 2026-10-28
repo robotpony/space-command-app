@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 (2026-10-28)
+
+### Fixed
+
+- In TODO.md, PLAN.md, BUGS.md and other task files, a box with no tag is a task, as Space Command reads it: Mark Done, ⌘↩, ⌘. and selections now work on it. Marking it done ticks the box and adds no tag.
+
 ## 0.4.0 (2026-10-28)
 
 ### Added

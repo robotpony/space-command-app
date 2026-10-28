@@ -24,3 +24,7 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 - [ ] V12. In TODO.md, a plain `## Errands` heading over two boxes gets the count and Sort too. In any other note, it gets nothing. #p0
 - [ ] V13. On a task, ⌘↩ marks it done, and again reopens it; ⌥⌘F adds `#focus`, and again takes it off. #p0
 - [ ] V14. On prose or a plain bullet, ⌘↩ still inserts a line below and ⌥⌘F still opens Replace. #p0
+
+## 0.4.1
+
+- [ ] V15. In TODO.md, on an untagged `- [ ] feed the dragon`, ⌘↩ ticks the box and adds no tag; ⌘. offers Mark Done first. In any other note, the same line gets neither. #p0

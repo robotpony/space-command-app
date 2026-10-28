@@ -24,7 +24,8 @@ export interface TagAction {
   /** Command id, after `spaceCommand.`. */
   id: string;
   title: string;
-  run: (lines: string[], targets: number[]) => OpResult;
+  /** `path` is the file's, so a task file's untagged boxes count (taskFiles.ts). */
+  run: (lines: string[], targets: number[], path?: string) => OpResult;
   /** Convert to tasks also takes plain lines in a selection. */
   anyLine?: boolean;
   /** Refuses on a tagged heading with children instead of acting on them. */
@@ -33,7 +34,7 @@ export interface TagAction {
   headingItself?: boolean;
 }
 
-const op = (fn: LineOp) => (lines: string[], targets: number[]) => applyOp(lines, targets, fn);
+const op = (fn: LineOp) => (lines: string[], targets: number[], path?: string) => applyOp(lines, targets, fn, path);
 
 export const ACTIONS: TagAction[] = [
   {
@@ -43,11 +44,11 @@ export const ACTIONS: TagAction[] = [
   },
   {
     id: "toggleFocus", title: "Toggle Focus", headingItself: true,
-    run: (lines, targets) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus),
+    run: (lines, targets, path) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus, path),
   },
   {
     id: "toggleSnooze", title: "Toggle Snooze",
-    run: (lines, targets) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze),
+    run: (lines, targets, path) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze, path),
   },
   ...PRIORITY_TAGS.map((_tag, p): TagAction => ({
     id: `setPriority${p}`, title: `Set Priority P${p}`, run: op((line) => setPriority(line, p)),
@@ -61,12 +62,12 @@ export const ACTIONS: TagAction[] = [
 export type ActionResult = { changes: LineChange[] } | { message: string };
 
 /** Runs `action` over the selection: the lines to replace, or what to tell the user. */
-export function runAction(lines: string[], sel: Selection, action: TagAction): ActionResult {
-  const targets = targetLines(lines, sel, action.anyLine, action.headingItself);
+export function runAction(lines: string[], sel: Selection, action: TagAction, path?: string): ActionResult {
+  const targets = targetLines(lines, sel, action.anyLine, action.headingItself, path);
   if (action.refuseOnHeading && sel.fromLine === sel.toLine && !targets.includes(sel.fromLine)) {
     return { message: action.refuseOnHeading };
   }
-  const result = action.run(lines, targets);
+  const result = action.run(lines, targets, path);
   if (result.changes.length === 0) return { message: result.reason ?? "Nothing to change." };
   return { changes: result.changes };
 }
@@ -101,14 +102,14 @@ const QUICK: { id: string; title: (lines: string[], targets: number[]) => string
  * items), and only those that would change something, so P1 isn't offered
  * on a line that's already P1.
  */
-export function quickActions(lines: string[], sel: Selection): QuickAction[] {
-  if (!isItemSelection(lines, sel)) return [];
+export function quickActions(lines: string[], sel: Selection, path?: string): QuickAction[] {
+  if (!isItemSelection(lines, sel, path)) return [];
   const out: QuickAction[] = [];
   for (const quick of QUICK) {
     const a = action(quick.id);
-    const result = runAction(lines, sel, a);
+    const result = runAction(lines, sel, a, path);
     if (!("changes" in result)) continue;
-    out.push({ title: quick.title(lines, targetLines(lines, sel, a.anyLine, a.headingItself)), changes: result.changes });
+    out.push({ title: quick.title(lines, targetLines(lines, sel, a.anyLine, a.headingItself, path)), changes: result.changes });
   }
   return out;
 }
@@ -118,8 +119,8 @@ export function quickActions(lines: string[], sel: Selection): QuickAction[] {
  * or Reopen would change) or on a tagged heading with items. Where the
  * lightbulb shows, and where ⌘↩ and ⌥⌘F are Space Command's.
  */
-export function isItemSelection(lines: string[], sel: Selection): boolean {
-  return "changes" in runAction(lines, sel, action("toggleDone")) || targetLines(lines, sel).some((t) => t !== sel.fromLine);
+export function isItemSelection(lines: string[], sel: Selection, path?: string): boolean {
+  return "changes" in runAction(lines, sel, action("toggleDone"), path) || targetLines(lines, sel, false, false, path).some((t) => t !== sel.fromLine);
 }
 
 function action(id: string): TagAction {

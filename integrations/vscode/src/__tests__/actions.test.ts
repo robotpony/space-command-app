@@ -72,6 +72,24 @@ describe("quick actions", () => {
   });
 });
 
+describe("task files", () => {
+  const doc = ["## Errands", "- [ ] feed the dragon", "- [ ] oil the robot"];
+
+  it("marks an untagged box done in TODO.md, adding no tag", () => {
+    expect(apply(doc, runAction(doc, at(1), action("toggleDone"), "/repo/TODO.md"))).toEqual(["## Errands", "- [x] feed the dragon", "- [ ] oil the robot"]);
+    expect(typeof apply(doc, runAction(doc, at(1), action("toggleDone"), "/notes/journal.md"))).toBe("string");
+  });
+
+  it("offers quick actions on its boxes, and the keys work there", () => {
+    expect(quickActions(doc, at(1), "/repo/TODO.md").map((a) => a.title)[0]).toBe("Mark Done");
+    expect(quickActions(doc, at(1), "/notes/journal.md")).toEqual([]);
+  });
+
+  it("takes a Windows path", () => {
+    expect(quickActions(doc, at(1), "C:\\repo\\PLAN.md").length).toBeGreaterThan(0);
+  });
+});
+
 describe("rangeEdit", () => {
   const lines = ["a", "b", "c"];
 

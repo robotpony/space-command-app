@@ -15,3 +15,8 @@ export function isMarkdown(document: vscode.TextDocument): boolean {
 export function notify(message: string): void {
   void vscode.window.showInformationMessage(`␣⌘ ${message}`);
 }
+
+/** The file's path, for the task-file rules (TODO.md, PLAN.md, …); none for an unsaved file. */
+export function filePath(document: vscode.TextDocument): string | undefined {
+  return document.uri.scheme === "untitled" ? undefined : document.uri.fsPath;
+}

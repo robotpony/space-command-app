@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { ACTIONS, completeAllAt, runAction, TagAction } from "./actions";
 import { rangeEdit } from "./edits";
-import { documentLines, isMarkdown, notify } from "./editor";
+import { documentLines, filePath, isMarkdown, notify } from "./editor";
 
 /**
  * The tag commands in VS Code: each reads the open document when it runs,
@@ -12,7 +12,7 @@ import { documentLines, isMarkdown, notify } from "./editor";
 function run(editor: vscode.TextEditor, action: TagAction): void {
   const lines = documentLines(editor.document);
   const { start, end } = editor.selection;
-  const result = runAction(lines, { fromLine: start.line, toLine: end.line, toCh: end.character }, action);
+  const result = runAction(lines, { fromLine: start.line, toLine: end.line, toCh: end.character }, action, filePath(editor.document));
   if ("message" in result) {
     notify(result.message);
     return;

@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { completeAllAt } from "./actions";
 import { rangeEdit } from "./edits";
-import { documentLines, isMarkdown, notify } from "./editor";
+import { documentLines, filePath, isMarkdown, notify } from "./editor";
 import { headingInfo, progressLabel, sortAt } from "./headings";
 
 /**
@@ -13,7 +13,7 @@ import { headingInfo, progressLabel, sortAt } from "./headings";
 
 function apply(editor: vscode.TextEditor, line: number, run: typeof sortAt): void {
   const lines = documentLines(editor.document);
-  const result = run(lines, line, editor.document.uri.fsPath);
+  const result = run(lines, line, filePath(editor.document));
   if ("message" in result) {
     notify(result.message);
     return;
@@ -32,7 +32,7 @@ function editorFor(uri?: vscode.Uri): vscode.TextEditor | undefined {
 class HeadingLensProvider implements vscode.CodeLensProvider {
   provideCodeLenses(document: vscode.TextDocument): vscode.CodeLens[] {
     const lenses: vscode.CodeLens[] = [];
-    for (const { line, progress, sortable, open } of headingInfo(documentLines(document), document.uri.fsPath)) {
+    for (const { line, progress, sortable, open } of headingInfo(documentLines(document), filePath(document))) {
       const range = document.lineAt(line).range;
       // A lens with no command id draws as plain text.
       if (progress) lenses.push(new vscode.CodeLens(range, { title: progressLabel(progress), command: "" }));

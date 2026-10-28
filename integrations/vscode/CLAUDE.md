@@ -34,7 +34,7 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `extension.ts` | `activate`: registers commands and providers. |
 | `actions.ts` | The tag commands, pure: `ACTIONS` (id, title, rule) and `runAction`, matching the plugin's `TagCommands.ts`; Complete All Under Heading's edit; `quickActions`, the lightbulb's list for a line. |
 | `edits.ts` | Pure: a block edit as a line-and-column range in the document's own line ending. |
-| `editor.ts` | Small VS Code helpers: the document's lines, Markdown check, `notify`. |
+| `editor.ts` | Small VS Code helpers: the document's lines, its `filePath` (passed to every rule, so task files' untagged boxes count), Markdown check, `notify`. |
 | `TagCommands.ts` | Registers the tag commands and Complete All Under Heading, applying `actions.ts` as one edit. |
 | `QuickActions.ts` | The lightbulb (⌘.): a code action provider over `quickActions` in `actions.ts`, each a `WorkspaceEdit`. |
 | `headings.ts` | Pure: which headings get progress, Sort and Complete All (the plugin's `HeaderSortExtension.ts` rules), and Sort's edit. |

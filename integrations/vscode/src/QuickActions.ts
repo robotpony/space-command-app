@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { quickActions } from "./actions";
-import { documentLines } from "./editor";
+import { documentLines, filePath } from "./editor";
 
 /**
  * The lightbulb (⌘.) on a task, idea or tagged heading: Mark Done or
@@ -14,7 +14,7 @@ class QuickActionProvider implements vscode.CodeActionProvider {
   provideCodeActions(document: vscode.TextDocument, range: vscode.Range | vscode.Selection): vscode.CodeAction[] {
     const lines = documentLines(document);
     const sel = { fromLine: range.start.line, toLine: range.end.line, toCh: range.end.character };
-    return quickActions(lines, sel).map(({ title, changes }, i) => {
+    return quickActions(lines, sel, filePath(document)).map(({ title, changes }, i) => {
       const codeAction = new vscode.CodeAction(title, QuickActionProvider.kind);
       codeAction.edit = new vscode.WorkspaceEdit();
       for (const { line, text } of changes) codeAction.edit.replace(document.uri, document.lineAt(line).range, text);

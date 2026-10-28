@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { isItemSelection } from "./actions";
-import { documentLines, isMarkdown } from "./editor";
+import { documentLines, filePath, isMarkdown } from "./editor";
 
 /**
  * The `spaceCommand.onItem` context key: true while the cursor is on an
@@ -16,7 +16,7 @@ function update(editor: vscode.TextEditor | undefined): void {
   let onItem = false;
   if (editor && isMarkdown(editor.document)) {
     const { start, end } = editor.selection;
-    onItem = isItemSelection(documentLines(editor.document), { fromLine: start.line, toLine: end.line, toCh: end.character });
+    onItem = isItemSelection(documentLines(editor.document), { fromLine: start.line, toLine: end.line, toCh: end.character }, filePath(editor.document));
   }
   if (onItem === current) return;
   current = onItem;
