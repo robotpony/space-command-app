@@ -1664,27 +1664,94 @@ private struct PortButton: View {
 }
 
 /// A Sage dot with a ring that grows and fades every `period` seconds;
-/// still, with a faint ring, under Reduce Motion.
+/// still, with a faint ring, under Reduce Motion. The ring is a layer
+/// animation that runs in the window server, so a running preview costs
+/// nothing between frames: a TimelineView here redrew SwiftUI at the
+/// display's rate and held the app near 20% CPU per deck on screen.
 private struct LiveDot: View {
     let period: Double
 
     var body: some View {
-        let still = Motion.reduced
-        TimelineView(.animation(paused: still)) { context in
-            // The ring grows over the first 70% of each beat, then rests.
-            let beat = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period
-            let grown = min(beat / 0.7, 1)
-            Circle()
-                .fill(Palette.sage)
-                .frame(width: 6, height: 6)
-                .background {
-                    Circle()
-                        .fill(Palette.sage.opacity(still ? 0.2 : 0.55 * (1 - grown)))
-                        .frame(width: 6 + 2 * (still ? 3 : 6 * grown), height: 6 + 2 * (still ? 3 : 6 * grown))
-                }
+        Circle()
+            .fill(Palette.sage)
+            .frame(width: 6, height: 6)
+            .background {
+                PulseLayer(period: period, still: Motion.reduced)
+                    .frame(width: 18, height: 18)
+                    .allowsHitTesting(false)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+private struct PulseLayer: NSViewRepresentable {
+    let period: Double
+    let still: Bool
+
+    func makeNSView(context: Context) -> PulseView { PulseView() }
+
+    func updateNSView(_ view: PulseView, context: Context) {
+        view.configure(period: period, still: still)
+    }
+
+    final class PulseView: NSView {
+        private let ring = CALayer()
+        private var shown: (Double, Bool)?
+
+        override init(frame: NSRect) {
+            super.init(frame: frame)
+            wantsLayer = true
+            layer?.addSublayer(ring)
         }
-        .frame(width: 6, height: 6)
-        .accessibilityHidden(true)
+
+        required init?(coder: NSCoder) { fatalError() }
+
+        override func layout() {
+            super.layout()
+            let centre = CGPoint(x: bounds.midX, y: bounds.midY)
+            ring.bounds = CGRect(x: 0, y: 0, width: 18, height: 18)
+            ring.cornerRadius = 9
+            ring.position = centre
+        }
+
+        override func viewDidChangeEffectiveAppearance() {
+            super.viewDidChangeEffectiveAppearance()
+            colour()
+        }
+
+        func configure(period: Double, still: Bool) {
+            colour()
+            guard shown == nil || shown! != (period, still) else { return }
+            shown = (period, still)
+            ring.removeAllAnimations()
+            if still {
+                ring.transform = CATransform3DMakeScale(12.0 / 18, 12.0 / 18, 1)
+                ring.opacity = 0.2
+                return
+            }
+            // The ring grows from the dot over the first 70% of each beat,
+            // fading as it goes, then rests.
+            let grow = CABasicAnimation(keyPath: "transform.scale")
+            grow.fromValue = 6.0 / 18
+            grow.toValue = 1
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = 0.55
+            fade.toValue = 0
+            for part in [grow, fade] { part.duration = period * 0.7 }
+            let beat = CAAnimationGroup()
+            beat.animations = [grow, fade]
+            beat.duration = period
+            beat.repeatCount = .infinity
+            beat.isRemovedOnCompletion = false
+            ring.opacity = 0
+            ring.add(beat, forKey: "pulse")
+        }
+
+        private func colour() {
+            effectiveAppearance.performAsCurrentDrawingAppearance {
+                ring.backgroundColor = NSColor(Palette.sage).cgColor
+            }
+        }
     }
 }
 

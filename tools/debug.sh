@@ -91,9 +91,14 @@ stop_own_copy() {
   local pids
   pids=$(ps -axo pid=,command= | grep -F "$1.app/Contents/MacOS/" | grep -v -e "grep" -e "--store" | awk '{print $1}')
   [[ -n "$pids" ]] || return 1
+  # SIGTERM quits as ⌘Q does (its previews stop too, 0.138.2); wait up to
+  # 5 s for it to finish, so the new copy isn't handed over to the old one.
   kill $pids 2>/dev/null || true
+  local tries=0
+  while kill -0 $pids 2>/dev/null && (( tries < 50 )); do sleep 0.1; tries=$((tries + 1)); done
+  kill -0 $pids 2>/dev/null && kill -9 $pids 2>/dev/null
   echo "Stopped the running $1."
-  sleep 0.5
+  sleep 0.3
 }
 
 xcodegen generate --quiet

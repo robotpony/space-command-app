@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.138.2 — 2026-10-28
+
+### Fixed
+
+- A running Hugo preview no longer keeps Space Command busy. Its pulsing dot cost about 20% of a core for each preview on screen, and now costs next to nothing.
+- Quitting Space Command from outside the app, as a restart or an update does, now stops its Hugo previews too, rather than leaving them running.
+
 ## 0.138.1 — 2026-10-28
 
 ### Changed

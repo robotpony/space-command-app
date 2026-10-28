@@ -36,6 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                                                openAt: { [unowned self] file, line in opener.open(file, root: nil, line: line) })
     private lazy var opener = Opener(library: library)
     private var appKeys: Any?
+    /// SIGTERM (a plain `kill`, as tools/debug.sh sends) quits as ⌘Q does,
+    /// so running previews are stopped rather than left orphaned.
+    private var terminateSignal: DispatchSourceSignal?
     private var menu: AppMenu?
     private lazy var about = WindowPresenter(title: "About Space Command", transient: true) { AboutView() }
     private let welcomeFlow = WelcomeFlow()
@@ -49,6 +52,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        signal(SIGTERM, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler { NSApp.terminate(nil) }
+        source.resume()
+        terminateSignal = source
         // Before anything else: a second copy hands over to the running one.
         SingleCopy.claim { [self] in launch() }
     }

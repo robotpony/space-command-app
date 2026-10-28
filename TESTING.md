@@ -1009,3 +1009,8 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Get Extension… opens space-command.ca/help/vscode/ in your browser.
     5. Search Settings for "vscode" and "cursor": each finds the row.
     Result:
+- [ ] T151. Previews don't keep the app busy (0.138.2). #p0
+    1. Start two sites' previews (▶), and leave the panel open on Posts with both pulsing dots showing.
+    2. In Activity Monitor, Space Command sits near 0–5% CPU, not 40–50%. The dots still pulse.
+    3. Run /debug, which restarts the app: in Activity Monitor (or `ps -ax | grep "hugo server"`), the previews it started are gone, none left behind.
+    Result:
