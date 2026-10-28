@@ -355,13 +355,13 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › General › Stale after** and **Docs may be out of date** | Set when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Appearance › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Settings › Appearance › Dates** | Picks how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or always absolute) |
+| **Settings › Tasks › Today** | Shows the draft you changed last (Draft in progress) and your latest copy (Latest copy) under Today's focus card (both on, by default) |
 | **Settings › Tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
 | **Settings › Clipboard › Save references to** | Names the file saved references go to (`REFERENCE.md`, by default) |
 | **Settings › Clipboard › All copies save to** | Picks the watched folder whose `REFERENCE.md` All copies saves to (asked on the first save, with several folders; see [Saving a reference](clipboard.md#saving-a-reference)) |
 | **Settings › Clipboard › Unindent ▸ On by default** | Opens a copy with an indent to take out with Unindent on (on, by default) |
 | **Settings › Clipboard › Unindent ▸ Starts at** | Picks the mode Unindent opens in (Flush, by default) |
 | **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
-| **Settings › Clipboard › Latest copy in Today** | Shows your latest copy under Today's focus card (on, by default) |
 | **Settings › Tasks › Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
 | **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
 | **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |

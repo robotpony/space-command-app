@@ -156,7 +156,7 @@ Your tasks show on two tabs:
 
 | Tab | Shows |
 | --- | --- |
-| **Today** | Your focus, a card of every open `#p0`, every `#p0` and `#p1` in its group, tasks added or changed today or yesterday, and ideas first seen in the last two days |
+| **Today** | Your focus, a card of every open `#p0`, the draft you changed last and your latest copy, then every `#p0` and `#p1` in its group, tasks added or changed today or yesterday, and ideas first seen in the last two days |
 | **Tasks** | Everything open, grouped by project |
 
 ### Picking a project
@@ -169,7 +169,7 @@ The title at the top of the panel names the project you're in, or what All is on
 
 The picker lists All first, named for the tab you're on, such as **All tasks** or **All sites**, then **Recent**, the last five you picked, then each folder's projects, with their kind (repo, vault, site, or folder). A project inside another project is indented under its parent. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
 
-The pick holds on every tab. With a project picked, Today narrows to that project's rows, Tasks lists only its tasks, Projects shows its page, Posts its site, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
+The pick holds on every tab. With a project picked, Today narrows to that project: its focus, its `#p0`s, its draft and copies, and its tasks. Tasks lists only its tasks, Projects shows its page, Posts its site, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
 
 Right-click the title for the project's own menu: **Focus Project**, **Open**, **Project Info**, and the rest.
 
@@ -177,7 +177,14 @@ In Today and Tasks, click a project's name on its group's line to see that proje
 
 ### What Today lists
 
-Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
+Under the focus card and the `#p0` card, two lines show where you left off, each with its age:
+
+- **Draft in progress**: the draft post you changed last, within your stale threshold. Click it to open the draft on Posts.
+- **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
+
+Turn either off in **Settings › Tasks › Today**. [Quiet Mode](focus.md#quiet-mode) hides both.
+
+Then come your tasks. Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
 On a first run, when nothing is new yet, Today fills from the open lines in your most recently changed files, newest first, with a line saying so: "Little is new yet, so these are from your most recently changed files." Once a line changes, Today goes back to its own rules.
 

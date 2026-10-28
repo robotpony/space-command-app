@@ -10,7 +10,7 @@ To keep every copy, with the panel open or closed:
 
 Without Allow, nothing is watched while the panel is closed, since macOS would ask on every copy.
 
-Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › Clipboard › Latest copy in Today**. [Quiet Mode](focus.md#quiet-mode) hides it too.
+Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › Tasks › Today › Latest copy**. [Quiet Mode](focus.md#quiet-mode) hides it too.
 
 The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out reflowed, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
