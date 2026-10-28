@@ -519,8 +519,16 @@ final class TasksController {
             let clears = clear.clears(doneAt: done)
             return clears > from && clears <= now && !rolledBack.contains(TaskList.Key(indexed))
         }
-        guard !went.isEmpty else { return }
-        notices?.add(.tasks, count: went.count, automatic: true, keys: Set(went.map(TaskList.Key.init)))
+        guard !went.isEmpty, let notices else { return }
+        // On the undo list in turn, as Squash Done is (question 73).
+        let part = SquashNotices.Part(count: went.count, automatic: true)
+        let keys = Set(went.map(TaskList.Key.init))
+        notices.add(.tasks, part)
+        let undo = library.recordAppSide { [weak self, notices] in
+            self?.rolledBack.formUnion(keys)
+            notices.undid(.tasks, part: part.id)
+        }
+        notices.attach(.tasks, part: part.id, appSide: undo)
     }
     @ObservationIgnored private var clearTimer: Timer?
 
@@ -1407,8 +1415,17 @@ final class TasksController {
     func squash(_ items: [IndexedItem]) {
         refusal = nil
         retryOnLine = nil
-        notices?.add(.tasks, count: items.count, automatic: false, steps: 1)
-        Task { await library.squash(items) }
+        guard let notices else {
+            Task { await library.squash(items) }
+            return
+        }
+        let part = SquashNotices.Part(count: items.count, automatic: false)
+        notices.add(.tasks, part)
+        Task {
+            if let undo = await library.squash(items, undone: { notices.undid(.tasks, part: part.id) }) {
+                notices.attach(.tasks, part: part.id, appSide: undo)
+            }
+        }
     }
 
     /// After any undo: a focus reopened takes its offer away with it.

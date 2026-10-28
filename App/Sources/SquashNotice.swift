@@ -5,20 +5,31 @@ import SwiftUI
 /// ring that empties over a minute (docs/design/tasks.md, A notice when
 /// the squash runs on its own; questions 69–72). Every squash leaves one:
 /// the automatic roll-off, Squash Done, and Squash Copies. A second squash
-/// inside the minute adds to the count and starts the minute again.
+/// inside the minute adds to the count and starts the minute again. Each
+/// squash is on its tab's undo list too, so ⌘Z takes it back in turn
+/// (question 73); the notice's Undo takes back its own squashes at once.
 @MainActor @Observable
 final class SquashNotices {
     /// Whose rows went: Today's and Tasks' finished rows, or Clipboard's copies.
     enum Kind { case tasks, copies }
 
-    struct Notice: Equatable {
+    /// One squash in a notice.
+    struct Part: Equatable {
+        var id = UUID()
         var count: Int
-        /// Every squash in it ran on its own: "old copies".
         var automatic: Bool
-        /// Rows the automatic roll-off took, which Undo keeps.
-        var keys: Set<TaskList.Key> = []
-        /// Squashes that come back with the tab's own undo, newest last.
-        var steps = 0
+        /// A task squash's entry on the library's undo list.
+        var appSide: UUID?
+        /// A copy squash's copies.
+        var copies: Set<UUID> = []
+    }
+
+    struct Notice: Equatable {
+        /// Its squashes, oldest first.
+        var parts: [Part] = []
+        var count: Int { parts.reduce(0) { $0 + $1.count } }
+        /// Every squash in it ran on its own: "old copies".
+        var automatic: Bool { parts.allSatisfy(\.automatic) }
         /// When the minute ends; nil until the panel is shown, or while
         /// the pointer holds it.
         var ends: Date?
@@ -31,19 +42,15 @@ final class SquashNotices {
     private(set) var notices: [Kind: Notice] = [:]
     /// Read when a squash lands: the minute starts only while it's shown.
     @ObservationIgnored var panelShown: () -> Bool = { false }
-    /// The rows back, for Undo and ⌘Z: the roll-off's keys, then each
-    /// squash's own undo.
-    @ObservationIgnored var undoRows: (Kind, Notice) -> Void = { _, _ in }
+    /// One squash's rows back, out of turn, for Undo.
+    @ObservationIgnored var undoPart: (Kind, Part) -> Void = { _, _ in }
     @ObservationIgnored private var timer: Timer?
 
     /// A squash: added to the notice of its kind, whose minute starts again.
-    func add(_ kind: Kind, count: Int, automatic: Bool, keys: Set<TaskList.Key> = [], steps: Int = 0) {
-        guard count > 0 else { return }
-        var notice = live(kind) ?? Notice(count: 0, automatic: true)
-        notice.count += count
-        notice.automatic = notice.automatic && automatic
-        notice.keys.formUnion(keys)
-        notice.steps += steps
+    func add(_ kind: Kind, _ part: Part) {
+        guard part.count > 0 else { return }
+        var notice = live(kind) ?? Notice()
+        notice.parts.append(part)
         notice.held = nil
         notice.ends = panelShown() ? Date().addingTimeInterval(Self.minute) : nil
         withAnimation(.snappy(duration: 0.2)) { notices[kind] = notice }
@@ -87,19 +94,35 @@ final class SquashNotices {
         notices[kind] = notice
     }
 
+    /// A task squash's place on the undo list, once it's made.
+    func attach(_ kind: Kind, part id: UUID, appSide: UUID) {
+        guard let at = notices[kind]?.parts.firstIndex(where: { $0.id == id }) else { return }
+        notices[kind]?.parts[at].appSide = appSide
+    }
+
+    /// ⌘Z took back a squash: it leaves the notice, which goes with its last.
+    func undid(_ kind: Kind, part id: UUID) {
+        guard var notice = notices[kind], notice.parts.contains(where: { $0.id == id }) else { return }
+        notice.parts.removeAll { $0.id == id }
+        if notice.parts.isEmpty { dismiss(kind) } else { notices[kind] = notice }
+    }
+
+    /// ⌘Z on Clipboard brought these copies back: the squash they went in.
+    func undid(copies: Set<UUID>) {
+        guard let part = notices[.copies]?.parts.first(where: { !$0.copies.isDisjoint(with: copies) }) else { return }
+        undid(.copies, part: part.id)
+    }
+
     func dismiss(_ kind: Kind) {
         guard notices[kind] != nil else { return }
         withAnimation(.snappy(duration: 0.2)) { notices[kind] = nil }
     }
 
-    /// Undo, or ⌘Z while it shows: the rows come back and the notice goes.
-    /// False when there's no notice of that kind.
-    @discardableResult
-    func undo(_ kind: Kind) -> Bool {
-        guard let notice = live(kind) else { return false }
+    /// Undo: its squashes come back, newest first, and the notice goes.
+    func undo(_ kind: Kind) {
+        guard let notice = live(kind) else { return }
         dismiss(kind)
-        undoRows(kind, notice)
-        return true
+        for part in notice.parts.reversed() { undoPart(kind, part) }
     }
 
     /// Clears notices whose minute is up, twice a second while any wait.
@@ -146,7 +169,7 @@ struct SquashNoticeLine: View {
                         .buttonStyle(.plain)
                         .font(Typeface.meta(.semibold))
                         .foregroundStyle(Palette.sage)
-                        .help("Undo (⌘Z)")
+                        .help("Undo this squash")
                     Button { notices.dismiss(kind) } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 10, weight: .medium))

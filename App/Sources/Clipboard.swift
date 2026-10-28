@@ -296,7 +296,7 @@ final class ClipboardController {
         guard !going.isEmpty || waiting != nil else { return }
         if !going.isEmpty {
             removed.append(going)
-            notices?.add(.copies, count: going.count, automatic: false, steps: 1)
+            notices?.add(.copies, .init(count: going.count, automatic: false, copies: Set(going.map(\.id))))
         }
         let ids = Set(going.map(\.id))
         entries.removeAll { ids.contains($0.id) }
@@ -322,7 +322,7 @@ final class ClipboardController {
         let ids = Set(due.map(\.id))
         removed.append(due)
         entries.removeAll { ids.contains($0.id) }
-        notices?.add(.copies, count: due.count, automatic: true, steps: 1)
+        notices?.add(.copies, .init(count: due.count, automatic: true, copies: ids))
     }
 
     /// Remove, on one copy's right-click menu.
@@ -337,11 +337,22 @@ final class ClipboardController {
     /// its place by when it was copied. False when there's none to undo.
     func undo() -> Bool {
         guard let back = removed.popLast() else { return false }
+        notices?.undid(copies: Set(back.map(\.id)))
+        restore(back)
+        return true
+    }
+
+    /// A squash's copies back out of turn: the squash notice's Undo.
+    func undo(copies ids: Set<UUID>) {
+        guard let at = removed.lastIndex(where: { !Set($0.map(\.id)).isDisjoint(with: ids) }) else { return }
+        restore(removed.remove(at: at))
+    }
+
+    private func restore(_ back: [Entry]) {
         restored.formUnion(back.map(\.id))
         let present = Set(entries.map(\.original))
         entries = (entries + back.filter { !present.contains($0.original) }).sorted { $0.date > $1.date }
         trim()
-        return true
     }
 
     private func check(force: Bool = false) {

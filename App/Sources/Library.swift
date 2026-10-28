@@ -66,7 +66,8 @@ final class Library {
     /// one, a kept focus), newest last: they take turns with writes by time.
     /// One made with a write (the last tick ending a kept focus) takes that
     /// write back too, in the same ⌘Z.
-    @ObservationIgnored private var appSide: [(at: Date, withWrite: Bool, undo: @Sendable (IndexService) async throws -> Void)] = []
+    @ObservationIgnored private var appSide: [(at: Date, withWrite: Bool, undo: @Sendable (IndexService) async throws -> Void,
+                                               id: UUID)] = []
     private var watch: Task<Void, Never>?
     private var watchBuilt: Task<Void, Never>?
     /// How many times each folder's `public/` has changed since launch: a
@@ -282,7 +283,7 @@ final class Library {
         Task {
             do {
                 try await index.setPromoted(folder, promoted)
-                appSide.append((Date(), false, { try await $0.setPromoted(folder, !promoted) }))
+                appSide.append((Date(), false, { try await $0.setPromoted(folder, !promoted) }, UUID()))
             } catch {
                 NSSound.beep()
                 return await refresh()
@@ -442,7 +443,7 @@ final class Library {
             return "Couldn't move it to the Trash: \(error.localizedDescription)"
         }
         if let back = trashed as URL? {
-            appSide.append((Date(), false, { _ in try FileManager.default.moveItem(at: back, to: original) }))
+            appSide.append((Date(), false, { _ in try FileManager.default.moveItem(at: back, to: original) }, UUID()))
         }
         await refresh()
         return nil
@@ -450,19 +451,41 @@ final class Library {
 
     /// An app-side change made elsewhere (a kept focus), for ⌘Z to take
     /// back; `withWrite` when it went with the write just made.
-    func recordAppSide(withWrite: Bool = false, undo: @escaping @MainActor @Sendable () -> Void) {
-        appSide.append((Date(), withWrite, { _ in await undo() }))
+    /// Returns its id, for `undo(appSide:)`.
+    @discardableResult
+    func recordAppSide(withWrite: Bool = false, undo: @escaping @MainActor @Sendable () -> Void) -> UUID {
+        let id = UUID()
+        appSide.append((Date(), withWrite, { _ in await undo() }, id))
+        return id
     }
 
-    /// Squash Done: finished items roll off now. App-side, and undone with ⌘Z.
-    func squash(_ items: [IndexedItem]) async {
-        guard let index, !items.isEmpty else { return }
+    /// Squash Done: finished items roll off now. App-side, and undone with
+    /// ⌘Z in turn, or out of turn by the squash notice's Undo; `undone`
+    /// runs either way. Returns its id on the undo list.
+    @discardableResult
+    func squash(_ items: [IndexedItem], undone: @escaping @MainActor @Sendable () -> Void = {}) async -> UUID? {
+        guard let index, !items.isEmpty else { return nil }
+        let id = UUID()
         do {
             try await index.setSquashed(items, true)
-            appSide.append((Date(), false, { try await $0.setSquashed(items, false) }))
+            appSide.append((Date(), false, { service in
+                try await service.setSquashed(items, false)
+                await undone()
+            }, id))
         } catch {
             NSSound.beep()
+            await refresh()
+            return nil
         }
+        await refresh()
+        return id
+    }
+
+    /// One app-side change undone out of turn: the squash notice's Undo.
+    func undo(appSide id: UUID) async {
+        guard let index, let at = appSide.firstIndex(where: { $0.id == id }) else { return }
+        let change = appSide.remove(at: at)
+        try? await change.undo(index)
         await refresh()
     }
 

@@ -223,19 +223,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
                                                   search: search, files: files),
                        shown: shown, elsewhere: elsewhere)
         }
-        // A squash notice in view takes ⌘Z: its rows come back and it goes.
-        state.undo = { [state, notices] in
-            if state.showsList, notices.undo(.tasks) { return }
-            if state.tab == .clipboard, notices.undo(.copies) { return }
-            undo()
-        }
-        notices.undoRows = { [tasks, clipboard] kind, notice in
+        // ⌘Z undoes in order, a squash among the rest (question 73); the
+        // notice's Undo takes back its own squashes out of turn.
+        state.undo = undo
+        notices.undoPart = { [library, clipboard] kind, part in
             switch kind {
-            case .tasks:
-                tasks.rolledBack.formUnion(notice.keys)
-                for _ in 0..<notice.steps { undo() }
-            case .copies:
-                for _ in 0..<notice.steps { _ = clipboard.undo() }
+            case .tasks: if let id = part.appSide { Task { await library.undo(appSide: id) } }
+            case .copies: clipboard.undo(copies: part.copies)
             }
         }
         notices.panelShown = { [weak self] in self?.isShown == true }
@@ -249,9 +243,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
             let parts = args[at + 1].split(separator: ":")
             let count = parts.count > 1 ? Int(parts[1]) ?? 3 : 3
             switch parts.first {
-            case "copies": notices.add(.copies, count: count, automatic: false)
-            case "old-copies": notices.add(.copies, count: count, automatic: true)
-            default: notices.add(.tasks, count: count, automatic: true)
+            case "copies": notices.add(.copies, .init(count: count, automatic: false))
+            case "old-copies": notices.add(.copies, .init(count: count, automatic: true))
+            default: notices.add(.tasks, .init(count: count, automatic: true))
             }
         }
         #endif

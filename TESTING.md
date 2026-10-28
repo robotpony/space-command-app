@@ -907,3 +907,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     8. Squash Done on Tasks, then open Posts and come back within the minute: the notice is still there. Click ✕: it goes, and the rows stay squashed.
     9. With Reduce Motion on (or Show fewer animations), the line fades in rather than sliding.
     Result:
+- [ ] T136. ⌘Z undoes in order, squashes included (0.130.1). Run `/debug`, and open Tasks on a project with finished rows.
+    1. Right-click a section and pick Squash Done: the notice reads "Squashed N done tasks".
+    2. Tick an open task.
+    3. Press ⌘Z: the tick comes undone, and the squashed rows stay away. The notice is still there.
+    4. Press ⌘Z again: the squashed rows come back, and the notice goes.
+    5. Squash Done again, then tick a task, then click the notice's Undo: the squashed rows come back, and the tick stays.
+    6. On Clipboard, Squash Copies, then remove one copy from its right-click menu. Press ⌘Z: that copy comes back first. Press ⌘Z again: the squashed copies come back, and the notice goes.
+    Result:

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.130.1 — 2026-10-27
+
+### Changed
+
+- ⌘Z undoes in order, a squash among the rest: a task you ticked after a squash comes back before the squash does. The notice's Undo still brings back its own squash at once. Undoing a squash with ⌘Z takes it off the notice.
+
 ## 0.130.0 — 2026-10-27
 
 ### Added
