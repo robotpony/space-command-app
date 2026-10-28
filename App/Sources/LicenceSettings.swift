@@ -11,7 +11,7 @@ struct LicenceSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Licence key", also: "license key beta purchase"),
-    ]
+    ] + UpdatesSection.search
     let updates: Updates
     @Bindable private var store = LicenceStore.shared
     @State private var confirmingRemove = false
@@ -43,6 +43,7 @@ struct LicenceSettings: View {
                 }
                 keyField
             }
+            UpdatesSection(updates: updates)
         }
         .confirmationDialog("Remove this licence?", isPresented: $confirmingRemove) {
             Button("Remove Licence", role: .destructive) { store.remove() }
@@ -125,11 +126,6 @@ struct LicenceSettings: View {
                     Text(Calendar.current.startOfDay(for: .now) > lastDay
                          ? "This beta ended on \(Self.date(lastDay))"
                          : "This beta runs until \(Self.date(lastDay))")
-                }
-            }
-            if updates.isAvailable {
-                LabeledContent("Updates") {
-                    Button("Check for Updates") { updates.checkNow() }
                 }
             }
         }

@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.136.3 — 2026-10-28
+
+### Changed
+
+- Settings › General is shorter. It keeps Launch at login, the Panel settings, Quiet, Suggest folders that look like projects, and Stale after. The rest moved, nothing removed:
+  - Squash done tasks is in Settings › Tasks, under Today.
+  - Squash clipboard copies is in Settings › Clipboard, under Copies.
+  - Docs may be out of date is in Settings › Advanced, beside Honour .gitignore.
+  - Updates is on the last pane, now called Licence and Updates.
+  - Settings search finds each one in its new place.
+
 ## 0.136.2 — 2026-10-28
 
 ### Changed

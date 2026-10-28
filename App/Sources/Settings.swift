@@ -28,7 +28,7 @@ enum SettingsTab: String, CaseIterable {
         case .hugoSites: "Hugo Sites"
         case .clipboard: "Clipboard"
         case .advanced: "Advanced"
-        case .licence: "Licence"
+        case .licence: "Licence and Updates"
         }
     }
 
@@ -153,7 +153,7 @@ final class SettingsWindow {
 
     private func view(for tab: SettingsTab) -> AnyView {
         let content: AnyView = switch tab {
-        case .general: AnyView(GeneralSettings(updates: updates))
+        case .general: AnyView(GeneralSettings())
         case .appearance: AnyView(AppearanceSettings())
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
@@ -281,18 +281,14 @@ private struct GeneralSettings: View {
         SettingsEntry("Quiet", group: "Projects", also: "quiet mode hotkey shortcut stale fold dot"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
-        SettingsEntry("Docs may be out of date", group: "Projects", also: "drift readme docs"),
-        SettingsEntry("Squash done tasks", group: "Squash", also: "items clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
-        SettingsEntry("Squash clipboard copies", group: "Squash", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up"),
-        SettingsEntry("Check for updates automatically", group: "Updates", also: "sparkle version"),
     ]
-    let updates: Updates
     @Bindable private var prefs = Preferences.shared
 
     /// How the app runs (docs/design/settings.md, Settings regroup, B): the
-    /// panel with its hotkey, Quiet Mode with its own beside its switch,
-    /// the health thresholds it uses, and Updates. How things look is on
-    /// Appearance.
+    /// panel with its hotkey, Quiet with its own beside its switch, and
+    /// Stale after. Squash went to Tasks and Clipboard, the docs threshold
+    /// to Advanced, and Updates to Licence and Updates (0.136.3). How
+    /// things look is on Appearance.
     var body: some View {
         Form {
             Section {
@@ -353,35 +349,6 @@ private struct GeneralSettings: View {
                 Picker("Stale after", selection: $prefs.staleDays) {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }
                 }
-                Picker("Docs may be out of date", selection: $prefs.driftDays) {
-                    ForEach(Self.dayChoices(prefs.driftDays), id: \.self) { Text("After \($0) days of activity") }
-                }
-            }
-            Section(settings: "Squash") {
-                Picker(selection: $prefs.clearFinished) {
-                    ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
-                } label: {
-                    Text("Squash done tasks")
-                    Text("Finished tasks leave Today and Tasks, counted from when each was finished. Search still finds them.").font(SettingsType.note)
-                }
-                Picker(selection: $prefs.squashCopies) {
-                    ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
-                } label: {
-                    Text("Squash clipboard copies")
-                    Text("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay.").font(SettingsType.note)
-                }
-            }
-            if updates.isAvailable {
-                Section(settings: "Updates") {
-                    Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks },
-                                                                           set: { updates.automaticallyChecks = $0 }))
-                    LabeledContent {
-                        Button("Check Now") { updates.checkNow() }
-                    } label: {
-                        Text(Self.version)
-                        Text("Updates come from space-command.ca, signed.").font(SettingsType.note)
-                    }
-                }
             }
         }
         .formStyle(.grouped)
@@ -389,8 +356,33 @@ private struct GeneralSettings: View {
     }
 
     /// The presets, plus the current value if it was set some other way.
-    private static func dayChoices(_ current: Int) -> [Int] {
+    static func dayChoices(_ current: Int) -> [Int] {
         Array(Set([14, 30, 60, 90, current])).sorted()
+    }
+
+}
+
+/// Updates: automatic checks, the version and Check Now. On Licence and
+/// Updates since 0.136.3 (the user, 2026-10-28; PLAN › Phase 22).
+struct UpdatesSection: View {
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Check for updates automatically", group: "Updates", also: "sparkle version check now"),
+    ]
+    let updates: Updates
+
+    var body: some View {
+        if updates.isAvailable {
+            Section(settings: "Updates") {
+                Toggle("Check for updates automatically", isOn: Binding(get: { updates.automaticallyChecks },
+                                                                       set: { updates.automaticallyChecks = $0 }))
+                LabeledContent {
+                    Button("Check Now") { updates.checkNow() }
+                } label: {
+                    Text(Self.version)
+                    Text("Updates come from space-command.ca, signed.").font(SettingsType.note)
+                }
+            }
+        }
     }
 
     private static var version: String {
@@ -488,6 +480,7 @@ private struct TasksSettings: View {
     static let search: [SettingsEntry] = [
         SettingsEntry("Draft in progress", group: "Today", also: "post blog writing"),
         SettingsEntry("Latest copy", group: "Today", also: "clipboard"),
+        SettingsEntry("Squash done tasks", group: "Today", also: "items clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
         SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
         SettingsEntry("Your formats", group: "Task files", also: "custom glob pattern format"),
@@ -509,6 +502,12 @@ private struct TasksSettings: View {
                 Toggle(isOn: $prefs.latestCopyInToday) {
                     Text("Latest copy")
                     Text("A click opens it on Clipboard. Quiet hides both lines.").font(SettingsType.note)
+                }
+                Picker(selection: $prefs.clearFinished) {
+                    ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
+                } label: {
+                    Text("Squash done tasks")
+                    Text("Finished tasks leave Today and Tasks, counted from when each was finished. Search still finds them.").font(SettingsType.note)
                 }
             }
             Section(settings: "New tasks") {
@@ -1891,6 +1890,7 @@ private struct AdvancedSettings: View {
     static let search: [SettingsEntry] = [
         SettingsEntry("Ignored in every folder", also: "ignore global node_modules"),
         SettingsEntry("Honour .gitignore", also: "gitignore ignore"),
+        SettingsEntry("Docs may be out of date", also: "drift readme docs behind"),
         SettingsEntry("Hidden", also: "suggestions health checks tag links restore"),
         SettingsEntry("Space Command for Obsidian", also: "plugin obsidian"),
         SettingsEntry("Read every folder again", also: "rescan rebuild index"),
@@ -1937,6 +1937,9 @@ private struct AdvancedSettings: View {
             }
             Section {
                 Toggle("Honour .gitignore", isOn: $prefs.honourGitignore)
+                Picker("Docs may be out of date", selection: $prefs.driftDays) {
+                    ForEach(GeneralSettings.dayChoices(prefs.driftDays), id: \.self) { Text("After \($0) days of activity") }
+                }
             }
             HiddenSection(library: library)
             Section {
