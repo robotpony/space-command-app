@@ -51,6 +51,12 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [ ] The signer, in PHP on the `keys.space-command.ca` vhost: the webhook, the thank-you page's key, the key email, and Find My Key, with test vectors from step 3
 - [ ] `space-command.ca/buy/` with the merchant's checkout, its thank-you page, and Find My Key, staged by `tools/deploy.sh`
 - [ ] The privacy page names the merchant and the email service; About's links match
+- [ ] Team keys per person (proposal §9a, the user, 2026-10-28): the buy page's Team list (team name, up to 10 addresses, the buyer's first and removable) passed as Paddle.js `customData`, confirmed in the sandbox to return on the webhook
+- [ ] The signer signs one team key per address (shared order ID, seats the team's size), refuses more than the seats, and emails each person their own key, naming who added them; the thank-you page shows the buyer's key and how many were sent
+- [ ] The buyer's Find My Key resends each member's key, each to its own address
+- [ ] `order:email` entries on the revoked list stop one person's key: `LicenceReader`, its tests, and a team-member vector from `sc-licence vectors`
+- [ ] The team's record and the Add People page, once questions 20–25 are answered
+- [ ] The privacy page's team line, and the licence mock's Team flow
 - [ ] A real purchase end to end, then a refund, then the order on the next release's revoked list
 
 ## 6. Beta builds

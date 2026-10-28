@@ -150,7 +150,7 @@ Each `1 + n` field is a length byte followed by that many bytes, so names and em
 
 ## 9a. Team keys, one per person
 
-**Decided (the user, 2026-10-28):** a Team purchase issues a key of its own to each person's email, up to its seats, rather than one shared key. `LICENSE` §1 says so, and §2's no-sharing rule covers team keys too. The rest of this section is the proposal for how; its choices are questions 13–19.
+**Decided (the user, 2026-10-28):** a Team purchase issues a key of its own to each person's email, up to its seats, rather than one shared key. `LICENSE` §1 says so, and §2's no-sharing rule covers team keys too. Decided the same day (the user): the buyer types the addresses before checkout, their own address fills the first seat and can be removed, a swapped-out key is revoked at the next release, the key format stays, the buyer's Find My Key resends each member's key to that member's own address, and Team starts as one $50 purchase for up to 10 people (questions 13, 14, 16–19). Adding people later goes through a small record the signer keeps, below; its shape is questions 20–25.
 
 **At the buy page.** Choosing Team opens a short list before checkout: the team's name, then one address per line, up to 10, with the buyer's own address first (removable, for someone buying for others). Any line can stay empty and be filled later. Buy passes the name and addresses to the checkout as Paddle.js `customData`, which comes back on the "transaction completed" webhook (to confirm in Paddle's sandbox).
 
@@ -160,7 +160,24 @@ Each `1 + n` field is a length byte followed by that many bytes, so names and em
 
 **The key format doesn't change.** Format 1 already carries everything: Name holds the team's name and Email the person's, so Settings › Licence reads "Licensed to Warped Visions" with "Team of 10 · ann@example.com", as the mock already shows. Beta keys already issued are untouched.
 
-**Changes after purchase** (adding the rest, swapping someone who left) go to support@space-command.ca at launch. Bruce issues the new key by hand, `sc-licence issue --edition team --seats 10 --order <id> --name … --email …`, and a swapped-out key goes on the revoked list as `order:email`. A self-serve Manage Team page would need a roster that changes after the order, so the signer's first stored state; it waits until teams ask for it.
+**Changes after purchase: a small record per team** (the user, 2026-10-28, questions 13 and 15: track a little, so keys can be added later up to the limit). Weighed against keeping nothing:
+
+| | Keep nothing | Count only | Count and addresses |
+|---|---|---|---|
+| Add people later | By hand, Bruce checks Paddle | Yes, up to the limit | Yes, up to the limit |
+| Find My Key resends a later-added member's key | No: support only | No: a hash can't be emailed | Yes |
+| Swap someone | By hand | By hand | Support, with the record showing who holds a seat |
+| What the host holds | Nothing | Order ID, keys issued | Order ID, keys issued, each address issued |
+| Privacy page | Unchanged | One line | A line naming team addresses as kept |
+
+**Recommendation: count and addresses, kept at Paddle if it can be.** The record is keyed by the order ID, not a hash of the team's name: names change and collide, a hash of a short name can be guessed back, and the order ID is already in every key and at Paddle. Where it lives, in order of preference:
+
+1. **At Paddle,** in the custom data of the order's customer, updated through Paddle's API when someone is added. The host still stores nothing, and "Paddle's records are the only copy" stays true. To confirm in the sandbox that a completed order's customer can be updated this way.
+2. **Otherwise, on the host:** one small file (SQLite or JSON) outside the web root on the signer's vhost, readable only by its user, beside the secrets. It holds order ID, keys issued, and the addresses issued, and nothing else. If it's lost, the addresses typed at checkout come back from the order, and only later additions need support.
+
+**Self-serve adding.** The buyer's key email, and their Find My Key email, carry an Add People link: a link signed by the signer for that order, so no account or sign-in. It opens a page reading "4 of 10 seats used", with lines for more addresses; each new person gets their key by email, as at checkout. A leaked link can at worst fill the order's empty seats, which the buyer paid for. Swaps stay with support, since the old key only stops at the next release and a self-serve swap would make one seat endlessly reusable.
+
+**The privacy page** gains: "For a team licence, the addresses the buyer gives are kept, with the order, so keys can be added and resent. They're deleted when the order is refunded, or on request." (It names Paddle or the host, whichever holds them.)
 
 **Find My Key** looks up the buyer's orders at Paddle by email, as now. A team member's address isn't a Paddle customer, so it isn't found there. Instead, Find My Key with the buyer's address sends every person on the order their own key, each only to their own address, and a member who lost theirs asks whoever bought it, or support. The page gives the same answer for every address, as now.
 
@@ -409,10 +426,16 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 10. ~~Should a beta build with a paid key, or no key, run as the demo until a beta key is added?~~ Decided 2026-10-21: no, it's read-only with a banner asking for a beta key (section 13).
 11. Should education or student pricing wait until after launch?
 12. May this session build `SpaceCommandLicence` and `sc-licence` itself, or should the coder session build them?
-13. Should the buyer type the team's addresses on the buy page before checkout, so every key is signed and emailed at once, with no stored state?
-14. Should the buyer's own address fill the first seat by default, removable for someone buying for others?
-15. Should team changes after purchase (adding the rest, swapping someone) go by email to support at launch, with Bruce issuing keys by hand, and a self-serve Manage Team page wait until teams ask for it?
-16. Should swapping someone out revoke their old key at the next release (`order:email` on the revoked list)?
-17. Should team keys keep format 1, with the team's name as the key's name and the person's address as its email, rather than a new format that also carries the person's own name?
-18. Should a team member who lost their key get it through the buyer's Find My Key (which resends every member's key, each to its own address) or support, rather than Find My Key looking up a member's address directly?
-19. Should Team stay one $50 purchase for up to 10 people (question 7), rather than a price per person now that each person gets a key?
+13. ~~Should the buyer type the team's addresses on the buy page before checkout, so every key is signed and emailed at once, with no stored state?~~ Decided 2026-10-28 (the user): yes, with a small record for adding later (questions 20–25).
+14. ~~Should the buyer's own address fill the first seat by default, removable for someone buying for others?~~ Decided 2026-10-28 (the user): yes.
+15. ~~Should team changes after purchase (adding the rest, swapping someone) go by email to support at launch, with Bruce issuing keys by hand, and a self-serve Manage Team page wait until teams ask for it?~~ Superseded 2026-10-28 (the user): adding later goes through a small record, self-serve or by support (questions 20–25).
+16. ~~Should swapping someone out revoke their old key at the next release (`order:email` on the revoked list)?~~ Decided 2026-10-28 (the user): yes.
+17. ~~Should team keys keep format 1, with the team's name as the key's name and the person's address as its email, rather than a new format that also carries the person's own name?~~ Decided 2026-10-28 (the user): yes, unless a reason to change turns up.
+18. ~~Should a team member who lost their key get it through the buyer's Find My Key (which resends every member's key, each to its own address) or support, rather than Find My Key looking up a member's address directly?~~ Decided 2026-10-28 (the user): yes.
+19. Should Team stay one $50 purchase for up to 10 people (question 7), rather than a price per person now that each person gets a key? Undecided (the user, 2026-10-28): start at one $50 purchase for up to 10 people.
+20. Should a team's record be keyed by its order ID, rather than a hash of the team's name?
+21. Should the record hold each address issued, as well as the count, so Find My Key can resend a later-added member's key?
+22. Should the record live at Paddle, on the order's customer, with a small file on the signer's host only if Paddle's sandbox shows that can't work?
+23. Should adding people later be self-serve, through an Add People link in the buyer's key and Find My Key emails, rather than through support?
+24. Should swapping someone out stay with support, so the self-serve page only fills empty seats?
+25. Should a team's record be deleted when its order is refunded, and on request to support?
