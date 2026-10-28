@@ -329,7 +329,7 @@ struct ClipboardSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Keep copies while the panel is closed", group: "Copies", also: "history"),
-        SettingsEntry("Squash clipboard copies", group: "Copies", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up"),
+        SettingsEntry("Squash clipboard copies", group: "Copies", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up draft in progress today"),
         SettingsEntry("Chips and their shortcuts", group: "Chips", also: "shortcut hotkey services transforms"),
         SettingsEntry("Unindent", group: "Chips", also: "indent flush"),
         SettingsEntry("Markdown styles", group: "Chips", also: "markdown"),
@@ -371,7 +371,7 @@ struct ClipboardSettings: View {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
                     Text("Squash clipboard copies")
-                    Text("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay.").font(SettingsType.note)
+                    Text("Copies leave the Clipboard tab, counted from when each was copied. Your newest copy, an open one, and one with questions still to answer stay. Today's Draft in progress line goes on the same delay, counted from your last edit.").font(SettingsType.note)
                 }
             }
             Section {

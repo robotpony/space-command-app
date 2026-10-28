@@ -24,6 +24,8 @@ final class SquashNotices {
         var appSide: UUID?
         /// A copy squash's copies.
         var copies: Set<UUID> = []
+        /// Today's draft line, when Squash in Today took it (question 47).
+        var draft: RootPath?
     }
 
     struct Notice: Equatable {
@@ -208,13 +210,20 @@ struct SquashNoticeLine: View {
             return "\(notice.count) \(notice.automatic ? "old \(noun)" : noun)"
         case .stale: return "\(notice.count) stale \(one ? "task" : "tasks")"
         case .today:
-            // A part's count is its tasks and its copies together.
+            // A part's count is its tasks, its copies and its draft together.
             let copies = notice.parts.reduce(0) { $0 + $1.copies.count }
-            let tasks = notice.count - copies
-            return [tasks > 0 ? "\(tasks) done \(tasks == 1 ? "task" : "tasks")" : nil,
-                    copies > 0 ? "\(copies) old \(copies == 1 ? "copy" : "copies")" : nil]
-                .compactMap(\.self).joined(separator: " and ")
+            let drafts = notice.parts.count { $0.draft != nil }
+            let tasks = notice.count - copies - drafts
+            return list([tasks > 0 ? "\(tasks) done \(tasks == 1 ? "task" : "tasks")" : nil,
+                         copies > 0 ? "\(copies) old \(copies == 1 ? "copy" : "copies")" : nil,
+                         drafts > 0 ? (drafts == 1 ? "a draft" : "\(drafts) drafts") : nil].compactMap(\.self))
         }
+    }
+
+    /// "a and b", or "a, b, and c".
+    private static func list(_ items: [String]) -> String {
+        guard items.count > 2, let last = items.last else { return items.joined(separator: " and ") }
+        return items.dropLast().joined(separator: ", ") + ", and " + last
     }
 
     /// A small ring that empties as the minute runs.

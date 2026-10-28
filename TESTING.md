@@ -1009,14 +1009,23 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Get Extension… opens space-command.ca/help/vscode/ in your browser.
     5. Search Settings for "vscode" and "cursor": each finds the row.
     Result:
-- [ ] T151. Previews don't keep the app busy (0.138.2). #p0
+- [x] T151. Previews don't keep the app busy (0.138.2). #p0
     1. Start two sites' previews (▶), and leave the panel open on Posts with both pulsing dots showing.
     2. In Activity Monitor, Space Command sits near 0–5% CPU, not 40–50%. The dots still pulse.
     3. Run /debug, which restarts the app: in Activity Monitor (or `ps -ax | grep "hugo server"`), the previews it started are gone, none left behind.
     Result:
-- [ ] T152. Post rows without paths, and the bar on a tab click (0.138.3). #p0
+- [x] T152. Post rows without paths, and the bar on a tab click (0.138.3). #p0
     1. On Posts, open one site's list and click a post: its row has no file path. Its detail (the → or a double-click) still shows it.
     2. Hide the filter bar (⌘F until it goes, or its ⓧ) on Tasks, with All picked. Click the Tasks tab again: it steps to Tasks and the bar comes back.
     3. Hide the bar again, then keep clicking the tab: it steps through the choices with the bar hidden, until it comes round to All. One more click shows it.
     4. Settings › Integrations: with VS Code's extension older than 0.10.0, its note adds "· an update is available".
+    Result:
+- [ ] T153. Today's draft line squashes (0.139.0). #p0
+    1. Edit a draft post or note so it shows as Today's "Draft in progress" line, with Settings › General › Squash › Squash clipboard copies on After 5 minutes.
+    2. Leave Today open: about 5 minutes after the edit, the line goes on its own. The draft is still on Posts and in Today's Drafts.
+    3. Edit the draft again: the line comes back.
+    4. With no done tasks and no old copies, ⋮ › Squash in Today isn't greyed out. Pick it: the line goes, and the notice reads "Squashed a draft".
+    5. Undo on the notice brings the line back. Squash again, then ⌘Z: it comes back again.
+    6. Tick a task, copy two things, then Squash in Today: the notice reads "Squashed 1 done task, 1 old copy, and a draft".
+    7. Quit and relaunch (/debug): a squashed draft stays off Today until it's edited. The draft's file is unchanged (`git status`).
     Result:

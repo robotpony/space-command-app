@@ -1552,17 +1552,23 @@ final class TasksController {
         }
     }
 
-    /// Squash in Today: the finished rows and the old copies go together,
-    /// one notice counting both, and one Undo or ⌘Z bringing both back
-    /// (question 17); also Stale's Finished block.
-    func squashToday(_ finished: [IndexedItem], clipboard: ClipboardController, in project: RootPath?) {
+    /// Squash in Today: the finished rows, the old copies and the draft
+    /// line go together, one notice counting them, and one Undo or ⌘Z
+    /// bringing them back (questions 17, 47); also Stale's Finished block,
+    /// without the draft.
+    func squashToday(_ finished: [IndexedItem], clipboard: ClipboardController,
+                     draft: (posts: PostsController, draft: PostsController.Draft)? = nil, in project: RootPath?) {
         guard let notices else { return }
         let copies = clipboard.squashOld(in: project)
-        let part = SquashNotices.Part(count: finished.count + copies.count, automatic: false, copies: copies)
+        if let draft { draft.posts.squashDraft(draft.draft) }
+        let file = draft?.draft.file
+        let part = SquashNotices.Part(count: finished.count + copies.count + (draft == nil ? 0 : 1), automatic: false,
+                                      copies: copies, draft: file)
         guard part.count > 0 else { return }
         notices.add(.today, part)
-        let undone: @MainActor @Sendable () -> Void = { [clipboard, notices] in
+        let undone: @MainActor @Sendable () -> Void = { [clipboard, notices, posts = draft?.posts] in
             clipboard.undo(copies: copies)
+            if let posts, let file { posts.unsquashDraft(file) }
             notices.undid(.today, part: part.id)
         }
         guard !finished.isEmpty else {
@@ -2339,15 +2345,21 @@ struct TasksView: View {
                 // there is one (questions 2, 47); Quiet Mode hides them.
                 if state.tab == .today, choice == .all, search.isEmpty, !Preferences.shared.quietMode {
                     let pick = state.todayProject
-                    if Preferences.shared.draftInToday, let posts, let draft = posts.draftInProgress(within: pick) {
-                        TodayLine(tab: .posts, text: draft.title, date: draft.modified ?? .now, label: "Draft in progress") {
-                            switch draft {
-                            case .post(let post, _):
-                                state.tab = .posts
-                                posts.enter(post, state: state)
-                            // A note opens in its editor, as its row's click does.
-                            case .note(let note):
-                                posts.open(note.file)
+                    // It drops off on Squash clipboard copies' delay, redrawn
+                    // when that comes (question 46).
+                    if Preferences.shared.draftInToday, let posts, let shown = posts.draftInProgress(within: pick) {
+                        TimelineView(.explicit([PostsController.dropsOff(shown.modified ?? .now)])) { context in
+                            if let draft = posts.todayDraft(within: pick, now: context.date) {
+                                TodayLine(tab: .posts, text: draft.title, date: draft.modified ?? .now, label: "Draft in progress") {
+                                    switch draft {
+                                    case .post(let post, _):
+                                        state.tab = .posts
+                                        posts.enter(post, state: state)
+                                    // A note opens in its editor, as its row's click does.
+                                    case .note(let note):
+                                        posts.open(note.file)
+                                    }
+                                }
                             }
                         }
                     }

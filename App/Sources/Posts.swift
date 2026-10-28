@@ -42,13 +42,20 @@ final class PostsController {
         }
     }
 
+    /// Drafts squashed from Today's line, by file, with their last edit
+    /// as of the squash. Kept across launches, as a task's squash is.
+    private(set) var squashedDrafts: [String: Double] {
+        didSet { UserDefaults.app.set(squashedDrafts, forKey: Self.squashedKey) }
+    }
+
     /// The most recent posts each site shows in All sites.
     static let recentCount = 3
     private static let shownKey = "posts.sites"
     private static let hiddenKey = "posts.hidden"
     private static let detailKey = "posts.detail"
+    private static let squashedKey = "posts.squashedDrafts"
     /// Cleared by `--reset-all`, with the folders.
-    static let keys = [shownKey, hiddenKey]
+    static let keys = [shownKey, hiddenKey, squashedKey]
     /// Panel state, for Reset Panel State….
     static let stateKeys = [detailKey]
 
@@ -68,6 +75,7 @@ final class PostsController {
         self.tasks = tasks
         shown = Set(UserDefaults.app.stringArray(forKey: Self.shownKey) ?? [])
         hidden = Set(UserDefaults.app.stringArray(forKey: Self.hiddenKey) ?? [])
+        squashedDrafts = UserDefaults.app.dictionary(forKey: Self.squashedKey) as? [String: Double] ?? [:]
         if let saved = UserDefaults.app.dictionary(forKey: Self.detailKey) as? [String: String],
            let root = saved["root"], let path = saved["path"] {
             detail = (RootPath(root: root, path: path), saved["from"] ?? PanelState.allSites)
@@ -104,6 +112,13 @@ final class PostsController {
             case .note(let note): note.modified
             }
         }
+
+        var file: RootPath {
+            switch self {
+            case .post(let post, _): post.file
+            case .note(let note): note.file
+            }
+        }
     }
 
     /// Today's draft in progress: the draft changed last on a shown site or
@@ -123,6 +138,40 @@ final class PostsController {
             .filter { ($0.modified ?? .distantPast) >= since }
             .max { ($0.modified ?? .distantPast) < ($1.modified ?? .distantPast) }
     }
+
+    /// Today's Draft in progress line: the draft in progress, unless it's
+    /// been squashed since its last edit, or Squash clipboard copies' delay
+    /// has passed since that edit (questions 46–47). Only the line goes:
+    /// the draft stays on Posts and in Today's Drafts.
+    func todayDraft(within project: RootPath?, now: Date = Date()) -> Draft? {
+        guard let draft = draftInProgress(within: project, now: now), let modified = draft.modified,
+              Self.dropsOff(modified) > now else { return nil }
+        if let squashed = squashedDrafts[Self.key(draft.file)], modified.timeIntervalSince1970 <= squashed { return nil }
+        return draft
+    }
+
+    /// When an edit at `modified` leaves Today's line.
+    static func dropsOff(_ modified: Date) -> Date {
+        Preferences.shared.squashCopies.clears(doneAt: modified)
+    }
+
+    /// Squash in Today took the line: it stays gone until the draft is
+    /// edited again.
+    func squashDraft(_ draft: Draft) {
+        guard let modified = draft.modified else { return }
+        var squashed = squashedDrafts
+        squashed[Self.key(draft.file)] = modified.timeIntervalSince1970
+        // A few are plenty: only the latest draft ever shows.
+        while squashed.count > 20, let oldest = squashed.min(by: { $0.value < $1.value }) { squashed[oldest.key] = nil }
+        squashedDrafts = squashed
+    }
+
+    /// Undo brought the line back.
+    func unsquashDraft(_ file: RootPath) {
+        squashedDrafts[Self.key(file)] = nil
+    }
+
+    private static func key(_ file: RootPath) -> String { "\(file.root)|\(file.path)" }
 
     /// The detail's scope name: the post's title.
     var detailScope: String? { detailPost?.post.title }

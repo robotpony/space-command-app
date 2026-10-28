@@ -236,21 +236,26 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // ⌘Z undoes in order, a squash among the rest (question 73); the
         // notice's Undo takes back its own squashes out of turn.
         state.undo = undo
-        notices.undoPart = { [library, clipboard] kind, part in
+        notices.undoPart = { [library, clipboard, posts] kind, part in
             switch kind {
             case .tasks, .stale: if let id = part.appSide { Task { await library.undo(appSide: id) } }
             case .copies: clipboard.undo(copies: part.copies)
             // Its undo entry brings the copies back with the tasks.
             case .today:
-                if let id = part.appSide { Task { await library.undo(appSide: id) } } else { clipboard.undo(copies: part.copies) }
+                if let id = part.appSide {
+                    Task { await library.undo(appSide: id) }
+                } else {
+                    clipboard.undo(copies: part.copies)
+                    if let file = part.draft { posts.unsquashDraft(file) }
+                }
             }
         }
         notices.panelShown = { [weak self] in self?.isShown == true }
         tasks.notices = notices
         clipboard.notices = notices
         #if DEBUG
-        // `--squash-notice <tasks|copies|old-copies|today>:<n>`: that notice at
-        // launch, its minute full, for --snapshot.
+        // `--squash-notice <tasks|copies|old-copies|today|today-draft>:<n>`:
+        // that notice at launch, its minute full, for --snapshot.
         let args = CommandLine.arguments
         if let at = args.firstIndex(of: "--squash-notice"), at + 1 < args.count {
             let parts = args[at + 1].split(separator: ":")
@@ -260,6 +265,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
             case "old-copies": notices.add(.copies, .init(count: count, automatic: true))
             // n done tasks and n old copies, as Squash in Today leaves.
             case "today": notices.add(.today, .init(count: count * 2, automatic: false, copies: Set((0..<count).map { _ in UUID() })))
+            // The same with Today's draft line.
+            case "today-draft":
+                notices.add(.today, .init(count: count * 2 + 1, automatic: false, copies: Set((0..<count).map { _ in UUID() }),
+                                          draft: RootPath(root: "demo", path: "draft.md")))
             default: notices.add(.tasks, .init(count: count, automatic: true))
             }
         }
@@ -335,11 +344,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
             // Today is the mixed home: its squash takes finished tasks and
             // old copies alike, in the picked project (question 17).
             let project: RootPath? = if case .project(let ref)? = tasks.scope(named: state.scope(of: .today)) { ref } else { nil }
+            // The draft line too, while it shows (question 47).
+            let draft = Preferences.shared.draftInToday && !Preferences.shared.quietMode ? posts.todayDraft(within: project) : nil
             let squash = ClosureMenuItem(title: "Squash in \(state.pickName ?? "Today")") { [weak self] in
                 guard let self else { return }
-                tasks.squashToday(finished, clipboard: clipboard, in: project)
+                tasks.squashToday(finished, clipboard: clipboard, draft: draft.map { (posts, $0) }, in: project)
             }
-            squash.isEnabled = !finished.isEmpty || !clipboard.oldCopies(in: project).isEmpty
+            squash.isEnabled = !finished.isEmpty || !clipboard.oldCopies(in: project).isEmpty || draft != nil
             menu.autoenablesItems = false
             let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0
             menu.insertItem(squash, at: at)

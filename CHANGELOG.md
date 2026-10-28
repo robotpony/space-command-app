@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.139.0 — 2026-10-28
+
+### Added
+
+- Today's Draft in progress line now clears on the same delay as old copies (Settings › General › Squash › Squash clipboard copies, The next day unless you've changed it), counted from your last edit. That setting's note says so. Editing the draft again brings the line back.
+- Squash in Today also clears the Draft in progress line, and its notice counts it: "Squashed 3 done tasks, 4 old copies, and a draft". Undo or ⌘Z brings the line back. Squash in Today is available when the draft line is all there is to squash.
+- Only the line goes. The draft stays on Posts and in Today's Drafts, and its file isn't touched.
+
 ## 0.138.3 — 2026-10-28
 
 ### Changed
