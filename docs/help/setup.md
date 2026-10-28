@@ -330,7 +330,9 @@ A docked panel sits flush against its side of the screen, the menu bar, and the 
 | **When docked** | A docked panel stays in front; a floating one can be covered (the default) |
 | **Always** | The panel stays in front, docked or not |
 
-To keep the panel from docking at all, clear **Settings › General › Panel › Dock to screen edges**. A panel dropped near an edge then stays where you let it go, and opens where you last left it. The green button makes it full height where it is, and **When docked** works as **Never**.
+To keep the panel from docking at all, clear **Settings › General › Panel › Dock to screen edges**. A panel dropped near an edge then stays where you let it go, and opens where you last left it while Space Command runs. The green button makes it full height where it is, and **When docked** works as **Never**.
+
+To have the panel come back as you left it when Space Command starts (shown or hidden, docked or floating, and where it was), turn on **Settings › General › Panel › Reopen where you left it**. It's off by default. A floating panel whose screen is gone opens on one that's there. **Settings › Advanced › Reset panel state** forgets where it was.
 
 The panel lives on your desktops, and stays off full-screen apps. To see it over one, open it there with the hotkey, the ␣⌘ mark, or **Show Panel**. It stays for that time only, and leaves when you move to another Space or hide it.
 
@@ -343,6 +345,7 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
 | **Settings › General › Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** (see [Window buttons](#window-buttons)) |
 | **Settings › General › Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
+| **Settings › General › Panel › Reopen where you left it** | Brings the panel back at launch as you left it: shown or hidden, docked or floating, and where it was (off by default) |
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Settings › Hugo Sites › Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Posts](posts.md#which-sites-show)) |

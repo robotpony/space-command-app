@@ -156,7 +156,7 @@ Your tasks show on two tabs:
 
 | Tab | Shows |
 | --- | --- |
-| **Today** | Your focus, a card of every open `#p0`, the draft you changed last and your latest copy, then every `#p0` and `#p1` in its group, tasks added or changed today or yesterday, and ideas first seen in the last two days |
+| **Today** | Your focus, the draft you changed last and your latest copy, a card of every open `#p0`, then every `#p0` and `#p1` in its group, tasks added or changed today or yesterday, and ideas first seen in the last two days |
 | **Tasks** | Everything open, grouped by project |
 
 ### Picking a project
@@ -177,14 +177,14 @@ In Today and Tasks, click a project's name on its group's line to see that proje
 
 ### What Today lists
 
-Under the focus card and the `#p0` card, two lines show where you left off, each with its age:
+Under the focus card, two lines show where you left off, each with its age:
 
 - **Draft in progress**: the draft post you changed last, within your stale threshold. Click it to open the draft on Posts.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
 Turn either off in **Settings › Tasks › Today**. [Quiet Mode](focus.md#quiet-mode) hides both.
 
-Then come your tasks. Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
+Then come the `#p0` card and your tasks. Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
 On a first run, when nothing is new yet, Today fills from the open lines in your most recently changed files, newest first, with a line saying so: "Little is new yet, so these are from your most recently changed files." Once a line changes, Today goes back to its own rules.
 
@@ -373,12 +373,12 @@ Squash Done takes every finished task in its reach, including ones Today's budge
 
 Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. A small ring empties as the minute runs.
 
-- Click **Undo**, or press <kbd>⌘Z</kbd> while it shows, to bring the rows back.
+- Click **Undo** to bring the rows back.
 - Another squash within the minute adds to the count and starts the minute again.
 - Point at the notice to hold it.
 - A squash while the panel is hidden waits: its minute starts when you open the panel.
 
-<kbd>⌘Z</kbd> undoes in order, a squash among your other changes: a task you ticked after a squash comes back before the squash does. The notice's **Undo** always brings back its own squash at once.
+<kbd>⌘Z</kbd> undoes your changes in order, squashes included, so a tick made after a squash is undone first. The notice's **Undo** takes back its own squash at once.
 
 Tasks that were already done the first time Space Command read their file never show, so your lists start clean.
 
