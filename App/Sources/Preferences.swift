@@ -347,6 +347,13 @@ final class Preferences {
     /// Settings › General › Dock to screen edges, on by default. Off, the
     /// panel never docks: a drop near an edge leaves it where it's let go,
     /// and Keep panel in front's When docked reads as Never.
+    /// Settings › General › Panel › Reopen where you left it: at launch,
+    /// the panel comes back shown or hidden, docked or floating, and where
+    /// it was (question 74). Off by default.
+    var reopenWhereLeft: Bool {
+        didSet { defaults.set(reopenWhereLeft, forKey: Key.reopenWhereLeft) }
+    }
+
     var dockToEdges: Bool {
         didSet {
             defaults.set(dockToEdges, forKey: Key.dockToEdges)
@@ -411,6 +418,7 @@ final class Preferences {
         static let ownership = "ownership"
         static let keepInFront = "keepInFront"
         static let dockToEdges = "dockToEdges"
+        static let reopenWhereLeft = "panel.reopenWhereLeft"
         /// The switch it replaced (0.111.0), read once to carry it over.
         static let keepPanelInFront = "keepPanelInFront"
         static let showInDock = "showInDock"
@@ -466,6 +474,7 @@ final class Preferences {
             ?? (defaults.object(forKey: Key.keepPanelInFront) as? Bool).map(KeepInFront.init(oldSwitch:)) ?? .whenDocked
         showInDock = defaults.object(forKey: Key.showInDock) as? Bool ?? true
         dockToEdges = defaults.object(forKey: Key.dockToEdges) as? Bool ?? true
+        reopenWhereLeft = defaults.bool(forKey: Key.reopenWhereLeft)
         windowButtons = defaults.object(forKey: Key.windowButtons) as? Bool ?? true
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]

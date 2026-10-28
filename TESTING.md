@@ -915,3 +915,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Squash Done again, then tick a task, then click the notice's Undo: the squashed rows come back, and the tick stays.
     6. On Clipboard, Squash Copies, then remove one copy from its right-click menu. Press ⌘Z: that copy comes back first. Press ⌘Z again: the squashed copies come back, and the notice goes.
     Result:
+- [ ] T137. Reopen where you left it (0.131.0). Run `/debug`, and turn on Settings › General › Panel › Reopen where you left it.
+    1. Show the panel, docked. Run `/debug` again: the panel comes back shown, docked on the same side, at the same width.
+    2. Hide the panel. Run `/debug`: it stays hidden. Click the mark: it shows as usual.
+    3. Click the green light to float the panel, and drag it somewhere. Run `/debug`: it comes back floating, where you left it.
+    4. With the panel floating on a second display, unplug that display, then run `/debug`: it opens floating on the screen that's there.
+    5. Check that it comes back without stealing your typing in another app more than a click on the mark would.
+    6. Settings › Advanced › Reset panel state, then run `/debug`: it starts hidden and docked, as it does with the setting off.
+    7. Turn the setting off and run `/debug`: launch is as before (hidden, docked).
+    Result:

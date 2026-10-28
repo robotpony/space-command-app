@@ -276,6 +276,7 @@ private struct GeneralSettings: View {
         SettingsEntry("Show or hide the panel", group: "Panel", also: "hotkey shortcut keyboard"),
         SettingsEntry("Dock to screen edges", group: "Panel", also: "dock docking snap edge sidebar"),
         SettingsEntry("Keep panel in front", group: "Panel", also: "floating float docked cover covered never always"),
+        SettingsEntry("Reopen where you left it", group: "Panel", also: "restore launch relaunch position frame remember"),
         SettingsEntry("Quiet Mode", group: "Projects", also: "hotkey shortcut stale quiet"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
@@ -312,6 +313,10 @@ private struct GeneralSettings: View {
                 } label: {
                     Text("Keep panel in front")
                     Text("Whether the panel stays over other apps' windows. With When docked, a panel you've let go is covered like any window.").font(SettingsType.note)
+                }
+                Toggle(isOn: $prefs.reopenWhereLeft) {
+                    Text("Reopen where you left it")
+                    Text("When Space Command starts, the panel comes back shown or hidden, docked or floating, and where it was.").font(SettingsType.note)
                 }
             }
             Section(settings: "Projects") {

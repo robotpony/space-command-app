@@ -129,6 +129,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         SingleCopy.answer { [unowned self] in panel.show() }
         updates.start()
         offerWelcome()
+        // Reopen where you left it: shown or hidden, floating or docked, and
+        // where it was, as at the last quit (question 74). Shown as a click
+        // on the mark shows it.
+        if prefs.reopenWhereLeft, !Self.offscreenRun {
+            panel.restorePlace()
+            if panel.wasShown { panel.show() }
+        }
         #if DEBUG
         // Each --grant adds a folder; it can be given more than once.
         let args = CommandLine.arguments

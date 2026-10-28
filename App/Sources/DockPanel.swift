@@ -15,12 +15,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private static let gap: CGFloat = 8
     private static let edgeKey = "panel.edge"
     private static let widthKey = "panel.width"
+    /// Reopen where you left it: shown or hidden, floating or docked, and
+    /// a floating panel's frame, kept as they change.
+    private static let shownKey = "panel.wasShown"
+    private static let floatingKey = "panel.wasFloating"
+    private static let placeKey = "panel.floatingFrame"
     /// A docked height apart from full: the gap above it, and its height.
     private static let heightKeys = ("panel.dockedTop", "panel.dockedHeight")
     /// The panel's state kept across launches: its side, the tab and
     /// scopes, the focus prompts, open cards and offers. Folders, editor
     /// settings and the index aren't part of it.
-    static let stateKeys = [edgeKey, widthKey, heightKeys.0, heightKeys.1] + PanelState.keys + TasksController.keys + ProjectLooks.keys
+    static let stateKeys = [edgeKey, widthKey, heightKeys.0, heightKeys.1, shownKey, floatingKey, placeKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
         + [ObsidianHint.key]
         + ClipboardController.keys + PostsController.stateKeys
 
@@ -48,6 +53,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// it's next shown, which docks it again.
     private var floating = false {
         didSet {
+            UserDefaults.app.set(floating, forKey: Self.floatingKey)
             state.floating = floating
             updateLevel()
             updateCorners()
@@ -588,8 +594,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // What rolled off while it was away, and its notices' minute starts.
         tasks.noteRollOff()
         defer { notices.shown() }
+        UserDefaults.app.set(true, forKey: Self.shownKey)
         guard !isHere else { return bringForward() }
-        guard let screen = Self.screenUnderPointer else { return }
+        // Reopening where it was left: the screen that holds it, if any.
+        let keptScreen = reopensFloating ? lastPlace.flatMap { place in
+            NSScreen.screens.first { $0.visibleFrame.contains(NSPoint(x: place.midX, y: place.midY)) } } : nil
+        guard let screen = keptScreen ?? Self.screenUnderPointer else { return }
         broughtForward = false
         if panel.isVisible { panel.orderOut(nil) }
         if Self.fullScreenAppInFront(on: screen) {
@@ -598,7 +608,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
             leaveFullScreen()
         }
         // Dock to screen edges off: where it was last let go, fading in.
-        let docks = Preferences.shared.dockToEdges
+        let docks = Preferences.shared.dockToEdges && !reopensFloating
+        reopensFloating = false
         floating = !docks
         let target = docks ? frame(on: screen, edge: edge) : placed(on: screen)
         takeKeyboard()
@@ -699,6 +710,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     func hide() {
+        UserDefaults.app.set(false, forKey: Self.shownKey)
         // Leaving the panel is leaving the view: finished rows go.
         state.leaveView()
         clipboard.stop()
@@ -709,13 +721,31 @@ final class DockPanel: NSObject, NSWindowDelegate {
             return stepAside()
         }
         let docks = Preferences.shared.dockToEdges
-        if !docks { lastPlace = panel.frame }
+        if !docks || floating { lastPlace = panel.frame }
         animate(to: offscreen(panel.frame, on: screen), from: panel.frame, appearing: false, fade: !docks)
     }
 
     /// Dock to screen edges off: where it was last let go, if that's on
     /// `screen`, or where the green light floats it.
-    private var lastPlace: NSRect?
+    private var lastPlace: NSRect? {
+        didSet { UserDefaults.app.set(lastPlace.map(NSStringFromRect), forKey: Self.placeKey) }
+    }
+    /// Reopen where you left it, at launch: the next show floats it at its
+    /// kept frame, on whichever screen holds it.
+    private var reopensFloating = false
+
+    /// Whether the panel was shown when the app last quit, for Reopen
+    /// where you left it.
+    var wasShown: Bool { UserDefaults.app.bool(forKey: Self.shownKey) }
+
+    /// Reads back what Reopen where you left it keeps, at launch.
+    func restorePlace() {
+        let defaults = UserDefaults.app
+        guard defaults.bool(forKey: Self.floatingKey),
+              let kept = defaults.string(forKey: Self.placeKey).map(NSRectFromString), !kept.isEmpty else { return }
+        lastPlace = kept
+        reopensFloating = true
+    }
 
     private func placed(on screen: NSScreen) -> NSRect {
         let visible = screen.visibleFrame
@@ -1166,6 +1196,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                           else { nil }
         guard let near else {
             floating = true
+            lastPlace = panel.frame
             return
         }
         floating = false

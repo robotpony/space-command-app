@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.131.0 — 2026-10-27
+
+### Added
+
+- Settings › General › Panel › Reopen where you left it, off by default. When it's on, the panel comes back as you left it when Space Command starts: shown or hidden, docked or floating, and where it was. A floating panel whose screen is gone opens on one that's there. Reset panel state forgets it.
+
 ## 0.130.1 — 2026-10-27
 
 ### Changed
