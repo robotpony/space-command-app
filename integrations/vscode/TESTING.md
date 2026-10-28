@@ -44,3 +44,10 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 - [x] V23. Beside the line numbers, a Leaf ring marks a `#focus` task and a Terracotta dot marks a `#p0` one; a done task gets neither. #p0
 - [x] V24. Switch VS Code between a light and a dark theme: the colours follow, and read clearly in both. #p0
 - [x] V25. Tags inside backticks, a code block, or front matter stay plain. Clear Space Command › Tag Colours in Settings: everything goes back to plain. Turn it back on. #p0
+
+## 0.7.0
+
+- [ ] V26. Open the Markdown preview (⇧⌘V or ⌘K V) on a note with tasks: tags are chips in their colours, boxes are drawn as boxes, and done tasks are dimmed and struck (their sub-items aren't). #p0
+- [ ] V27. Click an open box in the preview: the editor's line reads `[x]` and `#todone`, and the preview redraws ticked. ⌘Z in the editor puts it back. If VS Code asks whether to let Space Command open the link, say what it shows. #p0
+- [ ] V28. Edit the line in the editor, then click its box in the preview before it redraws: nothing is ticked, and a message says the line changed. #p0
+- [ ] V29. Tags in code stay plain in the preview, and plain bullets get no boxes. With Space Command › Tag Colours off, the preview is VS Code's own again. #p0

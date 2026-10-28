@@ -25,7 +25,7 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 - [x] 43 · Clickable boxes: a mouse click that lands inside `[ ]` ticks it, with its tag write; a hand pointer over the box; the Click Boxes setting turns it off (0.5.0)
 - [x] 45 · Tag chips in Space Command's colours (`TagChip.colours`), done lines dimmed and struck, focus and `#p0` in the gutter, the Tag Colours setting (0.6.0)
 - [x] 46 · Heading progress, "3 of 5" over a tagged heading (0.4.0)
-- [ ] 50 · Markdown preview: chips and working boxes
+- [x] 50 · Markdown preview: chips, done items, and boxes that tick through a `vscode://space-command.space-command/tick` link (0.7.0)
 - Later: 48 · the focus in the status bar, once the app and the extension can talk (a proposal to the commander first)
 - Not doing: 42 hover menu, 47 Problems list, 49 a sidebar task list (Space Command is the hub)
 

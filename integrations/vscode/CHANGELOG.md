@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 (2026-10-28)
+
+### Added
+
+- The Markdown preview shows tags in Space Command's colours, dims and strikes done tasks, and draws real boxes. Click a box to tick it: the file changes as it would in the editor, and one undo there puts it back. Space Command › Tag Colours turns this off too.
+
 ## 0.6.0 (2026-10-28)
 
 ### Added

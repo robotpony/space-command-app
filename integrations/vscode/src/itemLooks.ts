@@ -27,7 +27,8 @@ export interface Looks {
 
 const LIST_START = /^\s*(?:[-*+]|\d+[.)])\s+(?:\[.\]\s+)?/;
 
-function chipLook(name: string): ChipLook {
+/** A tag's chip look by its role. */
+export function chipLook(name: string): ChipLook {
   switch (tagRole(name)) {
     case "priority": return name.slice(1) as ChipLook;
     case "idea": return "idea";

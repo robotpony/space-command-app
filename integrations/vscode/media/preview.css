@@ -1,0 +1,36 @@
+/* Space Command in the Markdown preview: tag chips (TagChip.colours), done
+   items, and clickable boxes. The palette is src/palette.ts's, from
+   App/Sources/Palette.swift; change them together. */
+body {
+  --sc-dim: #7a6b5c; --sc-faint: #b3a594; --sc-overlay: #ebe3d8; --sc-terracotta: #d63a31;
+  --sc-clay: #b04e2b; --sc-amber: #b57609; --sc-sage: #0d7895; --sc-moss: #5c9a2a;
+}
+body.vscode-dark, body.vscode-high-contrast:not(.vscode-high-contrast-light) {
+  --sc-dim: #a8927c; --sc-faint: #6f6255; --sc-overlay: #3c3731; --sc-terracotta: #ff645a;
+  --sc-clay: #d0633d; --sc-amber: #f5ae2e; --sc-sage: #1398b9; --sc-moss: #85c54c;
+}
+
+.sc-tag {
+  --ink: var(--sc-dim);
+  display: inline-block; padding: 0 .38em; border-radius: 5px; font-size: .86em; line-height: 1.5;
+  white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.sc-p0 { --ink: var(--sc-terracotta); } .sc-p1 { --ink: var(--sc-clay); } .sc-p2 { --ink: var(--sc-amber); }
+.sc-p3 { --ink: var(--sc-dim); } .sc-p4 { --ink: var(--sc-faint); } .sc-idea { --ink: var(--sc-sage); }
+.sc-plain, .sc-done { background: var(--sc-overlay); }
+.sc-done { --ink: var(--sc-faint); }
+.sc-snooze { background: none; border: 1px dashed var(--sc-faint); padding: 0 calc(.38em - 1px); }
+
+li.sc-task { list-style: none; }
+li.sc-task > p:first-child { display: inline; }
+.sc-box {
+  display: inline-block; width: .9em; height: .9em; margin: 0 .45em -.1em -1.35em; box-sizing: border-box;
+  border: 1.5px solid var(--sc-dim); border-radius: 3px; vertical-align: baseline; text-decoration: none;
+}
+a.sc-box { cursor: pointer; }
+a.sc-box:hover { border-color: var(--sc-sage); }
+.sc-box.sc-checked {
+  background: var(--sc-moss); border-color: var(--sc-moss);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+li.sc-done > .sc-text, li.sc-done > p:first-child > .sc-text { opacity: .55; text-decoration: line-through; }

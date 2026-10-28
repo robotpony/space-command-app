@@ -44,8 +44,10 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `boxes.ts` | Pure: a line's box span, whether a click's column is on it, and the line after a click (the flip plus `syncCheckboxToggle`'s tag write). |
 | `BoxClicks.ts` | Click a box to tick it: a mouse selection change landing inside `[ ]` is the click, written as one edit; the hand pointer over boxes; the `spaceCommand.clickBoxes` setting. |
 | `itemLooks.ts` | Pure: each tag's chip look by role (the app's `TagChip.colours`), done items' text spans, and the gutter's focus or `#p0` mark. |
-| `palette.ts` | Space Command's palette, light and dark, from `App/Sources/Palette.swift` (the help pages' template copies it too): change them together. |
+| `palette.ts` | Space Command's palette, light and dark, from `App/Sources/Palette.swift` (the help pages' template and `media/preview.css` copy it too): change them together. |
 | `Decorations.ts` | Draws `itemLooks.ts` as decorations, with gutter icons from `media/`; the `spaceCommand.tagColours` setting. |
+| `previewPlugin.ts` | Pure markdown-it plugin for the preview: chips, done items, and each box as a tick link carrying the file, line and the line's anchor text. Styled by `media/preview.css`. |
+| `PreviewTicks.ts` | `extendMarkdownIt` (returned from `activate`), and the URI handler for `vscode://space-command.space-command/tick`: ticks only a file already open in VS Code, on a line whose text still matches, as one edit. |
 | `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 

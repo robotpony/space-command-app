@@ -20,7 +20,8 @@ To try it, open a Markdown file and right-click a task line, or search "Space Co
 - On a task, press ⌘. for quick actions, ⌘↩ to mark it done, or ⌥⌘F to focus it
 - Over a tagged heading: its progress, Sort and Complete All
 - Click a box to tick it
-- Tags in Space Command's colours, and done tasks dimmed
+- Tags in Space Command's colours, and done tasks dimmed, in the editor and the preview
+- Click a box in the Markdown preview to tick it
 
 One undo reverses each command. Nothing is written until you run one.
 

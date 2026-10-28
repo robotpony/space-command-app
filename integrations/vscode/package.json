@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -19,7 +19,8 @@
     "Other"
   ],
   "activationEvents": [
-    "onLanguage:markdown"
+    "onLanguage:markdown",
+    "onUri"
   ],
   "main": "./dist/extension.js",
   "contributes": {
@@ -296,10 +297,14 @@
         "spaceCommand.tagColours": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show tags in Space Command's colours, dim and strike done tasks, and mark a focus or `#p0` beside the line."
+          "markdownDescription": "Show tags in Space Command's colours, dim and strike done tasks, and mark a focus or `#p0` beside the line, in the editor and the Markdown preview. In the preview, boxes tick when clicked."
         }
       }
-    }
+    },
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": [
+      "./media/preview.css"
+    ]
   },
   "scripts": {
     "build": "tsc --noEmit && node esbuild.config.mjs production",
@@ -311,10 +316,12 @@
     "vsix": "scripts/install.sh --package"
   },
   "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^20.10.0",
     "@types/vscode": "~1.90.0",
     "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.19.10",
+    "markdown-it": "^14.3.3",
     "typescript": "^5.3.3",
     "vitest": "^4.1.2"
   },

@@ -1,2 +1,2 @@
 /** Kept in step with `package.json`'s version (checked by version.test.ts). */
-export const VERSION = "0.6.0";
+export const VERSION = "0.7.0";
