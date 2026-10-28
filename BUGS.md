@@ -8,10 +8,10 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Snapshot runs take focus while you type (0.133.0).** Found by the user, 2026-10-28; each help shot's `--snapshot` launch can bring the app forward. With the coder; T-number to come.
 
 ## Fixed
 
+- 2026-10-28 (0.133.2, df491837): snapshot runs took focus while the user typed; `--snapshot` and `--search-bench` can no longer become the active app, and `tools/debug.sh test` opens in the background. T144.
 - 2026-10-27 (0.131.1, 377527aa): the Clipboard squash notice's Undo did nothing once the panel had been hidden; squashed copies now outlive a hide while their notice is up. Found in the content session's review; T138.
 - 2026-10-27 (0.102.2, 1f55b4a): editing a post in Obsidian didn't update its row on Posts; the stale field was the expanded row's intro. T74 passed (the user, 2026-10-27).
 - 2026-10-27 (0.124.4, 87af695b): light-mode snapshots drew some symbols blank (the selected All grid, the box, the list, the doc icon, the header's tabs); the real panel was always right. Flattening those icons fixed the help shots.
