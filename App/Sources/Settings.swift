@@ -277,6 +277,7 @@ private struct GeneralSettings: View {
         SettingsEntry("Dock to screen edges", group: "Panel", also: "dock docking snap edge sidebar"),
         SettingsEntry("Keep panel in front", group: "Panel", also: "floating float docked cover covered never always"),
         SettingsEntry("Reopen where you left it", group: "Panel", also: "restore launch relaunch position frame remember"),
+        SettingsEntry("Show the filter bar by default", group: "Panel", also: "search filter bar command f launch hide"),
         SettingsEntry("Quiet Mode", group: "Projects", also: "hotkey shortcut stale quiet"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
@@ -317,6 +318,20 @@ private struct GeneralSettings: View {
                 Toggle(isOn: $prefs.reopenWhereLeft) {
                     Text("Reopen where you left it")
                     Text("When Space Command starts, the panel comes back shown or hidden, docked or floating, and where it was.").font(SettingsType.note)
+                }
+                LabeledContent {
+                    HStack(spacing: 10) {
+                        // A fixed key, shown as the hotkeys show theirs.
+                        Text("⌘F")
+                            .font(.body.monospaced())
+                            .foregroundStyle(.secondary)
+                        Toggle("Show the filter bar by default", isOn: $prefs.filterBarAtLaunch)
+                            .labelsHidden()
+                            .toggleStyle(SettingsSwitch())
+                    }
+                } label: {
+                    Text("Show the filter bar by default")
+                    Text("⌘F shows it, ⌘F again searches.").font(SettingsType.note)
                 }
             }
             Section(settings: "Projects") {

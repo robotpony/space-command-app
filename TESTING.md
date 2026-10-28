@@ -937,3 +937,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Right-click the draft's row, and the detail's header title: both menus still say Open, beside Open With and Show in Finder.
     5. Double-click a post's row: it still opens in your editor.
     Result:
+- [ ] T140. Show the filter bar by default (0.132.0). Run `/debug`.
+    1. Settings › General › Panel: "Show the filter bar by default" is on, with ⌘F beside its switch and "⌘F shows it, ⌘F again searches." under it.
+    2. Hide the bar with its ⓧ, quit, and run `/debug` again: the panel starts with the bar shown.
+    3. Turn the setting off, quit, and run `/debug`: the bar starts hidden. Press ⌘F: it shows, and stays until you quit, with the setting still off.
+    4. Turn the setting on, then ⋮ › Settings… › Advanced › Reset panel state: the bar shows.
+    Result:

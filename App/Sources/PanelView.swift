@@ -214,11 +214,10 @@ final class PanelState {
     private var legacyPick: (kind: Tab.Kind, name: String)?
     /// A post's detail open over Posts' list: its scope name.
     private var postsDetail: String?
-    /// The filter bar under the header: shown on a new install, and kept
-    /// as last left. ⌘F shows it, Esc or its ⓧ hides it.
-    private(set) var barShown: Bool {
-        didSet { UserDefaults.app.set(barShown, forKey: Self.barShownKey) }
-    }
+    /// The filter bar under the header: at launch as Settings › General ›
+    /// Show the filter bar by default says, then as ⌘F or its ⓧ leave it
+    /// until the app quits, never saved (docs/design/panel.md).
+    private(set) var barShown: Bool
     /// The picker is open under the title.
     var pickerOpen = false
     private(set) var searching = false
@@ -269,6 +268,7 @@ final class PanelState {
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
     private static let clipShowKey = "panel.clipShow"
+    /// Where the bar was kept as last left, before the setting: cleared by Reset.
     private static let barShownKey = "panel.barShown"
     private static let projectsShowKey = "panel.projectsShow"
     /// What's kept across launches, for the panel's reset.
@@ -302,7 +302,7 @@ final class PanelState {
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
         clipShow = defaults.string(forKey: Self.clipShowKey).flatMap(ClipShow.init(rawValue:)) ?? .all
         projectsShow = defaults.string(forKey: Self.projectsShowKey).flatMap(ProjectsShow.init(rawValue:)) ?? .all
-        barShown = defaults.object(forKey: Self.barShownKey) as? Bool ?? true
+        barShown = Preferences.shared.filterBarAtLaunch
     }
 
     /// Reset Panel State…: Today, with All picked and both filters on.
@@ -317,7 +317,7 @@ final class PanelState {
         postsShow = .both
         clipShow = .all
         projectsShow = .all
-        barShown = true
+        barShown = Preferences.shared.filterBarAtLaunch
     }
 
     /// A file choice shows tasks and ideas alike.

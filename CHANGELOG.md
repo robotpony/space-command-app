@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.132.0 — 2026-10-28
+
+### Added
+
+- Settings › General › Panel › Show the filter bar by default (on to start) sets whether the panel opens with the filter bar shown. Hiding or showing the bar with ⌘F or its ⓧ lasts until you quit, and no longer changes how the panel starts.
+
 ## 0.131.2 — 2026-10-28
 
 ### Changed
