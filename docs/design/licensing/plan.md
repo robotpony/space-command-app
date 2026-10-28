@@ -57,7 +57,8 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [ ] The buyer's Find My Key resends each member's key, each to its own address
 - [ ] `order:email` entries on the revoked list stop one person's key: `LicenceReader`, its tests, and a team-member vector from `sc-licence vectors`
 - [ ] The team's record (proposal §9a): SQLite outside the web root on the signer's vhost, mirrored to the Paddle customer's custom data (confirm in the sandbox)
-- [ ] The Add People page, once questions 21, 23–25 are answered
+- [ ] The Add People page (self-serve, the user, 2026-10-28): seats used, re-send for an address already on the order, a new key for a new one; its details wait on questions 26–30
+- [ ] A refund marks the team's record refunded and keeps it
 - [ ] The privacy page's team line, and the licence mock's Team flow
 - [ ] A real purchase end to end, then a refund, then the order on the next release's revoked list
 

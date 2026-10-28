@@ -170,18 +170,23 @@ Each `1 + n` field is a length byte followed by that many bytes, so names and em
 | What the host holds | Nothing | Order ID, keys issued | Order ID, keys issued, each address issued |
 | Privacy page | Unchanged | One line | A line naming team addresses as kept |
 
-**Decided (the user, 2026-10-28): count and addresses, keyed by order ID, in SQLite on the host, mirrored at Paddle.** Keyed by the order ID, not a hash of the team's name: names change and collide, a hash of a short name can be guessed back, and the order ID is already in every key and at Paddle. Every key has an order ID, beta and comp keys included, so the one rule holds everywhere (below).
+**Decided (the user, 2026-10-28): a record per team order, keyed by order ID, in SQLite on the host, mirrored at Paddle, and kept after a refund.** Keyed by the order ID, not a hash of the team's name: names change and collide, a hash of a short name can be guessed back, and the order ID is already in every key and at Paddle. Every key has an order ID, beta and comp keys included, so the one rule holds everywhere.
 
-- **The working copy:** a SQLite file outside the web root on the signer's vhost, readable only by its user, beside the secrets. It holds, per order, the order ID, edition, seats, and each address issued with its date, and nothing else.
-- **The mirror:** the same addresses in the custom data of the order's customer at Paddle, updated through Paddle's API when someone is added, so a lost host file can be rebuilt from Paddle. To confirm in the sandbox that a completed order's customer can be updated this way; if it can't, the addresses typed at checkout still come back from the order, and only later additions need support.
+- **The working copy:** a SQLite file outside the web root on the signer's vhost, readable only by its user, beside the secrets.
+- **The mirror:** the same record in the custom data of the order's customer at Paddle, updated through Paddle's API, so a lost host file can be rebuilt. To confirm in the sandbox that a completed order's customer can be updated this way.
+- **A refund** marks the record refunded and keeps it, in case a key needs regenerating or checking (the user, 2026-10-28, question 25). It isn't deleted.
+
+**What the record holds: the buyer re-submits, we don't store addresses** (the user's idea, 2026-10-28, question 21; proposed, questions 26–30). Per order: the order ID, edition, seats, a refunded mark, and for each key issued its date and a fingerprint of its address, an HMAC-SHA256 keyed by a secret beside the signing key. A fingerprint can't be turned back into an address, or guessed from a list of likely ones, without that secret. Whenever an address is needed, the buyer types it again.
+
+- **Add People** (the user, 2026-10-28, question 23: self-serve, ideally). The buyer's key email, and their Find My Key email, carry an Add People link, signed by the signer for that order, so no account or sign-in. It opens a page reading "4 of 10 seats used", with lines for addresses. An address whose fingerprint is already on the order gets its key re-sent and uses no seat; a new one takes a seat and gets its key. A leaked link can at worst fill seats the buyer paid for.
+- **Find My Key.** The buyer's address finds their orders at Paddle, as now, and re-sends the keys of the addresses typed at checkout, which Paddle keeps on the order. A member added later who lost their key gets it again when the buyer types their address on Add People. That narrows question 18's answer (the buyer's Find My Key re-sends every member's key) to the checkout addresses.
+- **Swaps** stay with support (the user, 2026-10-28, question 24): the buyer names the address leaving, its fingerprint confirms it's on the order, it goes on the revoked list as `order:email`, and its seat goes to the new address.
+- **If the key pair is ever replaced,** personal orders and checkout addresses are re-signed and emailed from Paddle's records, and the buyer gets an Add People link to re-send to anyone added later.
+- **Count alone isn't quite enough.** With only a count, typing an existing member's address again would use a second seat, and support couldn't confirm who is on an order. The fingerprints fix both without storing an address.
+
+**The privacy page** gains: "For a team licence, I keep the order number, how many keys it has, and a scrambled fingerprint of each address it was sent to, never the address itself, so the buyer can add people and re-send keys. Paddle keeps the addresses typed at checkout with the order. Records are kept after a refund, marked refunded. Ask, and I'll remove your address's fingerprint." (Questions 29 and 30; how long a refunded record is kept is for the lawyer's review in Phase 22.)
 
 **Hand-issued keys: `sc-licence`'s ledger** (the user, 2026-10-28: "handy for auditing"). Every `sc-licence issue` writes a row to a SQLite ledger on Bruce's Mac, in Application Support beside nothing else and never in git: order ID, edition, seats, name, email, key ID and date. `sc-licence list [--email …] [--edition …]` reads it back, for auditing and for revoking a beta or comp key by its order ID. Beta keys stay one tester per order, with `sc-licence`'s made-up `beta-<day>-<hex>` IDs; a group of testers under one shared `--order` would work the same way as a Paddle team, if it's ever wanted (the user, 2026-10-28: "one per order for now").
-
-**Self-serve adding.** The buyer's key email, and their Find My Key email, carry an Add People link: a link signed by the signer for that order, so no account or sign-in. It opens a page reading "4 of 10 seats used", with lines for more addresses; each new person gets their key by email, as at checkout. A leaked link can at worst fill the order's empty seats, which the buyer paid for. Swaps stay with support, since the old key only stops at the next release and a self-serve swap would make one seat endlessly reusable.
-
-**The privacy page** gains: "For a team licence, the addresses the buyer gives are kept, with the order, so keys can be added and resent. They're deleted when the order is refunded, or on request." (It names both the host and Paddle, which hold them.)
-
-**Find My Key** looks up the buyer's orders at Paddle by email, as now. A team member's address isn't a Paddle customer, so it isn't found there. Instead, Find My Key with the buyer's address sends every person on the order their own key, each only to their own address, and a member who lost theirs asks whoever bought it, or support. The page gives the same answer for every address, as now.
 
 **Revocation.** A refund revokes the whole order, so every person's key, at the next release. One person's key revokes as `order:email`. The library's reader checks both forms: a small change to `LicenceReader` and its tests, plus a test vector for a team member.
 
@@ -436,8 +441,13 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 18. ~~Should a team member who lost their key get it through the buyer's Find My Key (which resends every member's key, each to its own address) or support, rather than Find My Key looking up a member's address directly?~~ Decided 2026-10-28 (the user): yes.
 19. Should Team stay one $50 purchase for up to 10 people (question 7), rather than a price per person now that each person gets a key? Undecided (the user, 2026-10-28): start at one $50 purchase for up to 10 people.
 20. ~~Should a team's record be keyed by its order ID, rather than a hash of the team's name?~~ Decided 2026-10-28 (the user): yes; beta and comp keys keep `sc-licence`'s made-up order IDs, one tester per order.
-21. Should the record hold each address issued, as well as the count, so Find My Key can resend a later-added member's key?
+21. Should the record hold each address issued, as well as the count, so Find My Key can resend a later-added member's key? Undecided (the user, 2026-10-28): the buyer re-submits addresses rather than our storing them; see questions 26–30.
 22. ~~Should the record live at Paddle, on the order's customer, with a small file on the signer's host only if Paddle's sandbox shows that can't work?~~ Decided 2026-10-28 (the user): both, SQLite on the host as the working copy, mirrored at Paddle.
-23. Should adding people later be self-serve, through an Add People link in the buyer's key and Find My Key emails, rather than through support?
-24. Should swapping someone out stay with support, so the self-serve page only fills empty seats?
-25. Should a team's record be deleted when its order is refunded, and on request to support?
+23. ~~Should adding people later be self-serve, through an Add People link in the buyer's key and Find My Key emails, rather than through support?~~ Decided 2026-10-28 (the user): yes, ideally.
+24. ~~Should swapping someone out stay with support, so the self-serve page only fills empty seats?~~ Decided 2026-10-28 (the user): yes.
+25. ~~Should a team's record be deleted when its order is refunded, and on request to support?~~ Decided 2026-10-28 (the user): no; a refund marks the record refunded and keeps it.
+26. Should a team's record keep a fingerprint of each address (a keyed hash, never the address), so an address typed again re-sends its key rather than using a second seat?
+27. Should a member added after checkout who loses their key get it back through the buyer typing their address on Add People, with the buyer's Find My Key re-sending only the checkout addresses?
+28. If the key pair is ever replaced, is it fine that members added after checkout get new keys only when the buyer re-sends them through Add People?
+29. Should a request to be forgotten remove that address's fingerprint (and, for a hand-issued key, its ledger row), while the order's count and refunded mark stay?
+30. Should the privacy page also say that hand-issued beta and comp keys are kept in Bruce's own ledger, with the name and email they were issued to?
