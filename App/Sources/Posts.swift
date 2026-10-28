@@ -808,10 +808,20 @@ struct SiteCard: View {
             PreviewNote(site: site, posts: posts, state: state)
         } content: {
             let composing = posts.composing == site.ref
-            if !drafts.isEmpty || composing {
-                ItemSection(title: show == .live ? "Live" : "Drafts") {
+            // Live drafts first, then drafts not yet built, as the filter
+            // bar keeps them apart (docs/design/posts.md, Live drafts get
+            // their own heading); a new post starts as a draft.
+            let live = drafts.filter { posts.isBuilt($0, in: site) }
+            let unbuilt = drafts.filter { !posts.isBuilt($0, in: site) }
+            if !live.isEmpty {
+                ItemSection(title: "Live drafts") {
+                    ForEach(live, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
+                }
+            }
+            if !unbuilt.isEmpty || composing {
+                ItemSection(title: "Drafts") {
                     if composing { NewPostRow(site: site, posts: posts, state: state) }
-                    ForEach(drafts, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
+                    ForEach(unbuilt, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
                 }
             }
             if everything {

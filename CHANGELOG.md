@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.128.1 — 2026-10-27
+
+### Changed
+
+- On Posts, a site's live drafts have their own heading, "Live drafts", above "Drafts". Each heading shows only when it has posts, as the filter bar keeps them apart.
+
 ## 0.128.0 — 2026-10-27
 
 ### Added

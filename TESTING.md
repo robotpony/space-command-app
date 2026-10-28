@@ -883,3 +883,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. On Clipboard, pick the project the site sits in: the copy is there.
     3. Open one of the site's posts on Posts, then copy any text: it's filed under the same project.
     Result:
+- [ ] T133. Live drafts get their own heading (0.128.1). Run `/debug`, and open Posts with All picked.
+    1. On a site with live drafts (not-a-chef), "Live drafts" comes first, with half-filled rings. "Drafts" follows, with empty rings, then Published, or the years in the site's own view.
+    2. A site with no live drafts has no "Live drafts" heading, and one with only live drafts has no "Drafts" heading.
+    3. Press + on a site: the new-post row opens under "Drafts".
+    4. Pick Live in the filter bar: only "Live drafts" shows. Pick Drafts: only "Drafts" shows.
+    Result:
