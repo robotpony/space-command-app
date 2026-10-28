@@ -18,7 +18,7 @@
 ### Added
 
 - Suggestions as you type `#`: Space Command's tags first, each with a hint (`#todo` task, `#p1` priority, `#snooze` snooze), then the tags already in the file, most used first.
-- Suggestions as you type `@`: `@today`, `@tomorrow` and `@yesterday` write the date, then `@me`, then the names on the file's tasks.
+- Suggestions as you type `@`: `@today`, `@date`, `@tomorrow` and `@yesterday` write the date, then `@me`, then the names on the file's tasks.
 - Space Command › Date Format in Settings picks how the date is written, as in the Obsidian plugin.
 
 ## 0.7.0 (2026-10-28)
