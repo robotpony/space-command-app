@@ -79,7 +79,7 @@ Each row's mark shows where the post stands:
 | The Sage ring with its lower half filled | A live draft: its page is built in the site's `public/` folder, ready to deploy |
 | A filled Oak dot | A published post |
 
-A live draft lists under Drafts in **All**, and under **Live** in the filter bar. Click it, and its date line starts with "live". A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date.
+In **All**, live drafts have their own heading, **Live drafts**, above **Drafts**; each heading shows only when it has posts. **Live** in the filter bar lists them alone. Click a live draft, and its date line starts with "live". A local build you haven't deployed yet counts as live too, and the mark follows `public/` as it changes, so building the site updates it. Each row shows the post's section and date.
 
 | To | Do this |
 | --- | --- |

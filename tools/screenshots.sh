@@ -47,10 +47,11 @@ if [[ $SET == teaser ]]; then
   OUT="docs/design/mocks/shots"
   # The modes the site cycles, in its order.
   SHOTS=(
-    "today      380x520 --tab tasks --scope Today"
-    "projects   380x520 --tab tasks --scope All_projects"
-    "project    380x520 --tab tasks --scope sourdough-book"
-    "posts      380x520 --tab posts --scope All_sites --show-posts"
+    "today      380x520 --tab today"
+    "projects   380x520 --tab projects"
+    "project    380x520 --tab projects --scope sourdough-book"
+    "tasks      380x520 --tab tasks --scope sourdough-book"
+    "posts      380x520 --tab posts --show-posts"
     "clipboard  380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard.json"
   )
   WORLD_ARGS=()
@@ -72,14 +73,14 @@ else
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus"
     "file-focus     380x440 --tab posts --scope crumb-notes.blog --show-posts --snapshot-part focus"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter"
-    "quiet          380x420 --tab tasks --scope All_projects --quiet-mode"
+    "quiet          380x420 --tab projects --quiet-mode"
     "site-details   380x600 --tab posts --scope crumb-notes.blog --show-posts --unfold"
     "settings-hugo-sites 380x440 --settings hugo-sites --show-posts"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running"
     "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post"
     "post-tasks     380x560 --tab posts --scope crumb-notes.blog --show-posts --expand-post What_a_starter_actually_is"
     "post-detail    380x560 --tab posts --show-posts --post-detail What_a_starter_actually_is"
-    "preview-tasks  380x440 --tab tasks --scope crumb-notes.blog --show-posts --preview-state running"
+    "preview-tasks  380x440 --tab projects --scope crumb-notes.blog --show-posts --preview-state running"
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json"
   )
   WORLD_ARGS=(--help-shots)
