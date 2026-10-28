@@ -39,7 +39,7 @@ On a task, idea or tagged heading in a Markdown file:
 
 On those lines only, VS Code loses Insert Line Below (⌘↩) and Replace (⌥⌘F). Everywhere else, both keys work as usual. Snooze, the priorities and Quick Add have no keys; set your own in Keyboard Shortcuts (search "Space Command").
 
-Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back. The tag following a box you tick by typing `x` and moving tasks between files come next ([`PLAN.md`](PLAN.md)).
+Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back.
 
 To come back from Space Command, set VS Code as the editor in Space Command's Settings › Open In. The design is [`docs/design/vscode-command.md`](../../docs/design/vscode-command.md), and the rules every integration keeps are in [`integrations/README.md`](../README.md).
 
