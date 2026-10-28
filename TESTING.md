@@ -924,3 +924,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Settings › Advanced › Reset panel state, then run `/debug`: it starts hidden and docked, as it does with the setting off.
     7. Turn the setting off and run `/debug`: launch is as before (hidden, docked).
     Result:
+- [ ] T138. Clipboard's squash notice survives a hide (0.131.1). Run `/debug`, and open Clipboard with a few copies.
+    1. ⋮ › Squash Copies: the notice reads "Squashed N copies".
+    2. Within the minute, hide the panel, then show it again: the notice is still there.
+    3. Click Undo: the copies come back, and the notice goes.
+    4. Squash Copies again, hide the panel, wait more than a minute, then show it: the notice has gone, and the copies stay squashed.
+    Result:

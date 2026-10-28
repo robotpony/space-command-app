@@ -266,11 +266,13 @@ final class ClipboardController {
         }
     }
 
-    /// The panel went away: ⌘Z can't bring squashed copies back after this.
-    /// With Keep copies while the panel is closed, and Allow, it keeps
-    /// watching.
+    /// The panel went away: ⌘Z can't bring squashed copies back after this,
+    /// except those a squash notice still shows, whose Undo works until its
+    /// minute is up. With Keep copies while the panel is closed, and Allow,
+    /// it keeps watching.
     func stop() {
-        removed = []
+        let noticed = notices?.live(.copies)?.parts.reduce(into: Set<UUID>()) { $0.formUnion($1.copies) } ?? []
+        removed = removed.filter { !Set($0.map(\.id)).isDisjoint(with: noticed) }
         restored = []
         guard !keepsWatching else { return }
         timer?.invalidate()
