@@ -17,3 +17,7 @@ mtime kitchen-notes/proofing-in-the-cold.md 2
 mtime kitchen-notes/rye-crackers.md 4
 mtime kitchen-notes/weeknight-meals.md 3
 mtime kitchen-notes/market.md 4
+
+# starter-timer has a TESTING.md with three failed tests (T3, T5, T8), for focus.md's
+# failed-tests card (--focus-failed) and offer (--offer-failed).
+mtime starter-timer/TESTING.md 1

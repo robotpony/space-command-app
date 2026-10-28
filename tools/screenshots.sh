@@ -71,6 +71,8 @@ else
     "focus          380x440 --tab tasks --scope sourdough-book --floating"
     "focus-ask      380x440 --tab tasks --scope kitchen-notes --snapshot-part focus --floating"
     "focus-offer    380x440 --tab tasks --scope sourdough-book --finish-focus --snapshot-part focus --floating"
+    "failed-focus   380x440 --tab tasks --scope starter-timer --focus-failed starter-timer --snapshot-part focus --floating"
+    "failed-offer   380x440 --tab tasks --scope starter-timer --offer-failed starter-timer --snapshot-part focus --floating"
     "file-focus     380x440 --tab posts --scope crumb-notes.blog --show-posts --snapshot-part focus --floating"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter --floating"
     "quiet          380x420 --tab projects --quiet-mode --floating"

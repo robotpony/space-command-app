@@ -82,7 +82,11 @@ The offer stays until you answer it.
 
 When a focus on a test section or file ends with some tests failed, the offer leads with **Focus the 3 Failed Tests**, in Sage, with the usual suggestion under a hairline. Its buttons read **Not Now**, **Make It the Focus**, and **Focus the 3 Failed Tests**, or only **Not Now** and the Sage choice when there's nothing else to suggest.
 
+![The offer after a test focus ended with failures. It reads "3 failed tests", then "starter-timer · TESTING.md · T3, T5, T8", then "Next: T3. A reminder survives a restart" with its #fail tag, and Not Now and Focus the 3 Failed Tests, with nothing else to suggest.](shot:failed-offer "The offer to focus the failed tests.")
+
 Take it, and the card shows a flask, "3 failed tests", then the project, the file, and the tests' numbers, such as "kiln · TESTING.md · T12, T15, T19". "Next:" names the first one not yet passed; click it to open the file there. Right-click the card for **Open**, **Copy**, and **Remove Focus**, and ‹ › work as for any focus.
+
+![The focus card for failed tests, with a flask. It reads "3 failed tests", then "starter-timer · TESTING.md · T3, T5, T8", then "Next: T3. A reminder survives a restart" with its #fail tag.](shot:failed-focus "Failed tests as the focus.")
 
 - It ends once every one of those tests has passed. A test that fails again, or hasn't been run yet in a new round, keeps it going, and a test you delete drops out.
 - Space Command keeps it, with nothing written to your file, so it lasts through [New Round](tasks.md#a-new-round). Tests are matched by their T-number, or else their name.
