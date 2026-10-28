@@ -244,9 +244,10 @@
     "build": "tsc --noEmit && node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
     "test": "vitest run && npm --prefix ../shared test",
-    "package": "scripts/install.sh --package",
+    "package": "scripts/package.sh",
     "install-local": "scripts/install.sh",
-    "postinstall": "npm --prefix ../shared install --no-audit --no-fund"
+    "postinstall": "npm --prefix ../shared install --no-audit --no-fund",
+    "vsix": "scripts/install.sh --package"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",

@@ -2,6 +2,18 @@
 
 An extension for writing tasks in VS Code, Cursor and VSCodium, approximating [Space Command for Obsidian](../obsidian/). [Space Command](https://space-command.ca), the Mac app, finds and tracks your `#todo`, `#idea` and `#principle` lines; this helps you write them, and takes you to and from Space Command at a line.
 
+## Installing
+
+It works in VS Code 1.90 or later, Cursor, and VSCodium, with Space Command on your Mac. From the release zip:
+
+1. Open the Extensions view (⇧⌘X).
+2. Click ⋯ at the top of the view.
+3. Choose Install from VSIX….
+4. Pick the `.vsix` from the zip's folder.
+5. Reload the window if it asks.
+
+Or, in Terminal, run `code --install-extension space-command-<version>.vsix` (`cursor` or `codium` in place of `code`, for those).
+
 ## What it does
 
 In any Markdown file, open the command palette and type "Space Command", or right-click in the editor:
@@ -22,6 +34,7 @@ npm install
 npm run build
 npm test
 scripts/install.sh   # packages a .vsix and installs it into VS Code, Cursor and VSCodium
+npm run package      # the release zip for space-command.ca, in dist/
 ```
 
-`scripts/install.sh --package` stops at the `.vsix`, in `dist/`. To install it by hand, run `code --install-extension dist/space-command-<version>.vsix`, or choose Install from VSIX… in the Extensions view's … menu.
+`npm run vsix` stops at the `.vsix`, in `dist/`. To install it by hand, run `code --install-extension dist/space-command-<version>.vsix`, or choose Install from VSIX… in the Extensions view's … menu.

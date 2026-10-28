@@ -1,0 +1,24 @@
+␣⌘ Space Command for VS Code {{VERSION}} (early test)
+
+Works in VS Code 1.90 or later, Cursor, and VSCodium, with Space Command on your Mac.
+
+To install it:
+1. Open the Extensions view (⇧⌘X).
+2. Click ⋯ at the top of the view.
+3. Choose Install from VSIX….
+4. Pick space-command-{{VERSION}}.vsix from this folder.
+5. Reload the window when it asks.
+
+Or, in Terminal: code --install-extension space-command-{{VERSION}}.vsix
+(cursor or codium in place of code, for those.)
+
+To try it, open a Markdown file and right-click a task line, or search "Space Command" in the command palette (⇧⌘P):
+- Mark Done or Reopen, Toggle Focus, Toggle Snooze, Priority (P0–P4)
+- Convert to Tasks, Make Task from Idea, Tidy Tags
+- Complete All Under Heading
+- Open in Space Command
+
+One undo reverses each command. Nothing is written until you run one.
+
+Help: https://space-command.ca/help/vscode/
+Problems or ideas: support@space-command.ca
