@@ -13,6 +13,6 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 
 ## 0.3.0
 
-- [ ] V7. Put the cursor on `- [ ] polish the moon rocks #todo #p1` and press ⌘. The list reads Mark Done, Focus, Snooze, Priority P0, P2, P3, P4, Remove Priority (no P1). Choose Focus: `#focus` is added, and ⌘Z takes it off. #p0
-- [ ] V8. On prose, a plain bullet, or an untagged heading, ⌘. offers none of Space Command's actions. On `### Moon base #todo` over two boxes, it offers Focus, Snooze and the priorities, but not Mark Done. #p0
-- [ ] V9. On a task, ⌥⌘. marks it done without a list; on a done task, it reopens it. #p0
+- [x] V7. Put the cursor on `- [ ] polish the moon rocks #todo #p1` and press ⌘. The list reads Mark Done, Focus, Snooze, Priority P0, P2, P3, P4, Remove Priority (no P1). Choose Focus: `#focus` is added, and ⌘Z takes it off. #p0
+- [x] V8. On prose, a plain bullet, or an untagged heading, ⌘. offers none of Space Command's actions. On `### Moon base #todo` over two boxes, it offers Focus, Snooze and the priorities, but not Mark Done. #p0
+- [x] V9. On a task, ⌥⌘. marks it done without a list; on a done task, it reopens it. #p0
