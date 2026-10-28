@@ -28,7 +28,7 @@ Vault selections are cached in `.install-vaults` for reuse with `--previous`.
 
 ␣⌘ Space Command for Obsidian is an in-editor authoring companion for [Space Command](https://space-command.ca), the Mac app that finds, tracks and writes back `#todo`/`#idea`/`#principle` items across a vault. This plugin helps you *write* those lines: tag, date and handle suggestions, checkbox ↔ tag sync, tag commands, block features under tagged headings, moving lines between notes, and switching to and from Space Command at a line. It was Warped Command (sidebar, vault scanner, Projects, Posts) until 1.0.0, which cut all of that; see `CHANGELOG.md` and `CHANGELOG-ARCHIVE.md`.
 
-It doesn't scan the vault, keep an index, or write in the background. Every write answers an editor action and goes through an editor transaction, and every tag write follows Space Command's rules, kept in one module (`src/tags.ts`). Design and the full write rules: [obsidian-command.md](../docs/design/obsidian-command.md) › How it works, in Space Command's design log. Desktop only (`isDesktopOnly: true`): switching apps needs the vault's path on disk and Electron's `shell`.
+It doesn't scan the vault, keep an index, or write in the background. Every write answers an editor action and goes through an editor transaction, and every tag write follows Space Command's rules, kept in one module (`tags.ts` in `integrations/shared/`, which Space Command for VS Code imports too). Design and the full write rules: [obsidian-command.md](../docs/design/obsidian-command.md) › How it works, in Space Command's design log. Desktop only (`isDesktopOnly: true`): switching apps needs the vault's path on disk and Electron's `shell`.
 
 ### Entry point
 
@@ -41,16 +41,18 @@ It doesn't scan the vault, keep an index, or write in the background. Every writ
 - Registers Quick Add TODO, Move TODO to another file, Update team note and Sort block at cursor
 - Sets up title-based wiki links for a Hugo vault, and the settings tab
 
-### Source files (`src/`)
+### Source files (`src/`, and `../shared/src/` for the pure modules)
+
+The pure modules marked *shared* live in [`integrations/shared/`](../shared/), with their tests; the plugin imports them by relative path. Its README has the sharing rules: pure, this session owns it, both test suites must pass, and the vscoder is told of a change.
 
 | File | Purpose |
 |------|---------|
-| [tags.ts](src/tags.ts) | Space Command's tag vocabulary and write rules, pure and line-in/line-out: complete/reopen, strike, priority, focus, snooze, tidy, convert, make task from idea, normalised anchor text. Mirrors Space Command's `Tag.swift`, `TagExtractor.swift`, `Mutator.swift`, `LineEdit.swift`. The only place tag text is edited. |
-| [levels.ts](src/levels.ts) | Tags at the block and file levels (Space Command's `TagLevels.swift`): priority and snooze handed down from headings, the title and bare tag lines; a bare kind line's file kind, which makes checkbox and TODO lines items. Read-only. |
-| [taskFiles.ts](src/taskFiles.ts) | Space Command's well-known task files (`PLAN.md`, `TODO.md`, `BUGS.md`, `TESTING.md`, …), whose checkboxes are items untagged. Mirrors `TaskFormat.swift`'s `builtIn`. |
-| [blocks.ts](src/blocks.ts) | Pure block model: a heading and its lines, ending at the next heading of any level (Space Command's section rule). |
-| [blockOps.ts](src/blockOps.ts) | Pure block operations: header sort, and cut/append for Move TODO to another file. |
-| [lineOps.ts](src/lineOps.ts) | Pure targeting for tag commands (cursor line, selection, a tagged heading's children) and their per-line edits. |
+| [tags.ts](../shared/src/tags.ts) *shared* | Space Command's tag vocabulary and write rules, pure and line-in/line-out: complete/reopen, strike, priority, focus, snooze, tidy, convert, make task from idea, normalised anchor text. Mirrors Space Command's `Tag.swift`, `TagExtractor.swift`, `Mutator.swift`, `LineEdit.swift`. The only place tag text is edited. |
+| [levels.ts](../shared/src/levels.ts) *shared* | Tags at the block and file levels (Space Command's `TagLevels.swift`): priority and snooze handed down from headings, the title and bare tag lines; a bare kind line's file kind, which makes checkbox and TODO lines items. Read-only. |
+| [taskFiles.ts](../shared/src/taskFiles.ts) *shared* | Space Command's well-known task files (`PLAN.md`, `TODO.md`, `BUGS.md`, `TESTING.md`, …), whose checkboxes are items untagged. Mirrors `TaskFormat.swift`'s `builtIn`. |
+| [blocks.ts](../shared/src/blocks.ts) *shared* | Pure block model: a heading and its lines, ending at the next heading of any level (Space Command's section rule). |
+| [blockOps.ts](../shared/src/blockOps.ts) *shared* | Pure block operations: header sort, and cut/append for Move TODO to another file. |
+| [lineOps.ts](../shared/src/lineOps.ts) *shared* | Pure targeting for tag commands (cursor line, selection, a tagged heading's children) and their per-line edits. |
 | [TagCommands.ts](src/TagCommands.ts) | Tag commands as palette commands and editor-menu items (`ACTIONS`), plus Complete all under heading. Applies `lineOps.ts` edits as one transaction. |
 | [CheckboxSyncExtension.ts](src/CheckboxSyncExtension.ts) | CodeMirror transaction filter: a single-line box toggle gets its tag write in the same transaction. |
 | [HeaderSortExtension.ts](src/HeaderSortExtension.ts) | Sort button and `done/total` progress widget on tagged headings; Sort block at cursor. |
@@ -58,10 +60,10 @@ It doesn't scan the vault, keep an index, or write in the background. Every writ
 | [SlashCommandSuggest.ts](src/SlashCommandSuggest.ts) | `/` at column 0: `/todo`, `/todos`, `/idea`, `/ideas`, `/today`, `/tomorrow`, `/callout`. |
 | [AtSuggest.ts](src/AtSuggest.ts) | `@`: dates (`@date`, `@today`, `@tomorrow`, `@yesterday`), `@me`, team handles, then handles seen on the vault's task lines, with "Add @handle to team". |
 | [TagSuggest.ts](src/TagSuggest.ts) | `#`: Space Command's vocabulary with hints, then the vault's other tags by use. |
-| [mentions.ts](src/mentions.ts) | Pure `@handle` extraction (Space Command's `MentionExtractor.swift`) and the team note's line format. |
+| [mentions.ts](../shared/src/mentions.ts) *shared* | Pure `@handle` extraction (Space Command's `MentionExtractor.swift`) and the team note's line format. |
 | [TeamManager.ts](src/TeamManager.ts) | Reads and watches the team note; writes it only on Add @handle to team or Update team note. |
 | [AppSwitch.ts](src/AppSwitch.ts) | Open in Space Command (`spacecommand://reveal`), the `obsidian://space-command` handler, and the landed-line flash. |
-| [landing.ts](src/landing.ts) | Pure line finding for app switching: section labels, anchor text, nearest matching line. |
+| [landing.ts](../shared/src/landing.ts) *shared* | Pure line finding for app switching: section labels, anchor text, nearest matching line. |
 | [MoveTargetModal.ts](src/MoveTargetModal.ts) | Note picker for Move TODO to another file (pinned, recent, open, all). |
 | [TabLockManager.ts](src/TabLockManager.ts) | Lock buttons on tab headers, via Obsidian's pinning; locked tabs open links in new tabs. |
 | [HugoTitleLinks.ts](src/HugoTitleLinks.ts) | Title-based wiki links in a Hugo vault: wraps `metadataCache.getLinkpathDest` with a front-matter-title fallback. Vault-root detection through the vault adapter, gated on `resolveTitleLinks`. |
@@ -69,7 +71,7 @@ It doesn't scan the vault, keep an index, or write in the background. Every writ
 | [HelpNoteManager.ts](src/HelpNoteManager.ts) | Creates `Space Command Help.md` only from Settings › Help, and opens it. Never rewrites an existing note. |
 | [types.ts](src/types.ts) | `TeamMember`, `SpaceCommandSettings`, `DEFAULT_SETTINGS`. |
 | [utils.ts](src/utils.ts) | `showNotice` with the logo, date formatting and the insert-date presets. |
-| [shared/](src/shared) | The notice factory, a local copy carried over from the old monorepo. |
+| [ui/](src/ui) | The notice factory, a local copy carried over from the old monorepo (`src/shared/` until 1.4.1). |
 
 ## Conventions
 
@@ -79,7 +81,7 @@ It doesn't scan the vault, keep an index, or write in the background. Every writ
 - **Pure where possible.** Logic takes `string[]` lines and 0-based line numbers, with no Obsidian/CodeMirror types, so tests feed it plain strings.
 - **Code-block safety**: fenced code, inline code spans and front matter are never items.
 - **Settings tab**: `SpaceCommandSettingTab` is defined inline in [main.ts](main.ts).
-- **Tests**: live in `src/__tests__/`, run via vitest. Hand tests for a release are in [TESTING.md](TESTING.md).
+- **Tests**: the plugin's live in `src/__tests__/`, the shared modules' in `../shared/src/__tests__/`; `npm test` runs both suites, via vitest. Hand tests for a release are in [TESTING.md](TESTING.md).
 
 See [plugin-conventions.md](plugin-conventions.md) for the full UI/code
 conventions reference: branding, menus and commands, CSS naming, settings
