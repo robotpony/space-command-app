@@ -778,6 +778,13 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func snapshot(to path: String, searching: Bool, scopeMenu: Bool = false, done: @escaping () -> Void = {}) {
         if let screen = NSScreen.main { panel.setFrame(frame(on: screen, edge: edge), display: false) }
         updateCorners()
+        // `--floating`: drawn undocked, rounded all round, with the green
+        // light's dock glyph, for the site's and help's shots. Only the
+        // drawing: the window's level and frame stay as docked.
+        if CommandLine.arguments.contains("--floating") {
+            state.floating = true
+            state.squareCorners = .rounded
+        }
         #if DEBUG
         WindowButtons.drawnActive = true
         #endif
