@@ -74,6 +74,8 @@ else
     "failed-focus   380x440 --tab tasks --scope starter-timer --focus-failed starter-timer --snapshot-part focus --floating"
     "failed-offer   380x440 --tab tasks --scope starter-timer --offer-failed starter-timer --snapshot-part focus --floating"
     "file-focus     380x440 --tab posts --scope crumb-notes.blog --show-posts --snapshot-part focus --floating"
+    "today-top      380x440 --tab today --show top --floating"
+    "today-stale    380x560 --tab today --show stale --floating"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter --floating"
     "quiet          380x420 --tab projects --quiet-mode --floating"
     "site-details   380x600 --tab posts --scope crumb-notes.blog --show-posts --unfold --floating"

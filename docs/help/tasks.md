@@ -217,6 +217,8 @@ Today's filter bar holds search, then five choices. Only the choice that's on sh
 | **New** | Tasks and ideas added or changed since the start of the day, newest first, each with its time. Finished ones stay, struck through, until they clear. |
 | **Stale** | What's gone untouched, with a count beside its icon (see below) |
 
+![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
+
 The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Click the Today tab while you're on it to step through the choices, and anything but **All** shows in the title, as in "All today · Top".
 
 **Stale** reaches past Today's two days, to what's been untouched longer than **Settings › General › Projects › Stale after** (30 days, by default), by when each line last changed. It lists them in blocks, each with its action on its line:
@@ -228,6 +230,8 @@ The focus card leads every choice. The draft and latest-copy lines, the progress
 | **Gone cold** | Drafts with no edit that long | None, since drafts are never squashed |
 | **Failed tests** | Tests that failed | **Focus** (see [Failed tests as the focus](focus.md#failed-tests-as-the-focus)) |
 | **Finished** | Done tasks and old copies still showing | **Squash**, as **Squash in Today** does |
+
+![Today with Stale picked, its count reading 4. Under "Stale · over 30 days", with Snooze All and Squash Stale, starter-timer's "The feeding log's dates read in UTC", 5 wk in Amber. Under "Failed tests", with Focus, starter-timer's Release checks: 5 passed · 3 failed, with T3, T5, and T8 marked failed.](shot:today-stale "Stale, with its blocks and their actions.")
 
 - **Snooze All** writes `#snooze` to each task's line, and one <kbd>⌘Z</kbd>, or the notice's **Undo**, takes them all back.
 - **Squash Stale** writes nothing: the tasks leave Today and Stale until their line changes. Its notice reads "Squashed 3 stale tasks", with **Undo**.
