@@ -390,7 +390,10 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | Setting | Does |
 | --- | --- |
 | **Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update, with **Get Plugin…** (see [Check which vaults have it](obsidian.md#check-which-vaults-have-it)) |
+| **Space Command for VS Code** | Shows which editors have the extension, such as "In VS Code and Cursor", and whether an update is available, with **Get Extension…** (see [Space Command for VS Code](vscode.md)) |
 | **Request an Integration…** | Opens a new mail to support@space-command.ca, titled "Integration request", with your version filled in. Nothing is sent until you send it. |
+
+![Settings › Integrations. Space Command for Obsidian reads "Not installed", with Get Plugin…, and Space Command for VS Code reads "Not installed", with Get Extension…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
 
 ### Tasks
 

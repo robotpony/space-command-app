@@ -64,6 +64,19 @@ The rules are the same as Space Command's and [Space Command for Obsidian](obsid
 
 To come back, choose VS Code as your code or Markdown editor in **Settings › Open In** (see [Choose your editors](setup.md#3-choose-your-editors)). Space Command then opens a task's file in VS Code, at its line.
 
+## Check which editors have it
+
+**Settings › Integrations › Space Command for VS Code**, in Space Command, shows where the extension is installed:
+
+| It reads | Which means |
+| --- | --- |
+| In VS Code | VS Code has it |
+| In VS Code, Cursor, and VSCodium | All three have it |
+| In VS Code · an update is available | One of them has an older version |
+| Not installed | None of your editors has it |
+
+It only reads, and never installs anything. **Get Extension…** opens this page.
+
 ## Coming
 
 These are coming in later versions:
