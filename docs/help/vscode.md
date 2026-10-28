@@ -1,31 +1,31 @@
 # Space Command for VS Code
 
-Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, and tidy tags. It shows tags in Space Command's colours, in the editor and the Markdown preview, lets you tick a box with a click, and switches to Space Command at the line you're on.
+Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, tidy tags, and move a task to another file. It suggests tags and dates as you type. It shows tags in Space Command's colours, in the editor and the Markdown preview, lets you tick a box with a click, and switches to Space Command at the line you're on.
 
-**It's an early test.** Version 0.7.0 is for early testers, and it will change. Tell us what works and what doesn't.
+**It's an early test.** Version 0.10.0 is for early testers, and it will change. Tell us what works and what doesn't.
 
 **You don't need it.** Space Command reads your folders the same way with or without the extension, and your editor stays an ordinary editor. The extension is handy if you write tasks in VS Code: fewer tags to type, and fewer to get wrong.
 
-The extension doesn't scan your folders or keep a list of tasks. It only writes when you choose a command or click a box, never in the background.
+The extension doesn't scan your folders or keep a list of tasks. It only writes when you choose a command, pick a suggestion, or tick a box, never in the background.
 
 You need VS Code 1.90 or later, Cursor, or VSCodium.
 
 ## Download
 
-[Download Space Command for VS Code 0.7.0](/help/downloads/space-command-vscode-0.7.0.zip) (zip, 21 KB)
+[Download Space Command for VS Code 0.10.0](/help/downloads/space-command-vscode-0.10.0.zip) (zip, 24 KB)
 
-Its SHA-256 checksum is `b2ce6a3a4531c19f727f5d18293ca175d979bfac57b3fc2344aabfa7573f762f`.
+Its SHA-256 checksum is `7129bf1c47b34781a7333c95f6fcc991df9558eb819c37a42a68b9c3e95c3669`.
 
 ## Install the extension
 
 To install it:
 
 1. Download the zip above.
-2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.7.0.vsix`.
+2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.10.0.vsix`.
 3. In VS Code, open the Extensions view with <kbd>⇧⌘X</kbd>.
 4. Click **⋯** at the top of the view.
 5. Choose **Install from VSIX…**.
-6. Pick `space-command-0.7.0.vsix`.
+6. Pick `space-command-0.10.0.vsix`.
 7. Reload the window when VS Code asks.
 
 Cursor and VSCodium install it the same way.
@@ -33,7 +33,7 @@ Cursor and VSCodium install it the same way.
 From Terminal, you can install it with one command instead:
 
 ```
-code --install-extension space-command-0.7.0.vsix
+code --install-extension space-command-0.10.0.vsix
 ```
 
 Use `cursor` or `codium` in place of `code` for those editors.
@@ -52,11 +52,37 @@ In a Markdown file, right-click in the editor, or open the command palette with 
 | **Make Task from Idea** | Turns an `#idea` into a task |
 | **Tidy Tags** | Puts a line's tags in order |
 | **Complete All Under Heading** | Ticks every open task under the tagged heading you're in |
+| **Quick Add TODO** | Starts a new task on a blank line, or adds `#todo` to the end of the line you're on |
+| **Move TODO to Another File…** | Moves the task to the end of a Markdown file you pick |
 | **Open in Space Command** | Shows the line you're on in Space Command |
 
 Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. One <kbd>⌘Z</kbd> takes it back.
 
 In `TODO.md`, `PLAN.md`, and the other well-known task files, a box with no tag counts as a task. **Mark Done** ticks it and adds no tag, as Space Command does.
+
+## Move a task to another file
+
+**Move TODO to Another File…** moves the task, idea, or tagged heading you're on to the end of another Markdown file in your workspace. A task takes its sub-items with it, and a tagged heading takes its whole section.
+
+To move one:
+
+1. Put the cursor on the task.
+2. Choose **Move TODO to Another File…** from the command palette or the right-click menu.
+3. Pick the file. The last ten files you moved to come first.
+
+A task leaving a tagged heading takes the heading's tag with it, so it stays under the same project. The file it goes to is saved, unless it already had unsaved changes, and then it's left for you to save.
+
+## Suggestions as you type
+
+Type `#` for tags: Space Command's tags first, each with a hint (`#todo` task, `#p1` priority, `#snooze` snooze), then the tags already in the file, most used first.
+
+Type `@` for dates and names:
+
+- `@date` and `@today` write today's date, and `@tomorrow` and `@yesterday` write theirs.
+- `@me` comes next.
+- Then the names on the file's tasks.
+
+To change how the date is written, pick a form in **Space Command › Date Format** in VS Code's Settings, such as `Tuesday, July 10th` or `2026-07-10`.
 
 ## Quick actions
 
@@ -71,7 +97,7 @@ On a task line or a tagged heading in Markdown:
 | <kbd>⌘↩</kbd> | Mark Done or Reopen |
 | <kbd>⌥⌘F</kbd> | Focus |
 
-There, they take the place of VS Code's Insert Line Below and Replace, which still work everywhere else. Snooze and the priorities have no keys. To give them some, search "Space Command" in VS Code's Keyboard Shortcuts.
+There, they take the place of VS Code's Insert Line Below and Replace, which still work everywhere else. Snooze, the priorities, and **Quick Add TODO** have no keys. To give them some, search "Space Command" in VS Code's Keyboard Shortcuts.
 
 ## Heading progress
 
@@ -111,6 +137,8 @@ To turn all of it off, clear **Space Command › Tag Colours** in VS Code's Sett
 
 Click a box to tick it, as in Obsidian. On a task, `#todo` becomes `#todone` with it, and one <kbd>⌘Z</kbd> puts both back. The pointer turns to a hand over a box.
 
+Typing `x` into a task's box does the same: `#todo` becomes `#todone`. Clearing the box changes it back. One <kbd>⌘Z</kbd> undoes both your typing and the tag.
+
 To turn it off, clear **Space Command › Click Boxes** in VS Code's Settings.
 
 ## The Markdown preview
@@ -145,9 +173,3 @@ To come back, choose VS Code as your code or Markdown editor in **Settings › O
 | Not installed | None of your editors has it |
 
 It only reads, and never installs anything. **Get Extension…** opens this page.
-
-## Coming
-
-These are coming in later versions:
-
-- Suggestions as you type `#` and `@`.
