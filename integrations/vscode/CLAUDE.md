@@ -41,7 +41,7 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `headings.ts` | Pure: which headings get progress, Sort and Complete All (the plugin's `HeaderSortExtension.ts` rules), and Sort's edit. |
 | `HeadingLens.ts` | Progress, Sort and Complete All as CodeLens over those headings; Sort Block at Cursor. |
 | `ItemContext.ts` | The `spaceCommand.onItem` context key, true on an item or tagged heading, read as the cursor moves (never writes), so ⌘↩ and ⌥⌘F are bound only there. |
-| `boxes.ts` | Pure: a line's box span, whether a click's column is on it, and the line after a click (the flip plus `syncCheckboxToggle`'s tag write). |
+| `boxes.ts` | Pure: a line's box span, whether a click's column is on it, the line after a click (the flip plus `syncCheckboxToggle`'s tag write), and `typedBoxSync`, the tag write after typing inside a box. |
 | `BoxClicks.ts` | Click a box to tick it: a mouse selection change landing inside `[ ]` is the click, written as one edit; the hand pointer over boxes; the `spaceCommand.clickBoxes` setting. |
 | `itemLooks.ts` | Pure: each tag's chip look by role (the app's `TagChip.colours`), done items' text spans, and the gutter's focus or `#p0` mark. |
 | `palette.ts` | Space Command's palette, light and dark, from `App/Sources/Palette.swift` (the help pages' template and `media/preview.css` copy it too): change them together. |
@@ -52,6 +52,7 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `Suggestions.ts` | The completion provider for `#` and `@` in Markdown. |
 | `moves.ts` | Pure: Quick Add's line, Move's plan over shared's `cutForMove` and `appendMoved`, and the order files are offered in. |
 | `MoveCommands.ts` | Quick Add TODO, and Move TODO to Another File…: a Quick Pick of the workspace's Markdown files (found when it runs), one `WorkspaceEdit` across both files, the target saved unless it already had unsaved changes; the last ten targets kept in `workspaceState`. |
+| `TypedBoxes.ts` | Typing into a box: a one-line change inside `[ ]` in the active editor (not undo or redo) gets `typedBoxSync`'s tag write, applied with no undo stop before or after, so it joins the typing's undo step. |
 | `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 

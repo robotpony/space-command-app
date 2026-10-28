@@ -46,5 +46,5 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 
 ## Open
 
-- [ ] Box and tag sync when you type `x` into a box: clicking does it (0.5.0); typing still needs a design call through the commander, since VS Code has no way to join the two edits before they land
+- [x] Box and tag sync when you type `x` into a box: the tag write follows with no undo stop between, so one undo reverses both (0.10.0)
 - [ ] Where it ships: Bruce tests locally first (2026-10-28); publisher `space-command`, id `space-command.space-command`, VS Code 1.90 and later, decided

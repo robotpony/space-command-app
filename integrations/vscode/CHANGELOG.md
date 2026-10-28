@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 (2026-10-28)
+
+### Added
+
+- Typing `x` into a task's box changes `#todo` to `#todone`, and clearing it changes it back, as clicking the box does. One undo puts back both your typing and the tag.
+
 ## 0.9.0 (2026-10-28)
 
 ### Added

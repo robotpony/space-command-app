@@ -34,3 +34,17 @@ export function clickBox(lines: string[], line: number, path?: string): string |
   const flipped = text.slice(0, span.open + 1) + (state ? " " : "x") + text.slice(span.open + 2);
   return syncCheckboxToggle(flipped, lineContext(lines, line, path)) ?? flipped;
 }
+
+/**
+ * The tag write after a box was typed into, or null. `line` is the line
+ * after the edit, and `from`–`to` the columns the edit's new text covers;
+ * only an edit inside the box counts, so typing a tag after a ticked box is
+ * left as typed. Null when the box and the tag already agree.
+ */
+export function typedBoxSync(lines: string[], line: number, from: number, to: number, path?: string): string | null {
+  const text = lines[line];
+  const span = boxSpan(text);
+  if (!span || from < span.open + 1 || to > span.close - 1) return null;
+  const rewritten = syncCheckboxToggle(text, lineContext(lines, line, path));
+  return rewritten !== null && rewritten !== text ? rewritten : null;
+}

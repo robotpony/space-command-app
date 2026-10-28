@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxSpan, clickBox, isBoxClick } from "../boxes";
+import { boxSpan, clickBox, isBoxClick, typedBoxSync } from "../boxes";
 
 describe("box clicks", () => {
   it("finds the box and counts only a click between its brackets", () => {
@@ -23,5 +23,21 @@ describe("box clicks", () => {
 
   it("leaves a line without a box alone", () => {
     expect(clickBox(["- feed the dragon #todo"], 0)).toBeNull();
+  });
+});
+
+describe("typing into a box", () => {
+  it("swaps the tag when x is typed into the box, or the x is cleared", () => {
+    expect(typedBoxSync(["- [x] feed the dragon #todo"], 0, 3, 4)).toBe("- [x] feed the dragon #todone");
+    expect(typedBoxSync(["- [ ] feed the dragon #todone"], 0, 3, 4)).toBe("- [ ] feed the dragon #todo");
+  });
+
+  it("leaves typing outside the box alone", () => {
+    expect(typedBoxSync(["- [x] feed the dragon #todo"], 0, 22, 27)).toBeNull();
+  });
+
+  it("does nothing when the box and tag agree, or under a tagged heading", () => {
+    expect(typedBoxSync(["- [x] feed the dragon #todone"], 0, 3, 4)).toBeNull();
+    expect(typedBoxSync(["### Moon base #todo", "- [x] pack the cheese"], 1, 3, 4)).toBeNull();
   });
 });

@@ -67,3 +67,9 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 - [ ] V37. Move a box from under `### Moon base #todo`: it lands as `- [ ] … #todo`. Move the heading itself: its whole section goes, with a blank line before it in the target. #p0
 - [ ] V38. With the target open and unsaved changes in it, Move adds to it and leaves it unsaved. ⌘Z in the source brings the line back (VS Code may ask whether to undo in both files). #p0
 - [ ] V39. On prose, Move says the cursor isn't on a task, an idea or a tagged heading, and nothing changes. #p0
+
+## 0.10.0
+
+- [ ] V40. On `- [ ] feed the dragon #todo`, put the cursor inside the box, delete the space and type `x`: the tag becomes `#todone`. One ⌘Z puts back the box and the tag together. #p0
+- [ ] V41. On `- [x] feed the dragon #todone`, select the `x` and type a space: the tag becomes `#todo`. #p0
+- [ ] V42. Under `### Moon base #todo`, type `x` into a box: only the box changes. Typing `#todo` after a ticked box elsewhere is left as you typed it. #p0

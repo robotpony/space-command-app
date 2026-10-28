@@ -23,7 +23,7 @@ In any Markdown file, open the command palette and type "Space Command", or righ
 - **Complete All Under Heading** ticks every open task under the tagged heading you're in, and **Sort Block at Cursor** puts its open tasks first, then by priority.
 - **Heading progress**: over a tagged heading, how many of its tasks are done ("3 of 5"), with **Sort** and **Complete All** to click. In TODO.md, PLAN.md and other task files, every heading with boxes under it gets them.
 - **Open in Space Command** shows the line you're on in Space Command.
-- **Click a box** to tick it. On a task, `#todo` becomes `#todone` with it. To turn it off, clear Space Command › Click Boxes in Settings.
+- **Click a box** to tick it, or type `x` into it. On a task, `#todo` becomes `#todone` with it. To turn it off, clear Space Command › Click Boxes in Settings.
 - **Tag colours**: tags in Space Command's colours (`#p0` Terracotta, `#p1` Clay, `#p2` Amber, ideas Sage, `#snooze` dashed), done tasks dimmed and struck, and a mark beside the line number for a focus or `#p0`. To turn it off, clear Space Command › Tag Colours in Settings.
 - **In the Markdown preview**: the same tag colours and done tasks, and boxes you can click to tick.
 - **Suggestions**: type `#` for Space Command's tags, each with a hint, then the file's own tags; type `@` for `@today`, `@tomorrow` or `@yesterday` (written as a date, in Space Command › Date Format), `@me`, and the names on the file's tasks.
