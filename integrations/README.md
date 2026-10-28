@@ -4,11 +4,13 @@ Pieces of Space Command that you add to another app: you download one, it runs i
 
 | Folder | What | Status | Design |
 |---|---|---|---|
-| [`obsidian/`](obsidian/) | ␣⌘ Space Command for Obsidian, a plugin | 1.x, shipped as a zip from space-command.ca | [`obsidian-command.md`](../docs/design/obsidian-command.md) |
+| [`obsidian/`](obsidian/) | ␣⌘ Space Command for Obsidian, a plugin | 1.4.1, shipped as a zip from space-command.ca | [`obsidian-command.md`](../docs/design/obsidian-command.md) |
+| [`shared/`](shared/) | The tag rules both use: eight pure modules, `types.ts`, and their tests, with no Obsidian or VS Code imports | Moved from the plugin 2026-10-28 (71888a98); owned by the obsidian helper | [`shared/README.md`](shared/README.md) |
 | [`vscode/`](vscode/) | ␣⌘ Space Command for VS Code (and Cursor, VSCodium), an extension | 0.1.0, set up 2026-10-28; tested locally first | [`vscode-command.md`](../docs/design/vscode-command.md) |
 
 ## What every integration keeps to
 
+- **One copy of the rules.** Both integrations import `shared/`. A change there needs both test suites passing and the other session told; a tag-rule change goes to the commander first.
 - **Space Command's tag rules win.** Completing, reopening, priority, focus, snooze, and where a tag starts all follow the root `CLAUDE.md` › Tag system and the app's own code. Rule questions go to the commander.
 - **No index.** A command reads the open document when it runs. Nothing scans on load or on change.
 - **No background writes.** Every write answers an editor action (a click, a key, a command) and goes through the editor's own edit, so undo works.
