@@ -1002,7 +1002,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Request an Integration… opens a new mail to support@space-command.ca, subject "Integration request", with the version at the foot of the body. Don't send it.
     4. Search Settings for "plugin", "extension" and "integration": each finds the Obsidian row on Integrations.
     Result:
-- [ ] T150. Space Command for VS Code in Settings › Integrations (0.138.0). #p0
+- [x] T150. Space Command for VS Code in Settings › Integrations (0.138.0). #p0
     1. Settings › Integrations has "Space Command for VS Code" under the Obsidian row, with Get Extension….
     2. With the extension in none of VS Code, Cursor or VSCodium, its note reads "Not installed". Install the 0.2.0 zip in VS Code, reopen Settings: "In VS Code".
     3. Install an older build (or rename its folder in ~/.vscode/extensions to …-0.1.0): the note adds "· an update is available".

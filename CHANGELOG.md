@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.138.1 — 2026-10-28
+
+### Changed
+
+- Settings › Integrations offers Space Command for VS Code 0.4.1, so an editor with an older version says an update is available.
+
 ## 0.138.0 — 2026-10-28
 
 ### Added
