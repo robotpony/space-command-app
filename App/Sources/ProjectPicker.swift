@@ -13,6 +13,9 @@ struct PickerEntry: Identifiable, Equatable {
     /// "repo", "vault", "site", or "folder" for one you marked.
     var kind: String
     var quiet = false
+    /// Indented, its path under its parent ("cdn" under w42, "themes/fugu"
+    /// under not-a-chef); otherwise its name (question 4 of 2026-10-28).
+    var short: String?
     var id: RootPath { ref }
 }
 
@@ -125,7 +128,11 @@ struct ProjectPicker: View {
             let rest = entries.filter { !recent.contains($0) }
             ForEach(folders(rest), id: \.self) { folder in
                 let inFolder = rest.filter { $0.folder == folder }
-                heading(folder)
+                // A folder that's a project leads with its own row, so it
+                // needs no heading (questions 2–3 of 2026-10-28).
+                if !entries.contains(where: { $0.folder == folder && $0.ref.path.isEmpty }) {
+                    heading(folder)
+                }
                 ForEach(inFolder.filter { !$0.quiet }) { entry in
                     line(Row(entry: entry), at: rows.firstIndex(of: Row(entry: entry)) ?? 0)
                 }
@@ -161,7 +168,10 @@ struct ProjectPicker: View {
     private func line(_ row: Row, at index: Int, flat: Bool = false, showsFolder: Bool = false) -> some View {
         let entry = row.entry
         let current = entry?.ref == state.pick && (entry != nil || state.pickName == nil)
-        return PickerLine(name: entry?.name ?? state.tab.allTitle, detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? "⌥⌘1",
+        // Search and Recent list a project by its full name; in its group, an
+        // indented one by its path under its parent.
+        let name = entry.map { flat || showsFolder || $0.depth == 0 ? $0.name : $0.short ?? $0.name } ?? state.tab.allTitle
+        return PickerLine(name: name, detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? "⌥⌘1",
                           image: entry.flatMap { state.scopeImage($0.name) }, depth: flat ? 0 : entry?.depth ?? 0,
                           current: current, selected: index == selected) {
             choose(row)

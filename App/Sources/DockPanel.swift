@@ -165,14 +165,14 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 guard case .project(let ref)? = tasks.scope(named: name) else { return nil }
                 return ref
             case .clipboard: return clipboard.place(named: name)
-            case .posts: return name == posts.detailScope ? posts.detailPost?.site.ref : posts.site(named: name)?.ref
+            case .posts: return name == posts.detailScope ? posts.detailPost?.site.ref : posts.site(named: name)?.ref ?? posts.project(named: name)
             }
         }
         state.scopeAt = { [tasks, posts, clipboard] kind, ref in
             switch kind {
             case .tasks: return tasks.scopeName(.project(ref))
             case .clipboard: return clipboard.scopes().first { $0.place == ref }?.name
-            case .posts: return posts.scopeSites.first { $0.ref == ref }?.name
+            case .posts: return posts.scopeName(of: ref)
             }
         }
         state.scopeMenu = { [state, tasks, posts] name in
@@ -312,7 +312,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         if state.tab == .clipboard {
             // The list in view: a project scope's copies, or all of them.
             let project: RootPath? = if case .project(let ref)? = tasks.scope(named: state.scope(of: .clipboard)) { ref } else { nil }
-            let squash = ClosureMenuItem(title: "Squash Copies") { [clipboard] in clipboard.squash(in: project) }
+            let squash = ClosureMenuItem(title: "Squash Clipboard Copies") { [clipboard] in clipboard.squash(in: project) }
             squash.isEnabled = !clipboard.entries(in: project).isEmpty
             menu.autoenablesItems = false
             let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0

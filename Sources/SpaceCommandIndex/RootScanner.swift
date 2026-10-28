@@ -368,7 +368,8 @@ struct RootScanner {
             declaresProject: parsed.frontMatter?["project"] != nil,
             plan: parsed.plan.map { $0.phases.map { PlanPhaseRecord(name: $0.name, line: $0.line, done: $0.done, total: $0.total) } },
             post: post, focusLine: parsed.focusLine,
-            headings: parsed.items.isEmpty || parsed.headings.isEmpty ? nil : parsed.headings)
+            headings: parsed.items.isEmpty || parsed.headings.isEmpty ? nil : parsed.headings,
+            note: Writing.isMarkdown(path) ? parsed.note : nil)
         try store.save(record, items: parsed.items)
         return true
     }

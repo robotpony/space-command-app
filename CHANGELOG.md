@@ -2,6 +2,25 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.133.0 — 2026-10-28
+
+### Added
+
+- Posts lists every project's writing, not only a Hugo site's posts. A vault, or a folder you made a project, lists its notes; a repo lists its README.md and the Markdown files in its docs/ folder.
+  - A note is a draft when its front matter has `working_on:` or `draft: true`, or `#draft` is on its title heading or a line of tags. Drafts come first.
+  - Pick a project to see all of its notes or docs, under the year each last changed. In All, each shows its drafts and its three most recent, with More; a quiet project shows there only with a draft, or in a search.
+  - Click a note or doc to open it in your editor. Right-click it for Open, Open With, Show in Finder, and Copy.
+  - A doc that Projects flags as out of date says "behind" beside it.
+  - A Hugo site inside the project you picked shows on Posts with it.
+- Posts' filter bar has Docs, between All and Drafts: the notes and docs that aren't drafts. Drafts now include a vault's drafts. The bar shows icons only; hover for their names.
+
+### Changed
+
+- The project picker leaves out a folder's heading when the folder is itself a project: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent ("themes/fugu"); search still shows its full name.
+- An expanded post's buttons match its detail's: Focus · Edit · Preview · Publish for a draft, Edit · Preview · View on site for a published post. Post Info's ⓘ is gone from the row; the post's detail shows its front matter.
+- A post's right-click menus say Edit, not Open. "View on Site" reads "View on site".
+- Settings › General › Squash copies is now Squash clipboard copies, and the Clipboard tab's ⋮ item is Squash Clipboard Copies.
+
 ## 0.132.0 — 2026-10-28
 
 ### Added

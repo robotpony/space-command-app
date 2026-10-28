@@ -4,7 +4,7 @@ import SwiftUI
 /// The notice a squash leaves: "Squashed 3 done tasks", Undo, ✕, and a
 /// ring that empties over a minute (docs/design/tasks.md, A notice when
 /// the squash runs on its own; questions 69–72). Every squash leaves one:
-/// the automatic roll-off, Squash Done, and Squash Copies. A second squash
+/// the automatic roll-off, Squash Done, and Squash Clipboard Copies. A second squash
 /// inside the minute adds to the count and starts the minute again. Each
 /// squash is on its tab's undo list too, so ⌘Z takes it back in turn
 /// (question 73); the notice's Undo takes back its own squashes at once.

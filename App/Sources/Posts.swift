@@ -143,10 +143,10 @@ final class PostsController {
             menu.addItem(ClosureMenuItem(title: isFocus(post.file) ? "Remove Focus" : "Focus") { [weak self] in self?.toggleFocus(post.file) })
         }
         menu.addItem(.separator())
-        menu.addItem(ClosureMenuItem(title: "Open") { [weak self] in self?.open(post.file) })
+        menu.addItem(ClosureMenuItem(title: "Edit") { [weak self] in self?.open(post.file) })
         menu.addItem(ClosureMenuItem(title: "Preview") { [weak self] in self?.preview(post, in: site) })
         if let live = liveURL(of: post, in: site) {
-            menu.addItem(ClosureMenuItem(title: "View on Site") { NSWorkspace.shared.open(live) })
+            menu.addItem(ClosureMenuItem(title: "View on site") { NSWorkspace.shared.open(live) })
         }
         if let url = url(of: post.file) {
             menu.addItem(opener.openWithItem(for: url))
@@ -360,7 +360,7 @@ final class PostsController {
     }
 
     /// Preview on a post: starts the site's server if it isn't running,
-    /// then opens the post's local address, as View on Site would on the server.
+    /// then opens the post's local address, as View on site would on the server.
     func preview(_ post: Post, in site: HugoSite) {
         refusal = nil
         preview.start(library.folder(of: site.ref), site: site.name) { server in
@@ -578,28 +578,40 @@ struct PostsView: View {
                             if !site.posts.isEmpty {
                                 let years = SiteCard.years(PostsController.matching(site.published, state.query)).map(\.title)
                                 if years.count > 1 {
-                                    YearRow(years: years) { year in
-                                        withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
-                                            scroller.scrollTo(SiteCard.yearID(year), anchor: .top)
-                                        }
-                                    }
-                                    .id(site.ref)
+                                    YearRow(years: years) { year in jump(to: year, with: scroller) }
+                                        .id(site.ref)
                                 }
                                 SiteCard(site: site, posts: posts, state: state, everything: true)
                             }
-                            if state.query.isEmpty {
-                                ForEach(posts.nestedOffers(in: site), id: \.ref) { nested in
-                                    SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a Hugo site inside \(Self.folderName(site))"),
-                                                   why: "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
-                                                   choices: [Choice(title: "Show Posts") { posts.show(nested) }])
+                            ForEach(posts.nestedSites(in: site.ref).shown, id: \.ref) { nested in
+                                SiteCard(site: nested, posts: posts, state: state, everything: false)
+                            }
+                            nested(in: site.ref, name: Self.folderName(site))
+                        } else if let ref = posts.project(named: state.scope(of: .posts)) {
+                            // A repo's docs or a vault's notes, then the sites inside it (question 53).
+                            if let shelf = posts.shelf(ref) {
+                                let others = ShelfCard.split(shelf, show: state.postsShow, query: state.query).others
+                                let years = ShelfCard.years(others).map(\.title)
+                                if years.count > 1, state.query.isEmpty {
+                                    YearRow(years: years) { year in jump(to: year, with: scroller) }
+                                        .id(ref)
                                 }
+                                ShelfCard(shelf: shelf, posts: posts, state: state, everything: true)
                             }
-                        } else {
-                            if posts.shownSites.isEmpty && posts.hiddenSites.isEmpty {
-                                EmptyNote(text: "No Hugo sites with posts in your folders.")
-                            }
-                            ForEach(posts.shownSites, id: \.ref) { site in
+                            ForEach(posts.nestedSites(in: ref).shown, id: \.ref) { site in
                                 SiteCard(site: site, posts: posts, state: state, everything: false)
+                            }
+                            nested(in: ref, name: state.scope(of: .posts))
+                        } else {
+                            let entries = allEntries
+                            if entries.isEmpty && posts.hiddenSites.isEmpty {
+                                EmptyNote(text: state.query.isEmpty ? "No posts, notes or docs in your folders." : "Nothing matches.")
+                            }
+                            ForEach(entries) { entry in
+                                switch entry {
+                                case .site(let site): SiteCard(site: site, posts: posts, state: state, everything: false)
+                                case .shelf(let shelf): ShelfCard(shelf: shelf, posts: posts, state: state, everything: false)
+                                }
                             }
                             if state.query.isEmpty {
                                 ForEach(posts.hiddenSites, id: \.ref) { site in
@@ -654,6 +666,56 @@ struct PostsView: View {
             }
             // Leaving the post's detail takes it out of the scope menu.
             .task(id: state.scope(of: .posts)) { posts.left(to: state.scope(of: .posts)) }
+        }
+    }
+
+    /// A card in All: a site's posts, or a project's notes or docs.
+    private enum Entry: Identifiable {
+        case site(HugoSite)
+        case shelf(Shelf)
+
+        var id: RootPath {
+            switch self {
+            case .site(let site): site.ref
+            case .shelf(let shelf): shelf.ref
+            }
+        }
+
+        var name: String {
+            switch self {
+            case .site(let site): site.name
+            case .shelf(let shelf): shelf.name
+            }
+        }
+    }
+
+    /// All's cards by name: the sites that show (none on Docs), and the
+    /// projects with notes or docs the filter bar and search leave, quiet
+    /// ones only with a draft or in a search (question 10).
+    private var allEntries: [Entry] {
+        let searching = !state.query.trimmingCharacters(in: .whitespaces).isEmpty
+        let show = state.postsShow
+        let sites = show == .docs ? [] : posts.shownSites.map(Entry.site)
+        let shelves = show == .live || show == .published ? [] : posts.shelvesInAll(searching: searching)
+            .filter { ShelfCard.shows($0, show: show, query: state.query) }.map(Entry.shelf)
+        return (sites + shelves).sorted { ProjectInfo.nameOrder($0.name, $1.name) }
+    }
+
+    /// Sites inside the one in view, waiting for Show Posts.
+    @ViewBuilder
+    private func nested(in ref: RootPath, name: String) -> some View {
+        if state.query.isEmpty {
+            ForEach(posts.nestedSites(in: ref).offered, id: \.ref) { nested in
+                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a Hugo site inside \(name)"),
+                               why: "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
+                               choices: [Choice(title: "Show Posts") { posts.show(nested) }])
+            }
+        }
+    }
+
+    private func jump(to year: String, with scroller: ScrollViewProxy) {
+        withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
+            scroller.scrollTo(SiteCard.yearID(year), anchor: .top)
         }
     }
 }
@@ -804,7 +866,7 @@ struct SiteCard: View {
         // The filter bar's choice: drafts not yet built, live drafts (built
         // in `public/`), published posts, or all of them.
         let show = state.postsShow
-        let drafts = show == .published ? [] : PostsController.matching(site.drafts, state.query).filter { draft in
+        let drafts = show == .published || show == .docs ? [] : PostsController.matching(site.drafts, state.query).filter { draft in
             show == .both || (show == .live) == posts.isBuilt(draft, in: site)
         }
         let published = show == .both || show == .published ? PostsController.matching(site.published, state.query) : []
@@ -865,7 +927,8 @@ struct SiteCard: View {
                 Text(searching ? "No matching posts."
                      : show == .drafts ? "No drafts."
                      : show == .live ? "No live drafts."
-                     : show == .published ? "No published posts." : "No posts yet.")
+                     : show == .published ? "No published posts."
+                     : show == .docs ? "No docs." : "No posts yet.")
                     .font(Typeface.prose())
                     .foregroundStyle(Palette.faint)
             }
@@ -1049,8 +1112,8 @@ private struct SiteDetails: View {
 /// live), a filled Oak dot once published, then its title over
 /// `section (3 days ago)`, or a draft's `working_on:` note. A click shows
 /// the post in place: its intro, the full note, the full date and its path,
-/// with its ⓘ, then Open, Preview, then Publish on a draft, or View on
-/// Site on a published post whose page is built.
+/// then Focus, Edit, Preview, then Publish on a draft, or View on
+/// site on a published post whose page is built.
 /// A double-click opens it in its editor. Unpublish is in the right-click menu.
 private struct IntroKey: Equatable {
     var expanded: Bool
@@ -1073,7 +1136,6 @@ private struct PostRow: View {
     @State private var live: URL?
     /// A draft whose page is built in `public/`.
     @State private var liveDraft = false
-    @State private var showsInfo = false
     private var expanded: Bool { posts.expanded == post.file }
 
     var body: some View {
@@ -1167,11 +1229,11 @@ private struct PostRow: View {
                 Button(focus ? "Remove Focus" : "Focus") { posts.toggleFocus(post.file) }
             }
             Divider()
-            Button("Open") { posts.open(post.file) }
+            Button("Edit") { posts.open(post.file) }
             Button("Preview") { posts.preview(post, in: site) }
-            // When the page is built, as the row's View on Site.
+            // When the page is built, as the row's View on site.
             if let live = posts.liveURL(of: post, in: site) {
-                Button("View on Site") { NSWorkspace.shared.open(live) }
+                Button("View on site") { NSWorkspace.shared.open(live) }
             }
             if let url = posts.url(of: post.file) {
                 OpenWithMenu(url: url, opener: posts.opener)
@@ -1237,21 +1299,15 @@ private struct PostRow: View {
             if posts.publishAsking == post.file {
                 PublishWarning(post: post, posts: posts, open: open, focus: focus)
             } else {
-                // Its ⓘ beside Focus; Publish leads a draft's choices, View on Site a published post's.
-                HStack(spacing: 10) {
-                    Spacer(minLength: 0)
-                    InfoButton(label: "Post Info") { showsInfo = true }
-                        .padding(.top, 5)
-                        .popover(isPresented: $showsInfo, arrowEdge: .bottom) {
-                            PostInfoView(post: post, site: site, posts: posts)
-                        }
-                    ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
-                                                               help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
-                        + [Choice(title: "Edit") { posts.open(post.file) },
-                           Choice(title: "Preview") { posts.preview(post, in: site) }]
-                        + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []))
-                        .fixedSize()
-                }
+                // As the detail's foot: Publish leads a draft's choices, View
+                // on site a published post's, with Preview before it, since
+                // the row has no tape deck (docs/design/posts.md).
+                ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
+                                                           help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
+                    + [Choice(title: "Edit") { posts.open(post.file) },
+                       Choice(title: "Preview") { posts.preview(post, in: site) }]
+                    + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on site") { NSWorkspace.shared.open(url) }] } ?? []),
+                          hasPrimary: post.isDraft || live != nil)
             }
         }
         .padding(.leading, 0)

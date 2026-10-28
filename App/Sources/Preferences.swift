@@ -204,7 +204,7 @@ final class Preferences {
         didSet { defaults.set(clearFinished.rawValue, forKey: Key.clearFinished) }
     }
 
-    /// Settings › General › Squash › Squash copies: how long a copy stays
+    /// Settings › General › Squash › Squash clipboard copies: how long a copy stays
     /// on the Clipboard tab, counted from when it was copied. The next day
     /// is the default, since a copy is often pasted again minutes later.
     var squashCopies: ClearFinished {

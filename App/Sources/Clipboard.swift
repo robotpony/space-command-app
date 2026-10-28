@@ -91,7 +91,7 @@ final class ClipboardController {
     }
 
     let library: Library
-    /// The squash notice, for Squash Copies and copies rolling off.
+    /// The squash notice, for Squash Clipboard Copies and copies rolling off.
     @ObservationIgnored var notices: SquashNotices?
     /// The project or site in view, which an untagged copy belongs to; nil
     /// while the panel is closed.
@@ -291,7 +291,7 @@ final class ClipboardController {
 
     // MARK: Squashing
 
-    /// Squash Copies: the list in view goes (a project scope's copies, or
+    /// Squash Clipboard Copies: the list in view goes (a project scope's copies, or
     /// all of them). The system clipboard keeps what was copied.
     func squash(in project: RootPath?) {
         let going = entries(in: project)
@@ -307,7 +307,7 @@ final class ClipboardController {
         expanded = nil
     }
 
-    /// Copies roll off once Settings › General › Squash copies' delay has
+    /// Copies roll off once Settings › General › Squash clipboard copies' delay has
     /// passed since they were copied, as finished tasks do
     /// (docs/design/clipboard.md, Squash details decided). The newest copy,
     /// an opened tile, and a Q&A copy with questions still unanswered stay

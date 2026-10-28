@@ -283,7 +283,7 @@ private struct GeneralSettings: View {
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
         SettingsEntry("Docs may be out of date", group: "Projects", also: "drift readme docs"),
         SettingsEntry("Squash done items", group: "Squash", also: "clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
-        SettingsEntry("Squash copies", group: "Squash", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up"),
+        SettingsEntry("Squash clipboard copies", group: "Squash", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Check for updates automatically", group: "Updates", also: "sparkle version"),
     ]
     let updates: Updates
@@ -367,7 +367,7 @@ private struct GeneralSettings: View {
                 Picker(selection: $prefs.squashCopies) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
-                    Text("Squash copies")
+                    Text("Squash clipboard copies")
                     Text("Copies leave the Clipboard tab, counted from when each was copied. The newest, an opened one, and questions not yet answered stay.").font(SettingsType.note)
                 }
             }

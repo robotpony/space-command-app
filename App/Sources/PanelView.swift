@@ -109,16 +109,18 @@ final class PanelState {
         var title: String { self == .tasks ? "Tasks" : "Ideas" }
     }
 
-    /// What the Posts tab lists, from the filter bar: every post, drafts
-    /// not yet built, live drafts (built in `public/`), or published posts.
-    /// The three never overlap.
+    /// What the Posts tab lists, from the filter bar: everything, the
+    /// notes and docs that aren't drafts, drafts not yet built (a vault's
+    /// among them), live drafts (built in `public/`), or published posts.
+    /// None overlap (question 48).
     enum PostsShow: String, CaseIterable {
-        case both, drafts, live, published
+        case both, docs, drafts, live, published
 
         /// In the title, past the project ("fugu · Live").
         var title: String {
             switch self {
             case .both: "All"
+            case .docs: "Docs"
             case .drafts: "Drafts"
             case .live: "Live"
             case .published: "Published"
@@ -1098,6 +1100,8 @@ private struct FilterChoice: Identifiable {
     /// Posts' marks are solid shapes, which read larger than the line icons
     /// beside them, so they're drawn a little smaller.
     var scale: CGFloat = 1
+    /// Never named, even while on: Posts' choices (question 48).
+    var iconOnly = false
     let pick: () -> Void
 }
 
@@ -1155,7 +1159,7 @@ private struct FilterBar: View {
                 Rule()
                 ForEach(group) { choice in
                     BarButton(symbol: choice.symbol, title: choice.title,
-                              named: choice.on || (choice.named && kindsNamed), on: choice.on, enabled: choice.enabled,
+                              named: !choice.iconOnly && (choice.on || (choice.named && kindsNamed)), on: choice.on, enabled: choice.enabled,
                               scale: choice.scale, action: choice.pick)
                 }
             }
@@ -1206,12 +1210,13 @@ private struct FilterBar: View {
             ]
         case .posts:
             let choices: [(String, String, PanelState.PostsShow)] = [
-                ("All", "square.grid.2x2", .both), ("Drafts", "circle", .drafts),
+                ("All", "square.grid.2x2", .both), ("Docs", "doc", .docs), ("Drafts", "circle", .drafts),
                 ("Live", "circle.bottomhalf.filled", .live), ("Published", "circle.fill", .published),
             ]
             return [choices.map { title, symbol, show in
+                // Icons only (question 48): the names are on hover.
                 FilterChoice(title: title, symbol: symbol, on: state.postsShow == show,
-                             scale: show == .both ? 1 : Self.markScale) { state.show(show) }
+                             scale: show == .both || show == .docs ? 1 : Self.markScale, iconOnly: true) { state.show(show) }
             }]
         case .clipboard:
             let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",

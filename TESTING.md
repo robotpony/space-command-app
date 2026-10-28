@@ -680,13 +680,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Copy a plain numbered list that isn't questions (say, three steps from a README): no Q&A chip.
     Result:
 - [ ] T107. Copies are squashed (0.114.0). Run `/debug`.
-    1. Open Settings › General: a Squash group holds Squash done items and Squash copies, each with a note. Squash copies reads The next day. Settings › Tasks has no Squash Done group any more.
+    1. Open Settings › General: a Squash group holds Squash done items and Squash clipboard copies, each with a note. Squash clipboard copies reads The next day. Settings › Tasks has no Squash Done group any more.
     2. In Settings search, type "clipboard history", then "clear finished": each finds its setting under General › Squash.
-    3. Set Squash copies to After 5 minutes. With the panel open, copy three short lines one at a time, then open the first one's tile on Clipboard.
+    3. Set Squash clipboard copies to After 5 minutes. With the panel open, copy three short lines one at a time, then open the first one's tile on Clipboard.
     4. Wait five minutes: the second line goes. The newest copy and the opened tile stay.
     5. Close the opened tile: it goes within a second.
-    6. Click the ⋮: Squash Copies is where Clear Clipboard History was. Choose it: the list empties, and ⌘V still pastes your last copy.
-    7. Press ⌘Z: the copies come back and stay while the panel is open. Set Squash copies back to The next day.
+    6. Click the ⋮: Squash Clipboard Copies is where Clear Clipboard History was. Choose it: the list empties, and ⌘V still pastes your last copy.
+    7. Press ⌘Z: the copies come back and stay while the panel is open. Set Squash clipboard copies back to The next day.
     Result:
 - [ ] T108. Add Task's chip is a menu (0.114.2). Run `/debug`.
     1. In a project with a PLAN.md and a BUGS.md beside its TODO.md (scorekeep, say), click the group's +, then the "TODO.md ▾" chip in the field.
@@ -902,7 +902,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. While a notice shows, hover over it: the ring stops. Move away: it runs on.
     4. Right-click a section with finished rows and pick Squash Done: "Squashed N done tasks". Click Undo: the rows come back and the line goes.
     5. Squash Done again, then press ⌘Z: the same. Squash twice within the minute: the count adds up, and the ring starts full again.
-    6. On Clipboard, ⋮ › Squash Copies: "Squashed N copies". Press ⌘Z: they come back.
+    6. On Clipboard, ⋮ › Squash Clipboard Copies: "Squashed N copies". Press ⌘Z: they come back.
     7. Set Settings › General's squash for copies short, and wait: "Squashed N old copies" shows on Clipboard. Undo brings them back.
     8. Squash Done on Tasks, then open Posts and come back within the minute: the notice is still there. Click ✕: it goes, and the rows stay squashed.
     9. With Reduce Motion on (or Show fewer animations), the line fades in rather than sliding.
@@ -913,7 +913,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Press ⌘Z: the tick comes undone, and the squashed rows stay away. The notice is still there.
     4. Press ⌘Z again: the squashed rows come back, and the notice goes.
     5. Squash Done again, then tick a task, then click the notice's Undo: the squashed rows come back, and the tick stays.
-    6. On Clipboard, Squash Copies, then remove one copy from its right-click menu. Press ⌘Z: that copy comes back first. Press ⌘Z again: the squashed copies come back, and the notice goes.
+    6. On Clipboard, Squash Clipboard Copies, then remove one copy from its right-click menu. Press ⌘Z: that copy comes back first. Press ⌘Z again: the squashed copies come back, and the notice goes.
     Result:
 - [ ] T137. Reopen where you left it (0.131.0). Run `/debug`, and turn on Settings › General › Panel › Reopen where you left it.
     1. Show the panel, docked. Run `/debug` again: the panel comes back shown, docked on the same side, at the same width.
@@ -925,10 +925,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     7. Turn the setting off and run `/debug`: launch is as before (hidden, docked).
     Result:
 - [ ] T138. Clipboard's squash notice survives a hide (0.131.1). Run `/debug`, and open Clipboard with a few copies.
-    1. ⋮ › Squash Copies: the notice reads "Squashed N copies".
+    1. ⋮ › Squash Clipboard Copies: the notice reads "Squashed N copies".
     2. Within the minute, hide the panel, then show it again: the notice is still there.
     3. Click Undo: the copies come back, and the notice goes.
-    4. Squash Copies again, hide the panel, wait more than a minute, then show it: the notice has gone, and the copies stay squashed.
+    4. Squash Clipboard Copies again, hide the panel, wait more than a minute, then show it: the notice has gone, and the copies stay squashed.
     Result:
 - [ ] T139. A post's Open button reads Edit (0.131.2). Run `/debug`, and open Posts on a site with a draft and a published post.
     1. Click the draft: its buttons read Focus · Edit · Preview · Publish. Click Edit: the post opens in your editor.
@@ -942,4 +942,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Hide the bar with its ⓧ, quit, and run `/debug` again: the panel starts with the bar shown.
     3. Turn the setting off, quit, and run `/debug`: the bar starts hidden. Press ⌘F: it shows, and stays until you quit, with the setting still off.
     4. Turn the setting on, then ⋮ › Settings… › Advanced › Reset panel state: the bar shows.
+    Result:
+- [ ] T141. A post's buttons and labels (0.133.0). Run `/debug`, and open Posts on a site with a draft and a published post.
+    1. Click the draft: its buttons read Focus · Edit · Preview · Publish, with Publish in Sage, and no ⓘ. Open its detail (its title's →): the foot reads Focus · Edit · Publish, drawn the same way.
+    2. Click a published post whose page is built: Edit · Preview · View on site, with View on site in Sage. One not built: Edit · Preview, neither in Sage.
+    3. Right-click a post's row, and the detail's header title: both menus read Edit (not Open), then Preview, View on site when built, Open With and Show in Finder.
+    4. Settings › General › Squash reads "Squash clipboard copies". On Clipboard, the ⋮ menu reads "Squash Clipboard Copies" in the same place as before.
+    Result:
+- [ ] T142. Posts lists every project's writing, and the picker's groups (0.133.0). Run `/reset-tests`, then `/debug`, and follow the `writing-vault/` and `writing-repo/` line in `~/projects/test/README.md`. Then:
+    1. Open the title's picker. Where a folder's group is led by a project (w42, say), there's no heading above it, and the projects inside it are indented, reading their path inside it ("cdn", "themes/fugu"). A folder that isn't a project (not-a-chef's) keeps its heading.
+    2. Type part of an indented project's name: the result shows its full name.
+    3. On Posts, step through the filter bar by clicking the Posts tab again: All, Docs, Drafts, Live, Published, then All.
+    4. Pick a repo with no README and no docs/, and no site inside: "No posts in <name>."
     Result:

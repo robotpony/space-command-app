@@ -12,6 +12,8 @@ public struct ParsedDocument: Sendable {
     public var titleFocus = false
     /// Its body headings, for focusing a section (`SectionFocus`).
     public var headings: [SectionFocus.Heading] = []
+    /// Its title and draft state, for Posts' notes and docs.
+    public var note: NoteFacts?
 }
 
 /// The one entry point the index calls: text in, items out.
@@ -27,7 +29,9 @@ public enum DocumentParser {
     public static func parse(_ document: MarkdownDocument, path: String, format: TaskFormat) -> ParsedDocument {
         var parsed = read(document, path: path, format: format)
         // A file's and a heading's tags reach the items under them.
-        parsed.items = TagLevels(document).apply(to: parsed.items)
+        let levels = TagLevels(document)
+        parsed.items = levels.apply(to: parsed.items)
+        parsed.note = NoteFacts(document, frontMatter: parsed.frontMatter, fileTags: levels.file)
         parsed.focusLine = FileFocus.line(in: document)
         parsed.titleFocus = FileFocus.titleTag(in: document) != nil
         parsed.headings = SectionFocus.headings(in: document)

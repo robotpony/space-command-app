@@ -739,8 +739,9 @@ public actor IndexService {
             if let line = file.focusLine { snapshot.focusFiles[file.rootPath] = line }
             if let headings = file.headings { snapshot.headings[file.rootPath] = headings }
         }
-        for file in files where ["md", "markdown"].contains((file.path as NSString).pathExtension.lowercased()) {
+        for file in files where Writing.isMarkdown(file.path) {
             snapshot.notes[file.rootID, default: []].append(file.path)
+            snapshot.markdown.append(MarkdownFile(file: file.rootPath, modified: Date(timeIntervalSince1970: file.mtime), facts: file.note))
         }
         snapshot.dismissedTagChoices = Set(dismissed.filter { $0.kind == TagLink.dismissalKind }.map(\.path))
         let dismissedTests = Set(dismissed.filter { $0.kind == TestFolderSuggestion.dismissalKind }

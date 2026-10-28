@@ -84,7 +84,7 @@ struct PostDetail: View {
     }
 
     /// Focus, Edit and Publish, as the expanded row has them less Preview,
-    /// which is on the card. Publish with tasks open, or on the focus, asks
+    /// which is on the card's deck. Publish with tasks open, or on the focus, asks
     /// first (questions 16 and 42).
     @ViewBuilder
     private func choices(open: Int) -> some View {
@@ -95,7 +95,7 @@ struct PostDetail: View {
             ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
                                                        help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
                 + [Choice(title: "Edit") { posts.open(post.file) }]
-                + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on Site") { NSWorkspace.shared.open(url) }] } ?? []),
+                + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on site") { NSWorkspace.shared.open(url) }] } ?? []),
                       hasPrimary: post.isDraft || live != nil)
         }
     }
@@ -135,7 +135,7 @@ private struct PostSummaryCard: View {
     /// Folded; `--unfold` starts it open, for `--snapshot`.
     @State private var open = TaggedText.unfolds
     @State private var hovering = false
-    /// The front matter the other rows don't show, as Post Info has it.
+    /// The front matter the other rows don't show, as label and value (`PostFields`).
     @State private var fields: [(label: String, value: String)] = []
 
     var body: some View {
@@ -161,7 +161,7 @@ private struct PostSummaryCard: View {
         }
         .padding(12)
         .background(Palette.raised, in: .rect(cornerRadius: 12))
-        .task(id: post.modified) { fields = PostInfoView.fields(of: post, in: site, posts: posts) }
+        .task(id: post.modified) { fields = PostFields.of(post, in: site, posts: posts) }
     }
 
     /// The chevron, the summary and its bar: a click folds or opens the rows.
@@ -242,7 +242,7 @@ private struct PostSummaryCard: View {
             }
             if let live {
                 row("Site") {
-                    LinkButton(title: "View on Site", help: "Open \(live.absoluteString)") { NSWorkspace.shared.open(live) }
+                    LinkButton(title: "View on site", help: "Open \(live.absoluteString)") { NSWorkspace.shared.open(live) }
                 }
             }
             row("File") {

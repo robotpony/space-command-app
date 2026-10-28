@@ -58,6 +58,8 @@ struct FileRecord: Codable, FetchableRecord, PersistableRecord {
     /// Its body headings, for a file with items: what a section's focus
     /// reads (`SectionFocus`).
     var headings: [SectionFocus.Heading]? = nil
+    /// A Markdown file's title and draft state, for Posts' notes and docs.
+    var note: NoteFacts? = nil
 
     var rootPath: RootPath { RootPath(root: rootID, path: path) }
 }

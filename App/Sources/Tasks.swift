@@ -645,12 +645,18 @@ final class TasksController {
         guard let snapshot = library.snapshot else { return [] }
         let depths = scopeDepths()
         let quiet = Preferences.shared.quietMode ? quietProjects : []
+        let listed = TaskList.scopes(in: snapshot).compactMap { entry -> RootPath? in
+            if case .project(let ref) = entry.scope { ref } else { nil }
+        }
         let entries = TaskList.scopes(in: snapshot).compactMap { entry -> PickerEntry? in
             guard case .project(let ref) = entry.scope else { return nil }
             let signals = snapshot.project(ref)?.project.signals ?? []
             let kind = signals.contains(.hugo) ? "site" : signals.contains(.git) ? "repo" : signals.contains(.vault) ? "vault" : "folder"
+            // The nearest listed project it sits in, for its path under it.
+            let parent = listed.filter { $0 != ref && $0.contains(ref) }.max { $0.path.count < $1.path.count }
+            let short = parent.map { ref.path.dropFirst($0.path.isEmpty ? 0 : $0.path.count + 1) }.map(String.init)
             return PickerEntry(ref: ref, name: entry.name, folder: snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root,
-                               depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref))
+                               depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref), short: short)
         }
         // Folder by folder, in the order the folders were added.
         let order = Dictionary(snapshot.roots.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })

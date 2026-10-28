@@ -280,6 +280,14 @@ public final class Store: Sendable {
                 t.add(column: "started", .double)
             }
         }
+        migrator.registerMigration("v21: notes") { db in
+            try db.alter(table: "file") { t in
+                t.add(column: "note", .text)
+            }
+            // Every root reads its files again at launch, so Posts has each
+            // note's title and whether it's a draft.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 

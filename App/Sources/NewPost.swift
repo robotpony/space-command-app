@@ -341,43 +341,13 @@ struct NewPostLayoutPicker: View {
     }
 }
 
-/// The post's ⓘ: its path, and the front-matter the row doesn't show, as
-/// label and value pairs, never raw YAML or TOML.
-struct PostInfoView: View {
-    let post: Post
-    let site: HugoSite
-    let posts: PostsController
-    @State private var fields: [(label: String, value: String)] = []
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            row("File") {
-                Button(post.file.path) {
-                    if let url = posts.url(of: post.file) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                }
-                .buttonStyle(.plain)
-                .font(Typeface.code(byMeta: true))
-                .multilineTextAlignment(.leading)
-                .help("Show in Finder")
-            }
-            ForEach(fields, id: \.label) { field in
-                row(field.label) {
-                    Text(field.value)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                }
-            }
-        }
-        .font(Typeface.prose())
-        .foregroundStyle(Palette.text)
-        .padding(14)
-        .frame(width: 300, alignment: .leading)
-        .task { fields = Self.fields(of: post, in: site, posts: posts) }
-    }
-
+/// A post's front matter beyond what its row says, as label and value
+/// pairs, never raw YAML or TOML: the detail card's rows.
+@MainActor
+enum PostFields {
     /// Every field but what the row already says: title, date, draft and the
     /// note. The post detail's card shows them as rows too.
-    static func fields(of post: Post, in site: HugoSite, posts: PostsController) -> [(label: String, value: String)] {
+    static func of(_ post: Post, in site: HugoSite, posts: PostsController) -> [(label: String, value: String)] {
         guard let url = posts.url(of: post.file), let data = try? Data(contentsOf: url),
               let text = String(data: data, encoding: .utf8), let frontMatter = FrontMatter(MarkdownDocument(text)) else { return [] }
         let shown: Set<String> = ["title", "date", "draft", site.noteField]
@@ -387,17 +357,6 @@ struct PostInfoView: View {
             guard !value.isEmpty, value != "[]" else { return nil }
             let words = field.key.replacingOccurrences(of: "_", with: " ")
             return (words.prefix(1).uppercased() + words.dropFirst(), value)
-        }
-    }
-
-    private func row(_ label: String, @ViewBuilder value: () -> some View) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(label)
-                .foregroundStyle(Palette.dim)
-                .lineLimit(1)
-                .frame(width: 80, alignment: .leading)
-            value()
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

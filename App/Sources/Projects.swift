@@ -435,29 +435,6 @@ private struct ProjectInfoFold: View {
     }
 }
 
-/// ⓘ: a circled i in Dim, with a 24pt hit area.
-struct InfoButton: View {
-    var label = "Project Info"
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Image(systemName: "info.circle")
-            .font(.system(size: 13))
-            .foregroundStyle(hovering ? Palette.text : Palette.dim)
-            .frame(width: 24, height: 24)
-            .padding(.top, -5)
-            .contentShape(.rect)
-            .onHover { hovering = $0 }
-            .onTapGesture(perform: action)
-            .help(label)
-            .accessibilityElement()
-            .accessibilityLabel(label)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { action() }
-    }
-}
-
 /// Project Info: what you need once, not daily (docs/design/projects.md).
 /// The folder shows in the Finder; the editor is a picker that sets the
 /// project's override, which Settings › Open In lists too.

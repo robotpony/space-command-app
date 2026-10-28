@@ -323,7 +323,7 @@ public struct ProjectHealth: Equatable, Sendable {
 /// index reports a change; at personal scale that's cheap.
 public struct IndexSnapshot: Sendable {
     public var roots: [RootInfo]
-    public var projects: [ProjectInfo] { didSet { ordered = SnapshotCache<[ProjectInfo]>() } }
+    public var projects: [ProjectInfo] { didSet { ordered = SnapshotCache<[ProjectInfo]>(); writing = SnapshotCache<[RootPath: [WrittenDoc]]>() } }
     /// Folders with `.obsidian`: sources whose items reach projects by tag.
     public var vaults: [RootPath]
     public var items: [IndexedItem] { didSet { byProject = SnapshotCache<[RootPath: ProjectLists]>(); search = SnapshotCache<[TaskList.SearchEntry]>() } }
@@ -348,6 +348,9 @@ public struct IndexSnapshot: Sendable {
     /// Each root's Markdown files, relative to it, for resolving a row's
     /// wiki links (`WikiLink.resolve`).
     public var notes: [RootID: [String]] = [:]
+    /// Every Markdown file, with when it changed and its title and draft
+    /// state, for Posts' notes and docs (`Writing`).
+    public var markdown: [MarkdownFile] = [] { didSet { writing = SnapshotCache<[RootPath: [WrittenDoc]]>() } }
     /// Files made the focus by a bare `#focus` line, with that line
     /// (docs/design/posts.md, Tasks in a post).
     public var focusFiles: [RootPath: Int] = [:]
@@ -448,12 +451,16 @@ public struct IndexSnapshot: Sendable {
 
     var postsByFile = SnapshotCache<[RootPath: Post]>()
 
+    /// Each project's notes or docs (`Writing.docs`).
+    var writing = SnapshotCache<[RootPath: [WrittenDoc]]>()
+
     /// Works out what's kept with the snapshot: each project's items and
     /// search's fields.
     func warm() {
         _ = byProject.value { Self.gather(items, tagLinks) }
         _ = searchFields()
         _ = TaskList.projects(in: self)
+        _ = writing.value { Writing.all(in: self) }
         _ = post(at: RootPath(root: "", path: ""))
     }
 }
