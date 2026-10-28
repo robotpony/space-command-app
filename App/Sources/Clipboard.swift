@@ -91,6 +91,8 @@ final class ClipboardController {
     }
 
     let library: Library
+    /// The squash notice, for Squash Copies and copies rolling off.
+    @ObservationIgnored var notices: SquashNotices?
     /// The project or site in view, which an untagged copy belongs to; nil
     /// while the panel is closed.
     @ObservationIgnored var currentProject: () -> RootPath? = { nil }
@@ -292,7 +294,10 @@ final class ClipboardController {
     func squash(in project: RootPath?) {
         let going = entries(in: project)
         guard !going.isEmpty || waiting != nil else { return }
-        if !going.isEmpty { removed.append(going) }
+        if !going.isEmpty {
+            removed.append(going)
+            notices?.add(.copies, count: going.count, automatic: false, steps: 1)
+        }
         let ids = Set(going.map(\.id))
         entries.removeAll { ids.contains($0.id) }
         if project == nil || waiting?.project == project { waiting = nil }
@@ -304,7 +309,8 @@ final class ClipboardController {
     /// passed since they were copied, as finished tasks do
     /// (docs/design/clipboard.md, Squash details decided). The newest copy,
     /// an opened tile, and a Q&A copy with questions still unanswered stay
-    /// until they're none of those. Nothing to undo: it's the setting's doing.
+    /// until they're none of those. The notice's Undo, or ⌘Z, brings them
+    /// back (question 71).
     func squashDue(now: Date = Date()) {
         guard !fixture, let newest = entries.first?.id else { return }
         let delay = Preferences.shared.squashCopies
@@ -314,7 +320,9 @@ final class ClipboardController {
         }
         guard !due.isEmpty else { return }
         let ids = Set(due.map(\.id))
+        removed.append(due)
         entries.removeAll { ids.contains($0.id) }
+        notices?.add(.copies, count: due.count, automatic: true, steps: 1)
     }
 
     /// Remove, on one copy's right-click menu.
@@ -979,7 +987,13 @@ struct ClipboardView: View {
         .fadesWhereCutOff()
         .padding(.top, -8)
         // A project scope leads with the project's focus, as in Posts.
-        .pinned { TodaysFocus(state: state, tasks: tasks, project: project) }
+        .pinned {
+            TodaysFocus(state: state, tasks: tasks, project: project)
+            // What a squash took, above the copies (question 71).
+            if let notices = clipboard.notices {
+                SquashNoticeLine(kind: .copies, notices: notices)
+            }
+        }
     }
 }
 

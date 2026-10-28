@@ -34,6 +34,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private let tasks: TasksController
     private let posts: PostsController
     private let clipboard: ClipboardController
+    /// What a squash took, for a minute that starts once the panel is up.
+    private let notices = SquashNotices()
     private var edge: Edge {
         get { Edge(rawValue: UserDefaults.app.string(forKey: Self.edgeKey) ?? "") ?? .right }
         set {
@@ -201,7 +203,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
                 NSSound.beep()
             }
         }
-        state.undo = { [state, tasks, posts, clipboard] in
+        // The tab's own undo, which the squash notice's Undo also uses.
+        let undo: () -> Void = { [state, tasks, posts, clipboard] in
             // On Clipboard, a clear or removal comes back first.
             if state.tab == .clipboard, clipboard.undo() { return }
             if state.tab == .posts {
@@ -220,6 +223,38 @@ final class DockPanel: NSObject, NSWindowDelegate {
                                                   search: search, files: files),
                        shown: shown, elsewhere: elsewhere)
         }
+        // A squash notice in view takes ⌘Z: its rows come back and it goes.
+        state.undo = { [state, notices] in
+            if state.showsList, notices.undo(.tasks) { return }
+            if state.tab == .clipboard, notices.undo(.copies) { return }
+            undo()
+        }
+        notices.undoRows = { [tasks, clipboard] kind, notice in
+            switch kind {
+            case .tasks:
+                tasks.rolledBack.formUnion(notice.keys)
+                for _ in 0..<notice.steps { undo() }
+            case .copies:
+                for _ in 0..<notice.steps { _ = clipboard.undo() }
+            }
+        }
+        notices.panelShown = { [weak self] in self?.isShown == true }
+        tasks.notices = notices
+        clipboard.notices = notices
+        #if DEBUG
+        // `--squash-notice <tasks|copies|old-copies>:<n>`: that notice at
+        // launch, its minute full, for --snapshot.
+        let args = CommandLine.arguments
+        if let at = args.firstIndex(of: "--squash-notice"), at + 1 < args.count {
+            let parts = args[at + 1].split(separator: ":")
+            let count = parts.count > 1 ? Int(parts[1]) ?? 3 : 3
+            switch parts.first {
+            case "copies": notices.add(.copies, count: count, automatic: false)
+            case "old-copies": notices.add(.copies, count: count, automatic: true)
+            default: notices.add(.tasks, count: count, automatic: true)
+            }
+        }
+        #endif
         let host = NSHostingView(rootView: WithPreferences { [state, tasks, posts, clipboard] in
             PanelView(state: state, tasks: tasks, posts: posts, clipboard: clipboard)
         })
@@ -556,6 +591,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func show() {
         // Clipboard watching runs only while the panel is open.
         clipboard.start()
+        // What rolled off while it was away, and its notices' minute starts.
+        tasks.noteRollOff()
+        defer { notices.shown() }
         guard !isHere else { return bringForward() }
         guard let screen = Self.screenUnderPointer else { return }
         broughtForward = false

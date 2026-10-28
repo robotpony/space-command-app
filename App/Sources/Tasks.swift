@@ -344,7 +344,8 @@ final class TasksController {
                                   carried: prompts.carried(on: day), queue: prompts.queue,
                                   skipped: prompts.skipped(on: day), finished: offered,
                                   fromRow: offer?.fromRow ?? false, notNow: notNow,
-                                  clearFinished: Preferences.shared.clearFinished, phaseStates: planPhaseStates, files: files,
+                                  clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
+                                  phaseStates: planPhaseStates, files: files,
                                   kept: kept, now: now)
         scheduleClear(list.nextClear)
         if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
@@ -496,6 +497,31 @@ final class TasksController {
     /// Bumped when a finished row is due to clear (Settings › Tasks › Clear
     /// finished items), so the lists are built again without it.
     private var clock = Date()
+    /// The squash notice, for Squash Done and the roll-off.
+    @ObservationIgnored var notices: SquashNotices?
+    /// Finished rows the notice's Undo brought back: they stay this run.
+    var rolledBack: Set<TaskList.Key> = []
+    /// Up to when the roll-off has been counted for the notice; what went
+    /// before launch isn't news.
+    @ObservationIgnored private var rollCounted = Date()
+
+    /// The finished rows whose time to clear has come since the last
+    /// count go to the notice (question 70). Called as the clear timer
+    /// fires and as the panel comes up.
+    func noteRollOff(now: Date = Date()) {
+        guard let snapshot = library.snapshot else { return }
+        let clear = Preferences.shared.clearFinished
+        let from = rollCounted
+        rollCounted = now
+        let went = snapshot.items.filter { indexed in
+            guard indexed.item.isDone, !indexed.squashed, !indexed.doneBeforeFirstRead, let done = indexed.doneSince,
+                  [.todo, .bug, .idea].contains(indexed.item.kind) else { return false }
+            let clears = clear.clears(doneAt: done)
+            return clears > from && clears <= now && !rolledBack.contains(TaskList.Key(indexed))
+        }
+        guard !went.isEmpty else { return }
+        notices?.add(.tasks, count: went.count, automatic: true, keys: Set(went.map(TaskList.Key.init)))
+    }
     @ObservationIgnored private var clearTimer: Timer?
 
     /// Wakes when the soonest finished row shown is due to clear, and
@@ -509,6 +535,7 @@ final class TasksController {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.clearTimer = nil
+                self.noteRollOff()
                 withAnimation(.easeOut(duration: 0.3)) { self.clock = Date() }
             }
         }
@@ -1380,6 +1407,7 @@ final class TasksController {
     func squash(_ items: [IndexedItem]) {
         refusal = nil
         retryOnLine = nil
+        notices?.add(.tasks, count: items.count, automatic: false, steps: 1)
         Task { await library.squash(items) }
     }
 
@@ -2076,6 +2104,10 @@ struct TasksView: View {
                 if state.showsTasks, search.isEmpty {
                     ProgressLine(progress: TasksController.progress(of: list))
                         .snapshotPart("focus#progress")
+                }
+                // What a squash took, above the list (question 69).
+                if let notices = tasks.notices {
+                    SquashNoticeLine(kind: .tasks, notices: notices)
                 }
             }
         } else {

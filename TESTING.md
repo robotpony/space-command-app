@@ -896,3 +896,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Settings › Tasks starts with a Today group: Draft in progress and Latest copy. Turn each off: its line goes from Today. Settings › Clipboard no longer has Latest copy.
     5. Turn on Quiet Mode: both lines go.
     Result:
+- [ ] T135. The squash notice (0.130.0). Run `/debug`. Set Settings › Tasks › Clear finished items to 5 minutes for steps 1–3.
+    1. Tick two tasks on Tasks, then wait five minutes with the panel open. When they roll off, a line above the list reads "Squashed 2 done tasks", with Undo and ✕, and a small ring that empties over a minute. After the minute, the line goes.
+    2. Tick a task, then hide the panel for more than five minutes. Open it: the notice shows, with its ring full, and starts its minute now.
+    3. While a notice shows, hover over it: the ring stops. Move away: it runs on.
+    4. Right-click a section with finished rows and pick Squash Done: "Squashed N done tasks". Click Undo: the rows come back and the line goes.
+    5. Squash Done again, then press ⌘Z: the same. Squash twice within the minute: the count adds up, and the ring starts full again.
+    6. On Clipboard, ⋮ › Squash Copies: "Squashed N copies". Press ⌘Z: they come back.
+    7. Set Settings › General's squash for copies short, and wait: "Squashed N old copies" shows on Clipboard. Undo brings them back.
+    8. Squash Done on Tasks, then open Posts and come back within the minute: the notice is still there. Click ✕: it goes, and the rows stay squashed.
+    9. With Reduce Motion on (or Show fewer animations), the line fades in rather than sliding.
+    Result:

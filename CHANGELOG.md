@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.130.0 — 2026-10-27
+
+### Added
+
+- A squash leaves a notice above the list for a minute: "Squashed 3 done tasks" on Today and Tasks, or "Squashed 4 old copies" on Clipboard, with Undo and ✕. A small ring empties as the minute runs.
+  - It shows for every squash: finished rows and old copies rolling off on their own, Squash Done, and Squash Copies.
+  - Undo, or ⌘Z while it shows, brings the rows back.
+  - Another squash within the minute adds to the count and starts the minute again. Hovering holds it.
+  - A squash while the panel is hidden waits: the minute starts when you open the panel.
+
 ## 0.129.0 — 2026-10-27
 
 ### Added

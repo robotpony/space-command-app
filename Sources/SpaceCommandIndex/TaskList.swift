@@ -480,7 +480,8 @@ public struct TaskList: Equatable, Sendable {
                              budget: Budget? = nil, opened: Set<String> = [], foldOpen: Bool = false,
                              heldBefore: Set<Key> = [], setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
                              skipped: [Key] = [], finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
-                             clearFinished: ClearFinished = .nextDay, phaseStates: [RootPath: [String: Bool]] = [:],
+                             clearFinished: ClearFinished = .nextDay, rolledBack: Set<Key> = [],
+                             phaseStates: [RootPath: [String: Bool]] = [:],
                              files: ShowFile? = nil, kept: KeptFocus = KeptFocus(),
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         // Today's window: the last two days.
@@ -494,6 +495,8 @@ public struct TaskList: Equatable, Sendable {
         // real finish time, so they're gone at once.
         func isRecentlyDone(_ indexed: IndexedItem) -> Bool {
             guard !indexed.doneBeforeFirstRead, let done = indexed.doneSince else { return false }
+            // Brought back by the squash notice's Undo: they stay.
+            if rolledBack.contains(Key(indexed)) { return true }
             let clears = clearFinished.clears(doneAt: done, calendar: calendar)
             guard clears > now else { return false }
             nextClear = min(nextClear ?? clears, clears)

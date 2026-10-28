@@ -491,6 +491,18 @@ import SpaceCommandCore
         #expect(rows(TaskList.build(snapshot, scope: .all, keep: [key], clearFinished: .nextDay, now: now)).count == 1)
     }
 
+    /// A row the squash notice's Undo brought back stays past its delay.
+    @Test func aRolledBackRowStaysPastItsDelay() async throws {
+        var (snapshot, _, _) = try await snapshot(["app/TODO.md": "- [x] Ticked\n"])
+        let index = try #require(snapshot.items.firstIndex { $0.item.displayText == "Ticked" })
+        let now = Date()
+        snapshot.items[index].doneSince = now.addingTimeInterval(-400)
+        snapshot.items[index].doneBeforeFirstRead = false
+        let key = TaskList.Key(snapshot.items[index])
+        #expect(rows(TaskList.build(snapshot, scope: .all, clearFinished: .fiveMinutes, now: now)).isEmpty)
+        #expect(rows(TaskList.build(snapshot, scope: .all, clearFinished: .fiveMinutes, rolledBack: [key], now: now)).count == 1)
+    }
+
     @Test func aTaggedSectionGoesOnceAllItsItemsRollOff() async throws {
         var (snapshot, _, _) = try await snapshot(["notes.md": "### Errands #todo\n- [x] Bank\n- [x] Post\n"])
         let bank = try #require(snapshot.items.firstIndex { $0.item.displayText == "Bank" })
