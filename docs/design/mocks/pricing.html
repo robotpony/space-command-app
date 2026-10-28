@@ -100,6 +100,11 @@ input:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
 button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color:#fff; background:#1398b9; border:0; border-radius:8px; padding:7px 16px; cursor:pointer; }
 .trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
 .result { margin:12px 0 0; font-size:14px; font-weight:600; color:var(--text); }
+/* After a signup, the form gives way to a larger thank-you, remembered by this browser. */
+.joined h2 { font-size:22px; letter-spacing:-.01em; }
+.joined .big { margin-top:10px; font-size:clamp(17px, 2vw, 19px); line-height:1.4; color:var(--text); }
+.joined .note button { margin:0; padding:0; font:inherit; color:var(--sage); background:none; text-decoration:underline; border-radius:0; }
+[hidden] { display:none !important; }
 .note { margin:10px 0 0; font-size:12.5px; color:var(--faint); }
 </style>
 </head>
@@ -147,6 +152,12 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
 
       <div>
       <form id="beta" action="https://keys.space-command.ca/beta/signup" method="post">
+        <div class="joined" id="beta-joined" hidden>
+          <h2>You’re on the list</h2>
+          <p class="big">Thanks for asking to join. If there’s room this round, your invitation and beta key come by email.</p>
+          <p class="note">Signing up someone else? <button type="button" id="beta-again">Show the form</button></p>
+        </div>
+        <div id="beta-ask">
         <h2>Join the beta</h2>
         <p>The beta is free, for macOS 26. It’s made for people who already keep tasks and notes in Markdown. Each beta build runs for 30 days, and offers you the next one before it ends.</p>
         <fieldset>
@@ -185,9 +196,9 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
           <input type="hidden" name="t" id="t">
           <button type="submit">Ask to Join</button>
         </fieldset>
-        <p class="result" id="beta-thanks" hidden>Thanks! If there’s room this round, your invitation and beta key come by email.</p>
         <p class="result" id="beta-check" hidden>Please add your name and a working email address.</p>
         <p class="result" id="beta-error" hidden>That didn’t go through. Please try again in a while.</p>
+        </div>
       </form>
       <p class="note">Questions about the beta? Write to <a class="mail" data-user="support" data-subject="Beta">support</a>.</p>
       <noscript><p class="note">The form needs JavaScript. Without it, write to support at space-command.ca to join.</p></noscript>
@@ -195,8 +206,18 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
     </div>
     <script>
       // The signup redirects back with ?beta=thanks, check or error; show that line.
+      // After a signup, the form gives way to the thank-you, and this browser remembers it (on this Mac only, never sent).
       const result = new URLSearchParams(location.search).get('beta');
-      if (['thanks', 'check', 'error'].includes(result)) document.getElementById('beta-' + result).hidden = false;
+      const remember = joined => { try { joined ? localStorage.setItem('beta-joined', '1') : localStorage.removeItem('beta-joined'); } catch {} };
+      const remembered = () => { try { return localStorage.getItem('beta-joined') === '1'; } catch { return false; } };
+      const showJoined = joined => {
+        document.getElementById('beta-joined').hidden = !joined;
+        document.getElementById('beta-ask').hidden = joined;
+      };
+      if (result === 'thanks') remember(true);
+      if (['check', 'error'].includes(result)) document.getElementById('beta-' + result).hidden = false;
+      showJoined(result === 'thanks' || (!result && remembered()));
+      document.getElementById('beta-again').addEventListener('click', () => { remember(false); showJoined(false); document.getElementById('name').focus(); });
       // When the page was opened, so the script can turn away a form sent back in under a few seconds.
       document.getElementById('t').value = Date.now();
       // The support address is put together here, not written in the page, to slow down address-harvesting bots.
