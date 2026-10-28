@@ -49,16 +49,28 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 
 | Keys | Does |
 | --- | --- |
-| <kbd>⌘1</kbd> | Show the Tasks tab |
-| <kbd>⌘2</kbd> | Show the Posts tab |
-| <kbd>⌘3</kbd> | Show the Clipboard tab |
-| <kbd>⌥⌘1</kbd> | Pick the first scope in the menu: Today, All sites, or All copies |
-| <kbd>⌥⌘2</kbd> | Pick the second scope: All tasks, on the Tasks tab |
+| <kbd>⌘1</kbd> | Show the Today tab |
+| <kbd>⌘2</kbd> | Show the Projects tab |
+| <kbd>⌘3</kbd> | Show the Tasks tab |
+| <kbd>⌘4</kbd> | Show the Posts tab |
+| <kbd>⌘5</kbd> | Show the Clipboard tab |
+| <kbd>⌥⌘1</kbd> | Pick All, in place of a project, on every tab |
 | <kbd>⌘F</kbd> | Show the filter bar, then search, then hide the bar (see [Search and the filter bar](#search-and-the-filter-bar)) |
 | <kbd>Esc</kbd> | Step back one level: from the list to search's field, from search to the bar, then from the bar to hidden |
 | <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, a promotion or its stop, or a squashed or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 | <kbd>⌘C</kbd> | On the Clipboard tab, with a copy open, copy it as you see it: with its clean-ups, or your answers when Q&A is on. With text selected in a field, copy the selection. |
+
+## In the project picker
+
+Click the title at the top of the panel to pick a project. The picker opens with its field ready, so you can type straight away.
+
+| Key | Does |
+| --- | --- |
+| Type | Narrow the list to the projects whose names match |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through All, Recent, and the projects |
+| <kbd>Return</kbd> | Pick the one marked |
+| <kbd>Esc</kbd> | Close the picker without changing the pick |
 
 ## Search and the filter bar
 
@@ -77,14 +89,14 @@ You can click too:
 - Search's ⓧ clears it and folds it back.
 - The small faint ⓧ at the bar's right end hides the bar.
 
-The bar stays as you left it. While it's hidden, the title still names the choice, as in "Today · Ideas".
+The bar stays as you left it. While it's hidden, the title still names the choice, as in "All · Ideas".
 
 On Tasks, search shows only the focus card and the results. The other cards come back when you clear the search.
 
-Search covers only the tab, scope, and choice you're in, quiet projects included:
+Search covers only the tab, project, and choice you're in, quiet projects included:
 
-- On Today, All tasks, or a project, it finds items by their text, tags, `@handles`, section heading, or file name, at any age: done, rolled-off, and snoozed items too.
-- On the All projects board, it finds a project by name or folder.
+- On Today and Tasks, it finds items by their text, tags, `@handles`, section heading, or file name, at any age: done, rolled-off, and snoozed items too.
+- On the projects board, it finds a project by name or folder.
 - On the Posts tab, it finds a post by title, section, or note.
 - On the Clipboard tab, it finds a copy by its text, and on **Saved**, a reference by its title or text.
 
@@ -103,7 +115,7 @@ With several words, an item must match them all. Case and accents don't matter, 
 | <kbd>⌥←</kbd> <kbd>⌥→</kbd> | Peek back and ahead through the focus queue on the card |
 | <kbd>Esc</kbd> | Fold an opened row, or clear the selection. While you peek, return the focus card to the front. |
 
-The selected item gets a Sage ring. The keys don't work on the All projects board, or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
+The selected item gets a Sage ring. The keys don't work on the projects board, or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 
 While you're picking a focus, after **Select a `#todo`**:
 

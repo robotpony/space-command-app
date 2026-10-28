@@ -156,11 +156,11 @@ To save a reference:
 3. Edit the title. It starts as the copy's first line.
 4. Click **Save**.
 
-In a project's scope, it goes to that project's `REFERENCE.md`. In All copies, it goes to the one at the top of a watched folder, such as `~/projects/REFERENCE.md`. With several folders, the first save asks which with **Choose a folder**, and remembers it.
+With a project picked, it goes to that project's `REFERENCE.md`. In All copies, it goes to the one at the top of a watched folder, such as `~/projects/REFERENCE.md`. With several folders, the first save asks which with **Choose a folder**, and remembers it.
 
 If the file doesn't exist, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. Press <kbd>⌘Z</kbd> to undo the save.
 
-To see your references, choose **Saved** in the filter bar. A project's scope lists its own, and All copies lists the folder's.
+To see your references, choose **Saved** in the filter bar. With a project picked, it lists the project's own, and with All, the folder's.
 
 | To | Do this |
 | --- | --- |
@@ -210,7 +210,7 @@ The filter bar, under the header, holds search and the tab's choices, each with 
 
 | Choice | Shows |
 | --- | --- |
-| **All** | Every copy in the scope |
+| **All** | Every copy for the pick |
 | **Q&A** | Copies with questions (see [Answering questions](#answering-questions)) |
 | **Links** | Copied links, and paths to files that exist |
 | **Saved** | Your saved references (see [Saving a reference](#saving-a-reference)) |
@@ -229,28 +229,19 @@ To keep a map past quitting, click **Save as Reference**. Saving a newer map rep
 
 ## Copies by project
 
-Click the Clipboard tab while it's open to step through **All copies**, then each top-level project. The title says where you are, and the tab's tooltip names the next place.
+The Clipboard tab shows the copies of the project picked in the title, or every copy with **All** (see [Picking a project](tasks.md#picking-a-project)). A project with none says so: "No copies from starter-timer."
 
-The scope menu offers **All copies**, then each project, with a nested project indented under its parent, then each site on Posts that isn't a project. A site that shares a project's name reads "<name> (site)". With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into **Quiet (N) ▸** at the end.
+A copy made while the panel is open belongs to the project picked when it's made, on whichever tab is open. On Posts, a post on its own files it under the post's site. With **All** picked, it goes to **All copies** only.
 
-A copy belongs to the place in view when it's made, on whichever tab is open:
-
-| In view | The copy goes to |
-| --- | --- |
-| A project, on Tasks | That project |
-| A site, on Posts, or a post on its own | That site |
-| A project or site, on Clipboard | That scope |
-| Today, All tasks, All sites, or All copies | All copies only |
+Click the Clipboard tab while you're on it to step through the filter bar's choices, then back to **All**. The tab's tooltip names the next one.
 
 **Copy**, on a task's, heading's, project's, or post's right-click menu, files its copy under that item's project or site, whatever's in view (see [Copying from a menu](tasks.md#copying-from-a-menu)).
 
 With the panel closed, only a ␣⌘ line or an app's tag places a copy (see [Naming a copy's place](#naming-a-copys-place)). Any other copy goes to **All copies** only, as does one that waits for [access](#allowing-access) while the panel is closed. Every copy shows in **All copies** too.
 
-Coming from a project or site on another tab, Clipboard opens on its copies.
-
 ## Naming a copy's place
 
-A copy can say where it belongs, so a script, a Claude session, or another tool can file it without your switching scopes. Start it with a ␣⌘ line:
+A copy can say where it belongs, so a script, a Claude session, or another tool can file it without your picking a project. Start it with a ␣⌘ line:
 
 ```
 ␣⌘ Copy · in w42
@@ -267,7 +258,7 @@ The line is `␣⌘`, then the kind, then any of a sender, a date, and `in <scop
 
 The scope is either:
 
-- A name as the scope menu shows it, in any case, such as `w42` or `Docs (site)`.
+- A name as the picker or Posts shows it, in any case, such as `w42` or `Docs (site)`.
 - A folder's path, such as `~/projects/sites/w42`. It goes to the deepest project or site holding that folder.
 
 A `␣⌘ Copy` line only files the copy. The tile doesn't show it, and **Copy** leaves it out, along with the blank lines after it. A `␣⌘ Questions` line stays, as it always has.
@@ -278,13 +269,13 @@ From a script, in Terminal:
 printf '␣⌘ Copy · in w42\n\nThe paragraph to file.\n' | pbcopy
 ```
 
-If the scope matches nothing, the copy goes to **All copies** only, whether the panel is open or closed, never to the place in view. Its tile ends its date line with " · in w42?" in Dim. Nothing is made for the name.
+If the scope matches nothing, the copy goes to **All copies** only, whether the panel is open or closed, never to the picked project. Its tile ends its date line with " · in w42?" in Dim. Nothing is made for the name.
 
 ### For apps
 
 An app can put a `ca.space-command.scope` type on the pasteboard instead, holding a folder's path. It means what a path after `in` means, and what's pasted doesn't change.
 
-Space Command's own copies carry it: a tile's **Copy**, **Copy Answers**, and a saved reference, so they stay in the scope they came from. The Services and hotkeys don't.
+Space Command's own copies carry it: a tile's **Copy**, **Copy Answers**, and a saved reference, so they stay with the project they came from. The Services and hotkeys don't.
 
 When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line, then the place in view, which counts only while the panel is open.
 
@@ -307,7 +298,7 @@ To empty the list in view sooner:
 1. Click the ⋮ at the end of the panel's header.
 2. Choose **Squash Copies**.
 
-In a project's scope, that squashes the project's copies. In All copies, it squashes every copy.
+With a project picked, that squashes the project's copies. With All, it squashes every copy.
 
 To remove one copy, point at it and click the trash at its top right, or right-click it and choose **Remove**. It goes at once, with no question.
 

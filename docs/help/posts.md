@@ -6,11 +6,11 @@ The Posts tab lists the posts of every Hugo site among your projects, drafts fir
 
 A Hugo site that's a project shows its posts straight away, while **Settings › Hugo Sites › Show posts for Hugo sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads its config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`.
 
-A Hugo site inside another project, such as a theme's example site, waits on a dashed card in that project's site scope, such as "**exampleSite** is a Hugo site inside fugu".
+A Hugo site inside another project, such as a theme's example site, waits on a dashed card with that project picked on Posts, such as "**exampleSite** is a Hugo site inside fugu".
 
 To show a nested site's posts:
 
-1. Choose the project's site from the Posts tab's scope menu.
+1. On the Posts tab, click the title and pick the project.
 2. Click the dashed card.
 3. Click **Show Posts**.
 
@@ -49,11 +49,9 @@ To make a skipped site a project after all:
 
 Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Project** (see [Projects](projects.md)).
 
-## All sites and one site
+## Every site, or one
 
-The scope menu offers **All sites**, then each site, with a nested site indented under its project. With [Quiet Mode](focus.md#quiet-mode) on, quiet sites fold into **Quiet (N) ▸** at the end.
-
-Click the Posts tab while it's open to step through **All sites**, then each top-level site. A nested site is in the scope menu. The title says where you are, and the tab's tooltip names the next place.
+Pick **All** in the title's picker to see every site, or pick a site to see only its posts (see [Picking a project](tasks.md#picking-a-project)). A project that isn't a site says so: "No posts in starter-timer."
 
 The filter bar, under the header, picks which posts show:
 
@@ -66,11 +64,11 @@ The filter bar, under the header, picks which posts show:
 
 Their icons are the marks rows carry (below). Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
 
-Coming from a project on another tab, Posts opens on that project's site.
+Click the Posts tab while you're on it to step through the choices, then back to **All**. The tab's tooltip names the next one.
 
-| Scope | Shows |
+| Pick | Shows |
 | --- | --- |
-| **All sites** | Each site's drafts, then its most recent posts (three, unless the site's **Recent** in Settings › Hugo Sites says otherwise), under Published. **More** opens the whole site. |
+| **All** | Each site's drafts, then its most recent posts (three, unless the site's **Recent** in Settings › Hugo Sites says otherwise), under Published. **More** opens the whole site. |
 | One site | Every post: drafts, then by year, newest first |
 
 Each row's mark shows where the post stands:
@@ -214,11 +212,11 @@ The post's tasks follow, by section, in the order they're written.
 | Make the post your focus | Click **Focus**, or press <kbd>F</kbd>. |
 | See the post's menu | Right-click the header's title, for **Publish**, **Focus**, **Open**, **Preview**, **View on Site**, **Open With**, and **Show in Finder**. |
 
-While you're in it, the scope menu lists the post under its site. **Focus**, **Open**, and **Publish** (or **View on Site**) close the view.
+**Focus**, **Open**, and **Publish** (or **View on Site**) close the view.
 
 ## A site's header
 
-In one site's scope, the card's header is the site's own control row.
+With one site picked, the card's header is the site's own control row.
 
 | To | Do this |
 | --- | --- |
@@ -253,7 +251,7 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | Setting | Does |
 | --- | --- |
 | **New posts** | How [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". |
-| **Recent** | How many of the site's published posts show in All sites (three, by default) |
+| **Recent** | How many of the site's published posts show with **All** picked (three, by default) |
 | **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)) |
 
 ![Settings › Hugo Sites. Under Show posts for Hugo sites, Treat Hugo sites inside a project as projects, the sites never treated as Hugo sites, and Preview's command, crumb-notes.blog has its own group: New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-hugo-sites "A site's group in Settings › Hugo Sites.")
@@ -319,15 +317,15 @@ The port comes from `hugo` itself, so it may not be 1313: with another server ru
 
 Servers stop when you quit Space Command, when you choose **Hide Posts** on the site, and when the site's folder is gone. A server you started yourself, in Terminal, isn't seen, so ▶ starts one of its own.
 
-### On the Tasks tab
+### On the other tabs
 
-The same deck shows on the Tasks tab for a site that's a project, and one server drives them all, so starting or stopping it shows everywhere at once:
+The same deck shows on the other tabs for a site that's a project, and one server drives them all, so starting or stopping it shows everywhere at once:
 
 - On the focus card, at the right of the "FOCUS" line, when the focus is a task in the site's project. Its port opens the site's home.
-- On the site's group in **Today** and **All tasks**, left of its **+**, only while the server is starting or running, so you can stop it from there.
-- In the site's own scope, as a **Preview** row under its health card, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
+- On the site's group on Today and Tasks, left of its **+**, only while the server is starting or running, so you can stop it from there.
+- On the site's page on Projects, as a **Preview** row under its health card, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
 
-![The crumb-notes.blog project on the Tasks tab, with its preview server running. Its health card reads "Active 3 days ago", and under that a Preview row shows hugo server -D -F, with a Sage dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview on the Tasks tab.")
+![The crumb-notes.blog project's page, with its preview server running. Its health card reads "Active 3 days ago", and under that a Preview row shows hugo server -D -F, with a Sage dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview on a project's page.")
 
 ### The command
 

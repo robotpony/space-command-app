@@ -1,13 +1,13 @@
 # Projects and health
 
-Space Command finds the projects in the folders you choose: Git repos, Obsidian vaults, and Hugo sites. Each one gets its own scope in the Tasks tab, a health card, and a row on the projects board. Nothing becomes a project, or stops being one, without your say.
+Space Command finds the projects in the folders you choose: Git repos, Obsidian vaults, and Hugo sites. Each one gets a row on the projects board and a page of its own, with its health, on the Projects tab. Nothing becomes a project, or stops being one, without your say.
 
 ## The projects board
 
 To open the board:
 
-1. Click the Tasks tab.
-2. Choose **All projects** from the scope menu.
+1. Click the Projects tab, or press <kbd>⌘2</kbd>.
+2. If a project is picked, click the title and choose **All**, or press <kbd>⌥⌘1</kbd>.
 
 Every project is listed, busiest first, with:
 
@@ -29,7 +29,7 @@ A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A
 
 | To | Do this |
 | --- | --- |
-| Open a project's scope | Click the project. |
+| Open a project's page | Click the project. It becomes the pick on every tab. |
 | Find a project by name or folder | Press <kbd>⌘F</kbd>, then type. |
 
 With [Quiet Mode](focus.md#quiet-mode) on, projects with no recent activity fold into a **Quiet (N)** line at the end of the board. Click it to list them in place.
@@ -58,11 +58,13 @@ Press <kbd>⌘Z</kbd> to make it a project again.
 
 A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has no Stop item. Its Project Info says it's marked in that file, so edit the file to take it back.
 
-## A project's scope
+## A project's page
 
-A project's scope leads with its focus card, then its health card, then its tasks. The health card's activity line, such as "Active today", carries its activity bars, as on the board. The span shows under them, such as "8 days", "8 weeks", or "16 weeks", and hovering over the bars says the same, as in "Activity, last 8 days". Its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done items** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
+Pick a project on the Projects tab to see its page: its focus card, then its health card, and a [test folders](#test-folders) card when it has one. Its tasks are on the Tasks tab, with the project still picked. The health card's activity line, such as "Active today", carries its activity bars, as on the board. The span shows under them, such as "8 days", "8 weeks", or "16 weeks", and hovering over the bars says the same, as in "Activity, last 8 days".
 
-To make the whole project the focus, right-click its name and choose **Focus Project** (see [A project as the focus](focus.md#a-project-as-the-focus)).
+On the Tasks tab, its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done items** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
+
+To make the whole project the focus, right-click the title and choose **Focus Project** (see [A project as the focus](focus.md#a-project-as-the-focus)).
 
 ### What's new
 

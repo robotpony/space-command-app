@@ -6,7 +6,7 @@ Space Command keeps one thing in front of you and the rest out of the way. It as
 
 `#focus` marks what you're working on now. A project can hold several, as a queue. Its focus card shows one at a time, with "1 of 5" when others wait behind it. Ones you place from the panel keep their place. Others come in this order: one set today first, then the highest priority, then the most recently changed file.
 
-The focus card leads every tab and stays put at the top while the list scrolls under it. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and in Today and All tasks its group leads the list.
+The focus card leads every tab and stays put at the top while the list scrolls under it. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and on Today and Tasks its group leads the list.
 
 ![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3" between ‹ and ›, with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
 
@@ -101,7 +101,7 @@ Ticking the section's last open task also takes the `#focus` off its heading, as
 
 To end it sooner, right-click the heading and choose **Remove Focus**, or **Remove Focus from File** for a file's focus.
 
-A `PLAN.md`'s phases offer **Focus Phase** instead, on the phase's right-click menu in a project's scope. It writes `#focus` on the phase's heading, as Focus Section does. The phase opens beside the current one, with a `#focus` chip, and ticking its last task takes the tag off again.
+A `PLAN.md`'s phases offer **Focus Phase** instead, on the phase's right-click menu, with the project picked on Tasks. It writes `#focus` on the phase's heading, as Focus Section does. The phase opens beside the current one, with a `#focus` chip, and ticking its last task takes the tag off again.
 
 ### A file as the focus
 
@@ -155,7 +155,7 @@ A whole project can be the focus, when you're giving it the day rather than one 
 
 To focus a project:
 
-1. On Today or All tasks, right-click the project's name on its group's line. In the project's own view, right-click its name at the top.
+1. On Today or Tasks, right-click the project's name on its group's line. With the project picked, right-click the title.
 2. Choose **Focus Project**.
 
 The focus card then shows a folder glyph, the project's name, and how many open tasks it has and in how many files, such as "5 open tasks in 2 files". "Next:" names its focused task if it has one, otherwise its most urgent. Click **Next** to open that task's file at its line.
@@ -164,7 +164,7 @@ The project leads Today until you choose **Remove Focus**, from the card's right
 
 ### The progress line
 
-Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas and snoozed items are left out. It hides when the scope has no tasks, or when the filter bar is set to **Ideas**.
+Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas and snoozed items are left out. It hides when there are no tasks in view, or when the filter bar is set to **Ideas**.
 
 ## Finishing gently
 
@@ -180,7 +180,7 @@ Ticking a task never makes it vanish from under your pointer:
 
 `#snooze` sets an item aside without a date to come back to. It leaves every list, and <kbd>⌘F</kbd> search still finds it, dimmed, so it's there when you go looking. `#future` and `#snoozed` read the same.
 
-![A search for "starter" in All tasks. Among the matches, "Photograph a starter at every stage" is dimmed, with its #snooze tag.](shot:snooze-search "Search still finds a snoozed item, dimmed.")
+![A search for "starter" on Tasks. Among the matches, "Photograph a starter at every stage" is dimmed, with its #snooze tag.](shot:snooze-search "Search still finds a snoozed item, dimmed.")
 
 To snooze an item:
 
@@ -206,18 +206,18 @@ To turn it on or off, use any of these:
 - **Settings › General › Quiet Mode**.
 - A hotkey, set beside that switch (none until you set one).
 
-A project is quiet when it's had no activity past the stale threshold, **Settings › General › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the scope you're in. A site that isn't a project goes by its newest post.
+A project is quiet when it's had no activity past the stale threshold, **Settings › General › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the project you've picked. A site that isn't a project goes by its newest post.
 
 Quiet projects fold away rather than vanish:
 
 | Where | Shows |
 | --- | --- |
-| The scope menus on Tasks, Posts, and Clipboard | **Quiet (N) ▸** at the end of the project list, a submenu of the quiet ones |
-| The All projects board | A **Quiet (N)** line at the end. Click it to list them in place. |
-| All tasks | A **Quiet (N)** line at the end. Click it to show their items in place. |
+| The title's project picker | A **Quiet (N)** line at the foot of each folder. Click it to list them in place. |
+| The projects board | A **Quiet (N)** line at the end. Click it to list them in place. |
+| Tasks, with All picked | A **Quiet (N)** line at the end. Click it to show their items in place. |
 | Today | Unchanged |
 
-![The All projects board with Quiet Mode on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet "Quiet Mode folds away the projects gone quiet.")
+![The projects board with Quiet Mode on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet "Quiet Mode folds away the projects gone quiet.")
 
 While Quiet Mode is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
 

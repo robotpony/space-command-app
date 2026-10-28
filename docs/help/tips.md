@@ -25,16 +25,17 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Float or dock the panel | Click the green button at its top left. <kbd>⌥</kbd>-click it to make a floating panel full height. |
 | Open About | Choose **About Space Command** from the ⋮, or click the ␣⌘ badge at the left of the header when the window buttons are off. |
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
-| Switch tabs | Click the tab, or press <kbd>⌘1</kbd>, <kbd>⌘2</kbd>, or <kbd>⌘3</kbd>. |
-| Change the scope | Click the scope name, or press <kbd>⌥⌘1</kbd> or <kbd>⌥⌘2</kbd> for its first two options. |
-| Step through a tab's places | Click the open tab. Tasks goes Today, All tasks, All projects, then your last project. Posts goes All sites, then each site. Clipboard goes All copies, then each project. The tooltip names the next place. |
+| Switch tabs | Click the tab, or press <kbd>⌘1</kbd> to <kbd>⌘5</kbd>: Today, Projects, Tasks, Posts, and Clipboard. |
+| Pick a project | Click the title, then type part of its name, or choose it from Recent or its folder. Press <kbd>⌥⌘1</kbd> for All. |
+| See a project's menu | Right-click the title. |
+| Step through a tab's filter bar | Click the tab you're on. Each click picks the next choice, then back to **All**. The tooltip names the next one. Today and Projects have none. |
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
 | Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet Mode**. |
 | Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
 | Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected. |
 
-The panel remembers its side and width, and its text grows with the system's text size. Hiding it never quits the app. The scope follows you between tabs: in a project, Posts shows its site and Clipboard its copies.
+The panel remembers its side and width, and its text grows with the system's text size. Hiding it never quits the app. The project you pick holds on every tab: Projects shows its page, Tasks its tasks, Posts its site, and Clipboard its copies.
 
 ## The Tasks tab
 
@@ -44,8 +45,8 @@ The panel remembers its side and width, and its text grows with the system's tex
 | Open an item at its line | Double-click it. |
 | See the full text of a row cut short with "…" | Click it. Click again, or press <kbd>Esc</kbd>, to fold it. |
 | See every action, with its key | Right-click the item. |
-| Go to a project's scope | Click the project's name on its group's line. |
-| Go back from a project's scope | Click the ‹ before the title. |
+| Go to a project's tasks | Click the project's name on its group's line. |
+| Go back to all your tasks | Click the title, and choose **All**, or press <kbd>⌥⌘1</kbd>. |
 | Show a section's file | Click the section's heading. |
 | Open a section's file | Click the → at the end of its line. |
 | See where the focus lives | Click the focus card, then click the line it shows to open the item. |
@@ -69,7 +70,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 
 | To | Do this |
 | --- | --- |
-| Open a project's scope | Click the project on the All projects board. |
+| Open a project's page | Click the project on the projects board. |
 | See a health flag's evidence and choices | Click the flag. |
 | See what got done and what's new | Click the "Since" line on the health card. |
 | Open Project Info | Click the **Project info** line at the foot of the project's card. |

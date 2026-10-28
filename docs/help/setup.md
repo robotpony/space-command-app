@@ -141,11 +141,11 @@ Nothing in the folder changes.
 
 Space Command finds Git repos, Obsidian vaults, and Hugo sites. A folder you choose can be a project itself.
 
-Some folders look like projects without being one, such as a folder with a `PLAN.md` or numbered chapters. Space Command suggests these under the All projects board, and they only become projects if you say so.
+Some folders look like projects without being one, such as a folder with a `PLAN.md` or numbered chapters. Space Command suggests these under the projects board, and they only become projects if you say so.
 
 To answer a suggestion:
 
-1. In the Tasks tab, choose **All projects** from the scope menu.
+1. Click the Projects tab, with **All** picked.
 2. Find the suggestion under the board, such as "**essays** looks like a project".
 3. Click **Treat as Project** to make it one, or **Not Now** to put it away.
 
@@ -344,9 +344,9 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › General › Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** (see [Window buttons](#window-buttons)) |
 | **Settings › General › Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
-| **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the All projects board (on by default) |
+| **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Settings › Hugo Sites › Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Posts](posts.md#which-sites-show)) |
-| **Settings › Hugo Sites ›** a site's group | Sets how the site's new posts are laid out, how many of its posts show in All sites, and its draft note's field (see [Site settings](posts.md#site-settings)) |
+| **Settings › Hugo Sites ›** a site's group | Sets how the site's new posts are laid out, how many of its posts show with **All** picked, and its draft note's field (see [Site settings](posts.md#site-settings)) |
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
 | **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |

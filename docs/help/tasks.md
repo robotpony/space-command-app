@@ -54,7 +54,7 @@ That's three tasks. Plain bullets and prose stay as they are, and the title itse
 
 ### Well-known task files
 
-`PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. In a project's own scope, `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them. Test files have boxes of their own; see [Test rounds](#test-rounds).
+`PLAN.md`, `TODO.md`, `BUGS.md`, `IDEAS.md`, and `TESTING.md` need no tags, nor do their other names: `TODOS.md`, `ISSUES.md`, `TESTS.md`, and `TEST.md`. Space Command reads their checkboxes and reports as they are. With a project picked on Tasks, its `PLAN.md` shows each phase with its progress, and the current phase's tasks listed under it. Click any phase to list its tasks, and again to fold it. An open phase shows a **+** when you point at it, which adds a task to that phase. Finished phases fold into one line at the top, such as "✓ 10 phases done"; click it to list them. Test files have boxes of their own; see [Test rounds](#test-rounds).
 
 To stop reading one of them by name:
 
@@ -67,7 +67,7 @@ Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for task
 
 To read a project's changelog for tasks:
 
-1. Open the project's scope.
+1. Pick the project, and open the Projects tab.
 2. Click the **Project info** line at the foot of its card.
 3. Turn on **Read CHANGELOG.md for tasks**.
 
@@ -127,17 +127,17 @@ Any other tag names a project or a category. A line tagged with a project's name
 
 - In that project, it's an ordinary row you can tick off.
 - Where the line lives, it shows read-only, and a click takes you to it.
-- In the project's own scope, it's listed under "Tagged `#starter-timer`", with its file.
+- With the project picked, it's listed under "Tagged `#starter-timer`", with its file.
 
-A project's name on a `##` or deeper heading brings its whole section into that project. There, the section lists under its own heading and the folder it's in, such as "Footer · w42", rather than under Tagged. On Today, All tasks, and All projects, it shows in that project's group. It stays in its own project as well, and plain bullets stay plain.
+A project's name on a `##` or deeper heading brings its whole section into that project. There, the section lists under its own heading and the folder it's in, such as "Footer · w42", rather than under Tagged. On Today, on Tasks, and on the projects board, it shows in that project's group. It stays in its own project as well, and plain bullets stay plain.
 
 A tag no project claims gets a group of its own.
 
-When a tag matches two projects, it links to neither until you choose. Today and All tasks show a card: "`#app` matches 2 projects. Which does it mean?"
+When a tag matches two projects, it links to neither until you choose. Today and Tasks show a card: "`#app` matches 2 projects. Which does it mean?"
 
 To link the tag:
 
-1. Find the card in Today or All tasks.
+1. Find the card on Today or Tasks.
 2. Click the project it means, or **Not Now**.
 
 ### People
@@ -150,24 +150,38 @@ An `@handle` on a task names who it's assigned to or waiting on, and shows as a 
 
 There's no team list to keep: the people come from your tasks. Email addresses, dates like `@2026-10-17`, and `@today`, `@tomorrow`, and `@yesterday` aren't handles.
 
-## The Tasks tab
+## Today and the Tasks tab
 
-The title at the top of the panel says where you are. Click it for the scope menu, to choose what the tab shows:
+Your tasks show on two tabs:
 
-| Scope | Shows |
+| Tab | Shows |
 | --- | --- |
 | **Today** | Your focus, a card of every open `#p0`, every `#p0` and `#p1` in its group, tasks added or changed today or yesterday, and ideas first seen in the last two days |
-| **All tasks** | Everything open, grouped by project |
-| **All projects** | The projects board (see [Projects and health](projects.md)) |
-| A project | Just that project, with its health and plan above its tasks |
+| **Tasks** | Everything open, grouped by project |
 
-A project inside another project is indented under it in the menu.
+### Picking a project
+
+The title at the top of the panel names the project you're in, or **All**. Click it to pick another:
+
+1. Click the title.
+2. Type part of the project's name, or find it in the list.
+3. Click it, or press <kbd>Return</kbd>.
+
+The picker lists **All** first, then **Recent**, the last five you picked, then each folder's projects, with their kind (repo, vault, site, or folder). A project inside another project is indented under its parent. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
+
+The pick holds on every tab. With a project picked, Today narrows to that project's rows, Tasks lists only its tasks, Projects shows its page, Posts its site, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
+
+Right-click the title for the project's own menu: **Focus Project**, **Open**, **Project Info**, and the rest.
+
+In Today and Tasks, click a project's name on its group's line to see that project's tasks.
+
+### What Today lists
 
 Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
 On a first run, when nothing is new yet, Today fills from the open lines in your most recently changed files, newest first, with a line saying so: "Little is new yet, so these are from your most recently changed files." Once a line changes, Today goes back to its own rules.
 
-Today keeps to a budget, so a busy day still reads at a glance. Your focus, the `#p0` card, every `#p1`, and ideas always show. The other rows fill up to 3 per project and 12 in all: finished rows first, then lines changed today, then yesterday, newest first.
+Today keeps to a budget, so a busy day still reads at a glance. Your focus, the `#p0` card, every `#p1`, and ideas always show. The other rows fill up to 3 per project and 12 in all: finished rows first, then lines changed today, then yesterday, newest first. With a project picked, all of its rows show.
 
 | You see | Click it to |
 | --- | --- |
@@ -178,17 +192,11 @@ Finished rows keep their place until you choose **Squash Done**. The rows that t
 
 When a file changes, rows it adds open into the list, and rows it takes out fade before the gap closes. With the system's Reduce Motion, or **Settings › Appearance › Show fewer animations**, they appear in place with the Sage tint and leave without sliding.
 
-In **Today** and **All tasks**, click a project's name on its group's line to go to that project's scope. In a project's scope, click the ‹ before the title to go back to the list you came from, Today or All tasks.
-
-The scope follows you between tabs. In a project, the Posts tab opens on that project's site, and the Clipboard tab on its copies. From an All scope, or a project the other tab has nothing for, it opens on that tab's All. Coming back, Tasks returns to whichever of Today, All tasks, or All projects you had last.
-
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow. Within a section, rows go by priority, then in the file's order. Today lists its rows the same way.
 
 Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
 
-### Stepping through places
-
-Click the Tasks tab while it's open to step through its places: **Today**, **All tasks**, **All projects**, then the project you were last in. The title says where you are, and the tab's tooltip names the next place. A click from another tab only switches to Tasks.
+A project's health and plan progress are on its page, on the Projects tab (see [Projects and health](projects.md)).
 
 ### The filter bar
 
@@ -203,11 +211,13 @@ The filter bar, under the header, holds search and what the list shows. Each cho
 | **Tests** | Items from `TESTING.md`, `TESTS.md`, or `TEST.md` |
 | **Bugs** | Items from `BUGS.md` or `ISSUES.md` |
 
-Plan, Tests, and Bugs narrow the list to one kind of file, tasks and ideas alike, and search looks only in those files. A file choice the scope has no file for is greyed out. Tests show only under **All** and **Tests**, on every scope, and the progress line doesn't count them.
+Plan, Tests, and Bugs narrow the list to one kind of file, tasks and ideas alike, and search looks only in those files. A file choice the project has no file for is greyed out. Tests show only under **All** and **Tests**, in every project, and the progress line doesn't count them.
 
-Anything but **All** shows in the title, as in "Today · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
+Click the Tasks tab while you're on it to step through the choices: **All**, **Tasks**, **Ideas**, then each file choice the project has. After the last, it goes back to **All**. The tab's tooltip names the next one.
 
-To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The project's health and other cards come back when you clear the search.
+Anything but **All** shows in the title, as in "All · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
+
+To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The other cards come back when you clear the search.
 
 To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays as you left it, and while it's hidden, the title still names the choice.
 
@@ -239,7 +249,7 @@ A row longer than two lines is cut short with "…", with its tags at the end of
 
 ### Copying from a menu
 
-Anything you can make the focus has **Copy** on its right-click menu: a task or idea, the focus card and the "what's next" offer, a section's or file's heading, a phase in a plan, and a project's line on Today or All tasks.
+Anything you can make the focus has **Copy** on its right-click menu: a task or idea, the focus card and the "what's next" offer, a section's or file's heading, a phase in a plan, and a project's line on Today or Tasks.
 
 | Copy from | Puts on the clipboard |
 | --- | --- |
