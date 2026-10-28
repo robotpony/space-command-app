@@ -443,7 +443,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Note whether the list is useful as a review, and whether Rename should sit beside Leave Out.
     5. Run `git status` in the folder, and revert what you don't want.
     Result:
-- [ ] T59. Settings takes clicks straight away (0.95.1). Run `/debug`, and test on your own copy, with Show in Dock and app switcher off (the menu bar app).
+- [x] T59. Settings takes clicks straight away (0.95.1). Run `/debug`, and test on your own copy, with Show in Dock and app switcher off (the menu bar app).
     1. Click in another app (Safari, say), then open Settings from the menu bar mark's menu.
     2. Settings › General: click Keep panel in front, then Show over full-screen apps. Each turns on with the first click, in Sage, and back off with the next.
     3. Type in a field (Settings › Advanced › + under Ignored in every folder): the text goes in. Press Esc.
@@ -457,7 +457,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Quit it, then run `/debug-test` with `--folder ~/projects/test` (after `/reset-tests`): no welcome, and the panel shows the playtest folder.
     5. Quit it and run `/debug`: your own copy is back, with your folders and settings as they were.
     Result: Passed (the user, 2026-10-28: onboarding tested, good for this pass).
-- [ ] T61. Leave Out and ignores are quick (0.95.4). Run `/reset-tests`, then `/debug`, and test on your own copy.
+- [x] T61. Leave Out and ignores are quick (0.95.4). Run `/reset-tests`, then `/debug`, and test on your own copy.
     1. Settings › Folders, select `~/projects`. Click Leave Out on a project: its row goes at once, the entry shows under "Ignored in" with "Updating…" for a moment, and the panel drops the project within a second.
     2. Select that entry and click −: the project's back in both lists within a second or so.
     3. Leave Out a project inside `!!!projects-to-archive`: the entry reads `\!!!projects-to-archive/<name>/`, and the project goes (before 0.95.4 it stayed).
@@ -472,7 +472,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Press Esc: the welcome closes. Quit the test copy, run `/debug-test` again, and press ⌘W on the welcome: it closes too.
     5. Run `/debug` to get your own copy back.
     Result: Passed (the user, 2026-10-28: onboarding tested, good for this pass).
-- [ ] T63. Settings' sidebar, search and 14 pt (0.97.0). Run `/debug`, and test on your own copy.
+- [x] T63. Settings' sidebar, search and 14 pt (0.97.0). Run `/debug`, and test on your own copy.
     1. Open Settings: a title bar reads Settings, the sidebar lists the panes with coloured icons, and Licence sits apart at the bottom. The pane's name heads the form.
     2. Click through every pane: the window fits each one, keeping its top edge, and nothing is cut off or left with a big gap below. Folders and Tasks especially.
     3. Press ⌘F, type "dock": Appearance stays bright, the other panes dim, and four settings list with "Appearance › Menu bar and Dock". Click one: Appearance opens and search clears. Try "hot" and "ignore". Press Esc in the field: it clears.
@@ -480,7 +480,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. System Settings › Accessibility › Display › Text size: make it larger, then quit and reopen Space Command and open Settings. Note whether Settings grew. (macOS may not pass its text size to apps outside its list; say what you see.) Put it back.
     6. Switch to dark mode: the sidebar, panes and search read well.
     Result:
-- [ ] T64. Settings › Folders: groups, links and editable ignores (0.98.0). Run `/reset-tests`, then `/debug`, and test on your own copy.
+- [x] T64. Settings › Folders: groups, links and editable ignores (0.98.0). Run `/reset-tests`, then `/debug`, and test on your own copy.
     1. Settings › Folders, select `~/projects`. A subfolder with two or more projects (`!!!projects-to-archive/`, `test/grouped/`) is one Sage row with its count, ›, and Leave Out All. Click ›: its projects list under it on a guide line, each with an outlined Leave Out. Every project row has a repo, vault, site or folder glyph.
     2. Click Leave Out All on `test/grouped/`: the row goes at once, "Updating…" shows by the headers for a moment, and `test/grouped/` is added under Ignored in. ⌘Z brings it back.
     3. Under Ignored in, double-click an entry: it becomes a field. Change it and press Return: it's saved where it stood (check the `.spacecommand.toml`). Double-click again and press Esc: nothing changes. ⌘Z puts back your edit.
