@@ -1,0 +1,233 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings Wording</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-28). Settings' wording pass (PLAN › Phase 17, question 45 of the earlier run): the coder read
+  every pane from the source and proposed new text for 30 strings, plus two questions of its own; row 4 was
+  withdrawn and replaced by a later question about Posts' "behind". The user: "this needs a mock I think, that's a
+  lot of text." Each change is drawn as the Settings row it sits in, now and proposed side by side, with Yes or No.
+  Copy Answers puts "1. yes, 2. no, …" on the clipboard. Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1180px; }
+:root { --w-bg:#ececec; --w-group:#fff; --w-sep:#e2e2e2; --w-text:#1d1d1f; --w-dim:#6e6e73; --w-accent:#0a84ff; --w-ctl:#e5e5ea; --old:#b4472c; --new:#1f7a52; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; } }
+:root[data-theme="dark"] { --w-bg:#262626; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; }
+
+.bar-top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:12px 0; margin:10px 0 18px; background:var(--page); border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink-dim); }
+.btn { font:inherit; font-size:12px; font-weight:600; border:1px solid var(--rule); background:var(--card); color:var(--ink); border-radius:8px; padding:5px 12px; cursor:pointer; }
+.btn.main { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.tally b { color:var(--ink); }
+.copied { color:var(--new); font-weight:600; opacity:0; transition:opacity .3s; }
+.copied.on { opacity:1; }
+
+.pane { margin:0 0 30px; }
+.pane > h2 { margin:0 0 10px; }
+.items { display:grid; gap:12px; }
+.it { display:grid; grid-template-columns:34px 1fr 1fr 118px; gap:14px; align-items:start; padding:12px 14px; background:var(--card); border:1px solid var(--rule); border-radius:12px; }
+.it.yes { border-color:color-mix(in srgb, var(--new) 50%, var(--rule)); }
+.it.no { opacity:.6; }
+.it .n { font-weight:700; font-size:15px; color:var(--ink); padding-top:20px; text-align:right; font-variant-numeric:tabular-nums; }
+.it .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 5px 2px; }
+.it .now .k { color:var(--old); }
+.it .new .k { color:var(--new); }
+.it .why { grid-column:2 / 4; font-size:12px; color:var(--ink-dim); margin-top:-4px; }
+.it .why b { color:var(--ink); font-weight:600; }
+
+/* A Settings row, as macOS's grouped form draws it. */
+.grp { background:var(--w-group); border-radius:9px; border:1px solid var(--w-sep); font:13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color:var(--w-text); }
+.grp .h { padding:8px 12px 0; font-weight:600; font-size:11.5px; color:var(--w-dim); }
+.grp .row { display:flex; gap:10px; align-items:center; padding:8px 12px; }
+.grp .lab { flex:1; min-width:0; }
+.grp .sub { font-size:11px; color:var(--w-dim); margin-top:2px; }
+.grp .ctl { flex:none; }
+.tg { display:inline-block; width:26px; height:15px; border-radius:8px; background:var(--w-accent); position:relative; }
+.tg::after { content:""; position:absolute; right:1.5px; top:1.5px; width:12px; height:12px; border-radius:50%; background:#fff; }
+.pick { display:inline-flex; gap:6px; align-items:center; font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 6px 2px 8px; }
+.pick::after { content:"⌃"; transform:rotate(180deg); font-size:9px; opacity:.6; }
+.pbtn { font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 10px; }
+.chip { font-size:11px; border-radius:6px; padding:1px 7px; background:var(--w-ctl); }
+.dlg { text-align:center; padding:14px 12px 12px; }
+.dlg b { display:block; margin-bottom:10px; }
+.dlg .bs { display:flex; gap:8px; justify-content:center; }
+.dlg .bs span { font-size:12px; padding:3px 12px; border-radius:6px; background:var(--w-ctl); }
+.dlg .bs span.def { background:#d23b2e; color:#fff; }
+.srch { padding:8px 12px; display:grid; gap:4px; }
+.srch .f { font-size:12px; color:var(--w-dim); background:var(--w-ctl); border-radius:6px; padding:3px 8px; }
+.srch .hit { font-size:12.5px; padding:2px 4px; }
+mark.d { background:color-mix(in srgb, var(--old) 18%, transparent); color:inherit; border-radius:3px; padding:0 1px; }
+mark.a { background:color-mix(in srgb, var(--new) 20%, transparent); color:inherit; border-radius:3px; padding:0 1px; }
+
+.yn { display:flex; gap:0; border:1px solid var(--rule); border-radius:8px; overflow:hidden; align-self:center; }
+.yn button { flex:1; font:inherit; font-size:12px; font-weight:600; padding:6px 0; border:0; background:none; color:var(--ink-dim); cursor:pointer; }
+.yn button + button { border-left:1px solid var(--rule); }
+.it.yes .yn [data-a="yes"] { background:var(--new); color:#fff; }
+.it.no .yn [data-a="no"] { background:var(--ink-dim); color:var(--card); }
+
+.q { grid-template-columns:34px 1fr 118px; }
+.q .txt { font-size:13.5px; color:var(--ink); padding-top:2px; }
+.q .txt p { margin:0 0 4px; }
+.q .txt .why { margin:0; }
+
+@media (max-width:820px) {
+  .it { grid-template-columns:28px 1fr; }
+  .it .new, .it .why { grid-column:2; }
+  .it .yn { grid-column:2; }
+  .q { grid-template-columns:28px 1fr; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings Wording</h1>
+    <p class="lede">Round 1. Every Settings string the coder would reword, drawn as its row in Settings: now on the left, proposed on the right, what changes marked. Pick Yes or No on each; Copy Answers puts them on the clipboard as "1. yes, 2. no, …" to paste back. Rows that read fine aren't here. Control values are samples, and 19's current note is summarized. Nothing changes in the app until you've answered.</p>
+  </header>
+
+  <div class="bar-top">
+    <button class="btn" id="allyes">All Yes</button>
+    <button class="btn" id="clear">Clear</button>
+    <span class="tally" id="tally"></span>
+    <span style="margin-left:auto" class="copied" id="copied">Copied</span>
+    <button class="btn main" id="copy">Copy Answers</button>
+  </div>
+
+  <div id="panes"></div>
+</div>
+
+<script>
+// Each item: n, pane, why, now, next (HTML for the inside of a .grp). Helpers draw the Settings pieces.
+const row = (lab, sub, ctl = '<span class="tg"></span>') => `<div class="row"><div class="lab">${lab}${sub ? `<div class="sub">${sub}</div>` : ''}</div><span class="ctl">${ctl}</span></div>`;
+const head = (h, body) => `<div class="h">${h}</div>${body}`;
+const pick = (v) => `<span class="pick">${v}</span>`;
+const d = (t) => `<mark class="d">${t}</mark>`;
+const a = (t) => `<mark class="a">${t}</mark>`;
+const search = (q, hits) => `<div class="srch"><span class="f">${q}</span>${hits.map(h => `<span class="hit">${h}</span>`).join('')}</div>`;
+
+const ITEMS = [
+  { n:1, pane:'General', why:'Shorter, one idea.',
+    now: row('Keep panel in front', `${d('Whether the panel stays')} over other apps' windows. With When docked, ${d("a panel you've let go is covered like any window.")}`, pick('When docked')),
+    next: row('Keep panel in front', `Over other apps' windows. With When docked, ${a("other windows can cover a panel you've let go.")}`, pick('When docked')) },
+  { n:2, pane:'General', why:'Drops “Mode” and says what it does. Settings only, unless 32 says everywhere.',
+    now: head('Projects', row(d('Quiet Mode'), '')), next: head('Projects', row(a('Fold quiet projects away'), '')) },
+  { n:3, pane:'General', why:'Names the setting on screen (Stale after), not “the stale threshold”.',
+    now: row('Quiet Mode', `Projects with no activity past ${d('the stale threshold')} fold into Quiet, and the menu bar's #p0 dot hides. A project with a focus or #p0 stays out.`),
+    next: row('Quiet Mode', `Projects with no activity past ${a('Stale after')} fold into Quiet ${a('on All projects')}. One with a focus or a #p0 stays out. The menu bar's #p0 dot hides too.`) },
+  { n:5, pane:'General', why:'Matches Squash Done and the notice (“done tasks”).',
+    now: head('Squash', row(`Squash done ${d('items')}`, '', pick('After 5 minutes'))), next: head('Squash', row(`Squash done ${a('tasks')}`, '', pick('After 5 minutes'))) },
+  { n:6, pane:'General', why:'“The list” is vague.',
+    now: row('Squash done tasks', `Finished tasks leave ${d('the list')}, …`, pick('After 5 minutes')),
+    next: row('Squash done tasks', `Finished tasks leave ${a('Today and Tasks')}, …`, pick('After 5 minutes')) },
+  { n:7, pane:'General', why:'Clearer; matches the changelog.',
+    now: row('Squash clipboard copies', `… ${d('The newest, an opened one, and questions not yet answered')} stay.`, pick('After a day')),
+    next: row('Squash clipboard copies', `… ${a('Your newest copy, an open one, and one with questions still to answer')} stay.`, pick('After a day')) },
+  { n:8, pane:'Appearance', why:'One idea: the Today sentence isn’t about this setting.',
+    now: row('Show a dot in the menu bar for #p0 tasks', `A Terracotta dot beside ␣⌘ while any #p0 task or bug is open, and ${d("a Dock badge while it's in the Dock. Today lists them either way, #p0 ideas too.")}`),
+    next: row('Show a dot in the menu bar for #p0 tasks', `A Terracotta dot beside ␣⌘ while any #p0 task or bug is open, and ${a('a badge on the Dock icon.')}`) },
+  { n:9, pane:'Appearance', why:'Shorter.',
+    now: row('Window buttons', `${d("Red and green buttons at the panel's top left: red hides it, green floats or docks it,")} ⌥-green makes a floating panel full height. About moves to the ⋮ menu.`),
+    next: row('Window buttons', `${a('Red hides the panel, and green floats or docks it;')} ⌥-green makes a floating panel full height. About moves to the ⋮ menu.`) },
+  { n:10, pane:'Appearance', why:'Plain word; reads as “Relative dates: Never”.',
+    now: head('Dates', row('Relative dates', '', pick(d('Always absolute')))), next: head('Dates', row('Relative dates', '', pick(a('Never')))) },
+  { n:11, pane:'Tasks', why:'Names the setting. A note opens in its editor, not on Posts, so “A click opens it” covers both.',
+    now: row('Draft in progress', `The draft you changed last, within ${d('the stale threshold')}. A click opens it${d(' on Posts')}.`),
+    next: row('Draft in progress', `The draft you changed last, within ${a('Stale after')}. A click opens it.`) },
+  { n:12, pane:'Folders', why:'Matches the help and the changelog.',
+    now: row('kitchen-notes', `${d('Folder marked as a project')}`, ''), next: row('kitchen-notes', `${a('Folder you made a project')}`, '') },
+  { n:13, pane:'Hugo Sites', why:'“Scope” is an old, internal word; the picker is what’s on screen.',
+    now: row('Treat sites inside a project as projects', `… ${d('gets its own scope instead of a suggestion.')}`),
+    next: row('Treat sites inside a project as projects', `… ${a('is a project of its own in the picker, rather than a suggestion.')}`) },
+  { n:14, pane:'Hugo Sites', why:'One idea; not_sites belongs in the help.',
+    now: row('Never treat these as Hugo sites', `Their files are still read. ${d("To skip files, use a folder's ignores in Folders. A folder's .spacecommand.toml can add its own as not_sites.")}`, ''),
+    next: row('Never treat these as Hugo sites', `Their files are still read. ${a("To skip them, add them to a folder's ignores in Folders.")}`, '') },
+  { n:15, pane:'Open In', why:'“Overrides” is a programmer word.',
+    now: head(d('Project overrides'), row('w42', '', pick('iA Writer'))), next: head(a('Projects with their own editor'), row('w42', '', pick('iA Writer'))) },
+  { n:16, pane:'Open In', why:'Follows 15.',
+    now: head('Project overrides', row(`<span style="color:var(--w-dim)">${d('No overrides yet.')}</span>`, '', '')),
+    next: head('Projects with their own editor', row(`<span style="color:var(--w-dim)">${a('No projects with their own editor yet.')}</span>`, '', '')) },
+  { n:17, pane:'Clipboard', why:'Its note says “shortcut”, as macOS does. One word everywhere, with 27.',
+    now: head(`Chips and their ${d('hotkeys')}`, row('<span class="chip">Markdown</span>', '', '<span class="pbtn">⌃⌥M</span>')),
+    next: head(`Chips and their ${a('shortcuts')}`, row('<span class="chip">Markdown</span>', '', '<span class="pbtn">⌃⌥M</span>')) },
+  { n:18, pane:'Clipboard', why:'One idea; the ▸ shows itself.',
+    now: row('Chips', `Off hides the chip only${d(': its shortcut and Services entry stay as set. ▸ shows a chip’s own options.')}`, ''),
+    next: row('Chips', `Off hides the chip only${a('; its shortcut and Services entry still work.')}`, '') },
+  { n:19, pane:'Clipboard', why:'Four sentences to three; drops “for messy terminal and editor copies”.',
+    now: row('Unindent › Starts at', `${d('Four sentences: what Flush, Unindent and Unindent ↳ do, for messy terminal and editor copies, and that the chip steps through them.')}`, pick('Unindent')),
+    next: row('Unindent › Starts at', `${a('Flush takes every line to the margin. Unindent takes out the indent all lines share, and Unindent ↳ the one the lines after the first share. Click the chip to step through them.')}`, pick('Unindent')) },
+  { n:20, pane:'Clipboard', why:'“Parameters” is a programmer word.',
+    now: head(`Clean Link › ${d('Parameters')}`, row('utm_*, fbclid, gclid', '', '')), next: head(`Clean Link › ${a('Tracking in links')}`, row('utm_*, fbclid, gclid', '', '')) },
+  { n:21, pane:'Advanced', why:'“Index” is a programmer word.',
+    now: row(d('Rebuild index'), 'Rescans every folder. Settings and history are kept.', '<span class="pbtn">Rebuild</span>'),
+    next: row(a('Read every folder again'), 'Rescans every folder. Settings and history are kept.', '<span class="pbtn">Rebuild</span>') },
+  { n:22, pane:'Advanced', why:'A specific verb; follows 21.',
+    now: row('Read every folder again', '', `<span class="pbtn">${d('Rebuild')}</span>`), next: row('Read every folder again', '', `<span class="pbtn">${a('Read Again')}</span>`) },
+  { n:23, pane:'Advanced', why:'Plainer, without repeating the label.',
+    now: row('Read every folder again', d('Rescans every folder. Settings and history are kept.'), '<span class="pbtn">Read Again</span>'),
+    next: row('Read every folder again', a('Starts from scratch. Your settings and history stay.'), '<span class="pbtn">Read Again</span>') },
+  { n:24, pane:'Advanced', why:'Drops “state”.',
+    now: row(`Reset ${d('panel state')}`, '', '<span class="pbtn">Reset…</span>'), next: row(`Reset ${a('the panel')}`, '', '<span class="pbtn">Reset…</span>') },
+  { n:25, pane:'Advanced', why:'Follows 24.',
+    now: `<div class="dlg"><b>Reset ${d('panel state')}?</b><div class="bs"><span>Cancel</span><span class="def">Reset ${d('Panel State')}</span></div></div>`,
+    next: `<div class="dlg"><b>Reset ${a('the panel')}?</b><div class="bs"><span>Cancel</span><span class="def">Reset ${a('Panel')}</span></div></div>` },
+  { n:26, pane:'Licence', why:'Says what “nothing is changed” means.',
+    now: row('Beta, no key', `Until it has one, ${d('everything shows and nothing is changed.')}`, ''),
+    next: row('Beta, no key', `Until it has one, ${a('you can look around, but nothing in your files is changed.')}`, '') },
+  { n:27, pane:'Appearance and Settings search', why:'One word everywhere, with 17. Search still finds “hotkey”.',
+    now: search('Search', [`Try a word from a setting's name, like ${d('hotkey')}, dock or ignore.`, `… or a panel ${d('hotkey')}.`]),
+    next: search('Search', [`Try a word from a setting's name, like ${a('shortcut')}, dock or ignore.`, `… or a ${a('keyboard shortcut')}.`]) },
+  { n:28, pane:'Settings search', why:'Follows 5.',
+    now: search('squash', [`Squash done ${d('items')}`]), next: search('squash', [`Squash done ${a('tasks')}`]) },
+  { n:29, pane:'Settings search', why:'Search names match the labels (21, 24).',
+    now: search('reset', [d('Rebuild index'), `Reset ${d('panel state')}`]), next: search('reset', [a('Read every folder again'), `Reset ${a('the panel')}`]) },
+  { n:30, pane:'Settings search', why:'Follows 2.',
+    now: search('quiet', [d('Quiet Mode')]), next: search('quiet', [a('Fold quiet projects away')]) },
+  { n:31, pane:'Clipboard', why:'The tab’s choice is “Saved”, so “references” is a second name for the same thing. The coder named both lines; the second already reads “copies”, so only the first changes. Depends on what you call a saved copy.',
+    now: head('Saved', row(`Save ${d('references')} to`, '', pick('~/Notes/Clipped')) + row(`All copies ${d('save to')}`, '', pick('One file'))),
+    next: head('Saved', row(`Save ${a('copies')} to`, '', pick('~/Notes/Clipped')) + row(`All copies save to`, '', pick('One file'))) },
+];
+const QUESTIONS = [
+  { n:4, pane:'For later, outside Settings', q:'Posts’ doc rows say “behind” where the health flag says “may be out of date”. Should Posts say “may be out of date” too?', why:'The coder withdrew its row 4: the Settings name already matches the health flag.' },
+  { n:32, pane:'Everywhere', q:'Rename Quiet Mode everywhere (the panel, the menus, the help), not only in Settings?', why:'A No drops 2 and 30, and “Quiet Mode” stays.' },
+];
+
+const ans = {};
+try { Object.assign(ans, JSON.parse(localStorage.getItem('settings-wording') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('settings-wording', JSON.stringify(ans)); } catch (e) {} };
+const yn = '<div class="yn"><button data-a="yes">Yes</button><button data-a="no">No</button></div>';
+
+function render() {
+  const byPane = [];
+  for (const it of [...ITEMS, ...QUESTIONS].sort((x, y) => x.n - y.n)) {
+    let p = byPane.find(g => g.pane === it.pane && g.last === it.n - 1);
+    if (!p) { p = { pane:it.pane, items:[] }; byPane.push(p); }
+    p.items.push(it); p.last = it.n;
+  }
+  document.getElementById('panes').innerHTML = byPane.map(g => `<section class="pane"><h2>${g.pane}</h2><div class="items">${g.items.map(it => it.q
+    ? `<div class="it q ${ans[it.n] || ''}" data-n="${it.n}"><span class="n">${it.n}</span><div class="txt"><p>${it.q}</p><p class="why">${it.why}</p></div>${yn}</div>`
+    : `<div class="it ${ans[it.n] || ''}" data-n="${it.n}"><span class="n">${it.n}</span><div class="now"><div class="k">Now</div><div class="grp">${it.now}</div></div><div class="new"><div class="k">Proposed</div><div class="grp">${it.next}</div></div>${yn}<div class="why">${it.why}</div></div>`).join('')}</div></section>`).join('');
+  tally();
+}
+function tally() {
+  const all = [...ITEMS, ...QUESTIONS].length, done = Object.keys(ans).length;
+  const y = Object.values(ans).filter(v => v === 'yes').length;
+  document.getElementById('tally').innerHTML = `<b>${done}</b> of ${all} answered · ${y} yes · ${done - y} no`;
+}
+document.getElementById('panes').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const it = b.closest('.it'), n = it.dataset.n;
+  ans[n] = ans[n] === b.dataset.a ? undefined : b.dataset.a;
+  if (!ans[n]) delete ans[n];
+  it.classList.remove('yes', 'no'); if (ans[n]) it.classList.add(ans[n]);
+  save(); tally();
+});
+document.getElementById('allyes').onclick = () => { for (const it of [...ITEMS, ...QUESTIONS]) ans[it.n] = 'yes'; save(); render(); };
+document.getElementById('clear').onclick = () => { for (const k in ans) delete ans[k]; save(); render(); };
+document.getElementById('copy').onclick = async () => {
+  const ns = [...ITEMS, ...QUESTIONS].map(i => i.n).sort((x, y) => x - y);
+  const text = '␣⌘ Copy · in warped-space-command\nSettings wording answers\n' + ns.map(n => `${n}. ${ans[n] || '?'}`).join('\n');
+  try { await navigator.clipboard.writeText(text); const c = document.getElementById('copied'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 1500); } catch (e) {}
+};
+render();
+</script>
