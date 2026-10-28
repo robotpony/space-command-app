@@ -450,13 +450,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Work in Settings for a minute, opening the panel with its hotkey now and then. Note whether Settings ever jumps forward on its own, or loses your clicks.
     5. With nothing granted (a test run, as in T56), the welcome's buttons work on the first click too.
     Result:
-- [ ] T60. `/debug-test` (0.95.2).
+- [x] T60. `/debug-test` (0.95.2).
     1. Run `/debug-test`. With your copy running, it asks whether to quit it or run beside it. Say quit.
     2. The welcome opens. Rehearse it, but leave Open at login off, and add the tour only to a scratch folder.
     3. Quit the test copy, and run `/debug-test` again: the welcome opens fresh, with nothing remembered.
     4. Quit it, then run `/debug-test` with `--folder ~/projects/test` (after `/reset-tests`): no welcome, and the panel shows the playtest folder.
     5. Quit it and run `/debug`: your own copy is back, with your folders and settings as they were.
-    Result:
+    Result: Passed (the user, 2026-10-28: onboarding tested, good for this pass).
 - [ ] T61. Leave Out and ignores are quick (0.95.4). Run `/reset-tests`, then `/debug`, and test on your own copy.
     1. Settings › Folders, select `~/projects`. Click Leave Out on a project: its row goes at once, the entry shows under "Ignored in" with "Updating…" for a moment, and the panel drops the project within a second.
     2. Select that entry and click −: the project's back in both lists within a second or so.
@@ -465,13 +465,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. ⌘Z after a Leave Out brings the project back.
     6. Run `git status` and `git diff` in `~/projects` if it's a repo, or check `~/projects/.spacecommand.toml`, and revert what you don't want.
     Result:
-- [ ] T62. The welcome's window and its first scan (0.96.0). Run `/debug-test` (it asks before quitting your copy).
+- [x] T62. The welcome's window and its first scan (0.96.0). Run `/debug-test` (it asks before quitting your copy).
     1. The welcome has no title bar or close button, and the ␣⌘ mark heads it. Drag it by its background: it moves.
     2. Step through to the key step and back: the mark heads every step.
     3. On step 1, choose a big folder (`~/projects`), then Scan Folders. While it reads, the line under the title counts folders read and projects so far, rising, and a tip changes every six seconds. Note whether the tips read well and the wait feels shorter.
     4. Press Esc: the welcome closes. Quit the test copy, run `/debug-test` again, and press ⌘W on the welcome: it closes too.
     5. Run `/debug` to get your own copy back.
-    Result:
+    Result: Passed (the user, 2026-10-28: onboarding tested, good for this pass).
 - [ ] T63. Settings' sidebar, search and 14 pt (0.97.0). Run `/debug`, and test on your own copy.
     1. Open Settings: a title bar reads Settings, the sidebar lists the panes with coloured icons, and Licence sits apart at the bottom. The pane's name heads the form.
     2. Click through every pane: the window fits each one, keeping its top edge, and nothing is cut off or left with a big gap below. Folders and Tasks especially.
@@ -488,7 +488,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Watched folders: `test/test-project/`'s symlinked folder is offered in Sage under `~/projects`, with Follow. Click Follow and approve: the target joins Watched folders after `~/projects`, with a link glyph and "Followed from …". Select it and click −: it's unfollowed, and the offer is back.
     6. Run `git status` in `~/projects` if it's a repo, or check `~/projects/.spacecommand.toml`, and revert what you don't want.
     Result:
-- [ ] T65. Today on a first run, and Settings' window (0.99.0).
+- [x] T65. Today on a first run, and Settings' window (0.99.0).
     1. Run `/debug-test` (it asks before quitting your copy), choose `~/projects` and `~/writing` in the welcome, and open Space Command. Today lists open lines from your most recently changed files, a few per project, with "Little is new yet, so these are from your most recently changed files." above them.
     2. In that test copy, Settings › Folders: Leave Out a project that has lines on Today. They leave Today, and the project leaves All projects and the scope menu. ⌘Z brings it back.
     3. Quit the test copy and run `/debug`. Open Settings: it opens at one size. Click through every pane: the window stays that size, and Clipboard and Tasks scroll inside it. Resize it, close it and open it again: your size is kept.
@@ -497,7 +497,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Hover a repo, vault or site glyph in the projects list: its tooltip says what it is.
     7. The sidebar's icons read in their colours.
     8. Advanced and Licence sit at the bottom of the sidebar, under a rule, and stay there as you resize the window (0.99.1). With `/debug store`, Advanced is there alone.
-    Result:
+    Result: Passed (the user, 2026-10-28: onboarding tested, good for this pass).
 - [ ] T66. A self-contained test run, and the welcome's two ways in (0.99.3).
     1. Copy something (any text). Run `/debug-test` (it asks before quitting your copy). The welcome's first step shows two cards: A folder of projects, and Projects one at a time. Each opens the folder picker. Choose `~/projects`.
     2. Finish the welcome. Settings › Folders › Ignored in for `~/projects` is empty: your own ignores (`sites/w31/` and the rest) don't show.
