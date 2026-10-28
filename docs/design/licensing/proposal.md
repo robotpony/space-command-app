@@ -12,7 +12,7 @@ How Space Command is sold, how a licence key is made and checked, what the demo 
 
 Space Command is sold for a one-time price on space-command.ca, through a merchant of record that handles sales tax worldwide. A small signing script on space-command.ca's host turns each order into a licence key, and shows it on the thank-you page and in an email. The key is a signed block of text that the app checks offline, with a public key it ships with. You add it by clicking the link in the email or pasting the key into Settings › Licence, and the app unlocks at once with no relaunch.
 
-Without a key, the demo is the full app for five projects of your choosing, and lists the rest by name. Nothing is hidden, locked or lost, and the app never nags. The App Store build, if it happens, has none of this.
+Without a key, the demo is the full app for one project of your choosing, and lists the rest by name. Nothing is hidden, locked or lost, and the app never nags. The App Store build, if it happens, has none of this.
 
 ## 2. Goals
 
@@ -42,7 +42,7 @@ From `PLAN.md` Phase 18 (now 19 and 22), `docs/architecture.md` (principle 6, Di
 - **The buy page:** checkout, the key on the thank-you page and by email, and Find My Key for a lost key.
 - **Tests:** valid, tampered and wrong-product keys, a key from a later version, and the demo limit.
 - **Beta builds:** each lasts 30 days, then asks for a newer one. An expired beta goes read-only, still showing everything, with a banner offering the update. The warning starts 3 days before the end. Betas need a special beta key (2026-10-17).
-- **Alpha builds** (the user, 2026-10-22): until licensing is on, a build with no key is an alpha. It lasts 14 days, then asks for a newer one (Bruce's own `/debug` builds included, since each rebuild starts the count again), ending as a beta does: the warning starts 3 days before, then it goes read-only with a banner. Settings › Licence reads "Alpha", with the note "An early build, for testing. It runs until <date>, then asks for an update.", and a What's New… button that opens https://space-command.ca/changelog/ (the user, 2026-10-22). Once licensing is on, the same state reads "Demo", with the note "Follows five projects. A licence follows all of them." and Buy…. The user's call: "Demo", not "Demo mode", since "mode" is a programmer word.
+- **Alpha builds** (the user, 2026-10-22): until licensing is on, a build with no key is an alpha. It lasts 14 days, then asks for a newer one (Bruce's own `/debug` builds included, since each rebuild starts the count again), ending as a beta does: the warning starts 3 days before, then it goes read-only with a banner. Settings › Licence reads "Alpha", with the note "An early build, for testing. It runs until <date>, then asks for an update.", and a What's New… button that opens https://space-command.ca/changelog/ (the user, 2026-10-22). Once licensing is on, the same state reads "Demo", with the note "Follows one project. A licence follows all of them." and Buy…. The user's call: "Demo", not "Demo mode", since "mode" is a programmer word.
 - **Security review:** the key check and the buy page go through Phase 21's review.
 
 ## 5. How it works, end to end
@@ -236,11 +236,11 @@ There's no database: the merchant's records are the only store, and any order's 
 
 ## 12. The demo
 
-**Recommendation: the demo follows five projects.** It indexes every granted folder exactly as now, so nothing is scanned again when a licence arrives. It shows the tasks, ideas, posts and health of five projects, plus every folder's loose items, and Clipboard in full. The five start as the most active, as a suggestion you can change: any of them can be swapped. The rest are listed by name on All projects, never hidden.
+**Decided (the user, 2026-10-28): the demo follows one project** (five until then). It indexes every granted folder exactly as now, so nothing is scanned again when a licence arrives. It shows the tasks, ideas, posts and health of one project, plus every folder's loose items, and Clipboard in full. It starts as the most active, as a suggestion you can change: Follow Instead swaps it. The rest are listed by name on All projects, never hidden.
 
 The three candidates, all in the mock:
 
-| | B · Five projects | A · One folder | C · Tasks only |
+| | B · Followed projects | A · One folder | C · Tasks only |
 |---|---|---|---|
 | Useful alone | Yes: the projects you're working on now | Too much: grant `~` and it's the full app | Only Tasks; Posts and Clipboard wait |
 | Shows what a licence adds | Yes: the board names the others | Barely | Yes, but as a wall |
@@ -249,17 +249,29 @@ The three candidates, all in the mock:
 
 **Where the limit shows.** It shows in places you'd look anyway, never as a pop-up, a badge or a count-down:
 
-- **All projects:** after the five, one Dim line, "33 more projects, followed with a licence". Click it for the names, each with Follow Instead, then Buy a Licence… in Sage. It closes again on the next visit, like the Since line.
+- **All projects:** after the one followed, one Dim line, "33 more projects, followed with a licence". Click it for the names, each with Follow Instead, then Buy a Licence… in Sage. It closes again on the next visit, like the Since line.
 - **A project you don't follow yet** (reached from a Reveal link or a search) shows its name and health, then "Not followed in the demo", with Follow Instead… and Buy a Licence….
-- **The scope menu** lists only the five, since it's for moving between what you follow.
-- **Today, Tasks, Ideas and Posts** show the five and the loose items, and say nothing about the rest.
+- **The scope menu** lists only the followed project, since it's for moving between what you follow.
+- **Today, Tasks, Ideas and Posts** show the followed project and the loose items, and say nothing about the rest.
 - **Settings › Licence and About** each say it in one line.
 
-**Adding a licence** brings the other projects into Today and the board in place, with the usual arrival motion. The five stay where they were.
+**Adding a licence** brings the other projects into Today and the board in place, with the usual arrival motion. The followed project stays where it was.
 
-**Removing a licence,** or a key revoked by an update, goes back to the demo with the same five. Nothing is deleted, and the projects' files are never touched.
+**Removing a licence,** or a key revoked by an update, goes back to the demo with the same project. Nothing is deleted, and the projects' files are never touched.
 
-**What isn't limited:** loose items, Clipboard, search across the five, every write, Settings, and the number of folders.
+**What isn't limited:** loose items, Clipboard, search in the followed project, every write, Settings, and the number of folders.
+
+## 12a. Beta signups
+
+**Built and live (the user, 2026-10-28):** the beta form on space-command.ca/pricing/ posts to `https://keys.space-command.ca/beta/signup`, the first piece of the signer (`signer/`, deployed by `signer/deploy.sh`). Its README has the details.
+
+- **What's asked:** name and email (required), what they keep in plain text, how many projects, where they write, and an optional "Anything else?". It answers with a redirect to `/pricing/?beta=thanks|check|error#beta`.
+- **Spam, with no CAPTCHA or cookies** (the user): a hidden `website` trap and a form sent back within 3 s are thanked and dropped; a missing `t` (the page's script didn't run) asks again; more than 3 signups an hour from one IP, counted by a keyed hash dropped after a day, is an error; and Bruce reviews every signup before a key goes out.
+- **Where it's kept:** SQLite in `~/keys-signer/data`, outside the web root, on the site's own host only. A repeat address is thanked and stored once.
+- **Sending a key:** Bruce issues it with `sc-licence` and sends it through the signer, which emails it with PHP's `mail()` from support@space-command.ca and deletes the signup in the same step, never before the send succeeds. That's the only email the signup brings.
+- **Declining** (the user): the signup is deleted at once, and only a keyed hash of its address is kept, so a later signup from it is thanked and dropped.
+- **The ledger** (the user): `sc-licence`'s ledger keeps a record of each key, with the name and email it was made for, on Bruce's Mac; the page says so.
+- **Admin:** `GET /admin/signups`, and `POST /admin/signups/<id>/send|decline|done`, each with the Keychain's token (`ca.space-command.signer`) as `X-Signer-Token`. `sc-licence signups` will wrap them.
 
 ## 13. Beta builds
 
@@ -281,7 +293,7 @@ A new tab after Advanced, since it's set once and a rarely visited tab goes last
 ```
 Demo
   Demo ............................................... [Buy…]
-    Follows five projects. A licence follows all of them.
+    Follows one project. A licence follows all of them.
 
   Licence key
     [ Paste your licence key, or the whole email          ]
@@ -296,7 +308,7 @@ Licensed
   Licence key ...................................... [Copy Key]
 
   Remove licence ........................... [Remove Licence…]
-    Space Command goes back to following five projects.
+    Space Command goes back to following one project.
 ```
 
 ```
@@ -308,7 +320,7 @@ Beta
 
 - Add Licence is enabled only once the field holds a valid key, so a problem is said once, under the field, never in an alert.
 - A team key reads "Licensed to Warped Visions", with "Team of 10 · bruce@example.com · Oct 19th, 2026".
-- Remove Licence… asks "Remove this licence?", says the app goes back to five projects and nothing is deleted, and has Remove Licence (destructive) and Cancel (the default).
+- Remove Licence… asks "Remove this licence?", says the app goes back to one project and nothing is deleted, and has Remove Licence (destructive) and Cancel (the default).
 - Buy… opens space-command.ca/buy/, and Find My Key… opens space-command.ca/find-my-key.html, its own page (a placeholder, with the form shown but off, until the signer is built; the user, 2026-10-22). Its URL stays put once shipped: if the form moves, the old address redirects.
 
 ### The link
@@ -317,7 +329,7 @@ Beta
 
 ### About
 
-One line under the version, in Dim: "Licensed to Bruce Alderson", or in the demo "Demo · follows five projects" as a Sage link to Settings › Licence. The store build shows no line.
+One line under the version, in Dim: "Licensed to Bruce Alderson", or in the demo "Demo · follows one project" as a Sage link to Settings › Licence. The store build shows no line.
 
 ### Clipboard, optional
 
@@ -361,7 +373,7 @@ public struct LicenceIssuer {        // sc-licence and the tests only
 
 public struct DemoLimit: Sendable {
     public static let projects = 5
-    /// The projects the demo follows: the user's picks first, then the most active, up to five.
+    /// The projects the demo follows: the user's picks first, then the most active, up to one.
     public static func followed(byActivity: [String], picked: [String]) -> [String]
 }
 ```
@@ -408,14 +420,14 @@ Phase 21's security review covers the key check, the signer, the buy page and Fi
 
 - **Library:** valid keys of each edition; one changed byte in each field and in the signature; another product; format 2; an unknown key ID; a revoked order; a name with accents and emoji; a key with line breaks and spaces inside; a whole email; and the demo limit's picks (stable as activity changes, never more than five).
 - **Shared vectors:** the Swift and PHP sides both pass `vectors.json`.
-- **App:** hand tests in `TESTING.md` for adding, removing, the link, the demo's line and Follow Instead; `tools/test-folder.sh` gets a folder with more than five projects.
+- **App:** hand tests in `TESTING.md` for adding, removing, the link, the demo's line and Follow Instead; `tools/test-folder.sh` gets a folder with more than one project.
 - **End to end:** a real purchase, the email, the link, a refund, and the order on the next release's revoked list.
 
 ## 19. Risks
 
 - **Paddle may not approve a new sole seller,** or may take weeks. Lemon Squeezy is the fallback, with the same fee.
 - **The fees are from secondary sources** until checked on each vendor's own page.
-- **Five projects may feel too generous or too tight.** It's a single constant, easy to change after playtest.
+- **One project may feel too tight.** It's a single constant (`DemoLimit.projects`), easy to change after playtest.
 - **A long key may confuse someone typing it from a screen.** The link and Find My Key cover that.
 - **The signer is the one moving part** we run, and the host's uptime and PHP updates are its uptime. If it's down, checkout still works, the merchant retries the webhook, and the key arrives once it's back; the thank-you page can't show the key until then, and Find My Key covers a key that never came.
 
@@ -436,7 +448,7 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 
 1. Should Paddle be the merchant, or should we compare Lemon Squeezy and FastSpring further?
 2. Should the demo follow five projects (B), or limit to one folder (A) or to Tasks only (C)?
-3. If the demo follows a set number of projects, is five the right number, or three?
+3. ~~If the demo follows a set number of projects, is five the right number, or three?~~ Decided 2026-10-28 (the user): one.
 4. Should the app stay fully offline, with revocation shipped in each release, rather than having any online check?
 5. Should a key be the long signed text plus its link, rather than a short code that needs a server to check?
 6. Should prices be in US dollars, with the merchant showing local prices, or in Canadian dollars?

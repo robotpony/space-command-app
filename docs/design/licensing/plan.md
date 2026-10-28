@@ -18,7 +18,7 @@ Built 2026-10-21: `Sources/SpaceCommandLicence/`, 22 tests in `Tests/SpaceComman
 - [x] `LicenceReader.read`: finds a key in a bare key, a `spacecommand://licence` link or a whole email, ignoring spaces and line breaks
 - [x] Every `LicenceProblem`: no key, another product, changed, a newer format, revoked
 - [x] `LicenceIssuer`, for `sc-licence` and the tests
-- [x] `DemoLimit.followed`: picks first, then most active, up to five; stable when activity changes; never more than five
+- [x] `DemoLimit.followed`: picks first, then most active, up to `DemoLimit.projects` (one since 2026-10-28, five before); stable when activity changes; never more
 - [x] Tests: valid keys of each edition, a tampered byte in each field and in the signature, a key for another product, a format-2 key, a revoked order, a name with accents and emoji, an email with line breaks inside the key, and the demo limit's picks
 
 ## 3. `sc-licence`, the tool
@@ -40,11 +40,11 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [ ] The revoked list: a file in the repo, compiled into each release
 - [ ] Settings › Licence: Demo, Licensed and Beta states, as in `docs/design/mocks/licence.html`
 - [ ] `spacecommand://licence?key=…` opens Settings › Licence with the key filled and a confirmation
-- [ ] The demo limit: five followed projects in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view
+- [ ] The demo limit: one followed project (the user, 2026-10-28) in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view
 - [ ] About's licence line
 - [ ] Debug flags: `--licence <key>` and `--demo`, so `--snapshot` can draw each state; Settings' `--settings licence`
 - [ ] Help: a Licence page in `docs/help/` (through the content session)
-- [ ] Hand tests in `TESTING.md`, and a case in `tools/test-folder.sh` with more than five projects
+- [ ] Hand tests in `TESTING.md`, and a case in `tools/test-folder.sh` with more than one project
 
 ## 5. Selling
 
@@ -67,6 +67,8 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 
 Moved ahead of step 5 (2026-10-21): the first beta needs steps 2, 3, the Licensed and Beta parts of 4, and this step. The demo limit and selling can follow.
 
+- [x] Beta signups on keys.space-command.ca (the user, 2026-10-28; proposal §12a): the form endpoint, SQLite outside the web root, the trap, the time check and the IP rate limit, and admin calls to list, send, decline and mark done; `signer/deploy.sh`
+- [ ] `sc-licence signups` (list, `send <id>` issuing a beta key from the signup and writing the ledger, `decline <id>`, `done <id>`), with the Keychain's admin token
 - [ ] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
 - [ ] A beta build needs a beta key; without one it's read-only, with a banner asking for one
 - [ ] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
