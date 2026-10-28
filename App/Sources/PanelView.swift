@@ -144,6 +144,34 @@ final class PanelState {
         }
     }
 
+    /// What Today lists, from the filter bar (docs/design/tasks.md, Today's
+    /// filters, questions 23–36): Today as it is, every `#p0` and `#p1`,
+    /// every open draft, what's new since the start of the day, or what's
+    /// gone stale, finished or failed.
+    enum TodayShow: String, CaseIterable {
+        case all, top, drafts, new, stale
+
+        var title: String {
+            switch self {
+            case .all: "All"
+            case .top: "Top"
+            case .drafts: "Drafts"
+            case .new: "New"
+            case .stale: "Stale"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .all: "square.grid.2x2"
+            case .top: "flag"
+            case .drafts: "circle"
+            case .new: "sparkle"
+            case .stale: "hourglass"
+            }
+        }
+    }
+
     /// What the Clipboard tab lists, from the filter bar: every copy, those
     /// with questions, links and file paths, or the scope's saved references.
     enum ClipShow: String, CaseIterable {
@@ -199,6 +227,12 @@ final class PanelState {
     private(set) var clipShow: ClipShow {
         didSet { UserDefaults.app.set(clipShow.rawValue, forKey: Self.clipShowKey) }
     }
+    /// Today's choice.
+    private(set) var todayShow: TodayShow {
+        didSet { UserDefaults.app.set(todayShow.rawValue, forKey: Self.todayShowKey) }
+    }
+    /// How much Stale lists in Today's scope: the count beside it.
+    @ObservationIgnored var staleCount: () -> Int = { 0 }
     /// Projects' choice on the board.
     private(set) var projectsShow: ProjectsShow {
         didSet { UserDefaults.app.set(projectsShow.rawValue, forKey: Self.projectsShowKey) }
@@ -273,9 +307,10 @@ final class PanelState {
     /// Where the bar was kept as last left, before the setting: cleared by Reset.
     private static let barShownKey = "panel.barShown"
     private static let projectsShowKey = "panel.projectsShow"
+    private static let todayShowKey = "panel.todayShow"
     /// What's kept across launches, for the panel's reset.
     static let keys = [tabKey, scopesKey, pickKey, recentKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey,
-                       projectsShowKey]
+                       projectsShowKey, todayShowKey]
     /// How many projects Recent holds.
     static let recentCount = 5
 
@@ -304,6 +339,7 @@ final class PanelState {
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
         clipShow = defaults.string(forKey: Self.clipShowKey).flatMap(ClipShow.init(rawValue:)) ?? .all
         projectsShow = defaults.string(forKey: Self.projectsShowKey).flatMap(ProjectsShow.init(rawValue:)) ?? .all
+        todayShow = defaults.string(forKey: Self.todayShowKey).flatMap(TodayShow.init(rawValue:)) ?? .all
         barShown = Preferences.shared.filterBarAtLaunch
     }
 
@@ -319,6 +355,7 @@ final class PanelState {
         postsShow = .both
         clipShow = .all
         projectsShow = .all
+        todayShow = .all
         barShown = Preferences.shared.filterBarAtLaunch
     }
 
@@ -353,6 +390,12 @@ final class PanelState {
         leaveView()
     }
 
+    func show(_ today: TodayShow) {
+        guard today != todayShow else { return }
+        todayShow = today
+        leaveView()
+    }
+
     func show(_ projects: ProjectsShow) {
         guard projects != projectsShow else { return }
         projectsShow = projects
@@ -364,8 +407,8 @@ final class PanelState {
 
     /// A tab's filter bar choices in order, for the click on the tab
     /// you're on (question 51): Tasks' kinds, then the file choices it
-    /// has files for; Posts', Clipboard's and the board's choices. None on
-    /// Today and a project's page.
+    /// has files for; Today's, Posts', Clipboard's and the board's choices.
+    /// None on a project's page.
     private var choices: [(title: String, on: Bool, pick: () -> Void)] {
         switch tab {
         case .tasks:
@@ -378,7 +421,9 @@ final class PanelState {
             return ClipShow.allCases.map { choice in (choice.title, clipShow == choice, { [self] in show(choice) }) }
         case .projects where onBoard:
             return ProjectsShow.allCases.map { choice in (choice.title, projectsShow == choice, { [self] in show(choice) }) }
-        case .today, .projects:
+        case .today:
+            return TodayShow.allCases.map { choice in (choice.title, todayShow == choice, { [self] in show(choice) }) }
+        case .projects:
             return []
         }
     }
@@ -447,6 +492,7 @@ final class PanelState {
         case .posts where postsShow != .both: return "\(name) · \(postsShow.title)"
         case .clipboard where clipShow != .all: return "\(name) · \(clipShow.title)"
         case .projects where onBoard && projectsShow != .all: return "\(name) · \(projectsShow.title)"
+        case .today where todayShow != .all: return "\(name) · \(todayShow.title)"
         case .tasks:
             if let fileChoice { return "\(name) · \(fileChoice.title)" }
             guard filters.count == 1, let only = filters.first else { return name }
@@ -1103,6 +1149,8 @@ private struct FilterChoice: Identifiable {
     var scale: CGFloat = 1
     /// Never named, even while on: Posts' choices (question 48).
     var iconOnly = false
+    /// Beside the icon, Faint: Today's Stale (question 36); none at 0.
+    var count: Int? = nil
     let pick: () -> Void
 }
 
@@ -1161,7 +1209,7 @@ private struct FilterBar: View {
                 ForEach(group) { choice in
                     BarButton(symbol: choice.symbol, title: choice.title,
                               named: !choice.iconOnly && (choice.on || (choice.named && kindsNamed)), on: choice.on, enabled: choice.enabled,
-                              scale: choice.scale, action: choice.pick)
+                              scale: choice.scale, count: choice.count, action: choice.pick)
                 }
             }
         }
@@ -1191,7 +1239,14 @@ private struct FilterBar: View {
             return [PanelState.ProjectsShow.allCases.map { show in
                 FilterChoice(title: show.title, symbol: symbols[show]!, on: state.projectsShow == show) { state.show(show) }
             }]
-        case .today, .projects:
+        case .today:
+            // Named only while on; Stale counts what it lists (question 36).
+            return [PanelState.TodayShow.allCases.map { show in
+                FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show, named: false,
+                             scale: show == .drafts ? Self.markScale : 1,
+                             count: show == .stale ? state.staleCount() : nil) { state.show(show) }
+            }]
+        case .projects:
             return []
         case .tasks:
             let kinds: [(String, String, Set<PanelState.Filter>)] = [
@@ -1238,6 +1293,7 @@ private struct BarButton: View {
     let on: Bool
     var enabled = true
     var scale: CGFloat = 1
+    var count: Int? = nil
     let action: () -> Void
     @State private var hovering = false
 
@@ -1255,9 +1311,15 @@ private struct BarButton: View {
                         .font(Typeface.control())
                         .lineLimit(1)
                 }
+                if let count, count > 0 {
+                    Text("\(count)")
+                        .font(Typeface.meta())
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.faint)
+                }
             }
             .foregroundStyle(!enabled ? Palette.faint : on || hovering ? Palette.text : Palette.dim)
-            .padding(.horizontal, named ? 6 : 0)
+            .padding(.horizontal, named || (count ?? 0) > 0 ? 6 : 0)
             .frame(minWidth: 24, minHeight: 28)
             .background {
                 if on {
@@ -1271,7 +1333,7 @@ private struct BarButton: View {
         .disabled(!enabled)
         .onHover { hovering = $0 }
         .help(title)
-        .accessibilityLabel(title)
+        .accessibilityLabel(count.map { $0 > 0 ? "\(title), \($0)" : title } ?? title)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

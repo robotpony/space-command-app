@@ -183,6 +183,8 @@ public struct TaskList: Equatable, Sendable {
     /// When the next finished row shown here clears, so the view can
     /// refresh then.
     public var nextClear: Date?
+    /// Each row's date on a list from Today's filter bar.
+    public var stamps: [Key: Stamp] = [:]
     /// Quiet Mode's groups at the end of All tasks: how many, and the
     /// first of them when they're shown. Set by the app.
     public var quietGroups = 0
@@ -486,8 +488,34 @@ public struct TaskList: Equatable, Sendable {
                              notNow: Set<Key> = [],
                              clearFinished: ClearFinished = .nextDay, rolledBack: Set<Key> = [],
                              phaseStates: [RootPath: [String: Bool]] = [:],
-                             files: ShowFile? = nil, kept: KeptFocus = KeptFocus(),
+                             files: ShowFile? = nil, kept: KeptFocus = KeptFocus(), pick: Pick? = nil,
+                             within: RootPath? = nil,
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
+        // A pick from Today's filter bar: All tasks' list, narrowed, in the
+        // picked project, with each row's date.
+        if let pick {
+            let list = build(snapshot, scope: .all, tasks: true, ideas: pick.hasIdeas, search: search, keep: keep,
+                             clearFinished: clearFinished, rolledBack: rolledBack, kept: kept,
+                             only: pick, now: now, calendar: calendar)
+            return list.picking(pick, within: within, in: snapshot, now: now)
+        }
+        return build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: keep, budget: budget,
+                     opened: opened, foldOpen: foldOpen, heldBefore: heldBefore, setToday: setToday, carried: carried,
+                     queue: queue, skipped: skipped, finished: finished, fromRow: fromRow, ended: ended, notNow: notNow,
+                     clearFinished: clearFinished, rolledBack: rolledBack, phaseStates: phaseStates, files: files, kept: kept,
+                     only: nil, now: now, calendar: calendar)
+    }
+
+    static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
+                      search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
+                      budget: Budget? = nil, opened: Set<String> = [], foldOpen: Bool = false,
+                      heldBefore: Set<Key> = [], setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
+                      skipped: [Key] = [], finished: IndexedItem? = nil, fromRow: Bool = false, ended: EndedBlock? = nil,
+                      notNow: Set<Key> = [],
+                      clearFinished: ClearFinished = .nextDay, rolledBack: Set<Key> = [],
+                      phaseStates: [RootPath: [String: Bool]] = [:],
+                      files: ShowFile? = nil, kept: KeptFocus = KeptFocus(), only: Pick?,
+                      now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         // Today's window: the last two days.
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
         var nextClear: Date?
@@ -517,12 +545,21 @@ public struct TaskList: Equatable, Sendable {
         func shown(_ indexed: IndexedItem) -> Bool {
             guard listable(indexed) else { return false }
             if !search.isEmpty || scope != .today { return true }
+            // Squash Stale took it out of Today until its line changes.
+            if indexed.staleSquashed, !indexed.item.isDone { return false }
             return isToday(indexed) || filled.contains(Key(indexed))
         }
         /// Every filter but Today's window.
         func listable(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
             guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
+            if let only, !admits(indexed, only) { return false }
+            switch only {
+            case .stale?, .snoozedLong?, .failed?:
+                if !search.isEmpty { return matched.contains(Place(indexed)) }
+                return true
+            default: break
+            }
             if let files, !files.matches(item.path) { return false }
             if !testsShown, ShowFile.tests.matches(item.path) { return false }
             if !search.isEmpty { return matched.contains(Place(indexed)) }
@@ -531,6 +568,25 @@ public struct TaskList: Equatable, Sendable {
             guard !item.isDone || !indexed.squashed && (isRecentlyDone(indexed) || isKept(indexed))
             else { return false }
             return true
+        }
+        // Today's filter bar's picks (Today's filters).
+        func admits(_ indexed: IndexedItem, _ pick: Pick) -> Bool {
+            let item = indexed.item
+            let test = item.testState != nil
+            switch pick {
+            case .top:
+                return isTask(item) && !test && item.priority.map { $0 <= .p1 } == true
+            case .new(let since):
+                return !test && Self.firstSeen(indexed).map { $0 >= since } == true
+            case .stale(let before):
+                return isTask(item) && !test && !item.isDone && !item.isSnoozed && !indexed.staleSquashed
+                    && Self.lineChanged(indexed, in: snapshot).map { $0 < before } == true
+            case .snoozedLong(let before):
+                return isTask(item) && !test && !item.isDone && item.isSnoozed && !indexed.staleSquashed
+                    && Self.lineChanged(indexed, in: snapshot).map { $0 < before } == true
+            case .failed:
+                return item.testState == .fail
+            }
         }
         func isToday(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item

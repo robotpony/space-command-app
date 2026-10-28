@@ -979,3 +979,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Pass T15 and T19: the focus ends, and the card offers what's next, with no failed-tests choice.
     5. `git -C ~/projects/test/failed-tests checkout .`, then pick Tests in the filter bar: under "Round 3", "Focus the 2 failed tests · T12, T15". Click it: the card shows them. ⌘Z takes it back.
     Result:
+- [ ] T147. Today's filter bar (0.136.0). Run `/reset-tests` first, and pick `today-filters` in Today's title.
+    1. The bar shows search, then All, Top (flag), Drafts (ring), New (sparkle) and Stale (hourglass) with a count beside it. Only the choice that's on is named. Click Today's tab again: it steps to the next choice, and back to All after Stale.
+    2. Top: "Ship the release notes #p1", with its age at the right. The focus card, if any, still leads.
+    3. New: empty ("Nothing new or changed since this morning."). Add a line `- [ ] Fresh one` to today-filters/TODO.md: New lists it with the time.
+    4. Stale: "Stale · over 30 days" with Snooze All and Squash Stale, listing the sandbox notes, the Spotlight importer and the release notes, ages in Amber; "Snoozed long" with the glossary; "Failed tests" with T1 and Focus.
+    5. Squash Stale on Stale: the rows go, "Squashed 3 stale tasks" with Undo. Undo: they come back. Snooze All: each line gets #snooze in TODO.md; ⌘Z takes it all back in one.
+    6. Focus on Failed tests: the card shows "1 failed test · T1".
+    7. Drafts: every open draft you have, the one edited last first; a click opens it.
+    Result:

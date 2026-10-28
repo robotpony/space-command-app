@@ -155,6 +155,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.scopeImage = { [tasks] name in tasks.healthImage(scope: name) }
         state.postsBack = { [posts] in posts.back(from: $0) }
         state.detailSite = { [posts] in $0 == posts.detailScope ? posts.detailPost?.site.name : nil }
+        // The count beside Today's Stale (question 36).
+        state.staleCount = { [state, tasks, posts, clipboard] in
+            tasks.staleCount(within: state.todayProject, posts: posts, clipboard: clipboard)
+        }
         state.hasFile = { [state, tasks] file in
             guard let snapshot = tasks.library.snapshot else { return false }
             return TaskList.has(file, in: snapshot, scope: tasks.scope(named: state.tasksScope) ?? .today)
@@ -234,7 +238,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.undo = undo
         notices.undoPart = { [library, clipboard] kind, part in
             switch kind {
-            case .tasks: if let id = part.appSide { Task { await library.undo(appSide: id) } }
+            case .tasks, .stale: if let id = part.appSide { Task { await library.undo(appSide: id) } }
             case .copies: clipboard.undo(copies: part.copies)
             // Its undo entry brings the copies back with the tasks.
             case .today:
@@ -332,7 +336,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
             // old copies alike, in the picked project (question 17).
             let project: RootPath? = if case .project(let ref)? = tasks.scope(named: state.scope(of: .today)) { ref } else { nil }
             let squash = ClosureMenuItem(title: "Squash in \(state.pickName ?? "Today")") { [weak self] in
-                self?.squashToday(finished, copiesIn: project)
+                guard let self else { return }
+                tasks.squashToday(finished, clipboard: clipboard, in: project)
             }
             squash.isEnabled = !finished.isEmpty || !clipboard.oldCopies(in: project).isEmpty
             menu.autoenablesItems = false
@@ -348,28 +353,6 @@ final class DockPanel: NSObject, NSWindowDelegate {
         let at = menu.items.firstIndex(where: \.isSeparatorItem).map { $0 + 1 } ?? 0
         menu.insertItem(squash, at: at)
         menu.insertItem(.separator(), at: at + 1)
-    }
-
-    /// Squash in Today: the finished rows and the old copies go together,
-    /// one notice counting both, and one Undo or ⌘Z bringing both back.
-    private func squashToday(_ finished: [IndexedItem], copiesIn project: RootPath?) {
-        let copies = clipboard.squashOld(in: project)
-        let part = SquashNotices.Part(count: finished.count + copies.count, automatic: false, copies: copies)
-        guard part.count > 0 else { return }
-        notices.add(.today, part)
-        let undone: @MainActor @Sendable () -> Void = { [clipboard, notices] in
-            clipboard.undo(copies: copies)
-            notices.undid(.today, part: part.id)
-        }
-        guard !finished.isEmpty else {
-            notices.attach(.today, part: part.id, appSide: tasks.library.recordAppSide(undo: undone))
-            return
-        }
-        Task {
-            if let undo = await tasks.library.squash(finished, undone: undone) {
-                notices.attach(.today, part: part.id, appSide: undo)
-            }
-        }
     }
 
     /// Opens About, for the mark in the header.
@@ -861,7 +844,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         case .projects:
             state.show(PanelState.ProjectsShow(rawValue: name == "needs-a-look" ? "attention" : name) ?? .all)
         case .today:
-            break
+            if let show = PanelState.TodayShow(rawValue: name) { state.show(show) }
         }
     }
 

@@ -180,6 +180,9 @@ struct IdeaSeenRecord: Codable, FetchableRecord, PersistableRecord {
     /// There the first time the app read its file (or before ideas were
     /// tracked), so it isn't new.
     var onFirstRead: Bool
+    /// Squash Stale took it out of Today and Stale, nothing written, until
+    /// its line changes (docs/design/tasks.md, Today's filters, question 33).
+    var staleSquashed = false
 }
 
 /// UI state keyed by an item's anchor (collapsed, ordering, dismissed).

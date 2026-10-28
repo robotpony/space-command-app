@@ -11,8 +11,9 @@ import SwiftUI
 @MainActor @Observable
 final class SquashNotices {
     /// Whose rows went: Today's and Tasks' finished rows, Clipboard's
-    /// copies, or both at once by Squash in Today (question 17).
-    enum Kind { case tasks, copies, today }
+    /// copies, both at once by Squash in Today (question 17), or Today's
+    /// stale tasks by Squash Stale (question 33).
+    enum Kind { case tasks, copies, today, stale }
 
     /// One squash in a notice.
     struct Part: Equatable {
@@ -205,6 +206,7 @@ struct SquashNoticeLine: View {
         case .copies:
             let noun = one ? "copy" : "copies"
             return "\(notice.count) \(notice.automatic ? "old \(noun)" : noun)"
+        case .stale: return "\(notice.count) stale \(one ? "task" : "tasks")"
         case .today:
             // A part's count is its tasks and its copies together.
             let copies = notice.parts.reduce(0) { $0 + $1.copies.count }

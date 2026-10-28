@@ -313,7 +313,8 @@ final class TasksController {
     /// `tasks` and `ideas` are the scope menu's filters, and `search` what's
     /// typed in search.
     func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, search: SearchQuery = SearchQuery(""),
-              files: ShowFile? = nil, within project: RootPath? = nil, now: Date = Date()) -> TaskList? {
+              files: ShowFile? = nil, within project: RootPath? = nil, pick: TaskList.Pick? = nil,
+              now: Date = Date()) -> TaskList? {
         #if DEBUG
         TaggedText.bodies["list()", default: 0] += 1
         #endif
@@ -386,6 +387,22 @@ final class TasksController {
             shown.groups = shown.groups.filter { $0.project == project }
             shown.foldedGroups = []
             shown.foldedRows = 0
+        }
+        // A choice on Today's filter bar: its own rows under Today's card
+        // (docs/design/tasks.md, Today's filters).
+        if let pick {
+            let picked = TaskList.build(snapshot, scope: .all, search: search, keep: finished,
+                                        clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
+                                        kept: kept, pick: pick, within: project, now: now)
+            shown.groups = picked.groups
+            shown.stamps = picked.stamps
+            shown.foldedGroups = []
+            shown.foldedRows = 0
+            shown.firstFoldedGroup = nil
+            shown.foldedFinished = []
+            shown.quietGroups = 0
+            shown.firstQuietGroup = nil
+            shown.filledFromRecent = false
         }
         for group in list.groups where group.focus != nil && group.project != nil {
             seen.putAway(group.id, on: day)
@@ -689,7 +706,24 @@ final class TasksController {
     /// file choice, Today narrowed to the picked project.
     func list(in state: PanelState) -> TaskList? {
         list(scope(named: state.tasksScope) ?? .today, tasks: state.showsTasks, ideas: state.showsIdeas,
-             search: SearchQuery(state.query), files: state.fileChoice, within: state.todayProject)
+             search: SearchQuery(state.query), files: state.fileChoice, within: state.todayProject,
+             pick: state.tab == .today ? Self.pick(state.todayShow) : nil)
+    }
+
+    /// The list Today's filter bar choice narrows to; nil for All and
+    /// Drafts, which isn't tasks. Stale's blocks are built one by one.
+    static func pick(_ show: PanelState.TodayShow, now: Date = Date()) -> TaskList.Pick? {
+        switch show {
+        case .all, .drafts: nil
+        case .top: .top
+        case .new: .new(since: Calendar.current.startOfDay(for: now))
+        case .stale: .stale(before: staleBefore(now))
+        }
+    }
+
+    /// Settings › General › Projects › Stale after, back from now.
+    static func staleBefore(_ now: Date = Date()) -> Date {
+        now.addingTimeInterval(-Double(Preferences.shared.staleDays) * 86_400)
     }
 
     /// The scope menu's projects, vaults among them, each name unique.
@@ -1518,6 +1552,104 @@ final class TasksController {
         }
     }
 
+    /// Squash in Today: the finished rows and the old copies go together,
+    /// one notice counting both, and one Undo or ⌘Z bringing both back
+    /// (question 17); also Stale's Finished block.
+    func squashToday(_ finished: [IndexedItem], clipboard: ClipboardController, in project: RootPath?) {
+        guard let notices else { return }
+        let copies = clipboard.squashOld(in: project)
+        let part = SquashNotices.Part(count: finished.count + copies.count, automatic: false, copies: copies)
+        guard part.count > 0 else { return }
+        notices.add(.today, part)
+        let undone: @MainActor @Sendable () -> Void = { [clipboard, notices] in
+            clipboard.undo(copies: copies)
+            notices.undid(.today, part: part.id)
+        }
+        guard !finished.isEmpty else {
+            notices.attach(.today, part: part.id, appSide: library.recordAppSide(undo: undone))
+            return
+        }
+        Task {
+            if let undo = await library.squash(finished, undone: undone) {
+                notices.attach(.today, part: part.id, appSide: undo)
+            }
+        }
+    }
+
+    /// Squash Stale: stale or long-snoozed tasks leave Today and Stale until
+    /// their line changes; nothing is written (question 33).
+    func squashStale(_ items: [IndexedItem]) {
+        guard !items.isEmpty else { return }
+        guard let notices else {
+            Task { await library.squashStale(items) }
+            return
+        }
+        let part = SquashNotices.Part(count: items.count, automatic: false)
+        notices.add(.stale, part)
+        Task {
+            if let undo = await library.squashStale(items, undone: { notices.undid(.stale, part: part.id) }) {
+                notices.attach(.stale, part: part.id, appSide: undo)
+            }
+        }
+    }
+
+    /// Snooze All: `#snooze` on each line, one write and one Undo (question 33).
+    func snoozeAll(_ items: [IndexedItem]) {
+        guard let first = items.first else { return }
+        perform("Snooze All", key: TaskList.Key(first), items.map { .item($0.item, in: $0.root, .snooze) })
+    }
+
+    /// Focus on Stale's Failed tests: each test file's failures, kept as
+    /// the focus, the first file's leading.
+    func focusFailed(_ items: [IndexedItem]) {
+        var files: [RootPath] = []
+        for item in items where !files.contains(item.file) { files.append(item.file) }
+        for file in files.reversed() {
+            if let failed = failedTests(in: file) { focusTests(failed) }
+        }
+    }
+
+    /// Stale's other task blocks, in Today's scope (or the picked project):
+    /// snoozed tasks gone stale, and failed tests.
+    func staleBlocks(within project: RootPath?, now: Date = Date()) -> (snoozed: TaskList?, failed: TaskList?) {
+        guard let snapshot = library.snapshot else { return (nil, nil) }
+        func build(_ pick: TaskList.Pick) -> TaskList? {
+            let list = TaskList.build(snapshot, scope: .all, kept: kept, pick: pick, within: project, now: now)
+            return list.groups.isEmpty ? nil : list
+        }
+        return (build(.snoozedLong(before: Self.staleBefore(now))), build(.failed))
+    }
+
+    /// A list's rows, each once, without the card.
+    static func listRows(of list: TaskList) -> [IndexedItem] {
+        var seen = Set<TaskList.Key>()
+        return list.groups.flatMap { $0.sections.flatMap(\.rows) }.filter { seen.insert(TaskList.Key($0)).inserted }
+    }
+
+    /// How much Stale lists in Today's scope, for the count beside it on
+    /// the filter bar: kept until the index or the scope changes.
+    func staleCount(within project: RootPath?, posts: PostsController?, clipboard: ClipboardController?) -> Int {
+        let key = "\(library.refreshes)|\(String(describing: project))|\(FocusPrompts.day(Date()))|\(clipboard?.entries.count ?? 0)"
+        if let cached = staleCountCache, cached.key == key { return cached.count }
+        guard let snapshot = library.snapshot else { return 0 }
+        let before = Self.staleBefore()
+        func count(_ pick: TaskList.Pick) -> Int {
+            Self.listRows(of: TaskList.build(snapshot, scope: .all, kept: kept, pick: pick, within: project)).count
+        }
+        let drafts = posts?.allDrafts(within: project, before: before).reduce(0) { $0 + $1.drafts.count } ?? 0
+        let total = count(.stale(before: before)) + count(.snoozedLong(before: before)) + count(.failed) + drafts
+            + todayFinished(within: project).count + (clipboard?.oldCopies(in: project).count ?? 0)
+        staleCountCache = (key, total)
+        return total
+    }
+    @ObservationIgnored private var staleCountCache: (key: String, count: Int)?
+
+    /// Today's finished rows, for Stale's Finished block: as the ⋮'s
+    /// Squash in Today would take them.
+    func todayFinished(within project: RootPath?) -> [IndexedItem] {
+        list(.today, within: project)?.finished ?? []
+    }
+
     /// After any undo: a focus reopened takes its offer away with it.
     func undid() {
         let open = Set(library.snapshot?.items.filter { !$0.item.isDone }.map(TaskList.Key.init) ?? [])
@@ -2088,12 +2220,14 @@ struct TasksView: View {
 
     @ViewBuilder private func content(_ scope: TaskList.Scope) -> some View {
         let search = SearchQuery(state.query)
+        // Today's filter bar choice (docs/design/tasks.md, Today's filters).
+        let choice = scope == .today ? state.todayShow : .all
         if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
-                                 files: state.fileChoice, within: state.todayProject) {
+                                 files: state.fileChoice, within: state.todayProject, pick: TasksController.pick(choice)) {
             // A ticked row that moves holds its place a moment first, and a
             // row a file change took out fades before the list closes up.
             let list = tasks.shown(live, view: "\(state.tab)|\(state.tasksScope)|\(state.showsTasks)|\(state.showsIdeas)|"
-                                       + "\(state.query)|\(String(describing: state.fileChoice))")
+                                       + "\(state.query)|\(String(describing: state.fileChoice))|\(choice)")
             let selection = tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
@@ -2110,6 +2244,8 @@ struct TasksView: View {
                             ForEach(tasks.library.interrupted, id: \.id) { write in
                                 InterruptedCard(write: write, tasks: tasks)
                             }
+                        }
+                        if search.isEmpty, choice == .all {
                             ObsidianHintCard()
                             // Under the focus card and progress, so focus still
                             // leads; its rows stay in their groups too.
@@ -2128,16 +2264,25 @@ struct TasksView: View {
                                 }
                             }
                         }
-                        if list.groups.isEmpty, list.quietGroups == 0, list.foldedGroups.isEmpty {
-                            EmptyNote(text: !search.isEmpty ? "No matching tasks."
-                                          : scope == .today ? Self.emptyToday : "Nothing to do here.")
-                        } else if scope == .today, search.isEmpty, list.filledFromRecent {
-                            // Why lines that aren't new are here (BUGS.md, Today after a first run).
-                            EmptyNote(text: "Little is new yet, so these are from your most recently changed files.")
+                        switch choice {
+                        case .drafts:
+                            todayDrafts()
+                        case .stale:
+                            staleBlocks(list, scope: scope, selection: selection)
+                        case .all, .top, .new:
+                            if list.groups.isEmpty, list.quietGroups == 0, list.foldedGroups.isEmpty {
+                                EmptyNote(text: !search.isEmpty ? "No matching tasks."
+                                              : choice == .top ? "Nothing is #p0 or #p1."
+                                              : choice == .new ? "Nothing new or changed since this morning."
+                                              : scope == .today ? Self.emptyToday : "Nothing to do here.")
+                            } else if scope == .today, choice == .all, search.isEmpty, list.filledFromRecent {
+                                // Why lines that aren't new are here (BUGS.md, Today after a first run).
+                                EmptyNote(text: "Little is new yet, so these are from your most recently changed files.")
+                            }
+                            // One lazy list of every group's lines, so only those on
+                            // screen are built and laid out, however many match.
+                            groupLines(list, scope: scope, selection: selection)
                         }
-                        // One lazy list of every group's lines, so only those on
-                        // screen are built and laid out, however many match.
-                        groupLines(list, scope: scope, selection: selection)
                     }
                     // Room for the focus card's glow, which the scroll view clips.
                     .padding(.vertical, 8)
@@ -2192,7 +2337,7 @@ struct TasksView: View {
                 // Today's home: the draft in progress and the latest copy,
                 // lines under the focus card, in the picked project when
                 // there is one (questions 2, 47); Quiet Mode hides them.
-                if state.tab == .today, search.isEmpty, !Preferences.shared.quietMode {
+                if state.tab == .today, choice == .all, search.isEmpty, !Preferences.shared.quietMode {
                     let pick = state.todayProject
                     if Preferences.shared.draftInToday, let posts, let draft = posts.draftInProgress(within: pick) {
                         TodayLine(tab: .posts, text: draft.title, date: draft.modified ?? .now, label: "Draft in progress") {
@@ -2216,19 +2361,85 @@ struct TasksView: View {
                     }
                 }
                 // It counts the scope, not what search found.
-                if state.showsTasks, search.isEmpty {
+                if state.showsTasks, search.isEmpty, choice == .all {
                     ProgressLine(progress: TasksController.progress(of: list))
                         .snapshotPart("focus#progress")
                 }
                 // What a squash took, above the list (question 69); on
                 // Today, Squash in Today's too (question 17).
                 if let notices = tasks.notices {
-                    if state.tab == .today { SquashNoticeLine(kind: .today, notices: notices) }
+                    if state.tab == .today {
+                        SquashNoticeLine(kind: .today, notices: notices)
+                        SquashNoticeLine(kind: .stale, notices: notices)
+                    }
                     SquashNoticeLine(kind: .tasks, notices: notices)
                 }
             }
         } else {
             EmptyNote(text: "Reading your folders…")
+        }
+    }
+
+    /// Today's Drafts: every open draft, by place, last edited first.
+    @ViewBuilder private func todayDrafts() -> some View {
+        let groups = posts?.allDrafts(within: state.todayProject) ?? []
+        if let posts, !groups.isEmpty {
+            DraftCards(groups: groups, posts: posts, state: state)
+        } else {
+            EmptyNote(text: "No drafts.")
+        }
+    }
+
+    /// Today's Stale, block by block, each with its action on its line
+    /// (docs/design/tasks.md, Today's filters, questions 28–36): tasks gone
+    /// stale, snoozed long, drafts gone cold, failed tests, and what's
+    /// finished but still showing.
+    @ViewBuilder private func staleBlocks(_ list: TaskList, scope: TaskList.Scope, selection: TasksController.Row?) -> some View {
+        let project = state.todayProject
+        let why = "over \(Preferences.shared.staleDays) days"
+        let stale = TasksController.listRows(of: list)
+        let (snoozed, failed) = tasks.staleBlocks(within: project)
+        let cold = posts?.allDrafts(within: project, before: TasksController.staleBefore()) ?? []
+        let finished = tasks.todayFinished(within: project)
+        let copies = clipboard?.oldCopies(in: project).count ?? 0
+        if stale.isEmpty, snoozed == nil, failed == nil, cold.isEmpty, finished.isEmpty, copies == 0 {
+            EmptyNote(text: state.query.isEmpty ? "Nothing has gone stale." : "No matching tasks.")
+        }
+        if !stale.isEmpty {
+            StaleBlockHead(title: "Stale", why: why, actions: [
+                Choice(title: "Snooze All", action: { tasks.snoozeAll(stale) }, help: "Snooze each of these tasks"),
+                Choice(title: "Squash Stale", action: { tasks.squashStale(stale) },
+                       help: "Hide these from Today until their lines change"),
+            ])
+            groupLines(list, scope: scope, selection: selection)
+        }
+        if let snoozed {
+            let rows = TasksController.listRows(of: snoozed)
+            StaleBlockHead(title: "Snoozed long", why: why, actions: [
+                Choice(title: "Squash Stale", action: { tasks.squashStale(rows) }, help: "Hide these from Stale until their lines change"),
+            ])
+            groupLines(snoozed, scope: scope, selection: nil)
+        }
+        if let posts, !cold.isEmpty {
+            // A draft is never squashed (question 17): no action.
+            StaleBlockHead(title: "Gone cold", why: "drafts, \(why)", actions: [])
+            DraftCards(groups: cold, posts: posts, state: state, cold: true)
+                .padding(.horizontal, 12)
+        }
+        if let failed {
+            let rows = TasksController.listRows(of: failed)
+            StaleBlockHead(title: "Failed tests", why: nil, actions: [
+                Choice(title: "Focus", action: { tasks.focusFailed(rows) }, help: "Make the failed tests the focus"),
+            ])
+            groupLines(failed, scope: scope, selection: nil)
+        }
+        if !finished.isEmpty || copies > 0, let clipboard {
+            let what = [finished.isEmpty ? nil : "\(finished.count) done \(finished.count == 1 ? "task" : "tasks")",
+                        copies == 0 ? nil : "\(copies) old \(copies == 1 ? "copy" : "copies")"].compactMap(\.self)
+            StaleBlockHead(title: "Finished", why: what.joined(separator: ", "), actions: [
+                Choice(title: "Squash", action: { tasks.squashToday(finished, clipboard: clipboard, in: project) },
+                       help: "Squash these, as Squash in Today does"),
+            ])
         }
     }
 
@@ -2955,6 +3166,7 @@ private struct TaskRow: View {
                 FocusPlacement(item: item, current: focus, tasks: tasks)
             }
         }
+        .environment(\.rowStamp, list.stamps[key])
         // The item the card peeks at is tinted where it lives.
         .background(tasks.peeked(in: list).map(TaskList.Key.init) == key ? Palette.leaf.opacity(0.1) : .clear,
                     in: .rect(cornerRadius: 7))
@@ -3753,6 +3965,39 @@ private struct FailedTestsLine: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .help("Make these tests the focus, until each one passes")
+    }
+}
+
+/// A block's line on Today's Stale: its name, why it's there in Faint,
+/// and its actions in Sage, at the right (mocks/today-filters.html, round 3).
+private struct StaleBlockHead: View {
+    let title: String
+    let why: String?
+    let actions: [Choice]
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(title)
+                .font(Typeface.meta(.semibold))
+                .foregroundStyle(Palette.dim)
+            if let why {
+                Text(why)
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 8)
+            ForEach(actions) { action in
+                Button(action.title, action: action.action)
+                    .buttonStyle(.plain)
+                    .font(Typeface.control())
+                    .foregroundStyle(Palette.sage)
+                    .help(action.help ?? action.title)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 4)
+        .accessibilityElement(children: .contain)
     }
 }
 

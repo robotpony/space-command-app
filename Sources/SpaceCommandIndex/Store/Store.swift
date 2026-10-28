@@ -288,6 +288,11 @@ public final class Store: Sendable {
             // note's title and whether it's a draft.
             try db.execute(sql: "UPDATE rootState SET eventID = NULL")
         }
+        migrator.registerMigration("v22: stale squashed") { db in
+            try db.alter(table: "ideaSeen") { t in
+                t.add(column: "staleSquashed", .boolean).notNull().defaults(to: false)
+            }
+        }
         return migrator
     }
 
@@ -514,6 +519,17 @@ extension Store {
         _ = try db.write { db in
             try DoneSeenRecord.filter(anchors.contains(Column("anchor")))
                 .updateAll(db, Column("squashed").set(to: squashed))
+        }
+    }
+
+    /// Squash Stale on open lines, by file and key, or its undo.
+    func setStaleSquashed(_ lines: [(file: RootPath, key: String)], _ squashed: Bool) throws {
+        _ = try db.write { db in
+            for line in lines {
+                try IdeaSeenRecord.filter(Column("rootID") == line.file.root && Column("path") == line.file.path
+                                          && Column("key") == line.key)
+                    .updateAll(db, Column("staleSquashed").set(to: squashed))
+            }
         }
     }
 

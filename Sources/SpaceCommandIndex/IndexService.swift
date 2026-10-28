@@ -450,6 +450,12 @@ public actor IndexService {
         for root in Set(items.map(\.root)) { changed.yield(root) }
     }
 
+    /// Squash Stale: open lines leave Today and Stale until they change.
+    public func setStaleSquashed(_ items: [IndexedItem], _ squashed: Bool) throws {
+        try store.setStaleSquashed(items.filter { !$0.item.isDone }.map { ($0.file, Store.ideaKey($0.item.anchor)) }, squashed)
+        for root in Set(items.map(\.root)) { changed.yield(root) }
+    }
+
     /// Points a tag at a project, or (nil) unlinks it.
     public func setTagLink(_ tag: String, to project: RootPath?) throws {
         try store.save(TagLinkRecord(tag: tag.lowercased(), rootID: project?.root, path: project?.path))
@@ -667,7 +673,8 @@ public actor IndexService {
                                project: IndexSnapshot.deepest(refs, containing: file),
                                doneSince: seen?.firstSeen, doneBeforeFirstRead: seen?.onFirstRead ?? false,
                                squashed: seen?.squashed ?? false,
-                               ideaSince: item.kind == .idea ? openSince : nil, openSince: openSince)
+                               ideaSince: item.kind == .idea ? openSince : nil, openSince: openSince,
+                               seenSince: open?.firstSeen, staleSquashed: open?.staleSquashed ?? false)
         }
 
         var plans: [RootPath: Plan] = [:]

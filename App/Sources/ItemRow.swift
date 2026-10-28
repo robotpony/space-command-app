@@ -1,4 +1,5 @@
 import SpaceCommandCore
+import SpaceCommandIndex
 import SwiftUI
 
 /// One item shape everywhere (docs/design/README.md): the box or ring, the text at
@@ -29,6 +30,7 @@ struct ItemRow<Detail: View>: View {
 
     @State private var expanded = false
     @State private var hovering = false
+    @Environment(\.rowStamp) private var stamp
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -52,6 +54,10 @@ struct ItemRow<Detail: View>: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            if let stamp {
+                RowStamp(stamp: stamp)
+                    .padding(.top, Typeface.scaled(2))
+            }
         }
         .padding(.vertical, 5)
         .padding(.horizontal, 4)
@@ -651,4 +657,47 @@ extension EnvironmentValues {
     /// The row's last write was refused: its box's border turns Terracotta,
     /// beside the reason, with no shake (docs/design/motion.md, decided 98).
     @Entry var refused = false
+    /// The date a row on Today's Top, New or Stale shows beside it.
+    @Entry var rowStamp: TaskList.Stamp? = nil
+}
+
+/// A row's date on Today's Top, New or Stale: its age ("9 d", "3 wk",
+/// "4 mo"), the time it was first seen ("2:14 pm"), or a stale age in Amber.
+struct RowStamp: View {
+    let stamp: TaskList.Stamp
+
+    var body: some View {
+        Text(Self.text(stamp))
+            .font(Typeface.meta())
+            .monospacedDigit()
+            .foregroundStyle(stamp.isStale ? Palette.amber : Palette.faint)
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    static func text(_ stamp: TaskList.Stamp, now: Date = Date()) -> String {
+        switch stamp {
+        case .time(let date):
+            let format = Date.FormatStyle(date: .omitted, time: .shortened)
+            let time = date.formatted(format).lowercased().replacingOccurrences(of: "\u{202F}", with: " ")
+            return Calendar.current.isDate(date, inSameDayAs: now) ? time : date.formatted(.dateTime.month(.abbreviated).day())
+        case .age(let date), .stale(let date):
+            return age(since: date, now: now)
+        }
+    }
+
+    /// Days under two weeks, weeks under two months, then months.
+    static func age(since date: Date, now: Date = Date()) -> String {
+        let days = max(0, Int(now.timeIntervalSince(date) / 86_400))
+        if days < 14 { return "\(days) d" }
+        if days < 60 { return "\(days / 7) wk" }
+        return "\(days / 30) mo"
+    }
+}
+
+extension TaskList.Stamp {
+    var isStale: Bool {
+        if case .stale = self { return true }
+        return false
+    }
 }

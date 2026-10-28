@@ -285,6 +285,22 @@ git -C "$R" init -q
 git -C "$R" add TESTING.md TODO.md
 git -C "$R" commit -qm "Failed tests case"
 
+# today-filters: lines for Today's Top, New and Stale. TODO.md is dated 45
+# days back, so its lines read as stale (0.136.0).
+R="$T/today-filters"
+mkdir -p "$R"
+cat > "$R/TODO.md" <<'EOF'
+- [ ] Write the sandbox notes
+- [ ] Try a Spotlight importer for tasks #p3
+- [ ] Index the glossary #snooze
+- [ ] Ship the release notes #p1
+EOF
+printf -- '- [ ] T1. The export opens #fail\n- [x] T2. The import reads\n' > "$R/TESTING.md"
+git -C "$R" init -q
+git -C "$R" add TODO.md TESTING.md
+git -C "$R" commit -qm "Today filters case"
+touch -t "$(date -v-45d +%Y%m%d%H%M)" "$R/TODO.md"
+
 # notes: loose notes that tag other cases, and a fenced example.
 mkdir -p "$T/notes"
 printf '# Loose notes\n\n- [ ] Follow up on the second pass #repo-with-plan\n' > "$T/notes/loose.md"
@@ -970,6 +986,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Stop Treating as Project (0.63.0): in Settings › Advanced › Hidden, click Treat as Project on \`site-with-theme/…/exampleSite\`. Expect it in the Tasks scope menu. Press ⌘Z: expect it back in Hidden. Treat it as a project again, then right-click its name in its scope: expect Stop Treating as Project, which puts it back in Hidden. Its ⓘ offers the same under Project. \`test-project/\`'s \`PLAN.md\` card's Treat as Project works the same way: stopping brings the card back.
 - \`repo-with-plan/\`: a git repo with no LICENSE, a README reviewed 2026-08-01 and 4 commits since, and a 3-phase \`PLAN.md\` (Sketch done, Build current). Expect the Plan section with "✓ 1 phase done" at its top (Sketch, folded since 0.68.0), then Build with its 2 open tasks under it and Ship dimmed (0.55.0), and the bars lined up (0.57.1). Expect health rows: README drift with Mark Reviewed, and "No LICENSE" with Ignore and Add Task (0.53.0). Expect a "Tagged #repo-with-plan" section holding the task from \`notes/loose.md\` (0.55.0).
 - \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0). Click "A published post": expect Edit, Preview, then View on site, which opens https://example.org/posts/published/. "A renamed post" opens https://example.org/posts/a-new-name/, from its \`slug:\`. "A post not built yet" has no page in \`public/\`, so it shows Edit and Preview only (0.59.0, 0.91.0).
+- \`today-filters/\` (0.136.0, T147): Today's filter bar. Steps and what to record are in TESTING.md › T147.
 - \`failed-tests/\` (0.135.0, T146): Focus the failed tests. Steps and what to record are in TESTING.md › T146. \`git -C ~/projects/test/failed-tests checkout .\` to start over.
 - \`writing-vault/\` and \`writing-repo/\` (0.133.0): pick writing-vault, then open Posts. Under Drafts: "Chapter 4 · Starters" with "the rye section" under it, and "Kitchen log" (its \`#draft\` heading). Then the other notes under the year each last changed: "Hydration table" and "Flour notes" (named by its file), and "Old notes" under 2025. TODO.md isn't listed. Click a note: it opens in your editor. Right-click one: Open, Open With, Show in Finder, then Copy. Pick writing-repo: README.md, docs/guide.md and docs/design/panel.md, in code type; CHANGELOG.md, PLAN.md and notes.md aren't listed. Pick All: both show, a vault with up to three notes and More. Click the filter bar's page icon (Docs): only notes and docs that aren't drafts; the ring (Drafts): the vault's drafts beside the sites' drafts. The bar's icons have no names.
 - \`live-drafts/\`: a Hugo site with two drafts. On Posts › live-drafts, both are under Drafts. "Test kitchen stew" is built in \`public/\`: expect its ring to hold an Oak half dot in its lower half; "Unbuilt soup" has the plain hollow ring. Click "Test kitchen stew": its date line starts with "live" in Oak ("live · recipes · …"), and the buttons are Focus, Edit, Preview, Publish, as for any draft. Click its title: the detail's card reads "Live draft · …", and State too. With the panel open, delete \`public/recipes/test-kitchen-stew/\`: within a second its ring is plain and "live" is gone. Put it back (⌘Z in Finder): the half dot returns (0.117.0, 0.117.1).

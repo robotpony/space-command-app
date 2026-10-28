@@ -481,6 +481,27 @@ final class Library {
         return id
     }
 
+    /// Squash Stale: open lines leave Today and Stale until their line
+    /// changes. App-side, and undone as Squash Done is.
+    @discardableResult
+    func squashStale(_ items: [IndexedItem], undone: @escaping @MainActor @Sendable () -> Void = {}) async -> UUID? {
+        guard let index, !items.isEmpty else { return nil }
+        let id = UUID()
+        do {
+            try await index.setStaleSquashed(items, true)
+            appSide.append((Date(), false, { service in
+                try await service.setStaleSquashed(items, false)
+                await undone()
+            }, id))
+        } catch {
+            NSSound.beep()
+            await refresh()
+            return nil
+        }
+        await refresh()
+        return id
+    }
+
     /// One app-side change undone out of turn: the squash notice's Undo.
     func undo(appSide id: UUID) async {
         guard let index, let at = appSide.firstIndex(where: { $0.id == id }) else { return }

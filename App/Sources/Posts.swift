@@ -1534,7 +1534,7 @@ struct PostTaskRow: View {
 /// draft, the ring with its lower half filled, part way to published; a
 /// published post a filled Oak dot. The same symbols and weight as the bar,
 /// so the two read as one set.
-private struct PostMark: View {
+struct PostMark: View {
     let draft: Bool
     var live = false
 

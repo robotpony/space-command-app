@@ -2,6 +2,22 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.136.0 — 2026-10-28
+
+### Added
+
+- Today's filter bar has choices after search: All (Today as it is), Top, Drafts, New, and Stale. Click Today's tab again to step through them.
+  - Top lists every #p0 and #p1, however old. Any older than two days says how old.
+  - Drafts lists every open draft, on your sites and in your notes and docs, the one edited last first. A live draft keeps its half-filled ring. Click one to open it.
+  - New lists the tasks and ideas added or changed since the start of the day, newest first, each with the time. Finished ones stay, struck through, until they clear.
+  - Stale counts, beside its icon, everything it lists. It reaches past Today's two days, to what's been there longer than Settings › General › Projects › Stale after (30 days at first), by when the line last changed.
+    - Stale tasks, oldest first, their age in Amber. Snooze All snoozes them all at once, with one Undo. Squash Stale hides them from Today and Stale until their line changes, with nothing written, and its notice has Undo.
+    - Snoozed long: snoozed tasks unchanged that long, with Squash Stale.
+    - Gone cold: drafts with no edit that long.
+    - Failed tests, with Focus.
+    - Finished: done tasks and old copies still showing, with Squash.
+  - The focus card still leads every choice.
+
 ## 0.135.0 — 2026-10-28
 
 ### Added

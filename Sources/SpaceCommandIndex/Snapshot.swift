@@ -178,6 +178,11 @@ public struct IndexedItem: Equatable, Sendable {
     /// When any open item was first seen, if after the app first read its
     /// file: what's new since a project was last reviewed.
     public var openSince: Date?
+    /// When the app first saw an open line as it reads now, whether or not
+    /// it was there on the first read: its line hasn't changed since.
+    public var seenSince: Date? = nil
+    /// Squash Stale took it out of Today and Stale until its line changes.
+    public var staleSquashed = false
     /// A whole file as the focus, standing in as a card's item at its
     /// `#focus` line; nil for every real item.
     public var fileFocus: FileFocusFacts? = nil
