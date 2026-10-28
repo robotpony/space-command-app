@@ -48,7 +48,7 @@ code { font-family:var(--mono); font-size:.88em; overflow-wrap:anywhere; }
 /* The mark and name, smaller than the teaser's, and a link home. */
 .site-top { display:flex; align-items:center; gap:10px; padding:28px 0 8px; color:inherit; text-decoration:none; width:max-content; }
 .site-top b { font-weight:650; font-size:22px; letter-spacing:-.01em; line-height:1.1; text-box:trim-both cap alphabetic; }
-.site-top .badge { font:650 22px var(--app); width:1cap; height:1cap; }
+.site-top .badge { width:1.3em; height:1.3em; font-size:22px; }
 /* One column of prose, 12–14 words a line. */
 main { max-width:38em; padding:40px 0 64px; }
 h1 { margin:0; font-size:clamp(30px, 4.4vw, 40px); line-height:1.1; letter-spacing:-.02em; font-weight:700; }
@@ -75,7 +75,7 @@ footer span:last-child { margin-left:auto; }
 
   <main>
     <h1>Privacy policy</h1>
-    <p class="dated">Updated October 21, 2026</p>
+    <p class="dated">Updated October 28, 2026</p>
     <p class="short">Space Command collects nothing. Your files stay on your Mac.</p>
 
     <h2>What the app reads</h2>
@@ -102,11 +102,16 @@ footer span:last-child { margin-left:auto; }
     <p>Planned for launch: licences sold through <b>Paddle</b>, the merchant of record. Paddle is the seller on your receipt, and the charge shows under its name on your statement.</p>
     <ul>
       <li>At checkout you give Paddle your email address, payment details, and country (sometimes a postcode, for tax). Paddle controls that data, under <a href="https://www.paddle.com/legal/privacy">its privacy notice</a>. Your card details never reach me.</li>
-      <li>I receive your name, email address, order number, and what you bought, to make your licence key. The key is emailed to you through an email service, which sees your name, email address, and key. I keep no database of buyers; Paddle’s records are the only copy.</li>
+      <li>I receive your name, email address, order number, and what you bought, to make your licence key. The key is emailed to you through an email service, which sees your name, email address, and key.</li>
+      <li>For a team licence, I keep the order number, how many keys it has, and a scrambled fingerprint of each address it was sent to, never the address itself, so the buyer can add people and re-send keys. Paddle keeps the addresses typed at checkout with the order. Records are kept after a refund, marked refunded. Ask, and I’ll remove your address’s fingerprint. That key can’t be re-sent after that, so a new one comes through support.</li>
       <li>Paddle sends your receipt, and I send one email with your key. No marketing email.</li>
       <li>The app checks your key on your Mac, with no activation, device ID, or check-in. Licensing sends nothing.</li>
       <li>Refunds go through Paddle. After a refund, a later version of the app goes back to the free demo. Nothing is deleted.</li>
     </ul>
+
+    <h2 id="beta">Joining the beta</h2>
+    <p>The beta form on the <a href="pricing/">pricing page</a> asks for your name, your email address, and a few answers about how you work, such as how many projects you have. They’re kept on this site’s own server, not in a mailing list or another company’s service, only until your beta key is sent. Then they’re deleted. If I can’t take you this round, they’re deleted straight away, and I keep only a scrambled fingerprint of the address, never the address itself, so the same signup isn’t asked about again. The email with your key is the only one you get.</p>
+    <p>The key itself holds your name and email address, as every key does. I keep a record of each beta key I send, with the name and email it was made for, on my own Mac, so I can replace or revoke it. Ask, and I’ll delete that record; a new key then comes through support.</p>
 
     <h2>Backups</h2>
     <p>If your Mac backs up with Time Machine or another tool, the app’s data is included like any other app’s.</p>
@@ -129,6 +134,7 @@ footer span:last-child { margin-left:auto; }
     <span>© 2026 Bruce Alderson</span>
     <span><a href="./">space-command.ca</a></span>
     <span><a href="help/">Help</a></span>
+    <span><a href="pricing/">Pricing</a></span>
     <span>Built in Canada 🇨🇦</span>
     <span>No cookies, no tracking. <a href="privacy.html">Privacy policy</a></span>
   </footer>

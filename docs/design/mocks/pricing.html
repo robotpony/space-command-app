@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing · Space Command</title>
+<meta name="description" content="Space Command is $10 for one person or $50 for a team of up to 10, paid once. Join the free beta before launch.">
+<link rel="canonical" href="https://space-command.ca/pricing/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#1398b9">
+<style>
+/* Pricing and the beta signup for space-command.ca, from find-my-key.html: the teaser's palette, header, stripe and footer,
+   in two columns that fit one screen: the prices on the left, the beta form on the right, so a link to #beta still shows the prices.
+   Its fieldset can be disabled (faded, not usable) if the script on keys.space-command.ca is ever down. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594; --edge:rgba(60,40,20,.09);
+  --page:#efe9e1; --rule:#dcd2c5; --sage:#0d7895;
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --app: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255; --edge:rgba(255,235,210,.07);
+  --page:#1f1c18; --rule:#3c3731; --sage:#1398b9; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--text); font-family:var(--ui); line-height:1.5; -webkit-font-smoothing:antialiased; }
+a { color:var(--sage); }
+a:focus-visible { outline:2px solid var(--sage); outline-offset:3px; border-radius:6px; }
+.wrap { max-width:1040px; margin:0 auto; padding:0 max(16px, env(safe-area-inset-left, 0px)); }
+code { font-family:var(--mono); font-size:.88em; overflow-wrap:anywhere; }
+.badge { display:block; flex:none; }
+/* The stripe, as on the teaser: bright tones, lifted toward the page in light mode. */
+.stripe { --b:18px; --soft:85%; height:8px;
+  --s-moss:color-mix(in srgb, #85c54c var(--soft), var(--page)); --s-amber:color-mix(in srgb, #f5ae2e var(--soft), var(--page));
+  --s-clay:color-mix(in srgb, #d0633d var(--soft), var(--page)); --s-terracotta:color-mix(in srgb, #ff645a var(--soft), var(--page));
+  --s-sage:color-mix(in srgb, #1398b9 var(--soft), var(--page));
+  background:linear-gradient(to right,
+  var(--s-moss) 0 var(--b), var(--s-amber) 0 calc(var(--b) * 2), var(--s-clay) 0 calc(var(--b) * 3), var(--s-terracotta) 0 calc(var(--b) * 4),
+  var(--s-sage) 0 calc(100% - var(--b) * 4),
+  var(--s-terracotta) 0 calc(100% - var(--b) * 3), var(--s-clay) 0 calc(100% - var(--b) * 2), var(--s-amber) 0 calc(100% - var(--b)), var(--s-moss) 0); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stripe { --soft:100%; } }
+:root[data-theme="dark"] .stripe { --soft:100%; }
+@media (max-width: 520px) { .stripe { --b:12px; height:6px; } }
+.stripe.thin { --b:12px; height:4px; border-radius:2px; }
+/* The mark and name, as on the help pages, and a link home. */
+.site-top { display:flex; align-items:center; gap:10px; padding:28px 0 8px; color:inherit; text-decoration:none; width:max-content; }
+.site-top b { font-weight:650; font-size:22px; letter-spacing:-.01em; line-height:1.1; text-box:trim-both cap alphabetic; }
+.site-top .badge { width:1.3em; height:1.3em; font-size:22px; }
+main { padding:24px 0 40px; }
+h1 { margin:0; font-size:clamp(28px, 4vw, 36px); line-height:1.1; letter-spacing:-.02em; font-weight:700; }
+.short { margin:8px 0 0; font-size:clamp(16px, 1.9vw, 18px); line-height:1.35; color:var(--dim); font-weight:500; }
+h2 { margin:0; font-size:16px; font-weight:650; }
+p, ul { margin:8px 0 0; color:var(--dim); font-size:14.5px; }
+ul { padding-left:1.2em; }
+li + li { margin-top:2px; }
+p b, li b { color:var(--text); font-weight:600; }
+/* Two columns, the form beside the prices; one column on a phone. */
+.cols { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr); gap:28px; margin-top:22px; align-items:start; }
+@media (max-width: 820px) { .cols { grid-template-columns:1fr; } }
+.side h2 + p, .side p + h2 { margin-top:0; }
+.side h2:not(:first-child) { margin-top:22px; }
+.plans { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (max-width: 420px) { .plans { grid-template-columns:1fr; } }
+.plan { padding:14px 16px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; }
+.plan h2 { font-size:15px; }
+.price { margin:2px 0 0; font-size:30px; font-weight:700; letter-spacing:-.02em; color:var(--text); }
+.price sup { font-size:14px; font-weight:600; color:var(--faint); margin-left:1px; }
+.price small { font-size:13.5px; font-weight:500; color:var(--faint); margin-left:6px; letter-spacing:0; }
+.plan ul { margin-top:6px; font-size:13.5px; }
+.fine { margin:10px 0 18px; font-size:12.5px; color:var(--faint); }
+footer { padding:22px 0 36px; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12.5px; color:var(--faint); }
+footer a { color:inherit; }
+footer span:last-child { margin-left:auto; }
+@media (max-width: 860px) { footer span:last-child { margin-left:0; } }
+/* The beta form, a card of short questions. */
+form { padding:18px 20px 16px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; }
+form > p:first-of-type { margin-top:4px; }
+fieldset { margin:0; padding:0; border:0; min-width:0; }
+/* Until the script is live, the whole card is faded and the form can't be used. */
+form:has(fieldset[disabled]) { opacity:.45; }
+fieldset[disabled] * { cursor:not-allowed; }
+.q { margin:12px 0 0; padding:0; border:0; min-width:0; }
+.lbl, .q > legend, .q > label { display:block; padding:0; margin-bottom:5px; font-size:13.5px; font-weight:600; color:var(--text); }
+.q small { font-weight:400; color:var(--faint); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+@media (max-width: 420px) { .two { grid-template-columns:1fr; } }
+input[type=email], input[type=text] { width:100%; min-width:0; font:inherit; font-size:14.5px; color:var(--text); background:var(--base); border:1px solid var(--rule); border-radius:8px; padding:6px 10px; }
+input:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
+/* Choices as chips: the box or dot hidden, the chip filled once picked. */
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chips label { position:relative; font-size:13px; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:3px 11px; background:var(--base); cursor:pointer; }
+.chips input { position:absolute; opacity:0; inset:0; margin:0; cursor:inherit; }
+.chips label:has(:checked) { background:var(--sage); border-color:var(--sage); color:#fff; }
+.chips label:has(:focus-visible) { outline:2px solid var(--sage); outline-offset:2px; }
+button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color:#fff; background:#1398b9; border:0; border-radius:8px; padding:7px 16px; cursor:pointer; }
+.trap { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
+.result { margin:12px 0 0; font-size:14px; font-weight:600; color:var(--text); }
+.note { margin:10px 0 0; font-size:12.5px; color:var(--faint); }
+</style>
+</head>
+<body>
+<div class="stripe" aria-hidden="true"></div>
+<div class="wrap">
+  <a class="site-top" href="/">
+    <img class="badge" src="/favicon.svg" alt="␣⌘">
+    <b>Space Command</b>
+  </a>
+
+  <main>
+    <h1>Pricing</h1>
+    <p class="short">Pay once, with no subscription. Try the beta free before launch.</p>
+
+    <div class="cols">
+      <div class="side">
+        <div class="plans">
+          <section class="plan">
+            <h2>Personal</h2>
+            <p class="price">$10<sup>*</sup><small>once</small></p>
+            <ul>
+              <li>One person, on all your own Macs</li>
+              <li>Every 1.x update</li>
+            </ul>
+          </section>
+          <section class="plan">
+            <h2>Team</h2>
+            <p class="price">$50<sup>*</sup><small>once</small></p>
+            <ul>
+              <li>Up to 10 people, each with their own key</li>
+              <li>Every 1.x update</li>
+            </ul>
+          </section>
+        </div>
+        <p class="fine">* Launch prices, until 2027. Prices are in US dollars, and checkout shows your local price.</p>
+
+        <h2>The demo</h2>
+        <p>Without a licence, Space Command follows one project. A licence follows all of them. Licences go on sale at launch.</p>
+
+        <h2>Your email address</h2>
+        <p>Your signup is kept on this site’s own server, never in a mailing list or another company’s service, and only until your beta key is sent. Then it’s deleted. If I can’t take you this round, it’s deleted straight away, keeping only a scrambled fingerprint of the address, never the address itself.</p>
+        <p>I keep a record of the key itself, with the name and email it was made for, so I can replace or revoke it. The email with your key is the only one you get. See the <a href="/privacy.html#beta">privacy policy</a>.</p>
+      </div>
+
+      <div>
+      <form id="beta" action="https://keys.space-command.ca/beta/signup" method="post">
+        <h2>Join the beta</h2>
+        <p>The beta is free, for macOS 26. It’s made for people who already keep tasks and notes in Markdown. Each beta build runs for 30 days, and offers you the next one before it ends.</p>
+        <fieldset>
+          <div class="two q">
+            <div><label class="lbl" for="name">Name</label><input id="name" type="text" name="name" autocomplete="name" maxlength="100" required></div>
+            <div><label class="lbl" for="email">Email</label><input id="email" type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
+          </div>
+          <fieldset class="q">
+            <legend>What do you keep in plain text?</legend>
+            <div class="chips">
+              <label><input type="checkbox" name="keeps[]" value="tasks">TODO.md or PLAN.md</label>
+              <label><input type="checkbox" name="keeps[]" value="notes">Notes, in Obsidian or a folder</label>
+              <label><input type="checkbox" name="keeps[]" value="hugo">A Hugo blog</label>
+              <label><input type="checkbox" name="keeps[]" value="docs">Docs in code repos</label>
+              <label><input type="checkbox" name="keeps[]" value="none">None of these yet</label>
+            </div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>How many projects would it follow?</legend>
+            <div class="chips">
+              <label><input type="radio" name="projects" value="1-5">1 to 5</label>
+              <label><input type="radio" name="projects" value="6-20">6 to 20</label>
+              <label><input type="radio" name="projects" value="20+">More than 20</label>
+            </div>
+          </fieldset>
+          <fieldset class="q">
+            <legend>Where do you write?</legend>
+            <div class="chips">
+              <label><input type="checkbox" name="editors[]" value="vscode">VS Code or Cursor</label>
+              <label><input type="checkbox" name="editors[]" value="obsidian">Obsidian</label>
+              <label><input type="checkbox" name="editors[]" value="other">Another editor</label>
+            </div>
+          </fieldset>
+          <div class="q"><label for="use">Anything else? <small>Optional</small></label><input id="use" type="text" name="use" maxlength="1000"></div>
+          <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+          <input type="hidden" name="t" id="t">
+          <button type="submit">Ask to Join</button>
+        </fieldset>
+        <p class="result" id="beta-thanks" hidden>Thanks! If there’s room this round, your invitation and beta key come by email.</p>
+        <p class="result" id="beta-check" hidden>Please add your name and a working email address.</p>
+        <p class="result" id="beta-error" hidden>That didn’t go through. Please try again in a while.</p>
+      </form>
+      <p class="note">Questions about the beta? Write to <a class="mail" data-user="support" data-subject="Beta">support</a>.</p>
+      <noscript><p class="note">The form needs JavaScript. Without it, write to support at space-command.ca to join.</p></noscript>
+      </div>
+    </div>
+    <script>
+      // The signup redirects back with ?beta=thanks, check or error; show that line.
+      const result = new URLSearchParams(location.search).get('beta');
+      if (['thanks', 'check', 'error'].includes(result)) document.getElementById('beta-' + result).hidden = false;
+      // When the page was opened, so the script can turn away a form sent back in under a few seconds.
+      document.getElementById('t').value = Date.now();
+      // The support address is put together here, not written in the page, to slow down address-harvesting bots.
+      for (const link of document.querySelectorAll('a.mail')) {
+        const address = link.dataset.user + '@' + ['space-command', 'ca'].join('.');
+        link.href = 'mailto:' + address + (link.dataset.subject ? '?subject=' + encodeURIComponent(link.dataset.subject) : '');
+        link.textContent = address;
+      }
+    </script>
+  </main>
+
+  <div class="stripe thin" aria-hidden="true"></div>
+  <footer>
+    <span>© 2026 Bruce Alderson</span>
+    <span><a href="/">space-command.ca</a></span>
+    <span><a href="/help/">Help</a></span>
+    <span><a href="/pricing/">Pricing</a></span>
+    <span>Built in Canada 🇨🇦</span>
+    <span>No cookies, no tracking. <a href="/privacy.html">Privacy policy</a></span>
+  </footer>
+</div>
+</body>
+</html>

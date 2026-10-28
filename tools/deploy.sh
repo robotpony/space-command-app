@@ -27,6 +27,8 @@ WORKTREE=".build/deploy-worktree"
 SOURCE="docs/design/mocks/teaser-site.html"
 # Further pages, staged under their own names. 404.html is the host's ErrorDocument (.htaccess).
 PAGES=(docs/design/mocks/privacy.html docs/design/mocks/404.html docs/design/mocks/find-my-key.html)
+# Pages staged as <name>/index.html, for an address with no .html (/pricing/).
+DIR_PAGES=(docs/design/mocks/pricing.html)
 # Files the pages link (and favicon.ico, which browsers fetch on their own), copied beside it.
 ASSETS=(docs/design/mocks/favicon.svg docs/design/mocks/favicon-32.png docs/design/mocks/apple-touch-icon.png docs/design/mocks/favicon.ico)
 # The image a shared link shows (og:image), staged as social.png.
@@ -110,11 +112,12 @@ build() {
   cp "$SRC/$SOURCE" "$OUT/index.html"
   local file
   for file in "${PAGES[@]}" "${ASSETS[@]}"; do cp "$SRC/$file" "$OUT/"; done
+  for file in "${DIR_PAGES[@]}"; do mkdir -p "$OUT/$(basename "$file" .html)"; cp "$SRC/$file" "$OUT/$(basename "$file" .html)/index.html"; done
   cp "$SRC/$HTACCESS" "$OUT/.htaccess"
   cp "$SRC/$SOCIAL" "$OUT/social.png"
   mkdir -p "$OUT/shots"
   cp "$SRC/$SHOTS"/*.png "$OUT/shots/"
-  echo "Staged $SOURCE as $OUT/index.html, with ${#PAGES[@]} more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
+  echo "Staged $SOURCE as $OUT/index.html, with $((${#PAGES[@]} + ${#DIR_PAGES[@]})) more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
   if compgen -G "$SRC/$HELP/*.md" >/dev/null; then
     (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages "$ROOT/$OUT/help")
     # Their screenshots (tools/screenshots.sh help), as help/shots/.
@@ -156,6 +159,7 @@ sitemap() {
         changelog/index.html) source="CHANGELOG.md"; path="changelog/" ;;
         help/index.html) source="$HELP/index.md"; path="help/" ;;
         help/*/index.html) path="${path%index.html}"; source="$HELP/$(basename "$path").md" ;;
+        */index.html) path="${path%index.html}"; source="docs/design/mocks/$(basename "$path").html" ;;
         *.html) source="docs/design/mocks/$path" ;;
         *) continue ;;
       esac
