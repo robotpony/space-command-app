@@ -6,7 +6,7 @@ Pieces of Space Command that you add to another app: you download one, it runs i
 |---|---|---|---|
 | [`obsidian/`](obsidian/) | ␣⌘ Space Command for Obsidian, a plugin | 1.4.1, shipped as a zip from space-command.ca | [`obsidian-command.md`](../docs/design/obsidian-command.md) |
 | [`shared/`](shared/) | The tag rules both use: eight pure modules, `types.ts`, and their tests, with no Obsidian or VS Code imports | Moved from the plugin 2026-10-28 (71888a98); owned by the obsidian helper | [`shared/README.md`](shared/README.md) |
-| [`vscode/`](vscode/) | ␣⌘ Space Command for VS Code (and Cursor, VSCodium), an extension | 0.1.0, set up 2026-10-28; tested locally first | [`vscode-command.md`](../docs/design/vscode-command.md) |
+| [`vscode/`](vscode/) | ␣⌘ Space Command for VS Code (and Cursor, VSCodium), an extension | 0.2.0, early testers from a zip on space-command.ca (`docs/help/downloads/`) | [`vscode-command.md`](../docs/design/vscode-command.md) |
 
 ## What every integration keeps to
 
