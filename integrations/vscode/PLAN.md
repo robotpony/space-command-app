@@ -31,8 +31,8 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 
 ## Phase 4 · Suggestions
 
-- [ ] `#` completions: Space Command's vocabulary with hints, then the open file's tags
-- [ ] `@` completions: dates, `@me`, and handles in the open file
+- [x] `#` completions: Space Command's vocabulary with hints, then the open file's tags (0.8.0)
+- [x] `@` completions: dates (the Date Format setting), `@me`, and handles on the open file's task lines (0.8.0)
 
 ## Phase 5 · Headings
 

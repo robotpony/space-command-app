@@ -23,7 +23,7 @@ The bundle is `dist/extension.js`, built by esbuild with `vscode` left external.
 The extension helps you write Space Command's `#todo`, `#idea` and `#principle` lines, and switches to and from Space Command at a line. Space Command does the finding, tracking and writing back, so there's no index, no sidebar and no scanning.
 
 - **Activation**: on the first Markdown file (`onLanguage:markdown`). Nothing runs on activation but registering commands and providers.
-- **Settings**: under Space Command in VS Code's Settings: `spaceCommand.clickBoxes` and `spaceCommand.tagColours`, both on by default.
+- **Settings**: under Space Command in VS Code's Settings: `spaceCommand.clickBoxes` and `spaceCommand.tagColours` (both on by default), and `spaceCommand.dateFormat` (the plugin's presets).
 - **Rules**: the tag rules are `integrations/shared/src/` (`tags.ts`, `levels.ts`, `taskFiles.ts`, `blocks.ts`, `blockOps.ts`, `lineOps.ts`, `landing.ts`, `mentions.ts`), shared with Space Command for Obsidian and imported by relative path (`../../shared/src/lineOps`). The space-command obsidian helper owns that folder: message it before changing anything there, change it only with shared's tests and both integrations' tests passing, and bump this version when it changes (`integrations/shared/README.md`). This extension wraps the rules in VS Code's API and adds none of its own. `npm install` installs shared's dependencies too, and `npm test` runs both suites.
 - **Writes**: every write answers a command, a click or a key, and goes through one `TextEditor.edit` (or one `WorkspaceEdit` across files), so a single undo reverses it. Lines are read with `lineAt`, so a CRLF file's endings are kept. Nothing is written outside the workspace.
 - **Runs on the Mac's side** (`extensionKind: ui`), so in a remote window Open in Space Command still reaches the Mac's `open`.
@@ -48,6 +48,8 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `Decorations.ts` | Draws `itemLooks.ts` as decorations, with gutter icons from `media/`; the `spaceCommand.tagColours` setting. |
 | `previewPlugin.ts` | Pure markdown-it plugin for the preview: chips, done items, and each box as a tick link carrying the file, line and the line's anchor text. Styled by `media/preview.css`. |
 | `PreviewTicks.ts` | `extendMarkdownIt` (returned from `activate`), and the URI handler for `vscode://space-command.space-command/tick`: ticks only a file already open in VS Code, on a line whose text still matches, as one edit. |
+| `suggest.ts` | Pure: where `#` and `@` start a suggestion (Space Command's tag and mention rules), and what each suggests from the open file; the plugin's date formats without moment.js. |
+| `Suggestions.ts` | The completion provider for `#` and `@` in Markdown. |
 | `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 

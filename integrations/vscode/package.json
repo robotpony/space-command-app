@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -298,6 +298,25 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Show tags in Space Command's colours, dim and strike done tasks, and mark a focus or `#p0` beside the line, in the editor and the Markdown preview. In the preview, boxes tick when clicked."
+        },
+        "spaceCommand.dateFormat": {
+          "type": "string",
+          "default": "dddd, MMMM Do",
+          "enum": [
+            "dddd, MMMM Do",
+            "ddd, MMM D",
+            "MMMM D, YYYY",
+            "YYYY-MM-DD",
+            "D/M/YYYY"
+          ],
+          "enumItemLabels": [
+            "Tuesday, July 10th",
+            "Tue, Jul 10",
+            "July 10, 2026",
+            "2026-07-10",
+            "10/7/2026"
+          ],
+          "markdownDescription": "How `@today`, `@tomorrow` and `@yesterday` write the date."
         }
       }
     },

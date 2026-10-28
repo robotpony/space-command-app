@@ -6,6 +6,7 @@ import { registerItemContext } from "./ItemContext";
 import { registerLooks } from "./Decorations";
 import { extendMarkdownIt, registerPreviewTicks } from "./PreviewTicks";
 import { registerQuickActions } from "./QuickActions";
+import { registerSuggestions } from "./Suggestions";
 import { registerTagCommands } from "./TagCommands";
 import { VERSION } from "./version";
 
@@ -25,6 +26,7 @@ export function activate(context: vscode.ExtensionContext): { extendMarkdownIt: 
   registerBoxClicks(context);
   registerLooks(context);
   registerPreviewTicks(context);
+  registerSuggestions(context);
   context.subscriptions.push(
     vscode.commands.registerCommand("spaceCommand.version", () => {
       vscode.window.showInformationMessage(`␣⌘ Space Command for VS Code ${VERSION}`);

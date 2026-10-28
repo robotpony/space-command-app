@@ -51,3 +51,11 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 - [ ] V27. Click an open box in the preview: the editor's line reads `[x]` and `#todone`, and the preview redraws ticked. ⌘Z in the editor puts it back. If VS Code asks whether to let Space Command open the link, say what it shows. #p0
 - [ ] V28. Edit the line in the editor, then click its box in the preview before it redraws: nothing is ticked, and a message says the line changed. #p0
 - [ ] V29. Tags in code stay plain in the preview, and plain bullets get no boxes. With Space Command › Tag Colours off, the preview is VS Code's own again. #p0
+
+## 0.8.0
+
+- [ ] V30. After a word in a Markdown file, type `#`: the list starts `#todo`, `#todone`, `#idea`, `#principle`, `#focus`, `#p0`…`#p4`, `#snooze`, each with its hint, then the file's own tags. Pick one: it's written with a space after it. #p0
+- [ ] V31. Type `#todo`: the list narrows to `#todo`, `#todone`, `#todos`, `#todones`. A `#` at the very start of a line (a heading) suggests nothing. #p0
+- [ ] V32. Type `@to`: `@today` and `@tomorrow` show the date they'll write; pick `@today` and the date goes in, not `@today`. #p0
+- [ ] V33. With `- [ ] ask @Riya about the moon #todo` in the file, type `@`: after the dates and `@me` comes `@Riya`. A name only in prose isn't offered. #p0
+- [ ] V34. Change Space Command › Date Format in Settings to 2026-07-10: `@today` now writes today as YYYY-MM-DD. #p0
