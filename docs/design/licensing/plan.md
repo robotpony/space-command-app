@@ -1,6 +1,6 @@
 # Licensing plan
 
-The build order for Phase 18, in detail. `PLAN.md` stays the work queue: its Phase 18 items point here, and each step below is ticked there as it lands. The design is in [`proposal.md`](proposal.md).
+The build order for licensing, Phases 19 (Beta) and 22 (Paid launch), in detail. `PLAN.md` stays the work queue: its items there point here, and each step below is ticked there as it lands. The design is in [`proposal.md`](proposal.md).
 
 Each step is small enough to build, test and review on its own. Steps 1–4 need no merchant and no server, so they can go first, while questions 1 and 6 are still open.
 
@@ -63,7 +63,7 @@ Moved ahead of step 5 (2026-10-21): the first beta needs steps 2, 3, the License
 - [ ] Sparkle's `beta` channel in `https://space-command.ca/appcast.xml`
 - [ ] The unlisted beta page and a note for testers (the content session): email and Slack for reports
 
-## 7. Review (Phase 19)
+## 7. Review (Phase 21)
 
 - [ ] Security review of the key check, the signer, the buy page and Find My Key
 - [ ] The private key isn't in git, in a build, or in a log

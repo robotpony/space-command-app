@@ -5,7 +5,8 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Components (phases 2–6):** the engine and the shell, built without designing any tab's features. A phase is done when its tests pass, not when something shows on screen.
 - **First light (phase 7):** a wide, rough slice through the engine and the shell on real folders, to test assumptions end to end before the tabs are finished.
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
-- **Finishing (phases 14–20):** in launch order.
+- **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
+- **To launch (phases 17–23, set 2026-10-27):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Renumbered from the old finishing phases on 2026-10-27: the old 17 · Testing split into 18 · Playtest and 20 · Before 1.0, the old 18 · Licensing into 19 · Beta and 22 · Paid launch, the old 19 · Review is 21, and the old 20 · Launch site is 23.
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -61,77 +62,83 @@ Focus isn't a tab: it's the card that leads every view. The tray is out of scope
 
 - [x] Clipboard tab done (squashed; 0.35.0–0.71.0; `docs/design/clipboard.md`): watching while the panel is open, access behaviour, detection and transforms, rich Copy, Add as Item, Services and hotkeys, the Slack transform, the project scope with Save as Reference, the Markdown chip's styles, and Open and Clean Link for a copied URL.
 
-## Small work, by area
-
-Smaller features and open bugs from Phases 6–13, gathered by area (2026-10-17) so each group can be built and tested together. Bigger features stay in their phases. Playtests stay in their phases and in `docs/design/playtest.md`.
-
-- [x] Done (squashed; 0.34.0–0.114.0, details in `CHANGELOG.md`, the design log and git history). The order of work ran as chunks 1–17 (2026-10-19), each built by the coder with a playtest after: the Tasks list fixes, Clipboard's long copies, Unindent and Unwrap, the Tabs and scope menus with their Show submenus, About and Settings fixes, Quiet Mode, the HIG menu pass, Snooze toggling, live submodule refresh, Today's p0 card with the dot's tooltip and switch, Claude Code copies, the Debug usage log, Today judging tasks by their line, the Obsidian reveal link, plan phases that open in place, tags in alt text and links skipped, and the Settings › Hugo Sites tab. The help followed each chunk (help at 0.72.1, deployed in f2df52b, tag deploy-2026-10-19-6). Then: Show by kind or by file (0.76.0), "No health signals yet" (0.76.1), Obsidian's fallback and its download link in Settings (0.77.0), Settings › Tasks' task files (0.78.0), the Clipboard naming pass and its chips on one line (0.79.0), the tile's trash and Q&A (0.81.0–0.84.0), Q&A's pencil (0.83.2), the menu bar icon setting (0.82.0), the stoplights (0.86.0), the Settings regroup (0.87.0), one-entry-a-line ignores (0.100.0), Add Task with room (0.101.1), and tags kept in a row's text where written, `#todo` included (0.106.0–0.106.1, question 40, T79). Since: copies squashed like finished tasks, with Squash Copies and their own delay (0.114.0, questions 94–97). Then, from the wrap-up list: activity bars that follow a project's age (0.122.0, questions 17–21, T118), the panel's type sizes reviewed against Settings and following the system text size (0.122.1, questions 22–24, T119), and tab places with the filter bar, search in it on every tab, Clipboard search included (0.123.0–0.124.4, questions 25–33, T121–T126). Every question waiting on the user up to question 85 is answered and recorded there.
-
-**Wrapping up (the user, 2026-10-19).** Not a deadline: the user will say when it's close. Finish the open items below cleanly, with nothing half-built, so a few weeks of playtesting can start from a settled build. No rush: the user can wait a few weeks to release, which may be simpler once back at the home office (question 74).
-
-Open (commander and user, not the coder yet):
-
-- [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one. Decided from the descriptions (the user, 2026-10-20, questions 95–101; `docs/design/motion.md`), sent to the coder; a look in the running app once built. Rules (the `Motion` enum, `Palette.swift`) and 95–100 built in 0.83.3. The rest built in 0.101.0 (101, file-change arrivals, leaving a view, idea ring to box; the pulse was in 0.91.0). Left: the review in the app with the user (T70), last: once every other open item and bug is closed (the user, 2026-10-22, question 13)
-- [ ] A setting for the filter bar (the user, 2026-10-27): "Show the filter bar" (on by default), in Settings › General › Panel or Appearance, with its key beside it as the hotkeys are, so the setting documents ⌘F ("⌘F shows it, ⌘F again searches"). Open points: whether the setting replaces "kept as last left" (a launch default) or simply mirrors the bar's state; and whether ⌘F is shown as fixed text or can be rebound. Design log first (`docs/design/panel.md` › The filter bar), then the coder.
-- [x] Site details fold out like a post's (the user, 2026-10-27, questions 41–42; `docs/design/posts.md`): one site's ⓘ popover becomes a fold-out line under the card's header, facts only, in the post detail's label and value grid; New posts, Recent and Draft note move to Settings › Hugo Sites per site, with a "Site settings…" link; New posts' summary names only the sections that differ. Built in 0.125.0 (e501d412), hand test T127; the per-site Preview override still waits until a site needs one.
-- [x] The open focus card stops at half the panel (the user, 2026-10-27, question 43; `docs/design/focus.md`): past about half the panel's height its text scrolls inside the card, with a fade at the edge; the border, box and source line always show; the offer card too. Built in 0.125.1 (7af08465), hand test T128 (`long-focus/` in the playtest folder).
-- [x] Copy on everything that can be focused (the user, 2026-10-27, questions 44–46; `docs/design/tasks.md`): Copy in the right-click menu of task and idea rows, the focus card and offer, section, file and phase headings, projects and posts. An item copies its text without tags; a group its title and open items as bullets; a post its title and link; each with the `␣⌘ Copy · in <scope>` marker. Built in 0.126.0 (943deab6), hand test T129; a "Tagged #tag" section, gathered from several files, has no heading menu and so no Copy.
-- [ ] Project picker and Today and Projects tabs (the user, 2026-10-27, questions 47–52; `docs/design/panel.md`, `mocks/project-picker.html`): the title becomes a project picker, the same on every tab and kept as you switch (All, Recent, then folder groups, with a filter field; All on ⌥⌘1). Tabs: Today (a mixed home: focus, next tasks, the draft in progress, the last copy), Projects (All: the board; one project: its page), Tasks, Posts, Clipboard, on ⌘1–⌘5. Posts shows every project's writing (a site's posts, a vault's notes, a repo's docs) with icon-only choices All, Docs, Drafts, Live, Published. A second click on the tab you're on steps through its filter bar's choices. Sent to the coder 2026-10-27; its questions 53–66 answered yes to all. Three steps: the picker and tab order (built in 0.127.0, 6f057212, T130; Today with a project picked narrows to its groups until step 2), Today's home (built in 0.129.0, 5ab85109, T134: the draft in progress and the latest copy as a line each under the focus card, then the tasks; 61's Today group in Settings › Tasks with Draft in progress and Latest copy), Posts' docs and notes.
-- [x] Projects' filter bar, and search alone where a tab has no choices (the user, 2026-10-27, question 67; `docs/design/panel.md`): Projects with All gets All, Active, Needs a look and Quiet; Today, and Projects with one project, show the search field itself in the bar. Built in 0.128.0 (fd5b1e62, T131), with All naming the tab in the title and picker, and question 68 (a site that isn't a project files its copies under the deepest project holding it; T132).
-- [x] A squash notice (the user, 2026-10-27, questions 69–72; `docs/design/tasks.md`, `mocks/squash-notice.html`, A): a quiet line under the focus card and filter bar, "Squashed 3 done tasks" with Undo and ✕, gone after 60 s, for every squash (automatic, Squash Done, Squash Copies) on Tasks, Today and Clipboard; a squash off-screen shows when you get there within the minute. The minute starts only once the panel is shown. Built in 0.130.0 (076ff9d7, T135); rolled-off copies became undoable with it.
-- [x] Reopen where you left it (the user, 2026-10-27, question 74; `docs/design/panel.md`): a setting in Settings › General › Panel, off by default, that brings the panel back at launch as it was at quit: shown or hidden, docked or floating, and its frame. Built in 0.131.0 (4635d8bb, T137).
-
-## Phase 14 · Teaser site
-
-- [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, the icons and the host's own files handled, Follow along pointing at the Space Command series on warpedvisions.org, the palette's social image, real light and dark screenshots from the demo world (`tools/demo-world.sh`, `tools/screenshots.sh`, live deploy-2026-10-17-3), three tabs in the shots, the privacy page live at `/privacy.html`, and `/changelog/` built from `CHANGELOG.md` (2026-10-21). Filed here too: rows and Today keep file order (0.88.1, 0.88.3) and Show in Dock's dropped Settings window and badge (0.88.2, passed T28).
-- [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
-- [ ] More teaser-line variants for the palette image (2026-10-17, content session)
-
 ## Phase 11 · Posts tab
 
 Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work waits until then, keeping its number so references to Phase 11 still hold.
 
 - [x] Done (squashed; 0.31.0–0.117.0; `docs/design/posts.md`): config-folder detection, Show Posts per site, All sites and one site, rows with the section and the draft's note, click to expand, double-click to open, Publish and Unpublish, sites that are projects shown without asking, and the one-site header. Then Preview, the tape deck on each site header running `hugo server -D -F` (0.91.0; future-dated posts since 0.101.1); New post (0.92.0); Post detail (Read) dropped for the expanded row (question 31); the year row on one line (0.101.2, T72); tasks in a post and a post (any file) as the focus by a bare `#focus` line (0.102.0, T73); New post's row redesigned in Add Task's shape, the path under the field (0.102.3, T75); `#focus` in a post's title (0.103.0, T76); Preview on Tasks, on the focus card, the site's group header while running and its project card (0.105.0, T78, questions 32–34); a post's detail as a scope of its own, `<site> Post` in the header, the title and Preview on the card's first line, the front matter in the card (0.104.0–0.107.2, T77, T81, T83, questions 35–38, 41); and a post's focus ending on Publish or by the user, with Publish and End Focus (0.107.0, T82, question 42); a post's focus card opening its detail (0.107.3, T84, question 44); tasks kept in HTML comments, read without the comment's marks and deleted when ticked, with ⌘Z (0.112.4–0.112.6, T99, T101); and live drafts, a third mark for a draft built in `public/` (0.117.0, `mocks/live-drafts.html`).
 
+## Small work, by area
+
+Smaller features and fixes from Phases 6–13 and the wrap-up, gathered by area (2026-10-17) so each group could be built and tested together.
+
+- [x] Done (squashed; 0.34.0–0.114.0, details in `CHANGELOG.md`, the design log and git history). The order of work ran as chunks 1–17 (2026-10-19), each built by the coder with a playtest after: the Tasks list fixes, Clipboard's long copies, Unindent and Unwrap, the Tabs and scope menus with their Show submenus, About and Settings fixes, Quiet Mode, the HIG menu pass, Snooze toggling, live submodule refresh, Today's p0 card with the dot's tooltip and switch, Claude Code copies, the Debug usage log, Today judging tasks by their line, the Obsidian reveal link, plan phases that open in place, tags in alt text and links skipped, and the Settings › Hugo Sites tab. The help followed each chunk (help at 0.72.1, deployed in f2df52b, tag deploy-2026-10-19-6). Then: Show by kind or by file (0.76.0), "No health signals yet" (0.76.1), Obsidian's fallback and its download link in Settings (0.77.0), Settings › Tasks' task files (0.78.0), the Clipboard naming pass and its chips on one line (0.79.0), the tile's trash and Q&A (0.81.0–0.84.0), Q&A's pencil (0.83.2), the menu bar icon setting (0.82.0), the stoplights (0.86.0), the Settings regroup (0.87.0), one-entry-a-line ignores (0.100.0), Add Task with room (0.101.1), and tags kept in a row's text where written, `#todo` included (0.106.0–0.106.1, question 40, T79). Since: copies squashed like finished tasks, with Squash Copies and their own delay (0.114.0, questions 94–97). Then, from the wrap-up list: activity bars that follow a project's age (0.122.0, questions 17–21, T118), the panel's type sizes reviewed against Settings and following the system text size (0.122.1, questions 22–24, T119), and tab places with the filter bar, search in it on every tab, Clipboard search included (0.123.0–0.124.4, questions 25–33, T121–T126). Then, on 2026-10-27: site details that fold out, with per-site settings in Settings › Hugo Sites (0.125.0, T127); the open focus card stopping at half the panel (0.125.1, T128); Copy on everything that can be focused (0.126.0, T129); Projects' filter bar, All naming the tab and search alone (0.128.0, T131–T132); the squash notice and ⌘Z in order (0.130.0–0.131.1, T135–T136, T138); and Reopen where you left it (0.131.0, T137). Every question waiting on the user up to question 85 is answered and recorded there.
+
+## Phase 14 · Teaser site
+
+- [x] Teaser done (squashed): designed, deployed to space-command.ca with `/preview` and `/deploy`, the icons and the host's own files handled, Follow along pointing at the Space Command series on warpedvisions.org, the palette's social image, real light and dark screenshots from the demo world (`tools/demo-world.sh`, `tools/screenshots.sh`, live deploy-2026-10-17-3), three tabs in the shots, the privacy page live at `/privacy.html`, and `/changelog/` built from `CHANGELOG.md` (2026-10-21). Filed here too: rows and Today keep file order (0.88.1, 0.88.3) and Show in Dock's dropped Settings window and badge (0.88.2, passed T28). Left for the launch site: the series' first post and more teaser-line variants (Phase 23).
+
 ## Phase 15 · Onboarding
 
-Waits until the tabs have been playtested.
-
 - [x] Done (squashed; 0.95.0–0.100.3; `docs/design/settings.md` › Onboarding): the first run mocked; the welcome window, E (folders, defaults, the count, a key away; question 67), a bare window like About, offering two ways in (a folder of projects, or projects one at a time); Settings › Folders listing each folder's projects to review and leave out, grouped by parent folder with Leave Out for the group (question 71, T58); the tour project with its Tour done card (0.95.0); the first scan's wait with its progress line, tips that wrap and a More tips link; onboarding's type at Settings' sizes; Settings as a sidebar of panes at one window size, ignores edited in place, followed symlinks in Watched folders, glyph tooltips, bolder sidebar icons and no disclosure triangles (0.97.0–0.99.3); Settings › Licence saying what the build is (0.100.0); the scope menu's Show under the fixed options (0.100.2, T68); and the one focus rule, every window of ours activating the app first in both modes (0.100.3, to confirm in T69).
-- [ ] Later, after review: consider onboarding inside the panel
 
 ## Phase 16 · Docs
 
-- [x] Done (squashed): docs reorganised into `docs/` (2026-10-17: the design log by area, `docs/architecture.md`, task files at the root), and help screenshots from the demo world (content session, 34f8319: `tools/screenshots.sh help`, the `--help-shots` overlay, `![alt](shot:<name>)`); the user guide, covered by `docs/help/` (question 29); and the privacy policy, live at space-command.ca/privacy.html since deploy-2026-10-17 (question 28).
-- [ ] Help for custom task formats (Settings › Tasks' + sheet): the one user-guide topic `docs/help/` doesn't cover yet. Content session
-- [ ] README rewritten for users, and `CHANGELOG.md` brought up to date
+- [x] Done (squashed): docs reorganised into `docs/` (2026-10-17: the design log by area, `docs/architecture.md`, task files at the root), and help screenshots from the demo world (content session, 34f8319: `tools/screenshots.sh help`, the `--help-shots` overlay, `![alt](shot:<name>)`); the user guide, covered by `docs/help/` (question 29); and the privacy policy, live at space-command.ca/privacy.html since deploy-2026-10-17 (question 28). Left for the launch site: help for custom task formats and the README for users (Phase 23).
 
-## Phase 17 · Testing
+## Phase 17 · Wrap-up
+
+Finish what's open cleanly, with nothing half-built, so the playtest starts from a settled build (the user, 2026-10-19; no deadline).
+
+- [ ] Project picker, step 3 of 3 (the user, 2026-10-27, questions 47–68; `docs/design/panel.md`, `mocks/project-picker.html`): Posts lists every project's writing, a site's posts, a vault's notes (65) and a repo's docs (66), with icon-only choices All, Docs, Drafts, Live, Published, and shows a site nested inside the picked project. With the coder. Steps 1–2 are built: the picker and the tabs Today, Projects, Tasks, Posts, Clipboard (0.127.0, T130), and Today's home (0.129.0, T134).
+- [ ] A setting for the filter bar (the user, 2026-10-27): "Show the filter bar" (on by default), in Settings › General › Panel or Appearance, with its key beside it as the hotkeys are, so the setting documents ⌘F ("⌘F shows it, ⌘F again searches"). Open points: whether the setting replaces "kept as last left" (a launch default) or simply mirrors the bar's state; and whether ⌘F is shown as fixed text or can be rebound. Design log first (`docs/design/panel.md` › The filter bar), then the coder.
+- [ ] Motion: the design log's rules in one place (system springs, Reduce Motion fallbacks), then review its proposed rows in the running app with the user and settle each one. Decided from the descriptions (the user, 2026-10-20, questions 95–101; `docs/design/motion.md`), sent to the coder; a look in the running app once built. Rules (the `Motion` enum, `Palette.swift`) and 95–100 built in 0.83.3. The rest built in 0.101.0 (101, file-change arrivals, leaving a view, idea ring to box; the pulse was in 0.91.0). Left: the review in the app with the user (T70), last: once every other open item and bug is closed (the user, 2026-10-22, question 13)
+
+## Phase 18 · Playtest
+
+Weeks of use on real folders, testing Space Command against this plan. Results go on each test's Result line in `TESTING.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
+
+- [ ] Hand tests in `TESTING.md`, newest first: T127–T138 (2026-10-27: site details, the focus card, Copy, the picker and tabs, Projects' filters, Live drafts, Today's home, the squash notice, ⌘Z, Reopen where you left it), then the older ones
+- [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
+- [ ] Writer under real editors saving at the same time. Offscreen half done (f5b83d2: safe saves, replaced files, undo); the real-editor half is hand test T113 (Obsidian, VS Code, iA Writer)
+- [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed
+
+## Phase 19 · Beta
+
+A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
+
+- [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/`): `SpaceCommandLicence` and `sc-licence` (licence agent, 4c23ba3, 110ae98, 24 tests); the app side, Settings › Licence with Licensed and Beta, beta expiry and the read-only banner (0.94.0, T51–); `tools/release.sh` with `dry-run` (0.94.0, T54); and alpha expiry, 14 days from the build date (0.100.0, `--alpha <days>`). Folded in (question 27, 2026-10-23): the key research (Ed25519, checked offline with the shipped public key), the Settings › Licence mock (`docs/design/mocks/licence.html`), the licence mechanism (verify, store, unlock with no relaunch), and beta expiry (30 days from the build date, read-only after, a beta key needed).
+- [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it)
+- [ ] Name the Slack channel on warpedvisions.slack.com (`#space-command-beta` proposed)
+- [ ] Move the feed to `https://space-command.ca/appcast.xml`, backing up the Sparkle EdDSA key first (needed for the beta)
+- [ ] Unlisted beta page on space-command.ca and a tester note (how to install, report by email or Slack): content session
+- [ ] The first beta: `tools/release.sh` from pushed HEAD (notarized, into Sparkle's `beta` channel, tagged `beta-<version>`), keys issued with `sc-licence issue --edition beta`, and the tester note sent
+
+## Phase 20 · Before 1.0
+
+What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked.
 
 - [x] Done (squashed): the Debug-only usage log (0.71.2, question 86; `--usage` prints its counts), and the index's background benchmark (2026-10-21, `PerformanceTests.swift`, `tools/bench.sh`, all within budget: 200 repos in under 1 s in Release, idle CPU under 0.5 ms over 3 s, one changed file reads one path), and search under a second a keystroke (0.112.1–0.121.2, question 60: about 30 s for the first character down to 45–75 ms in Release on the user's ~1,000 items).
 - [ ] Settings rationalised before 1.0 (the user, 2026-10-21): balanced now after the 0.87.0 regroup, but it keeps growing (Show over full-screen apps is the latest). Review every setting with the usage log's counts: combine, move to a default, or cut; and the language of every label and note (asked 2026-10-19; each pane's size and grouping settled in 0.97.0–0.99.0)
-- [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; check in Phase 19 · Review)
-- [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
+- [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
 - [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark, above). Left:
   - Lag seen in Debug (2026-10-18): compare with a Release build (`/debug-release`) on the same folders; if it stays, profile in Instruments (Time Profiler, SwiftUI, Hangs) and log it in `BUGS.md`. Search was the main case, and is fast in Release.
   - [ ] Search at scale, before release (question 13): time it on 4,000 and 100,000 items in Release, typing and deleting alike, against 40–50 ms a keystroke, with `--search-bench`; move the list build off the main thread (question 74) only if a larger index needs it.
   - UI: signposts around the list build, search filtering and the completion hold, and a scripted run (scroll, search, tick, switch scope) under `xctrace` on the demo world, reporting hitches and main-thread time; budgets set from the first runs.
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
-- [ ] Writer under real editors saving at the same time. Offscreen half done (f5b83d2: safe saves, replaced files, undo); the real-editor half is hand test T113 (Obsidian, VS Code, iA Writer)
 
-## Phase 18 · Licensing
+## Phase 21 · Review
+
+- [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; today's work had its own review)
+- [ ] Every inference visible and overridable, nothing written without the user's say
+- [ ] Licensing: the key check and the buy page in the security review
+- [x] Done (squashed): the doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (b1d242e, deploy-2026-10-21-3)
+- [ ] Name check: keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42
+- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
+
+## Phase 22 · Paid launch
 
 The alternative to the App Store: a licence key bought from space-command.ca and entered in Settings, working the way people expect from other indie Mac apps. The demo is limited in scope, not time, and it's kind: the app is useful without a licence, nothing is ever locked or lost, and it doesn't nag (Principles in `docs/architecture.md`). The design and build order live in `docs/design/licensing/` (`proposal.md`, `plan.md`, and its `README.md`), owned by the "space-command license agent" session, which builds the licence library too (question 2). The user approved the approach and plan on 2026-10-19. A keyed beta comes first (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand; Paddle and the keys.space-command.ca signer (`plan.md` step 5) wait.
-
-Keyed beta, in this order of work:
-
-- [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/`): `SpaceCommandLicence` and `sc-licence` (licence agent, 4c23ba3, 110ae98, 24 tests); the app side, Settings › Licence with Licensed and Beta, beta expiry and the read-only banner (0.94.0, T51–); `tools/release.sh` with `dry-run` (0.94.0, T54); and alpha expiry, 14 days from the build date (0.100.0, `--alpha <days>`). Folded in (question 27, 2026-10-23): the key research (Ed25519, checked offline with the shipped public key), the Settings › Licence mock (`docs/design/mocks/licence.html`), the licence mechanism (verify, store, unlock with no relaunch), and beta expiry (30 days from the build date, read-only after, a beta key needed).
-- [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it)
-- [ ] Unlisted beta page on space-command.ca and a tester note (how to install, report by email or Slack): content session
-- [ ] Name the Slack channel on warpedvisions.slack.com (`#space-command-beta` proposed)
-- [ ] Move the feed to `https://space-command.ca/appcast.xml`, backing up the Sparkle EdDSA key first (needed for the beta)
-
-Paid launch, after the beta (grouped 2026-10-23, question 30):
 
 - [ ] Answer the licensing proposal's open questions (1–11; 10 answered 2026-10-21: a beta without a key is read-only; `docs/design/licensing/proposal.md`, with the mock `docs/design/mocks/licence.html`). The approach and plan are approved (2026-10-19)
 - [ ] Research: how indie Mac apps sell direct today. Compare merchants of record (Paddle, Lemon Squeezy, FastSpring) and Stripe with its tax add-on, for a Canadian seller: sales tax and VAT, fees, built-in licence keys, webhooks, refunds, and the checkout's look.
@@ -141,19 +148,14 @@ Paid launch, after the beta (grouped 2026-10-23, question 30):
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today. Decided 2026-10-20: keys are signed by one PHP script on its own vhost, keys.space-command.ca, with no database (`docs/architecture.md` › Platform)
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
 
-## Phase 19 · Review
-
-- [ ] Code review and security review of the whole app (deferred here, decided 2026-10-18; today's work had its own review)
-- [ ] Every inference visible and overridable, nothing written without the user's say
-- [ ] Licensing: the key check and the buy page in the security review
-- [x] Done (squashed): the doc pass on what the app reads (question 6): the privacy page and the teaser's "Nothing leaves your Mac" line cover "Keep copies while the panel is closed" (b1d242e, deploy-2026-10-21-3)
-- [ ] Name check: keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42
-- [ ] Release readiness: Developer ID signing, notarization, the Sparkle appcast, update checks opt-in through Sparkle's first-run question, sending only the version (`SUEnableSystemProfiling` off), privacy manifest, the privacy page (`docs/design/mocks/privacy.html`; signed off and live at space-command.ca/privacy.html, deploy-2026-10-17), screenshots (real ones replace the teaser's HTML panel, Phase 14), download page copy
-
-## Phase 20 · Launch site
+## Phase 23 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
-- [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 18's, for the beta.
+- [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 19's, for the beta.
+- [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
+- [ ] More teaser-line variants for the palette image (2026-10-17, content session)
+- [ ] Help for custom task formats (Settings › Tasks' + sheet): the one user-guide topic `docs/help/` doesn't cover yet. Content session
+- [ ] README rewritten for users (`CHANGELOG.md` is kept current with every build since 2026-10-24)
 
 **Search and sharing (reviewed 2026-10-18; to settle with the user once the www redirect is tested)**
 
@@ -186,6 +188,8 @@ Ideas past launch, not yet scheduled.
 - [ ] A session points the user at an item in the panel, through the `spacecommand://reveal` link (built for obsidian-command in 0.72.0)
 
 **Other ideas**
+
+- [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
 
 - [x] Built from here (squashed): resetting a test file for a new round and three-state test boxes (0.89.0–0.90.0, `mocks/test-rounds.html`); Today's budget, a few rows per group with "N more" (0.80.0); the focus queue's peek, ‹ › on the card with Skip until tomorrow (0.118.0, T111, `mocks/focus-queue.html`, `docs/design/focus.md` › Peek and skip); and focusing a group of tasks: sections and files (0.113.0, T103), Focus Project and Focus Phase with whole-file and project focus kept by the app (0.115.0, T109, question 85), and tag levels with an H1 kind tag file level (0.116.0–0.116.1, T110, question 110). Left: hand tests T103, T109–T111.
 

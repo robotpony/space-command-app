@@ -1,6 +1,6 @@
 # Licensing
 
-Buying Space Command, the licence key, the demo's limit, and beta builds: Phase 18 in `PLAN.md`. Part of the [design log](../README.md). Owned by the "space-command license agent" session.
+Buying Space Command, the licence key, the demo's limit, and beta builds: Phases 19 (Beta) and 22 (Paid launch) in `PLAN.md`. Part of the [design log](../README.md). Owned by the "space-command license agent" session.
 
 - [`proposal.md`](proposal.md): the whole proposal, for review (proposed, 2026-10-19), with its open questions at the end.
 - [`plan.md`](plan.md): the build order, step by step. `PLAN.md` stays the work queue and points here.

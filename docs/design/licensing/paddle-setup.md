@@ -4,7 +4,7 @@ Written 2026-10-20, for setting up the merchant account away from this Mac. A co
 
 ## Before you start
 
-Applying to Paddle commits you to nothing, so it's safe to start now, while Phase 18 stays deferred.
+Applying to Paddle commits you to nothing, so it's safe to start now, while Phase 22 (Paid launch) waits.
 
 - **Not decided yet:** Paddle is the recommendation in [`proposal.md`](proposal.md) (section 7), but open question 1 (Paddle, or compare Lemon Squeezy and FastSpring further) is still yours to answer.
 - **Use Paddle Billing.** New accounts get Billing, not Paddle Classic. Billing has no built-in licence keys, which fits the plan: our own signer makes the keys.

@@ -1,6 +1,6 @@
 # Licensing proposal
 
-How Space Command is sold, how a licence key is made and checked, what the demo does, and how it all looks in the app and on space-command.ca. This is Phase 18 in `PLAN.md`.
+How Space Command is sold, how a licence key is made and checked, what the demo does, and how it all looks in the app and on space-command.ca. This is Phases 19 (Beta) and 22 (Paid launch) in `PLAN.md` (Phase 18 until 2026-10-27).
 
 - **Status:** proposed, 2026-10-19, for review. Nothing here is decided unless it says so. The open choices are the numbered questions at the end.
 - **Decided 2026-10-20 (the user):** the signer is a PHP script on its own vhost on the existing host, not a serverless function, since the host's vhost tool is easier to reach (section 11).
@@ -31,7 +31,7 @@ Without a key, the demo is the full app for five projects of your choosing, and 
 
 ## 4. Already decided
 
-From `PLAN.md` Phase 18, `docs/architecture.md` (principle 6, Distribution), and the commander:
+From `PLAN.md` Phase 18 (now 19 and 22), `docs/architecture.md` (principle 6, Distribution), and the commander:
 
 - **One-time payment:** $10 for one person and $50 for a team (2026-10-16).
 - **A kind demo:** limited in scope, not time. It stays useful. Reaching the limit never hides, locks or loses anything, including what's already shown. It says plainly what a licence adds, and it doesn't nag.
@@ -43,7 +43,7 @@ From `PLAN.md` Phase 18, `docs/architecture.md` (principle 6, Distribution), and
 - **Tests:** valid, tampered and wrong-product keys, a key from a later version, and the demo limit.
 - **Beta builds:** each lasts 30 days, then asks for a newer one. An expired beta goes read-only, still showing everything, with a banner offering the update. The warning starts 3 days before the end. Betas need a special beta key (2026-10-17).
 - **Alpha builds** (the user, 2026-10-22): until licensing is on, a build with no key is an alpha. It lasts 14 days, then asks for a newer one (Bruce's own `/debug` builds included, since each rebuild starts the count again), ending as a beta does: the warning starts 3 days before, then it goes read-only with a banner. Settings › Licence reads "Alpha", with the note "An early build, for testing. It runs until <date>, then asks for an update.", and a What's New… button that opens https://space-command.ca/changelog/ (the user, 2026-10-22). Once licensing is on, the same state reads "Demo", with the note "Follows five projects. A licence follows all of them." and Buy…. The user's call: "Demo", not "Demo mode", since "mode" is a programmer word.
-- **Security review:** the key check and the buy page go through Phase 19's review.
+- **Security review:** the key check and the buy page go through Phase 21's review.
 
 ## 5. How it works, end to end
 
@@ -342,10 +342,10 @@ public struct DemoLimit: Sendable {
 | A fake webhook | The signer checks the merchant's signature on every call |
 | Find My Key used to find buyers | The same answer for every address, keys only ever emailed to that address, and a rate limit |
 | A leaked private key | Rotation by key ID (section 11) |
-| The private key in git or a build | Only in the Keychain and the signer's secrets file, outside the web root; Phase 19 checks |
+| The private key in git or a build | Only in the Keychain and the signer's secrets file, outside the web root; Phase 21 checks |
 | The private key read off the host | The secrets file is outside the web root and readable only by the vhost's user; rotation if it's ever exposed |
 
-Phase 19's security review covers the key check, the signer, the buy page and Find My Key.
+Phase 21's security review covers the key check, the signer, the buy page and Find My Key.
 
 ## 18. Testing
 
