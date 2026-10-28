@@ -1,8 +1,8 @@
 # Space Command for VS Code
 
-Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, and tidy tags. It shows tags in Space Command's colours, lets you tick a box with a click, and switches to Space Command at the line you're on.
+Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, and tidy tags. It shows tags in Space Command's colours, in the editor and the Markdown preview, lets you tick a box with a click, and switches to Space Command at the line you're on.
 
-**It's an early test.** Version 0.6.0 is for early testers, and it will change. Tell us what works and what doesn't.
+**It's an early test.** Version 0.7.0 is for early testers, and it will change. Tell us what works and what doesn't.
 
 **You don't need it.** Space Command reads your folders the same way with or without the extension, and your editor stays an ordinary editor. The extension is handy if you write tasks in VS Code: fewer tags to type, and fewer to get wrong.
 
@@ -12,20 +12,20 @@ You need VS Code 1.90 or later, Cursor, or VSCodium.
 
 ## Download
 
-[Download Space Command for VS Code 0.6.0](/help/downloads/space-command-vscode-0.6.0.zip) (zip, 18 KB)
+[Download Space Command for VS Code 0.7.0](/help/downloads/space-command-vscode-0.7.0.zip) (zip, 21 KB)
 
-Its SHA-256 checksum is `a5059efca4500fcf0cd3f9d3f22862f3cc9de7e4c3f274c2fa39cb5bc6f6a16f`.
+Its SHA-256 checksum is `b2ce6a3a4531c19f727f5d18293ca175d979bfac57b3fc2344aabfa7573f762f`.
 
 ## Install the extension
 
 To install it:
 
 1. Download the zip above.
-2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.6.0.vsix`.
+2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.7.0.vsix`.
 3. In VS Code, open the Extensions view with <kbd>⇧⌘X</kbd>.
 4. Click **⋯** at the top of the view.
 5. Choose **Install from VSIX…**.
-6. Pick `space-command-0.6.0.vsix`.
+6. Pick `space-command-0.7.0.vsix`.
 7. Reload the window when VS Code asks.
 
 Cursor and VSCodium install it the same way.
@@ -33,7 +33,7 @@ Cursor and VSCodium install it the same way.
 From Terminal, you can install it with one command instead:
 
 ```
-code --install-extension space-command-0.6.0.vsix
+code --install-extension space-command-0.7.0.vsix
 ```
 
 Use `cursor` or `codium` in place of `code` for those editors.
@@ -113,6 +113,20 @@ Click a box to tick it, as in Obsidian. On a task, `#todo` becomes `#todone` wit
 
 To turn it off, clear **Space Command › Click Boxes** in VS Code's Settings.
 
+## The Markdown preview
+
+In the Markdown preview:
+
+- Tags show as chips in their colours, as in the editor.
+- A done task's own text is dimmed and struck through. Its sub-items aren't.
+- Boxes are drawn as real boxes, and clicking one ticks it.
+
+A click in the preview ticks the box only when the file is open in the editor and its line hasn't changed since the preview drew it. It's one change, so one <kbd>⌘Z</kbd> in the editor takes it back.
+
+The first time you click a box, VS Code may ask whether to let the extension open the link. Allow it. VS Code also lets you tell it not to ask again.
+
+**Space Command › Tag Colours** turns off the preview's colours and boxes too.
+
 ## Switching between the apps
 
 **Open in Space Command** shows the line you're on in Space Command.
@@ -137,4 +151,3 @@ It only reads, and never installs anything. **Get Extension…** opens this page
 These are coming in later versions:
 
 - Suggestions as you type `#` and `@`.
-- Tag chips in the Markdown preview.
