@@ -203,7 +203,7 @@ import SpaceCommandCore
         #expect(try fixture.journal().map(\.state) == [.abandoned, .written])
     }
 
-    // MARK: - Editors' save styles (PLAN.md › Phase 17, real editors)
+    // MARK: - Editors' save styles (PLAN.md › Phase 18, real editors)
     //
     // Obsidian and VS Code write the file in place, as `Data.write` without
     // options does (the tests above). iA Writer, TextEdit and other document

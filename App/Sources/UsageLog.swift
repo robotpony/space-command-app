@@ -1,7 +1,7 @@
 #if DEBUG
 import AppKit
 
-/// Debug builds only, and removed before 1.0 (PLAN.md, Phase 17): counts
+/// Debug builds only, and removed before 1.0 (PLAN.md, Phase 20): counts
 /// of what the user picks, to back up decisions like a menu's order. Every
 /// menu item (the app's, the header's, each right-click menu) through
 /// AppKit's one notification, and each row choice and chip through

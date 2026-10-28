@@ -4,7 +4,7 @@ import Testing
 @testable import SpaceCommandIndex
 import SpaceCommandCore
 
-/// The index's background costs (PLAN.md › Phase 17 › Performance): the
+/// The index's background costs (PLAN.md › Phase 20 › Performance): the
 /// first scan of about 200 repos within a budget, idle CPU near zero once
 /// it's done (FSEvents only, no polling), one changed file rescanning
 /// only that file, and search's filter for one keystroke.

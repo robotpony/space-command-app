@@ -12,7 +12,7 @@
 	<string>$(SC_BETA)</string>
 	<key>SCBuildDate</key>
 	<string>$(SC_BUILD_DATE)</string>
-	<!-- The feed goes live near launch (Phase 19); until then nothing checks it on its own. -->
+	<!-- The feed goes live with the beta (Phase 19); until then nothing checks it on its own. -->
 	<key>SUFeedURL</key>
 	<string>https://space-command.ca/appcast.xml</string>
 	<!-- The public half of the `space-command` EdDSA key (docs/architecture.md, Spike findings). -->
