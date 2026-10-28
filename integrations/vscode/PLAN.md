@@ -23,7 +23,7 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 - [x] 41 · Quick actions (⌘.) on a task, idea or tagged heading: Mark Done or Reopen, Focus, Snooze, P0–P4, Remove Priority, Make Task from Idea (0.3.0)
 - [x] 44 · Keys: ⌘↩ Mark Done or Reopen and ⌥⌘F Focus, bound on item and tagged-heading lines only; Snooze and the priorities unbound (Bruce, 2026-10-28, 7–9) (0.4.0)
 - [x] 43 · Clickable boxes: a mouse click that lands inside `[ ]` ticks it, with its tag write; a hand pointer over the box; the Click Boxes setting turns it off (0.5.0)
-- [ ] 45 · Tag chips in Space Command's colours (`TagChip.colours`), done lines dimmed and struck, focus and `#p0` in the gutter
+- [x] 45 · Tag chips in Space Command's colours (`TagChip.colours`), done lines dimmed and struck, focus and `#p0` in the gutter, the Tag Colours setting (0.6.0)
 - [x] 46 · Heading progress, "3 of 5" over a tagged heading (0.4.0)
 - [ ] 50 · Markdown preview: chips and working boxes
 - Later: 48 · the focus in the status bar, once the app and the extension can talk (a proposal to the commander first)

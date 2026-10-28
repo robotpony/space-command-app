@@ -24,6 +24,7 @@ In any Markdown file, open the command palette and type "Space Command", or righ
 - **Heading progress**: over a tagged heading, how many of its tasks are done ("3 of 5"), with **Sort** and **Complete All** to click. In TODO.md, PLAN.md and other task files, every heading with boxes under it gets them.
 - **Open in Space Command** shows the line you're on in Space Command.
 - **Click a box** to tick it. On a task, `#todo` becomes `#todone` with it. To turn it off, clear Space Command › Click Boxes in Settings.
+- **Tag colours**: tags in Space Command's colours (`#p0` Terracotta, `#p1` Clay, `#p2` Amber, ideas Sage, `#snooze` dashed), done tasks dimmed and struck, and a mark beside the line number for a focus or `#p0`. To turn it off, clear Space Command › Tag Colours in Settings.
 - **Quick actions**: on a task, idea or tagged heading, press ⌘. (or click the lightbulb) for Mark Done or Reopen, Focus, Snooze, a priority, or Make Task from Idea. ⌥⌘. marks it done straight away.
 
 ### Keys
@@ -35,7 +36,7 @@ On a task, idea or tagged heading in a Markdown file:
 
 On those lines only, VS Code loses Insert Line Below (⌘↩) and Replace (⌥⌘F). Everywhere else, both keys work as usual. Snooze and the priorities have no keys; set your own in Keyboard Shortcuts (search "Space Command").
 
-Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back. Suggestions as you type, tag colours, and moving tasks between files come next ([`PLAN.md`](PLAN.md)).
+Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back. Suggestions as you type, the Markdown preview, and moving tasks between files come next ([`PLAN.md`](PLAN.md)).
 
 To come back from Space Command, set VS Code as the editor in Space Command's Settings › Open In. The design is [`docs/design/vscode-command.md`](../../docs/design/vscode-command.md), and the rules every integration keeps are in [`integrations/README.md`](../README.md).
 

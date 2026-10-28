@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -292,6 +292,11 @@
           "type": "boolean",
           "default": true,
           "markdownDescription": "Tick a box by clicking it, as in Obsidian. A task's `#todo` becomes `#todone` with it."
+        },
+        "spaceCommand.tagColours": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show tags in Space Command's colours, dim and strike done tasks, and mark a focus or `#p0` beside the line."
         }
       }
     }

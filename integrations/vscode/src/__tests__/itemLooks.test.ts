@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { lineLooks } from "../itemLooks";
+
+describe("looks", () => {
+  it("draws each tag in its role's look", () => {
+    const { chips } = lineLooks(["- [ ] tune the rover #todo #p1 #moonbase #snooze", "- teach the toaster French #idea"]);
+    expect(chips.map((c) => c.look)).toEqual(["plain", "p1", "plain", "snooze", "idea"]);
+    expect(chips[1]).toMatchObject({ line: 0, from: 27, to: 30 });
+  });
+
+  it("dims and strikes a done task's text, its tags all done", () => {
+    const looks = lineLooks(["- [x] pack the cheese #todone #p0"]);
+    expect(looks.done).toEqual([{ line: 0, from: 6, to: 33 }]);
+    expect(looks.chips.map((c) => c.look)).toEqual(["done", "done"]);
+    expect(looks.gutter).toEqual([]);
+  });
+
+  it("marks a focus, or else a #p0, in the gutter", () => {
+    const { gutter } = lineLooks(["- [ ] a #todo #p0 #focus", "- [ ] b #todo #p0", "- [ ] c #todo #p1"]);
+    expect(gutter).toEqual([{ line: 0, mark: "focus" }, { line: 1, mark: "p0" }]);
+  });
+
+  it("leaves code and front matter alone, and an open heading unstruck", () => {
+    const looks = lineLooks(["---", "tags: #p0", "---", "```", "- [x] code #todone", "```", "### Moon base #todo", "Use `#p0` here."]);
+    expect(looks.done).toEqual([]);
+    expect(looks.chips).toEqual([{ line: 6, from: 14, to: 19, look: "plain" }]);
+  });
+});

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 (2026-10-28)
+
+### Added
+
+- Tags in Space Command's colours: `#p0` in Terracotta, `#p1` in Clay, `#p2` in Amber, ideas in Sage, a dashed outline for `#snooze`, and every other tag in Dim, each on a soft chip, in light and dark.
+- Done tasks are dimmed and struck through, with their tags faded.
+- A mark beside the line number for a task in focus (a Leaf ring) or at `#p0` (a Terracotta dot).
+- To turn all of it off, clear Space Command › Tag Colours in Settings.
+
 ## 0.5.0 (2026-10-28)
 
 ### Added
