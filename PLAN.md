@@ -155,6 +155,8 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [x] Updates move to the Licence tab, built in 0.136.3 (307a13e8) (brought forward to Phase 17's Settings pass, 2026-10-28) (the user, 2026-10-19, for later): Settings › General's Updates (check automatically, the version, Check Now) join Settings › Licence, as "Licence and Updates" or similar. Both are about which build you have and what it's allowed: a key covers versions, an expired beta asks for an update. The App Store build has neither keys nor Sparkle, so it drops the whole tab rather than parts of General (`docs/design/settings.md` › Updates)
 - [ ] Buy page on space-command.ca: checkout, the key on the thank-you page and by email, and Find My Key for a lost one. Where keys are signed (the merchant's own keys, or a small webhook holding the private key) follows from the research. The site is static today. Decided 2026-10-20: keys are signed by one PHP script on its own vhost, keys.space-command.ca, with no database (`docs/architecture.md` › Platform)
 - [ ] Tests: valid, tampered and wrong-product keys, a key from a later version, and the demo limit
+- [ ] Team keys per email (the user, 2026-10-28): a Team purchase issues a key of its own to each person's email, up to its seat limit, rather than one shared key; `LICENSE` §1 already says so. With the license agent.
+- [ ] A BC lawyer reviews `LICENSE`, the terms of sale and the refund policy together, before selling opens, chiefly the warranty and liability clauses and whether the buyer sees the licence before paying (the buy page or checkout links to it) (the user, 2026-10-28, later).
 
 ## Phase 23 · Launch site
 

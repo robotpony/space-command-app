@@ -22,6 +22,7 @@ In any Markdown file, open the command palette and type "Space Command", or righ
 - **Convert to Tasks** turns the lines you've selected into tasks; **Make Task from Idea** turns an idea into a task; **Tidy Tags** puts a line's tags in order.
 - **Complete All Under Heading** ticks every open task under the tagged heading you're in.
 - **Open in Space Command** shows the line you're on in Space Command.
+- **Quick actions**: on a task, idea or tagged heading, press ⌘. (or click the lightbulb) for Mark Done or Reopen, Focus, Snooze, a priority, or Make Task from Idea. ⌥⌘. marks it done straight away.
 
 Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back. Suggestions as you type, heading progress, and moving tasks between files come next ([`PLAN.md`](PLAN.md)).
 

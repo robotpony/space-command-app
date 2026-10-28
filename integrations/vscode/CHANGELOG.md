@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-10-28)
+
+### Added
+
+- Quick actions on a task: put the cursor on a task, idea or tagged heading and press ⌘. (or click the lightbulb) for Mark Done or Reopen, Focus, Snooze, a priority, or Make Task from Idea. Only what would change the line is offered, and ⌥⌘. marks it done straight away.
+
 ## 0.2.0 (2026-10-28)
 
 ### Added

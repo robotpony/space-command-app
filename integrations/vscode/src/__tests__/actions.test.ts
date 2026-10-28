@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { describe, expect, it } from "vitest";
-import { ACTIONS, ActionResult, completeAllAt, runAction, TagAction } from "../actions";
+import { ACTIONS, ActionResult, completeAllAt, quickActions, runAction, TagAction } from "../actions";
 import { rangeEdit } from "../edits";
 
 const action = (id: string): TagAction => ACTIONS.find((a) => a.id === id)!;
@@ -16,9 +16,9 @@ function apply(lines: string[], result: ActionResult): string[] | string {
 
 describe("tag commands", () => {
   it("marks a tagged line done, and reopens it", () => {
-    const doc = ["- [ ] call the vet #todo"];
+    const doc = ["- [ ] polish the moon rocks #todo"];
     const done = apply(doc, runAction(doc, at(0), action("toggleDone"))) as string[];
-    expect(done).toEqual(["- [x] call the vet #todone"]);
+    expect(done).toEqual(["- [x] polish the moon rocks #todone"]);
     expect(apply(done, runAction(done, at(0), action("toggleDone")))).toEqual(doc);
   });
 
@@ -42,6 +42,33 @@ describe("tag commands", () => {
     const doc = ["### Errands #todo", "- [ ] milk", "- [x] bread", "", "## Next"];
     expect(completeAllAt(doc, 1)).toEqual({ edit: { from: 1, to: 3, lines: ["- [x] milk", "- [x] bread"] } });
     expect(completeAllAt(["plain"], 0)).toEqual({ message: "The cursor isn't under a tagged heading." });
+  });
+});
+
+describe("quick actions", () => {
+  const titles = (doc: string[], line = 0) => quickActions(doc, at(line)).map((a) => a.title);
+
+  it("offers what a task can take, named for what it will do", () => {
+    expect(titles(["- [ ] water the robot ferns #todo #p1"])).toEqual([
+      "Mark Done", "Focus", "Snooze", "Priority P0", "Priority P2", "Priority P3", "Priority P4", "Remove Priority",
+    ]);
+    expect(titles(["- [x] water the robot ferns #todone #focus"])[0]).toBe("Reopen");
+    expect(titles(["- [x] water the robot ferns #todone #focus"])).toContain("Remove Focus");
+  });
+
+  it("offers Make Task from Idea on an idea", () => {
+    expect(titles(["- teach the toaster French #idea"])).toContain("Make Task from Idea");
+  });
+
+  it("offers a tagged heading's actions, but not Mark Done", () => {
+    const doc = ["### Moon base #todo", "- [ ] pack the cheese"];
+    expect(titles(doc)).toEqual(["Focus", "Snooze", "Priority P0", "Priority P1", "Priority P2", "Priority P3", "Priority P4"]);
+  });
+
+  it("offers nothing on prose, plain bullets or untagged headings", () => {
+    expect(titles(["plain prose"])).toEqual([]);
+    expect(titles(["- a bullet"])).toEqual([]);
+    expect(titles(["## Notes", "- a bullet"])).toEqual([]);
   });
 });
 

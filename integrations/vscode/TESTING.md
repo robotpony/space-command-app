@@ -4,9 +4,15 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 
 ## 0.2.0
 
-- [ ] V1. On `- [ ] call the vet #todo`, run Space Command: Mark Done or Reopen from the palette. It reads `- [x] call the vet #todone`; ⌘Z puts it back in one step. #p0
-- [ ] V2. Right-click a task line. Space Command's commands are in the menu, with P0 to P4 and Remove Priority under Priority, and none of them show in a file that isn't Markdown. #p0
-- [ ] V3. Select three task lines and some prose, and choose Priority › P1. Each task gets `#p1`, the prose doesn't, and one ⌘Z undoes all three. #p0
-- [ ] V4. With the cursor on `### Errands #todo` over two open boxes, Mark Done or Reopen says to complete them one by one; Complete All Under Heading ticks both. #p0
-- [ ] V5. Open in Space Command on a task line opens Space Command at that task. Try a task with `&` and `+` in it too. #p0
-- [ ] V6. In a file with Windows line endings (CRLF in the status bar), Complete All Under Heading keeps them CRLF. #p0
+- [x] V1. On `- [ ] polish the moon rocks #todo`, run Space Command: Mark Done or Reopen from the palette. It reads `- [x] polish the moon rocks #todone`; ⌘Z puts it back in one step. #p0
+- [x] V2. Right-click a task line. Space Command's commands are in the menu, with P0 to P4 and Remove Priority under Priority, and none of them show in a file that isn't Markdown. #p0
+- [x] V3. Select three task lines and some prose, and choose Priority › P1. Each task gets `#p1`, the prose doesn't, and one ⌘Z undoes all three. #p0
+- [x] V4. With the cursor on `### Errands #todo` over two open boxes, Mark Done or Reopen says to complete them one by one; Complete All Under Heading ticks both. #p0
+- [x] V5. Open in Space Command on a task line opens Space Command at that task. Try a task with `&` and `+` in it too. #p0
+- [x] V6. In a file with Windows line endings (CRLF in the status bar), Complete All Under Heading keeps them CRLF. #p0
+
+## 0.3.0
+
+- [ ] V7. Put the cursor on `- [ ] polish the moon rocks #todo #p1` and press ⌘. The list reads Mark Done, Focus, Snooze, Priority P0, P2, P3, P4, Remove Priority (no P1). Choose Focus: `#focus` is added, and ⌘Z takes it off. #p0
+- [ ] V8. On prose, a plain bullet, or an untagged heading, ⌘. offers none of Space Command's actions. On `### Moon base #todo` over two boxes, it offers Focus, Snooze and the priorities, but not Mark Done. #p0
+- [ ] V9. On a task, ⌥⌘. marks it done without a list; on a done task, it reopens it. #p0

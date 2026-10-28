@@ -32,10 +32,11 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | File | Purpose |
 |------|---------|
 | `extension.ts` | `activate`: registers commands and providers. |
-| `actions.ts` | The tag commands, pure: `ACTIONS` (id, title, rule) and `runAction`, matching the plugin's `TagCommands.ts`; Complete All Under Heading's edit. |
+| `actions.ts` | The tag commands, pure: `ACTIONS` (id, title, rule) and `runAction`, matching the plugin's `TagCommands.ts`; Complete All Under Heading's edit; `quickActions`, the lightbulb's list for a line. |
 | `edits.ts` | Pure: a block edit as a line-and-column range in the document's own line ending. |
 | `editor.ts` | Small VS Code helpers: the document's lines, Markdown check, `notify`. |
 | `TagCommands.ts` | Registers the tag commands and Complete All Under Heading, applying `actions.ts` as one edit. |
+| `QuickActions.ts` | The lightbulb (⌘.): a code action provider over `quickActions` in `actions.ts`, each a `WorkspaceEdit`. |
 | `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 

@@ -6,6 +6,7 @@ import {
   isSnoozed,
   makeTaskFromIdea,
   PRIORITY_TAGS,
+  readsAsDone,
   setPriority,
   tidyTags,
   toggleFocus,
@@ -76,4 +77,48 @@ export function completeAllAt(lines: string[], line: number): { edit: LineEdit }
   if (!block) return { message: "The cursor isn't under a tagged heading." };
   const edit = completeAllInBlock(lines, block);
   return edit ? { edit } : { message: "No open tasks under this heading." };
+}
+
+/** One ⌘. action: what it says and the lines it replaces. */
+export interface QuickAction {
+  title: string;
+  changes: LineChange[];
+}
+
+/** The lightbulb's actions, in this order; each named for what it will do on these lines. */
+const QUICK: { id: string; title: (lines: string[], targets: number[]) => string }[] = [
+  { id: "toggleDone", title: (lines, t) => (t.every((i) => readsAsDone(lines[i])) ? "Reopen" : "Mark Done") },
+  { id: "toggleFocus", title: (lines, t) => (t.every((i) => isFocused(lines[i])) ? "Remove Focus" : "Focus") },
+  { id: "toggleSnooze", title: (lines, t) => (t.every((i) => isSnoozed(lines[i])) ? "Remove Snooze" : "Snooze") },
+  ...PRIORITY_TAGS.map((_tag, p) => ({ id: `setPriority${p}`, title: () => `Priority P${p}` })),
+  { id: "removePriority", title: () => "Remove Priority" },
+  { id: "makeTaskFromIdea", title: () => "Make Task from Idea" },
+];
+
+/**
+ * The ⌘. actions for the selection: offered only on an item Space Command
+ * reads (one Mark Done or Reopen would change, or a tagged heading's
+ * items), and only those that would change something, so P1 isn't offered
+ * on a line that's already P1.
+ */
+export function quickActions(lines: string[], sel: Selection): QuickAction[] {
+  const done = action("toggleDone");
+  const isItem =
+    "changes" in runAction(lines, sel, done) ||
+    targetLines(lines, sel).some((t) => t !== sel.fromLine);
+  if (!isItem) return [];
+  const out: QuickAction[] = [];
+  for (const quick of QUICK) {
+    const a = action(quick.id);
+    const result = runAction(lines, sel, a);
+    if (!("changes" in result)) continue;
+    out.push({ title: quick.title(lines, targetLines(lines, sel, a.anyLine, a.headingItself)), changes: result.changes });
+  }
+  return out;
+}
+
+function action(id: string): TagAction {
+  const found = ACTIONS.find((a) => a.id === id);
+  if (!found) throw new Error(`No action ${id}`);
+  return found;
 }

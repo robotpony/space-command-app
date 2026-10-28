@@ -14,12 +14,25 @@ Third-party components keep their own licences. They are listed in the app's
 About › Acknowledgements and in each component's package files, and nothing here
 changes their terms.
 
+Licences are sold by Paddle.com, our reseller and merchant of record. Your
+purchase is governed by Paddle's Buyer Terms; this licence governs your use of
+the Software. Paddle handles refunds: you can have one within 30 days of
+buying, with no questions asked.
+
 1. Using the app
 
-   You may install and use the Space Command app on your own Macs under the
-   licence key you bought (Personal or Team) or were given (Beta or Comp), for
-   the number of people and seats it names. Without a key, you may use the app
-   as far as its demo allows.
+   You may install and use the Space Command app under a licence key you
+   bought or were given:
+   - Personal: one person, on any Macs they use.
+   - Team: up to the number of people the purchase names, each with a key of
+     their own, issued to their email, on any Macs they use.
+   - Beta and Comp: as Personal, for the person named.
+   Without a key, you may use the app as far as its demo allows.
+
+   A key covers every 1.x release. The terms for 2.0 will be set when it ships.
+
+   Beta and pre-release builds run for a limited time, after which they stop
+   making changes until you update them.
 
 2. What you may not do
 
@@ -40,7 +53,7 @@ changes their terms.
 
 4. No warranty
 
-   The Software is provided "as is", without warranty of any kind, express or
+   To the extent the law allows, the Software is provided "as is", without warranty of any kind, express or
    implied, including merchantability, fitness for a particular purpose, and
    non-infringement. You use it at your own risk. Keep backups of your files.
 
@@ -49,11 +62,13 @@ changes their terms.
    To the extent the law allows, the author is not liable for any indirect,
    incidental, special, or consequential damages, or for lost data or profits,
    arising from the Software or its use. The author's total liability is limited
-   to what you paid for your licence key.
+   to what you paid for your licence key, or CAD $50, whichever is greater.
 
 6. Ending this licence
 
-   This licence ends if you break its terms. When it ends, stop using the
+   This licence ends if you break its terms, and a refunded key's licence ends
+   with the refund. A later release may stop accepting a refunded key, or a key
+   that has been shared. When it ends, stop using the
    Software and delete your copies. Sections 3, 4, 5, and 7 continue after it
    ends.
 
