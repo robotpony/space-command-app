@@ -2,6 +2,15 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.4.2] - 2026-10-28
+
+### Fixed
+
+- In `PLAN.md`, `TODO.md`, `BUGS.md`, `TESTING.md` and Space Command's
+  other task files, which count every box as an item, **Mark done** works
+  on an untagged checkbox: it ticks the box and adds no tag. A tag command
+  on a selection there takes the untagged boxes too.
+
 ## [1.4.1] - 2026-10-28
 
 ### Changed

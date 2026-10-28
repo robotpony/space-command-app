@@ -21,6 +21,6 @@ const TASK_FILES: Record<string, ItemKind> = {
 /** The item kind a well-known task file implies for its checkboxes, or null for any other path. */
 export function taskFileKind(path: string | null | undefined): ItemKind | null {
   if (!path) return null;
-  const name = path.split("/").pop()!.toLowerCase();
+  const name = path.split(/[\\/]/).pop()!.toLowerCase();
   return TASK_FILES[name] ?? null;
 }

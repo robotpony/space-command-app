@@ -185,6 +185,28 @@ describe("applying ops", () => {
   });
 });
 
+describe("well-known task files", () => {
+  it("marks an untagged box done in TODO.md, box only", () => {
+    expect(toggleDone(["- [ ] item"], [0], "TODO.md").changes).toEqual([{ line: 0, text: "- [x] item" }]);
+    expect(toggleDone(["- [x] item"], [0], "projects/app/PLAN.md").changes).toEqual([{ line: 0, text: "- [ ] item" }]);
+  });
+
+  it("still refuses an untagged box in any other note, or with no path", () => {
+    expect(toggleDone(["- [ ] item"], [0], "notes.md").changes).toEqual([]);
+    expect(toggleDone(["- [ ] item"], [0]).changes).toEqual([]);
+  });
+
+  it("takes a task file's untagged boxes in a selection, not its prose or fenced boxes", () => {
+    const lines = ["- [ ] a", "Some prose", "```", "- [ ] code", "```", "- [ ] b"];
+    expect(targetLines(lines, { fromLine: 0, toLine: 5, toCh: 7 }, false, false, "TODO.md")).toEqual([0, 5]);
+    expect(targetLines(lines, { fromLine: 0, toLine: 5, toCh: 7 })).toEqual([]);
+  });
+
+  it("reads a Windows path", () => {
+    expect(toggleDone(["- [ ] item"], [0], "C:\\work\\BUGS.md").changes).toEqual([{ line: 0, text: "- [x] item" }]);
+  });
+});
+
 describe("kind precedence", () => {
   it("reads a line tagged #todo and #idea as an idea, so Mark done lets it go", () => {
     expect(toggleDone(["- Try it #todo #idea"], [0]).changes).toEqual([{ line: 0, text: "- ~~Try it~~ #todo #idea" }]);

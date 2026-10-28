@@ -1,4 +1,4 @@
-import { Editor, Menu, Plugin } from "obsidian";
+import { Editor, MarkdownFileInfo, Menu, Plugin } from "obsidian";
 import { completeAllInBlock, taggedBlockAt, toCharChange } from "../../shared/src/blockOps";
 import { applyOp, applyToggle, LineOp, OpResult, targetLines, toggleDone } from "../../shared/src/lineOps";
 import {
@@ -27,7 +27,8 @@ interface TagAction {
   priority?: boolean;
   name: string;
   icon: string;
-  run: (lines: string[], targets: number[]) => OpResult;
+  /** `path` is the note's, so a well-known task file's untagged boxes count as items. */
+  run: (lines: string[], targets: number[], path?: string) => OpResult;
   /** Convert to tasks also takes plain lines in a selection. */
   anyLine?: boolean;
   /** Refuses on a tagged heading with children instead of acting on them. */
@@ -36,7 +37,7 @@ interface TagAction {
   headingItself?: boolean;
 }
 
-const op = (fn: LineOp) => (lines: string[], targets: number[]) => applyOp(lines, targets, fn);
+const op = (fn: LineOp) => (lines: string[], targets: number[], path?: string) => applyOp(lines, targets, fn, path);
 
 const ACTIONS: TagAction[] = [
   {
@@ -46,11 +47,11 @@ const ACTIONS: TagAction[] = [
   },
   {
     id: "toggle-focus", name: "Toggle focus", icon: "target", headingItself: true,
-    run: (lines, targets) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus),
+    run: (lines, targets, path) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus, path),
   },
   {
     id: "toggle-snooze", name: "Toggle snooze", icon: "alarm-clock-off",
-    run: (lines, targets) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze),
+    run: (lines, targets, path) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze, path),
   },
   ...PRIORITY_TAGS.map((tag, p): TagAction => ({
     id: `set-priority-${p}`, name: `Set priority: P${p}`, icon: "signal", priority: true,
@@ -66,16 +67,17 @@ function editorLines(editor: Editor): string[] {
   return editor.getValue().split("\n");
 }
 
-function runAction(editor: Editor, action: TagAction): void {
+function runAction(editor: Editor, action: TagAction, info?: MarkdownFileInfo): void {
   const lines = editorLines(editor);
+  const path = info?.file?.path;
   const from = editor.getCursor("from");
   const to = editor.getCursor("to");
-  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine, action.headingItself);
+  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine, action.headingItself, path);
   if (action.refuseOnHeading && from.line === to.line && !targets.includes(from.line)) {
     showNotice(action.refuseOnHeading);
     return;
   }
-  const result = action.run(lines, targets);
+  const result = action.run(lines, targets, path);
   if (result.changes.length === 0) {
     showNotice(result.reason ?? "Nothing to change.");
     return;
@@ -111,7 +113,7 @@ export function registerTagCommands(plugin: Plugin): void {
     plugin.addCommand({
       id: action.id,
       name: action.name,
-      editorCallback: (editor) => runAction(editor, action),
+      editorCallback: (editor, info) => runAction(editor, action, info),
     });
   }
   plugin.addCommand({
@@ -121,10 +123,10 @@ export function registerTagCommands(plugin: Plugin): void {
   });
 
   plugin.registerEvent(
-    plugin.app.workspace.on("editor-menu", (menu: Menu, editor: Editor) => {
+    plugin.app.workspace.on("editor-menu", (menu: Menu, editor: Editor, info: MarkdownFileInfo) => {
       const addAction = (target: Menu, action: TagAction, title = action.name) =>
         target.addItem((item) =>
-          item.setTitle(title).setIcon(action.icon).setSection("space-command").onClick(() => runAction(editor, action))
+          item.setTitle(title).setIcon(action.icon).setSection("space-command").onClick(() => runAction(editor, action, info))
         );
 
       const priorities = ACTIONS.filter((a) => a.priority);

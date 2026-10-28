@@ -1873,7 +1873,7 @@ function taskFileKind(path) {
   var _a;
   if (!path)
     return null;
-  const name = path.split("/").pop().toLowerCase();
+  const name = path.split(/[\\/]/).pop().toLowerCase();
   return (_a = TASK_FILES[name]) != null ? _a : null;
 }
 
@@ -2307,7 +2307,7 @@ function createHeaderChecklistExtension() {
 }
 
 // ../shared/src/lineOps.ts
-function lineContext(lines, line) {
+function lineContext(lines, line, path) {
   const block = findBlock(lines, line);
   if ((block == null ? void 0 : block.headingLine) === line) {
     const titleKind = line === titleLine(lines) && taggedHeadingKind(lines[line]) !== null;
@@ -2317,9 +2317,15 @@ function lineContext(lines, line) {
   if (headingKind)
     return { headingKind };
   const kind = isFileKindLine(lines[line]) ? fileKind(lines) : null;
-  return kind ? { headingKind: kind } : {};
+  if (kind)
+    return { headingKind: kind };
+  const taskKind = isTaskFileBox(lines, line, path) ? taskFileKind(path) : null;
+  return taskKind ? { headingKind: taskKind } : {};
 }
-function isItemLine(lines, line) {
+function isTaskFileBox(lines, line, path) {
+  return taskFileKind(path) !== null && boxState(lines[line]) !== null && !fencedLines(lines)[line];
+}
+function isItemLine(lines, line, path) {
   if (headingLevel(lines[line]))
     return false;
   if (hasAnyTag(lines[line], [...KIND_TAGS, ...DONE_TAGS]))
@@ -2327,9 +2333,11 @@ function isItemLine(lines, line) {
   const block = findBlock(lines, line);
   if (block && sectionChildren(lines, block).some((c) => c.line === line))
     return true;
-  return isFileKindLine(lines[line]) && fileKind(lines) !== null;
+  if (isFileKindLine(lines[line]) && fileKind(lines) !== null)
+    return true;
+  return isTaskFileBox(lines, line, path);
 }
-function targetLines(lines, sel, anyLine = false, headingItself = false) {
+function targetLines(lines, sel, anyLine = false, headingItself = false, path) {
   let last = sel.toLine;
   if (last > sel.fromLine && sel.toCh === 0)
     last--;
@@ -2339,7 +2347,7 @@ function targetLines(lines, sel, anyLine = false, headingItself = false) {
     for (let i = sel.fromLine; i <= last; i++) {
       if (fenced[i] || lines[i].trim() === "" || headingLevel(lines[i]))
         continue;
-      if (anyLine || isItemLine(lines, i))
+      if (anyLine || isItemLine(lines, i, path))
         out.push(i);
     }
     return out;
@@ -2353,11 +2361,11 @@ function targetLines(lines, sel, anyLine = false, headingItself = false) {
   }
   return [line];
 }
-function applyOp(lines, targets, op2) {
+function applyOp(lines, targets, op2, path) {
   const changes = [];
   let reason;
   for (const line of targets) {
-    const result = op2(lines[line], lineContext(lines, line));
+    const result = op2(lines[line], lineContext(lines, line, path));
     if (result.ok) {
       if (result.line !== lines[line])
         changes.push({ line, text: result.line });
@@ -2367,17 +2375,17 @@ function applyOp(lines, targets, op2) {
   }
   return changes.length > 0 ? { changes } : { changes, reason: reason != null ? reason : "Nothing to change." };
 }
-function applyToggle(lines, targets, isOn, on, off) {
-  const anyOff = targets.some((t) => !isOn(lines[t], lineContext(lines, t)));
-  const pending = anyOff ? targets.filter((t) => !isOn(lines[t], lineContext(lines, t))) : targets;
-  return applyOp(lines, pending, anyOff ? on : off);
+function applyToggle(lines, targets, isOn, on, off, path) {
+  const anyOff = targets.some((t) => !isOn(lines[t], lineContext(lines, t, path)));
+  const pending = anyOff ? targets.filter((t) => !isOn(lines[t], lineContext(lines, t, path))) : targets;
+  return applyOp(lines, pending, anyOff ? on : off, path);
 }
-function toggleDone(lines, targets) {
-  return applyToggle(lines, targets, (line) => readsAsDone(line), completeLine, (line) => reopenLine(line));
+function toggleDone(lines, targets, path) {
+  return applyToggle(lines, targets, (line) => readsAsDone(line), completeLine, (line) => reopenLine(line), path);
 }
 
 // src/TagCommands.ts
-var op = (fn) => (lines, targets) => applyOp(lines, targets, fn);
+var op = (fn) => (lines, targets, path) => applyOp(lines, targets, fn, path);
 var ACTIONS = [
   {
     id: "toggle-done",
@@ -2392,13 +2400,13 @@ var ACTIONS = [
     name: "Toggle focus",
     icon: "target",
     headingItself: true,
-    run: (lines, targets) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus)
+    run: (lines, targets, path) => applyToggle(lines, targets, isFocused, toggleFocus, toggleFocus, path)
   },
   {
     id: "toggle-snooze",
     name: "Toggle snooze",
     icon: "alarm-clock-off",
-    run: (lines, targets) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze)
+    run: (lines, targets, path) => applyToggle(lines, targets, isSnoozed, toggleSnooze, toggleSnooze, path)
   },
   ...PRIORITY_TAGS.map((tag, p) => ({
     id: `set-priority-${p}`,
@@ -2415,19 +2423,20 @@ var ACTIONS = [
 function editorLines(editor) {
   return editor.getValue().split("\n");
 }
-function runAction(editor, action) {
-  var _a;
+function runAction(editor, action, info) {
+  var _a, _b;
   const lines = editorLines(editor);
+  const path = (_a = info == null ? void 0 : info.file) == null ? void 0 : _a.path;
   const from = editor.getCursor("from");
   const to = editor.getCursor("to");
-  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine, action.headingItself);
+  const targets = targetLines(lines, { fromLine: from.line, toLine: to.line, toCh: to.ch }, action.anyLine, action.headingItself, path);
   if (action.refuseOnHeading && from.line === to.line && !targets.includes(from.line)) {
     showNotice2(action.refuseOnHeading);
     return;
   }
-  const result = action.run(lines, targets);
+  const result = action.run(lines, targets, path);
   if (result.changes.length === 0) {
-    showNotice2((_a = result.reason) != null ? _a : "Nothing to change.");
+    showNotice2((_b = result.reason) != null ? _b : "Nothing to change.");
     return;
   }
   editor.transaction({
@@ -2458,7 +2467,7 @@ function registerTagCommands(plugin) {
     plugin.addCommand({
       id: action.id,
       name: action.name,
-      editorCallback: (editor) => runAction(editor, action)
+      editorCallback: (editor, info) => runAction(editor, action, info)
     });
   }
   plugin.addCommand({
@@ -2467,9 +2476,9 @@ function registerTagCommands(plugin) {
     editorCallback: completeAllUnderHeading
   });
   plugin.registerEvent(
-    plugin.app.workspace.on("editor-menu", (menu, editor) => {
+    plugin.app.workspace.on("editor-menu", (menu, editor, info) => {
       const addAction = (target, action, title = action.name) => target.addItem(
-        (item) => item.setTitle(title).setIcon(action.icon).setSection("space-command").onClick(() => runAction(editor, action))
+        (item) => item.setTitle(title).setIcon(action.icon).setSection("space-command").onClick(() => runAction(editor, action, info))
       );
       const priorities = ACTIONS.filter((a) => a.priority);
       for (const action of ACTIONS) {

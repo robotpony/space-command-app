@@ -8,7 +8,9 @@
 import { blockAtHeading, fencedLines, findBlock, headingLevel } from "./blocks";
 import { sectionChildren } from "./blockOps";
 import { fileKind, isFileKindLine, sectionKind, titleLine } from "./levels";
+import { taskFileKind } from "./taskFiles";
 import {
+  boxState,
   completeLine,
   DONE_TAGS,
   hasAnyTag,
@@ -31,9 +33,11 @@ export interface Selection {
 /**
  * The write-rule context for `line`: the kind it takes from above (its
  * tagged heading, else the file's bare kind line when it's a checkbox or
- * TODO line), and whether it's a heading with children.
+ * TODO line, else a well-known task file's kind when it's a checkbox line
+ * outside a fence), and whether it's a heading with children. `path` is the
+ * file's path, for the task-file rule; without it that rule is skipped.
  */
-export function lineContext(lines: string[], line: number): LineContext {
+export function lineContext(lines: string[], line: number, path?: string): LineContext {
   const block = findBlock(lines, line);
   if (block?.headingLine === line) {
     // A title's kind tag covers the note's items, so it refuses like a heading with children.
@@ -43,20 +47,28 @@ export function lineContext(lines: string[], line: number): LineContext {
   const headingKind = block ? sectionKind(lines, block.headingLine) : null;
   if (headingKind) return { headingKind };
   const kind = isFileKindLine(lines[line]) ? fileKind(lines) : null;
-  return kind ? { headingKind: kind } : {};
+  if (kind) return { headingKind: kind };
+  const taskKind = isTaskFileBox(lines, line, path) ? taskFileKind(path) : null;
+  return taskKind ? { headingKind: taskKind } : {};
+}
+
+/** A checkbox line, outside a fence, in a well-known task file (`PLAN.md`, `TODO.md`, …), where boxes are items untagged. */
+function isTaskFileBox(lines: string[], line: number, path?: string): boolean {
+  return taskFileKind(path) !== null && boxState(lines[line]) !== null && !fencedLines(lines)[line];
 }
 
 /**
  * True for a line Space Command reads as an item: a kind tag of its own, a
- * child of a tagged heading, or a checkbox or TODO line in a file with a
- * bare kind line.
+ * child of a tagged heading, a checkbox or TODO line in a file with a
+ * bare kind line, or a checkbox line in a well-known task file.
  */
-function isItemLine(lines: string[], line: number): boolean {
+function isItemLine(lines: string[], line: number, path?: string): boolean {
   if (headingLevel(lines[line])) return false;
   if (hasAnyTag(lines[line], [...KIND_TAGS, ...DONE_TAGS])) return true;
   const block = findBlock(lines, line);
   if (block && sectionChildren(lines, block).some((c) => c.line === line)) return true;
-  return isFileKindLine(lines[line]) && fileKind(lines) !== null;
+  if (isFileKindLine(lines[line]) && fileKind(lines) !== null) return true;
+  return isTaskFileBox(lines, line, path);
 }
 
 /**
@@ -68,9 +80,16 @@ function isItemLine(lines: string[], line: number): boolean {
  *   items drop out of it);
  * - otherwise the cursor's line.
  * With `anyLine`, a selection takes every non-blank, non-heading line
- * (Convert to tasks turns plain lines into items).
+ * (Convert to tasks turns plain lines into items). `path` is the file's,
+ * so a selection in a task file takes its untagged boxes.
  */
-export function targetLines(lines: string[], sel: Selection, anyLine = false, headingItself = false): number[] {
+export function targetLines(
+  lines: string[],
+  sel: Selection,
+  anyLine = false,
+  headingItself = false,
+  path?: string
+): number[] {
   let last = sel.toLine;
   if (last > sel.fromLine && sel.toCh === 0) last--;
   const fenced = fencedLines(lines);
@@ -79,7 +98,7 @@ export function targetLines(lines: string[], sel: Selection, anyLine = false, he
     const out: number[] = [];
     for (let i = sel.fromLine; i <= last; i++) {
       if (fenced[i] || lines[i].trim() === "" || headingLevel(lines[i])) continue;
-      if (anyLine || isItemLine(lines, i)) out.push(i);
+      if (anyLine || isItemLine(lines, i, path)) out.push(i);
     }
     return out;
   }
@@ -107,12 +126,12 @@ export interface OpResult {
 
 export type LineOp = (line: string, ctx: LineContext) => WriteResult;
 
-/** Runs `op` on each target line; refused lines are skipped. */
-export function applyOp(lines: string[], targets: number[], op: LineOp): OpResult {
+/** Runs `op` on each target line; refused lines are skipped. `path` is the file's, for `lineContext`. */
+export function applyOp(lines: string[], targets: number[], op: LineOp, path?: string): OpResult {
   const changes: LineChange[] = [];
   let reason: string | undefined;
   for (const line of targets) {
-    const result = op(lines[line], lineContext(lines, line));
+    const result = op(lines[line], lineContext(lines, line, path));
     if (result.ok) {
       if (result.line !== lines[line]) changes.push({ line, text: result.line });
     } else {
@@ -131,16 +150,17 @@ export function applyToggle(
   targets: number[],
   isOn: (line: string, ctx: LineContext) => boolean,
   on: LineOp,
-  off: LineOp
+  off: LineOp,
+  path?: string
 ): OpResult {
-  const anyOff = targets.some((t) => !isOn(lines[t], lineContext(lines, t)));
-  const pending = anyOff ? targets.filter((t) => !isOn(lines[t], lineContext(lines, t))) : targets;
-  return applyOp(lines, pending, anyOff ? on : off);
+  const anyOff = targets.some((t) => !isOn(lines[t], lineContext(lines, t, path)));
+  const pending = anyOff ? targets.filter((t) => !isOn(lines[t], lineContext(lines, t, path))) : targets;
+  return applyOp(lines, pending, anyOff ? on : off, path);
 }
 
 /** Mark done / reopen: done when any target is open, else reopen them all. */
-export function toggleDone(lines: string[], targets: number[]): OpResult {
-  return applyToggle(lines, targets, (line) => readsAsDone(line), completeLine, (line) => reopenLine(line));
+export function toggleDone(lines: string[], targets: number[], path?: string): OpResult {
+  return applyToggle(lines, targets, (line) => readsAsDone(line), completeLine, (line) => reopenLine(line), path);
 }
 
 /** Toggle focus or snooze across targets, one direction for all. */
@@ -148,7 +168,8 @@ export function toggleTag(
   lines: string[],
   targets: number[],
   isOn: (line: string) => boolean,
-  toggle: LineOp
+  toggle: LineOp,
+  path?: string
 ): OpResult {
-  return applyToggle(lines, targets, (line) => isOn(line), toggle, toggle);
+  return applyToggle(lines, targets, (line) => isOn(line), toggle, toggle, path);
 }
