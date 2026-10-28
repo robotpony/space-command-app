@@ -1,0 +1,65 @@
+Space Command Licence
+
+Copyright © 2026 Bruce Alderson. All rights reserved.
+
+This licence covers everything in this repository unless a file or folder says
+otherwise: the Space Command app for macOS, its tools, its documentation and
+help, and the space-command.ca site. Together these are "the Software".
+
+The integrations in integrations/ (Space Command for Obsidian, Space Command for
+VS Code, and their shared code) are not covered. They are free and open source
+under the MIT licence, in the LICENSE file in each one's folder.
+
+Third-party components keep their own licences. They are listed in the app's
+About › Acknowledgements and in each component's package files, and nothing here
+changes their terms.
+
+1. Using the app
+
+   You may install and use the Space Command app on your own Macs under the
+   licence key you bought (Personal or Team) or were given (Beta or Comp), for
+   the number of people and seats it names. Without a key, you may use the app
+   as far as its demo allows.
+
+2. What you may not do
+
+   Except where the law allows it despite this licence, you may not:
+   - copy, share, sell, rent, or sublicense the Software, or a licence key;
+   - publish or distribute the Software, changed or unchanged, or work built
+     from it;
+   - get around, disable, or change the licence check;
+   - remove or change copyright or licence notices.
+
+   You may make a backup copy of what you downloaded, for your own use.
+
+3. Your files and data
+
+   Your files and your data stay yours. The Software reads and writes the
+   folders you choose, on your Mac, as described in its help. The privacy page at
+   https://space-command.ca/privacy.html says what, if anything, leaves your Mac.
+
+4. No warranty
+
+   The Software is provided "as is", without warranty of any kind, express or
+   implied, including merchantability, fitness for a particular purpose, and
+   non-infringement. You use it at your own risk. Keep backups of your files.
+
+5. Limit of liability
+
+   To the extent the law allows, the author is not liable for any indirect,
+   incidental, special, or consequential damages, or for lost data or profits,
+   arising from the Software or its use. The author's total liability is limited
+   to what you paid for your licence key.
+
+6. Ending this licence
+
+   This licence ends if you break its terms. When it ends, stop using the
+   Software and delete your copies. Sections 3, 4, 5, and 7 continue after it
+   ends.
+
+7. Law
+
+   This licence is governed by the laws of the Province of British Columbia and
+   the federal laws of Canada that apply there.
+
+Questions: support@space-command.ca
