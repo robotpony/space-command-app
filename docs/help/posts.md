@@ -131,7 +131,7 @@ A Hugo site inside the project you picked shows on Posts with it.
 | Open a note or doc in your editor | Click it. |
 | Open it in another app, show it in the Finder, or copy its path | Right-click it, for **Open**, **Open With**, **Show in Finder**, and **Copy**. |
 
-A doc that Projects [flags as out of date](projects.md#health-flags) reads "behind" beside its date, with when it was last reviewed, such as "behind · reviewed Oct 3rd".
+A doc that Projects [flags as out of date](projects.md#health-flags) reads "may be out of date" beside its date, with when it was last reviewed, such as "may be out of date · reviewed Oct 3rd".
 
 ## Opening and publishing
 

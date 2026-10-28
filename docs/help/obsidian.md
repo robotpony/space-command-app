@@ -265,7 +265,7 @@ To show the task under your cursor in Space Command, do one of these:
 
 Going the other way, when Space Command opens a note in Obsidian, the plugin lands on the item's line and flashes it. It finds the item even if it has moved a few lines since Space Command last read the file.
 
-Without the plugin, Obsidian opens the note at its top. The first time that happens, a card at the top of Tasks or Posts suggests the plugin, with **Not Now** and **Get Plugin**. Either one puts the card away for good, until **Settings › Advanced › Reset panel state** brings it back.
+Without the plugin, Obsidian opens the note at its top. The first time that happens, a card at the top of Tasks or Posts suggests the plugin, with **Not Now** and **Get Plugin**. Either one puts the card away for good, until **Settings › Advanced › Reset the panel** brings it back.
 
 Neither direction writes anything. If you don't use Space Command, turn off **Show Open in Space Command** in the plugin's settings to hide the command and menu item.
 

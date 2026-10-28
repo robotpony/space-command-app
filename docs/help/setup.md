@@ -80,7 +80,7 @@ The last step sets how you reach the panel.
 
 | Setting | Does |
 | --- | --- |
-| **Show the panel** | Click **Use ⌃⌥Space** for the suggested hotkey, or **Record Shortcut** to press your own |
+| **Show the panel** | Click **Use ⌃⌥Space** for the suggested keyboard shortcut, or **Record Shortcut** to press your own |
 | **Menu bar icon** | Picks **Monochrome**, **Colour**, or **Hidden** for the ␣⌘ mark (see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Show in Dock and app switcher** | Keeps the app in the Dock and <kbd>⌘Tab</kbd> |
 | **Open at login** | Opens Space Command when you log in (off to start) |
@@ -231,13 +231,13 @@ To choose your editors:
 To give one project its own editor:
 
 1. Open **Settings › Open In**.
-2. Under **Project overrides**, click **+**.
+2. Under **Projects with their own editor**, click **+**.
 3. Choose the project.
 4. Pick its editor.
 
-## 4. Set a hotkey for the panel
+## 4. Set a keyboard shortcut for the panel
 
-The welcome's last step offers <kbd>⌃⌥Space</kbd>. If you skipped it, the panel has no hotkey until you set one.
+The welcome's last step offers <kbd>⌃⌥Space</kbd>. If you skipped it, the panel has no keyboard shortcut until you set one.
 
 To set or change it:
 
@@ -245,7 +245,7 @@ To set or change it:
 2. Under **Panel**, click the recorder beside "Show or hide the panel".
 3. Press the keys you want, such as <kbd>⌃⌥Space</kbd>, which is free on most Macs.
 
-The hotkey shows the panel, brings it forward when other windows cover it, and hides it when it's in front.
+The keyboard shortcut shows the panel, brings it forward when other windows cover it, and hides it when it's in front.
 
 ## 5. Mark your first focus
 
@@ -297,7 +297,7 @@ With **Settings › Appearance › Show in Dock and app switcher** on:
 - The menu bar has the app's own menus: Space Command, Edit, View, Window, and Help.
 - Hiding the panel hides the app too, so you land back where you were.
 
-Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and your hotkey still show the panel. Opening it takes the keyboard, with Space Command's menus in the menu bar while it's up, and hiding it hands the keyboard back to the app you were in.
+Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and your keyboard shortcut still show the panel. Opening it takes the keyboard, with Space Command's menus in the menu bar while it's up, and hiding it hands the keyboard back to the app you were in.
 
 **Settings › Appearance › Menu bar icon** picks how the ␣⌘ mark looks:
 
@@ -305,7 +305,7 @@ Turn it off to keep Space Command to the menu bar alone. The ␣⌘ mark and you
 | --- | --- |
 | **Monochrome** | The menu bar's own colour (the default) |
 | **Colour** | The ␣ in Sage, the ⌘ in the menu bar's colour. With Increase Contrast on, it draws as Monochrome |
-| **Hidden** | No mark. Offered only while Space Command is in the Dock or has a panel hotkey, so you can always reach the panel |
+| **Hidden** | No mark. Offered only while Space Command is in the Dock or has a keyboard shortcut for the panel, so you can always reach the panel |
 
 If you turn off the last of those while the icon is hidden, the mark comes back, and Settings says so.
 
@@ -332,9 +332,9 @@ A docked panel sits flush against its side of the screen, the menu bar, and the 
 
 To keep the panel from docking at all, clear **Settings › General › Panel › Dock to screen edges**. A panel dropped near an edge then stays where you let it go, and opens where you last left it while Space Command runs. The green button makes it full height where it is, and **When docked** works as **Never**.
 
-To have the panel come back as you left it when Space Command starts (shown or hidden, docked or floating, and where it was), turn on **Settings › General › Panel › Reopen where you left it**. It's off by default. A floating panel whose screen is gone opens on one that's there. **Settings › Advanced › Reset panel state** forgets where it was.
+To have the panel come back as you left it when Space Command starts (shown or hidden, docked or floating, and where it was), turn on **Settings › General › Panel › Reopen where you left it**. It's off by default. A floating panel whose screen is gone opens on one that's there. **Settings › Advanced › Reset the panel** forgets where it was.
 
-The panel lives on your desktops, and stays off full-screen apps. To see it over one, open it there with the hotkey, the ␣⌘ mark, or **Show Panel**. It stays for that time only, and leaves when you move to another Space or hide it.
+The panel lives on your desktops, and stays off full-screen apps. To see it over one, open it there with the keyboard shortcut, the ␣⌘ mark, or **Show Panel**. It stays for that time only, and leaves when you move to another Space or hide it.
 
 The buttons are coloured while the panel is in front, and grey while it isn't. With them showing, **About Space Command** is in the ⋮ menu, in place of the ␣⌘ badge. To turn them off, clear **Settings › Appearance › Window buttons**.
 
@@ -354,21 +354,22 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
 | **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |
-| **Settings › General › Squash › Squash done items** | Sets how long finished items stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
+| **Settings › General › Squash › Squash done tasks** | Sets how long finished items stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
 | **Settings › General › Squash › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)) |
 | **Settings › General › Stale after** and **Docs may be out of date** | Set when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Appearance › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Menu bar or Dock](#menu-bar-or-dock)) |
-| **Settings › Appearance › Dates** | Picks how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or always absolute) |
+| **Settings › Appearance › Dates** | Picks how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or never) |
 | **Settings › Tasks › Today** | Shows the draft you changed last (Draft in progress) and your latest copy (Latest copy) under Today's focus card (both on, by default) |
 | **Settings › Tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
-| **Settings › Clipboard › Save references to** | Names the file saved references go to (`REFERENCE.md`, by default) |
+| **Settings › Clipboard › Save copies to** | Names the file saved references go to (`REFERENCE.md`, by default) |
 | **Settings › Clipboard › All copies save to** | Picks the watched folder whose `REFERENCE.md` All copies saves to (asked on the first save, with several folders; see [Saving a reference](clipboard.md#saving-a-reference)) |
 | **Settings › Clipboard › Unindent ▸ On by default** | Opens a copy with an indent to take out with Unindent on (on, by default) |
 | **Settings › Clipboard › Unindent ▸ Starts at** | Picks the mode Unindent opens in (Flush, by default) |
 | **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Settings › Tasks › Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
 | **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
-| **Settings › Advanced › Reset panel state** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |
+| **Settings › Advanced › Read every folder again** | Reads every folder from scratch, with **Read Again**. Your settings and history stay. |
+| **Settings › Advanced › Reset the panel** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |
 
 ## Alpha builds
 

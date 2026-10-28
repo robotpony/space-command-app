@@ -28,7 +28,7 @@ A card you're peeking at goes quiet, with a dashed edge, and its task is tinted 
 
 ### Skipping a focus
 
-**Skip**, first on the focus card's right-click menu, sends the task to the back of the queue until tomorrow. It keeps its `#focus`, and nothing is written. Tasks you skip come round again in the order you skipped them, and a skipped task's card says "Skipped today". **Settings › Advanced › Reset panel state** clears your skips.
+**Skip**, first on the focus card's right-click menu, sends the task to the back of the queue until tomorrow. It keeps its `#focus`, and nothing is written. Tasks you skip come round again in the order you skipped them, and a skipped task's card says "Skipped today". **Settings › Advanced › Reset the panel** clears your skips.
 
 To open the focus at its line:
 
@@ -129,7 +129,7 @@ To focus a post from the Posts tab:
 
 To focus any other file, right-click one of its section headings and choose **Focus File**.
 
-Either way, Space Command remembers the focus itself and writes nothing to the file. A focus set this way stays through **Settings › Advanced › Reset panel state**.
+Either way, Space Command remembers the focus itself and writes nothing to the file. A focus set this way stays through **Settings › Advanced › Reset the panel**.
 
 You can also type the focus into the file. Put `#focus` on a line of its own, at the left margin, anywhere in the file's body:
 
@@ -175,7 +175,7 @@ To focus a project:
 
 The focus card then shows a folder glyph, the project's name, and how many open tasks it has and in how many files, such as "5 open tasks in 2 files". "Next:" names its focused task if it has one, otherwise its most urgent. Click **Next** to open that task's file at its line.
 
-The project leads Today until you choose **Remove Focus**, from the card's right-click menu or the project's. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset panel state**.
+The project leads Today until you choose **Remove Focus**, from the card's right-click menu or the project's. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset the panel**.
 
 ### The progress line
 
@@ -185,7 +185,7 @@ Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 /
 
 Ticking a task never makes it vanish from under your pointer:
 
-- A finished task stays in its list, struck through, for 5 minutes, so a misclick is easy to see and undo. **Settings › General › Squash › Squash done items** changes that (see [Finished tasks](tasks.md#finished-tasks)).
+- A finished task stays in its list, struck through, for 5 minutes, so a misclick is easy to see and undo. **Settings › General › Squash › Squash done tasks** changes that (see [Finished tasks](tasks.md#finished-tasks)).
 - When a tick moves the item, as the focus card's item does into its list, or a `BUGS.md` report into Fixed, it stays put for a moment, shown finished. Then it fades out and fades in at its new place, while the rows around it close the gap.
 - <kbd>⌘Z</kbd> takes back the last tick, priority, focus, or Squash Done while the panel has the keyboard. A squash also leaves a notice for a minute, with **Undo** (see [The squash notice](tasks.md#the-squash-notice)).
 
@@ -219,7 +219,7 @@ To turn it on or off, use any of these:
 - The ⋮ at the end of the panel's header › **Quiet Mode**.
 - The ␣⌘ mark's right-click menu › **Quiet Mode**.
 - **Settings › General › Quiet Mode**.
-- A hotkey, set beside that switch (none until you set one).
+- A keyboard shortcut, set beside that switch (none until you set one).
 
 A project is quiet when it's had no activity past the stale threshold, **Settings › General › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the project you've picked. A site that isn't a project goes by its newest post.
 
@@ -281,4 +281,4 @@ Space Command notices things, and asks before acting on them. Each suggestion ha
 | A tag matches two projects | Which project the tag means | **Not Now** |
 | A doc may be out of date | A health flag, with its evidence | **Mark Reviewed** |
 
-Nothing is written to your files until you choose. **Settings › Advanced › Hidden** brings back a suggestion you put away (see [Bringing things back](projects.md#bringing-things-back)), and **Settings › Advanced › Reset panel state** brings back the daily questions and offers and clears skips, keeping your folders, settings, and the focus you set on files and projects.
+Nothing is written to your files until you choose. **Settings › Advanced › Hidden** brings back a suggestion you put away (see [Bringing things back](projects.md#bringing-things-back)), and **Settings › Advanced › Reset the panel** brings back the daily questions and offers and clears skips, keeping your folders, settings, and the focus you set on files and projects.

@@ -1,5 +1,5 @@
 ---
-description: Every Space Command shortcut: anywhere in the app, your own hotkeys, the panel, a Tasks list, Settings, the welcome, and About.
+description: Every Space Command shortcut: anywhere in the app, your own keyboard shortcuts, the panel, a Tasks list, Settings, the welcome, and About.
 ---
 
 # Key commands
@@ -22,7 +22,7 @@ With **Show in Dock and app switcher** on, the menu bar has the app's own menus,
 | <kbd>⌘F</kbd> | Search, also in **Edit › Find** |
 | <kbd>⌘?</kbd> | Open these help pages |
 
-## Your own hotkeys
+## Your own keyboard shortcuts
 
 These are unbound until you set them. They work from any app.
 
@@ -35,7 +35,7 @@ These are unbound until you set them. They work from any app.
 To set one:
 
 1. Open **Settings › General**, or **Settings › Clipboard** for a clean-up.
-2. Click the hotkey's recorder.
+2. Click the keyboard shortcut's recorder.
 3. Press the keys. A shortcut needs <kbd>⌘</kbd>, <kbd>⌃</kbd>, or <kbd>⌥</kbd>. <kbd>⌃⌥Space</kbd> is free on most Macs.
 
 | Key | While recording |

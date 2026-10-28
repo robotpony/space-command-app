@@ -90,7 +90,7 @@ The first two modes keep a list's nesting. When the first line sits at the margi
 
 A copy with anything to take out opens with Unindent on. To change that, open **Settings › Clipboard**, click the ▸ beside **Unindent**, and turn off **On by default**. Unindent is then on only for a copy started mid-line.
 
-**Starts at**, under the same ▸, picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **Unindent**, or **Unindent ↳**. With Unindent picked, a copy started mid-line still starts at Unindent ↳. Services and hotkeys use the same setting.
+**Starts at**, under the same ▸, picks the mode it opens in: **Flush** (the default, for messy terminal and editor copies), **Unindent**, or **Unindent ↳**. With Unindent picked, a copy started mid-line still starts at Unindent ↳. Services and keyboard shortcuts use the same setting.
 
 ### Markdown styles
 
@@ -120,7 +120,7 @@ Every clean-up's chip shows, by default. To hide one:
 1. Open **Settings › Clipboard**.
 2. Uncheck the clean-up. Point at its name to see what it does.
 
-Its Services menu item and hotkey stay as set.
+Its Services menu item and keyboard shortcut stay as set.
 
 ## Copied links
 
@@ -128,7 +128,7 @@ A copy that's a single link (`http`, `https`, or `mailto`) shows the link and it
 
 When a link carries tracking parameters, such as `utm_source`, `fbclid`, or `gclid`, Space Command notices "Link with tracking" and turns on **Clean Link**. **Open** and **Copy** then use the cleaned link. Turn the chip off to use the link as copied.
 
-**Settings › Clipboard** has Clean Link's switch and a hotkey slot. Click the ▸ beside it to edit the list of parameters it takes out. It's in the Services menu too, as **Space Command: Clean Link**.
+**Settings › Clipboard** has Clean Link's switch and a keyboard shortcut slot. Click the ▸ beside it to edit the list of parameters it takes out. It's in the Services menu too, as **Space Command: Clean Link**.
 
 Links in an opened copy's preview show in Sage. Click one to open it in your browser. A click elsewhere on the preview still shows the original.
 
@@ -168,7 +168,7 @@ To see your references, choose **Saved** in the filter bar. With a project picke
 | Find a reference | Search while **Saved** is chosen. It matches each reference's title and text. |
 | Open `REFERENCE.md` | Click the → beside Saved. |
 
-**Settings › Clipboard › Save references to** names a different file. It's never read for tasks. **Settings › Clipboard › All copies save to**, beside it, shows which folder All copies saves to, and changes it.
+**Settings › Clipboard › Save copies to** names a different file. It's never read for tasks. **Settings › Clipboard › All copies save to**, beside it, shows which folder All copies saves to, and changes it.
 
 ## Answering questions
 
@@ -277,7 +277,7 @@ If the scope matches nothing, the copy goes to **All copies** only, whether the 
 
 An app can put a `ca.space-command.scope` type on the pasteboard instead, holding a folder's path. It means what a path after `in` means, and what's pasted doesn't change.
 
-Space Command's own copies carry it: a tile's **Copy**, **Copy Answers**, and a saved reference, so they stay with the project they came from. The Services and hotkeys don't.
+Space Command's own copies carry it: a tile's **Copy**, **Copy Answers**, and a saved reference, so they stay with the project they came from. The Services and keyboard shortcuts don't.
 
 When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line, then the place in view, which counts only while the panel is open.
 
@@ -318,12 +318,12 @@ To clean up selected text in any app:
 
 The selected text changes in place. **Space Command: Unindent** uses the mode Unindent's **Starts at** picks, in **Settings › Clipboard**.
 
-To give a clean-up a hotkey:
+To give a clean-up a keyboard shortcut:
 
 1. Open **Settings › Clipboard**.
 2. Click the recorder beside the clean-up.
 3. Press the keys you want.
 
-The hotkey changes what's on the clipboard in place, ready to paste. None is set until you set one.
+The keyboard shortcut changes what's on the clipboard in place, ready to paste. None is set until you set one.
 
 A shortcut set in **System Settings › Keyboard › Keyboard Shortcuts › Services** on an old name, **Space Command: Unwrap** or **Space Command: Smart Punctuation**, has to be set again on **Reflow** or **Smart Quotes** (since 0.79.0). Hotkeys set in Settings › Clipboard are kept.

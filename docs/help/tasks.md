@@ -385,7 +385,7 @@ A task you finish stays in the list, struck through, for 5 minutes, so a misclic
 To change how long finished items stay:
 
 1. Open **Settings › General**.
-2. Under **Squash**, choose **Squash done items**:
+2. Under **Squash**, choose **Squash done tasks**:
    - **After 5 minutes** (the default)
    - **After 15 minutes**
    - **The next day**
