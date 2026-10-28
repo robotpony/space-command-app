@@ -288,7 +288,7 @@ A copy leaves the Clipboard tab on its own the day after you copy it. Your newes
 To change how long copies stay:
 
 1. Open **Settings › General**.
-2. Under **Squash**, choose **Squash copies**:
+2. Under **Squash**, choose **Squash clipboard copies**:
    - **After 5 minutes**
    - **After 15 minutes**
    - **The next day** (the default)
@@ -298,7 +298,7 @@ The time counts from when you copied it. A copy that comes due while the panel i
 To empty the list in view sooner:
 
 1. Click the ⋮ at the end of the panel's header.
-2. Choose **Squash Copies**.
+2. Choose **Squash Clipboard Copies**.
 
 With a project picked, that squashes the project's copies. With All, it squashes every copy.
 

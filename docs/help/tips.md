@@ -64,6 +64,8 @@ The panel remembers its side and width, and its text grows with the system's tex
 | A group's line | **Focus Project** (or **Remove Focus** once set), **Go to Project**, **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
 | A phase in a plan | **Focus Phase** (or **Remove Focus** once set), **Copy**, and **Squash Done** when it has finished tasks |
 | The project's name in the header | **Focus Project** (or **Remove Focus** once set), **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
+| A post | **Publish** or **Unpublish**, **Focus**, **Edit**, **Preview**, **View on site** once its page is built, **Open With**, **Show in Finder**, and **Copy** |
+| A note or doc, on Posts | **Open**, **Open With**, **Show in Finder**, and **Copy** |
 | A copy, on the Clipboard tab | **Remove** |
 
 ## Projects
@@ -82,10 +84,11 @@ The panel remembers its side and width, and its text grows with the system's tex
 | --- | --- |
 | See a post's opening paragraph and note | Click the post. |
 | Open a post in your editor | Double-click it. |
+| Open a note or doc in your editor | Click it. |
 | Publish or unpublish a post | Right-click it. |
 | Copy a post's title and link | Right-click it, and choose **Copy**. |
 | Open the live site, in one site | Click the site's name. |
-| Open a post's live page | Click the post, then click **View on Site**. |
+| Open a post's live page | Click the post, then click **View on site**. |
 | Jump to a year's posts, in one site | Click the year. |
 | Hide a site's posts | Right-click the site's name, on its card or in the header, and choose **Hide Posts**. |
 
@@ -97,7 +100,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | Step through Markdown styles | Click the **Markdown** chip while it's on. |
 | Step through Unindent's modes | Click the **Unindent** chip. |
 | Copy a saved reference again | Choose **Saved** in the filter bar, then click it. |
-| Empty the list in view | Click the ⋮, and choose **Squash Copies**. |
+| Empty the list in view | Click the ⋮, and choose **Squash Clipboard Copies**. |
 
 ## Settings and About
 

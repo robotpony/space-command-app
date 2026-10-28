@@ -1,6 +1,6 @@
 # Posts
 
-The Posts tab lists the posts of every Hugo site among your projects, drafts first. It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also start a [new post](#new-post), and run a site's `hugo` server, to [preview](#preview) a post before it goes live.
+The Posts tab lists your writing, drafts first: every Hugo site's posts, a vault's notes, and a repo's docs (see [Notes and docs](#notes-and-docs)). It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also start a [new post](#new-post), and run a site's `hugo` server, to [preview](#preview) a post before it goes live.
 
 ## Which sites show
 
@@ -51,18 +51,19 @@ Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Projec
 
 ## Every site, or one
 
-Pick **All** in the title's picker to see every site, or pick a site to see only its posts (see [Picking a project](tasks.md#picking-a-project)). A project that isn't a site says so: "No posts in starter-timer."
+Pick **All** in the title's picker to see every site and project with writing, or pick one to see only its own (see [Picking a project](tasks.md#picking-a-project)). A project with no posts, notes, or docs says so, as in "No posts in dotfiles."
 
 The filter bar, under the header, picks which posts show:
 
 | Choice | Shows |
 | --- | --- |
-| **All** | Drafts and published posts |
-| **Drafts** | Drafts not yet built into the site's `public/` folder |
+| **All** | Drafts, published posts, notes, and docs |
+| **Docs** | Notes and docs that aren't drafts |
+| **Drafts** | Drafts not yet built into the site's `public/` folder, and notes that are drafts |
 | **Live** | Drafts already built into `public/`, ready to deploy |
 | **Published** | Published posts |
 
-Their icons are the marks rows carry (below). Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
+The bar shows only their icons, the marks rows carry (below); point at one for its name. Drafts, Live, and Published never overlap. Anything but **All** shows in the title, as in "w42 · Drafts", and it's kept while the bar is hidden. A site with nothing to show says "No drafts.", "No live drafts.", or "No published posts."
 
 Click the Posts tab while you're on it to step through the choices, then back to **All**. The tab's tooltip names the next one.
 
@@ -107,28 +108,50 @@ To read notes from another field, such as `status`:
 
 **Site settings…**, in the site's [details](#a-sites-header), opens the same group.
 
+## Notes and docs
+
+Posts lists more than a site's posts:
+
+- A vault, or a folder you made a project, lists its notes.
+- A repo lists its `README.md` and the Markdown files in its `docs/` folder.
+
+A note is a draft when its front matter has `working_on:` or `draft: true`, or when `#draft` is on its `#` title heading or on a line of tags. Drafts come first, with a hollow Sage ring, and the rest carry a page mark. A draft's `working_on:` note shows in place of its date, as a post's does (see [Draft notes](#draft-notes)).
+
+| Pick | Shows |
+| --- | --- |
+| **All** | Each project's drafts, then its three most recent notes or docs. **More** opens the whole project. A quiet project shows only when it has a draft, or in a search. |
+| One project | All of its notes or docs, under the year each last changed |
+
+![The kitchen-notes vault on Posts. Under Drafts, "Proofing in the cold" with a hollow ring and its note, "needs Sunday's timings". Under 2026, its other notes, each with a page mark and its age, such as "Rye crackers, 4 days ago".](shot:notes "A vault's notes, its draft first.")
+
+A Hugo site inside the project you picked shows on Posts with it.
+
+| To | Do this |
+| --- | --- |
+| Open a note or doc in your editor | Click it. |
+| Open it in another app, show it in the Finder, or copy its path | Right-click it, for **Open**, **Open With**, **Show in Finder**, and **Copy**. |
+
+A doc that Projects [flags as out of date](projects.md#health-flags) reads "behind" beside its date, with when it was last reviewed, such as "behind · reviewed Oct 3rd".
+
 ## Opening and publishing
 
 | To | Do this |
 | --- | --- |
 | See a post's opening paragraph, note, date, and file | Click the post. |
 | See a post on its own, with its tasks and front matter | Click the post, then click its title (see [A post on its own](#a-post-on-its-own)). |
-| See the rest of a post's front matter | Click the post, then click its ⓘ. |
 | Open a post in your editor | Double-click the post, or click it and click **Edit**. |
 | Publish a draft | Click the draft, then click **Publish** (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)). |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
 | See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). |
-| See a post's live page | Click the post, then click **View on Site**. |
+| See a post's live page | Click the post, then click **View on site**. |
 
 **Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either.
 
-**View on Site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
+**View on site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
 
-An expanded draft shows **Focus**, **Edit**, **Preview**, and **Publish**. A published post shows **Edit**, **Preview**, and **View on Site**, once its page is built.
+An expanded draft shows **Focus**, **Edit**, **Preview**, and **Publish**. A published post shows **Edit**, **Preview**, and **View on site**, once its page is built.
 
-The right-click menu also has **Open**, **Preview**, **Open With**, and **Show in Finder**, then **Copy**, which copies the post's title and its live address, or its file's path while it's a draft. The copy is filed under the site on the Clipboard tab.
-
-An expanded post's ⓘ, left of its buttons, shows Post Info: the post's file (click it to show it in the Finder), then the rest of its front matter, such as tags, categories, and slug, as labelled values.
+The right-click menu has **Publish** (or **Unpublish**) and **Focus**, then **Edit**, **Preview**, **View on site** once the page is built, **Open With**, and **Show in Finder**, then **Copy**, which copies the post's title and its live address, or its file's path while it's a draft. The copy is filed under the site on the Clipboard tab.
 
 ## Tasks in a post
 
@@ -199,7 +222,7 @@ The card leads, with the title in full on its first line and Preview's deck at i
 | **Tasks** | How many are done, of how many |
 | **Words** | The prose's word count, and its `##` sections |
 | The front matter | The post's other fields, such as tags, categories, and slug |
-| **Site** | **View on Site**, once Hugo has built the page |
+| **Site** | **View on site**, once Hugo has built the page |
 | **File** | The post's path, with **Show in Finder** |
 
 The post's tasks follow, by section, in the order they're written.
@@ -210,9 +233,9 @@ The post's tasks follow, by section, in the order they're written.
 | Add a task | Click **+**, type it, and press <kbd>Return</kbd>. The chip at the field's end picks where it goes, as in [Tasks in a post](#tasks-in-a-post). |
 | Find a task | Press <kbd>⌘F</kbd>, then type. |
 | Make the post your focus | Click **Focus**, or press <kbd>F</kbd>. |
-| See the post's menu | Right-click the header's title, for **Publish**, **Focus**, **Open**, **Preview**, **View on Site**, **Open With**, and **Show in Finder**. |
+| See the post's menu | Right-click the header's title, for **Publish**, **Focus**, **Edit**, **Preview**, **View on site**, **Open With**, and **Show in Finder**. |
 
-**Focus**, **Edit**, and **Publish** (or **View on Site**) close the view.
+**Focus**, **Edit**, and **Publish** (or **View on site**) close the view.
 
 ## A site's header
 

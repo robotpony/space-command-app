@@ -75,6 +75,7 @@ else
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter --floating"
     "quiet          380x420 --tab projects --quiet-mode --floating"
     "site-details   380x600 --tab posts --scope crumb-notes.blog --show-posts --unfold --floating"
+    "notes          380x440 --tab posts --scope kitchen-notes --floating"
     "settings-hugo-sites 380x440 --settings hugo-sites --show-posts"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running --floating"
     "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post --floating"
@@ -102,6 +103,8 @@ for shot in "${SHOTS[@]}"; do
     tools/demo-world.sh ${WORLD_ARGS[@]+"${WORLD_ARGS[@]}"} "$WORLD" >/dev/null
     store=$(mktemp -d)
     png="$PWD/$OUT/$name-$theme.png"
+    # Run directly, never through open: a --snapshot run is never the
+    # active app, so the shots never take focus (T144).
     "$APP" --store "$store/index.sqlite" --reset-all --grant "$WORLD" --panel-size "$size" \
       ${HOME_ARGS[@]+"${HOME_ARGS[@]}"} "--$theme" "${launch[@]}" --snapshot "$png" 2>/dev/null
     rm -rf "$store"

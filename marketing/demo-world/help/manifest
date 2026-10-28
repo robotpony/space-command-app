@@ -10,3 +10,10 @@ mtime sourdough-book/PLAN.md 6
 
 # crumb-notes.blog's draft "What a starter actually is" is a file focus: a bare #focus line,
 # with three open tasks, for posts.md's tasks in a post and focus.md's file-focus card.
+
+# kitchen-notes is an Obsidian vault here, so Posts lists its notes for posts.md's notes shot:
+# "Proofing in the cold", a draft with a working_on: note, then its other notes by age.
+mtime kitchen-notes/proofing-in-the-cold.md 2
+mtime kitchen-notes/rye-crackers.md 4
+mtime kitchen-notes/weeknight-meals.md 3
+mtime kitchen-notes/market.md 4
