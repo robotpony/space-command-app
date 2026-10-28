@@ -1,0 +1,229 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squash Notice</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-27). The user: "when we auto squash, we should show a notice that disappears after 60s (under
+  focus/filter if there is one). mock first." Today, finished rows and old copies roll off silently once the squash
+  delay passes (Settings › General › Squash), so a list changes under you with no word of what went. This page draws
+  three forms of the notice, under the focus card and the filter bar, at 380 pt with the 0.36.2 type scale.
+  Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 22px; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.go { font:inherit; font-size:12px; font-weight:600; color:var(--card); background:var(--ink); border:0; border-radius:8px; padding:6px 14px; cursor:pointer; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:32px 28px; align-items:start; }
+.col { display:grid; gap:12px; min-width:0; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:110px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header ul { margin:0; padding-left:18px; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; min-height:470px; }
+
+.lights { display:flex; gap:6px; margin-right:2px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554; }
+svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.top .scope .sub { font-weight:500; color:var(--dim); font-size:14px; margin-left:5px; }
+.bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
+.bar2 button { display:flex; align-items:center; justify-content:center; gap:4px; height:28px; min-width:24px; padding:0 5px; border-radius:7px; flex:none; }
+.bar2 button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
+
+.list { display:grid; gap:8px; }
+.list .row { display:flex; gap:9px; align-items:center; padding:5px 12px; font-size:13px; transition:opacity .4s, max-height .4s, padding .4s; max-height:40px; overflow:hidden; }
+.list .row.gone { opacity:0; max-height:0; padding-block:0; }
+.list .bx { width:13px; height:13px; border:1.5px solid var(--faint); border-radius:3px; flex:none; box-sizing:border-box; }
+.list .row.done .bx { background:var(--moss); border-color:var(--moss); }
+.list .row.done .t { color:var(--faint); text-decoration:line-through; }
+.list .head2 { display:flex; align-items:center; gap:8px; padding:9px 12px 4px; }
+.list .head2 .name { font-weight:600; font-size:13px; }
+.list .head2 .meta { margin-left:auto; font-size:11px; color:var(--dim); }
+.list .proj { padding-bottom:6px; }
+
+/* The notice, three ways. */
+.note { display:none; }
+.note.on { display:flex; animation:in .25s ease-out; }
+.note.out { opacity:0; transition:opacity .6s; }
+@keyframes in { from { opacity:0; transform:translateY(-3px); } }
+.note button { font:inherit; color:var(--sage); font-weight:600; padding:0; }
+.note .x { color:var(--faint); font-weight:400; font-size:12px; width:24px; height:24px; display:grid; place-items:center; }
+.clock { width:14px; height:14px; flex:none; }
+.clock circle { fill:none; stroke-width:2; }
+.clock .track { stroke:var(--overlay); }
+.clock .left { stroke:var(--faint); stroke-dasharray:31.4; transform:rotate(-90deg); transform-origin:50% 50%; }
+
+/* A · a quiet line, no box */
+.note.a { align-items:center; gap:8px; padding:0 12px; font-size:12px; color:var(--dim); min-height:24px; }
+.note.a .msg { flex:1; min-width:0; }
+/* B · a card, with the names folded */
+.note.b { flex-direction:column; gap:2px; background:var(--surface); border:1px solid var(--edge); border-radius:10px; padding:7px 4px 7px 12px; font-size:12px; color:var(--dim); }
+.note.b .line { display:flex; align-items:center; gap:8px; }
+.note.b .msg { flex:1; color:var(--text); }
+.note.b ul { margin:2px 0 2px; padding:0 0 0 22px; color:var(--faint); font-size:11.5px; display:none; }
+.note.b.open ul { display:block; }
+.note.b .chev { color:var(--faint); width:10px; font-size:10px; transition:transform .15s; }
+.note.b.open .chev { transform:rotate(90deg); }
+/* C · a chip that leads the list */
+.note.c { align-self:flex-start; align-items:center; gap:6px; margin-left:8px; background:color-mix(in srgb, var(--moss) 14%, transparent); color:var(--moss); border-radius:20px; padding:3px 4px 3px 10px; font-size:11.5px; font-weight:600; }
+.note.c button { color:var(--moss); text-decoration:underline; text-underline-offset:2px; }
+.note.c .x { width:20px; height:20px; color:var(--moss); opacity:.7; }
+
+.notes { max-width:82ch; color:var(--ink-dim); font-size:13px; }
+.notes h2 { margin-top:28px; }
+.notes li { margin:5px 0; }
+.notes ol { padding-left:22px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Squash Notice</h1>
+    <p class="lede">Round 1. Finished rows and old copies roll off on their own once the squash delay passes (Settings › General › Squash), so a list changes under you with no word of what went. A notice says so, under the focus card and the filter bar, and goes after 60 seconds. Press <b>Squash now</b> to watch each form; the countdown is sped up 6× here (10 s). Hovering the notice holds it. Undo is ⌘Z, as for Squash Done.</p>
+  </header>
+
+  <div class="bar-top">
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <label>Tab <span class="look" id="tab"><button aria-pressed="true" data-v="tasks">Tasks</button><button aria-pressed="false" data-v="clipboard">Clipboard</button></span></label>
+    <label>Speed <span class="look" id="speed"><button aria-pressed="true" data-v="6">6×</button><button aria-pressed="false" data-v="1">Real (60 s)</button></span></label>
+    <button class="go" id="go">Squash now</button>
+  </div>
+
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>The three forms</h2>
+    <ul>
+      <li><b>A · A quiet line.</b> Dim text in the list's margin, no box: "Squashed 3 done tasks", then Show and Undo, and a small ring that empties over the minute. The least weight; reads as a status, not an alert.</li>
+      <li><b>B · A card with the names.</b> A plain card, "Squashed 3 done tasks ›", which opens in place to list what went (a click to reveal, as elsewhere), with Undo. More to read, but you can see what left without bringing it back.</li>
+      <li><b>C · A chip.</b> A small Moss pill leading the list, "✓ 3 squashed · Undo". The most compact; it reads as good news, since squashing means things got done.</li>
+    </ul>
+    <h2>Rules, as drawn</h2>
+    <ul>
+      <li>Shown only for the automatic squash (the delay passing), not for Squash Done or Squash Copies, which you chose and see happen.</li>
+      <li>Sits under the focus card and the filter bar (or the header, when neither shows), above the list, on the tab where the rows went. Rows squashed on a tab not in view wait for it: the notice shows when you get there, if the minute isn't up.</li>
+      <li>A second squash inside the minute adds to the count and restarts the minute.</li>
+      <li>Hovering holds it; ⓧ dismisses it; Undo brings the rows back (⌘Z works too) and the notice goes.</li>
+      <li>Reduce Motion: no slide, just the fade.</li>
+    </ul>
+    <h2>Open questions</h2>
+    <ol start="69">
+      <li>The form: A (a quiet line), B (a card with the names), or C (a chip)?</li>
+      <li>Only the automatic squash, or Squash Done and Squash Copies too?</li>
+      <li>Copies too: does the Clipboard tab get the notice when old copies roll off, or only Tasks (and Today)?</li>
+      <li>A squash on a tab you're not looking at: show the notice when you get there (within the minute), or only on the tab in view?</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const P = d => `<svg class="i" viewBox="0 0 16 16">${d}</svg>`;
+const ICON = {
+  today: P('<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>'),
+  projects: P('<path d="M2.5 5V3.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 6.5h11"/>'),
+  tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  posts: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M6.2 8h4M6.2 10.5h4"/>'),
+  clipboard: P('<rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/>'),
+  more: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
+  search: P('<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>'),
+  All: P('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'),
+  Tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  Ideas: P('<path d="M8 2.2a4 4 0 0 0-2.4 7.2c.5.4.8.9.8 1.5V11h3.2v-.1c0-.6.3-1.1.8-1.5A4 4 0 0 0 8 2.2z"/><path d="M6.6 13.4h2.8"/>'),
+  'Q&A': P('<path d="M3 3.5h10v7H7.5L4.5 13v-2.5H3z"/><path d="M6.7 5.8a1.4 1.4 0 1 1 1.9 1.3c-.4.2-.6.5-.6.9"/><path d="M8 9.4v.1"/>'),
+  Links: P('<path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7"/><path d="M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7"/>'),
+  Saved: P('<path d="M4.5 2.5h7v11L8 10.8 4.5 13.5z"/>'),
+};
+const DATA = {
+  tasks: { title:'All tasks', groups:[
+    ['space-command', [['Time search on 100,000 items'], ['Record 0.128.1 in the design log', 1], ['Accessibility pass'], ['Mock the squash notice', 1]]],
+    ['sourdough-book', [['Retest the rye starter at 21°C'], ['Proof the chapter 3 photos', 1]]],
+  ], noun:['done task', 'done tasks'], focus:['Ship the project picker', 'space-command · PLAN.md'], bar:['All', 'Tasks', 'Ideas'] },
+  clipboard: { title:'All copies', groups:[
+    ['Copies', [['␣⌘ Questions · commander · 69–72'], ['tools/debug.sh test --folder ~/projects/test'], ['https://crumb-notes.example/posts/starter/', 1], ['Rye: 80% hydration, 21°C, 14 h', 1]]],
+  ], noun:['old copy', 'old copies'], focus:null, bar:['All', 'Q&A', 'Links', 'Saved'] },
+};
+const opt = { look:'light', tab:'tasks', speed:6 };
+const panels = [];
+
+function notice(v, n, names, noun) {
+  const what = `${n} ${n === 1 ? noun[0] : noun[1]}`;
+  const clock = '<svg class="clock" viewBox="0 0 14 14"><circle class="track" cx="7" cy="7" r="5"/><circle class="left" cx="7" cy="7" r="5"/></svg>';
+  if (v === 'A') return `<div class="note a">${clock}<span class="msg">Squashed ${what}</span><button data-undo title="Undo (⌘Z)">Undo</button><button class="x" data-x title="Dismiss">✕</button></div>`;
+  if (v === 'B') return `<div class="note b"><div class="line"><span class="chev">›</span><span class="msg" data-fold style="cursor:pointer">Squashed ${what}</span>${clock}<button data-undo title="Undo (⌘Z)">Undo</button><button class="x" data-x title="Dismiss">✕</button></div><ul>${names.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+  return `<div class="note c">✓ ${n} squashed · <button data-undo title="Undo (⌘Z)">Undo</button><button class="x" data-x title="Dismiss">✕</button></div>`;
+}
+
+function makePanel(v) {
+  const d = DATA[opt.tab];
+  const st = { squashed:false, n:0, left:0, timer:null, held:false };
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = opt.look;
+  const names = d.groups.flatMap(([, rows]) => rows.filter(r => r[1]).map(r => r[0]));
+  const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
+  const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${d.title}<small>▾</small></span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === opt.tab}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>`;
+  const bar = `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span>${d.bar.map((k, i) => `<button aria-pressed="${i === 0}">${ICON[k]}${i === 0 ? '<span>All</span>' : ''}</button>`).join('')}</div>`;
+  const focus = d.focus ? `<div class="focus"><span class="k">Focus</span><span class="t">${d.focus[0]}</span><span class="src"><span>${d.focus[1]}</span></span></div>` : '';
+  const list = `<div class="list">${d.groups.map(([g, rows]) => `<div class="proj"><div class="head2"><span class="name">${g}</span></div>${rows.map(([t, done]) => `<div class="row ${done ? 'done' : ''}" ${done ? 'data-done' : ''}><span class="bx"${opt.tab === 'clipboard' ? ' style="border-radius:4px;border-color:var(--dim);background:none"' : ''}></span><span class="t">${t}</span></div>`).join('')}</div>`).join('')}</div>`;
+  el.innerHTML = head + bar + focus + notice(v, names.length, names, d.noun) + list;
+  const note = el.querySelector('.note');
+  const ring = el.querySelector('.clock .left');
+  const total = 60 / opt.speed;
+  function tick() {
+    if (!st.held) st.left -= 0.1;
+    if (ring) ring.style.strokeDashoffset = String(31.4 * (1 - Math.max(st.left, 0) / total));
+    if (st.left <= 0) hide();
+  }
+  function hide() {
+    clearInterval(st.timer); st.timer = null;
+    note.classList.add('out');
+    setTimeout(() => { note.classList.remove('on', 'out', 'open'); }, 600);
+  }
+  el.squash = () => {
+    if (st.squashed) return;
+    st.squashed = true;
+    el.querySelectorAll('[data-done]').forEach(r => r.classList.add('gone'));
+    note.classList.remove('out'); note.classList.add('on');
+    st.left = total; clearInterval(st.timer); st.timer = setInterval(tick, 100);
+  };
+  el.addEventListener('click', e => {
+    if (e.target.closest('[data-undo]')) { el.querySelectorAll('[data-done]').forEach(r => r.classList.remove('gone')); st.squashed = false; hide(); }
+    else if (e.target.closest('[data-x]')) hide();
+    else if (e.target.closest('[data-fold]')) note.classList.toggle('open');
+  });
+  note.addEventListener('mouseenter', () => st.held = true);
+  note.addEventListener('mouseleave', () => st.held = false);
+  return el;
+}
+
+const LAYOUTS = [
+  { v:'A', title:'A · A quiet line', notes:['Dim text, no box, a ring that empties over the minute.', 'Undo, and ✕ to dismiss.'] },
+  { v:'B', title:'B · A card with the names', notes:['"Squashed 3 done tasks ›" opens in place to list what went.', 'Undo, and ✕ to dismiss.'] },
+  { v:'C', title:'C · A chip', notes:['A Moss pill leading the list: "✓ 3 squashed · Undo".', 'Reads as good news.'] },
+];
+function renderAll() {
+  const cols = document.getElementById('cols');
+  cols.innerHTML = ''; panels.length = 0;
+  for (const l of LAYOUTS) {
+    const col = document.createElement('section');
+    col.className = 'col';
+    col.innerHTML = `<header><b>${l.title}</b><ul>${l.notes.map(n => `<li>${n}</li>`).join('')}</ul></header>`;
+    const p = makePanel(l.v); panels.push(p); col.append(p); cols.append(col);
+  }
+}
+for (const id of ['look', 'tab', 'speed']) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    opt[id] = id === 'speed' ? Number(b.dataset.v) : b.dataset.v;
+    b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    renderAll();
+  });
+}
+document.getElementById('go').addEventListener('click', () => panels.forEach(p => p.squash()));
+renderAll();
+if (location.hash === '#squashed') setTimeout(() => panels.forEach(p => p.squash()), 50);
+</script>
