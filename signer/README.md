@@ -1,0 +1,34 @@
+# keys.space-command.ca
+
+The signer's PHP, on its own DreamHost vhost (proposal: `docs/design/licensing/proposal.md` › Beta signups, and section 11). For now it takes beta signups; selling's webhook, key page and Find My Key join it in Phase 22.
+
+- `public/`: the web root, `index.php` and `.htaccess` only.
+- `lib/`: the code, deployed outside the web root to `~/keys-signer/lib`.
+- `~/keys-signer/data/signer.sqlite` and `~/keys-signer/secrets.php` exist only on the host.
+
+Deploy with `signer/deploy.sh` (committed files only; `dry-run` shows what would change). It makes the secrets on the first run and copies the admin token into the login Keychain (`ca.space-command.signer`).
+
+## Beta signups
+
+`POST /beta/signup` takes the form on space-command.ca/pricing/ (name, email, `keeps[]`, `projects`, `editors[]`, `use`, the `website` trap and `t`, the page's open time in ms) and redirects to `/pricing/?beta=thanks|check|error#beta`.
+
+- The trap filled, or the form sent back within 3 s: thanks, nothing stored.
+- `t` missing, a name or email missing, or an email that doesn't parse: check.
+- More than 3 signups an hour from one IP (counted by a keyed hash, dropped after a day): error.
+- A repeat or declined address: thanks, nothing stored.
+
+## Admin
+
+Each call sends the Keychain's token as `X-Signer-Token`. `sc-licence` will wrap these; until then:
+
+```sh
+TOKEN=$(security find-generic-password -s ca.space-command.signer -a admin -w)
+curl -s -H "X-Signer-Token: $TOKEN" https://keys.space-command.ca/admin/signups
+curl -s -H "X-Signer-Token: $TOKEN" -X POST --data-urlencode "key=SPACECOMMAND-1-…" https://keys.space-command.ca/admin/signups/<id>/send
+curl -s -H "X-Signer-Token: $TOKEN" -X POST https://keys.space-command.ca/admin/signups/<id>/decline
+curl -s -H "X-Signer-Token: $TOKEN" -X POST https://keys.space-command.ca/admin/signups/<id>/done
+```
+
+- `send` emails the key with PHP's `mail()` from support@space-command.ca, then deletes the signup. If the mail server refuses, the signup is kept.
+- `decline` deletes the signup at once and keeps only a keyed hash of its address, so it's turned away later.
+- `done` deletes a signup whose key went out another way.
