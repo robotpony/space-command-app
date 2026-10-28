@@ -28,7 +28,7 @@ Vault selections are cached in `.install-vaults` for reuse with `--previous`.
 
 ␣⌘ Space Command for Obsidian is an in-editor authoring companion for [Space Command](https://space-command.ca), the Mac app that finds, tracks and writes back `#todo`/`#idea`/`#principle` items across a vault. This plugin helps you *write* those lines: tag, date and handle suggestions, checkbox ↔ tag sync, tag commands, block features under tagged headings, moving lines between notes, and switching to and from Space Command at a line. It was Warped Command (sidebar, vault scanner, Projects, Posts) until 1.0.0, which cut all of that; see `CHANGELOG.md` and `CHANGELOG-ARCHIVE.md`.
 
-It doesn't scan the vault, keep an index, or write in the background. Every write answers an editor action and goes through an editor transaction, and every tag write follows Space Command's rules, kept in one module (`tags.ts` in `integrations/shared/`, which Space Command for VS Code imports too). Design and the full write rules: [obsidian-command.md](../docs/design/obsidian-command.md) › How it works, in Space Command's design log. Desktop only (`isDesktopOnly: true`): switching apps needs the vault's path on disk and Electron's `shell`.
+It doesn't scan the vault, keep an index, or write in the background. Every write answers an editor action and goes through an editor transaction, and every tag write follows Space Command's rules, kept in one module (`tags.ts` in `integrations/shared/`, which Space Command for VS Code imports too). Design and the full write rules: [obsidian-command.md](../../docs/design/obsidian-command.md) › How it works, in Space Command's design log. Desktop only (`isDesktopOnly: true`): switching apps needs the vault's path on disk and Electron's `shell`.
 
 ### Entry point
 
@@ -69,7 +69,7 @@ The pure modules marked *shared* live in [`integrations/shared/`](../shared/), w
 | [HugoTitleLinks.ts](src/HugoTitleLinks.ts) | Title-based wiki links in a Hugo vault: wraps `metadataCache.getLinkpathDest` with a front-matter-title fallback. Vault-root detection through the vault adapter, gated on `resolveTitleLinks`. |
 | [HugoParser.ts](src/HugoParser.ts) | Pure helpers for title links: config candidates, `contentDir`, link-title normalisation. |
 | [HelpNoteManager.ts](src/HelpNoteManager.ts) | Creates `Space Command Help.md` only from Settings › Help, and opens it. Never rewrites an existing note. |
-| [types.ts](src/types.ts) | `TeamMember`, `SpaceCommandSettings`, `DEFAULT_SETTINGS`. |
+| [types.ts](src/types.ts) | `SpaceCommandSettings`, `DEFAULT_SETTINGS`, and `TeamMember` re-exported from shared (`../shared/src/types.ts`). |
 | [utils.ts](src/utils.ts) | `showNotice` with the logo, date formatting and the insert-date presets. |
 | [ui/](src/ui) | The notice factory, a local copy carried over from the old monorepo (`src/shared/` until 1.4.1). |
 
