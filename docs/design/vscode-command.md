@@ -1,6 +1,6 @@
 # vscode-command
 
-␣⌘ Space Command for VS Code: an optional extension for writing tasks in VS Code (and Cursor and VSCodium), approximating Space Command for Obsidian ([`obsidian-command.md`](obsidian-command.md)). Space Command does the finding, tracking and writing back, so the extension doesn't scan or show a sidebar. Its code goes in `vscode/`, built by its own session, as `obsidian/` is.
+␣⌘ Space Command for VS Code: an optional extension for writing tasks in VS Code (and Cursor and VSCodium), approximating Space Command for Obsidian ([`obsidian-command.md`](obsidian-command.md)). Space Command does the finding, tracking and writing back, so the extension doesn't scan or show a sidebar. Its code goes in `integrations/vscode/`, built by its own session, as `obsidian/` is; `integrations/README.md` holds the rules every integration keeps.
 
 This file has the decisions so far, oldest first. The session that builds it records its design here, through the commander.
 
