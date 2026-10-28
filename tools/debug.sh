@@ -133,10 +133,12 @@ if [[ "$MODE" == "test" ]]; then
   mkdir -p "$(dirname "$TEST_STORE")"
   # Its own .spacecommand.toml for each folder, never the folder's, so
   # Leave Out, ignores, follows and formats stay in the test run.
-  ARGS=(--store "$TEST_STORE" --reset-all --config-dir "$(dirname "$TEST_STORE")/config")
+  # --background and open -g: it comes up behind what you're typing in,
+  # never taking focus, until you click it (T144).
+  ARGS=(--store "$TEST_STORE" --reset-all --config-dir "$(dirname "$TEST_STORE")/config" --background)
   if [[ -n "$FOLDER" ]]; then ARGS+=(--grant "$(cd "$FOLDER" && pwd)"); fi
   # -n: a second instance, since a --store run may sit beside your copy.
-  open -n "$BUNDLE" --args "${ARGS[@]}"
+  open -g -n "$BUNDLE" --args "${ARGS[@]}"
   echo "Running $BUNDLE as a test run (${FOLDER:-the welcome}), on $TEST_STORE"
   exit 0
 fi

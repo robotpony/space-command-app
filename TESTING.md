@@ -961,3 +961,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Save a site's draft after that: Today's line names the post, and a click opens its detail on Posts.
     4. Pick writing-vault on Today: the line names its draft; pick a project with no drafts: the line goes.
     Result:
+- [ ] T144. Snapshot and test runs never take focus (0.133.2). Keep typing in another app throughout.
+    1. Run `tools/screenshots.sh --no-build` (a few minutes): your typing never stops landing, and no Space Command window or Dock icon comes forward.
+    2. Run `/debug-test`: the welcome comes up behind the app you're typing in, and the keyboard stays there. Click the welcome: it comes forward and works as before.
+    Result:

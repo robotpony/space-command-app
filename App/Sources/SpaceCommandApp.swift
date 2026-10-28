@@ -11,6 +11,10 @@ enum SpaceCommandApp {
     static func main() {
         MainActor.assumeIsolated {
             let app = NSApplication.shared
+            // An offscreen run (--snapshot, --search-bench) may never become
+            // the active app, so it can't take focus from what you're typing
+            // in: set before anything launches or draws (BUGS.md, T144).
+            if AppDelegate.offscreenRun { app.setActivationPolicy(.prohibited) }
             let delegate = AppDelegate()
             app.delegate = delegate
             app.run()
@@ -331,7 +335,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                             search: { [unowned self] in panel.search() })
             : menu.makeHidden()
         let settingsOpen = settings.isVisible
-        NSApp.setActivationPolicy(on ? .regular : .accessory)
+        NSApp.setActivationPolicy(Self.offscreenRun ? .prohibited : on ? .regular : .accessory)
         // Once macOS has made (or dropped) the Dock tile and moved the app
         // out of the way: a badge written before is lost with the tile, and
         // Settings, where the switch is, went behind (BUGS.md, T28).
@@ -453,12 +457,22 @@ final class WindowPresenter<Content: View> {
 
     func show() {
         makeWindow()
+        #if DEBUG
+        // `--background` (`tools/debug.sh test`): until you first click the
+        // app, its windows come up behind what you're typing in, never
+        // taking focus (BUGS.md, T144).
+        if CommandLine.arguments.contains("--background"), !NSApp.isActive {
+            window?.orderFront(nil)
+            return
+        }
+        #endif
         // One focus rule: a window of ours that takes the keyboard makes
         // the app active first (docs/design/panel.md, One focus rule).
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
         window?.orderFrontRegardless()
     }
+
 
     /// The window, made once, laid out and centred but not shown.
     private func makeWindow() {
