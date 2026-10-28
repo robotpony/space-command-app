@@ -82,6 +82,7 @@ Several Claude Code sessions work in this one checkout at once, each with a lane
 - **space-command content**: writes `docs/help/` and its shots, keeps them in step with each release (from `CHANGELOG.md`), and deploys space-command.ca (teaser, help, `/changelog/`). A teaser copy change that the About window should match goes to the coder.
 - **space-command license agent**: designs and builds licensing (Phase 19 · Beta and Phase 22 · Paid launch): `docs/design/licensing/`, the licence library (its own repo) and keys.space-command.ca. Its decisions go to the commander for `PLAN.md` and `docs/architecture.md`.
 - **space-command obsidian helper**: builds Space Command for Obsidian in `obsidian/`, under `obsidian/CLAUDE.md`. Tag-rule questions go to the commander; Space Command's rules win.
+- **space-command vscode helper** (from 2026-10-28): builds Space Command for VS Code in `vscode/`, under its own `vscode/CLAUDE.md`, from `docs/design/vscode-command.md`. Code shared with `obsidian/` is agreed with the obsidian helper; tag-rule questions go to the commander, and Space Command's rules win.
 
 Bruce works with every session directly and makes the calls; a session relays, never decides in Bruce's place. A change in `git status` you didn't make belongs to another session (or to Bruce, from the app): leave it, as the rules below say.
 

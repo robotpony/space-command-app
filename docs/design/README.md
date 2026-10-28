@@ -47,6 +47,7 @@ One file per area, so each stays short enough to read whole:
 - [`playtest.md`](playtest.md): decisions to try in the running app
 - [`licensing/`](licensing/README.md): buying, the licence key, the demo's limit and beta builds (Phases 19 and 22): the proposal in `licensing/proposal.md`, its build order in `licensing/plan.md`
 - [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
+- [`vscode-command.md`](vscode-command.md): the optional VS Code extension, approximating the Obsidian helper (started 2026-10-28)
 - [`warped-command-snapshot.md`](warped-command-snapshot.md): diffing against warped-command (retired 2026-10-19)
 
 Architecture lives in [`../architecture.md`](../architecture.md), and the work queue in `PLAN.md` at the repo root.
