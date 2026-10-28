@@ -185,7 +185,7 @@ Ideas past launch, not yet scheduled.
 
 - [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 - [ ] Q&A for triage lists (the user, 2026-10-21, question 63): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. The user is pondering it; nothing sent
-- [ ] Search or filter Today (the user, 2026-10-22): with many projects it runs long. Search came with the filter bar (0.123.0); choices for it, All, Top, Drafts, New and Cleanup, are in round 1 of `mocks/today-filters.html` (the user, 2026-10-28, questions 23–32; `docs/design/tasks.md`).
+- [ ] Search or filter Today (the user, 2026-10-22): with many projects it runs long. Search came with the filter bar (0.123.0); its choices are decided: All, Top, Drafts, New and Stale, with Stale's Snooze All and Squash Stale (the user, 2026-10-28, questions 23–36; round 3 of `mocks/today-filters.html`, `docs/design/tasks.md` › Today's filters). For the coder.
 - [ ] Blogging systems other than Hugo (the user, 2026-10-22): post 1.0; Posts and the welcome's defaults assume Hugo today.
 - [ ] Images and files on the Clipboard tab (the user, 2026-10-19, queued for later): today only text is listed.
 - [ ] Questions from a session, answered in the panel: sending answers straight to the session (a file it reads, or a message), after the clipboard round trip, which moved to Small work as Q&A (2026-10-20)

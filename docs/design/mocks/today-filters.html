@@ -7,6 +7,8 @@
   Round 1 (2026-10-28). The user: "let's brainstorm on some Today filters. Ideas: High priority, Open drafts,
   Cleanup, etc." Proposed All, Top, Drafts, New and Cleanup; the user's answers (questions 23–25): Top is #p0 and
   #p1; Cleanup digs deep, past Today's window; New counts from the start of the day.
+  Round 3 (2026-10-28, questions 33–36): decided. The choice is Stale, with the count; stale tasks offer Snooze All
+  and Squash Stale; the ⋮'s Squash in Today stays as it is; only Stale has a count.
   Round 2 (2026-10-28, questions 28–32). "Icons need some work, but intent looks good." No promote and demote
   arrows: right-click and the keys do that, but a block could use a Snooze or other choice (28). Stale means
   Settings › General › Projects › Stale after (29). Long-snoozed tasks show too, perhaps squashed (30). Today
@@ -71,7 +73,7 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Today Filters</h1>
-    <p class="lede">Round 2. Today's filter bar gets five choices, each answering a question you'd ask on opening the panel: <b>All</b> (Today as now), <b>Top</b> (what matters?), <b>Drafts</b> (what am I writing?), <b>New</b> (what moved today?) and <b>Squash</b> (what's gone stale?), with a count beside Squash. Squash samples everything, as Today does, and each block has its own action. No arrows on the rows: right-click and the keys (0–4, S) still promote, demote and snooze one at a time. Click the bar's icons in any panel; the Squash panels' actions work.</p>
+    <p class="lede">Round 3, decided. Today's filter bar gets five choices, each answering a question you'd ask on opening the panel: <b>All</b> (Today as now), <b>Top</b> (what matters?), <b>Drafts</b> (what am I writing?), <b>New</b> (what moved today?) and <b>Stale</b> (what's gone stale?), with a count beside Stale. Stale samples everything, as Today does, and each block has its own action. No arrows on the rows: right-click and the keys (0–4, S) still promote, demote and snooze one at a time. Click the bar's icons in any panel; the Stale panel's actions work.</p>
   </header>
 
   <div class="bar-top">
@@ -82,27 +84,27 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
 
   <section class="notes">
     <h2>The icons</h2>
-    <p>Redrawn after SF Symbols, as the other filter bars use them (All is <code>square.grid.2x2</code> everywhere; Drafts matches Posts' Drafts).</p>
+    <p>Redrawn after SF Symbols (Stale's hourglass is new in round 3), as the other filter bars use them (All is <code>square.grid.2x2</code> everywhere; Drafts matches Posts' Drafts).</p>
     <table id="icons"></table>
-    <h2>Squash, as drawn</h2>
+    <h2>Stale, as decided</h2>
     <ul>
-      <li><b>Stale</b>: open tasks whose line hasn't changed for longer than Settings › General › Projects › Stale after (30 days by default, question 29), oldest first, age in Amber. Each block line has an action (28):
+      <li><b>Stale</b>: open tasks whose line hasn't changed for longer than Settings › General › Projects › Stale after (30 days by default, question 29), oldest first, age in Amber. The block offers both (28, 33):
         <ul>
-          <li><b>A · Snooze all</b> writes <code>#snooze</code> to each line, in one write with one Undo. They leave Today and All tasks, and stay findable under snoozed.</li>
-          <li><b>B · Squash stale</b> writes nothing: they leave Today and the Squash list until their line changes, as Squash Done works, with the squash notice and its Undo.</li>
+          <li><b>Snooze All</b> writes <code>#snooze</code> to each line, in one write with one Undo. They leave Today and All tasks, and stay findable under snoozed.</li>
+          <li><b>Squash Stale</b> writes nothing: they leave Today and the Stale list until their line changes, as Squash Done works, with the squash notice and its Undo. Where a menu names the scope, it reads "Squash Stale in Today" (or in the project picked) (34).</li>
         </ul></li>
-      <li><b>Snoozed long</b>: snoozed tasks whose line hasn't changed for longer than Stale after (30). Squash takes them out of view, nothing written; Wake (right-click, or S) brings one back.</li>
+      <li><b>Snoozed long</b>: snoozed tasks whose line hasn't changed for longer than Stale after (30). Squash Stale takes them out of view, nothing written; Wake (right-click, or S) brings one back.</li>
       <li><b>Gone cold</b>: drafts with no edit for longer than Stale after. No block action: a draft is never squashed (question 17); open one, or right-click.</li>
       <li><b>Failed tests</b>: Focus the failed tests, as question 13 builds it.</li>
-      <li><b>Finished</b>: done tasks and old copies still showing, with Squash in Today (0.134.0).</li>
-      <li>The count beside Squash is everything in the list (32), so you can see how much has gone stale before you open it. It counts in the scope picked: Today across every project, or one project.</li>
+      <li><b>Finished</b>: done tasks and old copies still showing, with Squash, as the ⋮'s Squash in Today does (0.134.0); the ⋮ item stays as it is, done tasks and old copies only (35).</li>
+      <li>The count beside Stale is everything in the list (32); no other choice has one (36), so you can see how much has gone stale before you open it. It counts in the scope picked: Today across every project, or one project.</li>
     </ul>
-    <h2>Open questions</h2>
+    <h2>Decided</h2>
     <ol start="33">
-      <li>Stale tasks' action: A (Snooze all, written) or B (Squash stale, app-side until the line changes), or both side by side as drawn in the second Squash panel?</li>
-      <li>Is "Squash" the right name for the choice, now that Squash in Today is the ⋮ item? Or "Stale"?</li>
-      <li>Should the ⋮'s Squash in Today take stale and long-snoozed items too, or only done tasks and old copies, as now?</li>
-      <li>Should Drafts and New show counts too, or only Squash?</li>
+      <li>Stale tasks offer both Snooze All and Squash Stale.</li>
+      <li>The choice is Stale; the action is Squash Stale, or Squash Stale in Today where the scope is named.</li>
+      <li>The ⋮'s Squash in Today stays as it is.</li>
+      <li>Only Stale shows a count.</li>
     </ol>
   </section>
 </div>
@@ -125,12 +127,12 @@ const ICON = {
   Drafts: P('<circle cx="8" cy="8" r="5"/>'),
   // sparkle
   New: P('<path d="M8 2c.4 3.2 2.8 5.6 6 6-3.2.4-5.6 2.8-6 6-.4-3.2-2.8-5.6-6-6 3.2-.4 5.6-2.8 6-6z"/>'),
-  // arrow.down.and.line.horizontal.and.arrow.up
-  Squash: P('<path d="M2.5 8h11"/><path d="M8 1.5v4M5.8 3.6 8 5.8l2.2-2.2"/><path d="M8 14.5v-4M5.8 12.4 8 10.2l2.2 2.2"/>'),
+  // hourglass
+  Stale: P('<path d="M4 2h8M4 14h8"/><path d="M5 2c0 3 6 3 6 6s-6 3-6 6"/><path d="M11 2c0 3-6 3-6 6s6 3 6 6"/>'),
 };
-const SF = { All:'square.grid.2x2', Top:'flag', Drafts:'circle', New:'sparkle', Squash:'arrow.down.and.line.horizontal.and.arrow.up' };
-const WHAT = { All:'Today as now', Top:'#p0 and #p1, any age, no budget', Drafts:'Every open draft, last edited first', New:'Changed since the start of the day', Squash:'What’s gone stale, finished or failed' };
-const CHOICES = ['All', 'Top', 'Drafts', 'New', 'Squash'];
+const SF = { All:'square.grid.2x2', Top:'flag', Drafts:'circle', New:'sparkle', Stale:'hourglass' };
+const WHAT = { All:'Today as now', Top:'#p0 and #p1, any age, no budget', Drafts:'Every open draft, last edited first', New:'Changed since the start of the day', Stale:'What’s gone stale, finished or failed' };
+const CHOICES = ['All', 'Top', 'Drafts', 'New', 'Stale'];
 const FOCUS = ['Ship the project picker', 'space-command · PLAN.md'];
 
 const tag = (t) => t ? ` <span class="tag ${t === 'snooze' ? 'snooze' : t.startsWith('p') ? t : 'idea'}">#${t}</span>` : '';
@@ -157,11 +159,11 @@ const VIEW = {
     ${group('space-command', [row('Focus the failed tests', { p:'p1', meta:'2:14 pm' }), row('Mock Today’s filters', { meta:'1:52 pm' }), row('Record 0.134.0 in the design log', { done:1, meta:'1:40 pm' }), row('Squash in Today: check the notice’s count', { meta:'10:05 am' })])}
     ${group('sourdough-book', [row('Proof the chapter 3 photos', { done:1, meta:'11:30 am' })])}
     ${group('ideas', [row('A weekly look back on Today', { p:'idea', meta:'9:12 am' })], { h:'--sage' })}`,
-  Squash: (v) => `
-    ${block('stale', 'Stale', 'over 30 days', v === 'A' ? ['Snooze all'] : ['Snooze all', 'Squash'], `
+  Stale: (v) => `
+    ${block('stale', 'Stale', 'over 30 days', ['Snooze All', 'Squash Stale'], `
       ${group('space-command', [row('Write the App Store sandbox notes', { meta:'9 wk', age:1 }), row('Try a Spotlight importer for tasks', { meta:'6 wk', age:1, p:'p3' })])}
       ${group('kitchen-notes', [row('Retag the old bread posts', { meta:'11 wk', age:1, p:'p2' }), row('Move photos to the new folder', { meta:'5 wk', age:1 })], { h:'--amber' })}`)}
-    ${block('snoozed', 'Snoozed long', 'over 30 days', ['Squash'], `
+    ${block('snoozed', 'Snoozed long', 'over 30 days', ['Squash Stale'], `
       ${group('sourdough-book', [row('Index the glossary', { meta:'4 mo', age:1, p:'snooze' })])}`)}
     ${block('cold', 'Gone cold', 'drafts, over 30 days', [], `
       ${group('w42', [row('Notes on a menu bar app', { mark:'cold', meta:'5 wk', age:1 })], { h:'--sage' })}`)}
@@ -177,7 +179,7 @@ function panel(v, choice) {
   let count = COUNT;
   const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
   const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">Today<small>▾</small></span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === 'today'}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>`;
-  const bar = (c) => `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span>${CHOICES.map(k => `<button data-c="${k}" title="${k}" aria-pressed="${k === c}">${ICON[k]}${k === c ? `<span>${k}</span>` : ''}${k === 'Squash' && count ? `<span class="n">${count}</span>` : ''}</button>`).join('')}</div>`;
+  const bar = (c) => `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span>${CHOICES.map(k => `<button data-c="${k}" title="${k}" aria-pressed="${k === c}">${ICON[k]}${k === c ? `<span>${k}</span>` : ''}${k === 'Stale' && count ? `<span class="n">${count}</span>` : ''}</button>`).join('')}</div>`;
   const focus = `<div class="focus"><span class="k">Focus</span><span class="t">${FOCUS[0]}</span><span class="src"><span>${FOCUS[1]}</span></span></div>`;
   const draw = (c) => { el.innerHTML = head + bar(c) + focus + `<div class="views">${VIEW[c](v)}</div>`; el.dataset.c = c; };
   draw(choice);
@@ -189,7 +191,7 @@ function panel(v, choice) {
     const b = a.closest('.block');
     const n = b.querySelectorAll('.item').length || 6;
     const act = a.dataset.act;
-    const msg = act === 'Snooze all' ? `Snoozed ${n} tasks` : act === 'Focus' ? null : `Squashed ${n} ${b.dataset.block === 'done' ? 'items' : 'stale items'}`;
+    const msg = act === 'Snooze All' ? `Snoozed ${n} tasks` : act === 'Focus' ? null : `Squashed ${n} ${b.dataset.block === 'done' ? 'items' : 'stale items'}`;
     if (!msg) { a.textContent = 'Focused'; return; }
     b.classList.add('gone');
     setTimeout(() => {
@@ -204,12 +206,11 @@ function panel(v, choice) {
 
 const opt = { look:'light' };
 const LAYOUTS = [
-  { v:'A', c:'All', title:'All, as Today is now', notes:['The bar gains four choices after All.', 'The count beside Squash is everything in it.'] },
+  { v:'A', c:'All', title:'All, as Today is now', notes:['The bar gains four choices after All.', 'The count beside Stale is everything in it.'] },
   { v:'A', c:'Top', title:'Top', notes:['#p0 and #p1 at any age, no budget.', 'Age shows on rows older than two days.'] },
   { v:'A', c:'Drafts', title:'Drafts', notes:['Every open draft, last edited first.', 'Live drafts keep their half-filled ring.'] },
   { v:'A', c:'New', title:'New', notes:['Lines new or changed since the start of the day, newest first, with the time.'] },
-  { v:'A', c:'Squash', title:'Squash · A, Snooze all', notes:['Stale tasks get Snooze all (written); snoozed-long and finished get Squash (app-side).', 'Each action leaves one line with Undo.'] },
-  { v:'B', c:'Squash', title:'Squash · B, both on stale', notes:['Stale tasks offer Snooze all and Squash side by side.', 'Squash writes nothing; they return when the line changes.'] },
+  { v:'A', c:'Stale', title:'Stale', notes:['Stale tasks offer Snooze All (written) and Squash Stale (app-side, back when the line changes).', 'Each action leaves one line with Undo.'] },
 ];
 function renderAll() {
   const cols = document.getElementById('cols'); cols.innerHTML = '';
