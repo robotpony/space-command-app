@@ -167,7 +167,7 @@ The title at the top of the panel names the project you're in, or what All is on
 2. Type part of the project's name, or find it in the list.
 3. Click it, or press <kbd>Return</kbd>.
 
-The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **Recent**, the last five you picked, then each folder's projects, with their kind (repo, vault, site, or folder). A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Recent** show its full name. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
+The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **Recent**, the last five you picked, then each folder's projects, with their kind (repo, vault, site, or folder). A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Recent** show its full name. With [Quiet](focus.md#quiet) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
 
 The pick holds on every tab. With a project picked, Today narrows to that project: its focus, its `#p0`s, its draft and copies, and its tasks. Tasks lists only its tasks, Projects shows its page, Posts its site, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
 
@@ -182,7 +182,7 @@ Under the focus card, two lines show where you left off, each with its age:
 - **Draft in progress**: the draft you changed last, within your stale threshold: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
-Turn either off in **Settings › Tasks › Today**. [Quiet Mode](focus.md#quiet-mode) hides both.
+Turn either off in **Settings › Tasks › Today**. [Quiet](focus.md#quiet) hides both.
 
 Then come the `#p0` card and your tasks. Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
@@ -384,8 +384,8 @@ A task you finish stays in the list, struck through, for 5 minutes, so a misclic
 
 To change how long finished items stay:
 
-1. Open **Settings › General**.
-2. Under **Squash**, choose **Squash done tasks**:
+1. Open **Settings › Tasks**.
+2. Under **Today**, choose **Squash done tasks**:
    - **After 5 minutes** (the default)
    - **After 15 minutes**
    - **The next day**
@@ -460,6 +460,6 @@ If the project has no `TODO.md`, you're asked before it's made: **Create TODO.md
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. It goes when the last one is done or snoozed, and hides while [Quiet Mode](focus.md#quiet-mode) is on. Today lists them in a card of their own; see [The menu bar dot](focus.md#the-menu-bar-dot).
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. It goes when the last one is done or snoozed, and hides while [Quiet](focus.md#quiet) is on. Today lists them in a card of their own; see [The menu bar dot](focus.md#the-menu-bar-dot).
 
 In a notes file, a `### heading #p0` makes the items under it `#p0`; the heading itself doesn't count. In a task file like `TODO.md`, a heading's tags don't pass to its items.

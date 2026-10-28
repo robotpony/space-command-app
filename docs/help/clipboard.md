@@ -10,7 +10,7 @@ To keep every copy, with the panel open or closed:
 
 Without Allow, nothing is watched while the panel is closed, since macOS would ask on every copy.
 
-Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › Tasks › Today › Latest copy**. [Quiet Mode](focus.md#quiet-mode) hides it too.
+Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › Tasks › Today › Latest copy**. [Quiet](focus.md#quiet) hides it too.
 
 The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out reflowed, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
@@ -181,7 +181,7 @@ A copy counts as a question list when either is true:
 - Its first line starts with **␣⌘ Questions**, the marker a session can put at the top.
 - At least two of its numbered lines hold a question mark.
 
-Such a copy is noticed as "Questions" and offers the **Q&A** chip. With the marker, Q&A is already on, and the copy gets a Terracotta dot beside its age until you open it. The Clipboard tab's icon carries the dot too, while any such copy is unopened. [Quiet Mode](focus.md#quiet-mode) hides both.
+Such a copy is noticed as "Questions" and offers the **Q&A** chip. With the marker, Q&A is already on, and the copy gets a Terracotta dot beside its age until you open it. The Clipboard tab's icon carries the dot too, while any such copy is unopened. [Quiet](focus.md#quiet) hides both.
 
 A list copied from a terminal reads too: the indent its lines share is taken off, and a wrapped line joins the question above it. That holds when your selection starts partway through a paragraph, with its first line at the margin and the rest indented.
 
@@ -287,8 +287,8 @@ A copy leaves the Clipboard tab on its own the day after you copy it. Your newes
 
 To change how long copies stay:
 
-1. Open **Settings › General**.
-2. Under **Squash**, choose **Squash clipboard copies**:
+1. Open **Settings › Clipboard**.
+2. Under **Copies**, choose **Squash clipboard copies**:
    - **After 5 minutes**
    - **After 15 minutes**
    - **The next day** (the default)

@@ -29,7 +29,7 @@ These are unbound until you set them. They work from any app.
 | Setting | Does |
 | --- | --- |
 | **Settings › General › Show or hide the panel** | Shows the panel, brings it forward when it's covered, and hides it when it's in front |
-| **Settings › General › Quiet Mode**, beside its switch | Turns [Quiet Mode](focus.md#quiet-mode) on or off |
+| **Settings › General › Projects › Quiet**, beside its switch | Turns [Quiet](focus.md#quiet) on or off |
 | **Settings › Clipboard**, one per clean-up | Changes what's on the clipboard in place, ready to paste |
 
 To set one:

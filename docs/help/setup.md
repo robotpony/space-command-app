@@ -19,7 +19,7 @@ The ␣⌘ mark appears in the menu bar, and the app's icon in the Dock. The fir
 | Hide the panel | Click the ␣⌘ mark again. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Quiet Mode**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**.
+The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**.
 
 ## 2. Follow the welcome
 
@@ -70,7 +70,7 @@ Past 40 projects, it says "That's a lot of projects". Space Command handles that
 2. Click **Leave Out** beside each project you don't want (see [Leaving folders out](#leaving-folders-out)).
 3. Click **Proceed** in the welcome.
 
-[Quiet Mode](focus.md#quiet-mode) also folds away projects with no recent activity.
+[Quiet](focus.md#quiet) also folds away projects with no recent activity.
 
 A folder with an Obsidian vault in it offers [Space Command for Obsidian](obsidian.md), with **Get Plugin…**. This step also offers the [tour](#take-the-tour).
 
@@ -351,12 +351,12 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Settings › Hugo Sites › Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Posts](posts.md#which-sites-show)) |
 | **Settings › Hugo Sites ›** a site's group | Sets how the site's new posts are laid out, how many of its posts show with **All** picked, and its draft note's field (see [Site settings](posts.md#site-settings)) |
-| **Settings › General › Quiet Mode** | Folds away projects with no recent activity (off by default; see [Quiet Mode](focus.md#quiet-mode)) |
+| **Settings › General › Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on All projects, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; see [Quiet](focus.md#quiet)) |
 | **Settings › Appearance › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Settings › Appearance › Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |
-| **Settings › General › Squash › Squash done tasks** | Sets how long finished items stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
-| **Settings › General › Squash › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)) |
-| **Settings › General › Stale after** and **Docs may be out of date** | Set when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
+| **Settings › Tasks › Today › Squash done tasks** | Sets how long finished items stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
+| **Settings › Clipboard › Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)) |
+| **Settings › General › Projects › Stale after** and **Settings › Advanced › Docs may be out of date** | Set when a project reads as stale, and when its docs may be out of date (30 days each, by default) |
 | **Settings › Appearance › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Settings › Appearance › Dates** | Picks how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or never) |
 | **Settings › Tasks › Today** | Shows the draft you changed last (Draft in progress) and your latest copy (Latest copy) under Today's focus card (both on, by default) |
@@ -377,11 +377,11 @@ Until licences go on sale, a build without a key is an alpha. It runs for 14 day
 
 | When | You see |
 | --- | --- |
-| Before then | **Settings › Licence** reads "Alpha", with the day it runs until, and **What's New…**, which opens the [changelog](/changelog/) |
+| Before then | **Settings › Licence and Updates** reads "Alpha", with the day it runs until, and **What's New…**, which opens the [changelog](/changelog/) |
 | The last 3 days | "This alpha ends Thursday. Update to keep going.", with **Check for Updates** |
 | After the 14th day | "This alpha has ended. Everything still shows; update to make changes." Nothing is changed until you update |
 
-A beta key lifts it: add one in **Settings › Licence**, as below.
+A beta key lifts it: add one in **Settings › Licence and Updates**, as below.
 
 ## Beta builds
 
@@ -390,11 +390,11 @@ A beta build runs for 30 days from the day it was made. It needs a beta key, whi
 To add your beta key:
 
 1. Copy the key, or the whole email it came in.
-2. Open **Settings › Licence**.
+2. Open **Settings › Licence and Updates**.
 3. Paste it into the field.
 4. Click **Add Key**.
 
-The key is checked on your Mac, and the app unlocks at once, with no relaunch. **Settings › Licence** then shows who the key is for and the beta's last day.
+The key is checked on your Mac, and the app unlocks at once, with no relaunch. **Settings › Licence and Updates** then shows who the key is for and the beta's last day.
 
 | When | You see |
 | --- | --- |
@@ -402,7 +402,7 @@ The key is checked on your Mac, and the app unlocks at once, with no relaunch. *
 | The last 3 days | "This beta ends Friday. Update to keep going.", with **Check for Updates** |
 | After the 30th day | "This beta has ended. Update to make changes." Everything still shows, but nothing is changed until you update |
 
-A beta checks for updates on its own, so you're offered the next beta before this one ends. To stop that, turn off **Settings › General › Check for updates automatically**, and it stays off. Release builds ask first, as below.
+A beta checks for updates on its own, so you're offered the next beta before this one ends. To stop that, turn off **Settings › Licence and Updates › Check for updates automatically**, and it stays off. Release builds ask first, as below.
 
 ## Your files stay yours
 

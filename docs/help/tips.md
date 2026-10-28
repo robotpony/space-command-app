@@ -10,9 +10,9 @@ Space Command keeps its controls out of the way, so some of what it does is only
 | Hide the panel, when it's in front | Click the ␣⌘ mark. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Quiet Mode**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**.
+The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**.
 
-A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides while Quiet Mode is on. Hover over the mark to see how many there are; Today lists them.
+A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides while Quiet is on. Hover over the mark to see how many there are; Today lists them.
 
 ## The panel
 
@@ -31,7 +31,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Step through a tab's filter bar | Click the tab you're on. Each click picks the next choice, then back to **All**. The tooltip names the next one. A project's page on Projects has none. |
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
 | Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
-| Fold away inactive projects | Click the ⋮, and choose **Quiet Mode**. |
+| Fold away inactive projects | Click the ⋮, and choose **Quiet**. |
 | Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
 | Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected. |
 

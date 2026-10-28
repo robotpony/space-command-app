@@ -1,6 +1,6 @@
 # Focus and calm
 
-Space Command keeps one thing in front of you and the rest out of the way. It asks rather than decides, it lets a finished task linger long enough to undo, and it can fold away what you're not working on. This page gathers those parts: focus, finishing, snoozing, Quiet Mode, fewer animations, and the suggestions that wait for your say.
+Space Command keeps one thing in front of you and the rest out of the way. It asks rather than decides, it lets a finished task linger long enough to undo, and it can fold away what you're not working on. This page gathers those parts: focus, finishing, snoozing, Quiet, fewer animations, and the suggestions that wait for your say.
 
 ## Focus
 
@@ -185,7 +185,7 @@ Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 /
 
 Ticking a task never makes it vanish from under your pointer:
 
-- A finished task stays in its list, struck through, for 5 minutes, so a misclick is easy to see and undo. **Settings › General › Squash › Squash done tasks** changes that (see [Finished tasks](tasks.md#finished-tasks)).
+- A finished task stays in its list, struck through, for 5 minutes, so a misclick is easy to see and undo. **Settings › Tasks › Today › Squash done tasks** changes that (see [Finished tasks](tasks.md#finished-tasks)).
 - When a tick moves the item, as the focus card's item does into its list, or a `BUGS.md` report into Fixed, it stays put for a moment, shown finished. Then it fades out and fades in at its new place, while the rows around it close the gap.
 - <kbd>⌘Z</kbd> takes back the last tick, priority, focus, or Squash Done while the panel has the keyboard. A squash also leaves a notice for a minute, with **Undo** (see [The squash notice](tasks.md#the-squash-notice)).
 
@@ -210,15 +210,15 @@ To bring it back:
 
 Unsnooze takes `#snooze` off the line, or `#snoozed` or `#future`. A task focused by its heading snoozes the same way, on its own line, and the heading's next task takes the focus (see [Tasks](tasks.md)). An item snoozed by its `###` heading offers neither: take `#snooze` off the heading to bring back everything under it.
 
-## Quiet Mode
+## Quiet
 
-Quiet Mode tucks away the projects you haven't touched in a while, so the active ones stand out. It's off by default.
+Quiet folds projects with no activity past **Stale after** into a **Quiet (N)** line on All projects, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out. It's off by default. The active projects stand out, and the rest wait in place.
 
 To turn it on or off, use any of these:
 
-- The ⋮ at the end of the panel's header › **Quiet Mode**.
-- The ␣⌘ mark's right-click menu › **Quiet Mode**.
-- **Settings › General › Quiet Mode**.
+- The ⋮ at the end of the panel's header › **Quiet**.
+- The ␣⌘ mark's right-click menu › **Quiet**.
+- **Settings › General › Projects › Quiet**.
 - A keyboard shortcut, set beside that switch (none until you set one).
 
 A project is quiet when it's had no activity past the stale threshold, **Settings › General › Stale after** (30 days, by default). A project with an open `#focus` or `#p0` never folds away, and neither does the project you've picked. A site that isn't a project goes by its newest post.
@@ -232,9 +232,9 @@ Quiet projects fold away rather than vanish:
 | Tasks, with All picked | A **Quiet (N)** line at the end. Click it to show their items in place. |
 | Today | Unchanged |
 
-![The projects board with Quiet Mode on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet "Quiet Mode folds away the projects gone quiet.")
+![The projects board with Quiet on. Four active projects are listed, and a "Quiet (1)" line at the end holds the one gone quiet.](shot:quiet "Quiet folds away the projects gone quiet.")
 
-While Quiet Mode is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
+While Quiet is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
 
 ## Show fewer animations
 
@@ -259,13 +259,13 @@ Even with every animation on, Space Command moves only to show a change you made
 
 ## The menu bar dot
 
-A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. Besides the Dock badge below, it's the only signal Space Command shows outside its panel. There are no notifications. The dot goes when the last `#p0` is done or snoozed, and hides while Quiet Mode is on. Hover over the mark to see how many there are, or which one when there's one.
+A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. Besides the Dock badge below, it's the only signal Space Command shows outside its panel. There are no notifications. The dot goes when the last `#p0` is done or snoozed, and hides while Quiet is on. Hover over the mark to see how many there are, or which one when there's one.
 
 Only `#p0` tasks and bugs count toward the dot. A `#p0` idea doesn't, and a focus counts only when it's tagged `#p0` too.
 
-Today lists them in a `#p0` card, along with any `#p0` ideas, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet Mode leaves the card alone.
+Today lists them in a `#p0` card, along with any `#p0` ideas, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet leaves the card alone.
 
-While Space Command is in the Dock, its icon there carries a badge counting the open `#p0` tasks and bugs. Quiet Mode hides it too.
+While Space Command is in the Dock, its icon there carries a badge counting the open `#p0` tasks and bugs. Quiet hides it too.
 
 To turn the dot and the badge off, clear **Settings › Appearance › Show a dot in the menu bar for #p0 tasks**. Today still lists them.
 

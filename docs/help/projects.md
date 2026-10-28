@@ -32,7 +32,7 @@ A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A
 | Open a project's page | Click the project. It becomes the pick on every tab. |
 | Find a project by name or folder | Press <kbd>⌘F</kbd>, then type. |
 
-With [Quiet Mode](focus.md#quiet-mode) on, projects with no recent activity fold into a **Quiet (N)** line at the end of the board. Click it to list them in place.
+With [Quiet](focus.md#quiet) on, projects with no recent activity fold into a **Quiet (N)** line at the end of the board. Click it to list them in place.
 
 The filter bar, under the header, narrows the board:
 
@@ -107,7 +107,7 @@ To act on a flag:
 - **Add Task** writes a task for the fix, such as "Add a LICENSE", to the project's `TODO.md`. The flag then reads "· task in TODO.md".
 - **Ignore** drops that file from the project's checks.
 
-**Settings › General › Stale after** and **Docs may be out of date** set when a project reads as stale, and when its docs may be out of date.
+**Settings › General › Projects › Stale after** and **Settings › Advanced › Docs may be out of date** set when a project reads as stale, and when its docs may be out of date.
 
 ### Project Info
 
