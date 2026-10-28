@@ -20,11 +20,21 @@ In any Markdown file, open the command palette and type "Space Command", or righ
 
 - **Mark Done or Reopen** a task, **Toggle Focus**, **Toggle Snooze**, and set a **Priority** (P0 to P4) or remove it.
 - **Convert to Tasks** turns the lines you've selected into tasks; **Make Task from Idea** turns an idea into a task; **Tidy Tags** puts a line's tags in order.
-- **Complete All Under Heading** ticks every open task under the tagged heading you're in.
+- **Complete All Under Heading** ticks every open task under the tagged heading you're in, and **Sort Block at Cursor** puts its open tasks first, then by priority.
+- **Heading progress**: over a tagged heading, how many of its tasks are done ("3 of 5"), with **Sort** and **Complete All** to click. In TODO.md, PLAN.md and other task files, every heading with boxes under it gets them.
 - **Open in Space Command** shows the line you're on in Space Command.
 - **Quick actions**: on a task, idea or tagged heading, press ⌘. (or click the lightbulb) for Mark Done or Reopen, Focus, Snooze, a priority, or Make Task from Idea. ⌥⌘. marks it done straight away.
 
-Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back. Suggestions as you type, heading progress, and moving tasks between files come next ([`PLAN.md`](PLAN.md)).
+### Keys
+
+On a task, idea or tagged heading in a Markdown file:
+
+- ⌘↩ marks it done or reopens it.
+- ⌥⌘F toggles its focus.
+
+On those lines only, VS Code loses Insert Line Below (⌘↩) and Replace (⌥⌘F). Everywhere else, both keys work as usual. Snooze and the priorities have no keys; set your own in Keyboard Shortcuts (search "Space Command").
+
+Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back. Suggestions as you type, clickable boxes, tag colours, and moving tasks between files come next ([`PLAN.md`](PLAN.md)).
 
 To come back from Space Command, set VS Code as the editor in Space Command's Settings › Open In. The design is [`docs/design/vscode-command.md`](../../docs/design/vscode-command.md), and the rules every integration keeps are in [`integrations/README.md`](../README.md).
 

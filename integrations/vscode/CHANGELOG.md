@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-10-28)
+
+### Added
+
+- Heading progress: over a tagged heading, how many of its tasks are done ("3 of 5"), with Sort and Complete All beside it. In TODO.md, PLAN.md and other task files, every heading with boxes under it gets them too.
+- Sort Block at Cursor, in the command palette and the right-click menu: open tasks first, then by priority.
+- Keys on a task or tagged heading: ⌘↩ marks it done or reopens it, and ⌥⌘F toggles its focus. Everywhere else, the keys do what they always did.
+
 ## 0.3.0 (2026-10-28)
 
 ### Added

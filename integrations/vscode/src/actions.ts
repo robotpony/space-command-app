@@ -102,11 +102,7 @@ const QUICK: { id: string; title: (lines: string[], targets: number[]) => string
  * on a line that's already P1.
  */
 export function quickActions(lines: string[], sel: Selection): QuickAction[] {
-  const done = action("toggleDone");
-  const isItem =
-    "changes" in runAction(lines, sel, done) ||
-    targetLines(lines, sel).some((t) => t !== sel.fromLine);
-  if (!isItem) return [];
+  if (!isItemSelection(lines, sel)) return [];
   const out: QuickAction[] = [];
   for (const quick of QUICK) {
     const a = action(quick.id);
@@ -115,6 +111,15 @@ export function quickActions(lines: string[], sel: Selection): QuickAction[] {
     out.push({ title: quick.title(lines, targetLines(lines, sel, a.anyLine, a.headingItself)), changes: result.changes });
   }
   return out;
+}
+
+/**
+ * True when the selection is on an item Space Command reads (one Mark Done
+ * or Reopen would change) or on a tagged heading with items. Where the
+ * lightbulb shows, and where ⌘↩ and ⌥⌘F are Space Command's.
+ */
+export function isItemSelection(lines: string[], sel: Selection): boolean {
+  return "changes" in runAction(lines, sel, action("toggleDone")) || targetLines(lines, sel).some((t) => t !== sel.fromLine);
 }
 
 function action(id: string): TagAction {

@@ -16,3 +16,11 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 - [x] V7. Put the cursor on `- [ ] polish the moon rocks #todo #p1` and press ⌘. The list reads Mark Done, Focus, Snooze, Priority P0, P2, P3, P4, Remove Priority (no P1). Choose Focus: `#focus` is added, and ⌘Z takes it off. #p0
 - [x] V8. On prose, a plain bullet, or an untagged heading, ⌘. offers none of Space Command's actions. On `### Moon base #todo` over two boxes, it offers Focus, Snooze and the priorities, but not Mark Done. #p0
 - [x] V9. On a task, ⌥⌘. marks it done without a list; on a done task, it reopens it. #p0
+
+## 0.4.0
+
+- [ ] V10. Over `### Moon base #todo` with one of three boxes ticked, the line above reads `1 of 3 | Sort | Complete All`. Tick another box and it reads `2 of 3`. #p0
+- [ ] V11. Click Sort: open tasks move above done ones, `#p1` before untagged; ⌘Z puts the order back. Click Complete All: every box is ticked, Complete All goes away, and the count reads `3 of 3`. #p0
+- [ ] V12. In TODO.md, a plain `## Errands` heading over two boxes gets the count and Sort too. In any other note, it gets nothing. #p0
+- [ ] V13. On a task, ⌘↩ marks it done, and again reopens it; ⌥⌘F adds `#focus`, and again takes it off. #p0
+- [ ] V14. On prose or a plain bullet, ⌘↩ still inserts a line below and ⌥⌘F still opens Replace. #p0

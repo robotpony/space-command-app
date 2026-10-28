@@ -37,6 +37,9 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `editor.ts` | Small VS Code helpers: the document's lines, Markdown check, `notify`. |
 | `TagCommands.ts` | Registers the tag commands and Complete All Under Heading, applying `actions.ts` as one edit. |
 | `QuickActions.ts` | The lightbulb (⌘.): a code action provider over `quickActions` in `actions.ts`, each a `WorkspaceEdit`. |
+| `headings.ts` | Pure: which headings get progress, Sort and Complete All (the plugin's `HeaderSortExtension.ts` rules), and Sort's edit. |
+| `HeadingLens.ts` | Progress, Sort and Complete All as CodeLens over those headings; Sort Block at Cursor. |
+| `ItemContext.ts` | The `spaceCommand.onItem` context key, true on an item or tagged heading, read as the cursor moves (never writes), so ⌘↩ and ⌥⌘F are bound only there. |
 | `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 

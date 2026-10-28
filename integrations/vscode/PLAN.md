@@ -21,10 +21,10 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 ## Phase 3b · Interactions (Bruce, 2026-10-28, options 41–50)
 
 - [x] 41 · Quick actions (⌘.) on a task, idea or tagged heading: Mark Done or Reopen, Focus, Snooze, P0–P4, Remove Priority, Make Task from Idea (0.3.0)
-- [ ] 44 · Keyboard shortcuts (⌘↩ done or reopen, ⌥⌘F focus, checked against VS Code's defaults; whether they ship bound goes to the commander)
+- [x] 44 · Keys: ⌘↩ Mark Done or Reopen and ⌥⌘F Focus, bound on item and tagged-heading lines only; Snooze and the priorities unbound (Bruce, 2026-10-28, 7–9) (0.4.0)
 - [ ] 43 · Clickable boxes: click `[ ]` to tick it (an overlay on the box, or an action line above the task)
 - [ ] 45 · Tag chips in Space Command's colours (`TagChip.colours`), done lines dimmed and struck, focus and `#p0` in the gutter
-- [ ] 46 · Heading progress, "3 of 5" after a tagged heading (Phase 5)
+- [x] 46 · Heading progress, "3 of 5" over a tagged heading (0.4.0)
 - [ ] 50 · Markdown preview: chips and working boxes
 - Later: 48 · the focus in the status bar, once the app and the extension can talk (a proposal to the commander first)
 - Not doing: 42 hover menu, 47 Problems list, 49 a sidebar task list (Space Command is the hub)
@@ -36,8 +36,8 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 
 ## Phase 5 · Headings
 
-- [ ] Progress (done of total) over a tagged heading
-- [ ] Sort and Complete All as CodeLens over a tagged heading
+- [x] Progress (done of total) over a tagged heading (0.4.0)
+- [x] Sort and Complete All as CodeLens over a tagged heading, and Sort Block at Cursor (0.4.0)
 
 ## Phase 6 · Moving and adding
 

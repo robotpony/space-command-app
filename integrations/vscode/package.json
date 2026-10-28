@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -90,6 +90,11 @@
         "category": "Space Command"
       },
       {
+        "command": "spaceCommand.sortBlockAtCursor",
+        "title": "Sort Block at Cursor",
+        "category": "Space Command"
+      },
+      {
         "command": "spaceCommand.openInSpaceCommand",
         "title": "Open in Space Command",
         "category": "Space Command"
@@ -97,6 +102,16 @@
       {
         "command": "spaceCommand.version",
         "title": "Show Version",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.sortAt",
+        "title": "Sort",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.completeAllAt",
+        "title": "Complete All",
         "category": "Space Command"
       }
     ],
@@ -147,6 +162,11 @@
           "command": "spaceCommand.completeAllUnderHeading",
           "when": "editorLangId == markdown",
           "group": "spaceCommand@7"
+        },
+        {
+          "command": "spaceCommand.sortBlockAtCursor",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@8"
         },
         {
           "command": "spaceCommand.openInSpaceCommand",
@@ -236,9 +256,35 @@
         {
           "command": "spaceCommand.openInSpaceCommand",
           "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.sortBlockAtCursor",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.sortAt",
+          "when": "false"
+        },
+        {
+          "command": "spaceCommand.completeAllAt",
+          "when": "false"
         }
       ]
-    }
+    },
+    "keybindings": [
+      {
+        "command": "spaceCommand.toggleDone",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && editorLangId == markdown && spaceCommand.onItem"
+      },
+      {
+        "command": "spaceCommand.toggleFocus",
+        "key": "ctrl+alt+f",
+        "mac": "cmd+alt+f",
+        "when": "editorTextFocus && editorLangId == markdown && spaceCommand.onItem"
+      }
+    ]
   },
   "scripts": {
     "build": "tsc --noEmit && node esbuild.config.mjs production",
