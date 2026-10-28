@@ -1,12 +1,12 @@
 # obsidian-command
 
-␣⌘ Space Command for Obsidian: an optional helper for writing tasks in a vault, offered as a download from space-command.ca. Space Command does the finding, tracking and writing back, so the helper doesn't scan or show a sidebar. Its code is in `obsidian/`; what it does for a user is in the help, `docs/help/obsidian.md`, and its code conventions in `obsidian/plugin-conventions.md`. Part of the [design log](README.md).
+␣⌘ Space Command for Obsidian: an optional helper for writing tasks in a vault, offered as a download from space-command.ca. Space Command does the finding, tracking and writing back, so the helper doesn't scan or show a sidebar. Its code is in `integrations/obsidian/`; what it does for a user is in the help, `docs/help/obsidian.md`, and its code conventions in `integrations/obsidian/plugin-conventions.md`. Part of the [design log](README.md).
 
 This file has how it works now first, then the decisions that shaped it, oldest first. The plugin's own `DESIGN.md` was folded in here on 2026-10-20 (the user); its design before 1.0.0, as Warped Command with a sidebar, scanner, Projects and Posts, is in git history: `git show a3b77f3:DESIGN.md`.
 
 ## Distribution (2026-10-20)
 
-- **Not in Obsidian's community directory.** The user isn't sure it needs to be, so the zip on the help page stays the only way to get it. `obsidian/README.md` serves the repo, not a directory listing, and its links go to space-command.ca/help/obsidian/ (1.1.1).
+- **Not in Obsidian's community directory.** The user isn't sure it needs to be, so the zip on the help page stays the only way to get it. `integrations/obsidian/README.md` serves the repo, not a directory listing, and its links go to space-command.ca/help/obsidian/ (1.1.1).
 
 ## How it works (1.1.1)
 
@@ -104,7 +104,7 @@ Hugo sites with a wiki-link render hook (Fugu's `_markup/render-link.html`) writ
 
 ## Decisions (2026-10-17)
 
-- **It's warped-command, cut down, and it replaces `warped-todo` in place.** The user is its only user, so there's nothing to migrate. It's named ␣⌘ Space Command for Obsidian (id `space-command`) since its 1.0.0, 2026-10-20, in `obsidian/` in this repo since 2026-10-20, folded in with `git subtree` with its history. It was `~/projects/obsidian/space-command-obsidian` (GitHub `robotpony/space-command-obsidian`, now archived) before that.
+- **It's warped-command, cut down, and it replaces `warped-todo` in place.** The user is its only user, so there's nothing to migrate. It's named ␣⌘ Space Command for Obsidian (id `space-command`) since its 1.0.0, 2026-10-20, in `integrations/obsidian/` in this repo since 2026-10-20, folded in with `git subtree` with its history. It was `~/projects/obsidian/space-command-obsidian` (GitHub `robotpony/space-command-obsidian`, now archived) before that.
 - **Space Command's tag rules, not warped-command's.** Completing writes `#todone` with no date stamp, and a box under a tagged `###` section gets `[x]` only, as in `CLAUDE.md` › Tag system. warped-command's `#todone @YYYY-MM-DD` was a workaround for Obsidian's limits. The "Completion date format" setting goes, along with `#moved` and `#today`.
 - **The Slack and Notion converters are dropped.** The Slack one may come back as a Clipboard transform in Space Command (`PLAN.md` › Phase 13), since Slack's format is poor enough that it was handy daily.
 - **Distribution:** a zip (`main.js`, `manifest.json`, `styles.css`) downloaded from space-command.ca, with instructions one step per line. It's not listed in Obsidian's community plugins. Settings › Advanced in Space Command may link to it.

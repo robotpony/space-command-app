@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Early build. The repo holds `README.md` (the product vision), `docs/architecture.md` (decisions), `docs/design/` (the design log, one file per area, with an index in its `README.md`, and the UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `CHANGELOG.md`, `spikes/` (throwaway Phase 2 apps), `tools/` (the teaser site's scripts), the Swift package, the app (`project.yml` and `App/`, Phase 6), and `obsidian/` (Space Command for Obsidian, folded in with `git subtree` on 2026-10-20; its own `obsidian/CLAUDE.md` covers building, testing and versioning it).
+Early build. The repo holds `README.md` (the product vision), `docs/architecture.md` (decisions), `docs/design/` (the design log, one file per area, with an index in its `README.md`, and the UX mocks), `PLAN.md` (the phased work queue), `BUGS.md` (open and fixed issues), `CHANGELOG.md`, `spikes/` (throwaway Phase 2 apps), `tools/` (the teaser site's scripts), the Swift package, the app (`project.yml` and `App/`, Phase 6), and `integrations/obsidian/` (Space Command for Obsidian, folded in with `git subtree` on 2026-10-20; its own `integrations/obsidian/CLAUDE.md` covers building, testing and versioning it).
 
 The Swift package (`Package.swift`, macOS 26, Swift 6) holds `SpaceCommandCore` (pure: parsers, mutations, model, anchors), `SpaceCommandIndex` (the GRDB cache, root access, FSEvents, the scanner, projects and health), their tests in `Tests/` (Swift Testing; Core's fixtures in `Fixtures/`, the index's on temporary folders), `SpaceCommandLicence` (reading and checking licence keys offline, Phases 19 and 22), and the `sc-snapshot` and `sc-licence` developer tools.
 
@@ -42,7 +42,7 @@ Space Command (␣⌘) is a native macOS sidebar utility, built in **Swift + Swi
 
 ## Predecessor: warped-command
 
-This app grew out of the Obsidian plugin warped-command, deprecated on 2026-10-19. Its useful parts (the parsers, tags, Hugo posts, the clipboard transforms) have come over, so there's nothing left to mine from it. A cut-down copy lives on as ␣⌘ Space Command for Obsidian (id `space-command`, 1.0.0 on 2026-10-20), in `obsidian/` in this repo since 2026-10-20, with its history (the old `robotpony/space-command-obsidian` repo is no longer worked in); its design is `docs/design/obsidian-command.md`.
+This app grew out of the Obsidian plugin warped-command, deprecated on 2026-10-19. Its useful parts (the parsers, tags, Hugo posts, the clipboard transforms) have come over, so there's nothing left to mine from it. A cut-down copy lives on as ␣⌘ Space Command for Obsidian (id `space-command`, 1.0.0 on 2026-10-20), in `integrations/obsidian/` in this repo since 2026-10-20, with its history (the old `robotpony/space-command-obsidian` repo is no longer worked in); its design is `docs/design/obsidian-command.md`.
 
 The lesson still holds: its choices were shaped by living inside Obsidian (one vault as the world, an editor the user is already typing in). Space Command is a standalone macOS app across many folders, so an idea from there is a suggestion to question, never a spec to port.
 
@@ -81,8 +81,8 @@ Several Claude Code sessions work in this one checkout at once, each with a lane
 - **space-command agent** (coder): builds the Mac app: `Package.swift`, `Sources/`, `App/`, `Tests/`, `tools/`, plus the version bump, `CHANGELOG.md`, `PLAN.md` ticks, `TESTING.md` cases and `tools/test-folder.sh`. It sends findings, decisions, finished items and questions to the commander to record.
 - **space-command content**: writes `docs/help/` and its shots, keeps them in step with each release (from `CHANGELOG.md`), and deploys space-command.ca (teaser, help, `/changelog/`). A teaser copy change that the About window should match goes to the coder.
 - **space-command license agent**: designs and builds licensing (Phase 19 · Beta and Phase 22 · Paid launch): `docs/design/licensing/`, the licence library (its own repo) and keys.space-command.ca. Its decisions go to the commander for `PLAN.md` and `docs/architecture.md`.
-- **space-command obsidian helper**: builds Space Command for Obsidian in `obsidian/`, under `obsidian/CLAUDE.md`. Tag-rule questions go to the commander; Space Command's rules win.
-- **space-command vscoder** (from 2026-10-28): builds Space Command for VS Code in `integrations/vscode/`, under its own `integrations/vscode/CLAUDE.md`, from `docs/design/vscode-command.md`. Code shared with `obsidian/` is agreed with the obsidian helper; tag-rule questions go to the commander, and Space Command's rules win.
+- **space-command obsidian helper**: builds Space Command for Obsidian in `integrations/obsidian/`, under `integrations/obsidian/CLAUDE.md`. Tag-rule questions go to the commander; Space Command's rules win.
+- **space-command vscoder** (from 2026-10-28): builds Space Command for VS Code in `integrations/vscode/`, under its own `integrations/vscode/CLAUDE.md`, from `docs/design/vscode-command.md`. Code shared with `integrations/obsidian/` is agreed with the obsidian helper; tag-rule questions go to the commander, and Space Command's rules win.
 
 Bruce works with every session directly and makes the calls; a session relays, never decides in Bruce's place. A change in `git status` you didn't make belongs to another session (or to Bruce, from the app): leave it, as the rules below say.
 
