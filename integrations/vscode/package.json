@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -96,6 +96,16 @@
         "category": "Space Command"
       },
       {
+        "command": "spaceCommand.quickAddTodo",
+        "title": "Quick Add TODO",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.moveTodo",
+        "title": "Move TODO to Another File…",
+        "category": "Space Command"
+      },
+      {
         "command": "spaceCommand.openInSpaceCommand",
         "title": "Open in Space Command",
         "category": "Space Command"
@@ -168,6 +178,11 @@
           "command": "spaceCommand.sortBlockAtCursor",
           "when": "editorLangId == markdown",
           "group": "spaceCommand@8"
+        },
+        {
+          "command": "spaceCommand.moveTodo",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@9"
         },
         {
           "command": "spaceCommand.openInSpaceCommand",
@@ -269,6 +284,14 @@
         {
           "command": "spaceCommand.completeAllAt",
           "when": "false"
+        },
+        {
+          "command": "spaceCommand.quickAddTodo",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.moveTodo",
+          "when": "editorLangId == markdown"
         }
       ]
     },

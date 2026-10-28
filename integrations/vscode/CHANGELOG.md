@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 (2026-10-28)
+
+### Added
+
+- Quick Add TODO: on a blank line it starts a new task, and on a line with text it adds `#todo` to the end. It has no key; set one in Keyboard Shortcuts if you like.
+- Move TODO to Another File…, in the command palette and the right-click menu: the task, idea or tagged heading you're on, with its sub-items or its whole section, goes to the end of a Markdown file you pick. The files you moved to most recently come first. A task leaving a tagged heading takes the heading's tag with it.
+
 ## 0.8.0 (2026-10-28)
 
 ### Added

@@ -59,3 +59,11 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 - [ ] V32. Type `@to`: `@today` and `@tomorrow` show the date they'll write; pick `@today` and the date goes in, not `@today`. #p0
 - [ ] V33. With `- [ ] ask @Riya about the moon #todo` in the file, type `@`: after the dates and `@me` comes `@Riya`. A name only in prose isn't offered. #p0
 - [ ] V34. Change Space Command › Date Format in Settings to 2026-07-10: `@today` now writes today as YYYY-MM-DD. #p0
+
+## 0.9.0
+
+- [ ] V35. On a blank line, run Space Command: Quick Add TODO: it reads `- [ ] #todo ` with the cursor after the box. On `water the robot ferns`, it adds ` #todo` to the end. #p0
+- [ ] V36. On `- [ ] tune the rover #todo` with an indented sub-item, run Move TODO to Another File… and pick a note: both lines leave, and land at the end of that note, which is saved. The note you picked comes first in the list next time. #p0
+- [ ] V37. Move a box from under `### Moon base #todo`: it lands as `- [ ] … #todo`. Move the heading itself: its whole section goes, with a blank line before it in the target. #p0
+- [ ] V38. With the target open and unsaved changes in it, Move adds to it and leaves it unsaved. ⌘Z in the source brings the line back (VS Code may ask whether to undo in both files). #p0
+- [ ] V39. On prose, Move says the cursor isn't on a task, an idea or a tagged heading, and nothing changes. #p0

@@ -50,6 +50,8 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `PreviewTicks.ts` | `extendMarkdownIt` (returned from `activate`), and the URI handler for `vscode://space-command.space-command/tick`: ticks only a file already open in VS Code, on a line whose text still matches, as one edit. |
 | `suggest.ts` | Pure: where `#` and `@` start a suggestion (Space Command's tag and mention rules), and what each suggests from the open file; the plugin's date formats without moment.js. |
 | `Suggestions.ts` | The completion provider for `#` and `@` in Markdown. |
+| `moves.ts` | Pure: Quick Add's line, Move's plan over shared's `cutForMove` and `appendMoved`, and the order files are offered in. |
+| `MoveCommands.ts` | Quick Add TODO, and Move TODO to Another File…: a Quick Pick of the workspace's Markdown files (found when it runs), one `WorkspaceEdit` across both files, the target saved unless it already had unsaved changes; the last ten targets kept in `workspaceState`. |
 | `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 
@@ -59,7 +61,7 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 - **Pure where possible.** Logic takes `string[]` lines and 0-based line numbers, with no `vscode` types, so tests feed it plain strings. Only the thin adapter files import `vscode`.
 - **User-facing text** (command titles, messages, README): Canadian spelling, the serial comma, plain words, and no programmer words. Commands sit under the "Space Command" category.
 - **Commands and menus**: each tag command's id and title in `package.json` match `ACTIONS` (a test checks); they show only in Markdown files. A new command goes in both.
-- **File names differ by more than case.** macOS's disk ignores case, so `looks.ts` and `Looks.ts` are one file: name the pure module and its adapter apart (`itemLooks.ts`, `Decorations.ts`).
+- **File names differ by more than case.** macOS's disk ignores case, so `looks.ts` and `Looks.ts` are one file, and writing one overwrites the other: name the pure module and its adapter apart (`itemLooks.ts` and `Decorations.ts`, `moves.ts` and `MoveCommands.ts`).
 - **Tests** live in `src/__tests__/`, run by vitest. Hand tests go in `TESTING.md`.
 
 ## Versioning

@@ -23,6 +23,7 @@ To try it, open a Markdown file and right-click a task line, or search "Space Co
 - Tags in Space Command's colours, and done tasks dimmed, in the editor and the preview
 - Click a box in the Markdown preview to tick it
 - Type # or @ for suggestions
+- Quick Add TODO, and Move TODO to Another File…
 
 One undo reverses each command. Nothing is written until you run one.
 

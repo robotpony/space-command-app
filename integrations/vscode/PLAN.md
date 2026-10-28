@@ -41,8 +41,8 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 
 ## Phase 6 · Moving and adding
 
-- [ ] Quick Add TODO
-- [ ] Move TODO to another file in the workspace, as one undo step across both files
+- [x] Quick Add TODO, unbound (0.9.0)
+- [x] Move TODO to Another File… in the workspace, one edit across both files, the target saved unless it had unsaved changes; the last ten targets first (0.9.0)
 
 ## Open
 
