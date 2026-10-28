@@ -10,9 +10,9 @@ You need Obsidian 1.14 or later, on a Mac.
 
 ## Download
 
-[Download Space Command for Obsidian 1.4.0](/help/downloads/space-command-obsidian-1.4.0.zip) (zip, 35 KB)
+[Download Space Command for Obsidian 1.4.2](/help/downloads/space-command-obsidian-1.4.2.zip) (zip, 35 KB)
 
-Its SHA-256 checksum is `37b9bccf75fa62a416a9a36770922c66988f3588512605124230b5a9b101b412`.
+Its SHA-256 checksum is `3e36ee84b0e1ee2506fc0e1d605e5fca3ec3439582b5c0f3294919338af48bca`.
 
 ## Install the plugin
 
@@ -95,6 +95,7 @@ Click a task's box and its tag changes with it, the way Space Command writes it:
 | `- [ ] Call the bank #TODO` | `- [x] Call the bank #TODONE` |
 
 - A box under a tagged heading only ticks. The heading carries the tag, so there's nothing else to change.
+- A box with no tag in a well-known task file, such as `TODO.md`, `PLAN.md`, `BUGS.md`, or `TESTING.md`, only ticks too, and **Mark done / reopen** works on it, as in Space Command.
 - Unticking a box reverses it, `#todone` back to `#todo`.
 - No date is stamped.
 - The box and the tag change in one edit, so <kbd>⌘Z</kbd> takes back both.
