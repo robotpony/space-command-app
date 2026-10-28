@@ -161,13 +161,13 @@ Your tasks show on two tabs:
 
 ### Picking a project
 
-The title at the top of the panel names the project you're in, or **All**. Click it to pick another:
+The title at the top of the panel names the project you're in, or what All is on that tab, such as **All today** or **All tasks**. Click it to pick another:
 
 1. Click the title.
 2. Type part of the project's name, or find it in the list.
 3. Click it, or press <kbd>Return</kbd>.
 
-The picker lists **All** first, then **Recent**, the last five you picked, then each folder's projects, with their kind (repo, vault, site, or folder). A project inside another project is indented under its parent. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
+The picker lists All first, named for the tab you're on, such as **All tasks** or **All sites**, then **Recent**, the last five you picked, then each folder's projects, with their kind (repo, vault, site, or folder). A project inside another project is indented under its parent. With [Quiet Mode](focus.md#quiet-mode) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
 
 The pick holds on every tab. With a project picked, Today narrows to that project's rows, Tasks lists only its tasks, Projects shows its page, Posts its site, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
 
@@ -215,7 +215,7 @@ Plan, Tests, and Bugs narrow the list to one kind of file, tasks and ideas alike
 
 Click the Tasks tab while you're on it to step through the choices: **All**, **Tasks**, **Ideas**, then each file choice the project has. After the last, it goes back to **All**. The tab's tooltip names the next one.
 
-Anything but **All** shows in the title, as in "All · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
+Anything but **All** shows in the title, as in "All tasks · Ideas" or "starter-timer · Bugs". The focus card still shows whatever you pick.
 
 To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The other cards come back when you clear the search.
 

@@ -74,7 +74,7 @@ Click the title at the top of the panel to pick a project. The picker opens with
 
 ## Search and the filter bar
 
-The filter bar, under the header on every tab, holds search and the tab's choices. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
+The filter bar, under the header on every tab, holds search and the tab's choices. On Today and on a project's page, it's the search field alone: type to search, and <kbd>Esc</kbd> clears it. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
 
 | Press | With the bar hidden | With the bar shown | While you search |
 | --- | --- | --- | --- |
@@ -89,7 +89,7 @@ You can click too:
 - Search's ⓧ clears it and folds it back.
 - The small faint ⓧ at the bar's right end hides the bar.
 
-The bar stays as you left it. While it's hidden, the title still names the choice, as in "All · Ideas".
+The bar stays as you left it. While it's hidden, the title still names the choice, as in "All tasks · Ideas".
 
 On Tasks, search shows only the focus card and the results. The other cards come back when you clear the search.
 

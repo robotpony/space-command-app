@@ -7,7 +7,7 @@ Space Command finds the projects in the folders you choose: Git repos, Obsidian 
 To open the board:
 
 1. Click the Projects tab, or press <kbd>⌘2</kbd>.
-2. If a project is picked, click the title and choose **All**, or press <kbd>⌥⌘1</kbd>.
+2. If a project is picked, click the title and choose **All projects**, or press <kbd>⌥⌘1</kbd>.
 
 Every project is listed, busiest first, with:
 
@@ -33,6 +33,17 @@ A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A
 | Find a project by name or folder | Press <kbd>⌘F</kbd>, then type. |
 
 With [Quiet Mode](focus.md#quiet-mode) on, projects with no recent activity fold into a **Quiet (N)** line at the end of the board. Click it to list them in place.
+
+The filter bar, under the header, narrows the board:
+
+| Choice | Shows |
+| --- | --- |
+| **All** | Every project |
+| **Active** | Projects active within the stale threshold, **Settings › General › Stale after** |
+| **Needs a look** | Projects with a [health flag](#health-flags), such as docs behind the code or uncommitted work |
+| **Quiet** | Projects with no activity past the stale threshold |
+
+Anything but **All** shows in the title, as in "All projects · Active". Click the Projects tab while you're on it to step through the choices, then back to **All**.
 
 ### Suggested projects
 

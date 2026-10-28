@@ -231,11 +231,11 @@ To keep a map past quitting, click **Save as Reference**. Saving a newer map rep
 
 The Clipboard tab shows the copies of the project picked in the title, or every copy with **All** (see [Picking a project](tasks.md#picking-a-project)). A project with none says so: "No copies from starter-timer."
 
-A copy made while the panel is open belongs to the project picked when it's made, on whichever tab is open. On Posts, a post on its own files it under the post's site. With **All** picked, it goes to **All copies** only.
+A copy made while the panel is open belongs to the project picked when it's made, on whichever tab is open. On Posts, a post on its own files it under its site's project. A site that isn't a project files under the project it sits inside. With **All** picked, it goes to **All copies** only.
 
 Click the Clipboard tab while you're on it to step through the filter bar's choices, then back to **All**. The tab's tooltip names the next one.
 
-**Copy**, on a task's, heading's, project's, or post's right-click menu, files its copy under that item's project or site, whatever's in view (see [Copying from a menu](tasks.md#copying-from-a-menu)).
+**Copy**, on a task's, heading's, project's, or post's right-click menu, files its copy under that item's project, whatever's in view (see [Copying from a menu](tasks.md#copying-from-a-menu)).
 
 With the panel closed, only a ␣⌘ line or an app's tag places a copy (see [Naming a copy's place](#naming-a-copys-place)). Any other copy goes to **All copies** only, as does one that waits for [access](#allowing-access) while the panel is closed. Every copy shows in **All copies** too.
 
@@ -258,8 +258,10 @@ The line is `␣⌘`, then the kind, then any of a sender, a date, and `in <scop
 
 The scope is either:
 
-- A name as the picker or Posts shows it, in any case, such as `w42` or `Docs (site)`.
-- A folder's path, such as `~/projects/sites/w42`. It goes to the deepest project or site holding that folder.
+- A name as the picker or Posts shows it, in any case, such as `w42`.
+- A folder's path, such as `~/projects/sites/w42`. It goes to the deepest project holding that folder.
+
+A Hugo site that isn't a project has no place of its own: a copy naming it goes to the project it sits inside. Make the site a project (see [Projects](projects.md)) to give it its own.
 
 A `␣⌘ Copy` line only files the copy. The tile doesn't show it, and **Copy** leaves it out, along with the blank lines after it. A `␣⌘ Questions` line stays, as it always has.
 

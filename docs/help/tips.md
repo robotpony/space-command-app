@@ -28,7 +28,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Switch tabs | Click the tab, or press <kbd>⌘1</kbd> to <kbd>⌘5</kbd>: Today, Projects, Tasks, Posts, and Clipboard. |
 | Pick a project | Click the title, then type part of its name, or choose it from Recent or its folder. Press <kbd>⌥⌘1</kbd> for All. |
 | See a project's menu | Right-click the title. |
-| Step through a tab's filter bar | Click the tab you're on. Each click picks the next choice, then back to **All**. The tooltip names the next one. Today and Projects have none. |
+| Step through a tab's filter bar | Click the tab you're on. Each click picks the next choice, then back to **All**. The tooltip names the next one. Today and a project's page have none. |
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
 | Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet Mode**. |
