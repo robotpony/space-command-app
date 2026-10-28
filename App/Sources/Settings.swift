@@ -405,6 +405,7 @@ private struct IntegrationsSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Space Command for Obsidian", also: "plugin obsidian extension integration"),
+        SettingsEntry("Space Command for VS Code", also: "vscode cursor vscodium extension integration editor"),
         SettingsEntry("Request an Integration", also: "plugin extension integration request support email"),
     ]
     let library: Library
@@ -419,6 +420,12 @@ private struct IntegrationsSettings: View {
                 } label: {
                     Text("Space Command for Obsidian")
                     Text(pluginNote).font(SettingsType.note)
+                }
+                LabeledContent {
+                    Button("Get Extension…") { NSWorkspace.shared.open(VSCodeExtension.page) }
+                } label: {
+                    Text("Space Command for VS Code")
+                    if let note = VSCodeExtension.note() { Text(note).font(SettingsType.note) }
                 }
             } footer: {
                 HStack {
@@ -453,6 +460,44 @@ private struct IntegrationsSettings: View {
         let on = "On in \(count(plugins.count, "vault"))"
         let old = plugins.count { $0 == .outdated }
         return old == 0 ? on : "\(on) · \(old) \(old == 1 ? "needs" : "need") an update"
+    }
+}
+
+/// Space Command for VS Code (integrations/vscode/): where it's installed,
+/// read from each editor's extensions folder and never written to.
+enum VSCodeExtension {
+    /// The version space-command.ca offers: keep in step with
+    /// integrations/vscode/package.json.
+    static let offered = [0, 2, 0]
+    static let page = URL(string: "https://space-command.ca/help/vscode/")!
+    static let folderPrefix = "space-command.space-command-"
+    static let editors = [("VS Code", ".vscode/extensions"), ("Cursor", ".cursor/extensions"),
+                          ("VSCodium", ".vscode-oss/extensions")]
+
+    /// "In VS Code and Cursor", with "· an update is available" when one is
+    /// older than the version offered, or "Not installed". Nil in the
+    /// sandboxed build, which can't read those folders.
+    static func note() -> String? {
+        guard ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] == nil else { return nil }
+        let home = getpwuid(getuid()).flatMap { $0.pointee.pw_dir.map { String(cString: $0) } } ?? NSHomeDirectory()
+        var found: [(editor: String, version: [Int])] = []
+        for (editor, folder) in editors {
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: "\(home)/\(folder)")) ?? []
+            let versions = names.filter { $0.hasPrefix(folderPrefix) }.map { version(String($0.dropFirst(folderPrefix.count))) }
+            if let newest = versions.max(by: { $0.lexicographicallyPrecedes($1) }) { found.append((editor, newest)) }
+        }
+        guard !found.isEmpty else { return "Not installed" }
+        let names = found.map(\.editor)
+        let list = names.count < 3 ? names.joined(separator: " and ")
+            : names.dropLast().joined(separator: ", ") + ", and " + names.last!
+        let old = found.contains { $0.version.lexicographicallyPrecedes(offered) }
+        return "In \(list)" + (old ? " · an update is available" : "")
+    }
+
+    /// "0.2.0" or "0.2.0-darwin-arm64" as [0, 2, 0].
+    static func version(_ text: String) -> [Int] {
+        let numbers = text.prefix { $0.isNumber || $0 == "." }
+        return numbers.split(separator: ".").compactMap { Int($0) }
     }
 }
 

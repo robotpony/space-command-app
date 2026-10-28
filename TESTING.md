@@ -996,9 +996,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. The ␣⌘ mark's menu and the ⋮ read Quiet, with a check while it's on.
     6. Advanced: Read Again reads every folder; Reset… asks "Reset the panel?".
     Result:
-- [ ] T149. Settings › Integrations (0.137.0). #p0
+- [x] T149. Settings › Integrations (0.137.0). #p0
     1. Settings' sidebar has Integrations (a puzzle piece) after Open In.
     2. It lists Space Command for Obsidian, saying where it's on (or "Not installed"), with Get Plugin…. Advanced no longer has that row.
     3. Request an Integration… opens a new mail to support@space-command.ca, subject "Integration request", with the version at the foot of the body. Don't send it.
     4. Search Settings for "plugin", "extension" and "integration": each finds the Obsidian row on Integrations.
+    Result:
+- [ ] T150. Space Command for VS Code in Settings › Integrations (0.138.0). #p0
+    1. Settings › Integrations has "Space Command for VS Code" under the Obsidian row, with Get Extension….
+    2. With the extension in none of VS Code, Cursor or VSCodium, its note reads "Not installed". Install the 0.2.0 zip in VS Code, reopen Settings: "In VS Code".
+    3. Install an older build (or rename its folder in ~/.vscode/extensions to …-0.1.0): the note adds "· an update is available".
+    4. Get Extension… opens space-command.ca/help/vscode/ in your browser.
+    5. Search Settings for "vscode" and "cursor": each finds the row.
     Result:

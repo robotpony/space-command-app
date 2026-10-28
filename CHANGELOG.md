@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.138.0 — 2026-10-28
+
+### Added
+
+- Settings › Integrations lists Space Command for VS Code, under Space Command for Obsidian. It says which editors have it (VS Code, Cursor, or VSCodium), or "Not installed", and when one has an older version than the one on offer. Get Extension… opens its page on space-command.ca. In the Mac App Store version, the row shows without saying where it's installed.
+
 ## 0.137.0 — 2026-10-28
 
 ### Added
