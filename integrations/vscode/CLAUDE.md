@@ -9,9 +9,11 @@ npm install      # install dependencies
 npm run dev      # watch mode (rebuilds dist/extension.js on change)
 npm run build    # type check, then a production bundle into dist/
 npm test         # vitest
+npm run package  # build, test, and package dist/space-command-<version>.vsix (scripts/install.sh --package)
+scripts/install.sh  # all that, then install the .vsix into each of code, cursor and codium found on the PATH
 ```
 
-The bundle is `dist/extension.js`, built by esbuild with `vscode` left external. Running it in an Extension Development Host shows a window: ask Bruce first (root `CLAUDE.md` › Coordinate before taking focus).
+The bundle is `dist/extension.js`, built by esbuild with `vscode` left external. Bruce tests it locally with `scripts/install.sh` (it doesn't ship anywhere yet: no Marketplace or Open VSX). Installing changes his editors, so leave the install to him, and running an Extension Development Host shows a window: ask Bruce first (root `CLAUDE.md` › Coordinate before taking focus).
 
 ## Architecture
 

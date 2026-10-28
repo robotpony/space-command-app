@@ -10,4 +10,7 @@ Early days: 0.1.0 loads and shows its version, and the writing commands come nex
 npm install
 npm run build
 npm test
+scripts/install.sh   # packages a .vsix and installs it into VS Code, Cursor and VSCodium
 ```
+
+`scripts/install.sh --package` stops at the `.vsix`, in `dist/`. To install it by hand, run `code --install-extension dist/space-command-<version>.vsix`, or choose Install from VSIX… in the Extensions view's … menu.

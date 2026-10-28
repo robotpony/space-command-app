@@ -5,6 +5,7 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 ## Phase 1 · Start
 
 - [x] Scaffold: package.json, esbuild, vitest, CLAUDE.md, README, CHANGELOG, this plan (0.1.0)
+- [x] Local install: `scripts/install.sh` packages a .vsix and installs it into each editor found (0.1.0)
 - [ ] Shared rules: import the pure modules from `integrations/shared/` once the obsidian helper has moved them
 
 ## Phase 2 · Tag commands
@@ -34,4 +35,4 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 ## Open
 
 - [ ] Box and tag sync when you tick a box by hand: needs a design call through the commander, since VS Code has no way to join the two edits before they land
-- [ ] Where it ships, its publisher and id, and its first public version: Bruce, through the commander
+- [ ] Where it ships: Bruce tests locally first (2026-10-28); publisher `space-command`, id `space-command.space-command`, VS Code 1.90 and later, decided

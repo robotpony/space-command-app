@@ -6,6 +6,11 @@
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/robotpony/warped-space-command.git",
+    "directory": "integrations/vscode"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.90.0"
@@ -29,11 +34,14 @@
   "scripts": {
     "build": "tsc --noEmit && node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "package": "scripts/install.sh --package",
+    "install-local": "scripts/install.sh"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
     "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.0",
     "esbuild": "^0.19.10",
     "typescript": "^5.3.3",
     "vitest": "^4.1.2"
