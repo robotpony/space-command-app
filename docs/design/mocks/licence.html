@@ -5,7 +5,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <!--
   Licensing (Phase 18), proposed 2026-10-19: Settings › Licence in its three states, the activation link,
-  the demo's limit in three candidates (B recommended), About's line, buying, and beta builds.
+  the demo's limit in three candidates (B decided, one project since 2026-10-28), About's line, buying, and beta builds.
   The design is docs/design/licensing/proposal.md. The sketch's styles come from sketch.css,
   shared with the UX sketch, so the page opens from disk and follows any change to them.
 -->
@@ -162,12 +162,12 @@ figcaption { font-size:12px; color:var(--ink-dim); max-width:62ch; }
 
   <section>
     <h2>The demo's limit</h2>
-    <p class="lede" style="margin:-6px 0 18px">Three candidates, each at the moment you reach it. B is the recommendation: it's useful, it names what a licence adds, and it hides nothing.</p>
+    <p class="lede" style="margin:-6px 0 18px">Three candidates, each at the moment you reach it. B is decided, with one project (the user, 2026-10-28, from five): it's useful, it names what a licence adds, and it hides nothing.</p>
     <div class="grid">
       <figure>
-        <header><b>B · Five projects</b><span class="rec">Recommended</span></header>
+        <header><b>B · One project</b><span class="rec">Decided</span></header>
         <div class="sc" data-themed="look" id="opt-b"></div>
-        <figcaption>All projects lists the five, then one Dim line. Click it for the others, each with Follow Instead (on hover) and Buy a Licence…. It closes again on the next visit. Today, Tasks, Ideas, Posts and the scope menu show the five.</figcaption>
+        <figcaption>All projects lists the one, then one Dim line. Click it for the others, each with Follow Instead (on hover) and Buy a Licence…. It closes again on the next visit. Today, Tasks, Posts and the project picker show the one.</figcaption>
       </figure>
       <figure>
         <header><b>B · A project you don't follow yet</b></header>
@@ -328,7 +328,7 @@ const licensedBody = () => {
   return grp('', [
     row(`<span class="state">Licensed to ${team ? 'Warped Visions' : 'Bruce Alderson'}</span>`, '', team ? 'Team of 10 · bruce@example.com · Oct 19th, 2026' : 'Personal · bruce@example.com · Oct 19th, 2026'),
     row('Licence key', btn('Copy Key')),
-  ]) + grp('', [row('Remove licence', btn('Remove Licence…', 'danger'), 'Space Command goes back to following five projects.')]);
+  ]) + grp('', [row('Remove licence', btn('Remove Licence…', 'danger'), 'Space Command goes back to following one project.')]);
 };
 
 function paintDemo() {
@@ -336,7 +336,7 @@ function paintDemo() {
   if (S.added) { w.innerHTML = chrome('Licence', licensedBody()); return; }
   const res = check(S.key);
   w.innerHTML = chrome('Licence',
-    grp('', [row('<span class="state">Demo</span>', btn('Buy…'), 'Follows five projects. A licence follows all of them.')])
+    grp('', [row('<span class="state">Demo</span>', btn('Buy…'), 'Follows one project. A licence follows all of them.')])
     + grp('Licence key', [keyRow(S.key, res)]));
 }
 function paintStatic() {
@@ -346,7 +346,7 @@ function paintStatic() {
   document.getElementById('link-win').innerHTML = chrome('Licence',
     `<div class="sheet-host"><div class="sheet"><span class="t">Add the licence for Bruce Alderson?</span><p>Personal · bruce@example.com</p><p>From a link you opened.</p><span class="end">${btn('Cancel')}${btn('Add Licence', 'primary')}</span></div></div>`);
   document.getElementById('remove-win').innerHTML = chrome('Licence',
-    `<div class="sheet-host"><div class="sheet"><span class="t">Remove this licence?</span><p>Space Command goes back to following five projects. Nothing is deleted, and you can add the key again any time.</p><span class="end">${btn('Remove Licence', 'danger')}${btn('Cancel', 'primary')}</span></div></div>`);
+    `<div class="sheet-host"><div class="sheet"><span class="t">Remove this licence?</span><p>Space Command goes back to following one project. Nothing is deleted, and you can add the key again any time.</p><span class="end">${btn('Remove Licence', 'danger')}${btn('Cancel', 'primary')}</span></div></div>`);
   document.getElementById('opt-a').innerHTML = chrome('Folders',
     grp('Watched folders', [row('<span class="wmono">~/projects</span>', '', '38 projects'), '<div class="pm"><button>+</button><button>−</button></div>'],
       'The demo watches one folder. A licence watches as many as you like. <button class="lnk">Buy a Licence…</button>'));
@@ -363,19 +363,19 @@ const PROJECTS = [
 const OTHERS = ['bike-fit', 'dotfiles', 'eat.warpedvisions.org', 'garden-log', 'hugo-theme-paper', 'kitchen-scale', 'ligatures', 'mx-skills', 'old-blog'];
 const head = title => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope" style="font-weight:600">${title} <small style="color:var(--dim)">▾</small></span></div>`;
 function paintB() {
-  const f = S.followed || PROJECTS.map(p => p[0]);
+  const f = S.followed || [PROJECTS[0][0]];
   const rows = f.map(n => { const p = PROJECTS.find(x => x[0] === n) || [n, 'moss', 'Followed just now', 'news'];
     return `<div class="prow ${p[3]}"><span class="health" style="background:var(--${p[1]})"></span><span class="pmain"><span class="pname">${p[0]}</span><span class="pmeta">${p[2]}</span></span><span></span></div>`; }).join('');
   const others = [...PROJECTS.map(p => p[0]), ...OTHERS].filter(n => !f.includes(n));
   const more = S.moreOpen ? `<div class="more-list">${others.map(n => `<div><span>${n}</span><button class="swap" data-swap="${n}">Follow Instead</button></div>`).join('')}`
     + `<div class="n">and 24 more</div><div class="buy"><button class="buy">Buy a Licence…</button></div></div>` : '';
   document.getElementById('opt-b').innerHTML = head('All projects')
-    + `<div class="card"><div class="plist">${rows}</div><div class="limit ${S.moreOpen ? 'open' : ''}" data-more><span class="chev">›</span>33 more projects, followed with a licence</div>${more}</div>`;
+    + `<div class="card"><div class="plist">${rows}</div><div class="limit ${S.moreOpen ? 'open' : ''}" data-more><span class="chev">›</span>37 more projects, followed with a licence</div>${more}</div>`;
 }
 function paintB2() {
   document.getElementById('opt-b2').innerHTML = head('bike-fit')
     + `<div class="hcard"><div class="hline"><span class="health" style="background:var(--amber)"></span><span>Quiet since Aug 3rd</span></div></div>`
-    + `<div class="gate"><b>Not followed in the demo</b>The demo follows five projects. Follow this one instead of another, or add a licence to follow them all.<div class="do"><button>Follow Instead…</button><button class="buy">Buy a Licence…</button></div></div>`;
+    + `<div class="gate"><b>Not followed in the demo</b>The demo follows one project. Follow this one instead, or add a licence to follow them all.<div class="do"><button>Follow Instead…</button><button class="buy">Buy a Licence…</button></div></div>`;
 }
 function paintC() {
   document.getElementById('opt-c').innerHTML = head('Posts')
@@ -384,7 +384,7 @@ function paintC() {
 }
 function paintAbout() {
   const top = `<img class="badge big" src="favicon.svg" alt="␣⌘"><span class="name">Space Command</span><button class="ver">Version 0.73.0 (1)</button>`;
-  document.getElementById('about-demo').innerHTML = top + `<span class="lic-line"><button>Demo · follows five projects</button></span>`
+  document.getElementById('about-demo').innerHTML = top + `<span class="lic-line"><button>Demo · follows one project</button></span>`
     + `<p class="tagline"><b>Your projects already live in plain text.</b> Space Command reads your notes, plans, and TODO lists, then shows you the one thing to do next.</p>`;
   document.getElementById('about-lic').innerHTML = top + `<span class="lic-line">Licensed to Bruce Alderson</span>`
     + `<p class="tagline"><b>Your projects already live in plain text.</b> Space Command reads your notes, plans, and TODO lists, then shows you the one thing to do next.</p>`;
@@ -416,7 +416,7 @@ document.addEventListener('click', e => {
   if (t.dataset.ed) { S.edition = t.dataset.ed; return render(); }
   if (t.hasAttribute('data-add')) { S.added = true; return paintDemo(); }
   if (t.hasAttribute('data-more')) { S.moreOpen = !S.moreOpen; return paintB(); }
-  if (t.dataset.swap) { const f = S.followed || PROJECTS.map(p => p[0]); f[f.length - 1] = t.dataset.swap; S.followed = f; S.moreOpen = false; return paintB(); }
+  if (t.dataset.swap) { const f = S.followed || [PROJECTS[0][0]]; f[f.length - 1] = t.dataset.swap; S.followed = f; S.moreOpen = false; return paintB(); }
   if (t.id === 'find-send') { S.foundSent = true; return render(); }
 });
 
