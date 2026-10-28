@@ -39,8 +39,8 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 
 ## 0.6.0
 
-- [ ] V21. `- [ ] tune the rover #todo #p0 #p1 #p2 #moonbase #snooze` and `- teach the toaster French #idea`: `#p0` Terracotta, `#p1` Clay, `#p2` Amber, `#idea` Sage, `#snooze` a dashed outline, `#todo` and `#moonbase` Dim, each on a soft chip. #p0
-- [ ] V22. `- [x] pack the cheese #todone #p1`: the text is dimmed and struck, and its tags are faded, not coloured. #p0
-- [ ] V23. Beside the line numbers, a Leaf ring marks a `#focus` task and a Terracotta dot marks a `#p0` one; a done task gets neither. #p0
-- [ ] V24. Switch VS Code between a light and a dark theme: the colours follow, and read clearly in both. #p0
-- [ ] V25. Tags inside backticks, a code block, or front matter stay plain. Clear Space Command › Tag Colours in Settings: everything goes back to plain. Turn it back on. #p0
+- [x] V21. `- [ ] tune the rover #todo #p0 #p1 #p2 #moonbase #snooze` and `- teach the toaster French #idea`: `#p0` Terracotta, `#p1` Clay, `#p2` Amber, `#idea` Sage, `#snooze` a dashed outline, `#todo` and `#moonbase` Dim, each on a soft chip. #p0
+- [x] V22. `- [x] pack the cheese #todone #p1`: the text is dimmed and struck, and its tags are faded, not coloured. #p0
+- [x] V23. Beside the line numbers, a Leaf ring marks a `#focus` task and a Terracotta dot marks a `#p0` one; a done task gets neither. #p0
+- [x] V24. Switch VS Code between a light and a dark theme: the colours follow, and read clearly in both. #p0
+- [x] V25. Tags inside backticks, a code block, or front matter stay plain. Clear Space Command › Tag Colours in Settings: everything goes back to plain. Turn it back on. #p0
