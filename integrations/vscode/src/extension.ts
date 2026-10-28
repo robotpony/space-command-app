@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { registerAppSwitch } from "./AppSwitch";
+import { registerBoxClicks } from "./BoxClicks";
 import { registerHeadingLens } from "./HeadingLens";
 import { registerItemContext } from "./ItemContext";
 import { registerQuickActions } from "./QuickActions";
@@ -19,6 +20,7 @@ export function activate(context: vscode.ExtensionContext): void {
   registerQuickActions(context);
   registerHeadingLens(context);
   registerItemContext(context);
+  registerBoxClicks(context);
   context.subscriptions.push(
     vscode.commands.registerCommand("spaceCommand.version", () => {
       vscode.window.showInformationMessage(`␣⌘ Space Command for VS Code ${VERSION}`);

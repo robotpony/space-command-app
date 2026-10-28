@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-10-28)
+
+### Added
+
+- Click a box to tick it, as in Obsidian. On a task, `#todo` becomes `#todone` with it, and one undo puts both back. The pointer turns to a hand over a box. To turn it off, clear Space Command › Click Boxes in Settings.
+
 ## 0.4.1 (2026-10-28)
 
 ### Fixed

@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -284,7 +284,17 @@
         "mac": "cmd+alt+f",
         "when": "editorTextFocus && editorLangId == markdown && spaceCommand.onItem"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Space Command",
+      "properties": {
+        "spaceCommand.clickBoxes": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Tick a box by clicking it, as in Obsidian. A task's `#todo` becomes `#todone` with it."
+        }
+      }
+    }
   },
   "scripts": {
     "build": "tsc --noEmit && node esbuild.config.mjs production",

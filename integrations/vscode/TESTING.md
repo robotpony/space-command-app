@@ -28,3 +28,11 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 ## 0.4.1
 
 - [x] V15. In TODO.md, on an untagged `- [ ] feed the dragon`, ⌘↩ ticks the box and adds no tag; ⌘. offers Mark Done first. In any other note, the same line gets neither. #p0
+
+## 0.5.0
+
+- [ ] V16. Click inside `[ ]` on `- [ ] feed the dragon #todo`: it reads `- [x] feed the dragon #todone`. Click it again: it's open and `#todo` again. ⌘Z undoes each click in one step. #p0
+- [ ] V17. The pointer is a hand over a box. Clicking just left of `[` or just right of `]` only moves the cursor. #p0
+- [ ] V18. Under `### Moon base #todo`, a click ticks the box and adds no tag; in TODO.md, the same. A plain `- [ ]` box in any note flips too. #p0
+- [ ] V19. Moving onto a box with the arrow keys, or dragging a selection across it, never ticks it. #p0
+- [ ] V20. Clear Space Command › Click Boxes in Settings: clicks only move the cursor, and the hand is gone. Turn it back on. #p0

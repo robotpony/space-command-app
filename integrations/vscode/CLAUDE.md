@@ -23,6 +23,7 @@ The bundle is `dist/extension.js`, built by esbuild with `vscode` left external.
 The extension helps you write Space Command's `#todo`, `#idea` and `#principle` lines, and switches to and from Space Command at a line. Space Command does the finding, tracking and writing back, so there's no index, no sidebar and no scanning.
 
 - **Activation**: on the first Markdown file (`onLanguage:markdown`). Nothing runs on activation but registering commands and providers.
+- **Settings**: under Space Command in VS Code's Settings: `spaceCommand.clickBoxes` (on by default).
 - **Rules**: the tag rules are `integrations/shared/src/` (`tags.ts`, `levels.ts`, `taskFiles.ts`, `blocks.ts`, `blockOps.ts`, `lineOps.ts`, `landing.ts`, `mentions.ts`), shared with Space Command for Obsidian and imported by relative path (`../../shared/src/lineOps`). The space-command obsidian helper owns that folder: message it before changing anything there, change it only with shared's tests and both integrations' tests passing, and bump this version when it changes (`integrations/shared/README.md`). This extension wraps the rules in VS Code's API and adds none of its own. `npm install` installs shared's dependencies too, and `npm test` runs both suites.
 - **Writes**: every write answers a command, a click or a key, and goes through one `TextEditor.edit` (or one `WorkspaceEdit` across files), so a single undo reverses it. Lines are read with `lineAt`, so a CRLF file's endings are kept. Nothing is written outside the workspace.
 - **Runs on the Mac's side** (`extensionKind: ui`), so in a remote window Open in Space Command still reaches the Mac's `open`.
@@ -40,6 +41,8 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 | `headings.ts` | Pure: which headings get progress, Sort and Complete All (the plugin's `HeaderSortExtension.ts` rules), and Sort's edit. |
 | `HeadingLens.ts` | Progress, Sort and Complete All as CodeLens over those headings; Sort Block at Cursor. |
 | `ItemContext.ts` | The `spaceCommand.onItem` context key, true on an item or tagged heading, read as the cursor moves (never writes), so ⌘↩ and ⌥⌘F are bound only there. |
+| `boxes.ts` | Pure: a line's box span, whether a click's column is on it, and the line after a click (the flip plus `syncCheckboxToggle`'s tag write). |
+| `BoxClicks.ts` | Click a box to tick it: a mouse selection change landing inside `[ ]` is the click, written as one edit; the hand pointer over boxes; the `spaceCommand.clickBoxes` setting. |
 | `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 
