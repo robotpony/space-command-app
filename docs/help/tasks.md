@@ -219,6 +219,8 @@ Today's filter bar holds search, then five choices. Only the choice that's on sh
 
 ![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
 
+![Today with New picked, titled "All today · New". Under the focus card, sourdough-book's Ideas: "A troubleshooting chart for flat loaves" with #idea and #p1 at 12:12 pm, and "Interview the market baker about their 40-year starter" with #idea at 11:52 am.](shot:today-new "New: what you added or changed today, newest first.")
+
 The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Click the Today tab while you're on it to step through the choices, and anything but **All** shows in the title, as in "All today · Top".
 
 **Stale** reaches past Today's two days, to what's been untouched longer than **Settings › General › Projects › Stale after** (30 days, by default), by when each line last changed. It lists them in blocks, each with its action on its line:
