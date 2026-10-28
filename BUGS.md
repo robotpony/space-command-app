@@ -8,7 +8,6 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-
 ## Fixed
 
 - 2026-10-28 (0.133.2, df491837): snapshot runs took focus while the user typed; `--snapshot` and `--search-bench` can no longer become the active app, and `tools/debug.sh test` opens in the background. T144.
