@@ -6,15 +6,18 @@
 <!--
   Round 1 (2026-10-28). The user: "let's brainstorm on some Today filters. Ideas: High priority, Open drafts,
   Cleanup, etc." Proposed All, Top, Drafts, New and Cleanup; the user's answers (questions 23–25): Top is #p0 and
-  #p1; Cleanup digs deep, past Today's window, so stale tasks can be promoted or demoted further; New counts from
-  the start of the day. This page draws Today's filter bar with those five choices, at 380 pt with the 0.36.2 type
-  scale, and Cleanup's promote and demote two ways. Styles come from sketch.css.
+  #p1; Cleanup digs deep, past Today's window; New counts from the start of the day.
+  Round 2 (2026-10-28, questions 28–32). "Icons need some work, but intent looks good." No promote and demote
+  arrows: right-click and the keys do that, but a block could use a Snooze or other choice (28). Stale means
+  Settings › General › Projects › Stale after (29). Long-snoozed tasks show too, perhaps squashed (30). Today
+  samples everything, so every block stays (31). Cleanup gets squash wording, with a count (32). The icons are
+  redrawn after the SF Symbols the other filter bars use. At 380 pt with the 0.36.2 type scale; styles come from
+  sketch.css.
 -->
 <link rel="stylesheet" href="sketch.css">
 <style id="local">
 .wrap { max-width:1300px; }
 .bar-top { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 22px; font-size:12px; color:var(--ink-dim); }
-.bar-top label { display:inline-flex; gap:8px; align-items:center; }
 .look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
 .look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
 .look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
@@ -28,58 +31,47 @@
 .lights { display:flex; gap:6px; margin-right:2px; }
 .lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
 .lights i + i { background:#61c554; }
-svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
 .bar2 button { display:flex; align-items:center; justify-content:center; gap:4px; height:28px; min-width:24px; padding:0 5px; border-radius:7px; flex:none; }
 .bar2 button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
 .bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
-.bar2 .n { font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; margin-left:1px; }
+.bar2 .n { font-size:10.5px; color:var(--faint); font-variant-numeric:tabular-nums; }
+.bar2 button[aria-pressed="true"] .n { color:var(--dim); }
 
 .progress { display:flex; align-items:center; gap:8px; padding:0 6px; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
 .progress .bar { flex:1; height:3px; background:var(--overlay); border-radius:2px; overflow:hidden; }
 .views { display:grid; gap:10px; }
-.proj > header .when { margin-left:auto; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; }
 .item .meta { float:right; margin-left:8px; font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; }
 .item .meta.age { color:var(--amber); }
 .mark { width:12px; height:12px; border-radius:50%; border:1.5px solid var(--sage); box-sizing:border-box; margin-top:3px; }
-.mark.live { background:linear-gradient(90deg, var(--oak) 50%, transparent 50%); }
+.mark.live { background:linear-gradient(0deg, var(--oak) 50%, transparent 50%); }
 .mark.cold { border-color:var(--faint); }
 .k2 { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--faint); font-weight:700; padding:2px 8px 0; display:flex; gap:8px; align-items:baseline; }
 .k2 .why { text-transform:none; letter-spacing:0; font-weight:400; font-size:11px; }
+.k2 .act { margin-left:auto; text-transform:none; letter-spacing:0; font-size:11.5px; font-weight:600; color:var(--sage); cursor:pointer; padding:2px 0; }
+.k2 .act + .act { margin-left:10px; }
+.k2 .act:hover { text-decoration:underline; text-underline-offset:2px; }
 .copy { font-family:var(--mono); font-size:11px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.focus .src { margin-top:2px; }
 .more2 { padding:2px 12px 8px 34px; font-size:11.5px; color:var(--sage); font-weight:600; }
-.empty { padding:24px 12px; text-align:center; color:var(--faint); font-size:12px; }
-
-/* Cleanup: promote and demote. */
-.item { position:relative; transition:opacity .35s, max-height .35s, padding .35s, background .35s; max-height:80px; }
-.item.leaving { opacity:0; max-height:0; padding-block:0; overflow:hidden; }
-.item.moved { background:color-mix(in srgb, var(--sage) 14%, transparent); }
-.pd { display:none; position:absolute; right:2px; top:2px; gap:2px; background:var(--surface); border-radius:6px; }
-.v-A .item:hover .pd { display:flex; }
-.v-A .item:hover .meta { visibility:hidden; }
-.pd button { width:24px; height:24px; display:grid; place-items:center; color:var(--dim); border-radius:6px; font-size:12px; }
-.pd button:hover { background:var(--overlay); color:var(--text); }
-.ladder { display:none; }
-.v-B .item .tag.pr, .v-B .item .tag.none { cursor:pointer; }
-.v-B .item .tag.none { color:var(--faint); border:1px dashed var(--faint); background:none; }
-.v-A .item .tag.none { display:none; }
-.menu { position:absolute; z-index:5; right:30px; top:24px; background:var(--surface); border:1px solid var(--edge); border-radius:8px; box-shadow:var(--shadow); padding:4px; display:grid; font-size:12px; min-width:150px; }
-.menu button { text-align:left; padding:4px 10px; border-radius:5px; display:flex; gap:10px; }
-.menu button:hover { background:var(--sage); color:var(--base); }
-.menu button kbd { margin-left:auto; font:inherit; opacity:.6; }
-.menu hr { border:0; border-top:1px solid var(--edge); margin:3px 6px; }
+.block { display:grid; gap:6px; transition:opacity .4s; }
+.block.gone { opacity:0; }
+.note { display:flex; align-items:center; gap:8px; padding:0 12px; font-size:12px; color:var(--dim); min-height:24px; }
+.note button { color:var(--sage); font-weight:600; padding:0; }
 
 .notes { max-width:82ch; color:var(--ink-dim); font-size:13px; }
 .notes h2 { margin-top:28px; }
 .notes li { margin:5px 0; }
 .notes ol { padding-left:22px; }
+.notes table { border-collapse:collapse; font-size:12.5px; }
+.notes td, .notes th { padding:4px 14px 4px 0; text-align:left; vertical-align:middle; }
+.notes td svg.i { color:var(--ink); }
 </style>
 
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Today Filters</h1>
-    <p class="lede">Round 1. Today's filter bar has only search. It gets five choices, each answering a question you'd ask on opening the panel: <b>All</b> (Today as now), <b>Top</b> (what matters?), <b>Drafts</b> (what am I writing?), <b>New</b> (what moved today?) and <b>Cleanup</b> (what's gone stale?). Click the bar's icons in any panel. In Cleanup, hover a row (A) or click its chip (B) to promote or demote it.</p>
+    <p class="lede">Round 2. Today's filter bar gets five choices, each answering a question you'd ask on opening the panel: <b>All</b> (Today as now), <b>Top</b> (what matters?), <b>Drafts</b> (what am I writing?), <b>New</b> (what moved today?) and <b>Squash</b> (what's gone stale?), with a count beside Squash. Squash samples everything, as Today does, and each block has its own action. No arrows on the rows: right-click and the keys (0–4, S) still promote, demote and snooze one at a time. Click the bar's icons in any panel; the Squash panels' actions work.</p>
   </header>
 
   <div class="bar-top">
@@ -89,28 +81,28 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
   <div class="cols" id="cols"></div>
 
   <section class="notes">
-    <h2>The choices</h2>
+    <h2>The icons</h2>
+    <p>Redrawn after SF Symbols, as the other filter bars use them (All is <code>square.grid.2x2</code> everywhere; Drafts matches Posts' Drafts).</p>
+    <table id="icons"></table>
+    <h2>Squash, as drawn</h2>
     <ul>
-      <li><b>All.</b> Today as built: the focus card, the draft in progress, the latest copy, then each project's rows within the budget (3 a project, 12 in all).</li>
-      <li><b>Top.</b> Every <code>#p0</code> and <code>#p1</code> in the scope, at any age, with no budget and no "N more". The focus card still leads, as on every view (question 23).</li>
-      <li><b>Drafts.</b> Every open draft across sites, vaults and docs, the most recently edited first, live drafts with their half-filled ring. Today alone shows only the one in progress.</li>
-      <li><b>New.</b> Tasks and ideas whose line was first seen or changed since the start of the day, newest first, with the time beside each (question 25). Finished ones count, struck through, until they clear.</li>
-      <li><b>Cleanup.</b> Digs past Today's two-day window (question 24): open tasks whose line hasn't changed in 3 weeks, oldest first, with their age in Amber; drafts not edited in 30 days; failed tests; and what's finished but still showing, with Squash in Today beside it. The point is to act: promote a stale task, or push it further down.</li>
-    </ul>
-    <h2>Promote and demote, as drawn</h2>
-    <ul>
-      <li>Promote raises one tier (none → <code>#p2</code> → <code>#p1</code> → <code>#p0</code>); demote lowers one (<code>#p2</code> → <code>#p3</code> → <code>#p4</code>), then snoozes. Both write the tag to the line, as the 0–4 keys do; S snoozes and Let Go is in the right-click menu, as now.</li>
-      <li>A change to the line counts as touching it, so a promoted or demoted row has a fresh date and leaves Cleanup. It fades out here after a Sage flash; ⌘Z brings it back, as for any write.</li>
-      <li><b>A · hover arrows.</b> ↑ and ↓ appear at the row's end on hover, over its age. Quick for a run of decisions; nothing shows at rest.</li>
-      <li><b>B · the chip is the control.</b> Every Cleanup row shows its priority chip, a dashed "p–" when it has none, and a click opens the ladder (p0–p4, Snooze, Let Go). The object is the control, but it's two clicks.</li>
+      <li><b>Stale</b>: open tasks whose line hasn't changed for longer than Settings › General › Projects › Stale after (30 days by default, question 29), oldest first, age in Amber. Each block line has an action (28):
+        <ul>
+          <li><b>A · Snooze all</b> writes <code>#snooze</code> to each line, in one write with one Undo. They leave Today and All tasks, and stay findable under snoozed.</li>
+          <li><b>B · Squash stale</b> writes nothing: they leave Today and the Squash list until their line changes, as Squash Done works, with the squash notice and its Undo.</li>
+        </ul></li>
+      <li><b>Snoozed long</b>: snoozed tasks whose line hasn't changed for longer than Stale after (30). Squash takes them out of view, nothing written; Wake (right-click, or S) brings one back.</li>
+      <li><b>Gone cold</b>: drafts with no edit for longer than Stale after. No block action: a draft is never squashed (question 17); open one, or right-click.</li>
+      <li><b>Failed tests</b>: Focus the failed tests, as question 13 builds it.</li>
+      <li><b>Finished</b>: done tasks and old copies still showing, with Squash in Today (0.134.0).</li>
+      <li>The count beside Squash is everything in the list (32), so you can see how much has gone stale before you open it. It counts in the scope picked: Today across every project, or one project.</li>
     </ul>
     <h2>Open questions</h2>
-    <ol start="28">
-      <li>Promote and demote: A (hover arrows) or B (the chip opens the ladder)?</li>
-      <li>Stale means a line unchanged for 3 weeks: right, or longer (6 weeks), or a setting beside Squash?</li>
-      <li>Should Cleanup show snoozed tasks that have been asleep a long time, so you can wake them or let them go?</li>
-      <li>Cleanup's other blocks (cold drafts, failed tests, finished rows and old copies): keep all three, or stale tasks only?</li>
-      <li>Should the bar show a count beside Cleanup when it holds anything (drawn here, Faint), or no counts?</li>
+    <ol start="33">
+      <li>Stale tasks' action: A (Snooze all, written) or B (Squash stale, app-side until the line changes), or both side by side as drawn in the second Squash panel?</li>
+      <li>Is "Squash" the right name for the choice, now that Squash in Today is the ⋮ item? Or "Stale"?</li>
+      <li>Should the ⋮'s Squash in Today take stale and long-snoozed items too, or only done tasks and old copies, as now?</li>
+      <li>Should Drafts and New show counts too, or only Squash?</li>
     </ol>
   </section>
 </div>
@@ -125,105 +117,99 @@ const ICON = {
   clipboard: P('<rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/>'),
   more: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
   search: P('<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>'),
+  // square.grid.2x2
   All: P('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'),
-  Top: P('<path d="M8 13.5V3"/><path d="m4 7 4-4 4 4"/><path d="M4 13.5h8"/>'),
-  Drafts: P('<path d="M10.5 2.8 13.2 5.5 6 12.7l-3.2.5.5-3.2z"/><path d="M9.2 4.1l2.7 2.7"/>'),
-  New: P('<path d="M8 2.5v3M8 10.5v3M2.5 8h3M10.5 8h3"/><circle cx="8" cy="8" r="1"/>'),
-  Cleanup: P('<path d="M9.5 2.5 6.8 8.2"/><path d="M4 8.5h6l.8 5H3.2z"/><path d="M5.5 11v2.5M7.5 11v2.5"/>'),
+  // flag
+  Top: P('<path d="M4 14V2.5"/><path d="M4 3c3-1.6 5 1.6 8.5 0v6.5c-3.5 1.6-5.5-1.6-8.5 0"/>'),
+  // circle, as Posts' Drafts
+  Drafts: P('<circle cx="8" cy="8" r="5"/>'),
+  // sparkle
+  New: P('<path d="M8 2c.4 3.2 2.8 5.6 6 6-3.2.4-5.6 2.8-6 6-.4-3.2-2.8-5.6-6-6 3.2-.4 5.6-2.8 6-6z"/>'),
+  // arrow.down.and.line.horizontal.and.arrow.up
+  Squash: P('<path d="M2.5 8h11"/><path d="M8 1.5v4M5.8 3.6 8 5.8l2.2-2.2"/><path d="M8 14.5v-4M5.8 12.4 8 10.2l2.2 2.2"/>'),
 };
-const CHOICES = ['All', 'Top', 'Drafts', 'New', 'Cleanup'];
+const SF = { All:'square.grid.2x2', Top:'flag', Drafts:'circle', New:'sparkle', Squash:'arrow.down.and.line.horizontal.and.arrow.up' };
+const WHAT = { All:'Today as now', Top:'#p0 and #p1, any age, no budget', Drafts:'Every open draft, last edited first', New:'Changed since the start of the day', Squash:'What’s gone stale, finished or failed' };
+const CHOICES = ['All', 'Top', 'Drafts', 'New', 'Squash'];
 const FOCUS = ['Ship the project picker', 'space-command · PLAN.md'];
 
-const box = (done) => `<span class="box"></span>`;
-const tag = (t) => t ? ` <span class="tag ${t.startsWith('p') ? t : 'cat'}">#${t}</span>` : '';
-const row = (t, o = {}) => `<div class="item ${o.done ? 'done' : ''}">${o.mark ? `<span class="mark ${o.mark}"></span>` : box()}<span class="txt">${o.meta ? `<span class="meta ${o.age ? 'age' : ''}">${o.meta}</span>` : ''}${t}${tag(o.p)}</span></div>`;
-const group = (name, rows, o = {}) => `<section class="proj"><header><span class="health" style="background:var(${o.h || '--moss'})"></span><span class="name">${name}</span>${o.when ? `<span class="when">${o.when}</span>` : ''}</header><div class="sec">${rows.join('')}</div>${o.more ? `<div class="more2">${o.more}</div>` : ''}</section>`;
+const tag = (t) => t ? ` <span class="tag ${t === 'snooze' ? 'snooze' : t.startsWith('p') ? t : 'idea'}">#${t}</span>` : '';
+const row = (t, o = {}) => `<div class="item ${o.done ? 'done' : ''}">${o.mark != null ? `<span class="mark ${o.mark}"></span>` : '<span class="box"></span>'}<span class="txt">${o.meta ? `<span class="meta ${o.age ? 'age' : ''}">${o.meta}</span>` : ''}${t}${tag(o.p)}</span></div>`;
+const group = (name, rows, o = {}) => `<section class="proj"><header><span class="health" style="background:var(${o.h || '--moss'})"></span><span class="name">${name}</span></header><div class="sec">${rows.join('')}</div>${o.more ? `<div class="more2">${o.more}</div>` : ''}</section>`;
+const block = (id, head, why, acts, body) => `<div class="block" data-block="${id}"><div class="k2">${head} <span class="why">${why}</span>${acts.map(a => `<span class="act" data-act="${a}">${a}</span>`).join('')}</div>${body}</div>`;
 
 const VIEW = {
   All: () => `
     <div class="progress"><span>3 / 11</span><span class="bar"><i style="width:27%"></i></span></div>
     ${group('space-command', [row('Focus the failed tests', { p:'p1' }), row('Record 0.134.0 in the design log', { done:1 }), row('Mock Today’s filters'), row('Time search on 100,000 items')], { more:'2 more' })}
     ${group('sourdough-book', [row('Retest the rye starter at 21°C', { p:'p0' }), row('Proof the chapter 3 photos', { done:1 })])}
-    ${group('w42', [row('Sidebars, revisited', { mark:'' , meta:'draft · 2 h' })], { h:'--sage' })}
+    ${group('w42', [row('Sidebars, revisited', { mark:'', meta:'2 h' })], { h:'--sage' })}
     <div class="k2">Latest copy</div><div class="copy" style="padding:0 8px">tools/debug.sh test --folder ~/projects/test</div>`,
   Top: () => `
     ${group('sourdough-book', [row('Retest the rye starter at 21°C', { p:'p0' }), row('Ask the printer about matte stock', { p:'p1', meta:'9 d' })])}
     ${group('space-command', [row('Focus the failed tests', { p:'p1' }), row('Accessibility pass before beta', { p:'p1', meta:'3 wk' }), row('Notarize the 0.140 beta', { p:'p1', meta:'5 d' })])}
     ${group('kitchen-notes', [row('Fix the broken recipe index links', { p:'p1', meta:'2 wk' })], { h:'--amber' })}`,
   Drafts: () => `
-    ${group('w42', [row('Sidebars, revisited', { mark:'', meta:'2 h' }), row('The panel that wasn’t', { mark:'', meta:'4 d' }), row('Notes on a menu bar app', { mark:'', meta:'3 wk' })], { h:'--sage' })}
+    ${group('w42', [row('Sidebars, revisited', { mark:'', meta:'2 h' }), row('The panel that wasn’t', { mark:'', meta:'4 d' }), row('Notes on a menu bar app', { mark:'', meta:'5 wk' })], { h:'--sage' })}
     ${group('not-a-chef', [row('Rye, slowly', { mark:'live', meta:'1 d' }), row('A week of soup', { mark:'live', meta:'6 d' })], { h:'--sage' })}
     ${group('kitchen-notes', [row('Starter troubleshooting', { mark:'', meta:'12 d' })], { h:'--amber' })}`,
   New: () => `
     ${group('space-command', [row('Focus the failed tests', { p:'p1', meta:'2:14 pm' }), row('Mock Today’s filters', { meta:'1:52 pm' }), row('Record 0.134.0 in the design log', { done:1, meta:'1:40 pm' }), row('Squash in Today: check the notice’s count', { meta:'10:05 am' })])}
     ${group('sourdough-book', [row('Proof the chapter 3 photos', { done:1, meta:'11:30 am' })])}
     ${group('ideas', [row('A weekly look back on Today', { p:'idea', meta:'9:12 am' })], { h:'--sage' })}`,
-  Cleanup: (v) => `
-    <div class="k2">Untouched <span class="why">3 weeks or more, oldest first</span></div>
-    ${group('space-command', [stale('Write the App Store sandbox notes', '9 wk', ''), stale('Try a Spotlight importer for tasks', '6 wk', 'p3'), stale('Accessibility pass before beta', '3 wk', 'p1')])}
-    ${group('kitchen-notes', [stale('Retag the old bread posts', '11 wk', 'p2'), stale('Move photos to the new folder', '4 wk', '')], { h:'--amber' })}
-    <div class="k2">Gone cold <span class="why">drafts, 30 days without an edit</span></div>
-    ${group('w42', [row('Notes on a menu bar app', { mark:'cold', meta:'5 wk', age:1 })], { h:'--sage' })}
-    <div class="k2">Failed tests</div>
-    ${group('space-command', [row('T141 · Edit on a post’s detail opens the editor', { meta:'TESTING.md' })])}
-    <div class="k2">Finished, still showing <span class="why">2 done tasks, 4 old copies · <span style="color:var(--sage);font-weight:600;cursor:pointer">Squash in Today</span></span></div>`,
+  Squash: (v) => `
+    ${block('stale', 'Stale', 'over 30 days', v === 'A' ? ['Snooze all'] : ['Snooze all', 'Squash'], `
+      ${group('space-command', [row('Write the App Store sandbox notes', { meta:'9 wk', age:1 }), row('Try a Spotlight importer for tasks', { meta:'6 wk', age:1, p:'p3' })])}
+      ${group('kitchen-notes', [row('Retag the old bread posts', { meta:'11 wk', age:1, p:'p2' }), row('Move photos to the new folder', { meta:'5 wk', age:1 })], { h:'--amber' })}`)}
+    ${block('snoozed', 'Snoozed long', 'over 30 days', ['Squash'], `
+      ${group('sourdough-book', [row('Index the glossary', { meta:'4 mo', age:1, p:'snooze' })])}`)}
+    ${block('cold', 'Gone cold', 'drafts, over 30 days', [], `
+      ${group('w42', [row('Notes on a menu bar app', { mark:'cold', meta:'5 wk', age:1 })], { h:'--sage' })}`)}
+    ${block('failed', 'Failed tests', '', ['Focus'], `
+      ${group('space-command', [row('T141 · Edit on a post’s detail opens the editor', { meta:'TESTING.md' })])}`)}
+    ${block('done', 'Finished', '2 done tasks, 4 old copies', ['Squash'], '')}`,
 };
-function stale(t, age, p) {
-  return `<div class="item" data-p="${p}"><span class="box"></span><span class="txt"><span class="meta age">${age}</span>${t} <span class="tag ${p ? 'pr ' + p : 'none'}">${p ? '#' + p : 'p–'}</span></span><span class="pd"><button data-step="-1" title="Promote">↑</button><button data-step="1" title="Demote">↓</button></span></div>`;
-}
-const LADDER = ['p0', 'p1', 'p2', 'p3', 'p4', 'snooze'];
-function step(item, d) {
-  const cur = item.dataset.p;
-  let i = cur ? LADDER.indexOf(cur) : 2.5;
-  i = d < 0 ? Math.floor(i - 0.5) : Math.ceil(i + 0.5);
-  i = Math.max(0, Math.min(LADDER.length - 1, i));
-  set(item, LADDER[i]);
-}
-function set(item, p) {
-  const t = item.querySelector('.tag');
-  t.className = 'tag ' + (p === 'snooze' ? 'snooze' : p);
-  t.textContent = '#' + p;
-  item.classList.add('moved');
-  setTimeout(() => item.classList.add('leaving'), 650);
-}
+const COUNT = 10;
 
 function panel(v, choice) {
   const el = document.createElement('div');
-  el.className = 'sc v-' + v; el.dataset.look = opt.look;
+  el.className = 'sc'; el.dataset.look = opt.look;
+  let count = COUNT;
   const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
   const head = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">Today<small>▾</small></span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === 'today'}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>`;
-  const draw = (c) => {
-    const bar = `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span>${CHOICES.map(k => `<button data-c="${k}" title="${k}" aria-pressed="${k === c}">${ICON[k]}${k === c ? `<span>${k}</span>` : ''}${k === 'Cleanup' && k !== c ? '<span class="n">8</span>' : ''}</button>`).join('')}</div>`;
-    const focus = `<div class="focus"><span class="k">Focus</span><span class="t">${FOCUS[0]}</span><span class="src"><span>${FOCUS[1]}</span></span></div>`;
-    el.innerHTML = head + bar + focus + `<div class="views">${VIEW[c](v)}</div>`;
-  };
+  const bar = (c) => `<div class="bar2"><button>${ICON.search}</button><span class="rule"></span>${CHOICES.map(k => `<button data-c="${k}" title="${k}" aria-pressed="${k === c}">${ICON[k]}${k === c ? `<span>${k}</span>` : ''}${k === 'Squash' && count ? `<span class="n">${count}</span>` : ''}</button>`).join('')}</div>`;
+  const focus = `<div class="focus"><span class="k">Focus</span><span class="t">${FOCUS[0]}</span><span class="src"><span>${FOCUS[1]}</span></span></div>`;
+  const draw = (c) => { el.innerHTML = head + bar(c) + focus + `<div class="views">${VIEW[c](v)}</div>`; el.dataset.c = c; };
   draw(choice);
   el.addEventListener('click', e => {
     const c = e.target.closest('[data-c]');
-    if (c) { draw(c.dataset.c); return; }
-    const s = e.target.closest('[data-step]');
-    if (s && v === 'A') { step(s.closest('.item'), Number(s.dataset.step)); return; }
-    el.querySelectorAll('.menu').forEach(m => m.remove());
-    const chip = e.target.closest('.item .tag');
-    if (chip && v === 'B' && chip.closest('[data-p]')) {
-      const item = chip.closest('.item');
-      const m = document.createElement('div'); m.className = 'menu';
-      m.innerHTML = ['p0', 'p1', 'p2', 'p3', 'p4'].map((p, i) => `<button data-set="${p}">#${p}<kbd>${i}</kbd></button>`).join('') + '<hr><button data-set="snooze">Snooze<kbd>S</kbd></button><button data-set="snooze">Let Go</button>';
-      m.addEventListener('click', ev => { const b = ev.target.closest('[data-set]'); if (b) { set(item, b.dataset.set); m.remove(); ev.stopPropagation(); } });
-      item.append(m);
-    }
+    if (c) { count = COUNT; draw(c.dataset.c); return; }
+    const a = e.target.closest('[data-act]');
+    if (!a) return;
+    const b = a.closest('.block');
+    const n = b.querySelectorAll('.item').length || 6;
+    const act = a.dataset.act;
+    const msg = act === 'Snooze all' ? `Snoozed ${n} tasks` : act === 'Focus' ? null : `Squashed ${n} ${b.dataset.block === 'done' ? 'items' : 'stale items'}`;
+    if (!msg) { a.textContent = 'Focused'; return; }
+    b.classList.add('gone');
+    setTimeout(() => {
+      count = Math.max(0, count - n);
+      el.querySelector('.bar2').outerHTML = bar(el.dataset.c);
+      b.outerHTML = `<div class="note">${msg}<button data-undo>Undo</button></div>`;
+    }, 400);
   });
+  el.addEventListener('click', e => { if (e.target.closest('[data-undo]')) { count = COUNT; draw(el.dataset.c); } });
   return el;
 }
 
 const opt = { look:'light' };
 const LAYOUTS = [
-  { v:'A', c:'All', title:'All, as Today is now', notes:['The bar gains four choices after All.', 'Cleanup shows a Faint count when it holds anything.'] },
+  { v:'A', c:'All', title:'All, as Today is now', notes:['The bar gains four choices after All.', 'The count beside Squash is everything in it.'] },
   { v:'A', c:'Top', title:'Top', notes:['#p0 and #p1 at any age, no budget.', 'Age shows on rows older than two days.'] },
   { v:'A', c:'Drafts', title:'Drafts', notes:['Every open draft, last edited first.', 'Live drafts keep their half-filled ring.'] },
   { v:'A', c:'New', title:'New', notes:['Lines new or changed since the start of the day, newest first, with the time.'] },
-  { v:'A', c:'Cleanup', title:'Cleanup · A, hover arrows', notes:['Hover a stale row: ↑ promotes a tier, ↓ demotes one, then snoozes.', 'The row leaves once its line changes.'] },
-  { v:'B', c:'Cleanup', title:'Cleanup · B, the chip is the control', notes:['Every row shows its chip ("p–" when none); a click opens the ladder.', 'p0–p4, Snooze, Let Go, with their keys.'] },
+  { v:'A', c:'Squash', title:'Squash · A, Snooze all', notes:['Stale tasks get Snooze all (written); snoozed-long and finished get Squash (app-side).', 'Each action leaves one line with Undo.'] },
+  { v:'B', c:'Squash', title:'Squash · B, both on stale', notes:['Stale tasks offer Snooze all and Squash side by side.', 'Squash writes nothing; they return when the line changes.'] },
 ];
 function renderAll() {
   const cols = document.getElementById('cols'); cols.innerHTML = '';
@@ -233,6 +219,7 @@ function renderAll() {
     col.append(panel(l.v, l.c)); cols.append(col);
   }
 }
+document.getElementById('icons').innerHTML = '<tr><th></th><th>Choice</th><th>SF Symbol</th><th>Shows</th></tr>' + CHOICES.map(k => `<tr><td>${ICON[k]}</td><td>${k}</td><td><code>${SF[k]}</code></td><td>${WHAT[k]}</td></tr>`).join('');
 document.getElementById('look').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   opt.look = b.dataset.v;
