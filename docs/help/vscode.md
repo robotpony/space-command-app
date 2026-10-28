@@ -1,31 +1,31 @@
 # Space Command for VS Code
 
-Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, and tidy tags, and it switches to Space Command at the line you're on.
+Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, and tidy tags. It shows tags in Space Command's colours, lets you tick a box with a click, and switches to Space Command at the line you're on.
 
-**It's an early test.** Version 0.4.1 is for early testers, and it will change. Tell us what works and what doesn't.
+**It's an early test.** Version 0.6.0 is for early testers, and it will change. Tell us what works and what doesn't.
 
 **You don't need it.** Space Command reads your folders the same way with or without the extension, and your editor stays an ordinary editor. The extension is handy if you write tasks in VS Code: fewer tags to type, and fewer to get wrong.
 
-The extension doesn't scan your folders or keep a list of tasks. It only writes when you choose a command, never in the background.
+The extension doesn't scan your folders or keep a list of tasks. It only writes when you choose a command or click a box, never in the background.
 
 You need VS Code 1.90 or later, Cursor, or VSCodium.
 
 ## Download
 
-[Download Space Command for VS Code 0.4.1](/help/downloads/space-command-vscode-0.4.1.zip) (zip, 15 KB)
+[Download Space Command for VS Code 0.6.0](/help/downloads/space-command-vscode-0.6.0.zip) (zip, 18 KB)
 
-Its SHA-256 checksum is `866b7bc848d641d51d6e61cba04de397846fdd5add1dbfa995e5b480a5b60ac0`.
+Its SHA-256 checksum is `a5059efca4500fcf0cd3f9d3f22862f3cc9de7e4c3f274c2fa39cb5bc6f6a16f`.
 
 ## Install the extension
 
 To install it:
 
 1. Download the zip above.
-2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.4.1.vsix`.
+2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.6.0.vsix`.
 3. In VS Code, open the Extensions view with <kbd>⇧⌘X</kbd>.
 4. Click **⋯** at the top of the view.
 5. Choose **Install from VSIX…**.
-6. Pick `space-command-0.4.1.vsix`.
+6. Pick `space-command-0.6.0.vsix`.
 7. Reload the window when VS Code asks.
 
 Cursor and VSCodium install it the same way.
@@ -33,7 +33,7 @@ Cursor and VSCodium install it the same way.
 From Terminal, you can install it with one command instead:
 
 ```
-code --install-extension space-command-0.4.1.vsix
+code --install-extension space-command-0.6.0.vsix
 ```
 
 Use `cursor` or `codium` in place of `code` for those editors.
@@ -88,6 +88,31 @@ Over a tagged heading, and over any heading with boxes in a task file such as `T
 
 The rules are the same as Space Command's and [Space Command for Obsidian](obsidian.md)'s: a task ticked in VS Code reads as done in Space Command, and the other way round.
 
+## Tag colours
+
+In Markdown files, tags show in Space Command's colours, each on a soft chip, in light and dark:
+
+| Tag | Colour |
+| --- | --- |
+| `#p0` | Terracotta |
+| `#p1` | Clay |
+| `#p2` | Amber |
+| `#idea` | Sage |
+| `#snooze` | A dashed outline |
+| Every other tag | Dim |
+
+Done tasks are dimmed and struck through, with their tags faded.
+
+Beside the line number, a Leaf ring marks a task in focus, and a Terracotta dot marks a task at `#p0`.
+
+To turn all of it off, clear **Space Command › Tag Colours** in VS Code's Settings.
+
+## Click a box
+
+Click a box to tick it, as in Obsidian. On a task, `#todo` becomes `#todone` with it, and one <kbd>⌘Z</kbd> puts both back. The pointer turns to a hand over a box.
+
+To turn it off, clear **Space Command › Click Boxes** in VS Code's Settings.
+
 ## Switching between the apps
 
 **Open in Space Command** shows the line you're on in Space Command.
@@ -112,6 +137,4 @@ It only reads, and never installs anything. **Get Extension…** opens this page
 These are coming in later versions:
 
 - Suggestions as you type `#` and `@`.
-- Boxes you can click.
-- Tag colours and focus marks.
 - Tag chips in the Markdown preview.
