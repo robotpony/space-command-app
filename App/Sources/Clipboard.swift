@@ -95,8 +95,11 @@ final class ClipboardController {
     /// while the panel is closed.
     @ObservationIgnored var currentProject: () -> RootPath? = { nil }
     /// The tab's scopes after All copies: each project, as Tasks names it,
-    /// then each site on Posts that isn't one, with the folder it stands for.
+    /// with the folder it stands for.
     @ObservationIgnored var scopes: () -> [(name: String, place: RootPath)] = { [] }
+    /// The sites on Posts that aren't projects, by name: a marker naming
+    /// one files its copy under the project it sits inside (question 68).
+    @ObservationIgnored var sites: () -> [(name: String, place: RootPath)] = { [] }
 
     /// The folder a scope stands for; nil for All copies.
     func place(named name: String) -> RootPath? {
@@ -113,12 +116,28 @@ final class ClipboardController {
     func place(annotated scope: String) -> RootPath? {
         let scopes = scopes()
         guard CopyMarker.isPath(scope) else {
-            return scopes.first { $0.name.caseInsensitiveCompare(scope) == .orderedSame }?.place
+            func named(_ list: [(name: String, place: RootPath)]) -> RootPath? {
+                list.first { $0.name.caseInsensitiveCompare(scope) == .orderedSame }?.place
+            }
+            return named(scopes) ?? named(sites()).flatMap { holding(library.folder(of: $0), in: scopes) }
         }
-        let path = CopyMarker.expand(scope, home: Self.home)
-        return scopes.map { ($0.place, library.folder(of: $0.place)) }
+        return holding(CopyMarker.expand(scope, home: Self.home), in: scopes)
+    }
+
+    /// The deepest scope whose folder holds `path`.
+    private func holding(_ path: String, in scopes: [(name: String, place: RootPath)]) -> RootPath? {
+        scopes.map { ($0.place, library.folder(of: $0.place)) }
             .filter { path == $1 || path.hasPrefix($1 + "/") }
             .max { $0.1.count < $1.1.count }?.0
+    }
+
+    /// Where a place's copies are filed: the place when it's a project,
+    /// or the project it sits inside, as for a site that isn't one
+    /// (question 68). Nil when no project holds it.
+    func filed(_ place: RootPath) -> RootPath? {
+        let scopes = scopes()
+        if scopes.contains(where: { $0.place == place }) { return place }
+        return holding(library.folder(of: place), in: scopes)
     }
 
     /// The user's own home, even in the sandbox, for `~/` in an annotation.
@@ -763,7 +782,9 @@ final class ClipboardController {
     /// The copies a scope shows: all of them for All, or one project's.
     func entries(in project: RootPath?) -> [Entry] {
         guard let project else { return entries }
-        return entries.filter { $0.project == project }
+        // Copies filed under a site before it had no place of its own
+        // show under the project it sits in.
+        return entries.filter { entry in entry.project.map { $0 == project || filed($0) == project } == true }
     }
 
     /// The copies the filter bar's choice and search leave: those with

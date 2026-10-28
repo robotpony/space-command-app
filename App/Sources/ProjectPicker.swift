@@ -93,7 +93,8 @@ struct ProjectPicker: View {
         let words = query.lowercased().split(separator: " ").map(String.init)
         if !words.isEmpty {
             let matches = entries.filter { entry in words.allSatisfy { entry.name.lowercased().contains($0) } }
-            return (words.allSatisfy { "all".contains($0) } ? [Row()] : []) + matches.map { Row(entry: $0) }
+            let all = state.tab.allTitle.lowercased()
+            return (words.allSatisfy { all.contains($0) } ? [Row()] : []) + matches.map { Row(entry: $0) }
         }
         let recent = recentEntries(entries)
         let rest = entries.filter { entry in !recent.contains(entry) && (!entry.quiet || quietOpen.contains(entry.folder)) }
@@ -160,7 +161,7 @@ struct ProjectPicker: View {
     private func line(_ row: Row, at index: Int, flat: Bool = false, showsFolder: Bool = false) -> some View {
         let entry = row.entry
         let current = entry?.ref == state.pick && (entry != nil || state.pickName == nil)
-        return PickerLine(name: entry?.name ?? "All", detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? "⌥⌘1",
+        return PickerLine(name: entry?.name ?? state.tab.allTitle, detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? "⌥⌘1",
                           image: entry.flatMap { state.scopeImage($0.name) }, depth: flat ? 0 : entry?.depth ?? 0,
                           current: current, selected: index == selected) {
             choose(row)

@@ -870,3 +870,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     10. Right-click the title with a project picked: the project's menu (Open, Project Info) opens.
     11. Settings › Advanced › Reset: the panel opens on Today with All picked.
     Result:
+- [ ] T131. Projects' filter bar, All titles, and search alone (0.128.0). Run `/debug`, and press ⌥⌘1 so All is picked.
+    1. Open each tab: the title reads All today, All projects, All tasks, All sites, All copies. Click it: the picker's first line reads the same.
+    2. On Projects, the filter bar has All (named), then Active, Needs a look, and Quiet as icons. Hover each for its name.
+    3. Click Active: only projects active within your stale threshold show, and the title reads "All projects · Active". Quiet shows the rest. Needs a look shows only projects with a flag on their health.
+    4. Click the Projects tab again: the bar steps to the next choice, then back to All.
+    5. On Today, the bar is a search field reading "Search today", not a lone magnifier. Click it and type: Today narrows. Press Esc: the text clears. Click its ⓧ: the bar hides, and ⌘F brings it back.
+    6. Pick a project and open Projects: its page has the same search field, reading "Search projects and folders", and no choices.
+    Result:
+- [ ] T132. A site that isn't a project files its copies under its parent (0.128.0). You need a Hugo site inside a project folder that isn't a project itself (a `site/` folder in a repo, say).
+    1. Copy text that starts with the line "␣⌘ Copy · in <the site's name>".
+    2. On Clipboard, pick the project the site sits in: the copy is there.
+    3. Open one of the site's posts on Posts, then copy any text: it's filed under the same project.
+    Result:

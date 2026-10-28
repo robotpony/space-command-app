@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.128.0 — 2026-10-27
+
+### Added
+
+- Projects' filter bar, with All picked: All, Active, Needs a look, and Quiet. Active and Quiet split at your stale threshold. Needs a look lists projects with a health flag, such as docs behind the code or uncommitted work. Clicking the Projects tab again steps through them.
+
+### Changed
+
+- With All picked, the title says what All is on the tab: All today, All projects, All tasks, All sites, or All copies. The picker's first line reads the same.
+- On Today, and on a project's own page in Projects, the filter bar is a search field, open with its prompt. Type to search, and press Esc to clear. Its ⓧ hides the bar.
+- Copies for a Hugo site that isn't a project are filed under the project it sits inside, including a ␣⌘ Copy line that names the site.
+
 ## 0.127.0 — 2026-10-27
 
 ### Added

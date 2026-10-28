@@ -60,17 +60,17 @@ final class DockPanel: NSObject, NSWindowDelegate {
         tasks = TasksController(library: library, opener: opener)
         posts = PostsController(library: library, opener: opener, tasks: tasks)
         clipboard = ClipboardController(library: library)
-        // The Clipboard tab's scopes: the projects, then the sites on Posts
-        // that aren't projects, so a site's copies have somewhere to show.
-        clipboard.scopes = { [tasks, posts] in
+        // The Clipboard tab's scopes: the projects. A site that isn't one
+        // files its copies under the project it sits inside (question 68).
+        clipboard.scopes = { [tasks] in
             guard let snapshot = tasks.library.snapshot else { return [] }
-            let projects: [(name: String, place: RootPath)] = TaskList.scopes(in: snapshot).compactMap { entry in
+            return TaskList.scopes(in: snapshot).compactMap { entry in
                 if case .project(let ref) = entry.scope { (entry.name, ref) } else { nil }
             }
-            let names = Set(projects.map(\.name)), places = Set(projects.map(\.place))
-            return projects + posts.scopeSites.filter { !places.contains($0.ref) }.map { site in
-                (names.contains(site.name) ? "\(site.name) (site)" : site.name, site.ref)
-            }
+        }
+        clipboard.sites = { [tasks, posts] in
+            let projects = Set(tasks.library.snapshot?.projects.map(\.ref) ?? [])
+            return posts.scopeSites.filter { !projects.contains($0.ref) }.map { ($0.name, $0.ref) }
         }
         // The width you last dragged it to, never narrower than the default.
         let width = max(UserDefaults.app.double(forKey: Self.widthKey), Self.width)
@@ -83,8 +83,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         clipboard.currentProject = { [weak self, state, posts, clipboard] in
             guard self?.isShown == true else { return nil }
             let place = state.tab == .posts && state.scope == posts.detailScope ? posts.detailPost?.site.ref : state.pick
-            guard let place, clipboard.scopes().contains(where: { $0.place == place }) else { return nil }
-            return place
+            return place.flatMap(clipboard.filed)
         }
         // One focus rule: the panel takes the keyboard by making the app
         // active, in both modes (docs/design/panel.md, One focus rule).
@@ -756,7 +755,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
             state.show(name == "all" ? .both : PanelState.PostsShow(rawValue: name) ?? .both)
         case .clipboard:
             if let show = PanelState.ClipShow(rawValue: name) { state.show(show) }
-        case .today, .projects:
+        case .projects:
+            state.show(PanelState.ProjectsShow(rawValue: name == "needs-a-look" ? "attention" : name) ?? .all)
+        case .today:
             break
         }
     }

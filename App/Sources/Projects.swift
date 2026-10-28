@@ -769,14 +769,17 @@ struct ProjectBoard: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let snapshot = tasks.library.snapshot {
-                    let all = rows(snapshot)
+                    let all = chosen(rows(snapshot))
                     // Quiet Mode: quiet projects wait in a row at the end;
-                    // search still finds everything.
-                    let quiet = Preferences.shared.quietMode && state.query.isEmpty ? tasks.quietProjects : []
+                    // search, and a choice in the bar, still find everything.
+                    let quiet = Preferences.shared.quietMode && state.query.isEmpty && state.projectsShow == .all
+                        ? tasks.quietProjects : []
                     let rows = all.filter { !quiet.contains($0.ref) }
                     let quietRows = all.filter { quiet.contains($0.ref) }
                     if all.isEmpty {
-                        EmptyNote(text: state.query.isEmpty ? "No projects yet." : "No projects match.")
+                        EmptyNote(text: !state.query.isEmpty ? "No projects match."
+                                      : state.projectsShow == .all ? "No projects yet."
+                                      : "No \(state.projectsShow.title.lowercased()) projects.")
                     } else {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
@@ -815,6 +818,17 @@ struct ProjectBoard: View {
         .fadesWhereCutOff()
         .padding(.top, -8)
         .pinned { TodaysFocus(state: state, tasks: tasks) }
+    }
+
+    /// The bar's choice (question 67): Active and Quiet split at the stale
+    /// threshold, as Quiet Mode does; Needs a look is a health flag.
+    private func chosen(_ rows: [Row]) -> [Row] {
+        switch state.projectsShow {
+        case .all: return rows
+        case .active: let quiet = tasks.quietProjects; return rows.filter { !quiet.contains($0.ref) }
+        case .quiet: let quiet = tasks.quietProjects; return rows.filter { quiet.contains($0.ref) }
+        case .attention: return rows.filter { $0.health.map { TaskList.tone($0) == .attention } == true }
+        }
     }
 
     private func rows(_ snapshot: IndexSnapshot) -> [Row] {

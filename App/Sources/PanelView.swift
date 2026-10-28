@@ -68,6 +68,18 @@ final class PanelState {
             }
         }
 
+        /// The title with All picked: what All is on the tab, the same in
+        /// the picker's All line.
+        var allTitle: String {
+            switch self {
+            case .today: "All today"
+            case .projects: "All projects"
+            case .tasks: "All tasks"
+            case .posts: "All sites"
+            case .clipboard: "All copies"
+            }
+        }
+
         /// What a tab says when the picked project has nothing on it.
         func nothing(in name: String) -> String {
             switch self {
@@ -110,6 +122,22 @@ final class PanelState {
             case .drafts: "Drafts"
             case .live: "Live"
             case .published: "Published"
+            }
+        }
+    }
+
+    /// What Projects' board lists, from the filter bar (question 67):
+    /// every project, those active within the stale threshold, those with
+    /// a health flag, or the quiet ones past it.
+    enum ProjectsShow: String, CaseIterable {
+        case all, active, attention, quiet
+
+        var title: String {
+            switch self {
+            case .all: "All"
+            case .active: "Active"
+            case .attention: "Needs a look"
+            case .quiet: "Quiet"
             }
         }
     }
@@ -168,6 +196,10 @@ final class PanelState {
     /// The Clipboard tab's choice, kept with its scope.
     private(set) var clipShow: ClipShow {
         didSet { UserDefaults.app.set(clipShow.rawValue, forKey: Self.clipShowKey) }
+    }
+    /// Projects' choice on the board.
+    private(set) var projectsShow: ProjectsShow {
+        didSet { UserDefaults.app.set(projectsShow.rawValue, forKey: Self.projectsShowKey) }
     }
     /// The project picked in the title, the same on every tab; nil is All.
     private var picked: RootPath? {
@@ -238,8 +270,10 @@ final class PanelState {
     private static let fileChoiceKey = "panel.fileChoice"
     private static let clipShowKey = "panel.clipShow"
     private static let barShownKey = "panel.barShown"
+    private static let projectsShowKey = "panel.projectsShow"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, pickKey, recentKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey]
+    static let keys = [tabKey, scopesKey, pickKey, recentKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey,
+                       projectsShowKey]
     /// How many projects Recent holds.
     static let recentCount = 5
 
@@ -267,6 +301,7 @@ final class PanelState {
         fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
         postsShow = defaults.string(forKey: Self.postsShowKey).flatMap(PostsShow.init(rawValue:)) ?? .both
         clipShow = defaults.string(forKey: Self.clipShowKey).flatMap(ClipShow.init(rawValue:)) ?? .all
+        projectsShow = defaults.string(forKey: Self.projectsShowKey).flatMap(ProjectsShow.init(rawValue:)) ?? .all
         barShown = defaults.object(forKey: Self.barShownKey) as? Bool ?? true
     }
 
@@ -281,6 +316,7 @@ final class PanelState {
         fileChoice = nil
         postsShow = .both
         clipShow = .all
+        projectsShow = .all
         barShown = true
     }
 
@@ -315,10 +351,19 @@ final class PanelState {
         leaveView()
     }
 
+    func show(_ projects: ProjectsShow) {
+        guard projects != projectsShow else { return }
+        projectsShow = projects
+        leaveView()
+    }
+
+    /// Projects' board is in view: All picked, so it has choices.
+    var onBoard: Bool { tab == .projects && pickName == nil }
+
     /// A tab's filter bar choices in order, for the click on the tab
     /// you're on (question 51): Tasks' kinds, then the file choices it
-    /// has files for; Posts' and Clipboard's choices. None on Today and
-    /// Projects.
+    /// has files for; Posts', Clipboard's and the board's choices. None on
+    /// Today and a project's page.
     private var choices: [(title: String, on: Bool, pick: () -> Void)] {
         switch tab {
         case .tasks:
@@ -329,6 +374,8 @@ final class PanelState {
             return PostsShow.allCases.map { choice in (choice.title, postsShow == choice, { [self] in show(choice) }) }
         case .clipboard:
             return ClipShow.allCases.map { choice in (choice.title, clipShow == choice, { [self] in show(choice) }) }
+        case .projects where onBoard:
+            return ProjectsShow.allCases.map { choice in (choice.title, projectsShow == choice, { [self] in show(choice) }) }
         case .today, .projects:
             return []
         }
@@ -393,10 +440,11 @@ final class PanelState {
     var title: String {
         // A post's title doesn't fit the header: "w42 Post" (question 41).
         if tab == .posts, let site = detailSite(scope) { return "\(site) Post" }
-        let name = pickName ?? "All"
+        let name = pickName ?? tab.allTitle
         switch tab {
         case .posts where postsShow != .both: return "\(name) · \(postsShow.title)"
         case .clipboard where clipShow != .all: return "\(name) · \(clipShow.title)"
+        case .projects where onBoard && projectsShow != .all: return "\(name) · \(projectsShow.title)"
         case .tasks:
             if let fileChoice { return "\(name) · \(fileChoice.title)" }
             guard filters.count == 1, let only = filters.first else { return name }
@@ -1064,11 +1112,12 @@ private struct FilterBar: View {
     let state: PanelState
 
     var body: some View {
+        let groups = Self.groups(state)
         Group {
-            if state.searching {
-                SearchField(state: state, prompt: state.searchPrompt)
+            // A tab with no choices has search alone, open at rest.
+            if state.searching || groups.isEmpty {
+                SearchField(state: state, prompt: state.searchPrompt, alone: groups.isEmpty)
             } else {
-                let groups = Self.groups(state)
                 HStack(spacing: 2) {
                     BarButton(symbol: "magnifyingglass", title: "Search", named: false, on: false) { _ = state.startSearch() }
                         .help("Search (⌘F)")
@@ -1127,10 +1176,16 @@ private struct FilterBar: View {
     /// Heavier, so the smaller marks keep 100%'s stroke and fill.
     static let markWeight: Font.Weight = .bold
 
-    /// The tab's choices, in groups; none on Today and Projects, which
-    /// have only search.
+    /// The tab's choices, in groups; none on Today and a project's page,
+    /// which have only search.
     static func groups(_ state: PanelState) -> [[FilterChoice]] {
         switch state.tab {
+        case .projects where state.onBoard:
+            let symbols: [PanelState.ProjectsShow: String] = [.all: "square.grid.2x2", .active: "waveform.path",
+                                                              .attention: "exclamationmark.circle", .quiet: "moon"]
+            return [PanelState.ProjectsShow.allCases.map { show in
+                FilterChoice(title: show.title, symbol: symbols[show]!, on: state.projectsShow == show) { state.show(show) }
+            }]
         case .today, .projects:
             return []
         case .tasks:
@@ -1221,6 +1276,9 @@ private struct BarButton: View {
 private struct SearchField: View {
     let state: PanelState
     let prompt: String
+    /// The bar's only control, on a tab with no choices: shown at rest,
+    /// and its ⓧ hides the bar.
+    var alone = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -1236,17 +1294,18 @@ private struct SearchField: View {
                 .foregroundStyle(Palette.text)
                 .focused($focused)
                 .onExitCommand { state.endSearch() }
-            // The system's clear button, as a standard search field ends.
-            Button { state.endSearch() } label: {
+            // The system's clear button, as a standard search field ends;
+            // alone, the bar's ⓧ, smaller and fainter.
+            Button { if alone { state.hideBar() } else { state.endSearch() } } label: {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: 13))
+                    .font(.system(size: alone ? 12 : 13))
                     .foregroundStyle(Palette.faint)
                     .frame(width: 24, height: 24)
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .help("Clear and close search")
-            .accessibilityLabel("Clear and close search")
+            .help(alone ? "Hide the filter bar (⌘F shows it)" : "Clear and close search")
+            .accessibilityLabel(alone ? "Hide the filter bar" : "Clear and close search")
         }
         .padding(.trailing, 2)
         .frame(minHeight: 28)
@@ -1257,7 +1316,11 @@ private struct SearchField: View {
         }
         .onAppear { focused = state.searchFocused }
         .onChange(of: state.searchFocused) { _, now in focused = now }
-        .onChange(of: focused) { _, now in state.searchFocused = now }
+        .onChange(of: focused) { _, now in
+            // A click in the field at rest starts search.
+            if now, !state.searching { _ = state.startSearch() }
+            state.searchFocused = now
+        }
     }
 }
 
