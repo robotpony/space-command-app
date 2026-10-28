@@ -89,6 +89,8 @@ You can click too:
 - Search's ⓧ clears it and folds it back.
 - The small faint ⓧ at the bar's right end hides the bar.
 
+With the bar hidden, clicking the tab you're on still steps through its choices. A click that steps on from **All** brings the bar back, so you can see where you are. Hide it again, and it stays hidden as you keep clicking, until you come round to **All** and step on from it.
+
 Showing or hiding the bar lasts until you quit. Each time Space Command starts, **Settings › General › Panel › Show the filter bar by default** decides whether the bar shows (on, by default). While it's hidden, the title still names the choice, as in "All tasks · Ideas".
 
 On Tasks, search shows only the focus card and the results. The other cards come back when you clear the search.

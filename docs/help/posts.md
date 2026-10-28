@@ -137,7 +137,8 @@ A doc that Projects [flags as out of date](projects.md#health-flags) reads "may 
 
 | To | Do this |
 | --- | --- |
-| See a post's opening paragraph, note, date, and file | Click the post. |
+| See a post's opening paragraph, note, and date | Click the post. |
+| See a post's file | Click the post, then click its title. The **File** line shows its path. |
 | See a post on its own, with its tasks and front matter | Click the post, then click its title (see [A post on its own](#a-post-on-its-own)). |
 | Open a post in your editor | Double-click the post, or click it and click **Edit**. |
 | Publish a draft | Click the draft, then click **Publish** (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)). |
