@@ -8,10 +8,9 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **About 50% CPU at rest with two Hugo previews running, about 20% added per server** (0.138.1, Bruce, 2026-10-28; test case to come) #todo #p0
-
 ## Fixed
 
+- 2026-10-28 (0.138.2, 4c914635): about 50% CPU at rest with two Hugo previews running; the preview's pulsing dot redrew every frame, and now the window server runs its ring (31–49% to 0–4% on Posts). `/debug` also left a replaced copy's previews running; the app now quits cleanly when stopped. T151.
 - 2026-10-28 (0.133.2, df491837): snapshot runs took focus while the user typed; `--snapshot` and `--search-bench` can no longer become the active app, and `tools/debug.sh test` opens in the background. T144.
 - 2026-10-27 (0.131.1, 377527aa): the Clipboard squash notice's Undo did nothing once the panel had been hidden; squashed copies now outlive a hide while their notice is up. Found in the content session's review; T138.
 - 2026-10-27 (0.102.2, 1f55b4a): editing a post in Obsidian didn't update its row on Posts; the stale field was the expanded row's intro. T74 passed (the user, 2026-10-27).
