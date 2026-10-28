@@ -961,7 +961,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Save a site's draft after that: Today's line names the post, and a click opens its detail on Posts.
     4. Pick writing-vault on Today: the line names its draft; pick a project with no drafts: the line goes.
     Result:
-- [ ] T144. Snapshot and test runs never take focus (0.133.2). Keep typing in another app throughout.
+- [x] T144. Snapshot and test runs never take focus (0.133.2). Keep typing in another app throughout.
     1. Run `tools/screenshots.sh --no-build` (a few minutes): your typing never stops landing, and no Space Command window or Dock icon comes forward.
     2. Run `/debug-test`: the welcome comes up behind the app you're typing in, and the keyboard stays there. Click the welcome: it comes forward and works as before.
     Result:
@@ -972,14 +972,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Pick a project on Today: the item reads "Squash in <project>", and squashes only that project's done tasks and copies.
     5. With nothing done and only one copy, the item is greyed out.
     Result:
-- [ ] T146. Focus the failed tests (0.135.0). Run `/reset-tests` first, then pick `failed-tests` on Tasks.
+- [x] T146. Focus the failed tests (0.135.0). Run `/reset-tests` first, then pick `failed-tests` on Tasks.
     1. The card shows "Round 3" as the focus. Click T19's box twice, so it fails: the card offers "3 failed tests · T12, T15, T19" with Not Now, Make It the Focus (for T20) and "Focus the 3 Failed Tests" in Sage.
     2. Pick Focus the 3 Failed Tests: the card reads "3 failed tests", "failed-tests · TESTING.md · T12, T15, T19", and Next: T12. TESTING.md has no new #focus.
     3. Pass T12 (one click): the card lists T15, T19. Run New Round: the focus stays.
     4. Pass T15 and T19: the focus ends, and the card offers what's next, with no failed-tests choice.
     5. `git -C ~/projects/test/failed-tests checkout .`, then pick Tests in the filter bar: under "Round 3", "Focus the 2 failed tests · T12, T15". Click it: the card shows them. ⌘Z takes it back.
     Result:
-- [ ] T147. Today's filter bar (0.136.0). Run `/reset-tests` first, and pick `today-filters` in Today's title.
+- [x] T147. Today's filter bar (0.136.0). Run `/reset-tests` first, and pick `today-filters` in Today's title.
     1. The bar shows search, then All, Top (flag), Drafts (ring), New (sparkle) and Stale (hourglass) with a count beside it. Only the choice that's on is named. Click Today's tab again: it steps to the next choice, and back to All after Stale.
     2. Top: "Ship the release notes #p1", with its age at the right. The focus card, if any, still leads.
     3. New: empty ("Nothing new or changed since this morning."). Add a line `- [ ] Fresh one` to today-filters/TODO.md: New lists it with the time.
