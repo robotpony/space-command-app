@@ -367,7 +367,8 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › Clipboard › Unindent ▸ Starts at** | Picks the mode Unindent opens in (Flush, by default) |
 | **Settings › Clipboard › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
 | **Settings › Tasks › Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
-| **Settings › Advanced › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
+| **Settings › Integrations › Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update |
+| **Settings › Integrations › Request an Integration…** | Opens a new mail to support@space-command.ca, titled "Integration request", with your version filled in. Nothing is sent until you send it. |
 | **Settings › Advanced › Read every folder again** | Reads every folder from scratch, with **Read Again**. Your settings and history stay. |
 | **Settings › Advanced › Reset the panel** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |
 

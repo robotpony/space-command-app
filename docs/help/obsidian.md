@@ -271,7 +271,7 @@ Neither direction writes anything. If you don't use Space Command, turn off **Sh
 
 ### Check which vaults have it
 
-**Settings › Advanced › Space Command for Obsidian**, in Space Command, shows where the plugin is on:
+**Settings › Integrations › Space Command for Obsidian**, in Space Command, shows where the plugin is on:
 
 | It reads | Which means |
 | --- | --- |
