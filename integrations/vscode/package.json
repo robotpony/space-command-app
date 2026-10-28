@@ -2,7 +2,7 @@
   "name": "space-command",
   "displayName": "␣⌘ Space Command",
   "description": "Write Space Command's #todo, #idea and #principle lines in VS Code, and switch to and from Space Command at a line",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "space-command",
   "author": "Bruce Alderson",
   "license": "MIT",
@@ -25,18 +25,228 @@
   "contributes": {
     "commands": [
       {
+        "command": "spaceCommand.toggleDone",
+        "title": "Mark Done or Reopen",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.toggleFocus",
+        "title": "Toggle Focus",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.toggleSnooze",
+        "title": "Toggle Snooze",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.setPriority0",
+        "title": "Set Priority P0",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.setPriority1",
+        "title": "Set Priority P1",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.setPriority2",
+        "title": "Set Priority P2",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.setPriority3",
+        "title": "Set Priority P3",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.setPriority4",
+        "title": "Set Priority P4",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.removePriority",
+        "title": "Remove Priority",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.convertToTasks",
+        "title": "Convert to Tasks",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.makeTaskFromIdea",
+        "title": "Make Task from Idea",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.tidyTags",
+        "title": "Tidy Tags",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.completeAllUnderHeading",
+        "title": "Complete All Under Heading",
+        "category": "Space Command"
+      },
+      {
+        "command": "spaceCommand.openInSpaceCommand",
+        "title": "Open in Space Command",
+        "category": "Space Command"
+      },
+      {
         "command": "spaceCommand.version",
         "title": "Show Version",
         "category": "Space Command"
       }
-    ]
+    ],
+    "submenus": [
+      {
+        "id": "spaceCommand.priority",
+        "label": "Priority"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "spaceCommand.toggleDone",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@0"
+        },
+        {
+          "command": "spaceCommand.toggleFocus",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@1"
+        },
+        {
+          "command": "spaceCommand.toggleSnooze",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@2"
+        },
+        {
+          "submenu": "spaceCommand.priority",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@3"
+        },
+        {
+          "command": "spaceCommand.convertToTasks",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@4"
+        },
+        {
+          "command": "spaceCommand.makeTaskFromIdea",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@5"
+        },
+        {
+          "command": "spaceCommand.tidyTags",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@6"
+        },
+        {
+          "command": "spaceCommand.completeAllUnderHeading",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommand@7"
+        },
+        {
+          "command": "spaceCommand.openInSpaceCommand",
+          "when": "editorLangId == markdown",
+          "group": "spaceCommandSwitch@1"
+        }
+      ],
+      "spaceCommand.priority": [
+        {
+          "command": "spaceCommand.setPriority0",
+          "group": "1@0"
+        },
+        {
+          "command": "spaceCommand.setPriority1",
+          "group": "1@1"
+        },
+        {
+          "command": "spaceCommand.setPriority2",
+          "group": "1@2"
+        },
+        {
+          "command": "spaceCommand.setPriority3",
+          "group": "1@3"
+        },
+        {
+          "command": "spaceCommand.setPriority4",
+          "group": "1@4"
+        },
+        {
+          "command": "spaceCommand.removePriority",
+          "group": "2@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "spaceCommand.toggleDone",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.toggleFocus",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.toggleSnooze",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.setPriority0",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.setPriority1",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.setPriority2",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.setPriority3",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.setPriority4",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.removePriority",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.convertToTasks",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.makeTaskFromIdea",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.tidyTags",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.completeAllUnderHeading",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "spaceCommand.openInSpaceCommand",
+          "when": "editorLangId == markdown"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "tsc --noEmit && node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
-    "test": "vitest run",
+    "test": "vitest run && npm --prefix ../shared test",
     "package": "scripts/install.sh --package",
-    "install-local": "scripts/install.sh"
+    "install-local": "scripts/install.sh",
+    "postinstall": "npm --prefix ../shared install --no-audit --no-fund"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
@@ -45,5 +255,8 @@
     "esbuild": "^0.19.10",
     "typescript": "^5.3.3",
     "vitest": "^4.1.2"
-  }
+  },
+  "extensionKind": [
+    "ui"
+  ]
 }

@@ -20,14 +20,20 @@ The bundle is `dist/extension.js`, built by esbuild with `vscode` left external.
 The extension helps you write Space Command's `#todo`, `#idea` and `#principle` lines, and switches to and from Space Command at a line. Space Command does the finding, tracking and writing back, so there's no index, no sidebar and no scanning.
 
 - **Activation**: on the first Markdown file (`onLanguage:markdown`). Nothing runs on activation but registering commands and providers.
-- **Rules**: the tag rules come from the pure modules Space Command for Obsidian already has (`tags.ts`, `levels.ts`, `taskFiles.ts`, `blocks.ts`, `blockOps.ts`, `lineOps.ts`, `landing.ts`, `mentions.ts`). They're moving to `integrations/shared/`, owned by the obsidian helper; until that's done, don't copy or edit them. This extension wraps them in VS Code's API and adds no tag rules of its own.
-- **Writes**: every write answers a command, a click or a key, and goes through one `WorkspaceEdit`, so a single undo reverses it. Nothing is written outside the workspace.
+- **Rules**: the tag rules are `integrations/shared/src/` (`tags.ts`, `levels.ts`, `taskFiles.ts`, `blocks.ts`, `blockOps.ts`, `lineOps.ts`, `landing.ts`, `mentions.ts`), shared with Space Command for Obsidian and imported by relative path (`../../shared/src/lineOps`). The space-command obsidian helper owns that folder: message it before changing anything there, change it only with shared's tests and both integrations' tests passing, and bump this version when it changes (`integrations/shared/README.md`). This extension wraps the rules in VS Code's API and adds none of its own. `npm install` installs shared's dependencies too, and `npm test` runs both suites.
+- **Writes**: every write answers a command, a click or a key, and goes through one `TextEditor.edit` (or one `WorkspaceEdit` across files), so a single undo reverses it. Lines are read with `lineAt`, so a CRLF file's endings are kept. Nothing is written outside the workspace.
+- **Runs on the Mac's side** (`extensionKind: ui`), so in a remote window Open in Space Command still reaches the Mac's `open`.
 
 ### Source files (`src/`)
 
 | File | Purpose |
 |------|---------|
 | `extension.ts` | `activate`: registers commands and providers. |
+| `actions.ts` | The tag commands, pure: `ACTIONS` (id, title, rule) and `runAction`, matching the plugin's `TagCommands.ts`; Complete All Under Heading's edit. |
+| `edits.ts` | Pure: a block edit as a line-and-column range in the document's own line ending. |
+| `editor.ts` | Small VS Code helpers: the document's lines, Markdown check, `notify`. |
+| `TagCommands.ts` | Registers the tag commands and Complete All Under Heading, applying `actions.ts` as one edit. |
+| `AppSwitch.ts` | Open in Space Command: `spacecommand://reveal` with the line's anchor, sent through macOS's `open` (VS Code's `openExternal` re-encodes the query). |
 | `version.ts` | `VERSION`, kept in step with `package.json` (a test checks). |
 
 ## Conventions
@@ -35,6 +41,7 @@ The extension helps you write Space Command's `#todo`, `#idea` and `#principle` 
 - **Space Command's rules win.** A tag write that differs from Space Command's is a bug. Rule questions go to the space-command commander, never a local call.
 - **Pure where possible.** Logic takes `string[]` lines and 0-based line numbers, with no `vscode` types, so tests feed it plain strings. Only the thin adapter files import `vscode`.
 - **User-facing text** (command titles, messages, README): Canadian spelling, the serial comma, plain words, and no programmer words. Commands sit under the "Space Command" category.
+- **Commands and menus**: each tag command's id and title in `package.json` match `ACTIONS` (a test checks); they show only in Markdown files. A new command goes in both.
 - **Tests** live in `src/__tests__/`, run by vitest. Hand tests go in `TESTING.md`.
 
 ## Versioning

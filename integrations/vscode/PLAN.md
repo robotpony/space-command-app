@@ -6,16 +6,17 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 
 - [x] Scaffold: package.json, esbuild, vitest, CLAUDE.md, README, CHANGELOG, this plan (0.1.0)
 - [x] Local install: `scripts/install.sh` packages a .vsix and installs it into each editor found (0.1.0)
-- [ ] Shared rules: import the pure modules from `integrations/shared/` once the obsidian helper has moved them
+- [x] Shared rules: imported from `integrations/shared/` (0.2.0)
 
 ## Phase 2 · Tag commands
 
-- [ ] Mark done and Reopen, Focus, Snooze, P0–P4, Remove priority, Make task from idea, in the palette and the editor's menu
-- [ ] Each acts on the cursor line, a selection, or a tagged heading's lines, as one undo step
+- [x] Mark Done or Reopen, Toggle Focus, Toggle Snooze, P0–P4, Remove Priority, Convert to Tasks, Make Task from Idea, Tidy Tags, in the palette and the editor's menu (0.2.0)
+- [x] Each acts on the cursor line, a selection, or a tagged heading's lines, as one undo step (0.2.0)
+- [x] Complete All Under Heading (0.2.0)
 
 ## Phase 3 · The way back
 
-- [ ] Open in Space Command at the cursor's line (`spacecommand://reveal`)
+- [x] Open in Space Command at the cursor's line (`spacecommand://reveal`, 0.2.0)
 
 ## Phase 4 · Suggestions
 
@@ -25,7 +26,7 @@ The work queue for ␣⌘ Space Command for VS Code. Design: `docs/design/vscode
 ## Phase 5 · Headings
 
 - [ ] Progress (done of total) over a tagged heading
-- [ ] Sort and Complete all over a tagged heading
+- [ ] Sort and Complete All as CodeLens over a tagged heading
 
 ## Phase 6 · Moving and adding
 

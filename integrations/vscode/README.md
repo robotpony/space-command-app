@@ -2,7 +2,18 @@
 
 An extension for writing tasks in VS Code, Cursor and VSCodium, approximating [Space Command for Obsidian](../obsidian/). [Space Command](https://space-command.ca), the Mac app, finds and tracks your `#todo`, `#idea` and `#principle` lines; this helps you write them, and takes you to and from Space Command at a line.
 
-Early days: 0.1.0 loads and shows its version, and the writing commands come next ([`PLAN.md`](PLAN.md)). The design is [`docs/design/vscode-command.md`](../../docs/design/vscode-command.md), and the rules every integration keeps are in [`integrations/README.md`](../README.md).
+## What it does
+
+In any Markdown file, open the command palette and type "Space Command", or right-click in the editor:
+
+- **Mark Done or Reopen** a task, **Toggle Focus**, **Toggle Snooze**, and set a **Priority** (P0 to P4) or remove it.
+- **Convert to Tasks** turns the lines you've selected into tasks; **Make Task from Idea** turns an idea into a task; **Tidy Tags** puts a line's tags in order.
+- **Complete All Under Heading** ticks every open task under the tagged heading you're in.
+- **Open in Space Command** shows the line you're on in Space Command.
+
+Each command works on the line you're on, on every task in a selection, or on the tasks under a tagged heading. It follows Space Command's own rules, and one undo puts it back. Suggestions as you type, heading progress, and moving tasks between files come next ([`PLAN.md`](PLAN.md)).
+
+To come back from Space Command, set VS Code as the editor in Space Command's Settings › Open In. The design is [`docs/design/vscode-command.md`](../../docs/design/vscode-command.md), and the rules every integration keeps are in [`integrations/README.md`](../README.md).
 
 ## Building
 
