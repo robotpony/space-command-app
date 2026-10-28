@@ -488,7 +488,10 @@ final class Library {
     func markNew(_ count: Int) async {
         guard let index, let snapshot else { return }
         let changed = snapshot.changed
-        let open = snapshot.items.filter { !$0.item.isDone && !$0.item.isSnoozed && ($0.item.kind == .todo || $0.item.kind == .idea) }
+        // Only lines All projects' list shows (tests and the like aren't
+        // New's), so each one marked draws.
+        let listed = TaskList.build(snapshot, scope: .all).groups.flatMap { $0.sections.flatMap { $0.rows } }
+        let open = listed.filter { !$0.item.isDone && !$0.item.isSnoozed && ($0.item.kind == .todo || $0.item.kind == .idea) }
             .sorted { a, b in
                 let (da, db) = (changed[a.file] ?? .distantPast, changed[b.file] ?? .distantPast)
                 return da != db ? da > db : a.file.path != b.file.path ? a.file.path < b.file.path : a.item.line < b.item.line
