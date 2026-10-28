@@ -85,6 +85,22 @@ final class PostsController {
         return nil
     }
 
+    /// Today's draft in progress: the draft changed last on a shown site,
+    /// within the stale threshold, in the picked project's folder when
+    /// there is one (question 47).
+    func draftInProgress(within project: RootPath?, now: Date = Date()) -> (post: Post, site: HugoSite)? {
+        let since = now.addingTimeInterval(-Double(Preferences.shared.staleDays) * 86_400)
+        let folder = project.map { library.folder(of: $0) }
+        return shownSites.filter { site in
+            guard let folder else { return true }
+            let path = library.folder(of: site.ref)
+            return path == folder || path.hasPrefix(folder + "/")
+        }
+        .flatMap { site in site.drafts.map { ($0, site) } }
+        .filter { ($0.0.modified ?? .distantPast) >= since }
+        .max { ($0.0.modified ?? .distantPast) < ($1.0.modified ?? .distantPast) }
+    }
+
     /// The detail's scope name: the post's title.
     var detailScope: String? { detailPost?.post.title }
 

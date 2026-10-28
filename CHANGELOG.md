@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.129.0 — 2026-10-27
+
+### Added
+
+- Today is a home: under the focus card, the draft you changed last and your latest copy, each one line with its age. A click opens the draft on Posts, or the copy on Clipboard. Then your next tasks, as before.
+- Settings › Tasks has a Today group, with Draft in progress and Latest copy. Latest copy moved there from Settings › Clipboard.
+
+### Changed
+
+- With a project picked, Today narrows to it: its focus, its #p0s, its draft and copies, and its tasks.
+
 ## 0.128.1 — 2026-10-27
 
 ### Changed

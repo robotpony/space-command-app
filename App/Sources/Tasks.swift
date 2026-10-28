@@ -1977,8 +1977,11 @@ struct TasksView: View {
                             // Under the focus card and progress, so focus still
                             // leads; its rows stay in their groups too.
                             if scope == .today, let snapshot = tasks.library.snapshot {
+                                // Narrowed to the picked project, as Today's list is.
+                                let pick = state.todayProject
                                 let p0 = TasksController.p0(in: snapshot).filter { indexed in
-                                    indexed.item.kind == .idea ? state.showsIdeas : state.showsTasks
+                                    (indexed.item.kind == .idea ? state.showsIdeas : state.showsTasks)
+                                        && (pick == nil || indexed.project == pick)
                                 }
                                 if !p0.isEmpty { P0Card(items: p0, tasks: tasks) }
                             }
@@ -2041,18 +2044,32 @@ struct TasksView: View {
             // The card and the progress line stay put; only the list scrolls
             // (docs/design/focus.md, pinned).
             .pinned {
-                if FocusLead.shows(list, tasks: tasks) {
+                // Today with a project picked leads with that project's
+                // focus, as Tasks does for it.
+                if let pick = state.todayProject {
+                    TodaysFocus(state: state, tasks: tasks, project: pick)
+                } else if FocusLead.shows(list, tasks: tasks) {
                     PinnedCard { FocusLead(list: list, tasks: tasks).unmarked() }
                         .snapshotPart("focus#card")
                 }
-                // The latest copy, a line under the focus card (question 2,
-                // to playtest); Quiet Mode hides it.
-                if scope == .today, search.isEmpty, Preferences.shared.latestCopyInToday, !Preferences.shared.quietMode,
-                   let clipboard, let latest = clipboard.entries.first {
-                    LatestCopy(entry: latest) {
-                        clipboard.expanded = latest.id
-                        state.tab = .clipboard
-                        state.setScope(PanelState.allCopies)
+                // Today's home: the draft in progress and the latest copy,
+                // lines under the focus card, in the picked project when
+                // there is one (questions 2, 47); Quiet Mode hides them.
+                if state.tab == .today, search.isEmpty, !Preferences.shared.quietMode {
+                    let pick = state.todayProject
+                    if Preferences.shared.draftInToday, let posts, let draft = posts.draftInProgress(within: pick) {
+                        TodayLine(tab: .posts, text: draft.post.title, date: draft.post.modified ?? .now, label: "Draft in progress") {
+                            state.tab = .posts
+                            posts.enter(draft.post, state: state)
+                        }
+                    }
+                    if Preferences.shared.latestCopyInToday, let clipboard,
+                       let latest = clipboard.entries.first(where: { entry in
+                           pick == nil || entry.project.flatMap(clipboard.filed) == pick }) {
+                        TodayLine(tab: .clipboard, text: latest.original, date: latest.date, label: "Latest copy") {
+                            clipboard.expanded = latest.id
+                            state.tab = .clipboard
+                        }
                     }
                 }
                 // It counts the scope, not what search found.
@@ -3332,20 +3349,27 @@ private struct FocusLabel: View {
     }
 }
 
-/// Today's line for the latest copy: its first line in the row style, with
-/// its age; a click opens it on Clipboard (docs/design/clipboard.md,
-/// Watching with the panel closed, decided).
-private struct LatestCopy: View {
-    let entry: ClipboardController.Entry
+/// A line on Today under the focus card: the latest copy or the draft in
+/// progress, its first line in the row style with its age, beside its
+/// tab's symbol; a click opens it there (docs/design/clipboard.md,
+/// Watching with the panel closed, decided; question 47).
+private struct TodayLine: View {
+    let tab: PanelState.Tab
+    let text: String
+    let date: Date
+    /// "Latest copy", "Draft in progress".
+    let label: String
     let open: () -> Void
     @State private var hovering = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            // The Clipboard tab's own symbol.
-            Image(systemName: PanelState.Tab.clipboard.symbol)
+            // The tab's own symbol.
+            Image(systemName: tab.symbol)
                 .font(.system(size: 12))
                 .foregroundStyle(Palette.dim)
+                // Flattened, as the tabs': a snapshot drew it white.
+                .drawingGroup()
                 .frame(width: 18, alignment: .leading)
             Text(firstLine)
                 .font(Typeface.body())
@@ -3366,18 +3390,18 @@ private struct LatestCopy: View {
         .contentShape(.rect)
         .onHover { hovering = $0 }
         .onTapGesture(perform: open)
-        .help("Open it on Clipboard")
+        .help("Open it on \(tab.title)")
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Latest copy: \(firstLine), \(age)")
+        .accessibilityLabel("\(label): \(firstLine), \(age)")
         .accessibilityAddTraits(.isButton)
     }
 
     private var firstLine: String {
-        entry.original.split(whereSeparator: \.isNewline).first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
+        text.split(whereSeparator: \.isNewline).first.map { $0.trimmingCharacters(in: .whitespaces) } ?? ""
     }
 
     private var age: String {
-        let seconds = Date().timeIntervalSince(entry.date)
+        let seconds = Date().timeIntervalSince(date)
         if seconds < 60 { return "just now" }
         if seconds < 3600 { return "\(Int(seconds / 60)) min ago" }
         if seconds < 86400 { return "\(Int(seconds / 3600)) h ago" }

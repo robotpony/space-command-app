@@ -329,7 +329,6 @@ struct ClipboardSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Keep copies while the panel is closed", group: "Copies", also: "history"),
-        SettingsEntry("Latest copy in Today", group: "Copies"),
         SettingsEntry("Chips and their hotkeys", group: "Chips", also: "shortcut hotkey services transforms"),
         SettingsEntry("Unindent", group: "Chips", also: "indent flush"),
         SettingsEntry("Markdown styles", group: "Chips", also: "markdown"),
@@ -366,10 +365,6 @@ struct ClipboardSettings: View {
                         Spacer()
                         Button("Open System Settings") { ClipboardController.openPasteSettings() }
                     }
-                }
-                Toggle(isOn: $prefs.latestCopyInToday) {
-                    Text("Latest copy in Today")
-                    Text("One line under the focus card; a click opens it on Clipboard. Quiet Mode hides it.").font(SettingsType.note)
                 }
             }
             Section {

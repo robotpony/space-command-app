@@ -889,3 +889,10 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Press + on a site: the new-post row opens under "Drafts".
     4. Pick Live in the filter bar: only "Live drafts" shows. Pick Drafts: only "Drafts" shows.
     Result:
+- [ ] T134. Today's home (0.129.0). Run `/debug`, open Today, and press ⌥⌘1.
+    1. Under the focus card, a line with a page icon names the draft you changed last, with its age. Click it: Posts opens on that post's detail.
+    2. Under it, a line with a clipboard icon shows your latest copy. Click it: Clipboard opens with that copy open.
+    3. Pick a project with a site (w42, say): the draft line shows that site's draft, or goes when it has none. The copy line shows that project's latest copy, or goes. The focus card shows the project's focus, or asks for one. The #p0 card lists only its #p0s.
+    4. Settings › Tasks starts with a Today group: Draft in progress and Latest copy. Turn each off: its line goes from Today. Settings › Clipboard no longer has Latest copy.
+    5. Turn on Quiet Mode: both lines go.
+    Result:

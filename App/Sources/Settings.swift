@@ -466,6 +466,8 @@ private struct AppearanceSettings: View {
 private struct TasksSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
+        SettingsEntry("Draft in progress", group: "Today", also: "post blog writing"),
+        SettingsEntry("Latest copy", group: "Today", also: "clipboard"),
         SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
         SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
         SettingsEntry("Your formats", group: "Task files", also: "custom glob pattern format"),
@@ -477,6 +479,18 @@ private struct TasksSettings: View {
 
     var body: some View {
         Form {
+            // What the Today tab shows under the focus card, beside its
+            // next tasks (question 61).
+            Section(settings: "Today") {
+                Toggle(isOn: $prefs.draftInToday) {
+                    Text("Draft in progress")
+                    Text("The draft you changed last, within the stale threshold. A click opens it on Posts.").font(SettingsType.note)
+                }
+                Toggle(isOn: $prefs.latestCopyInToday) {
+                    Text("Latest copy")
+                    Text("A click opens it on Clipboard. Quiet Mode hides both lines.").font(SettingsType.note)
+                }
+            }
             Section(settings: "New tasks") {
                 LabeledContent {
                     TextField("Add new tasks to", text: $prefs.newTasksFile, prompt: Text(Preferences.defaultNewTasksFile))

@@ -235,10 +235,15 @@ final class Preferences {
     }
     var onKeepCopiesClosedChange: (() -> Void)?
 
-    /// Settings › Clipboard › Latest copy in Today: one line under the focus
+    /// Settings › Tasks › Today › Latest copy: one line under the focus
     /// card, on for now, to playtest (question 2).
     var latestCopyInToday: Bool {
         didSet { defaults.set(latestCopyInToday, forKey: Key.latestCopyInToday) }
+    }
+    /// Settings › Tasks › Today › Draft in progress: the draft you changed
+    /// last, as a line beside the latest copy (question 47).
+    var draftInToday: Bool {
+        didSet { defaults.set(draftInToday, forKey: Key.draftInToday) }
     }
 
     /// Settings › Clipboard › Unindent: the mode the chip starts in, Flush
@@ -425,6 +430,7 @@ final class Preferences {
         static let unindentMode = "clipboard.unindentMode"
         static let keepCopiesClosed = "clipboard.keepCopiesClosed"
         static let latestCopyInToday = "clipboard.latestCopyInToday"
+        static let draftInToday = "today.draftInProgress"
         static let referencesFile = "referencesFile"
         static let referencesFolder = "clipboard.referencesFolder"
         static let codeEditor = "codeEditor"
@@ -482,6 +488,7 @@ final class Preferences {
         unindentMode = defaults.string(forKey: Key.unindentMode).flatMap(UnindentMode.init(rawValue:)) ?? .flush
         keepCopiesClosed = defaults.bool(forKey: Key.keepCopiesClosed)
         latestCopyInToday = defaults.object(forKey: Key.latestCopyInToday) as? Bool ?? true
+        draftInToday = defaults.object(forKey: Key.draftInToday) as? Bool ?? true
         referencesFile = defaults.string(forKey: Key.referencesFile) ?? IndexSettings.defaultReferenceFile
         referencesFolder = defaults.string(forKey: Key.referencesFolder)
         codeEditor = defaults.string(forKey: Key.codeEditor).flatMap(EditorSetting.init(rawValue:))
