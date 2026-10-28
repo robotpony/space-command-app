@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.137.0 — 2026-10-28
+
+### Added
+
+- Settings › Integrations, after Open In, lists what Space Command works with. For now that's Space Command for Obsidian: whether it's on in your vaults, and Get Plugin…. It moved here from Advanced.
+- Request an Integration…, at the foot of Integrations, starts an email to support@space-command.ca in your mail app, with the app's version filled in. Nothing is sent until you send it.
+
 ## 0.136.3 — 2026-10-28
 
 ### Changed

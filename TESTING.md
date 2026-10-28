@@ -988,11 +988,17 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Focus on Failed tests: the card shows "1 failed test · T1".
     7. Drafts: every open draft you have, the one edited last first; a click opens it.
     Result:
-- [ ] T148. Settings' wording and new places (0.136.1–0.136.3). #p0
+- [x] T148. Settings' wording and new places (0.136.1–0.136.3). #p0
     1. Settings › General has Launch at login, Panel (5 settings) and Projects: Quiet, Suggest folders that look like projects, Stale after. Quiet's note lists what it hides.
     2. Settings › Tasks › Today ends with Squash done tasks. Settings › Clipboard › Copies ends with Squash clipboard copies. Settings › Advanced has Docs may be out of date under Honour .gitignore.
     3. The last pane reads Licence and Updates, with Check for updates automatically, the version and Check Now under the licence.
     4. Search Settings for "quiet mode", "squash", "rebuild" and "hotkey": each finds its setting in its new place or name.
     5. The ␣⌘ mark's menu and the ⋮ read Quiet, with a check while it's on.
     6. Advanced: Read Again reads every folder; Reset… asks "Reset the panel?".
+    Result:
+- [ ] T149. Settings › Integrations (0.137.0). #p0
+    1. Settings' sidebar has Integrations (a puzzle piece) after Open In.
+    2. It lists Space Command for Obsidian, saying where it's on (or "Not installed"), with Get Plugin…. Advanced no longer has that row.
+    3. Request an Integration… opens a new mail to support@space-command.ca, subject "Integration request", with the version at the foot of the body. Don't send it.
+    4. Search Settings for "plugin", "extension" and "integration": each finds the Obsidian row on Integrations.
     Result:

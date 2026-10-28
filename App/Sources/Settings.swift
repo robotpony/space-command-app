@@ -7,7 +7,7 @@ import SwiftUI
 /// greys, and Sage as the accent (docs/design/settings.md, Settings). Posts
 /// and Shortcuts join as the features they set arrive.
 enum SettingsTab: String, CaseIterable {
-    case general, appearance, folders, openIn = "open-in", tasks, hugoSites = "hugo-sites", clipboard, advanced, licence
+    case general, appearance, folders, openIn = "open-in", integrations, tasks, hugoSites = "hugo-sites", clipboard, advanced, licence
 
     /// The tabs this build has: the store build has no licence keys.
     static var shown: [SettingsTab] {
@@ -24,6 +24,7 @@ enum SettingsTab: String, CaseIterable {
         case .appearance: "Appearance"
         case .folders: "Folders"
         case .openIn: "Open In"
+        case .integrations: "Integrations"
         case .tasks: "Tasks"
         case .hugoSites: "Hugo Sites"
         case .clipboard: "Clipboard"
@@ -38,6 +39,7 @@ enum SettingsTab: String, CaseIterable {
         case .appearance: "circle.lefthalf.filled"
         case .folders: "folder"
         case .openIn: "arrow.up.forward.app"
+        case .integrations: "puzzlepiece.extension"
         case .tasks: "checklist"
         case .hugoSites: "globe"
         case .clipboard: "clipboard"
@@ -157,6 +159,7 @@ final class SettingsWindow {
         case .appearance: AnyView(AppearanceSettings())
         case .folders: AnyView(FoldersSettings(library: library))
         case .openIn: AnyView(OpenInSettings(library: library))
+        case .integrations: AnyView(IntegrationsSettings(library: library))
         case .tasks: AnyView(TasksSettings(library: library, folderInView: folderInView, openAt: openAt))
         case .hugoSites: AnyView(HugoSitesSettings(sites: sites, nav: nav))
         case .clipboard: AnyView(ClipboardSettings(library: library))
@@ -250,6 +253,7 @@ extension SettingsTab {
         case .appearance: AppearanceSettings.search
         case .folders: FoldersSettings.search
         case .openIn: OpenInSettings.search
+        case .integrations: IntegrationsSettings.search
         case .tasks: TasksSettings.search
         case .hugoSites: HugoSitesSettings.search
         case .clipboard: ClipboardSettings.search
@@ -385,9 +389,70 @@ struct UpdatesSection: View {
         }
     }
 
-    private static var version: String {
+    static var version: String {
         let info = Bundle.main.infoDictionary
         return "Version \(info?["CFBundleShortVersionString"] as? String ?? "?")\(AboutView.debugTag) (\(info?["CFBundleVersion"] as? String ?? "?"))"
+    }
+}
+
+// MARK: Integrations
+
+/// What Space Command works with beyond its own folders: built ones only,
+/// and a way to ask for another (docs/design/settings.md, Integrations;
+/// mock docs/design/mocks/settings-integrations.html). Hugo stays on Hugo
+/// Sites.
+private struct IntegrationsSettings: View {
+    /// What search finds here: keep it in step with the form below.
+    static let search: [SettingsEntry] = [
+        SettingsEntry("Space Command for Obsidian", also: "plugin obsidian extension integration"),
+        SettingsEntry("Request an Integration", also: "plugin extension integration request support email"),
+    ]
+    let library: Library
+
+    var body: some View {
+        Form {
+            Section {
+                // Read-only, the opener's own check; it never installs or
+                // writes to a vault.
+                LabeledContent {
+                    Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
+                } label: {
+                    Text("Space Command for Obsidian")
+                    Text(pluginNote).font(SettingsType.note)
+                }
+            } footer: {
+                HStack {
+                    Spacer()
+                    Button("Request an Integration…") { NSWorkspace.shared.open(Self.request) }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .fillsPane()
+    }
+
+    /// A mail to support, written in the user's mail app and sent only
+    /// when they send it.
+    static var request: URL {
+        var parts = URLComponents()
+        parts.scheme = "mailto"
+        parts.path = "support@space-command.ca"
+        parts.queryItems = [URLQueryItem(name: "subject", value: "Integration request"),
+                            URLQueryItem(name: "body", value: "\n\n— \(UpdatesSection.version)")]
+        return parts.url ?? URL(string: "mailto:support@space-command.ca")!
+    }
+
+    /// "On in 2 vaults", with "· 1 needs an update" for one too old to open
+    /// notes at their line, or "Not installed".
+    private var pluginNote: String {
+        let vaults = (library.snapshot?.vaults ?? []).compactMap { vault in
+            library.url(of: vault.root).map { vault.path.isEmpty ? $0 : $0.appending(path: vault.path) }
+        }
+        let plugins = vaults.map(Opener.plugin(in:)).filter { $0 != .missing }
+        guard !plugins.isEmpty else { return "Not installed" }
+        let on = "On in \(count(plugins.count, "vault"))"
+        let old = plugins.count { $0 == .outdated }
+        return old == 0 ? on : "\(on) · \(old) \(old == 1 ? "needs" : "need") an update"
     }
 }
 
@@ -1892,7 +1957,6 @@ private struct AdvancedSettings: View {
         SettingsEntry("Honour .gitignore", also: "gitignore ignore"),
         SettingsEntry("Docs may be out of date", also: "drift readme docs behind"),
         SettingsEntry("Hidden", also: "suggestions health checks tag links restore"),
-        SettingsEntry("Space Command for Obsidian", also: "plugin obsidian"),
         SettingsEntry("Read every folder again", also: "rescan rebuild index"),
         SettingsEntry("Reset the panel", also: "reset panel state"),
     ]
@@ -1943,16 +2007,6 @@ private struct AdvancedSettings: View {
             }
             HiddenSection(library: library)
             Section {
-                // Read-only, the opener's own check; it never installs or
-                // writes to a vault (docs/design/settings.md, Advanced tab).
-                LabeledContent {
-                    Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
-                } label: {
-                    Text("Space Command for Obsidian")
-                    Text(pluginNote).font(SettingsType.note)
-                }
-            }
-            Section {
                 LabeledContent {
                     if library.rebuilding {
                         ProgressView().controlSize(.small)
@@ -1983,19 +2037,6 @@ private struct AdvancedSettings: View {
         }
         .formStyle(.grouped)
         .fillsPane()
-    }
-
-    /// "On in 2 vaults", with "· 1 needs an update" for one too old to open
-    /// notes at their line, or "Not installed".
-    private var pluginNote: String {
-        let vaults = (library.snapshot?.vaults ?? []).compactMap { vault in
-            library.url(of: vault.root).map { vault.path.isEmpty ? $0 : $0.appending(path: vault.path) }
-        }
-        let plugins = vaults.map(Opener.plugin(in:)).filter { $0 != .missing }
-        guard !plugins.isEmpty else { return "Not installed" }
-        let on = "On in \(count(plugins.count, "vault"))"
-        let old = plugins.count { $0 == .outdated }
-        return old == 0 ? on : "\(on) · \(old) \(old == 1 ? "needs" : "need") an update"
     }
 
     private func commitIgnore() {

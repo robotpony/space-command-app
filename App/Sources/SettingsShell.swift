@@ -90,6 +90,7 @@ extension SettingsTab {
         case .appearance: Palette.clay
         case .folders, .licence: Palette.sage
         case .openIn: Palette.leaf
+        case .integrations: Palette.sage
         case .tasks: Palette.moss
         case .hugoSites: Palette.oak
         case .clipboard: Palette.amber
