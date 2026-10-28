@@ -481,6 +481,25 @@ final class Library {
         return id
     }
 
+    #if DEBUG
+    /// `--new-lines <n>`: the n open tasks and ideas in the most recently
+    /// changed files, as if added this morning, the first an hour ago and
+    /// each next one 20 minutes earlier, so Today's New has lines to draw.
+    func markNew(_ count: Int) async {
+        guard let index, let snapshot else { return }
+        let changed = snapshot.changed
+        let open = snapshot.items.filter { !$0.item.isDone && !$0.item.isSnoozed && ($0.item.kind == .todo || $0.item.kind == .idea) }
+            .sorted { a, b in
+                let (da, db) = (changed[a.file] ?? .distantPast, changed[b.file] ?? .distantPast)
+                return da != db ? da > db : a.file.path != b.file.path ? a.file.path < b.file.path : a.item.line < b.item.line
+            }
+        let morning = Calendar.current.startOfDay(for: .now)
+        let lines = open.prefix(count).enumerated().map { ($1, max(morning, Date.now.addingTimeInterval(Double(-3600 - 1200 * $0)))) }
+        try? await index.markSeen(lines)
+        await refresh()
+    }
+    #endif
+
     /// Squash Stale: open lines leave Today and Stale until their line
     /// changes. App-side, and undone as Squash Done is.
     @discardableResult

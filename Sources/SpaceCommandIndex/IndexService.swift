@@ -451,6 +451,13 @@ public actor IndexService {
     }
 
     /// Squash Stale: open lines leave Today and Stale until they change.
+    /// Open lines as added at those times today, for a Debug snapshot of
+    /// Today's New (`--new-lines`).
+    public func markSeen(_ lines: [(item: IndexedItem, at: Date)]) throws {
+        try store.markSeen(lines.filter { !$0.item.item.isDone }.map { ($0.item.file, Store.ideaKey($0.item.item.anchor), $0.at) })
+        for root in Set(lines.map(\.item.root)) { changed.yield(root) }
+    }
+
     public func setStaleSquashed(_ items: [IndexedItem], _ squashed: Bool) throws {
         try store.setStaleSquashed(items.filter { !$0.item.isDone }.map { ($0.file, Store.ideaKey($0.item.anchor)) }, squashed)
         for root in Set(items.map(\.root)) { changed.yield(root) }

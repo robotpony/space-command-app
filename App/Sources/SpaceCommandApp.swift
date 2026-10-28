@@ -272,6 +272,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     panel.togglePhase(named: args[at + 1])
                 }
                 if args.contains("--new-round") { panel.openFirstRound() }
+                // `--new-lines <n>`: n open lines marked as added this morning,
+                // so Today's New has rows (0.136.4).
+                if let at = args.firstIndex(of: "--new-lines"), at + 1 < args.count, let count = Int(args[at + 1]) {
+                    Task {
+                        await library.markNew(count)
+                        try? await Task.sleep(for: .seconds(1))
+                        draw()
+                    }
+                    return
+                }
                 // `--add-tour`: the tour, written into the first --grant folder,
                 // as the welcome's Add Tour does.
                 if args.contains("--add-tour"), let root = library.roots.first {

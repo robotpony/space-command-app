@@ -522,6 +522,18 @@ extension Store {
         }
     }
 
+    /// Open lines as first seen at those times, after the first read: New's
+    /// lines for a Debug snapshot (`--new-lines`).
+    func markSeen(_ lines: [(file: RootPath, key: String, at: Date)]) throws {
+        _ = try db.write { db in
+            for line in lines {
+                try IdeaSeenRecord.filter(Column("rootID") == line.file.root && Column("path") == line.file.path
+                                          && Column("key") == line.key)
+                    .updateAll(db, Column("firstSeen").set(to: line.at), Column("onFirstRead").set(to: false))
+            }
+        }
+    }
+
     /// Squash Stale on open lines, by file and key, or its undo.
     func setStaleSquashed(_ lines: [(file: RootPath, key: String)], _ squashed: Bool) throws {
         _ = try db.write { db in
