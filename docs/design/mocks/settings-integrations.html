@@ -1,0 +1,203 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings Integrations</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-28). The user: "Let's add an integrations tab in settings, moving Space Command/Obsidian there.
+  Then let's add a button for 'request an integration.' We already have a hugo integration too, but I'm not sure
+  that fits. VScode may be something we can integrate too, approximating the Obsidian plugin?" Draws the sidebar
+  with Integrations after Open In, Advanced without the plugin row, and the new pane in two forms (A, the plugin
+  alone; B, with a VS Code row once it exists), plus where Hugo could sit. A list of things to tick, as in
+  settings-general.html. Styles come from sketch.css.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1180px; }
+:root { --w-bg:#ececec; --w-side:#e3e3e3; --w-group:#fff; --w-sep:#e2e2e2; --w-text:#1d1d1f; --w-dim:#6e6e73; --w-accent:#0a84ff; --w-ctl:#e5e5ea; --old:#b4472c; --new:#1f7a52; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --w-bg:#262626; --w-side:#2e2e2e; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; } }
+:root[data-theme="dark"] { --w-bg:#262626; --w-side:#2e2e2e; --w-group:#323232; --w-sep:#414141; --w-text:#f2f2f2; --w-dim:#a1a1a6; --w-ctl:#4a4a4c; --old:#ff8a6b; --new:#5fd39a; }
+
+.bar-top { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:12px 0; margin:10px 0 18px; background:var(--page); border-bottom:1px solid var(--rule); font-size:12.5px; color:var(--ink-dim); }
+.btn { font:inherit; font-size:12px; font-weight:600; border:1px solid var(--rule); background:var(--card); color:var(--ink); border-radius:8px; padding:5px 12px; cursor:pointer; }
+.btn.main { background:var(--ink); color:var(--card); border-color:var(--ink); }
+.tally b { color:var(--ink); }
+.copied { color:var(--new); font-weight:600; opacity:0; transition:opacity .3s; }
+.copied.on { opacity:1; }
+
+section.part { margin:0 0 34px; }
+section.part > h2 { margin:0 0 6px; }
+section.part > p { margin:0 0 14px; color:var(--ink-dim); font-size:13px; max-width:78ch; }
+.k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin:0 0 6px 2px; color:var(--ink-dim); }
+.k.now { color:var(--old); }
+.k.new { color:var(--new); }
+
+/* The Settings window: sidebar and pane. */
+.win { display:grid; grid-template-columns:190px 1fr; border-radius:12px; overflow:hidden; border:1px solid var(--w-sep); box-shadow:0 10px 30px rgba(0,0,0,.12); font:13px/1.35 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color:var(--w-text); max-width:780px; }
+.side { background:var(--w-side); padding:12px 8px; display:grid; gap:1px; align-content:start; }
+.side span { display:flex; gap:8px; align-items:center; padding:4px 8px; border-radius:6px; }
+.side span.sel { background:var(--w-accent); color:#fff; }
+.side span.new:not(.sel) { background:color-mix(in srgb, var(--new) 16%, transparent); }
+.side .ic { width:20px; height:20px; border-radius:5px; display:grid; place-items:center; color:#fff; flex:none; }
+.side .ic svg { width:12px; height:12px; stroke:#fff; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.pane { background:var(--w-bg); padding:14px 16px 18px; display:grid; gap:12px; align-content:start; min-height:300px; }
+.pane > .t { font-weight:700; font-size:15px; padding:0 2px; }
+.grp { background:var(--w-group); border-radius:9px; border:1px solid var(--w-sep); }
+.gh { padding:0 4px 4px; font-weight:600; font-size:11.5px; color:var(--w-dim); }
+.row { display:flex; gap:10px; align-items:center; padding:8px 12px; position:relative; }
+.row + .row { border-top:1px solid var(--w-sep); }
+.lab { flex:1; min-width:0; }
+.sub { font-size:11px; color:var(--w-dim); margin-top:2px; }
+.tg { display:inline-block; width:26px; height:15px; border-radius:8px; background:var(--w-accent); position:relative; flex:none; }
+.tg::after { content:""; position:absolute; right:1.5px; top:1.5px; width:12px; height:12px; border-radius:50%; background:#fff; }
+.pick { display:inline-flex; gap:6px; align-items:center; font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 6px 2px 8px; flex:none; }
+.pick::after { content:"⌃"; transform:rotate(180deg); font-size:9px; opacity:.6; }
+.pbtn { font-size:12px; background:var(--w-ctl); border-radius:5px; padding:2px 10px; flex:none; white-space:nowrap; }
+.app { width:26px; height:26px; border-radius:6px; display:grid; place-items:center; flex:none; font-weight:700; font-size:12px; color:#fff; }
+.row.out { background:color-mix(in srgb, var(--old) 10%, transparent); }
+.row.out .lab { text-decoration:line-through; text-decoration-color:var(--old); }
+.row.in { background:color-mix(in srgb, var(--new) 12%, transparent); }
+.row.later { opacity:.55; border-top-style:dashed; }
+.foot { display:flex; justify-content:flex-end; padding:2px 2px 0; }
+.note2 { font-size:11px; color:var(--w-dim); padding:0 4px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+.two .win { grid-template-columns:1fr; }
+.two .side { display:none; }
+
+.checks { display:grid; gap:8px; margin-top:16px; max-width:820px; }
+.chk { display:grid; grid-template-columns:22px 26px 1fr; gap:8px; align-items:start; padding:9px 12px; background:var(--card); border:1px solid var(--rule); border-radius:10px; cursor:pointer; font-size:13.5px; color:var(--ink); }
+.chk input { margin:3px 0 0; width:16px; height:16px; accent-color:var(--new); cursor:pointer; }
+.chk .n { font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.chk .why { display:block; font-size:12px; color:var(--ink-dim); margin-top:2px; }
+.chk:has(input:checked) { border-color:color-mix(in srgb, var(--new) 55%, var(--rule)); }
+.notes { max-width:80ch; color:var(--ink-dim); font-size:13px; }
+.notes li { margin:5px 0; }
+@media (max-width:820px) { .two { grid-template-columns:1fr; } .win { grid-template-columns:1fr; } .side { display:none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Settings Integrations</h1>
+    <p class="lede">Round 1. A pane for the pieces of Space Command that live inside other apps: today the Obsidian plugin, moved from Advanced, and later a VS Code extension. Its foot has Request an Integration…, which opens a mail to support@space-command.ca. Hugo stays in Hugo Sites (below). Tick each change you want; Copy Answers gives "1. yes, 2. no, …". Values are samples.</p>
+  </header>
+
+  <div class="bar-top">
+    <button class="btn" id="all">Tick All</button>
+    <button class="btn" id="clear">Clear</button>
+    <span class="tally" id="tally"></span>
+    <span style="margin-left:auto" class="copied" id="copied">Copied</span>
+    <button class="btn main" id="copy">Copy Answers</button>
+  </div>
+
+  <section class="part">
+    <h2>The pane, as it would ship</h2>
+    <p>Integrations sits after Open In, since both are about the apps around Space Command. Its icon is <code>puzzlepiece.extension</code>, in Sage.</p>
+    <div class="win">
+      <div class="side" id="side"></div>
+      <div class="pane">
+        <div class="t">Integrations</div>
+        <div class="grp">
+          <div class="row in"><span class="app" style="background:#7c4dff">◆</span><div class="lab">Space Command for Obsidian<div class="sub">On in 2 vaults</div></div><span class="pbtn">Get Plugin…</span></div>
+        </div>
+        <div class="foot"><span class="pbtn">Request an Integration…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Advanced, without it</h2>
+    <p>The plugin's row leaves Advanced; nothing else there changes.</p>
+    <div class="two">
+      <div>
+        <div class="k now">Advanced now</div>
+        <div class="win"><div class="pane">
+          <div class="grp"><div class="row"><div class="lab">Honour .gitignore</div><span class="tg"></span></div><div class="row"><div class="lab">Docs may be out of date</div><span class="pick">After 30 days of activity</span></div></div>
+          <div class="grp"><div class="row"><div class="lab">Hidden</div></div></div>
+          <div class="grp"><div class="row out"><div class="lab">Space Command for Obsidian<div class="sub">On in 2 vaults</div></div><span class="pbtn">Get Plugin…</span></div></div>
+          <div class="grp"><div class="row"><div class="lab">Read every folder again</div><span class="pbtn">Read Again</span></div><div class="row"><div class="lab">Reset the panel</div><span class="pbtn">Reset…</span></div></div>
+        </div></div>
+      </div>
+      <div>
+        <div class="k new">Later, with VS Code</div>
+        <div class="win"><div class="pane">
+          <div class="t">Integrations</div>
+          <div class="grp">
+            <div class="row"><span class="app" style="background:#7c4dff">◆</span><div class="lab">Space Command for Obsidian<div class="sub">On in 2 vaults</div></div><span class="pbtn">Get Plugin…</span></div>
+            <div class="row later"><span class="app" style="background:#0a7acc">⟩</span><div class="lab">Space Command for VS Code<div class="sub">Not installed · works in Cursor and VSCodium too</div></div><span class="pbtn">Get Extension…</span></div>
+          </div>
+          <div class="foot"><span class="pbtn">Request an Integration…</span></div>
+        </div></div>
+        <p class="note2" style="margin-top:6px">Dashed: drawn only once the extension exists. The pane never lists what isn't built.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="part">
+    <h2>Hugo, and why it stays put</h2>
+    <ul class="notes">
+      <li>Integrations here means <b>a piece of Space Command you add to another app</b>: you download it, it runs there, and the row says where it's on. The Obsidian plugin is that; a VS Code extension would be too.</li>
+      <li>Hugo isn't: nothing is installed in Hugo. Space Command reads a site's files, as it reads task files, and runs <code>hugo server</code> for Preview. Hugo Sites already holds all of that (posts, Preview's command, new posts' layout), and a row here would only point there.</li>
+      <li>Open In is the nearest neighbour (which editor opens what), so Integrations sits beside it. If more formats come (Jekyll, Eleventy, after 1.0), Hugo Sites could become "Sites", still apart from Integrations.</li>
+    </ul>
+  </section>
+
+  <section class="part">
+    <h2>A VS Code extension</h2>
+    <ul class="notes">
+      <li><b>Mostly reuse.</b> The plugin's rules live in string-in, string-out modules with no Obsidian types (<code>tags.ts</code>, <code>blocks.ts</code>, <code>blockOps.ts</code>, <code>lineOps.ts</code>, <code>landing.ts</code>, <code>mentions.ts</code>), with their tests. A VS Code extension would wrap the same modules in VS Code's API.</li>
+      <li><b>What carries over:</b> the tag commands (done, focus, snooze, P0–P4, idea to task), Quick Add, <code>#</code> and <code>@</code> suggestions as completions, heading progress and Sort as CodeLens over a tagged heading, Move TODO to another file, and Open in Space Command (<code>spacecommand://reveal</code>).</li>
+      <li><b>Free already:</b> Space Command opens a file at its line in VS Code today (Open In), so the way back needs nothing new.</li>
+      <li><b>Left out:</b> title and site links (Obsidian's wikilinks), tab lock, the team note.</li>
+      <li><b>Where it ships:</b> the VS Code Marketplace, plus Open VSX for Cursor and VSCodium, or a .vsix download as the Obsidian zip is. Its own folder (<code>vscode/</code>) and its own session, as <code>obsidian/</code> has.</li>
+      <li><b>When:</b> after 1.0, in PLAN › Future, unless you'd rather it come with the beta.</li>
+    </ul>
+  </section>
+
+  <section class="part">
+    <h2>Things to check</h2>
+    <p>Tick each one you want. An unticked box copies as no.</p>
+    <div class="checks" id="checks"></div>
+  </section>
+</div>
+
+<script>
+const P = d => `<svg viewBox="0 0 16 16">${d}</svg>`;
+const SIDE = [
+  ['General', '#8e8e93', P('<circle cx="8" cy="8" r="2.5"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/>')],
+  ['Appearance', '#5e5ce6', P('<circle cx="8" cy="8" r="5"/><path d="M8 3v10" />')],
+  ['Folders', '#0a84ff', P('<path d="M2.5 5V4a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/>')],
+  ['Open In', '#30b0c7', P('<path d="M9 3h4v4M13 3 7 9M11 9.5V13H3V5h3.5"/>')],
+  ['Integrations', '#0d7895', P('<path d="M6 3h3v2a1.2 1.2 0 1 0 2.4 0V3H13v3.5h-1.5a1.2 1.2 0 1 0 0 2.4H13V13H9.5v-1.5a1.2 1.2 0 1 0-2.4 0V13H3V9h1.5a1.2 1.2 0 1 0 0-2.4H3V3z"/>'), 'new sel'],
+  ['Tasks', '#34c759', P('<path d="M4 8.2 6.5 10.5 12 5"/>')],
+  ['Hugo Sites', '#ff9f0a', P('<path d="M3 4h10v8H3z"/><path d="M3 6.5h10"/>')],
+  ['Clipboard', '#ff375f', P('<rect x="4" y="3" width="8" height="10" rx="1.5"/>')],
+  ['Advanced', '#636366', P('<path d="M3 5h10M3 8h10M3 11h10"/>')],
+  ['Licence and Updates', '#bf5af2', P('<circle cx="6" cy="8" r="2.5"/><path d="M8.5 8H13v2"/>')],
+];
+document.getElementById('side').innerHTML = SIDE.map(([n, c, i, cl]) => `<span class="${cl || ''}"><span class="ic" style="background:${c}">${i}</span>${n}</span>`).join('');
+
+const CHECKS = [
+  [1, 'Add an Integrations pane, after Open In in the sidebar', 'Icon puzzlepiece.extension. Settings search finds it by “plugin” and “extension” too.'],
+  [2, 'Move Space Command for Obsidian there from Advanced', 'The same row: where it’s on, and Get Plugin….'],
+  [3, 'Add Request an Integration… at the pane’s foot, opening a mail to support@space-command.ca', 'Subject “Integration request”, with the app’s version in the body. Nothing is sent until you send it.'],
+  [4, 'Keep Hugo in Hugo Sites, out of Integrations', 'Nothing is installed in Hugo; a row here would only point to Hugo Sites.'],
+  [5, 'Add a VS Code extension to PLAN › Future, reusing the plugin’s pure modules', 'Marketplace and Open VSX (Cursor, VSCodium), its own folder and session, after 1.0.'],
+  [6, 'Send 1–3 to the coder now', 'A minor version: a new pane.'],
+];
+const ans = {};
+try { Object.assign(ans, JSON.parse(localStorage.getItem('settings-integrations') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('settings-integrations', JSON.stringify(ans)); } catch (e) {} };
+function render() {
+  document.getElementById('checks').innerHTML = CHECKS.map(([n, t, w]) => `<label class="chk"><input type="checkbox" data-n="${n}" ${ans[n] ? 'checked' : ''}><span class="n">${n}</span><span>${t}<span class="why">${w}</span></span></label>`).join('');
+  tally();
+}
+function tally() { const y = CHECKS.filter(([n]) => ans[n]).length; document.getElementById('tally').innerHTML = `<b>${y}</b> of ${CHECKS.length} ticked`; }
+document.getElementById('checks').addEventListener('change', e => { const n = e.target.dataset.n; if (!n) return; if (e.target.checked) ans[n] = 1; else delete ans[n]; save(); tally(); });
+document.getElementById('all').onclick = () => { CHECKS.forEach(([n]) => ans[n] = 1); save(); render(); };
+document.getElementById('clear').onclick = () => { for (const k in ans) delete ans[k]; save(); render(); };
+document.getElementById('copy').onclick = async () => {
+  const text = '␣⌘ Copy · in warped-space-command\nSettings Integrations answers\n' + CHECKS.map(([n]) => `${n}. ${ans[n] ? 'yes' : 'no'}`).join('\n');
+  try { await navigator.clipboard.writeText(text); const c = document.getElementById('copied'); c.classList.add('on'); setTimeout(() => c.classList.remove('on'), 1500); } catch (e) {}
+};
+render();
+</script>
