@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.138.3 — 2026-10-28
+
+### Changed
+
+- On Posts, an open post's row no longer shows its file's path. The post's detail still does.
+- With the filter bar hidden, clicking the open tab again to step from All to the next choice shows the bar, so you can see where you are. If you hide it again there, it stays hidden as you keep stepping, until you come back round to All and step on from it.
+- Settings › Integrations offers Space Command for VS Code 0.10.0.
+
 ## 0.138.2 — 2026-10-28
 
 ### Fixed

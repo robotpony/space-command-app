@@ -1314,11 +1314,7 @@ private struct PostRow: View {
                     PostTaskLine(task: task, posts: posts)
                 }
             }
-            Text(post.file.path)
-                .font(Typeface.code(byMeta: true))
-                .foregroundStyle(Palette.faint)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
+            // No path here: the post's detail shows it, a click away.
             if posts.publishAsking == post.file {
                 PublishWarning(post: post, posts: posts, open: open, focus: focus)
             } else {

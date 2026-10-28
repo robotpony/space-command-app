@@ -1014,3 +1014,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. In Activity Monitor, Space Command sits near 0–5% CPU, not 40–50%. The dots still pulse.
     3. Run /debug, which restarts the app: in Activity Monitor (or `ps -ax | grep "hugo server"`), the previews it started are gone, none left behind.
     Result:
+- [ ] T152. Post rows without paths, and the bar on a tab click (0.138.3). #p0
+    1. On Posts, open one site's list and click a post: its row has no file path. Its detail (the → or a double-click) still shows it.
+    2. Hide the filter bar (⌘F until it goes, or its ⓧ) on Tasks, with All picked. Click the Tasks tab again: it steps to Tasks and the bar comes back.
+    3. Hide the bar again, then keep clicking the tab: it steps through the choices with the bar hidden, until it comes round to All. One more click shows it.
+    4. Settings › Integrations: with VS Code's extension older than 0.10.0, its note adds "· an update is available".
+    Result:

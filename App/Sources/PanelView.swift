@@ -438,11 +438,14 @@ final class PanelState {
     }
 
     /// A click on the tab you're on: its next filter bar choice, back to
-    /// All after the last.
+    /// All after the last. Stepping on from the first choice shows a hidden
+    /// bar, so you see where you are; hidden again further round, it stays
+    /// hidden until the cycle passes the first choice again (panel.md).
     func stepChoice() {
         let choices = choices
         guard choices.count > 1 else { return }
         let at = choices.firstIndex(where: \.on) ?? -1
+        if at == 0 { barShown = true }
         choices[(at + 1) % choices.count].pick()
     }
 
