@@ -345,6 +345,7 @@ The buttons are coloured while the panel is in front, and grey while it isn't. W
 | **Settings › General › Launch at login** | Opens Space Command when you log in |
 | **Settings › General › Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** (see [Window buttons](#window-buttons)) |
 | **Settings › General › Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
+| **Settings › General › Panel › Show the filter bar by default** | Starts the panel with the filter bar showing (on, by default). <kbd>⌘F</kbd> or the bar's ⓧ shows or hides it until you quit (see [Search and the filter bar](keys.md#search-and-the-filter-bar)) |
 | **Settings › General › Panel › Reopen where you left it** | Brings the panel back at launch as you left it: shown or hidden, docked or floating, and where it was (off by default) |
 | **Settings › Appearance › Appearance** | Picks System, Light, or Dark |
 | **Settings › General › Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |

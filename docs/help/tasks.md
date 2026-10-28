@@ -226,7 +226,7 @@ Anything but **All** shows in the title, as in "All tasks · Ideas" or "starter-
 
 To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The other cards come back when you clear the search.
 
-To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays as you left it, and while it's hidden, the title still names the choice.
+To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays hidden until you quit, and while it's hidden, the title still names the choice. To start without the bar, clear **Settings › General › Panel › Show the filter bar by default**.
 
 ## Changing an item
 
