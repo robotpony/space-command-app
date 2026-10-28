@@ -2109,9 +2109,15 @@ struct TasksView: View {
                 if state.tab == .today, search.isEmpty, !Preferences.shared.quietMode {
                     let pick = state.todayProject
                     if Preferences.shared.draftInToday, let posts, let draft = posts.draftInProgress(within: pick) {
-                        TodayLine(tab: .posts, text: draft.post.title, date: draft.post.modified ?? .now, label: "Draft in progress") {
-                            state.tab = .posts
-                            posts.enter(draft.post, state: state)
+                        TodayLine(tab: .posts, text: draft.title, date: draft.modified ?? .now, label: "Draft in progress") {
+                            switch draft {
+                            case .post(let post, _):
+                                state.tab = .posts
+                                posts.enter(post, state: state)
+                            // A note opens in its editor, as its row's click does.
+                            case .note(let note):
+                                posts.open(note.file)
+                            }
                         }
                     }
                     if Preferences.shared.latestCopyInToday, let clipboard,

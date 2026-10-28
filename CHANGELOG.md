@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.133.1 — 2026-10-28
+
+### Changed
+
+- With All picked, Posts' title reads "All posts".
+- Today's "Draft in progress" counts a draft note in a vault or in a folder you made a project, not only a site's draft. The draft changed most recently still wins. Click a note there to open it in your editor; a post's draft still opens on Posts.
+
 ## 0.133.0 — 2026-10-28
 
 ### Added

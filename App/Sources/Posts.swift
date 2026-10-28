@@ -85,20 +85,43 @@ final class PostsController {
         return nil
     }
 
-    /// Today's draft in progress: the draft changed last on a shown site,
-    /// within the stale threshold, in the picked project's folder when
-    /// there is one (question 47).
-    func draftInProgress(within project: RootPath?, now: Date = Date()) -> (post: Post, site: HugoSite)? {
+    /// A draft in progress: a site's post, or a vault's or promoted
+    /// folder's note (question 15 of 2026-10-28).
+    enum Draft {
+        case post(Post, HugoSite)
+        case note(WrittenDoc)
+
+        var title: String {
+            switch self {
+            case .post(let post, _): post.title
+            case .note(let note): note.title
+            }
+        }
+
+        var modified: Date? {
+            switch self {
+            case .post(let post, _): post.modified
+            case .note(let note): note.modified
+            }
+        }
+    }
+
+    /// Today's draft in progress: the draft changed last on a shown site or
+    /// among the notes, within the stale threshold, in the picked
+    /// project's folder when there is one (question 47).
+    func draftInProgress(within project: RootPath?, now: Date = Date()) -> Draft? {
         let since = now.addingTimeInterval(-Double(Preferences.shared.staleDays) * 86_400)
         let folder = project.map { library.folder(of: $0) }
-        return shownSites.filter { site in
+        func inside(_ ref: RootPath) -> Bool {
             guard let folder else { return true }
-            let path = library.folder(of: site.ref)
+            let path = library.folder(of: ref)
             return path == folder || path.hasPrefix(folder + "/")
         }
-        .flatMap { site in site.drafts.map { ($0, site) } }
-        .filter { ($0.0.modified ?? .distantPast) >= since }
-        .max { ($0.0.modified ?? .distantPast) < ($1.0.modified ?? .distantPast) }
+        let posts = shownSites.filter { inside($0.ref) }.flatMap { site in site.drafts.map { Draft.post($0, site) } }
+        let notes = shelves.filter { inside($0.ref) }.flatMap { $0.docs.filter(\.isDraft).map(Draft.note) }
+        return (posts + notes)
+            .filter { ($0.modified ?? .distantPast) >= since }
+            .max { ($0.modified ?? .distantPast) < ($1.modified ?? .distantPast) }
     }
 
     /// The detail's scope name: the post's title.

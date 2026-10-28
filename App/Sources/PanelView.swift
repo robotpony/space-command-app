@@ -75,7 +75,7 @@ final class PanelState {
             case .today: "All today"
             case .projects: "All projects"
             case .tasks: "All tasks"
-            case .posts: "All sites"
+            case .posts: "All posts"
             case .clipboard: "All copies"
             }
         }
@@ -692,7 +692,8 @@ private struct PanelHeader: View {
             }
             if let back = state.backScope {
                 // 4 pt from the lights and from the title.
-                BackButton(to: back) { state.goBack() }
+                // An All scope by its title ("All posts").
+                BackButton(to: PanelState.alls[back]?.allTitle ?? back) { state.goBack() }
                     .padding(.leading, lights ? -4 : 0)
                     .padding(.trailing, lights ? -4 : -6)
             }

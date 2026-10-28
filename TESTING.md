@@ -955,3 +955,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. On Posts, step through the filter bar by clicking the Posts tab again: All, Docs, Drafts, Live, Published, then All.
     4. Pick a repo with no README and no docs/, and no site inside: "No posts in <name>."
     Result:
+- [ ] T143. All posts, and a note as Today's draft in progress (0.133.1). Run `/reset-tests`, then `/debug`.
+    1. On Posts, pick All: the title reads "All posts". Open a post's detail: ‹'s tooltip reads "Back to All posts".
+    2. Add a line to `~/projects/test/writing-vault/Chapter 4.md` and save. On Today, with All picked, the "Draft in progress" line names "Chapter 4 · Starters". Click it: the note opens in your editor.
+    3. Save a site's draft after that: Today's line names the post, and a click opens its detail on Posts.
+    4. Pick writing-vault on Today: the line names its draft; pick a project with no drafts: the line goes.
+    Result:
