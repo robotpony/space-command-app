@@ -8,6 +8,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **Snapshot runs take focus while you type (0.133.0).** Found by the user, 2026-10-28; each help shot's `--snapshot` launch can bring the app forward. With the coder; T-number to come.
+
 ## Fixed
 
 - 2026-10-27 (0.131.1, 377527aa): the Clipboard squash notice's Undo did nothing once the panel had been hidden; squashed copies now outlive a hide while their notice is up. Found in the content session's review; T138.
