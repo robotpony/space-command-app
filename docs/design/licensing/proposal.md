@@ -26,7 +26,7 @@ Without a key, the demo is the full app for five projects of your choosing, and 
 
 - **Copy protection.** Anyone can patch out an offline check. Keys are for honest people, and we don't spend effort or goodwill fighting the rest.
 - **Subscriptions, accounts or sign-in.**
-- **Counting Macs or seats.** A team key is on trust.
+- **Counting Macs.** A key works on any Mac its person uses, and the app counts nothing. A team's seats are limited when keys are issued, never checked by the app (section 9a).
 - **A trial that runs out.** The demo is limited in scope, never in time.
 
 ## 4. Already decided
@@ -78,7 +78,7 @@ From `PLAN.md` Phase 18 (now 19 and 22), `docs/architecture.md` (principle 6, Di
 
 **A lost key.** Find My Key, on the buy page and in Settings › Licence, asks for the email you bought with. It sends every key for that address there. The page gives the same answer whether or not the address bought.
 
-**A team.** One key, in the team's name, used by up to its number of people. Each person adds the same key. Nothing counts them.
+**A team.** Each person gets a key of their own, issued to their email, up to the team's seats (the user, 2026-10-28; section 9a). The buyer types the team's addresses on the buy page before checkout, and each person gets their key by email. Nothing in the app counts them.
 
 **A refund.** The merchant refunds the order. Its order ID joins the revoked list in the next release, and the key stops working after that update, never sooner. The app goes back to the demo, and nothing is deleted.
 
@@ -148,9 +148,29 @@ Each `1 + n` field is a length byte followed by that many bytes, so names and em
 
 **Why not a short key.** A short code (`SC-4F7Q-…`) can't carry a signature, so it has to be checked against a server, which breaks goals 2 and 4. Typing a key in is rare now; the link covers the rest (question 5).
 
+## 9a. Team keys, one per person
+
+**Decided (the user, 2026-10-28):** a Team purchase issues a key of its own to each person's email, up to its seats, rather than one shared key. `LICENSE` §1 says so, and §2's no-sharing rule covers team keys too. The rest of this section is the proposal for how; its choices are questions 13–19.
+
+**At the buy page.** Choosing Team opens a short list before checkout: the team's name, then one address per line, up to 10, with the buyer's own address first (removable, for someone buying for others). Any line can stay empty and be filled later. Buy passes the name and addresses to the checkout as Paddle.js `customData`, which comes back on the "transaction completed" webhook (to confirm in Paddle's sandbox).
+
+**At the signer.** The webhook signs one key per address: edition `team`, seats the team's size, Name the team's name, Email that person's address, and the order ID shared by all. It refuses more addresses than seats. Each person gets one email with their own key and link, saying who added them ("Bruce Alderson added you to Warped Visions's Space Command licence"). The thank-you page shows the buyer's own key, if they took a seat, and "Keys sent to 4 people".
+
+**Still no database.** The addresses live only in the order's `customData` at Paddle, so the signer can sign any team key again from the order, as now.
+
+**The key format doesn't change.** Format 1 already carries everything: Name holds the team's name and Email the person's, so Settings › Licence reads "Licensed to Warped Visions" with "Team of 10 · ann@example.com", as the mock already shows. Beta keys already issued are untouched.
+
+**Changes after purchase** (adding the rest, swapping someone who left) go to support@space-command.ca at launch. Bruce issues the new key by hand, `sc-licence issue --edition team --seats 10 --order <id> --name … --email …`, and a swapped-out key goes on the revoked list as `order:email`. A self-serve Manage Team page would need a roster that changes after the order, so the signer's first stored state; it waits until teams ask for it.
+
+**Find My Key** looks up the buyer's orders at Paddle by email, as now. A team member's address isn't a Paddle customer, so it isn't found there. Instead, Find My Key with the buyer's address sends every person on the order their own key, each only to their own address, and a member who lost theirs asks whoever bought it, or support. The page gives the same answer for every address, as now.
+
+**Revocation.** A refund revokes the whole order, so every person's key, at the next release. One person's key revokes as `order:email`. The library's reader checks both forms: a small change to `LicenceReader` and its tests, plus a test vector for a team member.
+
+**What changes where:** the buy page's Team flow and the mock (`../mocks/licence.html`), the signer's webhook and Find My Key, the key email's team wording, `LicenceReader`'s revoked check, `sc-licence vectors`, the privacy page's team line, and the help's licence topic.
+
 ## 10. Revocation, without a network
 
-Each release ships a short list of revoked order IDs, for refunds and keys found shared, built into the app at release time from a file in the repo. A revoked key stops working at the next update, never sooner, and the app never asks a server.
+Each release ships a short list of revoked order IDs, for refunds and keys found shared (and, for a team, an order ID with one person's email, `order:email`, to stop just that person's key: section 9a), built into the app at release time from a file in the repo. A revoked key stops working at the next update, never sooner, and the app never asks a server.
 
 This is why there's no online check (question 4). An online check could stop a refunded key sooner and count Macs, but it means the app talks to a server, which "Nothing leaves this Mac" rules out, and a $10 app doesn't lose enough to shared keys to justify it.
 
@@ -162,7 +182,7 @@ This is why there's no online check (question 4). An online check could stop a r
 
 What it does:
 
-1. **Webhook:** takes the merchant's "order completed" call, checks the merchant's signature on it, and signs a key from the order's name, email, edition and seats.
+1. **Webhook:** takes the merchant's "order completed" call, checks the merchant's signature on it, and signs a key from the order's name, email, edition and seats. For a Team order, it signs one key per address the buyer gave (section 9a).
 2. **Thank-you page:** the page asks the signer for the key by the order ID the checkout passes it, and shows it.
 3. **Email:** sends the key through an email service (Postmark or Resend), since a merchant's receipt can't carry our key.
 4. **Find My Key:** given an email address, it asks the merchant's API for that address's orders, re-signs each key, and emails them there. It never shows a key on the page.
@@ -327,7 +347,7 @@ public struct DemoLimit: Sendable {
 - **`space-command.ca/buy/`:** the two editions and their prices, Buy for each, and Find My Key. The checkout opens over the page.
 - **The thank-you page** shows the key with Copy Key and Open in Space Command.
 - **The key email** is plain: the link first, then the key, then a line about Find My Key.
-- **The privacy page** names the merchant and the email service, and what each receives (name, email, and a billing address for tax). It says the app still sends nothing.
+- **The privacy page** names the merchant and the email service, and what each receives (name, email, and a billing address for tax). For a team, it also says the addresses the buyer gives are used only to send each person their key. It says the app still sends nothing.
 - About and the site change together, as they already do. The buy pages carry the site footer, with "Built in Canada 🇨🇦".
 - The signer means space-command.ca is no longer only static files: `keys.space-command.ca` runs one PHP script, on its own vhost, which `docs/architecture.md` records.
 
@@ -384,8 +404,15 @@ In [`plan.md`](plan.md): decide (the questions below), the library, `sc-licence`
 5. Should a key be the long signed text plus its link, rather than a short code that needs a server to check?
 6. Should prices be in US dollars, with the merchant showing local prices, or in Canadian dollars?
 7. Should a team licence cover up to 10 people, or 5?
-8. Should a key cover every 1.x release, with 2.0's terms decided then?
+8. ~~Should a key cover every 1.x release, with 2.0's terms decided then?~~ Decided 2026-10-28 (the user): yes, and `LICENSE` §1 says so.
 9. Should the Clipboard tab offer Add Licence when you copy a key?
 10. ~~Should a beta build with a paid key, or no key, run as the demo until a beta key is added?~~ Decided 2026-10-21: no, it's read-only with a banner asking for a beta key (section 13).
 11. Should education or student pricing wait until after launch?
 12. May this session build `SpaceCommandLicence` and `sc-licence` itself, or should the coder session build them?
+13. Should the buyer type the team's addresses on the buy page before checkout, so every key is signed and emailed at once, with no stored state?
+14. Should the buyer's own address fill the first seat by default, removable for someone buying for others?
+15. Should team changes after purchase (adding the rest, swapping someone) go by email to support at launch, with Bruce issuing keys by hand, and a self-serve Manage Team page wait until teams ask for it?
+16. Should swapping someone out revoke their old key at the next release (`order:email` on the revoked list)?
+17. Should team keys keep format 1, with the team's name as the key's name and the person's address as its email, rather than a new format that also carries the person's own name?
+18. Should a team member who lost their key get it through the buyer's Find My Key (which resends every member's key, each to its own address) or support, rather than Find My Key looking up a member's address directly?
+19. Should Team stay one $50 purchase for up to 10 people (question 7), rather than a price per person now that each person gets a key?
