@@ -47,12 +47,12 @@ if [[ $SET == teaser ]]; then
   OUT="docs/design/mocks/shots"
   # The modes the site cycles, in its order.
   SHOTS=(
-    "today      380x520 --tab today --floating"
-    "projects   380x520 --tab projects --floating"
-    "project    380x520 --tab projects --scope sourdough-book --floating"
-    "tasks      380x520 --tab tasks --scope sourdough-book --floating"
-    "posts      380x520 --tab posts --show-posts --floating"
-    "clipboard  380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard.json --floating"
+    "today      380x520 --tab today --floating --hide-bar"
+    "projects   380x520 --tab projects --floating --hide-bar"
+    "project    380x520 --tab projects --scope sourdough-book --floating --hide-bar"
+    "tasks      380x520 --tab tasks --scope sourdough-book --floating --hide-bar"
+    "posts      380x520 --tab posts --show-posts --floating --hide-bar"
+    "clipboard  380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard.json --floating --hide-bar"
   )
   WORLD_ARGS=()
   HOME_ARGS=()
