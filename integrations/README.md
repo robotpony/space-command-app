@@ -5,7 +5,7 @@ Pieces of Space Command that you add to another app: you download one, it runs i
 | Folder | What | Status | Design |
 |---|---|---|---|
 | [`obsidian/`](obsidian/) | ␣⌘ Space Command for Obsidian, a plugin | 1.x, shipped as a zip from space-command.ca | [`obsidian-command.md`](../docs/design/obsidian-command.md) |
-| [`vscode/`](vscode/) | ␣⌘ Space Command for VS Code (and Cursor, VSCodium), an extension | Started 2026-10-28 | [`vscode-command.md`](../docs/design/vscode-command.md) |
+| [`vscode/`](vscode/) | ␣⌘ Space Command for VS Code (and Cursor, VSCodium), an extension | 0.1.0, set up 2026-10-28; tested locally first | [`vscode-command.md`](../docs/design/vscode-command.md) |
 
 ## What every integration keeps to
 
