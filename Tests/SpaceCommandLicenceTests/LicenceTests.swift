@@ -178,12 +178,16 @@ func bytes(of key: String) throws -> [UInt8] {
 @Suite struct DemoLimitTests {
     let active = ["a", "b", "c", "d", "e", "f", "g"]
 
-    @Test func mostActiveFirst() {
-        #expect(DemoLimit.followed(byActivity: active, picked: []) == ["a", "b", "c", "d", "e"])
+    @Test func followsOne() {
+        #expect(DemoLimit.projects == 1)
     }
 
-    @Test func picksComeFirst() {
-        #expect(DemoLimit.followed(byActivity: active, picked: ["g", "f"]) == ["g", "f", "a", "b", "c"])
+    @Test func mostActiveFirst() {
+        #expect(DemoLimit.followed(byActivity: active, picked: []) == ["a"])
+    }
+
+    @Test func pickComesFirst() {
+        #expect(DemoLimit.followed(byActivity: active, picked: ["g", "f"]) == ["g"])
     }
 
     @Test func staysSteadyWhenActivityShifts() {
@@ -191,9 +195,9 @@ func bytes(of key: String) throws -> [UInt8] {
         #expect(DemoLimit.followed(byActivity: active.reversed(), picked: saved) == saved)
     }
 
-    @Test func dropsGonePicksAndNeverExceedsFive() {
-        let followed = DemoLimit.followed(byActivity: active, picked: ["gone", "c", "c", "a", "b", "d", "e", "f"])
-        #expect(followed == ["c", "a", "b", "d", "e"])
-        #expect(DemoLimit.followed(byActivity: ["x"], picked: []) == ["x"])
+    @Test func dropsGonePicksAndNeverExceedsOne() {
+        #expect(DemoLimit.followed(byActivity: active, picked: ["gone", "c", "a"]) == ["c"])
+        #expect(DemoLimit.followed(byActivity: active, picked: ["gone"]) == ["a"])
+        #expect(DemoLimit.followed(byActivity: [], picked: ["gone"]).isEmpty)
     }
 }

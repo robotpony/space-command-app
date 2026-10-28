@@ -39,7 +39,7 @@ struct LicenceSettings: View {
                         "An early build, for testing. It runs until \(Self.date($0)), then asks for an update."
                     } ?? "An early build, for testing.", action: "What's New…", opening: Self.changelog)
                 } else {
-                    state("Demo", note: "Follows five projects. A licence follows all of them.", action: "Buy…", opening: Self.buy)
+                    state("Demo", note: "Follows one project. A licence follows all of them.", action: "Buy…", opening: Self.buy)
                 }
                 keyField
             }
@@ -197,7 +197,7 @@ struct AboutLicenceLine: View {
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.dim)
         } else if !BuildInfo.isBeta {
-            Button("Demo · follows five projects") { store.showSettings() }
+            Button("Demo · follows one project") { store.showSettings() }
                 .buttonStyle(.plain)
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.sage)
