@@ -1331,7 +1331,7 @@ import SpaceCommandCore
             "site/TODO.md": "- [ ] Site focus #focus #p0\n",
         ])
         let list = try offer(snapshot, scope: .today, after: "Done #focus")
-        #expect(list.offer?.candidate.item.displayText == "Also focus #focus")
+        #expect(list.offer?.candidate?.item.displayText == "Also focus #focus")
         #expect(list.offer?.group == list.groups.first?.id)
         #expect(list.focus == nil)
     }
@@ -1341,9 +1341,9 @@ import SpaceCommandCore
             "app/TODO.md": "- [x] Done #focus\n- [ ] Next in line\n",
             "site/TODO.md": "- [ ] Site focus #focus\n",
         ])
-        #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate.item.displayText == "Site focus #focus")
+        #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate?.item.displayText == "Site focus #focus")
         let app = try offer(snapshot, scope: .project(RootPath(root: root, path: "app")), after: "Done #focus")
-        #expect(app.offer?.candidate.item.displayText == "Next in line")
+        #expect(app.offer?.candidate?.item.displayText == "Next in line")
         // The candidate stays in its list while it's offered.
         #expect(rows(app) == ["app|TODO.md|Done #focus", "app|TODO.md|Next in line"])
     }
@@ -1355,7 +1355,7 @@ import SpaceCommandCore
         ])
         let finished = try #require(snapshot.items.first { $0.item.displayText == "Done #focus" })
         let list = TaskList.build(snapshot, scope: .all, keep: [TaskList.Key(finished)], finished: finished, fromRow: true)
-        #expect(list.offer?.candidate.item.displayText == "Next in line")
+        #expect(list.offer?.candidate?.item.displayText == "Next in line")
     }
 
     @Test func thenTheNextOpenItemOnDownTheFile() async throws {
@@ -1363,7 +1363,7 @@ import SpaceCommandCore
             "app/TODO.md": "- [ ] Before\n## Now\n- [x] Done #focus\n- [x] Finished already\n- [ ] Later #snooze\n## Next\n- [ ] Next in line\n",
         ])
         let list = try offer(snapshot, scope: .all, after: "Done #focus")
-        #expect(list.offer?.candidate.item.displayText == "Next in line")
+        #expect(list.offer?.candidate?.item.displayText == "Next in line")
         #expect(rows(list) == ["app|TODO.md|Before", "app|Now|Done #focus", "app|Next|Next in line"])
     }
 
@@ -1371,7 +1371,7 @@ import SpaceCommandCore
         let (snapshot, _, _) = try await snapshot([
             "app/TODO.md": "- [x] Finished already\n- [ ] First open\n- [ ] Second open\n- [x] Done #focus\n",
         ])
-        #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate.item.displayText == "First open")
+        #expect(try offer(snapshot, scope: .all, after: "Done #focus").offer?.candidate?.item.displayText == "First open")
     }
 
     @Test func noOfferWithoutACandidateOrBeforeItReadsAsDone() async throws {

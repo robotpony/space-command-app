@@ -117,6 +117,13 @@ public enum TestRound {
     // MARK: - Reading
 
     /// `T28. The Dock badge (0.83.1). Run /debug …` → (`T28`, `The Dock badge (0.83.1)`).
+    /// How a test is known across rounds: its T-number, else its name
+    /// (docs/design/focus.md, Focus the failed tests, question 18).
+    public static func label(of item: Item) -> String {
+        let (id, name) = idAndName(item)
+        return id ?? name
+    }
+
     static func idAndName(_ item: Item) -> (String?, String) {
         var text = ItemText.label(item.displayText)
         var id: String?

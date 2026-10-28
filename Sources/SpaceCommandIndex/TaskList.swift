@@ -158,9 +158,12 @@ public struct TaskList: Equatable, Sendable {
 
     /// What the card offers once its focus is finished: one candidate,
     /// written only if it's taken (docs/design/focus.md, Finishing a focus
-    /// offers the next one).
+    /// offers the next one), and after a block of tests with failures,
+    /// those failed tests, leading (Focus the failed tests, question 22).
     public struct Offer: Equatable, Sendable {
-        public var candidate: IndexedItem
+        /// Nil when only the failed tests are offered.
+        public var candidate: IndexedItem?
+        public var failed: FailedTests? = nil
         /// The finished focus's group, whose prompt is put away with it.
         public var group: String
     }
@@ -479,7 +482,8 @@ public struct TaskList: Equatable, Sendable {
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
                              budget: Budget? = nil, opened: Set<String> = [], foldOpen: Bool = false,
                              heldBefore: Set<Key> = [], setToday: Set<Key> = [], carried: Key? = nil, queue: [FocusPrompts.Placement] = [],
-                             skipped: [Key] = [], finished: IndexedItem? = nil, fromRow: Bool = false, notNow: Set<Key> = [],
+                             skipped: [Key] = [], finished: IndexedItem? = nil, fromRow: Bool = false, ended: EndedBlock? = nil,
+                             notNow: Set<Key> = [],
                              clearFinished: ClearFinished = .nextDay, rolledBack: Set<Key> = [],
                              phaseStates: [RootPath: [String: Bool]] = [:],
                              files: ShowFile? = nil, kept: KeptFocus = KeptFocus(),
@@ -643,6 +647,15 @@ public struct TaskList: Equatable, Sendable {
                     if let at { candidates[at].append(focus) }
                 }
             }
+            // Failed tests made the focus, on their file's group's card.
+            for set in kept.tests {
+                guard let focus = Self.testsFocus(set, in: snapshot), !notNow.contains(Key(focus)) else { continue }
+                let owner = snapshot.project(containing: set.file)
+                let at = placed.firstIndex { entry in
+                    owner.map { entry.project == $0 } ?? (entry.project == nil && entry.items.contains { $0.file == set.file })
+                }
+                if let at { candidates[at].append(focus) }
+            }
             // Then a project made the focus, on its own group's card, with
             // the rest of the group's focuses to take Next from.
             for ref in kept.projects {
@@ -701,6 +714,24 @@ public struct TaskList: Equatable, Sendable {
                     return wa != wb ? wb : a.item.line < b.item.line
                 }
             offer = next.map { Offer(candidate: $0, group: groupID(at)) }
+        }
+        // A section, file or failed-tests focus ended through its rows
+        // (question 21): the same offer, from where the block was, led by
+        // its failed tests when it had any and they aren't the focus already.
+        if offer == nil, let ended, !candidates.joined().contains(where: { Key($0) == ended.key }),
+           let at = placed.indices.first(where: { groupID($0) == ended.group }) {
+            let open = snapshot.items.filter {
+                $0.file == ended.file && !$0.item.isDone && !$0.item.isSnoozed && isTask($0.item)
+                    && SectionFocus.isOpenTask($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
+            }
+            let next = cards[at] ?? ((scope == .today || scope == .all) && !fromRow ? focus : nil)
+                ?? open.min { a, b in
+                    let (wa, wb) = (a.item.line < ended.line, b.item.line < ended.line)
+                    return wa != wb ? wb : a.item.line < b.item.line
+                }
+            let taken = kept.tests.contains { $0.file == ended.file && Set(ended.failed).isSubset(of: $0.tests) }
+            let failed = ended.failed.isEmpty || taken ? nil : FailedTests(file: ended.file, tests: ended.failed)
+            if next != nil || failed != nil { offer = Offer(candidate: next, failed: failed, group: groupID(at)) }
         }
 
         // Today's budget: focus, `#p0`, `#p1` and ideas always show. The

@@ -33,6 +33,8 @@ final class TasksController {
     struct Finished: Codable {
         var key: TaskList.Key
         var fromRow: Bool
+        /// A section, file or failed-tests focus its rows ended (question 21).
+        var ended: TaskList.EndedBlock? = nil
     }
 
     /// A focus checked off, by its group's id: the group's card offers the
@@ -325,16 +327,33 @@ final class TasksController {
             $0.item.isFocus && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading
         }
         var kept = kept.within(Set(snapshot.roots.map(\.id)))
+        var ended: TaskList.EndedBlock?
         #if DEBUG
         // `--focus-project <name>`: that project is the focus for the run, unsaved.
         let arguments = CommandLine.arguments
         if let at = arguments.firstIndex(of: "--focus-project"), at + 1 < arguments.count {
             kept.projects.formUnion(snapshot.projects.filter { $0.project.name == arguments[at + 1] }.map(\.ref))
         }
+        // `--focus-failed <name>` and `--offer-failed <name>`: that project's
+        // test file's failed tests as the focus, or offered as a section of
+        // them ending would, for the run, unsaved.
+        for flag in ["--focus-failed", "--offer-failed"] {
+            guard let at = arguments.firstIndex(of: flag), at + 1 < arguments.count,
+                  let project = snapshot.projects.first(where: { $0.project.name == arguments[at + 1] })?.ref,
+                  let file = snapshot.items.first(where: { $0.project == project && $0.item.testState == .fail })?.file else { continue }
+            let failed = TaskList.failedTests(in: file, of: snapshot)
+            if flag == "--focus-failed" {
+                kept.tests.append(FailedTests(file: file, tests: failed))
+            } else if scope == .project(project) {
+                ended = TaskList.EndedBlock(key: TaskList.sectionKey(file, heading: "\u{0}none"), group: TaskList.promptID(scope),
+                                                 file: file, line: 0, failed: failed)
+            }
+        }
         #endif
         let setToday = seen.saw(Set(open.map(TaskList.Key.init)).union(kept.keys), on: day)
         let group = scope == .today || scope == .all ? leadOffer : TaskList.promptID(scope)
         let offer = group.flatMap { offers[$0] }
+        if let block = offer?.ended { ended = block }
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
         // Read so the list is built again when a finished row's time comes.
         _ = clock
@@ -343,7 +362,7 @@ final class TasksController {
                                   heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
                                   carried: prompts.carried(on: day), queue: prompts.queue,
                                   skipped: prompts.skipped(on: day), finished: offered,
-                                  fromRow: offer?.fromRow ?? false, notNow: notNow,
+                                  fromRow: offer?.fromRow ?? false, ended: ended, notNow: notNow,
                                   clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
                                   phaseStates: planPhaseStates, files: files,
                                   kept: kept, now: now)
@@ -947,11 +966,50 @@ final class TasksController {
     /// Make It the Focus: an untagged candidate gets `#focus`, one write
     /// with no confirmation, since its group has none. Either way it leads.
     func takeOffer(_ list: TaskList) {
-        guard let offer = list.offer else { return }
+        guard let offer = list.offer, let candidate = offer.candidate else { return }
         answerOffer(list)
-        prompts.chose(TaskList.Key(offer.candidate), on: FocusPrompts.day(Date()))
+        prompts.chose(TaskList.Key(candidate), on: FocusPrompts.day(Date()))
         savePrompts()
-        if !offer.candidate.item.isFocus { write("Focus", offer.candidate, .focus) }
+        if !candidate.item.isFocus { write("Focus", candidate, .focus) }
+    }
+
+    /// Focus the N failed tests, from the offer: kept by the app, nothing
+    /// written, and it leads (Focus the failed tests, question 22).
+    func takeFailedTests(_ list: TaskList) {
+        guard let failed = list.offer?.failed else { return }
+        answerOffer(list)
+        focusTests(failed)
+    }
+
+    /// Failed tests made the focus, in their file's place, ahead of the
+    /// rest; ⌘Z takes it back.
+    func focusTests(_ failed: FailedTests) {
+        prompts.chose(TaskList.testsKey(failed.file), on: FocusPrompts.day(Date()))
+        savePrompts()
+        changeKept {
+            $0.tests.removeAll { $0.file == failed.file }
+            $0.tests.append(failed)
+        }
+    }
+
+    /// The failed tests a test file could make the focus, for Tests in the
+    /// filter bar; nil when none failed, or they're the focus already.
+    func failedTests(in file: RootPath) -> FailedTests? {
+        guard let snapshot = library.snapshot else { return nil }
+        let failed = TaskList.failedTests(in: file, of: snapshot)
+        guard !failed.isEmpty,
+              !kept.tests.contains(where: { $0.file == file && Set(failed).isSubset(of: $0.tests) }) else { return nil }
+        return FailedTests(file: file, tests: failed)
+    }
+
+    /// The card failed tests would show, for the offer.
+    func testsCard(_ failed: FailedTests) -> IndexedItem? {
+        library.snapshot.flatMap { TaskList.testsFocus(failed, in: $0) }
+    }
+
+    func unfocusTests(_ file: RootPath) {
+        guard kept.tests.contains(where: { $0.file == file }) else { return }
+        changeKept { $0.tests.removeAll { $0.file == file } }
     }
 
     /// Not Now: nothing is written, the group is left without a focus, and
@@ -960,7 +1018,7 @@ final class TasksController {
     func declineOffer(_ list: TaskList) {
         guard let offer = list.offer else { return }
         answerOffer(list)
-        if offer.candidate.item.isFocus { notNow.insert(TaskList.Key(offer.candidate)) }
+        if let candidate = offer.candidate, candidate.item.isFocus { notNow.insert(TaskList.Key(candidate)) }
     }
 
     private func answerOffer(_ list: TaskList) {
@@ -1112,6 +1170,7 @@ final class TasksController {
     }
 
     func unfocus(_ item: IndexedItem) {
+        if item.fileFocus?.tests != nil { return unfocusTests(item.file) }
         if item.fileFocus?.isProject == true, let project = item.project { return unfocusProject(project) }
         if let heading = item.fileFocus?.heading { return unfocusBlock(.section(item.file, heading)) }
         if item.fileFocus != nil { return unfocusFile(item.file) }
@@ -1189,6 +1248,31 @@ final class TasksController {
 
     private func saveKept() {
         UserDefaults.app.set(try? JSONEncoder().encode(kept), forKey: Self.keptKey)
+    }
+
+    /// The section, file or failed-tests focus this change leaves with
+    /// nothing open, read before it's written.
+    private func endedBlock(_ item: IndexedItem, _ mutation: Mutation) -> TaskList.EndedBlock? {
+        let test: TestState?
+        switch mutation {
+        case .complete, .completeInPost: test = nil
+        case .setTest(let state): test = state
+        default: return nil
+        }
+        guard let snapshot = library.snapshot else { return nil }
+        return TaskList.ending(item, test: test, kept: kept, in: snapshot)
+    }
+
+    /// A block focus ended through its rows: its group's card offers what's
+    /// next (question 21), unless the tick already made an offer there. A
+    /// failed-tests focus is let go, in the same ⌘Z as the write.
+    private func blockEnded(_ ended: TaskList.EndedBlock) {
+        if ended.key == TaskList.testsKey(ended.file) {
+            changeKept(withWrite: true) { $0.tests.removeAll { $0.file == ended.file } }
+        }
+        guard offers[ended.group] == nil else { return }
+        offers[ended.group] = Finished(key: ended.key, fromRow: true, ended: ended)
+        saveOffers()
     }
 
     /// Ticking a kept file's last open task ends its focus, unless it's a
@@ -1858,8 +1942,10 @@ final class TasksController {
         let after = finishingFocus(item, mutation)
         // A kept file's focus ends with its last task, in the same ⌘Z.
         let ending = endsKeptFile(item, mutation) ? item.file : nil
+        let ended = endedBlock(item, mutation)
         let done: () -> Void = { [weak self] in
             if let ending { self?.changeKept(withWrite: true) { $0.files.remove(ending) } }
+            if let ended { self?.blockEnded(ended) }
         }
         perform(label, key: key, [.item(item.item, in: item.root, mutation)] + after, onRefusal: onRefusal, onDone: done) { [weak self] line in
             // The same change, on the line picked.
@@ -2335,6 +2421,13 @@ struct TasksView: View {
                     NewRoundRow(round: round, tasks: tasks)
                         .transition(Motion.reveal)
                 }
+                // With Tests picked, a file with failed tests offers them as
+                // the focus, once, under its first section (question 18).
+                if state.fileChoice == .tests, (section.tally?.failed ?? 0) > 0,
+                   group.sections.first(where: { $0.tally != nil && $0.file == section.file })?.id == section.id,
+                   let failed = tasks.failedTests(in: section.file) {
+                    FailedTestsLine(failed: failed, tasks: tasks)
+                }
             }
         }
     }
@@ -2394,7 +2487,7 @@ struct FocusLead: View {
         // place in its group (docs/design/motion.md, decided 99).
         ZStack(alignment: .topLeading) {
             if let offer = list.offer {
-                FocusOffer(list: list, candidate: offer.candidate, tasks: tasks)
+                FocusOffer(list: list, offer: offer, tasks: tasks)
                     .onAppear { tasks.cardsShown += 1 }
                     .onDisappear { tasks.cardsShown -= 1 }
             } else if let focus = list.focus {
@@ -3210,8 +3303,8 @@ private struct FocusCard: View {
                 Divider()
                 Button("Remove Focus") { tasks.unfocus(item) }
             } else if let file = item.fileFocus {
-                // A section's opens at its heading.
-                Button("Open") { tasks.open(item.file, line: file.heading.map { _ in item.item.lineNumber }) }
+                // A section's opens at its heading; failed tests', at the first.
+                Button("Open") { tasks.open(item.file, line: file.heading != nil || file.tests != nil ? item.item.lineNumber : nil) }
                 Divider()
                 Button("Copy") { tasks.copy(item) }
                 Divider()
@@ -3336,7 +3429,7 @@ private struct FileFocusRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: file.isProject ? "folder" : file.heading == nil ? "doc.text" : "list.bullet")
+            Image(systemName: file.isProject ? "folder" : file.tests != nil ? "flask" : file.heading == nil ? "doc.text" : "list.bullet")
                 .font(.system(size: 12))
                 .foregroundStyle(Palette.dim)
                 .padding(.top, 2)
@@ -3346,7 +3439,9 @@ private struct FileFocusRow: View {
                     .font(Typeface.body(.semibold))
                     .foregroundStyle(Palette.text)
                     .lineLimit(tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                Text(([file.place, file.source].compactMap(\.self).filter { !$0.isEmpty } + [Self.count(file)]).joined(separator: " · "))
+                // Failed tests name theirs in place of a count (question 19).
+                Text(([file.place, file.source].compactMap(\.self).filter { !$0.isEmpty }
+                      + [file.tests.map { $0.joined(separator: ", ") } ?? Self.count(file)]).joined(separator: " · "))
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.dim)
                 if let next = file.next, let line = file.nextLine {
@@ -3567,42 +3662,97 @@ private struct FocusPrompt: View {
 /// folds it back.
 private struct FocusOffer: View {
     let list: TaskList
-    let candidate: IndexedItem
+    let offer: TaskList.Offer
     let tasks: TasksController
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             FocusLabel()
+            // A block of tests that ended with failures: those, leading
+            // (Focus the failed tests, question 22).
+            if let failed = offer.failed, let card = tasks.testsCard(failed), let file = card.fileFocus {
+                FileFocusRow(item: card, file: file, tasks: tasks)
+            }
             // What's offered and where it lives, since the offer may come
             // from another project or file than the focus just finished.
-            if let file = candidate.fileFocus {
-                FileFocusRow(item: candidate, file: file, tasks: tasks)
-            } else {
-                VStack(alignment: .leading, spacing: 2) {
-                    CappedText(open: tasks.cardOpen || TaggedText.unfolds) {
-                        TaggedText(text: candidate.item.displayText, weight: .semibold,
-                                   lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+            if let candidate = offer.candidate {
+                if offer.failed != nil { Rectangle().fill(Palette.edge).frame(height: 1).padding(.vertical, 2) }
+                if let file = candidate.fileFocus {
+                    FileFocusRow(item: candidate, file: file, tasks: tasks)
+                } else {
+                    VStack(alignment: .leading, spacing: 2) {
+                        CappedText(open: tasks.cardOpen || TaggedText.unfolds) {
+                            TaggedText(text: candidate.item.displayText, weight: .semibold,
+                                       lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
+                        }
+                        Button(FocusSource.offer(candidate, in: list, tasks: tasks)) { tasks.open(candidate) }
+                            .buttonStyle(.plain)
+                            .font(Typeface.meta())
+                            .foregroundStyle(Palette.dim)
                     }
-                    Button(FocusSource.offer(candidate, in: list, tasks: tasks)) { tasks.open(candidate) }
-                        .buttonStyle(.plain)
-                        .font(Typeface.meta())
-                        .foregroundStyle(Palette.dim)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            ChoiceRow(choices: [Choice(title: "Not Now") { tasks.declineOffer(list) },
-                                Choice(title: "Make It the Focus") { tasks.takeOffer(list) }])
+            ChoiceRow(choices: choices)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         // All of the card folds, as the focus card does; its buttons keep their clicks.
         .contentShape(.rect)
         .onTapGesture { withAnimation(Motion.open) { tasks.toggleCard() } }
-        .contextMenu { Button("Copy") { tasks.copy(candidate) } }
+        .contextMenu { if let candidate = offer.candidate { Button("Copy") { tasks.copy(candidate) } } }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
-        .environment(\.wikiNotes, tasks.wikiNotes(candidate.root))
+        .environment(\.wikiNotes, tasks.wikiNotes(offer.candidate?.root ?? offer.failed?.file.root ?? ""))
+    }
+
+    /// Not Now declines it all; the failed tests, when offered, lead in Sage.
+    private var choices: [Choice] {
+        var choices = [Choice(title: "Not Now") { tasks.declineOffer(list) }]
+        if offer.candidate != nil { choices.append(Choice(title: "Make It the Focus") { tasks.takeOffer(list) }) }
+        if let failed = offer.failed {
+            let count = failed.tests.count
+            choices.append(Choice(title: "Focus the \(count == 1 ? "Failed Test" : "\(count) Failed Tests")") {
+                tasks.takeFailedTests(list)
+            })
+        }
+        return choices
+    }
+}
+
+/// "Focus the 3 failed tests", a quiet Sage line under a test file's first
+/// section while Tests is picked: a click makes them the focus, kept by
+/// the app (docs/design/focus.md, Focus the failed tests, question 18).
+private struct FailedTestsLine: View {
+    let failed: FailedTests
+    let tasks: TasksController
+    @State private var hovering = false
+
+    var body: some View {
+        let count = failed.tests.count
+        Button {
+            withAnimation(Motion.open) { tasks.focusTests(failed) }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "scope")
+                    .font(.system(size: 12, weight: .medium))
+                Text("Focus the \(count == 1 ? "failed test" : "\(count) failed tests")")
+                    .font(Typeface.control())
+                    .underline(hovering, color: Palette.sage.opacity(0.5))
+                Text(failed.tests.joined(separator: ", "))
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .foregroundStyle(Palette.sage)
+            .frame(minHeight: 24)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Make these tests the focus, until each one passes")
     }
 }
 

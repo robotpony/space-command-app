@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.135.0 — 2026-10-28
+
+### Added
+
+- Focus the failed tests. When a focus on a section or a file of tests ends with some failed, the "what's next" card offers "Focus the 3 Failed Tests", next to the usual choice. Take it, and the card shows "3 failed tests", their numbers, and Next: the first one not yet passed.
+  - It's kept by Space Command, with nothing written to your file, so it lasts through New Round.
+  - It ends once each of those tests has passed. A test that fails again, or hasn't been run yet in the new round, keeps it going.
+  - With Tests picked in Tasks' filter bar, a test file with failures offers "Focus the 3 failed tests" under its first section.
+- When a section or file you made the focus ends because you ticked or ran its last task, the card now offers what's next, as it does when you tick the focus itself.
+
 ## 0.134.0 — 2026-10-28
 
 ### Changed
