@@ -57,7 +57,7 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | <kbd>⌥⌘1</kbd> | Pick All, in place of a project, on every tab |
 | <kbd>⌘F</kbd> | Show the filter bar, then search, then hide the bar (see [Search and the filter bar](#search-and-the-filter-bar)) |
 | <kbd>Esc</kbd> | Step back one level: from the list to search's field, from search to the bar, then from the bar to hidden |
-| <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, a promotion or its stop, or a squashed or removed copy |
+| <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done or Squash in Today, a promotion or its stop, or a squashed or removed copy |
 | <kbd>⌘M</kbd> or <kbd>⌘W</kbd> | Hide the panel |
 | <kbd>⌘C</kbd> | On the Clipboard tab, with a copy open, copy it as you see it: with its clean-ups, or your answers when Q&A is on. With text selected in a field, copy the selection. |
 

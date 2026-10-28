@@ -365,13 +365,15 @@ To clear one section's or group's finished tasks sooner:
 To clear the whole list's finished tasks:
 
 1. Click the ⋮ at the end of the panel's header.
-2. Choose **Squash Done**, as in "Squash Done in Today".
+2. Choose **Squash Done**, as in "Squash Done in All tasks".
+
+On Today, the ⋮ has **Squash in Today** in its place, or **Squash in** and the project's name with a project picked. It clears Today's finished rows and old copies on the Clipboard tab together, for the same project or All. Your newest copy, a copy you've opened, and Q&A you haven't answered stay. Drafts are never squashed, and what's on the system clipboard isn't touched. It's greyed out when there's nothing to squash.
 
 Squash Done takes every finished task in its reach, including ones Today's budget was holding back, so one squash is always enough. A slot it frees goes to an open task, never a finished one. Your files aren't changed. Press <kbd>⌘Z</kbd>, or the notice's **Undo**, to bring the rows back.
 
 ### The squash notice
 
-Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. A small ring empties as the minute runs.
+Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. After **Squash in Today**, one notice counts both kinds, such as "Squashed 3 done tasks and 4 old copies", or names the one kind that went, and its **Undo**, or <kbd>⌘Z</kbd> on Today, brings both back. A small ring empties as the minute runs.
 
 - Click **Undo** to bring the rows back.
 - Another squash within the minute adds to the count and starts the minute again.
