@@ -10,6 +10,7 @@ Grouped by what's next, then in area order within each group.
 
 ## Fixed
 
+- 2026-10-27 (0.131.1, 377527aa): the Clipboard squash notice's Undo did nothing once the panel had been hidden; squashed copies now outlive a hide while their notice is up. Found in the content session's review; T138.
 - 2026-10-27 (0.102.2, 1f55b4a): editing a post in Obsidian didn't update its row on Posts; the stale field was the expanded row's intro. T74 passed (the user, 2026-10-27).
 - 2026-10-27 (0.124.4, 87af695b): light-mode snapshots drew some symbols blank (the selected All grid, the box, the list, the doc icon, the header's tabs); the real panel was always right. Flattening those icons fixed the help shots.
 - 2026-10-27 (0.121.3, 7144418 and ebfdee1): two refusals said less than designed. A folder that's no longer reachable now offers Open Settings… (none while its drive isn't connected), and "Couldn't save TODO.md." names the file with Open TODO.md.
