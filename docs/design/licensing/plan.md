@@ -28,6 +28,7 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [x] Executable target beside `sc-snapshot`
 - [x] `sc-licence keygen`: makes a key pair, prints the public key as Swift, and saves the private key in the login Keychain
 - [x] `sc-licence issue --edition comp|beta|personal|team --name … --email … [--seats n]`: prints a key and its link, signed with the Keychain's private key
+- [ ] `sc-licence`'s ledger (the user, 2026-10-28): every `issue` writes a row (order ID, edition, seats, name, email, key ID, date) to SQLite in Application Support, never git; `sc-licence list [--email …] [--edition …]` reads it back
 - [x] `sc-licence check <key>`: prints the fields, or the problem
 - [x] `sc-licence vectors`: writes `Tests/SpaceCommandLicenceTests/vectors.json`, signed with a test key pair committed for tests only (never the real one)
 - [ ] Document it in `CLAUDE.md` beside `sc-snapshot`
@@ -55,7 +56,8 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [ ] The signer signs one team key per address (shared order ID, seats the team's size), refuses more than the seats, and emails each person their own key, naming who added them; the thank-you page shows the buyer's key and how many were sent
 - [ ] The buyer's Find My Key resends each member's key, each to its own address
 - [ ] `order:email` entries on the revoked list stop one person's key: `LicenceReader`, its tests, and a team-member vector from `sc-licence vectors`
-- [ ] The team's record and the Add People page, once questions 20–25 are answered
+- [ ] The team's record (proposal §9a): SQLite outside the web root on the signer's vhost, mirrored to the Paddle customer's custom data (confirm in the sandbox)
+- [ ] The Add People page, once questions 21, 23–25 are answered
 - [ ] The privacy page's team line, and the licence mock's Team flow
 - [ ] A real purchase end to end, then a refund, then the order on the next release's revoked list
 
