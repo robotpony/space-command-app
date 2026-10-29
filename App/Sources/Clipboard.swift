@@ -50,6 +50,8 @@ final class ClipboardController {
         var unfolded: Set<Int> = []
         /// Notes on triage items, by index, for Copy Summary.
         var notes: [Int: String] = [:]
+        /// A triage copy filed under a project from its File Under… menu.
+        var filedByHand = false
 
         /// Q&A is on and a question has no answer yet, or a triage list
         /// has an item still to sort: it isn't squashed.
@@ -212,6 +214,10 @@ final class ClipboardController {
 
     /// Squashes and removals, newest last, for ⌘Z while the panel is open.
     @ObservationIgnored private var removed: [[Entry]] = []
+    /// When each removal went, by its first copy, so ⌘Z takes the newest.
+    @ObservationIgnored private var removedAt: [UUID: Date] = [:]
+    /// Triage choices still on the library's undo list, newest last.
+    @ObservationIgnored private var triageUndos: [(id: UUID, at: Date)] = []
     /// Brought back by ⌘Z: they don't roll off again until the panel closes.
     @ObservationIgnored private var restored: Set<UUID> = []
     /// Squashed since the last new copy: opening the panel doesn't pick the
@@ -312,7 +318,7 @@ final class ClipboardController {
         let going = entries(in: project)
         guard !going.isEmpty || waiting != nil else { return }
         if !going.isEmpty {
-            removed.append(going)
+            push(going)
             notices?.add(.copies, .init(count: going.count, automatic: false, copies: Set(going.map(\.id))))
         }
         let ids = Set(going.map(\.id))
@@ -336,7 +342,7 @@ final class ClipboardController {
         let going = oldCopies(in: project)
         guard !going.isEmpty else { return [] }
         let ids = Set(going.map(\.id))
-        removed.append(going)
+        push(going)
         entries.removeAll { ids.contains($0.id) }
         return ids
     }
@@ -356,7 +362,7 @@ final class ClipboardController {
         }
         guard !due.isEmpty else { return }
         let ids = Set(due.map(\.id))
-        removed.append(due)
+        push(due)
         entries.removeAll { ids.contains($0.id) }
         notices?.add(.copies, .init(count: due.count, automatic: true, copies: ids))
     }
@@ -364,7 +370,7 @@ final class ClipboardController {
     /// Remove, on one copy's right-click menu.
     func remove(_ entry: Entry) {
         guard entries.contains(where: { $0.id == entry.id }) else { return }
-        removed.append([entry])
+        push([entry])
         entries.removeAll { $0.id == entry.id }
         if expanded == entry.id { expanded = nil }
     }
@@ -372,6 +378,9 @@ final class ClipboardController {
     /// ⌘Z on the Clipboard tab: the last squash or removal comes back, in
     /// its place by when it was copied. False when there's none to undo.
     func undo() -> Bool {
+        // The newest first (question 44): a triage choice made since the
+        // last removal is the library's to undo.
+        if let choice = triageUndos.last, choice.at > removedAt[removed.last?.first?.id ?? UUID()] ?? .distantPast { return false }
         guard let back = removed.popLast() else { return false }
         notices?.undid(copies: Set(back.map(\.id)))
         restore(back)
@@ -382,6 +391,12 @@ final class ClipboardController {
     func undo(copies ids: Set<UUID>) {
         guard let at = removed.lastIndex(where: { !Set($0.map(\.id)).isDisjoint(with: ids) }) else { return }
         restore(removed.remove(at: at))
+    }
+
+    /// A squash or removal on the undo stack, with when it went.
+    private func push(_ going: [Entry]) {
+        removed.append(going)
+        if let first = going.first?.id { removedAt[first] = .now }
     }
 
     private func restore(_ back: [Entry]) {
@@ -640,8 +655,31 @@ final class ClipboardController {
                 }
             }
             apply(now, newPhase)
-            library.recordAppSide(withWrite: !changes.isEmpty) { apply(was, oldPhase) }
+            let undoID = UUID()
+            triageUndos.append((undoID, .now))
+            library.recordAppSide(withWrite: !changes.isEmpty) { [weak self] in
+                self?.triageUndos.removeAll { $0.id == undoID }
+                apply(was, oldPhase)
+            }
         }
+    }
+
+    /// The projects a triage copy can be filed under, named as on Tasks.
+    var fileUnderChoices: [(name: String, project: RootPath)] {
+        library.snapshot.map { TaskList.scopes(in: $0).compactMap { entry in
+            if case .project(let ref) = entry.scope { (entry.name, ref) } else { nil }
+        } } ?? []
+    }
+
+    /// A triage copy with no project, filed under one from its menu
+    /// (question 39), so Plan and Later have a plan to go to. It can move
+    /// until something's written there.
+    func fileUnder(_ project: RootPath, _ entry: Entry) {
+        guard let at = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[at].project = project
+        entries[at].unfiled = nil
+        entries[at].filedByHand = true
+        if refusal?.id == entry.id { refusal = nil }
     }
 
     /// A plan made by a triage list's first Plan or Later, before either.
@@ -1378,11 +1416,32 @@ private struct ClipRow: View {
             TriageCard(list: triage, entry: entry, clipboard: clipboard)
                 .padding(.top, 10)
             let written = entry.decided.values.count { $0 != .drop }
-            Text(clipboard.planFile(for: entry) == nil ? "Not filed under a project, so Plan and Later have no plan to go to."
-                 : written > 0 ? "\(written) written to PLAN.md" : "Each choice writes as you pick it. ⌘Z takes it back.")
-                .font(Typeface.meta())
-                .foregroundStyle(Palette.faint)
-                .padding(.top, 10)
+            HStack(spacing: 6) {
+                Text(clipboard.planFile(for: entry) == nil ? "Not filed under a project yet, for Plan and Later:"
+                     : written > 0 ? "\(written) written to PLAN.md" : "Each choice writes as you pick it. ⌘Z takes it back.")
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.faint)
+                    .fixedSize(horizontal: false, vertical: true)
+                // Filed by hand: it can move while nothing's written (question 39).
+                if entry.filedByHand || clipboard.planFile(for: entry) == nil, written == 0 {
+                    Menu {
+                        ForEach(clipboard.fileUnderChoices, id: \.project) { choice in
+                            Button(choice.name) {
+                                clipboard.fileUnder(choice.project, entry)
+                            }
+                        }
+                    } label: {
+                        Text(entry.project == nil ? "File Under…" : "Move…")
+                            .font(Typeface.meta())
+                            .foregroundStyle(Palette.sage)
+                    }
+                    .menuStyle(.button)
+                    .buttonStyle(.plain)
+                    .fixedSize()
+                    .help("The project whose PLAN.md Plan and Later write to")
+                }
+            }
+            .padding(.top, 10)
             let summarised = !entry.decided.isEmpty || entry.notes.values.contains { !$0.isEmpty }
             ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) },
                                 Choice(title: clipboard.answersCopied == entry.id ? "Copied" : "Copy Summary",

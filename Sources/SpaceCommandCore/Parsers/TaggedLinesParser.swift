@@ -15,7 +15,8 @@
 /// - A bare `#todo`, `#idea` or `#principle` line, or one at the end of the
 ///   `#` title heading, gives the file its kind: every checkbox line and
 ///   every line marked TODO is then an item of that kind, never a plain
-///   bullet or prose (questions 90 and 110, at file level). The title isn't
+///   bullet or prose (questions 90 and 110, at file level), except that a
+///   `#triage` file also takes its outer plain bullets (question 34). The title isn't
 ///   an item then; a `##` or deeper heading's kind tag is still a block's.
 ///
 /// Reading never writes. warped-command synced `[x]` and `#todone` on scan;
@@ -30,8 +31,12 @@ public enum TaggedLinesParser {
             .filter { $0.isBody && ($0.index == title || $0.heading == nil && $0.listItem == nil && TagLevels.isBare($0)) }
             .compactMap { kind(of: $0.tags.map(\.role)) }.first
         func kindFromFile(_ line: MarkdownLine) -> ItemKind? {
-            guard let fileKind, line.heading == nil, line.listItem?.checkbox != nil || TodoMarker.isMarked(line) else { return nil }
-            return fileKind
+            guard let fileKind, line.heading == nil else { return nil }
+            if line.listItem?.checkbox != nil || TodoMarker.isMarked(line) { return fileKind }
+            // Triage lists are mostly bullets: a triage file's outer plain
+            // bullets are its items too (question 34).
+            if fileKind == .triage, let listItem = line.listItem, listItem.indent == 0 { return fileKind }
+            return nil
         }
 
         for line in document.lines where line.isBody {

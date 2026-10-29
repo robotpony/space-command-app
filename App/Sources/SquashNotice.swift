@@ -26,6 +26,8 @@ final class SquashNotices {
         var copies: Set<UUID> = []
         /// Today's draft line, when Squash in Today took it (question 47).
         var draft: RootPath?
+        /// Of a task squash's count, the sorted triage lines (question 43).
+        var sorted = 0
     }
 
     struct Notice: Equatable {
@@ -204,7 +206,12 @@ struct SquashNoticeLine: View {
     static func what(_ notice: SquashNotices.Notice, kind: SquashNotices.Kind) -> String {
         let one = notice.count == 1
         switch kind {
-        case .tasks: return "\(notice.count) done \(one ? "task" : "tasks")"
+        case .tasks:
+            // Sorted triage lines in their own words, beside done tasks.
+            let sorted = notice.parts.reduce(0) { $0 + $1.sorted }
+            let tasks = notice.count - sorted
+            return list([tasks > 0 ? "\(tasks) done \(tasks == 1 ? "task" : "tasks")" : nil,
+                         sorted > 0 ? "\(sorted) sorted \(sorted == 1 ? "line" : "lines")" : nil].compactMap(\.self))
         case .copies:
             let noun = one ? "copy" : "copies"
             return "\(notice.count) \(notice.automatic ? "old \(noun)" : noun)"

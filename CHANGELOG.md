@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.141.0 — 2026-10-29
+
+### Added
+
+- A copy to sort that isn't filed under a project offers File Under…, so Plan and Later have a plan to go to.
+- A `#triage` tag on a file's title, or on a line of its own, makes the whole file a list to sort, its bullets and boxes alike.
+
+### Changed
+
+- In a plan whose phases aren't numbered, Plan adds a section named for the list ("## Beta requests"), not "Phase 1 · Beta requests".
+- The squash notice counts sorted lines in their own words: "Squashed 2 done tasks and 3 sorted lines".
+- On the Clipboard tab, ⌘Z takes back the newest thing you did first, a sorting choice before an older removed copy.
+
 ## 0.140.0 — 2026-10-29
 
 ### Added

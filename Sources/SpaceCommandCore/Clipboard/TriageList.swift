@@ -173,8 +173,10 @@ public enum TriageRecord: Equatable, Sendable {
         return ItemText.isStruckThrough(content: content) ? .dropped : nil
     }
 
-    /// " → Phase 25" or " → Future" at the end of a line.
-    nonisolated(unsafe) private static let pattern = /\s→\s(Phase\s+\d+|Future)\s*$/
+    /// " → Phase 25", " → Future", or an unnumbered plan's " → Beta
+    /// requests" (question 47) at the end of a line: a capital, then no
+    /// tag or arrow.
+    nonisolated(unsafe) private static let pattern = /\s→\s(\p{Lu}[^→#]*?)\s*$/
 
     /// `line` with `record` in place of whatever it carried; nil clears it.
     public static func writing(_ record: TriageRecord?, on line: String) -> String {
@@ -203,6 +205,8 @@ public enum TriagePlan {
     /// The text with `item` planned: under the phase named `joining` when
     /// there is one, else under "Phase N · title" when it's there, else
     /// under a new phase after the last, numbered one past the highest.
+    /// A plan whose phases aren't numbered ("## Prototype") gets a plain
+    /// "## title" after its last one, before Future (question 47).
     /// Returns the text and the phase's heading as written.
     public static func plan(_ item: String, title: String?, joining: String? = nil,
                             in text: String) -> (text: String, phase: String) {
@@ -210,20 +214,27 @@ public enum TriagePlan {
         let document = MarkdownDocument(text)
         let headings = document.lines.filter { $0.isBody && $0.heading?.level == 2 }
         let title = title?.trimmingCharacters(in: .whitespaces).nilIfEmpty
+        let isFuture = { (line: MarkdownLine) in line.heading.map { ItemText.label($0.text) == "Future" } ?? false }
+        let phases = headings.filter { !isFuture($0) }
+        // Unnumbered: it has phases, and none of them carries a number.
+        let unnumbered = !phases.isEmpty && phases.allSatisfy { $0.heading.flatMap { phaseNumber($0.text) } == nil }
         let existing = headings.first { heading in
             guard let written = heading.heading?.text else { return false }
             if let joining { return written == joining }
-            return title.map { ItemText.label(written).hasSuffix("· " + $0) && phaseNumber(written) != nil } ?? false
+            guard let title else { return false }
+            return unnumbered ? ItemText.label(written) == title
+                : ItemText.label(written).hasSuffix("· " + title) && phaseNumber(written) != nil
         }
         if let existing, let written = existing.heading?.text,
            let placed = NewTask.appending(line, to: text, at: .heading(line: existing.index, text: existing.text)) {
             return (placed, written)
         }
         let number = (headings.compactMap { $0.heading.flatMap { phaseNumber($0.text) } }.max() ?? 0) + 1
-        let heading = "Phase \(number)" + (title.map { " · " + $0 } ?? "")
+        let heading = unnumbered ? (title ?? "Sorted") : "Phase \(number)" + (title.map { " · " + $0 } ?? "")
         var lines = TextLines(text)
-        let lastPhase = headings.last { $0.heading.flatMap { phaseNumber($0.text) } != nil }
-        let future = headings.first { $0.heading.map { ItemText.label($0.text) == "Future" } ?? false }
+        let lastPhase = unnumbered ? phases.last { $0.index < (headings.first(where: isFuture)?.index ?? .max) }
+            : headings.last { $0.heading.flatMap { phaseNumber($0.text) } != nil }
+        let future = headings.first(where: isFuture)
         // After the last phase's section; else before Future; else at the end.
         let at: Int
         if let lastPhase {

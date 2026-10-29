@@ -551,13 +551,13 @@ final class TasksController {
         rollCounted = now
         let went = snapshot.items.filter { indexed in
             guard indexed.item.isDone, !indexed.squashed, !indexed.doneBeforeFirstRead, let done = indexed.doneSince,
-                  [.todo, .bug, .idea].contains(indexed.item.kind) else { return false }
+                  [.todo, .bug, .idea, .triage].contains(indexed.item.kind) else { return false }
             let clears = clear.clears(doneAt: done)
             return clears > from && clears <= now && !rolledBack.contains(TaskList.Key(indexed))
         }
         guard !went.isEmpty, let notices else { return }
         // On the undo list in turn, as Squash Done is (question 73).
-        let part = SquashNotices.Part(count: went.count, automatic: true)
+        let part = SquashNotices.Part(count: went.count, automatic: true, sorted: went.count { $0.item.kind == .triage })
         let keys = Set(went.map(TaskList.Key.init))
         notices.add(.tasks, part)
         let undo = library.recordAppSide { [weak self, notices] in
@@ -1766,7 +1766,7 @@ final class TasksController {
             Task { await library.squash(items) }
             return
         }
-        let part = SquashNotices.Part(count: items.count, automatic: false)
+        let part = SquashNotices.Part(count: items.count, automatic: false, sorted: items.count { $0.item.kind == .triage })
         notices.add(.tasks, part)
         Task {
             if let undo = await library.squash(items, undone: { notices.undid(.tasks, part: part.id) }) {

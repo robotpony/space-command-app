@@ -1065,3 +1065,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     8. Focus a single task elsewhere and click its card: the same detail, its section around it, its own line outlined.
     9. In the detail, click the header's title: it goes back. Esc does too.
     Result:
+- [ ] T158. A whole file to triage, an unnumbered plan, and filing a copy (0.141.0). Uses `triage-file/`. #p0
+    1. In `triage-file`'s scope, `requests.md`'s "A pause button", "Laps" and "Themes" each have Plan · Later · Drop. The note under the first and the prose don't.
+    2. Plan "A pause button": PLAN.md gains "## Requests" after Release, before Future, with no "Phase 1 ·". The line ends "→ Requests".
+    3. Plan "Laps": it joins "## Requests".
+    4. ⋮ › Squash Done: the notice reads "Squashed 2 sorted lines".
+    5. Open `copy-unfiled.txt`, select all and copy. Open its tile: the foot reads "Not filed under a project yet, for Plan and Later:" with File Under….
+    6. File Under… › triage-file, then Plan item 1: PLAN.md gains "## Unfiled requests".
+    7. Remove another copy (its trash), then ⌘Z: the copy comes back. ⌘Z again: the Plan is taken back.
+    8. Pick Plan on item 1 again, then ⌘Z with no copy removed since: the Plan is taken back, and no old copy comes back.
+    9. Run `git -C ~/projects/test/triage-file checkout .` to start over.
+    Result:

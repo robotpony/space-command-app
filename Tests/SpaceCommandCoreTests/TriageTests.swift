@@ -138,6 +138,43 @@ struct TriageTests {
     }
 }
 
+extension TriageTests {
+    @Test func aTriageFileTakesItsBulletsAndBoxes() {
+        let tag = "#" + "triage"
+        for header in ["# Requests \(tag)\n", "# Requests\n\n\(tag)\n"] {
+            let items = parse(header + """
+
+            Some prose, not an item.
+
+            - Settings search
+              - a note on it, not an item
+            - [ ] Drag between projects
+            - Widget → Future
+            """)
+            #expect(items.map(\.text) == ["- Settings search", "- [ ] Drag between projects", "- Widget → Future"])
+            #expect(items.allSatisfy { $0.kind == .triage })
+            #expect(items.map(\.status) == [.open, .open, .done])
+        }
+        // Other kinds' files still take boxes only.
+        #expect(parse("# Notes #" + "todo\n\n- Plain\n- [ ] Boxed\n").map(\.text) == ["- [ ] Boxed"])
+    }
+
+    @Test func anUnnumberedPlanGetsAPlainHeading() {
+        let text = "# Plan\n\n## Prototype\n\n- [x] Sketch\n\n## Release\n\n- [ ] Ship\n\n## Future\n\n- [ ] Someday\n"
+        let first = TriagePlan.plan("Settings search", title: "Beta requests", in: text)
+        #expect(first.phase == "Beta requests")
+        #expect(first.text == "# Plan\n\n## Prototype\n\n- [x] Sketch\n\n## Release\n\n- [ ] Ship\n\n## Beta requests\n\n- [ ] Settings search\n\n## Future\n\n- [ ] Someday\n")
+        let second = TriagePlan.plan("Terminal", title: "Beta requests", in: first.text)
+        #expect(second.text.contains("- [ ] Settings search\n- [ ] Terminal\n\n## Future"))
+        #expect(TriagePlan.record(first.phase) == "Beta requests")
+        let line = TriageRecord.writing(.planned("Beta requests"), on: "- Settings search #app")
+        #expect(line == "- Settings search #app → Beta requests")
+        #expect(TriageRecord.read(line) == .planned("Beta requests"))
+        #expect(TriageRecord.writing(nil, on: line) == "- Settings search #app")
+        #expect(TriagePlan.removing("Settings search", phase: "Beta requests", in: first.text) == text)
+    }
+}
+
 struct SectionProseTests {
     @Test func aSectionsProseIsItsParagraphsBeforeItsList() {
         let text = """

@@ -265,6 +265,46 @@ git -C "$R" init -q
 git -C "$R" add PLAN.md IDEAS.md copy.txt
 git -C "$R" -c user.name=test -c user.email=test@example.com commit -qm "Triage fixture"
 
+# triage-file: a whole file to sort (its title's #triage takes plain bullets
+# and boxes), into a plan whose phases aren't numbered, and a Triage copy
+# with no project (questions 33, 34, 39, 47; 0.141.0).
+R="$T/triage-file"
+mkdir -p "$R"
+cat > "$R/PLAN.md" <<'EOF'
+# Plan
+
+## Prototype
+
+- [x] Sketch the timer
+
+## Release
+
+- [ ] Ship it
+
+## Future
+
+- [ ] Someday, sounds
+EOF
+cat > "$R/requests.md" <<'EOF'
+# Requests #triage
+
+Gathered from the beta.
+
+- A pause button
+  - a note on it, not an item
+- [ ] Laps
+- Themes
+EOF
+cat > "$R/copy-unfiled.txt" <<'EOF'
+␣⌘ Triage · commander · 2026-10-29
+# Unfiled requests
+1. A menu bar timer (asked twice; recommended: plan)
+2. Sync to the phone (recommended: later)
+EOF
+git -C "$R" init -q
+git -C "$R" add PLAN.md requests.md copy-unfiled.txt
+git -C "$R" -c user.name=test -c user.email=test@example.com commit -qm "Triage file fixture"
+
 # focus-simpler: a section that's the focus, with prose and four tasks, for the
 # slim card, its detail and Tick All (Phase 24, Focus, simpler, 0.140.0).
 R="$T/focus-simpler"
@@ -1096,6 +1136,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Links and images (0.75.0): in Tasks › All tasks, \`links-and-images/notes.md\` gives one task, "Read the #todo guide", not the image's alt text or the link's title.
 - Any phase opens in place (0.74.0): in \`repo-with-plan/\`'s scope, hover the Ship phase's line: expect it brighter, with no +. Click it: Ship's tasks list under it, and hovering the line shows a + at its end. Click the +: Add Task opens reading "to PLAN.md › Phase 3: Ship". Press Esc. Click the Build phase's line: its tasks fold, and its + is gone. Switch to Today and back: Build still folded, Ship still open (kept per project). Click both again to put them back.
 - Triage lists (0.140.0): in Tasks, \`triage\`'s scope lists "Requests from the beta" with an Oak \`#triage\` chip, and each line has Plan · Later · Drop under it, no box. Pick Plan on "Settings search finds a pane's notes": PLAN.md gains "## Phase 2 · Requests from the beta" after Phase 1, with \`- [ ] Settings search finds a pane's notes\`, and IDEAS.md's line ends "→ Phase 2"; the row folds to a Faint line ending "Phase 2". ⌘Z takes back both files. Plan it again, then Plan "Drag a task between projects": it joins Phase 2. Click its folded line and pick Later: it moves under Future, its record reads "→ Future", and Phase 2 keeps only the first. Drop "Colour themes…": the line is struck through, PLAN.md untouched. Then open \`triage/copy.txt\`, select all and copy: on Clipboard, a tile titled "Beta requests" reading "Triage · from commander · 3 to sort", with the dot. Open it: "3 to sort" with a bar, each item with its reason, Plan outlined in Sage on item 1 but not picked. Plan item 1: PLAN.md gains "## Phase 3 · Beta requests". Later item 2 and Drop item 3: "All sorted", and the foot reads "2 written to PLAN.md". Copy Summary copies "1. Plan", "2. Later" and "3. Drop". \`git -C ~/projects/test/triage checkout .\` to start over.
+- A file to triage (0.141.0): in \`triage-file\`'s scope, \`requests.md\`'s three lines ("A pause button", "Laps", "Themes") have Plan · Later · Drop; the note and the prose don't. Plan "A pause button": PLAN.md gains "## Requests" (no "Phase 1 ·") after Release, before Future, and the line ends "→ Requests". Plan "Laps": it joins. ⋮ › Squash Done: the notice reads "Squashed 2 sorted lines". Copy \`copy-unfiled.txt\` with no scope: open it, the foot reads "Not filed under a project yet, for Plan and Later:" with File Under…. Pick triage-file, then Plan item 1: PLAN.md gains "## Unfiled requests". Then remove an old copy and ⌘Z twice: the first ⌘Z brings back the copy, the second takes back the Plan. \`git -C ~/projects/test/triage-file checkout .\` to start over.
 - Focus, simpler (0.140.0): in \`focus-simpler\`'s scope, the focus card reads "Search at scale" with "Time it on 4,000…" under it, cut to two lines, and a Stack box on the left (a second box behind it). No folder icon, no count line, no ▶. Click the card: the header reads "focus-simpler Focus" with ‹; the card in full, then "PLAN.md · 1 of 4 done" with a bar (click it: Project, File with Show in Finder, Tasks, Since), then the section's tasks, then Remove Focus. Click the title: PLAN.md opens at the heading. Click the Stack box: "Tick 3 open tasks and end the focus?" with Cancel · Tick All. Tick All: all three are ticked, the heading's \`#focus\` goes, the detail goes back, and the card offers what's next. One ⌘Z puts everything back. In the detail, a click on the header's title goes back too. A single task's card opens the same detail, its section around it with its own line outlined.
 - Today's budget (0.80.0): open the panel and wait a moment so \`today-budget/\`'s five projects are read, then run \`~/projects/test/today-budget/fill.sh\` (about 20 s). In Tasks › Today, expect at most 3 fresh rows from each of bakery, garden, kiln, loom and orchard and 12 in all, kiln's "Urgent in kiln" on top of its share. A project with more ends with "N more": click it, its rest lists in place and it reads "Fewer". The projects with no room end the list as "N more in K projects", their names under it; click it to list them. Switch to All tasks and back: both are folded again. Tick two rows in one project: they stay, struck through, and the progress line counts only what's on screen. ⋮ › Squash Done in Today: the next rows arrive in their place with a Sage tint that fades. ⌘Z brings the squashed ones back. One squash is enough (0.110.1): in an editor, tick "Fresh task 1 in bakery" (held back under bakery's "N more"), then ⋮ › Squash Done in Today: no finished row arrives in the freed slots, and a second squash is greyed out.
 - Today by line (0.71.3): after rebuilding this folder, open the panel and wait a moment so \`today-by-line/PLAN.md\` is read. In Tasks › Today, expect none of its five tasks. Then add a line to it in your editor, \`- [ ] Added just now\`, under Phase 1, and save. Expect Today to show only "Added just now" from today-by-line, not the other five, though the file changed. Edit "Draw the list" to "Draw the list again": it shows too, as a changed line. Both still show tomorrow, and drop out the day after.

@@ -270,6 +270,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
             case "today-draft":
                 notices.add(.today, .init(count: count * 2 + 1, automatic: false, copies: Set((0..<count).map { _ in UUID() }),
                                           draft: RootPath(root: "demo", path: "draft.md")))
+            // n done tasks and n sorted triage lines (0.141.0).
+            case "triage": notices.add(.tasks, .init(count: count * 2, automatic: false, sorted: count))
             default: notices.add(.tasks, .init(count: count, automatic: true))
             }
         }

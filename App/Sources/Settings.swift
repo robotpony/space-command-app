@@ -468,7 +468,7 @@ private struct IntegrationsSettings: View {
 enum VSCodeExtension {
     /// The version space-command.ca offers: keep in step with
     /// integrations/vscode/package.json.
-    static let offered = [0, 10, 0]
+    static let offered = [0, 11, 0]
     static let page = URL(string: "https://space-command.ca/help/vscode/")!
     static let folderPrefix = "space-command.space-command-"
     static let editors = [("VS Code", ".vscode/extensions"), ("Cursor", ".cursor/extensions"),
