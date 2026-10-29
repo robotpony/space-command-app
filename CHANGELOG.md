@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.143.0 — 2026-10-29
+
+### Added
+
+- "What is your focus today?" picks anything that can be the focus. Click Select your #focus, then click a task, a section's heading, a phase, a project's name or, on Posts, a draft.
+
+### Changed
+
+- Preview always starts Space Command's own server, even when one is already running for the site.
+
 ## 0.142.3 — 2026-10-29
 
 ### Changed

@@ -160,23 +160,6 @@ import Testing
         #expect(outline.line(of: "Gone") == nil)
     }
 
-    /// Servers already running, as lsof lists them (T161): w42's own preview
-    /// on *:1314, ours on 127.0.0.1:1313, and a leftover on *:1313.
-    @Test func listenersFromLsof() {
-        let sockets = "p78992\nf3\nn*:1314\np79319\nf3\nn127.0.0.1:1313\np93221\nf3\nn*:1313\np500\nf3\nn192.168.1.4:1400\n"
-        let folders = "p78992\nfcwd\nn/Users/me/sites/w42\np79319\nfcwd\nn/Users/me/sites/w42\np93221\nfcwd\nn/Users/me/writing/not-a-chef\n"
-            + "p500\nfcwd\nn/tmp\n"
-        let found = HugoServer.listeners(sockets: sockets, folders: folders)
-        #expect(found.map(\.pid) == [78992, 79319, 93221])
-        #expect(found[0].folder == "/Users/me/sites/w42")
-        #expect(found[0].address.absoluteString == "http://127.0.0.1:1314")
-        #expect(found[1].address.absoluteString == "http://127.0.0.1:1313")
-        #expect(HugoServer.listeners(sockets: "p1\nf3\nn[::1]:1316\n", folders: "p1\nfcwd\nn/x\n").first?.address.absoluteString
-            == "http://[::1]:1316")
-        // A process with no folder listed is left out.
-        #expect(HugoServer.listeners(sockets: "p2\nf3\nn*:1317\n", folders: "").isEmpty)
-    }
-
     @Test func aCommandThatSetsItsPort() {
         #expect(!HugoServer.setsPort("hugo server -D -F"))
         #expect(HugoServer.setsPort("hugo server -p 1400"))

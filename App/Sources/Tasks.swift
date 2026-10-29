@@ -27,7 +27,7 @@ final class TasksController {
     /// A section or file that would join its group's focus queue, asked
     /// under the section heading it was picked from (`Section.id`).
     private(set) var confirmingBlock: (section: String, block: Block, current: IndexedItem)?
-    /// The prompt whose Select a #todo is waiting for a click on a task.
+    /// The prompt whose Select your #focus is waiting for a click.
     private(set) var picking: String?
     /// A focus checked off, and whether it was a row rather than a card.
     struct Finished: Codable {
@@ -1029,7 +1029,8 @@ final class TasksController {
         putAway(id)
     }
 
-    /// Select a #todo: the next task clicked becomes the focus.
+    /// Select your #focus: the next thing clicked becomes the focus, a
+    /// task, a section, a phase, a project or a post (question 64).
     func selectTodo(_ list: TaskList) {
         refusal = nil
         picking = list.promptID
@@ -1050,6 +1051,15 @@ final class TasksController {
         picking = nil
         putAway(id)
         write("Focus", item, .focus)
+    }
+
+    /// Something other than a task picked: `focus` sets it as its own
+    /// right-click Focus does, and the ask is put away.
+    func pickBlock(_ focus: () -> Void) {
+        guard let id = picking else { return }
+        picking = nil
+        putAway(id)
+        focus()
     }
 
     private func putAway(_ id: String) {
@@ -2465,6 +2475,8 @@ struct TasksView: View {
             ProjectPage(project: ref, state: state, tasks: tasks)
         } else {
             content(scope)
+                // Select your #focus: headings, phases and project names pick too.
+                .environment(\.focusPick, tasks.picking == nil ? nil : { tasks.pickBlock($0) })
         }
     }
 
@@ -2815,8 +2827,14 @@ struct TasksView: View {
         }
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
-                GroupName(name: group.title, health: group.health.map(Self.colour),
-                          onOpen: projectScope.map { name in { tasks.showScope(name) } })
+                HStack(spacing: 8) {
+                    GroupName(name: group.title, health: group.health.map(Self.colour),
+                              onOpen: projectScope.map { name in { tasks.showScope(name) } })
+                }
+                // Picking a focus: Focus Project, as its right-click has.
+                .picksFocus(group.project.flatMap { project in
+                    tasks.isFocusProject(project) ? nil : { tasks.focusProject(project, from: group.id, behind: group.focus) }
+                })
                 Spacer(minLength: 0)
                 // A site's preview, only while it runs, on Today and All tasks (question 33).
                 if projectScope != nil, let posts, let site = posts.previewSite(of: group.project),
@@ -3014,8 +3032,9 @@ private extension FocusLead {
 
 /// The focus card leading a tab that has no tasks of its own: the focus is
 /// what the app is for. Today's, or a project's when the tab is scoped to
-/// one (a site in Posts), the same card Tasks shows for it. Select a #todo
-/// goes to that scope in Tasks to pick.
+/// one (a site in Posts), the same card Tasks shows for it. Select your
+/// #focus picks in place on Posts, from its posts; elsewhere it goes to
+/// that scope in Tasks to pick.
 struct TodaysFocus: View {
     let state: PanelState
     let tasks: TasksController
@@ -3026,8 +3045,10 @@ struct TodaysFocus: View {
         if let live = tasks.list(scope), case let list = tasks.displayed(live), FocusLead.shows(list, tasks: tasks) {
             PinnedCard {
             FocusLead(list: list, tasks: tasks) {
-                state.tab = .tasks
-                state.setScope(tasks.scopeName(scope) ?? PanelState.today)
+                if state.tab != .posts {
+                    state.tab = .tasks
+                    state.setScope(tasks.scopeName(scope) ?? PanelState.today)
+                }
                 tasks.selectTodo(list)
             }
             .unmarked()
@@ -4209,7 +4230,7 @@ private struct P0Card: View {
 }
 
 /// No focus in the scope yet today: the card asks, without the glow, which
-/// belongs to a real focus, and with a dashed Leaf edge. Select a #todo
+/// belongs to a real focus, and with a dashed Leaf edge. Select your #focus
 /// turns it into a hint while the next task clicked is picked.
 private struct FocusPrompt: View {
     let list: TaskList
@@ -4220,14 +4241,14 @@ private struct FocusPrompt: View {
         let picking = tasks.picking != nil
         VStack(alignment: .leading, spacing: 6) {
             FocusLabel()
-            Text(picking ? "Click a task to make it the focus" : "What is your focus today?")
+            Text(picking ? "Click what to focus on" : "What is your focus today?")
                 .font(Typeface.body(.semibold))
                 .foregroundStyle(Palette.dim)
             if picking {
                 ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicking() }], hasPrimary: false)
             } else {
                 ChoiceRow(choices: [Choice(title: "Later") { tasks.later(list) },
-                                    Choice(title: "Select a #todo") { (selectTodo ?? { tasks.selectTodo(list) })() }])
+                                    Choice(title: "Select your #focus") { (selectTodo ?? { tasks.selectTodo(list) })() }])
             }
         }
         .padding(12)
@@ -5176,6 +5197,7 @@ private struct PhaseLine: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .picksFocus(actions.first { $0.title == "Focus Phase" }?.perform)
             .contextMenu {
                 ForEach(actions.indices, id: \.self) { index in
                     if actions[index].divided { Divider() }

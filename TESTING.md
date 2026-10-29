@@ -1095,7 +1095,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     Result:
 - [ ] T161. Preview beside a server already running (0.142.1). #p0
     1. In w42, run `tools/preview.sh` (it serves on :1314 with `tools/hugo.preview.toml`).
-    2. On Posts, press ▶ on w42, then open a post's page: Space Command uses the server already running for the site (or says it's there), rather than starting a second one on :1313.
+    2. On Posts, press ▶ on w42: Space Command starts its own server, on a port nothing else holds (0.143.0: an outside server is never used).
     3. With nothing running, ▶ starts a server that renders as `tools/preview.sh` does (the site's preview config, or a per-site command in Settings › Hugo Sites).
     4. A leftover `hugo server` for another site on *:1313 doesn't get opened for this one.
     Result:
@@ -1106,4 +1106,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 - [ ] T163. Posts' All is named (0.142.3). #p0
     1. On Posts, show the filter bar (⌘F, then Esc): All reads "All" beside its grid icon, as on Tasks and Clipboard. Docs, Drafts, Live and Published stay icons, named on hover.
     2. Open a post's detail: the bar is the same.
+    Result:
+- [ ] T164. Select your #focus picks anything (0.143.0). Uses `repo-with-plan/`. #p0
+    1. In `repo-with-plan`'s scope on Tasks, with no focus, the ask reads "What is your focus today?" with Later · Select your #focus.
+    2. Click Select your #focus: the hint reads "Click what to focus on". Hover a phase line: a Leaf outline. Click it: the phase is the focus, as Focus Phase does. ⌘Z.
+    3. Again, then click a section's heading: Focus Section. ⌘Z. Again, then click the project's name on its card: the project is the focus. Remove Focus.
+    4. Again, then click a task: it's the focus, as before. ⌘Z. Esc while picking stops it.
+    5. On Posts, in a site's scope with no focus, Select your #focus stays on Posts. Click a draft's row: the post is the focus. Remove Focus.
+    6. Right-click menus are unchanged throughout.
     Result:

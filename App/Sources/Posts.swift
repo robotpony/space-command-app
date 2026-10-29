@@ -431,10 +431,6 @@ final class PostsController {
         preview.stop(library.folder(of: site.ref))
     }
 
-    /// The site's running server was started outside the app (T161).
-    func previewIsOutside(_ site: HugoSite) -> Bool {
-        preview.isOutside(library.folder(of: site.ref))
-    }
 
     /// Preview on a post: starts the site's server if it isn't running,
     /// then opens the post's local address, as View on site would on the server.
@@ -643,6 +639,8 @@ struct PostsView: View {
         } else if library.snapshot == nil {
             EmptyNote(text: "Reading your folders…")
         } else {
+            // Select your #focus, from the ask on Posts: a draft's row picks it.
+            let pick: ((@escaping () -> Void) -> Void)? = tasks.picking == nil ? nil : { tasks.pickBlock($0) }
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
@@ -743,6 +741,7 @@ struct PostsView: View {
             }
             // Leaving the post's detail takes it out of the scope menu.
             .task(id: state.scope(of: .posts)) { posts.left(to: state.scope(of: .posts)) }
+            .environment(\.focusPick, pick)
         }
     }
 
@@ -1221,6 +1220,8 @@ private struct PostRow: View {
         VStack(alignment: .leading, spacing: 4) {
             VStack(alignment: .leading, spacing: 6) {
                 header(open: open, focus: focus)
+                    // Picking a focus: a draft, as its right-click's Focus.
+                    .picksFocus(post.isDraft && !focus ? { posts.toggleFocus(post.file) } : nil)
                 // The detail spans the row, so its tasks' boxes sit where a
                 // task row's would; the post's own box groups them.
                 if expanded {
@@ -1647,19 +1648,12 @@ struct PreviewDeck: View {
                 HStack(spacing: 5) {
                     LiveDot(period: 2)
                     PortButton(server: server, site: site, pagePath: pagePath)
-                    // Started outside the app: used, never stopped by it.
-                    if posts.previewIsOutside(site) {
-                        Text("outside")
-                            .font(Typeface.meta())
-                            .foregroundStyle(Palette.dim)
-                            .help("Already running, started outside Space Command. ■ leaves it running.")
-                    }
                 }
             default:
                 EmptyView()
             }
             let on = state == .starting || state.map { if case .running = $0 { true } else { false } } == true
-            DeckButton(stop: on, leaves: posts.previewIsOutside(site)) {
+            DeckButton(stop: on) {
                 if on { posts.stopPreview(site) } else { posts.startPreview(site) }
             }
         }
@@ -1672,13 +1666,11 @@ struct PreviewDeck: View {
 /// ▶ or ■, in Dim, Sage under the pointer to start and Text to stop.
 private struct DeckButton: View {
     let stop: Bool
-    /// The server is someone else's: ■ stops showing it, not the server.
-    var leaves = false
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        let label = stop ? (leaves ? "Stop Showing It (it keeps running)" : "Stop Preview") : "Start Preview"
+        let label = stop ? "Stop Preview" : "Start Preview"
         Image(systemName: stop ? "stop.fill" : "play.fill")
             .font(.system(size: 12))
             .foregroundStyle(hovering ? (stop ? Palette.text : Palette.sage) : Palette.dim)

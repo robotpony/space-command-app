@@ -7,12 +7,11 @@ import SpaceCommandCore
 /// the login shell's `PATH`, since an app launched from the Dock doesn't
 /// get it. The port is read from `hugo`'s own output, never assumed. Every
 /// server stops on quit, when its site's posts are hidden, and when its
-/// folder goes. A `hugo server` already running in the site's folder,
-/// started outside the app, is used rather than a second one started: it's
-/// shown as outside, and ■ only stops showing it, never stopping it (T161).
-/// Ours gets a port free over IPv4 and IPv6 alike, unless the command sets
-/// one, so localhost can't reach another server on it. Each start writes its
-/// output to a log, replaced at the next start.
+/// folder goes. Preview is self-contained: a server started outside the app
+/// is never used (docs/design/posts.md, Preview is self-contained). Ours
+/// gets a port free over IPv4 and IPv6 alike, unless the command sets one,
+/// so localhost can't reach another server on it (T161). Each start writes
+/// its output to a log, replaced at the next start.
 @MainActor @Observable
 final class HugoPreview {
     static let shared = HugoPreview()
@@ -29,8 +28,6 @@ final class HugoPreview {
 
     /// Each site's server, by folder; a stopped one has no entry.
     private(set) var states: [String: State] = [:]
-    /// Sites whose running server was started outside the app, by folder.
-    private(set) var outside: Set<String> = []
     @ObservationIgnored private var servers: [String: Process] = [:]
     /// What to open once a starting server is up: Preview on a post.
     @ObservationIgnored private var pending: [String: (URL) -> Void] = [:]
@@ -64,13 +61,9 @@ final class HugoPreview {
     /// running, then opens what `open` makes of its address.
     func start(_ folder: String, site: String, then open: ((URL) -> Void)? = nil) {
         switch states[folder] {
-        case .running(let address)? where !outside.contains(folder):
+        case .running(let address)?:
             open?(address)
             return
-        case .running?:
-            // Someone else's: still there, or it's started again (or ours).
-            states[folder] = nil
-            outside.remove(folder)
         case .starting?:
             if let open { pending[folder] = open }
             return
@@ -88,17 +81,6 @@ final class HugoPreview {
                 pending[folder] = nil
                 return
             }
-            // One already serving the site, started outside the app: use it.
-            let ours = Set(servers.values.map(\.processIdentifier))
-            let resolved = URL(filePath: folder).resolvingSymlinksInPath().path
-            if let found = await Self.listeners().first(where: { !ours.contains($0.pid) && $0.folder == resolved }) {
-                guard states[folder] == .starting else { return }
-                outside.insert(folder)
-                states[folder] = .running(found.address)
-                pending.removeValue(forKey: folder)?(found.address)
-                return
-            }
-            guard states[folder] == .starting else { return }
             run(folder, site: site, path: shellPath)
         }
     }
@@ -114,13 +96,8 @@ final class HugoPreview {
     func stop(_ folder: String) {
         pending[folder] = nil
         states[folder] = nil
-        // Someone else's keeps running; it's only no longer shown.
-        if outside.remove(folder) != nil { return }
         servers.removeValue(forKey: folder)?.terminate()
     }
-
-    /// Whether the site's running server was started outside the app.
-    func isOutside(_ folder: String) -> Bool { outside.contains(folder) }
 
     func stopAll() {
         for folder in Array(states.keys) { stop(folder) }
@@ -226,29 +203,6 @@ final class HugoPreview {
         guard (try? Data(head.utf8).write(to: log)) != nil, let handle = try? FileHandle(forWritingTo: log) else { return nil }
         _ = try? handle.seekToEnd()
         return handle
-    }
-
-    /// The `hugo` servers listening now, from `lsof`; none when it can't say
-    /// (the sandboxed build can't see other processes).
-    nonisolated private static func listeners() async -> [HugoServer.Listener] {
-        await Task.detached {
-            func lsof(_ arguments: [String]) -> String {
-                let process = Process()
-                process.executableURL = URL(filePath: "/usr/sbin/lsof")
-                process.arguments = ["-nP", "-a", "-c", "hugo"] + arguments + ["-F", "pn"]
-                process.standardInput = FileHandle.nullDevice
-                process.standardError = FileHandle.nullDevice
-                let out = Pipe()
-                process.standardOutput = out
-                guard (try? process.run()) != nil else { return "" }
-                let data = out.fileHandleForReading.readDataToEndOfFile()
-                process.waitUntilExit()
-                return String(decoding: data, as: UTF8.self)
-            }
-            let sockets = lsof(["-iTCP", "-sTCP:LISTEN"])
-            guard !sockets.isEmpty else { return [] }
-            return HugoServer.listeners(sockets: sockets, folders: lsof(["-d", "cwd"]))
-        }.value
     }
 
     /// The first port from 1313 that nothing holds on 127.0.0.1 or ::1.

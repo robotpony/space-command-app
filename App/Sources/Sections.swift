@@ -197,6 +197,8 @@ struct SectionHeading: View {
             guard source != nil else { return }
             withAnimation(Motion.open) { revealed.toggle() }
         }
+        // Picking a focus: the heading's Focus Section, else Focus File.
+        .picksFocus((focusActions.first { $0.title == "Focus Section" } ?? focusActions.first { $0.title == "Focus File" })?.perform)
         .contextMenu {
             if !focusActions.isEmpty {
                 ForEach(focusActions) { action in
@@ -226,6 +228,46 @@ struct HeadingAction: Identifiable {
     /// A separator before it: Copy's own group.
     var divided = false
     var id: String { title }
+}
+
+extension EnvironmentValues {
+    /// While "Select your #focus" waits for a click: picks the focus by
+    /// running the action given, putting the ask away (docs/design/focus.md,
+    /// Pick anything as the focus). Nil the rest of the time.
+    @Entry var focusPick: ((@escaping () -> Void) -> Void)? = nil
+}
+
+extension View {
+    /// While a focus is being picked, a click on this sets it with `action`,
+    /// the same as its right-click's Focus, and hovering outlines it in Leaf,
+    /// as a task row does. Nil, or with nothing being picked, it's as it is.
+    func picksFocus(_ action: (() -> Void)?) -> some View {
+        modifier(FocusPickTarget(action: action))
+    }
+}
+
+private struct FocusPickTarget: ViewModifier {
+    let action: (() -> Void)?
+    @Environment(\.focusPick) private var pick
+    @State private var hovering = false
+
+    func body(content: Content) -> some View {
+        if let pick, let action {
+            content.overlay {
+                RoundedRectangle(cornerRadius: 7)
+                    .strokeBorder(Palette.leaf.opacity(hovering ? 0.6 : 0))
+                    .padding(-3)
+                    .contentShape(.rect)
+                    .onHover { hovering = $0 }
+                    .onTapGesture { pick(action) }
+                    .help("Make this the focus")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel("Make this the focus")
+            }
+        } else {
+            content
+        }
+    }
 }
 
 /// A heading's glyph button, as the → is: Dim, brighter on hover, 24×24.
