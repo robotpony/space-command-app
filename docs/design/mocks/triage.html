@@ -1,0 +1,204 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triage Lists</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Phase 24 (the user, 2026-10-29, questions 1–6): triage lists. A list of items to sort, each one Add to Plan,
+  Future or Dismiss, from a session's copy on the Clipboard tab or from a file. A choice writes at once, as a
+  tick does, with ⌘Z. The switches compare the marker (A, Q&A's question per line; B, a ␣⌘ Triage marker with
+  the choices once), the words, a session's recommendation, and decided rows folding away.
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; }
+.board figure { max-width:380px; }
+.board figure.side { max-width:440px; flex-basis:400px; }
+.board figcaption b { color:var(--ink); }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+.file { font-family:var(--mono); font-size:11px; line-height:1.55; white-space:pre-wrap; background:var(--surface); color:var(--dim); border:1px solid var(--edge); border-radius:10px; padding:10px 12px; margin:0; overflow-wrap:anywhere; }
+.file b { color:var(--leaf); font-weight:600; }
+.file s { color:var(--faint); }
+.file i { font-style:normal; color:var(--faint); }
+.fname { font-size:11px; color:var(--ink-dim); font-family:var(--mono); margin:8px 0 4px; }
+
+/* The opened tile, or the file's group */
+.tile { background:var(--surface); border:1px solid var(--edge); border-radius:12px; display:grid; }
+.tile > header { display:flex; align-items:center; gap:8px; padding:9px 12px 6px; font-size:11px; color:var(--faint); }
+.tile > header .hint { margin-left:auto; color:var(--dim); }
+.tile .head { padding:0 12px 6px; display:flex; align-items:center; gap:10px; font-size:11px; color:var(--dim); font-variant-numeric:tabular-nums; }
+.tile .head .bar { max-width:90px; margin-left:auto; }
+.tile .q { display:grid; grid-template-columns:18px 1fr; gap:4px 6px; padding:7px 12px; border-top:1px solid var(--edge); font-size:12.5px; }
+.tile .q .n { color:var(--dim); font-variant-numeric:tabular-nums; }
+.tile .q .why { display:block; font-size:11px; color:var(--faint); margin-top:1px; }
+.tile .q .ask { color:var(--dim); }
+.chips { grid-column:2; display:flex; flex-wrap:wrap; gap:5px; }
+.chips button { white-space:nowrap; }
+.chips button { font:inherit; font-size:11px; font-weight:600; color:var(--dim); border:1px solid var(--overlay) !important; border-radius:6px; padding:2px 9px; min-height:22px; }
+.chips button:hover { color:var(--text); border-color:var(--faint) !important; }
+.chips button.recd { border-color:var(--sage) !important; color:var(--sage); }
+.chips button.on { background:var(--sage); border-color:var(--sage) !important; color:var(--base); }
+.chips button.on.dismiss { background:var(--overlay); border-color:var(--overlay) !important; color:var(--text); }
+.chips .pen { width:24px; padding:0; display:grid; place-items:center; }
+.q.folded { grid-template-columns:18px 1fr auto; padding-block:4px; cursor:pointer; color:var(--faint); font-size:11.5px; }
+.q.folded:hover { background:var(--overlay); }
+.q.folded .txt { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.q.folded .txt.dismissed { text-decoration:line-through; }
+.q.folded .to { font-size:10.5px; color:var(--dim); }
+.tile .foot2 { display:flex; gap:12px; justify-content:flex-end; align-items:center; padding:8px 12px; border-top:1px solid var(--edge); font-size:11px; color:var(--dim); }
+.tile .foot2 .sum { margin-right:auto; color:var(--faint); }
+.btn { font:inherit; font-size:12px; border-radius:6px; padding:3px 10px; border:1px solid var(--edge) !important; color:var(--text) !important; background:var(--base) !important; }
+.btn.primary { background:var(--sage) !important; color:#fff !important; border-color:var(--sage) !important; }
+.btn[disabled] { opacity:.45; cursor:default; }
+.notes { max-width:860px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Triage lists</h1>
+    <p class="lede">A list of things to sort: each one goes into the plan, into Future, or away. It can come from a session's copy on the Clipboard tab or from a file. A choice writes at once, as ticking a task does, and ⌘Z takes it back. The right-hand pane shows what's written. Use the switches to compare the marker (questions 4 and 5), the words (question 3) and folding (question 6).</p>
+  </header>
+  <div class="bar-top">
+    <label>From <span class="seg" data-k="src"><button data-v="copy">A copy</button><button data-v="file">A file</button></span></label>
+    <label>Marker <span class="seg" data-k="marker"><button data-v="qa">A · a question per line</button><button data-v="triage">B · ␣⌘ Triage</button></span></label>
+    <label>Words <span class="seg" data-k="words"><button data-v="0">Add to Plan · Future · Dismiss</button><button data-v="1">Plan · Later · Drop</button><button data-v="2">Keep · Someday · Let Go</button></span></label>
+    <label>Recommendations <span class="seg" data-k="rec"><button data-v="on">On</button><button data-v="off">Off</button></span></label>
+    <label>Decided rows <span class="seg" data-k="fold"><button data-v="fold">Fold</button><button data-v="stay">Stay</button></span></label>
+    <span class="seg" data-k="look"><button data-v="light">Light</button><button data-v="dark">Dark</button></span>
+    <button class="act" id="reset">Reset</button>
+  </div>
+  <span class="log" id="log"></span>
+  <div class="board" id="board"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>Three choices, fixed and opinionated</b> (question 2). <b>Add to Plan</b> puts the item at the end of the plan's current phase as a <code>- [ ]</code> task. <b>Future</b> puts it under <code>## Future</code>, making that section if it's missing. <b>Dismiss</b> writes nothing for a copy. For a file, it strikes the line through. The plan is the project named by the copy's <code>in &lt;scope&gt;</code>, or the file's own project.</li>
+      <li><b>A choice writes at once, like a tick</b> (question 3), and ⌘Z takes it back. Picking a different choice moves the item. From a file, Add to Plan and Future move the line: it leaves the list and lands in <code>PLAN.md</code>.</li>
+      <li><b>A, a question per line</b> (today's Q&amp;A): the session asks "Plan, Future or dismiss?" on every line, and Q&amp;A reads the named options. <b>B, the ␣⌘ Triage marker</b>: the first line is <code>␣⌘ Triage · &lt;sender&gt; · &lt;date&gt; · in &lt;scope&gt;</code>, the choices are fixed, and each item is a plain numbered line, its reason in brackets. B's lines are shorter, and the tile knows what it is without parsing questions.</li>
+      <li><b>A recommendation is outlined in Sage</b> (question 5), as Q&amp;A's are today, never preselected. In B it's written <code>(recommended: future)</code> after the item. In A, it's <code>(recommended)</code> after the option.</li>
+      <li><b>Folding is a view, and squash is a cleanup, so they work together</b> (question 6). A decided row folds to one Faint line saying where it went, so the list shrinks as you go. A click on the folded line opens it again. Nothing about folding is written. Squash comes later, as it does for anything done. The copy rolls off on the copy delay once every item is decided. In a file, the struck-through dismissed lines go with Squash Done. The open tile shows a triage copy as "N to sort", so the squash delay never takes one that's half done (as it already skips a Q&amp;A copy that's still being answered).</li>
+      <li><b>Copy Summary</b> sends the decisions back to the session, "3. Plan", "4. Future", in the copy's own numbers, as Copy Answers does. It's optional, since the plan is already written.</li>
+      <li><b>From a file</b>, <code>#triage</code> on a heading makes its lines triage items (a new kind tag at block level, with the three tag levels). They show in Tasks with the three choices in place of a box.</li>
+    </ul>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol start="12">
+      <li><b>Marker: A, a question on every line, or B, a ␣⌘ Triage marker with the choices given once?</b> (A or B; recommended B)</li>
+      <li><b>Words: "Add to Plan · Future · Dismiss", "Plan · Later · Drop", or "Keep · Someday · Let Go"?</b> (first, second or third; Let Go is already an idea's verb)</li>
+      <li><b>Should Add to Plan go to the end of the plan's current phase?</b> (yes, or name where)</li>
+      <li><b>From a file, should Add to Plan and Future move the line into <code>PLAN.md</code>, rather than copy it there and strike it through?</b> (move or copy)</li>
+      <li><b>From a file, should a <code>#triage</code> heading be what marks its lines as triage items?</b> (yes/no)</li>
+      <li><b>Is folding a decided row, with squash cleaning up later, the right split?</b> (yes/no)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const WORDS = [['Add to Plan', 'Future', 'Dismiss'], ['Plan', 'Later', 'Drop'], ['Keep', 'Someday', 'Let Go']];
+const KEYS = ['plan', 'future', 'dismiss'];
+const ITEMS = [
+  { t: 'Settings search finds a pane’s notes, not just its labels', why: 'three people missed Squash this week', rec: 'plan' },
+  { t: 'Drag a task between projects in All tasks', why: 'asked once; Move covers it', rec: 'future' },
+  { t: 'A Today widget for the desktop', why: 'needs a widget extension and a shared index', rec: 'future' },
+  { t: 'Show word counts on every draft row', why: 'the detail already has them', rec: 'dismiss' },
+  { t: 'Open the project’s terminal from its header', why: 'the user, twice', rec: 'plan' },
+  { t: 'Colour themes beyond light and dark', why: 'no one asked', rec: 'dismiss' },
+];
+const PHASE = 'Phase 24 · Next features';
+const S0 = () => ({ pick: {}, open: {}, log: '' });
+let o = { src: 'copy', marker: 'triage', words: '0', rec: 'on', fold: 'fold', look: 'light' };
+let s = S0();
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const W = () => WORDS[+o.words];
+const word = k => W()[KEYS.indexOf(k)];
+const decided = () => ITEMS.filter((_, i) => s.pick[i]).length;
+
+function row(x, i) {
+  const p = s.pick[i];
+  if (p && o.fold === 'fold' && !s.open[i])
+    return `<div class="q folded" data-unfold="${i}" title="Open again"><span class="n">${i + 1}.</span><span class="txt${p === 'dismiss' ? ' dismissed' : ''}">${esc(x.t)}</span><span class="to">${p === 'dismiss' ? word('dismiss') : p === 'plan' ? 'Phase 24' : 'Future'}</span></div>`;
+  const chips = KEYS.map(k => `<button class="${p === k ? 'on ' + k : (o.rec === 'on' && x.rec === k && !p ? 'recd' : '')}" data-pick="${i}" data-k="${k}">${word(k)}</button>`).join('');
+  const ask = o.marker === 'qa' ? ` <span class="ask">${W()[0]}, ${W()[1].toLowerCase()} or ${W()[2].toLowerCase()}?</span>` : '';
+  return `<div class="q"><span class="n">${i + 1}.</span><span>${esc(x.t)}${ask}<span class="why">${esc(x.why)}</span></span><div class="chips">${chips}<button class="pen" title="Note">✎</button></div></div>`;
+}
+
+function panel() {
+  const n = ITEMS.length, d = decided(), left = n - d;
+  const tabs = o.src === 'copy' ? 'Clipboard' : 'Tasks';
+  const head = o.src === 'copy'
+    ? `<header><span>${o.marker === 'triage' ? 'Triage' : 'Questions'} · commander · 2026-10-29</span><span class="hint">${o.marker === 'triage' ? 'Triage' : 'Q&amp;A'}</span></header>`
+    : `<header><span style="color:var(--dim);font-weight:600;font-size:11.5px">Requests from the beta <span class="tag cat">#triage</span></span><span class="hint" style="font-family:var(--mono);font-size:10.5px;color:var(--faint)">IDEAS.md</span></header>`;
+  return `<div class="sc" data-look="${o.look}">
+    <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${o.src === 'copy' ? 'space-command' : 'space-command'} <small>▾</small></span><span style="margin-left:auto;font-size:11px;color:var(--dim)">${tabs}</span></div>
+    ${o.src === 'file' ? '<div class="proj" style="border:0;background:none"><header style="padding:0 4px"><span class="name">space-command</span><span class="count">' + left + ' to sort</span></header></div>' : ''}
+    <div class="tile">${head}
+      <div class="head">${left ? `${left} to sort` : 'All sorted'}<span class="bar"><i style="width:${Math.round(d / n * 100)}%"></i></span></div>
+      ${ITEMS.map(row).join('')}
+      ${o.src === 'copy' ? `<div class="foot2"><span class="sum">${d ? `${d} written to PLAN.md` : 'Each choice writes as you pick'}</span><button class="btn${d ? '' : ''}" ${d ? '' : 'disabled'} data-summary>Copy Summary</button></div>` : ''}
+    </div>
+  </div>`;
+}
+
+function written() {
+  const plan = [], fut = [];
+  ITEMS.forEach((x, i) => { if (s.pick[i] === 'plan') plan.push(x.t); if (s.pick[i] === 'future') fut.push(x.t); });
+  const planFile = `# Plan\n\n<i>…</i>\n\n## ${PHASE}\n\n- [ ] Q&amp;A for triage lists\n- [ ] Focus blocks’ interactions\n${plan.map(t => `<b>- [ ] ${esc(t)}</b>\n`).join('')}\n## Future\n\n<i>Ideas not yet in a phase.</i>\n${fut.length ? '\n' : ''}${fut.map(t => `<b>- [ ] ${esc(t)}</b>\n`).join('')}`;
+  let src;
+  if (o.src === 'copy') {
+    const lines = o.marker === 'triage'
+      ? ['␣⌘ Triage · commander · 2026-10-29 · in space-command', ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}${o.rec === 'on' ? `; recommended: ${x.rec === 'plan' ? 'plan' : x.rec}` : ''})`)]
+      : ['␣⌘ Questions · commander · 2026-10-29 · in space-command', ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}). Plan, future or dismiss?${o.rec === 'on' ? ` (${x.rec} recommended)` : ''}`)];
+    src = `<div class="fname">The copy, as the session wrote it</div><pre class="file">${esc(lines.join('\n'))}</pre>`;
+  } else {
+    const lines = ITEMS.map((x, i) => {
+      const p = s.pick[i];
+      if (p === 'dismiss') return `<s>- ~~${esc(x.t)}~~</s>`;
+      if (p) return null;
+      return `- ${esc(x.t)}`;
+    }).filter(l => l !== null);
+    src = `<div class="fname">space-command / IDEAS.md</div><pre class="file">## Requests from the beta #triage\n\n${lines.join('\n') || '<i>(empty: every line moved)</i>'}</pre>`;
+  }
+  return `${src}<div class="fname">space-command / PLAN.md</div><pre class="file">${planFile}</pre>`;
+}
+
+function paint() {
+  document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === o[g.dataset.k])));
+  document.documentElement.dataset.theme = o.look;
+  document.getElementById('board').innerHTML =
+    `<figure><figcaption><b>${o.src === 'copy' ? 'A session’s copy, opened on the Clipboard tab.' : 'A file’s #triage section, on the Tasks tab.'}</b> Pick a choice on each row.</figcaption>${panel()}</figure>` +
+    `<figure class="side" data-look="${o.look}"><figcaption><b>What’s written.</b> Each choice writes as it’s picked; ⌘Z takes it back.</figcaption>${written()}</figure>`;
+  document.getElementById('log').textContent = s.log;
+}
+
+document.querySelector('.bar-top').addEventListener('click', e => {
+  const b = e.target.closest('.seg[data-k] button'); if (!b) return;
+  o[b.closest('.seg').dataset.k] = b.dataset.v; paint();
+});
+document.getElementById('board').addEventListener('click', e => {
+  let t;
+  if ((t = e.target.closest('[data-pick]'))) {
+    const i = +t.dataset.pick, k = t.dataset.k;
+    const was = s.pick[i];
+    s.pick[i] = was === k ? undefined : k; s.open[i] = false;
+    s.log = s.pick[i] ? `${word(k)}: written${was ? `, moved from ${word(was)}` : ''}. ⌘Z takes it back.` : `${word(k)} undone.`;
+    return paint();
+  }
+  if ((t = e.target.closest('[data-unfold]'))) { s.open[t.dataset.unfold] = true; s.log = 'Opened again: pick another choice to move it, or the same one to undo it.'; return paint(); }
+  if (e.target.closest('[data-summary]')) {
+    s.log = 'Copied: ' + ITEMS.map((x, i) => s.pick[i] ? `${i + 1}. ${word(s.pick[i])}` : null).filter(Boolean).join(' · ');
+    return paint();
+  }
+});
+document.getElementById('reset').addEventListener('click', () => { s = S0(); paint(); });
+paint();
+</script>

@@ -1,0 +1,222 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Detail</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Phase 24 (the user, 2026-10-29, questions 8–11): focus blocks, simpler. The card slims to a box, the title
+  and one or two lines of the text; a click opens the focus's detail, a scope like a post's, where its
+  metadata, its tasks and Complete live. A block's box ticks every open task (8, A), with a confirm.
+  A single task gets the same detail, its section around it (11), for symmetry with a post.
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; }
+.board figure { max-width:380px; }
+.board figcaption b { color:var(--ink); }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+
+.focus { cursor:pointer; }
+.focus:hover { background:color-mix(in srgb, var(--text) 4%, var(--surface)); }
+.focus .t small { display:block; font-weight:400; font-size:11px; color:var(--faint); margin-top:2px; }
+.focus .next { display:block; font-weight:400; font-size:12px; color:var(--dim); margin-top:6px; }
+.focus .row1 { display:flex; gap:6px; align-items:center; }
+.focus .fold { color:var(--dim); width:14px; height:14px; flex:none; }
+.focus .deck { margin-left:auto; }
+.focus.slim { grid-template-columns:1fr 18px; column-gap:10px; }
+.focus.slim .k { grid-column:1 / -1; }
+.focus.slim .body { min-width:0; }
+.focus.slim .line { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-weight:400; font-size:12px; color:var(--dim); margin-top:2px; }
+.focus.slim .fbox { grid-column:2; grid-row:2; box-sizing:border-box; width:16px; height:16px; border-radius:4px; border:1.5px solid var(--leaf); margin-top:2px; cursor:pointer; }
+.focus.slim .fbox:hover { background:color-mix(in srgb, var(--leaf) 20%, transparent); }
+.focus.slim.done .fbox { background:var(--leaf); }
+.focus.slim.done .t { color:var(--faint); text-decoration:line-through; }
+.confirm { grid-column:1 / -1; font-size:12px; color:var(--dim); border-top:1px solid var(--edge); padding-top:8px; margin-top:4px; cursor:default; }
+.confirm .do { margin-top:4px; }
+.confirm .do button:last-child { color:var(--leaf); }
+
+.sum { display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:12px; color:var(--dim); cursor:pointer; border-radius:12px; }
+.sum .chev { color:var(--faint); width:10px; font-size:10px; }
+.sum .bar { max-width:80px; margin-left:auto; }
+.pcard { display:grid; }
+.pcard.open .sum { border-bottom:1px solid var(--edge); border-radius:12px 12px 0 0; }
+.pcard .row { display:grid; grid-template-columns:72px 1fr; gap:10px; padding:7px 12px; font-size:12px; align-items:center; }
+.pcard .row + .row { border-top:1px solid var(--edge); }
+.pcard .row > span:first-child { color:var(--faint); font-size:11px; }
+.pcard .row .v { min-width:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pcard .row a { color:var(--sage); cursor:pointer; }
+.path { font-size:10.5px; color:var(--faint); font-family:var(--mono); overflow-wrap:anywhere; }
+.prose { font-size:12px; color:var(--dim); padding:2px 4px 4px; line-height:1.45; }
+.item.me { box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--leaf) 60%, transparent); }
+.item .box { cursor:pointer; }
+.foot-acts { display:flex; gap:6px; justify-content:flex-end; padding:0 4px; }
+.btn { font:inherit; font-size:12px; border-radius:6px; padding:3px 10px; border:1px solid var(--edge) !important; color:var(--text) !important; background:var(--base) !important; }
+.btn.primary { background:var(--sage) !important; color:#fff !important; border-color:var(--sage) !important; }
+.list-dim .proj { opacity:.55; }
+.notes { max-width:860px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Focus, simpler</h1>
+    <p class="lede">You're working on a focus, and you click it to think in the file. When you're done, the only thing the card offers is Remove Focus. Here the card slims down to a box, the title and a line or two of the text. A click opens the focus's detail, a view like a post's, which holds its metadata, its tasks and Complete. Use the switches to compare a task, a section and a project, and the card as built with the slim one.</p>
+  </header>
+  <div class="bar-top">
+    <label>Focus <span class="seg" data-k="kind"><button data-v="task">A task</button><button data-v="section">A section</button><button data-v="project">A project</button></span></label>
+    <label>Card <span class="seg" data-k="card"><button data-v="built">As built</button><button data-v="slim">Slim</button></span></label>
+    <span class="seg" data-k="look"><button data-v="light">Light</button><button data-v="dark">Dark</button></span>
+    <button class="act" id="reset">Reset</button>
+  </div>
+  <span class="log" id="log"></span>
+  <div class="board" id="board"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>The slim card</b> (question 10): Focus, the title, and up to two lines of the text, with a box at the right. For a task, the text is the task. For a section or a project, it's the next open task. The project, the file, the open count, the folder icon and the Preview deck all move to the detail.</li>
+      <li><b>A click opens the detail</b> (question 9), a scope like a post's: ‹ goes back, and the title opens the file at the focus, as a click on the card does today. A folded card holds the metadata: Project, File (with Show in Finder), Tasks, Since (when it became the focus) and Preview for a site. The detail is the same for a task, a section and a project (question 11). A task shows its section around it, with its own line outlined.</li>
+      <li><b>The box completes it</b> (question 8, A). For a task, it ticks the task. For a section, it ticks every open task, one ⌘Z, after a confirm when more than one is open: "Tick 4 open tasks and end the focus?" Cancel · Tick All. Either way the next focus is offered, as it is today. Remove Focus moves to the detail's foot and the card's right-click menu.</li>
+      <li><b>A project has no box.</b> A project doesn't finish, so its card opens the detail, where End Focus is the primary action. That's question 18.</li>
+      <li><b>A post works the same way</b>: its detail is this view already, and its card's box would be Publish, with the open-tasks warning Publish has today.</li>
+    </ul>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol start="18">
+      <li><b>Should a project focus have no box, so End Focus lives in its detail?</b> (yes/no; recommended yes)</li>
+      <li><b>Is a section's two lines the next open task?</b> (yes, or the section's first lines of prose)</li>
+      <li><b>Should a box with more than one open task confirm first, with Tick All?</b> (yes/no; recommended yes)</li>
+      <li><b>Should a post's box be Publish?</b> (yes/no)</li>
+      <li><b>Are the detail's rows right: Project, File, Tasks, Since and Preview?</b> (yes, or name what to add or drop)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const FOLDER = '<svg class="fold" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1.5 3.5h4l1.3 1.5h5.7v6.5h-11z"/></svg>';
+const PLAY = '<span class="deck"><button class="pp" title="Preview"><svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z"/></svg></button></span>';
+const SEC = {
+  title: 'Search at scale', proj: 'space-command', file: 'PLAN.md', line: 128,
+  prose: 'Time it on 4,000 and 100,000 items in Release, typing and deleting alike, against 40–50 ms a keystroke.',
+  tasks: [
+    'Build the 4,000-item fixture from the demo world, ten copies deep',
+    'Run --search-bench on it in Release, typing and deleting',
+    'Build the 100,000-item fixture and run it again',
+    'Move the list build off the main thread, only if the larger index needs it',
+  ],
+};
+const TASK_I = 1;
+const PROJ = { name: 'w42', files: 6, open: 14, next: 'Finish the manifesto’s close: end on action, not summary', groups: [['manifesto-and-what-im-about/index.md', ['CLOSE: how you’ll use this list. End on action, not summary.', 'PERSONAL: “feed the muse”, and why scrolling usually doesn’t.']], ['TODO.md', ['Fix the RSS feed’s summary length', 'Try the new banner style on the about page']]] };
+let o = { kind: 'section', card: 'slim', look: 'light' };
+const S0 = () => ({ detail: false, meta: false, done: {}, confirm: false, ended: false, log: '' });
+let s = S0();
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const openTasks = () => SEC.tasks.filter((_, i) => !s.done[i]);
+
+function card() {
+  if (s.ended) return `<div class="focus ask" style="cursor:default"><span class="k">Focus</span><span class="t" style="font-weight:400;color:var(--dim);font-size:13px">Done. Next: <b style="color:var(--text)">Accessibility: VoiceOver first</b></span><div class="do"><button data-reset>Not Now</button><button data-reset>Make It the Focus</button></div></div>`;
+  const ot = openTasks();
+  if (o.card === 'built') {
+    if (o.kind === 'task') return `<div class="focus" data-open><span class="k">Focus</span><span class="t">${esc(SEC.tasks[TASK_I])}<small>${SEC.proj} · ${SEC.file} · ${SEC.title}</small></span><span class="box" style="position:absolute;right:12px;top:12px"></span></div>`;
+    if (o.kind === 'section') return `<div class="focus" data-open><span class="k">Focus</span><span class="t"><span class="row1">${FOLDER}${SEC.title}</span><small>${SEC.proj} · ${SEC.file} · ${ot.length} open tasks</small><span class="next">Next: ${esc(ot[0] || '')}</span></span></div>`;
+    return `<div class="focus" data-open><span class="k">Focus</span><span class="t"><span class="row1">${FOLDER}${PROJ.name}${PLAY}</span><small>${PROJ.open} open tasks in ${PROJ.files} files</small><span class="next">Next: ${esc(PROJ.next)}</span></span></div>`;
+  }
+  const title = o.kind === 'task' ? SEC.tasks[TASK_I] : o.kind === 'section' ? SEC.title : PROJ.name;
+  const line = o.kind === 'section' ? ot[0] : o.kind === 'project' ? PROJ.next : '';
+  const box = o.kind === 'project' ? '' : '<span class="fbox" data-box title="Complete"></span>';
+  const confirm = s.confirm ? `<div class="confirm" data-stop>Tick ${ot.length} open tasks and end the focus?<div class="do"><button data-cancel>Cancel</button><button data-tickall>Tick All</button></div></div>` : '';
+  return `<div class="focus slim" data-open title="Open the detail"><span class="k">Focus</span><span class="body"><span class="t">${esc(title)}</span>${line ? `<span class="line">${esc(line)}</span>` : ''}</span>${box}${confirm}</div>`;
+}
+
+function list() {
+  return `<div class="sc" data-look="${o.look}">
+    <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">Today <small>▾</small></span></div>
+    ${card()}
+    <div class="proj"><header><span class="name">space-command</span><span class="count">${3 + openTasks().length}</span></header>
+      <div class="sec"><h4>${SEC.title}</h4>${SEC.tasks.map((t, i) => `<div class="item${s.done[i] ? ' done' : ''}"><span class="box" data-tick="${i}"></span><span class="txt">${esc(t)}</span></div>`).join('')}</div></div>
+    <div class="proj"><header><span class="name">w42</span><span class="count">14</span></header>
+      <div class="sec"><h4>manifesto-and-what-im-about</h4><div class="item"><span class="box"></span><span class="txt">CLOSE: how you’ll use this list.</span></div></div></div>
+  </div>`;
+}
+
+function detail() {
+  const ot = openTasks(), n = SEC.tasks.length;
+  const isP = o.kind === 'project';
+  const title = o.kind === 'task' ? SEC.tasks[TASK_I] : isP ? PROJ.name : SEC.title;
+  const doneN = isP ? 9 : n - ot.length, total = isP ? 23 : n;
+  const sum = isP ? `${PROJ.open} open in ${PROJ.files} files` : `${SEC.proj} · ${SEC.file} · ${doneN} of ${total} done`;
+  const rows = s.meta ? `
+    <div class="row"><span>Project</span><span class="v">${isP ? PROJ.name : SEC.proj}${isP ? ' · Hugo site' : ''}</span></div>
+    <div class="row"><span>File</span><span class="v">${isP ? '<span class="path">~/projects/sites/w42</span>' : `<span class="path">${SEC.file}:${SEC.line}</span>`}<a data-log="Shows it in Finder.">Show in Finder</a></span></div>
+    <div class="row"><span>Tasks</span><span class="v">${doneN} of ${total} done <span class="bar" style="max-width:120px"><i style="width:${Math.round(doneN / total * 100)}%"></i></span></span></div>
+    <div class="row"><span>Since</span><span class="v">the focus since Tuesday, 2 days</span></div>
+    ${isP ? `<div class="row"><span>Preview</span><span class="v">hugo server -D -F${PLAY}</span></div>` : ''}` : '';
+  let body;
+  if (isP) body = `<div class="proj">${PROJ.groups.map(([f, ts]) => `<div class="sec"><h4>${f}<button class="go" title="Open">→</button></h4>${ts.map(t => `<div class="item"><span class="box"></span><span class="txt">${esc(t)}</span></div>`).join('')}</div>`).join('')}</div>`;
+  else body = `<div class="proj"><div class="sec" style="padding-top:8px"><h4>${SEC.title}<button class="go" data-log="Opens PLAN.md:128, at the heading." title="Open at the heading">→</button></h4><div class="prose">${esc(SEC.prose)}</div>
+      ${SEC.tasks.map((t, i) => `<div class="item${s.done[i] ? ' done' : ''}${o.kind === 'task' && i === TASK_I ? ' me' : ''}"><span class="box" data-tick="${i}"></span><span class="txt">${esc(t)}</span></div>`).join('')}</div></div>`;
+  const primary = o.kind === 'task' ? 'Complete' : o.kind === 'section' ? (ot.length > 1 ? `Tick All ${ot.length}` : 'Complete') : 'End Focus';
+  const foot = isP ? `<button class="btn" data-log="Opens w42 in its editor.">Edit</button><button class="btn primary" data-end>End Focus</button>`
+    : `<button class="btn" data-end>Remove Focus</button><button class="btn" data-log="Opens PLAN.md:${SEC.line + (o.kind === 'task' ? 4 : 0)} in its editor.">Edit</button><button class="btn primary" data-complete>${primary}</button>`;
+  return `<div class="sc" data-look="${o.look}">
+    <div class="dt-top"><button class="back" data-back title="Back to Today">‹</button><button class="title multiline" data-log="Opens the file at the focus, as a click on the card does today.">${esc(title)}</button></div>
+    <div class="card lead pcard${s.meta ? ' open' : ''}"><div class="sum" data-meta><span class="chev">${s.meta ? '▾' : '▸'}</span><span>${sum}</span><span class="bar"><i style="width:${Math.round(doneN / total * 100)}%"></i></span></div>${rows}</div>
+    ${body}
+    <div class="foot-acts">${foot}</div>
+  </div>`;
+}
+
+function paint() {
+  document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === o[g.dataset.k])));
+  document.documentElement.dataset.theme = o.look;
+  const inDetail = s.detail && o.card === 'slim';
+  document.getElementById('board').innerHTML =
+    `<figure><figcaption><b>${o.card === 'built' ? 'The card as built' : inDetail ? 'The focus’s detail.' : 'The slim card.'}</b> ${o.card === 'built' ? 'A click opens the file; Remove Focus is on its right-click menu.' : inDetail ? '‹ goes back to Today.' : 'Click it to open the detail; tick its box to complete it.'}</figcaption>${inDetail ? detail() : list()}</figure>` +
+    (o.card === 'slim' && !inDetail ? `<figure><figcaption><b>The detail, beside it</b>, as a click opens it.</figcaption>${detail()}</figure>` : '');
+  document.getElementById('log').textContent = s.log;
+}
+
+function complete() {
+  if (o.kind === 'task') { s.done[TASK_I] = true; }
+  else SEC.tasks.forEach((_, i) => s.done[i] = true);
+  s.confirm = false; s.detail = false; s.ended = true;
+  s.log = o.kind === 'task' ? 'Ticked, written to PLAN.md. The next focus is offered.' : `Ticked every open task and took #focus off the heading, in one ⌘Z.`;
+}
+
+document.querySelector('.bar-top').addEventListener('click', e => {
+  const b = e.target.closest('.seg[data-k] button'); if (!b) return;
+  o[b.closest('.seg').dataset.k] = b.dataset.v; s = S0(); paint();
+});
+document.getElementById('board').addEventListener('click', e => {
+  const q = x => e.target.closest(x); let t;
+  if (q('[data-reset]')) { s = S0(); return paint(); }
+  if (q('[data-cancel]')) { s.confirm = false; s.log = ''; return paint(); }
+  if (q('[data-tickall]')) { complete(); return paint(); }
+  if (q('[data-stop]')) return;
+  if (q('[data-box]')) {
+    if (o.kind === 'section' && openTasks().length > 1) { s.confirm = true; s.log = ''; }
+    else complete();
+    return paint();
+  }
+  if ((t = q('[data-tick]'))) { s.done[t.dataset.tick] = !s.done[t.dataset.tick]; return paint(); }
+  if (q('[data-meta]')) { s.meta = !s.meta; return paint(); }
+  if (q('[data-back]')) { s.detail = false; s.log = ''; return paint(); }
+  if (q('[data-complete]')) { complete(); return paint(); }
+  if (q('[data-end]')) { s.detail = false; s.ended = true; s.log = o.kind === 'project' ? 'The project’s focus ends; nothing is written.' : 'Focus removed; its tasks stay open.'; return paint(); }
+  if ((t = q('[data-log]'))) { s.log = t.dataset.log; return paint(); }
+  if (q('[data-open]')) {
+    if (o.card === 'built') { s.log = o.kind === 'project' ? 'Opens w42’s scope.' : 'Opens PLAN.md at the focus, in its editor.'; return paint(); }
+    s.detail = true; s.log = 'The detail opens as a scope, as a post’s does.'; return paint();
+  }
+});
+document.getElementById('reset').addEventListener('click', () => { s = S0(); paint(); });
+paint();
+</script>

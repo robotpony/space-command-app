@@ -177,11 +177,11 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Triage first**
 
-- [ ] Q&A for triage lists (the user, 2026-10-21, question 63; first, 2026-10-29): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. Discuss, then mock (`docs/design/clipboard.md` › Q&A)
+- [ ] Q&A for triage lists (the user, 2026-10-21, question 63; first, 2026-10-29): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. Answered 1–6 (the user, 2026-10-29): copies and files, Add to Plan · Future · Dismiss, written like a tick; mocked in `mocks/triage.html`, questions 12–17 (`docs/design/clipboard.md` › Triage lists)
 
 **Focus**
 
-- [ ] Focus blocks' interactions (the user, 2026-10-29; `docs/design/focus.md` › Focus blocks, simpler): a block's card (section, file, phase, project) only offers Remove Focus, with no way to say "I'm done", and it carries a lot of detail (Preview, open count, text, the folder icon). Proposed by the user: a click opens a detail view for the block, as a post's does, where it can be completed and its detail lives, so the card gets simpler; and the card gets a box, as a task's has. Questions 8–11, then a mock
+- [ ] Focus blocks' interactions (the user, 2026-10-29; `docs/design/focus.md` › Focus blocks, simpler): a block's card (section, file, phase, project) only offers Remove Focus, with no way to say "I'm done", and it carries a lot of detail (Preview, open count, text, the folder icon). Proposed by the user: a click opens a detail view for the block, as a post's does, where it can be completed and its detail lives, so the card gets simpler; and the card gets a box, as a task's has. Answered 8–11 (the user, 2026-10-29): the box completes the block, a click opens its detail, the card keeps box, title and two lines, a task gets the same detail; mocked in `mocks/focus-detail.html`, questions 18–22
 
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
