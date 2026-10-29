@@ -69,6 +69,10 @@ Moved ahead of step 5 (2026-10-21): the first beta needs steps 2, 3, the License
 
 - [x] Beta signups on keys.space-command.ca (the user, 2026-10-28; proposal §12a): the form endpoint, SQLite outside the web root, the trap, the time check and the IP rate limit, and admin calls to list, send, decline and mark done; `signer/deploy.sh`
 - [ ] `sc-licence signups` (list, `send <id>` issuing a beta key from the signup and writing the ledger, `decline <id>`, `done <id>`), with the Keychain's admin token
+- [ ] Discuss Keychain access with Bruce before going on (the user, 2026-10-28: "reading from a key chain needs consideration"). The built tool is parked on the `licence-signups` branch (ecbf5658), not on main. To settle:
+  - Whether `sc-licence signups` may read the signer's admin token (`ca.space-command.signer`) through `security` on each run, or should keep it some other way (asked each time, a file, or no token on the Mac).
+  - Whether `sc-licence keygen` makes the signing key pair now (`ca.space-command.licence` / `key-1`, its public key into `LicenceKeys.published`), who runs it, and how it's backed up; `signups send` and every beta key wait on it.
+  - Until then: signups stay paused (`signer/deploy.sh pause`), and only `signer/deploy.sh token` touches the Keychain, with Bruce's go-ahead.
 - [ ] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
 - [ ] A beta build needs a beta key; without one it's read-only, with a banner asking for one
 - [ ] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
