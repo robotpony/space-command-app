@@ -84,6 +84,9 @@
 .notes h2 { margin-bottom:8px; }
 .notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
 .notes b { color:var(--ink); }
+.final .wrap > header, .final .bar-top, .final .notes, .final .log { display:none; }
+.final .wrap { padding-block:4px 8px; gap:12px; }
+.final body { background:transparent; }
 </style>
 
 <div class="wrap">
@@ -136,6 +139,15 @@ const SEC = {
 const TASK_I = 1;
 const PROJ = { name: 'w42', files: 6, open: 14, next: 'Finish the manifesto’s close: end on action, not summary', groups: [['manifesto-and-what-im-about/index.md', ['CLOSE: how you’ll use this list. End on action, not summary.', 'PERSONAL: “feed the muse”, and why scrolling usually doesn’t.']], ['TODO.md', ['Fix the RSS feed’s summary length', 'Try the new banner style on the about page']]] };
 let o = { kind: 'section', card: 'slim', mb: 'stack', lines: 'next', look: 'light' };
+
+// Final view (next-features.html embeds this page): ?final hides the switches and notes, other params set the options,
+// and the parent sets them live with postMessage({ set: {...} }).
+const P = new URLSearchParams(location.search);
+const FINAL = P.has('final');
+for (const [k, v] of P) if (k in o) o[k] = v;
+if (FINAL) document.documentElement.classList.add('final');
+window.addEventListener('message', e => { if (e.data && e.data.set) { Object.assign(o, e.data.set); if (e.data.reset) s = S0(); paint(); } });
+const tellHeight = () => { if (FINAL) parent.postMessage({ h: document.documentElement.scrollHeight, page: location.pathname.split('/').pop(), o }, '*'); };
 const S0 = () => ({ detail: false, meta: false, done: {}, confirm: false, ended: false, log: '' });
 let s = S0();
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -227,6 +239,7 @@ function paint() {
     `<figure><figcaption><b>${o.card === 'built' ? 'The card as built' : inDetail ? 'The focus’s detail.' : 'The slim card.'}</b> ${o.card === 'built' ? 'A click opens the file; Remove Focus is on its right-click menu.' : inDetail ? 'The header reads “space-command Focus”; its menu goes back to Today.' : 'Click it to open the detail; tick its box to complete it.'}</figcaption>${inDetail ? detail() : list()}</figure>` +
     (o.card === 'slim' && !inDetail ? `<figure><figcaption><b>The detail, beside it</b>, as a click opens it.</figcaption>${detail()}</figure>` : '');
   document.getElementById('log').textContent = s.log;
+  tellHeight();
 }
 
 function complete() {

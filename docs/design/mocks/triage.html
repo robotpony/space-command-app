@@ -61,6 +61,9 @@
 .notes h2 { margin-bottom:8px; }
 .notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
 .notes b { color:var(--ink); }
+.final .wrap > header, .final .bar-top, .final .notes, .final .log { display:none; }
+.final .wrap { padding-block:4px 8px; gap:12px; }
+.final body { background:transparent; }
 </style>
 
 <div class="wrap">
@@ -114,10 +117,19 @@ const ITEMS = [
   { t: 'Colour themes beyond light and dark', why: 'no one asked', rec: 'dismiss' },
 ];
 const PHASE = 'Phase 24 · Next features';
-const TITLE = () => o.src === 'copy' ? 'Beta requests' : 'Requests from the beta';
-const NEWPHASE = () => o.pname === 'list' ? `Phase 25 · ${TITLE()}` : 'Phase 25';
+const TITLE = () => o.src === 'copy' ? (o.title === 'yes' ? 'Beta requests' : '') : 'Requests from the beta';
+const NEWPHASE = () => o.pname === 'list' && TITLE() ? `Phase 25 · ${TITLE()}` : 'Phase 25';
 const S0 = () => ({ pick: {}, open: {}, log: '' });
-let o = { src: 'copy', marker: 'triage', words: '1', pname: 'list', rec: 'on', fold: 'fold', look: 'light' };
+let o = { src: 'copy', marker: 'triage', words: '1', pname: 'list', title: 'yes', record: 'yes', rec: 'on', fold: 'fold', look: 'light' };
+
+// Final view (next-features.html embeds this page): ?final hides the switches and notes, other params set the options,
+// and the parent sets them live with postMessage({ set: {...} }).
+const P = new URLSearchParams(location.search);
+const FINAL = P.has('final');
+for (const [k, v] of P) if (k in o) o[k] = v;
+if (FINAL) document.documentElement.classList.add('final');
+window.addEventListener('message', e => { if (e.data && e.data.set) { Object.assign(o, e.data.set); if (e.data.reset) s = S0(); paint(); } });
+const tellHeight = () => { if (FINAL) parent.postMessage({ h: document.documentElement.scrollHeight, page: location.pathname.split('/').pop(), o }, '*'); };
 let s = S0();
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const W = () => WORDS[+o.words];
@@ -137,7 +149,7 @@ function panel() {
   const n = ITEMS.length, d = decided(), left = n - d;
   const tabs = o.src === 'copy' ? 'Clipboard' : 'Tasks';
   const head = o.src === 'copy'
-    ? `<header><span>${o.marker === 'triage' ? 'Triage' : 'Questions'} · commander · 2026-10-29</span><span class="hint">${o.marker === 'triage' ? 'Triage' : 'Q&amp;A'}</span></header>${o.marker === 'triage' ? `<div class="head" style="padding-bottom:2px"><b style="color:var(--text);font-size:13px">${TITLE()}</b></div>` : ''}`
+    ? `<header><span>${o.marker === 'triage' ? 'Triage' : 'Questions'} · commander · 2026-10-29</span><span class="hint">${o.marker === 'triage' ? 'Triage' : 'Q&amp;A'}</span></header>${o.marker === 'triage' && TITLE() ? `<div class="head" style="padding-bottom:2px"><b style="color:var(--text);font-size:13px">${TITLE()}</b></div>` : ''}`
     : `<header><span style="color:var(--dim);font-weight:600;font-size:11.5px">Requests from the beta <span class="tag cat">#triage</span></span><span class="hint" style="font-family:var(--mono);font-size:10.5px;color:var(--faint)">IDEAS.md</span></header>`;
   return `<div class="sc" data-look="${o.look}">
     <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${o.src === 'copy' ? 'space-command' : 'space-command'} <small>▾</small></span><span style="margin-left:auto;font-size:11px;color:var(--dim)">${tabs}</span></div>
@@ -157,13 +169,14 @@ function written() {
   let src;
   if (o.src === 'copy') {
     const lines = o.marker === 'triage'
-      ? ['␣⌘ Triage · commander · 2026-10-29 · in space-command', `# ${TITLE()}`, ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}${o.rec === 'on' ? `; recommended: ${word(x.rec).toLowerCase()}` : ''})`)]
+      ? ['␣⌘ Triage · commander · 2026-10-29 · in space-command', ...(TITLE() ? [`# ${TITLE()}`] : []), ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}${o.rec === 'on' ? `; recommended: ${word(x.rec).toLowerCase()}` : ''})`)]
       : ['␣⌘ Questions · commander · 2026-10-29 · in space-command', ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}). ${W()[0]}, ${W()[1].toLowerCase()} or ${W()[2].toLowerCase()}?${o.rec === 'on' ? ` (${word(x.rec).toLowerCase()} recommended)` : ''}`)];
     src = `<div class="fname">The copy, as the session wrote it</div><pre class="file">${esc(lines.join('\n'))}</pre>`;
   } else {
     const lines = ITEMS.map((x, i) => {
       const p = s.pick[i];
       if (p === 'dismiss') return `<b><s>- ~~${esc(x.t)}~~</s></b>`;
+      if (p && o.record !== 'yes') return `- ${esc(x.t)}`;
       if (p) return `- ${esc(x.t)} <b>→ ${p === 'plan' ? 'Phase 25' : 'Future'}</b>`;
       return `- ${esc(x.t)}`;
     }).filter(l => l !== null);
@@ -179,6 +192,7 @@ function paint() {
     `<figure><figcaption><b>${o.src === 'copy' ? 'A session’s copy, opened on the Clipboard tab.' : 'A file’s #triage section, on the Tasks tab.'}</b> Pick a choice on each row.</figcaption>${panel()}</figure>` +
     `<figure class="side" data-look="${o.look}"><figcaption><b>What’s written.</b> Each choice writes as it’s picked; ⌘Z takes it back.</figcaption>${written()}</figure>`;
   document.getElementById('log').textContent = s.log;
+  tellHeight();
 }
 
 document.querySelector('.bar-top').addEventListener('click', e => {
