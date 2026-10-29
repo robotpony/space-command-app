@@ -23,7 +23,7 @@ mtime kitchen-notes/market.md 4
 mtime starter-timer/TESTING.md 1
 
 # starter-timer's beta-feedback.md has a #triage section, "Beta requests": one line planned
-# (→ Phase 1, in PLAN.md's new "Phase 1 · Beta requests"), one under Future, one dropped, and
+# (→ Beta requests, in PLAN.md's new "## Beta requests"), one under Future, one dropped, and
 # two still to sort, for triage.md's file shot. Its release-notes.md has a section focus, "The
 # download page", with a paragraph of prose under the heading (the slim card's two lines) and
 # four open tasks, for focus.md's slim card, detail and Tick All shots.

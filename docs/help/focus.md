@@ -10,13 +10,13 @@ The focus card leads every tab and stays put at the top while the list scrolls u
 
 ![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3" between ‹ and ›, with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
 
-Like a row, the focus card is cut to two lines. Click anywhere on it, the "FOCUS" line included, to unfold its full text. Its box and buttons keep their own clicks.
+The card keeps to the point: its box on the left, the focus's title, and a line or two of its text. Everything else about the focus is in its detail: click anywhere on the card, the "FOCUS" line included, to open it (see [The focus on its own](#the-focus-on-its-own)). Its box and buttons keep their own clicks.
 
 Today shows one focus across all your projects: the one you set most recently, then yesterday's, then by priority and how busy its project is.
 
 ### Peeking ahead
 
-When a queue holds more than one, ‹ and › sit either side of "1 of 4" on the card. Click them, or press <kbd>⌥←</kbd> and <kbd>⌥→</kbd>, to step through the queue without changing it.
+When a queue holds more than one, ‹ and › sit either side of "1 of 4" in the card's top line, beside "FOCUS". Click them, or press <kbd>⌥←</kbd> and <kbd>⌥→</kbd>, to step through the queue without changing it.
 
 A card you're peeking at goes quiet, with a dashed edge, and its task is tinted in the list. While you peek:
 
@@ -30,10 +30,23 @@ A card you're peeking at goes quiet, with a dashed edge, and its task is tinted 
 
 **Skip**, first on the focus card's right-click menu, sends the task to the back of the queue until tomorrow. It keeps its `#focus`, and nothing is written. Tasks you skip come round again in the order you skipped them, and a skipped task's card says "Skipped today". **Settings › Advanced › Reset the panel** clears your skips.
 
-To open the focus at its line:
+### The focus on its own
 
-1. Click the focus card. It unfolds, and shows where the item lives.
-2. Click that line.
+Click the focus card to see the focus on its own, as a post's detail shows a post. The header reads "<project> Focus", such as "starter-timer Focus". Under it:
+
+- **The card in full**, with its box and all of its text. A task shows the section it's in, such as "In “Release”".
+- **Its details**, folded to one line, such as "release-notes.md · 0 of 4 done" with a bar. Click the line to fold out **Project**, **File** (with **Show in Finder**), **Tasks**, **Since** (for a focus set from the panel), and **Preview** for a site's focus.
+- **Its tasks**, each with its box, so you can work through them here.
+- **Remove Focus**, at the foot.
+
+![The detail headed "starter-timer Focus". The card in full reads "The download page", beside two stacked boxes, with all of its prose. Its details are folded out: Project starter-timer, File release-notes.md with Show in Finder, and Tasks 0 of 4 done with a bar. Its four tasks follow.](shot:focus-detail "The focus on its own.")
+
+To open the focus in your editor, at its line:
+
+1. Click the focus card.
+2. Click the focus's title on the card in full.
+
+Click the header's title, or ‹, to go back.
 
 ### Setting a focus
 
@@ -74,7 +87,7 @@ Tick off the focus, or finish a section or file you made the focus by ticking it
 - **Make It the Focus** takes the suggestion and writes `#focus` to its line.
 - **Not Now** leaves the project without a focus for the day.
 
-An offered task has its file and line under it, such as "chapters/04-mixing.md:7", with the project's name before it when it's from another project, as on Today. Click that line to open the file there. An offered file reads as its focus card would, with its title, its open tasks, and "Next:".
+An offered task has its file and line under it, such as "chapters/04-mixing.md:7", with the project's name before it when it's from another project, as on Today. Click that line to open the file there. An offered file shows its title, its open tasks, and "Next:".
 
 The offer stays until you answer it.
 
@@ -84,7 +97,7 @@ When a focus on a test section or file ends with some tests failed, the offer le
 
 ![The offer after a test focus ended with failures. It reads "3 failed tests", then "starter-timer · TESTING.md · T3, T5, T8", then "Next: T3. A reminder survives a restart" with its #fail tag, and Not Now and Focus the 3 Failed Tests, with nothing else to suggest.](shot:failed-offer "The offer to focus the failed tests.")
 
-Take it, and the card shows a flask, "3 failed tests", then the project, the file, and the tests' numbers, such as "kiln · TESTING.md · T12, T15, T19". "Next:" names the first one not yet passed; click it to open the file there. Right-click the card for **Open**, **Copy**, and **Remove Focus**, and ‹ › work as for any focus.
+Take it, and the card shows a flask, "3 failed tests", then the project, the file, and the tests' numbers, such as "kiln · TESTING.md · T12, T15, T19". "Next:" names the first one not yet passed; click it to open the file there. Its card stays as it was: click it to unfold its text, rather than open a detail. Right-click the card for **Open**, **Copy**, and **Remove Focus**, and ‹ › work as for any focus.
 
 ![The focus card for failed tests, with a flask. It reads "3 failed tests", then "starter-timer · TESTING.md · T3, T5, T8", then "Next: T3. A reminder survives a restart" with its #fail tag.](shot:failed-focus "Failed tests as the focus.")
 
@@ -110,11 +123,20 @@ To focus the whole file the section is in, choose **Focus File** instead (see [A
 ## Shaping #focus
 ```
 
-The focus card then shows the section as one block: its heading, then the project, the file, and how many tasks are open, such as "sourdough-book · 04-mixing.md · 3 open tasks", and "Next:" with its first open task. Click **Next** to open the file at that task's line.
+The focus card then shows the section's heading, with a line or two of the words under it. The project, the file, and the open tasks are in its detail.
 
-Ticking the section's last open task also takes the `#focus` off its heading, as one change: <kbd>⌘Z</kbd> brings both back. In a test file, a test counts as open until it's run, so the focus ends once every test in it has passed or failed. The card then offers what's next, and to focus any that failed (see [Failed tests as the focus](#failed-tests-as-the-focus)).
+![The slim focus card for a section. Beside two stacked boxes it reads "The download page", then the first lines of the prose under that heading.](shot:section-focus "A section as the focus.")
 
-To end it sooner, right-click the heading and choose **Remove Focus**, or **Remove Focus from File** for a file's focus.
+Its box is drawn as two boxes, one behind the other, since it ticks more than one. Click it to tick every open task in the section and end the focus. With more than one open, it asks first, such as "Tick 4 open tasks and end the focus?":
+
+- **Tick All** ticks them and takes the `#focus` off the heading, as one change: <kbd>⌘Z</kbd> brings it all back.
+- **Cancel** leaves things as they were.
+
+![The detail headed "starter-timer Focus". The card in full reads "The download page" with its prose, and under it "Tick 4 open tasks and end the focus?" with Cancel and Tick All. Below are the folded details line and the four tasks.](shot:tick-all "The box asks before it ticks more than one.")
+
+Ticking the section's last open task yourself also takes the `#focus` off its heading, as one change: <kbd>⌘Z</kbd> brings both back. In a test file, a test counts as open until it's run, so the focus ends once every test in it has passed or failed. The card then offers what's next, and to focus any that failed (see [Failed tests as the focus](#failed-tests-as-the-focus)).
+
+To end it without ticking anything, choose **Remove Focus** from the card's right-click menu or at the foot of its detail. You can also right-click the heading and choose **Remove Focus**, or **Remove Focus from File** for a file's focus. The tasks stay open.
 
 A `PLAN.md`'s phases offer **Focus Phase** instead, on the phase's right-click menu, with the project picked on Tasks. It writes `#focus` on the phase's heading, as Focus Section does. The phase opens beside the current one, with a `#focus` chip, and ticking its last task takes the tag off again.
 
@@ -154,13 +176,15 @@ draft: true
 
 Only the title counts: `tags: [focus]` and other fields don't. The panel shows the title without the tag. Otherwise front matter is never read for it. A `#focus` on a `##` or deeper heading focuses that section, not the file (see [A section as the focus](#a-section-as-the-focus)).
 
-The focus card then shows the file's title (a post's title, or else the file's name), its site or project with how many tasks are open, such as "crumb-notes.blog · 3 open tasks", and "Next:" with the first open task. Click **Next** to open the file at that task's line. The card shows a page glyph in place of a box, since a file isn't ticked off. When the focus is a post, click the card to open [the post on its own](posts.md#a-post-on-its-own).
+The focus card then shows the file's title (a post's title, or else the file's name), with its next open task under it. Its site or project and its open tasks are in its detail. When the focus is a post, click the card to open [the post on its own](posts.md#a-post-on-its-own) instead.
 
-![The focus card for a post. Beside a page glyph it reads "What a starter actually is", then "crumb-notes.blog · 3 open tasks", then "Next: Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." with the tag as a chip.](shot:file-focus "A post as the focus.")
+A file's box is drawn as two stacked boxes and works as a section's: it ticks every open task in the file and ends the focus, asking first when there's more than one. A post's box is **Publish**, and asks as Publish does.
+
+![The focus card for a post. Beside its box, which publishes, it reads "What a starter actually is", then "Next: Wild yeast and lactic bacteria share the jar (#todo find the link to the Ghent study)." with the tag as a chip.](shot:file-focus "A post as the focus.")
 
 Right-click the card for **Open**, **Remove Focus**, and **Copy** (see [Copying from a menu](tasks.md#copying-from-a-menu)). **Remove Focus** also takes out a `#focus` line you typed in the file.
 
-A post's focus ends when you publish it or choose **Remove Focus**, not when its tasks run out. With none left open, the card reads "crumb-notes.blog · no open tasks". Publishing the focus asks whether to end it (see [Publishing with tasks or a focus](posts.md#publishing-with-tasks-or-a-focus)). A published post is never the focus, so a `#focus` left in its title is only text, until you unpublish it.
+A post's focus ends when you publish it or choose **Remove Focus**, not when its tasks run out. Publishing the focus asks whether to end it (see [Publishing with tasks or a focus](posts.md#publishing-with-tasks-or-a-focus)). A published post is never the focus, so a `#focus` left in its title is only text, until you unpublish it.
 
 Any other file, a `PLAN.md` included, is finished once it has no open tasks. Ticking the last one also ends its focus, taking out a `#focus` line you typed, as one change: <kbd>⌘Z</kbd> brings both back.
 
@@ -173,9 +197,9 @@ To focus a project:
 1. On Today or Tasks, right-click the project's name on its group's line. With the project picked, right-click the title.
 2. Choose **Focus Project**.
 
-The focus card then shows a folder glyph, the project's name, and how many open tasks it has and in how many files, such as "5 open tasks in 2 files". "Next:" names its focused task if it has one, otherwise its most urgent. Click **Next** to open that task's file at its line.
+The focus card then shows the project's name, with its next task under it: its focused task if it has one, otherwise its most urgent. Its detail counts its open tasks and files, such as "5 open in 2 files".
 
-The project leads Today until you choose **Remove Focus**, from the card's right-click menu or the project's. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset the panel**.
+The project leads Today until you end it. Its stacked box ticks every open task in the project and ends the focus, after asking. To end it with the tasks left open, choose **Remove Focus**, from the card's right-click menu, its detail, or the project's menu. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset the panel**.
 
 ### The progress line
 

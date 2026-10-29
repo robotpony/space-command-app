@@ -49,7 +49,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | Go back to all your tasks | Click the title, and choose **All**, or press <kbd>⌥⌘1</kbd>. |
 | Show a section's file | Click the section's heading. |
 | Open a section's file | Click the → at the end of its line. |
-| See where the focus lives | Click the focus card, then click the line it shows to open the item. |
+| See the focus on its own | Click the focus card for its detail: its file, its tasks, and **Remove Focus**. Click its title there to open the item. |
 | See what's next in the focus queue | Click › beside "1 of 4" on the focus card, or press <kbd>⌥→</kbd>. <kbd>Esc</kbd> returns to the front. |
 
 ### Right-click menus
@@ -59,7 +59,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | A task, on any list or card | **Complete** or **Reopen**, **Focus**, **Priority**, **Snooze** or **Unsnooze**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
 | An idea | **Snooze** or **Unsnooze**, **Let Go**, **Make a Task**, **Open**, **Open With**, **Show in Finder**, and **Copy** |
 | A section's heading | **Focus Section** and **Focus File** (or **Remove Focus** and **Remove Focus from File** once set), **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
-| The focus card | **Skip**, when others wait in the queue, then the task's own menu. For a project or file focus, **Go to Project** or **Open**, and **Remove Focus**. Then **Copy**. |
+| The focus card | **Skip**, when others wait in the queue, then the task's own menu. For a project, file, or section focus, **Go to Project** or **Open**, then **Copy**, then **Remove Focus**. |
 | The "what's next" offer | **Copy** |
 | A group's line | **Focus Project** (or **Remove Focus** once set), **Go to Project**, **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
 | A phase in a plan | **Focus Phase** (or **Remove Focus** once set), **Copy**, and **Squash Done** when it has finished tasks |

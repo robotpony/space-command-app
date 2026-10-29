@@ -219,7 +219,7 @@ Today's filter bar holds search, then five choices. Only the choice that's on sh
 
 ![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
 
-![Today with New picked, titled "All today · New". Under the focus card, starter-timer's Release lists "Feeding reminder fires twice after a time-zone change" with #p0 at 12:28 pm and "Write the download page" at 12:08 pm, and its Later lists two more tasks from earlier in the morning.](shot:today-new "New: what you added or changed today, newest first.")
+![Today with New picked, titled "All today · New". Under the focus card, starter-timer's Release lists "Feeding reminder fires twice after a time-zone change" with #p0 at 11:05 am and "Write the download page" at 10:45 am, and its Later lists two more tasks from earlier in the morning.](shot:today-new "New: what you added or changed today, newest first.")
 
 The focus card leads every choice. The draft and latest-copy lines, the progress line, and the `#p0` card show only on **All**. Click the Today tab while you're on it to step through the choices, and anything but **All** shows in the title, as in "All today · Top".
 

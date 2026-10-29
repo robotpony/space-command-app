@@ -212,7 +212,7 @@ A published post lists its tasks only when it has some.
 
 An expanded post's title reads "Title →". Click it to see the post on its own, with its tasks and front matter. The header reads "<site> Post", such as "w42 Post ▾", with a long site name cut short, and ‹ goes back to where you were.
 
-![The post "What a starter actually is" on its own, headed "crumb-notes.b… Post". Under the focus card, a raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 20th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
+![The post "What a starter actually is" on its own, headed "crumb-notes.b… Post". Under the focus card, a raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 26th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
 
 The card leads, with the title in full on its first line and Preview's deck at its right (see [Preview](#preview)). Under the title, one line sums up the post, such as "Draft · Nov 24th · 3 of 7 done", with a bar. Click that line to open the card:
 
@@ -345,7 +345,7 @@ Servers stop when you quit Space Command, when you choose **Hide Posts** on the 
 
 The same deck shows on the other tabs for a site that's a project, and one server drives them all, so starting or stopping it shows everywhere at once:
 
-- On the focus card, at the right of the "FOCUS" line, when the focus is a task in the site's project. Its port opens the site's home.
+- In the focus's detail, as a **Preview** row, when the focus is in the site's project (see [The focus on its own](focus.md#the-focus-on-its-own)). Its port opens the site's home.
 - On the site's group on Today and Tasks, left of its **+**, only while the server is starting or running, so you can stop it from there.
 - On the site's page on Projects, as a **Preview** row under its health card, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
 
