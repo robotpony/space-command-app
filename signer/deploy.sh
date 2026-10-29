@@ -28,12 +28,13 @@ fi
 DRY=()
 [[ "${1:-}" == "dry-run" ]] && DRY=(--dry-run --itemize-changes)
 
+# The code first, so the web root never points at code that isn't there yet.
+ssh "$HOST" 'mkdir -p keys-signer/lib keys-signer/data && chmod 700 keys-signer keys-signer/data'
+rsync -rlt --delete ${DRY[@]+"${DRY[@]}"} signer/lib/ "$HOST:keys-signer/lib/"
 # The web root keeps the host's own files (.dh-diag, the favicons).
 rsync -rlt --delete ${DRY[@]+"${DRY[@]}"} \
   --exclude .dh-diag --exclude 'favicon.*' \
   signer/public/ "$HOST:keys.space-command.ca/"
-ssh "$HOST" 'mkdir -p keys-signer/lib keys-signer/data && chmod 700 keys-signer keys-signer/data'
-rsync -rlt --delete ${DRY[@]+"${DRY[@]}"} signer/lib/ "$HOST:keys-signer/lib/"
 [[ ${#DRY[@]} -gt 0 ]] && exit 0
 
 # Secrets, once: a hash key for fingerprints and an admin token.
