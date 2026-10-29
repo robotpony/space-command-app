@@ -224,6 +224,14 @@ function route(): never {
     try {
         if ($path === '/beta/signup') {
             if ($method !== 'POST') { header('Location: ' . PAGE . '#beta', true, 303); exit; }
+            // Paused (the user, 2026-10-28): signer/deploy.sh pause|open makes or removes the flag.
+            if (file_exists(SIGNER_ROOT . '/paused')) {
+                http_response_code(503);
+                header('Retry-After: 86400');
+                header('Content-Type: text/plain; charset=utf-8');
+                echo "Beta signups are paused. They open again soon.\n";
+                exit;
+            }
             signup();
         }
         if (str_starts_with($path, '/admin/')) {

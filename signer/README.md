@@ -6,7 +6,9 @@ The signer's PHP, on its own DreamHost vhost (proposal: `docs/design/licensing/p
 - `lib/`: the code, deployed outside the web root to `~/keys-signer/lib`.
 - `~/keys-signer/data/signer.sqlite` and `~/keys-signer/secrets.php` exist only on the host.
 
-Deploy with `signer/deploy.sh` (committed files only; `dry-run` shows what would change). It makes the secrets on the first run and copies the admin token into the login Keychain (`ca.space-command.signer`).
+Deploy with `signer/deploy.sh` (committed files only; `dry-run` shows what would change). It makes the secrets on the first run. `signer/deploy.sh token` copies the admin token into the login Keychain (`ca.space-command.signer`); it's the only step that touches the Keychain, so it's run only with Bruce's go-ahead.
+
+`signer/deploy.sh pause` closes beta signups (a flag file, `~/keys-signer/paused`): `POST /beta/signup` answers 503 with `Retry-After: 86400` and "Beta signups are paused. They open again soon.", storing nothing and sending no notice. `signer/deploy.sh open` removes the flag. The admin calls work either way.
 
 ## Beta signups
 
