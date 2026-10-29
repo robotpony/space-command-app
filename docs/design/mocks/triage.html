@@ -66,12 +66,13 @@
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Triage lists</h1>
-    <p class="lede">A list of things to sort: each one goes into the plan, into Future, or away. It can come from a session's copy on the Clipboard tab or from a file. A choice writes at once, as ticking a task does, and ⌘Z takes it back. The right-hand pane shows what's written. Use the switches to compare the marker (questions 4 and 5), the words (question 3) and folding (question 6).</p>
+    <p class="lede">A list of things to sort: each one goes into the plan, into Future, or away. It can come from a session's copy on the Clipboard tab or from a file. A choice writes at once, as ticking a task does, and ⌘Z takes it back. The right-hand pane shows what's written. B, the ␣⌘ Triage marker, is shown by default; use the switches to compare it with A, a file, the words, the new phase's name and folding.</p>
   </header>
   <div class="bar-top">
     <label>From <span class="seg" data-k="src"><button data-v="copy">A copy</button><button data-v="file">A file</button></span></label>
     <label>Marker <span class="seg" data-k="marker"><button data-v="qa">A · a question per line</button><button data-v="triage">B · ␣⌘ Triage</button></span></label>
     <label>Words <span class="seg" data-k="words"><button data-v="0">Add to Plan · Future · Dismiss</button><button data-v="1">Plan · Later · Drop</button><button data-v="2">Keep · Someday · Let Go</button></span></label>
+    <label>New phase <span class="seg" data-k="pname"><button data-v="list">Named from the list</button><button data-v="num">Numbered</button></span></label>
     <label>Recommendations <span class="seg" data-k="rec"><button data-v="on">On</button><button data-v="off">Off</button></span></label>
     <label>Decided rows <span class="seg" data-k="fold"><button data-v="fold">Fold</button><button data-v="stay">Stay</button></span></label>
     <span class="seg" data-k="look"><button data-v="light">Light</button><button data-v="dark">Dark</button></span>
@@ -83,22 +84,20 @@
   <section class="notes">
     <h2>Proposed</h2>
     <ul>
-      <li><b>Three choices, fixed and opinionated</b> (question 2). <b>Add to Plan</b> puts the item at the end of the plan's current phase as a <code>- [ ]</code> task. <b>Future</b> puts it under <code>## Future</code>, making that section if it's missing. <b>Dismiss</b> writes nothing for a copy. For a file, it strikes the line through. The plan is the project named by the copy's <code>in &lt;scope&gt;</code>, or the file's own project.</li>
-      <li><b>A choice writes at once, like a tick</b> (question 3), and ⌘Z takes it back. Picking a different choice moves the item. From a file, Add to Plan and Future move the line: it leaves the list and lands in <code>PLAN.md</code>.</li>
-      <li><b>A, a question per line</b> (today's Q&amp;A): the session asks "Plan, Future or dismiss?" on every line, and Q&amp;A reads the named options. <b>B, the ␣⌘ Triage marker</b>: the first line is <code>␣⌘ Triage · &lt;sender&gt; · &lt;date&gt; · in &lt;scope&gt;</code>, the choices are fixed, and each item is a plain numbered line, its reason in brackets. B's lines are shorter, and the tile knows what it is without parsing questions.</li>
-      <li><b>A recommendation is outlined in Sage</b> (question 5), as Q&amp;A's are today, never preselected. In B it's written <code>(recommended: future)</code> after the item. In A, it's <code>(recommended)</code> after the option.</li>
-      <li><b>Folding is a view, and squash is a cleanup, so they work together</b> (question 6). A decided row folds to one Faint line saying where it went, so the list shrinks as you go. A click on the folded line opens it again. Nothing about folding is written. Squash comes later, as it does for anything done. The copy rolls off on the copy delay once every item is decided. In a file, the struck-through dismissed lines go with Squash Done. The open tile shows a triage copy as "N to sort", so the squash delay never takes one that's half done (as it already skips a Q&amp;A copy that's still being answered).</li>
-      <li><b>Copy Summary</b> sends the decisions back to the session, "3. Plan", "4. Future", in the copy's own numbers, as Copy Answers does. It's optional, since the plan is already written.</li>
-      <li><b>From a file</b>, <code>#triage</code> on a heading makes its lines triage items (a new kind tag at block level, with the three tag levels). They show in Tasks with the three choices in place of a box.</li>
+      <li><b>B, the ␣⌘ Triage marker</b> (question 12, B). A session writes <code>␣⌘ Triage · &lt;sender&gt; · &lt;date&gt; · in &lt;scope&gt;</code>, then a <code># Title</code> line naming the list, then one numbered item a line, its reason in brackets, and <code>; recommended: plan</code> when it has one. The tile shows the title, and each row gets the three choices. The right-hand pane shows the copy as the session writes it. Flip Marker to A to compare it with today's question per line.</li>
+      <li><b>Plan · Later · Drop</b> (question 13), with the other sets left on the switch for now.</li>
+      <li><b>Plan starts a new phase</b> (question 14). The first Plan makes <code>## Phase 25 · Beta requests</code> after the plan's last phase, named from the list's title (a copy's <code># Title</code>, a file's <code>#triage</code> heading), or just <code>## Phase 25</code>. Flip New phase to compare them. Every later Plan from the same list joins that phase. <b>Later</b> goes under <code>## Future</code>. <b>Drop</b> writes nothing for a copy.</li>
+      <li><b>From a file, the line is copied, and the source keeps a record</b> (question 15, copy). The item stays where it was, with where it went after it (<code>→ Phase 25</code>, <code>→ Future</code>), and a dropped line is struck through, so you can see what your triage did. Flip From to A file.</li>
+      <li><b>A <code>#triage</code> heading marks its lines as triage items</b> (question 16, yes). They show on Tasks with the three choices in place of a box.</li>
+      <li><b>A decided row folds, and squash cleans up later</b> (question 17, yes). The copy rolls off on the copy delay once every item is decided, and in a file, Squash Done takes a sorted <code>#triage</code> section's decided lines.</li>
+      <li><b>A recommendation is outlined in Sage</b>, never preselected, as Q&amp;A's are.</li>
     </ul>
     <h2 style="margin-top:20px">Open questions</h2>
-    <ol start="12">
-      <li><b>Marker: A, a question on every line, or B, a ␣⌘ Triage marker with the choices given once?</b> (A or B; recommended B)</li>
-      <li><b>Words: "Add to Plan · Future · Dismiss", "Plan · Later · Drop", or "Keep · Someday · Let Go"?</b> (first, second or third; Let Go is already an idea's verb)</li>
-      <li><b>Should Add to Plan go to the end of the plan's current phase?</b> (yes, or name where)</li>
-      <li><b>From a file, should Add to Plan and Future move the line into <code>PLAN.md</code>, rather than copy it there and strike it through?</b> (move or copy)</li>
-      <li><b>From a file, should a <code>#triage</code> heading be what marks its lines as triage items?</b> (yes/no)</li>
-      <li><b>Is folding a decided row, with squash cleaning up later, the right split?</b> (yes/no)</li>
+    <ol start="26">
+      <li><b>Should the new phase be named from the list's title, "Phase 25 · Beta requests", or just "Phase 25"?</b> (named or numbered)</li>
+      <li><b>Should a session's ␣⌘ Triage copy carry its title as a <code># Title</code> line under the marker?</b> (yes/no)</li>
+      <li><b>From a file, should a sorted line keep "→ Phase 25" or "→ Future" after it as its record?</b> (yes/no)</li>
+      <li><b>Should Squash Done clear a <code>#triage</code> section's decided lines, the way it clears done tasks?</b> (yes/no)</li>
     </ol>
   </section>
 </div>
@@ -115,8 +114,10 @@ const ITEMS = [
   { t: 'Colour themes beyond light and dark', why: 'no one asked', rec: 'dismiss' },
 ];
 const PHASE = 'Phase 24 · Next features';
+const TITLE = () => o.src === 'copy' ? 'Beta requests' : 'Requests from the beta';
+const NEWPHASE = () => o.pname === 'list' ? `Phase 25 · ${TITLE()}` : 'Phase 25';
 const S0 = () => ({ pick: {}, open: {}, log: '' });
-let o = { src: 'copy', marker: 'triage', words: '0', rec: 'on', fold: 'fold', look: 'light' };
+let o = { src: 'copy', marker: 'triage', words: '1', pname: 'list', rec: 'on', fold: 'fold', look: 'light' };
 let s = S0();
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const W = () => WORDS[+o.words];
@@ -126,7 +127,7 @@ const decided = () => ITEMS.filter((_, i) => s.pick[i]).length;
 function row(x, i) {
   const p = s.pick[i];
   if (p && o.fold === 'fold' && !s.open[i])
-    return `<div class="q folded" data-unfold="${i}" title="Open again"><span class="n">${i + 1}.</span><span class="txt${p === 'dismiss' ? ' dismissed' : ''}">${esc(x.t)}</span><span class="to">${p === 'dismiss' ? word('dismiss') : p === 'plan' ? 'Phase 24' : 'Future'}</span></div>`;
+    return `<div class="q folded" data-unfold="${i}" title="Open again"><span class="n">${i + 1}.</span><span class="txt${p === 'dismiss' ? ' dismissed' : ''}">${esc(x.t)}</span><span class="to">${p === 'dismiss' ? word('dismiss') : p === 'plan' ? 'Phase 25' : 'Future'}</span></div>`;
   const chips = KEYS.map(k => `<button class="${p === k ? 'on ' + k : (o.rec === 'on' && x.rec === k && !p ? 'recd' : '')}" data-pick="${i}" data-k="${k}">${word(k)}</button>`).join('');
   const ask = o.marker === 'qa' ? ` <span class="ask">${W()[0]}, ${W()[1].toLowerCase()} or ${W()[2].toLowerCase()}?</span>` : '';
   return `<div class="q"><span class="n">${i + 1}.</span><span>${esc(x.t)}${ask}<span class="why">${esc(x.why)}</span></span><div class="chips">${chips}<button class="pen" title="Note">✎</button></div></div>`;
@@ -136,7 +137,7 @@ function panel() {
   const n = ITEMS.length, d = decided(), left = n - d;
   const tabs = o.src === 'copy' ? 'Clipboard' : 'Tasks';
   const head = o.src === 'copy'
-    ? `<header><span>${o.marker === 'triage' ? 'Triage' : 'Questions'} · commander · 2026-10-29</span><span class="hint">${o.marker === 'triage' ? 'Triage' : 'Q&amp;A'}</span></header>`
+    ? `<header><span>${o.marker === 'triage' ? 'Triage' : 'Questions'} · commander · 2026-10-29</span><span class="hint">${o.marker === 'triage' ? 'Triage' : 'Q&amp;A'}</span></header>${o.marker === 'triage' ? `<div class="head" style="padding-bottom:2px"><b style="color:var(--text);font-size:13px">${TITLE()}</b></div>` : ''}`
     : `<header><span style="color:var(--dim);font-weight:600;font-size:11.5px">Requests from the beta <span class="tag cat">#triage</span></span><span class="hint" style="font-family:var(--mono);font-size:10.5px;color:var(--faint)">IDEAS.md</span></header>`;
   return `<div class="sc" data-look="${o.look}">
     <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">${o.src === 'copy' ? 'space-command' : 'space-command'} <small>▾</small></span><span style="margin-left:auto;font-size:11px;color:var(--dim)">${tabs}</span></div>
@@ -152,21 +153,21 @@ function panel() {
 function written() {
   const plan = [], fut = [];
   ITEMS.forEach((x, i) => { if (s.pick[i] === 'plan') plan.push(x.t); if (s.pick[i] === 'future') fut.push(x.t); });
-  const planFile = `# Plan\n\n<i>…</i>\n\n## ${PHASE}\n\n- [ ] Q&amp;A for triage lists\n- [ ] Focus blocks’ interactions\n${plan.map(t => `<b>- [ ] ${esc(t)}</b>\n`).join('')}\n## Future\n\n<i>Ideas not yet in a phase.</i>\n${fut.length ? '\n' : ''}${fut.map(t => `<b>- [ ] ${esc(t)}</b>\n`).join('')}`;
+  const planFile = `# Plan\n\n<i>…</i>\n\n## ${PHASE}\n\n- [ ] Q&amp;A for triage lists\n- [ ] Focus blocks’ interactions\n${plan.length ? `\n<b>## ${esc(NEWPHASE())}</b>\n\n${plan.map(t => `<b>- [ ] ${esc(t)}</b>\n`).join('')}` : ''}\n## Future\n\n<i>Ideas not yet in a phase.</i>\n${fut.length ? '\n' : ''}${fut.map(t => `<b>- [ ] ${esc(t)}</b>\n`).join('')}`;
   let src;
   if (o.src === 'copy') {
     const lines = o.marker === 'triage'
-      ? ['␣⌘ Triage · commander · 2026-10-29 · in space-command', ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}${o.rec === 'on' ? `; recommended: ${x.rec === 'plan' ? 'plan' : x.rec}` : ''})`)]
-      : ['␣⌘ Questions · commander · 2026-10-29 · in space-command', ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}). Plan, future or dismiss?${o.rec === 'on' ? ` (${x.rec} recommended)` : ''}`)];
+      ? ['␣⌘ Triage · commander · 2026-10-29 · in space-command', `# ${TITLE()}`, ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}${o.rec === 'on' ? `; recommended: ${word(x.rec).toLowerCase()}` : ''})`)]
+      : ['␣⌘ Questions · commander · 2026-10-29 · in space-command', ...ITEMS.map((x, i) => `${i + 1}. ${x.t} (${x.why}). ${W()[0]}, ${W()[1].toLowerCase()} or ${W()[2].toLowerCase()}?${o.rec === 'on' ? ` (${word(x.rec).toLowerCase()} recommended)` : ''}`)];
     src = `<div class="fname">The copy, as the session wrote it</div><pre class="file">${esc(lines.join('\n'))}</pre>`;
   } else {
     const lines = ITEMS.map((x, i) => {
       const p = s.pick[i];
-      if (p === 'dismiss') return `<s>- ~~${esc(x.t)}~~</s>`;
-      if (p) return null;
+      if (p === 'dismiss') return `<b><s>- ~~${esc(x.t)}~~</s></b>`;
+      if (p) return `- ${esc(x.t)} <b>→ ${p === 'plan' ? 'Phase 25' : 'Future'}</b>`;
       return `- ${esc(x.t)}`;
     }).filter(l => l !== null);
-    src = `<div class="fname">space-command / IDEAS.md</div><pre class="file">## Requests from the beta #triage\n\n${lines.join('\n') || '<i>(empty: every line moved)</i>'}</pre>`;
+    src = `<div class="fname">space-command / IDEAS.md</div><pre class="file">## Requests from the beta #triage\n\n${lines.join('\n') || ''}</pre>`;
   }
   return `${src}<div class="fname">space-command / PLAN.md</div><pre class="file">${planFile}</pre>`;
 }

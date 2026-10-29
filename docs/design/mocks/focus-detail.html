@@ -43,6 +43,21 @@
 .focus.slim .fbox:hover { background:color-mix(in srgb, var(--leaf) 20%, transparent); }
 .focus.slim.done .fbox { background:var(--leaf); }
 .focus.slim.done .t { color:var(--faint); text-decoration:line-through; }
+.fbox.multi { background:var(--surface); }
+/* Stack: a second box behind, up and to the right. */
+.fbox.stack { box-shadow:3px -3px 0 -1.5px var(--surface), 3px -3px 0 0 color-mix(in srgb, var(--leaf) 55%, transparent); }
+/* Count: the box holds how many it ticks. */
+.fbox.count { width:auto !important; min-width:16px; padding:0 3px; font:700 9.5px/13px var(--app); color:var(--leaf); text-align:center; }
+/* List: three short lines inside the box. */
+.fbox.list { background-image:linear-gradient(var(--leaf),var(--leaf)), linear-gradient(var(--leaf),var(--leaf)), linear-gradient(var(--leaf),var(--leaf)); background-size:7px 1.4px; background-repeat:no-repeat; background-position:center 3px, center 6px, center 9px; }
+/* Ring: a circle that fills as the block's tasks are ticked, as Things does for a project. */
+.fbox.ring { border-radius:50% !important; background:conic-gradient(color-mix(in srgb, var(--leaf) 70%, transparent) var(--p), transparent 0) content-box; padding:2px; }
+.cands { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+.cand { background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:10px; display:grid; gap:8px; justify-items:start; font-size:11px; color:var(--dim); cursor:pointer; text-align:left; font-family:var(--app); }
+.cand[aria-pressed="true"] { border-color:var(--leaf); }
+.cand b { color:var(--text); font-size:12px; }
+.cand .big { transform:scale(2.4); transform-origin:left top; margin:2px 0 26px 2px; }
+.cand .fbox { position:static !important; display:block; box-sizing:border-box; width:16px; height:16px; border-radius:4px; border:1.5px solid var(--leaf); }
 .confirm { grid-column:1 / -1; font-size:12px; color:var(--dim); border-top:1px solid var(--edge); padding-top:8px; margin-top:4px; cursor:default; }
 .confirm .do { margin-top:4px; }
 .confirm .do button:last-child { color:var(--leaf); }
@@ -74,11 +89,13 @@
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Focus, simpler</h1>
-    <p class="lede">You're working on a focus, and you click it to think in the file. When you're done, the only thing the card offers is Remove Focus. Here the card slims down to a box, the title and a line or two of the text. A click opens the focus's detail, a scope like a post's, headed "space-command Focus": the focus card in full, then its metadata, then its tasks. Use the switches to compare a task, a section and a project, and the card as built with the slim one.</p>
+    <p class="lede">You're working on a focus, and you click it to think in the file. When you're done, the only thing the card offers is Remove Focus. Here the card slims down to a box, the title and a line or two of the text, and a section's or a project's box ticks all of its tasks. A click opens the focus's detail, a scope like a post's, headed "space-command Focus": the focus card in full, then its metadata, then its tasks. Use the switches to compare a task, a section and a project, and the card as built with the slim one.</p>
   </header>
   <div class="bar-top">
     <label>Focus <span class="seg" data-k="kind"><button data-v="task">A task</button><button data-v="section">A section</button><button data-v="project">A project</button></span></label>
     <label>Card <span class="seg" data-k="card"><button data-v="built">As built</button><button data-v="slim">Slim</button></span></label>
+    <label>A block's box <span class="seg" data-k="mb"><button data-v="stack">Stack</button><button data-v="count">Count</button><button data-v="list">List</button><button data-v="ring">Ring</button></span></label>
+    <label>Section's lines <span class="seg" data-k="lines"><button data-v="next">Next task</button><button data-v="prose">Its prose</button></span></label>
     <span class="seg" data-k="look"><button data-v="light">Light</button><button data-v="dark">Dark</button></span>
     <button class="act" id="reset">Reset</button>
   </div>
@@ -90,18 +107,15 @@
     <ul>
       <li><b>The slim card</b> (question 10): Focus, the title, and up to two lines of the text, with its box on the left, as every task row's is, and as the task card's is today. For a task, the text is the task. For a section or a project, it's the next open task. The project, the file, the open count, the folder icon and the Preview deck all move to the detail.</li>
       <li><b>A click opens the detail</b> (question 9), a scope like a post's (the user, 2026-10-29). Its header names the project and what you're looking at, "space-command Focus", as a post's reads "Not a chef Post", and its menu goes back. Below the header, in order: <b>the focus card with its detail</b> (the box, the title, which opens the file at the focus, and the whole text, never cut to two lines); <b>the metadata</b>, a folded card holding Project, File (with Show in Finder), Tasks, Since (when it became the focus) and Preview for a site; then <b>its children</b>, the section's tasks, or for a task its section with its own line outlined, or a project's files. Remove Focus sits at the foot. The detail is the same for a task, a section and a project (question 11).</li>
-      <li><b>The box completes it</b> (question 8, A). For a task, it ticks the task. For a section, it ticks every open task, one ⌘Z, after a confirm when more than one is open: "Tick 4 open tasks and end the focus?" Cancel · Tick All. Either way the next focus is offered, as it is today. Remove Focus moves to the detail's foot and the card's right-click menu.</li>
-      <li><b>A project has no box.</b> A project doesn't finish, so its card opens the detail, where End Focus is the primary action. That's question 18.</li>
-      <li><b>A post works the same way</b>: its detail is this view already, and its card's box would be Publish, with the open-tasks warning Publish has today.</li>
+      <li><b>The box completes it</b> (question 8, A). For a task, it ticks the task. For a section or a project, it ticks every open task, one ⌘Z, after a confirm when more than one is open: "Tick 4 open tasks and end the focus?", or "Tick 14 open tasks in 6 files and end the focus?" for a project, then Cancel · Tick All (question 20, yes). Either way the next focus is offered, as it is today. Remove Focus is at the detail's foot and on the card's right-click menu, with no Complete button (question 23, yes).</li>
+      <li><b>A box that ticks many</b> (the user, 2026-10-29, question 18: a project gets one too). A section's and a project's box looks different from a task's, so you know it ticks more than one. Four candidates, all at the 16 pt box size: <b>Stack</b>, a second box behind it; <b>Count</b>, the box holding the number it ticks; <b>List</b>, three lines inside the box; <b>Ring</b>, a circle that fills as its tasks are ticked, the control Things uses for a project, which asks the same question when you complete one with open items.</li>
+      <li><b>A section's lines</b> (question 19): flip "Section's lines" to compare the next open task with the section's own prose, cut to two lines.</li>
+      <li><b>A post works the same way</b>: its detail is this view already, and its card's box is Publish, with the open-tasks warning Publish has today (question 21, yes).</li>
     </ul>
     <h2 style="margin-top:20px">Open questions</h2>
-    <ol start="18">
-      <li><b>Should a project focus have no box, so you end it with End Focus at its detail's foot?</b> (yes/no; recommended yes)</li>
-      <li><b>On the slim card, are a section's one or two lines its next open task?</b> (yes, or the section's first lines of prose)</li>
-      <li><b>When a section has more than one open task, should its box ask first: "Tick 4 open tasks and end the focus?", Cancel · Tick All?</b> (yes/no; recommended yes)</li>
-      <li><b>Should a post's box be Publish, with Publish's open-tasks warning?</b> (yes/no)</li>
-      <li><b>Are the metadata card's rows right: Project, File, Tasks, Since and Preview?</b> (yes, or name what to add or drop)</li>
-      <li><b>Should Remove Focus be only at the detail's foot and on the card's right-click menu, with no Complete button since the box completes it?</b> (yes/no)</li>
+    <ol start="24">
+      <li><b>A block's box: Stack, Count, List or Ring?</b> (one of the four, or none of them)</li>
+      <li><b>A section's lines on the slim card: the next open task, or the section's prose?</b> (next task or prose)</li>
     </ol>
   </section>
 </div>
@@ -121,11 +135,30 @@ const SEC = {
 };
 const TASK_I = 1;
 const PROJ = { name: 'w42', files: 6, open: 14, next: 'Finish the manifesto’s close: end on action, not summary', groups: [['manifesto-and-what-im-about/index.md', ['CLOSE: how you’ll use this list. End on action, not summary.', 'PERSONAL: “feed the muse”, and why scrolling usually doesn’t.']], ['TODO.md', ['Fix the RSS feed’s summary length', 'Try the new banner style on the about page']]] };
-let o = { kind: 'section', card: 'slim', look: 'light' };
+let o = { kind: 'section', card: 'slim', mb: 'stack', lines: 'next', look: 'light' };
 const S0 = () => ({ detail: false, meta: false, done: {}, confirm: false, ended: false, log: '' });
 let s = S0();
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const openTasks = () => SEC.tasks.filter((_, i) => !s.done[i]);
+
+const PROJ_OPEN = 14;
+function fbox(kind, n, pct) {
+  if (kind === 'task') return '<span class="fbox" data-box title="Complete"></span>';
+  const tip = `Tick all ${n}`;
+  if (o.mb === 'count') return `<span class="fbox multi count" data-box title="${tip}">${n}</span>`;
+  if (o.mb === 'ring') return `<span class="fbox multi ring" data-box title="${tip}" style="--p:${pct}%"></span>`;
+  return `<span class="fbox multi ${o.mb}" data-box title="${tip}"></span>`;
+}
+const blockN = () => o.kind === 'project' ? PROJ_OPEN : openTasks().length;
+const blockPct = () => o.kind === 'project' ? 39 : Math.round((SEC.tasks.length - openTasks().length) / SEC.tasks.length * 100);
+const confirmText = () => o.kind === 'project' ? `Tick ${PROJ_OPEN} open tasks in ${PROJ.files} files and end the focus?` : `Tick ${openTasks().length} open tasks and end the focus?`;
+function candidates() {
+  const C = [['stack', 'Stack', 'A second box behind: more than one.'], ['count', 'Count', 'The box holds how many it ticks.'], ['list', 'List', 'A list inside the box.'], ['ring', 'Ring', 'A circle that fills as tasks are ticked, like a Things project.']];
+  const keep = o.mb;
+  const html = C.map(([v, name, why]) => { o.mb = v; const b = fbox('section', 4, 25); return `<button class="cand" data-mb="${v}" aria-pressed="${keep === v}"><b>${name}</b><span class="big">${b.replace('data-box', '')}</span>${why}</button>`; }).join('');
+  o.mb = keep;
+  return `<div class="sc" data-look="${o.look}" style="gap:8px"><div class="cands">${html}</div><span style="font-size:11px;color:var(--faint)">A task keeps the plain box. Click one to use it in the panels below.</span></div>`;
+}
 
 function card() {
   if (s.ended) return `<div class="focus ask" style="cursor:default"><span class="k">Focus</span><span class="t" style="font-weight:400;color:var(--dim);font-size:13px">Done. Next: <b style="color:var(--text)">Accessibility: VoiceOver first</b></span><div class="do"><button data-reset>Not Now</button><button data-reset>Make It the Focus</button></div></div>`;
@@ -136,9 +169,9 @@ function card() {
     return `<div class="focus" data-open><span class="k">Focus</span><span class="t"><span class="row1">${FOLDER}${PROJ.name}${PLAY}</span><small>${PROJ.open} open tasks in ${PROJ.files} files</small><span class="next">Next: ${esc(PROJ.next)}</span></span></div>`;
   }
   const title = o.kind === 'task' ? SEC.tasks[TASK_I] : o.kind === 'section' ? SEC.title : PROJ.name;
-  const line = o.kind === 'section' ? ot[0] : o.kind === 'project' ? PROJ.next : '';
-  const box = o.kind === 'project' ? '' : '<span class="fbox" data-box title="Complete"></span>';
-  const confirm = s.confirm ? `<div class="confirm" data-stop>Tick ${ot.length} open tasks and end the focus?<div class="do"><button data-cancel>Cancel</button><button data-tickall>Tick All</button></div></div>` : '';
+  const line = o.kind === 'section' ? (o.lines === 'prose' ? SEC.prose : ot[0]) : o.kind === 'project' ? PROJ.next : '';
+  const box = fbox(o.kind, blockN(), blockPct());
+  const confirm = s.confirm ? `<div class="confirm" data-stop>${confirmText()}<div class="do"><button data-cancel>Cancel</button><button data-tickall>Tick All</button></div></div>` : '';
   return `<div class="focus slim" data-open title="Open the detail"><span class="k">Focus</span><span class="body"><span class="t">${esc(title)}</span>${line ? `<span class="line">${esc(line)}</span>` : ''}</span>${box}${confirm}</div>`;
 }
 
@@ -162,8 +195,8 @@ function detail() {
   const sum = isP ? `${PROJ.open} open in ${PROJ.files} files` : `${SEC.file} · ${doneN} of ${total} done`;
   // The focus card, with its detail: the whole text, never cut to two lines.
   const text = o.kind === 'section' ? SEC.prose : o.kind === 'task' ? `In “${SEC.title}”` : `Next: ${PROJ.next}`;
-  const box = isP ? '' : '<span class="fbox" data-box title="Complete"></span>';
-  const confirm = s.confirm ? `<div class="confirm" data-stop>Tick ${ot.length} open tasks and end the focus?<div class="do"><button data-cancel>Cancel</button><button data-tickall>Tick All</button></div></div>` : '';
+  const box = fbox(o.kind, blockN(), blockPct());
+  const confirm = s.confirm ? `<div class="confirm" data-stop>${confirmText()}<div class="do"><button data-cancel>Cancel</button><button data-tickall>Tick All</button></div></div>` : '';
   const fcard = `<div class="focus slim here"><span class="k">Focus</span><span class="body"><button class="t ttl" data-log="Opens ${isP ? 'w42 in its editor' : `${SEC.file}:${SEC.line} in its editor`}, at the focus." title="Open in its editor">${esc(title)}</button><span class="line full">${esc(text)}</span></span>${box}${confirm}</div>`;
   const rows = s.meta ? `
     <div class="row"><span>Project</span><span class="v">${proj}${isP ? ' · Hugo site' : ''}</span></div>
@@ -175,7 +208,7 @@ function detail() {
   if (isP) body = `<div class="proj">${PROJ.groups.map(([f, ts]) => `<div class="sec"><h4>${f}<button class="go" title="Open">→</button></h4>${ts.map(t => `<div class="item"><span class="box"></span><span class="txt">${esc(t)}</span></div>`).join('')}</div>`).join('')}</div>`;
   else body = `<div class="proj"><div class="sec" style="padding-top:8px"><h4>${o.kind === 'task' ? SEC.title : 'Tasks · ' + ot.length + ' open'}<button class="go" data-log="Opens ${SEC.file}:${SEC.line}, at the heading." title="Open at the heading">→</button></h4>
       ${SEC.tasks.map((t, i) => `<div class="item${s.done[i] ? ' done' : ''}${o.kind === 'task' && i === TASK_I ? ' me' : ''}"><span class="box" data-tick="${i}"></span><span class="txt">${esc(t)}</span></div>`).join('')}</div></div>`;
-  const foot = isP ? `<button class="btn primary" data-end>End Focus</button>` : `<button class="btn" data-end>Remove Focus</button>`;
+  const foot = `<button class="btn" data-end>Remove Focus</button>`;
   return `<div class="sc" data-look="${o.look}">
     <div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope" data-back title="The scope menu" style="cursor:pointer">${proj} Focus <small>▾</small></span></div>
     ${fcard}
@@ -190,6 +223,7 @@ function paint() {
   document.documentElement.dataset.theme = o.look;
   const inDetail = s.detail && o.card === 'slim';
   document.getElementById('board').innerHTML =
+    `<figure style="max-width:none;flex-basis:100%"><figcaption><b>A box that ticks many.</b> Four candidates for a section's and a project's box, at real size inside the panels, here at 2.4×.</figcaption>${candidates()}</figure>` +
     `<figure><figcaption><b>${o.card === 'built' ? 'The card as built' : inDetail ? 'The focus’s detail.' : 'The slim card.'}</b> ${o.card === 'built' ? 'A click opens the file; Remove Focus is on its right-click menu.' : inDetail ? 'The header reads “space-command Focus”; its menu goes back to Today.' : 'Click it to open the detail; tick its box to complete it.'}</figcaption>${inDetail ? detail() : list()}</figure>` +
     (o.card === 'slim' && !inDetail ? `<figure><figcaption><b>The detail, beside it</b>, as a click opens it.</figcaption>${detail()}</figure>` : '');
   document.getElementById('log').textContent = s.log;
@@ -197,9 +231,9 @@ function paint() {
 
 function complete() {
   if (o.kind === 'task') { s.done[TASK_I] = true; }
-  else SEC.tasks.forEach((_, i) => s.done[i] = true);
+  else if (o.kind === 'section') SEC.tasks.forEach((_, i) => s.done[i] = true);
   s.confirm = false; s.detail = false; s.ended = true;
-  s.log = o.kind === 'task' ? 'Ticked, written to PLAN.md. The next focus is offered.' : `Ticked every open task and took #focus off the heading, in one ⌘Z.`;
+  s.log = o.kind === 'task' ? 'Ticked, written to PLAN.md. The next focus is offered.' : o.kind === 'project' ? `Ticked ${PROJ_OPEN} tasks in ${PROJ.files} files, in one ⌘Z; the project’s focus ends.` : `Ticked every open task and took #focus off the heading, in one ⌘Z.`;
 }
 
 document.querySelector('.bar-top').addEventListener('click', e => {
@@ -208,12 +242,13 @@ document.querySelector('.bar-top').addEventListener('click', e => {
 });
 document.getElementById('board').addEventListener('click', e => {
   const q = x => e.target.closest(x); let t;
+  if ((t = q('[data-mb]'))) { o.mb = t.dataset.mb; return paint(); }
   if (q('[data-reset]')) { s = S0(); return paint(); }
   if (q('[data-cancel]')) { s.confirm = false; s.log = ''; return paint(); }
   if (q('[data-tickall]')) { complete(); return paint(); }
   if (q('[data-stop]')) return;
   if (q('[data-box]')) {
-    if (o.kind === 'section' && openTasks().length > 1) { s.confirm = true; s.log = ''; }
+    if (o.kind !== 'task' && blockN() > 1) { s.confirm = true; s.log = ''; }
     else complete();
     return paint();
   }
