@@ -330,7 +330,7 @@ The deck at the right of each site's header, left of **+**, runs it:
 - While it starts, the dot beside "starting" pulses quickly, and **■** cancels.
 - Once it's running, `● :1313` shows in Sage, with a slow pulse (a still dot with **Show fewer animations** on), and **■** stops it.
 
-Space Command gives each server a port nothing else is using, so it may not be 1313, and opens it at `127.0.0.1`, so the pages' links stay on the local site.
+Space Command gives each server a port nothing else is using, so it may not be 1313, and a matching address, so the pages' links stay on the copy running on your Mac.
 
 | To | Do this |
 | --- | --- |
