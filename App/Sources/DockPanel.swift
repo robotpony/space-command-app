@@ -155,6 +155,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         state.scopeImage = { [tasks] name in tasks.healthImage(scope: name) }
         state.postsBack = { [posts] in posts.back(from: $0) }
         state.detailSite = { [posts] in $0 == posts.detailScope ? posts.detailPost?.site.name : nil }
+        state.detailTitle = { [posts] in posts.detailScope }
         // The count beside Today's Stale (question 36).
         state.staleCount = { [state, tasks, posts, clipboard] in
             tasks.staleCount(within: state.todayProject, posts: posts, clipboard: clipboard)

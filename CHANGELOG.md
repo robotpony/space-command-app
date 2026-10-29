@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.142.2 — 2026-10-29
+
+### Fixed
+
+- A post's detail follows its title when you change the title in the file, rather than closing.
+- Preview uses a `hugo server` that's already running for the site, marked "outside", instead of starting a second one. ■ leaves that server running.
+- Preview picks a port nothing else is using, so a leftover server for another site can't answer for this one.
+
 ## 0.142.1 — 2026-10-29
 
 ### Changed

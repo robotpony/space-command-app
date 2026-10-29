@@ -249,7 +249,9 @@ final class PanelState {
     /// A Tasks, Posts or Clipboard scope saved before the picker, by name,
     /// read as the pick until something is picked (question 62).
     private var legacyPick: (kind: Tab.Kind, name: String)?
-    /// A post's detail open over Posts' list: its scope name.
+    /// A post's detail open over Posts' list: its scope name when it
+    /// opened. The scope reads the post's title as it is now
+    /// (`detailTitle`), so a title changed in its file follows (T162).
     private var postsDetail: String?
     /// A focus's detail open over the tab, by its project's name, which the
     /// header reads as "space-command · Focus" (docs/design/focus.md, Focus
@@ -487,8 +489,8 @@ final class PanelState {
     }
 
     private var postsDetailInView: String? {
-        guard let postsDetail, detailSite(postsDetail) != nil else { return nil }
-        return postsDetail
+        guard postsDetail != nil, let title = detailTitle(), detailSite(title) != nil else { return nil }
+        return title
     }
 
     /// Picks a project, or All with nil: the same on every tab, and kept
@@ -559,6 +561,8 @@ final class PanelState {
     @ObservationIgnored var postsBack: (String) -> String? = { _ in nil }
     /// The site of the post whose detail is the Posts scope; nil outside it.
     @ObservationIgnored var detailSite: (String) -> String? = { _ in nil }
+    /// The open post detail's title, read from the index now.
+    @ObservationIgnored var detailTitle: () -> String? = { nil }
 
     /// Where the header's ‹ leads: from a post's detail to its list; nil
     /// elsewhere (question 58).

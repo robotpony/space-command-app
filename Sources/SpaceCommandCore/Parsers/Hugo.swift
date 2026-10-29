@@ -455,4 +455,51 @@ public enum HugoServer {
     public static func plain(_ line: String) -> String {
         line.replacing(/\u{1B}\[[0-9;]*[A-Za-z]/, with: "").trimmingWhitespace()
     }
+
+    /// A `hugo server` already listening, as `lsof` lists it: its process,
+    /// the folder it runs in, and the address to reach it at.
+    public struct Listener: Equatable, Sendable {
+        public var pid: Int32
+        public var folder: String
+        public var address: URL
+    }
+
+    /// The `hugo` servers listening, from two `lsof -F pn` lists: the
+    /// processes' listening sockets (`-iTCP -sTCP:LISTEN`) and their working
+    /// folders (`-d cwd`). A wildcard listener is reached at 127.0.0.1, a
+    /// loopback one at its own address, as `address(in:)` reads hugo's line;
+    /// one bound elsewhere is left out. One per process, its first socket.
+    public static func listeners(sockets: String, folders: String) -> [Listener] {
+        func records(_ text: String) -> [(pid: Int32, name: String)] {
+            var pid: Int32?
+            var found: [(Int32, String)] = []
+            for line in text.split(whereSeparator: \.isNewline) {
+                guard let tag = line.first else { continue }
+                let value = String(line.dropFirst())
+                if tag == "p" { pid = Int32(value) } else if tag == "n", let pid { found.append((pid, value)) }
+            }
+            return found
+        }
+        let cwd = Dictionary(records(folders), uniquingKeysWith: { first, _ in first })
+        var seen: Set<Int32> = []
+        return records(sockets).compactMap { pid, name in
+            guard let folder = cwd[pid], let colon = name.lastIndex(of: ":"), let port = Int(name[name.index(after: colon)...]) else { return nil }
+            let host = String(name[..<colon])
+            let reach: String
+            switch host {
+            case "*", "0.0.0.0", "[::]": reach = "127.0.0.1"
+            case "[::1]": reach = "[::1]"
+            default:
+                guard host.hasPrefix("127.") else { return nil }
+                reach = host
+            }
+            guard let address = URL(string: "http://\(reach):\(port)"), seen.insert(pid).inserted else { return nil }
+            return Listener(pid: pid, folder: folder, address: address)
+        }
+    }
+
+    /// Whether `command` names its own port, which Preview then leaves alone.
+    public static func setsPort(_ command: String) -> Bool {
+        command.split(whereSeparator: \.isWhitespace).contains { $0 == "-p" || $0 == "--port" || $0.hasPrefix("--port=") }
+    }
 }

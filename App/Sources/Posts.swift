@@ -431,6 +431,11 @@ final class PostsController {
         preview.stop(library.folder(of: site.ref))
     }
 
+    /// The site's running server was started outside the app (T161).
+    func previewIsOutside(_ site: HugoSite) -> Bool {
+        preview.isOutside(library.folder(of: site.ref))
+    }
+
     /// Preview on a post: starts the site's server if it isn't running,
     /// then opens the post's local address, as View on site would on the server.
     func preview(_ post: Post, in site: HugoSite) {
@@ -1642,12 +1647,19 @@ struct PreviewDeck: View {
                 HStack(spacing: 5) {
                     LiveDot(period: 2)
                     PortButton(server: server, site: site, pagePath: pagePath)
+                    // Started outside the app: used, never stopped by it.
+                    if posts.previewIsOutside(site) {
+                        Text("outside")
+                            .font(Typeface.meta())
+                            .foregroundStyle(Palette.dim)
+                            .help("Already running, started outside Space Command. ■ leaves it running.")
+                    }
                 }
             default:
                 EmptyView()
             }
             let on = state == .starting || state.map { if case .running = $0 { true } else { false } } == true
-            DeckButton(stop: on) {
+            DeckButton(stop: on, leaves: posts.previewIsOutside(site)) {
                 if on { posts.stopPreview(site) } else { posts.startPreview(site) }
             }
         }
@@ -1660,11 +1672,13 @@ struct PreviewDeck: View {
 /// ▶ or ■, in Dim, Sage under the pointer to start and Text to stop.
 private struct DeckButton: View {
     let stop: Bool
+    /// The server is someone else's: ■ stops showing it, not the server.
+    var leaves = false
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
-        let label = stop ? "Stop Preview" : "Start Preview"
+        let label = stop ? (leaves ? "Stop Showing It (it keeps running)" : "Stop Preview") : "Start Preview"
         Image(systemName: stop ? "stop.fill" : "play.fill")
             .font(.system(size: 12))
             .foregroundStyle(hovering ? (stop ? Palette.text : Palette.sage) : Palette.dim)
