@@ -83,6 +83,9 @@ struct WelcomeView: View {
     let library: Library
     let showSettings: (SettingsTab) -> Void
     let finish: () -> Void
+    /// The ✕ on every step, as Esc and ⌘W: closes the welcome, keeping
+    /// what's done so far (T168).
+    var close: () -> Void = {}
     @Bindable private var prefs = Preferences.shared
     @State private var dropping = false
 
@@ -109,6 +112,19 @@ struct WelcomeView: View {
             .animation(Motion.fade, value: flow.step)
         }
         .padding(EdgeInsets(top: 24, leading: 24, bottom: 20, trailing: 24))
+        .overlay(alignment: .topTrailing) {
+            Button(action: close) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Palette.dim)
+                    .frame(width: 24, height: 24)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .help("Close (Esc)")
+            .accessibilityLabel("Close")
+            .padding(10)
+        }
         // Wider with its larger type, as Settings is.
         .frame(width: SettingsType.scaled(540))
         .font(WelcomeType.body())

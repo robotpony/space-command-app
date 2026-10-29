@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.144.3 — 2026-10-29
+
+### Fixed
+
+- The welcome could open at launch although your folders were all there. It now only opens when no folder is added.
+- The welcome has a close button on every step, and closes with Esc or ⌘W. What you've already chosen in it is kept.
+
 ## 0.144.2 — 2026-10-29
 
 ### Changed

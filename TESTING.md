@@ -1096,6 +1096,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Again with Priority › None on it: the same.
     6. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger`.
     Result:
+- [ ] T168. The welcome only opens with no folders, and closes on every step (0.144.3). #p0
+    1. /debug a few times on your real folders: the welcome never opens; the panel shows your projects.
+    2. /debug-test: the welcome opens. On each of its four steps, a ✕ sits at the top right, Dim, named Close on hover.
+    3. On the first step, click ✕: the welcome closes and nothing is granted. Right-click the menu bar mark: no folders in Settings › Folders.
+    4. /debug-test again. Press Esc: it closes. Again, then ⌘W: it closes.
+    5. /debug-test again. Choose a folder, Continue, flip a switch, Continue, then ✕ on the count step: it closes, keeping the folder and the switch as set.
+    Result:
 - [ ] T160. The title's " · " (0.142.1). #p0
     1. On Tasks, pick a project, then Show › Ideas: the title reads "<project> · Ideas", the name in the title's weight, " · Ideas" Dim and lighter.
     2. Click the focus card: "<project> · Focus". On Posts, open a post's detail: "<site> · Post".

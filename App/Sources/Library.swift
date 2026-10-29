@@ -604,11 +604,8 @@ final class Library {
 
     private func refresh() async {
         guard let index, let snapshot = try? await index.snapshot() else { return }
-        self.snapshot = snapshot
-        refreshes += 1
-        reads += 1
-        onRefresh(snapshot)
-        interrupted = (try? await index.interruptedWrites()) ?? []
+        // The roots with the snapshot, before anything awaits: the welcome
+        // read a snapshot without them as no folders granted (T168).
         roots = Self.ordered(snapshot.roots.map { info in
             let isVault = snapshot.vaults.contains(RootPath(root: info.id, path: ""))
             // A folder that is a vault says so; its own project isn't counted again.
@@ -616,5 +613,10 @@ final class Library {
                         projects: snapshot.projects.count { $0.ref.root == info.id && !(isVault && $0.ref.path.isEmpty) },
                         isVault: isVault)
         })
+        self.snapshot = snapshot
+        refreshes += 1
+        reads += 1
+        onRefresh(snapshot)
+        interrupted = (try? await index.interruptedWrites()) ?? []
     }
 }

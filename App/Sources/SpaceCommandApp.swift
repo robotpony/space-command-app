@@ -48,7 +48,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     finish: { [unowned self] in
                         welcome.close()
                         panel.show()
-                    })
+                    },
+                    close: { [unowned self] in welcome.close() })
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -349,7 +350,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if Date.now.timeIntervalSince(start) < 10 { offerWelcome(since: start) }
                 return
             }
-            if library.roots.isEmpty, library.adding.isEmpty { welcome.show() }
+            // The snapshot's own grants, which can't be out of step with it (T168).
+            if library.snapshot?.roots.isEmpty == true, library.roots.isEmpty, library.adding.isEmpty { welcome.show() }
         }
     }
 
@@ -601,6 +603,16 @@ class KeyWindow: NSPanel {
 
     override func cancelOperation(_ sender: Any?) {
         if closesOnEscape { close() } else { super.cancelOperation(sender) }
+    }
+
+    /// ⌘W too, since the menu bar app's hidden main menu may have no Close (T168).
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if closesOnEscape, event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           event.charactersIgnoringModifiers == "w" {
+            close()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
     }
 
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
