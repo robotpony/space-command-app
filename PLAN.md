@@ -108,7 +108,7 @@ Weeks of use on real folders, testing Space Command against this plan. Results g
 
 - [ ] Hand tests in `TESTING.md`, newest first: T127–T138 (2026-10-27: site details, the focus card, Copy, the picker and tabs, Projects' filters, Live drafts, Today's home, the squash notice, ⌘Z, Reopen where you left it), then the older ones
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
-- [ ] Writer under real editors saving at the same time. Offscreen half done (f5b83d2: safe saves, replaced files, undo); the real-editor half is hand test T113 (Obsidian, VS Code, iA Writer)
+- [x] Writer under real editors saving at the same time. Offscreen half done (f5b83d2: safe saves, replaced files, undo); the real-editor half, hand test T113 (Obsidian, VS Code, iA Writer), passed (the user, 2026-10-29)
 - [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed
 
 ## Phase 19 · Beta

@@ -449,7 +449,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Type in a field (Settings › Advanced › + under Ignored in every folder): the text goes in. Press Esc.
     4. Work in Settings for a minute, opening the panel with its hotkey now and then. Note whether Settings ever jumps forward on its own, or loses your clicks.
     5. With nothing granted (a test run, as in T56), the welcome's buttons work on the first click too.
-    Result:
+    Result: Passed (the user, 2026-10-29). A narrower full-screen case remains; it needs a more specific test before it can be fixed, and may ship as is.
 - [x] T60. `/debug-test` (0.95.2).
     1. Run `/debug-test`. With your copy running, it asks whether to quit it or run beside it. Say quit.
     2. The welcome opens. Rehearse it, but leave Open at login off, and add the tour only to a scratch folder.
@@ -732,7 +732,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Run `git -C ~/projects/test/bugs-grouped diff`: only those two lines changed. Then run `git -C ~/projects/test/bugs-grouped checkout .`.
     5. In your own copy, look at this repo's BUGS.md on Tasks: its open bugs show one per checkbox, under Search, To diagnose and To fix. Look only; don't tick.
     Result:
-- [ ] T113. Ticking while a real editor has the file open (0.118.1). Run `/reset-tests`, then `/debug`. Use `~/projects/test/editors/`: obsidian.md in Obsidian (open the `editors` folder as a vault), vscode.md in VS Code, ia-writer.md in iA Writer. Do steps 1–3 once per editor, with the file open in it.
+- [x] T113. Ticking while a real editor has the file open (0.118.1). Run `/reset-tests`, then `/debug`. Use `~/projects/test/editors/`: obsidian.md in Obsidian (open the `editors` folder as a vault), vscode.md in VS Code, ia-writer.md in iA Writer. Do steps 1–3 once per editor, with the file open in it.
     1. Tick "Tick me while the file is open" in the panel. Does the editor show the tick within a second or two, without asking?
     2. In the editor, type a new line at the end and don't save. Tick "Tick me after typing, before saving" in the panel. What does the editor do: reload and lose your line, keep your line and miss the tick, or ask? Then save in the editor. Is the tick still in the file?
     3. Type another line, save it in the editor, and straight away tick "Tick me just after saving". Are both your line and the tick in the file?
@@ -743,7 +743,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Open it: each place is a small heading with its path at the right, then its sessions, each with a coloured dot, its short name in bold, "· role", what it works on, and "→ name: what" lines. No chips show.
     3. Click Copy and paste into a note: the text is exactly what `/agent-map` copied, ␣⌘ line included.
     4. (Save and the ★ went in 0.121.0; T116 covers saving a map.)
-    Result:
+    Result: Passed (the user, 2026-10-29).
 - [ ] T115. A heading's project tag covers its section (0.120.0). Run `/reset-tests`, then `/debug`. Uses `tag-levels/sections.md`, whose "## For the group" heading carries `#focus-a-group`.
     1. Open Tasks › `focus-a-group`: "Write the group's docs" and "Take the screenshots" (under a `###` inside the section) list under Tagged #focus-a-group. "Tidy my own notes" doesn't, and "A plain bullet" isn't a task anywhere.
     2. On All tasks, both tasks show in the `focus-a-group` group, and again in `tag-levels`' group.
@@ -1020,7 +1020,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Hide the bar again, then keep clicking the tab: it steps through the choices with the bar hidden, until it comes round to All. One more click shows it.
     4. Settings › Integrations: with VS Code's extension older than 0.10.0, its note adds "· an update is available".
     Result:
-- [ ] T153. Today's draft line squashes (0.139.0). #p0
+- [x] T153. Today's draft line squashes (0.139.0). #p0
     1. Edit a draft post or note so it shows as Today's "Draft in progress" line, with Settings › General › Squash › Squash clipboard copies on After 5 minutes.
     2. Leave Today open: about 5 minutes after the edit, the line goes on its own. The draft is still on Posts and in Today's Drafts.
     3. Edit the draft again: the line comes back.
@@ -1029,9 +1029,15 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Tick a task, copy two things, then Squash in Today: the notice reads "Squashed 1 done task, 1 old copy, and a draft".
     7. Quit and relaunch (/debug): a squashed draft stays off Today until it's edited. The draft's file is unchanged (`git status`).
     Result:
-- [ ] T154. Preview opens its own site beside another server on :1313 (0.139.1). #p0
+- [x] T154. Preview opens its own site beside another server on :1313 (0.139.1). #p0
     1. In Terminal, start a different Hugo site on every address: `hugo server --bind 0.0.0.0` in its folder. Leave it running.
     2. In Space Command, press ▶ on another site's Preview.
     3. Open the preview: the page is the site you pressed ▶ on, not the one from Terminal. Its address starts with 127.0.0.1, not localhost.
     4. Stop both servers (■ in the app, Ctrl+C in Terminal).
+    Result: Passed (the user, 2026-10-29).
+- [ ] T155. Space Command stays responsive while VS Code updates (bug, 0.139.1). #p0
+    1. In VS Code, wait for an update to be ready (Code › Restart to Update), with Space Command running.
+    2. Restart VS Code to install the update.
+    3. While it installs and macOS verifies it, open the panel, switch tabs and scroll: no beachball.
+    4. Once VS Code is back, open a task in it from the panel: it opens at its line.
     Result:

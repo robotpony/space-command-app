@@ -8,10 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Preview opened the wrong site when another server held :1313 on IPv6** (0.139.0; the w42 session, 2026-10-28): the app opens `localhost`, which resolves to ::1 first, while its own `hugo` bound 127.0.0.1. Fixed in 0.139.1, T154. #p0
+- [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p0
 
 ## Fixed
 
+- 2026-10-28 (0.139.1, 41eef6af): Preview could open another Hugo server on :1313; it now opens the address its own server listens on. T154 passed (the user, 2026-10-29).
 - 2026-10-28 (0.138.2, 4c914635): about 50% CPU at rest with two Hugo previews running; the preview's pulsing dot redrew every frame, and now the window server runs its ring (31–49% to 0–4% on Posts). `/debug` also left a replaced copy's previews running; the app now quits cleanly when stopped. T151.
 - 2026-10-28 (0.133.2, df491837): snapshot runs took focus while the user typed; `--snapshot` and `--search-bench` can no longer become the active app, and `tools/debug.sh test` opens in the background. T144.
 - 2026-10-27 (0.131.1, 377527aa): the Clipboard squash notice's Undo did nothing once the panel had been hidden; squashed copies now outlive a hide while their notice is up. Found in the content session's review; T138.
