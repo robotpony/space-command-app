@@ -1089,11 +1089,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     10. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger` to start over.
     Result:
 - [ ] T167. The #p0s focus ends when lowered or snoozed, and leaves out tests (0.144.1). Uses `focus-p0s/`. #p0
-    1. Focus the #p0s from Today's P0 card: the card reads "2 #p0 tasks". The P0 card still lists kiosk's TESTING.md "T1. The card reader recovers…", and the menu bar dot shows.
-    2. Right-click ledger's #p0 › Priority › P1: the card reads "1 #p0 task".
-    3. Right-click kiosk's #p0 › Snooze: the focus ends and the card offers what's next, as on a tick. ⌘Z: the #p0 and the focus are back.
-    4. Again with Priority › None on it: the same.
-    5. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger`.
+    1. Kiosk's TESTING.md has "T1. The card reader recovers… #p0": the P0 card doesn't list it. Focus the #p0s from the P0 card: the focus card reads "2 #p0 tasks".
+    2. Tick both #p0s in their files, leaving the test line open: the P0 card goes and the menu bar dot hides. Run the checkouts in step 6, then go on.
+    3. Focus the #p0s again. Right-click ledger's #p0 › Priority › P1: the card reads "1 #p0 task".
+    4. Right-click kiosk's #p0 › Snooze: the focus ends and the card offers what's next, as on a tick. ⌘Z: the #p0 and the focus are back.
+    5. Again with Priority › None on it: the same.
+    6. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger`.
     Result:
 - [ ] T160. The title's " · " (0.142.1). #p0
     1. On Tasks, pick a project, then Show › Ideas: the title reads "<project> · Ideas", the name in the title's weight, " · Ideas" Dim and lighter.

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.144.2 — 2026-10-29
+
+### Changed
+
+- Today's P0 card and the menu bar mark's dot leave out test lines tagged #p0, as Focus the #p0s does.
+
 ## 0.144.1 — 2026-10-29
 
 ### Changed

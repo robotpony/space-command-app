@@ -927,12 +927,13 @@ final class TasksController {
 
     /// Every open, unsnoozed `#p0` item, a heading's `#p0` included: what
     /// the menu bar's dot and Today's p0 card show, by folder, then file
-    /// and line. Test lines count here, though not in the #p0s focus
-    /// (question 57). The tagged heading itself isn't one: it's the section its
+    /// and line. Test lines aren't counted, as in the #p0s focus
+    /// (questions 57 and 74). The tagged heading itself isn't one: it's the section its
     /// items show under, as for focus.
     static func p0(in snapshot: IndexSnapshot) -> [IndexedItem] {
         snapshot.items
-            .filter { $0.item.priority == .p0 && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading }
+            .filter { $0.item.priority == .p0 && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading
+                && $0.item.testState == nil }
             .sorted { ($0.root, $0.item.path, $0.item.lineNumber) < ($1.root, $1.item.path, $1.item.lineNumber) }
     }
 
