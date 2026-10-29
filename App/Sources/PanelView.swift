@@ -1194,8 +1194,6 @@ private struct FilterChoice: Identifiable {
     /// Posts' marks are solid shapes, which read larger than the line icons
     /// beside them, so they're drawn a little smaller.
     var scale: CGFloat = 1
-    /// Never named, even while on: Posts' choices (question 48).
-    var iconOnly = false
     /// Beside the icon, Faint: Today's Stale (question 36); none at 0.
     var count: Int? = nil
     let pick: () -> Void
@@ -1255,7 +1253,7 @@ private struct FilterBar: View {
                 Rule()
                 ForEach(group) { choice in
                     BarButton(symbol: choice.symbol, title: choice.title,
-                              named: !choice.iconOnly && (choice.on || (choice.named && kindsNamed)), on: choice.on, enabled: choice.enabled,
+                              named: choice.on || (choice.named && kindsNamed), on: choice.on, enabled: choice.enabled,
                               scale: choice.scale, count: choice.count, action: choice.pick)
                 }
             }
@@ -1317,10 +1315,10 @@ private struct FilterBar: View {
                 ("Live", "circle.bottomhalf.filled", .live), ("Published", "circle.fill", .published),
             ]
             return [choices.map { title, symbol, show in
-                // Icons only (question 48): the names are on hover. All is
-                // named, as on the other tabs.
-                FilterChoice(title: title, symbol: symbol, on: state.postsShow == show,
-                             scale: show == .both || show == .docs ? 1 : Self.markScale, iconOnly: show != .both) { state.show(show) }
+                // Icons, named on hover (question 48), and while on, as on
+                // the other tabs; All is always named.
+                FilterChoice(title: title, symbol: symbol, on: state.postsShow == show, named: show == .both,
+                             scale: show == .both || show == .docs ? 1 : Self.markScale) { state.show(show) }
             }]
         case .clipboard:
             let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",

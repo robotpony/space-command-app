@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.144.4 — 2026-10-29
+
+### Changed
+
+- On Posts, the filter bar names the choice that's on (Docs, Drafts, Live or Published) beside its icon, as the other tabs do.
+
 ## 0.144.3 — 2026-10-29
 
 ### Fixed
