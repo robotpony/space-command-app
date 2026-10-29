@@ -40,7 +40,7 @@ iframe { width:100%; border:0; display:block; min-height:400px; background:trans
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Phase 24 · Decided so far</h1>
-    <p class="lede">The first two features from Phase 24, in one place: <b>1, triage lists</b>, then <b>2, focus, simpler</b>. Each shows only what's decided, with no alternatives. Questions 24–29 are the last open choices. Pick an answer and the panel above it changes to match. Copy Answers is at the foot of the page.</p>
+    <p class="lede">The first two features from Phase 24, in one place: <b>1, triage lists</b>, then <b>2, focus, simpler</b>. Each shows only what's decided, with no alternatives. Questions 26–29 are the last open choices (24 and 25 are decided: Stack and Prose). Pick an answer and the panel above it changes to match. Copy Answers is at the foot of the page.</p>
   </header>
 
   <section class="feature" id="triage">
@@ -73,14 +73,11 @@ iframe { width:100%; border:0; display:block; min-height:400px; background:trans
       <li><b>The box completes it.</b> A section's or a project's box ticks every open task, after asking first ("Tick 4 open tasks and end the focus?", Cancel · Tick All), as one ⌘Z. A post's box is Publish. <span class="q">(8, 18, 20, 21)</span></li>
       <li><b>Remove Focus</b> is at the detail's foot and on the card's right-click menu. There's no Complete button. <span class="q">(23)</span></li>
       <li><b>A single task gets the same detail</b>, showing its section around it. <span class="q">(11)</span></li>
+      <li><b>A section's or a project's box is Stack</b>, a second box behind it, so it reads as ticking more than one. A task keeps the plain box. <span class="q">(24)</span></li>
+      <li><b>A section's two lines on the slim card are its own prose</b>, not its next task. <span class="q">(25)</span></li>
     </ul>
     <div class="view"><label>Show <span class="seg" data-frame="f" data-k="kind"><button data-v="task">A task</button><button data-v="section" aria-pressed="true">A section</button><button data-v="project">A project</button></span></label><span>Click the card to open its detail; tick its box.</span></div>
     <iframe id="f" src="focus-detail.html?final" title="Focus, simpler"></iframe>
-    <div class="open">
-      <h3>Open</h3>
-      <div class="qrow"><span class="n">24.</span><span>A box that ticks many, for a section and a project: Stack, Count, List or Ring? (Click one in the strip above, too.)</span><span class="seg" data-q="24" data-frame="f" data-k="mb"><button data-v="stack" data-a="Stack">Stack</button><button data-v="count" data-a="Count">Count</button><button data-v="list" data-a="List">List</button><button data-v="ring" data-a="Ring">Ring</button></span></div>
-      <div class="qrow"><span class="n">25.</span><span>A section's lines on the slim card: its next open task, or its own prose? (Show A section.)</span><span class="seg" data-q="25" data-frame="f" data-k="lines"><button data-v="next" data-a="Next task">Next task</button><button data-v="prose" data-a="Prose">Prose</button></span></div>
-    </div>
   </section>
 
   <div class="answers"><span class="left" id="count">No answers picked yet</span><button id="copy" disabled>Copy Answers</button></div>
@@ -94,7 +91,7 @@ const send = (id, set, reset) => frames[id].contentWindow.postMessage({ set, res
 const press = (seg, v) => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
 function count() {
   const n = Object.keys(ans).length;
-  document.getElementById('count').textContent = n ? `${n} of 6 answered` : 'No answers picked yet';
+  document.getElementById('count').textContent = n ? `${n} of 4 answered` : 'No answers picked yet';
   document.getElementById('copy').disabled = !n;
 }
 document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
