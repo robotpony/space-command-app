@@ -52,7 +52,7 @@ The lesson still holds: its choices were shaped by living inside Obsidian (one v
 
 The starting vocabulary from warped-command. It's open to revision like everything else inherited:
 
-- `#todo` / `#todone`: open / completed task (`#todos` / `#todones` are aliases). `#idea`: captured idea (`#ideas` / `#ideation` are aliases). `#principle`: a fourth item kind, alongside tasks and ideas.
+- `#todo` / `#todone`: open / completed task (`#todos` / `#todones` are aliases). `#idea`: captured idea (`#ideas` / `#ideation` are aliases). `#principle`: a fourth item kind, alongside tasks and ideas. `#triage` (0.140.0): a list to sort, each item Plan, Later or Drop; on a heading or at file level it covers plain bullets and checkbox lines alike, and it's read only in ordinary Markdown files (decided 2026-10-29, `docs/design/clipboard.md` › Triage lists).
 - `#focus`: top priority. `#p0`–`#p4`: priority tiers. `#snooze`: snoozed, with no dates and independent of priority (`#future` / `#snoozed` are read as aliases).
 - A line tagged both as a task and an idea is an idea (one not yet made a task); obsidian-command follows the same rule.
 - Any other tag is a project/category tag. warped-command's `#moved` and `#today` are dropped.
