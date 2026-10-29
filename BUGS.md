@@ -9,11 +9,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
-- [ ] **Preview starts its own Hugo server beside one already running for the site, without the site's own preview config** (0.142.1; the user, 2026-10-29): w42 had a server on :1314, ours took :1313, and the pages render differently. T161. #p0
-- [ ] **Changing a post's title isn't noticed** (0.142.1; the user, 2026-10-29): Posts keeps the old title. T162. #p0
 
 ## Fixed
 
+- 2026-10-29 (0.142.2, 3516c3d1): a post's detail closed when its title changed, since it was keyed by the old title; it now follows the post. T162.
+- 2026-10-29 (0.142.2, 3516c3d1): Preview started its own Hugo server beside one already running for the site; ▶ now shows that server (marked "outside", never stopped by ■), and its own server takes a port free on IPv4 and IPv6. The direct build only. T161.
 - 2026-10-28 (0.139.1, 41eef6af): Preview could open another Hugo server on :1313; it now opens the address its own server listens on. T154 passed (the user, 2026-10-29).
 - 2026-10-28 (0.138.2, 4c914635): about 50% CPU at rest with two Hugo previews running; the preview's pulsing dot redrew every frame, and now the window server runs its ring (31–49% to 0–4% on Posts). `/debug` also left a replaced copy's previews running; the app now quits cleanly when stopped. T151.
 - 2026-10-28 (0.133.2, df491837): snapshot runs took focus while the user typed; `--snapshot` and `--search-bench` can no longer become the active app, and `tools/debug.sh test` opens in the background. T144.
