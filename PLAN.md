@@ -181,7 +181,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Focus**
 
-- [ ] Focus blocks' interactions (the user, 2026-10-29; `docs/design/focus.md` › Focus blocks, simpler): a block's card (section, file, phase, project) only offers Remove Focus, with no way to say "I'm done", and it carries a lot of detail (Preview, open count, text, the folder icon). Proposed by the user: a click opens a detail view for the block, as a post's does, where it can be completed and its detail lives, so the card gets simpler; and the card gets a box, as a task's has. Answered 8–11 (the user, 2026-10-29): the box completes the block, a click opens its detail, the card keeps box, title and two lines, a task gets the same detail; mocked in `mocks/focus-detail.html`, questions 18–22
+- [ ] Focus blocks' interactions (the user, 2026-10-29; `docs/design/focus.md` › Focus blocks, simpler): a block's card (section, file, phase, project) only offers Remove Focus, with no way to say "I'm done", and it carries a lot of detail (Preview, open count, text, the folder icon). Proposed by the user: a click opens a detail view for the block, as a post's does, where it can be completed and its detail lives, so the card gets simpler; and the card gets a box, as a task's has. Answered 8–11 (the user, 2026-10-29): the box completes the block, a click opens its detail, the card keeps box, title and two lines, a task gets the same detail; mocked in `mocks/focus-detail.html`, questions 18–23
 
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
