@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Preview writes draft pages into a site's `public/`, and its pages link `localhost` while it opens `127.0.0.1`** (0.143.0; w42's agent, 2026-10-29): 209 files in w42's `public/` carry livereload. T165. #p0
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 
 ## Fixed
 
+- 2026-10-29 (0.144.0, 9d515bea): Preview's server wrote draft pages into the site's `public/` and linked `localhost` while opening `127.0.0.1`; it now serves from memory, with its address set to the one it opens. T165.
 - 2026-10-29 (0.142.2, 3516c3d1): a post's detail closed when its title changed, since it was keyed by the old title; it now follows the post. T162.
 - 2026-10-29 (0.142.2, 3516c3d1): Preview started its own Hugo server beside one already running for the site; ▶ now shows that server (marked "outside", never stopped by ■), and its own server takes a port free on IPv4 and IPv6. The direct build only. T161.
 - 2026-10-28 (0.139.1, 41eef6af): Preview could open another Hugo server on :1313; it now opens the address its own server listens on. T154 passed (the user, 2026-10-29).
