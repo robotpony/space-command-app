@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **The welcome opens on a launch whose folders and settings are loaded, and can't be closed** (0.144.2; the user, 2026-10-29): no Cancel or close. T168. #p0
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 
 ## Fixed
