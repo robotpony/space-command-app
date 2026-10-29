@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0 (2026-10-29)
+
+### Added
+
+- `#triage` marks lines to sort in Space Command: Plan, Later or Drop. Put it on a heading for the lines under it, or on a line of its own at the top for the whole file. Typing `#` suggests it, and it shows in green.
+- Lines you've sorted in Space Command (ending `→ Phase 25` or `→ Future`, or struck through) are dimmed, as done tasks are.
+- `#fail`, which marks a failed test in a test file, shows in red.
+
+### Changed
+
+- Mark Done, Reopen, Focus, Snooze and the priorities leave lines to sort alone, as Space Command does. A `#todo` line under a `#triage` heading is still a task.
+
 ## 0.10.0 (2026-10-28)
 
 ### Added

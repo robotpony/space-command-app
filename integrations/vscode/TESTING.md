@@ -47,29 +47,37 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 
 ## 0.7.0
 
-- [ ] V26. Open the Markdown preview (⇧⌘V or ⌘K V) on a note with tasks: tags are chips in their colours, boxes are drawn as boxes, and done tasks are dimmed and struck (their sub-items aren't). #p0
-- [ ] V27. Click an open box in the preview: the editor's line reads `[x]` and `#todone`, and the preview redraws ticked. ⌘Z in the editor puts it back. If VS Code asks whether to let Space Command open the link, say what it shows. #p0
-- [ ] V28. Edit the line in the editor, then click its box in the preview before it redraws: nothing is ticked, and a message says the line changed. #p0
-- [ ] V29. Tags in code stay plain in the preview, and plain bullets get no boxes. With Space Command › Tag Colours off, the preview is VS Code's own again. #p0
+- [x] V26. Open the Markdown preview (⇧⌘V or ⌘K V) on a note with tasks: tags are chips in their colours, boxes are drawn as boxes, and done tasks are dimmed and struck (their sub-items aren't). #p0
+- [x] V27. Click an open box in the preview: the editor's line reads `[x]` and `#todone`, and the preview redraws ticked. ⌘Z in the editor puts it back. If VS Code asks whether to let Space Command open the link, say what it shows. #p0
+- [x] V28. Edit the line in the editor, then click its box in the preview before it redraws: nothing is ticked, and a message says the line changed. #p0
+- [x] V29. Tags in code stay plain in the preview, and plain bullets get no boxes. With Space Command › Tag Colours off, the preview is VS Code's own again. #p0
 
 ## 0.8.0
 
-- [ ] V30. After a word in a Markdown file, type `#`: the list starts `#todo`, `#todone`, `#idea`, `#principle`, `#focus`, `#p0`…`#p4`, `#snooze`, each with its hint, then the file's own tags. Pick one: it's written with a space after it. #p0
-- [ ] V31. Type `#todo`: the list narrows to `#todo`, `#todone`, `#todos`, `#todones`. A `#` at the very start of a line (a heading) suggests nothing. #p0
-- [ ] V32. Type `@to`: `@today` and `@tomorrow` show the date they'll write; pick `@today` and the date goes in, not `@today`. #p0
-- [ ] V33. With `- [ ] ask @Riya about the moon #todo` in the file, type `@`: after the dates and `@me` comes `@Riya`. A name only in prose isn't offered. #p0
-- [ ] V34. Change Space Command › Date Format in Settings to 2026-07-10: `@today` now writes today as YYYY-MM-DD. #p0
+- [x] V30. After a word in a Markdown file, type `#`: the list starts `#todo`, `#todone`, `#idea`, `#principle`, `#focus`, `#p0`…`#p4`, `#snooze`, each with its hint, then the file's own tags. Pick one: it's written with a space after it. #p0
+- [x] V31. Type `#todo`: the list narrows to `#todo`, `#todone`, `#todos`, `#todones`. A `#` at the very start of a line (a heading) suggests nothing. #p0
+- [x] V32. Type `@to`: `@today` and `@tomorrow` show the date they'll write; pick `@today` and the date goes in, not `@today`. #p0
+- [x] V33. With `- [ ] ask @Riya about the moon #todo` in the file, type `@`: after the dates and `@me` comes `@Riya`. A name only in prose isn't offered. #p0
+- [x] V34. Change Space Command › Date Format in Settings to 2026-07-10: `@today` now writes today as YYYY-MM-DD. #p0
 
 ## 0.9.0
 
-- [ ] V35. On a blank line, run Space Command: Quick Add TODO: it reads `- [ ] #todo ` with the cursor after the box. On `water the robot ferns`, it adds ` #todo` to the end. #p0
-- [ ] V36. On `- [ ] tune the rover #todo` with an indented sub-item, run Move TODO to Another File… and pick a note: both lines leave, and land at the end of that note, which is saved. The note you picked comes first in the list next time. #p0
-- [ ] V37. Move a box from under `### Moon base #todo`: it lands as `- [ ] … #todo`. Move the heading itself: its whole section goes, with a blank line before it in the target. #p0
-- [ ] V38. With the target open and unsaved changes in it, Move adds to it and leaves it unsaved. ⌘Z in the source brings the line back (VS Code may ask whether to undo in both files). #p0
-- [ ] V39. On prose, Move says the cursor isn't on a task, an idea or a tagged heading, and nothing changes. #p0
+- [x] V35. On a blank line, run Space Command: Quick Add TODO: it reads `- [ ] #todo ` with the cursor after the box. On `water the robot ferns`, it adds ` #todo` to the end. #p0
+- [x] V36. On `- [ ] tune the rover #todo` with an indented sub-item, run Move TODO to Another File… and pick a note: both lines leave, and land at the end of that note, which is saved. The note you picked comes first in the list next time. #p0
+- [x] V37. Move a box from under `### Moon base #todo`: it lands as `- [ ] … #todo`. Move the heading itself: its whole section goes, with a blank line before it in the target. #p0
+- [x] V38. With the target open and unsaved changes in it, Move adds to it and leaves it unsaved. ⌘Z in the source brings the line back (VS Code may ask whether to undo in both files). #p0
+- [x] V39. On prose, Move says the cursor isn't on a task, an idea or a tagged heading, and nothing changes. #p0
 
 ## 0.10.0
 
-- [ ] V40. On `- [ ] feed the dragon #todo`, put the cursor inside the box, delete the space and type `x`: the tag becomes `#todone`. One ⌘Z puts back the box and the tag together. #p0
-- [ ] V41. On `- [x] feed the dragon #todone`, select the `x` and type a space: the tag becomes `#todo`. #p0
-- [ ] V42. Under `### Moon base #todo`, type `x` into a box: only the box changes. Typing `#todo` after a ticked box elsewhere is left as you typed it. #p0
+- [x] V40. On `- [ ] feed the dragon #todo`, put the cursor inside the box, delete the space and type `x`: the tag becomes `#todone`. One ⌘Z puts back the box and the tag together. #p0
+- [x] V41. On `- [x] feed the dragon #todone`, select the `x` and type a space: the tag becomes `#todo`. #p0
+- [x] V42. Under `### Moon base #todo`, type `x` into a box: only the box changes. Typing `#todo` after a ticked box elsewhere is left as you typed it. #p0
+
+## 0.11.0
+
+- [ ] V43. After a word, type `#tri`: `#triage` is offered with the hint "to sort". On a heading, it shows as a green chip. #p0
+- [ ] V44. Under `## Beta requests #triage`, write `- Calendar view → Phase 25`, `- Undo history → Future` and `- ~~Sync to phone~~`: all three are dimmed and struck. `- Export to CSV` isn't. The same `→ Future` line under an untagged heading isn't dimmed. #p0
+- [ ] V45. On `- Export to CSV` under that heading, ⌘↩ and ⌘. do nothing, and Mark Done from the command palette says the line is for sorting in Space Command. A `- [ ] check the logs #todo` line under it still ticks. #p0
+- [ ] V46. In a note starting with a bare `#triage` line, plain bullets and boxes behave as in V44 and V45. In a file named PLAN.md, a `#triage` heading's boxes tick as tasks. #p0
+- [ ] V47. Open the Markdown preview on that note: `#triage` is a green chip, and the sorted lines are dimmed. #p0

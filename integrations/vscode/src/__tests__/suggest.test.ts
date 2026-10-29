@@ -23,14 +23,14 @@ describe("tag suggestions", () => {
   const doc = ["- [ ] a #todo #moonbase", "- [ ] b #todo #moonbase #rover", "```", "#incode", "```", "- now #mo"];
 
   it("puts the vocabulary first, aliases only when typed toward", () => {
-    expect(labels(tagSuggestions("", doc, 5)).slice(0, 11)).toEqual([
-      "#todo", "#todone", "#idea", "#principle", "#focus", "#p0", "#p1", "#p2", "#p3", "#p4", "#snooze",
+    expect(labels(tagSuggestions("", doc, 5)).slice(0, 12)).toEqual([
+      "#todo", "#todone", "#idea", "#principle", "#triage", "#focus", "#p0", "#p1", "#p2", "#p3", "#p4", "#snooze",
     ]);
     expect(labels(tagSuggestions("todo", doc, 5))).toEqual(["#todo", "#todone", "#todos", "#todones"]);
   });
 
   it("then the file's own tags by use, never code or the line being typed", () => {
-    expect(labels(tagSuggestions("", doc, 5)).slice(11)).toEqual(["#moonbase", "#rover"]);
+    expect(labels(tagSuggestions("", doc, 5)).slice(12)).toEqual(["#moonbase", "#rover"]);
     expect(tagSuggestions("mo", doc, 5)[0]).toEqual({ label: "#moonbase", insert: "#moonbase ", hint: "2 in this file" });
   });
 });

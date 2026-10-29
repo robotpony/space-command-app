@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { documentLines, isMarkdown } from "./editor";
+import { documentLines, filePath, isMarkdown } from "./editor";
 import { ChipLook, lineLooks } from "./itemLooks";
 import { PALETTE, tint, Tone } from "./palette";
 
@@ -25,6 +25,8 @@ const CHIP_STYLES: Record<ChipLook, vscode.DecorationRenderOptions> = {
   p3: chip("dim"),
   p4: chip("faint"),
   idea: chip("sage"),
+  triage: chip("oak"),
+  fail: chip("terracotta"),
   snooze: {
     borderRadius: "4px",
     light: { color: PALETTE.light.dim, border: `1px dashed ${PALETTE.light.faint}` },
@@ -60,7 +62,7 @@ function enabled(): boolean {
 function decorate(editor: vscode.TextEditor): void {
   if (!chipTypes || !doneType || !gutterTypes) return;
   const on = enabled() && isMarkdown(editor.document);
-  const looks = on ? lineLooks(documentLines(editor.document)) : { chips: [], done: [], gutter: [] };
+  const looks = on ? lineLooks(documentLines(editor.document), filePath(editor.document)) : { chips: [], done: [], gutter: [] };
   const range = (s: { line: number; from: number; to: number }) => new vscode.Range(s.line, s.from, s.line, s.to);
   for (const [look, type] of chipTypes) editor.setDecorations(type, looks.chips.filter((c) => c.look === look).map(range));
   editor.setDecorations(doneType, looks.done.map(range));

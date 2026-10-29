@@ -30,6 +30,7 @@ const VOCABULARY: { tag: string; hint: string; alias?: boolean }[] = [
   { tag: "#todone", hint: "done" },
   { tag: "#idea", hint: "idea" },
   { tag: "#principle", hint: "principle" },
+  { tag: "#triage", hint: "to sort" },
   { tag: "#focus", hint: "focus" },
   { tag: "#p0", hint: "priority" },
   { tag: "#p1", hint: "priority" },

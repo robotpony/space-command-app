@@ -4,10 +4,12 @@
 body {
   --sc-dim: #7a6b5c; --sc-faint: #b3a594; --sc-overlay: #ebe3d8; --sc-terracotta: #d63a31;
   --sc-clay: #b04e2b; --sc-amber: #b57609; --sc-sage: #0d7895; --sc-moss: #5c9a2a;
+  --sc-oak: #3d7a3f;
 }
 body.vscode-dark, body.vscode-high-contrast:not(.vscode-high-contrast-light) {
   --sc-dim: #a8927c; --sc-faint: #6f6255; --sc-overlay: #3c3731; --sc-terracotta: #ff645a;
   --sc-clay: #d0633d; --sc-amber: #f5ae2e; --sc-sage: #1398b9; --sc-moss: #85c54c;
+  --sc-oak: #509552;
 }
 
 .sc-tag {
@@ -17,6 +19,7 @@ body.vscode-dark, body.vscode-high-contrast:not(.vscode-high-contrast-light) {
 }
 .sc-p0 { --ink: var(--sc-terracotta); } .sc-p1 { --ink: var(--sc-clay); } .sc-p2 { --ink: var(--sc-amber); }
 .sc-p3 { --ink: var(--sc-dim); } .sc-p4 { --ink: var(--sc-faint); } .sc-idea { --ink: var(--sc-sage); }
+.sc-triage { --ink: var(--sc-oak); } .sc-fail { --ink: var(--sc-terracotta); }
 .sc-plain, .sc-done { background: var(--sc-overlay); }
 .sc-done { --ink: var(--sc-faint); }
 .sc-snooze { background: none; border: 1px dashed var(--sc-faint); padding: 0 calc(.38em - 1px); }

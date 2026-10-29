@@ -1,6 +1,6 @@
 import type MarkdownIt from "markdown-it";
-import { findTags, normalizedText, readsAsDone } from "../../shared/src/tags";
-import { ChipLook, chipLook } from "./itemLooks";
+import { findTags, normalizedText } from "../../shared/src/tags";
+import { ChipLook, chipLook, readsAsDoneIn } from "./itemLooks";
 
 /**
  * Space Command in VS Code's Markdown preview, as a markdown-it plugin:
@@ -64,7 +64,7 @@ export function spaceCommandPreview(md: MarkdownIt, options: PreviewOptions): vo
     for (let i = 0; i < tokens.length; i++) {
       const token = tokens[i];
       if (token.type === "list_item_open") {
-        const done = token.map ? readsAsDone(lines[token.map[0]] ?? "") : false;
+        const done = token.map && lines[token.map[0]] !== undefined ? readsAsDoneIn(lines, token.map[0], path ?? undefined) : false;
         if (done) token.attrJoin("class", "sc-done");
         items.push(done);
         continue;

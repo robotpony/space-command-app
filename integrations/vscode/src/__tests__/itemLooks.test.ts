@@ -26,3 +26,33 @@ describe("looks", () => {
     expect(looks.chips).toEqual([{ line: 6, from: 14, to: 19, look: "plain" }]);
   });
 });
+
+describe("triage lines", () => {
+  const note = [
+    "## Beta requests #triage",
+    "- Export to CSV",
+    "- Calendar view → Phase 25",
+    "- Undo history → Future",
+    "- ~~Sync to phone~~",
+    "",
+    "## Notes",
+    "- Moved it → Future",
+  ];
+
+  it("draws #triage in Oak and #fail in Terracotta", () => {
+    const { chips } = lineLooks(["## Beta requests #triage", "- [ ] login works #fail"]);
+    expect(chips.map((c) => c.look)).toEqual(["triage", "fail"]);
+  });
+
+  it("dims a sorted triage line, and only a triage line", () => {
+    expect(lineLooks(note).done.map((d) => d.line)).toEqual([2, 3, 4]);
+  });
+
+  it("reads a file-level #triage's bullets", () => {
+    expect(lineLooks(["#triage", "", "- Export to CSV", "- Calendar view → Phase 25"]).done.map((d) => d.line)).toEqual([3]);
+  });
+
+  it("leaves a task file's #triage alone, as Space Command does", () => {
+    expect(lineLooks(note, "/p/PLAN.md").done.map((d) => d.line)).toEqual([4]);
+  });
+});
