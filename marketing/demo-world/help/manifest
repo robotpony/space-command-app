@@ -21,3 +21,12 @@ mtime kitchen-notes/market.md 4
 # starter-timer has a TESTING.md with three failed tests (T3, T5, T8), for focus.md's
 # failed-tests card (--focus-failed) and offer (--offer-failed).
 mtime starter-timer/TESTING.md 1
+
+# starter-timer's beta-feedback.md has a #triage section, "Beta requests": one line planned
+# (→ Phase 1, in PLAN.md's new "Phase 1 · Beta requests"), one under Future, one dropped, and
+# two still to sort, for triage.md's file shot. Its release-notes.md has a section focus, "The
+# download page", with a paragraph of prose under the heading (the slim card's two lines) and
+# four open tasks, for focus.md's slim card, detail and Tick All shots.
+# The PLAN.md here is a copy of the base one with those two sections added: keep it in step.
+mtime starter-timer/beta-feedback.md 3
+mtime starter-timer/release-notes.md 2
