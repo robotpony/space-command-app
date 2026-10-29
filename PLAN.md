@@ -215,3 +215,4 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 ## Future
 
 Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
+- [ ] **Preview uses a site's own preview setup** (the user, 2026-10-29, question 58: "TBD, let's consider that later"): when a site has one (w42's `tools/hugo.preview.toml`), offer it once, e.g. "Use tools/preview.sh?", or leave it to Settings › Hugo Sites' per-site command. #idea
