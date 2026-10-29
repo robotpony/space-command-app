@@ -280,6 +280,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     panel.togglePhase(named: args[at + 1])
                 }
                 if args.contains("--new-round") { panel.openFirstRound() }
+                // `--focus-detail [<title>]` and `--tick-focus` (Focus, simpler, 0.140.0).
+                if let at = args.firstIndex(of: "--focus-detail") {
+                    let title = at + 1 < args.count && !args[at + 1].hasPrefix("--") ? args[at + 1] : nil
+                    panel.openFocusDetail(title)
+                }
+                if args.contains("--tick-focus") { panel.askTickAll() }
                 // `--new-lines <n>`: n open lines marked as added this morning,
                 // so Today's New has rows (0.136.4).
                 if let at = args.firstIndex(of: "--new-lines"), at + 1 < args.count, let count = Int(args[at + 1]) {

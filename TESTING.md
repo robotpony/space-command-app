@@ -1035,9 +1035,33 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Open the preview: the page is the site you pressed ▶ on, not the one from Terminal. Its address starts with 127.0.0.1, not localhost.
     4. Stop both servers (■ in the app, Ctrl+C in Terminal).
     Result: Passed (the user, 2026-10-29).
-- [ ] T155. Space Command stays responsive while VS Code updates (bug, 0.139.1). #p0
+- [ ] T155. Space Command stays responsive while VS Code updates (bug, 0.139.1). #p4
     1. In VS Code, wait for an update to be ready (Code › Restart to Update), with Space Command running.
     2. Restart VS Code to install the update.
     3. While it installs and macOS verifies it, open the panel, switch tabs and scroll: no beachball.
     4. Once VS Code is back, open a task in it from the panel: it opens at its line.
+    Result:
+- [ ] T156. Triage lists, from a file and from a copy (0.140.0). Uses `triage/` in the playtest folder. #p0
+    1. On Tasks, in `triage`'s scope, find "Requests from the beta": each line has Plan · Later · Drop under it, and no box.
+    2. Pick Plan on "Settings search finds a pane's notes": PLAN.md gains "## Phase 2 · Requests from the beta" after Phase 1, with the line in it, and IDEAS.md's line ends "→ Phase 2". The row folds to one Faint line.
+    3. ⌘Z: both files are as they were.
+    4. Plan it again, then Plan "Drag a task between projects": it joins Phase 2.
+    5. Click the folded line, then Later: it moves under Future, and its record reads "→ Future".
+    6. Drop "Colour themes beyond light and dark": the line is struck through, and PLAN.md is untouched.
+    7. Open `triage/copy.txt`, select all and copy. On Clipboard, the tile reads "Beta requests" and "3 to sort", with the dot.
+    8. Open it: each item shows its reason, and item 1's Plan is outlined in Sage but not picked.
+    9. Plan item 1, Later item 2, Drop item 3: PLAN.md gains "## Phase 3 · Beta requests", and the tile reads "All sorted".
+    10. Copy Summary, then paste: "1. Plan", "2. Later", "3. Drop".
+    11. Run `git -C ~/projects/test/triage checkout .` to start over.
+    Result:
+- [ ] T157. Focus, simpler: the slim card, its detail and Tick All (0.140.0). Uses `focus-simpler/`. #p0
+    1. In `focus-simpler`'s scope, the card reads "Search at scale", its prose under it in two lines, with a Stack box on the left. No folder icon, count line or ▶.
+    2. Click the card: the header reads "focus-simpler Focus". Below it: the card in full, "PLAN.md · 1 of 4 done" with a bar, the section's tasks, and Remove Focus.
+    3. Click "PLAN.md · 1 of 4 done": Project, File (with Show in Finder), Tasks and Since show.
+    4. Click the title: PLAN.md opens at the heading.
+    5. Click the Stack box: "Tick 3 open tasks and end the focus?" with Cancel · Tick All. Cancel, then click it again and Tick All.
+    6. All three are ticked, the heading's `#focus` is gone, the detail goes back, and the card offers what's next.
+    7. One ⌘Z puts the ticks and the tag back.
+    8. Focus a single task elsewhere and click its card: the same detail, its section around it, its own line outlined.
+    9. In the detail, click the header's title: it goes back. Esc does too.
     Result:

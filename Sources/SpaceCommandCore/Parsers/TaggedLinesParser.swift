@@ -80,6 +80,11 @@ public enum TaggedLinesParser {
                                   source: .taggedLine, section: section))
         }
 
+        // A triage line that's been sorted keeps where it went: decided.
+        for index in items.indices where items[index].kind == .triage && items[index].source != .taggedHeading
+            && TriageRecord.read(items[index].text) != nil {
+            items[index].status = .done
+        }
         // A tagged heading with items is done when all of them are.
         let statusByLine = Dictionary(items.map { ($0.line, $0.status) }, uniquingKeysWith: { first, _ in first })
         for index in items.indices where items[index].source == .taggedHeading && !items[index].childLines.isEmpty {
@@ -93,6 +98,7 @@ public enum TaggedLinesParser {
     /// The item kind a line's tags give it. Idea wins over todo, as a line
     /// tagged both is an idea not yet made a task.
     static func kind(of roles: [TagRole]) -> ItemKind? {
+        if roles.contains(.triage) { return .triage }
         if roles.contains(.idea) { return .idea }
         if roles.contains(.principle) { return .principle }
         if roles.contains(.todo) || roles.contains(.todone) { return .todo }

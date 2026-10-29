@@ -954,6 +954,71 @@ final class TasksController {
         write("Make a Task", item, .makeTask)
     }
 
+    // MARK: Triage
+
+    /// Sorted triage lines opened again from their folded line: a view only.
+    private(set) var triageOpened: Set<TaskList.Key> = []
+
+    func openTriage(_ item: IndexedItem) {
+        triageOpened.insert(TaskList.Key(item))
+    }
+
+    /// A `#triage` line's chip (docs/design/clipboard.md, Triage lists,
+    /// decided): the line is copied into its project's PLAN.md, into the
+    /// phase named for its heading (made after the plan's last phase the
+    /// first time) for Plan, or under `## Future` for Later, and keeps
+    /// where it went after it; Drop strikes it through. Another chip moves
+    /// it, and the one picked takes it back. One ⌘Z, both files.
+    func sortTriage(_ item: IndexedItem, as choice: TriageChoice) {
+        let current = TriageRecord.read(item.item.text)
+        let was = current?.choice
+        let now: TriageChoice? = was == choice ? nil : choice
+        let words = TriageRecord.itemText(item.item.text)
+        let title = item.item.section
+        let key = TaskList.Key(item)
+        guard let project = item.project ?? library.snapshot?.project(containing: item.file) else {
+            refusal = (key, RefusalText(message: "It isn't in a project, so there's no plan to sort it into."))
+            return
+        }
+        let planFile = RootPath(root: project.root, path: project.path.isEmpty ? "PLAN.md" : project.path + "/PLAN.md")
+        var record: TriageRecord? = switch now {
+        case .later?: .later
+        case .drop?: .dropped
+        case .plan?, nil: nil
+        }
+        var changes: [FileChange] = []
+        if [was, now].contains(where: { $0 == .plan || $0 == .later }) {
+            let existing = url(of: planFile).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+            let from: String? = if case .planned(let phase)? = current { phase } else { nil }
+            let edit: @Sendable (String) -> String? = { text in
+                var text = text
+                if was == .plan || was == .later {
+                    guard let out = TriagePlan.removing(words, phase: from, in: text) else { return nil }
+                    text = out
+                }
+                switch now {
+                case .plan?: text = TriagePlan.plan(words, title: title, in: text).text
+                case .later?: text = TriagePlan.later(words, in: text)
+                case .drop?, nil: break
+                }
+                return text
+            }
+            if now == .plan {
+                record = .planned(TriagePlan.record(TriagePlan.plan(words, title: title, in: existing ?? ClipboardController.newPlan).phase))
+            }
+            if existing != nil {
+                changes.append(FileChange(planFile, .edit { text in
+                    edit(text).map { .success($0) } ?? .failure(.notApplicable("It's no longer in the plan."))
+                }))
+            } else if let created = edit(ClipboardController.newPlan) {
+                changes.append(FileChange(planFile, .create(created)))
+            }
+        }
+        triageOpened.remove(key)
+        let label = now.map { "Triage \($0.title)" } ?? "Triage"
+        perform(label, key: key, [.item(item.item, in: item.root, .setTriage(record))] + changes)
+    }
+
     // MARK: The daily prompt
 
     /// Later: the card goes away until tomorrow.
@@ -1209,6 +1274,164 @@ final class TasksController {
         if let heading = item.fileFocus?.heading { return unfocusBlock(.section(item.file, heading)) }
         if item.fileFocus != nil { return unfocusFile(item.file) }
         write("Remove Focus", item, .unfocus)
+    }
+
+    // MARK: A focus's detail
+
+    /// The focus whose detail is open over the tab (docs/design/focus.md,
+    /// Focus blocks, simpler): a click on the card opens it.
+    private(set) var detailItem: IndexedItem?
+    /// A block's box asking before it ticks more than one: "Tick 4 open
+    /// tasks and end the focus?" (question 20), by the focus's key.
+    private(set) var askingTickAll: TaskList.Key?
+    /// The detail's metadata card, open.
+    var detailMetaOpen = false
+    /// Puts the detail away, once its focus is done or removed.
+    @ObservationIgnored var closeDetail: () -> Void = {}
+    /// Section prose read from disk, by file, line and the file's change.
+    @ObservationIgnored private var proseCache: [String: String] = [:]
+
+    func openDetail(_ item: IndexedItem, state: PanelState) {
+        detailItem = item
+        askingTickAll = nil
+        detailMetaOpen = TaggedText.unfolds
+        state.openFocusDetail(placeName(item))
+    }
+
+    /// The focus's project, or its folder, as the detail's header names it.
+    func placeName(_ item: IndexedItem) -> String {
+        if let project = item.project, let name = library.snapshot?.project(project)?.project.name { return name }
+        return library.roots.first { $0.id == item.root }?.info.name ?? ""
+    }
+
+    /// The detail's focus as the index has it now: its counts and Next
+    /// follow ticks made in the detail.
+    func detailFocus() -> IndexedItem? {
+        guard let item = detailItem, let snapshot = library.snapshot else { return detailItem }
+        let key = TaskList.Key(item)
+        if item.fileFocus == nil { return snapshot.items.first { TaskList.Key($0) == key } ?? item }
+        return list(.all)?.queue.first { TaskList.Key($0) == key } ?? item
+    }
+
+    /// The tasks a focus covers, done or open.
+    func blockTasks(_ item: IndexedItem) -> [IndexedItem] {
+        library.snapshot.map { TaskList.blockTasks(item, in: $0) } ?? []
+    }
+
+    /// Those its box would tick.
+    func openTasks(_ item: IndexedItem) -> [IndexedItem] {
+        blockTasks(item).filter { SectionFocus.isOpenTask($0.item) }
+    }
+
+    /// When it became the focus, as the app first saw it.
+    func focusSince(_ item: IndexedItem) -> Date? {
+        guard let day = prompts.firstSeenDay(TaskList.Key(item)) else { return nil }
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return Calendar.current.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
+    }
+
+    /// A section's own prose, under its heading (question 25).
+    func prose(_ item: IndexedItem) -> String {
+        guard let heading = item.fileFocus?.heading, let url = url(of: item.file) else { return "" }
+        let changed = library.snapshot?.changed[item.file]?.timeIntervalSince1970 ?? 0
+        let key = "\(item.file.root)/\(item.file.path)#\(heading.line)@\(changed)"
+        if let cached = proseCache[key] { return cached }
+        let text = (try? String(contentsOf: url, encoding: .utf8)).map {
+            SectionFocus.prose(of: heading.title, near: heading.line, in: $0)
+        } ?? ""
+        if proseCache.count > 40 { proseCache = [:] }
+        proseCache[key] = text
+        return text
+    }
+
+    /// A section's, a file's or a project's box (questions 8, 18, 20, 24):
+    /// it ticks every open task the focus covers, asking first when that's
+    /// more than one; with none open, it ends the focus. A task's box, or
+    /// failed tests', ticks as before.
+    func tickBox(_ item: IndexedItem, in list: TaskList?) {
+        guard let facts = item.fileFocus, facts.tests == nil else {
+            if let list { finishFocus(item, in: list) } else { toggle(item) }
+            return
+        }
+        let open = openTasks(item)
+        if open.isEmpty { return unfocus(item) }
+        if open.count > 1 {
+            askingTickAll = TaskList.Key(item)
+            return
+        }
+        tickAll(item)
+    }
+
+    #if DEBUG
+    /// `--tick-focus`: the ask, whatever the count, so it draws.
+    func askTickAllForSnapshot(_ item: IndexedItem) {
+        askingTickAll = TaskList.Key(item)
+    }
+    #endif
+
+    /// The ask's Cancel, or Esc. False when nothing was asked.
+    @discardableResult
+    func cancelTickAll() -> Bool {
+        guard askingTickAll != nil else { return false }
+        askingTickAll = nil
+        return true
+    }
+
+    /// "Tick 4 open tasks and end the focus?", or a project's "Tick 14
+    /// open tasks in 6 files and end the focus?".
+    func tickAllQuestion(_ item: IndexedItem) -> String {
+        let open = openTasks(item)
+        let files = Set(open.map(\.file)).count
+        return "Tick \(open.count) open tasks" + (files > 1 ? " in \(files) files" : "") + " and end the focus?"
+    }
+
+    /// Tick All: every open task the focus covers ticked, and the focus
+    /// ended (a heading's or a file's `#focus` taken off, a project's let
+    /// go), in one ⌘Z. Then its card offers what's next, as a tick does.
+    func tickAll(_ item: IndexedItem) {
+        askingTickAll = nil
+        guard let facts = item.fileFocus else { return }
+        let open = openTasks(item)
+        let key = TaskList.Key(item)
+        var changes: [FileChange] = open.map { task in
+            .item(task.item, in: task.root, isPost(task.file) ? .completeInPost : .complete)
+        }
+        // Each file's focused sections and its `#focus` line end with it.
+        for file in Set(open.map(\.file)).sorted() {
+            let path = file.path
+            changes.append(FileChange(file, .edit { text in .success(SectionFocus.finishing(text, path: path)) }))
+            if !facts.isProject, library.snapshot?.focusFiles[file] != nil, !isPost(file) {
+                changes.append(FileChange(file, .edit { text in .success(FileFocus.removing(from: text) ?? text) }))
+            }
+        }
+        let project = item.project ?? RootPath(root: item.root, path: "")
+        let group = TaskList.promptID(.project(project))
+        let ended = TaskList.EndedBlock(key: key, group: group, file: open.first?.file ?? item.file,
+                                        line: facts.heading?.line ?? 0, failed: [])
+        for task in open { finished.insert(TaskList.Key(task)) }
+        perform("Tick All", key: key, changes, onDone: { [weak self] in
+            guard let self else { return }
+            if facts.isProject, let ref = item.project, kept.projects.contains(ref) {
+                changeKept(withWrite: true) { $0.projects.remove(ref) }
+            } else if kept.files.contains(item.file), facts.heading == nil {
+                changeKept(withWrite: true) { $0.files.remove(item.file) }
+            }
+            offers[group] = Finished(key: key, fromRow: false, ended: ended)
+            leadOffer = group
+            saveOffers()
+            closeDetail()
+        })
+    }
+
+    /// Ticked while the view's been open, so it stays, struck through.
+    func isFinishedHere(_ item: IndexedItem) -> Bool { finished.contains(TaskList.Key(item)) }
+
+    /// Remove Focus, at the detail's foot: the focus ends, its tasks stay
+    /// open, and the detail goes back.
+    func removeDetailFocus(_ item: IndexedItem) {
+        unfocus(item)
+        closeDetail()
     }
 
     // MARK: A file as the focus
@@ -3132,6 +3355,8 @@ private struct TaskRow: View {
                         Divider()
                         Button("Copy") { tasks.copy(item) }
                     }
+            } else if item.item.kind == .triage {
+                TriageLine(item: item, tasks: tasks, selected: selected, onSelect: select)
             } else if item.item.kind == .idea && !item.item.isDone {
                 // An open idea's click shows its choices; Let Go is the same
                 // write as completing, matching the file.
@@ -3192,6 +3417,57 @@ private struct TaskRow: View {
 
     private func select() {
         tasks.select(item, in: group, of: list)
+    }
+}
+
+/// A `#triage` line on Tasks: its words, then Plan · Later · Drop in place
+/// of a box (docs/design/clipboard.md, Triage lists, decided). Sorted, it
+/// folds to one Faint line saying where it went; a click opens it again.
+private struct TriageLine: View {
+    let item: IndexedItem
+    let tasks: TasksController
+    let selected: Bool
+    let onSelect: () -> Void
+
+    var body: some View {
+        let record = TriageRecord.read(item.item.text)
+        let words = TriageRecord.itemText(item.item.text)
+        if let record, !tasks.triageOpened.contains(TaskList.Key(item)) {
+            TriageFoldedLine(text: words, record: record) {
+                withAnimation(Motion.open) { tasks.openTriage(item) }
+            }
+            .padding(.leading, 26)
+            .contextMenu { menu }
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                TaggedText(text: words)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                    .onTapGesture(count: 2) { tasks.open(item) }
+                    .onTapGesture(perform: onSelect)
+                HStack(spacing: 6) {
+                    TriageChips(picked: record?.choice) { choice in
+                        withAnimation(Motion.open) { tasks.sortTriage(item, as: choice) }
+                    }
+                }
+            }
+            .padding(.leading, 30)
+            .padding(.vertical, 4)
+            .padding(.trailing, 8)
+            .background(selected ? Palette.text.opacity(0.06) : .clear, in: .rect(cornerRadius: 7))
+            .contextMenu { menu }
+        }
+    }
+
+    @ViewBuilder private var menu: some View {
+        Button("Open") { tasks.open(item) }
+        if let url = tasks.url(of: item.file) {
+            OpenWithMenu(url: url, opener: tasks.opener)
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+        }
+        Divider()
+        Button("Copy") { tasks.copy(item) }
     }
 }
 
@@ -3468,18 +3744,24 @@ private struct FocusCard: View {
                         .foregroundStyle(Palette.dim)
                         .accessibilityLabel("First of \(list.queued) in the focus queue")
                 }
-                // Preview, when the focus is a task in a site: its port opens
-                // the site's home (question 34). A post has none here, since
-                // its detail has the deck (question 44).
-                if let posts, post == nil, let site = posts.previewSite(of: item.project) {
-                    PreviewDeck(site: site, posts: posts, pagePath: "")
-                }
+                // Preview moved to the detail, with the rest of the metadata
+                // (Focus blocks, simpler, question 10).
             }
             .padding(.leading, 26)
-            if let file = item.fileFocus {
+            if let file = item.fileFocus, file.tests != nil {
                 FileFocusRow(item: item, file: file, tasks: tasks)
             } else {
-                itemRow
+                SlimFocus(item: item, tasks: tasks, dim: peeking, lines: 2, box: { box })
+            }
+            if tasks.askingTickAll == TaskList.Key(item) {
+                TickAllAsk(item: item, tasks: tasks)
+                    .padding(.leading, 26)
+                    .padding(.top, 4)
+            }
+            if let post, let posts, posts.publishAsking == post.file {
+                PublishWarning(post: post, posts: posts, open: posts.openTasks(in: post), focus: true)
+                    .padding(.leading, 26)
+                    .padding(.top, 4)
             }
             if let refusal = tasks.refusal, refusal.key == TaskList.Key(item) {
                 RefusalLine(text: refusal.text, tasks: tasks)
@@ -3503,11 +3785,14 @@ private struct FocusCard: View {
             if let post, let posts, let state, !inDetail(post, posts, state) {
                 state.tab = .posts
                 posts.enter(post, state: state)
+            } else if post == nil, item.fileFocus?.tests == nil, let state {
+                // Its detail, a scope as a post's is (question 9).
+                tasks.openDetail(item, state: state)
             } else {
                 withAnimation(Motion.open) { tasks.toggleCard() }
             }
         }
-        .help(post == nil ? "" : "Open the post's detail")
+        .help(post == nil ? "Open the focus's detail" : "Open the post's detail")
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12)
             .strokeBorder(Palette.leaf.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: peeking ? [5, 4] : [])))
@@ -3558,26 +3843,21 @@ private struct FocusCard: View {
         if peeking { tasks.finishPeeked(item, in: list) } else { tasks.finishFocus(item, in: list) }
     }
 
-    private var itemRow: some View {
-            HStack(alignment: .top, spacing: 8) {
-                ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { finish() })
-                    .frame(width: 18, alignment: .leading)
-                    .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
-                VStack(alignment: .leading, spacing: 2) {
-                    CappedText(open: tasks.cardOpen || TaggedText.unfolds) {
-                        TaggedText(text: item.item.displayText, done: item.item.isDone, weight: .semibold, dim: peeking,
-                                   lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
-                    }
-                    if tasks.cardOpen {
-                        Button(FocusSource.text(item, tasks: tasks)) { tasks.open(item) }
-                            .buttonStyle(.plain)
-                            .font(Typeface.meta())
-                            .foregroundStyle(Palette.dim)
-                            .transition(Motion.reveal)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+    /// The box on the left: a task's ticks it; a section's, a file's or a
+    /// project's is Stack, which ticks all its open tasks (question 24); a
+    /// post's is Publish (question 21).
+    @ViewBuilder private var box: some View {
+        if let post, let posts {
+            ItemMarker(kind: .todo, done: false, onToggle: { withAnimation(Motion.open) { posts.askToPublish(post) } })
+                .help("Publish")
+        } else if item.fileFocus != nil {
+            StackBox(count: tasks.openTasks(item).count) {
+                withAnimation(Motion.open) { tasks.tickBox(item, in: list) }
             }
+        } else {
+            ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { finish() })
+                .environment(\.refused, tasks.refusal?.key == TaskList.Key(item))
+        }
     }
 
 }

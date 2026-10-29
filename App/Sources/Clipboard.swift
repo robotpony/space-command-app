@@ -39,9 +39,22 @@ final class ClipboardController {
         var unopened: Bool
         /// A "␣⌘ Agents" copy's sessions, drawn as a grouped list.
         let agents: AgentMap?
+        /// A "␣⌘ Triage" copy's items to sort (docs/design/clipboard.md,
+        /// Triage lists): Plan · Later · Drop on each, written as picked.
+        let triage: TriageList?
+        /// Each sorted item's choice, by index.
+        var decided: [Int: TriageChoice] = [:]
+        /// The phase heading the list's Plans went into, once one did.
+        var phase: String?
+        /// Sorted items opened again from their folded line: a view only.
+        var unfolded: Set<Int> = []
+        /// Notes on triage items, by index, for Copy Summary.
+        var notes: [Int: String] = [:]
 
-        /// Q&A is on and a question has no answer yet: it isn't squashed.
+        /// Q&A is on and a question has no answer yet, or a triage list
+        /// has an item still to sort: it isn't squashed.
         var answering: Bool {
+            if let triage { return triage.items.indices.contains { decided[$0] == nil } }
             guard qa, let questions else { return false }
             return questions.questions.indices.contains { answers[$0]?.isEmpty ?? true }
         }
@@ -59,14 +72,16 @@ final class ClipboardController {
             analysis = ClipAnalysis.of(text, rich: rich, links: links, unindentByDefault: unindentByDefault, unindentMode: unindentMode,
                                        linkParameters: linkParameters)
             agents = AgentMap.parse(self.original)
-            // A map steps the chips aside, so Copy writes it as it came.
-            on = agents == nil ? analysis.suggested : []
+            triage = agents == nil ? TriageList.parse(self.original) : nil
+            // A map or a triage list steps the chips aside, so Copy writes it as it came.
+            on = agents == nil && triage == nil ? analysis.suggested : []
             unindent = analysis.unindent
             // Q&A is a view, never a change to the copy, so a rich copy (a
             // terminal's styled text) is read for questions as its plain text.
-            questions = agents == nil ? QuestionList.parse(self.original) : nil
+            questions = agents == nil && triage == nil ? QuestionList.parse(self.original) : nil
             qa = questions?.isMarked == true
-            unopened = questions?.isMarked == true
+            // A list to sort waits with the dot, as questions do.
+            unopened = questions?.isMarked == true || triage != nil
             // A recommendation starts picked, so leaving it alone answers with it.
             answers = questions?.defaults ?? [:]
         }
@@ -553,6 +568,126 @@ final class ClipboardController {
         entries[index].answers[question, default: QuestionList.Answer()].note = note
     }
 
+    // MARK: Triage
+
+    /// The plan a triage copy's Plan and Later go to: its project's PLAN.md.
+    func planFile(for entry: Entry) -> RootPath? {
+        entry.project.map { RootPath(root: $0.root, path: $0.path.isEmpty ? "PLAN.md" : $0.path + "/PLAN.md") }
+    }
+
+    /// A triage chip (docs/design/clipboard.md, Triage lists, decided): Plan
+    /// writes the item into the list's phase of the project's PLAN.md, made
+    /// after its last phase by the first Plan; Later writes it under
+    /// `## Future`; Drop writes nothing. Another chip moves it; the one
+    /// already picked takes it back out. Each is one ⌘Z, the copy's choice
+    /// with it.
+    func sort(_ index: Int, as choice: TriageChoice, in entry: Entry) {
+        guard let list = entry.triage, list.items.indices.contains(index) else { return }
+        let was = entry.decided[index]
+        let now: TriageChoice? = was == choice ? nil : choice
+        let item = list.items[index].text
+        let oldPhase = entry.phase
+        var newPhase = entry.phase
+        var changes: [FileChange] = []
+        refusal = nil
+        if [was, now].contains(where: { $0 == .plan || $0 == .later }) {
+            guard let file = planFile(for: entry), let url = url(of: file) else {
+                refusal = (entry.id, RefusalText(message: "This copy isn't filed under a project, so there's no plan to write to."))
+                return
+            }
+            let title = list.title
+            let existing = try? String(contentsOf: url, encoding: .utf8)
+            if now == .plan {
+                // The phase, worked out now for the copy to remember; the
+                // write works it out again from the file as it stands.
+                newPhase = TriagePlan.plan(item, title: title, joining: oldPhase, in: existing ?? Self.newPlan).phase
+            }
+            let joining = oldPhase
+            let edit: @Sendable (String) -> String? = { text in
+                var text = text
+                if was == .plan || was == .later {
+                    guard let out = TriagePlan.removing(item, phase: was == .plan ? joining : nil, in: text) else { return nil }
+                    text = out
+                }
+                switch now {
+                case .plan?: text = TriagePlan.plan(item, title: title, joining: joining, in: text).text
+                case .later?: text = TriagePlan.later(item, in: text)
+                case .drop?, nil: break
+                }
+                return text
+            }
+            if existing != nil {
+                changes = [FileChange(file, .edit { text in
+                    edit(text).map { .success($0) } ?? .failure(.notApplicable("It's no longer in the plan."))
+                })]
+            } else if let created = edit(Self.newPlan) {
+                changes = [FileChange(file, .create(created))]
+            }
+        }
+        let id = entry.id
+        let apply: @MainActor (TriageChoice?, String?) -> Void = { [weak self] choice, phase in
+            guard let self, let at = entries.firstIndex(where: { $0.id == id }) else { return }
+            entries[at].decided[index] = choice
+            entries[at].phase = phase
+            entries[at].unfolded.remove(index)
+        }
+        Task {
+            if !changes.isEmpty {
+                let label = now.map { "Triage \($0.title)" } ?? "Triage"
+                if let refused = await library.perform(label, changes) {
+                    if let message = RefusalText(refused, rootName: { _ in nil }) { refusal = (id, message) }
+                    return
+                }
+            }
+            apply(now, newPhase)
+            library.recordAppSide(withWrite: !changes.isEmpty) { apply(was, oldPhase) }
+        }
+    }
+
+    /// A plan made by a triage list's first Plan or Later, before either.
+    nonisolated static let newPlan = "# Plan\n"
+
+    /// A sorted item's folded line, opened again to pick another choice.
+    func unfold(_ index: Int, in entry: Entry) {
+        guard let at = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[at].unfolded.insert(index)
+    }
+
+    func setTriageNote(_ note: String, for index: Int, in entry: Entry) {
+        guard let at = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        entries[at].notes[index] = note
+    }
+
+    /// Copy Summary: "3. Plan" lines in the copy's own numbering, with any
+    /// note after a comma, as the app's own copy.
+    func copySummary(_ entry: Entry) {
+        guard let list = entry.triage else { return }
+        let text = list.items.indices.compactMap { index -> String? in
+            let note = entry.notes[index]?.trimmingCharacters(in: .whitespaces) ?? ""
+            guard let choice = entry.decided[index] else {
+                return note.isEmpty ? nil : "\(list.items[index].number). \(note)"
+            }
+            return "\(list.items[index].number). \(choice.title)" + (note.isEmpty ? "" : ", \(note)")
+        }.joined(separator: "\n")
+        guard !text.isEmpty else { return }
+        writeOwn(text, project: entry.project)
+        answersCopied = entry.id
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if answersCopied == entry.id { answersCopied = nil }
+        }
+    }
+
+    /// The app's own copy, so it isn't listed as a new one.
+    private func writeOwn(_ text: String, project: RootPath?) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        if let project { pasteboard.setString(library.folder(of: project), forType: Self.scopeType) }
+        ownChange = pasteboard.changeCount
+        lastChange = ownChange ?? lastChange
+    }
+
     /// Copy Answers: "N. answer" lines, as the app's own copy, so it isn't
     /// listed as a new one.
     func copyAnswers(_ entry: Entry) {
@@ -834,7 +969,7 @@ final class ClipboardController {
         let words = query.lowercased().split(whereSeparator: \.isWhitespace)
         return entries(in: project).filter { entry in
             switch show {
-            case .qa: guard entry.questions != nil else { return false }
+            case .qa: guard entry.questions != nil || entry.triage != nil else { return false }
             case .links: guard openTarget(entry) != nil else { return false }
             case .all, .saved: break
             }
@@ -892,7 +1027,8 @@ final class ClipboardController {
     /// clipboard, for snapshots. Each is `{"text": …, "minutesAgo": 4}`,
     /// with optional `"html"` for a rich copy, `"open": true` to start
     /// opened, `"hover": true` to draw it hovered, `"answers"` for its
-    /// Q&A, `"qa": true` to turn Q&A on, `"note": N` to open a note, and
+    /// Q&A, `"qa": true` to turn Q&A on, `"note": N` to open a note,
+    /// `"decided"` (and `"phase"`) for a triage copy's sorted items, and
     /// `"dot"` to show (or not) its unopened questions' dot. The real clipboard isn't read.
     private func loadFixture() {
         let args = CommandLine.arguments
@@ -918,6 +1054,16 @@ final class ClipboardController {
             // `"note": 72`: that question's note starts open, for --snapshot.
             if let number = row["note"] as? Int, let at = entry.questions?.questions.firstIndex(where: { $0.number == number }) {
                 editingNote = (entry.id, at)
+            }
+            // `"decided": {"1": "plan", "3": "drop"}`: a triage copy's items
+            // sorted, folded, by number; `"phase"` names the phase a Plan went to.
+            if let given = row["decided"] as? [String: String], let triage = entry.triage {
+                for (number, word) in given {
+                    guard let at = triage.items.firstIndex(where: { String($0.number) == number }),
+                          let choice = TriageChoice(word: word) else { continue }
+                    entry.decided[at] = choice
+                }
+                entry.phase = row["phase"] as? String
             }
             // `"qa": true`: Q&A on for a copy without the marker.
             if row["qa"] as? Bool == true, entry.questions != nil { entry.qa = true }
@@ -1103,7 +1249,15 @@ private struct ClipRow: View {
     var body: some View {
         let target = clipboard.openTarget(entry)
         VStack(alignment: .leading, spacing: 3) {
-            if let map = entry.agents {
+            if let triage = entry.triage {
+                // A list to sort reads as its title.
+                Text(triage.title ?? "A list to sort")
+                    .foregroundStyle(Palette.text)
+                    .font(Typeface.body(.semibold))
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.trailing, 20)
+            } else if let map = entry.agents {
                 // A map reads as what it holds.
                 Text(map.summary)
                     .foregroundStyle(Palette.text)
@@ -1139,12 +1293,16 @@ private struct ClipRow: View {
                     Text(" · " + host).foregroundStyle(Palette.faint)
                 }
                 // A copy that offers Q&A is a question list, whatever else it holds.
-                if let hint = entry.agents != nil ? "Agents" : entry.questions != nil ? "Questions" : entry.analysis.hint {
+                if let hint = entry.triage != nil ? "Triage" : entry.agents != nil ? "Agents" : entry.questions != nil ? "Questions" : entry.analysis.hint {
                     if !dotted { Text(" · ").foregroundStyle(Palette.faint) }
                     Text(hint).foregroundStyle(Palette.sage)
                 }
-                if let sender = entry.agents?.marker.sender {
+                if let sender = entry.agents?.marker.sender ?? entry.triage?.marker.sender {
                     Text(" · from \(sender)").foregroundStyle(Palette.faint).lineLimit(1)
+                }
+                if let triage = entry.triage {
+                    let left = triage.items.indices.count { entry.decided[$0] == nil }
+                    Text(" · " + (left == 0 ? "All sorted" : "\(left) to sort")).foregroundStyle(Palette.dim).lineLimit(1)
                 }
                 // Its annotation named a scope that isn't there, so it's only in All copies.
                 if let unfiled = entry.unfiled {
@@ -1189,7 +1347,12 @@ private struct ClipRow: View {
         .contextMenu {
             // Copy, then Remove, as the tile's own controls go; ⌘C beside
             // whichever it does in the mode in view.
-            if entry.qa, entry.questions != nil {
+            if entry.triage != nil {
+                Button("Copy") { clipboard.copy(entry) }
+                Button("Copy Summary") { clipboard.copySummary(entry) }
+                    .keyboardShortcut("c")
+                    .disabled(entry.decided.isEmpty && !entry.notes.values.contains { !$0.isEmpty })
+            } else if entry.qa, entry.questions != nil {
                 Button("Copy") { clipboard.copy(entry) }
                 Button("Copy Answers") { clipboard.copyAnswers(entry) }
                     .keyboardShortcut("c")
@@ -1211,7 +1374,21 @@ private struct ClipRow: View {
     }
 
     @ViewBuilder private var details: some View {
-        if let map = entry.agents {
+        if let triage = entry.triage {
+            TriageCard(list: triage, entry: entry, clipboard: clipboard)
+                .padding(.top, 10)
+            let written = entry.decided.values.count { $0 != .drop }
+            Text(clipboard.planFile(for: entry) == nil ? "Not filed under a project, so Plan and Later have no plan to go to."
+                 : written > 0 ? "\(written) written to PLAN.md" : "Each choice writes as you pick it. ⌘Z takes it back.")
+                .font(Typeface.meta())
+                .foregroundStyle(Palette.faint)
+                .padding(.top, 10)
+            let summarised = !entry.decided.isEmpty || entry.notes.values.contains { !$0.isEmpty }
+            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) },
+                                Choice(title: clipboard.answersCopied == entry.id ? "Copied" : "Copy Summary",
+                                       action: { clipboard.copySummary(entry) }, enabled: summarised, help: "Copy Summary (⌘C)")])
+                .padding(.top, 6)
+        } else if let map = entry.agents {
             // The chips step aside, as for Q&A: the map is for reading.
             AgentMapList(map: map)
                 .padding(.top, 10)
@@ -1383,6 +1560,126 @@ private struct RemoveButton: View {
         .onHover { hovering = $0 }
         .help("Remove")
         .accessibilityLabel("Remove")
+    }
+}
+
+/// A triage list, opened (docs/design/clipboard.md, Triage lists, decided;
+/// mocks/triage.html, B): "N to sort" with its bar, then each item with its
+/// reason, Plan · Later · Drop and a note's pencil. A sorted item folds to a
+/// Faint line saying where it went, and a click opens it again.
+private struct TriageCard: View {
+    let list: TriageList
+    let entry: ClipboardController.Entry
+    let clipboard: ClipboardController
+    @FocusState private var focused: Int?
+
+    private var numberTemplate: String {
+        String(repeating: "0", count: list.items.map { String($0.number).count }.max() ?? 1) + "."
+    }
+
+    private var editing: Int? {
+        clipboard.editingNote.flatMap { $0.entry == entry.id ? $0.question : nil }
+    }
+
+    var body: some View {
+        let left = list.items.indices.count { entry.decided[$0] == nil }
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Text(left == 0 ? "All sorted" : "\(left) to sort")
+                    .font(Typeface.meta())
+                    .foregroundStyle(Palette.dim)
+                    .monospacedDigit()
+                Spacer(minLength: 0)
+                ProgressBar(fraction: Double(list.items.count - left) / Double(max(list.items.count, 1)))
+                    .frame(maxWidth: 90)
+            }
+            ForEach(list.items.indices, id: \.self) { index in
+                row(index)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // A click in the card sorts; it doesn't fold the tile.
+        .contentShape(.rect)
+        .onTapGesture {}
+        .onChange(of: focused) { was, now in
+            if let was, now != was, editing == was { withAnimation(QACard.growing) { clipboard.editingNote = nil } }
+        }
+    }
+
+    @ViewBuilder private func row(_ index: Int) -> some View {
+        let item = list.items[index]
+        if let choice = entry.decided[index], !entry.unfolded.contains(index) {
+            TriageFoldedLine(number: item.number, text: item.text, record: record(choice)) {
+                withAnimation(Motion.open) { clipboard.unfold(index, in: entry) }
+            }
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                ZStack(alignment: .trailing) {
+                    Text(numberTemplate).hidden()
+                    Text("\(item.number).")
+                }
+                .font(Typeface.body())
+                .foregroundStyle(Palette.dim)
+                .monospacedDigit()
+                VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(item.text)
+                            .font(Typeface.body())
+                            .foregroundStyle(Palette.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let reason = item.reason {
+                            Text(reason)
+                                .font(Typeface.meta())
+                                .foregroundStyle(Palette.faint)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    let open = editing == index
+                    ChipFlow(spacing: 6, fieldLast: open) {
+                        TriageChips(picked: entry.decided[index], recommended: item.recommended) { choice in
+                            withAnimation(Motion.open) { clipboard.sort(index, as: choice, in: entry) }
+                        }
+                        if open {
+                            field(index)
+                                .onAppear { DispatchQueue.main.async { focused = index } }
+                        } else {
+                            NotePencil(note: entry.notes[index] ?? "") {
+                                withAnimation(QACard.growing) { clipboard.editingNote = (entry.id, index) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func record(_ choice: TriageChoice) -> TriageRecord {
+        switch choice {
+        case .plan: .planned(entry.phase.map(TriagePlan.record) ?? "Plan")
+        case .later: .later
+        case .drop: .dropped
+        }
+    }
+
+    private func field(_ index: Int) -> some View {
+        TextField("", text: Binding(
+            get: { entry.notes[index] ?? "" },
+            set: { clipboard.setTriageNote($0, for: index, in: entry) }))
+            .textFieldStyle(.plain)
+            .font(Typeface.body())
+            .foregroundStyle(Palette.text)
+            .background(alignment: .leading) {
+                if (entry.notes[index] ?? "").isEmpty {
+                    Text("Note").font(Typeface.body()).foregroundStyle(Palette.faint).allowsHitTesting(false)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .frame(minHeight: 24)
+            .background(Palette.overlay, in: .rect(cornerRadius: 5))
+            .focused($focused, equals: index)
+            .onSubmit { focused = nil }
+            .accessibilityLabel("Note on \(list.items[index].number)")
     }
 }
 

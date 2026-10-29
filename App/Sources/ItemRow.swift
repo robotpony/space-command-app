@@ -578,6 +578,7 @@ enum TagChip {
         case .priority(.p3): return tinted(Palette.dim)
         case .priority(.p4): return tinted(Palette.faint)
         case .idea: return tinted(Palette.sage)
+        case .triage: return tinted(Palette.oak)
         case .fail: return tinted(Palette.terracotta)
         case .snooze: return (Palette.dim, Look(fill: Palette.faint, dashed: true))
         default: return (Palette.dim, Look(fill: Palette.overlay))

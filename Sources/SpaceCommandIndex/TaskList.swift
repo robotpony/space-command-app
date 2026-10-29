@@ -383,6 +383,31 @@ public struct TaskList: Equatable, Sendable {
         return focus
     }
 
+    /// The tasks a focus covers, done or open, in file order: a task
+    /// itself; a section's, a file's or a project's every task, for its
+    /// detail and for its box, which ticks the open ones (docs/design/
+    /// focus.md, Focus blocks, simpler). Snoozed ones and headings aren't.
+    public static func blockTasks(_ focus: IndexedItem, in snapshot: IndexSnapshot) -> [IndexedItem] {
+        func isTask(_ item: Item) -> Bool {
+            (item.kind == .todo || item.kind == .bug) && !item.isSnoozed && item.source != .taggedHeading
+        }
+        guard let facts = focus.fileFocus else {
+            return snapshot.items.filter { Key($0) == Key(focus) }
+        }
+        var seen: Set<Key> = []
+        let items: [IndexedItem]
+        if facts.isProject, let project = focus.project {
+            let (located, tagged) = snapshot.items(in: project)
+            items = located + tagged
+        } else if let heading = facts.heading {
+            items = snapshot.items.filter { $0.file == focus.file && heading.contains($0.item.line) }
+        } else {
+            items = snapshot.items.filter { $0.file == focus.file }
+        }
+        return items.filter { isTask($0.item) && seen.insert(Key($0)).inserted }
+            .sorted { ($0.file, $0.item.line) < ($1.file, $1.item.line) }
+    }
+
     /// The key of a section's focus, as `sectionFocus` makes it.
     public static func sectionKey(_ file: RootPath, heading: String) -> Key {
         Key(file: file, text: "#focus", heading: heading)
@@ -520,7 +545,7 @@ public struct TaskList: Equatable, Sendable {
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
         var nextClear: Date?
         func isTask(_ item: Item) -> Bool { item.kind == .todo || item.kind == .bug }
-        func isListed(_ item: Item) -> Bool { isTask(item) || item.kind == .idea }
+        func isListed(_ item: Item) -> Bool { isTask(item) || item.kind == .idea || item.kind == .triage }
         func isOpenFocus(_ item: Item) -> Bool { isTask(item) && item.isFocus && !item.isDone && !item.isSnoozed }
         // Roll-off: finished items stay, struck through, until their time
         // to clear. Those already done when the app first read them have no
@@ -552,7 +577,13 @@ public struct TaskList: Equatable, Sendable {
         /// Every filter but Today's window.
         func listable(_ indexed: IndexedItem) -> Bool {
             let item = indexed.item
-            guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
+            // Triage lines list with tasks, but not on Today or its filters:
+            // they're sorted where they're kept (docs/design/clipboard.md, Triage lists).
+            if item.kind == .triage {
+                guard tasks, scope != .today, only == nil else { return false }
+            } else {
+                guard isTask(item) ? tasks : item.kind == .idea && ideas else { return false }
+            }
             if let only, !admits(indexed, only) { return false }
             switch only {
             case .stale?, .snoozedLong?, .failed?:

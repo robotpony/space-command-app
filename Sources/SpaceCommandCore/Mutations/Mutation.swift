@@ -28,6 +28,9 @@ public enum Mutation: Equatable, Sendable {
     /// an open box with `#fail` (an existing `[!]` is left as it is), not
     /// run an open box. Each drops the `#fail` it no longer needs.
     case setTest(TestState)
+    /// A triage line's record, in place of the one it had: "→ Phase 25",
+    /// "→ Future" or struck through; nil takes it off (`TriageRecord`).
+    case setTriage(TriageRecord?)
 }
 
 /// Why a write didn't happen. Each case is said on the row.

@@ -190,6 +190,7 @@ final class PanelState {
     var tab: Tab {
         didSet {
             guard tab != oldValue else { return }
+            focusDetail = nil
             UserDefaults.app.set(tab.rawValue, forKey: Self.tabKey)
             endSearch()
             leaveView()
@@ -250,6 +251,22 @@ final class PanelState {
     private var legacyPick: (kind: Tab.Kind, name: String)?
     /// A post's detail open over Posts' list: its scope name.
     private var postsDetail: String?
+    /// A focus's detail open over the tab, by its project's name, which the
+    /// header reads as "space-command Focus" (docs/design/focus.md, Focus
+    /// blocks, simpler). The tab, a pick or a scope leaving puts it away.
+    private(set) var focusDetail: String?
+
+    func openFocusDetail(_ project: String) {
+        withAnimation(.easeOut(duration: 0.15)) { focusDetail = project }
+    }
+
+    /// Esc, or the header's ‹. False when no focus's detail was open.
+    @discardableResult
+    func closeFocusDetail() -> Bool {
+        guard focusDetail != nil else { return false }
+        withAnimation(.easeOut(duration: 0.15)) { focusDetail = nil }
+        return true
+    }
     /// The filter bar under the header: at launch as Settings › General ›
     /// Show the filter bar by default says, then as ⌘F or its ⓧ leave it
     /// until the app quits, never saved (docs/design/panel.md).
@@ -349,6 +366,7 @@ final class PanelState {
         picked = nil
         legacyPick = nil
         postsDetail = nil
+        focusDetail = nil
         recent = []
         filters = Set(Filter.allCases)
         fileChoice = nil
@@ -464,7 +482,7 @@ final class PanelState {
     /// The picked project has nothing on this tab: a repo on Posts, a
     /// project with no copies on Clipboard (question 56).
     var pickMissing: Bool {
-        guard tab != .today, postsDetailInView == nil, let pick, pickName != nil else { return false }
+        guard tab != .today, postsDetailInView == nil, focusDetail == nil, let pick, pickName != nil else { return false }
         return scopeAt(tab.kind, pick) == nil
     }
 
@@ -478,6 +496,7 @@ final class PanelState {
     func pick(_ ref: RootPath?) {
         legacyPick = nil
         postsDetail = nil
+        focusDetail = nil
         if let ref { recent = Array(([ref] + recent.filter { $0 != ref }).prefix(Self.recentCount)) }
         guard ref != picked else { return }
         withAnimation(.easeOut(duration: 0.15)) { picked = ref }
@@ -488,6 +507,7 @@ final class PanelState {
     /// that's on when it isn't All ("fugu · Ideas"), or the file choice
     /// ("fugu · Plan").
     var title: String {
+        if let focusDetail { return "\(focusDetail) Focus" }
         // A post's title doesn't fit the header: "w42 Post" (question 41).
         if tab == .posts, let site = detailSite(scope) { return "\(site) Post" }
         let name = pickName ?? tab.allTitle
@@ -535,10 +555,13 @@ final class PanelState {
     /// Where the header's ‹ leads: from a post's detail to its list; nil
     /// elsewhere (question 58).
     var backScope: String? {
-        tab == .posts ? postsBack(scope) : nil
+        // A focus's detail goes back to the tab as it was.
+        if focusDetail != nil { return tab == .today ? Tab.today.allTitle : pickName ?? tab.allTitle }
+        return tab == .posts ? postsBack(scope) : nil
     }
 
     func goBack() {
+        if closeFocusDetail() { return }
         if let backScope { setScope(backScope) }
     }
 
@@ -546,6 +569,7 @@ final class PanelState {
     /// with All picked; a post's title opens its detail on Posts; a
     /// project's or site's name picks it.
     func setScope(_ name: String) {
+        focusDetail = nil
         if let allTab = Self.alls[name] {
             tab = allTab
             pick(nil)
@@ -671,7 +695,9 @@ struct PanelView: View {
             // instant, since only `setScope` animates (docs/design/motion.md).
             ZStack(alignment: .topLeading) {
                 Group {
-                    if state.pickMissing, let name = state.pickName {
+                    if state.focusDetail != nil {
+                        FocusDetail(state: state, tasks: tasks)
+                    } else if state.pickMissing, let name = state.pickName {
                         // A repo picked on Posts, say (question 56).
                         EmptyNote(text: state.tab.nothing(in: name))
                     } else if state.tab.kind == .tasks {
@@ -682,7 +708,7 @@ struct PanelView: View {
                         ClipboardView(state: state, clipboard: clipboard, tasks: tasks)
                     }
                 }
-                .id("\(state.tab)|\(state.scope(of: state.tab))")
+                .id("\(state.tab)|\(state.scope(of: state.tab))|\(state.focusDetail ?? "")")
                 .transition(.opacity)
                 .environment(\.posts, posts)
                 .environment(\.panelState, state)
@@ -772,8 +798,13 @@ private struct ScopeTitle: View {
     var body: some View {
         HStack(spacing: 4) {
             Group {
-                // A long site name is cut, keeping "Post".
-                if state.tab == .posts, let site = state.detailSite(state.scope) {
+                // A long name is cut, keeping "Focus" or "Post".
+                if let project = state.focusDetail {
+                    HStack(spacing: 0) {
+                        Text(project).lineLimit(1)
+                        Text("\u{00A0}Focus").fixedSize()
+                    }
+                } else if state.tab == .posts, let site = state.detailSite(state.scope) {
                     HStack(spacing: 0) {
                         Text(site).lineLimit(1)
                         Text("\u{00A0}Post").fixedSize()
@@ -793,7 +824,9 @@ private struct ScopeTitle: View {
         .background(hovering || state.pickerOpen ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
         .padding(.horizontal, -4)
         .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 },
-                             contextMenu: { [state] in state.pickName == nil ? nil : state.scopeMenu(state.scope) }) { _ in
+                             contextMenu: { [state] in state.pickName == nil || state.focusDetail != nil ? nil : state.scopeMenu(state.scope) }) { _ in
+            // A focus's detail: its menu goes back (Focus blocks, simpler).
+            if state.closeFocusDetail() { return }
             state.pickerOpen.toggle()
         })
         .popover(isPresented: $state.pickerOpen, arrowEdge: .bottom) {

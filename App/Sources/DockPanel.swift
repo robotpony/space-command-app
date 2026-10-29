@@ -124,8 +124,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         // Edit › Copy in app mode, when no text view takes it first.
         panel.copyHandler = { [weak self] in self?.copyOpenTile() ?? false }
-        panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelPicking() || tasks.endPeek()
-            || tasks.clearSelection() || tasks.closeCard() || state.hideBar() }
+        panel.cancelHandler = { [state, tasks] in state.returnToSearchField() || state.endSearch() || tasks.stopAdding() || tasks.cancelFocus() || tasks.cancelTickAll() || tasks.cancelPicking() || tasks.endPeek()
+            || tasks.clearSelection() || tasks.closeCard() || state.closeFocusDetail() || state.hideBar() }
         panel.listKeyHandler = { [state, tasks, posts] event in
             // F on Posts: the expanded post, or the one in detail, becomes
             // the focus, or stops being it.
@@ -183,6 +183,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             if state.tab == .posts, posts.site(named: name) != nil { return posts.siteMenu(scope: name, state: state) }
             return state.pickName.flatMap { tasks.projectMenu(scope: $0) }
         }
+        tasks.closeDetail = { [state] in state.closeFocusDetail() }
         tasks.showScope = { [state] scope in
             state.endSearch()
             state.tab = .tasks
@@ -942,6 +943,32 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// `--finish-focus`: ticks the focus in the Tasks scope in view, as its
     /// `--new-round`: opens New Round on the first test file in the folders,
     /// for `--snapshot`. Nothing is written until it's confirmed.
+    /// `--focus-detail [<title>]`: the focus's detail open at launch, as a
+    /// click on the card does: the card's in the scope in view, or the
+    /// queued focus titled so, ignoring case (Phase 24, 0.140.0).
+    func openFocusDetail(_ title: String?) {
+        let scope = tasks.scope(named: state.tasksScope) ?? .today
+        guard let shown = tasks.list(scope, within: state.todayProject),
+              let focus = title.map({ title in
+                  (shown.queue + (tasks.list(.all)?.queue ?? [])).first { item in
+                      [item.fileFocus?.title, item.item.displayText].compactMap(\.self)
+                          .contains { $0.caseInsensitiveCompare(title) == .orderedSame }
+                  }
+              }) ?? shown.focus else {
+            FileHandle.standardError.write(Data("--focus-detail: no such focus in \(state.tasksScope)\n".utf8))
+            return
+        }
+        tasks.openDetail(focus, state: state)
+    }
+
+    /// `--tick-focus`: the box's Tick All ask drawn on the card's focus (or
+    /// the detail's), nothing written (0.140.0).
+    func askTickAll() {
+        let scope = tasks.scope(named: state.tasksScope) ?? .today
+        guard let focus = tasks.detailItem ?? tasks.list(scope, within: state.todayProject)?.focus else { return }
+        tasks.askTickAllForSnapshot(focus)
+    }
+
     func openFirstRound() {
         guard let file = tasks.library.snapshot?.items.first(where: { $0.item.testState != nil })?.file else { return }
         tasks.openRound(file)

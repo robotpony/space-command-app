@@ -1,6 +1,9 @@
 /// What an item is.
 public enum ItemKind: String, Sendable, Codable, CaseIterable {
     case todo, idea, principle, bug
+    /// A line to sort into the plan, Future, or away, under a `#triage`
+    /// heading (docs/design/clipboard.md, Triage lists). Decided is done.
+    case triage
 }
 
 public enum ItemStatus: String, Sendable, Codable {

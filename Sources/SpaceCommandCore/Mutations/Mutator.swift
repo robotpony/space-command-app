@@ -74,6 +74,9 @@ public enum Mutator {
         case .unfocus: edited = unfocus(item, line)
         case .makeTask: edited = makeTask(item, line)
         case .setTest(let state): edited = setTest(state, item, line)
+        case .setTriage(let record):
+            edited = item.kind == .triage ? .success(TriageRecord.writing(record, on: line.text))
+                : .failure(.notApplicable("It isn't a triage item."))
         }
         return edited.map { newText in
             var lines = lines

@@ -67,6 +67,24 @@ public enum SectionFocus {
         return lines.text
     }
 
+    /// A section's own prose: its paragraphs before its first list item or
+    /// subsection, as one run of text, for the focus card's lines
+    /// (docs/design/focus.md, A block's box and lines, question 25). Empty
+    /// when it has none.
+    public static func prose(of title: String, near line: Int, in text: String) -> String {
+        let document = MarkdownDocument(text)
+        guard let heading = heading(title, near: line, in: document) else { return "" }
+        var words: [String] = []
+        for line in document.lines[(heading.line + 1)..<heading.end] {
+            guard line.isBody else { if !words.isEmpty { break } else { continue } }
+            if line.heading != nil || line.listItem != nil { break }
+            let trimmed = line.text.trimmingWhitespace()
+            if trimmed.isEmpty || trimmed.hasPrefix(">") && trimmed.count == 1 { continue }
+            words.append(trimmed.hasPrefix("> ") ? String(trimmed.dropFirst(2)) : trimmed)
+        }
+        return words.joined(separator: " ")
+    }
+
     /// After a tick: the text without `#focus` on each focused heading whose
     /// section has no open task left, so the same write ends it.
     public static func finishing(_ text: String, path: String) -> String {

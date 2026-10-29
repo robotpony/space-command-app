@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.140.0 — 2026-10-29
+
+### Added
+
+- **Triage lists.** A list of things to sort, each into your plan, into Future, or away, with Plan · Later · Drop on every item. A choice writes as you pick it, and ⌘Z takes it back.
+  - **From a session's copy:** a copy that starts `␣⌘ Triage` shows on the Clipboard tab as its list's title and "3 to sort". Plan starts a phase named for the list after your plan's last one in the project's PLAN.md; Later goes under Future; Drop writes nothing. A session's recommendation is outlined, never picked for you. Copy Summary copies your choices.
+  - **From a file:** a `#triage` heading makes its lines items to sort on the Tasks tab. A sorted line is copied into the plan, and keeps "→ Phase 25", "→ Future" or a strike-through as its record.
+  - **Sorted items** fold to one line saying where they went; click to change your mind. Squash Done clears them, as it does finished tasks.
+- **A focus's detail.** Click the focus card to open it, headed "<project> Focus": the focus in full, its project, file, tasks and since when, then its tasks, and Remove Focus. Click the header's title, or ‹, to go back.
+
+### Changed
+
+- The focus card is simpler: its box on the left, its title, and a line or two of the text: a section's own words, or a project's next task. The rest is in its detail.
+- A section's, a file's or a project's focus has a box of its own, drawn as two boxes stacked. It ticks every open task and ends the focus, in one ⌘Z, asking first when there's more than one. A post's box is Publish.
+
 ## 0.139.1 — 2026-10-28
 
 ### Fixed

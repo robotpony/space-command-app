@@ -108,6 +108,12 @@ public struct FocusPrompts: Codable, Equatable, Sendable {
         return Set(seen.filter { $0.value == day }.keys)
     }
 
+    /// The day a focus was first seen, `YYYY-MM-DD`; nil when it was there
+    /// before the first look, or never seen.
+    public func firstSeenDay(_ key: TaskList.Key) -> String? {
+        firstSeen?[key].flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     /// A focus taken from the card's offer counts as set today, so it leads.
     public mutating func chose(_ key: TaskList.Key, on day: String) {
         firstSeen?[key] = day
