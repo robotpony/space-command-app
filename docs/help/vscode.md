@@ -2,7 +2,7 @@
 
 Space Command for VS Code is an extension for writing tasks, ideas, and principles in VS Code, Cursor, and VSCodium, with the same tag rules Space Command reads. It adds commands to mark tasks done, set a focus, priority, or snooze, tidy tags, and move a task to another file. It suggests tags and dates as you type. It shows tags in Space Command's colours, in the editor and the Markdown preview, lets you tick a box with a click, and switches to Space Command at the line you're on.
 
-**It's an early test.** Version 0.10.0 is for early testers, and it will change. Tell us what works and what doesn't.
+**It's an early test.** Version 0.11.1 is for early testers, and it will change. Tell us what works and what doesn't.
 
 **You don't need it.** Space Command reads your folders the same way with or without the extension, and your editor stays an ordinary editor. The extension is handy if you write tasks in VS Code: fewer tags to type, and fewer to get wrong.
 
@@ -12,20 +12,20 @@ You need VS Code 1.90 or later, Cursor, or VSCodium.
 
 ## Download
 
-[Download Space Command for VS Code 0.10.0](/help/downloads/space-command-vscode-0.10.0.zip) (zip, 24 KB)
+[Download Space Command for VS Code 0.11.1](/help/downloads/space-command-vscode-0.11.1.zip) (zip, 25 KB)
 
-Its SHA-256 checksum is `7129bf1c47b34781a7333c95f6fcc991df9558eb819c37a42a68b9c3e95c3669`.
+Its SHA-256 checksum is `e63cfd0d2a56cc47e4ad01d2918b3fed6ab3a19a5f6c10dc93afddd45dd2ccec`.
 
 ## Install the extension
 
 To install it:
 
 1. Download the zip above.
-2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.10.0.vsix`.
+2. Unzip it. You get a `space-command-vscode` folder holding `space-command-0.11.1.vsix`.
 3. In VS Code, open the Extensions view with <kbd>⇧⌘X</kbd>.
 4. Click **⋯** at the top of the view.
 5. Choose **Install from VSIX…**.
-6. Pick `space-command-0.10.0.vsix`.
+6. Pick `space-command-0.11.1.vsix`.
 7. Reload the window when VS Code asks.
 
 Cursor and VSCodium install it the same way.
@@ -33,7 +33,7 @@ Cursor and VSCodium install it the same way.
 From Terminal, you can install it with one command instead:
 
 ```
-code --install-extension space-command-0.10.0.vsix
+code --install-extension space-command-0.11.1.vsix
 ```
 
 Use `cursor` or `codium` in place of `code` for those editors.
@@ -124,10 +124,14 @@ In Markdown files, tags show in Space Command's colours, each on a soft chip, in
 | `#p1` | Clay |
 | `#p2` | Amber |
 | `#idea` | Sage |
+| `#triage` | Oak |
+| `#fail` | Terracotta |
 | `#snooze` | A dashed outline |
 | Every other tag | Dim |
 
-Done tasks are dimmed and struck through, with their tags faded.
+Done tasks are dimmed and struck through, with their tags faded, and so are sorted lines in a triage list.
+
+A `#triage` heading, or a `#triage` line of its own, marks a list to sort in Space Command with Plan, Later, and Drop (see [Triage lists](triage.md)). The extension suggests the tag and colours it, but doesn't sort: its task commands leave those lines alone, saying "That line is for sorting in Space Command."
 
 Beside the line number, a Leaf ring marks a task in focus, and a Terracotta dot marks a task at `#p0`.
 

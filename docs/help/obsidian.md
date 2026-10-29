@@ -74,6 +74,10 @@ TODO pick up the starter from Sam
 
 `#p0`–`#p4` and `#snooze` on the title, or on a line of only tags, cover every item in the note without its own. Before 1.4.0, a tag on the `#` title opened a list under it, as a heading does.
 
+### Lists to sort
+
+`#triage` on a heading, on the `#` title, or on a line of its own marks a list to sort in Space Command, with Plan, Later, and Drop (see [Triage lists](triage.md)). The plugin offers the tag as you type, shows it on an Oak chip, and starts a plain bullet when you press <kbd>Return</kbd> on a `#triage` heading. It doesn't sort: the box and the tag commands leave those lines alone, unless a line carries its own `#todo`. `PLAN.md` and the other task files don't read `#triage`.
+
 ### Quick Add
 
 Press <kbd>⇧⌘A</kbd> on an empty line to start a task:

@@ -174,6 +174,8 @@ To see your references, choose **Saved** in the filter bar. With a project picke
 
 A Claude session, or anything else, can ask you numbered questions. Copy the list, and you can answer it on the Clipboard tab, then paste your answers back.
 
+A list of things to sort into your plan, rather than questions, starts `␣⌘ Triage` instead (see [Triage lists](triage.md)).
+
 ![A list of questions with Yes and No chips, lettered options, a recommended one already picked, and a note field open beside the chips](shot:clipboard-qa)
 
 A copy counts as a question list when either is true:
@@ -255,6 +257,7 @@ The line is `␣⌘`, then the kind, then any of a sender, a date, and `in <scop
 | --- | --- |
 | `␣⌘ Copy · in w42` | A plain copy, filed under w42 |
 | `␣⌘ Questions · commander · 2026-10-23 · in w42` | A question list (see [Answering questions](#answering-questions)), from the commander, filed under w42 |
+| `␣⌘ Triage · commander · 2026-10-29 · in w42` | A list to sort (see [Triage lists](triage.md)), with a `# Title` line under it |
 
 The scope is either:
 
@@ -283,7 +286,7 @@ When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line,
 
 ## Squashing copies
 
-A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, a copy you've opened, and questions you haven't answered yet stay.
+A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, a copy you've opened, questions you haven't answered yet, and a triage list with items still to sort stay.
 
 To change how long copies stay:
 

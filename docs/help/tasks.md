@@ -107,6 +107,7 @@ A row shows its line as written, with each tag as a chip where you wrote it, `#t
 | `#focus` | The top priority, first in every view | |
 | `#p0` `#p1` `#p2` `#p3` `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
+| `#triage` | A list to sort into your plan (see [Triage lists](triage.md)) | |
 
 ### Tags on a heading or a whole file
 
@@ -410,7 +411,7 @@ Squash Done takes every finished task in its reach, including ones Today's budge
 
 ### The squash notice
 
-Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. After **Squash in Today**, one notice counts both kinds, such as "Squashed 3 done tasks and 4 old copies", or names the one kind that went, and its **Undo**, or <kbd>⌘Z</kbd> on Today, brings both back. A small ring empties as the minute runs.
+Every squash leaves a notice above the list for a minute, such as "Squashed 3 done tasks", with **Undo** and **✕**. That includes rows rolling off on their own, as well as **Squash Done**. After **Squash in Today**, one notice counts both kinds, such as "Squashed 3 done tasks and 4 old copies", or names the one kind that went. Sorted lines from a [triage list](triage.md) count as their own kind, as in "Squashed 2 done tasks and 3 sorted lines". Its **Undo**, or <kbd>⌘Z</kbd> on Today, brings both back. A small ring empties as the minute runs.
 
 - Click **Undo** to bring the rows back.
 - Another squash within the minute adds to the count and starts the minute again.

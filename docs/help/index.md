@@ -13,6 +13,7 @@ Space Command is a macOS menu bar app and sidebar for people who work in Markdow
 - [Projects and health](projects.md): the Projects tab: the board, a project's page, health flags, and Project Info.
 - [Posts](posts.md): Hugo drafts and posts, new posts, publishing, and preview.
 - [Clipboard](clipboard.md): cleaning up copies, Markdown styles, tasks, saved references, and agent maps.
+- [Triage lists](triage.md): sorting a list into your plan, from a copy or a file, with Plan, Later, and Drop.
 
 ## Integrations
 
@@ -30,4 +31,4 @@ Want Space Command in another app? Ask for it, and say how you'd use it.
 - [Key commands](keys.md): every key, by where it works, and search and the filter bar.
 - [Tips and special interactions](tips.md): clicks, double-clicks, and right-click menus worth knowing.
 
-These pages describe Space Command `0.138.0`.
+These pages describe Space Command `0.141.1`.

@@ -60,7 +60,7 @@ else
   # Under a stand-in home, so the welcome and Settings show the world as ~/projects (--home).
   WORLD="$PWD/.build/help-home/projects"
   OUT="docs/help/shots"
-  # In the order setup.md shows them, then tasks.md's, focus.md's, posts.md's, and clipboard.md's.
+  # In the order setup.md shows them, then tasks.md's, focus.md's, posts.md's, clipboard.md's, and triage.md's.
   SHOTS=(
     "welcome-folders 380x440 --welcome folders"
     "welcome-scanning 380x440 --welcome count --scanning"
@@ -92,6 +92,9 @@ else
     "post-detail    380x560 --tab posts --show-posts --post-detail What_a_starter_actually_is --floating"
     "preview-tasks  380x440 --tab projects --scope crumb-notes.blog --show-posts --preview-state running --floating"
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json --floating"
+    "triage-copy    380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-triage.json --floating"
+    "triage-decided 380x440 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-triage-decided.json --floating"
+    "triage-file    380x900 --tab tasks --scope starter-timer --floating"
   )
   WORLD_ARGS=(--help-shots)
   HOME_ARGS=(--home "$(dirname "$WORLD")")
