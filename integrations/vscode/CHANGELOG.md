@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.1 (2026-10-29)
+
+### Fixed
+
+- A line sorted into a plan whose phases have no numbers, ending like `→ Beta requests`, is dimmed too, as Space Command now writes it.
+- In a note marked `#triage` as a whole, only the outer bullets are lines to sort; bullets nested under them are notes, as in Space Command. Boxes still count at any depth.
+
 ## 0.11.0 (2026-10-29)
 
 ### Added

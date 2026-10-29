@@ -81,3 +81,8 @@ Hand tests for ␣⌘ Space Command for VS Code. Install with `scripts/install.s
 - [ ] V45. On `- Export to CSV` under that heading, ⌘↩ and ⌘. do nothing, and Mark Done from the command palette says the line is for sorting in Space Command. A `- [ ] check the logs #todo` line under it still ticks. #p0
 - [ ] V46. In a note starting with a bare `#triage` line, plain bullets and boxes behave as in V44 and V45. In a file named PLAN.md, a `#triage` heading's boxes tick as tasks. #p0
 - [ ] V47. Open the Markdown preview on that note: `#triage` is a green chip, and the sorted lines are dimmed. #p0
+
+## 0.11.1
+
+- [ ] V48. Under `## Beta requests #triage`, `- Settings search → Beta requests` is dimmed and struck; `- Settings search → beta requests` isn't. #p0
+- [ ] V49. In a note starting with a bare `#triage` line, a bullet nested under another is plain text: ⌘↩ ticks nothing there and Mark Done doesn't say it's for sorting. A nested `- [ ]` box is still a line to sort. #p0
