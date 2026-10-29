@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **The welcome opens on a launch whose folders and settings are loaded, and can't be closed** (0.144.2; the user, 2026-10-29): no Cancel or close. T168. #p0
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 
 ## Fixed
 
+- 2026-10-29 (0.144.3, 2c306e02): the welcome could open at launch with folders loaded, a race between the index's snapshot and its folders, and had no way out; it now checks the granted folders themselves, and every step has ✕, Esc and ⌘W. T168.
 - 2026-10-29 (0.144.0, 9d515bea): Preview's server wrote draft pages into the site's `public/` and linked `localhost` while opening `127.0.0.1`; it now serves from memory, with its address set to the one it opens. T165.
 - 2026-10-29 (0.142.2, 3516c3d1): a post's detail closed when its title changed, since it was keyed by the old title; it now follows the post. T162.
 - 2026-10-29 (0.142.2, 3516c3d1): Preview started its own Hugo server beside one already running for the site; ▶ now shows that server (marked "outside", never stopped by ■), and its own server takes a port free on IPv4 and IPv6. The direct build only. T161.
