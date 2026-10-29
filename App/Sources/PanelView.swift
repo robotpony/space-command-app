@@ -252,7 +252,7 @@ final class PanelState {
     /// A post's detail open over Posts' list: its scope name.
     private var postsDetail: String?
     /// A focus's detail open over the tab, by its project's name, which the
-    /// header reads as "space-command Focus" (docs/design/focus.md, Focus
+    /// header reads as "space-command · Focus" (docs/design/focus.md, Focus
     /// blocks, simpler). The tab, a pick or a scope leaving puts it away.
     private(set) var focusDetail: String?
 
@@ -503,24 +503,32 @@ final class PanelState {
         leaveView()
     }
 
-    /// The header's title: the picked project, or All, and the filter
-    /// that's on when it isn't All ("fugu · Ideas"), or the file choice
-    /// ("fugu · Plan").
+    /// The header's title: the picked project, or All, then " · " and the
+    /// view or the filter that's on when it isn't All ("fugu · Ideas"), or
+    /// the file choice ("fugu · Plan"), or a detail ("fugu · Focus",
+    /// "w42 · Post"). One rule for every title (docs/design/panel.md, The
+    /// title's delimiter, question 53).
     var title: String {
-        if let focusDetail { return "\(focusDetail) Focus" }
-        // A post's title doesn't fit the header: "w42 Post" (question 41).
-        if tab == .posts, let site = detailSite(scope) { return "\(site) Post" }
+        let (name, suffix) = titleParts
+        return suffix.map { "\(name) · \($0)" } ?? name
+    }
+
+    /// The title's name, which the ▾ picks, and what follows it, if anything.
+    var titleParts: (name: String, suffix: String?) {
+        if let focusDetail { return (focusDetail, "Focus") }
+        // A post's title doesn't fit the header: "w42 · Post" (question 41).
+        if tab == .posts, let site = detailSite(scope) { return (site, "Post") }
         let name = pickName ?? tab.allTitle
         switch tab {
-        case .posts where postsShow != .both: return "\(name) · \(postsShow.title)"
-        case .clipboard where clipShow != .all: return "\(name) · \(clipShow.title)"
-        case .projects where onBoard && projectsShow != .all: return "\(name) · \(projectsShow.title)"
-        case .today where todayShow != .all: return "\(name) · \(todayShow.title)"
+        case .posts where postsShow != .both: return (name, postsShow.title)
+        case .clipboard where clipShow != .all: return (name, clipShow.title)
+        case .projects where onBoard && projectsShow != .all: return (name, projectsShow.title)
+        case .today where todayShow != .all: return (name, todayShow.title)
         case .tasks:
-            if let fileChoice { return "\(name) · \(fileChoice.title)" }
-            guard filters.count == 1, let only = filters.first else { return name }
-            return "\(name) · \(only.title)"
-        default: return name
+            if let fileChoice { return (name, fileChoice.title) }
+            guard filters.count == 1, let only = filters.first else { return (name, nil) }
+            return (name, only.title)
+        default: return (name, nil)
         }
     }
 
@@ -797,24 +805,23 @@ private struct ScopeTitle: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Group {
-                // A long name is cut, keeping "Focus" or "Post".
-                if let project = state.focusDetail {
-                    HStack(spacing: 0) {
-                        Text(project).lineLimit(1)
-                        Text("\u{00A0}Focus").fixedSize()
-                    }
-                } else if state.tab == .posts, let site = state.detailSite(state.scope) {
-                    HStack(spacing: 0) {
-                        Text(site).lineLimit(1)
-                        Text("\u{00A0}Post").fixedSize()
-                    }
-                } else {
-                    Text(state.title).lineLimit(1)
+            // The name keeps its weight, since it's what the ▾ picks; the
+            // view or filter after it is Dim and regular, and a long name is
+            // cut before it, so it always shows (question 53).
+            let (name, suffix) = state.titleParts
+            HStack(spacing: 0) {
+                Text(name)
+                    .font(Typeface.title())
+                    .foregroundStyle(Palette.text)
+                    .lineLimit(1)
+                if let suffix {
+                    Text("\u{00A0}·\u{00A0}\(suffix)")
+                        .font(Typeface.ui(16, weight: .regular))
+                        .foregroundStyle(Palette.dim)
+                        .lineLimit(1)
+                        .fixedSize()
                 }
             }
-            .font(Typeface.title())
-            .foregroundStyle(Palette.text)
             Chevron()
                 .stroke(Palette.dim, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
                 .frame(width: 12, height: 12)

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.142.1 — 2026-10-29
+
+### Changed
+
+- The panel's title joins a project's name and what you're looking at with " · ", in the same way everywhere: "not-a-chef · Focus", "w42 · Post", "space-command · Ideas", "All tasks · Ideas". What follows the name is lighter, and a long name is cut before it, so it always shows.
+
 ## 0.142.0 — 2026-10-29
 
 ### Added

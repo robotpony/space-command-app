@@ -136,7 +136,7 @@ struct TickAllAsk: View {
 
 /// A focus's detail, a scope over the tab as a post's is (docs/design/
 /// focus.md, Focus blocks, simpler; mocks/focus-detail.html): the header
-/// reads "space-command Focus" and its menu goes back. Below it, the focus
+/// reads "space-command · Focus" and its menu goes back. Below it, the focus
 /// card in full, the metadata folded to a line, then its tasks, and Remove
 /// Focus at the foot. There's no Complete: the box is that.
 struct FocusDetail: View {

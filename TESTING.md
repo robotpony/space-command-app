@@ -1056,7 +1056,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     Result:
 - [ ] T157. Focus, simpler: the slim card, its detail and Tick All (0.140.0). Uses `focus-simpler/`. #p0
     1. In `focus-simpler`'s scope, the card reads "Search at scale", its prose under it in two lines, with a Stack box on the left. No folder icon, count line or ▶.
-    2. Click the card: the header reads "focus-simpler Focus". Below it: the card in full, "PLAN.md · 1 of 4 done" with a bar, the section's tasks, and Remove Focus.
+    2. Click the card: the header reads "focus-simpler · Focus". Below it: the card in full, "PLAN.md · 1 of 4 done" with a bar, the section's tasks, and Remove Focus.
     3. Click "PLAN.md · 1 of 4 done": Project, File (with Show in Finder), Tasks and Since show.
     4. Click the title: PLAN.md opens at the heading.
     5. Click the Stack box: "Tick 3 open tasks and end the focus?" with Cancel · Tick All. Cancel, then click it again and Tick All.
@@ -1080,11 +1080,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On Tasks › Today, with a focus on the card, right-click the P0 card's label: Focus. Focus Now · Cancel · Focus Next shows under the label.
     2. Focus Next: the card stays, and its "1 of N" counts one more. ›: the next is "N #p0 tasks", with the Terracotta chip.
     3. Right-click the P0 card again: Remove Focus. Pick it, then Focus again and Focus Now: the card reads "N #p0 tasks", with "Next: …" under it and no box.
-    4. Click the card: the header reads "Today Focus". Below it: the card in full, "0 of N done" with a bar, the #p0s by project, each with its box, then Remove Focus.
+    4. Click the card: the header reads "Today · Focus". Below it: the card in full, "0 of N done" with a bar, the #p0s by project, each with its box, then Remove Focus.
     5. Click "0 of N done": only Tasks and Since show.
     6. Go back. In `focus-p0s/ledger/TODO.md`, change its #p0 to #p1 and save: the count drops by one. Add `- [ ] Call the bank #p0` and save: it goes up by one.
-    7. On All projects, click the card: the header reads "All Focus".
+    7. On All projects, click the card: the header reads "All · Focus".
     8. Right-click the menu bar mark: the menu leads with Remove Focus. Pick it: the card goes back to the focus before. Right-click the mark again: Focus ▸ Focus Now, Focus Next. Pick Focus Now.
     9. In the detail, tick each #p0 one by one. On the last, the detail goes back and the card offers what's next. ⌘Z: the last #p0 is open again, and so is the focus.
     10. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger` to start over.
+    Result:
+- [ ] T160. The title's " · " (0.142.1). #p0
+    1. On Tasks, pick a project, then Show › Ideas: the title reads "<project> · Ideas", the name in the title's weight, " · Ideas" Dim and lighter.
+    2. Click the focus card: "<project> · Focus". On Posts, open a post's detail: "<site> · Post".
+    3. Make the panel narrow, on a project with a long name: the name is cut with "…", and " · Focus" still shows.
     Result:
