@@ -14,11 +14,14 @@ import {
   completeLine,
   DONE_TAGS,
   hasAnyTag,
+  isTriageItem,
   KIND_TAGS,
   LineContext,
   readsAsDone,
   reopenLine,
+  ItemKind,
   taggedHeadingKind,
+  TRIAGE_REFUSAL,
   WriteResult,
 } from "./tags";
 
@@ -35,21 +38,29 @@ export interface Selection {
  * tagged heading, else the file's bare kind line when it's a checkbox or
  * TODO line, else a well-known task file's kind when it's a checkbox line
  * outside a fence), and whether it's a heading with children. `path` is the
- * file's path, for the task-file rule; without it that rule is skipped.
+ * file's path, for the task-file rule; without it that rule is skipped. A
+ * task file doesn't read `#triage`, so there a triage heading or file kind
+ * gives way to the file's own.
  */
 export function lineContext(lines: string[], line: number, path?: string): LineContext {
+  const inTaskFile = taskFileKind(path) !== null;
   const block = findBlock(lines, line);
   if (block?.headingLine === line) {
     // A title's kind tag covers the note's items, so it refuses like a heading with children.
     const titleKind = line === titleLine(lines) && taggedHeadingKind(lines[line]) !== null;
-    return { headingHasChildren: titleKind || sectionChildren(lines, block).length > 0 };
+    return withTaskFile({ headingHasChildren: titleKind || sectionChildren(lines, block).length > 0 }, inTaskFile);
   }
-  const headingKind = block ? sectionKind(lines, block.headingLine) : null;
-  if (headingKind) return { headingKind };
-  const kind = isFileKindLine(lines[line]) ? fileKind(lines) : null;
-  if (kind) return { headingKind: kind };
+  const read = (kind: ItemKind | null) => (kind === "triage" && inTaskFile ? null : kind);
+  const headingKind = read(block ? sectionKind(lines, block.headingLine) : null);
+  if (headingKind) return withTaskFile({ headingKind }, inTaskFile);
+  const kind = read(isFileKindLine(lines[line]) ? fileKind(lines) : null);
+  if (kind) return withTaskFile({ headingKind: kind }, inTaskFile);
   const taskKind = isTaskFileBox(lines, line, path) ? taskFileKind(path) : null;
-  return taskKind ? { headingKind: taskKind } : {};
+  return withTaskFile(taskKind ? { headingKind: taskKind } : {}, inTaskFile);
+}
+
+function withTaskFile(ctx: LineContext, inTaskFile: boolean): LineContext {
+  return inTaskFile ? { ...ctx, inTaskFile } : ctx;
 }
 
 /** A checkbox line, outside a fence, in a well-known task file (`PLAN.md`, `TODO.md`, …), where boxes are items untagged. */
@@ -126,12 +137,18 @@ export interface OpResult {
 
 export type LineOp = (line: string, ctx: LineContext) => WriteResult;
 
-/** Runs `op` on each target line; refused lines are skipped. `path` is the file's, for `lineContext`. */
+/**
+ * Runs `op` on each target line; refused lines are skipped, triage lines
+ * among them (Space Command sorts those). `path` is the file's, for `lineContext`.
+ */
 export function applyOp(lines: string[], targets: number[], op: LineOp, path?: string): OpResult {
   const changes: LineChange[] = [];
   let reason: string | undefined;
   for (const line of targets) {
-    const result = op(lines[line], lineContext(lines, line, path));
+    const ctx = lineContext(lines, line, path);
+    const result = isTriageItem(lines[line], ctx)
+      ? TRIAGE_REFUSAL
+      : op(lines[line], ctx);
     if (result.ok) {
       if (result.line !== lines[line]) changes.push({ line, text: result.line });
     } else {

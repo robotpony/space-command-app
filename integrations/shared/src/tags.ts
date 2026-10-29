@@ -11,7 +11,9 @@
  * heading never gains a kind tag. Section rules follow Space Command's
  * TaggedLinesParser.swift: any heading level opens a section when it
  * carries an open kind tag, a done heading (`#todone`) doesn't, and a
- * child's own kind tag wins over the heading's.
+ * child's own kind tag wins over the heading's. A triage line (`#triage`,
+ * sorted in Space Command with Plan · Later · Drop) takes none of the tag
+ * writes: Space Command writes its record.
  */
 
 import { headingLevel } from "./blocks";
@@ -20,18 +22,22 @@ export const TASK_TAGS = ["#todo", "#todos"] as const;
 export const DONE_TAGS = ["#todone", "#todones"] as const;
 export const IDEA_TAGS = ["#idea", "#ideas", "#ideation"] as const;
 export const PRINCIPLE_TAGS = ["#principle", "#principles"] as const;
-export const KIND_TAGS: readonly string[] = [...TASK_TAGS, ...DONE_TAGS, ...IDEA_TAGS, ...PRINCIPLE_TAGS];
+/** A line to sort: Plan · Later · Drop, in Space Command. */
+export const TRIAGE_TAG = "#triage";
+export const KIND_TAGS: readonly string[] = [...TASK_TAGS, ...DONE_TAGS, ...IDEA_TAGS, ...PRINCIPLE_TAGS, TRIAGE_TAG];
 export const FOCUS_TAG = "#focus";
 export const PRIORITY_TAGS = ["#p0", "#p1", "#p2", "#p3", "#p4"] as const;
 /** The tag snooze writes. */
 export const SNOOZE_TAG = "#snooze";
 /** Read as snoozed; `#future` and `#snoozed` are never written or renamed, only removed by unsnooze. */
 export const SNOOZE_TAGS = [SNOOZE_TAG, "#snoozed", "#future"] as const;
+/** A test that failed, in a test file. */
+export const FAIL_TAG = "#fail";
 
-export type ItemKind = "task" | "idea" | "principle";
+export type ItemKind = "task" | "idea" | "principle" | "triage";
 
 /** What a tag means to Space Command. Every tag outside the vocabulary is a project/category tag. */
-export type TagRole = "todo" | "todone" | "idea" | "principle" | "focus" | "priority" | "snooze" | "category";
+export type TagRole = "todo" | "todone" | "idea" | "principle" | "triage" | "focus" | "priority" | "snooze" | "fail" | "category";
 
 export function tagRole(tag: string): TagRole {
   const name = tag.toLowerCase();
@@ -39,9 +45,11 @@ export function tagRole(tag: string): TagRole {
   if ((DONE_TAGS as readonly string[]).includes(name)) return "todone";
   if ((IDEA_TAGS as readonly string[]).includes(name)) return "idea";
   if ((PRINCIPLE_TAGS as readonly string[]).includes(name)) return "principle";
+  if (name === TRIAGE_TAG) return "triage";
   if (name === FOCUS_TAG) return "focus";
   if ((PRIORITY_TAGS as readonly string[]).includes(name)) return "priority";
   if ((SNOOZE_TAGS as readonly string[]).includes(name)) return "snooze";
+  if (name === FAIL_TAG) return "fail";
   return "category";
 }
 
@@ -59,6 +67,11 @@ export interface LineContext {
   headingKind?: ItemKind;
   /** The line is a tagged heading with child lines (completion refuses). */
   headingHasChildren?: boolean;
+  /**
+   * The line is in a well-known task file (`PLAN.md`, `TODO.md`, …), where
+   * `#triage` isn't read: its boxes are tasks there, as in Space Command.
+   */
+  inTaskFile?: boolean;
 }
 
 export type WriteResult = { ok: true; line: string } | { ok: false; reason: string };
@@ -203,11 +216,12 @@ export function hasAnyTag(line: string, tags: readonly string[]): boolean {
 }
 
 /**
- * Kind named by the line's own open kind tag, if any: idea over principle
- * over task, as in TaggedLinesParser.kind(of:): a line tagged `#todo` and
- * `#idea` is an idea not yet made a task.
+ * Kind named by the line's own open kind tag, if any: triage over idea
+ * over principle over task, as in TaggedLinesParser.kind(of:): a line
+ * tagged `#todo` and `#idea` is an idea not yet made a task.
  */
 export function ownKind(line: string): ItemKind | null {
+  if (hasAnyTag(line, [TRIAGE_TAG])) return "triage";
   if (hasAnyTag(line, IDEA_TAGS)) return "idea";
   if (hasAnyTag(line, PRINCIPLE_TAGS)) return "principle";
   if (hasAnyTag(line, TASK_TAGS)) return "task";
@@ -225,6 +239,35 @@ export function taggedHeadingKind(line: string): ItemKind | null {
 
 export function isTaggedHeading(line: string): boolean {
   return taggedHeadingKind(line) !== null;
+}
+
+/**
+ * True for a line Space Command sorts rather than ticks: its own `#triage`,
+ * or a child of a `#triage` heading or file without a kind tag of its own.
+ * Never in a well-known task file. Every tag write refuses it.
+ */
+export function isTriageItem(line: string, ctx: LineContext = {}): boolean {
+  if (ctx.inTaskFile) return false;
+  const own = ownKind(line);
+  if (own) return own === "triage";
+  return ctx.headingKind === "triage" && !hasAnyTag(line, DONE_TAGS);
+}
+
+export const TRIAGE_REFUSAL: WriteResult = { ok: false, reason: "That line is for sorting in Space Command." };
+
+/** Where a sorted triage line went (TriageRecord): into a phase, Future, or dropped. */
+export type TriageRecord = { phase: string } | "later" | "drop";
+
+const TRIAGE_RECORD = /\s→\s(Phase\s+\d+|Future)\s*$/;
+
+/**
+ * The record a triage line carries, or null while it's unsorted: ` → Phase
+ * 25` or ` → Future` at its end, or the line struck through (TriageRecord.read).
+ */
+export function triageRecord(line: string): TriageRecord | null {
+  const match = line.match(TRIAGE_RECORD);
+  if (match) return match[1] === "Future" ? "later" : { phase: match[1] };
+  return isStruck(line) ? "drop" : null;
 }
 
 // MARK: - Line edits
@@ -352,6 +395,7 @@ const TASK_FORM_OF_IDEA: Record<string, string> = { "#idea": "#todo", "#ideas": 
  * - a struck line, or one already done: refused, left alone
  */
 export function completeTaskLine(line: string, ctx: LineContext = {}): WriteResult {
+  if (isTriageItem(line, ctx)) return TRIAGE_REFUSAL;
   if (isStruck(line)) return { ok: false, reason: "That line is already done." };
 
   const hasTask = hasAnyTag(line, TASK_TAGS);
@@ -398,6 +442,7 @@ export function completeTaskLine(line: string, ctx: LineContext = {}): WriteResu
  * no box is struck through, trailing tags left outside the `~~`.
  */
 export function letGoLine(line: string, ctx: LineContext = {}): WriteResult {
+  if (isTriageItem(line, ctx)) return TRIAGE_REFUSAL;
   if (isStruck(line) || boxState(line) === true) return { ok: false, reason: "That line is already done." };
   if (headingLevel(line) && ctx.headingHasChildren) {
     return { ok: false, reason: "Complete the items under this heading one by one." };
@@ -416,8 +461,10 @@ function strikeResult(line: string): WriteResult {
  * principles by `letGoLine`. A child's own kind tag wins over its heading's.
  */
 export function completeLine(line: string, ctx: LineContext = {}): WriteResult {
+  if (isTriageItem(line, ctx)) return TRIAGE_REFUSAL;
   const kind = ownKind(line) ?? (hasAnyTag(line, DONE_TAGS) ? "task" : ctx.headingKind ?? "task");
-  return kind === "task" ? completeTaskLine(line, ctx) : letGoLine(line, ctx);
+  // A `#triage` line in a task file is one of its tasks.
+  return kind === "task" || kind === "triage" ? completeTaskLine(line, ctx) : letGoLine(line, ctx);
 }
 
 /**
@@ -438,11 +485,11 @@ export function reopenLine(line: string): WriteResult {
  * is the line *after* the toggle; its box state says which way it went.
  * - checked with `#todo(s)` → `#todone(s)`; unchecked with `#todone(s)` → `#todo(s)`
  * - under a tagged heading: nothing (the heading carries the tag)
- * - struck lines, idea and principle lines: nothing
+ * - struck lines, idea, principle and triage lines: nothing
  */
 export function syncCheckboxToggle(line: string, ctx: LineContext = {}): string | null {
   const box = boxState(line);
-  if (box === null || isStruck(line)) return null;
+  if (box === null || isStruck(line) || isTriageItem(line, ctx)) return null;
   if (hasAnyTag(line, [...IDEA_TAGS, ...PRINCIPLE_TAGS])) return null;
 
   // Under a tagged heading the box is the whole state — unless the child
@@ -557,7 +604,7 @@ const DATE_WORDS = new Set(["@today", "@tomorrow", "@yesterday"]);
 function tidyGroup(token: string): number {
   if (token.startsWith("@")) return 4;
   switch (tagRole(token)) {
-    case "todo": case "todone": case "idea": case "principle": return 0;
+    case "todo": case "todone": case "idea": case "principle": case "triage": return 0;
     case "priority": return 1;
     case "focus": return 2;
     case "snooze": return 2;
@@ -623,6 +670,7 @@ export function kindTagForDetached(line: string, kind: ItemKind | null): string 
     case "task": return boxState(line) === true ? "#todone" : "#todo";
     case "idea": return "#idea";
     case "principle": return "#principle";
+    case "triage": return "#triage";
     default: return null;
   }
 }
