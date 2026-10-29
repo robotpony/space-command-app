@@ -335,6 +335,8 @@ final class TasksController {
         if let at = arguments.firstIndex(of: "--focus-project"), at + 1 < arguments.count {
             kept.projects.formUnion(snapshot.projects.filter { $0.project.name == arguments[at + 1] }.map(\.ref))
         }
+        // `--focus-p0s`: every open #p0 is the focus for the run, unsaved.
+        if arguments.contains("--focus-p0s") { kept.p0s = true }
         // `--focus-failed <name>` and `--offer-failed <name>`: that project's
         // test file's failed tests as the focus, or offered as a section of
         // them ending would, for the run, unsaved.
@@ -1269,6 +1271,7 @@ final class TasksController {
     }
 
     func unfocus(_ item: IndexedItem) {
+        if item.fileFocus?.p0s == true { return unfocusP0s() }
         if item.fileFocus?.tests != nil { return unfocusTests(item.file) }
         if item.fileFocus?.isProject == true, let project = item.project { return unfocusProject(project) }
         if let heading = item.fileFocus?.heading { return unfocusBlock(.section(item.file, heading)) }
@@ -1295,11 +1298,15 @@ final class TasksController {
         detailItem = item
         askingTickAll = nil
         detailMetaOpen = TaggedText.unfolds
-        state.openFocusDetail(placeName(item))
+        state.openFocusDetail(placeName(item, state: state))
     }
 
     /// The focus's project, or its folder, as the detail's header names it.
-    func placeName(_ item: IndexedItem) -> String {
+    /// The #p0s' is Today's or All tasks', from wherever it was opened.
+    func placeName(_ item: IndexedItem, state: PanelState? = nil) -> String {
+        if item.fileFocus?.p0s == true {
+            return state.map { $0.tab == .tasks && scope(named: $0.tasksScope) == .all } == true ? "All" : "Today"
+        }
         if let project = item.project, let name = library.snapshot?.project(project)?.project.name { return name }
         return library.roots.first { $0.id == item.root }?.info.name ?? ""
     }
@@ -1315,7 +1322,7 @@ final class TasksController {
 
     /// The tasks a focus covers, done or open.
     func blockTasks(_ item: IndexedItem) -> [IndexedItem] {
-        library.snapshot.map { TaskList.blockTasks(item, in: $0) } ?? []
+        library.snapshot.map { TaskList.blockTasks(item, since: item.fileFocus?.p0s == true ? focusSince(item) : nil, in: $0) } ?? []
     }
 
     /// Those its box would tick.
@@ -1491,6 +1498,33 @@ final class TasksController {
         changeKept { $0.projects.remove(project) }
     }
 
+    // MARK: The #p0s as the focus
+
+    /// Every open `#p0` is the focus (docs/design/focus.md, Focus the #p0s).
+    var isFocusP0s: Bool { kept.p0s }
+
+    /// Where Focus on Today's p0 card asks Focus Now or Focus Next.
+    nonisolated static let p0CardID = "p0card"
+
+    /// Focus, from Today's p0 card or the menu bar mark's menu: kept by the
+    /// app, nothing written, and live. It joins the queue as a block does,
+    /// the p0 card asking Focus Now or Focus Next when Today's card has a
+    /// focus already (questions 48–51).
+    func focusP0s(behind current: IndexedItem?) {
+        focusBlock(.p0s, from: Self.p0CardID, behind: current)
+    }
+
+    /// Today's card focus, which the menu bar's Focus Now and Focus Next
+    /// place it against; nil when there's none, or it's the #p0s already.
+    func todayFocus() -> IndexedItem? {
+        list(.today)?.focus.flatMap { TaskList.Key($0) == TaskList.p0Key ? nil : $0 }
+    }
+
+    func unfocusP0s() {
+        guard kept.p0s else { return }
+        changeKept { $0.p0s = false }
+    }
+
     /// A kept focus changed and saved, with ⌘Z to put it back; `withWrite`
     /// when it ends with the write just made, so one ⌘Z takes back both.
     private func changeKept(withWrite: Bool = false, _ change: (inout KeptFocus) -> Void) {
@@ -1527,8 +1561,15 @@ final class TasksController {
         if ended.key == TaskList.testsKey(ended.file) {
             changeKept(withWrite: true) { $0.tests.removeAll { $0.file == ended.file } }
         }
+        // The #p0s end with their last, and Today's card offers what's next.
+        let p0s = ended.key == TaskList.p0Key
+        if p0s, kept.p0s { changeKept(withWrite: true) { $0.p0s = false } }
         guard offers[ended.group] == nil else { return }
         offers[ended.group] = Finished(key: ended.key, fromRow: true, ended: ended)
+        if p0s {
+            leadOffer = ended.group
+            if detailItem.map(TaskList.Key.init) == TaskList.p0Key { closeDetail() }
+        }
         saveOffers()
     }
 
@@ -1579,12 +1620,15 @@ final class TasksController {
         case section(RootPath, SectionFocus.Heading)
         case file(RootPath)
         case project(RootPath)
+        /// Every open `#p0`, from Today's p0 card or the menu bar mark.
+        case p0s
 
         var key: TaskList.Key {
             switch self {
             case .section(let file, let heading): TaskList.sectionKey(file, heading: heading.title)
             case .file(let file): TasksController.fileKey(file)
             case .project(let project): TaskList.projectKey(project)
+            case .p0s: TaskList.p0Key
             }
         }
     }
@@ -1628,6 +1672,8 @@ final class TasksController {
             focusFile(file)
         case .project(let project):
             if !kept.projects.contains(project) { changeKept { $0.projects.insert(project) } }
+        case .p0s:
+            if !kept.p0s { changeKept { $0.p0s = true } }
         }
     }
 
@@ -1643,6 +1689,13 @@ final class TasksController {
     /// An item's text as its row shows it, tags out.
     func copy(_ item: IndexedItem) {
         copy(CopyText.untagged(item.item.displayText), project: item.project)
+    }
+
+    /// The #p0s focus: "#p0 tasks", then each open one, unfiled, since
+    /// they're from every project.
+    func copyP0s() {
+        guard let snapshot = library.snapshot else { return }
+        copy(title: "#p0 tasks", items: TaskList.p0s(in: snapshot), project: nil)
     }
 
     /// A section, file, phase or project: its title, then its open items.
@@ -1716,6 +1769,8 @@ final class TasksController {
             unfocusFile(file)
         case .project(let project):
             unfocusProject(project)
+        case .p0s:
+            unfocusP0s()
         }
     }
 
@@ -2485,7 +2540,7 @@ struct TasksView: View {
                                     (indexed.item.kind == .idea ? state.showsIdeas : state.showsTasks)
                                         && (pick == nil || indexed.project == pick)
                                 }
-                                if !p0.isEmpty { P0Card(items: p0, tasks: tasks) }
+                                if !p0.isEmpty { P0Card(items: p0, focus: list.focus, tasks: tasks) }
                             }
                             if scope == .today || scope == .all, let snapshot = tasks.library.snapshot {
                                 ForEach(snapshot.tagChoices, id: \.self) { tag in
@@ -3803,7 +3858,11 @@ private struct FocusCard: View {
                 Button("Skip") { withAnimation(Motion.open) { tasks.skip(item) } }
                 Divider()
             }
-            if let file = item.fileFocus, file.isProject, let project = item.project {
+            if item.fileFocus?.p0s == true {
+                Button("Copy") { tasks.copyP0s() }
+                Divider()
+                Button("Remove Focus") { tasks.unfocus(item) }
+            } else if let file = item.fileFocus, file.isProject, let project = item.project {
                 if let scope = tasks.scopeName(.project(project)) {
                     Button("Go to Project") { tasks.showScope(scope) }
                     Divider()
@@ -3850,6 +3909,9 @@ private struct FocusCard: View {
         if let post, let posts {
             ItemMarker(kind: .todo, done: false, onToggle: { withAnimation(Motion.open) { posts.askToPublish(post) } })
                 .help("Publish")
+        } else if item.fileFocus?.p0s == true {
+            // No box: the #p0s are ticked one by one (question 50).
+            Color.clear.frame(height: 1)
         } else if item.fileFocus != nil {
             StackBox(count: tasks.openTasks(item).count) {
                 withAnimation(Motion.open) { tasks.tickBox(item, in: list) }
@@ -4074,9 +4136,14 @@ private struct TodayLine: View {
 /// Today's p0 card: every open `#p0`, while there are any (the menu bar
 /// dot's rule), built like the focus card in Terracotta, without its glow.
 /// Each row ticks, and its "project · file" opens it at its line
-/// (docs/design/panel.md, Answering the #p0 dot).
+/// (docs/design/panel.md, Answering the #p0 dot). Its right-click's Focus
+/// makes them all the focus, asking Focus Now or Focus Next under its
+/// label when the card has a focus already (docs/design/focus.md, Focus
+/// the #p0s).
 private struct P0Card: View {
     let items: [IndexedItem]
+    /// Today's card focus, which Focus places them against.
+    let focus: IndexedItem?
     let tasks: TasksController
 
     var body: some View {
@@ -4091,6 +4158,10 @@ private struct P0Card: View {
             .padding(.leading, 26)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("#p0 tasks")
+            if let asking = tasks.confirmingBlock, asking.section == TasksController.p0CardID {
+                BlockPlacement(block: asking.block, current: asking.current, tasks: tasks)
+                    .padding(.leading, 22)
+            }
             ForEach(items, id: \.rowID) { item in
                 HStack(alignment: .top, spacing: 8) {
                     ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { tasks.toggle(item) })
@@ -4118,6 +4189,14 @@ private struct P0Card: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.terracotta.opacity(0.45)))
+        // Its rows keep their own menus; the card's label and edges have this.
+        .contextMenu {
+            if tasks.isFocusP0s {
+                Button("Remove Focus") { tasks.unfocusP0s() }
+            } else {
+                Button("Focus") { tasks.focusP0s(behind: focus) }
+            }
+        }
     }
 
     /// The project's name, or the folder's for a line outside any project.

@@ -213,6 +213,9 @@ public struct FileFocusFacts: Equatable, Sendable {
     public var nextFile: RootPath? = nil
     /// Failed tests that are the focus: those not yet passed, by label.
     public var tests: [String]? = nil
+    /// Every open `#p0` as the focus, a set across projects
+    /// (docs/design/focus.md, Focus the #p0s).
+    public var p0s = false
 
     /// A project's whole group, rather than a file or a section.
     public var isProject: Bool { files != nil }
@@ -235,30 +238,36 @@ public struct KeptFocus: Codable, Equatable, Sendable {
     /// A test file's failed tests made the focus, one set per file
     /// (docs/design/focus.md, Focus the failed tests).
     public var tests: [FailedTests] = []
+    /// Every open `#p0` made the focus, from Today's p0 card or the menu
+    /// bar mark's menu (docs/design/focus.md, Focus the #p0s).
+    public var p0s = false
 
-    public init(projects: Set<RootPath> = [], files: Set<RootPath> = [], tests: [FailedTests] = []) {
+    public init(projects: Set<RootPath> = [], files: Set<RootPath> = [], tests: [FailedTests] = [], p0s: Bool = false) {
         self.projects = projects
         self.files = files
         self.tests = tests
+        self.p0s = p0s
     }
 
-    // Saved before `tests` was kept, it reads without one.
+    // Saved before `tests` or `p0s` was kept, it reads without them.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         projects = try container.decodeIfPresent(Set<RootPath>.self, forKey: .projects) ?? []
         files = try container.decodeIfPresent(Set<RootPath>.self, forKey: .files) ?? []
         tests = try container.decodeIfPresent([FailedTests].self, forKey: .tests) ?? []
+        p0s = try container.decodeIfPresent(Bool.self, forKey: .p0s) ?? false
     }
 
     /// Each one's card key, as `TaskList.Key` of the item its card shows.
     public var keys: Set<TaskList.Key> {
-        Set(projects.map(TaskList.projectKey) + files.map(TaskList.fileKey) + tests.map { TaskList.testsKey($0.file) })
+        Set(projects.map(TaskList.projectKey) + files.map(TaskList.fileKey) + tests.map { TaskList.testsKey($0.file) }
+            + (p0s ? [TaskList.p0Key] : []))
     }
 
     /// Only those in folders still granted.
     public func within(_ roots: Set<RootID>) -> KeptFocus {
         KeptFocus(projects: projects.filter { roots.contains($0.root) }, files: files.filter { roots.contains($0.root) },
-                  tests: tests.filter { roots.contains($0.file.root) })
+                  tests: tests.filter { roots.contains($0.file.root) }, p0s: p0s)
     }
 }
 

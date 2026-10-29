@@ -387,13 +387,15 @@ public struct TaskList: Equatable, Sendable {
     /// itself; a section's, a file's or a project's every task, for its
     /// detail and for its box, which ticks the open ones (docs/design/
     /// focus.md, Focus blocks, simpler). Snoozed ones and headings aren't.
-    public static func blockTasks(_ focus: IndexedItem, in snapshot: IndexSnapshot) -> [IndexedItem] {
+    /// The #p0s' are those open, and those ticked `since` they became the focus.
+    public static func blockTasks(_ focus: IndexedItem, since: Date? = nil, in snapshot: IndexSnapshot) -> [IndexedItem] {
         func isTask(_ item: Item) -> Bool {
             (item.kind == .todo || item.kind == .bug) && !item.isSnoozed && item.source != .taggedHeading
         }
         guard let facts = focus.fileFocus else {
             return snapshot.items.filter { Key($0) == Key(focus) }
         }
+        if facts.p0s { return p0Tasks(in: snapshot, since: since) }
         var seen: Set<Key> = []
         let items: [IndexedItem]
         if facts.isProject, let project = focus.project {
@@ -777,11 +779,36 @@ public struct TaskList: Equatable, Sendable {
             if aa != ab { return aa > ab }
             return a.index < b.index
         }
-        let top = order.first
-        let focus = top?.focus
+        var top = order.first
+        var focus = top?.focus
         func groupID(_ index: Int) -> String {
             let entry = placed[index]
             return (entry.project ?? entry.folder).map(Self.id) ?? "other/\(entry.title)"
+        }
+        // The scope's queue: each group's in turn, as the groups rank.
+        var seenInQueue: Set<Key> = []
+        var scopeQueue = order.flatMap { Self.queue(candidates[$0.index], setToday: setToday, placements: queue, skipped: skipped, in: snapshot) }
+            .filter { seenInQueue.insert(Key($0)).inserted }
+        // The #p0s made the focus: a set across projects, so it's on Today's
+        // and All tasks' card only, placed in the scope's queue rather than
+        // a group's (Focus the #p0s). Its home group is its first #p0's.
+        var p0s: IndexedItem?
+        var p0Group: Int?
+        if tasks, kept.p0s, scope == .today || scope == .all, let made = Self.p0sFocus(in: snapshot), !notNow.contains(Key(made)) {
+            p0s = made
+            p0Group = made.fileFocus?.nextFile.flatMap { file in
+                placed.firstIndex { $0.items.contains { $0.file == file && $0.item.lineNumber == made.fileFocus?.nextLine } }
+            }
+            // At the front (Focus Now, or set with nothing else the focus),
+            // or right behind the focus it was put behind while that's queued.
+            let placement = queue.last { $0.key == Key(made) }
+            let at = placement?.behind.flatMap { behind in scopeQueue.firstIndex { Key($0) == behind } }.map { $0 + 1 } ?? 0
+            scopeQueue.insert(made, at: at)
+            scopeQueue = Self.skipping(scopeQueue, skipped)
+            if Key(scopeQueue[0]) == Key(made) {
+                focus = made
+                top = p0Group.map { (made, nil, $0) }
+            }
         }
 
         // The offer: another focus in the finished one's group, then for
@@ -805,7 +832,7 @@ public struct TaskList: Equatable, Sendable {
         // A section, file or failed-tests focus ended through its rows
         // (question 21): the same offer, from where the block was, led by
         // its failed tests when it had any and they aren't the focus already.
-        if offer == nil, let ended, !candidates.joined().contains(where: { Key($0) == ended.key }),
+        if offer == nil, let ended, !candidates.joined().contains(where: { Key($0) == ended.key }), p0s.map(Key.init) != ended.key,
            let at = placed.indices.first(where: { groupID($0) == ended.group }) {
             let open = snapshot.items.filter {
                 $0.file == ended.file && !$0.item.isDone && !$0.item.isSnoozed && isTask($0.item)
@@ -934,11 +961,9 @@ public struct TaskList: Equatable, Sendable {
         list.firstFoldedGroup = foldOpen ? folded.first?.id : nil
         list.budgeted = Set(allowed.values.joined())
         list.heldBack = heldBack
-        list.queued = Set(candidates.joined().map(Key.init)).count
+        list.queued = Set(candidates.joined().map(Key.init)).count + (p0s == nil ? 0 : 1)
         if list.focus != nil {
-            var seen: Set<Key> = []
-            let all = order.flatMap { Self.queue(candidates[$0.index], setToday: setToday, placements: queue, skipped: skipped, in: snapshot) }
-            list.queue = Self.skipping(all.filter { seen.insert(Key($0)).inserted }, skipped)
+            list.queue = Self.skipping(scopeQueue, skipped)
             list.skipped = Set(skipped).intersection(list.queue.map(Key.init))
         }
         list.nextClear = nextClear

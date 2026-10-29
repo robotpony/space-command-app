@@ -64,9 +64,11 @@ extension TaskList {
     /// The block focus that `item` going to `test` (or, with nil, being
     /// ticked) leaves with nothing open: a section or a file whose last
     /// open task it was (a test counts once it's run, failed or passed),
-    /// or a failed-tests focus whose last test passes. A post's file focus
+    /// or a failed-tests focus whose last test passes, or the #p0s focus
+    /// whose last `#p0` is ticked, which goes first. A post's file focus
     /// lasts until it's published, so it's never one. Nil when none ends.
     public static func ending(_ item: IndexedItem, test: TestState?, kept: KeptFocus, in snapshot: IndexSnapshot) -> EndedBlock? {
+        if test == nil, let ended = endingP0s(item, kept: kept, in: snapshot) { return ended }
         let file = item.file
         let key = Key(item)
         let group = id(item.project ?? snapshot.project(containing: file) ?? RootPath(root: file.root, path: ""))

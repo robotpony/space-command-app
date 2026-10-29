@@ -23,7 +23,12 @@ struct SlimFocus<Box: View>: View {
                 .frame(width: 18, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 if let facts = item.fileFocus {
-                    title(Text(facts.title).font(Typeface.body(.semibold)).foregroundStyle(dim ? Palette.dim : Palette.text))
+                    // The #p0s' title wears the Terracotta chip: "3 #p0 tasks".
+                    if facts.p0s {
+                        title(TaggedText(text: facts.title, weight: .semibold, dim: dim, lineLimit: 1))
+                    } else {
+                        title(Text(facts.title).font(Typeface.body(.semibold)).foregroundStyle(dim ? Palette.dim : Palette.text))
+                    }
                     let text = Self.text(item, tasks: tasks)
                     if !text.isEmpty {
                         TaggedText(text: text, size: 12, dim: true, lineLimit: lines.map { TaggedText.unfolds ? nil : $0 } ?? nil)
@@ -57,7 +62,7 @@ struct SlimFocus<Box: View>: View {
 
     private func open() {
         if let facts = item.fileFocus {
-            if facts.isProject, let file = facts.nextFile, let line = facts.nextLine { return tasks.open(file, line: line) }
+            if facts.isProject || facts.p0s, let file = facts.nextFile, let line = facts.nextLine { return tasks.open(file, line: line) }
             return tasks.open(item.file, line: facts.heading != nil ? item.item.lineNumber : facts.nextLine)
         }
         tasks.open(item)
@@ -177,7 +182,10 @@ struct FocusDetail: View {
                 .textCase(.uppercase)
                 .padding(.leading, 26)
             SlimFocus(item: item, tasks: tasks, lines: nil, opensFile: true) {
-                if item.fileFocus != nil {
+                if item.fileFocus?.p0s == true {
+                    // No box: the #p0s are ticked one by one, below.
+                    Color.clear.frame(height: 1)
+                } else if item.fileFocus != nil {
                     StackBox(count: tasks.openTasks(item).count) { withAnimation(Motion.open) { tasks.tickBox(item, in: nil) } }
                 } else {
                     ItemMarker(kind: item.item.kind, done: item.item.isDone, onToggle: { finish(item) })
@@ -257,6 +265,7 @@ struct FocusDetail: View {
 
     /// "PLAN.md · 1 of 4 done", or a project's "14 open in 6 files".
     private func metaSummary(_ item: IndexedItem, done: Int, total: Int) -> String {
+        if item.fileFocus?.p0s == true { return "\(done) of \(total) done" }
         if let facts = item.fileFocus, facts.isProject {
             let files = facts.files ?? 0
             return "\(facts.open) open" + (files > 0 ? " in \(files) \(files == 1 ? "file" : "files")" : "")
@@ -269,7 +278,10 @@ struct FocusDetail: View {
         let isProject = item.fileFocus?.isProject == true
         let folder = item.project.map { tasks.library.folder(of: $0) }
         let site = posts?.previewSite(of: item.project)
+        let p0s = item.fileFocus?.p0s == true
         return Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 10, verticalSpacing: 6) {
+            // The #p0s are from every project, so only Tasks and Since.
+            if !p0s {
             row("Project") {
                 Text(tasks.placeName(item) + (site != nil && isProject ? " · Hugo site" : ""))
                     .foregroundStyle(Palette.text)
@@ -288,6 +300,7 @@ struct FocusDetail: View {
                         }
                     }
                 }
+            }
             }
             if total > 0 {
                 row("Tasks") {
@@ -397,6 +410,21 @@ struct FocusDetail: View {
                                  line: around.first.map { max($0.item.lineNumber - 1, 1) }, tasks: around)]
         }
         let all = tasks.blockTasks(item)
+        if facts.p0s {
+            // By project, each in the order Today's p0 card lists them, the
+            // ones ticked here staying, struck through.
+            let shown = all.filter { !$0.item.isDone || tasks.isFinishedHere($0) }
+            var sections: [ChildSection] = []
+            for task in shown {
+                let place = tasks.placeName(task)
+                if let at = sections.firstIndex(where: { $0.title == place }) {
+                    sections[at].tasks.append(task)
+                } else {
+                    sections.append(ChildSection(title: place, file: task.file, line: task.item.lineNumber, tasks: [task]))
+                }
+            }
+            return sections
+        }
         if facts.isProject {
             // Its open tasks, by file.
             let open = all.filter { !$0.item.isDone }

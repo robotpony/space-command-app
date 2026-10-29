@@ -17,9 +17,15 @@ struct AppMenu {
     /// given `hidePanel`, has Hide Panel where Show Panel is; its tab's list
     /// items go in their own group after it (`DockPanel.addListItems`).
     /// When an item comes or goes, check the order and groups again rather
-    /// than slotting it in.
-    func make(hidePanel: (() -> Void)? = nil) -> NSMenu {
+    /// than slotting it in. The mark's copy, while its #p0 dot shows, leads
+    /// with `p0` (Focus, or Remove Focus) in a group of its own, since the
+    /// dot is what it answers.
+    func make(hidePanel: (() -> Void)? = nil, p0: [NSMenuItem] = []) -> NSMenu {
         let menu = NSMenu()
+        if !p0.isEmpty {
+            for item in p0 { menu.addItem(item) }
+            menu.addItem(.separator())
+        }
         if let hidePanel {
             menu.addItem(ClosureMenuItem(title: "Hide Panel", keyEquivalent: "w", handler: hidePanel))
         } else {
@@ -168,6 +174,8 @@ final class StatusItemController: NSObject {
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let menu: AppMenu
     private let panelClick: () -> Void
+    /// Focus for the #p0s, or Remove Focus, leading the menu while the dot shows.
+    var p0Items: () -> [NSMenuItem] = { [] }
 
     /// The open `#p0` items' text. The Terracotta dot shows beside the
     /// mark while there are any, unless it's turned off or in Quiet Mode,
@@ -191,8 +199,10 @@ final class StatusItemController: NSObject {
         didSet { updateDot() }
     }
 
+    private var dotShows: Bool { !p0.isEmpty && dotAllowed && !quiet }
+
     private func updateDot() {
-        let shows = !p0.isEmpty && dotAllowed && !quiet
+        let shows = dotShows
         item.isVisible = look != .hidden
         item.button?.image = MenuBarMark.image(dot: shows, colour: look == .colour)
         item.button?.toolTip = !shows ? nil : p0.count == 1 ? "1 #p0: \(p0[0])" : "\(p0.count) #p0 tasks"
@@ -226,7 +236,7 @@ final class StatusItemController: NSObject {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             // Attached only for this click, so left-clicks keep the action.
-            item.menu = menu.make()
+            item.menu = menu.make(p0: dotShows ? p0Items() : [])
             button.performClick(nil)
             item.menu = nil
         } else {

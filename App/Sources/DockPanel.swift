@@ -659,6 +659,22 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }
 
     /// The menu bar's View menu: opens the panel at `tab`.
+    /// The menu bar mark's Focus items while its #p0 dot shows (docs/design/
+    /// focus.md, Focus the #p0s, question 51): Remove Focus once they're the
+    /// focus; else Focus, which, with Today's card holding a focus already,
+    /// opens to Focus Now and Focus Next, as the p0 card asks.
+    func p0MenuItems() -> [NSMenuItem] {
+        let tasks = tasks
+        if tasks.isFocusP0s { return [ClosureMenuItem(title: "Remove Focus") { tasks.unfocusP0s() }] }
+        guard let current = tasks.todayFocus() else { return [ClosureMenuItem(title: "Focus") { tasks.focusP0s(behind: nil) }] }
+        let item = NSMenuItem(title: "Focus", action: nil, keyEquivalent: "")
+        let submenu = NSMenu(title: "Focus")
+        submenu.addItem(ClosureMenuItem(title: "Focus Now") { tasks.focusBlockNow(.p0s, ahead: current) })
+        submenu.addItem(ClosureMenuItem(title: "Focus Next") { tasks.focusBlockNext(.p0s, behind: current) })
+        item.submenu = submenu
+        return [item]
+    }
+
     func show(tab: PanelState.Tab) {
         state.tab = tab
         show()

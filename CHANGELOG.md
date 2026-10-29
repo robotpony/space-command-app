@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.142.0 — 2026-10-29
+
+### Added
+
+- **Focus the #p0s.** Right-click Today's P0 card and pick Focus, and every open #p0 becomes the focus, as one: "3 #p0 tasks" on the focus card, with the next of them under it. It's on the menu bar's right-click menu too, while its dot shows.
+  - It keeps up: a new #p0 joins, and one lowered or snoozed leaves.
+  - Tick them one by one, in their projects or in the focus's detail, which lists them by project. Once the last is ticked, the card offers what's next.
+  - Nothing is written to your files. Remove Focus, on the card or either menu, lets it go.
+
 ## 0.141.0 — 2026-10-29
 
 ### Added

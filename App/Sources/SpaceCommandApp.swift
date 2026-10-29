@@ -117,6 +117,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // anywhere else, it comes here.
                 panel.toggleHere(fromMark: true)
             })
+            statusItem?.p0Items = { [unowned self] in panel.p0MenuItems() }
         }
         // A Terracotta dot beside the mark while any open #p0 exists
         // (docs/architecture.md, UI surface): the signal, without notifications.
