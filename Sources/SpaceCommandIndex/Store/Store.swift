@@ -522,6 +522,15 @@ extension Store {
         }
     }
 
+    /// Done lines as finished at `at`, after the first read, so they keep
+    /// their roll-off delay: a Debug snapshot's (`--keep-done`).
+    func markDone(_ anchors: [String], at: Date) throws {
+        _ = try db.write { db in
+            try DoneSeenRecord.filter(anchors.contains(Column("anchor")))
+                .updateAll(db, Column("firstSeen").set(to: at), Column("onFirstRead").set(to: false), Column("squashed").set(to: false))
+        }
+    }
+
     /// Open lines as first seen at those times, after the first read: New's
     /// lines for a Debug snapshot (`--new-lines`).
     func markSeen(_ lines: [(file: RootPath, key: String, at: Date)]) throws {

@@ -287,6 +287,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     panel.openFocusDetail(title)
                 }
                 if args.contains("--tick-focus") { panel.askTickAll() }
+                // `--keep-done`: done lines kept, as finished a minute ago, so a
+                // fresh test index still lists them (0.143.1). `--store` only.
+                if args.contains("--keep-done"), args.contains("--store") {
+                    Task {
+                        await library.keepDone()
+                        try? await Task.sleep(for: .seconds(1))
+                        draw()
+                    }
+                    return
+                }
                 // `--new-lines <n>`: n open lines marked as added this morning,
                 // so Today's New has rows (0.136.4).
                 if let at = args.firstIndex(of: "--new-lines"), at + 1 < args.count, let count = Int(args[at + 1]) {

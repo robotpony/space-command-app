@@ -1067,13 +1067,18 @@ final class ClipboardController {
     /// opened, `"hover": true` to draw it hovered, `"answers"` for its
     /// Q&A, `"qa": true` to turn Q&A on, `"note": N` to open a note,
     /// `"decided"` (and `"phase"`) for a triage copy's sorted items, and
-    /// `"dot"` to show (or not) its unopened questions' dot. The real clipboard isn't read.
+    /// `"dot"` to show (or not) its unopened questions' dot. A copy whose
+    /// ␣⌘ line says "in <scope>" is filed there once the first scan is in,
+    /// as a real copy is; `"project": "<name>"` files it under that project
+    /// instead. The real clipboard isn't read.
     private func loadFixture() {
         let args = CommandLine.arguments
         guard let flag = args.firstIndex(of: "--clipboard-fixture"), flag + 1 < args.count,
               let data = FileManager.default.contents(atPath: args[flag + 1]),
               let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return }
         fixture = true
+        // Filed by name once there's a snapshot to find the project in.
+        var filing: [(id: UUID, scope: String)] = []
         entries = rows.compactMap { row -> Entry? in
             let date = Date().addingTimeInterval(-60 * ((row["minutesAgo"] as? Double) ?? 0))
             if let html = row["html"] as? String, let rich = NSAttributedString(html: Data(html.utf8), documentAttributes: nil) {
@@ -1108,7 +1113,26 @@ final class ClipboardController {
             // `"dot"`: whether it waits with its Terracotta dot, whatever its text.
             if let dot = row["dot"] as? Bool { entry.unopened = dot }
             else if row["open"] as? Bool == true { entry.unopened = false }
+            if let scope = (row["project"] as? String) ?? (row["text"] as? String).flatMap(CopyMarker.parse)?.scope {
+                filing.append((entry.id, scope))
+            }
             return entry
+        }
+        if !filing.isEmpty {
+            Task { [weak self] in
+                // Soon enough for --snapshot, which draws once the first scan is in.
+                for _ in 0..<3000 where self?.library.snapshot == nil { try? await Task.sleep(for: .milliseconds(20)) }
+                guard let self else { return }
+                for (id, scope) in filing {
+                    guard let at = entries.firstIndex(where: { $0.id == id }) else { continue }
+                    if let place = place(annotated: scope) {
+                        entries[at].project = place
+                        entries[at].unfiled = nil
+                    } else {
+                        entries[at].unfiled = CopyMarker.isPath(scope) ? (scope as NSString).lastPathComponent : scope
+                    }
+                }
+            }
         }
         // `"hover": true` draws that row as if the pointer were over it.
         if let hovered = rows.firstIndex(where: { $0["hover"] as? Bool == true }), entries.indices.contains(hovered) {

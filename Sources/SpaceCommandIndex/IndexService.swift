@@ -458,6 +458,12 @@ public actor IndexService {
         for root in Set(lines.map(\.item.root)) { changed.yield(root) }
     }
 
+    /// Done lines as finished at `at`, for a Debug snapshot (`--keep-done`).
+    public func markDone(_ items: [IndexedItem], at: Date) throws {
+        try store.markDone(items.filter(\.item.isDone).map { try Store.anchorKey($0.item.anchor) }, at: at)
+        for root in Set(items.map(\.root)) { changed.yield(root) }
+    }
+
     public func setStaleSquashed(_ items: [IndexedItem], _ squashed: Bool) throws {
         try store.setStaleSquashed(items.filter { !$0.item.isDone }.map { ($0.file, Store.ideaKey($0.item.anchor)) }, squashed)
         for root in Set(items.map(\.root)) { changed.yield(root) }

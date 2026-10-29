@@ -501,6 +501,15 @@ final class Library {
         try? await index.markSeen(lines)
         await refresh()
     }
+
+    /// `--keep-done`: every done line, a sorted triage line among them, as
+    /// finished a minute ago, so it's still listed rather than rolled off
+    /// as already done when first read. The test index only.
+    func keepDone() async {
+        guard let index, let snapshot else { return }
+        try? await index.markDone(snapshot.items.filter(\.item.isDone), at: Date.now.addingTimeInterval(-60))
+        await refresh()
+    }
     #endif
 
     /// Squash Stale: open lines leave Today and Stale until their line
