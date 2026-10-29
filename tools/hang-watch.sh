@@ -37,7 +37,22 @@ fi
 
 pid=$(pgrep -x "Space Command" | head -1 || true)
 [ -n "$pid" ] || { echo "Space Command isn't running." >&2; exit 1; }
-out=".build/hang/$(date +%Y-%m-%d-%H%M%S)-sample.txt"
+stamp=".build/hang/$(date +%Y-%m-%d-%H%M%S)"
+out="$stamp-sample.txt"
+
+# How long it's run and what it holds, so a long-running copy's growth can be
+# told from an outside app's install: compare with a freshly launched copy.
+stats() {
+    echo "== $1, $(date '+%Y-%m-%d %H:%M:%S')"
+    ps -o etime=,lstart= -p "$pid" | sed 's/^ */running for /'
+    footprint "$pid" 2>/dev/null | grep -E "phys_footprint" || true
+    echo "open files: $(lsof -p "$pid" 2>/dev/null | wc -l | tr -d ' ')"
+    echo "threads: $(ps -M -p "$pid" | tail -n +2 | wc -l | tr -d ' ')"
+    echo "VS Code updater running: $(pgrep -q ShipIt && echo yes || echo no)"
+}
+stats "before" > "$stamp-stats.txt"
+
 echo "Sampling Space Command (pid $pid) for ${seconds}s into $out"
 sample "$pid" "$seconds" 10 -mayDie -file "$out" >/dev/null 2>&1
-echo "Done: $out"
+stats "after" >> "$stamp-stats.txt"
+echo "Done: $out, with $stamp-stats.txt"
