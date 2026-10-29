@@ -412,7 +412,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Treat Hugo sites inside a project as projects** | Makes a site inside a project a project of its own in the picker (see [Microsites as projects](posts.md#microsites-as-projects)) |
 | **Never treat these as Hugo sites** | Folders that look like sites but aren't, such as test fixtures |
 | **Preview › Command** | The command **Preview** runs (see [The command](posts.md#the-command)) |
-| A site's group | Sets how the site's new posts are laid out, how many of its posts show with **All** picked, and its draft note's field (see [Site settings](posts.md#site-settings)) |
+| A site's group | Sets how the site's new posts are laid out, how many of its posts show with **All** picked, its draft note's field, and its own Preview command (see [Site settings](posts.md#site-settings)) |
 
 ### Clipboard
 

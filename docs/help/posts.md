@@ -277,8 +277,9 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | **New posts** | How [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". |
 | **Recent** | How many of the site's published posts show with **All** picked (three, by default) |
 | **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)) |
+| **Preview** | The site's own command for ▶. Leave it blank to use the command every site shares (see [The command](#the-command)) |
 
-![Settings › Hugo Sites. Under Show posts for Hugo sites, Treat Hugo sites inside a project as projects, the sites never treated as Hugo sites, and Preview's command, crumb-notes.blog has its own group: New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, and Draft note set to working_on.](shot:settings-hugo-sites "A site's group in Settings › Hugo Sites.")
+![Settings › Hugo Sites. Under Show posts for Hugo sites, Treat Hugo sites inside a project as projects, the sites never treated as Hugo sites, and Preview's command, crumb-notes.blog has its own group: New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Hugo Sites.")
 
 ## New post
 
@@ -319,7 +320,7 @@ Either way, the new draft opens expanded at the top of Drafts, and in your edito
 
 ## Preview
 
-Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it.
+Preview runs the site's own `hugo` server, so you can read a post as it will look, drafts included, before you publish it. It renders in memory, so nothing is written to the site's `public/` folder.
 
 ![The crumb-notes.blog site with its preview server running. At the header's right are a Sage dot and :1313, ■ to stop it, and + for a new post.](shot:preview "A site's preview server, running on port 1313.")
 
@@ -329,7 +330,7 @@ The deck at the right of each site's header, left of **+**, runs it:
 - While it starts, the dot beside "starting" pulses quickly, and **■** cancels.
 - Once it's running, `● :1313` shows in Sage, with a slow pulse (a still dot with **Show fewer animations** on), and **■** stops it.
 
-The port comes from `hugo` itself, so it may not be 1313: with another server running, a second site gets the next free port.
+Space Command gives each server a port nothing else is using, so it may not be 1313, and opens it at `127.0.0.1`, so the pages' links stay on the local site.
 
 | To | Do this |
 | --- | --- |
@@ -349,13 +350,28 @@ The same deck shows on the other tabs for a site that's a project, and one serve
 - On the site's group on Today and Tasks, left of its **+**, only while the server is starting or running, so you can stop it from there.
 - On the site's page on Projects, as a **Preview** row under its health card, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
 
-![The crumb-notes.blog project's page, with its preview server running. Its health card reads "Active 3 days ago", and under that a Preview row shows hugo server -D -F, with a Sage dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview on a project's page.")
+![The crumb-notes.blog project's page, with its preview server running. Its health card reads "Active 3 days ago", and under that a Preview row shows hugo server -D…--renderToMemory, with a dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview on a project's page.")
 
 ### The command
 
 `hugo` runs in the site's folder, found on your login shell's `PATH` (fish, zsh, or bash), so it works even when Space Command starts from the Dock.
 
-To change the command, such as to add a flag, edit **Settings › Hugo Sites › Preview**. It's `hugo server -D -F` by default (`-D` shows drafts, and `-F` posts dated in the future). If you'd kept the old default, `hugo server -D`, it reads as the new one. Clear the field to put the default back.
+To change the command for every site, such as to add a flag, edit **Settings › Hugo Sites › Preview**. It's `hugo server -D -F --renderToMemory` by default: `-D` shows drafts, `-F` posts dated in the future, and `--renderToMemory` keeps it out of `public/`. If you'd kept an older default, `hugo server -D` or `hugo server -D -F`, it reads as the new one. Clear the field to put the default back.
+
+To give one site a command of its own, fill in the **Preview** field in its group, under [Site settings](#site-settings). Blank uses the shared command.
+
+Either way, a `hugo server` command that doesn't set its own port gets a free one, and a matching address.
+
+### A preview config
+
+Some sites keep a config just for previewing, such as `tools/hugo.preview.toml`. Space Command looks for `hugo.preview.toml`, or any `*.preview.toml`, `*.preview.yaml`, `*.preview.yml`, or `*.preview.json`, at the site's root or in `tools/`.
+
+The first time you press ▶ on such a site, once the folders the config mounts are there, it asks "Preview with tools/hugo.preview.toml?":
+
+- **Use It** sets the site's own Preview command to layer that config over the site's main one.
+- **Not Now** keeps the shared command.
+
+Either answer is remembered. A site's own preview script is never run.
 
 ### The log
 

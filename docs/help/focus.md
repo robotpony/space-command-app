@@ -201,6 +201,27 @@ The focus card then shows the project's name, with its next task under it: its f
 
 The project leads Today until you end it. Its stacked box ticks every open task in the project and ends the focus, after asking. To end it with the tasks left open, choose **Remove Focus**, from the card's right-click menu, its detail, or the project's menu. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset the panel**.
 
+### The #p0s as the focus
+
+When the day belongs to whatever's urgent, make every open `#p0` the focus, as one.
+
+To focus the `#p0`s:
+
+1. Right-click the `#p0` card on Today, or the ␣⌘ mark in the menu bar while its dot shows.
+2. Choose **Focus** on the card, or **Focus the #p0s** on the mark's menu.
+
+If there's a focus already, choose **Focus Now** or **Focus Next**, as for a task.
+
+The focus card then reads how many there are, such as "3 #p0 tasks", with the next of them under it.
+
+![The focus card for the #p0s, with no box and "1 of 6" for its queue. It reads "1 #p0 task", with #p0 as a chip, then "Next: Feeding reminder fires twice after a time-zone change".](shot:p0-focus "The #p0s as the focus.")
+
+It shows on Today and on All projects. It has no box, since the `#p0`s are ticked one at a time: in their own projects, or in the focus's detail, which lists them by project.
+
+It keeps up as you work. A new `#p0` joins it, and one you lower or snooze leaves. Ideas and tests tagged `#p0` aren't part of it. Once the last one is ticked, lowered, or snoozed, the focus ends and the card offers what's next.
+
+Nothing is written to your files. To let it go sooner, choose **Remove Focus** on the card, its detail, the `#p0` card's menu, or the mark's menu.
+
 ### The progress line
 
 Under the focus card on the Tasks tab, a thin Moss bar and a count, such as "3 / 9", show how far you are through the tasks in view. The focus counts, and finished tasks count until they roll off. Ideas and snoozed items are left out. It hides when there are no tasks in view, or when the filter bar is set to **Ideas**.
@@ -285,9 +306,9 @@ Even with every animation on, Space Command moves only to show a change you made
 
 A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug somewhere. Besides the Dock badge below, it's the only signal Space Command shows outside its panel. There are no notifications. The dot goes when the last `#p0` is done or snoozed, and hides while Quiet is on. Hover over the mark to see how many there are, or which one when there's one.
 
-Only `#p0` tasks and bugs count toward the dot. A `#p0` idea doesn't, and a focus counts only when it's tagged `#p0` too.
+Only `#p0` tasks and bugs count toward the dot. A `#p0` idea or test doesn't, and a focus counts only when it's tagged `#p0` too.
 
-Today lists them in a `#p0` card, along with any `#p0` ideas, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet leaves the card alone.
+Today lists them in a `#p0` card, along with any `#p0` ideas but not tests, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet leaves the card alone. Right-click the card, or the mark, to make them all the focus (see [The #p0s as the focus](#the-p0s-as-the-focus)).
 
 While Space Command is in the Dock, its icon there carries a badge counting the open `#p0` tasks and bugs. Quiet hides it too.
 

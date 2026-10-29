@@ -74,6 +74,7 @@ else
     "failed-focus   380x440 --tab tasks --scope starter-timer --focus-failed starter-timer --snapshot-part focus --floating"
     "failed-offer   380x440 --tab tasks --scope starter-timer --offer-failed starter-timer --snapshot-part focus --floating"
     "file-focus     380x440 --tab posts --scope crumb-notes.blog --show-posts --snapshot-part focus --floating"
+    "p0-focus       380x440 --tab today --focus-p0s --snapshot-part focus --floating"
     "focus-detail   380x560 --tab tasks --scope starter-timer --focus-detail --unfold --floating"
     "section-focus  380x440 --tab tasks --scope starter-timer --snapshot-part focus --floating"
     "tick-all       380x560 --tab tasks --scope starter-timer --focus-detail --tick-focus --floating"
