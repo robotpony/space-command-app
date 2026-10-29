@@ -26,7 +26,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Fixed
 
 - Preview no longer writes drafts into a site's `public/` folder. It renders in memory.
-- A previewed page's links go to the address Preview opens, 127.0.0.1, rather than localhost.
+- A previewed page's links now go to the address Preview opens.
 
 ## 0.143.0 — 2026-10-29
 
