@@ -150,7 +150,10 @@ private struct PostSummaryCard: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                PreviewDeck(site: site, posts: posts, pagePath: post.pagePath)
+                PreviewDeck(site: site, posts: posts, asks: true, pagePath: post.pagePath)
+            }
+            if let asking = posts.previewAsking, asking.site == site.ref {
+                PreviewConfigAsk(site: site, config: asking.config, posts: posts)
             }
             foldLine(counts)
             if open {

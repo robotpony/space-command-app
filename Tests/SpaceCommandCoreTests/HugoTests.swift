@@ -166,4 +166,31 @@ import Testing
         #expect(HugoServer.setsPort("hugo server --port 1400 -D"))
         #expect(HugoServer.setsPort("hugo server --port=1400"))
     }
+
+    @Test func previewAddsItsPortAndBaseURL() {
+        let free = { 1316 }
+        #expect(HugoServer.prepared("hugo server -D -F --renderToMemory", basePath: "/", freePort: free)
+            == "hugo server -D -F --renderToMemory --port 1316 --baseURL http://127.0.0.1:1316/")
+        #expect(HugoServer.prepared("hugo server -D", basePath: "/blog/", freePort: free)
+            == "hugo server -D --port 1316 --baseURL http://127.0.0.1:1316/blog/")
+        // Its own port is kept, and given the baseURL.
+        #expect(HugoServer.prepared("hugo server -p 1400", basePath: "", freePort: free)
+            == "hugo server -p 1400 --baseURL http://127.0.0.1:1400/")
+        #expect(HugoServer.prepared("hugo server --baseURL http://x/", basePath: "", freePort: free)
+            == "hugo server --baseURL http://x/ --port 1316")
+        // Anything else runs as written.
+        #expect(HugoServer.prepared("tools/preview.sh", basePath: "", freePort: free) == "tools/preview.sh")
+        #expect(HugoServer.oldDefaults.contains("hugo server -D -F"))
+    }
+
+    @Test func aSitesPreviewConfig() {
+        #expect(HugoServer.isPreviewConfig("hugo.preview.toml"))
+        #expect(HugoServer.isPreviewConfig("site.preview.yaml"))
+        #expect(!HugoServer.isPreviewConfig("hugo.toml"))
+        #expect(!HugoServer.isPreviewConfig("preview.toml"))
+        let toml = "[params]\nx = 1\n[[module.mounts]]\nsource = \"content\"\ntarget = \"content\"\n\n[[module.mounts]]\n  source = \"/abs/images\"\n"
+        #expect(HugoServer.mountSources(inTOML: toml) == ["/abs/images"])
+        #expect(HugoServer.command(config: "hugo.toml", preview: "tools/hugo.preview.toml")
+            == "hugo server -D -F --renderToMemory --config hugo.toml,tools/hugo.preview.toml")
+    }
 }

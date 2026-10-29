@@ -61,6 +61,18 @@ final class Preferences {
         didSet { defaults.set(wellKnownOff.map(\.rawValue).sorted(), forKey: Key.wellKnownOff); indexSettingsChanged() }
     }
 
+    /// Each site's own Preview command, from Settings › Hugo Sites, where
+    /// it isn't the one for every site (docs/design/posts.md, Preview and a
+    /// site's preview config).
+    var previewCommands: [RootPath: String] {
+        didSet { defaults.set(try? JSONEncoder().encode(previewCommands), forKey: Key.previewCommands) }
+    }
+
+    /// Sites asked once whether to preview with their preview config, by folder.
+    var previewConfigsAsked: [String] {
+        didSet { defaults.set(previewConfigsAsked, forKey: Key.previewConfigsAsked) }
+    }
+
     /// Each site's draft note field, from its ⓘ, where it isn't `working_on`.
     var draftNoteFields: [RootPath: String] {
         didSet {
@@ -419,6 +431,8 @@ final class Preferences {
         static let suggestProjects = "suggestProjects"
         static let notSites = "notSites"
         static let previewCommand = "previewCommand"
+        static let previewCommands = "previewCommands"
+        static let previewConfigsAsked = "previewConfigsAsked"
         static let draftNoteFields = "draftNoteFields"
         static let newPostLayouts = "newPostLayouts"
         static let changelogProjects = "changelogProjects"
@@ -472,6 +486,9 @@ final class Preferences {
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
         previewCommand = defaults.string(forKey: Key.previewCommand)
             .flatMap { $0.isEmpty || HugoServer.oldDefaults.contains($0) ? nil : $0 } ?? HugoServer.defaultCommand
+        previewCommands = defaults.data(forKey: Key.previewCommands)
+            .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
+        previewConfigsAsked = defaults.stringArray(forKey: Key.previewConfigsAsked) ?? []
         newPostLayouts = defaults.data(forKey: Key.newPostLayouts)
             .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         draftNoteFields = defaults.data(forKey: Key.draftNoteFields)

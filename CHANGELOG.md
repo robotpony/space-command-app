@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.144.0 — 2026-10-29
+
+### Added
+
+- Each site can have its own Preview command, in Settings › Hugo Sites. Blank runs the command for every site.
+- When a site has a preview-only config, like `tools/hugo.preview.toml`, its first ▶ asks whether to preview with it. Use It sets the site's command to layer it on the site's own config.
+
+### Fixed
+
+- Preview no longer writes drafts into a site's `public/` folder. It renders in memory.
+- A previewed page's links go to the address Preview opens, 127.0.0.1, rather than localhost.
+
 ## 0.143.0 — 2026-10-29
 
 ### Added

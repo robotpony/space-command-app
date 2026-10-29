@@ -1115,3 +1115,17 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. On Posts, in a site's scope with no focus, Select your #focus stays on Posts. Click a draft's row: the post is the focus. Remove Focus.
     6. Right-click menus are unchanged throughout.
     Result:
+- [ ] T165. Preview renders to memory and links the address it opens (0.144.0). Uses `preview-site/`. #p0
+    1. Settings › Hugo Sites › Preview's command reads `hugo server -D -F --renderToMemory` (a saved `hugo server -D -F` moves to it).
+    2. Note `ls preview-site/public 2>/dev/null | wc -l`. On Posts, ▶ on `preview-site`, then open "A draft to preview": the page's links start http://127.0.0.1:<port>/blog/, never localhost.
+    3. ■, then `ls preview-site/public` again: no new files.
+    4. In w42, the same: `git status public/` shows nothing new.
+    5. Set the command to `hugo server -D -p 1400`: ▶ serves on :1400 and its links are http://127.0.0.1:1400/blog/. Clear it.
+    Result:
+- [ ] T166. A site's preview config is offered once (0.144.0). Uses `preview-config-site/`. #p0
+    1. On Posts, ▶ on `preview-config-site`: under its header, "Preview with tools/hugo.preview.toml?" with Not Now · Use It; nothing starts yet.
+    2. Use It: the server starts, and its home page reads "Preview config on". Settings › Hugo Sites › preview-config-site's Preview reads `hugo server -D -F --renderToMemory --config hugo.toml,tools/hugo.preview.toml`, and the Projects health card's Preview line shows it.
+    3. ■, then ▶: no ask. Clear the site's Preview field in Settings: ▶ still doesn't ask, and the home page reads "Preview config off".
+    4. `preview-config-waits/` mounts a missing `vendor/` folder: its ▶ starts without asking. `mkdir -p vendor && touch vendor/x` in it, after Settings › Advanced › Reset: ▶ asks.
+    5. In w42, ▶ asks about tools/hugo.preview.toml; Use It previews with /cdn/warped.js. Its tools/preview.sh is never run.
+    Result:

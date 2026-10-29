@@ -363,11 +363,13 @@ public enum HugoServer {
     /// The command Preview runs in a site's folder, unless Settings changes
     /// it: drafts (`-D`) and posts dated in the future (`-F`) too, so every
     /// post Posts lists has a page.
-    public static let defaultCommand = "hugo server -D -F"
+    /// `--renderToMemory`, since current Hugo serves from disk, writing
+    /// drafts into the site's `public/` otherwise (T165).
+    public static let defaultCommand = "hugo server -D -F --renderToMemory"
 
     /// Defaults before this one, read as the default, so a field that was
     /// only ever the default follows it.
-    public static let oldDefaults = ["hugo server -D"]
+    public static let oldDefaults = ["hugo server -D", "hugo server -D -F"]
 
     /// The server's address from `hugo`'s "Web Server is available at …"
     /// line: its scheme, host and port, without the site's path. `hugo`
@@ -454,6 +456,66 @@ public enum HugoServer {
     /// A line without its terminal colour codes, trimmed.
     public static func plain(_ line: String) -> String {
         line.replacing(/\u{1B}\[[0-9;]*[A-Za-z]/, with: "").trimmingWhitespace()
+    }
+
+    /// The command as Preview runs it: a `hugo server` (or `hugo serve`)
+    /// command is given `--port` (from `freePort`) and `--baseURL` at
+    /// 127.0.0.1 with the site's own path (`basePath`, "/blog/"), unless it
+    /// names them, so its pages link the address Preview opens (T165). Any
+    /// other command, a script say, runs as written.
+    public static func prepared(_ command: String, basePath: String, freePort: () -> Int?) -> String {
+        let words = command.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard words.count >= 2, words[0] == "hugo", words[1] == "server" || words[1] == "serve" else { return command }
+        var command = command
+        var port = Self.port(in: words)
+        if port == nil, !setsPort(command), let free = freePort() {
+            port = free
+            command += " --port \(free)"
+        }
+        let setsBase = words.contains { $0 == "-b" || $0 == "--baseURL" || $0.hasPrefix("--baseURL=") || $0.hasPrefix("-b=") }
+        if !setsBase, let port {
+            let path = "/" + basePath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            command += " --baseURL http://127.0.0.1:\(port)\(path == "/" ? "/" : path + "/")"
+        }
+        return command
+    }
+
+    /// The port a command names with `-p`, `--port` or `--port=`.
+    static func port(in words: [String]) -> Int? {
+        for (at, word) in words.enumerated() {
+            if word.hasPrefix("--port=") { return Int(word.dropFirst(7)) }
+            if word == "-p" || word == "--port", at + 1 < words.count { return Int(words[at + 1]) }
+        }
+        return nil
+    }
+
+    /// A site's preview-only config, layered on its main one for Preview:
+    /// `hugo.preview.toml`, or any `*.preview.toml`, `.yaml` or `.json`
+    /// (docs/design/posts.md, Preview and a site's preview config).
+    public static func isPreviewConfig(_ name: String) -> Bool {
+        let parts = name.split(separator: ".")
+        return parts.count >= 3 && parts[parts.count - 2] == "preview" && ["toml", "yaml", "yml", "json"].contains(parts.last!)
+    }
+
+    /// The folders a TOML config's module mounts read from (`source = "…"`),
+    /// relative to the site or absolute, beyond Hugo's own (`content`,
+    /// `static` and the rest, which may be missing): an offer to use it
+    /// waits until each one is there (a submodule checked out, say).
+    public static func mountSources(inTOML text: String) -> [String] {
+        let own: Set = ["content", "data", "layouts", "i18n", "archetypes", "assets", "static"]
+        return text.split(whereSeparator: \.isNewline).compactMap { line -> String? in
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            guard trimmed.hasPrefix("source"), let equals = trimmed.firstIndex(of: "=") else { return nil }
+            let value = trimmed[trimmed.index(after: equals)...].trimmingCharacters(in: .whitespaces)
+            guard value.hasPrefix("\""), let end = value.dropFirst().firstIndex(of: "\"") else { return nil }
+            return String(value[value.index(after: value.startIndex)..<end])
+        }.filter { !own.contains($0) }
+    }
+
+    /// The command Preview runs with a site's preview config: the default,
+    /// with the main config and the preview one, in that order.
+    public static func command(config: String, preview: String) -> String {
+        "\(defaultCommand) --config \(config),\(preview)"
     }
 
     /// Whether `command` names its own port, which Preview then leaves alone.

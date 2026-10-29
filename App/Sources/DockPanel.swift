@@ -942,7 +942,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     /// runs `hugo`; the quit after the snapshot stops it.
     func startPreviews(then: @escaping () -> Void) {
         let sites = posts.site(named: state.scope(of: .posts)).map { [$0] } ?? posts.shownSites
-        sites.forEach(posts.startPreview)
+        for site in sites { posts.startPreview(site) }
         let start = Date.now
         func wait() {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in

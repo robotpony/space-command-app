@@ -1305,6 +1305,7 @@ private struct HugoSitesSettings: View {
         SettingsEntry("New posts", group: "Sites", also: "folders single files bundles section layout"),
         SettingsEntry("Recent", group: "Sites", also: "all sites published count"),
         SettingsEntry("Draft note", group: "Sites", also: "working_on front matter field"),
+        SettingsEntry("Preview", group: "Sites", also: "hugo server command config preview.toml"),
     ]
     /// Read in the body, so the groups follow the index.
     let sites: () -> [HugoSite]
@@ -1381,10 +1382,44 @@ private struct SiteSection: View {
             LabeledContent("Draft note") {
                 SiteNoteField(site: site)
             }
+            LabeledContent {
+                SitePreviewField(site: site)
+            } label: {
+                Text("Preview")
+                Text("Blank runs the command above.").font(SettingsType.note)
+            }
         } header: { Group {
             Text(site.name)
         }.font(SettingsType.header)
         }
+    }
+}
+
+/// A site's own Preview command: Return or leaving the field saves it;
+/// blank runs the command for every site (docs/design/posts.md, Preview
+/// and a site's preview config).
+private struct SitePreviewField: View {
+    let site: HugoSite
+    @Bindable private var prefs = Preferences.shared
+    @State private var text = ""
+    @FocusState private var editing: Bool
+
+    var body: some View {
+        TextField("Preview", text: $text, prompt: Text(prefs.previewCommand))
+            .labelsHidden()
+            .font(SettingsType.mono)
+            .multilineTextAlignment(.trailing)
+            .focused($editing)
+            .onAppear { text = prefs.previewCommands[site.ref] ?? "" }
+            .onChange(of: prefs.previewCommands[site.ref]) { _, now in if !editing { text = now ?? "" } }
+            .onSubmit(save)
+            .onChange(of: editing) { _, now in if !now { save() } }
+    }
+
+    private func save() {
+        let command = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        prefs.previewCommands[site.ref] = command.isEmpty || command == prefs.previewCommand ? nil : command
+        text = prefs.previewCommands[site.ref] ?? ""
     }
 }
 

@@ -379,14 +379,14 @@ private struct PreviewRow: View {
                     Text("Preview")
                         .font(Typeface.prose())
                         .foregroundStyle(Palette.text)
-                    Text(Preferences.shared.previewCommand)
+                    Text(posts.previewCommand(for: site))
                         .font(Typeface.code(byMeta: true))
                         .foregroundStyle(Palette.faint)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
                 Spacer(minLength: 8)
-                PreviewDeck(site: site, posts: posts)
+                PreviewDeck(site: site, posts: posts, asks: true)
             }
             PreviewNote(site: site, posts: posts, state: state, inset: false)
                 .padding(.leading, 14)

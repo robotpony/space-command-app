@@ -422,9 +422,78 @@ final class PostsController {
         preview.state(of: library.folder(of: site.ref))
     }
 
-    /// ▶: starts the site's server without opening anything.
-    func startPreview(_ site: HugoSite) {
-        preview.start(library.folder(of: site.ref), site: site.name)
+    /// ▶: starts the site's server without opening anything. Where the
+    /// deck can ask (`asks`), a site with a preview config of its own asks
+    /// once whether to use it first.
+    func startPreview(_ site: HugoSite, asks: Bool = false) {
+        starting(site, asks: asks) { [self] in serve(site) }
+    }
+
+    /// The command the site's Preview runs: its own, else everyone's.
+    func previewCommand(for site: HugoSite) -> String {
+        Preferences.shared.previewCommands[site.ref] ?? Preferences.shared.previewCommand
+    }
+
+    private func serve(_ site: HugoSite, then open: ((URL) -> Void)? = nil) {
+        preview.start(library.folder(of: site.ref), site: site.name, command: previewCommand(for: site),
+                      basePath: site.baseURL?.path(percentEncoded: false) ?? "/", then: open)
+    }
+
+    // MARK: A site's preview config
+
+    /// "Preview with tools/hugo.preview.toml?", asked once per site, before
+    /// its first ▶ that finds one (docs/design/posts.md, Preview and a
+    /// site's preview config).
+    private(set) var previewAsking: (site: RootPath, config: String)?
+    @ObservationIgnored private var afterAsking: (() -> Void)?
+
+    private func starting(_ site: HugoSite, asks: Bool, _ start: @escaping () -> Void) {
+        guard asks, preview.state(of: library.folder(of: site.ref)) == nil, let config = previewConfig(of: site) else { return start() }
+        previewAsking = (site.ref, config)
+        afterAsking = start
+    }
+
+    /// Use It writes `--config <main>,<preview>` as the site's own command,
+    /// shown in Settings › Hugo Sites; Not Now keeps everyone's. Either way
+    /// it's not asked again, and the server starts.
+    func answerPreviewConfig(use: Bool, for site: HugoSite) {
+        guard let asking = previewAsking, asking.site == site.ref else { return }
+        if use, let main = site.configFile {
+            Preferences.shared.previewCommands[site.ref] = HugoServer.command(config: main, preview: asking.config)
+        }
+        Preferences.shared.previewConfigsAsked.append(library.folder(of: site.ref))
+        previewAsking = nil
+        afterAsking?()
+        afterAsking = nil
+    }
+
+    /// The site's preview-only config, relative to it, when it hasn't been
+    /// asked about, has no command of its own, and reads from a main config
+    /// file; a TOML one only once every folder it mounts is there (w42's
+    /// `cdn/` is a submodule). Hugo's own `config/development/` needs none.
+    private func previewConfig(of site: HugoSite) -> String? {
+        let folder = library.folder(of: site.ref)
+        let prefs = Preferences.shared
+        guard prefs.previewCommands[site.ref] == nil, !prefs.previewConfigsAsked.contains(folder),
+              let main = site.configFile, !main.hasSuffix("/") else { return nil }
+        let manager = FileManager.default
+        for place in ["", "tools/"] {
+            let names = (try? manager.contentsOfDirectory(atPath: folder + "/" + place)) ?? []
+            for name in names.sorted() where HugoServer.isPreviewConfig(name) {
+                let path = place + name
+                if name.hasSuffix(".toml") {
+                    let text = (try? String(contentsOfFile: folder + "/" + path, encoding: .utf8)) ?? ""
+                    let there = HugoServer.mountSources(inTOML: text).allSatisfy { source in
+                        let full = source.hasPrefix("/") ? source : folder + "/" + source
+                        guard let inside = try? manager.contentsOfDirectory(atPath: full) else { return manager.fileExists(atPath: full) }
+                        return !inside.isEmpty
+                    }
+                    guard there else { continue }
+                }
+                return path
+            }
+        }
+        return nil
     }
 
     func stopPreview(_ site: HugoSite) {
@@ -436,8 +505,10 @@ final class PostsController {
     /// then opens the post's local address, as View on site would on the server.
     func preview(_ post: Post, in site: HugoSite) {
         refusal = nil
-        preview.start(library.folder(of: site.ref), site: site.name) { server in
-            NSWorkspace.shared.open(HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: post.pagePath))
+        starting(site, asks: true) { [self] in
+            serve(site) { server in
+                NSWorkspace.shared.open(HugoServer.pageURL(server: server, baseURL: site.baseURL, pagePath: post.pagePath))
+            }
         }
     }
 
@@ -953,7 +1024,7 @@ struct SiteCard: View {
             // The header is the site's control row: Preview, then New post,
             // always rightmost, which keeps its place as the deck grows and
             // shrinks. In its own scope, its details fold out under it.
-            PreviewDeck(site: site, posts: posts)
+            PreviewDeck(site: site, posts: posts, asks: true)
             AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
                 withAnimation(Motion.open) { posts.toggleComposing(site) }
             }
@@ -1630,6 +1701,9 @@ struct PostRefusal: View {
 struct PreviewDeck: View {
     let site: HugoSite
     let posts: PostsController
+    /// Its ▶ may ask about the site's preview config first: where the ask
+    /// has room under it (a site's card, a post's detail).
+    var asks = false
     /// The page its port opens, under the server's address: the site's
     /// home unless a post's (the focus card, when the focus is a post).
     var pagePath = ""
@@ -1654,7 +1728,7 @@ struct PreviewDeck: View {
             }
             let on = state == .starting || state.map { if case .running = $0 { true } else { false } } == true
             DeckButton(stop: on) {
-                if on { posts.stopPreview(site) } else { posts.startPreview(site) }
+                if on { posts.stopPreview(site) } else { posts.startPreview(site, asks: asks) }
             }
         }
         .font(Typeface.code(byMeta: true))
@@ -1820,6 +1894,9 @@ struct PreviewNote: View {
 
     var body: some View {
         Group {
+            if let asking = posts.previewAsking, asking.site == site.ref {
+                PreviewConfigAsk(site: site, config: asking.config, posts: posts)
+            }
             switch posts.previewState(of: site) {
             case .missing?:
                 Text(Self.note("Preview needs Hugo: `brew install hugo`.", links: [("How to install hugo", Self.installHelp)]))
@@ -1886,6 +1963,28 @@ struct PreviewNote: View {
             note += AttributedString("  ") + link
         }
         return note
+    }
+}
+
+/// "Preview with tools/hugo.preview.toml?", then Not Now · Use It.
+struct PreviewConfigAsk: View {
+    let site: HugoSite
+    let config: String
+    let posts: PostsController
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Preview with \(config)?")
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.text)
+                .fixedSize(horizontal: false, vertical: true)
+            ChoiceRow(choices: [
+                Choice(title: "Not Now", action: { posts.answerPreviewConfig(use: false, for: site) },
+                       help: "Preview with the command for every site"),
+                Choice(title: "Use It", action: { posts.answerPreviewConfig(use: true, for: site) },
+                       help: "Set this site's Preview command in Settings › Hugo Sites"),
+            ])
+        }
     }
 }
 

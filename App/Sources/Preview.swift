@@ -59,7 +59,7 @@ final class HugoPreview {
 
     /// ▶, or Preview on a post: starts the site's server if it isn't
     /// running, then opens what `open` makes of its address.
-    func start(_ folder: String, site: String, then open: ((URL) -> Void)? = nil) {
+    func start(_ folder: String, site: String, command: String, basePath: String, then open: ((URL) -> Void)? = nil) {
         switch states[folder] {
         case .running(let address)?:
             open?(address)
@@ -81,7 +81,7 @@ final class HugoPreview {
                 pending[folder] = nil
                 return
             }
-            run(folder, site: site, path: shellPath)
+            run(folder, site: site, command: command, basePath: basePath, path: shellPath)
         }
     }
 
@@ -126,11 +126,12 @@ final class HugoPreview {
         NSWorkspace.shared.open([log], withApplicationAt: console, configuration: NSWorkspace.OpenConfiguration())
     }
 
-    private func run(_ folder: String, site: String, path: String) {
-        var command = Preferences.shared.previewCommand
-        // hugo's own fallback checks only 127.0.0.1, so a server on the port
-        // over IPv6 would answer localhost (T154, T161).
-        if !HugoServer.setsPort(command), let port = Self.freePort() { command += " --port \(port)" }
+    private func run(_ folder: String, site: String, command given: String, basePath: String, path: String) {
+        // A port free over IPv4 and IPv6 (hugo's own fallback checks only
+        // 127.0.0.1, so a server on it over IPv6 would answer localhost:
+        // T154, T161), and a baseURL there, so its pages link the address
+        // opened (T165).
+        let command = HugoServer.prepared(given, basePath: basePath, freePort: { Self.freePort().map(Int.init) })
         let process = Process()
         process.executableURL = URL(filePath: "/bin/sh")
         // `exec`, so ■ and quit stop `hugo` itself, not only the shell.

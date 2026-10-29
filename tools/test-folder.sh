@@ -177,6 +177,24 @@ printf '<!doctype html><title>{{ .Title }}</title><h1>{{ .Title }}</h1>{{ range 
 printf -- '---\ntitle: "A draft to preview"\ndate: 2026-10-20\ndraft: true\n---\n\nThis draft only shows with hugo server -D.\n' > "$S/content/posts/draft.md"
 printf -- '---\ntitle: "A post with a slug"\ndate: 2026-10-01\nslug: renamed\n---\n\nServed at /blog/posts/renamed/.\n' > "$S/content/posts/slugged.md"
 
+# preview-config-site: a Hugo site with a preview-only config in tools/,
+# which ▶ offers once (0.144.0); its home page says whether it's layered.
+S="$T/preview-config-site"
+mkdir -p "$S/content/posts" "$S/layouts" "$S/tools"
+printf 'baseURL = "https://example.org/"\ntitle = "Preview config off"\n' > "$S/hugo.toml"
+printf '# Preview only: layered on hugo.toml.\ntitle = "Preview config on"\n' > "$S/tools/hugo.preview.toml"
+printf '<!doctype html><title>{{ .Site.Title }}</title><h1>{{ .Site.Title }}</h1>\n' > "$S/layouts/home.html"
+printf -- '---\ntitle: "A draft with a preview config"\ndate: 2026-10-29\ndraft: true\n---\n\nBody.\n' > "$S/content/posts/draft.md"
+
+# preview-config-waits: its preview config mounts vendor/, not there yet,
+# so ▶ doesn't offer it (0.144.0).
+S="$T/preview-config-waits"
+mkdir -p "$S/content/posts" "$S/layouts"
+printf 'baseURL = "https://example.org/"\ntitle = "Waits"\n' > "$S/hugo.toml"
+printf '[[module.mounts]]\nsource = "content"\ntarget = "content"\n\n[[module.mounts]]\nsource = "vendor"\ntarget = "static/vendor"\n' > "$S/hugo.preview.toml"
+printf '<!doctype html><title>{{ .Site.Title }}</title><h1>{{ .Site.Title }}</h1>\n' > "$S/layouts/home.html"
+printf -- '---\ntitle: "A post that waits"\ndate: 2026-10-29\n---\n\nBody.\n' > "$S/content/posts/post.md"
+
 # preview-broken: a Hugo site whose template doesn't parse, so ▶ fails (0.91.0).
 S="$T/preview-broken"
 mkdir -p "$S/content/posts" "$S/layouts"
@@ -1168,6 +1186,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Grouped projects (0.98.0): in Settings › Folders with \`~/projects\` selected, \`test/grouped/\` is one Sage row with 2, ›, and Leave Out All, holding \`first-app/\` and \`second-app/\`.
 - Preview (0.91.0): needs \`hugo\` (\`brew install hugo\`). On Posts, \`preview-site\`'s header has a ▶ at its right. Click it: the dot pulses quickly beside "starting", then \`● :1313\` in Sage with a slow pulse and ■. Click \`:1313\`: the browser opens http://localhost:1313/blog/. Right-click it: Show Log opens \`~/Library/Logs/Space Command/Preview preview-site.log\` in Console. Click "A draft to preview": Edit · Preview · Publish. Preview opens http://localhost:1313/blog/posts/draft/. "A post with a slug" shows Edit · Preview, and Preview opens …/blog/posts/renamed/. Click ■: ▶ again, and the page stops loading. Click Preview with it stopped: it starts, then opens the post. With Settings › General › Show fewer animations on, the dot is still. Quit with it running: \`pgrep -fl "hugo server"\` shows nothing. Start it again, then right-click the site's name › Hide Posts: the server stops (pgrep again); Show Posts brings the site back stopped.
 - Preview failures (0.91.0): \`preview-broken\`'s ▶ ends with the ▶ back and its template error in Dim under the header, ending in Posts Help · Show Log. Show Log opens its log in Console. Settings › Hugo Sites › Preview, set the command to \`hugo server --nope\` and press Return: \`preview-site\`'s ▶ fails with "unknown flag: --nope", ending in Preview Settings…, which opens Settings › Hugo Sites. Set it back to \`hugo server -D\` (or clear it). Click ▶ again: the error goes. Run two sites at once: each shows its own port (1313, then another).
+- Preview config (0.144.0): \`preview-config-site\`'s ▶ asks "Preview with tools/hugo.preview.toml?" once; Use It sets its own command in Settings › Hugo Sites and the home page reads "Preview config on". \`preview-config-waits\` doesn't ask: the \`vendor/\` its config mounts isn't there. Both: T166.
 - New post (0.92.0, 0.102.3): on Posts, \`newpost-mixed\`'s header has + right of ▶. Click it: a row opens at the top of Drafts with the system's rounded field focused, a "notes ▾" chip at its right end (notes has the newest post), and \`content/notes/untitled.md\` under it in Faint mono. There are no buttons. Type "Crème Brûlée, Again!": the path under the field reads \`content/notes/creme-brulee-again.md\` as you type. Click the chip: notes ✓, posts, a rule, then Folder and Single file ✓. Pick posts: the chip reads "posts ▾" and the path \`content/posts/creme-brulee-again/index.md\`, and the cursor is back in the field. Open the chip and pick Single file: \`content/posts/creme-brulee-again.md\`. Press Esc: the row closes. Open it again, pick notes, and type "Already here": the field's ring turns Amber and the line under it reads "\`content/notes/already-here.md\` already exists." in Amber; Return does nothing. Type "A new note" and press Return: \`content/notes/a-new-note.md\` is made with \`title: "A new note"\`, today's date and \`draft: true\`; it shows at the top of Drafts, expanded, and opens in your editor. ⌘Z: the file is gone. Make a post in posts with Folder: ⌘Z takes its folder too. In the site's own scope, open its details under the header and click Site settings…: Settings › Hugo Sites opens at \`newpost-mixed\`, New posts reads Match each section with "Single files, except posts/ (folders)" under it; pick Single files, and posts' new posts start as single files.
 - New post without hugo, and its archetype (0.92.0): \`brew unlink hugo\` first, then \`brew link hugo\` after. In \`newpost-toml\`, make "A second post": its front-matter is TOML (\`+++\`, \`title = "A second post"\`). In \`newpost-archetype\`, make "From the archetype": it has \`working_on: Outline it\` and "Start with the hook." but no \`summary\` or figure, which have \`{{\`. With hugo linked again, make another in \`newpost-archetype\`: hugo's archetype fills \`summary\` and the figure, and the title is as typed.
 - A failed New post (0.93.1): in \`newpost-broken\`, the header reads ▶ then + at its right end. Click +, type "Will not work" and press Return: under the field, in place of the path, in Dim, hugo's "failed to parse archetype template" error, then Posts Help · Show Log. Show Log opens \`Preview newpost-broken.log\` in Console, headed \`hugo new content posts/will-not-work.md\`. Posts Help opens the help. Settings › Hugo Sites › Preview's command doesn't affect New post, so Preview Settings… shows only when hugo itself can't run.
