@@ -16,6 +16,7 @@ Deploy with `signer/deploy.sh` (committed files only; `dry-run` shows what would
 - `t` missing, a name or email missing, or an email that doesn't parse: check.
 - More than 3 signups an hour from one IP (counted by a keyed hash, dropped after a day): error.
 - A repeat or declined address: thanks, nothing stored.
+- A stored signup emails support@space-command.ca "New beta signup (N waiting)": a count only, never a name, address or answer, since that mailbox is another company's service (the user, 2026-10-28). If the mail server refuses, the signup is kept and the failure logged.
 
 ## Admin
 

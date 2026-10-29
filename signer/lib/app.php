@@ -108,16 +108,31 @@ function signup(): never {
     $declined->execute([$hash]);
     if ($declined->fetchColumn()) back('thanks');
 
-    $db->prepare('INSERT OR IGNORE INTO signups
+    $insert = $db->prepare('INSERT OR IGNORE INTO signups
         (created, email_hash, name, email, keeps, projects, editors, note)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)')->execute([
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+    $insert->execute([
         gmdate('c'), $hash, $name, $email,
         implode(',', picks($_POST['keeps'] ?? [], KEEPS)),
         in_array($_POST['projects'] ?? '', PROJECTS, true) ? $_POST['projects'] : '',
         implode(',', picks($_POST['editors'] ?? [], EDITORS)),
         $note,
     ]);
+    if ($insert->rowCount() === 1) notify_new_signup();
     back('thanks');
+}
+
+/// Tells Bruce a signup is waiting. Only a count: his mailbox is another
+/// company's service, and the page promises signups never go there.
+function notify_new_signup(): void {
+    $waiting = (int)db()->query('SELECT COUNT(*) FROM signups')->fetchColumn();
+    $from = secrets()['mail_from'];
+    $subject = 'New beta signup (' . $waiting . ' waiting)';
+    $body = "Run `sc-licence signups` to see them, or GET https://keys.space-command.ca/admin/signups.\r\n";
+    $headers = 'From: Space Command signups <' . $from . ">\r\nContent-Type: text/plain; charset=UTF-8";
+    if (!mail($from, $subject, $body, $headers, '-f' . $from)) {
+        error_log('signer: the new-signup notice was refused by the mail server; the signup is kept');
+    }
 }
 
 // The admin calls, for sc-licence on Bruce's Mac. A custom header, since
