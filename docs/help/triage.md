@@ -40,7 +40,7 @@ Each item's words in brackets are its reason. A `recommended: plan`, `later`, or
 
 On the Clipboard tab, the copy shows under its title, with who sent it and how many are left to sort, such as "3 to sort". Each item has its reason under it, then **Plan**, **Later**, and **Drop**.
 
-![A triage copy on the Clipboard tab, titled "Beta requests", from commander, with 3 to sort. Each item shows its reason in Faint, then Plan, Later, Drop, and a pencil, with the recommended choice outlined. At the foot, "Not filed under a project yet, for Plan and Later:" with File Under…, then Copy and Copy Summary.](shot:triage-copy "A list to sort, from a session's copy.")
+![A triage copy on the Clipboard tab, titled "Beta requests", from commander, with 3 to sort. Each item shows its reason in Faint, then Plan, Later, Drop, and a pencil, with the recommended choice outlined. At the foot, "Each choice writes as you pick it. ⌘Z takes it back.", then Copy and Copy Summary.](shot:triage-copy "A list to sort, from a session's copy.")
 
 From a copy:
 
@@ -50,7 +50,7 @@ From a copy:
 
 A copy with no project to file under says "Not filed under a project yet, for Plan and Later:". Click **File Under…** to pick one. Once something is written, the copy stays with that project. Until then, **Move…** picks another.
 
-![The same copy with its third item dropped. It folds to one faint line, struck through, with Drop at its right, and the count reads "2 to sort".](shot:triage-decided "A sorted item folds away.")
+![The same copy with its first item planned and its third dropped. Each folds to one faint line, with where it went at its right: Beta requests, and Drop, struck through. The count reads "1 to sort", and the foot reads "1 written to PLAN.md".](shot:triage-decided "Sorted items fold away.")
 
 Once every item is sorted, the copy rolls off on the Clipboard's usual delay, as an old copy does. A copy with items still to sort stays (see [Squashing copies](clipboard.md#squashing-copies)). On the Clipboard tab, <kbd>⌘Z</kbd> undoes your newest choice first.
 
@@ -70,7 +70,7 @@ A `#triage` line of its own, or `#triage` at the end of the `#` title, makes the
 
 Triage lists in files show on the Tasks tab, under their project, never on Today. `PLAN.md`, `TODO.md`, and the other task files don't read `#triage`.
 
-![The starter-timer project on Tasks. Under its plan, open tasks, and tests, the section "Beta requests" with its #triage chip lists the two items still to sort, each with Plan, Later, and Drop. Its plan shows the new Beta requests and Future sections the sorted items went into.](shot:triage-file "A list to sort in a file.")
+![The starter-timer project on Tasks, scrolled to its end. The section "Beta requests", with its #triage chip, folds its three sorted lines to faint ones, with Beta requests, Future, and Drop at their right. The two still to sort follow, each with Plan, Later, and Drop.](shot:triage-file "A list to sort in a file.")
 
 A sorted line is copied into the plan, not moved, so the list keeps its record of what you decided:
 

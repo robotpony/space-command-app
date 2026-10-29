@@ -119,7 +119,7 @@ With several words, an item must match them all. Case and accents don't matter, 
 
 The selected item gets a Sage ring. The keys don't work on the projects board, or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 
-While you're picking a focus, after **Select a `#todo`**:
+While you're picking a focus, after **Select your `#focus`**:
 
 | Key | Does |
 | --- | --- |

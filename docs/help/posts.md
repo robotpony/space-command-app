@@ -210,9 +210,9 @@ A published post lists its tasks only when it has some.
 
 ## A post on its own
 
-An expanded post's title reads "Title →". Click it to see the post on its own, with its tasks and front matter. The header reads "<site> Post", such as "w42 Post ▾", with a long site name cut short, and ‹ goes back to where you were.
+An expanded post's title reads "Title →". Click it to see the post on its own, with its tasks and front matter. The header reads "<site> · Post", such as "w42 · Post ▾", with a long site name cut short before the " · Post", and ‹ goes back to where you were.
 
-![The post "What a starter actually is" on its own, headed "crumb-notes.b… Post". Under the focus card, a raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 26th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
+![The post "What a starter actually is" on its own, headed "crumb… · Post". Under the focus card, a raised card holds the title with Preview's ▶ at its right, then "Draft · Oct 26th · 0 of 3 done" with a bar. Below, "Tasks · 3 open" with a + groups the tasks under The guests and Feeding, each section with a →, and Focused, Edit, and Publish sit at the foot.](shot:post-detail "A post on its own.")
 
 The card leads, with the title in full on its first line and Preview's deck at its right (see [Preview](#preview)). Under the title, one line sums up the post, such as "Draft · Nov 24th · 3 of 7 done", with a bar. Click that line to open the card:
 

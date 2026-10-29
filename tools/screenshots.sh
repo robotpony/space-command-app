@@ -94,7 +94,7 @@ else
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json --floating"
     "triage-copy    380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-triage.json --floating"
     "triage-decided 380x440 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-triage-decided.json --floating"
-    "triage-file    380x900 --tab tasks --scope starter-timer --floating"
+    "triage-file    380x800 --tab tasks --scope starter-timer --keep-done --scrolled --floating"
   )
   WORLD_ARGS=(--help-shots)
   HOME_ARGS=(--home "$(dirname "$WORLD")")

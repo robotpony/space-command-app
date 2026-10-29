@@ -32,14 +32,14 @@ A card you're peeking at goes quiet, with a dashed edge, and its task is tinted 
 
 ### The focus on its own
 
-Click the focus card to see the focus on its own, as a post's detail shows a post. The header reads "<project> Focus", such as "starter-timer Focus". Under it:
+Click the focus card to see the focus on its own, as a post's detail shows a post. The header reads "<project> · Focus", such as "starter-timer · Focus". Under it:
 
 - **The card in full**, with its box and all of its text. A task shows the section it's in, such as "In “Release”".
 - **Its details**, folded to one line, such as "release-notes.md · 0 of 4 done" with a bar. Click the line to fold out **Project**, **File** (with **Show in Finder**), **Tasks**, **Since** (for a focus set from the panel), and **Preview** for a site's focus.
 - **Its tasks**, each with its box, so you can work through them here.
 - **Remove Focus**, at the foot.
 
-![The detail headed "starter-timer Focus". The card in full reads "The download page", beside two stacked boxes, with all of its prose. Its details are folded out: Project starter-timer, File release-notes.md with Show in Finder, and Tasks 0 of 4 done with a bar. Its four tasks follow.](shot:focus-detail "The focus on its own.")
+![The detail headed "start… · Focus". The card in full reads "The download page", beside two stacked boxes, with all of its prose. Its details are folded out: Project starter-timer, File release-notes.md with Show in Finder, and Tasks 0 of 4 done with a bar. Its four tasks follow.](shot:focus-detail "The focus on its own.")
 
 To open the focus in your editor, at its line:
 
@@ -69,12 +69,12 @@ Either way, only the task's line changes: it gets `#focus`, and nothing loses it
 
 The card asks "What is your focus today?", at most once a day for each project.
 
-![The focus card with no focus set. It asks "What is your focus today?", with Later and Select a #todo.](shot:focus-ask "With no focus, the card asks once a day.")
+![The focus card with no focus set. It asks "What is your focus today?", with Later and Select your #focus.](shot:focus-ask "With no focus, the card asks once a day.")
 
 To pick a focus:
 
-1. Click **Select a `#todo`**.
-2. Click the task you want. Press <kbd>Esc</kbd> to cancel.
+1. Click **Select your `#focus`**.
+2. Click what you want: a task, a section's heading, a phase, a project's name, or, on Posts, a draft. Press <kbd>Esc</kbd> to cancel.
 
 **Later** puts the question away until tomorrow.
 
@@ -132,7 +132,7 @@ Its box is drawn as two boxes, one behind the other, since it ticks more than on
 - **Tick All** ticks them and takes the `#focus` off the heading, as one change: <kbd>⌘Z</kbd> brings it all back.
 - **Cancel** leaves things as they were.
 
-![The detail headed "starter-timer Focus". The card in full reads "The download page" with its prose, and under it "Tick 4 open tasks and end the focus?" with Cancel and Tick All. Below are the folded details line and the four tasks.](shot:tick-all "The box asks before it ticks more than one.")
+![The detail headed "start… · Focus". The card in full reads "The download page" with its prose, and under it "Tick 4 open tasks and end the focus?" with Cancel and Tick All. Below are the folded details line and the four tasks.](shot:tick-all "The box asks before it ticks more than one.")
 
 Ticking the section's last open task yourself also takes the `#focus` off its heading, as one change: <kbd>⌘Z</kbd> brings both back. In a test file, a test counts as open until it's run, so the focus ends once every test in it has passed or failed. The card then offers what's next, and to focus any that failed (see [Failed tests as the focus](#failed-tests-as-the-focus)).
 

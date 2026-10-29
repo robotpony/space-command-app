@@ -265,8 +265,8 @@ If nothing has a focus, the card asks "What is your focus today?" once a day.
 
 To pick a focus from the card:
 
-1. Click **Select a `#todo`**.
-2. Click the task you want.
+1. Click **Select your `#focus`**.
+2. Click what you want: a task, a section's heading, a phase, a project's name, or, on Posts, a draft.
 
 **Later** puts the question away until tomorrow.
 

@@ -31,4 +31,4 @@ Want Space Command in another app? Ask for it, and say how you'd use it.
 - [Key commands](keys.md): every key, by where it works, and search and the filter bar.
 - [Tips and special interactions](tips.md): clicks, double-clicks, and right-click menus worth knowing.
 
-These pages describe Space Command `0.141.1`.
+These pages describe Space Command `0.143.1`.
