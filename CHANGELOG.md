@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.142.3 — 2026-10-29
+
+### Changed
+
+- On Posts, the filter bar's All reads "All" beside its icon, as on the other tabs.
+
 ## 0.142.2 — 2026-10-29
 
 ### Fixed

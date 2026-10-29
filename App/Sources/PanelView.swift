@@ -1317,9 +1317,10 @@ private struct FilterBar: View {
                 ("Live", "circle.bottomhalf.filled", .live), ("Published", "circle.fill", .published),
             ]
             return [choices.map { title, symbol, show in
-                // Icons only (question 48): the names are on hover.
+                // Icons only (question 48): the names are on hover. All is
+                // named, as on the other tabs.
                 FilterChoice(title: title, symbol: symbol, on: state.postsShow == show,
-                             scale: show == .both || show == .docs ? 1 : Self.markScale, iconOnly: true) { state.show(show) }
+                             scale: show == .both || show == .docs ? 1 : Self.markScale, iconOnly: show != .both) { state.show(show) }
             }]
         case .clipboard:
             let symbols: [PanelState.ClipShow: String] = [.all: "square.grid.2x2", .qa: "questionmark.bubble",

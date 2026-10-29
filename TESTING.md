@@ -1103,3 +1103,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Change a draft's `title:` in its front matter and save.
     2. Posts, the post's detail and Today's draft line show the new title within a moment, without a relaunch.
     Result:
+- [ ] T163. Posts' All is named (0.142.3). #p0
+    1. On Posts, show the filter bar (⌘F, then Esc): All reads "All" beside its grid icon, as on Tasks and Clipboard. Docs, Drafts, Live and Published stay icons, named on hover.
+    2. Open a post's detail: the bar is the same.
+    Result:
