@@ -177,7 +177,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Triage first**
 
-- [ ] Q&A for triage lists (the user, 2026-10-21, question 63; first, 2026-10-29): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. Answered 1–6 (the user, 2026-10-29): copies and files, Add to Plan · Future · Dismiss, written like a tick; answered 12–17 (B, Plan · Later · Drop, Plan starts a new phase, a file's line copied, `#triage` headings, fold then squash); `mocks/triage.html` reworked, questions 26–29 (`docs/design/clipboard.md` › Triage lists)
+- [ ] Q&A for triage lists (the user, 2026-10-21, question 63; first, 2026-10-29): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. Answered 1–6 (the user, 2026-10-29): copies and files, Add to Plan · Future · Dismiss, written like a tick; answered 12–17 (B, Plan · Later · Drop, Plan starts a new phase, a file's line copied, `#triage` headings, fold then squash); decided 26–29: the phase named from the list's title, a `# Title` line in the copy, a file's "→ Phase 25" record, Squash Done clears decided lines (`mocks/next-features.html` › 1, `docs/design/clipboard.md` › Triage lists)
 
 **Focus**
 

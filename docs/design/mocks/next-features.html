@@ -40,7 +40,7 @@ iframe { width:100%; border:0; display:block; min-height:400px; background:trans
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Phase 24 · Decided so far</h1>
-    <p class="lede">The first two features from Phase 24, in one place: <b>1, triage lists</b>, then <b>2, focus, simpler</b>. Each shows only what's decided, with no alternatives. Questions 26–29 are the last open choices (24 and 25 are decided: Stack and Prose). Pick an answer and the panel above it changes to match. Copy Answers is at the foot of the page.</p>
+    <p class="lede">The first two features from Phase 24, in one place: <b>1, triage lists</b>, then <b>2, focus, simpler</b>. Each shows only what's decided, with no alternatives. Every question is answered (1–29, 2026-10-29), so this is the design as decided.</p>
   </header>
 
   <section class="feature" id="triage">
@@ -51,17 +51,12 @@ iframe { width:100%; border:0; display:block; min-height:400px; background:trans
       <li><b>Plan · Later · Drop</b> on every row. A recommendation is outlined in Sage and never preselected. <span class="q">(2, 5, 13)</span></li>
       <li><b>A choice writes at once</b>, as a tick does, and ⌘Z takes it back. <b>Plan</b> starts a new phase for the list, <b>Later</b> goes under <code>## Future</code>, and <b>Drop</b> writes nothing for a copy. <span class="q">(3, 14)</span></li>
       <li><b>From a file</b>, a <code>#triage</code> heading marks its lines. A sorted line is copied into the plan, not moved, so your triage stays visible. <span class="q">(15, 16)</span></li>
-      <li><b>A decided row folds</b>, and squash cleans up later. <span class="q">(6, 17)</span></li>
+      <li><b>A decided row folds</b>, and squash cleans up later: Squash Done clears a <code>#triage</code> section's decided lines, as it clears done tasks. <span class="q">(6, 17, 29)</span></li>
+      <li><b>The new phase is named from the list's title</b>, "Phase 25 · Beta requests", and a session's copy carries that title as a <code># Title</code> line under the marker. <span class="q">(26, 27)</span></li>
+      <li><b>From a file, a sorted line keeps where it went</b> after it, "→ Phase 25" or "→ Future", as its record. <span class="q">(28)</span></li>
     </ul>
     <div class="view"><label>Show <span class="seg" data-frame="t" data-k="src"><button data-v="copy" aria-pressed="true">A copy</button><button data-v="file">A file</button></span></label><span>Pick Plan, Later or Drop on a row to see what's written.</span></div>
     <iframe id="t" src="triage.html?final" title="Triage lists"></iframe>
-    <div class="open">
-      <h3>Open</h3>
-      <div class="qrow"><span class="n">26.</span><span>Is the new phase named from the list's title, "Phase 25 · Beta requests", or just numbered, "Phase 25"?</span><span class="seg" data-q="26" data-frame="t" data-k="pname"><button data-v="list" data-a="Named">Named</button><button data-v="num" data-a="Numbered">Numbered</button></span></div>
-      <div class="qrow"><span class="n">27.</span><span>Does a session's ␣⌘ Triage copy carry its title as a <code># Title</code> line under the marker?</span><span class="seg" data-q="27" data-frame="t" data-k="title"><button data-v="yes" data-a="Yes">Yes</button><button data-v="no" data-a="No">No</button></span></div>
-      <div class="qrow"><span class="n">28.</span><span>From a file, does a sorted line keep "→ Phase 25" or "→ Future" after it as its record? (Show A file to see it.)</span><span class="seg" data-q="28" data-frame="t" data-k="record"><button data-v="yes" data-a="Yes">Yes</button><button data-v="no" data-a="No">No</button></span></div>
-      <div class="qrow"><span class="n">29.</span><span>Does Squash Done clear a <code>#triage</code> section's decided lines, as it clears done tasks?</span><span class="seg" data-q="29"><button data-v="yes" data-a="Yes">Yes</button><button data-v="no" data-a="No">No</button></span></div>
-    </div>
   </section>
 
   <section class="feature" id="focus">
@@ -80,7 +75,6 @@ iframe { width:100%; border:0; display:block; min-height:400px; background:trans
     <iframe id="f" src="focus-detail.html?final" title="Focus, simpler"></iframe>
   </section>
 
-  <div class="answers"><span class="left" id="count">No answers picked yet</span><button id="copy" disabled>Copy Answers</button></div>
 </div>
 
 <script>
@@ -111,7 +105,7 @@ window.addEventListener('message', e => {
     lastMb = d.o.mb;
   }
 });
-document.getElementById('copy').addEventListener('click', async () => {
+document.getElementById('copy')?.addEventListener('click', async () => {
   const lines = ['', ...Object.keys(ans).sort((a, b) => a - b).map(q => `${q}. ${ans[q]}`)];
   try { await navigator.clipboard.writeText(lines.join('\n')); document.getElementById('count').textContent = 'Copied: ' + lines.slice(1).join(' · '); }
   catch { document.getElementById('count').textContent = lines.slice(1).join(' · '); }
