@@ -82,6 +82,9 @@ code { font-family:var(--mono); font-size:.88em; }
 /* The callout's link: a filled chip at its trailing end. */
 .soon a { display:inline-flex; align-items:center; align-self:stretch; margin:3px 0; padding:0 10px; border-radius:999px; background:var(--sage); color:#fff; font-weight:600; text-decoration:none; }
 .soon a:hover { filter:brightness(1.08); }
+/* Paused: the button stays, faded and not a link. */
+.soon a[aria-disabled] { opacity:.5; cursor:default; }
+.soon a[aria-disabled]:hover { filter:none; }
 
 /* Hero: the promise beside the panel */
 .hero { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, .9fr); gap:56px; align-items:center; padding:48px 0 72px; }
@@ -187,7 +190,7 @@ footer span:last-child { margin-left:auto; }
   <header class="site-top">
     <img class="badge" src="favicon.svg" alt="␣⌘">
     <b>Space Command</b>
-    <span class="soon">Coming soon for macOS 26<a href="pricing/">Join the beta</a></span>
+    <span class="soon">Coming soon for macOS 26<a aria-disabled="true" title="Signups open again soon">Join the beta</a></span>
   </header>
 
   <main>

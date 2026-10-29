@@ -102,6 +102,9 @@ td kbd + kbd { margin-left:2px; }
 .soon { margin-top:20px; height:44px; display:inline-flex; align-items:center; gap:10px; font-size:12.5px; line-height:1; color:var(--dim); border:1px solid var(--rule); border-radius:999px; padding:0 4px 0 12px; white-space:nowrap; }
 .soon a { display:inline-flex; align-items:center; align-self:stretch; margin:3px 0; padding:0 10px; border-radius:999px; background:var(--sage); color:#fff; font-weight:600; text-decoration:none; }
 .soon a:hover { filter:brightness(1.08); }
+/* Paused: the button stays, faded and not a link. */
+.soon a[aria-disabled] { opacity:.5; cursor:default; }
+.soon a[aria-disabled]:hover { filter:none; }
 @media (max-width: 560px) { .soon { font-size:0; gap:0; padding:0 4px; } .soon a { font-size:12.5px; } }
 /* One column of prose, 12–14 words a line. */
 main { max-width:38em; padding:40px 0 64px; }
@@ -187,7 +190,7 @@ h2[id], h3[id] { scroll-margin-top:16px; }
     <img class="badge" src="/favicon.svg" alt="␣⌘">
     <b>Space Command</b>
   </a>
-  <span class="soon">Coming soon for macOS 26<a href="/pricing/">Join the beta</a></span>
+  <span class="soon">Coming soon for macOS 26<a aria-disabled="true" title="Signups open again soon">Join the beta</a></span>
 </div>
 </header>
 <div class="wrap">

@@ -146,7 +146,7 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
         <p>Without a licence, Space Command follows one project. A licence follows all of them. Licences go on sale at launch.</p>
 
         <h2>Your email address</h2>
-        <p>Your signup is kept on this site’s own server, at keys.space-command.ca, never in a mailing list or another company’s service, and only until your beta key is sent. Then it’s deleted. If I can’t take you this round, it’s deleted straight away, keeping only a scrambled fingerprint of the address, never the address itself.</p>
+        <p>Your signup is kept on this site’s own server, at <span style="white-space:nowrap">keys.space-command.ca</span>, never in a mailing list or another company’s service, and only until your beta key is sent. Then it’s deleted. If I can’t take you this round, it’s deleted straight away, keeping only a scrambled fingerprint of the address, never the address itself.</p>
         <p>I keep a record of the key itself, with the name and email it was made for, so I can replace or revoke it. The email with your key is the only one you get. See the <a href="/privacy.html#beta">privacy policy</a>.</p>
       </div>
 
@@ -160,7 +160,8 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
         <div id="beta-ask">
         <h2>Join the beta</h2>
         <p>The beta is free, for macOS 26. It’s made for people who already keep tasks and notes in Markdown. Each beta build runs for 30 days, and offers you the next one before it ends.</p>
-        <fieldset>
+        <!-- Signups paused (Bruce, 2026-10-28): remove disabled, and the paused line under the card, to open them again. -->
+        <fieldset disabled>
           <div class="two q">
             <div><label class="lbl" for="name">Name</label><input id="name" type="text" name="name" autocomplete="name" maxlength="100" required></div>
             <div><label class="lbl" for="email">Email</label><input id="email" type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
@@ -200,6 +201,7 @@ button { margin-top:14px; font:inherit; font-weight:600; font-size:14.5px; color
         <p class="result" id="beta-error" hidden>That didn’t go through. Please try again in a while.</p>
         </div>
       </form>
+      <p class="note" id="beta-paused">Signups are paused for now, and open again soon.</p>
       <p class="note">Questions about the beta? Write to <a class="mail" data-user="support" data-subject="Beta">support</a>.</p>
       <noscript><p class="note">The form needs JavaScript. Without it, write to support at space-command.ca to join.</p></noscript>
       </div>
