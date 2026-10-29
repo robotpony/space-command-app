@@ -223,5 +223,8 @@ describe("a #triage file, as Space Command 0.141.0 reads it", () => {
   it("reads an unnumbered plan's record (question 47)", () => {
     expect(triageRecord("- Calendar view → Beta requests")).toEqual({ phase: "Beta requests" });
     expect(triageRecord("- Calendar view → beta requests")).toBeNull();
+    // Item.text is the whole line (TaggedLinesParser), so a tag after the record stops it, as in Swift.
+    expect(triageRecord("- Calendar view → Future #p1")).toBeNull();
+    expect(triageRecord("- Convert A → B")).toEqual({ phase: "B" });
   });
 });
