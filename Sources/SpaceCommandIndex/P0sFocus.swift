@@ -4,17 +4,19 @@ import SpaceCommandCore
 /// Every open `#p0` as the focus: not a block in a file but a set across
 /// projects, as the failed tests are one from a file, kept by the app with
 /// nothing written. It's live, so a new `#p0` joins it and one lowered or
-/// snoozed leaves; it ends once the last is ticked, and there's no box
-/// (docs/design/focus.md, Focus the #p0s, questions 48–51).
+/// snoozed leaves; it ends once the last is ticked, lowered or snoozed, and
+/// there's no box. Test lines aren't in it (docs/design/focus.md, Focus the
+/// #p0s, questions 48–51 and 54–57).
 extension TaskList {
     /// The #p0s focus's card key: it stands in no file.
     public static let p0Key = Key(file: RootPath(root: "", path: ""), text: "#focus", heading: "\u{0}p0s")
 
     /// Whether `item` is one of the set: an open, unsnoozed `#p0` task or
-    /// bug, a heading's `#p0` included, though not the tagged heading itself.
+    /// bug, a heading's `#p0` included, though not the tagged heading itself,
+    /// nor a test file's line (question 57).
     static func isOpenP0(_ item: Item) -> Bool {
         (item.kind == .todo || item.kind == .bug) && item.priority == .p0 && !item.isDone && !item.isSnoozed
-            && item.source != .taggedHeading
+            && item.source != .taggedHeading && item.testState == nil
     }
 
     /// The set's tasks, open, by folder, then file and line, as Today's p0
@@ -50,14 +52,16 @@ extension TaskList {
             let item = indexed.item
             if isOpenP0(item) { return true }
             guard let since, item.isDone, item.priority == .p0, item.kind == .todo || item.kind == .bug,
-                  item.source != .taggedHeading, !indexed.doneBeforeFirstRead, let done = indexed.doneSince else { return false }
+                  item.source != .taggedHeading, item.testState == nil, !indexed.doneBeforeFirstRead,
+                  let done = indexed.doneSince else { return false }
             return done >= since
         }
         .sorted { ($0.root, $0.item.path, $0.item.line) < ($1.root, $1.item.path, $1.item.line) }
     }
 
-    /// The #p0s focus that ticking `item` ends: it was the last open one.
-    static func endingP0s(_ item: IndexedItem, kept: KeptFocus, in snapshot: IndexSnapshot) -> EndedBlock? {
+    /// The #p0s focus that ticking, lowering or snoozing `item` ends: it was
+    /// the last open one (question 54). Read before the change is written.
+    public static func endingP0s(_ item: IndexedItem, kept: KeptFocus, in snapshot: IndexSnapshot) -> EndedBlock? {
         guard kept.p0s, isOpenP0(item.item) else { return nil }
         let key = Key(item)
         guard !snapshot.items.contains(where: { Key($0) != key && isOpenP0($0.item) }) else { return nil }

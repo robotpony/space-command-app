@@ -667,9 +667,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func p0MenuItems() -> [NSMenuItem] {
         let tasks = tasks
         if tasks.isFocusP0s { return [ClosureMenuItem(title: "Remove Focus") { tasks.unfocusP0s() }] }
-        guard let current = tasks.todayFocus() else { return [ClosureMenuItem(title: "Focus") { tasks.focusP0s(behind: nil) }] }
-        let item = NSMenuItem(title: "Focus", action: nil, keyEquivalent: "")
-        let submenu = NSMenu(title: "Focus")
+        // "Focus the #p0s", as the menu has no card to say what it focuses (question 56).
+        guard let current = tasks.todayFocus() else { return [ClosureMenuItem(title: "Focus the #p0s") { tasks.focusP0s(behind: nil) }] }
+        let item = NSMenuItem(title: "Focus the #p0s", action: nil, keyEquivalent: "")
+        let submenu = NSMenu(title: "Focus the #p0s")
         submenu.addItem(ClosureMenuItem(title: "Focus Now") { tasks.focusBlockNow(.p0s, ahead: current) })
         submenu.addItem(ClosureMenuItem(title: "Focus Next") { tasks.focusBlockNext(.p0s, behind: current) })
         item.submenu = submenu

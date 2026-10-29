@@ -164,7 +164,7 @@ public struct Item: Sendable, Equatable {
         return ItemText.display(MarkdownLine(index: line, text: text, region: .body))
     }
 
-    static func priority(in tags: [Tag]) -> Priority? {
+    public static func priority(in tags: [Tag]) -> Priority? {
         tags.compactMap { tag -> Priority? in
             if case .priority(let priority) = tag.role { return priority }
             return nil

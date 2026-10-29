@@ -1084,9 +1084,16 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Click "0 of N done": only Tasks and Since show.
     6. Go back. In `focus-p0s/ledger/TODO.md`, change its #p0 to #p1 and save: the count drops by one. Add `- [ ] Call the bank #p0` and save: it goes up by one.
     7. On All projects, click the card: the header reads "All · Focus".
-    8. Right-click the menu bar mark: the menu leads with Remove Focus. Pick it: the card goes back to the focus before. Right-click the mark again: Focus ▸ Focus Now, Focus Next. Pick Focus Now.
+    8. Right-click the menu bar mark: the menu leads with Remove Focus. Pick it: the card goes back to the focus before. Right-click the mark again: Focus the #p0s ▸ Focus Now, Focus Next. Pick Focus Now.
     9. In the detail, tick each #p0 one by one. On the last, the detail goes back and the card offers what's next. ⌘Z: the last #p0 is open again, and so is the focus.
     10. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger` to start over.
+    Result:
+- [ ] T167. The #p0s focus ends when lowered or snoozed, and leaves out tests (0.144.1). Uses `focus-p0s/`. #p0
+    1. Focus the #p0s from Today's P0 card: the card reads "2 #p0 tasks". The P0 card still lists kiosk's TESTING.md "T1. The card reader recovers…", and the menu bar dot shows.
+    2. Right-click ledger's #p0 › Priority › P1: the card reads "1 #p0 task".
+    3. Right-click kiosk's #p0 › Snooze: the focus ends and the card offers what's next, as on a tick. ⌘Z: the #p0 and the focus are back.
+    4. Again with Priority › None on it: the same.
+    5. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger`.
     Result:
 - [ ] T160. The title's " · " (0.142.1). #p0
     1. On Tasks, pick a project, then Show › Ideas: the title reads "<project> · Ideas", the name in the title's weight, " · Ideas" Dim and lighter.

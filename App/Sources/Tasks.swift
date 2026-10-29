@@ -927,7 +927,8 @@ final class TasksController {
 
     /// Every open, unsnoozed `#p0` item, a heading's `#p0` included: what
     /// the menu bar's dot and Today's p0 card show, by folder, then file
-    /// and line. The tagged heading itself isn't one: it's the section its
+    /// and line. Test lines count here, though not in the #p0s focus
+    /// (question 57). The tagged heading itself isn't one: it's the section its
     /// items show under, as for focus.
     static func p0(in snapshot: IndexSnapshot) -> [IndexedItem] {
         snapshot.items
@@ -1551,16 +1552,22 @@ final class TasksController {
         UserDefaults.app.set(try? JSONEncoder().encode(kept), forKey: Self.keptKey)
     }
 
-    /// The section, file or failed-tests focus this change leaves with
-    /// nothing open, read before it's written.
+    /// The section, file, failed-tests or #p0s focus this change leaves
+    /// with nothing open, read before it's written. Lowering or snoozing
+    /// the last #p0 ends that focus too (question 54); a `#p0` the line
+    /// keeps from its heading isn't lowered by clearing its own.
     private func endedBlock(_ item: IndexedItem, _ mutation: Mutation) -> TaskList.EndedBlock? {
+        guard let snapshot = library.snapshot else { return nil }
         let test: TestState?
         switch mutation {
         case .complete, .completeInPost: test = nil
         case .setTest(let state): test = state
+        case .setPriority(let priority) where (priority ?? Item.priority(in: item.item.inheritedTags)) != .p0:
+            return TaskList.endingP0s(item, kept: kept, in: snapshot)
+        case .snooze:
+            return TaskList.endingP0s(item, kept: kept, in: snapshot)
         default: return nil
         }
-        guard let snapshot = library.snapshot else { return nil }
         return TaskList.ending(item, test: test, kept: kept, in: snapshot)
     }
 

@@ -73,6 +73,18 @@ import SpaceCommandCore
         #expect(TaskList.ending(try item("Fix the crash", in: two), test: nil, kept: kept, in: two)?.key != TaskList.p0Key)
     }
 
+    @Test func testLinesArentInIt() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "- [ ] Fix the crash #p0\n",
+            "app/TESTING.md": "# Tests\n\n- [ ] T1. The crash is gone #p0\n",
+        ])
+        #expect(TaskList.p0sFocus(in: snapshot)?.fileFocus?.title == "1 #p0 task")
+        let test = try item("T1. The crash", in: snapshot)
+        #expect(TaskList.ending(test, test: nil, kept: KeptFocus(p0s: true), in: snapshot)?.key != TaskList.p0Key)
+        // The last real one ends it, with the test line still open.
+        #expect(TaskList.endingP0s(try item("Fix the crash", in: snapshot), kept: KeptFocus(p0s: true), in: snapshot) != nil)
+    }
+
     @Test func endingOffersWhatsNext() async throws {
         let (after, root, _) = try await snapshot(["app/TODO.md": "- [x] Fix the crash #p0\n- [ ] Tidy up\n"])
         let ended = TaskList.EndedBlock(key: TaskList.p0Key, group: TaskList.id(RootPath(root: root, path: "app")),

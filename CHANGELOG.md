@@ -2,6 +2,14 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.144.1 — 2026-10-29
+
+### Changed
+
+- Focusing the #p0s ends when you lower or snooze the last of them, not only when you tick it, and offers what's next.
+- The #p0s focus leaves out test lines tagged #p0.
+- The menu bar mark's menu reads "Focus the #p0s".
+
 ## 0.144.0 — 2026-10-29
 
 ### Added
