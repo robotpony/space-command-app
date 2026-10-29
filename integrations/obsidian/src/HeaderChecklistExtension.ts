@@ -3,12 +3,15 @@ import { Prec } from "@codemirror/state";
 import { taggedHeadingKind } from "../../shared/src/tags";
 
 /**
- * Check if a line is a heading that opens a task or idea section
- * (`#todo(s)`, `#idea(s)`, `#ideation`), by tags.ts's vocabulary.
+ * The list line a tagged heading starts on Enter: a checklist for a task or
+ * idea section (`#todo(s)`, `#idea(s)`, `#ideation`), a plain bullet for a
+ * `#triage` one, whose lines are sorted rather than ticked; else null.
  */
-function isTaggedHeader(lineText: string): boolean {
+function startFor(lineText: string): string | null {
   const kind = taggedHeadingKind(lineText);
-  return kind === "task" || kind === "idea";
+  if (kind === "task" || kind === "idea") return "- [ ] ";
+  if (kind === "triage") return "- ";
+  return null;
 }
 
 /**
@@ -43,7 +46,8 @@ function handleEnterOnTaggedHeader(view: EditorView): boolean {
   const lineText = currentLine.text;
 
   // Check if we're on a tagged header line
-  if (!isTaggedHeader(lineText)) {
+  const start = startFor(lineText);
+  if (start === null) {
     return false;
   }
 
@@ -58,8 +62,8 @@ function handleEnterOnTaggedHeader(view: EditorView): boolean {
     return false;
   }
 
-  // Insert newline + checklist
-  const checklistText = "\n\n- [ ] ";
+  // Insert newline + checklist (or bullet)
+  const checklistText = "\n\n" + start;
   const insertPos = currentLine.to;
 
   view.dispatch({

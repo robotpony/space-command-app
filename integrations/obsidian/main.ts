@@ -1,6 +1,7 @@
 import {
   App,
   Editor,
+  editorInfoField,
   FileSystemAdapter,
   Plugin,
   PluginSettingTab,
@@ -65,7 +66,7 @@ export default class SpaceCommandPlugin extends Plugin {
     this.registerEditorExtension(createHeaderChecklistExtension());
 
     // Checkbox ↔ #todo/#todone sync, applied in the same transaction as the toggle
-    this.registerEditorExtension(createCheckboxSyncExtension());
+    this.registerEditorExtension(createCheckboxSyncExtension((state) => state.field(editorInfoField, false)?.file?.path));
 
     // Register editor suggesters for slash commands and @date/@user
     this.registerEditorSuggest(new SlashCommandSuggest(this.app, this.settings));

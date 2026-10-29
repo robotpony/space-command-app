@@ -2,6 +2,22 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.4.3] - 2026-10-29
+
+### Changed
+
+- `#triage` is a tag, as in Space Command 0.140.0. It marks lines to sort
+  in Space Command into Plan, Later or Drop. Tag it on a heading for the
+  lines under it, or on a line of its own or the note's `#` title for the
+  whole note, plain bullets included.
+- `#triage` is offered as you type `#`, and its chip is green.
+- Press Enter at the end of a `#triage` heading and you get a plain bullet,
+  not a checkbox.
+- Mark done, the box and the other tag commands leave triage lines alone,
+  since Space Command writes where each one went. A line with its own
+  `#todo` is still a task. In `PLAN.md`, `TODO.md` and the other task
+  files, `#triage` isn't read.
+
 ## [1.4.2] - 2026-10-28
 
 ### Fixed

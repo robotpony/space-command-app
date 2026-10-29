@@ -1,6 +1,5 @@
 import { EditorState, Text, Transaction, TransactionSpec } from "@codemirror/state";
-import { findBlock } from "../../shared/src/blocks";
-import { sectionKind } from "../../shared/src/levels";
+import { lineContext } from "../../shared/src/lineOps";
 import { boxState, syncCheckboxToggle } from "../../shared/src/tags";
 
 /**
@@ -12,7 +11,14 @@ import { boxState, syncCheckboxToggle } from "../../shared/src/tags";
  * Only single-line edits count: a whole-document replace (opening a file,
  * an external write reaching the editor) spans lines and is skipped, so
  * nothing is written on open or in the background.
+ *
+ * `pathOf` gives the note's path, for the task-file rules: a `#triage`
+ * line is left alone except in `PLAN.md` and the other task files, where
+ * `#triage` isn't read.
  */
+
+/** The note's path for an editor state, when there is one. */
+export type PathOf = (state: EditorState) => string | undefined;
 
 function docLines(doc: Text): string[] {
   const lines: string[] = [];
@@ -20,7 +26,7 @@ function docLines(doc: Text): string[] {
   return lines;
 }
 
-function syncEdits(tr: Transaction): { from: number; to: number; insert: string }[] {
+function syncEdits(tr: Transaction, pathOf: PathOf): { from: number; to: number; insert: string }[] {
   const edits: { from: number; to: number; insert: string }[] = [];
   const seen = new Set<number>();
   let lines: string[] | null = null;
@@ -37,12 +43,9 @@ function syncEdits(tr: Transaction): { from: number; to: number; insert: string 
     seen.add(newLine.number);
 
     lines ??= docLines(tr.newDoc);
-    const block = findBlock(lines, newLine.number - 1);
-    const headingKind = block && block.headingLine !== newLine.number - 1
-      ? sectionKind(lines, block.headingLine) ?? undefined
-      : undefined;
+    const ctx = lineContext(lines, newLine.number - 1, pathOf(tr.startState));
 
-    const rewritten = syncCheckboxToggle(newLine.text, { headingKind });
+    const rewritten = syncCheckboxToggle(newLine.text, ctx);
     if (rewritten !== null && rewritten !== newLine.text) {
       edits.push({ from: newLine.from, to: newLine.to, insert: rewritten });
     }
@@ -51,10 +54,10 @@ function syncEdits(tr: Transaction): { from: number; to: number; insert: string 
   return edits;
 }
 
-export function createCheckboxSyncExtension() {
+export function createCheckboxSyncExtension(pathOf: PathOf = () => undefined) {
   return EditorState.transactionFilter.of((tr): Transaction | readonly (Transaction | TransactionSpec)[] => {
     if (!tr.docChanged) return tr;
-    const edits = syncEdits(tr);
+    const edits = syncEdits(tr, pathOf);
     if (edits.length === 0) return tr;
     return [tr, { changes: edits, sequential: true }];
   });

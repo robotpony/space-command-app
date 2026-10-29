@@ -85,6 +85,7 @@ body.theme-dark {
   --sc-dim: #a8927c;
   --sc-faint: #6f6255;
   --sc-sage: #1398b9;
+  --sc-oak: #509552;
   --sc-overlay: #3c3731;
 }
 
@@ -95,6 +96,7 @@ body.theme-light {
   --sc-dim: #7a6b5c;
   --sc-faint: #b3a594;
   --sc-sage: #0d7895;
+  --sc-oak: #3d7a3f;
   --sc-overlay: #ebe3d8;
 }
 
@@ -109,7 +111,7 @@ body.theme-light {
   --tag-border-width: 0;
 }
 
-/* Priorities and ideas: ink on a 14% tint */
+/* Priorities, ideas and triage: ink on a 14% tint */
 .cm-hashtag.cm-tag-p0, .tag[href="#p0"] { --sc-ink: var(--sc-terracotta); }
 .cm-hashtag.cm-tag-p1, .tag[href="#p1"] { --sc-ink: var(--sc-clay); }
 .cm-hashtag.cm-tag-p2, .tag[href="#p2"] { --sc-ink: var(--sc-amber); }
@@ -118,9 +120,10 @@ body.theme-light {
 .cm-hashtag.cm-tag-idea, .tag[href="#idea"],
 .cm-hashtag.cm-tag-ideas, .tag[href="#ideas"],
 .cm-hashtag.cm-tag-ideation, .tag[href="#ideation"] { --sc-ink: var(--sc-sage); }
+.cm-hashtag.cm-tag-triage, .tag[href="#triage"] { --sc-ink: var(--sc-oak); }
 
-.cm-hashtag:is(.cm-tag-p0, .cm-tag-p1, .cm-tag-p2, .cm-tag-p3, .cm-tag-p4, .cm-tag-idea, .cm-tag-ideas, .cm-tag-ideation),
-.tag:is([href="#p0"], [href="#p1"], [href="#p2"], [href="#p3"], [href="#p4"], [href="#idea"], [href="#ideas"], [href="#ideation"]) {
+.cm-hashtag:is(.cm-tag-p0, .cm-tag-p1, .cm-tag-p2, .cm-tag-p3, .cm-tag-p4, .cm-tag-idea, .cm-tag-ideas, .cm-tag-ideation, .cm-tag-triage),
+.tag:is([href="#p0"], [href="#p1"], [href="#p2"], [href="#p3"], [href="#p4"], [href="#idea"], [href="#ideas"], [href="#ideation"], [href="#triage"]) {
   --sc-tint: color-mix(in srgb, var(--sc-ink) 14%, transparent);
 }
 

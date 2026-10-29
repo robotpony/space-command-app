@@ -111,3 +111,12 @@ A bug goes in `BUGS.md`. A question about Space Command's rules goes to the comm
     6. In another note, write `# Groceries #todo`, then `- [ ] eggs`, `- plain bullet` and `- [ ] milk #todo`. Select the three lines and run **Mark done**: eggs gets `[x]`, milk becomes `- [x] milk #todone`, and the plain bullet doesn't change.
     7. Run **Mark done** on the title: it refuses, and the title's `#todo` stays.
     Result:
+- [ ] W19. `#triage` lines (1.4.3). #p0
+    1. Type `#tri`: `#triage` is offered, and once written its chip is green.
+    2. Write `## Beta requests #triage` and press Enter at its end: a plain `- ` bullet starts, not a checkbox.
+    3. Under it, write `- Export to CSV`, `- [ ] Dark icons` and `- [ ] Check the logs #todo`.
+    4. Select the three lines and run **Mark done**: only the logs line changes, to `- [x] Check the logs #todone`.
+    5. Click the box on `- [ ] Dark icons`: the box ticks, and no tag is written.
+    6. In a new note, write `#triage` on a line of its own, then `- Export to CSV`. With the cursor on the bullet, run **Set priority: P1**: it refuses with "That line is for sorting in Space Command."
+    7. In a `PLAN.md`, write `- [ ] Dark icons #triage #todo` and click its box: it becomes `- [x] Dark icons #triage #todone`.
+    Result:

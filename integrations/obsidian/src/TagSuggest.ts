@@ -20,6 +20,7 @@ const VOCABULARY: (TagSuggestion & { alias?: boolean })[] = [
   { tag: "#todone", hint: "done" },
   { tag: "#idea", hint: "idea" },
   { tag: "#principle", hint: "principle" },
+  { tag: "#triage", hint: "triage" },
   { tag: "#focus", hint: "focus" },
   { tag: "#p0", hint: "priority" },
   { tag: "#p1", hint: "priority" },

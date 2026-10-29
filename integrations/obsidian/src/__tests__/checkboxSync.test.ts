@@ -45,4 +45,15 @@ describe("checkbox sync extension", () => {
     const s = state("- [ ] a #todo");
     expect(s.update({ changes: { from: 13, insert: " #p1" } }).newDoc.toString()).toBe("- [ ] a #todo #p1");
   });
+  it("leaves #triage lines alone, but not in a task file", () => {
+    // A child's own #todo wins over the heading's #triage: it's a task.
+    expect(toggleAt("## Requests #triage\n- [ ] Dark icons #todo", 1)).toBe("## Requests #triage\n- [x] Dark icons #todone");
+    expect(toggleAt("- [ ] Dark icons #triage #todo", 0)).toBe("- [x] Dark icons #triage #todo");
+    const inPlan = EditorState.create({
+      doc: "- [ ] Dark icons #triage #todo",
+      extensions: [createCheckboxSyncExtension(() => "beta/PLAN.md")],
+    });
+    expect(inPlan.update({ changes: { from: 3, to: 4, insert: "x" } }).state.doc.toString())
+      .toBe("- [x] Dark icons #triage #todone");
+  });
 });

@@ -315,11 +315,13 @@ var TASK_TAGS = ["#todo", "#todos"];
 var DONE_TAGS = ["#todone", "#todones"];
 var IDEA_TAGS = ["#idea", "#ideas", "#ideation"];
 var PRINCIPLE_TAGS = ["#principle", "#principles"];
-var KIND_TAGS = [...TASK_TAGS, ...DONE_TAGS, ...IDEA_TAGS, ...PRINCIPLE_TAGS];
+var TRIAGE_TAG = "#triage";
+var KIND_TAGS = [...TASK_TAGS, ...DONE_TAGS, ...IDEA_TAGS, ...PRINCIPLE_TAGS, TRIAGE_TAG];
 var FOCUS_TAG = "#focus";
 var PRIORITY_TAGS = ["#p0", "#p1", "#p2", "#p3", "#p4"];
 var SNOOZE_TAG = "#snooze";
 var SNOOZE_TAGS = [SNOOZE_TAG, "#snoozed", "#future"];
+var FAIL_TAG = "#fail";
 function tagRole(tag) {
   const name = tag.toLowerCase();
   if (TASK_TAGS.includes(name))
@@ -330,12 +332,16 @@ function tagRole(tag) {
     return "idea";
   if (PRINCIPLE_TAGS.includes(name))
     return "principle";
+  if (name === TRIAGE_TAG)
+    return "triage";
   if (name === FOCUS_TAG)
     return "focus";
   if (PRIORITY_TAGS.includes(name))
     return "priority";
   if (SNOOZE_TAGS.includes(name))
     return "snooze";
+  if (name === FAIL_TAG)
+    return "fail";
   return "category";
 }
 function isVocabularyTag(tag) {
@@ -449,6 +455,8 @@ function hasAnyTag(line, tags) {
   return lineTags(line).some((t) => tags.includes(t));
 }
 function ownKind(line) {
+  if (hasAnyTag(line, [TRIAGE_TAG]))
+    return "triage";
   if (hasAnyTag(line, IDEA_TAGS))
     return "idea";
   if (hasAnyTag(line, PRINCIPLE_TAGS))
@@ -465,6 +473,15 @@ function taggedHeadingKind(line) {
 function isTaggedHeading(line) {
   return taggedHeadingKind(line) !== null;
 }
+function isTriageItem(line, ctx = {}) {
+  if (ctx.inTaskFile)
+    return false;
+  const own = ownKind(line);
+  if (own)
+    return own === "triage";
+  return ctx.headingKind === "triage" && !hasAnyTag(line, DONE_TAGS);
+}
+var TRIAGE_REFUSAL = { ok: false, reason: "That line is for sorting in Space Command." };
 function splice(line, from, to, insert) {
   return line.slice(0, from) + insert + line.slice(to);
 }
@@ -549,6 +566,8 @@ var DONE_FORM = { "#todo": "#todone", "#todos": "#todones" };
 var OPEN_FORM = { "#todone": "#todo", "#todones": "#todos" };
 var TASK_FORM_OF_IDEA = { "#idea": "#todo", "#ideas": "#todos", "#ideation": "#todo" };
 function completeTaskLine(line, ctx = {}) {
+  if (isTriageItem(line, ctx))
+    return TRIAGE_REFUSAL;
   if (isStruck(line))
     return { ok: false, reason: "That line is already done." };
   const hasTask = hasAnyTag(line, TASK_TAGS);
@@ -586,6 +605,8 @@ function completeTaskLine(line, ctx = {}) {
   return { ok: true, line: out };
 }
 function letGoLine(line, ctx = {}) {
+  if (isTriageItem(line, ctx))
+    return TRIAGE_REFUSAL;
   if (isStruck(line) || boxState(line) === true)
     return { ok: false, reason: "That line is already done." };
   if (headingLevel(line) && ctx.headingHasChildren) {
@@ -601,8 +622,10 @@ function strikeResult(line) {
 }
 function completeLine(line, ctx = {}) {
   var _a, _b;
+  if (isTriageItem(line, ctx))
+    return TRIAGE_REFUSAL;
   const kind = (_b = ownKind(line)) != null ? _b : hasAnyTag(line, DONE_TAGS) ? "task" : (_a = ctx.headingKind) != null ? _a : "task";
-  return kind === "task" ? completeTaskLine(line, ctx) : letGoLine(line, ctx);
+  return kind === "task" || kind === "triage" ? completeTaskLine(line, ctx) : letGoLine(line, ctx);
 }
 function reopenLine(line) {
   var _a;
@@ -615,7 +638,7 @@ function reopenLine(line) {
 }
 function syncCheckboxToggle(line, ctx = {}) {
   const box = boxState(line);
-  if (box === null || isStruck(line))
+  if (box === null || isStruck(line) || isTriageItem(line, ctx))
     return null;
   if (hasAnyTag(line, [...IDEA_TAGS, ...PRINCIPLE_TAGS]))
     return null;
@@ -708,6 +731,7 @@ function tidyGroup(token) {
     case "todone":
     case "idea":
     case "principle":
+    case "triage":
       return 0;
     case "priority":
       return 1;
@@ -761,6 +785,8 @@ function kindTagForDetached(line, kind) {
       return "#idea";
     case "principle":
       return "#principle";
+    case "triage":
+      return "#triage";
     default:
       return null;
   }
@@ -965,10 +991,11 @@ function fileKind(lines, skip = nonBodyLines(lines)) {
   }
   return null;
 }
-function isFileKindLine(line) {
+function isFileKindLine(line, kind = null) {
   if (headingLevel(line))
     return false;
-  if (boxState(line) === null && !isTodoMarked(line))
+  const bullet = kind === "triage" && listIndent(line) >= 0;
+  if (boxState(line) === null && !isTodoMarked(line) && !bullet)
     return false;
   const words = lineContent(line).split(/\s+/).filter((w) => w !== "");
   const tags = new Set(lineTags(line));
@@ -2001,7 +2028,8 @@ function isMovableLine(lines, line) {
     return false;
   if (taggedBlockAt(lines, line) !== null)
     return true;
-  return isFileKindLine(text) && fileKind(lines) !== null;
+  const file = fileKind(lines);
+  return file !== null && isFileKindLine(text, file);
 }
 function cutForMove(lines, line) {
   if (line < 0 || line >= lines.length || lines[line].trim() === "")
@@ -2019,7 +2047,7 @@ function cutForMove(lines, line) {
     to = listIndent(lines[line]) >= 0 ? listItemEnd(lines, line) : line + 1;
     moved = lines.slice(from, to);
     const parent = taggedBlockAt(lines, line);
-    const tag = parent ? kindTagForDetachedChild(moved[0], lines[parent.headingLine]) : isFileKindLine(moved[0]) ? kindTagForDetached(moved[0], fileKind(lines)) : null;
+    const tag = parent ? kindTagForDetachedChild(moved[0], lines[parent.headingLine]) : isFileKindLine(moved[0], fileKind(lines)) ? kindTagForDetached(moved[0], fileKind(lines)) : null;
     if (tag)
       moved[0] = appendTag(moved[0], tag);
   }
@@ -2209,118 +2237,28 @@ function sortBlockAtCursor(editor, ctx) {
 
 // src/CheckboxSyncExtension.ts
 var import_state2 = require("@codemirror/state");
-function docLines2(doc) {
-  const lines = [];
-  for (let i = 1; i <= doc.lines; i++)
-    lines.push(doc.line(i).text);
-  return lines;
-}
-function syncEdits(tr) {
-  const edits = [];
-  const seen = /* @__PURE__ */ new Set();
-  let lines = null;
-  tr.changes.iterChanges((fromA, toA, fromB, _toB, inserted) => {
-    var _a;
-    const oldLine = tr.startState.doc.lineAt(fromA);
-    if (toA > oldLine.to || inserted.lines > 1)
-      return;
-    const newLine = tr.newDoc.lineAt(fromB);
-    if (seen.has(newLine.number))
-      return;
-    const before = boxState(oldLine.text);
-    const after = boxState(newLine.text);
-    if (before === null || after === null || before === after)
-      return;
-    seen.add(newLine.number);
-    lines != null ? lines : lines = docLines2(tr.newDoc);
-    const block = findBlock(lines, newLine.number - 1);
-    const headingKind = block && block.headingLine !== newLine.number - 1 ? (_a = sectionKind(lines, block.headingLine)) != null ? _a : void 0 : void 0;
-    const rewritten = syncCheckboxToggle(newLine.text, { headingKind });
-    if (rewritten !== null && rewritten !== newLine.text) {
-      edits.push({ from: newLine.from, to: newLine.to, insert: rewritten });
-    }
-  });
-  return edits;
-}
-function createCheckboxSyncExtension() {
-  return import_state2.EditorState.transactionFilter.of((tr) => {
-    if (!tr.docChanged)
-      return tr;
-    const edits = syncEdits(tr);
-    if (edits.length === 0)
-      return tr;
-    return [tr, { changes: edits, sequential: true }];
-  });
-}
-
-// src/HeaderChecklistExtension.ts
-var import_view2 = require("@codemirror/view");
-var import_state3 = require("@codemirror/state");
-function isTaggedHeader(lineText) {
-  const kind = taggedHeadingKind(lineText);
-  return kind === "task" || kind === "idea";
-}
-function isNextLineEmpty(view, currentLineNumber) {
-  const doc = view.state.doc;
-  if (currentLineNumber >= doc.lines) {
-    return true;
-  }
-  const nextLine = doc.line(currentLineNumber + 1);
-  return nextLine.text.trim() === "";
-}
-function handleEnterOnTaggedHeader(view) {
-  const { state } = view;
-  const { selection } = state;
-  if (!selection.main.empty || selection.ranges.length > 1) {
-    return false;
-  }
-  const cursorPos = selection.main.head;
-  const currentLine = state.doc.lineAt(cursorPos);
-  const lineText = currentLine.text;
-  if (!isTaggedHeader(lineText)) {
-    return false;
-  }
-  const textAfterCursor = lineText.slice(cursorPos - currentLine.from);
-  if (textAfterCursor.trim() !== "") {
-    return false;
-  }
-  if (!isNextLineEmpty(view, currentLine.number)) {
-    return false;
-  }
-  const checklistText = "\n\n- [ ] ";
-  const insertPos = currentLine.to;
-  view.dispatch({
-    changes: { from: insertPos, to: insertPos, insert: checklistText },
-    selection: { anchor: insertPos + checklistText.length }
-  });
-  return true;
-}
-function createHeaderChecklistExtension() {
-  return import_state3.Prec.high(
-    import_view2.keymap.of([
-      {
-        key: "Enter",
-        run: handleEnterOnTaggedHeader
-      }
-    ])
-  );
-}
 
 // ../shared/src/lineOps.ts
 function lineContext(lines, line, path) {
+  const inTaskFile = taskFileKind(path) !== null;
   const block = findBlock(lines, line);
   if ((block == null ? void 0 : block.headingLine) === line) {
     const titleKind = line === titleLine(lines) && taggedHeadingKind(lines[line]) !== null;
-    return { headingHasChildren: titleKind || sectionChildren(lines, block).length > 0 };
+    return withTaskFile({ headingHasChildren: titleKind || sectionChildren(lines, block).length > 0 }, inTaskFile);
   }
-  const headingKind = block ? sectionKind(lines, block.headingLine) : null;
+  const read = (kind2) => kind2 === "triage" && inTaskFile ? null : kind2;
+  const headingKind = read(block ? sectionKind(lines, block.headingLine) : null);
   if (headingKind)
-    return { headingKind };
-  const kind = isFileKindLine(lines[line]) ? fileKind(lines) : null;
+    return withTaskFile({ headingKind }, inTaskFile);
+  const file = fileKind(lines);
+  const kind = read(isFileKindLine(lines[line], file) ? file : null);
   if (kind)
-    return { headingKind: kind };
+    return withTaskFile({ headingKind: kind }, inTaskFile);
   const taskKind = isTaskFileBox(lines, line, path) ? taskFileKind(path) : null;
-  return taskKind ? { headingKind: taskKind } : {};
+  return withTaskFile(taskKind ? { headingKind: taskKind } : {}, inTaskFile);
+}
+function withTaskFile(ctx, inTaskFile) {
+  return inTaskFile ? { ...ctx, inTaskFile } : ctx;
 }
 function isTaskFileBox(lines, line, path) {
   return taskFileKind(path) !== null && boxState(lines[line]) !== null && !fencedLines(lines)[line];
@@ -2333,7 +2271,8 @@ function isItemLine(lines, line, path) {
   const block = findBlock(lines, line);
   if (block && sectionChildren(lines, block).some((c) => c.line === line))
     return true;
-  if (isFileKindLine(lines[line]) && fileKind(lines) !== null)
+  const file = fileKind(lines);
+  if (file !== null && isFileKindLine(lines[line], file))
     return true;
   return isTaskFileBox(lines, line, path);
 }
@@ -2365,7 +2304,8 @@ function applyOp(lines, targets, op2, path) {
   const changes = [];
   let reason;
   for (const line of targets) {
-    const result = op2(lines[line], lineContext(lines, line, path));
+    const ctx = lineContext(lines, line, path);
+    const result = isTriageItem(lines[line], ctx) ? TRIAGE_REFUSAL : op2(lines[line], ctx);
     if (result.ok) {
       if (result.line !== lines[line])
         changes.push({ line, text: result.line });
@@ -2382,6 +2322,107 @@ function applyToggle(lines, targets, isOn, on, off, path) {
 }
 function toggleDone(lines, targets, path) {
   return applyToggle(lines, targets, (line) => readsAsDone(line), completeLine, (line) => reopenLine(line), path);
+}
+
+// src/CheckboxSyncExtension.ts
+function docLines2(doc) {
+  const lines = [];
+  for (let i = 1; i <= doc.lines; i++)
+    lines.push(doc.line(i).text);
+  return lines;
+}
+function syncEdits(tr, pathOf) {
+  const edits = [];
+  const seen = /* @__PURE__ */ new Set();
+  let lines = null;
+  tr.changes.iterChanges((fromA, toA, fromB, _toB, inserted) => {
+    const oldLine = tr.startState.doc.lineAt(fromA);
+    if (toA > oldLine.to || inserted.lines > 1)
+      return;
+    const newLine = tr.newDoc.lineAt(fromB);
+    if (seen.has(newLine.number))
+      return;
+    const before = boxState(oldLine.text);
+    const after = boxState(newLine.text);
+    if (before === null || after === null || before === after)
+      return;
+    seen.add(newLine.number);
+    lines != null ? lines : lines = docLines2(tr.newDoc);
+    const ctx = lineContext(lines, newLine.number - 1, pathOf(tr.startState));
+    const rewritten = syncCheckboxToggle(newLine.text, ctx);
+    if (rewritten !== null && rewritten !== newLine.text) {
+      edits.push({ from: newLine.from, to: newLine.to, insert: rewritten });
+    }
+  });
+  return edits;
+}
+function createCheckboxSyncExtension(pathOf = () => void 0) {
+  return import_state2.EditorState.transactionFilter.of((tr) => {
+    if (!tr.docChanged)
+      return tr;
+    const edits = syncEdits(tr, pathOf);
+    if (edits.length === 0)
+      return tr;
+    return [tr, { changes: edits, sequential: true }];
+  });
+}
+
+// src/HeaderChecklistExtension.ts
+var import_view2 = require("@codemirror/view");
+var import_state3 = require("@codemirror/state");
+function startFor(lineText) {
+  const kind = taggedHeadingKind(lineText);
+  if (kind === "task" || kind === "idea")
+    return "- [ ] ";
+  if (kind === "triage")
+    return "- ";
+  return null;
+}
+function isNextLineEmpty(view, currentLineNumber) {
+  const doc = view.state.doc;
+  if (currentLineNumber >= doc.lines) {
+    return true;
+  }
+  const nextLine = doc.line(currentLineNumber + 1);
+  return nextLine.text.trim() === "";
+}
+function handleEnterOnTaggedHeader(view) {
+  const { state } = view;
+  const { selection } = state;
+  if (!selection.main.empty || selection.ranges.length > 1) {
+    return false;
+  }
+  const cursorPos = selection.main.head;
+  const currentLine = state.doc.lineAt(cursorPos);
+  const lineText = currentLine.text;
+  const start = startFor(lineText);
+  if (start === null) {
+    return false;
+  }
+  const textAfterCursor = lineText.slice(cursorPos - currentLine.from);
+  if (textAfterCursor.trim() !== "") {
+    return false;
+  }
+  if (!isNextLineEmpty(view, currentLine.number)) {
+    return false;
+  }
+  const checklistText = "\n\n" + start;
+  const insertPos = currentLine.to;
+  view.dispatch({
+    changes: { from: insertPos, to: insertPos, insert: checklistText },
+    selection: { anchor: insertPos + checklistText.length }
+  });
+  return true;
+}
+function createHeaderChecklistExtension() {
+  return import_state3.Prec.high(
+    import_view2.keymap.of([
+      {
+        key: "Enter",
+        run: handleEnterOnTaggedHeader
+      }
+    ])
+  );
 }
 
 // src/TagCommands.ts
@@ -2515,6 +2556,7 @@ var VOCABULARY = [
   { tag: "#todone", hint: "done" },
   { tag: "#idea", hint: "idea" },
   { tag: "#principle", hint: "principle" },
+  { tag: "#triage", hint: "triage" },
   { tag: "#focus", hint: "focus" },
   { tag: "#p0", hint: "priority" },
   { tag: "#p1", hint: "priority" },
@@ -3174,7 +3216,10 @@ var SpaceCommandPlugin = class extends import_obsidian12.Plugin {
     });
     this.registerEditorExtension(createHeaderSortPlugin());
     this.registerEditorExtension(createHeaderChecklistExtension());
-    this.registerEditorExtension(createCheckboxSyncExtension());
+    this.registerEditorExtension(createCheckboxSyncExtension((state) => {
+      var _a, _b;
+      return (_b = (_a = state.field(import_obsidian12.editorInfoField, false)) == null ? void 0 : _a.file) == null ? void 0 : _b.path;
+    }));
     this.registerEditorSuggest(new SlashCommandSuggest(this.app, this.settings));
     this.registerEditorSuggest(new AtSuggest(this.app, this.settings, this.teamManager));
     registerTagSuggest(this);
