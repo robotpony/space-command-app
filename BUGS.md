@@ -8,7 +8,9 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p0
+- [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
+- [ ] **Preview starts its own Hugo server beside one already running for the site, without the site's own preview config** (0.142.1; the user, 2026-10-29): w42 had a server on :1314, ours took :1313, and the pages render differently. T161. #p0
+- [ ] **Changing a post's title isn't noticed** (0.142.1; the user, 2026-10-29): Posts keeps the old title. T162. #p0
 
 ## Fixed
 

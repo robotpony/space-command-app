@@ -1093,3 +1093,13 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Click the focus card: "<project> · Focus". On Posts, open a post's detail: "<site> · Post".
     3. Make the panel narrow, on a project with a long name: the name is cut with "…", and " · Focus" still shows.
     Result:
+- [ ] T161. Preview beside a server already running (0.142.1). #p0
+    1. In w42, run `tools/preview.sh` (it serves on :1314 with `tools/hugo.preview.toml`).
+    2. On Posts, press ▶ on w42, then open a post's page: Space Command uses the server already running for the site (or says it's there), rather than starting a second one on :1313.
+    3. With nothing running, ▶ starts a server that renders as `tools/preview.sh` does (the site's preview config, or a per-site command in Settings › Hugo Sites).
+    4. A leftover `hugo server` for another site on *:1313 doesn't get opened for this one.
+    Result:
+- [ ] T162. A post's title change is noticed (0.142.1). #p0
+    1. Change a draft's `title:` in its front matter and save.
+    2. Posts, the post's detail and Today's draft line show the new title within a moment, without a relaunch.
+    Result:
