@@ -2,6 +2,14 @@
 
 All notable changes to ␣⌘ Space Command for Obsidian. History from before 1.0.0, when the plugin was Warped Command, is in [CHANGELOG-ARCHIVE.md](CHANGELOG-ARCHIVE.md).
 
+## [1.4.4] - 2026-10-29
+
+### Fixed
+
+- In a `#triage` note, a bullet nested under another is a note on it, not
+  a line to sort, as in Space Command 0.141.0. A line ending in "→" and a
+  plan's name, such as "→ Beta requests", reads as sorted.
+
 ## [1.4.3] - 2026-10-29
 
 ### Changed

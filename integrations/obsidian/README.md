@@ -94,7 +94,7 @@ Tags also work for a whole section or note, as Space Command reads them:
 
 - `#p0`–`#p4` and `#snooze` on a heading cover every item in its section, subsections included. On the note's `#` title, or on a line of only tags, they cover the whole note. An item's own tag wins. Sort and progress count them.
 - A line of only `#todo`, `#idea` or `#principle`, or the same tag on the note's `#` title (`# Groceries #todo`), makes each checkbox line in the note, and each line starting `TODO`, a task or an idea. Plain bullets and prose stay as they are, and the title isn't an item.
-- `#triage` works the same way, on a heading or the whole note, but it takes plain bullets too. Space Command sorts those lines, so the plugin's tag commands leave them alone. In `PLAN.md`, `TODO.md` and the other task files, `#triage` isn't read.
+- `#triage` works the same way, on a heading or the whole note, but it takes outer plain bullets too (a nested bullet is a note on the one above). Space Command sorts those lines, so the plugin's tag commands leave them alone. In `PLAN.md`, `TODO.md` and the other task files, `#triage` isn't read.
 - `#focus` isn't passed down this way, and `#todo` on any other heading works as a tagged heading, as above.
 
 ### Completing a task

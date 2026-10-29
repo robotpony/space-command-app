@@ -994,7 +994,7 @@ function fileKind(lines, skip = nonBodyLines(lines)) {
 function isFileKindLine(line, kind = null) {
   if (headingLevel(line))
     return false;
-  const bullet = kind === "triage" && listIndent(line) >= 0;
+  const bullet = kind === "triage" && listIndent(line) === 0;
   if (boxState(line) === null && !isTodoMarked(line) && !bullet)
     return false;
   const words = lineContent(line).split(/\s+/).filter((w) => w !== "");
