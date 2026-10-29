@@ -8,9 +8,10 @@
  *   `#snooze` cover every item without its own.
  * - Block level: `#p0`–`#p4` and `#snooze` on any later heading cover its
  *   section, subsections included, the nearest heading winning.
- * - A bare `#todo`, `#idea` or `#principle` line, or one on the first `#`
- *   title, gives the file a kind: every checkbox line and every line marked
- *   TODO is then an item of that kind, never a plain bullet or prose. The
+ * - A bare `#todo`, `#idea`, `#principle` or `#triage` line, or one on the
+ *   first `#` title, gives the file a kind: every checkbox line and every
+ *   line marked TODO is then an item of that kind, never prose, and never a
+ *   plain bullet except in a `#triage` file (question 34). The
  *   title then opens no section and isn't an item; a later heading's kind
  *   tag is still a block's (question 110).
  * - `#focus` and kind tags aren't handed down.
@@ -89,10 +90,15 @@ export function fileKind(lines: string[], skip = nonBodyLines(lines)): ItemKind 
   return null;
 }
 
-/** True for a line the file's kind makes an item: a checkbox line or a line marked TODO, with text. */
-export function isFileKindLine(line: string): boolean {
+/**
+ * True for a line the file's kind makes an item: a checkbox line or a line
+ * marked TODO, with text. A `#triage` file's plain bullets count too: it's
+ * the one kind whose file level takes them (the user, 2026-10-29, question 34).
+ */
+export function isFileKindLine(line: string, kind: ItemKind | null = null): boolean {
   if (headingLevel(line)) return false;
-  if (boxState(line) === null && !isTodoMarked(line)) return false;
+  const bullet = kind === "triage" && listIndent(line) >= 0;
+  if (boxState(line) === null && !isTodoMarked(line) && !bullet) return false;
   const words = lineContent(line).split(/\s+/).filter((w) => w !== "");
   const tags = new Set(lineTags(line));
   return words.some((w) => !tags.has(w.toLowerCase()));

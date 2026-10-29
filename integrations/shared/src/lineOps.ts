@@ -53,7 +53,8 @@ export function lineContext(lines: string[], line: number, path?: string): LineC
   const read = (kind: ItemKind | null) => (kind === "triage" && inTaskFile ? null : kind);
   const headingKind = read(block ? sectionKind(lines, block.headingLine) : null);
   if (headingKind) return withTaskFile({ headingKind }, inTaskFile);
-  const kind = read(isFileKindLine(lines[line]) ? fileKind(lines) : null);
+  const file = fileKind(lines);
+  const kind = read(isFileKindLine(lines[line], file) ? file : null);
   if (kind) return withTaskFile({ headingKind: kind }, inTaskFile);
   const taskKind = isTaskFileBox(lines, line, path) ? taskFileKind(path) : null;
   return withTaskFile(taskKind ? { headingKind: taskKind } : {}, inTaskFile);
@@ -78,7 +79,8 @@ function isItemLine(lines: string[], line: number, path?: string): boolean {
   if (hasAnyTag(lines[line], [...KIND_TAGS, ...DONE_TAGS])) return true;
   const block = findBlock(lines, line);
   if (block && sectionChildren(lines, block).some((c) => c.line === line)) return true;
-  if (isFileKindLine(lines[line]) && fileKind(lines) !== null) return true;
+  const file = fileKind(lines);
+  if (file !== null && isFileKindLine(lines[line], file)) return true;
   return isTaskFileBox(lines, line, path);
 }
 

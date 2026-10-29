@@ -208,7 +208,8 @@ export function isMovableLine(lines: string[], line: number): boolean {
   if (hasAnyTag(text, KIND_TAGS)) return true;
   if (headingLevel(text)) return false;
   if (taggedBlockAt(lines, line) !== null) return true;
-  return isFileKindLine(text) && fileKind(lines) !== null;
+  const file = fileKind(lines);
+  return file !== null && isFileKindLine(text, file);
 }
 
 /**
@@ -239,7 +240,7 @@ export function cutForMove(lines: string[], line: number): CutResult | null {
     const parent = taggedBlockAt(lines, line);
     const tag = parent
       ? kindTagForDetachedChild(moved[0], lines[parent.headingLine])
-      : isFileKindLine(moved[0])
+      : isFileKindLine(moved[0], fileKind(lines))
         ? kindTagForDetached(moved[0], fileKind(lines))
         : null;
     if (tag) moved[0] = appendTag(moved[0], tag);

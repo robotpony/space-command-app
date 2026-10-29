@@ -16,7 +16,7 @@ import {
 import { applyOp, applyToggle, lineContext, targetLines, toggleDone } from "../lineOps";
 import { completeAllInBlock, headingProgress, sectionChildren } from "../blockOps";
 import { blockAtHeading } from "../blocks";
-import { fileKind } from "../levels";
+import { fileKind, isFileKindLine } from "../levels";
 import { isFocused, isSnoozed, setPriority, toggleFocus, toggleSnooze } from "../tags";
 
 // Space Command 0.140.0: Tag.swift's .triage and .fail, TaggedLinesParser's
@@ -148,5 +148,39 @@ describe("triageRecord (TriageRecord.read)", () => {
     expect(triageRecord("- Export to CSV")).toBeNull();
     expect(triageRecord("- Phase 25 → later")).toBeNull();
     expect(triageRecord("- A→Future")).toBeNull();
+  });
+});
+
+// The user, 2026-10-29: a bare #triage line or #triage on the title makes the
+// whole file a triage list (question 33), and its plain bullets are items as
+// well as its boxes, the one kind whose file level takes them (question 34).
+describe("a #triage file", () => {
+  const BARE = ["# Beta requests", "", "#triage", "", "- Export to CSV", "- [ ] Dark icons", "Some prose.", "- Check the logs #todo"];
+  const TITLED = ["# Beta requests #triage", "", "- Export to CSV", "- [ ] Dark icons"];
+
+  it("takes its kind from a bare line or the title", () => {
+    expect(fileKind(BARE)).toBe("triage");
+    expect(fileKind(TITLED)).toBe("triage");
+  });
+
+  it("reads plain bullets and boxes as triage items, prose as neither", () => {
+    expect(isFileKindLine("- Export to CSV", "triage")).toBe(true);
+    expect(isFileKindLine("- Export to CSV", "task")).toBe(false);
+    expect(isFileKindLine("Some prose.", "triage")).toBe(false);
+    expect(isTriageItem(BARE[4], lineContext(BARE, 4))).toBe(true);
+    expect(isTriageItem(BARE[5], lineContext(BARE, 5))).toBe(true);
+    expect(isTriageItem(TITLED[2], lineContext(TITLED, 2))).toBe(true);
+    expect(isTriageItem(BARE[6], lineContext(BARE, 6))).toBe(false);
+  });
+
+  it("refuses tag writes on its bullets, but a #todo line still completes", () => {
+    expect(applyOp(BARE, [4, 5], (l) => setPriority(l, 1)).changes).toEqual([]);
+    expect(toggleDone(BARE, [7]).changes).toEqual([{ line: 7, text: "- [x] Check the logs #todone" }]);
+  });
+
+  it("is a plain file in a task file", () => {
+    const plan = ["# Plan #triage", "", "- Export to CSV", "- [ ] Dark icons"];
+    expect(isTriageItem(plan[2], lineContext(plan, 2, "PLAN.md"))).toBe(false);
+    expect(isTriageItem(plan[3], lineContext(plan, 3, "PLAN.md"))).toBe(false);
   });
 });
