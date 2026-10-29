@@ -255,14 +255,19 @@ export function isTriageItem(line: string, ctx: LineContext = {}): boolean {
 
 export const TRIAGE_REFUSAL: WriteResult = { ok: false, reason: "That line is for sorting in Space Command." };
 
-/** Where a sorted triage line went (TriageRecord): into a phase, Future, or dropped. */
+/**
+ * Where a sorted triage line went (TriageRecord): into a plan's phase
+ * (`Phase 25`, or an unnumbered plan's `Beta requests`), Future, or dropped.
+ */
 export type TriageRecord = { phase: string } | "later" | "drop";
 
-const TRIAGE_RECORD = /\s→\s(Phase\s+\d+|Future)\s*$/;
+/** A capital, then no tag or arrow, to the end of the line (TriageRecord.pattern, 0.141.0). */
+const TRIAGE_RECORD = /\s→\s(\p{Lu}[^→#]*?)\s*$/u;
 
 /**
  * The record a triage line carries, or null while it's unsorted: ` → Phase
- * 25` or ` → Future` at its end, or the line struck through (TriageRecord.read).
+ * 25`, ` → Beta requests` or ` → Future` at its end, or the line struck
+ * through (TriageRecord.read).
  */
 export function triageRecord(line: string): TriageRecord | null {
   const match = line.match(TRIAGE_RECORD);

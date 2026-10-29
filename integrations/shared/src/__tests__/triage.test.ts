@@ -184,3 +184,44 @@ describe("a #triage file", () => {
     expect(isTriageItem(plan[3], lineContext(plan, 3, "PLAN.md"))).toBe(false);
   });
 });
+
+// Space Command 0.141.0 (3677f3e6): TriageTests.aTriageFileTakesItsBulletsAndBoxes,
+// for both header forms. Outer bullets are items, nested ones notes on them.
+describe("a #triage file, as Space Command 0.141.0 reads it", () => {
+  const body = [
+    "Some prose, not an item.",
+    "- Settings search",
+    "  - a note on it, not an item",
+    "- [ ] Drag between projects",
+    "- Widget → Future",
+  ];
+  const forms = {
+    title: ["# Requests #triage", "", ...body],
+    bare: ["# Requests", "", "#triage", "", ...body],
+  };
+
+  for (const [form, lines] of Object.entries(forms)) {
+    it(`reads its items (${form})`, () => {
+      const at = (text: string) => lines.indexOf(text);
+      const item = (text: string) => isTriageItem(text, lineContext(lines, at(text)));
+      expect(fileKind(lines)).toBe("triage");
+      expect(item("Some prose, not an item.")).toBe(false);
+      expect(item("- Settings search")).toBe(true);
+      expect(item("  - a note on it, not an item")).toBe(false);
+      expect(item("- [ ] Drag between projects")).toBe(true);
+      expect(item("- Widget → Future")).toBe(true);
+      expect(triageRecord("- Settings search")).toBeNull();
+      expect(triageRecord("- Widget → Future")).toBe("later");
+    });
+  }
+
+  it("other kinds' files still take no plain bullets", () => {
+    expect(isFileKindLine("- Settings search", "idea")).toBe(false);
+    expect(isFileKindLine("  - a note on it", "triage")).toBe(false);
+  });
+
+  it("reads an unnumbered plan's record (question 47)", () => {
+    expect(triageRecord("- Calendar view → Beta requests")).toEqual({ phase: "Beta requests" });
+    expect(triageRecord("- Calendar view → beta requests")).toBeNull();
+  });
+});
