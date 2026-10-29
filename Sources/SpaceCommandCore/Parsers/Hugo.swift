@@ -373,18 +373,38 @@ public enum HugoServer {
     /// line: its scheme, host and port, without the site's path. `hugo`
     /// picks another port when 1313 is taken, so it's read, never assumed.
     /// Nil for any other line.
+    ///
+    /// The host is the bind address `hugo` prints, when it's a loopback
+    /// one: `localhost` tries ::1 first, so with another server on the
+    /// port over IPv6 it reached that one, not ours bound to 127.0.0.1. A
+    /// wildcard bind reads as 127.0.0.1; any other keeps the printed host.
     public static func address(in line: String) -> URL? {
         let marker = "Web Server is available at "
-        guard let start = plain(line).range(of: marker)?.upperBound else { return nil }
-        let rest = plain(line)[start...]
+        let line = plain(line)
+        guard let start = line.range(of: marker)?.upperBound else { return nil }
+        let rest = line[start...]
         var text = String(rest.prefix { !$0.isWhitespace })
         // Older versions print `//localhost:1313/` for a baseURL without a scheme.
         if text.hasPrefix("//") { text = "http:" + text }
         guard var parts = URLComponents(string: text), parts.host != nil, parts.port != nil else { return nil }
+        if let bind = bindAddress(in: line) {
+            if ["0.0.0.0", "::", ""].contains(bind) {
+                parts.host = "127.0.0.1"
+            } else if bind.hasPrefix("127.") || bind == "::1" {
+                parts.host = bind.contains(":") ? "[\(bind)]" : bind
+            }
+        }
         parts.path = ""
         parts.query = nil
         parts.fragment = nil
         return parts.url
+    }
+
+    /// The X of a "(bind address X)", brackets taken off.
+    private static func bindAddress(in line: String) -> String? {
+        guard let start = line.range(of: "(bind address ")?.upperBound,
+              let end = line[start...].firstIndex(of: ")") else { return nil }
+        return line[start..<end].trimmingCharacters(in: CharacterSet(charactersIn: "[] "))
     }
 
     /// A page's local address: the server's, then `baseURL`'s path (as for

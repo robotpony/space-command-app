@@ -1029,3 +1029,9 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. Tick a task, copy two things, then Squash in Today: the notice reads "Squashed 1 done task, 1 old copy, and a draft".
     7. Quit and relaunch (/debug): a squashed draft stays off Today until it's edited. The draft's file is unchanged (`git status`).
     Result:
+- [ ] T154. Preview opens its own site beside another server on :1313 (0.139.1). #p0
+    1. In Terminal, start a different Hugo site on every address: `hugo server --bind 0.0.0.0` in its folder. Leave it running.
+    2. In Space Command, press ▶ on another site's Preview.
+    3. Open the preview: the page is the site you pressed ▶ on, not the one from Terminal. Its address starts with 127.0.0.1, not localhost.
+    4. Stop both servers (■ in the app, Ctrl+C in Terminal).
+    Result:

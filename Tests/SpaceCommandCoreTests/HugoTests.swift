@@ -78,9 +78,24 @@ import Testing
 
     @Test func previewReadsTheServersAddress() {
         let line = "Web Server is available at http://localhost:1313/blog/ (bind address 127.0.0.1) "
-        #expect(HugoServer.address(in: line)?.absoluteString == "http://localhost:1313")
+        #expect(HugoServer.address(in: line)?.absoluteString == "http://127.0.0.1:1313")
         #expect(HugoServer.address(in: "\u{1B}[1mWeb Server is available at //localhost:56512/ (bind address 127.0.0.1)")?.absoluteString
-            == "http://localhost:56512")
+            == "http://127.0.0.1:56512")
+        // Without a bind address, the printed host.
+        #expect(HugoServer.address(in: "Web Server is available at http://localhost:1313/")?.absoluteString == "http://localhost:1313")
+    }
+
+    /// Another server on the port over IPv6 answered `localhost`, since it
+    /// tries ::1 first: the bind address is what reaches ours.
+    @Test func previewUsesTheBindAddress() {
+        func address(_ bind: String) -> String? {
+            HugoServer.address(in: "Web Server is available at http://localhost:1313/ (bind address \(bind))")?.absoluteString
+        }
+        #expect(address("127.0.0.1") == "http://127.0.0.1:1313")
+        #expect(address("::1") == "http://[::1]:1313")
+        #expect(address("0.0.0.0") == "http://127.0.0.1:1313")
+        #expect(address("::") == "http://127.0.0.1:1313")
+        #expect(address("192.168.1.20") == "http://localhost:1313")
         #expect(HugoServer.address(in: "Press Ctrl+C to stop") == nil)
         #expect(HugoServer.address(in: "Web Server is available at soon") == nil)
     }

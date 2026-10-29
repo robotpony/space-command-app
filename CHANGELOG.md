@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.139.1 — 2026-10-28
+
+### Fixed
+
+- A site's Preview could open a different site when another Hugo server, one Space Command didn't start, was using port 1313 too. Preview now opens the address its own server is listening on.
+
 ## 0.139.0 — 2026-10-28
 
 ### Added

@@ -8,7 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Preview opened the wrong site when another server held :1313 on IPv6** (0.139.0; the w42 session, 2026-10-28): the app opens `localhost`, which resolves to ::1 first, while its own `hugo` bound 127.0.0.1. T-number to come. #p0
+- [ ] **Preview opened the wrong site when another server held :1313 on IPv6** (0.139.0; the w42 session, 2026-10-28): the app opens `localhost`, which resolves to ::1 first, while its own `hugo` bound 127.0.0.1. Fixed in 0.139.1, T154. #p0
 
 ## Fixed
 
