@@ -68,15 +68,28 @@ struct ChoiceRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
+        // A click between the buttons, or just past one, stays in the row:
+        // it never reaches what the row sits in, such as a tile that folds.
+        .contentShape(.rect)
+        .onTapGesture {}
     }
+
+    /// Each word's hit area reaches past it, at least 24 pt tall with room
+    /// at its sides (the affordance floor), without moving the words.
+    private static let reach = (sides: CGFloat(6), height: CGFloat(24))
 
     @ViewBuilder private var buttons: some View {
         ForEach(choices) { choice in
-            Button(choice.title) {
+            Button {
                 #if DEBUG
                 UsageLog.count("choice", choice.title)
                 #endif
                 choice.action()
+            } label: {
+                Text(choice.title)
+                    .padding(.horizontal, Self.reach.sides)
+                    .frame(minHeight: Self.reach.height)
+                    .contentShape(.rect)
             }
                 .buttonStyle(.plain)
                 .font(Typeface.control())
@@ -84,6 +97,8 @@ struct ChoiceRow: View {
                                  : hasPrimary && choice.id == choices.last?.id ? Palette.sage : Palette.dim)
                 .disabled(!choice.enabled)
                 .help(choice.help ?? "")
+                .padding(.horizontal, -Self.reach.sides)
+                .padding(.vertical, -5)
         }
     }
 }

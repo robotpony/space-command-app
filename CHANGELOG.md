@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.145.1 — 2026-10-30
+
+### Fixed
+
+- An open copy's Copy, Copy Answers, Save as Reference, Add as Item, and Open were small targets, and a click just beside one folded the copy. Each now takes a click anywhere around its word, and a near miss leaves the copy open.
+
 ## 0.145.0 — 2026-10-30
 
 ### Added
