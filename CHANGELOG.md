@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.145.2 — 2026-10-30
+
+### Fixed
+
+- The filter bars named their choices differently on each tab. On every tab now, each choice is an icon and only the one that's on is named, All included; the rest are named when you hover them.
+
 ## 0.145.1 — 2026-10-30
 
 ### Fixed

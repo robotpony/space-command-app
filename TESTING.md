@@ -1138,6 +1138,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Each near miss leaves the tile open. Each button takes a click anywhere in a 24 pt tall area around its word.
     3. Do the same on a plain text copy's Save as Reference · Add as Item · Copy, and a link's Open.
     Result:
+- [ ] T174. Every filter bar names only the choice that's on (bug, 0.145.2). #p0
+    1. On each tab (Today, All projects, Tasks, Posts and Clipboard), show the filter bar (⌘F, then Esc): every choice is an icon, and only the one that's on is named, All included. Today's Stale still shows its count beside its icon.
+    2. Pick another choice on each: its name shows and All's goes. Hover a choice that's off: its name shows after the usual delay.
+    3. With VoiceOver, each choice reads its name.
+    4. Make the panel as narrow as it goes: the on choice's name goes last, leaving icons only.
+    Result:
 - [ ] T160. The title's " · " (0.142.1). #p0
     1. On Tasks, pick a project, then Show › Ideas: the title reads "<project> · Ideas", the name in the title's weight, " · Ideas" Dim and lighter.
     2. Click the focus card: "<project> · Focus". On Posts, open a post's detail: "<site> · Post".

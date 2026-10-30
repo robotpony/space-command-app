@@ -1186,15 +1186,14 @@ private struct TabButton: View {
     }
 }
 
-/// One choice in the filter bar: an icon, named when `named`.
+/// One choice in the filter bar: an icon, named only while it's on
+/// (docs/design/panel.md, One naming rule for every filter bar).
 private struct FilterChoice: Identifiable {
     var id: String { title }
     let title: String
     let symbol: String
     let on: Bool
     var enabled = true
-    /// The kinds are always named; a file choice only while it's on.
-    var named = true
     /// Posts' marks are solid shapes, which read larger than the line icons
     /// beside them, so they're drawn a little smaller.
     var scale: CGFloat = 1
@@ -1224,10 +1223,10 @@ private struct FilterBar: View {
                     BarButton(symbol: "magnifyingglass", title: "Search", named: false, on: false) { _ = state.startSearch() }
                         .help("Search (⌘F)")
                     if !groups.isEmpty {
-                        // The file choices' names give way first, then the kinds'.
+                        // The choice that's on is named; when even that won't fit, its name goes.
                         ViewThatFits(in: .horizontal) {
-                            row(groups, kindsNamed: true)
-                            row(groups, kindsNamed: false)
+                            row(groups, namesOn: true)
+                            row(groups, namesOn: false)
                         }
                     }
                     Spacer(minLength: 0)
@@ -1251,13 +1250,13 @@ private struct FilterBar: View {
         .accessibilityLabel("Filter bar")
     }
 
-    private func row(_ groups: [[FilterChoice]], kindsNamed: Bool) -> some View {
+    private func row(_ groups: [[FilterChoice]], namesOn: Bool) -> some View {
         HStack(spacing: 2) {
             ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
                 Rule()
                 ForEach(group) { choice in
                     BarButton(symbol: choice.symbol, title: choice.title,
-                              named: choice.on || (choice.named && kindsNamed), on: choice.on, enabled: choice.enabled,
+                              named: choice.on && namesOn, on: choice.on, enabled: choice.enabled,
                               scale: choice.scale, count: choice.count, action: choice.pick)
                 }
             }
@@ -1289,9 +1288,9 @@ private struct FilterBar: View {
                 FilterChoice(title: show.title, symbol: symbols[show]!, on: state.projectsShow == show) { state.show(show) }
             }]
         case .today:
-            // Named only while on; Stale counts what it lists (question 36).
+            // Stale counts what it lists (question 36).
             return [PanelState.TodayShow.allCases.map { show in
-                FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show, named: false,
+                FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show,
                              scale: show == .drafts ? Self.markScale : 1,
                              count: show == .stale ? state.staleCount() : nil) { state.show(show) }
             }]
@@ -1309,8 +1308,8 @@ private struct FilterBar: View {
                     FilterChoice(title: title, symbol: symbol, on: state.fileChoice == nil && state.filters == set) { state.show(set) }
                 },
                 files.map { file, symbol in
-                    FilterChoice(title: file.title, symbol: symbol, on: state.fileChoice == file, enabled: state.hasFile(file),
-                               named: false) { state.show(file) }
+                    FilterChoice(title: file.title, symbol: symbol, on: state.fileChoice == file,
+                                 enabled: state.hasFile(file)) { state.show(file) }
                 },
             ]
         case .posts:
@@ -1319,9 +1318,8 @@ private struct FilterBar: View {
                 ("Live", "circle.bottomhalf.filled", .live), ("Published", "circle.fill", .published),
             ]
             return [choices.map { title, symbol, show in
-                // Icons, named on hover (question 48), and while on, as on
-                // the other tabs; All is always named.
-                FilterChoice(title: title, symbol: symbol, on: state.postsShow == show, named: show == .both,
+                // Icons, named on hover (question 48), and while on.
+                FilterChoice(title: title, symbol: symbol, on: state.postsShow == show,
                              scale: show == .both || show == .docs ? 1 : Self.markScale) { state.show(show) }
             }]
         case .clipboard:
