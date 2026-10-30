@@ -74,7 +74,7 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 - [x] A click on an open task shows its actions (the tier strip), not the file. Confirmed 2026-10-17: it tests well. Return, the right-click menu's Open and the section's → still open the file.
 
-- [ ] The daily focus prompt on every tab (Select a #todo jumps to Tasks › Today): the user wants to encourage as much focus as possible, so check it helps rather than nags.
+- [ ] The daily focus prompt on every tab (Select a `#todo` jumps to Tasks › Today): the user wants to encourage as much focus as possible, so check it helps rather than nags.
 
 - [ ] Finishing a focus offers the next one: is the candidate order right (another `#focus` in the group, the next-ranked focus elsewhere, then the next item in the list), and is one offer enough?
 

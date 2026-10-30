@@ -18,7 +18,7 @@ Wording for each `WriteRefusal`, as built (`App/Sources/Refusals.swift`). The ru
 |---|---|---|
 | `missing` (item) | No longer in TODO.md. Nothing was changed. | Open TODO.md |
 | `ambiguous` | Matches 2 lines in TODO.md. | a button per line (line number, section), then Cancel |
-| `notApplicable` (stale index) | Core's reason as written: "Already done.", "Already open.", "Already snoozed.", "Already the focus.", "Already #p1.", "Its priority comes from its heading.", "Its heading is snoozed.", "Complete the items under this heading one by one.", or the reopen-by-section one | none |
+| `notApplicable` (stale index) | Core's reason as written: "Already done.", "Already open.", "Already snoozed.", "Already the focus.", "Already `#p1`.", "Its priority comes from its heading.", "Its heading is snoozed.", "Complete the items under this heading one by one.", or the reopen-by-section one | none |
 | `notApplicable` (anything else) | This item can't be changed that way. (The reason goes to the log.) | none |
 | `notApplicable` "Nothing to change." | no message: the file already says what you asked for, so it's treated as done | none |
 | `evicted` | TODO.md isn't downloaded. Nothing was changed. | Open TODO.md (opening downloads it, which is your call) |
