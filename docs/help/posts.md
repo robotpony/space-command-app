@@ -283,7 +283,7 @@ The line under the site's name sums it up: where it's published, its drafts, and
 
 ## New post
 
-![The crumb-notes.blog site with a new post row at the top of Drafts. The title field reads "Sidebars, revisited", with a posts chip at its end. Under the field, the file it will make, content/posts/sidebars-revisited.md.](shot:new-post "A new post, before it's made.")
+![The crumb-notes.blog site with the new post card at the top of Drafts. Its first line reads "New post in crumb-notes.blog › posts ▾", the title field reads "Sidebars, revisited", and under it "Makes content/posts/sidebars-revisited.md as a draft, with hugo new.", then Cancel beside Create Post.](shot:new-post "A new post, before it's made.")
 
 To start a post:
 

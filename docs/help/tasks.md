@@ -435,6 +435,8 @@ To squash a finished phase:
 3. A card opens under the phase with the line it will write, such as `Done (squashed): Sign-up form; Welcome email; Password reset`. Each task is cut at its first colon. Edit the line if you like.
 4. Click **Squash**, or press <kbd>Return</kbd>.
 
+![sourdough-book's plan on Tasks, its Outline phase at 2 / 2 with the card open under it: "Squash Outline into one line", the field reading "Done (squashed): Pick the nine chapters; Agree the voice with the editor", then "Replaces 2 done lines in PLAN.md. The heading and its text stay." and Cancel beside Squash.](shot:squash-phase "Squash Phase's card, before it writes.")
+
 The note on the card says how many lines it replaces. The phase's heading and its text stay, and an earlier squashed line in the phase is folded into the new one. Press <kbd>Esc</kbd> or **Cancel** to leave the plan as it is. **Squash Phase…** is offered while the phase has more than one done line.
 
 Once it's written, a notice above the list says so, with **Undo**. Press it, or <kbd>⌘Z</kbd>, to put the lines back.
@@ -455,7 +457,7 @@ The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the ca
 | <kbd>⌘Return</kbd> | Adds the task and opens the card again for the next one |
 | <kbd>Esc</kbd> | Cancels |
 
-![The +'s new-task row under a group's line. A rounded text field holds the task, with a chip at its right end reading TODO.md ▾.](shot:add-task "A new task, before it's added.")
+![The +'s card under sourdough-book's line. Its first line reads "New task in TODO.md ▾", then the empty New task field, "Goes after the file's last open task." under it, and Cancel beside Add Task.](shot:add-task "A new task, before it's added.")
 
 To choose where the task goes:
 
