@@ -7,6 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23, set 2026-10-27):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phase 24 · Next features (2026-10-29) is discussed and mocked beside them, built as each item is decided. Renumbered from the old finishing phases on 2026-10-27: the old 17 · Testing split into 18 · Playtest and 20 · Before 1.0, the old 18 · Licensing into 19 · Beta and 22 · Paid launch, the old 19 · Review is 21, and the old 20 · Launch site is 23.
+- **Next (the user, 2026-10-30):** local testing the week of 2026-11-02 (Phase 18's hand tests), then one pass of motion (Phase 17's last item), accessibility (Phase 20) and the licence tasks (Phase 19).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -97,7 +98,7 @@ Finish what's open cleanly, with nothing half-built, so the playtest starts from
 
 Weeks of use on real folders, testing Space Command against this plan. Results go on each test's Result line in `TESTING.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
 
-- [ ] Hand tests in `TESTING.md`, newest first: T127–T138 (2026-10-27: site details, the focus card, Copy, the picker and tabs, Projects' filters, Live drafts, Today's home, the squash notice, ⌘Z, Reopen where you left it), then the older ones
+- [ ] Local testing, the week of 2026-11-02: the hand tests in `TESTING.md`, newest first, then its short catch-up list of older ones (triaged 2026-10-30, question 87)
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
 - [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed
@@ -173,18 +174,9 @@ An optional download for Obsidian: warped-command cut down to authoring help (ta
 
 ## Phase 24 · Next features
 
-What was Future, made a phase of its own (the user, 2026-10-29) so each item can be discussed and mocked where needed, starting now, beside the playtest. Each is built once it's decided, and none blocks Phases 18–23. Triage lists come first: the user is triaging a list today. Accessibility isn't here: it's Phase 20, before 1.0.
+What was Future, made a phase of its own (the user, 2026-10-29) so each item can be discussed and mocked where needed, starting now, beside the playtest. Each is built once it's decided, and none blocks Phases 18–23. Accessibility isn't here: it's Phase 20, before 1.0.
 
-**Triage first**
-
-- [x] Q&A for triage lists (the user, 2026-10-21, question 63; first, 2026-10-29): a list of leads or items to sort, each "Interested or dismissed?", sits between questions and a CSV of tasks. Q&A handles it today, but a recommendation for named options isn't read, and the shape may want its own tuning. Answered 1–6 (the user, 2026-10-29): copies and files, Add to Plan · Future · Dismiss, written like a tick; answered 12–17 (B, Plan · Later · Drop, Plan starts a new phase, a file's line copied, `#triage` headings, fold then squash); decided 26–29: the phase named from the list's title, a `# Title` line in the copy, a file's "→ Phase 25" record, Squash Done clears decided lines (`mocks/next-features.html` › 1, `docs/design/clipboard.md` › Triage lists). Sent to the coder (the user, 2026-10-29, question 30); built in 0.140.0
-
-**Focus**
-
-- [x] Focus blocks' interactions (the user, 2026-10-29; `docs/design/focus.md` › Focus blocks, simpler): a block's card (section, file, phase, project) only offers Remove Focus, with no way to say "I'm done", and it carries a lot of detail (Preview, open count, text, the folder icon). Proposed by the user: a click opens a detail view for the block, as a post's does, where it can be completed and its detail lives, so the card gets simpler; and the card gets a box, as a task's has. Answered 8–11 (the user, 2026-10-29): the box completes the block, a click opens its detail, the card keeps box, title and two lines, a task gets the same detail; a project gets a box too, one that reads as ticking many (the user, question 18), candidates mocked; answered 20–23 (confirm with Tick All, a post's box is Publish, no Complete button); decided 24–25: Stack for a block's box, a section's prose on the card (`mocks/next-features.html` › 2, `mocks/focus-detail.html`). Sent to the coder (the user, 2026-10-29, question 30); built in 0.140.0
-- [x] Focus the #p0s (the user, 2026-10-29): right-click Today's p0 card for Focus, so every open `#p0` becomes the focus as one set. Not a block in a file but a set across projects, like the failed-tests focus; kept by the app, nothing written. Decided (questions 48–51): live, ends with the last `#p0`, no box, also on the menu bar mark's right-click menu (`docs/design/focus.md` › Focus the #p0s). Sent to the coder without a mock (the user, question 52). Built in 0.142.0 (T159)
-- [x] Pick anything as the focus (the user, 2026-10-29, questions 64–66): "What is your focus today?" picks any focusable thing, not only a task row: a task, a section or phase line, a project's name on its card, and a post on Posts. Its button reads "Select your `#focus`" (was "Select a `#todo`"); right-click keeps working as now. Built in 0.143.0 (T164).
-- [x] Preview uses a site's own preview setup (the user, 2026-10-29, questions 58, 71, 73; `docs/design/posts.md` › Preview and a site's preview config): Hugo's own `config/development/` already loads under `hugo server`, so nothing special; a site with `hugo.preview.toml` or `*.preview.toml` at its root or in `tools/` gets a one-time offer, "Preview with tools/hugo.preview.toml?", and Yes writes `--config hugo.toml,<file>` into its command in Settings › Hugo Sites. Never runs the site's own preview script. Built in 0.144.0 (T166).
+- [x] Done (squashed; was Future, then built from this phase, 2026-10-29 to 10-30; steps in `git show f8637cb4:PLAN.md`): triage lists, Plan · Later · Drop, from copies and files (0.140.0–0.141.0, T156, T158, `docs/design/clipboard.md` › Triage lists); focus blocks, simpler, with a box, a detail and Tick All (0.140.0, T157, `docs/design/focus.md` › Focus blocks, simpler); Focus the `#p0`s (0.142.0, T159, T167); Pick anything as the focus (0.143.0, T164); Preview with a site's own preview config (0.144.0, T166, `docs/design/posts.md`); Squash Phase (0.145.0, T172, `docs/design/tasks.md` › Auto-squash finished phases); and one edit card for every in-place write (0.145.0, T173, `docs/design/tasks.md` › Inline edits share one card). Before that: Search and filters on Today (0.123.0–0.136.0, T147, `mocks/today-filters.html`); resetting a test file for a new round and three-state test boxes (0.89.0–0.90.0, `mocks/test-rounds.html`); Today's budget (0.80.0); the focus queue's peek, ‹ › with Skip until tomorrow (0.118.0, T111, `mocks/focus-queue.html`); focusing a group of tasks: sections and files (0.113.0, T103), Focus Project and Focus Phase (0.115.0, T109, question 85), and tag levels with an H1 kind tag file level (0.116.0–0.116.1, T110, question 110); and Space Command for VS Code, started ahead of 1.0 in its own session (2026-10-28). Left: hand tests T103, T109–T111.
 
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
@@ -198,8 +190,6 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Plans and projects**
 
-- [x] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; decided, questions 82–86; built in 0.145.0 (T172) (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
-- [x] Inline edits share Squash Phase's card: Add Task, New post, Add as Item, Save as Reference, New Round; decided (question 100); built in 0.145.0 (T173), its heavy playtest and tuning in `docs/design/playtest.md` (`docs/design/tasks.md` › Inline edits share one card, `mocks/inline-edit.html`)
 - [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
 
@@ -213,8 +203,6 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 - [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row, and the header ⋮
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
-
-- [x] Done (squashed; was Future): Search and filters on Today (0.123.0–0.136.0, T147, `mocks/today-filters.html`); resetting a test file for a new round and three-state test boxes (0.89.0–0.90.0, `mocks/test-rounds.html`); Today's budget (0.80.0); the focus queue's peek, ‹ › with Skip until tomorrow (0.118.0, T111, `mocks/focus-queue.html`); focusing a group of tasks: sections and files (0.113.0, T103), Focus Project and Focus Phase (0.115.0, T109, question 85), and tag levels with an H1 kind tag file level (0.116.0–0.116.1, T110, question 110); and Space Command for VS Code, started ahead of 1.0 in its own session (2026-10-28). Left: hand tests T103, T109–T111.
 
 ## Future
 

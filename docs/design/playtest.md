@@ -11,16 +11,16 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 - [ ] The latest copy in Today: does a line under the focus card save enough trips to Clipboard to be worth a busier Today? Keep the switch on for a while, then decide its default (question 2).
 - [ ] Unindent in Flush by default: check nested lists from editors don't lose structure you wanted (question 4).
 
-## Waiting on the tabs
+## Ready since the tabs
 
-- [ ] Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Check them against real sites. Needs the Posts tab (Phase 11).
+- [ ] Live URLs for View on site: built from the site's `baseURL` and permalink config, without running `hugo`. Check them against real sites.
 - [x] "Review Complete" on project review: renamed Hide (2026-10-17). Nothing better came up.
 - [ ] Menu bar click default: does a click on the mark more often want the tray's Today drop-down or the panel? The answer sets the default for the click setting (Phase 24 in `PLAN.md`). Waits for the tray, which is out of scope for now (Phase 24).
-- [ ] Clipboard hotkeys: which transforms get a default, and whether ⌘V should paste the barest form (plain). Needs the Clipboard tab (Phase 13).
-- [ ] `#focus` chips on rows: shown again since focus went per group (2026-10-17). Does the chip help find a group's other focus items, or is it noise beside the card? Needs Phase 10.
-- [ ] Today's focus ranking: yesterday's focus, priority, and group activity. Check the order picks what you'd pick. Needs Phase 10.
-- [ ] The once-a-day focus prompt: helpful or nagging, per group and in Today. Needs Phase 10.
-- [ ] Projects tab scope menu: All projects, then each granted folder as a filter on the board. Too verbose, or does it match how you lay out your folders? Needs Phase 12.
+- [ ] Clipboard hotkeys: which transforms get a default, and whether ⌘V should paste the barest form (plain).
+- [ ] `#focus` chips on rows: shown again since focus went per group (2026-10-17). Does the chip help find a group's other focus items, or is it noise beside the card?
+- [ ] Today's focus ranking: yesterday's focus, priority, and group activity. Check the order picks what you'd pick.
+- [ ] The once-a-day focus prompt: helpful or nagging, per group and in Today.
+- [ ] Projects tab scope menu: All projects, then each granted folder as a filter on the board. Too verbose, or does it match how you lay out your folders?
 
 ## Ready now
 
@@ -42,7 +42,7 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 - [ ] Keep panel in front (0.38.0): turn it on, then work in other apps for a while. Does a floating panel help, or get in the way of full-screen and dialogs?
 
-- [ ] Panel hotkey (0.37.0): set one in Settings › Shortcuts › Panel and press it from another app, with the panel in front, covered, and hidden.
+- [ ] Panel hotkey (0.37.0): set one in Settings › General › Panel (the Shortcuts tab went in 0.87.0) and press it from another app, with the panel in front, covered, and hidden.
 
 - [ ] The type scale (0.36.2): Body 13, Control 12, Meta 11 on every tab. Does it read better than before? Are tag chips at 12 too big beside the row's text, and are the FOCUS, DONE and NEW labels right at 11 bold?
 
@@ -60,11 +60,11 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 - [ ] Double-click opens (0.32.0): on tasks and ideas, the first click shows the row's actions for a moment and the second closes them as the file opens. Is the flash fine, or should a single click wait briefly? Also check an expanded post and the site's ⓘ (Site Info) by eye; snapshots can't click.
 
-- [ ] Asking before creating TODO.md: does the question help, or should + just create it? Needs the + on group lines (Phase 8).
+- [ ] Asking before creating TODO.md: does the question help, or should + just create it?
 
 - [ ] "Since Oct 8th · files changed": news with nothing to count still gets a line and Hide, so the board name can be cleared (0.28.1). Does it read well, or is it noise?
 
-- [ ] Tracked flags: once Add Task covers a missing file, should the flag stay as "tracked in TODO.md" or go away until the task is done? Ask again after trying it (2026-10-17). Needs Add Task on flags.
+- [ ] Tracked flags: once Add Task covers a missing file, should the flag stay as "tracked in TODO.md" or go away until the task is done? Ask again after trying it (2026-10-17).
 
 - [ ] Roll-off, as built (0.27.0): finished items stay in every list (Today, All tasks, each project) while they were first seen done today or yesterday, then drop out; older done work is found through ⌘F and the Since card. Check the delay feels right; if not, try a few days, the end of the next working day, or the project's own pace.
 
@@ -74,12 +74,12 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 - [x] A click on an open task shows its actions (the tier strip), not the file. Confirmed 2026-10-17: it tests well. Return, the right-click menu's Open and the section's → still open the file.
 
-- [ ] The daily focus prompt on every tab (Select a `#todo` jumps to Tasks › Today): the user wants to encourage as much focus as possible, so check it helps rather than nags.
+- [ ] The daily focus prompt on every tab (Select your `#focus`, 0.143.0): the user wants to encourage as much focus as possible, so check it helps rather than nags.
 
 - [ ] Finishing a focus offers the next one: is the candidate order right (another `#focus` in the group, the next-ranked focus elsewhere, then the next item in the list), and is one offer enough?
 
-- [ ] Three tabs (Tasks, Posts, Clipboard; built 0.18.0): check them in daily use, including the Tasks menu's spacing against the native `NSMenu`, and whether Today's ideas rule (`#p0`/`#p1` plus ideas first seen in the last two days) picks the right ones. The decision and its history are in `panel.md`.
+- [x] (Superseded in 0.127.0 by Today and Projects as tabs, T130.) Three tabs (Tasks, Posts, Clipboard; built 0.18.0): check them in daily use, including the Tasks menu's spacing against the native `NSMenu`, and whether Today's ideas rule (`#p0`/`#p1` plus ideas first seen in the last two days) picks the right ones. The decision and its history are in `panel.md`.
 
-- [ ] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray.
+- [ ] Clicking the menu bar mark while the panel is open hides the panel. (The tray half waits for the tray, Phase 24.)
 
 - [ ] Inline edits as one card (decided 2026-10-30, `tasks.md` › Inline edits share one card): heavy use of Add Task, New post, Add as Item and Squash Phase, tuning the card's height, the field's growth, focus on open, the destination menu, and Return, ⌘Return and Esc, until adding feels as quick as the one-line row did.
