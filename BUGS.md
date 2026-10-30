@@ -10,11 +10,11 @@ Grouped by what's next, then in area order within each group.
 
 - [ ] **The filter bars name their choices differently on each tab** (0.145.0; the user, 2026-10-30): Projects and Clipboard spell out every choice; one rule decided (`docs/design/panel.md` › One naming rule for every filter bar). T174. #p2
 - [ ] **An open copy's Copy and Copy Answers are small targets, and a near miss folds the tile** (0.144.6; the user, 2026-10-30). T171. #p1
-- [ ] **A file being edited sinks to the bottom of its project and Today** (0.144.6; the user, 2026-10-30): a session's `review.md`, changing all morning, sorts by name below quieter files; fix decided (`docs/design/tasks.md` › A file being edited leads). T170. #p2
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 
 ## Fixed
 
+- 2026-10-30 (0.145.0, 927c1f65): a file being edited sank to the bottom of its project and Today, sorted by name; a file changed within the hour now leads, after the focus, the Plan and `#p0`, holding still under the pointer. T170.
 - 2026-10-29 (0.144.3, 2c306e02): the welcome could open at launch with folders loaded, a race between the index's snapshot and its folders, and had no way out; it now checks the granted folders themselves, and every step has ✕, Esc and ⌘W. T168 passed (the user, 2026-10-29).
 - 2026-10-29 (0.144.0, 9d515bea): Preview's server wrote draft pages into the site's `public/` and linked `localhost` while opening `127.0.0.1`; it now serves from memory, with its address set to the one it opens. T165.
 - 2026-10-29 (0.142.2, 3516c3d1): a post's detail closed when its title changed, since it was keyed by the old title; it now follows the post. T162.
