@@ -6,8 +6,8 @@ Functionality first. Build the major components underneath, then a first usable 
 - **First light (phase 7):** a wide, rough slice through the engine and the shell on real folders, to test assumptions end to end before the tabs are finished.
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
-- **To launch (phases 17–23, set 2026-10-27):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phase 24 · Next features (2026-10-29) is discussed and mocked beside them, built as each item is decided. Renumbered from the old finishing phases on 2026-10-27: the old 17 · Testing split into 18 · Playtest and 20 · Before 1.0, the old 18 · Licensing into 19 · Beta and 22 · Paid launch, the old 19 · Review is 21, and the old 20 · Launch site is 23.
-- **Next (the user, 2026-10-30):** local testing the week of 2026-11-02 (Phase 18's hand tests), then one pass of motion (Phase 17's last item), accessibility (Phase 20) and the licence tasks (Phase 19).
+- **To launch (phases 17–23, set 2026-10-27):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phase 24 · Next features (2026-10-29) and Phase 25 · Small features (2026-10-30) are discussed and mocked beside them, built as each item is decided. Renumbered from the old finishing phases on 2026-10-27: the old 17 · Testing split into 18 · Playtest and 20 · Before 1.0, the old 18 · Licensing into 19 · Beta and 22 · Paid launch, the old 19 · Review is 21, and the old 20 · Launch site is 23.
+- **Next (the user, 2026-10-30):** local testing the week of 2026-11-02 (Phase 18's hand tests), with Phase 25 · Small features built beside it, then one pass of motion (Phase 17's last item), accessibility (Phase 20) and the licence tasks (Phase 19).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -181,16 +181,10 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command: a log of the app's writes, printed for a session by a hook, shipped in the plugin below (decided, questions 89 and 120; `docs/design/claude.md` › The user's edits); built in 0.146.0 with plugin 0.2.0 (aecbb2ab), for its playtest (T175)
-- [ ] Space Command for Claude Code: a plugin in `integrations/claude-code/` with the copy-questions hook, `/agent-map` and the edit-log hook, a help page, and its install command in Settings › Integrations; built by the coder (decided, questions 117–121; `docs/design/claude.md` › The plugin); 0.1.0 built (ffd15cf1), 0.2.0 adds the edit-log hook (aecbb2ab); its public home and the Settings row waiting on questions 128–130
-- [ ] Answers sent straight to a session: a file the session reads first, channels later (decided, question 90; `docs/design/claude.md`)
 - [ ] Send to a running Claude Code session through a channel (`docs/design/claude.md` › Channels)
-- [ ] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (decided, question 91; `docs/design/claude.md`)
-- [ ] The current focus in VS Code's status bar, through a file the app writes and the extension watches (decided, question 92; `docs/design/claude.md`, `docs/design/vscode-command.md`)
-- [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 
 **Plans and projects**
 
-- [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
 
 **Posts and Clipboard**
@@ -203,6 +197,17 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 - [ ] Tray popover: focus, the next few items by priority, one "needs a look" health row, and the header ⋮
 - [ ] Tray only: a setting that makes the tray popover the app's only window, with no panel
 - [ ] Once the tray is back, a setting for what a left-click on the menu bar mark opens: the panel (as now) or the tray's Today drop-down. Playtesting decides the default (see `docs/design/playtest.md`)
+
+## Phase 25 · Small features
+
+Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so they can be picked off beside the local testing, before the motion, accessibility and licence pass. Build in this order. All are decided but the last, a stretch, and the plugin's public home and Settings row wait on questions 128–130.
+
+- [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
+- [ ] Space Command for Claude Code: a plugin in `integrations/claude-code/` with the copy-questions hook, `/agent-map` and the edit-log hook, a help page, and its install command in Settings › Integrations; built by the coder (decided, questions 117–121; `docs/design/claude.md` › The plugin); 0.1.0 built (ffd15cf1), 0.2.0 adds the edit-log hook (aecbb2ab); its public home and the Settings row waiting on questions 128–130
+- [ ] Answers sent straight to a session: a file the session reads first, channels later (decided, question 90; `docs/design/claude.md`)
+- [ ] The current focus in VS Code's status bar, through a file the app writes and the extension watches (decided, question 92; `docs/design/claude.md`, `docs/design/vscode-command.md`)
+- [ ] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (decided, question 91; `docs/design/claude.md`)
+- [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 
 ## Future
 
