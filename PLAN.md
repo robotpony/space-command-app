@@ -107,7 +107,7 @@ Weeks of use on real folders, testing Space Command against this plan. Results g
 A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
 
 - [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/`): `SpaceCommandLicence` and `sc-licence` (licence agent, 4c23ba3, 110ae98, 24 tests); the app side, Settings › Licence with Licensed and Beta, beta expiry and the read-only banner (0.94.0, T51–); `tools/release.sh` with `dry-run` (0.94.0, T54); and alpha expiry, 14 days from the build date (0.100.0, `--alpha <days>`). Folded in (question 27, 2026-10-23): the key research (Ed25519, checked offline with the shipped public key), the Settings › Licence mock (`docs/design/mocks/licence.html`), the licence mechanism (verify, store, unlock with no relaunch), and beta expiry (30 days from the build date, read-only after, a beta key needed).
-- [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it)
+- [ ] The user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed (the licence agent walks through it); held until the week of 2026-11-02, when the user is back in the office
 - [ ] Name the Slack channel on warpedvisions.slack.com (`#space-command-beta` proposed)
 - [ ] Move the feed to `https://space-command.ca/appcast.xml`, backing up the Sparkle EdDSA key first (needed for the beta)
 - [ ] Unlisted beta page on space-command.ca and a tester note (how to install, report by email or Slack): content session
@@ -197,7 +197,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Plans and projects**
 
-- [ ] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; mock first (`docs/design/tasks.md` › Auto-squash finished phases)
+- [ ] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; mocked, questions 82–86 (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
 - [ ] Rename a project without renaming its folder (`docs/design/projects.md` › Rename a project)
 - [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
 
