@@ -8,11 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Q&A leaves a hard-wrapped line of prose broken in two** (0.146.0; the user, 2026-10-30): a heading wrapped by the terminal shows as two paragraphs above the questions, while the questions' own wrapped lines rejoin. T176. #p2
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 
 ## Fixed
 
+- 2026-10-30 (0.146.1, 53323e23): Q&A broke a terminal-wrapped line of prose into two paragraphs; it now judges depth on the indents as copied, so a deeper line that reads as a wrap joins the line above. T176.
 - 2026-10-30 (0.145.2, 2f3b53f5): the filter bars named their choices differently on each tab; on every tab only the choice that's on is named now, All included. T174.
 - 2026-10-30 (0.145.1, 293d161d): an open copy's Copy and Copy Answers were small targets, and a near miss folded the tile; every choice row's words now have 24 pt hit areas, and a click between them leaves the tile open. T171.
 - 2026-10-30 (0.145.0, 927c1f65): a file being edited sank to the bottom of its project and Today, sorted by name; a file changed within the hour now leads, after the focus, the Plan and `#p0`, holding still under the pointer. T170.
