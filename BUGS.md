@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **Q&A leaves a hard-wrapped line of prose broken in two** (0.146.0; the user, 2026-10-30): a heading wrapped by the terminal shows as two paragraphs above the questions, while the questions' own wrapped lines rejoin. T176. #p2
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 
 ## Fixed
