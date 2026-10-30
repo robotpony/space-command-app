@@ -109,6 +109,7 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 - **Undo:** if the file is still as we left it, its original bytes come back exactly. If it was edited since, only our lines go back, each found by its content plus one line of context either side and matched exactly once. Otherwise undo refuses with "changed since". The undo itself isn't on the ⌘Z stack.
 - **Retention:** the journal keeps the last 200 changes. Entries still waiting on the user are never pruned.
+- **The write log, as built (0.146.0):** apart from the journal, each write the app makes for the user is one JSON line in `writes.jsonl` beside the index (`<store>.writes.jsonl` with `--store`): when, the action, and each file with its changed lines. A week is kept, and nothing goes in the folders. Space Command for Claude Code's `sc writes --since 1h` reads it at a session's start (`docs/design/claude.md` › The plugin).
 - **Crash recovery** runs at launch, for each pending entry. If the file still matches the original, the entry is dropped silently. If it matches what we meant to write, it's marked written and stays undoable. Anything else is "interrupted" and waits for the user to choose Keep File or Restore Original. Entries on roots that aren't available stay pending until a later launch.
 
 ## Projects
