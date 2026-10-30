@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **The filter bars name their choices differently on each tab** (0.145.0; the user, 2026-10-30): Projects and Clipboard spell out every choice; one rule decided (`docs/design/panel.md` › One naming rule for every filter bar). T174. #p2
 - [ ] **An open copy's Copy and Copy Answers are small targets, and a near miss folds the tile** (0.144.6; the user, 2026-10-30). T171. #p1
 - [ ] **A file being edited sinks to the bottom of its project and Today** (0.144.6; the user, 2026-10-30): a session's `review.md`, changing all morning, sorts by name below quieter files; fix decided (`docs/design/tasks.md` › A file being edited leads). T170. #p2
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
