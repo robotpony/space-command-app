@@ -4257,7 +4257,7 @@ private struct FocusPrompt: View {
                 ChoiceRow(choices: [Choice(title: "Cancel", help: "Stop picking (Esc)") { tasks.cancelPicking() }], hasPrimary: false)
             } else {
                 ChoiceRow(choices: [Choice(title: "Later", help: "Ask again later") { tasks.later(list) },
-                                    Choice(title: "Select your #focus", help: "Click a task, heading, phase, project or draft to focus on") { (selectTodo ?? { tasks.selectTodo(list) })() }])
+                                    Choice(title: "Select your #focus", help: "Click a task, heading, phase, project, or draft to focus on") { (selectTodo ?? { tasks.selectTodo(list) })() }])
             }
         }
         .padding(12)

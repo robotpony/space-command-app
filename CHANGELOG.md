@@ -10,7 +10,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- More controls say what they do when you hover them, with their key where they have one: a task's box, the title's project picker, and choices like Focus Now, Restore Original and the welcome's steps.
+- More controls say what they do when you hover them, with their key where they have one: a task's box, the title's project picker, and choices like Focus Now, Restore Original, and the welcome's steps.
 
 ## 0.144.4 — 2026-10-29
 
