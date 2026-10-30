@@ -1,0 +1,12 @@
+{
+  "name": "space-command",
+  "owner": { "name": "Bruce Alderson" },
+  "description": "Space Command's plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "space-command",
+      "source": "./integrations/claude-code",
+      "description": "Copies a turn's numbered questions for Space Command's Clipboard tab, and maps your running sessions."
+    }
+  ]
+}
