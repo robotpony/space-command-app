@@ -363,7 +363,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Appearance** | Picks System, Light, or Dark |
 | **Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |
 | **Menu bar and Dock › Menu bar icon** | Picks the ␣⌘ mark's look, or hides it (see [Menu bar or Dock](#menu-bar-or-dock)) |
-| **Menu bar and Dock › Show a dot in the menu bar for #p0 tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
+| **Menu bar and Dock › Show a dot in the menu bar for `#p0` tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Menu bar and Dock › Show in Dock and app switcher** | Keeps Space Command in the Dock and <kbd>⌘Tab</kbd> (see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Menu bar and Dock › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Window buttons](#window-buttons)) |
 | **Dates › Format** and **Relative dates** | Pick how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or never) |

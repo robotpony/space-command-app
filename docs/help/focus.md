@@ -201,18 +201,18 @@ The focus card then shows the project's name, with its next task under it: its f
 
 The project leads Today until you end it. Its stacked box ticks every open task in the project and ends the focus, after asking. To end it with the tasks left open, choose **Remove Focus**, from the card's right-click menu, its detail, or the project's menu. It never ends on its own. Right-click the card for **Go to Project** too. Nothing is written to the project's files, and the focus stays through **Settings › Advanced › Reset the panel**.
 
-### The #p0s as the focus
+### The `#p0`s as the focus
 
 When the day belongs to whatever's urgent, make every open `#p0` the focus, as one.
 
 To focus the `#p0`s:
 
 1. Right-click the `#p0` card on Today, or the ␣⌘ mark in the menu bar while its dot shows.
-2. Choose **Focus** on the card, or **Focus the #p0s** on the mark's menu.
+2. Choose **Focus** on the card, or **Focus the `#p0`s** on the mark's menu.
 
 If there's a focus already, choose **Focus Now** or **Focus Next**, as for a task.
 
-The focus card then reads how many there are, such as "3 #p0 tasks", with the next of them under it.
+The focus card then reads how many there are, such as "3 `#p0` tasks", with the next of them under it.
 
 ![The focus card for the #p0s, with no box and "1 of 6" for its queue. It reads "1 #p0 task", with #p0 as a chip, then "Next: Feeding reminder fires twice after a time-zone change".](shot:p0-focus "The #p0s as the focus.")
 
@@ -308,11 +308,11 @@ A Terracotta dot beside the ␣⌘ mark means there's an open `#p0` task or bug 
 
 Only `#p0` tasks and bugs count toward the dot. A `#p0` idea or test doesn't, and a focus counts only when it's tagged `#p0` too.
 
-Today lists them in a `#p0` card, along with any `#p0` ideas but not tests, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet leaves the card alone. Right-click the card, or the mark, to make them all the focus (see [The #p0s as the focus](#the-p0s-as-the-focus)).
+Today lists them in a `#p0` card, along with any `#p0` ideas but not tests, under the focus card and the progress line. Each row has its box to tick, and "project · file:line" under it opens the file at that line. The rows stay in their groups too. Quiet leaves the card alone. Right-click the card, or the mark, to make them all the focus (see [The `#p0`s as the focus](#the-p0s-as-the-focus)).
 
 While Space Command is in the Dock, its icon there carries a badge counting the open `#p0` tasks and bugs. Quiet hides it too.
 
-To turn the dot and the badge off, clear **Settings › Appearance › Show a dot in the menu bar for #p0 tasks**. Today still lists them.
+To turn the dot and the badge off, clear **Settings › Appearance › Show a dot in the menu bar for `#p0` tasks**. Today still lists them.
 
 ## Suggestions wait for you
 
