@@ -177,7 +177,14 @@ struct ObsidianHintCard: View {
                            why: "Without the plugin, or with an older one, Obsidian opens a note at its top. "
                                + "Get Plugin opens its page in your browser; nothing is installed for you.",
                            choices: [Choice(title: "Not Now") { ObsidianHint.shared.dismiss(getting: false) },
-                                     Choice(title: "Get Plugin") { ObsidianHint.shared.dismiss(getting: true) }])
+                                     Choice(title: "Get Plugin", help: "Open the Space Command for Obsidian page") { ObsidianHint.shared.dismiss(getting: true) }])
         }
+    }
+}
+
+extension Choice {
+    /// With its tooltip, and the action last, so it can trail.
+    init(title: String, enabled: Bool = true, help: String, action: @escaping () -> Void) {
+        self.init(title: title, action: action, enabled: enabled, help: help)
     }
 }

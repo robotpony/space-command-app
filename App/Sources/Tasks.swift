@@ -2739,7 +2739,7 @@ struct TasksView: View {
         if let failed {
             let rows = TasksController.listRows(of: failed)
             StaleBlockHead(title: "Failed tests", why: nil, actions: [
-                Choice(title: "Focus", action: { tasks.focusFailed(rows) }, help: "Make the failed tests the focus"),
+                Choice(title: "Focus", action: { tasks.focusFailed(rows) }),
             ])
             groupLines(failed, scope: scope, selection: nil)
         }
@@ -2986,13 +2986,13 @@ private struct TagChoiceCard: View {
 
     var body: some View {
         let picks = candidates.map { project in
-            Choice(title: tasks.scopeName(.project(project)) ?? tasks.projectName(project)) {
+            Choice(title: tasks.scopeName(.project(project)) ?? tasks.projectName(project), help: "Link #\(tag) to this project") {
                 tasks.library.linkTag(tag, to: project)
             }
         }
         SuggestionCard(text: .suggestion("**#\(tag)** matches \(candidates.count) projects. Which does it mean?"),
                        why: "Its lines link to none of them until you pick one.",
-                       choices: picks.dropFirst().reversed() + [Choice(title: "Not Now") { tasks.library.dismissTagChoice(tag) }]
+                       choices: picks.dropFirst().reversed() + [Choice(title: "Not Now", help: "Leave #\(tag) unlinked for now") { tasks.library.dismissTagChoice(tag) }]
                            + picks.prefix(1))
     }
 }
@@ -3194,7 +3194,7 @@ private struct NewRoundRow: View {
             ChoiceRow(choices: [
                 Choice(title: "Cancel") { tasks.cancelRound() },
                 Choice(title: "New Round", action: { tasks.confirmRound() },
-                       enabled: !round.version.trimmingCharacters(in: .whitespaces).isEmpty),
+                       enabled: !round.version.trimmingCharacters(in: .whitespaces).isEmpty, help: "Start the round with the tests picked"),
             ])
         }
         .font(Typeface.ui(Typeface.controlSize))
@@ -3408,7 +3408,7 @@ private struct TaskRow: View {
 
     /// Snooze, or Unsnooze once it's snoozed.
     private var snoozeChoice: [Choice] {
-        tasks.snoozeTitle(item).map { title in [Choice(title: title) { tasks.toggleSnooze(item) }] } ?? []
+        tasks.snoozeTitle(item).map { title in [Choice(title: title, help: "\(title) (S)") { tasks.toggleSnooze(item) }] } ?? []
     }
 
     var body: some View {
@@ -3447,7 +3447,7 @@ private struct TaskRow: View {
                 ItemRow(item: item.item, onToggle: { tasks.toggle(item) }, onOpen: { tasks.open(item) },
                         selected: selected, onSelect: select, dim: snoozed) {
                     RowActions(item: item, tasks: tasks, choices: snoozeChoice + [
-                        Choice(title: "Let Go") { tasks.toggle(item) },
+                        Choice(title: "Let Go", help: "Let this idea go (Space)") { tasks.toggle(item) },
                         Choice(title: "Make a Task") { tasks.makeTask(item) },
                     ])
                 }
@@ -3464,8 +3464,8 @@ private struct TaskRow: View {
                     if tasks.confirmingFocus != key {
                         // Focused by its heading: Snooze alone, in Remove Focus's place.
                         RowActions(item: item, tasks: tasks, choices: tasks.asideTitle(item) != nil ? snoozeChoice : snoozeChoice + [
-                            item.item.isFocus ? Choice(title: "Remove Focus") { tasks.unfocus(item) }
-                                              : Choice(title: "Focus") { tasks.focus(item, behind: focus) },
+                            item.item.isFocus ? Choice(title: "Remove Focus", help: "Remove Focus (F)") { tasks.unfocus(item) }
+                                              : Choice(title: "Focus", help: "Make this the focus (F)") { tasks.focus(item, behind: focus) },
                         ])
                     }
                 }
@@ -4200,6 +4200,7 @@ private struct P0Card: View {
                         TaggedText(text: item.item.displayText, done: item.item.isDone,
                                    lineLimit: TaggedText.unfolds ? nil : 2)
                         Button("\(source(of: item)) · \(FocusSource.file(item))") { tasks.open(item) }
+                            .help("Open \(FocusSource.file(item))")
                             .buttonStyle(.plain)
                             .font(Typeface.meta())
                             .foregroundStyle(Palette.faint)
@@ -4253,10 +4254,10 @@ private struct FocusPrompt: View {
                 .font(Typeface.body(.semibold))
                 .foregroundStyle(Palette.dim)
             if picking {
-                ChoiceRow(choices: [Choice(title: "Cancel") { tasks.cancelPicking() }], hasPrimary: false)
+                ChoiceRow(choices: [Choice(title: "Cancel", help: "Stop picking (Esc)") { tasks.cancelPicking() }], hasPrimary: false)
             } else {
-                ChoiceRow(choices: [Choice(title: "Later") { tasks.later(list) },
-                                    Choice(title: "Select your #focus") { (selectTodo ?? { tasks.selectTodo(list) })() }])
+                ChoiceRow(choices: [Choice(title: "Later", help: "Ask again later") { tasks.later(list) },
+                                    Choice(title: "Select your #focus", help: "Click a task, heading, phase, project or draft to focus on") { (selectTodo ?? { tasks.selectTodo(list) })() }])
             }
         }
         .padding(12)
@@ -4298,6 +4299,7 @@ private struct FocusOffer: View {
                                        lineLimit: tasks.cardOpen || TaggedText.unfolds ? nil : 2)
                         }
                         Button(FocusSource.offer(candidate, in: list, tasks: tasks)) { tasks.open(candidate) }
+                            .help("Open the offered task")
                             .buttonStyle(.plain)
                             .font(Typeface.meta())
                             .foregroundStyle(Palette.dim)
@@ -4409,9 +4411,9 @@ private struct FocusPlacement: View {
     let tasks: TasksController
 
     var body: some View {
-        ChoiceRow(choices: [Choice(title: "Focus Now") { tasks.focusNow(item, ahead: current) },
+        ChoiceRow(choices: [Choice(title: "Focus Now", help: "Make it the focus now, ahead of the current one") { tasks.focusNow(item, ahead: current) },
                             Choice(title: "Cancel") { tasks.cancelFocus() },
-                            Choice(title: "Focus Next") { tasks.focusNext(item, behind: current) }])
+                            Choice(title: "Focus Next", help: "Queue it next, behind the current focus") { tasks.focusNext(item, behind: current) }])
             .padding(.leading, 30)
             .padding(.bottom, 4)
     }
@@ -4425,9 +4427,9 @@ private struct BlockPlacement: View {
     let tasks: TasksController
 
     var body: some View {
-        ChoiceRow(choices: [Choice(title: "Focus Now") { tasks.focusBlockNow(block, ahead: current) },
+        ChoiceRow(choices: [Choice(title: "Focus Now", help: "Make it the focus now, ahead of the current one") { tasks.focusBlockNow(block, ahead: current) },
                             Choice(title: "Cancel") { tasks.cancelFocus() },
-                            Choice(title: "Focus Next") { tasks.focusBlockNext(block, behind: current) }])
+                            Choice(title: "Focus Next", help: "Queue it next, behind the current focus") { tasks.focusBlockNext(block, behind: current) }])
             .padding(.leading, 4)
             .padding(.bottom, 4)
     }
@@ -4459,6 +4461,7 @@ private struct RefusalLine: View {
                                 .font(Typeface.control())
                                 .foregroundStyle(Palette.sage)
                         }
+                        .help("Use line \(candidate.lineNumber)")
                         .buttonStyle(.plain)
                     }
                 }
@@ -4466,7 +4469,7 @@ private struct RefusalLine: View {
             } else if let file = text.open {
                 ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { tasks.open(file) }])
             } else if text.openSettings {
-                ChoiceRow(choices: [Choice(title: "Open Settings…") { state?.showSettingsTab(.folders) }])
+                ChoiceRow(choices: [Choice(title: "Open Settings…", help: "Open Settings › Folders") { state?.showSettingsTab(.folders) }])
             }
         }
         .padding(.leading, 30)
@@ -4579,10 +4582,10 @@ private struct NewTaskRow: View {
                             .foregroundStyle(Palette.dim)
                             .fixedSize(horizontal: false, vertical: true)
                         // Cancel goes back to the text, as the health row's does.
-                        ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…") {
+                        ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…", help: "Add the task to another file") {
                             self.asking = nil
                             if let view = anchor.view { choiceMenu().popUp(below: view, trailing: true) }
-                        }]) + [Choice(title: "Cancel") { self.asking = nil; focus += 1 },
+                        }]) + [Choice(title: "Cancel", help: "Back to the task's text") { self.asking = nil; focus += 1 },
                                Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
                     }
                 }
@@ -4898,8 +4901,8 @@ private struct InterruptedCard: View {
             // Keep File is the primary: Restore Original throws away what's
             // in the file now, and a destructive choice is never the primary.
             ChoiceRow(choices: [Choice(title: "Open \(name)") { tasks.open(write.file) },
-                                Choice(title: "Restore Original") { tasks.resolveInterrupted(write, restore: true) },
-                                Choice(title: "Keep File") { tasks.resolveInterrupted(write, restore: false) }])
+                                Choice(title: "Restore Original", help: "Put the file back as it was before the write") { tasks.resolveInterrupted(write, restore: true) },
+                                Choice(title: "Keep File", help: "Keep the file as it is now") { tasks.resolveInterrupted(write, restore: false) }])
         }
         .padding(12)
         .background(Palette.surface, in: .rect(cornerRadius: 12))
@@ -4923,7 +4926,7 @@ struct TestFoldersCard: View {
                            why: "Test fixtures and example sites often hold tagged lines that look like real notes. "
                                + "Leave Out adds \(folders) to this project's .spacecommand.toml ignores.",
                            choices: [Choice(title: "Not Now") { tasks.library.dismissTestFolders(suggestion.project) },
-                                     Choice(title: "Leave Out") { tasks.leaveOut(suggestion) }])
+                                     Choice(title: "Leave Out", help: "Add these folders to the project's ignores") { tasks.leaveOut(suggestion) }])
             if let refusal = tasks.testFoldersRefusal {
                 Text(refusal.message)
                     .font(Typeface.prose())

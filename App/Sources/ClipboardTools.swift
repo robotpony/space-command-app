@@ -275,6 +275,7 @@ struct ShortcutRecorder: View {
             Button(recording ? "Type a shortcut…" : hotKeys.shortcuts[action]?.display ?? "Record Shortcut") {
                 recording ? stop() : start()
             }
+            .help(recording ? "Press the keys for the shortcut" : "Click to record a shortcut")
             .font(hotKeys.shortcuts[action] == nil || recording ? .body : .body.monospaced())
             .frame(minWidth: 130)
             if hotKeys.shortcuts[action] != nil, !recording {
@@ -365,6 +366,7 @@ struct ClipboardSettings: View {
                     HStack {
                         Spacer()
                         Button("Open System Settings") { ClipboardController.openPasteSettings() }
+                            .help("Open Paste from Other Apps in System Settings")
                     }
                 }
                 Picker(selection: $prefs.squashCopies) {

@@ -1253,9 +1253,9 @@ private struct AccessCard: View {
                 .foregroundStyle(Palette.dim)
                 .fixedSize(horizontal: false, vertical: true)
             ChoiceRow(choices: denied
-                ? [Choice(title: "Open System Settings") { clipboard.openPasteSettings() }]
+                ? [Choice(title: "Open System Settings", help: "Open Paste from Other Apps in System Settings") { clipboard.openPasteSettings() }]
                 : [Choice(title: "Not Now") { clipboard.dismissAccessCard(openSettings: false) },
-                   Choice(title: "Open System Settings") { clipboard.dismissAccessCard(openSettings: true) }])
+                   Choice(title: "Open System Settings", help: "Open Paste from Other Apps in System Settings") { clipboard.dismissAccessCard(openSettings: true) }])
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
@@ -1467,7 +1467,7 @@ private struct ClipRow: View {
             }
             .padding(.top, 10)
             let summarised = !entry.decided.isEmpty || entry.notes.values.contains { !$0.isEmpty }
-            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) },
+            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", help: "Copy (⌘C)") { clipboard.copy(entry) },
                                 Choice(title: clipboard.answersCopied == entry.id ? "Copied" : "Copy Summary",
                                        action: { clipboard.copySummary(entry) }, enabled: summarised, help: "Copy Summary (⌘C)")])
                 .padding(.top, 6)
@@ -1487,7 +1487,7 @@ private struct ClipRow: View {
                 .padding(.top, 10)
             let answered = entry.answers.values.contains { !$0.isEmpty }
             // ⌘C does Copy Answers while Q&A is on.
-            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy") { clipboard.copy(entry) },
+            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", help: "Copy (⌘C)") { clipboard.copy(entry) },
                                 Choice(title: clipboard.answersCopied == entry.id ? "Copied" : "Copy Answers",
                                        action: { clipboard.copyAnswers(entry) }, enabled: answered, help: "Copy Answers (⌘C)")])
                 .padding(.top, 10)
@@ -1553,8 +1553,8 @@ private struct ClipRow: View {
         }
         // A link or a path: Open is the primary, Copy beside it.
         let target = clipboard.openTarget(entry)
-        ChoiceRow(choices: [Choice(title: "Save as Reference") { clipboard.startSave(entry) },
-                            Choice(title: "Add as Item") { clipboard.startCapture(entry) },
+        ChoiceRow(choices: [Choice(title: "Save as Reference", help: "Save this copy in a project's reference file") { clipboard.startSave(entry) },
+                            Choice(title: "Add as Item", help: "Add this copy as a task or idea") { clipboard.startCapture(entry) },
                             Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")]
                   + (target.map { target in [Choice(title: "Open") { clipboard.open(target, with: tasks.opener) }] } ?? []))
             .padding(.top, 10)
@@ -2212,6 +2212,7 @@ private struct CaptureForm: View {
                         .lineLimit(1)
                         .truncationMode(.head)
                 }
+                .help("Choose the file to add it to")
                 .menuStyle(.button)
                 .buttonStyle(.plain)
                 .fixedSize(horizontal: false, vertical: true)

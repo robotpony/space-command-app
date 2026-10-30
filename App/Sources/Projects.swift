@@ -222,6 +222,7 @@ struct SinceLine: View {
                         open = false
                         reviews += 1
                     }
+                    .help("Mark these as seen, until something new comes in")
                     .buttonStyle(.plain)
                     .font(Typeface.control())
                     .foregroundStyle(Palette.sage)
@@ -472,6 +473,7 @@ private struct ProjectInfoView: View {
                         Text("Marked as a project")
                     } else {
                         Button("Stop Treating as Project") { library.promote(project, false) }
+                            .help("Go back to what was detected")
                             .buttonStyle(.plain)
                             .foregroundStyle(Palette.sage)
                     }
@@ -483,6 +485,7 @@ private struct ProjectInfoView: View {
                         // Back to what's detected when that's what you're choosing.
                         prefs.ownership[project] = info.ownership.overridden ? nil : !info.isYours
                     }
+                    .help(info.isYours ? "Mark it someone else's: no health checks" : "Mark it yours: health checks apply")
                     .buttonStyle(.plain)
                     .foregroundStyle(Palette.sage)
                 }
@@ -498,6 +501,7 @@ private struct ProjectInfoView: View {
                 } label: {
                     Text(opensIn(url, root: library.url(of: project.root)))
                 }
+                .help("Choose the editor this project opens in")
                 .menuStyle(.button)
                 .buttonStyle(.plain)
                 .fixedSize()

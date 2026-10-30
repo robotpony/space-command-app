@@ -233,14 +233,14 @@ struct HealthRows: View {
     private func choices(_ flag: HealthFlag, tracked: IndexedItem?) -> [Choice] {
         if let tracked {
             let name = (tracked.item.path as NSString).lastPathComponent
-            return [Choice(title: "Open \(name)") { tasks.open(tracked) }]
+            return [Choice(title: "Open \(name)", help: "Open the task that tracks this") { tasks.open(tracked) }]
         }
         if creating == flag.id {
             let name = (tasks.newTasksFile(of: project).file.path as NSString).lastPathComponent
             return [Choice(title: "Cancel") { creating = nil },
                     Choice(title: "Create \(name)") { addTask(flag, creating: true) }]
         }
-        let addTask = Choice(title: "Add Task") { addTask(flag, creating: false) }
+        let addTask = Choice(title: "Add Task", help: "Add a task for this to the project's task file") { addTask(flag, creating: false) }
         switch flag.kind {
         case .recency:
             return []
@@ -249,9 +249,9 @@ struct HealthRows: View {
                         tasks.open(RootPath(root: project.root, path: doc))
                     },
                     addTask,
-                    Choice(title: "Mark Reviewed") { run(flag) { await tasks.markReviewed(doc, in: project) } }]
+                    Choice(title: "Mark Reviewed", help: "Mark the doc reviewed, so this clears") { run(flag) { await tasks.markReviewed(doc, in: project) } }]
         case .setupFile(let file):
-            return [Choice(title: "Ignore") { tasks.library.hideSetupFile(file, in: project) },
+            return [Choice(title: "Ignore", help: "Stop flagging this file") { tasks.library.hideSetupFile(file, in: project) },
                     addTask]
         }
     }

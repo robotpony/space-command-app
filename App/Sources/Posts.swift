@@ -1061,6 +1061,7 @@ struct SiteCard: View {
                     ForEach(recent, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
                     if !searching, published.count > recent.count {
                         Button("More") { state.setScope(site.name) }
+                            .help("Show all of \(site.name)'s posts")
                             .buttonStyle(.plain)
                             .font(Typeface.control())
                             .foregroundStyle(Palette.faint)
@@ -1449,8 +1450,8 @@ private struct PostRow: View {
                 // the row has no tape deck (docs/design/posts.md).
                 ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
                                                            help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
-                    + [Choice(title: "Edit") { posts.open(post.file) },
-                       Choice(title: "Preview") { posts.preview(post, in: site) }]
+                    + [Choice(title: "Edit", help: "Open the post in its editor") { posts.open(post.file) },
+                       Choice(title: "Preview", help: "Preview the post in your browser") { posts.preview(post, in: site) }]
                     + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on site") { NSWorkspace.shared.open(url) }] } ?? []),
                           hasPrimary: post.isDraft || live != nil)
             }
@@ -1686,7 +1687,7 @@ struct PostRefusal: View {
             if let file = text.open {
                 ChoiceRow(choices: [Choice(title: "Open \((file.path as NSString).lastPathComponent)") { posts.open(file) }])
             } else if text.openSettings {
-                ChoiceRow(choices: [Choice(title: "Open Settings…") { state?.showSettingsTab(.folders) }])
+                ChoiceRow(choices: [Choice(title: "Open Settings…", help: "Open Settings › Folders") { state?.showSettingsTab(.folders) }])
             }
         }
         .padding(.leading, 30)
@@ -2005,11 +2006,11 @@ struct PublishWarning: View {
                 .foregroundStyle(Palette.text)
                 .fixedSize(horizontal: false, vertical: true)
             ChoiceRow(choices: focus
-                ? [Choice(title: "Publish As Is") { done(); posts.publish(post) },
+                ? [Choice(title: "Publish As Is", help: "Publish, keeping its #focus") { done(); posts.publish(post) },
                    Choice(title: "Cancel") { done() },
                    Choice(title: "Publish and End Focus") { done(); posts.publishEndingFocus(post) }]
                 : [Choice(title: "Cancel") { done() },
-                   Choice(title: "Publish Anyway") { done(); posts.publish(post) }])
+                   Choice(title: "Publish Anyway", help: "Publish with its tasks still open") { done(); posts.publish(post) }])
         }
     }
 

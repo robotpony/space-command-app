@@ -417,12 +417,14 @@ private struct IntegrationsSettings: View {
                 // writes to a vault.
                 LabeledContent {
                     Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
+                        .help("Open the Space Command for Obsidian page")
                 } label: {
                     Text("Space Command for Obsidian")
                     Text(pluginNote).font(SettingsType.note)
                 }
                 LabeledContent {
                     Button("Get Extension…") { NSWorkspace.shared.open(VSCodeExtension.page) }
+                        .help("Open the Space Command for VS Code page")
                 } label: {
                     Text("Space Command for VS Code")
                     if let note = VSCodeExtension.note() { Text(note).font(SettingsType.note) }
@@ -431,6 +433,7 @@ private struct IntegrationsSettings: View {
                 HStack {
                     Spacer()
                     Button("Request an Integration…") { NSWorkspace.shared.open(Self.request) }
+                        .help("Ask for an integration on space-command.ca")
                 }
             }
         }
@@ -758,6 +761,7 @@ private struct TaskFilesSections: View {
                 .fixedSize()
             } else if entry.pattern != nil || entry.problem != nil {
                 Button("Edit in File…") { openEntry(entry) }
+                    .help("Open this entry in the folder's settings file")
             }
         }
         .selectableRow(selected)
@@ -870,7 +874,9 @@ private struct AddFormatSheet: View {
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel, action: cancel).keyboardShortcut(.cancelAction)
+                    .help("Don't add the format (Esc)")
                 Button("Add Format") { add(glob.trimmingCharacters(in: .whitespaces), shape, kind) }
+                    .help("Add this format (Return)")
                     .keyboardShortcut(.defaultAction)
                     .disabled(glob.trimmingCharacters(in: .whitespaces).isEmpty)
             }
@@ -1166,6 +1172,7 @@ private struct ProjectsSection: View {
             if !path.isEmpty {
                 if group == nil {
                     Button("Leave Out") { leaveOut(path) }
+                        .help("Leave this folder's projects out")
                 } else {
                     QuietButton("Leave Out") { leaveOut(path) }
                 }
@@ -1589,6 +1596,7 @@ private struct IgnoresSection: View {
                             }
                             Spacer()
                             Button("Ignore") { change(adding: [IgnoreRules.entry(forFolder: path)]) }
+                                .help("Add this submodule to the ignores")
                                 .tint(Palette.sage)
                         }
                     }
@@ -2004,6 +2012,7 @@ private struct HiddenSection: View {
             }
             Spacer()
             Button(action, action: run)
+                .help(action == "Ask Again" ? "Ask again which project it means" : "Link it to its project again")
         }
     }
 

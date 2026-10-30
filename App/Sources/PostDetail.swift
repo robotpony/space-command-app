@@ -94,7 +94,7 @@ struct PostDetail: View {
         } else {
             ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
                                                        help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
-                + [Choice(title: "Edit") { posts.open(post.file) }]
+                + [Choice(title: "Edit", help: "Open the post in its editor") { posts.open(post.file) }]
                 + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on site") { NSWorkspace.shared.open(url) }] } ?? []),
                       hasPrimary: post.isDraft || live != nil)
         }

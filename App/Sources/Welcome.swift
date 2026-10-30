@@ -194,6 +194,7 @@ struct WelcomeView: View {
                 Button("Add Folder…", action: flow.chooseFolders)
             }
             Button("Continue") { flow.step = .defaults }
+                .help("Go on to the defaults (Return)")
                 .keyboardShortcut(.defaultAction)
                 .disabled(flow.folders.isEmpty)
         }
@@ -212,12 +213,14 @@ struct WelcomeView: View {
         Self.clipboardNote
         Buttons {
             Button("Back") { flow.step = .folders }
+                .help("Back to the folders")
             Button("Scan Folders") {
                 // The defaults are already set, so the first scan reads with them.
                 library.add(flow.folders, opening: false)
                 flow.tourFolder = flow.tourFolder ?? flow.folders.first
                 flow.step = .count
             }
+            .help("Add the folders and read them (Return)")
             .keyboardShortcut(.defaultAction)
         }
     }
@@ -236,7 +239,9 @@ struct WelcomeView: View {
             ScanTips(library: library)
             Buttons {
                 Button("Back") { flow.step = .defaults }
+                    .help("Back to the defaults")
                 Button("Continue") {}.disabled(true)
+                    .help("Waits for the scan to finish")
             }
         } else {
             let total = roots.reduce(0) { $0 + $1.projects }
@@ -266,9 +271,12 @@ struct WelcomeView: View {
                         flow.settingsOpened = true
                         showSettings(.folders)
                     }
+                        .help("Open Settings › Folders beside the welcome")
                 }
                 Button("Back") { flow.step = .defaults }
+                    .help("Back to the defaults")
                 Button(lot ? "Proceed" : "Continue") { flow.step = .key }
+                    .help("Go on to the last step (Return)")
                     .keyboardShortcut(.defaultAction)
             }
         }
@@ -283,6 +291,7 @@ struct WelcomeView: View {
                 Spacer()
                 if hotKeys.shortcuts[.panel] == nil {
                     Button("Use ⌃⌥Space") { _ = hotKeys.set(.suggestedPanel, for: .panel) }
+                        .help("Open the panel with ⌃⌥Space")
                         .buttonStyle(.plain)
                         .font(WelcomeType.control(.semibold))
                         .foregroundStyle(Palette.sage)
@@ -311,7 +320,9 @@ struct WelcomeView: View {
         }
         Buttons {
             Button("Back") { flow.step = .count }
+                .help("Back to the count")
             Button("Open Space Command", action: finish)
+                .help("Close the welcome and open the panel (Return)")
                 .keyboardShortcut(.defaultAction)
         }
     }
@@ -349,7 +360,7 @@ struct WelcomeView: View {
                     Text(problem).font(WelcomeType.meta()).foregroundStyle(Palette.terracotta)
                 }
                 ChoiceRow(choices: [Choice(title: "Not Now") { flow.tour = .declined },
-                                    Choice(title: "Add Tour") { addTour(hugo: hugo) }])
+                                    Choice(title: "Add Tour", help: "Add the tour to the chosen folder") { addTour(hugo: hugo) }])
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
@@ -406,6 +417,7 @@ struct WelcomeView: View {
                                 .font(WelcomeType.meta())
                                 .foregroundStyle(Palette.dim)
                             Button("Get Plugin…") { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
+                                .help("Open the Space Command for Obsidian page")
                                 .buttonStyle(.plain)
                                 .font(WelcomeType.meta(.medium))
                                 .foregroundStyle(Palette.sage)
@@ -695,6 +707,7 @@ private struct ScanTips: View {
             .accessibilityLabel(Text("Tip: ") + Text(LocalizedStringKey(Self.tips[tip])))
             // The help site's tips page, for more while it reads.
             Link("More tips", destination: Self.tipsPage)
+                .help("Open the tips page on space-command.ca")
                 .font(WelcomeType.meta(.medium))
                 .foregroundStyle(Palette.sage)
                 .frame(maxWidth: .infinity, alignment: .trailing)

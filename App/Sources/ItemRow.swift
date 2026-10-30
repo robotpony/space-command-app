@@ -121,7 +121,8 @@ struct ItemMarker: View {
                 .buttonStyle(.plain)
                 .allowsHitTesting(!ring)
                 .onHover { hovering = $0 && !ring }
-                .help(ring ? "" : test.map(Self.testHelp) ?? "")
+                // A box has no words: what a click does, and its key.
+                .help(ring ? "" : test.map(Self.testHelp) ?? (done ? "Reopen (Space)" : "Complete (Space)"))
                 .accessibilityLabel(test.map(Self.testLabel) ?? (done ? "Reopen" : "Complete"))
                 .accessibilityHidden(ring)
         } else {

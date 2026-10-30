@@ -126,7 +126,7 @@ struct TickAllAsk: View {
                 .foregroundStyle(Palette.text)
                 .fixedSize(horizontal: false, vertical: true)
             ChoiceRow(choices: [Choice(title: "Cancel") { withAnimation(Motion.open) { _ = tasks.cancelTickAll() } },
-                                Choice(title: "Tick All") { withAnimation(Motion.open) { tasks.tickAll(item) } }])
+                                Choice(title: "Tick All", help: "Tick every open task in this focus") { withAnimation(Motion.open) { tasks.tickAll(item) } }])
         }
         // Its clicks are its own, not the card's.
         .contentShape(.rect)

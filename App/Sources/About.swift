@@ -120,6 +120,7 @@ struct AboutView: View {
     private var acknowledgementsLine: some View {
         VStack(spacing: 6) {
             Button("Acknowledgements") { acknowledgementsOpen.toggle() }
+                .help(acknowledgementsOpen ? "Hide the acknowledgements" : "Show the software Space Command is built with")
                 .buttonStyle(.plain)
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.dim)
@@ -181,6 +182,7 @@ private struct AboutLink: View {
             (NSApp.keyWindow as? TransientWindow)?.stayOpen()
             NSWorkspace.shared.open(url)
         }
+            .help("Open \(url.absoluteString)")
             .buttonStyle(.plain)
             .font(Typeface.ui(13, weight: .semibold))
             .foregroundStyle(Palette.sage)

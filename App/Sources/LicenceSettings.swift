@@ -65,6 +65,7 @@ struct LicenceSettings: View {
         Section {
             LabeledContent {
                 Button(action) { NSWorkspace.shared.open(url) }
+                    .help("Open \(url.host() ?? url.absoluteString)")
             } label: {
                 Text(title)
                 Text(note).font(SettingsType.note)
@@ -82,6 +83,7 @@ struct LicenceSettings: View {
                         store.draft = ""
                     }
                     Button("Add Licence") { add(offered) }
+                        .help("Add this licence to this Mac (Return)")
                         .buttonStyle(.borderedProminent)
                         .keyboardShortcut(.defaultAction)
                 }
@@ -159,8 +161,10 @@ struct LicenceSettings: View {
                 // In the demo, a lost key is a click away (Find My Key on the buy page).
                 if !BuildInfo.isBeta, !BuildInfo.isAlpha {
                     Button("Find My Key…") { NSWorkspace.shared.open(Self.findMyKey) }
+                        .help("Find your key on space-command.ca")
                 }
                 Button(BuildInfo.isBeta ? "Add Key" : "Add Licence") { addable.map(add) }
+                    .help("Add the key above (Return)")
                     .disabled(addable == nil)
                     .keyboardShortcut(.defaultAction)
             }
@@ -198,6 +202,7 @@ struct AboutLicenceLine: View {
                 .foregroundStyle(Palette.dim)
         } else if !BuildInfo.isBeta {
             Button("Demo · follows one project") { store.showSettings() }
+                .help("Open Settings › Licence")
                 .buttonStyle(.plain)
                 .font(Typeface.ui(12))
                 .foregroundStyle(Palette.sage)

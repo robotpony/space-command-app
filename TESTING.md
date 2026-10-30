@@ -1096,12 +1096,18 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Again with Priority › None on it: the same.
     6. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger`.
     Result:
-- [ ] T168. The welcome only opens with no folders, and closes on every step (0.144.3). #p0
+- [x] T168. The welcome only opens with no folders, and closes on every step (0.144.3). #p0
     1. /debug a few times on your real folders: the welcome never opens; the panel shows your projects.
     2. /debug-test: the welcome opens. On each of its four steps, a ✕ sits at the top right, Dim, named Close on hover.
     3. On the first step, click ✕: the welcome closes and nothing is granted. Right-click the menu bar mark: no folders in Settings › Folders.
     4. /debug-test again. Press Esc: it closes. Again, then ⌘W: it closes.
     5. /debug-test again. Choose a folder, Continue, flip a switch, Continue, then ✕ on the count step: it closes, keeping the folder and the switch as set.
+    Result: Passed (the user, 2026-10-29, on 0.144.4).
+- [ ] T169. Controls name themselves on hover (0.144.5). #p0
+    1. Open a post's detail, then hover the ‹ beside the title: "Back to <where it came from>" shows after the usual delay. The same from a focus's detail.
+    2. Hover the title: "Pick a project". Hover a task's box: "Complete (Space)"; a done one: "Reopen (Space)".
+    3. Put a task in focus with another already queued, so Focus Now · Cancel · Focus Next shows: Focus Now and Focus Next each say where it goes in the queue.
+    4. In the welcome (/debug-test), hover Continue and Back on each step: each says where it goes.
     Result:
 - [ ] T160. The title's " · " (0.142.1). #p0
     1. On Tasks, pick a project, then Show › Ideas: the title reads "<project> · Ideas", the name in the title's weight, " · Ideas" Dim and lighter.
@@ -1122,7 +1128,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. On Posts, show the filter bar (⌘F, then Esc): All reads "All" beside its grid icon, as on Tasks and Clipboard. Docs, Drafts, Live and Published are icons, named on hover.
     1a. Pick Drafts: it reads "Drafts" beside its ring while on, and All stays named. The same for Docs, Live and Published (0.144.4).
     2. Open a post's detail: the bar is the same.
-    Result:
+    Result: Step 1a passed (the user, 2026-10-29, on 0.144.4); the other steps not yet reported.
 - [ ] T164. Select your #focus picks anything (0.143.0). Uses `repo-with-plan/`. #p0
     1. In `repo-with-plan`'s scope on Tasks, with no focus, the ask reads "What is your focus today?" with Later · Select your #focus.
     2. Click Select your #focus: the hint reads "Click what to focus on". Hover a phase line: a Leaf outline. Click it: the phase is the focus, as Focus Phase does. ⌘Z.

@@ -185,14 +185,15 @@ struct TourDoneCard: View {
                     .font(Typeface.prose())
                     .foregroundStyle(Palette.dim)
                 Button("Setting up Space Command") { NSWorkspace.shared.open(Tour.setupHelp) }
+                    .help("Open the Setting up help page")
                     .buttonStyle(.plain)
                     .font(Typeface.prose(.medium))
                     .foregroundStyle(Palette.sage)
                     .frame(minHeight: 24)
                     .contentShape(.rect)
             }
-            ChoiceRow(choices: [Choice(title: "Keep Tour") { tour.keep() },
-                                Choice(title: "Remove Tour") { tour.remove(asking: false) }])
+            ChoiceRow(choices: [Choice(title: "Keep Tour", help: "Keep the tour's files") { tour.keep() },
+                                Choice(title: "Remove Tour", help: "Remove the tour's files") { tour.remove(asking: false) }])
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 12)

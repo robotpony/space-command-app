@@ -834,7 +834,8 @@ private struct ScopeTitle: View {
         .frame(minHeight: 24)
         .background(hovering || state.pickerOpen ? Palette.overlay : .clear, in: .rect(cornerRadius: 6))
         .padding(.horizontal, -4)
-        .overlay(ClickTarget(opensMenu: true, onHover: { hovering = $0 },
+        .overlay(ClickTarget(toolTip: state.focusDetail != nil ? state.backScope.map { "Back to \($0)" } : "Pick a project",
+                             opensMenu: true, onHover: { hovering = $0 },
                              contextMenu: { [state] in state.pickName == nil || state.focusDetail != nil ? nil : state.scopeMenu(state.scope) }) { _ in
             // A focus's detail: its menu goes back (Focus blocks, simpler).
             if state.closeFocusDetail() { return }
@@ -1115,7 +1116,10 @@ struct ClickTarget: NSViewRepresentable {
 
     func updateNSView(_ view: Target, context: Context) {
         anchor?.view = view
-        view.toolTip = toolTip
+        // Only when it changes: setting it again, as every hover redraw did,
+        // restarts AppKit's tooltip delay, so a control with a hover state
+        // (the ‹) never showed its tip.
+        if view.toolTip != toolTip { view.toolTip = toolTip }
         view.opensMenu = opensMenu
         view.onHover = onHover
         view.contextMenu = contextMenu

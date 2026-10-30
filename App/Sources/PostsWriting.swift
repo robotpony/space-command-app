@@ -119,6 +119,7 @@ struct ShelfCard: View {
                     ForEach(recent, id: \.file) { DocRow(doc: $0, shelf: shelf, posts: posts, withYear: true) }
                     if !searching, others.count > recent.count {
                         Button("More") { state.setScope(shelf.name) }
+                            .help("Show all of \(shelf.name)")
                             .buttonStyle(.plain)
                             .font(Typeface.control())
                             .foregroundStyle(Palette.faint)
