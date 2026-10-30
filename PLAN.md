@@ -189,7 +189,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
 - [ ] Claude knows the user's own edits made in Space Command: a log of the app's writes, printed for a session by a hook, shipped in the plugin below (decided, questions 89 and 120; `docs/design/claude.md` › The user's edits)
-- [ ] Space Command for Claude Code: a plugin in `integrations/claude-code/` with the copy-questions hook, `/agent-map` and the edit-log hook, a help page, and its install command in Settings › Integrations; built by the coder (decided, questions 117–121; `docs/design/claude.md` › The plugin)
+- [ ] Space Command for Claude Code: a plugin in `integrations/claude-code/` with the copy-questions hook, `/agent-map` and the edit-log hook, a help page, and its install command in Settings › Integrations; built by the coder (decided, questions 117–121; `docs/design/claude.md` › The plugin); 0.1.0 built (ffd15cf1), its public home and the Settings row waiting on questions 128–130, the edit-log hook on `sc writes`
 - [ ] Answers sent straight to a session: a file the session reads first, channels later (decided, question 90; `docs/design/claude.md`)
 - [ ] Send to a running Claude Code session through a channel (`docs/design/claude.md` › Channels)
 - [ ] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (decided, question 91; `docs/design/claude.md`)
