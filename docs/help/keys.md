@@ -74,7 +74,7 @@ Click the title at the top of the panel to pick a project. The picker opens with
 
 ## Search and the filter bar
 
-The filter bar, under the header on every tab, holds search and the tab's choices. On a project's page on Projects, it's the search field alone: type to search, and <kbd>Esc</kbd> clears it. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
+The filter bar, under the header on every tab, holds search and the tab's choices. Each choice is an icon, and only the one that's on is named, **All** included; point at the others for their names. On a project's page on Projects, it's the search field alone: type to search, and <kbd>Esc</kbd> clears it. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
 
 | Press | With the bar hidden | With the bar shown | While you search |
 | --- | --- | --- | --- |
@@ -128,12 +128,12 @@ While you're picking a focus, after **Select your `#focus`**:
 
 ## Adding a task
 
-After clicking the **+** on a group's line:
+After clicking the **+** on a group's line, in the card that opens:
 
 | Key | Does |
 | --- | --- |
-| <kbd>Return</kbd> | Add the task and close the row |
-| <kbd>⌘Return</kbd> | Add the task and open a fresh row for the next one |
+| <kbd>Return</kbd> | Add the task and close the card |
+| <kbd>⌘Return</kbd> | Add the task and open the card again for the next one |
 | <kbd>Esc</kbd> | Cancel |
 
 Type `#p0` to `#p4` in the text to set its priority as you go.

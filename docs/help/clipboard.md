@@ -137,11 +137,13 @@ Links in an opened copy's preview show in Sage. Click one to open it in your bro
 To turn a copy into a task:
 
 1. Click a copy to open it.
-2. Click **Add as Item**.
+2. Click **Add as Item**. A card opens, such as "New task in TODO.md".
 3. Edit the line.
-4. Pick `#todo` or `#idea`.
-5. To use another file, click the file's name and pick one.
-6. Click **Add Task**, or **Add Idea**.
+4. Pick **Task** or **Idea**.
+5. To use another file, click the file's name on the card's first line and pick one.
+6. Click **Add Task**, or **Add Idea**, or press <kbd>Return</kbd>.
+
+The item goes at the top of the file, and the copy stays.
 
 The file you used last is picked next time.
 
@@ -154,11 +156,13 @@ To save a reference:
 1. Click a copy to open it.
 2. Click **Save as Reference**.
 3. Edit the title. It starts as the copy's first line.
-4. Click **Save**.
+4. Click **Save**, or press <kbd>Return</kbd>.
+
+The card's faint line shows the `##` heading it adds and the file it goes to.
 
 With a project picked, it goes to that project's `REFERENCE.md`. In All copies, it goes to the one at the top of a watched folder, such as `~/projects/REFERENCE.md`. With several folders, the first save asks which with **Choose a folder**, and remembers it.
 
-If the file doesn't exist, you're asked before it's made. Each reference is a `##` section, with its clean-ups applied. Press <kbd>⌘Z</kbd> to undo the save.
+If the file doesn't exist, the card asks before it's made, with **Create REFERENCE.md**. Each reference is a `##` section, with its clean-ups applied. Press <kbd>⌘Z</kbd> to undo the save.
 
 To see your references, choose **Saved** in the filter bar. With a project picked, it lists the project's own, and with All, the folder's.
 
@@ -208,7 +212,7 @@ Copy Answers writes one line per answered question, in the list's own numbering,
 
 ## Choosing what shows
 
-The filter bar, under the header, holds search and the tab's choices, each with an icon:
+The filter bar, under the header, holds search and the tab's choices. Each choice is an icon, and only the one that's on is named; point at the others for their names:
 
 | Choice | Shows |
 | --- | --- |

@@ -53,7 +53,7 @@ Press <kbd>⌘Z</kbd> to take it back, or later choose **Stop Treating as Projec
 
 Pick **All** in the title's picker to see every site and project with writing, or pick one to see only its own (see [Picking a project](tasks.md#picking-a-project)). A project with no posts, notes, or docs says so, as in "No posts in dotfiles."
 
-The filter bar, under the header, picks which posts show:
+The filter bar, under the header, picks which posts show. Each choice is an icon, and only the one that's on is named; point at the others for their names:
 
 | Choice | Shows |
 | --- | --- |
@@ -167,10 +167,10 @@ A folded draft with open tasks shows a count beside its title, such as "☐ 3". 
 | Tick a task off | Click its box. |
 | Open the post at the task | Click the task's words. |
 | Add a task | Click the **+** beside "Tasks · N open", type it, and press <kbd>Return</kbd>. |
-| Choose where it goes | Click the chip at the field's right end, such as "Top ▾", and pick the top of the post or one of its `##` sections. |
+| Choose where it goes | Click where it goes, on the card's first line, such as "What a starter actually is › Top", and pick the top of the post or one of its `##` sections. |
 | Make the post your focus | Click **Focus**, press <kbd>F</kbd>, or right-click it and choose **Focus**. The button then reads **Focused**, and the post carries a focus chip (see [A file as the focus](focus.md#a-file-as-the-focus)). |
 
-A task added at the top goes after the front matter, any `#focus` line, and the draft note's comment. One added to a section goes at the section's end. The keys are Add Task's: <kbd>Return</kbd> adds it and closes the row, <kbd>⌘Return</kbd> adds it and opens another, and <kbd>Esc</kbd> cancels.
+A task added at the top goes after the front matter, any `#focus` line, and the draft note's comment. One added to a section goes at the section's end. The keys are Add Task's: <kbd>Return</kbd> adds it and closes the card, <kbd>⌘Return</kbd> adds it and opens another, and <kbd>Esc</kbd> cancels.
 
 A task shows its line as written, tags and all, so `(#todo find the link)` in a sentence reads in full, with the tag as its chip in place.
 
@@ -231,7 +231,7 @@ The post's tasks follow, by section, in the order they're written.
 | To | Do this |
 | --- | --- |
 | Open the post at a section | Click the → beside the section's name. |
-| Add a task | Click **+**, type it, and press <kbd>Return</kbd>. The chip at the field's end picks where it goes, as in [Tasks in a post](#tasks-in-a-post). |
+| Add a task | Click **+**, type it, and press <kbd>Return</kbd>. The card's first line picks where it goes, as in [Tasks in a post](#tasks-in-a-post). |
 | Find a task | Press <kbd>⌘F</kbd>, then type. |
 | Make the post your focus | Click **Focus**, or press <kbd>F</kbd>. |
 | See the post's menu | Right-click the header's title, for **Publish**, **Focus**, **Edit**, **Preview**, **View on site**, **Open With**, and **Show in Finder**. |
@@ -289,11 +289,11 @@ To start a post:
 
 1. Click **+** on the site's header, right of ▶.
 2. Type its title.
-3. Press <kbd>Return</kbd>.
+3. Press <kbd>Return</kbd>, or click **Create Post**.
 
-The row opens at the top of Drafts, even when the site has none yet. Press <kbd>Esc</kbd> to close it.
+The card opens at the top of Drafts, even when the site has none yet. Press <kbd>Esc</kbd>, or click **Cancel**, to close it.
 
-The chip at the field's end is the section the post goes in. Click it to choose another: its menu lists the site's sections, the content folders that hold posts (nested ones too), with the newest post's section first. A site with no posts offers `posts`.
+The card's first line, such as "New post in crumb-notes.blog › posts", names the section the post goes in. Click it to choose another: its menu lists the site's sections, the content folders that hold posts (nested ones too), with the newest post's section first. A site with no posts offers `posts`.
 
 Under the sections, the same menu picks how the post is laid out:
 
@@ -304,9 +304,9 @@ Under the sections, the same menu picks how the post is laid out:
 
 It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, choose under **New posts** in its group in **Settings › Hugo Sites** (see [Site settings](#site-settings)): **Match each section** (the default), **Folders**, or **Single files**. Its summary names the sections that differ from the rest.
 
-The file it will make shows under the field, and follows the title, section, and layout as you change them. Its name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`.
+The file it will make shows under the field, as in "Makes content/posts/sidebars-revisited.md as a draft, with hugo new.", and follows the title, section, and layout as you change them. Its name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`.
 
-If that file already exists, the field's ring turns Amber, the line under it reads "… already exists.", and <kbd>Return</kbd> waits until you change the title.
+If that file already exists, the field's ring turns Amber, the line under it reads "… is already there.", and <kbd>Return</kbd> waits until you change the title.
 
 ### What goes in it
 

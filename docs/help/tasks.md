@@ -202,6 +202,8 @@ When a file changes, rows it adds open into the list, and rows it takes out fade
 
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow. Within a section, rows go by priority, then in the file's order. Today lists its rows the same way.
 
+A file you're editing leads. For an hour after a file changes, its sections come first in their project and on Today, below your focus, the plan, and anything `#p0`, newest first. Once it's been quiet for an hour, it drops back to its usual place. While the pointer is over the list, the order holds still, so a file that keeps changing never moves a row out from under your click.
+
 Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
 
 A project's health and plan progress are on its page, on the Projects tab (see [Projects and health](projects.md)).
@@ -243,7 +245,7 @@ Changing a task's text or tags, such as giving it a priority or snoozing it, cou
 
 ### The filter bar
 
-On Tasks, the filter bar, under the header, holds search and what the list shows. Each choice has an icon:
+On Tasks, the filter bar, under the header, holds search and what the list shows. Each choice is an icon, and only the one that's on is named beside it. Point at the others for their names:
 
 | Choice | Shows |
 | --- | --- |
@@ -358,7 +360,7 @@ Each test section shows a tally under its heading: a bar with passed in Moss and
 When a release is ready for testing again, start a new round:
 
 1. Point at a test section's heading and click **↺**, or right-click the heading and choose **New Round…**. Once every test has run, **New Round…** is also on the tally.
-2. Check **For version**. It's filled in from the top entry of the project's `CHANGELOG.md`, and you can change it.
+2. A card opens, "New round of TESTING.md", with a field for the version. It's filled in from the top entry of the project's `CHANGELOG.md` ("from CHANGELOG.md" beside it), and you can change it.
 3. Leave **Clear Result lines** on to empty each test's Result line, or turn it off to keep them.
 4. Under **Log failures in BUGS.md**, tick the failures to log. One already logged and still open says "already there".
 5. Click **New Round**.
@@ -422,27 +424,42 @@ Every squash leaves a notice above the list for a minute, such as "Squashed 3 do
 
 Tasks that were already done the first time Space Command read their file never show, so your lists start clean.
 
+### Squashing a finished phase
+
+Squash Done hides finished rows in Space Command. Squash Phase tidies the plan itself: once every task in a `PLAN.md` phase is done, it replaces the done lines with one line that names them.
+
+To squash a finished phase:
+
+1. Pick the project on the Tasks tab.
+2. Click the phase's count, which reads **Squash…** once the phase is all done. For a phase already folded into "✓ N phases done", right-click it and choose **Squash Phase…**.
+3. A card opens under the phase with the line it will write, such as `Done (squashed): Sign-up form; Welcome email; Password reset`. Each task is cut at its first colon. Edit the line if you like.
+4. Click **Squash**, or press <kbd>Return</kbd>.
+
+The note on the card says how many lines it replaces. The phase's heading and its text stay, and an earlier squashed line in the phase is folded into the new one. Press <kbd>Esc</kbd> or **Cancel** to leave the plan as it is. **Squash Phase…** is offered while the phase has more than one done line.
+
+Once it's written, a notice above the list says so, with **Undo**. Press it, or <kbd>⌘Z</kbd>, to put the lines back.
+
 ## Adding a task
 
 To add a task:
 
-1. Click the **+** at the end of a group's line.
+1. Click the **+** at the end of a group's line. A card opens under it.
 2. Type the task. Add `#p0` to `#p4` to set its priority.
-3. Press <kbd>Return</kbd>.
+3. Press <kbd>Return</kbd>, or click **Add Task**.
 
-The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the row closes.
+The task is written as `- [ ] text #todo` to the project's `TODO.md`, and the card closes. The card's first line says where the task goes, such as "New task in TODO.md", and the faint line under the field says where in the file it lands, such as "Goes after the file's last open task." The field wraps as the task grows.
 
 | Keys | Does |
 | --- | --- |
-| <kbd>Return</kbd> | Adds the task and closes the row |
-| <kbd>⌘Return</kbd> | Adds the task and opens a fresh row for the next one |
+| <kbd>Return</kbd> | Adds the task and closes the card |
+| <kbd>⌘Return</kbd> | Adds the task and opens the card again for the next one |
 | <kbd>Esc</kbd> | Cancels |
 
 ![The +'s new-task row under a group's line. A rounded text field holds the task, with a chip at its right end reading TODO.md ▾.](shot:add-task "A new task, before it's added.")
 
 To choose where the task goes:
 
-1. Click the chip at the right end of the field, such as "TODO.md ▾" or "PLAN.md › Methods ▾".
+1. Click where it goes, on the card's first line, such as "TODO.md" or "PLAN.md › Methods".
 2. Pick **Top of file**, one of the file's `##` sections, or another of the group's task files.
 
 The section you last used in a file is picked next time.
@@ -455,7 +472,9 @@ To add a task to a particular section:
 
 Under a tagged `###` heading, the task goes in as a plain `- [ ] text`, since the heading carries the tag.
 
-If the project has no `TODO.md`, you're asked before it's made: **Create TODO.md** makes it with your task, **Cancel** takes you back to the text, and **Choose Another File…**, when the group has other task files, picks one of those. **Settings › Tasks › Add new tasks to** names a different file. Vaults and folders that aren't projects get a **+** only when they already have that file.
+The same card adds a task to a post, starts a new post, adds a copy as an item, saves a reference, starts a test round, and squashes a phase, so each works the same way.
+
+If the project has no `TODO.md`, the card asks before it's made: **Create TODO.md** makes it with your task, **Cancel** takes you back to the text, and **Choose Another File…**, when the group has other task files, picks one of those. **Settings › Tasks › Add new tasks to** names a different file. Vaults and folders that aren't projects get a **+** only when they already have that file.
 
 ## Focus
 

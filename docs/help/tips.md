@@ -62,7 +62,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | The focus card | **Skip**, when others wait in the queue, then the task's own menu. For a project, file, or section focus, **Go to Project** or **Open**, then **Copy**, then **Remove Focus**. |
 | The "what's next" offer | **Copy** |
 | A group's line | **Focus Project** (or **Remove Focus** once set), **Go to Project**, **Copy**, **Add Task Here**, and **Squash Done** when it has finished tasks |
-| A phase in a plan | **Focus Phase** (or **Remove Focus** once set), **Copy**, and **Squash Done** when it has finished tasks |
+| A phase in a plan | **Focus Phase** (or **Remove Focus** once set), **Copy**, **Squash Done** when it has finished tasks, and **Squash Phase…** once it's all done |
 | The project's name in the header | **Focus Project** (or **Remove Focus** once set), **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
 | A post | **Publish** or **Unpublish**, **Focus**, **Edit**, **Preview**, **View on site** once its page is built, **Open With**, **Show in Finder**, and **Copy** |
 | A note or doc, on Posts | **Open**, **Open With**, **Show in Finder**, and **Copy** |

@@ -25,7 +25,7 @@ The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Com
 
 When Space Command opens with no folders, a welcome window takes you through four steps, with the ␣⌘ mark at the top of each. Nothing is read until you click **Scan Folders**, and nothing is written to your folders unless you add the tour.
 
-The welcome has no title bar. Drag it by its background to move it, and press <kbd>Esc</kbd> or <kbd>⌘W</kbd> to close it.
+The welcome has no title bar. Drag it by its background to move it. To close it at any step, click its close button, or press <kbd>Esc</kbd> or <kbd>⌘W</kbd>. What you've already chosen is kept.
 
 ![The welcome's first step, "Choose the folders you work in". A dashed box holds ~/projects, with Drop more here under it. Below it are Add Folder… and Continue.](shot:welcome-folders "The welcome's first step.")
 

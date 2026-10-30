@@ -34,7 +34,7 @@ A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A
 
 With [Quiet](focus.md#quiet) on, projects with no recent activity fold into a **Quiet (N)** line at the end of the board. Click it to list them in place.
 
-The filter bar, under the header, narrows the board:
+The filter bar, under the header, narrows the board. Each choice is an icon, and only the one that's on is named; point at the others for their names:
 
 | Choice | Shows |
 | --- | --- |
@@ -73,7 +73,7 @@ A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has
 
 Pick a project on the Projects tab to see its page: its focus card, then its health card, and a [test folders](#test-folders) card when it has one. Its tasks are on the Tasks tab, with the project still picked. The health card's activity line, such as "Active today", carries its activity bars, as on the board. The span shows under them, such as "8 days", "8 weeks", or "16 weeks", and hovering over the bars says the same, as in "Activity, last 8 days".
 
-On the Tasks tab, its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done tasks** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
+On the Tasks tab, its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Once every task in a phase is done, its count reads **Squash…**, to fold its done lines into one (see [Squashing a finished phase](tasks.md#squashing-a-finished-phase)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done tasks** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
 
 To make the whole project the focus, right-click the title and choose **Focus Project** (see [A project as the focus](focus.md#a-project-as-the-focus)).
 
