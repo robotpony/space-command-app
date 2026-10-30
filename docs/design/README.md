@@ -48,6 +48,7 @@ One file per area, so each stays short enough to read whole:
 - [`motion.md`](motion.md): motion rules and moments
 - [`site.md`](site.md): the teaser site and privacy page
 - [`playtest.md`](playtest.md): decisions to try in the running app
+- [`claude.md`](claude.md): working beside Claude Code sessions (the user's edits, channels)
 - [`licensing/`](licensing/README.md): buying, the licence key, the demo's limit and beta builds (Phases 19 and 22): the proposal in `licensing/proposal.md`, its build order in `licensing/plan.md`
 - [`obsidian-command.md`](obsidian-command.md): the optional Obsidian helper, cut down from warped-command
 - [`vscode-command.md`](vscode-command.md): the optional VS Code extension, approximating the Obsidian helper (started 2026-10-28)

@@ -34,3 +34,7 @@ For the teaser site, the About window, social images and any other marketing cop
 - **Canadian spelling** (colour, -ize), curly quotes and apostrophes, and few dashes.
 - **Oxford comma** in every list of three or more ("analytics, ads, or crash reporting"). No comma before a closing "too" ("Any copy can become a task too."), unless the pause is wanted for emphasis. When unsure about a punctuation or usage call, ask.
 - **About follows the site.** A teaser copy change gets a matching About window change.
+
+## Name check
+
+keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42.
