@@ -13,7 +13,7 @@ A finding that's a bug goes in `BUGS.md`. A design question goes to the commande
 
 After any test that writes (ticks, snoozes, focus), run `git status` in the folders you touched, and revert what you don't want.
 
-### Hand tests #todo
+### Hand tests `#todo`
 
 - [x] Passed (squashed; steps and results with `git show 4751670:TESTING.md`): T17 Settings' long lists scroll; T28 The `#p0` Dock badge; T34 Window buttons; T91 Desktops, full-screen apps, and a show over one; T94 A flush docked panel, its height, and Keep panel in front; T97 The menu bar mark's click takes the keyboard; T98 Settings like About; T99 Tasks in HTML comments read without the comment's marks; T100 The panel's thin stripe, and a docked top that joins the menu bar; T101 Ticking a task in a post's HTML comment takes it out; T102 The panel's stripe at 6 pt; T105 Settings opens without a blink. Then (steps with `git show 82cb6bf1:TESTING.md`): T74 A post edited elsewhere; T88 Full-screen Spaces left to macOS (only with the setting off, now the one behaviour, 0.110.0).
 - [ ] T1. Focus queue (0.65.0; was question 41). Uses `focus-queue/` in the playtest folder.
@@ -225,7 +225,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1. Copy all of terminal-questions.txt and open its tile: it offers Q&A. Turn it on.
     2. Check 107 shows A · B with A picked, and 108 Yes · No with Yes picked, each question in one piece.
     3. Copy all of agent-questions.md, open it and turn Q&A on.
-    4. Check the heading reads "Questions for you (in docs/REVIEW.md)", with no #s, and the labels have no asterisks. The tile's own lines start at question 1, so the heading shows once (0.84.1).
+    4. Check the heading reads "Questions for you (in docs/REVIEW.md)", with no `#` marks, and the labels have no asterisks. The tile's own lines start at question 1, so the heading shows once (0.84.1).
     5. Check 1 and 5 have Yes · No, 2 has "Technical leadership" · "Engineering management", and 3, 4 and 6 only an Answer field.
     6. Pick Technical leadership and click Copy Answers: it pastes as "2. Technical leadership".
     7. Copy a list of questions from a Claude Code session in the terminal and check it reads the same way.
@@ -564,7 +564,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Try a bare title (`title: Sidebars #focus`, no quotes) and a TOML one (`title = "Sidebars #focus"`): both make it the focus.
     3. Finish its last task: the tag leaves the title, and the title's quotes and spacing are as they were.
     4. Does a title's `#focus` feel better or worse than the bare `#focus` line?
-    5. (0.103.1) Publish a draft whose title has `#focus` and tasks open: the warning reads "N tasks still open in this post, and its title has #focus." Publish Anyway leaves the title as it was.
+    5. (0.103.1) Publish a draft whose title has `#focus` and tasks open: the warning reads "N tasks still open in this post, and its title has `#focus`." Publish Anyway leaves the title as it was.
     Result:
 - [ ] T77. A post's detail (0.104.0). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Post detail, then check:
     1. On one of your own drafts with tasks, open its detail: the card's folded line reads right, and the sections match the post's `##` headings.
@@ -614,14 +614,14 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Does the "project · file:line" line under an offered task read as context, or is it too much on the offer?
     Result:
 - [ ] T86. Chips apart, and the offer's file line (0.107.5). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › An offer says where it's from, then check:
-    1. On the offer, and on any row with two tags side by side ("#todo #focus"), the chips have a clear gap between them.
+    1. On the offer, and on any row with two tags side by side ("#todo `#focus`"), the chips have a clear gap between them.
     2. The offer's line under a task reads only "TODO.md:4" in its project's scope, and "focus-queue · TODO.md:4" on Today. A click opens the file there.
     3. On your own folders, rows with a tag mid-sentence still read evenly: is the gap beside a chip right, or too wide?
     Result:
 - [ ] T87. A bracket against its chip (0.107.6). Run `/reset-tests`, then `/debug`. On Posts, in `post-tasks`, open "Stew night"'s tasks, then check:
-    1. In "(#todo find the old photo)" and "[#todo GAP: …]", the "(" and "[" sit against the chip, about as close as ")" sits to the word before it. Does it read right?
+    1. In "(`#todo` find the old photo)" and "[`#todo` GAP: …]", the "(" and "[" sit against the chip, about as close as ")" sits to the word before it. Does it read right?
     2. Narrow the panel until a bracket wraps: it goes to the next line with its chip, never alone at a line's end.
-    3. Elsewhere ("peak #todo", "#todo #focus"), the gap beside a chip is as it was.
+    3. Elsewhere ("peak `#todo`", "#todo `#focus`"), the gap beside a chip is as it was.
     Result:
 - [ ] T89. A copy goes to the place in view (0.108.0, 0.109.1). Run `/reset-tests`, then `/debug`. Follow `~/projects/test/README.md` › Copies go to the place in view, then check:
     1. On your own folders, open a w42 post on Posts and copy a line from it in your editor: the copy shows in Clipboard's w42 scope.
@@ -664,7 +664,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 - [ ] T103. Focus a section or a file (0.113.0). Run `/reset-tests`, then `/debug`.
     1. In `focus-a-block`'s scope, the card shows "Launch", "focus-a-block · notes.md · 2 open tasks" and "Next: Typed by hand", with no box.
     2. Right-click "Before the beta": Focus Section and Focus File lead the menu. Pick Focus Section: Focus Now · Cancel · Focus Next shows under the heading.
-    3. Pick Focus Now: the card shows "Before the beta", and its heading gets a #focus chip (and `#focus` at the end of its line in TODO.md).
+    3. Pick Focus Now: the card shows "Before the beta", and its heading gets a `#focus` chip (and `#focus` at the end of its line in TODO.md).
     4. Tick both its tasks: the second tick takes `#focus` off the heading. Press ⌘Z once: both come back.
     5. Under Show › Tests, right-click "Round 2" and pick Focus File, then Focus Next: the file joins the queue, and since 0.115.0 nothing is written to TESTING.md. Pass one test and fail the other: its focus ends, and one ⌘Z brings back the last test and the focus.
     6. Right-click a focused heading: its item reads Remove Focus (Remove Focus from File for a focused file), and picking it takes the tag out.
@@ -696,7 +696,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. On Posts, open a post's detail, click Tasks' +, then "Top ▾": the post's sections open as a menu the same way.
     Result:
 - [ ] T109. Focus a project or a phase (0.115.0). Run `/reset-tests`, then `/debug`.
-    1. On Today, right-click `focus-a-group`'s group line: Focus Project leads the menu. Pick it: the card shows a folder, "focus-a-group", "6 open tasks in 3 files" and "Next: Ship the beta #p1". Its group leads Today, and nothing in the folder changes (`git -C ~/projects/test/focus-a-group status` is clean).
+    1. On Today, right-click `focus-a-group`'s group line: Focus Project leads the menu. Pick it: the card shows a folder, "focus-a-group", "6 open tasks in 3 files" and "Next: Ship the beta `#p1`". Its group leads Today, and nothing in the folder changes (`git -C ~/projects/test/focus-a-group status` is clean).
     2. Click Next: TODO.md opens at that line. Right-click the card: Go to Project, then Remove Focus.
     3. Quit and relaunch with `/debug`: the project is still the focus. Settings › Advanced › Reset, then look again: it's still the focus.
     4. Right-click the group line: it reads Remove Focus. Pick it: the card goes. Press ⌘Z: it's back.
@@ -745,11 +745,11 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. (Save and the ★ went in 0.121.0; T116 covers saving a map.)
     Result: Passed (the user, 2026-10-29).
 - [ ] T115. A heading's project tag covers its section (0.120.0). Run `/reset-tests`, then `/debug`. Uses `tag-levels/sections.md`, whose "## For the group" heading carries `#focus-a-group`.
-    1. Open Tasks › `focus-a-group`: "Write the group's docs" and "Take the screenshots" (under a `###` inside the section) list under Tagged #focus-a-group. "Tidy my own notes" doesn't, and "A plain bullet" isn't a task anywhere.
+    1. Open Tasks › `focus-a-group`: "Write the group's docs" and "Take the screenshots" (under a `###` inside the section) list under Tagged `#focus-a-group`. "Tidy my own notes" doesn't, and "A plain bullet" isn't a task anywhere.
     2. On All tasks, both tasks show in the `focus-a-group` group, and again in `tag-levels`' group.
     3. Open Tasks › `tag-levels`: all three tasks are there, under For the group, Deeper and Mine.
     4. Nothing new is drawn: the heading's chip is the only sign of the tag.
-    5. (0.121.1, replaces step 1's grouping.) In `focus-a-group`'s scope, "Write the group's docs" lists under "For the group · tag-levels" and "Take the screenshots" under "Deeper · tag-levels", not under Tagged #focus-a-group. A line tagged `#focus-a-group` on its own, elsewhere, still lists under Tagged #focus-a-group.
+    5. (0.121.1, replaces step 1's grouping.) In `focus-a-group`'s scope, "Write the group's docs" lists under "For the group · tag-levels" and "Take the screenshots" under "Deeper · tag-levels", not under Tagged `#focus-a-group`. A line tagged `#focus-a-group` on its own, elsewhere, still lists under Tagged `#focus-a-group`.
     Result:
 - [ ] T116. Save as Reference from All copies (0.121.0). Run `/debug`, and open the panel on the Clipboard tab's All copies. This writes `REFERENCE.md` at the top of a granted folder: delete it afterwards if you don't want it.
     1. Run `/agent-map` in any session, and open its tile. The buttons are Save as Reference and Copy; there's no ★ or Save.
@@ -859,7 +859,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     Result:
 - [ ] T130. Today and Projects as tabs, and the project picker (0.127.0). Run `/debug`.
     1. The tabs read Today (a sun), Projects (a folder), Tasks, Posts, Clipboard. ⌘1 to ⌘5 open them in that order. After updating, the panel opens where you were: Today if you were on Tasks' Today, Projects if you were on All projects.
-    2. On Today, the title reads All. It lists your focus, #p0 and #p1, and what's new, as Tasks' Today did.
+    2. On Today, the title reads All. It lists your focus, `#p0` and `#p1`, and what's new, as Tasks' Today did.
     3. Click the title: a picker opens under it, with a field to type in. It lists All (⌥⌘1), then each folder's projects with their kind (repo, site, vault, folder). Nested projects are indented under their parent.
     4. Type part of a project's name: the list narrows to matches. Press ↓, then Return: that project is picked, and the picker closes. Esc closes it without picking.
     5. With the project picked, open each tab. Today lists only its tasks. Projects shows its page (health, plan, what's new). Tasks lists its tasks under its focus card. Posts shows its site's posts, or "No posts in <name>." for a repo. Clipboard shows its copies.
@@ -892,7 +892,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
 - [ ] T134. Today's home (0.129.0). Run `/debug`, open Today, and press ⌥⌘1.
     1. Under the focus card, a line with a page icon names the draft you changed last, with its age. Click it: Posts opens on that post's detail.
     2. Under it, a line with a clipboard icon shows your latest copy. Click it: Clipboard opens with that copy open.
-    3. Pick a project with a site (w42, say): the draft line shows that site's draft, or goes when it has none. The copy line shows that project's latest copy, or goes. The focus card shows the project's focus, or asks for one. The #p0 card lists only its #p0s.
+    3. Pick a project with a site (w42, say): the draft line shows that site's draft, or goes when it has none. The copy line shows that project's latest copy, or goes. The focus card shows the project's focus, or asks for one. The `#p0` card lists only its `#p0s`.
     4. Settings › Tasks starts with a Today group: Draft in progress and Latest copy. Turn each off: its line goes from Today. Settings › Clipboard no longer has Latest copy.
     5. Turn on Quiet Mode: both lines go.
     Result:
@@ -974,17 +974,17 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     Result:
 - [x] T146. Focus the failed tests (0.135.0). Run `/reset-tests` first, then pick `failed-tests` on Tasks.
     1. The card shows "Round 3" as the focus. Click T19's box twice, so it fails: the card offers "3 failed tests · T12, T15, T19" with Not Now, Make It the Focus (for T20) and "Focus the 3 Failed Tests" in Sage.
-    2. Pick Focus the 3 Failed Tests: the card reads "3 failed tests", "failed-tests · TESTING.md · T12, T15, T19", and Next: T12. TESTING.md has no new #focus.
+    2. Pick Focus the 3 Failed Tests: the card reads "3 failed tests", "failed-tests · TESTING.md · T12, T15, T19", and Next: T12. TESTING.md has no new `#focus`.
     3. Pass T12 (one click): the card lists T15, T19. Run New Round: the focus stays.
     4. Pass T15 and T19: the focus ends, and the card offers what's next, with no failed-tests choice.
     5. `git -C ~/projects/test/failed-tests checkout .`, then pick Tests in the filter bar: under "Round 3", "Focus the 2 failed tests · T12, T15". Click it: the card shows them. ⌘Z takes it back.
     Result:
 - [x] T147. Today's filter bar (0.136.0). Run `/reset-tests` first, and pick `today-filters` in Today's title.
     1. The bar shows search, then All, Top (flag), Drafts (ring), New (sparkle) and Stale (hourglass) with a count beside it. Only the choice that's on is named. Click Today's tab again: it steps to the next choice, and back to All after Stale.
-    2. Top: "Ship the release notes #p1", with its age at the right. The focus card, if any, still leads.
+    2. Top: "Ship the release notes `#p1`", with its age at the right. The focus card, if any, still leads.
     3. New: empty ("Nothing new or changed since this morning."). Add a line `- [ ] Fresh one` to today-filters/TODO.md: New lists it with the time.
     4. Stale: "Stale · over 30 days" with Snooze All and Squash Stale, listing the sandbox notes, the Spotlight importer and the release notes, ages in Amber; "Snoozed long" with the glossary; "Failed tests" with T1 and Focus.
-    5. Squash Stale on Stale: the rows go, "Squashed 3 stale tasks" with Undo. Undo: they come back. Snooze All: each line gets #snooze in TODO.md; ⌘Z takes it all back in one.
+    5. Squash Stale on Stale: the rows go, "Squashed 3 stale tasks" with Undo. Undo: they come back. Snooze All: each line gets `#snooze` in TODO.md; ⌘Z takes it all back in one.
     6. Focus on Failed tests: the card shows "1 failed test · T1".
     7. Drafts: every open draft you have, the one edited last first; a click opens it.
     Result:
@@ -1035,7 +1035,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Open the preview: the page is the site you pressed ▶ on, not the one from Terminal. Its address starts with 127.0.0.1, not localhost.
     4. Stop both servers (■ in the app, Ctrl+C in Terminal).
     Result: Passed (the user, 2026-10-29).
-- [ ] T155. Space Command stays responsive while VS Code updates (bug, 0.139.1). #p4
+- [ ] T155. Space Command stays responsive while VS Code updates (bug, 0.139.1). `#p4`
     1. In VS Code, wait for an update to be ready (Code › Restart to Update), with Space Command running.
     2. Restart VS Code to install the update.
     3. While it installs and macOS verifies it, open the panel, switch tabs and scroll: no beachball.
@@ -1076,23 +1076,23 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     8. Pick Plan on item 1 again, then ⌘Z with no copy removed since: the Plan is taken back, and no old copy comes back.
     9. Run `git -C ~/projects/test/triage-file checkout .` to start over.
     Result:
-- [ ] T159. Focus the #p0s, from Today's p0 card and the menu bar mark (0.142.0). Uses `focus-p0s/`. #p0
+- [ ] T159. Focus the `#p0s`, from Today's p0 card and the menu bar mark (0.142.0). Uses `focus-p0s/`. #p0
     1. On Tasks › Today, with a focus on the card, right-click the P0 card's label: Focus. Focus Now · Cancel · Focus Next shows under the label.
-    2. Focus Next: the card stays, and its "1 of N" counts one more. ›: the next is "N #p0 tasks", with the Terracotta chip.
-    3. Right-click the P0 card again: Remove Focus. Pick it, then Focus again and Focus Now: the card reads "N #p0 tasks", with "Next: …" under it and no box.
-    4. Click the card: the header reads "Today · Focus". Below it: the card in full, "0 of N done" with a bar, the #p0s by project, each with its box, then Remove Focus.
+    2. Focus Next: the card stays, and its "1 of N" counts one more. ›: the next is "N `#p0` tasks", with the Terracotta chip.
+    3. Right-click the P0 card again: Remove Focus. Pick it, then Focus again and Focus Now: the card reads "N `#p0` tasks", with "Next: …" under it and no box.
+    4. Click the card: the header reads "Today · Focus". Below it: the card in full, "0 of N done" with a bar, the `#p0s` by project, each with its box, then Remove Focus.
     5. Click "0 of N done": only Tasks and Since show.
-    6. Go back. In `focus-p0s/ledger/TODO.md`, change its #p0 to #p1 and save: the count drops by one. Add `- [ ] Call the bank #p0` and save: it goes up by one.
+    6. Go back. In `focus-p0s/ledger/TODO.md`, change its `#p0` to `#p1` and save: the count drops by one. Add `- [ ] Call the bank #p0` and save: it goes up by one.
     7. On All projects, click the card: the header reads "All · Focus".
-    8. Right-click the menu bar mark: the menu leads with Remove Focus. Pick it: the card goes back to the focus before. Right-click the mark again: Focus the #p0s ▸ Focus Now, Focus Next. Pick Focus Now.
-    9. In the detail, tick each #p0 one by one. On the last, the detail goes back and the card offers what's next. ⌘Z: the last #p0 is open again, and so is the focus.
+    8. Right-click the menu bar mark: the menu leads with Remove Focus. Pick it: the card goes back to the focus before. Right-click the mark again: Focus the `#p0s` ▸ Focus Now, Focus Next. Pick Focus Now.
+    9. In the detail, tick each `#p0` one by one. On the last, the detail goes back and the card offers what's next. ⌘Z: the last `#p0` is open again, and so is the focus.
     10. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger` to start over.
     Result:
-- [ ] T167. The #p0s focus ends when lowered or snoozed, and leaves out tests (0.144.1). Uses `focus-p0s/`. #p0
-    1. Kiosk's TESTING.md has "T1. The card reader recovers… #p0": the P0 card doesn't list it. Focus the #p0s from the P0 card: the focus card reads "2 #p0 tasks".
-    2. Tick both #p0s in their files, leaving the test line open: the P0 card goes and the menu bar dot hides. Run the checkouts in step 6, then go on.
-    3. Focus the #p0s again. Right-click ledger's #p0 › Priority › P1: the card reads "1 #p0 task".
-    4. Right-click kiosk's #p0 › Snooze: the focus ends and the card offers what's next, as on a tick. ⌘Z: the #p0 and the focus are back.
+- [ ] T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests (0.144.1). Uses `focus-p0s/`. #p0
+    1. Kiosk's TESTING.md has "T1. The card reader recovers… `#p0`": the P0 card doesn't list it. Focus the `#p0s` from the P0 card: the focus card reads "2 `#p0` tasks".
+    2. Tick both `#p0s` in their files, leaving the test line open: the P0 card goes and the menu bar dot hides. Run the checkouts in step 6, then go on.
+    3. Focus the `#p0s` again. Right-click ledger's `#p0` › Priority › P1: the card reads "1 `#p0` task".
+    4. Right-click kiosk's `#p0` › Snooze: the focus ends and the card offers what's next, as on a tick. ⌘Z: the `#p0` and the focus are back.
     5. Again with Priority › None on it: the same.
     6. Run `git -C ~/projects/test/focus-p0s/kiosk checkout .` and the same for `ledger`.
     Result:
@@ -1129,12 +1129,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     1a. Pick Drafts: it reads "Drafts" beside its ring while on, and All stays named. The same for Docs, Live and Published (0.144.4).
     2. Open a post's detail: the bar is the same.
     Result: Step 1a passed (the user, 2026-10-29, on 0.144.4); the other steps not yet reported.
-- [ ] T164. Select your #focus picks anything (0.143.0). Uses `repo-with-plan/`. #p0
-    1. In `repo-with-plan`'s scope on Tasks, with no focus, the ask reads "What is your focus today?" with Later · Select your #focus.
-    2. Click Select your #focus: the hint reads "Click what to focus on". Hover a phase line: a Leaf outline. Click it: the phase is the focus, as Focus Phase does. ⌘Z.
+- [x] T164. Select your `#focus` picks anything (0.143.0). Uses `repo-with-plan/`. #p0
+    1. In `repo-with-plan`'s scope on Tasks, with no focus, the ask reads "What is your focus today?" with Later · Select your `#focus`.
+    2. Click Select your `#focus`: the hint reads "Click what to focus on". Hover a phase line: a Leaf outline. Click it: the phase is the focus, as Focus Phase does. ⌘Z.
     3. Again, then click a section's heading: Focus Section. ⌘Z. Again, then click the project's name on its card: the project is the focus. Remove Focus.
     4. Again, then click a task: it's the focus, as before. ⌘Z. Esc while picking stops it.
-    5. On Posts, in a site's scope with no focus, Select your #focus stays on Posts. Click a draft's row: the post is the focus. Remove Focus.
+    5. On Posts, in a site's scope with no focus, Select your `#focus` stays on Posts. Click a draft's row: the post is the focus. Remove Focus.
     6. Right-click menus are unchanged throughout.
     Result:
 - [ ] T165. Preview renders to memory and links the address it opens (0.144.0). Uses `preview-site/`. #p0

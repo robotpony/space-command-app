@@ -29,15 +29,15 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- Today's P0 card and the menu bar mark's dot leave out test lines tagged #p0, as Focus the #p0s does.
+- Today's P0 card and the menu bar mark's dot leave out test lines tagged `#p0`, as Focus the `#p0s` does.
 
 ## 0.144.1 — 2026-10-29
 
 ### Changed
 
-- Focusing the #p0s ends when you lower or snooze the last of them, not only when you tick it, and offers what's next.
-- The #p0s focus leaves out test lines tagged #p0.
-- The menu bar mark's menu reads "Focus the #p0s".
+- Focusing the `#p0s` ends when you lower or snooze the last of them, not only when you tick it, and offers what's next.
+- The `#p0s` focus leaves out test lines tagged `#p0`.
+- The menu bar mark's menu reads "Focus the `#p0s`".
 
 ## 0.144.0 — 2026-10-29
 
@@ -55,7 +55,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Added
 
-- "What is your focus today?" picks anything that can be the focus. Click Select your #focus, then click a task, a section's heading, a phase, a project's name or, on Posts, a draft.
+- "What is your focus today?" picks anything that can be the focus. Click Select your `#focus`, then click a task, a section's heading, a phase, a project's name or, on Posts, a draft.
 
 ### Changed
 
@@ -85,8 +85,8 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Added
 
-- **Focus the #p0s.** Right-click Today's P0 card and pick Focus, and every open #p0 becomes the focus, as one: "3 #p0 tasks" on the focus card, with the next of them under it. It's on the menu bar's right-click menu too, while its dot shows.
-  - It keeps up: a new #p0 joins, and one lowered or snoozed leaves.
+- **Focus the `#p0s`.** Right-click Today's P0 card and pick Focus, and every open `#p0` becomes the focus, as one: "3 `#p0` tasks" on the focus card, with the next of them under it. It's on the menu bar's right-click menu too, while its dot shows.
+  - It keeps up: a new `#p0` joins, and one lowered or snoozed leaves.
   - Tick them one by one, in their projects or in the focus's detail, which lists them by project. Once the last is ticked, the card offers what's next.
   - Nothing is written to your files. Remove Focus, on the card or either menu, lets it go.
 
@@ -181,7 +181,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- Quiet Mode is now called Quiet, in the menus, Settings, and the welcome. Its note in Settings › General lists everything it does: it folds projects with no activity past Stale after into Quiet on All projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots.
+- Quiet Mode is now called Quiet, in the menus, Settings, and the welcome. Its note in Settings › General lists everything it does: it folds projects with no activity past Stale after into Quiet on All projects, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots.
 
 ## 0.136.1 — 2026-10-28
 
@@ -202,7 +202,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Added
 
 - Today's filter bar has choices after search: All (Today as it is), Top, Drafts, New, and Stale. Click Today's tab again to step through them.
-  - Top lists every #p0 and #p1, however old. Any older than two days says how old.
+  - Top lists every `#p0` and `#p1`, however old. Any older than two days says how old.
   - Drafts lists every open draft, on your sites and in your notes and docs, the one edited last first. A live draft keeps its half-filled ring. Click one to open it.
   - New lists the tasks and ideas added or changed since the start of the day, newest first, each with the time. Finished ones stay, struck through, until they clear.
   - Stale counts, beside its icon, everything it lists. It reaches past Today's two days, to what's been there longer than Settings › General › Projects › Stale after (30 days at first), by when the line last changed.
@@ -306,7 +306,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- With a project picked, Today narrows to it: its focus, its #p0s, its draft and copies, and its tasks.
+- With a project picked, Today narrows to it: its focus, its `#p0s`, its draft and copies, and its tasks.
 
 ## 0.128.1 — 2026-10-27
 
@@ -331,7 +331,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Added
 
 - Today and Projects are tabs now, first in the row: Today, Projects, Tasks, Posts, and Clipboard, on ⌘1 to ⌘5.
-  - Today lists your focus, #p0 and #p1, and what's new, as it did on Tasks.
+  - Today lists your focus, `#p0` and `#p1`, and what's new, as it did on Tasks.
   - Projects shows every project's momentum. Pick one to see its page: its health, its plan, and what's new.
 - The title picks a project, and the pick holds on every tab. Click it to find a project by typing, or choose one from Recent or from its folder. All is ⌥⌘1. Quiet projects fold into a Quiet line at the foot of their folder.
   - Today narrows to the picked project's tasks.
@@ -465,7 +465,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- When a heading's project tag brings a section into another project, that project's Tasks list shows the section under its own heading and the repo it's in, as "Footer · w42", rather than under Tagged #tag. A line tagged on its own still lists under Tagged #tag.
+- When a heading's project tag brings a section into another project, that project's Tasks list shows the section under its own heading and the repo it's in, as "Footer · w42", rather than under Tagged `#tag`. A line tagged on its own still lists under Tagged `#tag`.
 
 ## 0.121.0 — 2026-10-26
 
@@ -550,7 +550,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Added
 
 - Focus Project, at the top of a project's right-click menu on Today and All tasks, and on its name in its own view. The focus card shows the project, how many open tasks it has and in how many files, and Next: its focused task if it has one, otherwise its most urgent. The project leads Today until you pick Remove Focus. Nothing is written to its files.
-- Focus Phase, on a phase's right-click menu in a plan. It adds `#focus` to the phase's heading in PLAN.md, the phase opens beside the current one with a #focus chip, and ticking its last task takes the tag off again.
+- Focus Phase, on a phase's right-click menu in a plan. It adds `#focus` to the phase's heading in PLAN.md, the phase opens beside the current one with a `#focus` chip, and ticking its last task takes the tag off again.
 
 ### Changed
 
@@ -633,12 +633,12 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 - A section or a whole file can be the focus. Right-click a section's heading for Focus Section or Focus File. If the project already has a focus, choose Focus Now or Focus Next, as for a task.
   - **Card:** the section's or file's name, "project · file · N open tasks", and "Next:", its first open task, which opens at its line.
-  - **Ending:** ticking its last open task also takes its #focus out, and one ⌘Z undoes both. In a test file, it ends once every test in it has run.
+  - **Ending:** ticking its last open task also takes its `#focus` out, and one ⌘Z undoes both. In a test file, it ends once every test in it has run.
   - **Removing:** a focused heading's menu has Remove Focus, or Remove Focus from File.
 
 ### Changed
 
-- A #focus heading you type yourself shows on the focus card as its whole section, rather than one of its tasks at a time.
+- A `#focus` heading you type yourself shows on the focus card as its whole section, rather than one of its tasks at a time.
 - A file's focus card names the file after its project.
 
 ## 0.112.7 — 2026-10-24
@@ -769,13 +769,13 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- An opening "(" or "[" now sits against the tag chip after it, so "(#todo find the link…)" no longer reads loose.
+- An opening "(" or "[" now sits against the tag chip after it, so "(`#todo` find the link…)" no longer reads loose.
 
 ## 0.107.5 — 2026-10-23
 
 ### Fixed
 
-- Two tags a space apart, like "#todo #focus", drew their chips touching.
+- Two tags a space apart, like "#todo `#focus`", drew their chips touching.
 
 ### Changed
 
@@ -785,7 +785,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Fixed
 
-- The focus offer didn't say where it was from, and an offered file read as a lone #focus chip. An offered file now reads as its focus card does, and any other item shows "project · file:line", which opens the file there.
+- The focus offer didn't say where it was from, and an offered file read as a lone `#focus` chip. An offered file now reads as its focus card does, and any other item shows "project · file:line", which opens the file there.
 
 ## 0.107.3 — 2026-10-23
 
@@ -810,7 +810,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Added
 
-- Publish on a focused draft always asks first, with Publish As Is, Cancel, and Publish and End Focus. Publish and End Focus publishes the post and takes its #focus out, and one ⌘Z undoes both.
+- Publish on a focused draft always asks first, with Publish As Is, Cancel, and Publish and End Focus. Publish and End Focus publishes the post and takes its `#focus` out, and one ⌘Z undoes both.
 
 ### Changed
 
@@ -833,8 +833,8 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- Tags stay where they're written: a row shows its line as written, with each tag (#todo, #todone, #idea, and #focus included) as a chip in place. Before, #todo and #todone were hidden and other tags moved to the row's end.
-- The focus card, the focus offer, Today's #p0 rows, "Next:", and Posts' task lists follow the same rule.
+- Tags stay where they're written: a row shows its line as written, with each tag (`#todo`, `#todone`, `#idea`, and `#focus` included) as a chip in place. Before, `#todo` and `#todone` were hidden and other tags moved to the row's end.
+- The focus card, the focus offer, Today's `#p0` rows, "Next:", and Posts' task lists follow the same rule.
 
 ## 0.105.0 — 2026-10-23
 
@@ -862,13 +862,13 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- Publish's open-tasks warning mentions a #focus in the post's title: "3 tasks still open in this post, and its title has #focus." Publish leaves the title as written.
+- Publish's open-tasks warning mentions a `#focus` in the post's title: "3 tasks still open in this post, and its title has `#focus`." Publish leaves the title as written.
 
 ## 0.103.0 — 2026-10-23
 
 ### Added
 
-- A #focus in a post's title, as in `title: "Sidebars, revisited #focus"`, makes the post the focus. The title shows without the tag everywhere, and ticking the post's last open task, or Remove Focus, takes the tag out. Other fields, such as tags, don't count.
+- A `#focus` in a post's title, as in `title: "Sidebars, revisited #focus"`, makes the post the focus. The title shows without the tag everywhere, and ticking the post's last open task, or Remove Focus, takes the tag out. Other fields, such as tags, don't count.
 
 ## 0.102.3 — 2026-10-22
 
@@ -900,7 +900,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Changed
 
-- A tag can start right after "(" or "[", so "(#todo find link)" in prose is a task, listed as "find link". Numbers like "(#123)" and wiki links like `[[#Setup]]` still aren't tags.
+- A tag can start right after "(" or "[", so "(`#todo` find link)" in prose is a task, listed as "find link". Numbers like "(#123)" and wiki links like `[[#Setup]]` still aren't tags.
 
 ## 0.101.2 — 2026-10-22
 
@@ -944,7 +944,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Fixed
 
-- The menu bar's #p0 dot and the Dock badge counted #p0 ideas, so they could point at nothing Today showed. They now count only open #p0 tasks and bugs.
+- The menu bar's `#p0` dot and the Dock badge counted `#p0` ideas, so they could point at nothing Today showed. They now count only open `#p0` tasks and bugs.
 
 ## 0.100.3 — 2026-10-22
 
@@ -1017,7 +1017,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Added
 
-- On a first run, Today fills from the open lines in your most recently changed files, with a line saying so. Before, it showed only your focus, #p0, and #p1. An empty Today says what it lists.
+- On a first run, Today fills from the open lines in your most recently changed files, with a line saying so. Before, it showed only your focus, `#p0`, and `#p1`. An empty Today says what it lists.
 
 ### Changed
 
@@ -1336,7 +1336,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 - Numbered questions copied from a Claude Code terminal weren't read as questions.
 - A question with a sentence after its "?" didn't count as a question.
 - "(A), or only yes/no (B)" got Yes · No rather than A · B. "I recommend A" and "Recommended: B" now mark the recommendation.
-- A lead `**Label:**` showed its asterisks, and a heading its #s.
+- A lead `**Label:**` showed its asterisks, and a heading its `#` marks.
 
 ## 0.83.3 — 2026-10-20
 
@@ -1599,7 +1599,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 ### Added
 
 - A P0 card in Today lists every open, unsnoozed `#p0` task, with its project and file, while there are any. Rows tick and open like any other, and also keep their places in their groups. Quiet Mode leaves the card alone.
-- Settings › General › Show a dot in the menu bar for #p0 tasks, on by default. Turning it off leaves Today's card.
+- Settings › General › Show a dot in the menu bar for `#p0` tasks, on by default. Turning it off leaves Today's card.
 - While the dot shows, hovering the menu bar mark says how many `#p0` tasks there are, or the task's text when there's one.
 
 ### Changed
@@ -2000,7 +2000,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Added
 
-- Project detail. In a project's scope, its `PLAN.md` shows as one Plan section, each phase a line with a small bar and count, and the current phase's tasks listed under it. Lines tagged for the project from other folders gather under "Tagged #name".
+- Project detail. In a project's scope, its `PLAN.md` shows as one Plan section, each phase a line with a small bar and count, and the current phase's tasks listed under it. Lines tagged for the project from other folders gather under "Tagged `#name`".
 
 ## 0.54.0 — 2026-10-18
 
@@ -2501,7 +2501,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 
 ### Added
 
-- Every tab asks "What is your focus today?" when there's no focus, and Select a #todo goes to Tasks › Today to pick one.
+- Every tab asks "What is your focus today?" when there's no focus, and Select a `#todo` goes to Tasks › Today to pick one.
 - Checking off another project's focus in All tasks offers its next one right there.
 
 ## 0.16.0 — 2026-10-17
@@ -2590,7 +2590,7 @@ Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0
 - Each project and vault has its own focus card. Focus or Move Focus replaces only that group's focus, still asking first. With several `#focus` items, the card shows the highest priority, then the most recently changed.
 - Today and All tasks lead with one focus: yesterday's while it's still open, then by priority, then the group changed most recently.
 - A `### heading #focus` makes every item under it a focus item. Moving focus away from one takes `#focus` off the heading.
-- With no focus, the card asks "What is your focus today?", at most once a day per scope. Later puts it away until tomorrow; Select a #todo makes the next task you click the focus.
+- With no focus, the card asks "What is your focus today?", at most once a day per scope. Later puts it away until tomorrow; Select a `#todo` makes the next task you click the focus.
 - Vaults get their own entries in the Tasks scope menu, after the projects.
 
 ### Changed
