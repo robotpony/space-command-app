@@ -197,8 +197,8 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Plans and projects**
 
-- [ ] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; decided, questions 82–86 (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
-- [ ] Inline edits share Squash Phase's card: Add Task, New post, Add as Item, Save as Reference, New Round; decided except question 98, then heavy playtest and tuning (`docs/design/tasks.md` › Inline edits share one card, `mocks/inline-edit.html`)
+- [ ] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; decided, questions 82–86, sent to the coder 2026-10-30 (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
+- [ ] Inline edits share Squash Phase's card: Add Task, New post, Add as Item, Save as Reference, New Round; decided, sent to the coder 2026-10-30 (question 100), then heavy playtest and tuning (`docs/design/tasks.md` › Inline edits share one card, `mocks/inline-edit.html`)
 - [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
 
