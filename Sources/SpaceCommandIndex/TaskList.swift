@@ -507,6 +507,9 @@ public struct TaskList: Equatable, Sendable {
     /// the closing line. A search passes over it. `heldBefore` is what the
     /// budget held back last time: a finished row among them stays held,
     /// so a slot freed by Squash Done or a timed clear goes to an open row.
+    /// `editing` is the files whose sections lead as being edited; nil
+    /// reads them from the snapshot, and the app passes those it held while
+    /// the pointer was over the list.
     public static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
                              search: SearchQuery = SearchQuery(""), keep: Set<Key> = [],
                              budget: Budget? = nil, opened: Set<String> = [], foldOpen: Bool = false,
@@ -516,7 +519,7 @@ public struct TaskList: Equatable, Sendable {
                              clearFinished: ClearFinished = .nextDay, rolledBack: Set<Key> = [],
                              phaseStates: [RootPath: [String: Bool]] = [:],
                              files: ShowFile? = nil, kept: KeptFocus = KeptFocus(), pick: Pick? = nil,
-                             within: RootPath? = nil,
+                             within: RootPath? = nil, editing: [RootPath: Date]? = nil,
                              now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         // A pick from Today's filter bar: All tasks' list, narrowed, in the
         // picked project, with each row's date.
@@ -530,7 +533,7 @@ public struct TaskList: Equatable, Sendable {
                      opened: opened, foldOpen: foldOpen, heldBefore: heldBefore, setToday: setToday, carried: carried,
                      queue: queue, skipped: skipped, finished: finished, fromRow: fromRow, ended: ended, notNow: notNow,
                      clearFinished: clearFinished, rolledBack: rolledBack, phaseStates: phaseStates, files: files, kept: kept,
-                     only: nil, now: now, calendar: calendar)
+                     only: nil, editing: editing ?? Self.editing(in: snapshot, now: now), now: now, calendar: calendar)
     }
 
     static func build(_ snapshot: IndexSnapshot, scope: Scope, tasks: Bool = true, ideas: Bool = false,
@@ -542,6 +545,7 @@ public struct TaskList: Equatable, Sendable {
                       clearFinished: ClearFinished = .nextDay, rolledBack: Set<Key> = [],
                       phaseStates: [RootPath: [String: Bool]] = [:],
                       files: ShowFile? = nil, kept: KeptFocus = KeptFocus(), only: Pick?,
+                      editing: [RootPath: Date] = [:],
                       now: Date = Date(), calendar: Calendar = .current) -> TaskList {
         // Today's window: the last two days.
         let since = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: now)) ?? now
@@ -909,6 +913,7 @@ public struct TaskList: Equatable, Sendable {
                 if !search.isEmpty { (layout.planFile, layout.plan) = (nil, nil) }
             }
             layout.headings = snapshot.headings
+            if search.isEmpty { layout.editing = editing }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             func group(_ fits: (IndexedItem) -> Bool) -> Group? {
                 let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
@@ -966,8 +971,20 @@ public struct TaskList: Equatable, Sendable {
             list.queue = Self.skipping(scopeQueue, skipped)
             list.skipped = Set(skipped).intersection(list.queue.map(Key.init))
         }
-        list.nextClear = nextClear
+        // A file being edited drops back when it's been quiet long enough.
+        let settles = editing.values.map { $0.addingTimeInterval(Self.settlingTime) }.min()
+        list.nextClear = [nextClear, settles].compactMap(\.self).min()
         return list
+    }
+
+    /// How long a file stays "being edited" after it last changed: its
+    /// sections lead for that long (docs/design/tasks.md, A file being
+    /// edited leads; question 104 asks whether it becomes a setting).
+    public static let settlingTime: TimeInterval = 60 * 60
+
+    /// The files changed within the settling time, with when they changed.
+    public static func editing(in snapshot: IndexSnapshot, now: Date = Date()) -> [RootPath: Date] {
+        snapshot.changed.filter { now.timeIntervalSince($0.value) < settlingTime && $0.value <= now.addingTimeInterval(60) }
     }
 
     /// The items `search` finds, by key: every word turns up in the item's
@@ -1046,6 +1063,9 @@ public struct TaskList: Equatable, Sendable {
         var phaseStates: [String: Bool] = [:]
         /// Each file's headings, for a section's `block`.
         var headings: [RootPath: [SectionFocus.Heading]] = [:]
+        /// Files being edited, with when each last changed: their sections
+        /// lead, below the focus, the Plan and `#p0` (`editing(in:now:)`).
+        var editing: [RootPath: Date] = [:]
 
         init() {}
 
@@ -1121,6 +1141,15 @@ public struct TaskList: Equatable, Sendable {
             if ra != rb { return ra }
             let (pa, pb) = (a.section.phases != nil, b.section.phases != nil)
             if pa != pb { return pa }
+            // A section with a #p0, then one whose file is being edited,
+            // newest first (docs/design/tasks.md, A file being edited leads).
+            let (za, zb) = (!a.ideasOnly && a.best == 0, !b.ideasOnly && b.best == 0)
+            if za != zb { return za }
+            if !za {
+                let (ea, eb) = (layout.editing[a.section.file], layout.editing[b.section.file])
+                if (ea != nil) != (eb != nil) { return ea != nil }
+                if let ea, let eb, ea != eb { return ea > eb }
+            }
             if a.ideasOnly != b.ideasOnly { return !a.ideasOnly }
             return a.best != b.best ? a.best < b.best : a.at < b.at
         }.map(\.section)

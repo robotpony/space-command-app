@@ -330,16 +330,23 @@ final class Library {
     /// Writes one undoable change through the Writer. Returns why nothing
     /// was written, or nil when it was.
     func perform(_ label: String, _ changes: [FileChange]) async -> WriteRefusal? {
-        if let reason = readOnly() { return .readOnly(reason) }
-        guard let index else { return .failed("The index isn't open.") }
+        if case .failure(let refused) = await performing(label, changes) { return refused }
+        return nil
+    }
+
+    /// As `perform`, with the change's number on the undo list, for an
+    /// Undo out of turn (`undo(change:appSide:)`).
+    func performing(_ label: String, _ changes: [FileChange]) async -> Result<Int64, WriteRefusal> {
+        if let reason = readOnly() { return .failure(.readOnly(reason)) }
+        guard let index else { return .failure(.failed("The index isn't open.")) }
         do {
-            try await index.perform(label, changes)
+            let receipt = try await index.perform(label, changes)
             await refresh()
-            return nil
+            return .success(receipt.change)
         } catch {
             // A refusal often means the index was behind the file.
             await refresh()
-            return error
+            return .failure(error)
         }
     }
 
@@ -531,6 +538,22 @@ final class Library {
         }
         await refresh()
         return id
+    }
+
+    /// A write undone out of turn, with the app-side entry that stood for
+    /// it on the undo list: Squash Phase's notice's Undo.
+    func undo(change: Int64, appSide id: UUID?) async -> WriteRefusal? {
+        guard let index else { return .nothingToUndo }
+        if let reason = readOnly() { return .readOnly(reason) }
+        if let id, let at = appSide.firstIndex(where: { $0.id == id }) { appSide.remove(at: at) }
+        do {
+            try await index.undo(change)
+            await refresh()
+            return nil
+        } catch {
+            await refresh()
+            return error
+        }
     }
 
     /// One app-side change undone out of turn: the squash notice's Undo.

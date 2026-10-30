@@ -1115,7 +1115,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. On Today, the project's group lists that file's lines ahead of quieter files.
     4. Hover the list while the file changes again: nothing moves under the pointer; the order catches up once the pointer leaves or the panel next shows.
     Result:
-- [ ] T171. Squash a finished phase (0.145.0). Uses `squash-phase/`. #p0
+- [ ] T172. Squash a finished phase (0.145.0). Uses `squash-phase/`. #p0
     1. In `squash-phase`'s scope on Tasks, open Phase 2 · Build and tick "Tidy the last screen": the phase's count reads "Squash…" in Sage.
     2. Click Squash…: a card opens under the phase line, "Squash Phase 2 · Build into one line", with "Done (squashed): Make the first pass; Wire up the second pass; Check it against the sketch; Tidy the last screen" to edit, "Replaces 4 done lines in PLAN.md. The heading and its text stay." and Cancel · Squash. Nothing is written yet.
     3. Esc: the card closes and `git -C ~/projects/test/squash-phase diff` is empty. Open it again, edit the line, then press Return: PLAN.md has one ticked line with your text where "Make the first pass" was; "Built in small steps." and the heading stay. "Squashed Phase 2 · Build into one line" shows with Undo.
@@ -1123,7 +1123,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Open "✓ 1 phase done", right-click Phase 1 · Sketch › Squash Phase…: the line starts "Done (squashed): the first sketches; a name; Rough out the panel; Pick the colours". Squash: "Try it on paper" and its note go with their parent. Right-click it again: no Squash Phase… (one done line left).
     6. Phase 3 · Ship, with open tasks, has no Squash… and no Squash Phase….
     Result:
-- [ ] T172. Every in-place write uses the edit card (0.145.0). Uses `edit-card/`, `edit-card-no-todo/` and `hugo-site/`. #p0
+- [ ] T173. Every in-place write uses the edit card (0.145.0). Uses `edit-card/`, `edit-card-no-todo/` and `hugo-site/`. #p0
     1. In `edit-card`'s scope, click the group's +: a card reads "New task in TODO.md › Top of file ▾", the field has the keyboard, and the faint line says where it goes. Click the destination: the sections and Top of file. Pick Errands: the faint line follows.
     2. Type a long task: the field wraps and grows. Return: it's written under Errands and the card closes. +, type, ⌘Return: written, and the card stays for the next. Esc closes it.
     3. In `edit-card-no-todo`'s scope, + then type and Return: the faint line asks "edit-card-no-todo has no TODO.md. Create it, with this task?" and the verb reads Create TODO.md. Cancel goes back to the text.

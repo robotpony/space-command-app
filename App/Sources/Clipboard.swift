@@ -2173,60 +2173,64 @@ private struct Preview: View {
     }
 }
 
-/// Add as Item: the line, `#todo` or `#idea`, and the file it goes to.
+/// Add as Item, in the edit card: "New task in space-command › TODO.md ▾",
+/// the line, where it goes, then Task | Idea on the foot's left, Cancel and
+/// Add Task (docs/design/tasks.md, Inline edits share one card).
 private struct CaptureForm: View {
     let entry: ClipboardController.Entry
     let clipboard: ClipboardController
     @State private var text = ""
     @State private var idea = false
     @State private var file: RootPath?
+    @State private var anchor = MenuAnchor()
 
     var body: some View {
         let files = clipboard.targetFiles(project: entry.project)
-        VStack(alignment: .leading, spacing: 8) {
-            TextField("Item text", text: $text)
-                .textFieldStyle(.plain)
-                .font(Typeface.body(.medium))
-                .foregroundStyle(Palette.text)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 6)
-                .background(Palette.overlay, in: .rect(cornerRadius: 7))
-                .onSubmit(add)
-            HStack(spacing: 8) {
-                Picker("Kind", selection: $idea) {
-                    Text("#todo").tag(false)
-                    Text("#idea").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-                Spacer(minLength: 0)
-                Menu {
-                    ForEach(files, id: \.self) { candidate in
-                        Button(clipboard.label(candidate)) { file = candidate }
-                    }
-                } label: {
-                    Text((file ?? files.first).map(clipboard.label) ?? "No task files yet")
-                        .font(Typeface.code(byMeta: true))
-                        .foregroundStyle(Palette.dim)
-                        .lineLimit(1)
-                        .truncationMode(.head)
-                }
-                .help("Choose the file to add it to")
-                .menuStyle(.button)
-                .buttonStyle(.plain)
-                .fixedSize(horizontal: false, vertical: true)
-                .disabled(files.isEmpty)
+        let target = file ?? files.first
+        let name = target.map { ($0.path as NSString).lastPathComponent } ?? ""
+        EditCard(action: idea ? "New idea in" : "New task in",
+                 destination: target.map(destination) ?? Text("No task files yet"),
+                 choose: files.count > 1 ? { menu(files, current: target).popUp(below: $0) } : nil,
+                 chooseHelp: "Choose the file to add it to", anchor: anchor,
+                 note: target == nil ? nil : Text("Goes at the top of \(name) as \(idea ? "an idea" : "a task"). The copy stays."),
+                 verb: idea ? "Add Idea" : "Add Task", canSubmit: target != nil && NewTask.line(text) != nil,
+                 cancel: { clipboard.capturing = nil }, submit: add,
+                 field: AnyView(CardField(text: $text, placeholder: "Item text", label: idea ? "New idea" : "New task",
+                                          onSubmit: { _ in add() }, onCancel: { clipboard.capturing = nil })),
+                 choice: AnyView(Picker("Kind", selection: $idea) {
+                     Text("Task").tag(false)
+                     Text("Idea").tag(true)
+                 }
+                 .pickerStyle(.segmented)
+                 .labelsHidden()
+                 .fixedSize()))
+            .padding(-EditCard.Metrics.margin.leading)
+            .onAppear {
+                // One line, without Markdown's marks; runs of spaces, from
+                // blank lines that held some, become one.
+                text = ClipTransform.plain.apply(to: clipboard.result(entry)).replacing(/\s+/, with: " ")
+                    .trimmingCharacters(in: .whitespaces)
             }
-            ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.capturing = nil },
-                                Choice(title: idea ? "Add Idea" : "Add Task", action: add)])
+    }
+
+    /// "space-command › TODO.md": the folder, then the file in mono.
+    private func destination(_ file: RootPath) -> Text {
+        let label = clipboard.label(file)
+        let path = file.path
+        let folder = label.count > path.count ? String(label.dropLast(path.count + 1)) : ""
+        return Text("\(folder.isEmpty ? "" : folder + " › ")\(Text(path).font(Typeface.code(byMeta: true)))")
+    }
+
+    private func menu(_ files: [RootPath], current: RootPath?) -> NSMenu {
+        let menu = NSMenu()
+        for candidate in files {
+            let item = ClosureMenuItem(title: clipboard.label(candidate)) { file = candidate }
+            item.attributedTitle = NSAttributedString(string: clipboard.label(candidate),
+                                                      attributes: [.font: NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)])
+            item.state = candidate == current ? .on : .off
+            menu.addItem(item)
         }
-        .onAppear {
-            // One line, without Markdown's marks; runs of spaces, from
-            // blank lines that held some, become one.
-            text = ClipTransform.plain.apply(to: clipboard.result(entry)).replacing(/\s+/, with: " ")
-                .trimmingCharacters(in: .whitespaces)
-        }
+        return menu
     }
 
     private func add() {
@@ -2235,11 +2239,12 @@ private struct CaptureForm: View {
     }
 }
 
-/// Save as Reference: a title (the copy's first line, to edit, or "Agent
-/// map"), then Save. A project scope saves to the project's reference file;
-/// All copies to a granted folder's, picked here once when there are
-/// several. Asks before making the file, as Add Task asks before making
-/// TODO.md.
+/// Save as Reference, in the edit card: "Save in space-command ›
+/// REFERENCE.md", a title (the copy's first line, to edit, or "Agent map"),
+/// what it adds, then Cancel and Save. A project scope saves to the
+/// project's reference file; All copies to a granted folder's, which the
+/// destination picks when there are several. Asks on the card's foot
+/// before making the file, as Add Task asks before making TODO.md.
 private struct SaveForm: View {
     let entry: ClipboardController.Entry
     let clipboard: ClipboardController
@@ -2250,9 +2255,10 @@ private struct SaveForm: View {
 
     private var roots: [Library.Root] { clipboard.library.roots }
 
-    /// Where it goes: the project in view, or All copies' folder.
+    /// Where it goes: the project in view, or All copies' folder, the one
+    /// picked here first.
     private var place: RootPath? {
-        scope ?? clipboard.allCopiesPlace ?? chosen.map { RootPath(root: $0, path: "") }
+        scope ?? chosen.map { RootPath(root: $0, path: "") } ?? clipboard.allCopiesPlace
     }
 
     /// The place's name, for the create prompt.
@@ -2266,68 +2272,45 @@ private struct SaveForm: View {
         return roots.first { $0.id == place.root }.map { WelcomeView.abbreviated($0.info.url) } ?? "This folder"
     }
 
-    /// The file as shown: root-relative in a project, the whole path in All copies.
-    private func shown(_ file: RootPath) -> String {
-        guard scope == nil, let root = roots.first(where: { $0.id == file.root }) else { return file.path }
-        return WelcomeView.abbreviated(root.info.url.appending(path: file.path))
+    var body: some View {
+        let file = place.map(clipboard.referenceFile)
+        let fileName = file.map { ($0.path as NSString).lastPathComponent } ?? Preferences.shared.referencesName
+        let missing = file.map { !clipboard.exists($0) } ?? false
+        let heading = title.trimmingCharacters(in: .whitespaces)
+        EditCard(action: "Save in", destination: destination(file),
+                 choose: scope == nil && roots.count > 1 ? { folderMenu().popUp(below: $0) } : nil,
+                 chooseHelp: "Choose the folder; All copies remembers it",
+                 note: missing ? Text("\(name) has no \(fileName). Create it, with this item?")
+                     : Text("Adds it as \(Text("## " + (heading.isEmpty ? "…" : heading)).font(Typeface.code(byMeta: true))) at the end of \(fileName), listed under Saved. The copy stays."),
+                 verb: missing ? "Create \(fileName)" : "Save", canSubmit: place != nil && !heading.isEmpty,
+                 cancel: { clipboard.saving = nil }, submit: save,
+                 field: AnyView(CardField(text: $title, placeholder: "Title", label: "Reference title",
+                                          onSubmit: { _ in save() }, onCancel: { clipboard.saving = nil })))
+            .padding(-EditCard.Metrics.margin.leading)
+            .onAppear {
+                title = entry.agents != nil ? "Agent map" : ReferenceFile.defaultTitle(for: clipboard.result(entry))
+            }
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            TextField("Title", text: $title)
-                .textFieldStyle(.plain)
-                .font(Typeface.body(.medium))
-                .foregroundStyle(Palette.text)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 6)
-                .background(Palette.overlay, in: .rect(cornerRadius: 7))
-                .onSubmit(save)
-            HStack(spacing: 6) {
-                Text("to")
-                    .font(Typeface.meta())
-                    .foregroundStyle(Palette.faint)
-                if scope == nil, clipboard.allCopiesPlace == nil {
-                    // All copies, with several folders and none picked yet: which one, once.
-                    Menu {
-                        ForEach(roots) { root in
-                            Button(WelcomeView.abbreviated(root.info.url)) { chosen = root.id }
-                        }
-                    } label: {
-                        Text(roots.first { $0.id == chosen }.map { WelcomeView.abbreviated($0.info.url) } ?? "Choose a folder")
-                            .font(Typeface.meta())
-                            .foregroundStyle(chosen == nil ? Palette.sage : Palette.dim)
-                    }
-                    .menuStyle(.button)
-                    .buttonStyle(.plain)
-                    .fixedSize()
-                    .help("Remembered for All copies; Settings › Clipboard changes it")
-                }
-                if let place, scope != nil || clipboard.allCopiesPlace != nil {
-                    Text(shown(clipboard.referenceFile(for: place)))
-                        .font(Typeface.code(byMeta: true))
-                        .foregroundStyle(Palette.dim)
-                        .lineLimit(1)
-                        .truncationMode(.head)
-                }
-            }
-            if let place, !clipboard.exists(clipboard.referenceFile(for: place)) {
-                let file = (clipboard.referenceFile(for: place).path as NSString).lastPathComponent
-                Text("\(name) has no \(file). Create it, with this item?")
-                    .font(Typeface.prose())
-                    .foregroundStyle(Palette.dim)
-                    .fixedSize(horizontal: false, vertical: true)
-                ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.saving = nil },
-                                    Choice(title: "Create \(file)", action: save)])
-            } else {
-                ChoiceRow(choices: [Choice(title: "Cancel") { clipboard.saving = nil },
-                                    Choice(title: "Save", action: save)])
-                    .opacity(place == nil ? 0.5 : 1)
-                    .disabled(place == nil)
-            }
+    /// "space-command › REFERENCE.md", the file in mono; in All copies, the
+    /// folder's path, or "Choose a folder" until there's one.
+    private func destination(_ file: RootPath?) -> Text {
+        guard let file else { return Text("Choose a folder").foregroundColor(Palette.sage) }
+        let name = (file.path as NSString).lastPathComponent
+        let folder = scope != nil ? self.name
+            : roots.first { $0.id == file.root }.map { WelcomeView.abbreviated($0.info.url) } ?? ""
+        let within = (file.path as NSString).deletingLastPathComponent
+        return Text("\(folder)\(within.isEmpty || scope != nil ? "" : "/" + within) › \(Text(name).font(Typeface.code(byMeta: true)))")
+    }
+
+    private func folderMenu() -> NSMenu {
+        let menu = NSMenu()
+        for root in roots {
+            let item = ClosureMenuItem(title: WelcomeView.abbreviated(root.info.url)) { chosen = root.id }
+            item.state = place?.root == root.id ? .on : .off
+            menu.addItem(item)
         }
-        .onAppear {
-            title = entry.agents != nil ? "Agent map" : ReferenceFile.defaultTitle(for: clipboard.result(entry))
-        }
+        return menu
     }
 
     private func save() {

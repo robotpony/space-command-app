@@ -286,6 +286,8 @@ final class TasksController {
 
     /// Leaving the view: tab, scope, or the panel going away.
     func leave() {
+        pointerInList = false
+        squashing = nil
         hold = nil
         finished = []
         refusal = nil
@@ -360,6 +362,17 @@ final class TasksController {
         let offered = offer.flatMap { offer in snapshot.items.first { TaskList.Key($0) == offer.key } }
         // Read so the list is built again when a finished row's time comes.
         _ = clock
+        _ = editingReleased
+        let live = TaskList.editing(in: snapshot, now: now)
+        let editing: [RootPath: Date]
+        if pointerInList {
+            editing = heldEditing ?? lastEditing
+            heldEditing = editing
+            if live != editing { editingMoved = true }
+        } else {
+            editing = live
+            lastEditing = live
+        }
         let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished,
                                   budget: .today, opened: moreOpen, foldOpen: foldOpen || project != nil,
                                   heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
@@ -368,7 +381,7 @@ final class TasksController {
                                   fromRow: offer?.fromRow ?? false, ended: ended, notNow: notNow,
                                   clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
                                   phaseStates: planPhaseStates, files: files,
-                                  kept: kept, now: now)
+                                  kept: kept, editing: editing, now: now)
         scheduleClear(list.nextClear)
         if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
         var shown = list
@@ -535,6 +548,22 @@ final class TasksController {
     /// Bumped when a finished row is due to clear (Settings › Tasks › Clear
     /// finished items), so the lists are built again without it.
     private var clock = Date()
+    /// The pointer is over the list: the files being edited keep the
+    /// places they had, so a row never moves under a click, and catch up
+    /// when it leaves (docs/design/tasks.md, A file being edited leads).
+    @ObservationIgnored var pointerInList = false {
+        didSet {
+            guard !pointerInList, heldEditing != nil else { return }
+            heldEditing = nil
+            if editingMoved { editingMoved = false; editingReleased += 1 }
+        }
+    }
+    @ObservationIgnored private var heldEditing: [RootPath: Date]?
+    @ObservationIgnored private var lastEditing: [RootPath: Date] = [:]
+    /// An edit came in while the order was held.
+    @ObservationIgnored private var editingMoved = false
+    /// Bumped as the pointer leaves after one did, to build the list again.
+    private var editingReleased = 0
     /// The squash notice, for Squash Done and the roll-off.
     @ObservationIgnored var notices: SquashNotices?
     /// Finished rows the notice's Undo brought back: they stay this run.
@@ -871,6 +900,68 @@ final class TasksController {
                 editRound { $0.refusal = RefusalText(refused, rootName: rootName, rootURL: rootURL) }
             } else {
                 round = nil
+            }
+        }
+    }
+
+    // MARK: Squash Phase
+
+    /// Squash Phase's card, open under one phase's line: the line it would
+    /// write, to edit first (docs/design/tasks.md, Auto-squash finished phases).
+    struct PhaseSquashDraft {
+        let file: RootPath
+        let phase: String
+        /// The phase heading's line when the card opened.
+        let line: Int
+        var text: String
+        let replaces: Int
+        var refusal: RefusalText?
+    }
+
+    private(set) var squashing: PhaseSquashDraft?
+
+    /// A finished phase with more than one done line to fold.
+    static func canSquash(_ phase: Plan.Phase) -> Bool {
+        phase.isComplete && phase.done > 1
+    }
+
+    /// Opens the card on a phase, from the file as it stands.
+    func openPhaseSquash(_ index: Int, of section: TaskList.Section) {
+        guard let phases = section.phases, phases.indices.contains(index), let url = url(of: section.file),
+              let text = try? String(contentsOf: url, encoding: .utf8),
+              let preview = PhaseSquash.preview(text, phase: phases[index].name, near: phases[index].line)
+        else { return NSSound.beep() }
+        squashing = PhaseSquashDraft(file: section.file, phase: phases[index].name, line: phases[index].line,
+                                     text: preview.line, replaces: preview.replaces)
+    }
+
+    func editPhaseSquash(_ text: String) {
+        squashing?.text = text
+        squashing?.refusal = nil
+    }
+
+    func cancelPhaseSquash() {
+        squashing = nil
+    }
+
+    /// One write, one undo: ⌘Z takes it back in turn, and the notice's
+    /// Undo out of turn.
+    func confirmPhaseSquash() {
+        guard let draft = squashing, !draft.text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let (phase, line, written) = (draft.phase, draft.line, draft.text)
+        let change = FileChange(draft.file, .edit { text in PhaseSquash.squash(text, phase: phase, near: line, to: written) })
+        Task {
+            switch await library.performing("Squash Phase", [change]) {
+            case .failure(let refused):
+                squashing?.refusal = RefusalText(refused, rootName: rootName, rootURL: rootURL)
+            case .success(let id):
+                squashing = nil
+                guard let notices else { return }
+                let part = SquashNotices.Part(count: draft.replaces, automatic: false, change: id, phase: phase)
+                notices.add(.phase, part)
+                // On the undo list as the write is, so ⌘Z takes the notice too.
+                let undo = library.recordAppSide(withWrite: true) { [notices] in notices.undid(.phase, part: part.id) }
+                notices.attach(.phase, part: part.id, appSide: undo)
             }
         }
     }
@@ -1772,6 +1863,11 @@ final class TasksController {
         if !finished.isEmpty {
             actions.append(HeadingAction(title: "Squash Done", perform: { [weak self] in self?.squash(finished) }, divided: true))
         }
+        // Once it's all done, for as long as it has more than one done line.
+        if Self.canSquash(phases[index]) {
+            actions.append(HeadingAction(title: "Squash Phase…", perform: { [weak self] in self?.openPhaseSquash(index, of: section) },
+                                         divided: finished.isEmpty))
+        }
         return actions
     }
 
@@ -2597,6 +2693,7 @@ struct TasksView: View {
                 .scrollIndicators(.never)
                 .fadesWhereCutOff()
                 .padding(.top, -8)
+                .onHover { tasks.pointerInList = $0 }
                 #if DEBUG
                 // --add-task opens the first group's new-task row, for --snapshot.
                 .task {
@@ -2604,6 +2701,16 @@ struct TasksView: View {
                           let group = list.groups.first(where: { tasks.newTaskTarget($0) != nil }) else { return }
                     Self.openedAddTask = true
                     tasks.toggleAdding(group)
+                }
+                // --squash-phase <name> opens Squash Phase's card on that phase, for --snapshot.
+                .task {
+                    let arguments = CommandLine.arguments
+                    guard let at = arguments.firstIndex(of: "--squash-phase"), at + 1 < arguments.count, tasks.squashing == nil,
+                          let section = list.groups.lazy.flatMap(\.sections).first(where: { $0.phases != nil }),
+                          let index = section.phases?.firstIndex(where: { $0.name == arguments[at + 1] }) else { return }
+                    // A finished phase in the fold: the fold opens too.
+                    if section.phases?[index].isComplete == true, !tasks.isPlanFoldOpen(section.file) { tasks.togglePlanFold(section.file) }
+                    tasks.openPhaseSquash(index, of: section)
                 }
                 #endif
                 // Only as far as it takes to show the selected row.
@@ -2683,6 +2790,7 @@ struct TasksView: View {
                         SquashNoticeLine(kind: .stale, notices: notices)
                     }
                     SquashNoticeLine(kind: .tasks, notices: notices)
+                    SquashNoticeLine(kind: .phase, notices: notices)
                 }
             }
         } else {
@@ -2923,6 +3031,11 @@ struct TasksView: View {
                         asking: { index in
                             guard let asking = tasks.confirmingBlock, asking.section == TasksController.phaseID(index, of: section) else { return nil }
                             return AnyView(BlockPlacement(block: asking.block, current: asking.current, tasks: tasks))
+                        },
+                        onSquashPhase: { index in tasks.openPhaseSquash(index, of: section) },
+                        squashing: { index in
+                            guard let draft = tasks.squashing, draft.file == section.file, draft.phase == phases[index].name else { return nil }
+                            return AnyView(PhaseSquashCard(draft: draft, tasks: tasks))
                         }) { items in
                 ForEach(items, id: \.rowID) { item in
                     row(item, group: group, section: section, list: list, selection: selection)
@@ -3136,9 +3249,10 @@ extension EnvironmentValues {
 
 /// "3 / 9" beside a thin Moss bar: progress through what's in scope, not
 /// tied to the day. Hidden when the scope has no tasks.
-/// New Round's confirm row, at the top of the test section: the version
-/// the round is for, Clear Result lines, the failures to log, then Cancel
-/// and New Round (docs/design/mocks/test-rounds.html).
+/// New Round, in the edit card at the top of the test section: "New round
+/// of TESTING.md, after 0.144.5", the version the round is for, Clear
+/// Result lines, the failures to log, then Cancel and New Round
+/// (docs/design/mocks/test-rounds.html; Inline edits share one card).
 private struct NewRoundRow: View {
     let round: TasksController.RoundDraft
     let tasks: TasksController
@@ -3148,60 +3262,49 @@ private struct NewRoundRow: View {
         let total = summary.tests.count
         let unticks = summary.passed
         let bugsName = (round.bugs.path as NSString).lastPathComponent
-        VStack(alignment: .leading, spacing: 7) {
-            Text(summary.ran.map { "New round, after \($0)" } ?? "New round")
-                .font(Typeface.ui(Typeface.bodySize, weight: .semibold))
-                .foregroundStyle(Palette.text)
-            HStack(spacing: 6) {
-                Text("For version")
-                TextField("", text: Binding(get: { round.version }, set: { value in tasks.editRound { $0.version = value } }))
-                    .textFieldStyle(.roundedBorder)
-                    .font(Typeface.code())
-                    .frame(width: 90)
-                    .onSubmit { tasks.confirmRound() }
-                if round.fromChangelog {
-                    Text("from CHANGELOG.md").font(Typeface.meta()).foregroundStyle(Palette.faint)
-                }
-            }
-            Toggle("Clear Result lines", isOn: Binding(get: { round.clearResults },
-                                                       set: { value in tasks.editRound { $0.clearResults = value } }))
-                .toggleStyle(.checkbox)
-            if !summary.failed.isEmpty {
-                Text("Log failures in \(bugsName)\(round.bugsExists ? "" : " (new)"):")
-                    .foregroundStyle(Palette.text)
-                ForEach(summary.failed, id: \.line) { test in
-                    let logged = round.logged.contains(test.label)
-                    HStack(spacing: 6) {
-                        Toggle(test.id.map { "\($0). \(test.name)" } ?? test.name, isOn: Binding(
-                            get: { round.picked.contains(test.label) },
-                            set: { on in tasks.editRound { if on { $0.picked.insert(test.label) } else { $0.picked.remove(test.label) } } }))
-                            .toggleStyle(.checkbox)
-                            .lineLimit(1)
-                            .disabled(logged)
-                        if logged {
-                            Text("already there").font(Typeface.meta()).foregroundStyle(Palette.faint).fixedSize()
-                        }
-                    }
-                    .padding(.leading, 16)
-                }
-            }
-            Text("Unticks \(unticks) of \(total) tests. ⌘Z puts it all back.")
-                .font(Typeface.meta())
-                .foregroundStyle(Palette.faint)
-            if let refusal = round.refusal {
-                Text(refusal.message).font(Typeface.meta()).foregroundStyle(Palette.terracotta)
-            }
-            ChoiceRow(choices: [
-                Choice(title: "Cancel") { tasks.cancelRound() },
-                Choice(title: "New Round", action: { tasks.confirmRound() },
-                       enabled: !round.version.trimmingCharacters(in: .whitespaces).isEmpty, help: "Start the round with the tests picked"),
-            ])
-        }
-        .font(Typeface.ui(Typeface.controlSize))
-        .foregroundStyle(Palette.dim)
-        .padding(10)
-        .background(Palette.overlay.opacity(0.6), in: .rect(cornerRadius: 8))
-        .padding(.bottom, 6)
+        let name = (round.file.path as NSString).lastPathComponent
+        let ready = !round.version.trimmingCharacters(in: .whitespaces).isEmpty
+        EditCard(action: "New round of",
+                 destination: Text("\(Text(name).font(Typeface.code(byMeta: true)))\(summary.ran.map { ", after \($0)" } ?? "")"),
+                 note: Text("Unticks \(unticks) of \(total) tests and logs the round. ⌘Z puts it all back."),
+                 verb: "New Round", verbHelp: "Start the round with the tests picked", canSubmit: ready,
+                 refusal: round.refusal?.message,
+                 cancel: { tasks.cancelRound() }, submit: { if ready { tasks.confirmRound() } },
+                 field: AnyView(HStack(spacing: 8) {
+                     CardField(text: Binding(get: { round.version }, set: { value in tasks.editRound { $0.version = value } }),
+                               placeholder: "Version", label: "Version for the next round", mono: true,
+                               onSubmit: { _ in if ready { tasks.confirmRound() } }, onCancel: { tasks.cancelRound() })
+                     if round.fromChangelog {
+                         Text("from CHANGELOG.md").font(Typeface.meta()).foregroundStyle(Palette.faint).fixedSize()
+                     }
+                 }),
+                 extra: AnyView(VStack(alignment: .leading, spacing: 6) {
+                     Toggle("Clear Result lines", isOn: Binding(get: { round.clearResults },
+                                                                set: { value in tasks.editRound { $0.clearResults = value } }))
+                         .toggleStyle(.checkbox)
+                     if !summary.failed.isEmpty {
+                         Text("Log failures in \(bugsName)\(round.bugsExists ? "" : " (new)"):")
+                             .foregroundStyle(Palette.text)
+                         ForEach(summary.failed, id: \.line) { test in
+                             let logged = round.logged.contains(test.label)
+                             HStack(spacing: 6) {
+                                 Toggle(test.id.map { "\($0). \(test.name)" } ?? test.name, isOn: Binding(
+                                     get: { round.picked.contains(test.label) },
+                                     set: { on in tasks.editRound { if on { $0.picked.insert(test.label) } else { $0.picked.remove(test.label) } } }))
+                                     .toggleStyle(.checkbox)
+                                     .lineLimit(1)
+                                     .disabled(logged)
+                                 if logged {
+                                     Text("already there").font(Typeface.meta()).foregroundStyle(Palette.faint).fixedSize()
+                                 }
+                             }
+                             .padding(.leading, 16)
+                         }
+                     }
+                 }
+                 .font(Typeface.prose())
+                 .foregroundStyle(Palette.dim)))
+            .padding(.bottom, 2)
     }
 }
 
@@ -4516,14 +4619,14 @@ struct AddTaskButton: View {
     }
 }
 
-/// A new task at the top of its group: a dashed box and the system's text
-/// field, padded like a row (docs/design/tasks.md, Add Task needs room).
-/// Return writes it and closes the row, ⌘Return writes it and starts the
-/// next, Esc cancels. Where it goes is a chip inside the field's trailing
-/// end, "PLAN.md › Methods ▾". A click lists the top of the file, its `##`
-/// sections and the group's other files; another file is for this one
-/// task, and a section is remembered for the file. A file that isn't there
-/// yet is made only once you say so.
+/// A new task at the top of its group, in the edit card (docs/design/tasks.md,
+/// Inline edits share one card): "New task in PLAN.md › Methods ▾", the
+/// field, where it goes, then Cancel and Add Task. Return writes it and
+/// closes the card, ⌘Return writes it and starts the next, Esc cancels. A
+/// click on the destination lists the top of the file, its `##` sections
+/// and the group's other files; another file is for this one task, and a
+/// section is remembered for the file. A file that isn't there yet is made
+/// only once you say so, on the card's foot.
 private struct NewTaskRow: View {
     let group: TaskList.Group
     let target: TasksController.NewTaskTarget
@@ -4540,7 +4643,6 @@ private struct NewTaskRow: View {
     @State private var sections: [String] = []
     @State private var placement: NewTask.Placement = .top
     @State private var anchor = MenuAnchor()
-    @State private var hovering = false
     /// The line waiting on "has no TODO.md. Create it?"
     @State private var asking: String?
     @State private var refusal: RefusalText?
@@ -4548,96 +4650,52 @@ private struct NewTaskRow: View {
     @State private var focus = 0
     /// ⌘Return: the next row opens once this task is written.
     @State private var again = false
-    /// The chip's width, which the field's text keeps clear of.
-    @State private var chipWidth: CGFloat = 0
 
     private var file: RootPath { picked ?? target.file }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
-                .frame(width: 14, height: 14)
-                .padding(.top, 4)
-                .frame(width: 18, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
-                NewTaskField(text: $text, placeholder: "New task", trailing: chipWidth + 6, focus: focus,
-                             label: "New task in \(group.title)",
-                             onSubmit: { again in self.again = again; submit() },
-                             onCancel: { _ = tasks.stopAdding() })
-                    .frame(height: Typeface.scaled(22))
-                    .overlay(alignment: .trailing) {
-                        destination
-                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
-                            // Capped from outside, so the chip is only as wide as it reads, and
-                            // the field keeps the rest of its room and its clicks.
-                            .frame(maxWidth: 150, alignment: .trailing)
-                            .padding(.trailing, 3)
-                    }
-                    .onChange(of: text) { asking = nil; refusal = nil }
-                if let asking {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(group.title) has no \(target.name). Create it, with this task?")
-                            .font(Typeface.prose())
-                            .foregroundStyle(Palette.dim)
-                            .fixedSize(horizontal: false, vertical: true)
-                        // Cancel goes back to the text, as the health row's does.
-                        ChoiceRow(choices: (others.isEmpty ? [] : [Choice(title: "Choose Another File…", help: "Add the task to another file") {
-                            self.asking = nil
-                            if let view = anchor.view { choiceMenu().popUp(below: view, trailing: true) }
-                        }]) + [Choice(title: "Cancel", help: "Back to the task's text") { self.asking = nil; focus += 1 },
-                               Choice(title: "Create \(target.name)") { write(asking, to: target.file, creating: true) }])
-                    }
-                }
-                if let refusal {
-                    Text(refusal.message)
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.terracotta)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+        EditCard(action: "New task in", destination: destination,
+                 choose: canChoose ? { choiceMenu().popUp(below: $0) } : nil, anchor: anchor,
+                 note: note, verb: asking == nil ? "Add Task" : "Create \(target.name)",
+                 verbHelp: asking == nil ? "Add Task (Return); ⌘Return adds another" : nil,
+                 canSubmit: asking != nil || NewTask.line(text) != nil, refusal: refusal?.message,
+                 cancel: { if asking != nil { asking = nil; focus += 1 } else { _ = tasks.stopAdding() } },
+                 submit: { if let asking { write(asking, to: target.file, creating: true) } else { again = false; submit() } },
+                 field: AnyView(CardField(text: $text, placeholder: "New task", focus: focus, label: "New task in \(group.title)",
+                                          onSubmit: { again in self.again = again; submit() },
+                                          onCancel: { _ = tasks.stopAdding() })
+                     .onChange(of: text) { asking = nil; refusal = nil }),
+                 choice: asking != nil && !others.isEmpty ? AnyView(Button("Choose Another File…") {
+                     asking = nil
+                     if let view = anchor.view { choiceMenu().popUp(below: view) }
+                 }
+                 .buttonStyle(.plain)
+                 .font(Typeface.control())
+                 .foregroundStyle(Palette.dim)
+                 .help("Add the task to another file")) : nil)
+            .padding(.horizontal, 8)
+            .onAppear {
+                if let here, here.file != target.file { picked = here.file }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 6)
-        .onAppear {
-            if let here, here.file != target.file { picked = here.file }
-        }
-        .task(id: file) { readSections() }
+            .task(id: file) { readSections() }
     }
 
-    /// Where it goes, as a chip inside the field: "PLAN.md › Methods ▾",
-    /// Dim on Overlay. A click opens its menu, as New post's section chip does.
-    private var destination: some View {
-        HStack(spacing: 2) {
-            // The file in mono, as the section headings show it; the section as written.
-            Text("\(Text(name(of: file)).font(Typeface.code(byMeta: true)))\(placement == .top && sections.isEmpty ? "" : " › " + label(placement))")
-                .font(Typeface.meta())
-                .lineLimit(1)
-                .truncationMode(.middle)
-            if canChoose {
-                Chevron()
-                    .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                    .frame(width: 12, height: 12)
-            }
+    /// Where it goes, the card's control: "PLAN.md › Methods", the file in mono.
+    private var destination: Text {
+        let section = placement == .top && sections.isEmpty ? "" : " › " + label(placement)
+        return Text("\(Text(name(of: file)).font(Typeface.code(byMeta: true)))\(section)")
+    }
+
+    /// What's written and where, or the ask when the file isn't there yet.
+    private var note: Text {
+        if asking != nil { return Text("\(group.title) has no \(target.name). Create it, with this task?") }
+        let ahead = switch placement {
+        case .top where !sections.isEmpty: "Goes after the open tasks above the first section."
+        case .top: "Goes after the file's last open task."
+        case .section(let name): "Goes after \(name)'s last open task."
+        case .heading: "Goes after \(label(placement))'s last open task."
         }
-        .foregroundStyle(hovering && canChoose ? Palette.text : Palette.dim)
-        .padding(.horizontal, 5)
-        .frame(height: Typeface.scaled(16))
-        .background(Palette.overlay, in: .rect(cornerRadius: 4))
-        // The 24 pt hit area, reaching past the field's edge as little as it can.
-        .frame(minHeight: 22)
-        .fixedSize(horizontal: false, vertical: true)
-        .overlay {
-            if canChoose {
-                ClickTarget(toolTip: "Choose where it goes", opensMenu: true, onHover: { hovering = $0 }, anchor: anchor) {
-                    choiceMenu().popUp(below: $0, trailing: true)
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Where it goes: \(name(of: file))")
-        .accessibilityAddTraits(.isButton)
+        return Text(ahead)
     }
 
     /// Top of file and the file's sections, then the group's files, the
@@ -4761,131 +4819,6 @@ private struct NewTaskRow: View {
     }
 }
 
-/// The system's rounded text field at its standard size, with its own
-/// focus ring, keeping its text clear of `trailing` points at its end for
-/// a chip drawn over it (Add Task's destination). Return, ⌘Return and Esc
-/// go to the row; SwiftUI's field can't keep the room or tell ⌘Return.
-struct NewTaskField: NSViewRepresentable {
-    @Binding var text: String
-    let placeholder: String
-    let trailing: CGFloat
-    /// Bumped to take the keyboard; it's taken once the field is shown, too.
-    let focus: Int
-    let label: String
-    /// True for ⌘Return.
-    let onSubmit: (Bool) -> Void
-    let onCancel: () -> Void
-
-    func makeNSView(context: Context) -> Field {
-        let field = Field(frame: .zero)
-        field.isBezeled = true
-        field.bezelStyle = .roundedBezel
-        field.controlSize = .regular
-        field.isEditable = true
-        field.isSelectable = true
-        field.usesSingleLineMode = true
-        field.lineBreakMode = .byTruncatingTail
-        field.cell?.isScrollable = true
-        field.cell?.wraps = false
-        field.font = NSFont.systemFont(ofSize: Typeface.scaled(Typeface.bodySize)).withDesign(.rounded)
-        field.placeholderString = placeholder
-        field.setAccessibilityLabel(label)
-        field.delegate = context.coordinator
-        field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        return field
-    }
-
-    func updateNSView(_ field: Field, context: Context) {
-        context.coordinator.parent = self
-        if field.stringValue != text { field.stringValue = text }
-        if (field.cell as? Field.Cell)?.trailing != trailing {
-            (field.cell as? Field.Cell)?.trailing = trailing
-            field.needsDisplay = true
-            // An edit in progress takes the new room at once.
-            if let editor = field.currentEditor() {
-                let selected = editor.selectedRange
-                field.cell?.stringValue = editor.string
-                field.cell?.select(withFrame: field.bounds, in: field, editor: editor, delegate: field,
-                                   start: selected.location, length: selected.length)
-            }
-        }
-        field.commandReturn = { onSubmit(true) }
-        if context.coordinator.focus != focus || !context.coordinator.focused {
-            context.coordinator.focus = focus
-            // Once it's in the window.
-            DispatchQueue.main.async {
-                guard let window = field.window else { return }
-                context.coordinator.focused = true
-                if field.currentEditor() == nil { window.makeFirstResponder(field) }
-            }
-        }
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
-
-    final class Coordinator: NSObject, NSTextFieldDelegate {
-        var parent: NewTaskField
-        var focus = -1
-        var focused = false
-
-        init(parent: NewTaskField) { self.parent = parent }
-
-        func controlTextDidChange(_ note: Notification) {
-            guard let field = note.object as? NSTextField else { return }
-            parent.text = field.stringValue
-        }
-
-        func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            switch selector {
-            case #selector(NSResponder.insertNewline(_:)):
-                parent.onSubmit(NSApp.currentEvent?.modifierFlags.contains(.command) == true)
-                return true
-            case #selector(NSResponder.cancelOperation(_:)):
-                parent.onCancel()
-                return true
-            default:
-                return false
-            }
-        }
-    }
-
-    final class Field: NSTextField {
-        var commandReturn: () -> Void = {}
-
-        override class var cellClass: AnyClass? {
-            get { Cell.self }
-            set {}
-        }
-
-        /// ⌘Return isn't a text command, so it's caught on its way to the menus.
-        override func performKeyEquivalent(with event: NSEvent) -> Bool {
-            if currentEditor() != nil, [36, 76].contains(event.keyCode),
-               event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
-                commandReturn()
-                return true
-            }
-            return super.performKeyEquivalent(with: event)
-        }
-
-        final class Cell: NSTextFieldCell {
-            var trailing: CGFloat = 0
-
-            override func drawingRect(forBounds rect: NSRect) -> NSRect {
-                var drawn = super.drawingRect(forBounds: rect)
-                drawn.size.width = max(drawn.width - trailing, 0)
-                return drawn
-            }
-        }
-    }
-}
-
-private extension NSFont {
-    func withDesign(_ design: NSFontDescriptor.SystemDesign) -> NSFont {
-        fontDescriptor.withDesign(design).flatMap { NSFont(descriptor: $0, size: pointSize) } ?? self
-    }
-}
-
 /// A file a write left half done: "TODO.md may be half-written", with
 /// Open, Keep File and Restore Original.
 private struct InterruptedCard: View {
@@ -4990,6 +4923,10 @@ private struct PlanSection<Rows: View>: View {
     var phaseActions: (Int) -> [HeadingAction] = { _ in [] }
     /// Focus Now or Focus Next, asked under a phase's line.
     var asking: (Int) -> AnyView? = { _ in nil }
+    /// A finished phase's count, "Squash…": opens the card.
+    var onSquashPhase: ((Int) -> Void)?
+    /// Squash Phase's card, under its phase's line.
+    var squashing: (Int) -> AnyView? = { _ in nil }
     @ViewBuilder var rows: ([IndexedItem]) -> Rows
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
@@ -5011,7 +4948,10 @@ private struct PlanSection<Rows: View>: View {
             SectionHeading(title: section.title, source: section.source, onOpenSource: onOpen, onSquash: onSquash)
                 .padding(.bottom, 2)
             // Every count takes the widest count's room, so the bars line up.
-            let widest = shown.map { PhaseLine.count(phases[$0]) }.max { $0.count < $1.count } ?? ""
+            let counts = shown.map { PhaseLine.count(phases[$0]) }
+                // A finished phase's "Squash…" takes the count's place.
+                + (onSquashPhase != nil && rest.contains { TasksController.canSquash(phases[$0]) } ? [PhaseLine.squashLabel] : [])
+            let widest = counts.max { $0.count < $1.count } ?? ""
             if !folded.isEmpty {
                 FoldLine(count: folded.count, open: foldOpen, toggle: toggleFold)
                 // The finished phases open under it as one block.
@@ -5023,7 +4963,7 @@ private struct PlanSection<Rows: View>: View {
                     .transition(reveal)
                 }
             }
-            ForEach(rest, id: \.self) { phase($0, widest: widest) }
+            ForEach(rest, id: \.self) { phase($0, widest: widest, offersSquash: true) }
         }
         #if DEBUG
         .onReceive(NotificationCenter.default.publisher(for: .snapshotTogglePhase)) { note in
@@ -5041,14 +4981,24 @@ private struct PlanSection<Rows: View>: View {
     /// that grows down from the line and folds back up into it, so the
     /// lines below follow its bottom edge rather than being drawn over
     /// (BUGS.md, 0.75.5).
-    @ViewBuilder private func phase(_ index: Int, widest: String) -> some View {
+    /// A finished phase still in place, before it joins the fold, offers
+    /// Squash… in its count (`offersSquash`).
+    @ViewBuilder private func phase(_ index: Int, widest: String, offersSquash: Bool = false) -> some View {
         let open = section.openPhases.contains(index)
+        let card = squashing(index)
         PhaseLine(phase: phases[index], current: index == section.currentPhase, open: open,
                   focused: section.focusedPhases.contains(index), actions: phaseActions(index), widest: widest,
                   toggle: { togglePhase(index, open: open) },
-                  add: onAddToPhase.map { add in { add(index) } })
+                  add: onAddToPhase.map { add in { add(index) } },
+                  squash: offersSquash && card == nil && TasksController.canSquash(phases[index])
+                      ? onSquashPhase.map { squash in { withAnimation(Motion.open) { squash(index) } } } : nil)
         if let asking = asking(index) {
             asking.transition(Motion.reveal)
+        }
+        if let card {
+            card
+                .padding(.leading, 6)
+                .transition(Motion.reveal)
         }
         let live = open ? items(of: index) : []
         let items = live.isEmpty ? closing[index] ?? [] : live
@@ -5172,9 +5122,14 @@ private struct PhaseLine: View {
     var widest = ""
     let toggle: () -> Void
     var add: (() -> Void)?
+    /// A finished phase's count reads "Squash…" in Sage, which opens its card.
+    var squash: (() -> Void)?
     @State private var hovering = false
+    @State private var hoveringSquash = false
 
     static func count(_ phase: Plan.Phase) -> String { "\(phase.done) / \(phase.total)" }
+    /// Its width's stand-in in the count column, the semibold word with room.
+    static let squashLabel = "Squash…  "
 
     var body: some View {
         HStack(spacing: 8) {
@@ -5194,15 +5149,7 @@ private struct PhaseLine: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     ProgressBar(fraction: phase.total == 0 ? 1 : Double(phase.done) / Double(phase.total))
                         .frame(width: 54)
-                    // Right-aligned in a column as wide as the widest count, digits
-                    // monospaced, so "1 / 1" and "11 / 14" put their bars at one x.
-                    ZStack(alignment: .trailing) {
-                        Text(widest).hidden()
-                        Text(Self.count(phase))
-                    }
-                    .font(Typeface.meta())
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.dim)
+                    if squash == nil { countColumn(Text(Self.count(phase))) }
                 }
                 .frame(minHeight: 24)
                 .contentShape(.rect)
@@ -5220,6 +5167,20 @@ private struct PhaseLine: View {
             .accessibilityLabel("\(phase.name), \(phase.done) of \(phase.total) done\(current ? ", current phase" : "")")
             .accessibilityValue(open ? "Shown" : "Folded")
             .accessibilityHint(open ? "Folds this phase's tasks" : "Shows this phase's tasks")
+            if let squash {
+                Button(action: squash) {
+                    countColumn(Text("Squash…")
+                        .font(Typeface.meta(.semibold))
+                        .underline(hoveringSquash)
+                        .foregroundStyle(Palette.sage))
+                        .frame(minHeight: 24)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+                .onHover { hoveringSquash = $0 }
+                .help("Squash the phase's done lines into one")
+            }
             if let add {
                 AddTaskButton(group: phase.name, open: false, action: add)
                     .opacity(open && hovering ? 1 : 0)
@@ -5228,5 +5189,38 @@ private struct PhaseLine: View {
             }
         }
         .onHover { hovering = $0 }
+    }
+
+    /// Right-aligned in a column as wide as the widest count, digits
+    /// monospaced, so "1 / 1" and "11 / 14" put their bars at one x.
+    private func countColumn(_ count: some View) -> some View {
+        ZStack(alignment: .trailing) {
+            Text(widest).hidden()
+            count
+        }
+        .font(Typeface.meta())
+        .monospacedDigit()
+        .foregroundStyle(Palette.dim)
+    }
+}
+
+/// Squash Phase's card, under the phase's line: the one line to write, to
+/// edit, what it replaces, then Cancel and Squash (mocks/squash-phase.html, A).
+private struct PhaseSquashCard: View {
+    let draft: TasksController.PhaseSquashDraft
+    let tasks: TasksController
+
+    var body: some View {
+        let name = (draft.file.path as NSString).lastPathComponent
+        EditCard(action: "Squash \(draft.phase) into one line",
+                 note: Text("Replaces \(draft.replaces) done lines in \(name). The heading and its text stay."),
+                 verb: "Squash", canSubmit: !draft.text.trimmingCharacters(in: .whitespaces).isEmpty,
+                 refusal: draft.refusal?.message,
+                 cancel: { withAnimation(Motion.open) { tasks.cancelPhaseSquash() } },
+                 submit: { tasks.confirmPhaseSquash() },
+                 field: AnyView(CardField(text: Binding(get: { draft.text }, set: { tasks.editPhaseSquash($0) }),
+                                          placeholder: "Done (squashed): …", label: "The squashed line", mono: true,
+                                          onSubmit: { _ in tasks.confirmPhaseSquash() },
+                                          onCancel: { withAnimation(Motion.open) { tasks.cancelPhaseSquash() } })))
     }
 }

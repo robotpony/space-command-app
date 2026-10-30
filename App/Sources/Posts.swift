@@ -1536,83 +1536,30 @@ struct PostTaskLine: View {
     }
 }
 
-/// A new task on a post: the dashed box, then Add Task's field with its
-/// destination chip, "Top ▾" or a `##` section, which the task joins the
-/// end of. Return adds it and closes the row, ⌘Return adds it and starts
-/// the next, Esc cancels.
+/// A new task on a post, in the edit card: "New task in <post> › Top of
+/// the post ▾" or a `##` section, which the task joins the end of. Return
+/// adds it and closes the card, ⌘Return adds it and starts the next, Esc
+/// cancels.
 struct PostTaskRow: View {
     let post: Post
     let posts: PostsController
     @State private var text = ""
     @State private var placement = NewTask.PostPlacement.top
     @State private var sections: [String] = []
-    @State private var hovering = false
     @State private var refusal: RefusalText?
     @State private var focus = 0
-    @State private var chipWidth: CGFloat = 0
 
     var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(Palette.faint, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
-                .frame(width: 14, height: 14)
-                .padding(.top, 4)
-                .frame(width: 18, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
-                NewTaskField(text: $text, placeholder: "New task", trailing: chipWidth + 6, focus: focus,
-                             label: "New task in \(post.title)",
-                             onSubmit: submit, onCancel: { posts.addingTask = nil })
-                    .frame(height: Typeface.scaled(22))
-                    .overlay(alignment: .trailing) {
-                        chip
-                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
-                            // Capped from outside, so the chip is only as wide as it reads, and
-                            // the field keeps the rest of its room and its clicks.
-                            .frame(maxWidth: 150, alignment: .trailing)
-                            .padding(.trailing, 3)
-                    }
-                    .onChange(of: text) { refusal = nil }
-                if let refusal {
-                    Text(refusal.message)
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.terracotta)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .onAppear { sections = posts.sections(of: post.file) }
-    }
-
-    /// "Top ▾" or the section: a click opens the post's `##` sections as a menu.
-    private var chip: some View {
-        HStack(spacing: 2) {
-            Text(label(placement, long: false))
-                .font(Typeface.meta())
-                .lineLimit(1)
-                .truncationMode(.middle)
-            if !sections.isEmpty {
-                Chevron()
-                    .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                    .frame(width: 12, height: 12)
-            }
-        }
-        .foregroundStyle(hovering && !sections.isEmpty ? Palette.text : Palette.dim)
-        .padding(.horizontal, 5)
-        .frame(height: Typeface.scaled(16))
-        .background(Palette.overlay, in: .rect(cornerRadius: 4))
-        .frame(minHeight: 22)
-        .fixedSize(horizontal: false, vertical: true)
-        .overlay {
-            if !sections.isEmpty {
-                ClickTarget(toolTip: "Choose where it goes", opensMenu: true, onHover: { hovering = $0 }) {
-                    placementMenu().popUp(below: $0, trailing: true)
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Where it goes: \(label(placement, long: true))")
-        .accessibilityAddTraits(.isButton)
+        EditCard(action: "New task in", destination: Text("\(post.title) › \(label(placement, long: true))"),
+                 choose: sections.isEmpty ? nil : { placementMenu().popUp(below: $0) },
+                 note: Text(placement == .top ? "Goes at the top of the post, after its front matter." : "Goes at the end of \(label(placement, long: true))."),
+                 verb: "Add Task", verbHelp: "Add Task (Return); ⌘Return adds another",
+                 canSubmit: NewTask.line(text) != nil, refusal: refusal?.message,
+                 cancel: { posts.addingTask = nil }, submit: { submit(again: false) },
+                 field: AnyView(CardField(text: $text, placeholder: "New task", focus: focus, label: "New task in \(post.title)",
+                                          onSubmit: submit, onCancel: { posts.addingTask = nil })
+                     .onChange(of: text) { refusal = nil }))
+            .onAppear { sections = posts.sections(of: post.file) }
     }
 
     private func placementMenu() -> NSMenu {

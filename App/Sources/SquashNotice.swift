@@ -11,9 +11,10 @@ import SwiftUI
 @MainActor @Observable
 final class SquashNotices {
     /// Whose rows went: Today's and Tasks' finished rows, Clipboard's
-    /// copies, both at once by Squash in Today (question 17), or Today's
-    /// stale tasks by Squash Stale (question 33).
-    enum Kind { case tasks, copies, today, stale }
+    /// copies, both at once by Squash in Today (question 17), Today's
+    /// stale tasks by Squash Stale (question 33), or a plan phase's done
+    /// lines written as one by Squash Phase.
+    enum Kind { case tasks, copies, today, stale, phase }
 
     /// One squash in a notice.
     struct Part: Equatable {
@@ -28,6 +29,9 @@ final class SquashNotices {
         var draft: RootPath?
         /// Of a task squash's count, the sorted triage lines (question 43).
         var sorted = 0
+        /// Squash Phase's write, on the undo list, and the phase.
+        var change: Int64?
+        var phase: String?
     }
 
     struct Notice: Equatable {
@@ -216,6 +220,9 @@ struct SquashNoticeLine: View {
             let noun = one ? "copy" : "copies"
             return "\(notice.count) \(notice.automatic ? "old \(noun)" : noun)"
         case .stale: return "\(notice.count) stale \(one ? "task" : "tasks")"
+        case .phase:
+            let names = notice.parts.compactMap(\.phase)
+            return names.count == 1 ? "\(names[0]) into one line" : "\(names.count) phases, each into one line"
         case .today:
             // A part's count is its tasks, its copies and its draft together.
             let copies = notice.parts.reduce(0) { $0 + $1.copies.count }

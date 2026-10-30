@@ -840,6 +840,40 @@ import SpaceCommandCore
         #expect(after.groups.first?.sections.map(\.title) == ["Launch #todo", "Scanner", "Docs"])
     }
 
+    /// A file changed within the settling time leads its project, newest
+    /// first, below the focus, the Plan and a `#p0`, then drops back once
+    /// it's quiet; an edit while the pointer's over the list waits (T170).
+    @Test func aFileBeingEditedLeadsUntilItSettles() async throws {
+        let now = Date()
+        let (snapshot, root, _) = try await twoProjects([
+            "app/PLAN.md": "## One\n- [ ] Build\n",
+            "app/TODO.md": "- [ ] Urgent #p0\n",
+            "app/later.md": "- [ ] Next #p1 #todo\n",
+            "app/review.md": "- [ ] Read it #todo\n",
+            "app/notes.md": "- [ ] Note it #todo\n",
+        ], touched: ["app/PLAN.md": 1, "app/TODO.md": 1, "app/later.md": 1, "app/review.md": 1, "app/notes.md": 1], now: now)
+        let app = RootPath(root: root, path: "app")
+        func titles(_ editing: [String: TimeInterval]) -> [String] {
+            let files = editing.reduce(into: [RootPath: Date]()) { $0[RootPath(root: root, path: $1.key)] = now.addingTimeInterval(-$1.value) }
+            return TaskList.build(snapshot, scope: .project(app), editing: files, now: now).groups.first?.sections.map(\.title) ?? []
+        }
+        #expect(titles([:]) == ["Plan", "TODO.md", "later.md", "notes.md", "review.md"])
+        #expect(titles(["app/review.md": 60, "app/notes.md": 600, "app/TODO.md": 30])
+            == ["Plan", "TODO.md", "review.md", "notes.md", "later.md"])
+        // From the snapshot: what changed within the hour.
+        var edited = snapshot
+        edited.changed[RootPath(root: root, path: "app/review.md")] = now.addingTimeInterval(-60)
+        #expect(TaskList.editing(in: edited, now: now).keys.contains(RootPath(root: root, path: "app/review.md")))
+        #expect(TaskList.build(edited, scope: .project(app), now: now).groups.first?.sections.map(\.title)
+            == ["Plan", "TODO.md", "review.md", "later.md", "notes.md"])
+        // An hour quiet, it's back in its place, and the list said when.
+        let list = TaskList.build(edited, scope: .project(app), now: now)
+        #expect(list.nextClear == now.addingTimeInterval(TaskList.settlingTime - 60))
+        let later = now.addingTimeInterval(TaskList.settlingTime)
+        #expect(TaskList.build(edited, scope: .project(app), now: later).groups.first?.sections.map(\.title)
+            == ["Plan", "TODO.md", "later.md", "notes.md", "review.md"])
+    }
+
     /// The card's item stays a row in its section, for context, so a
     /// section holding only that item still shows, raised (2026-10-19).
     @Test func theCardsItemStaysInItsSection() async throws {
@@ -1136,7 +1170,7 @@ import SpaceCommandCore
             "app/PLAN.md": "## One\n- [x] Start\n## Two\n- [ ] Build\n- [ ] Test\n## Three\n- [ ] Ship\n",
             "app/TODO.md": "- [ ] Tidy\n",
             "site/notes.md": "- Mention it in the #app docs #todo\n",
-        ])
+        ], touched: ["app/TODO.md": 1, "site/notes.md": 1])
         let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         let sections = try #require(list.groups.first?.sections)
         #expect(sections.map(\.title) == ["Plan", "TODO.md", "Tagged #app"])
@@ -1158,7 +1192,7 @@ import SpaceCommandCore
         let (snapshot, root, _) = try await twoProjects([
             "app/TODO.md": "- [ ] Tidy\n",
             "site/notes.md": "# Notes\n\n## For the app #app\n\n- Write the docs #todo\n\n### Deeper\n\n- Screenshot #todo\n\n## Mine\n\n- Site work #todo\n",
-        ])
+        ], touched: ["app/TODO.md": 1, "site/notes.md": 1])
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         // In the app's scope each keeps its heading, with the repo it's in (question 10).
         #expect(rows(app) == ["app|TODO.md|Tidy", "app|For the app · site|Write the docs #todo", "app|Deeper · site|Screenshot #todo"])

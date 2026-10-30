@@ -1108,6 +1108,82 @@ PY
 EOF
 chmod +x "$T/motion/change.sh"
 
+# squash-phase (0.145.0, T172): a finished phase with an earlier squash
+# and nested notes, and one a tick away from done, for Squash Phase.
+R="$T/squash-phase"
+mkdir -p "$R"
+printf '# Squash phase\n\nA playtest case for Squash Phase.\n' > "$R/README.md"
+cat > "$R/PLAN.md" <<'EOF'
+# Plan
+
+## Phase 1 · Sketch
+
+What we drew first.
+
+- [x] Done (squashed): the first sketches; a name
+- [x] Rough out the panel: three tabs, one list
+    - [x] Try it on paper
+    Notes from the paper pass.
+- [x] Pick the colours
+
+## Phase 2 · Build
+
+Built in small steps.
+
+- [x] Make the first pass
+- [x] Wire up the second pass: lists and cards
+- [x] Check it against the sketch
+- [ ] Tidy the last screen
+
+## Phase 3 · Ship
+
+- [ ] Write the notes
+- [ ] Tell someone
+EOF
+git -C "$R" init -q
+git -C "$R" add README.md PLAN.md
+git -C "$R" commit -q -m "Start the plan"
+
+# edit-card (0.145.0, T173): every in-place write in the one card: Add Task
+# with sections, New Round with a pass and a failure, Add as Item and Save
+# as Reference from Clipboard. edit-card-no-todo has no TODO.md, for the ask.
+R="$T/edit-card"
+mkdir -p "$R"
+printf '# Edit card\n\nA playtest case for the edit card.\n' > "$R/README.md"
+cat > "$R/TODO.md" <<'EOF'
+# To do
+
+- [ ] Something at the top
+
+## Errands
+
+- [ ] Buy stamps
+
+## Writing
+
+- [ ] Draft the intro
+EOF
+cat > "$R/TESTING.md" <<'EOF'
+# Hand tests
+
+- [x] T1. The list opens (0.1.0).
+    Result: Works.
+- [ ] T2. The card closes on Esc (0.1.0). #fail
+    Result: Stayed open.
+- [ ] T3. The menu lines up (0.1.0).
+    Result:
+EOF
+printf '# Changelog\n\n## 0.2.0 — 2026-10-30\n\n### Added\n\n- The card.\n' > "$R/CHANGELOG.md"
+git -C "$R" init -q
+git -C "$R" add README.md TODO.md TESTING.md CHANGELOG.md
+git -C "$R" commit -q -m "Start"
+R="$T/edit-card-no-todo"
+mkdir -p "$R"
+printf '# No TODO.md here\n\n- [ ] Read this first #todo\n' > "$R/README.md"
+git -C "$R" init -q
+git -C "$R" add README.md
+git -C "$R" commit -q -m "Start"
+
 cat > "$T/README.md" <<EOF
 $MARK
 
@@ -1119,6 +1195,8 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`site-with-theme/\` (0.62.0): a Hugo site with a real microsite in \`docs/\`, and a theme, \`themes/fish/\`, holding \`exampleSite/\` and \`tests/sites/x/\`. Turn on Settings › Folders › Treat microsites as projects. Expect \`site-with-theme/docs\` in the Tasks scope menu, indented under site-with-theme, and neither fixture there. Expect both fixtures in Settings › Advanced › Hidden, as "A test site, not a project", and both on Posts › Show Posts as before. Remove \`exampleSite\` from Settings › Folders › Sites not treated like projects: expect it in the scope menu. Add it back afterwards. On Posts, expect the site menu to indent \`site-with-theme/docs\` under site-with-theme too (0.63.0).
 - Stop Treating as Project (0.63.0): in Settings › Advanced › Hidden, click Treat as Project on \`site-with-theme/…/exampleSite\`. Expect it in the Tasks scope menu. Press ⌘Z: expect it back in Hidden. Treat it as a project again, then right-click its name in its scope: expect Stop Treating as Project, which puts it back in Hidden. Its ⓘ offers the same under Project. \`test-project/\`'s \`PLAN.md\` card's Treat as Project works the same way: stopping brings the card back.
 - \`repo-with-plan/\`: a git repo with no LICENSE, a README reviewed 2026-08-01 and 4 commits since, and a 3-phase \`PLAN.md\` (Sketch done, Build current). Expect the Plan section with "✓ 1 phase done" at its top (Sketch, folded since 0.68.0), then Build with its 2 open tasks under it and Ship dimmed (0.55.0), and the bars lined up (0.57.1). Expect health rows: README drift with Mark Reviewed, and "No LICENSE" with Ignore and Add Task (0.53.0). Expect a "Tagged #repo-with-plan" section holding the task from \`notes/loose.md\` (0.55.0).
+- \`squash-phase/\` (0.145.0, T172): Squash Phase. Steps and what to record are in TESTING.md › T172. \`git -C ~/projects/test/squash-phase checkout .\` to start over.
+- \`edit-card/\` and \`edit-card-no-todo/\` (0.145.0, T173): the edit card, for Add Task, New post (in \`hugo-site/\`), Add as Item, Save as Reference and New Round. Steps and what to record are in TESTING.md › T173. \`git -C ~/projects/test/edit-card checkout .\` to start over.
 - \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0). Click "A published post": expect Edit, Preview, then View on site, which opens https://example.org/posts/published/. "A renamed post" opens https://example.org/posts/a-new-name/, from its \`slug:\`. "A post not built yet" has no page in \`public/\`, so it shows Edit and Preview only (0.59.0, 0.91.0).
 - \`today-filters/\` (0.136.0, T147): Today's filter bar. Steps and what to record are in TESTING.md › T147.
 - \`failed-tests/\` (0.135.0, T146): Focus the failed tests. Steps and what to record are in TESTING.md › T146. \`git -C ~/projects/test/failed-tests checkout .\` to start over.

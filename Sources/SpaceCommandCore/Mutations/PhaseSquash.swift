@@ -1,0 +1,135 @@
+/// Squash Phase: a finished plan phase's done lines folded into one ticked
+/// line, "Done (squashed): <item>; <item>; …", where the first one was, as
+/// `PLAN.md` is squashed by hand (docs/design/tasks.md, Auto-squash
+/// finished phases). The heading and its prose stay; what was removed is
+/// left to git. Pure: text in, text out, so the Writer runs it on the file
+/// as it stands when it writes.
+public enum PhaseSquash {
+    /// What Squash would write, for the preview card.
+    public struct Preview: Equatable, Sendable {
+        /// The squashed line's text, without its `- [x] `.
+        public var line: String
+        /// How many done lines it replaces, a squashed one among them.
+        public var replaces: Int
+    }
+
+    /// The preview for the phase named `name`, whose heading was at `line`;
+    /// nil when it isn't there, has an open box, or has fewer than two done
+    /// lines to fold.
+    public static func preview(_ text: String, phase name: String, near line: Int) -> Preview? {
+        let document = MarkdownDocument(text)
+        guard let range = range(of: name, near: line, in: document) else { return nil }
+        let blocks = doneBlocks(in: range, of: document)
+        guard blocks.count > 1, !hasOpenBox(in: range, of: document) else { return nil }
+        let parts = blocks.map { part(document[$0.lowerBound]) }
+        return Preview(line: prefix + parts.joined(separator: "; "), replaces: blocks.count)
+    }
+
+    /// The text with the phase's done lines, and what's nested under them,
+    /// replaced by `- [x] <squashed>` at the first one's place, its indent
+    /// and marker kept. Refused when the phase is gone or not all done.
+    public static func squash(_ text: String, phase name: String, near line: Int,
+                              to squashed: String) -> Result<String, Refusal> {
+        let written = squashed.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingWhitespace()
+        guard !written.isEmpty else { return .failure(.notApplicable("The squashed line is empty.")) }
+        var lines = TextLines(text)
+        let document = MarkdownDocument(lines: lines.contents)
+        guard let range = range(of: name, near: line, in: document) else {
+            return .failure(.notApplicable("The phase \(name) isn't in the file any more."))
+        }
+        guard !hasOpenBox(in: range, of: document) else {
+            return .failure(.notApplicable("\(name) has an open task again."))
+        }
+        let blocks = doneBlocks(in: range, of: document)
+        guard let first = blocks.first, blocks.count > 1 else {
+            return .failure(.notApplicable("\(name) has nothing left to squash."))
+        }
+        let head = document[first.lowerBound]
+        // Its indent and marker, up to the box's "[".
+        let marker = head.listItem?.checkboxOffset.flatMap { String(head.text.utf16.prefix($0 - 1)) } ?? "- "
+        for block in blocks.dropFirst().reversed() {
+            lines.replace(block, with: [])
+            // One blank line where two now meet.
+            let at = block.lowerBound
+            if at > 0, at < lines.count, lines[at - 1].trimmingWhitespace().isEmpty, lines[at].trimmingWhitespace().isEmpty {
+                lines.replace(at..<(at + 1), with: [])
+            }
+        }
+        lines.replace(first, with: ["\(marker)[x] \(written)"])
+        return .success(lines.text)
+    }
+
+    static let prefix = "Done (squashed): "
+
+    /// One done line's part: an earlier squash's list as it stands, else its
+    /// text without tags, cut at its first colon.
+    static func part(_ line: MarkdownLine) -> String {
+        let content = ItemText.display(line)
+        if let squashed = content.firstMatch(of: /(?i)\bdone \(squashed[^)]*\)\s*:?\s*/) {
+            let rest = String(content[squashed.range.upperBound...]).trimmingWhitespace()
+            return rest.isEmpty ? content.trimmingWhitespace() : rest
+        }
+        var label = ItemText.label(content)
+        if let colon = label.firstIndex(of: ":") { label = String(label[..<colon]) }
+        if label.hasSuffix(".") { label.removeLast() }
+        return label.trimmingWhitespace()
+    }
+
+    /// The lines under the phase's heading, up to the next heading that
+    /// ends it, as `PlanParser` reads phases: a `##` ends at the next `##`
+    /// or `#`; a top-level `###`, at the next heading at its level or above.
+    static func range(of name: String, near hint: Int, in document: MarkdownDocument) -> Range<Int>? {
+        let headings = document.lines.filter { $0.isBody && $0.heading.map { $0.level == 2 || $0.level == 3 } == true }
+        let named = headings.filter { line in
+            guard let heading = line.heading, ItemText.label(heading.text) == name else { return false }
+            // A `###` is a phase only outside a `##`.
+            return heading.level == 2 || !document.lines[..<line.index].contains { $0.isBody && $0.heading?.level == 2 }
+        }
+        guard let start = named.min(by: { abs($0.index - hint) < abs($1.index - hint) }), let level = start.heading?.level
+        else { return nil }
+        let end = document.lines.dropFirst(start.index + 1).first { line in
+            line.isBody && line.heading.map { $0.level <= level } == true
+        }?.index ?? document.lines.count
+        return (start.index + 1)..<end
+    }
+
+    /// Each done checkbox line not nested under another, with the lines
+    /// nested or continued under it; trailing blank lines stay.
+    static func doneBlocks(in range: Range<Int>, of document: MarkdownDocument) -> [Range<Int>] {
+        var blocks: [Range<Int>] = []
+        var at = range.lowerBound
+        while at < range.upperBound {
+            let line = document[at]
+            guard line.isBody, let item = line.listItem, isDone(line) else { at += 1; continue }
+            var end = at + 1
+            var last = at
+            while end < range.upperBound {
+                let next = document[end]
+                if next.isBlank { end += 1; continue }
+                guard indent(of: next) > item.indent else { break }
+                last = end
+                end += 1
+            }
+            blocks.append(at..<(last + 1))
+            at = last + 1
+        }
+        return blocks
+    }
+
+    static func hasOpenBox(in range: Range<Int>, of document: MarkdownDocument) -> Bool {
+        range.contains { at in
+            let line = document[at]
+            return line.isBody && line.listItem?.checkbox != nil && !isDone(line) && ItemText.hasContent(line)
+        }
+    }
+
+    static func isDone(_ line: MarkdownLine) -> Bool {
+        guard let checkbox = line.listItem?.checkbox else { return false }
+        return checkbox.isDone || line.tags.contains { $0.role == .todone }
+    }
+
+    static func indent(of line: MarkdownLine) -> Int {
+        if let item = line.listItem { return item.indent }
+        return line.text.prefix { $0 == " " || $0 == "\t" }.reduce(0) { $0 + ($1 == "\t" ? 4 : 1) }
+    }
+}

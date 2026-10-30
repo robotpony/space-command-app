@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.145.0 — 2026-10-30
+
+### Added
+
+- Squash a finished phase: once every task in a plan phase is done, its count reads Squash…. It shows the one line it would write, for you to edit, then puts it in place of the done lines, keeping the heading and its text. Undo or ⌘Z puts them back.
+- A finished phase that's folded away has Squash Phase… on its right-click menu, while it has more than one done line.
+
+### Changed
+
+- Adding a task, a new post, Add as Item, Save as Reference, and New Round open the same card: what it does, where it goes (click it to choose), the text, a line on what's written, then Cancel and the button that does it. The text wraps as it grows. Return, ⌘Return, and Esc work as before.
+
+### Fixed
+
+- A file you're editing sank to the bottom of its project and Today. For an hour after it changes, its tasks now lead, below your focus, the plan, and `#p0`, and hold still while the pointer is over the list.
+
 ## 0.144.5 — 2026-10-29
 
 ### Fixed

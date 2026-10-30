@@ -242,6 +242,10 @@ final class DockPanel: NSObject, NSWindowDelegate {
             switch kind {
             case .tasks, .stale: if let id = part.appSide { Task { await library.undo(appSide: id) } }
             case .copies: clipboard.undo(copies: part.copies)
+            case .phase:
+                if let change = part.change {
+                    Task { if await library.undo(change: change, appSide: part.appSide) != nil { NSSound.beep() } }
+                }
             // Its undo entry brings the copies back with the tasks.
             case .today:
                 if let id = part.appSide {

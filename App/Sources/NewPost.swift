@@ -147,12 +147,12 @@ extension PostsController {
     }
 }
 
-/// The new-post row, at the top of a site's Drafts, in Add Task's shape
-/// (docs/design/posts.md, New post's row, redesigned): a dashed ring, the
-/// system's field (focused) with the section as a chip at its end, and the
-/// file it will make under it in Faint mono. The chip's menu picks the
-/// section, then Folder or Single file. Return writes it, Esc cancels; a
-/// file that's already there turns the ring Amber, and Return waits.
+/// New post, at the top of a site's Drafts, in the edit card
+/// (docs/design/tasks.md, Inline edits share one card): "New post in w42 ›
+/// posts ▾", the title, the file it will make in mono, then Cancel and
+/// Create Post. The destination's menu picks the section, then Folder or
+/// Single file. Return writes it, Esc cancels; a file that's already there
+/// rings the field Amber, says so, and Return waits.
 struct NewPostRow: View {
     let site: HugoSite
     let posts: PostsController
@@ -164,8 +164,6 @@ struct NewPostRow: View {
     @State private var working = false
     @State private var problem: PostsController.HugoError?
     @State private var focus = 0
-    @State private var chipWidth: CGFloat = 0
-    @State private var hovering = false
 
     #if DEBUG
     /// `--new-post`: a title typed, "Sidebars, revisited" or `--new-post-title`'s.
@@ -184,103 +182,47 @@ struct NewPostRow: View {
         let slug = HugoNewPost.slug(title)
         let path = posts.newPostPath(slug.isEmpty ? "untitled" : title, section: current.path, bundle: folders, in: site)
         let taken = !slug.isEmpty && posts.exists(path, in: site)
-        HStack(alignment: .top, spacing: 8) {
-            Circle()
-                .strokeBorder(Palette.sage, style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2]))
-                .frame(width: 10, height: 10)
-                .padding(.top, 6)
-                .padding(.leading, 2.5)
-                .frame(width: 18, alignment: .leading)
-            VStack(alignment: .leading, spacing: 4) {
-                NewTaskField(text: $title, placeholder: "Title", trailing: chipWidth + 6, focus: focus,
-                             label: "New post title in \(site.name)",
-                             onSubmit: { _ in if !slug.isEmpty && !taken { create(current, folders) } },
-                             onCancel: { posts.composing = nil })
-                    .frame(height: Typeface.scaled(22))
-                    .overlay {
-                        // The system's ring can't be tinted: a clash draws its own.
-                        if taken {
-                            RoundedRectangle(cornerRadius: 6)
-                                .strokeBorder(Palette.amber, lineWidth: 2)
-                                .allowsHitTesting(false)
-                        }
-                    }
-                    .overlay(alignment: .trailing) {
-                        chip(current.path.isEmpty ? site.contentDir : current.path,
-                             sections: sections, current: current, folders: folders)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chipWidth = $0 }
-                            // Capped from outside, so the chip is only as wide as it reads, and
-                            // the field keeps the rest of its room and its clicks.
-                            .frame(maxWidth: 150, alignment: .trailing)
-                            .padding(.trailing, 3)
-                    }
-                    .onChange(of: title) { problem = nil }
-                if taken {
-                    (Text(path).font(Typeface.code(byMeta: true)) + Text(" already exists."))
-                        .font(Typeface.meta())
-                        .foregroundStyle(Palette.amber)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                } else if let problem, let failure = problem.failure {
-                    // `hugo` failed: Preview's way out, in Dim, as under the header.
-                    Text(PreviewNote.failed(problem.line, failure))
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.dim)
-                        .tint(Palette.sage)
-                        .lineLimit(4)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .environment(\.openURL, PreviewNote.links(for: site, state: state))
-                } else if let problem {
-                    Text(problem.line)
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.terracotta)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                } else {
-                    Text(working ? "Creating \(path)…" : path)
-                        .font(Typeface.code(byMeta: true))
-                        .foregroundStyle(Palette.faint)
-                        .lineLimit(2)
-                        .truncationMode(.middle)
-                        .textSelection(.enabled)
-                }
+        let name = current.path.isEmpty ? site.contentDir : current.path
+        let ready = !slug.isEmpty && !taken && !working
+        let file = Text(path).font(Typeface.code(byMeta: true))
+        EditCard(action: "New post in", destination: Text("\(site.name) › \(name)"),
+                 choose: { menu(sections: sections, current: current, folders: folders).popUp(below: $0) },
+                 chooseHelp: "Choose the section, and Folder or Single file",
+                 note: taken ? Text("\(file) is already there.")
+                     : working ? Text("Creating \(file)…") : Text("Makes \(file) as a draft, with hugo new."),
+                 warns: taken, verb: "Create Post", canSubmit: ready,
+                 cancel: { posts.composing = nil }, submit: { if ready { create(current, folders) } },
+                 field: AnyView(CardField(text: $title, placeholder: "Title", focus: focus, label: "New post title in \(site.name)",
+                                          warns: taken,
+                                          onSubmit: { _ in if ready { create(current, folders) } },
+                                          onCancel: { posts.composing = nil })
+                     .onChange(of: title) { problem = nil }),
+                 extra: problem.map { problem in AnyView(problemLine(problem)) })
+            .onAppear {
+                #if DEBUG
+                if let fixture = Self.fixture { title = fixture }
+                #endif
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 4)
-        .padding(.horizontal, 4)
-        .onAppear {
-            #if DEBUG
-            if let fixture = Self.fixture { title = fixture }
-            #endif
-        }
     }
 
-    /// The section, as Add Task's destination chip; its menu lists the
-    /// sections, then Folder and Single file, each group checked.
-    private func chip(_ name: String, sections: [HugoNewPost.Section], current: HugoNewPost.Section,
-                      folders: Bool) -> some View {
-        HStack(spacing: 2) {
-            Text(name)
-                .font(Typeface.meta())
-                .lineLimit(1)
-                .truncationMode(.middle)
-            Chevron()
-                .stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, lineJoin: .round))
-                .frame(width: 12, height: 12)
+    /// Why `hugo new` didn't make it: Preview's way out, in Dim, as under
+    /// the header, or the error in Terracotta.
+    @ViewBuilder private func problemLine(_ problem: PostsController.HugoError) -> some View {
+        if let failure = problem.failure {
+            Text(PreviewNote.failed(problem.line, failure))
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.dim)
+                .tint(Palette.sage)
+                .lineLimit(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .environment(\.openURL, PreviewNote.links(for: site, state: state))
+        } else {
+            Text(problem.line)
+                .font(Typeface.prose())
+                .foregroundStyle(Palette.terracotta)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
         }
-        .foregroundStyle(hovering ? Palette.text : Palette.dim)
-        .padding(.horizontal, 5)
-        .frame(height: Typeface.scaled(16))
-        .background(Palette.overlay, in: .rect(cornerRadius: 4))
-        .frame(minHeight: 22)
-        .fixedSize(horizontal: false, vertical: true)
-        .overlay(ClickTarget(toolTip: "Choose where it goes", opensMenu: true, onHover: { hovering = $0 }) {
-            menu(sections: sections, current: current, folders: folders).popUp(below: $0, trailing: true)
-        })
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Section: \(name)")
-        .accessibilityAddTraits(.isButton)
     }
 
     private func menu(sections: [HugoNewPost.Section], current: HugoNewPost.Section, folders: Bool) -> NSMenu {
