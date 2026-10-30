@@ -109,6 +109,7 @@ final class Library {
 
     /// `forgettingFolders` removes every granted folder first: `--reset-all`.
     func start(settings: IndexSettings, forgettingFolders: Bool = false) {
+        WriteLog.prune()
         if let directory = Self.configDirectory {
             // --reset-all starts a test run's configs empty too.
             if forgettingFolders { try? FileManager.default.removeItem(at: directory) }
@@ -341,6 +342,7 @@ final class Library {
         guard let index else { return .failure(.failed("The index isn't open.")) }
         do {
             let receipt = try await index.perform(label, changes)
+            log(receipt)
             await refresh()
             return .success(receipt.change)
         } catch {
@@ -348,6 +350,12 @@ final class Library {
             await refresh()
             return .failure(error)
         }
+    }
+
+    /// Each write in the app-side log `sc writes` reads (WriteLog).
+    /// An undo's label already reads "Undo Complete".
+    private func log(_ receipt: WriteReceipt) {
+        WriteLog.record(receipt, url: url(of:))
     }
 
     /// The paths of a root's files the index holds, for match counts.
@@ -547,7 +555,7 @@ final class Library {
         if let reason = readOnly() { return .readOnly(reason) }
         if let id, let at = appSide.firstIndex(where: { $0.id == id }) { appSide.remove(at: at) }
         do {
-            try await index.undo(change)
+            log(try await index.undo(change))
             await refresh()
             return nil
         } catch {
@@ -596,14 +604,14 @@ final class Library {
             if change.at > write {
                 appSide.removeLast()
                 try? await change.undo(index)
-                if change.withWrite { _ = try? await index.undoLast() }
+                if change.withWrite, let receipt = try? await index.undoLast() { log(receipt) }
                 await refresh()
                 return nil
             }
         }
         if let reason = readOnly() { return .readOnly(reason) }
         do {
-            try await index.undoLast()
+            log(try await index.undoLast())
             await refresh()
             return nil
         } catch {

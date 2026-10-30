@@ -1,9 +1,16 @@
 {
   "name": "space-command",
-  "version": "0.1.0",
-  "description": "Space Command for Claude Code: copies a turn's numbered questions for Space Command's Clipboard tab, and maps your running sessions.",
-  "author": { "name": "Bruce Alderson" },
+  "version": "0.2.0",
+  "description": "Space Command for Claude Code: copies a turn's numbered questions for Space Command's Clipboard tab, tells a session which changes you made from Space Command, and maps your running sessions.",
+  "author": {
+    "name": "Bruce Alderson"
+  },
   "homepage": "https://space-command.ca",
   "license": "UNLICENSED",
-  "keywords": ["space-command", "clipboard", "questions", "agents"]
+  "keywords": [
+    "space-command",
+    "clipboard",
+    "questions",
+    "agents"
+  ]
 }

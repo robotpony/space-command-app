@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.146.0 — 2026-10-30
+
+### Added
+
+- Space Command keeps a week's list of the edits it makes for you (ticked boxes, new tasks, squashes and undos), on your Mac and never in your folders. Space Command for Claude Code reads it when a session starts, so Claude knows those changes are yours.
+
 ## 0.145.2 — 2026-10-30
 
 ### Fixed

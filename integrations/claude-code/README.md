@@ -4,7 +4,7 @@ A Claude Code plugin that hands Claude's work to Space Command's Clipboard tab (
 
 - **Copy questions** (a Stop hook, `scripts/copy-questions.py`): when a turn's last message asks numbered questions ("12. Should …?"), it copies them headed `␣⌘ Questions · <session> · <date> · in <folder>`, so the Clipboard tab files them under the project and offers Q&A. The folder is the git folder's path (`~/…`). Nothing is copied when there are no questions, or when the clipboard already holds them. It never blocks the stop.
 - **Agent map** (`/space-command:agent-map`): copies a map of every running session as a `␣⌘ Agents` copy, which the Clipboard tab draws as a map.
-- **Edit log** (to come, question 89): a SessionStart hook printing `sc writes --since 1h`, once that command exists.
+- **Your edits** (a SessionStart hook, `scripts/sc writes --since 1h`): Space Command 0.146.0 and later log each write they make for the user in `writes.jsonl` beside the index (a week kept, never in a folder; the store build's is in its container). At a session's start the hook prints the last hour's for files in the session's git folder, so the session knows those changes are the user's; it prints nothing when there are none, or in the home folder. In a terminal: `python3 scripts/sc writes [--since 30m|1h|2d] [--in <folder>]`.
 
 ## Install
 

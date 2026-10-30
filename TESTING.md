@@ -1138,6 +1138,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Each near miss leaves the tile open. Each button takes a click anywhere in a 24 pt tall area around its word.
     3. Do the same on a plain text copy's Save as Reference · Add as Item · Copy, and a link's Open.
     Result:
+- [ ] T175. Claude sessions see your edits from the panel (0.146.0, Space Command for Claude Code 0.2.0). #p0
+    1. With the plugin installed, tick a task in this repo's PLAN.md from the panel.
+    2. Start a Claude Code session here: its first context says "The user made these edits from Space Command's panel" with "Complete in PLAN.md (line …)".
+    3. Undo the tick, then run `python3 integrations/claude-code/scripts/sc writes` in a terminal: it lists both, the undo as "Undo Complete".
+    4. In a folder with no edits in the last hour, the command prints nothing.
+    Result:
 - [ ] T174. Every filter bar names only the choice that's on (bug, 0.145.2). #p0
     1. On each tab (Today, All projects, Tasks, Posts and Clipboard), show the filter bar (⌘F, then Esc): every choice is an icon, and only the one that's on is named, All included. Today's Stale still shows its count beside its icon.
     2. Pick another choice on each: its name shows and All's goes. Hover a choice that's off: its name shows after the usual delay.
