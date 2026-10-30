@@ -188,22 +188,23 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Claude-friendly** (a group, the user's call 2026-10-19): Space Command working well beside Claude Code sessions in the same repos.
 
-- [ ] Claude knows the user's own edits made in Space Command: a log of the app's writes, printed for a session by a hook (`docs/design/claude.md` › The user's edits)
-- [ ] Answers sent straight to a session: Q&A's answers go to the session that asked (a file it reads, or a message), after the clipboard round trip Q&A does today (2026-10-20)
+- [ ] Claude knows the user's own edits made in Space Command: a log of the app's writes, printed for a session by a hook, installed from Settings › Integrations (decided, question 89; `docs/design/claude.md` › The user's edits)
+- [ ] Answers sent straight to a session: a file the session reads first, channels later (decided, question 90; `docs/design/claude.md`)
 - [ ] Send to a running Claude Code session through a channel (`docs/design/claude.md` › Channels)
-- [ ] A session points the user at an item in the panel, through the `spacecommand://reveal` link (built for obsidian-command in 0.72.0)
-- [ ] The current focus in VS Code's status bar (the user, 2026-10-28), once the app and Space Command for VS Code can talk; needs Mac app work. The extension itself is under way in its own session (`docs/design/vscode-command.md`), and its row joins Settings › Integrations once it ships.
+- [ ] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (decided, question 91; `docs/design/claude.md`)
+- [ ] The current focus in VS Code's status bar, through a file the app writes and the extension watches (decided, question 92; `docs/design/claude.md`, `docs/design/vscode-command.md`)
 - [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 
 **Plans and projects**
 
-- [ ] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; mocked, questions 82–86 (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
-- [ ] Rename a project without renaming its folder (`docs/design/projects.md` › Rename a project)
+- [ ] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; decided, questions 82–86 (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
+- [ ] Inline edits share Squash Phase's card: Add Task, New post, Add as Item, Save as Reference, New Round; mocked, questions 95–99 (`docs/design/tasks.md` › Inline edits share one card, `mocks/inline-edit.html`)
+- [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
 
 **Posts and Clipboard**
 
-- [ ] Blogging systems other than Hugo (the user, 2026-10-22): Posts and the welcome's defaults assume Hugo today.
+- [ ] Blogging systems other than Hugo: a plain Markdown folder first, then Jekyll, Eleventy and Astro, each with fixtures and hand tests (decided, question 93; `docs/design/posts.md`)
 - [ ] Images and files on the Clipboard tab (the user, 2026-10-19): today only text is listed.
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)

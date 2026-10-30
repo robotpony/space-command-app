@@ -1,0 +1,312 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inline Editing</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-30). The user, after squash-phase.html round 1b: "the interaction should be used for adding
+  items (e.g., #todos) so these match." Squash Phase's preview is a card that opens in place: a line saying what
+  it does and where, the field, a faint line on what it writes, then Cancel and the verb. This page draws the
+  panel's other in-place writes, each as built beside the same card: Add Task (the + row, decided 2026-10-22,
+  question 10: one line, the destination as a chip, no buttons), Clipboard's Add as Item, and New post.
+  Styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.bar-top label { display:inline-flex; gap:8px; align-items:center; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .btn { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.btn { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.cols { display:grid; grid-template-columns:repeat(3, 380px); gap:32px 24px; align-items:start; }
+@media (max-width:1240px) { .cols { grid-template-columns:repeat(auto-fill, minmax(min(380px, 100%), 380px)); } }
+.col { display:grid; gap:12px; min-width:0; align-content:start; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:64px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col .log { font-size:11.5px; color:var(--ink-dim); min-height:48px; }
+.col .log code { font-size:10.5px; }
+.sc { width:380px; max-width:100%; box-sizing:border-box; min-height:520px; position:relative; }
+
+/* The panel's chrome, as built. */
+.lights { display:flex; gap:6px; margin-right:2px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554; }
+svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
+.bar2 button { display:flex; align-items:center; justify-content:center; gap:4px; height:28px; min-width:24px; padding:0 5px; border-radius:7px; flex:none; }
+.bar2 button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
+.focus.slim { display:grid; grid-template-columns:18px 1fr; gap:2px 8px; }
+.focus.slim .k { grid-column:1 / -1; }
+.focus.slim .box { margin-top:3px; }
+.focus.slim .line { display:block; font-size:12px; color:var(--dim); margin-top:2px; }
+.fold { font-size:11.5px; color:var(--faint); padding:0 12px 4px; }
+.plan { padding:0 8px 8px; display:grid; gap:1px; }
+.phase { padding:5px 4px; border-radius:7px; }
+.phase .plus { color:var(--dim); font-size:14px; line-height:1; padding:0 2px; cursor:pointer; }
+.plan .item, .plan .new, .plan .card { margin-left:10px; }
+.item.fresh { background:color-mix(in srgb, var(--sage) 12%, transparent); }
+.proj .pad { padding:0 8px 8px; display:grid; gap:2px; }
+
+/* As built: the + row. A dashed box, the system's field, the destination as a chip inside it. */
+.new { display:grid; grid-template-columns:18px 1fr; gap:8px; align-items:start; padding:3px 4px; }
+.new .dash { width:14px; height:14px; box-sizing:border-box; border:1.5px dashed var(--faint); border-radius:4px; margin-top:4px; }
+.new .ring { border-radius:50%; }
+.new .fld { position:relative; display:flex; align-items:center; height:22px; background:var(--base); border:1px solid var(--edge); border-radius:6px; box-shadow:0 0 0 3px color-mix(in srgb, var(--sage) 35%, transparent); }
+.new input { flex:1; min-width:0; font:inherit; font-size:13px; color:var(--text); background:none; border:0; outline:0; padding:0 7px; }
+.chip { flex:none; display:inline-flex; align-items:center; gap:2px; margin-right:3px; height:16px; padding:0 5px; border-radius:4px; background:var(--overlay); color:var(--dim); font-size:11px; cursor:pointer; white-space:nowrap; }
+.chip code { font-family:var(--mono); font-size:10.5px; }
+.new .path { grid-column:2; font-family:var(--mono); font-size:10.5px; color:var(--faint); }
+
+/* Matched: the card Squash Phase opens, in place. */
+.card { margin:4px 4px 6px; padding:10px; border-radius:10px; background:var(--base); border:1px solid var(--edge); display:grid; gap:8px; font-size:12px; color:var(--dim); box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.card .h { color:var(--text); font-weight:600; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.card .h .to { font-weight:500; color:var(--dim); display:inline-flex; align-items:center; gap:2px; cursor:pointer; border-radius:4px; padding:0 3px; margin-left:-3px; }
+.card .h .to:hover { background:var(--overlay); color:var(--text); }
+.card .h .to code { font-family:var(--mono); font-size:11px; }
+.card textarea { font-family:var(--app); font-size:13px; line-height:1.45; color:var(--text); background:var(--overlay); border:0; border-radius:6px; padding:6px 8px; resize:none; width:100%; box-sizing:border-box; field-sizing:content; min-height:34px; }
+.card textarea:focus { outline:2px solid color-mix(in srgb, var(--sage) 60%, transparent); }
+.card .gone { font-size:11px; color:var(--faint); }
+.card .gone code { font-family:var(--mono); font-size:10.5px; }
+.card .do { display:flex; justify-content:flex-end; gap:14px; align-items:center; }
+.card .do .kind { margin-right:auto; }
+.card .do button.go { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; font-weight:600; }
+.card .do button.go[disabled] { opacity:.45; }
+.kind { display:inline-flex; background:var(--overlay); border-radius:6px; padding:1px; }
+.kind button { font-size:11.5px; padding:2px 8px; border-radius:5px; color:var(--dim); }
+.kind button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.card.warn textarea { outline:2px solid color-mix(in srgb, var(--amber) 70%, transparent); }
+
+/* Clipboard: an opened copy */
+.tile { background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:10px 12px; display:grid; gap:8px; }
+.tile .t { font-size:12.5px; color:var(--text); line-height:1.45; }
+.tile .meta { font-size:11px; color:var(--faint); display:flex; gap:8px; }
+.tile .acts { display:flex; gap:12px; font-size:11.5px; color:var(--sage); font-weight:600; }
+.tile .acts span { cursor:pointer; }
+.tile .old { display:grid; gap:8px; }
+.tile .old input { font:inherit; font-size:13px; color:var(--text); background:var(--overlay); border:0; border-radius:7px; padding:6px 9px; outline:0; }
+.tile .old .r { display:flex; align-items:center; gap:8px; }
+.tile .old .r .file { margin-left:auto; font-family:var(--mono); font-size:10.5px; color:var(--dim); }
+.tile .old .do { display:flex; justify-content:flex-end; gap:14px; }
+.tile .old .do button:last-child { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; font-weight:600; }
+.tile .card { margin:0; }
+
+/* Posts */
+.post { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:5px 4px; font-size:13px; }
+.post .mk { width:9px; height:9px; border-radius:50%; border:1.5px solid var(--sage); margin:4px 0 0 3px; box-sizing:border-box; }
+.post small { display:block; font-size:11px; color:var(--faint); }
+.post.fresh { background:color-mix(in srgb, var(--sage) 12%, transparent); border-radius:7px; }
+.menu-at { position:absolute; z-index:5; }
+.menu span { cursor:default; }
+.menu span:hover { background:var(--sage); color:var(--base); }
+.menu span.on::before { content:"✓"; position:absolute; margin-left:-12px; }
+.menu span { position:relative; padding-left:20px; }
+
+.inv { max-width:900px; font-size:13px; color:var(--ink-dim); }
+.inv table { border-collapse:collapse; width:100%; font-size:12.5px; }
+.inv th, .inv td { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid var(--rule); vertical-align:top; }
+.inv th { color:var(--ink); font-weight:600; }
+.inv td:first-child { color:var(--ink); white-space:nowrap; }
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Inline Editing</h1>
+    <p class="lede">Squash Phase opens a card in place. It says what it does and where, holds the field, adds a faint line on what gets written, and ends with Cancel and the verb. This page draws the panel's other in-place writes the same way, beside how they're built today. <b>Flip Form</b> to compare. Type in a field, then press the verb (or Return) to see the row arrive. Click the destination to change it.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <label>Form <span class="seg" id="form"><button aria-pressed="false" data-v="built">As built</button><button aria-pressed="true" data-v="card">Matched: the card</button></span></label>
+    <button class="btn" id="reset">Reset</button>
+  </div>
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>The card, everywhere it writes</h2>
+    <ul>
+      <li><b>One shape.</b> A card opens in place where the result will land. Its first line names the action and the destination, and the destination is the control ("New task in <code>PLAN.md</code> › Phase 19 · Beta ▾"). Then the field, which grows to fit. Then a faint line on what's written and where ("Goes after Phase 19's last open task"). Last, Cancel and the specific verb, with any choice further left (Task | Idea), per the HIG order.</li>
+      <li><b>The keys stay.</b> Return does the verb, ⌘Return adds and opens a fresh card (Add Task only), and Esc cancels. The buttons are there for the mouse and to say what Return does.</li>
+      <li><b>It replaces the one-line + row</b> decided on 2026-10-22 (question 10: the destination as a chip in the field, no buttons, no key line). The card is taller, about 110 pt against 30, but it reads the same as Squash Phase and Add as Item, and the destination gets room for its full name.</li>
+      <li><b>Nothing else changes:</b> where a task lands, the section menu, ⌘Z, the "has no TODO.md. Create it?" ask (it takes the card's foot), and New post's clash warning (Amber ring, Return waits).</li>
+    </ul>
+  </section>
+
+  <section class="inv">
+    <h2>Where the panel edits inline today</h2>
+    <table>
+      <tr><th>Where</th><th>What</th><th>Form today</th><th>With the card</th></tr>
+      <tr><td>Tasks, Today, Posts' tasks</td><td>Add Task: the + on a group, a phase, or Add Task Here</td><td>One-line + row, destination chip, no buttons</td><td>Card (drawn)</td></tr>
+      <tr><td>Posts</td><td>New post, at the top of a site's Drafts</td><td>Add Task's row, section chip, path under it</td><td>Card (drawn)</td></tr>
+      <tr><td>Clipboard</td><td>Add as Item: a copy to a <code>#todo</code> or <code>#idea</code></td><td>Field, Task/Idea switch, file menu, Cancel · Add Task</td><td>Card (drawn); already close</td></tr>
+      <tr><td>Clipboard</td><td>Save as Reference: a copy to the project's reference file</td><td>Title field, Cancel · Save</td><td>Card</td></tr>
+      <tr><td>Tasks, a test file</td><td>New Round: the version, Clear Result lines, failures to log</td><td>A confirm row at the section's top, Cancel · New Round</td><td>Card</td></tr>
+      <tr><td>Tasks, a plan</td><td>Squash Phase (new, questions 82–86)</td><td>The card</td><td>The model</td></tr>
+      <tr><td>Clipboard, Q&amp;A</td><td>A note on an answer</td><td>A field under the choices, saved as you type</td><td>Stays: it's a note, not a write to a file</td></tr>
+      <tr><td>Tasks, Posts, Clipboard</td><td>Search, and the project picker's find field</td><td>Fields that filter</td><td>Stay: they don't write</td></tr>
+    </table>
+    <p>Settings has its own fields (a site's preview command and note, a folder's ignores edited in place). Those are a form in a window, so they're left as they are.</p>
+  </section>
+</div>
+
+<script>
+const P = d => `<svg class="i" viewBox="0 0 16 16">${d}</svg>`;
+const ICON = {
+  today: P('<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>'),
+  projects: P('<path d="M2.5 5V3.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 6.5h11"/>'),
+  tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  posts: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M6.2 8h4M6.2 10.5h4"/>'),
+  clipboard: P('<rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/>'),
+  more: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
+  search: P('<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>'),
+  All: P('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'),
+  Tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  Ideas: P('<path d="M8 2.2a4 4 0 0 0-2.4 7.2c.5.4.8.9.8 1.5V11h3.2v-.1c0-.6.3-1.1.8-1.5A4 4 0 0 0 8 2.2z"/><path d="M6.6 13.4h2.8"/>'),
+  Plan: P('<path d="M3 4h10M3 8h10M3 12h6"/>'),
+  Drafts: P('<circle cx="8" cy="8" r="4.5"/>'),
+  Published: P('<circle cx="8" cy="8" r="4.5" fill="currentColor"/>'),
+  'Q&A': P('<path d="M3 3.5h10v7H7.5L4.5 13v-2.5H3z"/>'),
+  Links: P('<path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7"/><path d="M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7"/>'),
+  Saved: P('<path d="M4.5 2.5h7v11L8 10.8 4.5 13.5z"/>'),
+};
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let look = 'light', form = 'card';
+
+const PLACES = {
+  task: ['Phase 19 · Beta', 'Phase 20 · Before 1.0', 'Top of file'],
+  item: ['TODO.md', 'PLAN.md', 'BUGS.md'],
+  post: ['posts', 'notes', 'til'],
+};
+const S0 = () => ({
+  task: { open: true, text: 'Write the tester note', to: 0, added: [], menu: null, log: 'The + on Phase 19 opened the row.' },
+  item: { open: true, text: 'Check the feed URL once the appcast moves', idea: false, to: 0, menu: null, log: 'Add as Item on the copy opened the form.' },
+  post: { open: true, text: 'Sidebars, revisited', to: 0, added: [], menu: null, log: 'New post opened the row at the top of Drafts.' },
+});
+let st = S0();
+
+function head(tab, scope, bar) {
+  const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
+  return `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${scope} <small>▾</small></span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === tab}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>
+    <div class="bar2"><button>${ICON.search}</button><span class="rule"></span><button aria-pressed="true">${ICON.All}<span>All</span></button>${bar.map(k => `<button>${ICON[k]}</button>`).join('')}</div>`;
+}
+const focus = (t, l) => `<div class="focus slim"><span class="k">Focus</span><span class="box"></span><span class="body"><span class="t">${t}</span><span class="line">${l}</span></span></div>`;
+const chev = '<small style="font-size:9px">▾</small>';
+
+function card(k, { h, to, kind = '', gone, verb, warn = false }) {
+  const s = st[k];
+  return `<div class="card${warn ? ' warn' : ''}"><span class="h">${h} <span class="to" data-menu="${k}">${to} ${chev}</span></span>
+    <textarea data-edit="${k}" rows="1" placeholder="${k === 'post' ? 'Title' : 'New task'}">${esc(s.text)}</textarea>
+    <span class="gone">${gone}</span>
+    <div class="do">${kind}<button data-do="cancel" data-k="${k}">Cancel</button><button class="go" data-do="go" data-k="${k}"${s.text.trim() && !warn ? '' : ' disabled'}>${verb}</button></div></div>`;
+}
+
+function menu(k) {
+  const s = st[k]; if (!s.menu) return '';
+  return `<div class="menu menu-at" style="left:${s.menu.x}px; top:${s.menu.y}px">${PLACES[k].map((p, i) => `<span data-pick="${i}" data-k="${k}" class="${i === s.to ? 'on' : ''}">${p}</span>`).join('')}</div>`;
+}
+
+function taskPanel() {
+  const s = st.task, to = PLACES.task[s.to];
+  const editor = !s.open ? '' : form === 'built'
+    ? `<div class="new"><span class="dash"></span><span class="fld"><input data-edit="task" value="${esc(s.text)}" placeholder="New task"><span class="chip" data-menu="task"><code>PLAN.md</code> › ${to.replace(/ · .*/, '')} ${chev}</span></span></div>`
+    : card('task', { h: 'New task in', to: `<code>PLAN.md</code> › ${to}`, gone: to === 'Top of file' ? 'Goes after the open tasks above the first <code>##</code>.' : `Goes after ${to.replace(/ · .*/, '')}’s last open task. ⌘Return adds another.`, verb: 'Add Task' });
+  const rows = ['Name the Slack channel', 'Move the feed to space-command.ca', 'The first beta', ...s.added.filter(a => a.to === 0).map(a => a.t)];
+  return `<div class="sc" data-look="${look}" data-k="task">${head('tasks', 'space-command', ['Tasks', 'Ideas', 'Plan'])}${focus('Search at scale', 'Time it on 4,000 and 100,000 items in Release, typing and deleting alike.')}
+    <div class="proj"><header><span class="name">PLAN.md</span><span class="count">${rows.length + 6}</span></header><div class="fold">✓ 18 phases done</div>
+    <div class="plan"><div class="phase now"><span>Phase 19 · Beta</span><span class="bar" style="--w:25%"><i></i></span><span style="display:flex;gap:6px;align-items:center">1/${rows.length + 1}<span class="plus" data-do="open" data-k="task" title="New task in Phase 19">+</span></span></div>
+    ${editor}
+    ${rows.map((t, i) => `<div class="item${i >= 3 ? ' fresh' : ''}"><span class="box"></span><span class="txt">${esc(t)}</span></div>`).join('')}
+    <div class="phase"><span>Phase 20 · Before 1.0</span><span class="bar" style="--w:30%"><i></i></span><span>3/${10 + s.added.filter(a => a.to === 1).length}</span></div></div></div>${menu('task')}</div>`;
+}
+
+function itemPanel() {
+  const s = st.item, to = PLACES.item[s.to];
+  const body = !s.open ? '' : form === 'built'
+    ? `<div class="old"><input data-edit="item" value="${esc(s.text)}"><div class="r"><span class="kind"><button data-idea="0" aria-pressed="${!s.idea}">#todo</button><button data-idea="1" aria-pressed="${s.idea}">#idea</button></span><span class="file" data-menu="item">${to} ${chev}</span></div><div class="do"><button data-do="cancel" data-k="item">Cancel</button><button data-do="go" data-k="item">${s.idea ? 'Add Idea' : 'Add Task'}</button></div></div>`
+    : card('item', { h: s.idea ? 'New idea in' : 'New task in', to: `space-command › <code>${to}</code>`, gone: `Goes at the top of ${to} as ${s.idea ? 'an idea' : 'a task'}. The copy stays.`, verb: s.idea ? 'Add Idea' : 'Add Task',
+        kind: `<span class="kind"><button data-idea="0" aria-pressed="${!s.idea}">Task</button><button data-idea="1" aria-pressed="${s.idea}">Idea</button></span>` });
+  return `<div class="sc" data-look="${look}" data-k="item">${head('clipboard', 'space-command', ['Q&A', 'Links', 'Saved'])}
+    <div class="tile"><span class="meta"><span>4 min ago</span><span>space-command</span></span>
+      <span class="t">Once the appcast moves to space-command.ca, check that the feed URL in Info.plist matches, and that an old build still finds the update.</span>
+      ${s.open ? body : '<span class="acts"><span data-do="open" data-k="item">Add as Item</span><span>Save as Reference</span><span>Copy</span></span>'}</div>
+    <div class="tile" style="opacity:.75"><span class="meta"><span>1 h ago</span></span><span class="t">tools/debug.sh test --folder ~/projects/test</span></div>${menu('item')}</div>`;
+}
+
+function postPanel() {
+  const s = st.post, to = PLACES.post[s.to], file = `content/${to}/${slug(s.text) || '…'}/index.md`;
+  const clash = slug(s.text) === 'on-sidebars' && to === 'posts';
+  const editor = !s.open ? '' : form === 'built'
+    ? `<div class="new"><span class="dash ring"></span><span class="fld"${clash ? ' style="box-shadow:0 0 0 3px color-mix(in srgb, var(--amber) 55%, transparent)"' : ''}><input data-edit="post" value="${esc(s.text)}" placeholder="Title"><span class="chip" data-menu="post">${to} ${chev}</span></span><span class="path">${file}</span></div>`
+    : card('post', { h: 'New post in', to: `w42 › ${to}`, gone: clash ? `<span style="color:var(--amber)"><code>${file}</code> is already there.</span>` : `Makes <code>${file}</code> as a draft, with <code>hugo new</code>.`, verb: 'Create Post', warn: clash });
+  const posts = [...s.added.map(a => [a.t, 'Draft · just now', true]), ['A shorter week', 'Draft · 3 days ago'], ['On sidebars', 'Published · Oct 12']];
+  return `<div class="sc" data-look="${look}" data-k="post">${head('posts', 'w42', ['Drafts', 'Published'])}${focus('Sidebars, revisited: last pass', 'w42 · a draft in posts')}
+    <div class="proj"><header><span class="name">Drafts</span><span class="count">${posts.length - 1}</span><span class="plus" data-do="open" data-k="post" title="New post" style="color:var(--dim);cursor:pointer">+</span></header>
+    <div class="pad">${editor}${posts.map(([t, m, fresh]) => `<div class="post${fresh ? ' fresh' : ''}"><span class="mk"${m.startsWith('Pub') ? ' style="background:var(--oak);border-color:var(--oak)"' : ''}></span><span>${esc(t)}<small>${m}</small></span></div>`).join('')}</div></div>${menu('post')}</div>`;
+}
+
+const COLS = [
+  { k: 'task', title: 'Add Task', sub: 'Tasks, a plan phase’s +. Also Today, a group’s +, Add Task Here, and a post’s tasks.', draw: taskPanel },
+  { k: 'item', title: 'Add as Item', sub: 'Clipboard, an opened copy. Already a form with buttons, so it changes least.', draw: itemPanel },
+  { k: 'post', title: 'New post', sub: 'Posts, the + on a site’s Drafts. Try “On sidebars” for the clash.', draw: postPanel },
+];
+
+function paint() {
+  const keep = document.activeElement?.dataset?.edit;
+  document.getElementById('cols').innerHTML = COLS.map(c => `<section class="col"><header><b>${c.title}</b><span>${c.sub}</span></header>${c.draw()}<div class="log">${st[c.k].log}</div></section>`).join('');
+  if (keep) { const el = document.querySelector(`[data-edit="${keep}"]`); if (el) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); } }
+}
+
+function go(k, again = false) {
+  const s = st[k], t = s.text.trim(); if (!t) return;
+  if (k === 'post' && slug(t) === 'on-sidebars' && s.to === 0) return;
+  if (k === 'task') { s.added.push({ t, to: s.to }); s.log = `Wrote <code>- [ ] ${esc(t)}</code> ${s.to === 2 ? 'above the first ##' : `after ${PLACES.task[s.to].replace(/ · .*/, '')}’s last open task`} in PLAN.md. ⌘Z takes it back.`; }
+  if (k === 'item') s.log = `Wrote <code>- [ ] ${esc(t)}${s.idea ? ' #idea' : ''}</code> at the top of ${PLACES.item[s.to]}. ⌘Z takes it back.`;
+  if (k === 'post') { s.added.unshift({ t }); s.log = `Ran <code>hugo new ${PLACES.post[s.to]}/${slug(t)}/index.md</code>. The draft leads Drafts.`; }
+  s.text = ''; s.open = again; s.menu = null;
+  if (again) s.log += ' A fresh card is open for the next.';
+  paint();
+}
+
+const cols = document.getElementById('cols');
+cols.addEventListener('click', e => {
+  const q = sel => e.target.closest(sel), host = q('.sc'); if (!host) return;
+  const k = host.dataset.k, s = st[k];
+  if (q('[data-pick]')) { s.to = +q('[data-pick]').dataset.pick; s.menu = null; return paint(); }
+  if (q('[data-menu]')) {
+    const r = host.getBoundingClientRect(), b = q('[data-menu]').getBoundingClientRect();
+    s.menu = s.menu ? null : { x: Math.max(8, Math.min(b.left - r.left, r.width - 218)), y: b.bottom - r.top + 4 }; return paint();
+  }
+  if (q('[data-idea]')) { s.idea = q('[data-idea]').dataset.idea === '1'; return paint(); }
+  const d = q('[data-do]')?.dataset.do;
+  if (d === 'open') { s.open = true; s.menu = null; s.log = 'Opened.'; paint(); document.querySelector(`[data-edit="${k}"]`)?.focus(); return; }
+  if (d === 'cancel') { s.open = false; s.menu = null; s.log = 'Cancelled. Nothing was written.'; return paint(); }
+  if (d === 'go') return go(k);
+  if (s.menu) { s.menu = null; paint(); }
+});
+cols.addEventListener('input', e => {
+  const k = e.target.dataset.edit; if (!k) return;
+  st[k].text = e.target.value;
+  if (k === 'post' || form === 'card') paint();   // the path line and the verb's state follow the text
+});
+cols.addEventListener('keydown', e => {
+  const k = e.target.dataset?.edit; if (!k) return;
+  if (e.key === 'Enter') { e.preventDefault(); go(k, (e.metaKey || e.ctrlKey) && k === 'task'); }
+  if (e.key === 'Escape') { st[k].open = false; st[k].log = 'Esc: cancelled. Nothing was written.'; paint(); }
+});
+const seg = (id, fn) => document.getElementById(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  fn(b.dataset.v); paint();
+});
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('form', v => { form = v; for (const k in st) st[k].menu = null; });
+document.getElementById('reset').addEventListener('click', () => { st = S0(); paint(); });
+if (location.hash === '#built') { form = 'built'; document.querySelectorAll('#form button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'built')); }
+paint();
+</script>
