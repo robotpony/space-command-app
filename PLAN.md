@@ -197,7 +197,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Plans and projects**
 
-- [ ] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; decided, questions 82–86, sent to the coder 2026-10-30 (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
+- [x] Offer to squash a finished phase in a plan file into one line, shown first, with ⌘Z; decided, questions 82–86, sent to the coder 2026-10-30 (`docs/design/tasks.md` › Auto-squash finished phases, `mocks/squash-phase.html`)
 - [ ] Inline edits share Squash Phase's card: Add Task, New post, Add as Item, Save as Reference, New Round; decided, sent to the coder 2026-10-30 (question 100), then heavy playtest and tuning (`docs/design/tasks.md` › Inline edits share one card, `mocks/inline-edit.html`)
 - [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Onboarding inside the panel, after review (moved from Phase 15, 2026-10-27)
@@ -205,7 +205,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 **Posts and Clipboard**
 
 - [ ] Blogging systems other than Hugo: a plain Markdown folder first, then Jekyll, Eleventy and Astro, each with fixtures and hand tests (decided, question 93; `docs/design/posts.md`)
-- [ ] Images and files on the Clipboard tab, with Save to Post: decided, where an image goes per site still open (questions 105–115; `docs/design/clipboard.md` › Images, files and Save to Post, `mocks/clipboard-images.html`)
+- [ ] Images and files on the Clipboard tab, with Save to Post: decided (questions 105–115; `docs/design/clipboard.md` › Images, files and Save to Post, `mocks/clipboard-images.html`)
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
 
