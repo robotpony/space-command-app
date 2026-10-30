@@ -81,3 +81,5 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 - [ ] Three tabs (Tasks, Posts, Clipboard; built 0.18.0): check them in daily use, including the Tasks menu's spacing against the native `NSMenu`, and whether Today's ideas rule (`#p0`/`#p1` plus ideas first seen in the last two days) picks the right ones. The decision and its history are in `panel.md`.
 
 - [ ] Clicking the menu bar mark while the panel is open hides the panel; the next click opens the tray.
+
+- [ ] Inline edits as one card (decided 2026-10-30, `tasks.md` › Inline edits share one card): heavy use of Add Task, New post, Add as Item and Squash Phase, tuning the card's height, the field's growth, focus on open, the destination menu, and Return, ⌘Return and Esc, until adding feels as quick as the one-line row did.

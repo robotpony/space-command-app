@@ -7,7 +7,7 @@
   Round 1 (2026-10-30). The user, after squash-phase.html round 1b: "the interaction should be used for adding
   items (e.g., #todos) so these match." Squash Phase's preview is a card that opens in place: a line saying what
   it does and where, the field, a faint line on what it writes, then Cancel and the verb. This page draws the
-  panel's other in-place writes, each as built beside the same card: Add Task (the + row, decided 2026-10-22,
+  panel's other in-place writes (round 2, same day: Save as Reference and New Round added, question 98), each as built beside the same card: Add Task (the + row, decided 2026-10-22,
   question 10: one line, the destination as a chip, no buttons), Clipboard's Add as Item, and New post.
   Styles come from sketch.css, shared with the UX sketch.
 -->
@@ -92,6 +92,11 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
 .tile .old .do { display:flex; justify-content:flex-end; gap:14px; }
 .tile .old .do button:last-child { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; font-weight:600; }
 .tile .card { margin:0; }
+.oldround { display:grid; gap:7px; padding:10px; margin:0 4px 6px; border-radius:8px; background:color-mix(in srgb, var(--overlay) 60%, transparent); font-size:12px; color:var(--dim); }
+.oldround .do { display:flex; justify-content:flex-end; gap:14px; }
+.oldround .do button:last-child { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; font-weight:600; }
+.card input[type=checkbox], .oldround input[type=checkbox] { accent-color:var(--sage); margin:0; }
+.card label, .oldround label { font-size:12px; color:var(--dim); }
 
 /* Posts */
 .post { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:5px 4px; font-size:13px; }
@@ -144,8 +149,8 @@ svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.
       <tr><td>Tasks, Today, Posts' tasks</td><td>Add Task: the + on a group, a phase, or Add Task Here</td><td>One-line + row, destination chip, no buttons</td><td>Card (drawn)</td></tr>
       <tr><td>Posts</td><td>New post, at the top of a site's Drafts</td><td>Add Task's row, section chip, path under it</td><td>Card (drawn)</td></tr>
       <tr><td>Clipboard</td><td>Add as Item: a copy to a <code>#todo</code> or <code>#idea</code></td><td>Field, Task/Idea switch, file menu, Cancel · Add Task</td><td>Card (drawn); already close</td></tr>
-      <tr><td>Clipboard</td><td>Save as Reference: a copy to the project's reference file</td><td>Title field, Cancel · Save</td><td>Card</td></tr>
-      <tr><td>Tasks, a test file</td><td>New Round: the version, Clear Result lines, failures to log</td><td>A confirm row at the section's top, Cancel · New Round</td><td>Card</td></tr>
+      <tr><td>Clipboard</td><td>Save as Reference: a copy to the project's reference file</td><td>Title field, Cancel · Save</td><td>Card (drawn)</td></tr>
+      <tr><td>Tasks, a test file</td><td>New Round: the version, Clear Result lines, failures to log</td><td>A confirm row at the section's top, Cancel · New Round</td><td>Card (drawn)</td></tr>
       <tr><td>Tasks, a plan</td><td>Squash Phase (new, questions 82–86)</td><td>The card</td><td>The model</td></tr>
       <tr><td>Clipboard, Q&amp;A</td><td>A note on an answer</td><td>A field under the choices, saved as you type</td><td>Stays: it's a note, not a write to a file</td></tr>
       <tr><td>Tasks, Posts, Clipboard</td><td>Search, and the project picker's find field</td><td>Fields that filter</td><td>Stay: they don't write</td></tr>
@@ -182,11 +187,14 @@ const PLACES = {
   task: ['Phase 19 · Beta', 'Phase 20 · Before 1.0', 'Top of file'],
   item: ['TODO.md', 'PLAN.md', 'BUGS.md'],
   post: ['posts', 'notes', 'til'],
+  ref: ['space-command', 'w42', 'not-a-chef'],
 };
 const S0 = () => ({
   task: { open: true, text: 'Write the tester note', to: 0, added: [], menu: null, log: 'The + on Phase 19 opened the row.' },
   item: { open: true, text: 'Check the feed URL once the appcast moves', idea: false, to: 0, menu: null, log: 'Add as Item on the copy opened the form.' },
   post: { open: true, text: 'Sidebars, revisited', to: 0, added: [], menu: null, log: 'New post opened the row at the top of Drafts.' },
+  ref: { open: true, text: 'Agent map', to: 0, menu: null, log: 'Save as Reference on the copy opened the form.' },
+  round: { open: true, text: '0.144.6', clear: true, picked: { T161: true, T165: false }, menu: null, log: 'New Round on TESTING.md’s ⋮ opened the row at the top of its tests.' },
 });
 let st = S0();
 
@@ -198,12 +206,13 @@ function head(tab, scope, bar) {
 const focus = (t, l) => `<div class="focus slim"><span class="k">Focus</span><span class="box"></span><span class="body"><span class="t">${t}</span><span class="line">${l}</span></span></div>`;
 const chev = '<small style="font-size:9px">▾</small>';
 
-function card(k, { h, to, kind = '', gone, verb, warn = false }) {
+function card(k, { h, to, kind = '', gone, verb, warn = false, fixed = false, field = '', extra = '', ok = null }) {
   const s = st[k];
-  return `<div class="card${warn ? ' warn' : ''}"><span class="h">${h} <span class="to" data-menu="${k}">${to} ${chev}</span></span>
-    <textarea data-edit="${k}" rows="1" placeholder="${k === 'post' ? 'Title' : 'New task'}">${esc(s.text)}</textarea>
-    <span class="gone">${gone}</span>
-    <div class="do">${kind}<button data-do="cancel" data-k="${k}">Cancel</button><button class="go" data-do="go" data-k="${k}"${s.text.trim() && !warn ? '' : ' disabled'}>${verb}</button></div></div>`;
+  const enabled = ok ?? (s.text.trim() && !warn);
+  return `<div class="card${warn ? ' warn' : ''}"><span class="h">${h} ${fixed ? `<span style="font-weight:500;color:var(--dim)">${to}</span>` : `<span class="to" data-menu="${k}">${to} ${chev}</span>`}</span>
+    ${field || `<textarea data-edit="${k}" rows="1" placeholder="${k === 'post' ? 'Title' : k === 'ref' ? 'Title' : 'New task'}">${esc(s.text)}</textarea>`}
+    ${extra}<span class="gone">${gone}</span>
+    <div class="do">${kind}<button data-do="cancel" data-k="${k}">Cancel</button><button class="go" data-do="go" data-k="${k}"${enabled ? '' : ' disabled'}>${verb}</button></div></div>`;
 }
 
 function menu(k) {
@@ -250,10 +259,48 @@ function postPanel() {
     <div class="pad">${editor}${posts.map(([t, m, fresh]) => `<div class="post${fresh ? ' fresh' : ''}"><span class="mk"${m.startsWith('Pub') ? ' style="background:var(--oak);border-color:var(--oak)"' : ''}></span><span>${esc(t)}<small>${m}</small></span></div>`).join('')}</div></div>${menu('post')}</div>`;
 }
 
+function refPanel() {
+  const s = st.ref, to = PLACES.ref[s.to];
+  const body = !s.open ? '' : form === 'built'
+    ? `<div class="old"><input data-edit="ref" value="${esc(s.text)}" placeholder="Title"><div class="r"><span style="font-size:11px;color:var(--faint)">to</span><span class="file" style="margin-left:0">REFERENCE.md</span></div><div class="do"><button data-do="cancel" data-k="ref">Cancel</button><button data-do="go" data-k="ref">Save</button></div></div>`
+    : card('ref', { h: 'Save in', to: `${to} › <code>REFERENCE.md</code>`, gone: `Adds it as <code>## ${esc(s.text.trim() || '…')}</code> at the end of REFERENCE.md, listed under Saved. The copy stays.`, verb: 'Save' });
+  return `<div class="sc" data-look="${look}" data-k="ref">${head('clipboard', 'space-command', ['Q&A', 'Links', 'Saved'])}
+    <div class="tile"><span class="meta"><span>12 min ago</span><span>space-command</span></span>
+      <span class="t" style="font-family:var(--mono);font-size:11px;white-space:pre-line">␣⌘ Agents · commander · 2026-10-30
+commander → agent: build work
+agent → commander: findings, questions
+content → site: help, changelog</span>
+      ${s.open ? body : '<span class="acts"><span>Add as Item</span><span data-do="open" data-k="ref">Save as Reference</span><span>Copy</span></span>'}</div>
+    <div class="tile" style="opacity:.75"><span class="meta"><span>1 h ago</span></span><span class="t">tools/debug.sh test --folder ~/projects/test</span></div>${menu('ref')}</div>`;
+}
+
+const FAILS = [['T161', 'Preview beside a server already running', false], ['T165', 'Preview renders to memory', true]];
+function roundPanel() {
+  const s = st.round, unticks = 9;
+  const fails = FAILS.map(([id, name, logged]) => `<label style="display:flex;gap:6px;align-items:center;padding-left:16px;${logged ? 'opacity:.55' : ''}"><input type="checkbox" data-fail="${id}"${s.picked[id] ? ' checked' : ''}${logged ? ' disabled' : ''}> ${id}. ${name}${logged ? ' <span style="color:var(--faint);font-size:11px">already there</span>' : ''}</label>`).join('');
+  const clear = `<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-clear${s.clear ? ' checked' : ''}> Clear Result lines</label>`;
+  const body = !s.open ? '' : form === 'built'
+    ? `<div class="oldround"><b style="color:var(--text)">New round, after 0.144.5</b>
+        <span style="display:flex;gap:6px;align-items:center">For version <input data-edit="round" value="${esc(s.text)}" style="width:80px;font-family:var(--mono);font-size:11.5px;border:1px solid var(--edge);border-radius:5px;background:var(--base);color:var(--text);padding:2px 5px"> <span style="font-size:11px;color:var(--faint)">from CHANGELOG.md</span></span>
+        ${clear}<span style="color:var(--text)">Log failures in BUGS.md:</span>${fails}
+        <span style="font-size:11px;color:var(--faint)">Unticks ${unticks} of 12 tests. ⌘Z puts it all back.</span>
+        <div class="do"><button data-do="cancel" data-k="round">Cancel</button><button data-do="go" data-k="round">New Round</button></div></div>`
+    : card('round', { h: 'New round of', to: '<code>TESTING.md</code>, after 0.144.5', fixed: true,
+        field: `<span style="display:flex;gap:8px;align-items:center"><input data-edit="round" value="${esc(s.text)}" placeholder="Version" style="flex:1;font-family:var(--mono);font-size:12px;color:var(--text);background:var(--overlay);border:0;border-radius:6px;padding:6px 8px;outline-offset:0"><span style="font-size:11px;color:var(--faint)">from CHANGELOG.md</span></span>`,
+        extra: `${clear}<span style="color:var(--text)">Log failures in BUGS.md:</span>${fails}`,
+        gone: `Unticks ${unticks} of 12 tests and logs the round under <code>## Rounds</code>. ⌘Z puts it all back.`, verb: 'New Round', ok: !!s.text.trim() });
+  const tests = [['T160. The title’s “ · ”', 'pass'], ['T161. Preview beside a server already running', 'fail'], ['T162. A post’s title change is noticed', 'pass'], ['T165. Preview renders to memory', 'fail']];
+  return `<div class="sc" data-look="${look}" data-k="round">${head('tasks', 'space-command', ['Tasks', 'Ideas', 'Plan'])}
+    <div class="proj"><header><span class="name">TESTING.md</span><span class="count">12</span><span class="plus" data-do="open" data-k="round" title="New Round" style="color:var(--dim);cursor:pointer">⋮</span></header>
+    <div class="pad">${body}${tests.map(([t, r]) => `<div class="item${s.done ? '' : (r === 'pass' ? ' done' : '')}"><span class="box"${!s.done && r === 'fail' ? ' style="border-color:var(--terracotta);background:color-mix(in srgb, var(--terracotta) 18%, transparent)"' : ''}></span><span class="txt"${!s.done && r === 'pass' ? ' style="text-decoration:none;color:var(--dim)"' : ''}>${t}</span></div>`).join('')}</div></div>${menu('round')}</div>`;
+}
+
 const COLS = [
   { k: 'task', title: 'Add Task', sub: 'Tasks, a plan phase’s +. Also Today, a group’s +, Add Task Here, and a post’s tasks.', draw: taskPanel },
   { k: 'item', title: 'Add as Item', sub: 'Clipboard, an opened copy. Already a form with buttons, so it changes least.', draw: itemPanel },
   { k: 'post', title: 'New post', sub: 'Posts, the + on a site’s Drafts. Try “On sidebars” for the clash.', draw: postPanel },
+  { k: 'ref', title: 'Save as Reference', sub: 'Clipboard, an opened copy (here, an agent map). The project picks the file; in All copies the destination picks the folder.', draw: refPanel },
+  { k: 'round', title: 'New Round', sub: 'Tasks, a test file’s ⋮ › New Round. Already a confirm row with options, so it changes least of all.', draw: roundPanel },
 ];
 
 function paint() {
@@ -268,7 +315,9 @@ function go(k, again = false) {
   if (k === 'task') { s.added.push({ t, to: s.to }); s.log = `Wrote <code>- [ ] ${esc(t)}</code> ${s.to === 2 ? 'above the first ##' : `after ${PLACES.task[s.to].replace(/ · .*/, '')}’s last open task`} in PLAN.md. ⌘Z takes it back.`; }
   if (k === 'item') s.log = `Wrote <code>- [ ] ${esc(t)}${s.idea ? ' #idea' : ''}</code> at the top of ${PLACES.item[s.to]}. ⌘Z takes it back.`;
   if (k === 'post') { s.added.unshift({ t }); s.log = `Ran <code>hugo new ${PLACES.post[s.to]}/${slug(t)}/index.md</code>. The draft leads Drafts.`; }
-  s.text = ''; s.open = again; s.menu = null;
+  if (k === 'ref') s.log = `Wrote <code>## ${esc(t)}</code> and the copy at the end of ${PLACES.ref[s.to]}’s REFERENCE.md. It’s under Saved. ⌘Z takes it back.`;
+  if (k === 'round') { s.done = true; s.log = `Unticked 9 tests, ${s.clear ? 'cleared their Result lines, ' : ''}logged ${Object.values(s.picked).filter(Boolean).length} failure in BUGS.md, and wrote “${esc(t)}” under ## Rounds. ⌘Z puts it all back.`; }
+  if (k !== 'round') s.text = ''; s.open = again; s.menu = null;
   if (again) s.log += ' A fresh card is open for the next.';
   paint();
 }
@@ -282,9 +331,11 @@ cols.addEventListener('click', e => {
     const r = host.getBoundingClientRect(), b = q('[data-menu]').getBoundingClientRect();
     s.menu = s.menu ? null : { x: Math.max(8, Math.min(b.left - r.left, r.width - 218)), y: b.bottom - r.top + 4 }; return paint();
   }
+  if (q('[data-clear]')) { s.clear = q('[data-clear]').checked; return; }
+  if (q('[data-fail]')) { s.picked[q('[data-fail]').dataset.fail] = q('[data-fail]').checked; return; }
   if (q('[data-idea]')) { s.idea = q('[data-idea]').dataset.idea === '1'; return paint(); }
   const d = q('[data-do]')?.dataset.do;
-  if (d === 'open') { s.open = true; s.menu = null; s.log = 'Opened.'; paint(); document.querySelector(`[data-edit="${k}"]`)?.focus(); return; }
+  if (d === 'open') { if (k === 'round') s.done = false; s.open = true; s.menu = null; s.log = 'Opened.'; paint(); document.querySelector(`[data-edit="${k}"]`)?.focus(); return; }
   if (d === 'cancel') { s.open = false; s.menu = null; s.log = 'Cancelled. Nothing was written.'; return paint(); }
   if (d === 'go') return go(k);
   if (s.menu) { s.menu = null; paint(); }
