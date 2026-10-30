@@ -1109,6 +1109,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     3. Put a task in focus with another already queued, so Focus Now · Cancel · Focus Next shows: Focus Now and Focus Next each say where it goes in the queue.
     4. In the welcome (/debug-test), hover Continue and Back on each step: each says where it goes.
     Result:
+- [ ] T170. A file being edited rises in its project and on Today (bug, 0.144.6). #p0
+    1. In a project with several task files, none of them with priorities, have a session (or you) add checkbox lines to a file whose name sorts last, such as `review.md`, a few minutes apart.
+    2. Open the project's scope on Tasks: its section is among the first after the focus and the Plan, not at the bottom.
+    3. On Today, the project's group lists that file's lines ahead of quieter files.
+    4. Hover the list while the file changes again: nothing moves under the pointer; the order catches up once the pointer leaves or the panel next shows.
+    Result:
 - [ ] T160. The title's " · " (0.142.1). #p0
     1. On Tasks, pick a project, then Show › Ideas: the title reads "<project> · Ideas", the name in the title's weight, " · Ideas" Dim and lighter.
     2. Click the focus card: "<project> · Focus". On Posts, open a post's detail: "<site> · Post".
