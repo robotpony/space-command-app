@@ -1,0 +1,249 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipboard Images</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-10-30). Images and files on the Clipboard tab, parked since the user's "Later" of 2026-10-19
+  (docs/design/clipboard.md › Later), asked about as question 94 (A images, B plus files as paths, C plus Save
+  to Post); the user: "C seems right, but mockup will help". Five panels in the order you'd use it: the list,
+  an image opened, Save to Post (the inline card, docs/design/tasks.md › Inline edits share one card), after
+  saving, and a file opened. Styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1300px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; font-size:12px; color:var(--ink-dim); }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .btn { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.btn { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.cols { display:grid; grid-template-columns:repeat(3, 380px); gap:32px 24px; align-items:start; }
+@media (max-width:1240px) { .cols { grid-template-columns:repeat(auto-fill, minmax(min(380px, 100%), 380px)); } }
+.col { display:grid; gap:12px; min-width:0; align-content:start; }
+.col > header { font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; min-height:64px; align-content:start; }
+.col > header b { font-size:15px; color:var(--ink); font-weight:650; }
+.col > header b .n { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--ink); color:var(--page); font-size:11px; margin-right:6px; vertical-align:2px; }
+.col .log { font-size:11.5px; color:var(--ink-dim); min-height:20px; }
+.sc { width:380px; max-width:100%; box-sizing:border-box; min-height:600px; position:relative; }
+
+.lights { display:flex; gap:6px; margin-right:2px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554; }
+svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
+.bar2 button { display:flex; align-items:center; justify-content:center; gap:4px; height:28px; min-width:24px; padding:0 6px; border-radius:7px; flex:none; }
+.bar2 button[aria-pressed="true"] { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
+.focus.slim { display:grid; grid-template-columns:18px 1fr; gap:2px 8px; }
+.focus.slim .k { grid-column:1 / -1; }
+.focus.slim .box { margin-top:3px; }
+
+/* Tiles, as built: Surface, Edge, 12 pt corners; meta line in Faint; trash at the top right on hover or open. */
+.tiles { display:grid; gap:8px; }
+.tile { position:relative; background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:10px 12px; display:grid; gap:7px; cursor:pointer; }
+.tile.open { cursor:default; box-shadow:0 0 0 1px color-mix(in srgb, var(--sage) 45%, transparent); }
+.tile .t { font-size:12.5px; color:var(--text); line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.tile .mono { font-family:var(--mono); font-size:11px; }
+.tile .meta { font-size:11px; color:var(--faint); display:flex; gap:5px; flex-wrap:wrap; }
+.tile .meta .k { color:var(--sage); }
+.tile .trash { position:absolute; top:6px; right:6px; width:24px; height:24px; display:grid; place-items:center; color:var(--dim); opacity:0; }
+.tile:hover .trash, .tile.open .trash { opacity:1; }
+.tile .dot { position:absolute; top:12px; right:34px; width:6px; height:6px; border-radius:50%; background:var(--sage); }
+.thumb { display:block; border-radius:7px; overflow:hidden; border:1px solid var(--edge); background:var(--overlay); }
+.thumb svg { display:block; width:100%; height:auto; }
+.tile .thumb { max-height:110px; }
+.tile.open .thumb { max-height:none; }
+.file { display:grid; grid-template-columns:34px 1fr; gap:10px; align-items:center; }
+.file .ic { width:34px; height:40px; }
+.file > span { display:grid; gap:2px; min-width:0; }
+.file .nm { font-size:12.5px; color:var(--text); font-weight:600; }
+.file .p { font-family:var(--mono); font-size:10.5px; color:var(--faint); overflow-wrap:anywhere; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; }
+.chip { font-size:11.5px; padding:3px 9px; border-radius:6px; border:1px solid var(--edge); color:var(--dim); background:var(--base); cursor:pointer; }
+.chip[aria-pressed="true"] { color:var(--sage); border-color:color-mix(in srgb, var(--sage) 55%, transparent); background:color-mix(in srgb, var(--sage) 10%, transparent); font-weight:600; }
+.acts { display:flex; justify-content:flex-end; align-items:center; gap:14px; font-size:12px; }
+.acts button { color:var(--sage); font-weight:600; padding:0; }
+.acts button.go { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; }
+.acts .to { display:inline-flex; gap:2px; align-items:center; }
+.acts .first { margin-right:auto; }
+
+/* The inline card, from inline-edit.html */
+.card { padding:10px; border-radius:10px; background:var(--base); border:1px solid var(--edge); display:grid; gap:8px; font-size:12px; color:var(--dim); box-shadow:0 1px 3px rgba(0,0,0,.06); cursor:default; }
+.card .h { color:var(--text); font-weight:600; display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.card .h .to { font-weight:500; color:var(--dim); cursor:pointer; border-radius:4px; padding:0 3px; margin-left:-3px; }
+.card .h .to:hover { background:var(--overlay); color:var(--text); }
+.card label { display:grid; gap:3px; font-size:11px; color:var(--faint); }
+.card input { font:inherit; font-size:13px; color:var(--text); background:var(--overlay); border:0; border-radius:6px; padding:6px 8px; outline:0; }
+.card input.mono { font-family:var(--mono); font-size:11.5px; }
+.card input:focus { outline:2px solid color-mix(in srgb, var(--sage) 60%, transparent); }
+.card .gone { font-size:11px; color:var(--faint); }
+.card .gone code { font-family:var(--mono); font-size:10.5px; }
+.card .do { display:flex; justify-content:flex-end; gap:14px; align-items:center; }
+.card .do button.go { background:var(--sage); color:var(--base); padding:3px 12px; border-radius:6px; font-weight:600; }
+.note { display:flex; align-items:center; gap:8px; padding:0 12px; font-size:12px; color:var(--dim); min-height:24px; }
+.note .msg { flex:1; }
+.note button { color:var(--sage); font-weight:600; padding:0; }
+.menu-at { position:absolute; z-index:5; width:250px; }
+.menu span { cursor:default; position:relative; padding-left:20px; }
+.menu span small { opacity:.6; }
+.menu span:hover { background:var(--sage); color:var(--base); }
+.menu span.on::before { content:"✓"; position:absolute; left:6px; }
+.menu .lbl2 { font-size:10.5px; color:var(--faint); padding:3px 10px 1px; }
+
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Clipboard Images</h1>
+    <p class="lede">Today the Clipboard tab keeps text only, so a screenshot or a file copied in Finder leaves no tile. This mock adds both, then <b>Save to Post</b>. It saves an image into a draft's folder and puts the Markdown that shows it on the clipboard, ready to paste. Five panels walk through it in order, in w42's scope. <b>Try it:</b> in panel 3, change the post or the file name and watch the line under it. Press <b>Save to Post</b>, and the result lands in panel 4.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <button class="btn" id="reset">Reset</button>
+  </div>
+  <div class="cols" id="cols"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>An image is a copy like any other.</b> Its tile shows a thumbnail (up to 110 pt tall, its shape kept), then "just now · Screenshot · 1,600 × 900 · 240 KB". A click opens it full width. Copy is the primary, as on a text copy, and copies it back exactly as it was. Open shows it in Preview. It's filed by scope like text, rolls off with old copies, and has the trash and ⌘Z.</li>
+      <li><b>Options, like a text copy's chips:</b> <b>Half Size</b> (a Retina screenshot at 1×, the size it looks on screen) and <b>JPEG</b> (smaller, for photos). Both are off at first. Like the text chips, they change only what Copy and Save to Post write, never the kept original.</li>
+      <li><b>Save to Post</b> is the alternative, left of Open and Copy, in a site's scope or All copies, whenever a site has drafts. It opens the inline card: "Save to <post> ▾", with the drafts newest first, the post in focus leading. Then the alt text and the file name (the post's slug and a number, editable). A faint line names the file it makes and the Markdown it copies. Save to Post writes the image into the post's page bundle (<code>content/posts/sidebars-revisited/sidebars-revisited-1.png</code>), and puts <code>![alt](sidebars-revisited-1.png)</code> on the clipboard. Since that's a copy too, it arrives as the next tile, ready to paste into the draft. ⌘Z removes the file.</li>
+      <li><b>A post that's one file</b> (<code>content/posts/on-sidebars.md</code>) has no folder of its own, so the image goes in <code>static/images/on-sidebars/</code> and the Markdown links <code>/images/on-sidebars/…</code>. The faint line says so before anything is written.</li>
+      <li><b>A file copied in Finder</b> is kept as its path, never a copy of the file. Its tile shows the file's icon, its name and its path. Opened, it offers Reveal in Finder · Copy Path · Copy, where Copy puts the file back on the clipboard, as Finder would. An image file gets a thumbnail and Save to Post too. A file that's gone since reads "Moved or deleted" and offers only Copy Path.</li>
+      <li><b>Kept on this Mac only</b>, in the app's own folder, like the copies' text, so the privacy page's line holds. An image over 20 MB isn't kept: its tile reads "Too large to keep (34 MB)", with nothing to copy back.</li>
+      <li><b>Search</b> finds an image by its kind, its file name and the app it came from, and a file by its name and path. The filter bar stays All · Q&amp;A · Links · Saved: images show under All.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const P = d => `<svg class="i" viewBox="0 0 16 16">${d}</svg>`;
+const ICON = {
+  today: P('<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>'),
+  projects: P('<path d="M2.5 5V3.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 6.5h11"/>'),
+  tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  posts: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M6.2 8h4M6.2 10.5h4"/>'),
+  clipboard: P('<rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/>'),
+  more: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
+  search: P('<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>'),
+  All: P('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'),
+  'Q&A': P('<path d="M3 3.5h10v7H7.5L4.5 13v-2.5H3z"/><path d="M6.7 5.8a1.4 1.4 0 1 1 1.9 1.3c-.4.2-.6.5-.6.9"/>'),
+  Links: P('<path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2A2.5 2.5 0 0 0 9 3.5l-.7.7"/><path d="M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.7-.7"/>'),
+  Saved: P('<path d="M4.5 2.5h7v11L8 10.8 4.5 13.5z"/>'),
+  trash: P('<path d="M3.5 4.5h9M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/>'),
+};
+// A stand-in screenshot: the panel docked beside a post in an editor.
+const SHOT = `<svg viewBox="0 0 320 180" role="img" aria-label="Screenshot: the panel docked beside a post in an editor">
+  <rect width="320" height="180" fill="#3a352f"/><rect x="0" y="0" width="320" height="12" fill="#2b2722"/>
+  <circle cx="8" cy="6" r="2.5" fill="#ec6a5e"/><circle cx="16" cy="6" r="2.5" fill="#f4bf4f"/><circle cx="24" cy="6" r="2.5" fill="#61c554"/>
+  <rect x="12" y="22" width="186" height="148" rx="4" fill="#f6f1ea"/>
+  <rect x="24" y="34" width="110" height="7" rx="2" fill="#2c2722"/>
+  ${[52, 62, 72, 82, 100, 110, 120, 130, 148].map((y, i) => `<rect x="24" y="${y}" width="${[150, 160, 140, 90, 158, 150, 162, 120, 100][i]}" height="4" rx="2" fill="#a79b8c"/>`).join('')}
+  <rect x="210" y="16" width="102" height="158" rx="8" fill="#f2ece4" stroke="#d9d0c4"/>
+  <rect x="218" y="24" width="50" height="6" rx="2" fill="#2c2722"/>
+  <rect x="218" y="38" width="86" height="26" rx="5" fill="#fbf8f3" stroke="#93b57a"/>
+  <rect x="224" y="44" width="30" height="3" rx="1.5" fill="#6b9a4b"/><rect x="224" y="52" width="66" height="4" rx="2" fill="#4a433b"/>
+  ${[72, 84, 96, 108, 120, 132, 144, 156].map(y => `<rect x="218" y="${y}" width="6" height="6" rx="1.5" fill="none" stroke="#a79b8c"/><rect x="230" y="${y + 1}" width="${60 + (y % 24)}" height="4" rx="2" fill="#a79b8c"/>`).join('')}
+</svg>`;
+const BANNER = `<svg viewBox="0 0 320 120" role="img" aria-label="banner.png: a watercolour sidebar"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#c9d8b6"/><stop offset=".6" stop-color="#e9d6b4"/><stop offset="1" stop-color="#d7a98a"/></linearGradient></defs><rect width="320" height="120" fill="url(#g)"/><path d="M0 90 C 60 70, 120 100, 190 80 S 290 60, 320 74 V120 H0z" fill="#9db58a" opacity=".7"/><rect x="236" y="14" width="64" height="92" rx="6" fill="#f6f1ea" opacity=".85"/></svg>`;
+const FILEICON = `<svg class="ic" viewBox="0 0 34 40"><path d="M3 2h20l8 8v28H3z" fill="var(--base)" stroke="var(--faint)" stroke-width="1.2"/><path d="M23 2v8h8" fill="none" stroke="var(--faint)" stroke-width="1.2"/><rect x="7" y="20" width="20" height="13" rx="2" fill="#b7c9a3"/><path d="M7 31l6-6 4 4 3-3 7 7" fill="#8aa874"/></svg>`;
+
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const POSTS = [
+  { t: 'Sidebars, revisited', slug: 'sidebars-revisited', bundle: true, m: 'focus · edited 20 min ago' },
+  { t: 'A shorter week', slug: 'a-shorter-week', bundle: true, m: 'edited 3 days ago' },
+  { t: 'On notebooks', slug: 'on-notebooks', bundle: false, m: 'a single file · 2 weeks ago' },
+];
+let look = 'light';
+const S0 = () => ({ post: 0, alt: 'The panel docked beside a draft', name: 'sidebars-revisited-1', half: true, jpeg: false, menu: false, saved: null });
+let s = S0();
+
+function head() {
+  const tabs = ['today', 'projects', 'tasks', 'posts', 'clipboard'];
+  return `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">w42 <small>▾</small></span><span class="tabs">${tabs.map(t => `<button aria-pressed="${t === 'clipboard'}">${ICON[t]}</button>`).join('')}</span><button class="cog">${ICON.more}</button></div>
+    <div class="bar2"><button>${ICON.search}</button><span class="rule"></span><button aria-pressed="true">${ICON.All}<span>All</span></button><button>${ICON['Q&A']}</button><button>${ICON.Links}</button><button>${ICON.Saved}</button></div>
+    <div class="focus slim"><span class="k">Focus</span><span class="box"></span><span class="body"><span class="t">Sidebars, revisited: last pass</span></span></div>`;
+}
+const trash = `<span class="trash" title="Remove (⌫)">${ICON.trash}</span>`;
+const sizeLine = () => s.half ? '800 × 450' : '1,600 × 900';
+const kb = () => s.jpeg ? (s.half ? '38 KB' : '96 KB') : (s.half ? '70 KB' : '240 KB');
+const ext = () => s.jpeg ? 'jpg' : 'png';
+
+const imageTile = (open = false, extra = '') => `<div class="tile${open ? ' open' : ''}">${trash}
+  <span class="thumb">${SHOT}</span>
+  <span class="meta"><span>just now</span>·<span class="k">Screenshot</span>·<span>${open ? sizeLine() : '1,600 × 900'}</span>·<span>${open ? kb() : '240 KB'}</span></span>${extra}</div>`;
+const fileTile = (open = false, extra = '') => `<div class="tile${open ? ' open' : ''}">${trash}
+  <span class="file">${FILEICON}<span><span class="nm">banner.png</span><span class="p">~/projects/sites/w42/static/banner.png</span></span></span>
+  ${open ? `<span class="thumb">${BANNER}</span>` : ''}
+  <span class="meta"><span>4 min ago</span>·<span class="k">File from Finder</span>·<span>1,800 × 675</span>·<span>1.2 MB</span></span>${extra}</div>`;
+const textTile = (t, m, mono = false, dot = false) => `<div class="tile">${trash}${dot ? '<span class="dot"></span>' : ''}<span class="t${mono ? ' mono' : ''}">${t}</span><span class="meta">${m}</span></div>`;
+const older = () => textTile('Sidebars keep the list beside the work, so the list gets used.', '<span>12 min ago</span>') + textTile('hugo server -D --config hugo.toml,tools/hugo.preview.toml', '<span>40 min ago</span>', true);
+
+const opts = () => `<span class="chips"><span class="chip" data-opt="half" aria-pressed="${s.half}" title="Halve a Retina screenshot to the size it shows on screen">Half Size</span><span class="chip" data-opt="jpeg" aria-pressed="${s.jpeg}" title="Smaller, for photos">JPEG</span></span>`;
+
+function saveCard() {
+  const p = POSTS[s.post], file = `${s.name || p.slug + '-1'}.${ext()}`;
+  const where = p.bundle ? `content/posts/${p.slug}/${file}` : `static/images/${p.slug}/${file}`;
+  const link = p.bundle ? file : `/images/${p.slug}/${file}`;
+  return `<div class="card"><span class="h">Save to <span class="to" data-menu>${esc(p.t)} <small style="font-size:9px">▾</small></span></span>
+    <label>Alt text<input data-f="alt" value="${esc(s.alt)}" placeholder="What the image shows"></label>
+    <label>File name<input class="mono" data-f="name" value="${esc(s.name)}"></label>
+    <span class="gone">Saves <code>${where}</code>${p.bundle ? '' : ', since this post is a single file,'} and copies <code>![${esc(s.alt)}](${link})</code>. ⌘Z removes the file.</span>
+    <div class="do"><button data-do="cancel">Cancel</button><button class="go" data-do="save">Save to Post</button></div></div>`;
+}
+function menu() {
+  if (!s.menu) return '';
+  return `<div class="menu menu-at" style="left:120px; top:${s.menu}px"><span class="lbl2">w42 drafts, newest first</span>${POSTS.map((p, i) => `<span data-pick="${i}" class="${i === s.post ? 'on' : ''}">${esc(p.t)} <small>${p.m}</small></span>`).join('')}<hr><span>Other Post…</span></div>`;
+}
+
+function panels() {
+  const p = POSTS[s.post], file = `${s.name}.${ext()}`, link = p.bundle ? file : `/images/${p.slug}/${file}`;
+  const saved = s.saved || { alt: s.alt, link, where: p.bundle ? `content/posts/${p.slug}/${file}` : `static/images/${p.slug}/${file}` };
+  return [
+    { n: 1, title: 'The list', sub: 'A screenshot and a file from Finder, among text copies. Hover a tile for its trash.',
+      html: `<div class="tiles">${imageTile()}${fileTile()}${older()}</div>` },
+    { n: 2, title: 'An image, opened', sub: 'Full width, its options, then Save to Post… · Open · Copy.',
+      html: `<div class="tiles">${imageTile(true, `${opts()}<span class="acts"><button class="first" data-go="3">Save to Post…</button><button>Open</button><button class="go">Copy</button></span>`)}${fileTile()}</div>` },
+    { n: 3, title: 'Save to Post', sub: 'The inline card. The post is the destination; drafts newest first, the focus leading.',
+      html: `<div class="tiles">${imageTile(true, `${opts()}${saveCard()}`)}${fileTile()}</div>${menu()}` },
+    { n: 4, title: 'Saved', sub: 'The Markdown is on the clipboard, so it arrives as the newest copy. Paste it into the draft.',
+      html: `<div class="note"><span class="msg">Saved to ${esc(p.t)}, Markdown copied</span><button>Undo</button></div>
+        <div class="tiles">${textTile(`![${esc(saved.alt)}](${esc(saved.link)})`, '<span>just now</span>·<span class="k">Markdown</span>·<span>from Save to Post</span>', true)}
+        ${imageTile(false).replace('<span class="meta">', `<span class="meta"><span style="color:var(--moss)">✓ in ${esc(p.t)}</span>·`)}${fileTile()}</div>` },
+    { n: 5, title: 'A file, opened', sub: 'Kept as its path. An image file gets a thumbnail and Save to Post too.',
+      html: `<div class="tiles">${imageTile()}${fileTile(true, `<span class="acts"><button class="first">Save to Post…</button><button>Reveal in Finder</button><button>Copy Path</button><button class="go">Copy</button></span>`)}${textTile('The file moved: nothing to copy back.', '<span>2 days ago</span>·<span class="k">File from Finder</span>·<span>~/Desktop/old-banner.png</span>·<span style="color:var(--amber)">Moved or deleted</span>')}</div>` },
+  ];
+}
+
+function paint() {
+  const keep = document.activeElement?.dataset?.f;
+  document.getElementById('cols').innerHTML = panels().map(c => `<section class="col"><header><b><span class="n">${c.n}</span>${c.title}</b><span>${c.sub}</span></header><div class="sc" data-look="${look}">${head()}${c.html}</div></section>`).join('');
+  if (keep) { const el = document.querySelector(`[data-f="${keep}"]`); if (el) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); } }
+}
+
+const cols = document.getElementById('cols');
+cols.addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  if (q('[data-pick]')) { s.post = +q('[data-pick]').dataset.pick; s.name = POSTS[s.post].slug + '-1'; s.menu = false; return paint(); }
+  if (q('[data-menu]')) { const host = q('.sc'), r = host.getBoundingClientRect(), b = q('[data-menu]').getBoundingClientRect(); s.menu = s.menu ? false : b.bottom - r.top + 4; return paint(); }
+  if (q('[data-opt]')) { const k = q('[data-opt]').dataset.opt; s[k] = !s[k]; return paint(); }
+  const d = q('[data-do]')?.dataset.do;
+  if (d === 'save') { const p = POSTS[s.post], file = `${s.name}.${ext()}`; s.saved = { alt: s.alt, link: p.bundle ? file : `/images/${p.slug}/${file}` }; return paint(); }
+  if (d === 'cancel') { s = S0(); return paint(); }
+  if (s.menu) { s.menu = false; paint(); }
+});
+cols.addEventListener('input', e => { const k = e.target.dataset.f; if (!k) return; s[k] = e.target.value; s.saved = null; paint(); });
+document.getElementById('look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  look = b.dataset.v; document.documentElement.dataset.theme = look; paint();
+});
+document.getElementById('reset').addEventListener('click', () => { s = S0(); paint(); });
+paint();
+</script>
