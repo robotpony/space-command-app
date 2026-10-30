@@ -1138,6 +1138,24 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     2. Each near miss leaves the tile open. Each button takes a click anywhere in a 24 pt tall area around its word.
     3. Do the same on a plain text copy's Save as Reference · Add as Item · Copy, and a link's Open.
     Result:
+- [ ] T176. A hard-wrapped intro above copied questions reads as one line (bug, 0.146.1). #p0
+    1. Copy the lines inside the block below, with their indents (the first line flush, the rest two deeper, the questions' wraps seven):
+
+       ```
+       The 0.145.0 build (Squash Phase, the shared edit card, and the fix that puts a file
+         being edited at the top of its project and Today for an hour):
+
+         122. A tick from the panel changes the file too, so as built its section jumps to the
+              top for an hour. Should the app's own changes count as "being edited"? (yes/no; I
+              recommend no)
+
+         123. Only the edited files hold still under the pointer. Should everything hold still? (yes/no)
+       ```
+
+    2. Open the copy on Clipboard and turn on Q&A: the intro is one heading, "…the fix that puts a file being edited at the top of its project and Today for an hour):", with no gap in it.
+    3. Question 122 reads as one line, ending "(yes/no; I recommend no)", with No outlined.
+    4. A copy started mid-paragraph ("…ready for you." then an indented "Four things to settle:") still shows two headings.
+    Result:
 - [ ] T175. Claude sessions see your edits from the panel (0.146.0, Space Command for Claude Code 0.2.0). #p0
     1. With the plugin installed, tick a task in this repo's PLAN.md from the panel.
     2. Start a Claude Code session here: its first context says "The user made these edits from Space Command's panel" with "Complete in PLAN.md (line …)".

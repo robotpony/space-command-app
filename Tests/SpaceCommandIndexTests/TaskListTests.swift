@@ -7,7 +7,9 @@ import SpaceCommandCore
     func snapshot(_ files: [String: String]) async throws -> (IndexSnapshot, RootID, TempTree) {
         let tree = try TempTree()
         try tree.gitRepo("app", committed: Date())
-        for (path, text) in files { try tree.write(path, text) }
+        // Two days old, so no file counts as being edited (T170) unless a
+        // test says so, and the order never hangs on write times.
+        for (path, text) in files { try tree.write(path, text); try tree.touch(path, daysAgo: 2) }
         let index = IndexService(store: try Store(), watching: false)
         let root = try await index.addRoot(tree.url)
         return (try await index.snapshot(), root, tree)
@@ -718,7 +720,8 @@ import SpaceCommandCore
         let tree = try TempTree()
         try tree.gitRepo("app", committed: now)
         try tree.gitRepo("site", committed: now)
-        for (path, text) in files { try tree.write(path, text) }
+        // A file not in `touched` is two days old, as in `snapshot`.
+        for (path, text) in files { try tree.write(path, text); try tree.touch(path, daysAgo: 2, from: now) }
         for (path, days) in touched { try tree.touch(path, daysAgo: days, from: now) }
         let index = IndexService(store: try Store(), watching: false)
         let root = try await index.addRoot(tree.url)
@@ -827,7 +830,7 @@ import SpaceCommandCore
         let (snapshot, root, _) = try await twoProjects([
             "app/TODO.md": "## Scanner\n- [ ] Urgent #p0\n## Docs\n- [ ] Write it\n- [ ] Ship it #focus\n",
             "app/notes.md": "### Launch #todo\n- [ ] Second focus #focus\n- [ ] Tag it\n",
-        ], touched: ["app/notes.md": 1])
+        ], touched: ["app/TODO.md": 0.5, "app/notes.md": 1])
         let app = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         #expect(app.focus?.item.displayText == "Ship it #focus")
         #expect(app.groups.first?.sections.map(\.title) == ["Docs", "Scanner", "Launch #todo"])

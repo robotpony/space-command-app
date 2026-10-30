@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.146.1 — 2026-10-30
+
+### Fixed
+
+- Q&A split a wrapped line of text above copied questions into two paragraphs. A line that carries on the one above it, indented deeper, now joins it.
+
 ## 0.146.0 — 2026-10-30
 
 ### Added

@@ -227,6 +227,29 @@ struct QuestionListTests {
                                .heading("Next round"), .question(3)])
     }
 
+    /// A terminal copy whose intro is hard-wrapped with a deeper indent: the
+    /// intro's lines join into one heading, as Unwrap would (T176).
+    @Test func aHardWrappedIntroJoins() throws {
+        let text = """
+        The 0.145.0 build (Squash Phase, the shared edit card, and the fix that puts a file
+          being edited at the top of its project and Today for an hour):
+
+          122. A tick from the panel changes the file too, so as built its section jumps to the
+               top for an hour. Should the app's own changes count as "being edited"? (yes/no; I
+               recommend no)
+
+          123. Should only the edited set hold still under the pointer? (yes/no)
+        """
+        let list = try #require(QuestionList.parse(text))
+        #expect(list.parts == [.heading("The 0.145.0 build (Squash Phase, the shared edit card, and the fix that puts a file "
+                                        + "being edited at the top of its project and Today for an hour):"),
+                               .question(0), .question(1)])
+        #expect(list.questions[0].text.hasSuffix("count as \"being edited\"? (yes/no; I recommend no)"))
+        // Two headings at the same depth stay two.
+        let two = try #require(QuestionList.parse("Still open\nNext round\n1. One?\n2. Two?"))
+        #expect(two.parts == [.heading("Still open"), .heading("Next round"), .question(0), .question(1)])
+    }
+
     /// Letters each followed by what they mean, a comma inside one.
     @Test func lettersWithDescriptionsInParentheses() {
         let (choices, recommended) = QuestionList.shape(

@@ -34,33 +34,44 @@ public struct QuestionList: Equatable, Sendable {
     /// The questions in `text`, or nil when it doesn't hold any as above.
     public static func parse(_ text: String) -> QuestionList? {
         // A terminal's copy indents every line; the indent they all share goes.
-        var lines = dedented(text.components(separatedBy: .newlines))
+        let raw = text.components(separatedBy: .newlines)
+        var lines = dedented(raw)
+        // Each line's indent as copied, before the shared one goes, since a
+        // flush first line keeps the rest's: "deeper" is judged on these.
+        var indents = raw.map(indent)
         var caption: String?
         if let first = lines.firstIndex(where: { !$0.trimmingCharacters(in: .whitespaces).isEmpty }),
            lines[first].trimmingCharacters(in: .whitespaces).hasPrefix(marker) {
             caption = lines[first].trimmingCharacters(in: .whitespaces)
             lines.removeSubrange(...first)
+            indents.removeSubrange(...first)
         }
         var list = QuestionList(caption: caption, questions: [], parts: [])
         // A line under a question carries it on, a soft wrap joined with a
         // space: one indented deeper, or one straight after it that the line
         // above broke off mid-sentence, since a terminal wraps flush with the
         // number. After a blank line, or after "…?" when it reads as a
-        // heading ("Still open:"), it's a heading.
+        // heading ("Still open:"), it's a heading. A line of prose indented
+        // deeper than the one above, which reads as its wrap, carries that
+        // one on too, as Unwrap would join it (T176).
         var above: String?
-        for line in lines {
+        var aboveIndent = 0
+        for (line, depth) in zip(lines, indents) {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard !trimmed.isEmpty else {
                 above = nil
                 continue
             }
-            defer { above = trimmed }
+            defer { above = trimmed; aboveIndent = depth }
             let indented = line.hasPrefix(" ") || line.hasPrefix("\t")
             if !indented, let (number, rest) = numbered(trimmed) {
                 list.parts.append(.question(list.questions.count))
                 list.questions.append(Question(number: number, text: unbolded(rest), choices: [], recommended: nil))
             } else if case .question = list.parts.last, indented || above.map({ isWrapped(trimmed, after: $0) }) == true {
                 list.questions[list.questions.count - 1].text += " " + trimmed
+            } else if case .heading(let text)? = list.parts.last, let above, depth > aboveIndent,
+                      isWrapped(trimmed, after: above) {
+                list.parts[list.parts.count - 1] = .heading(heading(text + " " + trimmed))
             } else {
                 list.parts.append(.heading(heading(trimmed)))
             }
@@ -103,6 +114,12 @@ public struct QuestionList: Equatable, Sendable {
     /// from the terminal loses its indent like the rest. A selection can start
     /// mid-line, leaving the first line flush, so when only it is, the rest's
     /// shared indent goes.
+    /// A line's leading spaces and tabs, a gutter mark counting as two.
+    static func indent(_ line: String) -> Int {
+        if let first = line.first, gutterMarks.contains(first), line.dropFirst().first == " " { return 2 }
+        return line.prefix { $0 == " " || $0 == "\t" }.count
+    }
+
     static func dedented(_ lines: [String]) -> [String] {
         let lines = lines.map { line in
             guard let first = line.first, gutterMarks.contains(first), line.dropFirst().first == " " else { return line }
