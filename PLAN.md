@@ -101,7 +101,7 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 - [ ] Local testing, once Projects as a filter is in (Phase 25): the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
-- [ ] Help pass to 0.148.0 from the 2026-11-03 audit: content session (`docs/help-pass-0.148.0.md`)
+- [x] Help pass to 0.150.0, with the 2026-11-03 audit's 15 items: content session (0a4a6f80, not deployed)
 - [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed. T155's beachball doesn't block this (the user, 2026-11-03; it's deferred, `PLAN.md` › Future)
 
 ## Phase 19 · Beta
