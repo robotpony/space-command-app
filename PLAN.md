@@ -220,3 +220,9 @@ Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so
 Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
 
 - [ ] Simulate a VS Code update on demand, so T155's beachball can be sampled and fixed without waiting for a real one (`TESTING.md` T155; `tools/hang-watch.sh` does the sampling). Deferred until we push on it (the user, 2026-11-03).
+
+## 2.0 candidates
+
+Features to consider for 2.0, not committed and not before 1.0 (the user, 2026-11-03). New ones land here with a pointer to their notes.
+
+- [ ] System Reminders as a special project, read in with completion only (`docs/design/tasks.md` › System Reminders)
