@@ -177,10 +177,17 @@ footer span:last-child { margin-left:auto; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns:1fr; gap:40px; padding-top:24px; }
-  .shots { justify-self:start; }
+  .shots { justify-self:center; }
   .does { grid-template-columns:1fr; }
   .promise { grid-template-columns:1fr; gap:28px; }
   footer span:last-child { margin-left:0; }
+}
+/* Too narrow for the callout beside the name: it takes its own line, at a size that still reads as a pill, with the
+   mark and name staying on one line above it. */
+@media (max-width: 640px) {
+  .site-top { padding-top:28px; }
+  .site-top b, .site-top .badge { font-size:clamp(26px, 8.6vw, 34px); }
+  .soon { margin-left:0; align-self:auto; height:34px; gap:6px; padding:0 3px 0 10px; }
 }
 </style>
 </head>
