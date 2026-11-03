@@ -63,8 +63,8 @@ Converting space-command.ca to Hugo (`PLAN.md` › Phase 23).
   - The teaser, privacy, pricing, 404 and find-my-key are still whole HTML files mounted as they are, so they don't use the theme yet.
   - Tokens and footer (8d11af67, not deployed): shapes and type sizes are named tokens in the theme's `assets/css/scale.css`, not its `tokens.css`, because a site replaces `tokens.css` whole. `scale.css` loads first, so a site's `tokens.css` can remap any of them. The content session reports `frame.css` matches the old CSS once they're resolved, apart from an explicit 1rem body size.
   - "Built in Canada 🇨🇦" is in the theme, beside the site's `params.copyright`, and on the whole-file pages too. `baseof.html` has empty `head` and `footer` blocks beside `main`, so a site's own layouts can build on it. The rail, the slot and the nav config aren't built.
-  - The first deploy is blocked: `tools/config.toml`, which is gitignored and names the host, isn't in this checkout. The repo split waits on that deploy.
-- **Proposed by the content session, not decided:** at the repo split, move the stripe's colour values and the `.soon`, `.tag` and `.mark` styles from the theme to Space Command's site, since they're specific to it and fall outside the boundary.
+  - The first deploy hasn't run, and the repo split waits on it. `tools/config.toml` was missing from this checkout, so it was copied from `tools/config.toml.example`, which already holds the host and path (2026-11-03); a dry run still has to confirm them.
+- **Decided (the user, 2026-11-03):** at the repo split, the stripe's colour values and the `.soon`, `.tag` and `.mark` styles move from the theme to Space Command's site, since they fall outside the boundary. They're defined in CSS that future mocks can share as well.
   - Old against new: 192 of 196 files match after normalizing whitespace, entity spellings and `?v=` stamps, with the same URLs in the sitemap. The content session reports the other 4 (changelog, clipboard, posts, tasks) as fixes: nested lists now render as lists, and two post shots now draw as figures.
 
 ## Name check
