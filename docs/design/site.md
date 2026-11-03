@@ -41,7 +41,8 @@ Converting space-command.ca to Hugo (`PLAN.md` › Phase 23).
 
 - **Decided (the user):** a new shared theme, rather than local layouts or w42's theme. The first pass is the same site on a new build: pages and URLs match today's, shown by diffing the old and new builds. Redesign and the launch site come later, on Hugo.
 - **Theme, decided (the user, 2026-11-03):** it's called hugo-warped-product. It's built in this repo at `site/themes/hugo-warped-product/` as a plain folder until the old and new builds match, then split into its own repo with its history. There's no GitHub repo yet. Plan for Scorekeep as the other site using it.
-- **Open:** the theme's boundary, what belongs in it and what stays with the site. The content session is asking the Scorekeep content session what it needs before setting that.
+- **Theme's boundary, decided (the user, 2026-11-03):** the theme covers shapes, font sizing and spacing, and a muted palette. Each site picks its own fonts and provides its swatches as a full colour palette.
+- **Open:** anything the Scorekeep content session needs that this boundary doesn't cover. The content session has asked it.
 - **Proposed by the content session, not yet built or decided:** the site lives in `site/`, since the repo root is the Swift package, and mounts `docs/help/`, `CHANGELOG.md` and `docs/design/mocks/`, so those sources keep their paths. `.hugo-version` and a version check run before every build. The clean-worktree deploy, the lock, the tags and the host-file exclusions stay, and `/preview`, `/deploy` and `/publish` keep their names.
 
 ## Name check
