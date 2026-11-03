@@ -7,7 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (the user, 2026-10-30):** local testing the week of 2026-11-02 (Phase 18's hand tests), with Phase 25 · Small features built beside it, then one pass of motion (Phase 17's last item), accessibility (Phase 20) and the licence tasks (Phase 19).
+- **Next (the user, 2026-10-30, updated 2026-11-03):** local testing the week of 2026-11-02 (Phase 18's hand tests), with Phase 25 · Small features built beside it, then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -96,17 +96,19 @@ Finish what's open cleanly, with nothing half-built, so the playtest starts from
 
 ## Phase 18 · Playtest
 
-Weeks of use on real folders, testing Space Command against this plan. Results go on each test's Result line in `TESTING.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
+Weeks of use on real folders, testing Space Command against this plan. Each test is one line in `TESTING.md`, ticked or failed in Show › Tests, with its steps under the same number in `TESTING-STEPS.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
 
-- [ ] Local testing, the week of 2026-11-02: the hand tests in `TESTING.md`, newest first, then its catch-up list of older ones (triaged 2026-10-30, question 87)
+- [ ] Local testing, the week of 2026-11-02: the 107 hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
 - [ ] Help pass to 0.148.0 from the 2026-11-03 audit: content session (`docs/help-pass-0.148.0.md`)
-- [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed
+- [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed. T155's beachball doesn't block this (the user, 2026-11-03; it's deferred, `PLAN.md` › Future)
 
 ## Phase 19 · Beta
 
 A keyed beta for a few testers, before any merchant is set up (2026-10-21; `docs/architecture.md` › A keyed beta first), with beta keys made by hand. The licence agent leads the key steps, the content session the page.
+
+Delayed until there's a release candidate (the user, 2026-11-03): whether and how to license is still undecided, so this phase and Phase 22 wait, and the tests in `TESTING.md`'s Later group that need them. A candidate needs one thing settled first: `tools/release.sh` refuses while `LicenceKeys.published` is empty, and it only publishes to the `beta` channel.
 
 - [x] Done (squashed; 0.94.0–0.100.0; `docs/design/licensing/plan.md`; in full with `git show 897c2ffd:PLAN.md`): `SpaceCommandLicence` and `sc-licence`; the app side, with Settings › Licence, beta expiry and the read-only banner; alpha expiry; `tools/release.sh`, into the `beta` channel; beta signups on keys.space-command.ca and /pricing/ (2026-10-28, paused the same day); and the feed's address, `https://space-command.ca/appcast.xml`, in the app and the script, with the EdDSA key backed up (the file appears with the first release).
 - [ ] Settle Keychain access with the user, then the user runs `sc-licence keygen` once, backs the private key up with `export`, and the published public key is committed; until then `LicenceKeys.published` is empty and `tools/release.sh` refuses (`docs/design/licensing/plan.md` step 6; the licence agent walks through it)
