@@ -206,7 +206,7 @@ A file you're editing leads. For an hour after a file changes, its sections come
 
 Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
 
-A project's health and plan progress are on its page, on the Projects tab (see [Projects and health](projects.md)).
+A project's health and what's next are on its page, on the Projects tab (see [Projects and health](projects.md)).
 
 ### Today's filter bar
 
