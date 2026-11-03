@@ -28,6 +28,23 @@ public enum HugoThemes {
         return .emptyThemes(empty)
     }
 
+    /// The pages in the site's content folder whose front matter sets `field`,
+    /// as Hugo reads keys, ignoring case. Read from the files, only after Hugo
+    /// has named the field, and never written.
+    public static func pages(using field: String, site: URL) -> [HugoReport.Page] {
+        let content = PostIndex.config(site: site).config.contentDir ?? "content"
+        let folder = site.appending(path: content).path(percentEncoded: false)
+        guard let paths = FileManager.default.subpaths(atPath: folder) else { return [] }
+        return paths.sorted().compactMap { path -> HugoReport.Page? in
+            guard ["md", "markdown", "html"].contains((path as NSString).pathExtension.lowercased()),
+                  !path.split(separator: "/").contains(where: { $0.hasPrefix(".") }),
+                  let data = try? Data(contentsOf: URL(filePath: folder).appending(path: path)), let text = FileText.decode(data),
+                  let found = FrontMatter(MarkdownDocument(text))?.fields.first(where: { $0.key.caseInsensitiveCompare(field) == .orderedSame })
+            else { return nil }
+            return HugoReport.Page(path: content + "/" + path, line: found.line + 1)
+        }
+    }
+
     /// An existing folder with nothing in it but Finder's file.
     private static func isEmptyFolder(_ path: String) -> Bool {
         guard let entries = try? FileManager.default.contentsOfDirectory(atPath: path) else { return false }

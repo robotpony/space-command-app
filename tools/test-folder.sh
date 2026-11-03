@@ -1122,6 +1122,37 @@ for name in preview-empty-theme preview-empty-folder; do
 done
 printf '[submodule "themes/sc-test-theme"]\n\tpath = themes/sc-test-theme\n\turl = https://example.invalid/sc-test-theme.git\n' > "$T/preview-empty-theme/.gitmodules"
 
+# preview-removed-field and old-hugo-shell.sh (0.148.0, T182): seven pages
+# with a front matter field Hugo removed, and a login shell that finds a
+# stand-in hugo saying so, since the installed Hugo may not fail on it:
+# tools/debug.sh -- --login-shell ~/projects/test/old-hugo-shell.sh
+S="$T/preview-removed-field"
+mkdir -p "$S/content/posts/more"
+printf 'baseURL = "https://example.org/"\ntitle = "Removed field"\n' > "$S/hugo.toml"
+for n in one two three four five six; do
+  printf -- '---\ntitle: "Page %s"\nkind: page\ndate: 2026-10-20\n---\n\nBody.\n' "$n" > "$S/content/posts/$n.md"
+done
+printf -- "+++\ntitle = 'Page seven'\nkind = 'page'\ndate = 2026-10-20\n+++\n\nBody.\n" > "$S/content/posts/more/seven.md"
+printf -- '---\ntitle: "In its body"\ndate: 2026-10-20\n---\n\nkind: only in the body.\n' > "$S/content/posts/body-only.md"
+printf -- '---\ntitle: "In params"\ndate: 2026-10-20\nparams:\n  kind: page\n---\n\nBody.\n' > "$S/content/posts/in-params.md"
+git -C "$S" init -q
+mkdir -p "$T/old-hugo"
+cat > "$T/old-hugo/hugo" <<'EOF'
+#!/bin/sh
+echo "hugo v0.163.0+extended+withdeploy darwin/arm64 BuildDate=2026-06-08T14:13:03Z VendorInfo=Homebrew"
+[ "$1" = version ] && exit 0
+echo "ERROR deprecated: kind in front matter was deprecated in Hugo v0.144.0 and subsequently removed." >&2
+echo "ERROR error building site: logged 1 error(s)" >&2
+exit 1
+EOF
+chmod +x "$T/old-hugo/hugo"
+cat > "$T/old-hugo-shell.sh" <<EOF
+#!/bin/sh
+echo "$T/old-hugo:/usr/bin:/bin"
+echo "$T/old-hugo/hugo"
+EOF
+chmod +x "$T/old-hugo-shell.sh"
+
 # preview-bad-config (0.147.0, T178): a config Hugo can't read, so ▶ and
 # hugo new both fail, though Hugo prints its usage after the error.
 S="$T/preview-bad-config"
@@ -1323,6 +1354,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Copies go to the place in view (0.108.0): with the panel open, on Tasks in \`hugo-site\`'s scope, copy a line of text from any app: on Clipboard, it's under hugo-site, not only All copies. On Posts in \`post-tasks\`, copy again: it's under post-tasks. Open "Stew night"'s detail and copy: post-tasks again. On Today, All tasks or All sites, a copy is only in All copies. In \`repo-with-docs-site\`'s Posts scope, turn on its Docs site, open Docs and copy: the Clipboard scope menu lists Docs after the projects, and the copy is there. Close the panel and copy again: it's only in All copies (0.109.1).
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
+- What Hugo removed (0.148.0): \`preview-removed-field\` has seven pages with \`kind\`, and \`old-hugo-shell.sh\` finds a stand-in \`hugo\` that says it was removed. Steps are in TESTING.md's T182.
 - Preview's error popover (0.147.0): \`preview-empty-theme\` and \`preview-empty-folder\` have empty theme folders, and \`preview-bad-config\`'s config can't be read. Steps are in TESTING.md's T178.
 - Preview's log (0.146.2): \`no-hugo-shell.sh\` is a login shell without \`hugo\`, for \`tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh\`. Steps are in TESTING.md's T177; the sites are \`preview-site\` and \`preview-broken\`.
 EOF

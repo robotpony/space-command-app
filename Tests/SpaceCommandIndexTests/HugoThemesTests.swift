@@ -64,4 +64,22 @@ import Testing
         try tree.write("themes/gone/theme.toml", "name = \"g\"\n")
         #expect(HugoThemes.hint(site: tree.url) == nil)
     }
+
+    @Test func pagesUsingAFieldComeFromFrontMatterOnly() throws {
+        let tree = try TempTree()
+        try tree.write("hugo.toml", "contentDir = \"writing\"\n")
+        try tree.write("writing/b.md", "---\ntitle: B\nkind: page\n---\nBody\n")
+        try tree.write("writing/sub/a.md", "+++\ntitle = 'A'\nKind = 'page'\n+++\nBody\n")
+        try tree.write("writing/_index.md", "---\nkind: home\n---\n")
+        try tree.write("writing/body.md", "---\ntitle: C\n---\nkind: in the body\n")
+        try tree.write("writing/nested.md", "---\nparams:\n  kind: page\n---\n")
+        try tree.write("writing/.hidden/d.md", "---\nkind: page\n---\n")
+        try tree.write("content/stray.md", "---\nkind: page\n---\n")
+        #expect(HugoThemes.pages(using: "kind", site: tree.url) == [
+            .init(path: "writing/_index.md", line: 2),
+            .init(path: "writing/b.md", line: 3),
+            .init(path: "writing/sub/a.md", line: 3),
+        ])
+        #expect(HugoThemes.pages(using: "nothing", site: tree.url).isEmpty)
+    }
 }

@@ -21,18 +21,31 @@ public struct HugoReport: Equatable, Sendable {
         }
     }
 
-    /// A likely cause Hugo doesn't name, and the command that fixes it, which
-    /// the app never runs.
+    /// A page a hint names, relative to the site, with the line to open it at.
+    public struct Page: Equatable, Sendable {
+        public var path: String
+        public var line: Int
+
+        public init(path: String, line: Int) {
+            self.path = path
+            self.line = line
+        }
+    }
+
+    /// Something Hugo doesn't say: a likely cause, the command that fixes it,
+    /// which the app never runs, or the pages involved, which it never edits.
     public struct Hint: Equatable, Sendable {
-        /// Leads the card, in place of Hugo's errors.
-        public var line: String
+        /// Leads the card, in place of Hugo's errors, when it's set.
+        public var line: String?
         public var text: String
         public var command: String?
+        public var pages: [Page]
 
-        public init(line: String, text: String, command: String? = nil) {
+        public init(line: String? = nil, text: String, command: String? = nil, pages: [Page] = []) {
             self.line = line
             self.text = text
             self.command = command
+            self.pages = pages
         }
     }
 
@@ -50,7 +63,7 @@ public struct HugoReport: Equatable, Sendable {
     public var date: Date
     public var log: String
     public var problems: [Problem]
-    public var hint: Hint?
+    public var hints: [Hint]
     public var full: String
     public var fullLabel = "Full error"
     /// The command or the site, for the way out; nil when Hugo never ran.
@@ -58,7 +71,7 @@ public struct HugoReport: Equatable, Sendable {
 
     /// The card's one line, with backticks marking code.
     public var line: String {
-        hint?.line ?? problems.last.map { $0.headline ?? $0.text } ?? title
+        hints.lazy.compactMap(\.line).first ?? problems.last.map { $0.headline ?? $0.text } ?? title
     }
 
     /// The line without its marks, for a task.
@@ -81,9 +94,10 @@ public struct HugoReport: Equatable, Sendable {
         if let command { lines.append("Command: \(command)") }
         if let version { lines.append("Hugo: \(version)") }
         lines += ["Ended: \(ended), \(clock)", "Log: \(log)"]
-        if let hint {
+        for hint in hints {
             let said = hint.text.replacingOccurrences(of: "`", with: "")
             lines += ["", "Hint: " + [said, hint.command].compactMap(\.self).joined(separator: " ")]
+            lines += hint.pages.map { "  " + $0.path }
         }
         lines += ["", full]
         return lines.joined(separator: "\n")
@@ -94,8 +108,8 @@ public struct HugoReport: Equatable, Sendable {
     /// A process that ran and failed. `output` is its stderr and stdout.
     public static func failed(_ source: Source, site: String, folder: String, command: String, output: String,
                               status: Int32, signalled: Bool, date: Date, log: String, version: String? = nil,
-                              hint: Hint? = nil) -> HugoReport {
-        var report = base(source, site: site, folder: folder, date: date, log: log, hint: hint,
+                              hints: [Hint] = []) -> HugoReport {
+        var report = base(source, site: site, folder: folder, date: date, log: log, hints: hints,
                           outcome: "hugo " + HugoLog.ending(status: status, signalled: signalled),
                           ended: signalled ? "signal \(status)" : "exit status \(status)")
         report.command = command
@@ -109,7 +123,7 @@ public struct HugoReport: Equatable, Sendable {
     /// A process that couldn't run at all.
     public static func unrun(_ source: Source, site: String, folder: String, command: String, error: String,
                              date: Date, log: String, version: String? = nil) -> HugoReport {
-        var report = base(source, site: site, folder: folder, date: date, log: log, hint: nil,
+        var report = base(source, site: site, folder: folder, date: date, log: log, hints: [],
                           outcome: "hugo couldn't run", ended: "couldn't run")
         report.command = command
         report.version = version
@@ -121,7 +135,7 @@ public struct HugoReport: Equatable, Sendable {
 
     /// A look for `hugo` that didn't find it: the shell may be why.
     public static func notFound(_ lookup: HugoLookup, site: String, folder: String, date: Date, log: String) -> HugoReport {
-        var report = base(.preview, site: site, folder: folder, date: date, log: log, hint: nil, outcome: "", ended: "")
+        var report = base(.preview, site: site, folder: folder, date: date, log: log, hints: [], outcome: "", ended: "")
         report.command = "\(lookup.shell) -l -c '\(HugoLookup.script)'"
         report.full = lookup.report.joined(separator: "\n")
         report.fullLabel = "The search for Hugo"
@@ -137,19 +151,40 @@ public struct HugoReport: Equatable, Sendable {
             report.title = "Preview needs Hugo"
             report.outcome = "hugo wasn't found"
             report.ended = "hugo wasn't found"
-            report.hint = Hint(line: "Preview needs Hugo", text: "It isn't on your login shell's `PATH`. Homebrew installs it:",
-                               command: "brew install hugo")
+            report.hints = [Hint(line: "Preview needs Hugo", text: "It isn't on your login shell's `PATH`. Homebrew installs it:",
+                                 command: "brew install hugo")]
         }
         return report
     }
 
-    private static func base(_ source: Source, site: String, folder: String, date: Date, log: String, hint: Hint?,
+    /// Adds a hint for each thing Hugo says it removed, with the installed
+    /// version and, for a front matter field, the pages `pages` finds with it
+    /// (docs/design/posts.md, Hugo version mismatch).
+    public mutating func addRemovedHints(pages: (HugoServer.Removed) -> [Page]) {
+        let installed = version.flatMap { $0.firstMatch(of: /^v(\d+(?:\.\d+)*)/) }.map { ", and this Mac has Hugo \($0.1)" } ?? ""
+        for removed in HugoServer.removed(in: full) {
+            let what = "`\(removed.name)`\(removed.isFrontMatter ? " in front matter" : "") was removed in Hugo \(removed.version)\(installed)."
+            guard removed.isFrontMatter else {
+                hints.append(Hint(text: what))
+                continue
+            }
+            let found = pages(removed)
+            let which = switch found.count {
+            case 0: "No page in the site's content sets it, so it may come from a theme."
+            case 1: "1 page uses it:"
+            default: "\(found.count) pages use it:"
+            }
+            hints.append(Hint(text: what + " " + which, pages: found))
+        }
+    }
+
+    private static func base(_ source: Source, site: String, folder: String, date: Date, log: String, hints: [Hint],
                              outcome: String, ended: String) -> HugoReport {
         HugoReport(title: source == .preview ? "Preview couldn't start" : "hugo new couldn't make the post",
                    summary: source == .preview ? "Space Command couldn't start Preview for \(site)"
                        : "Space Command couldn't make a new post for \(site)",
                    site: site, folder: (folder as NSString).abbreviatingWithTildeInPath, outcome: outcome, ended: ended,
-                   date: date, log: (log as NSString).abbreviatingWithTildeInPath, problems: [], hint: hint, full: "")
+                   date: date, log: (log as NSString).abbreviatingWithTildeInPath, problems: [], hints: hints, full: "")
     }
 }
 
@@ -180,6 +215,28 @@ extension HugoReport.Hint {
 }
 
 extension HugoServer {
+    /// Something `hugo` says a version took away.
+    public struct Removed: Equatable, Sendable {
+        public var name: String
+        public var isFrontMatter: Bool
+        /// "0.144".
+        public var version: String
+    }
+
+    /// What `hugo`'s errors say was "deprecated in Hugo vX and subsequently
+    /// removed", without repeats.
+    public static func removed(in output: String) -> [Removed] {
+        var seen = Set<String>()
+        return errorLines(in: output).compactMap(removed).filter { seen.insert($0.name).inserted }
+    }
+
+    static func removed(_ line: String) -> Removed? {
+        guard let match = line.firstMatch(of: /^deprecated: (\S+)( in front matter)? was deprecated in Hugo v(\d+\.\d+)[\d.]* and subsequently removed/) else {
+            return nil
+        }
+        return Removed(name: String(match.1), isFrontMatter: match.2 != nil, version: String(match.3))
+    }
+
     /// Every error `hugo` reported, in order, each with its place, without the
     /// repeats or the closing "logged 1 error(s)". Output with no `ERROR`
     /// line gives its last line that says something.
@@ -240,12 +297,11 @@ extension HugoServer {
 
     /// One line read for its cause and place.
     static func problem(_ line: String) -> HugoReport.Problem {
-        if let match = line.firstMatch(of: /^deprecated: (\S+)( in front matter)? was deprecated in Hugo v(\d+\.\d+)[\d.]* and subsequently removed/) {
-            let frontMatter = match.2 != nil
+        if let gone = removed(line) {
             return HugoReport.Problem(
-                place: frontMatter ? "Front matter" : nil,
-                text: "`\(match.1)` was removed in Hugo \(match.3)." + (frontMatter ? " Hugo doesn’t say which pages use it." : ""),
-                headline: "`\(match.1)`\(frontMatter ? " in front matter" : "") was removed in Hugo \(match.3)")
+                place: gone.isFrontMatter ? "Front matter" : nil,
+                text: "`\(gone.name)` was removed in Hugo \(gone.version).",
+                headline: "`\(gone.name)`\(gone.isFrontMatter ? " in front matter" : "") was removed in Hugo \(gone.version)")
         }
         if let match = line.firstMatch(of: /"([^"\s]+?):(\d+)(?::\d+)?"/) {
             let rest = line[match.range.upperBound...]

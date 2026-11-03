@@ -146,7 +146,8 @@ extension PostsController {
                                                           status: process.terminationStatus,
                                                           signalled: process.terminationReason == .uncaughtSignal,
                                                           date: .now, log: logPath, version: version,
-                                                          hint: HugoThemes.hint(site: folder))))
+                                                          hints: [HugoThemes.hint(site: folder)].compactMap(\.self))
+                                              .withRemovedHints(site: folder)))
             }
             return .success(made)
         }.value

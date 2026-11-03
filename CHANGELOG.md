@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.148.0 — 2026-11-03
+
+### Added
+
+- When Hugo says it removed something, Preview's Details names what went, in which version, and the version you have. If it's a front matter field, Details also lists the pages that use it, since Hugo doesn't say. Click a page to open it at that line, and Copy takes the whole list. Space Command never changes the site or Hugo.
+
 ## 0.147.2 — 2026-11-03
 
 ### Fixed

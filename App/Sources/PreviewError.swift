@@ -39,7 +39,10 @@ struct HugoErrorLine: View {
             HugoErrorDetails(report: report, close: { open = false }, addTask: {
                 adding = true
                 open = false
-            }, showLog: { HugoPreview.showLog(of: site.name) }, showSettings: { state.showSettingsTab(.hugoSites) })
+            }, showLog: { HugoPreview.showLog(of: site.name) }, showSettings: { state.showSettingsTab(.hugoSites) }, openPage: { page in
+                let path = site.ref.path.isEmpty ? page.path : site.ref.path + "/" + page.path
+                posts.open(RootPath(root: site.ref.root, path: path), line: page.line)
+            })
             .onDisappear {
                 guard adding else { return }
                 adding = false
@@ -57,6 +60,7 @@ struct HugoErrorDetails: View {
     let addTask: () -> Void
     let showLog: () -> Void
     let showSettings: () -> Void
+    let openPage: (HugoReport.Page) -> Void
     /// Starts with Full error open: `--unfold`, for `--snapshot`.
     var startsFull = false
     @State private var full: Bool?
@@ -78,7 +82,7 @@ struct HugoErrorDetails: View {
                 .font(Typeface.meta())
                 .foregroundStyle(Palette.faint)
                 .monospacedDigit()
-            if let hint = report.hint { hintBox(hint) }
+            ForEach(Array(report.hints.enumerated()), id: \.offset) { _, hint in hintBox(hint) }
             ForEach(Array(report.problems.enumerated()), id: \.offset) { _, problem in
                 VStack(alignment: .leading, spacing: 1) {
                     if let place = problem.place {
@@ -117,6 +121,9 @@ struct HugoErrorDetails: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     CopyLink(text: command, help: "Copy the command")
                 }
+            }
+            if !hint.pages.isEmpty {
+                HintPages(pages: hint.pages, startsFull: startsFull, open: openPage)
             }
         }
         .padding(8)
@@ -178,6 +185,60 @@ struct HugoErrorDetails: View {
                 NSWorkspace.shared.open(PreviewNote.installHelp)
             }
         }
+    }
+}
+
+/// A hint's pages: the first few, then "and N more", which shows them all
+/// in a short scrolling list. Copy has them all either way. Each opens at
+/// the line that sets the field; nothing edits it.
+private struct HintPages: View {
+    let pages: [HugoReport.Page]
+    /// Every page, without the scroll view an offscreen drawing leaves blank.
+    let startsFull: Bool
+    let open: (HugoReport.Page) -> Void
+    @State private var showsAll = false
+    private static let shown = 5
+
+    var body: some View {
+        if startsFull {
+            list(pages)
+        } else if showsAll {
+            ScrollView { list(pages) }.frame(maxHeight: 140)
+        } else {
+            list(Array(pages.prefix(Self.shown)))
+            if pages.count > Self.shown {
+                LinkButton(title: "and \(pages.count - Self.shown) more", help: "Show every page") { showsAll = true }
+            }
+        }
+    }
+
+    private func list(_ some: [HugoReport.Page]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(some, id: \.path) { page in
+                PageLink(page: page) { open(page) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct PageLink: View {
+    let page: HugoReport.Page
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(page.path)
+                .font(Typeface.code(byMeta: true))
+                .foregroundStyle(Palette.sage)
+                .underline(hovering, color: Palette.sage.opacity(0.5))
+                .lineLimit(1)
+                .truncationMode(.middle)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("Open \(page.path) at line \(page.line)")
     }
 }
 
@@ -294,7 +355,7 @@ func previewDetailsImage(report: HugoReport) -> NSBitmapImageRep? {
     var image: NSBitmapImageRep?
     let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
-        let details = HugoErrorDetails(report: report, close: {}, addTask: {}, showLog: {}, showSettings: {},
+        let details = HugoErrorDetails(report: report, close: {}, addTask: {}, showLog: {}, showSettings: {}, openPage: { _ in },
                                        startsFull: CommandLine.arguments.contains("--unfold"))
             .background(Palette.raised)
             .clipShape(.rect(cornerRadius: 10))

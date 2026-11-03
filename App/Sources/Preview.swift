@@ -63,6 +63,13 @@ final class HugoPreview {
     ERROR error building site: render: [en v1.0.0 guest] failed to render pages: render of "/" failed: "/tmp/site/layouts/index.html:45:18": execute of template failed: template: index.html:45:18: executing "main" at <partial "method/is.html" .>: error calling partial: partial "method/is.html" not found
     """
 
+    private static func sample(hints: [HugoReport.Hint] = []) -> HugoReport {
+        var report = HugoReport.failed(.preview, site: "site", folder: "/tmp/site", command: "hugo server -D -F --renderToMemory --port 1313",
+                                       output: sampleError, status: 1, signalled: false, date: .now, log: "/tmp/Preview site.log", hints: hints)
+        report.addRemovedHints { _ in (1...7).map { HugoReport.Page(path: "content/glossary/term-\($0).md", line: 3) } }
+        return report
+    }
+
     /// `--preview-state <starting|running|failed|theme|missing>`: every site's deck
     /// shows that, on :1313, without running anything, for `--snapshot`.
     private static let fixed: State? = {
@@ -72,8 +79,8 @@ final class HugoPreview {
         case "starting": .starting
         case "running": .running(URL(string: "http://localhost:1313")!)
         case "missing": .missing(.notFound(HugoLookup(shell: "/bin/zsh", output: "/usr/bin:/bin\n"), site: "site", folder: "/tmp/site", date: .now, log: "/tmp/Preview site.log"))
-        case "failed": .failed(.failed(.preview, site: "site", folder: "/tmp/site", command: "hugo server -D -F --renderToMemory --port 1313", output: sampleError, status: 1, signalled: false, date: .now, log: "/tmp/Preview site.log"))
-        case "theme": .failed(.failed(.preview, site: "site", folder: "/tmp/site", command: "hugo server -D -F --renderToMemory --port 1313", output: sampleError, status: 1, signalled: false, date: .now, log: "/tmp/Preview site.log", hint: .emptyThemes([("fugu", "themes/fugu", true)])))
+        case "failed": .failed(sample())
+        case "theme": .failed(sample(hints: [.emptyThemes([("fugu", "themes/fugu", true)])].compactMap(\.self)))
         default: nil
         }
     }()
@@ -266,10 +273,17 @@ final class HugoPreview {
             let text = output.text
             let line = HugoServer.errorLine(in: text.errors, folder: folder) ?? HugoServer.errorLine(in: text.output, folder: folder)
             log?.note("Failed: " + (line ?? "no error line found."))
-            states[folder] = .failed(.failed(.preview, site: site, folder: folder, command: command,
-                                             output: text.errors + "\n" + text.output, status: status, signalled: false, date: .now,
-                                             log: Self.log(of: site).path(percentEncoded: false), version: version,
-                                             hint: HugoThemes.hint(site: URL(filePath: folder))))
+            let report = HugoReport.failed(.preview, site: site, folder: folder, command: command,
+                                           output: text.errors + "\n" + text.output, status: status, signalled: false, date: .now,
+                                           log: Self.log(of: site).path(percentEncoded: false), version: version,
+                                           hints: [HugoThemes.hint(site: URL(filePath: folder))].compactMap(\.self))
+            states[folder] = .failed(report)
+            // Reading every page takes a moment, so it follows.
+            guard !HugoServer.removed(in: report.full).isEmpty else { return }
+            Task {
+                let filled = await Task.detached { report.withRemovedHints(site: URL(filePath: folder)) }.value
+                if states[folder] == .failed(report) { states[folder] = .failed(filled) }
+            }
         }
     }
 
@@ -522,5 +536,15 @@ private final class ServerOutput: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return (output, errors)
+    }
+}
+
+extension HugoReport {
+    /// With hints for what Hugo removed, its front matter fields' pages read
+    /// from the site's files.
+    nonisolated func withRemovedHints(site: URL) -> HugoReport {
+        var report = self
+        report.addRemovedHints { HugoThemes.pages(using: $0.name, site: site) }
+        return report
     }
 }

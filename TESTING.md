@@ -38,6 +38,15 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Other endings: ▶ then Hide Posts ends "Stopped by Hide Posts."; ▶ then quitting ends "Stopped by quitting."
     6. Your own sites: ▶ on each site that wasn't starting, and read its log. Does it say why?
     Result: passed, shows good detail (the user, 2026-11-03).
+- [ ] T182. Preview names what Hugo removed, and the pages using it (0.148.0). #p0
+    This Mac's Hugo no longer fails on a removed `kind`, so a stand-in `hugo` prints the error. Run `/reset-tests`, then quit, then `tools/debug.sh -- --login-shell ~/projects/test/old-hugo-shell.sh`. On Posts:
+    1. ▶ on `preview-removed-field`. The card reads "`kind` in front matter was removed in Hugo 0.144", then Details.
+    2. Details: the hint box says it was removed in Hugo 0.144, that this Mac has Hugo 0.163.0, and that 7 pages use it. Five pages show, then "and 2 more". That shows all seven. `body-only.md` and `in-params.md` aren't listed.
+    3. Click a page: it opens in your editor at its `kind` line. The site isn't changed: `git status` in it shows nothing new from this.
+    4. Copy pastes the report with all seven pages under its Hint.
+    5. Both hints: ▶ on `preview-empty-theme`. It still leads with its theme line, and its Details has the theme's box. The stand-in's error adds the removed-field box too, here with "No page in the site's content sets it".
+    6. Quit, and run `/debug` to go back to your own shell. ▶ on `preview-broken` shows no such box.
+    Result:
 - [ ] T181. A focus's detail shows Preview's error (bug, 0.147.2). #p0
     Run `/reset-tests`, then `/debug`. On Tasks:
     1. Make "A post on a broken site" (`preview-broken`) the focus, and open the focus's detail. Open its card's rows, and click ▶ on the Preview row. The error's one line and Details show under that row, at the card's width.

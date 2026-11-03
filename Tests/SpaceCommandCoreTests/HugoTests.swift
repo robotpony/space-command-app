@@ -270,7 +270,7 @@ import Testing
         let problems = HugoServer.problems(in: "Start building\n\(Self.kind)\nBuilt in 243 ms\n\(Self.partial)\n", folder: "/tmp/site")
         #expect(problems.map(\.place) == ["Front matter", "layouts/index.html, line 45"])
         #expect(problems[1].text == "Partial `method/is.html` not found")
-        #expect(problems[0].text.hasPrefix("`kind` was removed in Hugo 0.144."))
+        #expect(problems[0].text == "`kind` was removed in Hugo 0.144.")
     }
 
     @Test func theClosingCountIsNeverTheError() {
@@ -300,7 +300,7 @@ import Testing
 
     private func report(_ output: String, hint: HugoReport.Hint? = nil) -> HugoReport {
         .failed(.preview, site: "site", folder: "/tmp/site", command: "hugo server", output: output, status: 1, signalled: false,
-                date: .now, log: "/tmp/Preview site.log", hint: hint)
+                date: .now, log: "/tmp/Preview site.log", hints: [hint].compactMap(\.self))
     }
 
     @Test func theCardLineNamesTheCauseOrTheHint() {
@@ -338,11 +338,51 @@ import Testing
         }
         let missing = notFound(HugoLookup(shell: "/bin/zsh", output: "/usr/bin\n"))
         #expect(missing.line == "Preview needs Hugo")
-        #expect(missing.hint?.command == "brew install hugo")
+        #expect(missing.hints.first?.command == "brew install hugo")
         #expect(missing.meta(clock: "11:38") == "hugo wasn't found · 11:38")
         let slow = notFound(HugoLookup(shell: "/bin/zsh", timedOut: true))
         #expect(slow.line == "Your login shell took over 10 s, so Hugo wasn't found")
-        #expect(slow.hint == nil)
+        #expect(slow.hints.isEmpty)
+    }
+
+    @Test func hugoSaysWhatItRemoved() {
+        let output = "\(Self.kind)\nERROR deprecated: .Site.Foo was deprecated in Hugo v0.120.1 and subsequently removed. Use bar.\n\(Self.kind)\nERROR other\nWARN deprecated: x was deprecated in Hugo v0.1.0 and subsequently removed\n"
+        #expect(HugoServer.removed(in: output) == [
+            .init(name: "kind", isFrontMatter: true, version: "0.144"),
+            .init(name: ".Site.Foo", isFrontMatter: false, version: "0.120"),
+        ])
+    }
+
+    @Test func aRemovedFieldNamesTheVersionsAndPages() {
+        var both = report("hugo v0.163.0+extended darwin/arm64 BuildDate=x\n\(Self.kind)\n\(Self.summary)\n",
+                          hint: .emptyThemes([("fugu", "themes/fugu", false)]))
+        both.addRemovedHints { removed in
+            #expect(removed.name == "kind")
+            return [.init(path: "content/a.md", line: 3), .init(path: "content/b.md", line: 2)]
+        }
+        // The theme's hint stays, and leads.
+        #expect(both.hints.count == 2)
+        #expect(both.line == "Theme “fugu” has an empty folder")
+        #expect(both.hints[1].text == "`kind` in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 2 pages use it:")
+        #expect(both.hints[1].line == nil)
+        let copy = both.copyText(clock: "11:38")
+        #expect(copy.contains("Hint: kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 2 pages use it:\n  content/a.md\n  content/b.md\n"))
+    }
+
+    @Test func aRemovedFieldWithoutPagesOrAFieldSaysSo() {
+        var none = report(Self.kind)
+        none.addRemovedHints { _ in [] }
+        #expect(none.hints[0].text == "`kind` in front matter was removed in Hugo 0.144. No page in the site's content sets it, so it may come from a theme.")
+        var other = report("hugo v0.163.0 darwin/arm64 BuildDate=x\nERROR deprecated: .Site.Foo was deprecated in Hugo v0.120.1 and subsequently removed.")
+        other.addRemovedHints { _ in
+            Issue.record("Only a front matter field lists pages")
+            return []
+        }
+        #expect(other.hints[0] == .init(text: "`.Site.Foo` was removed in Hugo 0.120, and this Mac has Hugo 0.163.0."))
+        // Nothing removed: no hint.
+        var plain = report(Self.partial)
+        plain.addRemovedHints { _ in [] }
+        #expect(plain.hints.isEmpty)
     }
 
     @Test func emptyThemeHints() {
