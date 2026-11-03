@@ -9,11 +9,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. No sample yet; deferred until a simulated update can produce one (`PLAN.md` › Future). T155. #p4
-- [ ] **Preview doesn't say when a site and the installed Hugo disagree** (0.147.0; the user, 2026-11-03): not-a-chef's `kind` front matter was removed in Hugo 0.144 and this Mac has 0.163. Decided, sent to the coder (`docs/design/posts.md` › Hugo version mismatch). No case yet. #p3
-- [ ] **The focus detail shows nothing when ▶ fails** (0.147.1; the commander, 2026-11-03): its Preview row has the deck but no error line or Details. Sent to the coder. No case yet. #p3
 
 ## Fixed
 
+- 2026-11-03 (0.148.0, ddb41ea3): Preview didn't say when a site and the installed Hugo disagree; its popover now names what Hugo removed, with the pages using it. T182.
+- 2026-11-03 (0.147.2, 2a5aa879): the focus detail showed nothing when ▶ failed; it now has the same line and Details. T181.
 - 2026-11-03 (0.147.1, 95f49d6a): starting several sites at once could give them the same port, and all but one failed; each now claims its port as it starts. T180.
 - 2026-11-03 (0.147.1, 95f49d6a): a post's detail showed nothing when ▶ failed; it now has the site card's line and Details. T179.
 - 2026-11-03 (0.146.2, 1528f510): Preview's log couldn't explain every failed start; it now records finding Hugo, a failed launch and how the server ended, and keeps earlier attempts. T177 passed (the user, 2026-11-03).
