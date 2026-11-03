@@ -10,6 +10,7 @@ Grouped by what's next, then in area order within each group.
 
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 - [ ] **Preview's log can't explain every failed start** (0.146.1; the user, 2026-11-03): finding Hugo, a failed launch, and how the server ended leave nothing in it, and each start replaces the last. T177. #p1
+- [ ] **Preview's error note cuts off the cause and Show Log on a long error** (0.146.2; the user, 2026-11-03): four lines isn't enough for a template error. Design in `docs/design/mocks/preview-errors.html`; no case yet. #p1
 - [ ] **Preview says "brew install hugo" when the shell was only slow** (0.146.2; the coder, 2026-11-03): a lookup that timed out or failed reads as Hugo missing. No case yet. #p3
 - [ ] **A broken Hugo config reads as a bad Preview command** (0.146.2; the coder, 2026-11-03): Hugo 0.163 prints its usage then, so the note offers Preview Settings… rather than Posts Help. No case yet. #p3
 

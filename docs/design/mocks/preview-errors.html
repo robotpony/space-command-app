@@ -1,0 +1,221 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview errors</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  The user, 2026-11-03: Preview's error note is cut off on a real error. Fold-out or popover, with Copy?
+  The errors are not-a-chef's own, from its log. Today's panel follows a snapshot of 0.146.2.
+  The sketch's styles come from sketch.css, shared with the UX sketch.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:1260px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; margin:20px 0 24px; }
+.seg { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.seg button, .act { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.seg button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+.act { border:1px solid var(--rule); border-radius:8px; font-size:12px; }
+.log { font-size:11.5px; color:var(--ink-dim); min-height:16px; }
+.board { flex-wrap:wrap; }
+.board figure { max-width:380px; flex:1 1 340px; }
+.board figcaption { min-height:38px; }
+.board figcaption b { color:var(--ink); }
+.pick { display:inline-block; font-size:10.5px; font-weight:600; color:var(--sage, #0d7895); margin-left:6px; }
+
+.card-top { display:flex; align-items:center; gap:4px; padding:9px 8px 6px 12px; }
+.card-top .name { font-weight:600; }
+.card-top .deck { margin-left:auto; }
+.card-top .plus { width:24px; height:24px; display:grid; place-items:center; color:var(--dim); font-size:17px; line-height:1; padding:0; }
+
+/* Today: the note as 0.146.2 draws it, cut at four lines. */
+.note-now { font-size:12px; line-height:1.4; color:var(--dim); margin:0 12px 8px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; overflow-wrap:anywhere; }
+.note-now a { color:var(--sage); }
+
+/* The one line, shared by both proposals. */
+.errline { display:flex; align-items:baseline; gap:6px; width:100%; padding:0 12px 8px; font-size:12px; line-height:1.4; color:var(--dim); text-align:left; }
+.errline .chev { width:10px; flex:none; font-size:14px; line-height:1; color:var(--dim); transition:transform .12s; }
+.errline[aria-expanded="true"] .chev { transform:rotate(90deg); }
+.errline .said { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.errline .dtl { flex:none; color:var(--sage); }
+
+/* What opens: the same parts in both. */
+.why { display:grid; gap:9px; font-size:12px; line-height:1.4; }
+.why .meta { font-size:11px; color:var(--faint); font-variant-numeric:tabular-nums; }
+.why .hint { display:grid; gap:5px; padding:8px 9px; border-radius:8px; background:var(--overlay); color:var(--text); }
+.why .cmd { display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; }
+.why .cmd code { flex:1; min-width:0; overflow-wrap:anywhere; }
+.why .err { display:grid; gap:1px; }
+.why .err b { font-weight:500; color:var(--dim); font-size:11px; }
+.why .err span { color:var(--text); overflow-wrap:anywhere; user-select:text; }
+.why .err code { font-family:var(--mono); font-size:11px; }
+.why .full-toggle { justify-self:start; color:var(--dim); font-size:11.5px; padding:0; }
+.why pre { margin:0; padding:8px 9px; border-radius:8px; background:var(--overlay); color:var(--dim); font-family:var(--mono); font-size:10.5px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; max-height:150px; overflow:auto; user-select:text; }
+.links { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--sage); }
+.links button { color:var(--sage) !important; padding:0; min-height:20px; }
+.links button:hover, .errline:hover .dtl { text-decoration:underline; text-underline-offset:3px; }
+.small-btn { flex:none; font-size:11px; color:var(--sage) !important; padding:0; }
+
+/* B: inside the card. */
+.fold { padding:0 12px 10px 27px; }
+.fold .links { margin-top:2px; }
+
+/* C: over the card. */
+.pop { position:absolute; z-index:4; left:22px; right:12px; top:128px; padding:10px 12px 11px; border-radius:11px; background:var(--raised); border:1px solid var(--raised-edge); box-shadow:var(--raised-shadow), 0 14px 34px rgba(0,0,0,.22); }
+.pop::before { content:""; position:absolute; top:-6px; right:30px; width:10px; height:10px; background:var(--raised); border:1px solid var(--raised-edge); border-right:0; border-bottom:0; transform:rotate(45deg); }
+.pop-head { display:flex; align-items:baseline; gap:8px; font-weight:600; font-size:12.5px; margin-bottom:7px; }
+.pop-head .small-btn { margin-left:auto; font-weight:500; }
+
+.list-sec { padding:2px 12px 8px; }
+.list-sec h5 { margin:0 0 3px; font-size:12px; font-weight:500; color:var(--dim); }
+.mini { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:5px 4px; font-size:13px; }
+.mini i { width:11px; height:11px; margin-top:3px; border-radius:50%; border:1.5px solid var(--sage); }
+.mini.pub i { border-color:var(--oak); background:var(--oak); }
+.mini small { display:block; font-size:11px; color:var(--faint); }
+.list-sec + .list-sec { border-top:1px solid var(--edge); padding-top:7px; }
+
+.notes { max-width:820px; font-size:13px; color:var(--ink-dim); margin-top:36px; }
+.notes h2 { margin-bottom:8px; }
+.notes ul, .notes ol { padding-left:20px; display:grid; gap:6px; }
+.notes b { color:var(--ink); }
+.notes pre { font-family:var(--mono); font-size:11px; line-height:1.45; background:var(--card); border:1px solid var(--rule); border-radius:8px; padding:10px 12px; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Preview errors</h1>
+    <p class="lede">When <code>hugo</code> won't start, the card's note cuts off the cause and its own links. Two ways to give the error room, with Copy: inside the card, or in a popover. The errors are not-a-chef's own.</p>
+  </header>
+  <div class="bar-top">
+    <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+    <span class="seg" id="case"><button aria-pressed="true" data-v="theme">Theme not checked out</button><button aria-pressed="false" data-v="site">Theme fixed, one error left</button></span>
+    <button class="act" id="away">Click into your editor</button>
+    <button class="act" id="reset">Reset</button>
+    <span class="log" id="log" aria-live="polite"></span>
+  </div>
+  <div class="board" id="board"></div>
+
+  <section class="notes">
+    <h2>Proposed</h2>
+    <ul>
+      <li><b>One line on the card, naming the cause.</b> Not Hugo's first words, which are the same for every build error. It takes one line whatever the error's length, so the card keeps its height.</li>
+      <li><b>Every error, each with its place.</b> <code>hugo</code> can report several, and the last line may say only <code>logged 1 error(s)</code>, so the list reads every <code>ERROR</code> line. The original text sits under Full error, and all of it can be selected.</li>
+      <li><b>Copy takes what a session or a bug report needs</b> (below), not only the words on screen.</li>
+      <li><b>A hint when a theme's folder is empty.</b> It names the command and never runs it. Show the same for any theme in the site's <code>theme</code> setting that has nothing in it.</li>
+      <li><b>Recommended: B, inside the card.</b> You'll usually read the error while working in another app, and a popover closes on the first click away (try "Click into your editor"). It also matches Site details, which moved out of a popover for covering the drafts.</li>
+      <li>A failed <code>hugo new</code> and the "Preview needs Hugo" note open the same way.</li>
+    </ul>
+    <h2 style="margin-top:20px">What Copy takes</h2>
+    <pre id="payload"></pre>
+    <h2 style="margin-top:20px">Open questions</h2>
+    <ol>
+      <li><b>B, inside the card, or C, the popover?</b> (B or C; recommended B)</li>
+      <li><b>Build the empty-theme hint in the same round?</b> (yes/no; recommended yes)</li>
+      <li><b>Should the one line stay Dim, as the note is today, or take Terracotta so a failed site stands out in All posts?</b> (Dim or Terracotta; recommended Dim, as decided for Preview's note in 0.93.1)</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+const esc = t => t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const PLAY = '<svg viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z"/></svg>';
+const LONG = 'error building site: render: [en v1.0.0 guest] failed to render pages: render of "/" failed: "layouts/index.html:45:18": execute of template failed: template: index.html:45:18: executing "main" at <partial "method/is.html" .>: error calling partial: partial "method/is.html" not found';
+const KIND = 'deprecated: kind in front matter was deprecated in Hugo v0.144.0 and subsequently removed.';
+const CASES = {
+  theme: {
+    line: 'Theme “fugu” isn’t checked out',
+    meta: '2 errors · hugo exited with status 1 · 11:38',
+    hint: { text: '<code>themes/fugu</code> is empty. It’s a git submodule, and this fetches it:', cmd: 'git submodule update --init' },
+    errors: [['layouts/index.html, line 45', 'Partial <code>method/is.html</code> not found'], ['Front matter', '<code>kind</code> was removed in Hugo 0.144']],
+    now: LONG,
+    full: `ERROR ${KIND}\nERROR ${LONG}`,
+  },
+  site: {
+    line: '<code style="font-family:var(--mono);font-size:11px">kind</code> in front matter was removed in Hugo 0.144',
+    meta: '1 error · hugo exited with status 1 · 11:52',
+    errors: [['Front matter', '<code>kind</code> was removed in Hugo 0.144. Hugo doesn’t say which pages use it.']],
+    now: 'error building site: logged 1 error(s)',
+    full: `ERROR ${KIND}\nERROR error building site: logged 1 error(s)`,
+  },
+};
+const S0 = () => ({ fold:true, pop:true, foldFull:false, popFull:false, copied:'', log:'' });
+let s = S0(), look = 'light', which = 'theme', timer = null;
+
+const topBar = () => `<div class="top"><img class="badge" src="favicon.svg" alt="␣⌘"><span class="scope">All posts <small>▾</small></span></div>`;
+const head = () => `<div class="card-top"><span class="name">not-a-chef</span><span class="deck"><button class="pp" title="Preview the site" data-note="▶ tries again, and clears the error if it starts.">${PLAY}</button></span><button class="plus" title="New post" data-note="+ makes a new post.">+</button></div>`;
+const list = () => `<div class="list-sec"><h5>Drafts</h5><div class="mini"><i></i><span>First draft<small>posts (4 days ago)</small></span></div></div>
+  <div class="list-sec"><h5>Published</h5><div class="mini pub"><i></i><span>Latest post<small>essays (1 week ago)</small></span></div><div class="mini pub"><i></i><span>The one before<small>methods (2 weeks ago)</small></span></div></div>`;
+
+function why(where) {
+  const c = CASES[which], open = s[where + 'Full'];
+  const hint = c.hint ? `<div class="hint"><span>${c.hint.text}</span><span class="cmd"><code>${c.hint.cmd}</code><button class="small-btn" data-copy="${where}-cmd">${s.copied === where + '-cmd' ? 'Copied' : 'Copy'}</button></span></div>` : '';
+  const errs = c.errors.map(([w, t]) => `<div class="err"><b>${w}</b><span>${t}</span></div>`).join('');
+  return `<div class="why"><div class="meta">${c.meta}</div>${hint}${errs}
+    <button class="full-toggle" data-full="${where}">${open ? '▾' : '▸'} Full error</button>${open ? `<pre>${esc(c.full)}</pre>` : ''}</div>`;
+}
+const links = copy => `<div class="links">${copy ? `<button data-copy="fold">${s.copied === 'fold' ? 'Copied' : 'Copy'}</button>` : ''}<button data-note="Show Log opens the site’s log in Console.">Show Log</button><button data-note="Posts Help opens the help’s Preview section.">Posts Help</button></div>`;
+
+function panelNow() {
+  const c = CASES[which];
+  return `<div class="sc" data-look="${look}">${topBar()}<div class="proj">${head()}
+    <div class="note-now">${esc(c.now)}.  <a>Posts&nbsp;Help</a>  <a>Show&nbsp;Log</a></div>${list()}</div></div>`;
+}
+function panelFold() {
+  const c = CASES[which];
+  return `<div class="sc" data-look="${look}">${topBar()}<div class="proj">${head()}
+    <button class="errline" data-fold aria-expanded="${s.fold}"><span class="chev">▸</span><span class="said">${c.line}</span></button>
+    ${s.fold ? `<div class="fold">${why('fold')}<div style="height:8px"></div>${links(true)}</div>` : ''}${list()}</div></div>`;
+}
+function panelPop() {
+  const c = CASES[which];
+  return `<div class="sc" data-look="${look}" data-panel="pop">${topBar()}<div class="proj">${head()}
+    <button class="errline" data-pop aria-expanded="${s.pop}" style="padding-left:12px"><span class="said">${c.line}</span><span class="dtl">Details</span></button>${list()}</div>
+    ${s.pop ? `<div class="pop" data-inpop><div class="pop-head"><span>Preview couldn’t start</span><button class="small-btn" data-copy="pop">${s.copied === 'pop' ? 'Copied' : 'Copy'}</button></div>${why('pop')}<div style="height:8px"></div>${links(false)}</div>` : ''}</div>`;
+}
+function paint() {
+  const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
+  document.getElementById('board').innerHTML =
+    fig('<b>A · Today (0.146.2).</b> Cut at four lines, the cause and both links can be lost.', panelNow()) +
+    fig('<b>B · Inside the card</b><span class="pick">Recommended</span><br>Opens in place and stays open. The drafts move down.', panelFold()) +
+    fig('<b>C · A popover.</b> Floats over the drafts, and closes on the first click away.', panelPop());
+  document.getElementById('log').textContent = s.log;
+  const c = CASES[which];
+  document.getElementById('payload').textContent = `Space Command couldn't start Preview for not-a-chef
+Folder: ~/writing/not-a-chef
+Command: hugo server -D -F --renderToMemory --port 1313 --baseURL http://127.0.0.1:1313/
+Hugo: v0.163.0+extended+withdeploy darwin/arm64
+Ended: exit status 1, ${c.meta.split(' · ')[2]}
+Log: ~/Library/Logs/Space Command/Preview not-a-chef.log
+${c.hint ? `\nHint: ${c.hint.text.replace(/<[^>]+>/g, '')} ${c.hint.cmd}\n` : ''}
+${c.full}`;
+}
+document.getElementById('board').addEventListener('click', e => {
+  const q = sel => e.target.closest(sel);
+  const hit = q('[data-copy]');
+  if (hit) {
+    s.copied = hit.dataset.copy;
+    s.log = hit.dataset.copy.endsWith('cmd') ? 'Copy takes the command only. (Nothing is copied in this mock.)' : 'Copy takes the report shown below the panels. (Nothing is copied in this mock.)';
+    clearTimeout(timer); timer = setTimeout(() => { s.copied = ''; paint(); }, 1400);
+    return paint();
+  }
+  if (q('[data-note]')) { s.log = q('[data-note]').dataset.note; return paint(); }
+  if (q('[data-full]')) { const k = q('[data-full]').dataset.full + 'Full'; s[k] = !s[k]; s.log = ''; return paint(); }
+  if (q('[data-fold]')) { s.fold = !s.fold; s.log = ''; return paint(); }
+  if (q('[data-pop]')) { s.pop = !s.pop; s.log = ''; return paint(); }
+  if (s.pop && q('[data-panel="pop"]') && !q('[data-inpop]')) { s.pop = false; s.log = 'A click outside closes the popover.'; return paint(); }
+});
+function seg(id, set) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    set(b.dataset.v); paint();
+  });
+}
+seg('look', v => { look = v; document.documentElement.dataset.theme = v; });
+seg('case', v => { which = v; s.log = ''; });
+document.getElementById('away').onclick = () => { s.pop = false; s.log = 'You’re in your editor: the popover has closed and the card’s error is still open.'; paint(); };
+document.getElementById('reset').onclick = () => { s = S0(); paint(); };
+document.documentElement.dataset.theme = look;
+paint();
+</script>
