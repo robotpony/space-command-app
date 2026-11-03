@@ -84,7 +84,7 @@
 <div class="wrap">
   <header>
     <h1><img class="badge" src="favicon.svg" alt="␣⌘">Preview errors</h1>
-    <p class="lede">When <code>hugo</code> won't start, the card's note cuts off the cause and its own links. Two ways to give the error room, with Copy: inside the card, or in a popover. The errors are not-a-chef's own.</p>
+    <p class="lede">When <code>hugo</code> won't start, the card's note cuts off the cause and its own links. The decision: one line on the card, and a popover with every error, Copy and Add as Task. The errors are not-a-chef's own.</p>
   </header>
   <div class="bar-top">
     <span class="seg" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
@@ -96,23 +96,18 @@
   <div class="board" id="board"></div>
 
   <section class="notes">
-    <h2>Proposed</h2>
+    <h2>Decided (the user, 2026-11-03)</h2>
     <ul>
-      <li><b>One line on the card, naming the cause.</b> Not Hugo's first words, which are the same for every build error. It takes one line whatever the error's length, so the card keeps its height.</li>
+      <li><b>C, the popover.</b> It keeps the view tidy, and errors aren't part of the tasks. It closes on the first click away, so Copy and Add as Task are how an error outlasts it.</li>
+      <li><b>Add as Task.</b> Opens the edit card with the one line as its text, in the site's project. Nothing is written until you add it.</li>
+      <li><b>A hint when a theme's folder is empty,</b> in the same round. It names the command and never runs it.</li>
+      <li><b>One line on the card, naming the cause.</b> Not Hugo's first words, which are the same for every build error. It takes one line whatever the error's length, so the card keeps its height. It stays Dim, as decided for Preview's note in 0.93.1.</li>
       <li><b>Every error, each with its place.</b> <code>hugo</code> can report several, and the last line may say only <code>logged 1 error(s)</code>, so the list reads every <code>ERROR</code> line. The original text sits under Full error, and all of it can be selected.</li>
       <li><b>Copy takes what a session or a bug report needs</b> (below), not only the words on screen.</li>
-      <li><b>A hint when a theme's folder is empty.</b> It names the command and never runs it. Show the same for any theme in the site's <code>theme</code> setting that has nothing in it.</li>
-      <li><b>Recommended: B, inside the card.</b> You'll usually read the error while working in another app, and a popover closes on the first click away (try "Click into your editor"). It also matches Site details, which moved out of a popover for covering the drafts.</li>
       <li>A failed <code>hugo new</code> and the "Preview needs Hugo" note open the same way.</li>
     </ul>
     <h2 style="margin-top:20px">What Copy takes</h2>
     <pre id="payload"></pre>
-    <h2 style="margin-top:20px">Open questions</h2>
-    <ol>
-      <li><b>B, inside the card, or C, the popover?</b> (B or C; recommended B)</li>
-      <li><b>Build the empty-theme hint in the same round?</b> (yes/no; recommended yes)</li>
-      <li><b>Should the one line stay Dim, as the note is today, or take Terracotta so a failed site stands out in All posts?</b> (Dim or Terracotta; recommended Dim, as decided for Preview's note in 0.93.1)</li>
-    </ol>
   </section>
 </div>
 
@@ -153,7 +148,7 @@ function why(where) {
   return `<div class="why"><div class="meta">${c.meta}</div>${hint}${errs}
     <button class="full-toggle" data-full="${where}">${open ? '▾' : '▸'} Full error</button>${open ? `<pre>${esc(c.full)}</pre>` : ''}</div>`;
 }
-const links = copy => `<div class="links">${copy ? `<button data-copy="fold">${s.copied === 'fold' ? 'Copied' : 'Copy'}</button>` : ''}<button data-note="Show Log opens the site’s log in Console.">Show Log</button><button data-note="Posts Help opens the help’s Preview section.">Posts Help</button></div>`;
+const links = copy => `<div class="links">${copy ? `<button data-copy="fold">${s.copied === 'fold' ? 'Copied' : 'Copy'}</button>` : `<button data-note="Add as Task opens the edit card with this line as the text, in the site’s project. Nothing is written until you add it.">Add as Task</button>`}<button data-note="Show Log opens the site’s log in Console.">Show Log</button><button data-note="Posts Help opens the help’s Preview section.">Posts Help</button></div>`;
 
 function panelNow() {
   const c = CASES[which];
@@ -176,8 +171,8 @@ function paint() {
   const fig = (cap, html) => `<figure><figcaption>${cap}</figcaption>${html}</figure>`;
   document.getElementById('board').innerHTML =
     fig('<b>A · Today (0.146.2).</b> Cut at four lines, the cause and both links can be lost.', panelNow()) +
-    fig('<b>B · Inside the card</b><span class="pick">Recommended</span><br>Opens in place and stays open. The drafts move down.', panelFold()) +
-    fig('<b>C · A popover.</b> Floats over the drafts, and closes on the first click away.', panelPop());
+    fig('<b>B · Inside the card.</b> Not chosen: an error isn’t part of the card’s list.<br>Opens in place, and the drafts move down.', panelFold()) +
+    fig('<b>C · A popover</b><span class="pick">Decided</span><br>Keeps the view tidy. Add as Task keeps what you mean to fix.', panelPop());
   document.getElementById('log').textContent = s.log;
   const c = CASES[which];
   document.getElementById('payload').textContent = `Space Command couldn't start Preview for not-a-chef
