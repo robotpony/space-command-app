@@ -2576,7 +2576,7 @@ struct TasksView: View {
         if state.tasksScope == PanelState.allProjects {
             ProjectBoard(state: state, tasks: tasks)
         } else if state.tab == .projects, case .project(let ref) = scope {
-            ProjectPage(project: ref, state: state, tasks: tasks)
+            ProjectPage(project: ref, state: state, tasks: tasks, clipboard: clipboard)
         } else {
             content(scope)
                 // Select your #focus: headings, phases and project names pick too.
@@ -3176,6 +3176,123 @@ struct TodaysFocus: View {
             }
             .snapshotPart("focus#card")
         }
+    }
+}
+
+/// A project's page below its health: Today's sections for that project,
+/// its next tasks, its draft in progress and its latest copy, each ending in
+/// a link to its tab's full list with the project still picked. A section
+/// with nothing to show drops out (docs/design/projects.md, A project's page
+/// shows what's next). Today's Settings and Quiet Mode are about Today, so
+/// they don't take these away from a page you opened on purpose.
+struct ProjectNext: View {
+    let project: RootPath
+    let state: PanelState
+    let tasks: TasksController
+    var clipboard: ClipboardController?
+    @Environment(\.posts) private var posts
+
+    var body: some View {
+        nextTasks
+        if let posts, let draft = posts.draftInProgress(within: project) {
+            let count = posts.allDrafts(within: project).reduce(0) { $0 + $1.drafts.count }
+            ProjectNextLine(link: count == 1 ? "1 draft" : "All \(count) drafts", help: "Show this project's posts on Posts") {
+                // Posts' All: its Drafts leaves out a draft that's live, which this counts.
+                state.show(PanelState.PostsShow.both)
+                state.tab = .posts
+            } line: {
+                TodayLine(tab: .posts, text: draft.title, date: draft.modified ?? .now, label: "Draft in progress") {
+                    posts.open(draft, state: state)
+                }
+            }
+        }
+        if let clipboard {
+            let copies = clipboard.entries.filter { $0.project.flatMap(clipboard.filed) == project }
+            if let latest = copies.first {
+                ProjectNextLine(link: copies.count == 1 ? "1 copy" : "All \(copies.count) copies", help: "Show this project's copies on Clipboard") {
+                    state.show(PanelState.ClipShow.all)
+                    state.tab = .clipboard
+                } line: {
+                    TodayLine(tab: .clipboard, text: latest.original, date: latest.date, label: "Latest copy") {
+                        clipboard.expanded = latest.id
+                        state.tab = .clipboard
+                    }
+                }
+            }
+        }
+    }
+
+    /// The tasks next up, on a card as Today's are, with Today's rows.
+    @ViewBuilder private var nextTasks: some View {
+        if let live = tasks.list(.project(project)) {
+            let list = tasks.shown(live, view: "page|\(project)")
+            let next = list.nextTasks(keep: tasks.finished)
+            if !next.rows.isEmpty {
+                let shown = tasks.shown(list)
+                let selection = tasks.selection(in: list)
+                GroupCard {
+                    Text("Next")
+                        .font(Typeface.body(.semibold))
+                        .foregroundStyle(Palette.text)
+                    Spacer(minLength: 0)
+                } content: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(next.rows, id: \.key) { row in
+                            let group = list.groups.first { $0.id == row.group }
+                            TaskRow(item: row.item, tasks: tasks, shown: shown, groupID: row.group,
+                                    selected: group.map { TasksController.Row(row.item, in: $0) == selection } ?? false)
+                        }
+                    }
+                    ProjectAllLink(title: next.open == 1 ? "1 task" : "All \(next.open) tasks", help: "Show this project's tasks on Tasks") {
+                        state.show(Set(PanelState.Filter.allCases))
+                        state.tab = .tasks
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// One of Today's lines, with its link to the full list under it.
+private struct ProjectNextLine<Line: View>: View {
+    let link: String
+    let help: String
+    let action: () -> Void
+    @ViewBuilder let line: () -> Line
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            line()
+            ProjectAllLink(title: link, help: help, action: action)
+                // Under the line's words, past its symbol.
+                .padding(.leading, 12 + 18 + 8)
+        }
+    }
+}
+
+/// "All 12 tasks →": a section's way to its tab's full list.
+private struct ProjectAllLink: View {
+    let title: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(title)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
+            .font(Typeface.control())
+            .foregroundStyle(hovering ? Palette.text : Palette.dim)
+            .frame(minHeight: 24)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(help)
     }
 }
 
@@ -4209,7 +4326,7 @@ private struct FocusLabel: View {
 /// progress, its first line in the row style with its age, beside its
 /// tab's symbol; a click opens it there (docs/design/clipboard.md,
 /// Watching with the panel closed, decided; question 47).
-private struct TodayLine: View {
+struct TodayLine: View {
     let tab: PanelState.Tab
     let text: String
     let date: Date

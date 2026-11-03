@@ -352,6 +352,19 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T183. A project's page shows what's next
+
+Since 0.149.0. Run `/reset-tests`, then `/debug` with `~/projects/test` added. Cases: `project-next` and `project-next-empty`; `hugo-site` for a draft.
+
+1. On Projects, click `project-next` on the board. Under the focus card and health card, a Next card lists five tasks with "Fix the crash" and its `#p0` first, then "All 7 tasks →". "Hidden hand test" and "Set aside" aren't there.
+2. Tick a row: it stays, ticked, and the next task joins under it. The file reads `- [x]`. ⌘Z puts it back.
+3. Click a row's words: its actions open as on Today. Right-click it: Today's menu.
+4. Click "All 7 tasks →" (or the count it now shows): Tasks opens with `project-next` still picked and its filter bar on All.
+5. Copy something from `project-next` so it's filed there. The page shows the copy as a line, then "1 copy →". Click the line: Clipboard opens with that copy open. Click the link: Clipboard's All with the project still picked.
+6. Pick `hugo-site` and edit one of its drafts. The page shows the draft as a line, then "All N drafts →", or "1 draft →". Click the line: its detail on Posts. Click the link: Posts' All with the site still picked, every draft listed.
+7. Pick `project-next-empty`: only its health card shows, with no empty sections and no links.
+8. Turn on Quiet Mode, and turn off Settings' draft and latest copy lines in Today: the page still shows them, and Today doesn't.
+
 ### T174. Every filter bar names only the choice that is on
 
 Since 0.145.2.
@@ -416,7 +429,7 @@ Since 0.127.0. Run `/debug`.
 2. On Today, the title reads All. It lists your focus, `#p0` and `#p1`, and what's new, as Tasks' Today did.
 3. Click the title: a picker opens under it, with a field to type in. It lists All (⌥⌘1), then each folder's projects with their kind (repo, site, vault, folder). Nested projects are indented under their parent.
 4. Type part of a project's name: the list narrows to matches. Press ↓, then Return: that project is picked, and the picker closes. Esc closes it without picking.
-5. With the project picked, open each tab. Today lists only its tasks. Projects shows its page (health, plan, what's new). Tasks lists its tasks under its focus card. Posts shows its site's posts, or "No posts in <name>." for a repo. Clipboard shows its copies.
+5. With the project picked, open each tab. Today lists only its tasks. Projects shows its page (health, what's new, then what's next; T183). Tasks lists its tasks under its focus card. Posts shows its site's posts, or "No posts in <name>." for a repo. Clipboard shows its copies.
 6. Open the picker again: Recent lists the projects you've picked, newest first, and they aren't repeated in their folder.
 7. Turn on Quiet Mode: each folder's quiet projects fold into "Quiet (N)" at its foot. Click it to show them.
 8. Press ⌥⌘1: All is picked. On Projects, the board shows every project. Click a row: its page opens, and the title names it.

@@ -1565,4 +1565,51 @@ import SpaceCommandCore
         #expect(order(list) == ["S1", "A2", "A1"])
         #expect(list.focus.map(TaskList.Key.init) == key("S1"))
     }
+
+    @Test func aProjectsNextTasksRankByPriorityAndLeaveOutTheFocus() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/TODO.md": """
+            - [ ] First
+            - [ ] Second
+            - [ ] Urgent #p0
+            - [ ] Third
+            - [ ] Fourth
+            - [ ] Fifth
+            - [ ] The focus #focus
+            - [ ] Set aside #snooze
+            - [x] Finished
+            - Someday #idea
+            """,
+            "app/TESTING.md": "- [ ] T1. A hand test\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        let next = list.nextTasks()
+        #expect(next.rows.map(\.item.item.anchor.text) == ["Urgent", "First", "Second", "Third", "Fourth"])
+        // Fifth and the focus are counted, though neither is listed.
+        #expect(next.open == 7)
+    }
+
+    @Test func aProjectsNextTasksKeepAJustTickedRowWithoutUsingTheCount() async throws {
+        let (snapshot, root, _) = try await snapshot(["app/TODO.md": "- [x] Ticked\n- [ ] One\n- [ ] Two\n- [ ] Three\n"])
+        let key = TaskList.Key(try #require(snapshot.items.first { $0.item.isDone }))
+        let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")), keep: [key])
+        #expect(list.nextTasks(limit: 2).rows.map(\.item.item.anchor.text) == ["One", "Two"])
+        #expect(list.nextTasks(limit: 2, keep: [key]).rows.map(\.item.item.anchor.text) == ["Ticked", "One", "Two"])
+    }
+
+    @Test func aProjectsNextTasksComeFromOtherPhasesOnceTheCurrentOneIsShort() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/PLAN.md": "# Plan\n\n## One\n\n- [x] Done\n- [ ] Now\n\n## Two\n\n- [ ] Later\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        let next = list.nextTasks()
+        #expect(next.rows.map(\.item.item.anchor.text) == ["Now", "Later"])
+        #expect(next.open == 2)
+    }
+
+    @Test func aProjectWithNothingOpenHasNoNextTasks() async throws {
+        let (snapshot, root, _) = try await snapshot(["app/TODO.md": "- [x] Done\n- [ ] Only the focus #focus\n"])
+        let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        #expect(list.nextTasks().rows.isEmpty)
+    }
 }

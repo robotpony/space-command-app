@@ -991,12 +991,13 @@ extension Opener {
 }
 
 /// Projects with one project picked: its page, under its focus card, with
-/// its health and plan, what's new, and a test folder to adopt (questions
-/// 59–60). Its tasks are on Tasks.
+/// its health and what's new, then what's next (`ProjectNext`), and a test
+/// folder to adopt (questions 59–60). Full lists stay on their own tabs.
 struct ProjectPage: View {
     let project: RootPath
     let state: PanelState
     let tasks: TasksController
+    var clipboard: ClipboardController?
 
     var body: some View {
         ScrollView {
@@ -1004,6 +1005,7 @@ struct ProjectPage: View {
                 // Its own identity per project, so the news line is closed on each visit.
                 ProjectSummary(project: project, tasks: tasks, state: state)
                     .id(project)
+                ProjectNext(project: project, state: state, tasks: tasks, clipboard: clipboard)
                 if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == project }) {
                     TestFoldersCard(suggestion: found, tasks: tasks)
                 }

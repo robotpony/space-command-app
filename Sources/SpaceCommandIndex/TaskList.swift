@@ -1332,6 +1332,57 @@ extension TaskList {
     }
 }
 
+extension TaskList {
+    /// How many open tasks a project's page lists (docs/design/projects.md,
+    /// A project's page shows what's next). To be tuned in use.
+    public static let nextCount = 5
+
+    /// A row of a project's page, and the id of the group it's from.
+    public struct NextRow: Sendable {
+        public var item: IndexedItem
+        public var group: String
+        public var key: Key { Key(item) }
+    }
+
+    /// What a project's page lists from this list, its project's: the open
+    /// tasks next up, highest priority first and otherwise in the list's
+    /// order, with a plan's other phases after what's listed. Never the focus,
+    /// which is on its card, nor ideas, snoozed lines or hand tests. A row in
+    /// `keep`, just ticked, holds its place without using up the count.
+    /// `open` is every open task in the scope, the focus and other phases
+    /// included: what the page's link to Tasks counts.
+    public func nextTasks(limit: Int = TaskList.nextCount, keep: Set<Key> = []) -> (rows: [NextRow], open: Int) {
+        func isTask(_ item: IndexedItem) -> Bool {
+            (item.item.kind == .todo || item.item.kind == .bug) && !item.item.isSnoozed && !ShowFile.tests.matches(item.item.path)
+        }
+        let cards = Set(([focus] + groups.map(\.focus)).compactMap(\.self).map(Key.init))
+        var seen = Set<Key>()
+        var rows: [NextRow] = []
+        for group in groups {
+            for section in group.sections {
+                for item in section.rows + section.folded where isTask(item) && seen.insert(Key(item)).inserted {
+                    rows.append(NextRow(item: item, group: group.id))
+                }
+            }
+        }
+        let open = Set(rows.filter { !$0.item.item.isDone }.map { Key($0.item) })
+            .union(([focus] + groups.map(\.focus)).compactMap(\.self).filter { isTask($0) && !$0.item.isDone }.map(Key.init))
+        func rank(_ item: IndexedItem) -> Int { item.item.priority?.rawValue ?? 5 }
+        var left = limit
+        var next: [NextRow] = []
+        let ranked = rows.enumerated().sorted { (rank($0.element.item), $0.offset) < (rank($1.element.item), $1.offset) }
+        for (_, row) in ranked where !cards.contains(Key(row.item)) {
+            if row.item.item.isDone {
+                if keep.contains(Key(row.item)) { next.append(row) }
+            } else if left > 0 {
+                left -= 1
+                next.append(row)
+            }
+        }
+        return (next, open.count)
+    }
+}
+
 /// Settings › General › Squash: how long a finished item (or a copy) stays,
 /// struck through, counted from when the app first saw it done
 /// (docs/design/tasks.md, Roll-off). After 5 minutes is the default.

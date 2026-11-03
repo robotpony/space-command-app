@@ -40,6 +40,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T183. A project's page shows what's next
 - [ ] T174. Every filter bar names only the choice that is on
 - [ ] T170. A file being edited rises in its project and on Today
 - [ ] T169. Controls name themselves on hover

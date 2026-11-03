@@ -367,6 +367,33 @@ done
 mkdir -p "$T/focus-heading"
 printf '# Log\n\n## Goals #todo #focus\n\n- [ ] Ship the heading test\n- [ ] Then the next goal\n' > "$T/focus-heading/TODO.md"
 
+# project-next: a project's page with more tasks than it lists, and one with none (0.149.0, T183).
+R="$T/project-next"
+mkdir -p "$R"
+cat > "$R/TODO.md" <<'EOF'
+# To do
+
+- [ ] First
+- [ ] Second
+- [ ] Fix the crash #p0
+- [ ] Third
+- [ ] Fourth
+- [ ] Fifth
+- [ ] Sixth
+- [ ] Set aside #snooze
+- [x] Finished
+EOF
+printf -- '- [ ] T1. Hidden hand test\n' > "$R/TESTING.md"
+git -C "$R" init -q
+git -C "$R" add TODO.md TESTING.md
+git -C "$R" commit -q -m "Start"
+R="$T/project-next-empty"
+mkdir -p "$R"
+printf '# Nothing to do here\n' > "$R/README.md"
+git -C "$R" init -q
+git -C "$R" add README.md
+git -C "$R" commit -q -m "Start"
+
 # test-rounds: a repo with a TESTING.md in each of the three states (0.89.0).
 R="$T/test-rounds"
 mkdir -p "$R"
@@ -1257,6 +1284,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`site-with-theme/\` (0.62.0): a Hugo site with a real microsite in \`docs/\`, and a theme, \`themes/fish/\`, holding \`exampleSite/\` and \`tests/sites/x/\`. Turn on Settings › Folders › Treat microsites as projects. Expect \`site-with-theme/docs\` in the Tasks scope menu, indented under site-with-theme, and neither fixture there. Expect both fixtures in Settings › Advanced › Hidden, as "A test site, not a project", and both on Posts › Show Posts as before. Remove \`exampleSite\` from Settings › Folders › Sites not treated like projects: expect it in the scope menu. Add it back afterwards. On Posts, expect the site menu to indent \`site-with-theme/docs\` under site-with-theme too (0.63.0).
 - Stop Treating as Project (0.63.0): in Settings › Advanced › Hidden, click Treat as Project on \`site-with-theme/…/exampleSite\`. Expect it in the Tasks scope menu. Press ⌘Z: expect it back in Hidden. Treat it as a project again, then right-click its name in its scope: expect Stop Treating as Project, which puts it back in Hidden. Its ⓘ offers the same under Project. \`test-project/\`'s \`PLAN.md\` card's Treat as Project works the same way: stopping brings the card back.
 - \`repo-with-plan/\`: a git repo with no LICENSE, a README reviewed 2026-08-01 and 4 commits since, and a 3-phase \`PLAN.md\` (Sketch done, Build current). Expect the Plan section with "✓ 1 phase done" at its top (Sketch, folded since 0.68.0), then Build with its 2 open tasks under it and Ship dimmed (0.55.0), and the bars lined up (0.57.1). Expect health rows: README drift with Mark Reviewed, and "No LICENSE" with Ignore and Add Task (0.53.0). Expect a "Tagged #repo-with-plan" section holding the task from \`notes/loose.md\` (0.55.0).
+- \`project-next/\` and \`project-next-empty/\` (0.149.0, T183): a project's page with more tasks than it lists, and one with nothing to list. Steps and what to record are in TESTING-STEPS.md › T183. \`git -C ~/projects/test/project-next checkout .\` to start over.
 - \`squash-phase/\` (0.145.0, T172): Squash Phase. Steps and what to record are in TESTING-STEPS.md › T172. \`git -C ~/projects/test/squash-phase checkout .\` to start over.
 - \`edit-card/\` and \`edit-card-no-todo/\` (0.145.0, T173): the edit card, for Add Task, New post (in \`hugo-site/\`), Add as Item, Save as Reference and New Round. Steps and what to record are in TESTING-STEPS.md › T173. \`git -C ~/projects/test/edit-card checkout .\` to start over.
 - \`hugo-site/\`: a Hugo site, with one published post and one draft whose front-matter has \`status: Needs photos\` and no \`working_on\`. In Posts › hugo-site › ⓘ, set Draft note to \`status\`, then press Return. Expect the draft to show "Needs photos" in place of its date (0.56.0). Click "A published post": expect Edit, Preview, then View on site, which opens https://example.org/posts/published/. "A renamed post" opens https://example.org/posts/a-new-name/, from its \`slug:\`. "A post not built yet" has no page in \`public/\`, so it shows Edit and Preview only (0.59.0, 0.91.0).

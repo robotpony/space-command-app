@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.149.0 — 2026-11-03
+
+### Added
+
+- A project's page on Projects now shows what's next: up to five of its tasks, which you can tick, its draft in progress and its latest copy. Each ends in a link to the full list on its tab, with the project still picked. Anything with nothing to show stays off the page, so a quiet project's page stays short.
+
 ## 0.148.0 — 2026-11-03
 
 ### Added
