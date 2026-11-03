@@ -8,13 +8,14 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
-- [ ] **Preview doesn't say when a site and the installed Hugo disagree** (0.147.0; the user, 2026-11-03): not-a-chef's `kind` front matter was removed in Hugo 0.144 and this Mac has 0.163; can we name that for users? (`docs/design/posts.md` › Hugo version mismatch). No case yet. #p3
-- [ ] **Starting several sites at once can give two the same port** (0.147.0; the coder, 2026-11-03): one then fails with a bind error; seen only with `--start-preview`, starting them all together. No case yet. #p4
-- [ ] **A post's detail shows nothing when ▶ fails** (0.147.0; the coder, 2026-11-03): it has the deck but no error line or Details. No case yet. #p3
+- [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. No sample yet; deferred until a simulated update can produce one (`PLAN.md` › Future). T155. #p4
+- [ ] **Preview doesn't say when a site and the installed Hugo disagree** (0.147.0; the user, 2026-11-03): not-a-chef's `kind` front matter was removed in Hugo 0.144 and this Mac has 0.163. Decided, sent to the coder (`docs/design/posts.md` › Hugo version mismatch). No case yet. #p3
+- [ ] **The focus detail shows nothing when ▶ fails** (0.147.1; the commander, 2026-11-03): its Preview row has the deck but no error line or Details. Sent to the coder. No case yet. #p3
 
 ## Fixed
 
+- 2026-11-03 (0.147.1, 95f49d6a): starting several sites at once could give them the same port, and all but one failed; each now claims its port as it starts. T180.
+- 2026-11-03 (0.147.1, 95f49d6a): a post's detail showed nothing when ▶ failed; it now has the site card's line and Details. T179.
 - 2026-11-03 (0.146.2, 1528f510): Preview's log couldn't explain every failed start; it now records finding Hugo, a failed launch and how the server ended, and keeps earlier attempts. T177 passed (the user, 2026-11-03).
 - 2026-11-03 (0.147.0, cca511ca): Preview's four-line error note cut off the cause and Show Log on a long error; the card now has one line naming the cause, and Details opens a popover with every error, Copy and Add as Task. A slow login shell no longer reads as Hugo missing, and a broken config now offers Posts Help rather than Preview Settings. T178 passed (the user, 2026-11-03).
 - 2026-10-30 (0.146.1, 53323e23): Q&A broke a terminal-wrapped line of prose into two paragraphs; it now judges depth on the indents as copied, so a deeper line that reads as a wrap joins the line above. T176.

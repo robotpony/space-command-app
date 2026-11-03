@@ -212,3 +212,5 @@ Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so
 ## Future
 
 Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
+
+- [ ] Simulate a VS Code update on demand, so T155's beachball can be sampled and fixed without waiting for a real one (`TESTING.md` T155; `tools/hang-watch.sh` does the sampling). Deferred until we push on it (the user, 2026-11-03).
