@@ -51,9 +51,13 @@ Converting space-command.ca to Hugo (`PLAN.md` › Phase 23).
   - Layouts can't assume file-backed pages or front matter beyond title and params, since game pages come from a content adapter.
   - Render hooks can be overridden, as Scorekeep's fence hooks stay in its site, with a stated way to compose the theme with hugo-warped so their pins can't diverge unnoticed.
   - It works under `relativeURLs = true`, with light and dark through `prefers-color-scheme` alone and no toggle.
+  - Shapes are tokens a site can set (Scorekeep wants hairline rules and flat paper, not rounded cards or shadows), and type sizes are named tokens a site can remap. Scorekeep's design has the final say on its look.
 - **Proposed by the content session, not decided:** build the rail, the slot, the nav config and the head blocks when Scorekeep adopts the theme, since Space Command's first pass needs none of them.
 - **Open:** does the boundary allow a site to replace layouts outright, which goes beyond the shapes, sizing and palette above? Does Scorekeep go on the theme, and when?
-- **Proposed by the content session, not yet built or decided:** the site lives in `site/`, since the repo root is the Swift package, and mounts `docs/help/`, `CHANGELOG.md` and `docs/design/mocks/`, so those sources keep their paths. `.hugo-version` and a version check run before every build. The clean-worktree deploy, the lock, the tags and the host-file exclusions stay, and `/preview`, `/deploy` and `/publish` keep their names.
+- **Built, not deployed (content session, d10568d6, 2026-11-03):** the site lives in `site/`, since the repo root is the Swift package, and mounts `docs/help/`, `CHANGELOG.md` and `docs/design/mocks/`, so those sources keep their paths. `tools/check-hugo.sh` and `site/.hugo-version` run before every build. The clean-worktree deploy, the lock, the tags and the host-file exclusions stay, and `/preview`, `/deploy` and `/publish` keep their names. `/preview` is now `hugo server` on 1314 with live reload; `tools/deploy.sh build` still stages the exact site.
+  - The theme is at `site/themes/hugo-warped-product/`, with a muted default palette. Space Command replaces that with `site/assets/css/tokens.css`. The theme's `frame.css` still sets corner radii and most type sizes directly, not as tokens.
+  - The teaser, privacy, pricing, 404 and find-my-key are still whole HTML files mounted as they are, so they don't use the theme yet.
+  - Old against new: 192 of 196 files match after normalizing whitespace, entity spellings and `?v=` stamps, with the same URLs in the sitemap. The content session reports the other 4 (changelog, clipboard, posts, tasks) as fixes: nested lists now render as lists, and two post shots now draw as figures.
 
 ## Name check
 
