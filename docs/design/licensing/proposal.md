@@ -2,7 +2,7 @@
 
 How Space Command is sold, how a licence key is made and checked, what the demo does, and how it all looks in the app and on space-command.ca. This is Phases 19 (Beta) and 22 (Paid launch) in `PLAN.md` (Phase 18 until 2026-10-27).
 
-- **Status:** proposed, 2026-10-19, for review. Nothing here is decided unless it says so. The open choices are the numbered questions at the end.
+- **Status:** proposed 2026-10-19, since partly decided and partly built; `plan.md` says what's built. Nothing here is decided unless it says so. The open choices are the numbered questions at the end, and some have been overtaken without being struck: `pricing.html` sets USD and teams of up to 10, and `LICENSE` names Paddle, though no decision on Paddle is recorded.
 - **Decided 2026-10-20 (the user):** the signer is a PHP script on its own vhost on the existing host, not a serverless function, since the host's vhost tool is easier to reach (section 11).
 - **Decided 2026-10-21 (the user):** a keyed beta ships before any merchant is set up. Phase 18 restarts at `plan.md` step 2; beta keys are issued by hand with `sc-licence`, and selling (step 5) waits. A beta build without a beta key is read-only, with a clear banner asking for one (question 10, section 13). Testers report by email and on Slack (warpedvisions.slack.com), and download from an unlisted beta page.
 - **Mock:** [`../mocks/licence.html`](../mocks/licence.html). Open it with `tools/preview-mocks.sh licence.html`.

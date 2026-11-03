@@ -2,7 +2,7 @@
 
 The build order for licensing, Phases 19 (Beta) and 22 (Paid launch), in detail. `PLAN.md` stays the work queue: its items there point here, and each step below is ticked there as it lands. The design is in [`proposal.md`](proposal.md).
 
-Each step is small enough to build, test and review on its own. Steps 1–4 need no merchant and no server, so they can go first, while questions 1 and 6 are still open.
+Each step is small enough to build, test and review on its own. Steps 1–4 need no merchant and no server, so they can go first, before a merchant is chosen.
 
 ## 1. Decide
 
@@ -31,20 +31,22 @@ Built 2026-10-21, except the `CLAUDE.md` line (sent to the commander). Beyond th
 - [ ] `sc-licence`'s ledger (the user, 2026-10-28): every `issue` writes a row (order ID, edition, seats, name, email, key ID, date) to SQLite in Application Support, never git; `sc-licence list [--email …] [--edition …]` reads it back
 - [x] `sc-licence check <key>`: prints the fields, or the problem
 - [x] `sc-licence vectors`: writes `Tests/SpaceCommandLicenceTests/vectors.json`, signed with a test key pair committed for tests only (never the real one)
-- [ ] Document it in `CLAUDE.md` beside `sc-snapshot`
+- [x] Document it in `CLAUDE.md` beside `sc-snapshot`
 
 ## 4. The app
 
-- [ ] Link `SpaceCommandLicence` to the `SpaceCommand` target only; check that `SpaceCommandStore` still builds without it
-- [ ] `LicenceStore`: reads `licence.txt` at launch, adds and removes a licence, observable so views change at once
-- [ ] The revoked list: a file in the repo, compiled into each release
-- [ ] Settings › Licence: Demo, Licensed and Beta states, as in `docs/design/mocks/licence.html`
-- [ ] `spacecommand://licence?key=…` opens Settings › Licence with the key filled and a confirmation
+- [x] Link `SpaceCommandLicence` to the `SpaceCommand` target only; check that `SpaceCommandStore` still builds without it
+- [x] `LicenceStore`: reads `licence.txt` at launch, adds and removes a licence, observable so views change at once
+- [x] The revoked list: a file in the repo, compiled into each release
+- [x] Settings › Licence: Demo, Licensed and Beta states, as in `docs/design/mocks/licence.html`
+- [x] `spacecommand://licence?key=…` opens Settings › Licence with the key filled and a confirmation
 - [ ] The demo limit: one followed project (the user, 2026-10-28) in Today, Tasks, Ideas, Posts and the scope menu; the board's "more projects" line; Follow Instead; the unfollowed-project view
-- [ ] About's licence line
-- [ ] Debug flags: `--licence <key>` and `--demo`, so `--snapshot` can draw each state; Settings' `--settings licence`
+- [x] About's licence line
+- [x] Debug flags: `--licence <key>` and `--settings licence`, so `--snapshot` can draw each state
+- [ ] Debug flag: `--demo`
 - [ ] Help: a Licence page in `docs/help/` (through the content session)
-- [ ] Hand tests in `TESTING.md`, and a case in `tools/test-folder.sh` with more than one project
+- [x] Hand tests in `TESTING.md` (T51–)
+- [ ] A case in `tools/test-folder.sh` with more than one project
 
 ## 5. Selling
 
@@ -73,11 +75,11 @@ Moved ahead of step 5 (2026-10-21): the first beta needs steps 2, 3, the License
   - Whether `sc-licence signups` may read the signer's admin token (`ca.space-command.signer`) through `security` on each run, or should keep it some other way (asked each time, a file, or no token on the Mac).
   - Whether `sc-licence keygen` makes the signing key pair now (`ca.space-command.licence` / `key-1`, its public key into `LicenceKeys.published`), who runs it, and how it's backed up; `signups send` and every beta key wait on it.
   - Until then: signups stay paused (`signer/deploy.sh pause`), and only `signer/deploy.sh token` touches the Keychain, with Bruce's go-ahead.
-- [ ] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
-- [ ] A beta build needs a beta key; without one it's read-only, with a banner asking for one
-- [ ] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
-- [ ] Sparkle's `beta` channel in `https://space-command.ca/appcast.xml`
-- [ ] The unlisted beta page and a note for testers (the content session): email and Slack for reports
+- [x] The build date in `Info.plist`, the 30-day count, the day-27 banner, read-only after day 30
+- [x] A beta build needs a beta key; without one it's read-only, with a banner asking for one
+- [x] `tools/release.sh` (the coder): a clean Release build, notarized and stapled, zipped, and signed into the appcast with the app build's Sparkle tools (`.build/xcode/SourcePackages/artifacts/sparkle/Sparkle/bin/`)
+- [ ] Sparkle's `beta` channel in `https://space-command.ca/appcast.xml`: the app and `tools/release.sh` use the address, and the file appears with the first release
+- [ ] The unlisted beta page and a note for testers (the content session): email and Slack for reports. /pricing/ takes signups only; it has no download, and the key email's `beta_download_url` is unset
 
 ## 7. Review (Phase 21)
 

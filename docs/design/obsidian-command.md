@@ -8,7 +8,7 @@ This file has how it works now first, then the decisions that shaped it, oldest 
 
 - **Not in Obsidian's community directory.** The user isn't sure it needs to be, so the zip on the help page stays the only way to get it. `integrations/obsidian/README.md` serves the repo, not a directory listing, and its links go to space-command.ca/help/obsidian/ (1.1.1).
 
-## How it works (1.1.1)
+## How it works
 
 How the plugin works and the rules it keeps.
 
@@ -25,7 +25,7 @@ Pure logic lives in string-in, string-out modules with no Obsidian or CodeMirror
 
 ### Space Command's write rules
 
-Every tag write matches Space Command's own code (`Tags/Tag.swift`, `Tags/TagExtractor.swift`, `Mutations/Mutator.swift`, `Mutations/LineEdit.swift`). The rules live in one module, [src/tags.ts](../../obsidian/src/tags.ts), with tests per rule. If Space Command changes a rule, this module changes with it.
+Every tag write matches Space Command's own code (`Tags/Tag.swift`, `Tags/TagExtractor.swift`, `Mutations/Mutator.swift`, `Mutations/LineEdit.swift`). The rules live in one module, [src/tags.ts](../../integrations/shared/src/tags.ts), with tests per rule. If Space Command changes a rule, this module changes with it.
 
 Completing and reopening:
 
@@ -52,22 +52,22 @@ A selection-wide toggle (focus, snooze) turns the tag on for every line unless a
 
 ### Checkbox sync
 
-[src/CheckboxSyncExtension.ts](../../obsidian/src/CheckboxSyncExtension.ts) is a CodeMirror transaction filter. When an edit flips one line's box (a click in Live Preview, or typing `x` into `[ ]`), it appends the tag write from `tags.ts`'s `syncCheckboxToggle` to the same transaction, so the box and the tag undo together. Only single-line edits count: opening a file or an external write reaching the editor replaces many lines, so it's skipped, and nothing is written on open.
+[src/CheckboxSyncExtension.ts](../../integrations/obsidian/src/CheckboxSyncExtension.ts) is a CodeMirror transaction filter. When an edit flips one line's box (a click in Live Preview, or typing `x` into `[ ]`), it appends the tag write from `tags.ts`'s `syncCheckboxToggle` to the same transaction, so the box and the tag undo together. Only single-line edits count: opening a file or an external write reaching the editor replaces many lines, so it's skipped, and nothing is written on open.
 
 ### Blocks
 
-[src/blocks.ts](../../obsidian/src/blocks.ts) is the block model: a heading plus the lines under it, stopping at the next heading of **any** level. That's Space Command's section rule (`TaggedLinesParser.swift`), so a `####` under a tagged `###` ends the `###`'s block. A heading opens a tagged section when it carries an open kind tag (`#todo(s)`, `#idea(s)`, `#ideation`, `#principle(s)`); a done heading (`#todone`) doesn't, and a child's own kind tag wins over the heading's.
+[src/blocks.ts](../../integrations/shared/src/blocks.ts) is the block model: a heading plus the lines under it, stopping at the next heading of **any** level. That's Space Command's section rule (`TaggedLinesParser.swift`), so a `####` under a tagged `###` ends the `###`'s block. A heading opens a tagged section when it carries an open kind tag (`#todo(s)`, `#idea(s)`, `#ideation`, `#principle(s)`); a done heading (`#todone`) doesn't, and a child's own kind tag wins over the heading's.
 
 Built on it:
 
-- **Header sort** ([src/HeaderSortExtension.ts](../../obsidian/src/HeaderSortExtension.ts), `blockOps.ts`): a button widget on tagged headings and the **Sort block at cursor** command. Order: open before done, then focus, P0–P4, no priority, snoozed. Stable, so a second press changes nothing. Sub-items move with their parent. Never automatic. In a well-known task file (`src/taskFiles.ts`, Space Command's `TaskFormat.builtIn`), any heading whose block has a checkbox sorts too, untagged.
+- **Header sort** ([src/HeaderSortExtension.ts](../../integrations/obsidian/src/HeaderSortExtension.ts), `blockOps.ts`): a button widget on tagged headings and the **Sort block at cursor** command. Order: open before done, then focus, P0–P4, no priority, snoozed. Stable, so a second press changes nothing. Sub-items move with their parent. Never automatic. In a well-known task file (`src/taskFiles.ts`, Space Command's `TaskFormat.builtIn`), any heading whose block has a checkbox sorts too, untagged.
 - **Heading progress**: a `done/total` widget beside the sort button, counting tasks only (not ideas, principles or snoozed tasks).
-- **Header checklist** ([src/HeaderChecklistExtension.ts](../../obsidian/src/HeaderChecklistExtension.ts)): Enter at the end of a tagged task or idea heading inserts `- [ ] ` on the next line.
+- **Header checklist** ([src/HeaderChecklistExtension.ts](../../integrations/obsidian/src/HeaderChecklistExtension.ts)): Enter at the end of a tagged task or idea heading inserts `- [ ] ` on the next line.
 - **Move TODO to another file** (`blockOps.ts`, `main.ts`): cuts the line and its sub-items, or a whole tagged heading block, and appends it to the chosen note. Nothing is left behind. A child moved out from under a tagged heading gains the heading's kind tag, so it's still an item.
 
 ### Switching between the apps
 
-[src/AppSwitch.ts](../../obsidian/src/AppSwitch.ts) and the pure [src/landing.ts](../../obsidian/src/landing.ts). Neither direction writes to the vault.
+[src/AppSwitch.ts](../../integrations/obsidian/src/AppSwitch.ts) and the pure [src/landing.ts](../../integrations/shared/src/landing.ts). Neither direction writes to the vault.
 
 - **To Space Command**: **Open in Space Command** opens `spacecommand://reveal?path=<absolute path>&line=<1-based>&text=<anchor>&heading=<section>` through Electron's `shell.openExternal`. Without an editor (Reading view) it sends just the path.
 - **From Space Command**: the plugin registers `obsidian://space-command?vault=…&path=…&line=…&text=…&heading=…`. It opens the note, reusing a tab that already shows it, and lands on the item, then flashes the line (a fading CodeMirror line decoration). Space Command checks for the plugin's folder and enabled id before it sends this URL, and falls back to `obsidian://open` without it.
@@ -76,13 +76,13 @@ Built on it:
 
 ### Team note and mentions
 
-[src/mentions.ts](../../obsidian/src/mentions.ts) follows Space Command's `Tags/MentionExtractor.swift`: a mention starts at an `@` at the start of a line, after whitespace or after `(`, and the handle starts with a letter. So email addresses, `/@user` in URLs and `@2026-10-17` aren't mentions, and `@today`/`@tomorrow`/`@yesterday` are dates.
+[src/mentions.ts](../../integrations/shared/src/mentions.ts) follows Space Command's `Tags/MentionExtractor.swift`: a mention starts at an `@` at the start of a line, after whitespace or after `(`, and the handle starts with a letter. So email addresses, `/@user` in URLs and `@2026-10-17` aren't mentions, and `@today`/`@tomorrow`/`@yesterday` are dates.
 
-[src/TeamManager.ts](../../obsidian/src/TeamManager.ts) reads the team note (`team.md` by default) on load and when it changes. It writes only on **Add @handle to team** or **Update team note**, never in the background.
+[src/TeamManager.ts](../../integrations/obsidian/src/TeamManager.ts) reads the team note (`team.md` by default) on load and when it changes. It writes only on **Add @handle to team** or **Update team note**, never in the background.
 
 ### Title-based wiki links
 
-[src/HugoTitleLinks.ts](../../obsidian/src/HugoTitleLinks.ts), with the pure parts in [src/HugoParser.ts](../../obsidian/src/HugoParser.ts).
+[src/HugoTitleLinks.ts](../../integrations/obsidian/src/HugoTitleLinks.ts), with the pure parts in [src/HugoParser.ts](../../integrations/obsidian/src/HugoParser.ts).
 
 Hugo sites with a wiki-link render hook (Fugu's `_markup/render-link.html`) write links by page title, while files are kebab-case slugs. Obsidian resolves by filename only; `aliases` feed its link suggester, not resolution, and Hugo owns that key for URL redirects anyway. So in a Hugo vault the plugin wraps `metadataCache.getLinkpathDest`: Obsidian's own lookup runs first, and only an empty result falls back to a normalised-title index (`TitleLinkIndex`), so filename matches always win.
 
@@ -161,3 +161,4 @@ The warped-command repo's `PLAN.md` holds the build plan, approved by the user 2
 - **"Vault not found" from the plugin's URL (found 2026-10-21 by the obsidian helper, from the user's report).** With the plugin installed, opening a vault note showed Obsidian's "Vault not found" alert (the user's case: `vault=w42&path=themes%2Fw42%2FTODO.md`). Obsidian's main-process URL handler treats `path` as an absolute file system path for every `obsidian://` action, a plugin's own included, and picks the vault by path prefix, ignoring `vault`; a vault-relative path resolved to `/<relative>` and matched no vault. Fixed in 0.93.2 (`Opener.pluginURL` sends the absolute path, which the plugin already turns vault-relative), with no plugin release. The real round trip is still T15.
 - **Copies carry their scope (the user, 2026-10-23).** Any copy command the plugin adds writes `ca.space-command.scope`, the note's folder as an absolute path, beside the plain text, so Space Command files the copy under that project (`clipboard.md` › Scope annotation). The plugin copies nothing today.
 - **The pure modules move to `integrations/shared/` (1.4.1, 2026-10-28, 71888a98; the user's yes).** `tags`, `levels`, `taskFiles`, `blocks`, `blockOps`, `lineOps`, `landing` and `mentions`, with `types.ts` for TeamMember and their 168 tests, now live in `integrations/shared/` for this plugin and Space Command for VS Code ([`vscode-command.md`](vscode-command.md)) to import. The plugin imports them by relative path, its `npm test` runs both suites, and its version-bump hook and packaging check count a shared change. The plugin's own notice helpers moved from `src/shared/` to `src/ui/`. Nothing changes in use.
+- **`#triage` (1.4.3–1.4.4, 2026-10-29).** A tag, as in Space Command 0.140.0: on a heading or at file level it marks lines to sort there into Plan, Later or Drop, offered as you type `#`, with a green chip. A nested bullet is a note on the one above it, and a line ending in "→" and a plan's name reads as sorted.
