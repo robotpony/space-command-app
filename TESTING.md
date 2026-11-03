@@ -38,6 +38,12 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Other endings: ▶ then Hide Posts ends "Stopped by Hide Posts."; ▶ then quitting ends "Stopped by quitting."
     6. Your own sites: ▶ on each site that wasn't starting, and read its log. Does it say why?
     Result: passed, shows good detail (the user, 2026-11-03).
+- [ ] T181. A focus's detail shows Preview's error (bug, 0.147.2). #p0
+    Run `/reset-tests`, then `/debug`. On Tasks:
+    1. Make "A post on a broken site" (`preview-broken`) the focus, and open the focus's detail. Open its card's rows, and click ▶ on the Preview row. The error's one line and Details show under that row, at the card's width.
+    2. Details opens the popover. Add as Task opens the edit card under the line, fitting the card, with the line in its field. Esc cancels it.
+    3. Focus "A draft to preview" (`preview-site`), with nothing failing: the rows look as they did, with no gap under Preview.
+    Result:
 - [ ] T180. Previews started together each get their own port (bug, 0.147.1). #p0
     Run `/reset-tests`, then `/debug`. On Posts, with no preview running:
     1. Click ▶ on `preview-site`, `preview-config-site` and one other site that builds, as fast as you can. Each ends on its own port, with no "address already in use" under any. The numbers can skip one another app holds.

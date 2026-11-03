@@ -328,6 +328,8 @@ struct FocusDetail: View {
                         PreviewDeck(site: site, posts: posts)
                     }
                 }
+                // Outside a row, so it and Add as Task's card take the card's width.
+                PreviewNote(site: site, posts: posts, state: state, inset: false)
             }
         }
         .font(Typeface.prose())
