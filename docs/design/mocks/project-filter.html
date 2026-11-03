@@ -1,0 +1,312 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Filter</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Round 1 (2026-11-03). The user, from a project's page in 0.149.0: "the project view should show everything from
+  one project, or it should provide the option to drill down ... perhaps projects is just a filter and not a tab?"
+  Then: "If the project tab is a filter, it means the visual view cards from it should appear above their items in
+  other views." To settle before the local testing starts. At 380 pt with the 0.36.2 type scale; styles come from
+  sketch.css. Data is the demo world's.
+-->
+<link rel="stylesheet" href="sketch.css">
+<style id="local">
+.wrap { max-width:2050px; }
+.bar-top { display:flex; flex-wrap:wrap; gap:10px 20px; align-items:center; margin:18px 0 8px; font-size:12px; color:var(--ink-dim); }
+.look { display:inline-flex; border:1px solid var(--rule); border-radius:8px; overflow:hidden; font-size:12px; }
+.look button { font:inherit; color:var(--ink-dim); background:none; border:0; padding:5px 12px; cursor:pointer; }
+.look button[aria-pressed="true"] { background:var(--card); color:var(--ink); font-weight:600; }
+h2.part { margin:30px 0 4px; font-size:17px; }
+p.part { margin:0 0 16px; max-width:82ch; color:var(--ink-dim); font-size:13px; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 380px)); gap:28px 24px; align-items:start; }
+.col { display:grid; gap:8px; min-width:0; }
+.col > b { font-size:13px; font-weight:650; }
+.col .sc { width:380px; max-width:100%; box-sizing:border-box; min-height:620px; position:relative; }
+
+.lights { display:flex; gap:6px; margin-right:2px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554 !important; }
+svg.i { width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.bar2 { display:flex; align-items:center; gap:2px; padding:2px; background:var(--overlay); border-radius:9px; margin:0 4px; font-size:12px; font-weight:500; color:var(--dim); }
+.bar2 span.c { display:flex; align-items:center; justify-content:center; gap:4px; height:28px; min-width:24px; padding:0 5px; border-radius:7px; flex:none; }
+.bar2 span.c.on { background:var(--surface); color:var(--text); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.bar2 .rule { width:1px; height:14px; background:var(--faint); opacity:.45; margin:0 2px; flex:none; }
+.views { display:grid; gap:10px; }
+
+/* The project card: the Projects tab's health card, above the items on every tab. */
+.pc { background:var(--raised, var(--surface)); border:1px solid var(--raised-edge, var(--edge)); border-radius:12px; font-size:12.5px; }
+.pc .line { display:flex; align-items:center; gap:8px; width:100%; padding:8px 12px; text-align:left; min-height:24px; }
+.pc .chev { width:10px; color:var(--dim); font-size:10px; flex:none; transition:transform .12s; }
+.pc.open .chev { transform:rotate(90deg); }
+.pc .what { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pc .what em { font-style:normal; color:var(--amber); }
+.pc .more2 { display:none; padding:0 12px 10px 30px; gap:8px; }
+.pc.open .more2 { display:grid; }
+.pc .row { display:flex; align-items:baseline; gap:8px; }
+.pc .row .health { align-self:center; margin-left:-16px; margin-right:1px; }
+.pc .row .act { margin-left:auto; color:var(--sage); font-weight:600; font-size:11.5px; }
+.pc .sub { font-family:var(--mono); font-size:10.5px; color:var(--faint); }
+.pc .play { margin-left:auto; color:var(--dim); }
+
+.spark { display:flex; align-items:flex-end; gap:2px; height:15px; flex:none; }
+.spark i { width:3px; border-radius:1px; background:var(--moss); display:block; }
+.spark i.none { height:2px !important; background:var(--faint); opacity:.5; }
+
+/* A group's line with All picked: the board's row, on the group. */
+.proj > header .status { font-size:11px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.proj > header .status.warn { color:var(--amber); }
+.proj > header .spark { margin-left:auto; }
+.proj > header .plus { color:var(--dim); font-size:15px; line-height:1; padding-left:2px; }
+
+.brow { display:grid; grid-template-columns:7px 1fr auto; gap:0 9px; align-items:center; padding:8px 12px; cursor:pointer; border-radius:10px; }
+.brow:hover { background:var(--overlay); }
+.brow .n { font-weight:600; font-size:13px; }
+.brow small { display:block; color:var(--faint); font-size:11px; }
+.brow small.warn { color:var(--amber); }
+
+.mark { width:12px; height:12px; border-radius:50%; border:1.5px solid var(--sage); box-sizing:border-box; margin-top:3px; }
+.mark.pub { background:var(--oak); border-color:var(--oak); }
+.item .meta { display:block; font-size:11px; color:var(--faint); }
+.h5 { font-size:11.5px; font-weight:600; color:var(--dim); margin:2px 0 2px; }
+.more3 { padding:7px 12px; border-top:1px solid var(--edge); font-size:12px; color:var(--dim); }
+.tile { background:var(--surface); border:1px solid var(--edge); border-radius:10px; padding:8px 12px; font-size:12px; }
+.tile small { display:block; color:var(--faint); font-size:11px; margin-bottom:2px; }
+.quick { display:flex; gap:8px; align-items:center; padding:0 8px; font-size:12px; color:var(--dim); }
+.quick span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.quick .go { margin-left:auto; flex:none; color:var(--sage); font-weight:600; font-size:11.5px; }
+
+.picker { position:absolute; z-index:6; top:48px; left:12px; right:12px; background:var(--surface); border:1px solid var(--edge); border-radius:10px; box-shadow:var(--shadow); padding:6px; display:grid; gap:1px; font-size:12.5px; }
+.picker .field { background:var(--overlay); color:var(--faint); border-radius:6px; padding:5px 8px; margin-bottom:4px; }
+.picker h6 { margin:6px 8px 2px; font-size:10.5px; font-weight:600; color:var(--faint); }
+.picker .opt { display:flex; align-items:center; gap:7px; padding:5px 8px; border-radius:6px; }
+.picker .opt .k { font-size:10px; color:var(--faint); }
+.picker .opt .spark { margin-left:auto; }
+.dimmed { opacity:.35; pointer-events:none; }
+
+.notes { max-width:82ch; color:var(--ink-dim); font-size:13px; }
+.notes h2 { margin-top:30px; }
+.notes li { margin:6px 0; }
+.notes table { border-collapse:collapse; font-size:12.5px; }
+.notes td, .notes th { padding:4px 14px 4px 0; text-align:left; vertical-align:top; border-bottom:1px solid var(--rule); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><img class="badge" src="favicon.svg" alt="␣⌘">Project Filter</h1>
+    <p class="lede">Round 1, to settle before the local testing. Projects stops being a tab. The title's picker is the filter, on every tab, and the tabs are the drill-down: Today, Tasks, Posts, Clipboard. What the Projects tab showed moves above the items it describes: with a project picked, its card leads each tab under the focus; with All picked, each group's line carries the board row's status and activity.</p>
+  </header>
+
+  <div class="bar-top">
+    <span>Picked:</span>
+    <span class="look" id="pick"><button aria-pressed="true" data-v="timer">starter-timer (a repo, with a flag)</button><button aria-pressed="false" data-v="crumb">crumb-notes.blog (a site)</button></span>
+    <span>Project card:</span>
+    <span class="look" id="card"><button aria-pressed="true" data-v="line">One line, opens</button><button aria-pressed="false" data-v="full">Always open</button></span>
+    <span class="look" id="look"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></span>
+  </div>
+
+  <h2 class="part">One project picked</h2>
+  <p class="part">The same card under the focus, on every tab, so you always know how the project is doing without leaving what you're doing. Click its line to open it, and it would stay open as you switch tabs. Tasks and Posts stay full lists, already filtered to the project.</p>
+  <div class="cols" id="one"></div>
+
+  <h2 class="part">All picked</h2>
+  <p class="part">Each group's line gains the board row's status and activity bars. The board itself is Today's Projects choice: busiest first, and a click picks that project and shows its Today.</p>
+  <div class="cols" id="all"></div>
+
+  <h2 class="part">Or the board inside the picker</h2>
+  <p class="part">The other place for it, the most literal "just a filter". No sixth choice on Today, and the picker tells you where to go next. The cost: your review is behind a click, it closes as soon as you pick, and the rows get dense.</p>
+  <div class="cols" id="alt"></div>
+
+  <section class="notes">
+    <h2>What moves where</h2>
+    <table>
+      <tr><th>On the Projects tab today</th><th>Goes to</th></tr>
+      <tr><td>The board</td><td>Today › Projects (or the picker, below)</td></tr>
+      <tr><td>A board row's status and bars</td><td>The group's line, with All picked, on Today, Tasks and Posts</td></tr>
+      <tr><td>Health card: activity, flags, Since</td><td>The project card, on every tab</td></tr>
+      <tr><td>Project info, Preview</td><td>Inside the project card; Preview and + stay in view on Posts</td></tr>
+      <tr><td>Test folders card</td><td>Tasks, with the tests</td></tr>
+      <tr><td>Next tasks, draft, latest copy (0.149.0)</td><td>Today, as it already does with a project picked</td></tr>
+      <tr><td>Active, Needs a look, Quiet</td><td>Dropped at first; the dots, the order and Today's Stale cover most of it</td></tr>
+      <tr><td>⌘1 to ⌘5</td><td>⌘1 to ⌘4: Today, Tasks, Posts, Clipboard</td></tr>
+    </table>
+
+    <h2>Recommended</h2>
+    <ul>
+      <li><b>The card on every tab, one line until opened.</b> The focus card already leads every tab, so this follows it. Always open costs about 100 pt on every tab, which pushes tasks well down a small screen: try "Always open" above and compare. One exception: a new flag or Since news shows in the line, in Amber, so one line doesn't hide what needs a look.</li>
+      <li><b>The board as Today's Projects choice.</b> It stays a full-panel review, with one more stop on a bar you already know. It's only there with All picked.</li>
+      <li><b>Clipboard gets the card too</b>, for one rule on every tab. It's the tab that needs it least, so this is the first thing to drop if it feels like noise.</li>
+    </ul>
+
+    <h2>To decide</h2>
+    <ol type="A">
+      <li>Project card: one line that opens, or always open?</li>
+      <li>The board: Today's Projects choice, or inside the picker?</li>
+      <li>Does Clipboard get the card, or only Today, Tasks and Posts?</li>
+      <li>Drop Active, Needs a look and Quiet at first, or keep them as choices on the board?</li>
+    </ol>
+
+    <h2>Not known yet</h2>
+    <ul>
+      <li>Whether Today stays clear with a sixth choice. It's why the picker version is drawn.</li>
+      <li>How a long status reads beside the bars on a narrow panel; the status is cut first.</li>
+      <li>Whether you'd miss a place that's only about one project. The test is the local testing itself: T130 and T131 get rewritten for this.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const P = d => `<svg class="i" viewBox="0 0 16 16">${d}</svg>`;
+const I = {
+  today: P('<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/>'),
+  projects: P('<path d="M2.5 5V3.5a1 1 0 0 1 1-1h3l1.5 1.5h4.5a1 1 0 0 1 1 1V12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1z"/><path d="M2.5 6.5h11"/>'),
+  tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  posts: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/><path d="M6.2 8h4M6.2 10.5h4"/>'),
+  clipboard: P('<rect x="3.5" y="3" width="9" height="11" rx="1.8"/><path d="M6 3V2h4v1"/>'),
+  more: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="3.5" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="8" cy="12.5" r="1.3"/></svg>',
+  search: P('<circle cx="7" cy="7" r="4.2"/><path d="m10.2 10.2 3.3 3.3"/>'),
+  All: P('<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'),
+  Top: P('<path d="M4 14V2.5"/><path d="M4 3c3-1.6 5 1.6 8.5 0v6.5c-3.5 1.6-5.5-1.6-8.5 0"/>'),
+  Drafts: P('<circle cx="8" cy="8" r="5"/>'),
+  New: P('<path d="M8 2c.4 3.2 2.8 5.6 6 6-3.2.4-5.6 2.8-6 6-.4-3.2-2.8-5.6-6-6 3.2-.4 5.6-2.8 6-6z"/>'),
+  Stale: P('<path d="M4 2h8M4 14h8"/><path d="M5 2c0 3 6 3 6 6s-6 3-6 6"/><path d="M11 2c0 3-6 3-6 6s6 3 6 6"/>'),
+  Tasks: P('<rect x="2.5" y="2.5" width="11" height="11" rx="2.5"/><path d="M5.5 8.2 7.3 10l3.4-4"/>'),
+  Ideas: P('<path d="M5.5 10.5a4.2 4.2 0 1 1 5 0V12h-5zM6.5 14h3"/>'),
+  Plan: P('<path d="M3 4h1M6 4h7M3 8h1M6 8h7M3 12h1M6 12h7"/>'),
+  Tests: P('<path d="M6 2h4M7 2v4.5L3.5 12.5a1 1 0 0 0 .9 1.5h7.2a1 1 0 0 0 .9-1.5L9 6.5V2"/>'),
+  Bugs: P('<ellipse cx="8" cy="9.5" rx="3.5" ry="4.5"/><path d="M8 5v9M2.5 7l2 1M13.5 7l-2 1M2.5 12l2-1M13.5 12l-2-1"/>'),
+  Docs: P('<path d="M4 2.5h5.5L12.5 5.5v8H4z"/>'),
+  Live: P('<circle cx="8" cy="8" r="5"/><path d="M3 8h10"/>'),
+  Published: '<svg class="i" viewBox="0 0 16 16" style="fill:currentColor;stroke:none"><circle cx="8" cy="8" r="5"/></svg>',
+  'Q&A': P('<path d="M2.5 3.5h11v8H7l-3 2.5v-2.5H2.5z"/><path d="M6.8 6.2c.3-1.2 2.6-1 2.4.4-.1.8-1.2.9-1.2 1.6"/>'),
+  Links: P('<path d="M7 9a2.5 2.5 0 0 0 3.6 0l2-2A2.5 2.5 0 1 0 9 3.5l-.7.7M9 7a2.5 2.5 0 0 0-3.6 0l-2 2A2.5 2.5 0 1 0 7 12.5l.7-.7"/>'),
+  Saved: P('<path d="M4 2.5h8v11l-4-2.8-4 2.8z"/>'),
+};
+const TABS = ['today', 'tasks', 'posts', 'clipboard'];
+const BARS = { 'Today':['All','Top','Drafts','New','Stale'], 'Tasks':['All','Tasks','Ideas','Plan','Tests','Bugs'], 'Posts':['All','Docs','Drafts','Live','Published'], 'Clipboard':['All','Q&A','Links','Saved'] };
+
+const spark = a => `<span class="spark">${a.map(n => n ? `<i style="height:${Math.round(n / 9 * 15)}px"></i>` : '<i class="none"></i>').join('')}</span>`;
+const dot = c => `<span class="health" style="background:var(--${c})"></span>`;
+const tag = t => t ? ` <span class="tag ${t === 'idea' ? 'idea' : t.match(/^p\d/) ? t : 'cat'}">#${t}</span>` : '';
+const row = (t, p, o = {}) => `<div class="item ${o.done ? 'done' : ''}"><span class="box"></span><span class="txt">${t}${tag(p)}</span></div>`;
+const post = (t, m, pub) => `<div class="item"><span class="mark ${pub ? 'pub' : ''}"></span><span class="txt">${t}<span class="meta">${m}</span></span></div>`;
+const sec = (h, body) => `<div class="sec">${h ? `<h4><span class="t">${h}</span></h4>` : ''}${body}</div>`;
+
+const PROJECTS = {
+  sourdough: { name:'sourdough-book', dot:'moss', status:'Drafting · 6 of 9', bars:[3,4,3,4,5,4,6,8] },
+  kitchen: { name:'kitchen-notes', dot:'moss', status:'Active today', bars:[0,0,0,0,3,4,5,7] },
+  timer: { name:'starter-timer', dot:'amber', status:'Release · 5 of 7', warn:false, bars:[0,3,6,4,3,5,5,7], kind:'repo',
+    line:'Active yesterday · <em>1 flag</em>', flags:[['amber','README.md may be out of date','Open']],
+    focus:['Write the download page','starter-timer · PLAN.md:12'],
+    info:'~/projects/starter-timer · repo' },
+  crumb: { name:'crumb-notes.blog', dot:'moss', status:'Active 3 days ago', bars:[3,5,4,7,5,4,5,5], kind:'site',
+    line:'Active 3 days ago', flags:[],
+    focus:['What a starter actually is','crumb-notes.blog · posts'],
+    info:'~/projects/crumb-notes.blog · Hugo site', preview:true },
+  dotfiles: { name:'dotfiles', dot:'amber', status:'Quiet since Aug 20th', warn:true, bars:[0,0,0,2,6,3,0,0] },
+};
+const order = ['sourdough', 'kitchen', 'timer', 'crumb', 'dotfiles'];
+
+const opt = { pick:'timer', card:'line', look:'light' };
+
+function card(p) {
+  const open = opt.card === 'full';
+  const flags = p.flags.map(f => `<div class="row">${dot(f[0])}<span>${f[1]}</span><span class="act">${f[2]}</span></div>`).join('');
+  const prev = p.preview ? `<div class="row"><span>Preview <span class="sub" style="display:block">hugo server -D -F --renderToMemory</span></span><span class="play">▶</span></div>` : '';
+  return `<div class="pc ${open ? 'open' : ''}"><button class="line" data-toggle><span class="chev">›</span>${dot(p.dot)}<span class="what">${p.line}</span>${spark(p.bars)}</button>
+    <div class="more2">${flags}${prev}<div class="row"><span>Project info</span><span class="sub" style="margin-left:auto">${p.info}</span></div></div></div>`;
+}
+function panel(tab, title, choice, body, o = {}) {
+  const el = document.createElement('div');
+  el.className = 'sc'; el.dataset.look = opt.look;
+  const bar = [...BARS[tab], ...(o.boardChoice ? ['Projects'] : [])];
+  const rule = i => i === 0 || (o.boardChoice && i === bar.length - 1) ? '<span class="rule"></span>' : '';
+  el.innerHTML = `<div class="top"><span class="lights"><i></i><i></i></span><span class="scope">${title}<small>▾</small></span><span class="tabs">${TABS.map(t => `<button aria-pressed="${t === tab.toLowerCase()}">${I[t]}</button>`).join('')}</span><button class="cog">${I.more}</button></div>
+    <div class="bar2"><span class="c">${I.search}</span>${bar.map((c, i) => `${rule(i)}<span class="c ${c === choice ? 'on' : ''}" title="${c}">${I[c === 'Projects' ? 'projects' : c]}${c === choice ? c : ''}</span>`).join('')}</div>
+    <div class="views ${o.dim ? 'dimmed' : ''}">${body}</div>${o.after || ''}`;
+  return el;
+}
+const focus = f => `<div class="focus"><span class="k">Focus</span><span class="t">${f[0]}</span><span class="src"><span>${f[1]}</span></span></div>`;
+const col = (title, el) => { const d = document.createElement('div'); d.className = 'col'; d.innerHTML = `<b>${title}</b>`; d.append(el); return d; };
+
+function onePicked() {
+  const p = PROJECTS[opt.pick];
+  const isSite = !!p.preview;
+  const lead = focus(p.focus) + card(p);
+  const today = lead + (isSite
+    ? `<section class="proj"><header><span class="name">Next</span></header>${sec('', row('Add the photo credit', 'todo') + row('Check the links on Caring for a banneton'))}<div class="more3">All 2 tasks →</div></section>
+       <div class="quick">${I.posts}<span>What a starter actually is · 3 days</span><span class="go">All 1 draft →</span></div>`
+    : `<section class="proj"><header><span class="name">Next</span></header>${sec('', row('Feeding reminder fires twice after a time-zone change', 'p0') + row('Track more than one starter') + row('The feeding log’s dates read in UTC'))}<div class="more3">All 5 tasks →</div></section>
+       <div class="quick">${I.clipboard}<span>tools/release.sh dry-run</span><span class="go">1 copy →</span></div>`);
+  const tasks = lead + (isSite
+    ? `<div class="progress"><span class="bar"><i style="width:0%"></i></span><span>0 / 2</span></div><section class="proj">${sec('TODO.md', row('Add the photo credit', 'todo') + row('Check the links on Caring for a banneton'))}</section>`
+    : `<div class="progress"><span class="bar"><i style="width:60%"></i></span><span>5 / 12</span></div>
+       <section class="proj">${sec('Plan · Release · 5 of 7', row('Feeding reminder fires twice after a time-zone change', 'p0') + row('Track more than one starter'))}${sec('Bugs', row('The feeding log’s dates read in UTC'))}${sec('TODO.md', row('Widgets'))}</section>`);
+  const posts = lead + (isSite
+    ? `<section class="proj"><header><span class="name">Drafts</span><span class="plus" style="margin-left:auto">+</span></header>${sec('', post('What a starter actually is', 'posts (3 days ago)'))}${sec('Published', post('Feeding schedules, simplified', 'posts (1 week ago)', 1) + post('The weeknight loaf', 'recipes (2 weeks ago)', 1) + post('Caring for a banneton', 'notes (Oct 1st, 2026)', 1))}</section>`
+    : `<section class="proj">${sec('Docs', post('README.md', '5 days ago') + post('docs/release.md', '2 weeks ago'))}</section>`);
+  const clip = lead + `<div class="tile"><small>4 min ago</small>${isSite ? 'hugo server -D -F --renderToMemory' : 'tools/release.sh dry-run'}</div><div class="tile"><small>1 hr ago</small>The reminder fires once per feeding, at the time you set, in your own time zone.</div>`;
+  const out = document.getElementById('one'); out.replaceChildren(
+    col('Today', panel('Today', p.name, 'All', today)),
+    col('Tasks', panel('Tasks', p.name, 'All', tasks)),
+    col('Posts', panel('Posts', p.name, 'All', posts)),
+    col('Clipboard', panel('Clipboard', p.name, 'All', clip)));
+}
+
+const groupLine = (k, plus) => { const p = PROJECTS[k]; return `<header>${dot(p.dot)}<span class="name">${p.name}</span><span class="status ${p.warn ? 'warn' : ''}">${p.status}</span>${spark(p.bars)}${plus ? '<span class="plus">+</span>' : ''}</header>`; };
+const boardRows = () => order.map(k => { const p = PROJECTS[k]; return `<div class="brow" data-pick="${k}">${dot(p.dot)}<span><span class="n">${p.name}</span><small class="${p.warn ? 'warn' : ''}">${p.status}</small></span>${spark(p.bars)}</div>`; }).join('');
+const allFocus = focus(['Finish the chapter on sourdough starters', 'sourdough-book · Chapter 3']);
+
+function allPicked() {
+  const today = allFocus + `<div class="progress"><span class="bar"><i style="width:4%"></i></span><span>0 / 11</span></div>
+    <section class="proj">${groupLine('timer', 1)}${sec('', row('Feeding reminder fires twice after a time-zone change', 'p0'))}</section>
+    <section class="proj">${groupLine('sourdough', 1)}${sec('Chapter 3 · Starters', row('Retest the rye starter at a cooler 21°C', 'p1'))}${sec('Ideas', row('A troubleshooting chart for flat loaves', 'idea'))}</section>
+    <section class="proj">${groupLine('kitchen', 1)}${sec('Pantry', row('Restock rye flour, 2 kg', 'todo'))}</section>`;
+  const board = allFocus + `<section class="proj" style="padding:4px">${boardRows()}</section>`;
+  const tasks = allFocus + `<div class="progress"><span class="bar"><i style="width:4%"></i></span><span>0 / 12</span></div>
+    <section class="proj">${groupLine('sourdough', 1)}${sec('Chapter 3 · Starters', row('Retest the rye starter at a cooler 21°C', 'p1') + row('Finish the chapter on sourdough starters', 'focus'))}${sec('Drafting', row('Chapter 8 · Baking in a Dutch oven') + row('Chapter 9 · When it goes wrong'))}</section>
+    <section class="proj">${groupLine('kitchen', 1)}${sec('Pantry', row('Restock rye flour, 2 kg', 'todo') + row('Find a cheaper source of bread flour', 'todo'))}</section>`;
+  const posts = allFocus + `<section class="proj">${groupLine('crumb', 1)}${sec('Drafts', post('What a starter actually is', 'posts (3 days ago)'))}${sec('Published', post('Feeding schedules, simplified', 'posts (1 week ago)', 1) + post('The weeknight loaf', 'recipes (2 weeks ago)', 1))}</section>
+    <section class="proj">${groupLine('kitchen')}${sec('Docs', post('README.md', '5 days ago'))}</section>`;
+  const clip = allFocus + `<div class="tile"><small>4 min ago · starter-timer</small>tools/release.sh dry-run</div><div class="tile"><small>1 hr ago · crumb-notes.blog</small>hugo server -D -F --renderToMemory</div>`;
+  document.getElementById('all').replaceChildren(
+    col('Today', panel('Today', 'All', 'All', today, { boardChoice:true })),
+    col('Today › Projects: the board', panel('Today', 'All', 'Projects', board, { boardChoice:true })),
+    col('Tasks', panel('Tasks', 'All', 'All', tasks)),
+    col('Posts', panel('Posts', 'All', 'All', posts)),
+    col('Clipboard', panel('Clipboard', 'All', 'All', clip)));
+}
+
+function alt() {
+  const opts = order.map(k => { const p = PROJECTS[k]; return `<div class="opt" data-pick="${k}">${dot(p.dot)}<span>${p.name}</span>${spark(p.bars)}</div>`; }).join('');
+  const picker = `<div class="picker"><div class="field">Find a project</div><div class="opt"><b>All</b><span class="k" style="margin-left:auto">⌥⌘1</span></div><h6>Busiest first</h6>${opts}</div>`;
+  const body = allFocus + `<section class="proj">${groupLine('timer', 1)}${sec('', row('Feeding reminder fires twice after a time-zone change', 'p0'))}</section>`;
+  document.getElementById('alt').replaceChildren(col('The picker open, on any tab', panel('Today', 'All', 'All', body, { dim:true, after:picker })));
+}
+
+function render() { onePicked(); allPicked(); alt(); }
+
+function wire(id, key) {
+  const seg = document.getElementById(id);
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    opt[key] = b.dataset.v;
+    seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (key === 'look') document.documentElement.dataset.theme = opt.look;
+    render();
+  });
+}
+wire('pick', 'pick'); wire('card', 'card'); wire('look', 'look');
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle]');
+  if (t) { t.parentElement.classList.toggle('open'); return; }
+  const r = e.target.closest('[data-pick]');
+  if (r && (r.dataset.pick === 'timer' || r.dataset.pick === 'crumb')) {
+    opt.pick = r.dataset.pick;
+    document.querySelectorAll('#pick button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === opt.pick));
+    render();
+    document.getElementById('one').scrollIntoView({ behavior:'smooth', block:'center' });
+  }
+});
+render();
+</script>
