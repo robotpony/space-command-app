@@ -42,7 +42,17 @@ Converting space-command.ca to Hugo (`PLAN.md` › Phase 23).
 - **Decided (the user):** a new shared theme, rather than local layouts or w42's theme. The first pass is the same site on a new build: pages and URLs match today's, shown by diffing the old and new builds. Redesign and the launch site come later, on Hugo.
 - **Theme, decided (the user, 2026-11-03):** it's called hugo-warped-product. It's built in this repo at `site/themes/hugo-warped-product/` as a plain folder until the old and new builds match, then split into its own repo with its history. There's no GitHub repo yet. Plan for Scorekeep as the other site using it.
 - **Theme's boundary, decided (the user, 2026-11-03):** the theme covers shapes, font sizing and spacing, and a muted palette. Each site picks its own fonts and provides its swatches as a full colour palette.
-- **Open:** anything the Scorekeep content session needs that this boundary doesn't cover. The content session has asked it.
+- **Scorekeep's requirements, from its content session (2026-11-03), not decided:** the user hasn't decided whether Scorekeep goes on the theme, so these are what it would need.
+  - Any layout can be overridden outright, with low-specificity CSS and no imposed rounded cards or landing template. Its home page (a pile of paper score sheets, plus a games ledger) needs its own layout, beyond tokens.
+  - An optional changelog layout that adds no nav item on its own; Scorekeep plans no pricing or changelog.
+  - Head blocks a site can fill: font preloads, two theme-color values, og:image alt text.
+  - Header nav and footer links from site config, and "Built in Canada 🇨🇦" beside the copyright in the theme (Scorekeep's session reports the user wants it on every site; not confirmed here).
+  - A docs layout: a sidebar from a contents file (`## ` groups, `- [Name](page.md): blurb` lines), an "On this page" rail (sticky on desktop, collapsed on phones), and a slot above the content.
+  - Layouts can't assume file-backed pages or front matter beyond title and params, since game pages come from a content adapter.
+  - Render hooks can be overridden, as Scorekeep's fence hooks stay in its site, with a stated way to compose the theme with hugo-warped so their pins can't diverge unnoticed.
+  - It works under `relativeURLs = true`, with light and dark through `prefers-color-scheme` alone and no toggle.
+- **Proposed by the content session, not decided:** build the rail, the slot, the nav config and the head blocks when Scorekeep adopts the theme, since Space Command's first pass needs none of them.
+- **Open:** does the boundary allow a site to replace layouts outright, which goes beyond the shapes, sizing and palette above? Does Scorekeep go on the theme, and when?
 - **Proposed by the content session, not yet built or decided:** the site lives in `site/`, since the repo root is the Swift package, and mounts `docs/help/`, `CHANGELOG.md` and `docs/design/mocks/`, so those sources keep their paths. `.hugo-version` and a version check run before every build. The clean-worktree deploy, the lock, the tags and the host-file exclusions stay, and `/preview`, `/deploy` and `/publish` keep their names.
 
 ## Name check
