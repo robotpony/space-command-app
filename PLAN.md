@@ -156,6 +156,7 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 ## Phase 23 · Launch site
 
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
+- [ ] Redraw the teaser's `project-*` shots and alt text once the project page settles (it changed in 0.149.0; `docs/design/projects.md`)
 - [ ] Convert space-command.ca to Hugo: teaser, help, changelog, privacy and the staged pages, with `/preview` and `/deploy` on top (the user, 2026-11-03; content session; `docs/design/site.md` › Hugo conversion)
 - [x] hugo-warped-product: shapes and type sizes as tokens, "Built in Canada" in the theme (8d11af67; `docs/design/site.md` › Hugo conversion)
 - [ ] hugo-warped-product: its own repo after the first Hugo deploy (`docs/design/site.md` › Hugo conversion)

@@ -364,6 +364,7 @@ Since 0.149.0. Run `/reset-tests`, then `/debug` with `~/projects/test` added. C
 6. Pick `hugo-site` and edit one of its drafts. The page shows the draft as a line, then "All N drafts →", or "1 draft →". Click the line: its detail on Posts. Click the link: Posts' All with the site still picked, every draft listed.
 7. Pick `project-next-empty`: only its health card shows, with no empty sections and no links.
 8. Turn on Quiet Mode, and turn off Settings' draft and latest copy lines in Today: the page still shows them, and Today doesn't.
+9. On a project with several `#focus` tasks queued ("1 of 3" on the card), the Next card leaves out only the one showing on the card. Should the queued ones be listed too? Say which you'd want.
 
 ### T174. Every filter bar names only the choice that is on
 
