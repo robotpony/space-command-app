@@ -69,7 +69,7 @@ Click the Posts tab while you're on it to step through the choices, then back to
 
 | Pick | Shows |
 | --- | --- |
-| **All** | Each site's drafts, then its most recent posts (three, unless the site's **Recent** in Settings › Hugo Sites says otherwise), under Published. **More** opens the whole site. |
+| **All** | Each site's drafts, then its most recent posts (three), under Published. **More** opens the whole site. |
 | One site | Every post: drafts, then by year, newest first |
 
 Each row's mark shows where the post stands:
@@ -275,7 +275,7 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | Setting | Does |
 | --- | --- |
 | **New posts** | How [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". |
-| **Recent** | How many of the site's published posts show with **All** picked (three, by default) |
+| **Recent** | How many of the site's published posts show with **All** picked: three. You can't change it yet. |
 | **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)) |
 | **Preview** | The site's own command for ▶. Leave it blank to use the command every site shares (see [The command](#the-command)) |
 
@@ -312,7 +312,7 @@ If that file already exists, the field's ring turns Amber, the line under it rea
 
 With `hugo` installed, Space Command runs `hugo new content`, so the site's archetypes fill in as Hugo fills them. It then sets the title as you typed it, and adds `draft: true` if the archetype left it out.
 
-If `hugo new` fails, the line under the field shows what a failed [Preview start](#when-it-doesnt-start) shows: `hugo`'s error, then **Posts Help** when the site has an error (a broken archetype, config, or template) or **Preview Settings…** when `hugo` itself couldn't run, then **Show Log**. Its output goes to the site's [log](#the-log).
+If `hugo new` fails, the line under the field names the cause and ends in **Details**, as a failed [Preview start](#when-it-doesnt-start) does. Its output goes to the site's [log](#the-log).
 
 Without `hugo`, Space Command writes the front matter itself, in the site's YAML or TOML: the title, the date, and `draft: true`, plus the archetype's fields and body lines that hold no `{{ }}`.
 
@@ -348,7 +348,7 @@ The same deck shows on the other tabs for a site that's a project, and one serve
 
 - In the focus's detail, as a **Preview** row, when the focus is in the site's project (see [The focus on its own](focus.md#the-focus-on-its-own)). Its port opens the site's home.
 - On the site's group on Today and Tasks, left of its **+**, only while the server is starting or running, so you can stop it from there.
-- In the site's [project card](projects.md#a-projects-card), once it's open, as a **Preview** row, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
+- In the site's [project card](projects.md#a-projects-card), once it's open, as a **Preview** row, with the command in Faint and the deck at the right. A failed start shows its one line under the row, with **Details**, as on Posts.
 
 ![The crumb-notes.blog project's card, opened on Tasks, with its preview server running. Its line reads "Active 3 days ago", and under that a Preview row shows hugo server -D…--renderToMemory, with a dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview in a project's card.")
 
@@ -375,17 +375,37 @@ Either answer is remembered. A site's own preview script is never run.
 
 ### The log
 
-Each start, and each [new post](#new-post) made with `hugo`, writes `hugo`'s output to `~/Library/Logs/Space Command/Preview <site>.log`, replacing the last one. **Show Log** opens it in Console.
+Each start, and each [new post](#new-post) made with `hugo`, adds to `~/Library/Logs/Space Command/Preview <site>.log`: the search for Hugo, `hugo`'s output, and how the server ended. Earlier starts stay, and the log is trimmed once it passes 1 MB. **Show Log** opens it in Console.
 
 ### When it doesn't start
 
-A failed start shows `hugo`'s error line under the header, then a link that fits, then **Show Log**:
+A failed start shows one line under the header, naming the cause, then **Details**. A post's detail and a focus's detail show the same line.
+
+Click **Details** to see all of it:
+
+- **Copy** takes a report with the site, command, Hugo version, and errors, ready to paste.
+- A hint, when Space Command knows more than Hugo said (see below).
+- Each error, with its place, such as "layouts/index.html, line 45".
+- **Full error**, folded, with Hugo's original text.
+- **Add as Task** opens a new task with the error's line, in the site's project. Nothing is written until you add it.
+- **Show Log**, then a link that fits:
 
 | The trouble | The link |
 | --- | --- |
-| `hugo` isn't installed | **How to install hugo** (see [Installing hugo](#installing-hugo)) |
+| `hugo` isn't installed | **Install Help** (see [Installing hugo](#installing-hugo)) |
 | The command or a flag is wrong | **Preview Settings…**, to fix the command |
-| The site itself has an error, such as a broken config or template | **Posts Help**, this page; the log has the detail |
+| The site itself has an error, such as a broken config or template | **Posts Help**, this page |
+
+![Details on a failed start, headed "Preview couldn't start" with Copy. A hint reads "kind in front matter was removed in Hugo 0.144, and this Mac has Hugo 0.163.0. 7 pages use it:", with five page paths, then "and 2 more". Below are two errors, each with its place, then a folded Full error, then Add as Task, Show Log, and Posts Help.](shot:preview-details "Details, with a hint about a field Hugo removed.")
+
+Hints name what Space Command found. It never changes the site or Hugo, and never runs a command for you.
+
+| The hint | Says |
+| --- | --- |
+| Hugo removed something | What went, in which version, and the version you have. For a front matter field, it lists the pages that use it, since Hugo doesn't say: five, then "and N more". Click a page to open it at that line. **Copy** has them all. |
+| A theme's folder is empty | Which theme. If it's a git submodule, it names the command that fetches it, `git submodule update --init`. |
+
+If your login shell can't run, or takes over ten seconds, the line says Hugo wasn't found for that reason. **Full error** shows the search.
 
 The next **▶** clears the message.
 

@@ -104,6 +104,7 @@ A row shows its line as written, with each tag as a chip where you wrote it, `#t
 | `#todo` | An open task | `#todos` |
 | `#todone` | A completed task | `#todones` |
 | `#idea` | A captured idea | `#ideas`, `#ideation` |
+| `#principle` | A principle: an item of its own kind, beside tasks and ideas | |
 | `#focus` | The top priority, first in every view | |
 | `#p0` `#p1` `#p2` `#p3` `#p4` | Priority tiers, `#p0` highest | |
 | `#snooze` | Hidden until you want it, with no dates | `#future`, `#snoozed` |
@@ -180,7 +181,7 @@ In Today and Tasks, click a project's name on its group's line to see that proje
 
 Under the focus card, two lines show where you left off, each with its age:
 
-- **Draft in progress**: the draft you changed last, within your stale threshold: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor.
+- **Draft in progress**: the draft you changed last, within your stale threshold: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves after the **Squash clipboard copies** delay, counted from your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
 Turn either off in **Settings › Tasks › Today**. [Quiet](focus.md#quiet) hides both. With a project picked, both show whatever those say.
@@ -233,7 +234,7 @@ The focus card leads every choice. The draft and latest-copy lines, the progress
 | --- | --- | --- |
 | **Stale tasks** | Open tasks, oldest first, with their age in Amber | **Snooze All** and **Squash Stale** |
 | **Snoozed long** | Snoozed tasks unchanged that long | **Squash Stale** |
-| **Gone cold** | Drafts with no edit that long | None, since drafts are never squashed |
+| **Gone cold** | Drafts with no edit that long | None |
 | **Failed tests** | Tests that failed | **Focus** (see [Failed tests as the focus](focus.md#failed-tests-as-the-focus)) |
 | **Finished** | Done tasks and old copies still showing | **Squash**, as **Squash in Today** does |
 
@@ -408,7 +409,7 @@ To clear the whole list's finished tasks:
 1. Click the ⋮ at the end of the panel's header.
 2. Choose **Squash Done**, as in "Squash Done in All tasks".
 
-On Today, the ⋮ has **Squash in Today** in its place, or **Squash in** and the project's name with a project picked. It clears Today's finished rows and old copies on the Clipboard tab together, for the same project or All. Your newest copy, a copy you've opened, and Q&A you haven't answered stay. Drafts are never squashed, and what's on the system clipboard isn't touched. It's greyed out when there's nothing to squash.
+On Today, the ⋮ has **Squash in Today** in its place, or **Squash in** and the project's name with a project picked. It clears Today's finished rows and old copies on the Clipboard tab together, for the same project or All. Your newest copy, a copy you've opened, and Q&A you haven't answered stay. It also clears Today's **Draft in progress** line, though the post stays on Posts and in Today's **Drafts**. What's on the system clipboard isn't touched. It's greyed out when there's nothing to squash.
 
 Squash Done takes every finished task in its reach, including ones Today's budget was holding back, so one squash is always enough. A slot it frees goes to an open task, never a finished one. Your files aren't changed. Press <kbd>⌘Z</kbd>, or the notice's **Undo**, to bring the rows back.
 

@@ -19,7 +19,7 @@ The ␣⌘ mark appears in the menu bar, and the app's icon in the Dock. The fir
 | Hide the panel | Click the ␣⌘ mark again. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**.
+The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help** (these pages), and **Quit Space Command**. While its dot shows, it leads with **Focus the `#p0`s**.
 
 ## 2. Follow the welcome
 
@@ -399,7 +399,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 
 | Setting | Does |
 | --- | --- |
-| **Today › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default) |
+| **Today › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default). The draft's line leaves on the **Squash clipboard copies** delay. |
 | **Today › Squash done tasks** | Sets how long finished tasks stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
 | **New tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
 | **Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
@@ -419,7 +419,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | Setting | Does |
 | --- | --- |
 | **Copies › Keep copies while the panel is closed** | Keeps copies with the panel hidden, once Paste from Other Apps is set to Allow (off, by default) |
-| **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)) |
+| **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)), and how long Today's draft line stays after your last edit |
 | **Chips** | Turns each chip on or off, with its keyboard shortcut. Off hides the chip only (see [Choosing the chips](clipboard.md#choosing-the-chips)) |
 | **Unindent ▸ On by default** and **Starts at** | Whether a copy with an indent opens with Unindent on (on, by default), and the mode it opens in (Flush, by default; see [Unindent](clipboard.md#unindent)) |
 | **Markdown ▸** | The styles the Markdown chip's menu lists (see [Markdown styles](clipboard.md#markdown-styles)) |

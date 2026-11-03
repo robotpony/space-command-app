@@ -10,7 +10,7 @@ Space Command keeps its controls out of the way, so some of what it does is only
 | Hide the panel, when it's in front | Click the ␣⌘ mark. |
 | Open the app's menu | Right-click the ␣⌘ mark. |
 
-The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**.
+The app's menu has **Show Panel**, **Quiet**, **Settings…**, **About Space Command**, **Space Command Help**, and **Quit Space Command**. While its dot shows, it leads with **Focus the `#p0`s**.
 
 A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides while Quiet is on. Hover over the mark to see how many there are; Today lists them.
 
@@ -66,7 +66,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | The project's name in the header | **Focus Project** (or **Remove Focus** once set), **Open**, **Open With**, **Show in Finder**, **Project Info**, and, for a folder you made a project, **Stop Treating as Project** |
 | A post | **Publish** or **Unpublish**, **Focus**, **Edit**, **Preview**, **View on site** once its page is built, **Open With**, **Show in Finder**, and **Copy** |
 | A note or doc, on Posts | **Open**, **Open With**, **Show in Finder**, and **Copy** |
-| A copy, on the Clipboard tab | **Remove** |
+| A copy, on the Clipboard tab | **Copy**, then **Copy Answers** or **Copy Summary** where they apply, then **Remove** |
 
 ## Projects
 
@@ -114,7 +114,7 @@ The panel remembers its side and width, and its text grows with the system's tex
 | Copy the app's version | Click the version in About. |
 | Close About | Press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click outside it. |
 
-About links to the Website, Help, the Changelog, and Privacy. After you follow a link, About stays open behind the browser, for another link. A click outside no longer closes it then: press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click the ␣⌘ badge again.
+About links to the Website, Help, the Changelog, and Privacy. After you follow a link, About stays open behind the browser, for another link. A click outside no longer closes it then: press <kbd>Esc</kbd> or <kbd>⌘W</kbd>, or click its red button.
 
 ## Habits that help
 

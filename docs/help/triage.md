@@ -46,7 +46,7 @@ From a copy:
 
 - **Drop** writes nothing.
 - The pencil beside an item adds a note to it. Notes stay on the copy.
-- **Copy Summary**, on the copy's right-click menu, copies your choices as lines such as "1. Plan", with any note after a comma, to paste back to the session.
+- **Copy Summary**, at the open copy's foot or on its right-click menu, or <kbd>⌘C</kbd>, copies your choices as lines such as "1. Plan", with any note after a comma, to paste back to the session.
 
 A copy with no project to file under says "Not filed under a project yet, for Plan and Later:". Click **File Under…** to pick one. Once something is written, the copy stays with that project. Until then, **Move…** picks another.
 

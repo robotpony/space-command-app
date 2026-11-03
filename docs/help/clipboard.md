@@ -176,7 +176,7 @@ To see your references, choose **Saved** in the filter bar. With a project picke
 
 ## Answering questions
 
-A Claude session, or anything else, can ask you numbered questions. Copy the list, and you can answer it on the Clipboard tab, then paste your answers back.
+A Claude session, or anything else, can ask you numbered questions. Copy the list, and you can answer it on the Clipboard tab, then paste your answers back. Space Command for Claude Code, a plugin, copies a session's questions for you, with the **␣⌘ Questions** line on top.
 
 A list of things to sort into your plan, rather than questions, starts `␣⌘ Triage` instead (see [Triage lists](triage.md)).
 
@@ -227,7 +227,7 @@ To search, click the magnifier, or press <kbd>⌘F</kbd>. Search matches a copy'
 
 ## Agent maps
 
-Run `/agent-map` in any Claude Code session, and it copies a map of the sessions running on your Mac: who each one is, what it works on, and who it hands work to. The copy lands in All copies as "15 sessions in 9 places", marked Agents.
+With the Space Command for Claude Code plugin, run `/space-command:agent-map` in any Claude Code session, and it copies a map of the sessions running on your Mac: who each one is, what it works on, and who it hands work to. The copy lands in All copies as "15 sessions in 9 places", marked Agents.
 
 Open it to see each place with its sessions under it: a coloured dot, the session's name and role, what it works on, and the sessions it sends work to. **Copy** writes the text as it came.
 
@@ -290,7 +290,7 @@ When a copy has more than one, the pasteboard's type wins, then the ␣⌘ line,
 
 ## Squashing copies
 
-A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, a copy you've opened, questions you haven't answered yet, and a triage list with items still to sort stay.
+A copy leaves the Clipboard tab on its own the day after you copy it. Your newest copy, a copy you've opened, questions you haven't answered yet, and a triage list with items still to sort stay. Today's **Draft in progress** line leaves on the same delay, counted from your last edit.
 
 To change how long copies stay:
 
