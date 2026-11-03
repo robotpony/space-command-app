@@ -9,6 +9,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
+- [ ] **Preview's log can't explain every failed start** (0.146.1; the user, 2026-11-03): finding Hugo, a failed launch, and how the server ended leave nothing in it, and each start replaces the last. T177. #p1
 
 ## Fixed
 
