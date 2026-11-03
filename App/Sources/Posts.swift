@@ -29,6 +29,8 @@ final class PostsController {
     var expanded: RootPath?
     /// The site whose new-post row is open, by +.
     var composing: RootPath?
+    /// Add as Task from Preview's error: the site, and the line to start from.
+    var errorTask: (site: RootPath, line: String)?
     /// The post whose detail is the Posts scope, and the scope ‹ goes back
     /// to (docs/design/posts.md, A post's detail, questions 35–38). Kept
     /// across launches, as the scope is; Reset Panel State… clears it.
@@ -410,6 +412,19 @@ final class PostsController {
         scopeSites.lazy.compactMap { $0.posts.first { $0.file == file } }.first
     }
 
+    #if DEBUG
+    /// The first site in view whose Preview has an error, for `--preview-details`.
+    func firstErrorReport() -> (HugoSite, HugoReport)? {
+        for site in shownSites {
+            switch previewState(of: site) {
+            case .missing(let report)?, .failed(let report)?: return (site, report)
+            default: continue
+            }
+        }
+        return nil
+    }
+    #endif
+
     /// Starting or running: a group header on Tasks shows the deck only then.
     func isPreviewing(_ site: HugoSite) -> Bool {
         switch previewState(of: site) {
@@ -577,6 +592,17 @@ final class PostsController {
         })
         guard let refused = await library.perform("Add Task", [change]) else { return nil }
         return RefusalText(refused, rootName: rootName, rootURL: rootURL)
+    }
+
+    /// A task from Preview's error, at the top of `file`, made if it isn't there.
+    func addErrorTask(_ typed: String, to file: RootPath) async -> RefusalText? {
+        guard let line = NewTask.line(typed) else { return nil }
+        let change = fileExists(file)
+            ? FileChange(file, .edit { NewTask.appending(line, to: $0).map { .success($0) } ?? .failure(.notApplicable("Couldn't place it.")) })
+            : FileChange(file, .create(NewTask.appending(line, to: "") ?? line + "\n"))
+        guard let refused = await library.perform("Add Task", [change]) else { return nil }
+        return RefusalText(refused, rootName: rootName, rootURL: rootURL)
+            ?? RefusalText(message: "Couldn't add it to \((file.path as NSString).lastPathComponent).", open: file)
     }
 
     func publish(_ post: Post) {
@@ -1828,11 +1854,9 @@ private struct PulseLayer: NSViewRepresentable {
     }
 }
 
-/// Under a site's header when Preview couldn't run, in Dim, ending in the
-/// way out that fits: `hugo` wasn't found, with how to install it; the
-/// command failed, with Preview Settings…; or the site did, with the help.
-/// Either adds Show Log. The next ▶ clears it. A failed `hugo new`
-/// on the new-post row ends the same way.
+/// Under a site's header when Preview couldn't run: the cause on one line in
+/// Dim, ending in Details (`HugoErrorLine`). The next ▶ clears it. A failed
+/// `hugo new` on the new-post row opens the same way.
 struct PreviewNote: View {
     let site: HugoSite
     let posts: PostsController
@@ -1846,13 +1870,13 @@ struct PreviewNote: View {
                 PreviewConfigAsk(site: site, config: asking.config, posts: posts)
             }
             switch posts.previewState(of: site) {
-            case .missing?:
-                Text(Self.note("Preview needs Hugo: `brew install hugo`.", links: [("How to install hugo", Self.installHelp), ("Show Log", Self.log)]))
-            case .failed(let line, let failure)?:
-                Text(Self.failed(line ?? "Hugo stopped with an error.", failure))
-                    .lineLimit(4)
+            case .missing(let report)?, .failed(let report)?:
+                HugoErrorLine(report: report, site: site, posts: posts, state: state)
             default:
                 EmptyView()
+            }
+            if let task = posts.errorTask, task.site == site.ref {
+                HugoErrorTaskCard(site: site, line: task.line, posts: posts)
             }
         }
         .font(Typeface.prose())
@@ -1862,53 +1886,18 @@ struct PreviewNote: View {
         .padding(.horizontal, inset ? 12 : 0)
         .padding(.top, inset ? -4 : 0)
         .padding(.bottom, inset ? 8 : 0)
-        .environment(\.openURL, Self.links(for: site, state: state))
     }
 
-    /// The app's own links: Settings and the log aren't web pages.
-    static func links(for site: HugoSite, state: PanelState) -> OpenURLAction {
-        OpenURLAction { url in
-            switch url {
-            case settings: state.showSettingsTab(.hugoSites)
-            case log: HugoPreview.showLog(of: site.name)
-            default: return .systemAction
-            }
-            return .handled
-        }
-    }
+    static let installHelp = URL(string: "https://space-command.ca/help/posts/#installing-hugo")!
+    static let postsHelp = URL(string: "https://space-command.ca/help/posts/#preview")!
 
-    /// The error, then Preview Settings… when the command failed or Posts
-    /// Help when the site did, then Show Log.
-    static func failed(_ line: String, _ failure: HugoServer.Failure) -> AttributedString {
-        let way = failure == .command ? ("Preview Settings…", settings) : ("Posts Help", postsHelp)
-        return note(sentence(line), links: [way, ("Show Log", log)])
-    }
-
-    private static let installHelp = URL(string: "https://space-command.ca/help/posts/#installing-hugo")!
-    private static let postsHelp = URL(string: "https://space-command.ca/help/posts/#preview")!
-    private static let settings = URL(string: "spacecommand-preview:settings")!
-    private static let log = URL(string: "spacecommand-preview:log")!
-
-    /// The error, ending in a full stop, so the links read after it.
-    private static func sentence(_ line: String) -> String {
-        line.last.map { ".!?".contains($0) } == true ? line : line + "."
-    }
-
-    /// The text, then each link in Sage. Its command, if any, in the code
-    /// face at the note's size.
-    private static func note(_ markdown: String, links: [(String, URL)]) -> AttributedString {
+    /// A line with backticks marking code, in the code face at the note's size.
+    static func styled(_ markdown: String) -> AttributedString {
         var note = (try? AttributedString(markdown: markdown)) ?? AttributedString(markdown)
         for run in note.runs where run.inlinePresentationIntent?.contains(.code) == true {
             // The intent would draw it in the system's larger code face.
             note[run.range].inlinePresentationIntent = nil
             note[run.range].font = Typeface.code(byMeta: true)
-            note[run.range].foregroundColor = Palette.text
-        }
-        for (title, url) in links {
-            // Each link's words stay on one line.
-            var link = AttributedString(title.replacingOccurrences(of: " ", with: "\u{00A0}"))
-            link.link = url
-            note += AttributedString("  ") + link
         }
         return note
     }

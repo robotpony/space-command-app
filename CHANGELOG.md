@@ -2,6 +2,19 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.147.0 — 2026-11-03
+
+### Added
+
+- When Preview or a new post can't run Hugo, Details opens every error with its place, the original text, and Copy, which takes a report with the site, command, Hugo version and errors. Add as Task turns the error into a task in the site's project.
+- If a theme's folder is empty, Preview says so first, and names the command that fetches it when it's a git submodule. It never runs the command.
+
+### Fixed
+
+- A long Preview error cut off its cause and Show Log. The site's card now keeps it to one line naming the cause.
+- A Hugo site with a broken config offered Preview Settings, as if the Preview command were wrong. It now offers Posts Help.
+- A login shell too slow to answer read as Hugo not being installed. Preview now says the shell took too long.
+
 ## 0.146.2 — 2026-11-03
 
 ### Fixed

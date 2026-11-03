@@ -61,7 +61,7 @@ extension PostsController {
         let log = PreviewLog(site: site.name)
         log.begin("New post \(inside)", folder: folderURL(of: site).path(percentEncoded: false))
         if let path = await preview.hugoPATH(logging: log) {
-            switch await Self.hugoNew(inside, in: folderURL(of: site), path: path, log: log) {
+            switch await Self.hugoNew(inside, in: folderURL(of: site), site: site.name, path: path, version: preview.version, log: log) {
             case .success(let made): text = HugoNewPost.adjusted(made, title: title)
             case .failure(let error): return error
             }
@@ -92,18 +92,17 @@ extension PostsController {
                                  archetype: archetype)
     }
 
-    /// What stopped a new post: `hugo`'s error, with whether the command or
-    /// the site failed, or the Writer's refusal (no failure).
+    /// What stopped a new post: `hugo`'s report, or the Writer's refusal (no report).
     struct HugoError: Error {
         var line: String
-        var failure: HugoServer.Failure?
+        var report: HugoReport?
     }
 
     /// `hugo new content <inside>` in the site's folder, into a scratch
     /// content folder, so the site is untouched until the Writer makes the
     /// file. Returns the text it made. Its output goes in the site's log,
     /// as a Preview start's does.
-    private nonisolated static func hugoNew(_ inside: String, in folder: URL, path: String,
+    private nonisolated static func hugoNew(_ inside: String, in folder: URL, site: String, path: String, version: String?,
                                             log: PreviewLog) async -> Result<String, HugoError> {
         await Task.detached {
             let scratch = FileManager.default.temporaryDirectory.appending(path: "space-command-new-\(UUID().uuidString)")
@@ -121,12 +120,17 @@ extension PostsController {
             let output = Pipe()
             process.standardOutput = output
             process.standardError = output
-            log.note("Running: hugo new content \(inside)")
+            let command = "hugo new content \(inside)"
+            let folderPath = folder.path(percentEncoded: false)
+            let logPath = HugoPreview.log(of: site).path(percentEncoded: false)
+            log.note("Running: \(command)")
             do {
                 try process.run()
             } catch {
                 log.note("Couldn't run it: \(error.localizedDescription)")
-                return .failure(HugoError(line: error.localizedDescription, failure: .command))
+                return .failure(HugoError(line: error.localizedDescription, report: .unrun(
+                    .newPost, site: site, folder: folderPath, command: command, error: error.localizedDescription,
+                    date: .now, log: logPath, version: version)))
             }
             let timeout = DispatchWorkItem { process.terminate() }
             DispatchQueue.global().asyncAfter(deadline: .now() + 30, execute: timeout)
@@ -137,9 +141,12 @@ extension PostsController {
             log.note("hugo new \(HugoLog.ending(status: process.terminationStatus, signalled: process.terminationReason == .uncaughtSignal)).")
             let made = (try? Data(contentsOf: scratch.appending(path: inside))).flatMap { String(data: $0, encoding: .utf8) }
             guard process.terminationStatus == 0, let made else {
-                return .failure(HugoError(line: HugoServer.errorLine(in: said, folder: folder.path(percentEncoded: false))
-                    ?? "hugo couldn't make the post.",
-                    failure: HugoServer.failure(status: process.terminationStatus, output: said)))
+                return .failure(HugoError(line: HugoServer.errorLine(in: said, folder: folderPath) ?? "hugo couldn't make the post.",
+                                          report: .failed(.newPost, site: site, folder: folderPath, command: command, output: said,
+                                                          status: process.terminationStatus,
+                                                          signalled: process.terminationReason == .uncaughtSignal,
+                                                          date: .now, log: logPath, version: version,
+                                                          hint: HugoThemes.hint(site: folder))))
             }
             return .success(made)
         }.value
@@ -204,17 +211,13 @@ struct NewPostRow: View {
             }
     }
 
-    /// Why `hugo new` didn't make it: Preview's way out, in Dim, as under
-    /// the header, or the error in Terracotta.
+    /// Why `hugo new` didn't make it: Preview's one line and Details, in Dim,
+    /// as under the header, or the error in Terracotta.
     @ViewBuilder private func problemLine(_ problem: PostsController.HugoError) -> some View {
-        if let failure = problem.failure {
-            Text(PreviewNote.failed(problem.line, failure))
+        if let report = problem.report {
+            HugoErrorLine(report: report, site: site, posts: posts, state: state)
                 .font(Typeface.prose())
                 .foregroundStyle(Palette.dim)
-                .tint(Palette.sage)
-                .lineLimit(4)
-                .fixedSize(horizontal: false, vertical: true)
-                .environment(\.openURL, PreviewNote.links(for: site, state: state))
         } else {
             Text(problem.line)
                 .font(Typeface.prose())

@@ -57,12 +57,37 @@ public struct HugoConfig: Sendable, Equatable {
     public var baseURL: String?
     /// Regular expressions, matched against a file's full path.
     public var ignoreFiles: [String]?
+    /// The `theme` setting, a name or a list.
+    public var theme: [String]?
+    /// Where themes live, when not `themes`.
+    public var themesDir: String?
 
-    public init(contentDir: String? = nil, baseURL: String? = nil, ignoreFiles: [String]? = nil) {
+    public init(contentDir: String? = nil, baseURL: String? = nil, ignoreFiles: [String]? = nil,
+                theme: [String]? = nil, themesDir: String? = nil) {
         self.contentDir = contentDir
         self.baseURL = baseURL
         self.ignoreFiles = ignoreFiles
+        self.theme = theme
+        self.themesDir = themesDir
     }
+
+    /// The local folders a config's `module.replacements` points at
+    /// ("github.com/a/b -> b, github.com/c/d -> ../d"), relative to the
+    /// themes folder unless absolute. Read from any line, so a table or a
+    /// file of its own (`config/_default/module.toml`) is no matter.
+    public static func replacementTargets(in text: String) -> [String] {
+        text.split(whereSeparator: \.isNewline).flatMap { line -> [String] in
+            guard let match = String(line).firstMatch(of: /^\s*"?(?:module\.)?replacements"?\s*[:=]\s*(.+)$/) else { return [] }
+            return match.1.split(separator: ",").compactMap { pair -> String? in
+                guard let arrow = pair.range(of: "->") else { return nil }
+                let target = pair[arrow.upperBound...].trimmingCharacters(in: CharacterSet(charactersIn: " \"'[]"))
+                return target.isEmpty ? nil : target
+            }
+        }
+    }
+
+    /// The other files that can hold `module.replacements`.
+    public static let moduleFiles = ["toml", "yaml", "yml", "json"].map { "config/_default/module.\($0)" }
 
     /// The files that can configure a site, relative to it, in the order
     /// Hugo reads them: a top-level file, then the config folder's.
@@ -76,7 +101,9 @@ public struct HugoConfig: Sendable, Equatable {
         case "json":
             let object = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any]
             self.init(contentDir: object?["contentDir"] as? String, baseURL: object?["baseURL"] as? String,
-                      ignoreFiles: object?["ignoreFiles"] as? [String])
+                      ignoreFiles: object?["ignoreFiles"] as? [String],
+                      theme: object?["theme"] as? [String] ?? (object?["theme"] as? String).map { [$0] },
+                      themesDir: object?["themesDir"] as? String)
         case "yaml", "yml":
             self.init(lines: text, separator: ":", stopsAtTable: false)
         default:
@@ -125,12 +152,15 @@ public struct HugoConfig: Sendable, Equatable {
         contentDir = values["contentDir"]
         baseURL = values["baseURL"]
         ignoreFiles = lists["ignoreFiles"]
+        theme = lists["theme"] ?? values["theme"].map { [$0] }
+        themesDir = values["themesDir"]
     }
 
     /// Fills what this config leaves out from `other`, read later.
     public func merged(with other: HugoConfig) -> HugoConfig {
         HugoConfig(contentDir: contentDir ?? other.contentDir, baseURL: baseURL ?? other.baseURL,
-                   ignoreFiles: ignoreFiles ?? other.ignoreFiles)
+                   ignoreFiles: ignoreFiles ?? other.ignoreFiles, theme: theme ?? other.theme,
+                   themesDir: themesDir ?? other.themesDir)
     }
 
     private static func closes(_ raw: String) -> Bool {
@@ -418,24 +448,14 @@ public enum HugoServer {
         return pagePath.isEmpty ? root : root.appending(path: pagePath)
     }
 
-    /// The line an error leaves: the last of `hugo`'s output that says
-    /// something, without terminal colours or the `ERROR` prefix, and with
-    /// the site's folder taken out of its paths.
+    /// The line an error leaves: the last `ERROR` line that says something
+    /// (with one error left, `hugo` ends on "logged 1 error(s)"), else the
+    /// last line, without terminal colours or the prefix, and with the
+    /// site's folder taken out of its paths.
     public static func errorLine(in output: String, folder: String? = nil) -> String? {
-        guard var line = output.split(whereSeparator: \.isNewline).map({ plain(String($0)) }).last(where: { !$0.isEmpty }) else {
-            return nil
-        }
-        for prefix in ["ERROR ", "Error: "] where line.hasPrefix(prefix) {
-            line = String(line.dropFirst(prefix.count))
-        }
-        if let folder, !folder.isEmpty {
-            // `/tmp` reads as `/private/tmp` to `hugo`, so both forms go,
-            // the longer first.
-            for form in ["/private" + folder, folder] {
-                line = line.replacingOccurrences(of: form + "/", with: "")
-            }
-        }
-        return line
+        let line = errorLines(in: output).last ?? output.split(whereSeparator: \.isNewline).map { plain(String($0)) }
+            .last { !$0.isEmpty && !isSummary($0) }.map(withoutPrefix)
+        return line.map { withoutFolder($0, folder) }
     }
 
     /// Why a server stopped on its own: the command itself was wrong (not
@@ -449,8 +469,12 @@ public enum HugoServer {
     /// couldn't find or run it) and its output.
     public static func failure(status: Int32, output: String) -> Failure {
         if status == 126 || status == 127 { return .command }
-        let usage = ["unknown flag", "unknown shorthand flag", "unknown command", "command not found", "\nUsage:\n"]
-        return usage.contains { output.contains($0) } ? .command : .site
+        if ["unknown flag", "unknown shorthand flag", "unknown command", "command not found"].contains(where: { output.contains($0) }) {
+            return .command
+        }
+        // `hugo` prints its usage after a broken config, too.
+        if output.contains("ERROR command error:") { return .site }
+        return output.contains("\nUsage:\n") ? .command : .site
     }
 
     /// A line without its terminal colour codes, trimmed.

@@ -1108,6 +1108,27 @@ PY
 EOF
 chmod +x "$T/motion/change.sh"
 
+# preview-empty-theme and preview-empty-folder (0.147.0, T178): sites whose
+# theme folder is empty and whose home page needs a partial from it, so ▶
+# fails. The first's folder is a git submodule, never fetched (its URL goes
+# nowhere, and the app never runs the command); the second's is a plain folder.
+for name in preview-empty-theme preview-empty-folder; do
+  S="$T/$name"
+  mkdir -p "$S/config/_default" "$S/content/posts" "$S/layouts" "$S/themes/sc-test-theme"
+  printf 'theme = ["sc-test-theme"]\nbaseURL = "https://example.org/"\ntitle = "%s"\n' "$name" > "$S/config/_default/hugo.toml"
+  printf '<!doctype html>{{ partial "from-theme.html" . }}\n' > "$S/layouts/home.html"
+  printf -- '---\ntitle: "A post"\ndate: 2026-10-20\n---\n\nBody.\n' > "$S/content/posts/a-post.md"
+  git -C "$S" init -q
+done
+printf '[submodule "themes/sc-test-theme"]\n\tpath = themes/sc-test-theme\n\turl = https://example.invalid/sc-test-theme.git\n' > "$T/preview-empty-theme/.gitmodules"
+
+# preview-bad-config (0.147.0, T178): a config Hugo can't read, so ▶ and
+# hugo new both fail, though Hugo prints its usage after the error.
+S="$T/preview-bad-config"
+mkdir -p "$S/content/posts"
+printf 'baseURL = "x\n' > "$S/hugo.toml"
+printf -- '---\ntitle: "A post"\ndate: 2026-10-20\n---\n\nBody.\n' > "$S/content/posts/a-post.md"
+
 # no-hugo-shell.sh (0.146.2, T177): a login shell without hugo, for Preview's
 # log: tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh
 cat > "$T/no-hugo-shell.sh" <<'EOF'
@@ -1275,7 +1296,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Leave Out, fast (0.95.4): add \`~/projects/test\` as a folder of its own in Settings › Folders and select it. Click Leave Out on \`!!!archived/old-game/\`: the row goes at once, and "Ignored in" shows \`\\!!!archived/old-game/\` with "Updating…" under it for a moment. The panel drops the project. Select the entry and click −: the project's back within a second. Click + under Ignored in and pick \`!!!archived\`: both projects go. Take it out again with −, then remove the folder.
 - Grouped projects (0.98.0): in Settings › Folders with \`~/projects\` selected, \`test/grouped/\` is one Sage row with 2, ›, and Leave Out All, holding \`first-app/\` and \`second-app/\`.
 - Preview (0.91.0): needs \`hugo\` (\`brew install hugo\`). On Posts, \`preview-site\`'s header has a ▶ at its right. Click it: the dot pulses quickly beside "starting", then \`● :1313\` in Sage with a slow pulse and ■. Click \`:1313\`: the browser opens http://localhost:1313/blog/. Right-click it: Show Log opens \`~/Library/Logs/Space Command/Preview preview-site.log\` in Console. Click "A draft to preview": Edit · Preview · Publish. Preview opens http://localhost:1313/blog/posts/draft/. "A post with a slug" shows Edit · Preview, and Preview opens …/blog/posts/renamed/. Click ■: ▶ again, and the page stops loading. Click Preview with it stopped: it starts, then opens the post. With Settings › General › Show fewer animations on, the dot is still. Quit with it running: \`pgrep -fl "hugo server"\` shows nothing. Start it again, then right-click the site's name › Hide Posts: the server stops (pgrep again); Show Posts brings the site back stopped.
-- Preview failures (0.91.0): \`preview-broken\`'s ▶ ends with the ▶ back and its template error in Dim under the header, ending in Posts Help · Show Log. Show Log opens its log in Console. Settings › Hugo Sites › Preview, set the command to \`hugo server --nope\` and press Return: \`preview-site\`'s ▶ fails with "unknown flag: --nope", ending in Preview Settings…, which opens Settings › Hugo Sites. Set it back to \`hugo server -D\` (or clear it). Click ▶ again: the error goes. Run two sites at once: each shows its own port (1313, then another).
+- Preview failures (0.147.0): \`preview-broken\`'s ▶ ends with the ▶ back and its error on one Dim line under the header, ending in Details. Details has Add as Task, Show Log and Posts Help. Settings › Hugo Sites › Preview, set the command to \`hugo server --nope\` and press Return: \`preview-site\`'s ▶ fails with "Unknown flag: --nope", and its Details has Preview Settings…, which opens Settings › Hugo Sites. Set it back to \`hugo server -D\` (or clear it). Click ▶ again: the error goes. Run two sites at once: each shows its own port (1313, then another).
 - Preview config (0.144.0): \`preview-config-site\`'s ▶ asks "Preview with tools/hugo.preview.toml?" once; Use It sets its own command in Settings › Hugo Sites and the home page reads "Preview config on". \`preview-config-waits\` doesn't ask: the \`vendor/\` its config mounts isn't there. Both: T166.
 - New post (0.92.0, 0.102.3): on Posts, \`newpost-mixed\`'s header has + right of ▶. Click it: a row opens at the top of Drafts with the system's rounded field focused, a "notes ▾" chip at its right end (notes has the newest post), and \`content/notes/untitled.md\` under it in Faint mono. There are no buttons. Type "Crème Brûlée, Again!": the path under the field reads \`content/notes/creme-brulee-again.md\` as you type. Click the chip: notes ✓, posts, a rule, then Folder and Single file ✓. Pick posts: the chip reads "posts ▾" and the path \`content/posts/creme-brulee-again/index.md\`, and the cursor is back in the field. Open the chip and pick Single file: \`content/posts/creme-brulee-again.md\`. Press Esc: the row closes. Open it again, pick notes, and type "Already here": the field's ring turns Amber and the line under it reads "\`content/notes/already-here.md\` already exists." in Amber; Return does nothing. Type "A new note" and press Return: \`content/notes/a-new-note.md\` is made with \`title: "A new note"\`, today's date and \`draft: true\`; it shows at the top of Drafts, expanded, and opens in your editor. ⌘Z: the file is gone. Make a post in posts with Folder: ⌘Z takes its folder too. In the site's own scope, open its details under the header and click Site settings…: Settings › Hugo Sites opens at \`newpost-mixed\`, New posts reads Match each section with "Single files, except posts/ (folders)" under it; pick Single files, and posts' new posts start as single files.
 - New post without hugo, and its archetype (0.92.0): \`brew unlink hugo\` first, then \`brew link hugo\` after. In \`newpost-toml\`, make "A second post": its front-matter is TOML (\`+++\`, \`title = "A second post"\`). In \`newpost-archetype\`, make "From the archetype": it has \`working_on: Outline it\` and "Start with the hook." but no \`summary\` or figure, which have \`{{\`. With hugo linked again, make another in \`newpost-archetype\`: hugo's archetype fills \`summary\` and the figure, and the title is as typed.
@@ -1302,6 +1323,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Copies go to the place in view (0.108.0): with the panel open, on Tasks in \`hugo-site\`'s scope, copy a line of text from any app: on Clipboard, it's under hugo-site, not only All copies. On Posts in \`post-tasks\`, copy again: it's under post-tasks. Open "Stew night"'s detail and copy: post-tasks again. On Today, All tasks or All sites, a copy is only in All copies. In \`repo-with-docs-site\`'s Posts scope, turn on its Docs site, open Docs and copy: the Clipboard scope menu lists Docs after the projects, and the copy is there. Close the panel and copy again: it's only in All copies (0.109.1).
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
+- Preview's error popover (0.147.0): \`preview-empty-theme\` and \`preview-empty-folder\` have empty theme folders, and \`preview-bad-config\`'s config can't be read. Steps are in TESTING.md's T178.
 - Preview's log (0.146.2): \`no-hugo-shell.sh\` is a login shell without \`hugo\`, for \`tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh\`. Steps are in TESTING.md's T177; the sites are \`preview-site\` and \`preview-broken\`.
 EOF
 

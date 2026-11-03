@@ -910,6 +910,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
         #if DEBUG
         WindowButtons.drawnActive = true
         #endif
+        #if DEBUG
+        // `--preview-task`: Add as Task open on the first site with an error.
+        if CommandLine.arguments.contains("--preview-task"), let (site, report) = posts.firstErrorReport() {
+            posts.errorTask = (site.ref, report.plainLine)
+        }
+        #endif
         panel.contentView?.layoutSubtreeIfNeeded()
         if searching {
             _ = state.startSearch()
@@ -917,8 +923,19 @@ final class DockPanel: NSObject, NSWindowDelegate {
             let args = CommandLine.arguments
             if let at = args.firstIndex(of: "--query"), at + 1 < args.count { state.query = args[at + 1] }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel, state] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [panel, state, posts] in
             defer { done() }
+            #if DEBUG
+            if CommandLine.arguments.contains("--preview-details") {
+                if let report = posts.firstErrorReport()?.1 {
+                    try? previewDetailsImage(report: report)?.representation(using: .png, properties: [:])?
+                        .write(to: URL(fileURLWithPath: path))
+                } else {
+                    FileHandle.standardError.write(Data("--preview-details: no site with an error\n".utf8))
+                }
+                return
+            }
+            #endif
             if scopeMenu {
                 try? scopeMenuImage(state: state)?.representation(using: .png, properties: [:])?
                     .write(to: URL(fileURLWithPath: path))

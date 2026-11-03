@@ -250,4 +250,110 @@ import Testing
         #expect(kept.hasSuffix("line 50\n"))
         #expect(!kept.contains("=== only"))
     }
+
+    // MARK: Preview's error report
+
+    private static let kind = "ERROR deprecated: kind in front matter was deprecated in Hugo v0.144.0 and subsequently removed."
+    private static let partial = "ERROR error building site: render: [en v1.0.0 guest] failed to render pages: render of \"/\" failed: \"/tmp/site/layouts/index.html:45:18\": execute of template failed: template: index.html:45:18: executing \"main\" at <partial \"method/is.html\" .>: error calling partial: partial \"method/is.html\" not found"
+    private static let summary = "ERROR error building site: logged 1 error(s)"
+
+    @Test func everyErrorWithItsPlace() {
+        let problems = HugoServer.problems(in: "Start building\n\(Self.kind)\nBuilt in 243 ms\n\(Self.partial)\n", folder: "/tmp/site")
+        #expect(problems.map(\.place) == ["Front matter", "layouts/index.html, line 45"])
+        #expect(problems[1].text == "Partial `method/is.html` not found")
+        #expect(problems[0].text.hasPrefix("`kind` was removed in Hugo 0.144."))
+    }
+
+    @Test func theClosingCountIsNeverTheError() {
+        let output = "\(Self.kind)\n\(Self.summary)\n"
+        #expect(HugoServer.errorLine(in: output) == "deprecated: kind in front matter was deprecated in Hugo v0.144.0 and subsequently removed.")
+        #expect(HugoServer.problems(in: output).count == 1)
+        #expect(HugoServer.errorLine(in: Self.summary) == nil)
+        #expect(HugoServer.errorLine(in: "Built in 2 ms\nERROR boom\nTotal in 3 ms\n") == "boom")
+    }
+
+    @Test func aCauseWithoutAPlaceKeepsItsWords() {
+        #expect(HugoServer.problems(in: "Error: unknown flag: --nope\nUsage:\n  hugo\n") == [.init(text: "Unknown flag: --nope")])
+        #expect(HugoServer.problems(in: "sh: hugoo: command not found\n") == [.init(text: "Sh: hugoo: command not found")])
+        #expect(HugoServer.problems(in: "ERROR command error: failed to load config: \"/tmp/site/hugo.toml:1:13\": unmarshal failed: toml: basic strings cannot have new lines", folder: "/tmp/site")
+            == [.init(place: "hugo.toml, line 1", text: "Basic strings cannot have new lines")])
+    }
+
+    @Test func aBrokenConfigIsTheSitesFailureThoughUsagePrints() {
+        #expect(HugoServer.failure(status: 1, output: "ERROR command error: failed to load config\nUsage:\n  hugo\n") == .site)
+        #expect(HugoServer.failure(status: 1, output: "Error: unknown flag: --nope\nUsage:\n  hugo\n") == .command)
+    }
+
+    @Test func versionComesFromTheBanner() {
+        #expect(HugoServer.version(in: "Start\nhugo v0.163.0+extended+withdeploy darwin/arm64 BuildDate=2026-06-08\n") == "v0.163.0+extended+withdeploy darwin/arm64")
+        #expect(HugoServer.version(in: "Start\n") == nil)
+    }
+
+    private func report(_ output: String, hint: HugoReport.Hint? = nil) -> HugoReport {
+        .failed(.preview, site: "site", folder: "/tmp/site", command: "hugo server", output: output, status: 1, signalled: false,
+                date: .now, log: "/tmp/Preview site.log", hint: hint)
+    }
+
+    @Test func theCardLineNamesTheCauseOrTheHint() {
+        let both = report("\(Self.kind)\n\(Self.partial)\n")
+        #expect(both.line == "Partial `method/is.html` not found")
+        #expect(both.plainLine == "Partial method/is.html not found")
+        #expect(both.meta(clock: "11:38") == "2 errors · hugo exited with status 1 · 11:38")
+        #expect(report("\(Self.kind)\n\(Self.summary)\n").line == "`kind` in front matter was removed in Hugo 0.144")
+        let hinted = report(Self.partial, hint: .emptyThemes([("fugu", "themes/fugu", true)]))
+        #expect(hinted.line == "Theme “fugu” isn’t checked out")
+        #expect(hinted.meta(clock: "11:38") == "1 error · hugo exited with status 1 · 11:38")
+    }
+
+    @Test func copyTakesTheWholeReport() {
+        let hint = HugoReport.Hint.emptyThemes([("fugu", "themes/fugu", true)])
+        let text = report("hugo v0.163.0 darwin/arm64 BuildDate=x\n\(Self.kind)\n\(Self.summary)\nUsage:\n", hint: hint).copyText(clock: "11:38")
+        #expect(text == """
+        Space Command couldn't start Preview for site
+        Folder: /tmp/site
+        Command: hugo server
+        Hugo: v0.163.0 darwin/arm64
+        Ended: exit status 1, 11:38
+        Log: /tmp/Preview site.log
+
+        Hint: themes/fugu is empty. It’s a git submodule, and this fetches it: git submodule update --init
+
+        \(Self.kind)
+        \(Self.summary)
+        """)
+    }
+
+    @Test func notFindingHugoSaysWhy() {
+        func notFound(_ lookup: HugoLookup) -> HugoReport {
+            .notFound(lookup, site: "site", folder: "/tmp/site", date: .now, log: "/tmp/l")
+        }
+        let missing = notFound(HugoLookup(shell: "/bin/zsh", output: "/usr/bin\n"))
+        #expect(missing.line == "Preview needs Hugo")
+        #expect(missing.hint?.command == "brew install hugo")
+        #expect(missing.meta(clock: "11:38") == "hugo wasn't found · 11:38")
+        let slow = notFound(HugoLookup(shell: "/bin/zsh", timedOut: true))
+        #expect(slow.line == "Your login shell took over 10 s, so Hugo wasn't found")
+        #expect(slow.hint == nil)
+    }
+
+    @Test func emptyThemeHints() {
+        let plain = HugoReport.Hint.emptyThemes([("fugu", "themes/fugu", false)])
+        #expect(plain == .init(line: "Theme “fugu” has an empty folder", text: "`themes/fugu` is empty."))
+        let two = HugoReport.Hint.emptyThemes([("a", "themes/a", true), ("b", "themes/b", true)])
+        #expect(two?.line == "Themes “a” and “b” aren’t checked out")
+        #expect(two?.command == "git submodule update --init")
+        #expect(HugoReport.Hint.emptyThemes([]) == nil)
+    }
+
+    @Test func configReadsThemeAsANameOrAList() {
+        #expect(HugoConfig(text: "theme = \"fugu\"\n", name: "hugo.toml").theme == ["fugu"])
+        #expect(HugoConfig(text: "theme = [\"fugu\", \"blowfish\"]\n[module]\ntheme = \"no\"\n", name: "hugo.toml").theme == ["fugu", "blowfish"])
+        #expect(HugoConfig(text: "theme:\n  - a\n  - b\n", name: "hugo.yaml").theme == ["a", "b"])
+        #expect(HugoConfig(text: "{\"theme\": \"a\"}", name: "hugo.json").theme == ["a"])
+    }
+
+    @Test func replacementsReadFromATable() {
+        #expect(HugoConfig.replacementTargets(in: "[module]\n  replacements = \"github.com/a/b -> b, github.com/c/d -> ../d\"\n# replacements = \"x -> y\"\n") == ["b", "../d"])
+        #expect(HugoConfig.replacementTargets(in: "module:\n  replacements: github.com/a/b -> b\n") == ["b"])
+    }
 }

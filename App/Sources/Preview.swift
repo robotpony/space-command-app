@@ -1,6 +1,7 @@
 import AppKit
 import Darwin
 import SpaceCommandCore
+import SpaceCommandIndex
 
 /// Preview: one `hugo server` per site, started from the Posts tab, by the
 /// site's folder (docs/design/posts.md, Finishing Phase 11). `hugo` runs from
@@ -20,10 +21,10 @@ final class HugoPreview {
         case starting
         /// Up, at this address: scheme, host and port, without the site's path.
         case running(URL)
-        /// `hugo` isn't on the login shell's `PATH`.
-        case missing
-        /// It stopped on its own, with `hugo`'s last error line.
-        case failed(String?, HugoServer.Failure)
+        /// `hugo` isn't on the login shell's `PATH`, or the shell didn't say.
+        case missing(HugoReport)
+        /// It stopped on its own, or couldn't run.
+        case failed(HugoReport)
     }
 
     /// Each site's server, by folder; a stopped one has no entry.
@@ -35,6 +36,10 @@ final class HugoPreview {
     @ObservationIgnored private var logs: [String: PreviewLog] = [:]
     /// `hugo` and the login shell's `PATH`, once it was found on it.
     @ObservationIgnored private var found: HugoLookup.Found?
+    /// The last look for it, for the report when it wasn't.
+    @ObservationIgnored private var lastLookup: HugoLookup?
+    /// `hugo version`, for a report when an early failure's output hasn't the banner.
+    @ObservationIgnored private(set) var version: String?
 
     /// Why a server was stopped, for its log.
     enum Stop: String {
@@ -49,7 +54,13 @@ final class HugoPreview {
     private static let startWarning = 60
 
     #if DEBUG
-    /// `--preview-state <starting|running|failed|missing>`: every site's deck
+    private static let sampleError = """
+    hugo v0.163.0+extended+withdeploy darwin/arm64 BuildDate=2026-06-08T14:13:03Z VendorInfo=Homebrew
+    ERROR deprecated: kind in front matter was deprecated in Hugo v0.144.0 and subsequently removed.
+    ERROR error building site: render: [en v1.0.0 guest] failed to render pages: render of "/" failed: "/tmp/site/layouts/index.html:45:18": execute of template failed: template: index.html:45:18: executing "main" at <partial "method/is.html" .>: error calling partial: partial "method/is.html" not found
+    """
+
+    /// `--preview-state <starting|running|failed|theme|missing>`: every site's deck
     /// shows that, on :1313, without running anything, for `--snapshot`.
     private static let fixed: State? = {
         let args = CommandLine.arguments
@@ -57,8 +68,9 @@ final class HugoPreview {
         return switch args[at + 1] {
         case "starting": .starting
         case "running": .running(URL(string: "http://localhost:1313")!)
-        case "missing": .missing
-        case "failed": .failed("failed to load config: \"hugo.toml:2:14\": unmarshal failed: toml: basic strings cannot have new lines", .site)
+        case "missing": .missing(.notFound(HugoLookup(shell: "/bin/zsh", output: "/usr/bin:/bin\n"), site: "site", folder: "/tmp/site", date: .now, log: "/tmp/Preview site.log"))
+        case "failed": .failed(.failed(.preview, site: "site", folder: "/tmp/site", command: "hugo server -D -F --renderToMemory --port 1313", output: sampleError, status: 1, signalled: false, date: .now, log: "/tmp/Preview site.log"))
+        case "theme": .failed(.failed(.preview, site: "site", folder: "/tmp/site", command: "hugo server -D -F --renderToMemory --port 1313", output: sampleError, status: 1, signalled: false, date: .now, log: "/tmp/Preview site.log", hint: .emptyThemes([("fugu", "themes/fugu", true)])))
         default: nil
         }
     }()
@@ -96,11 +108,12 @@ final class HugoPreview {
             guard let path else {
                 log.note("Not started: Preview needs hugo.")
                 logs[folder] = nil
-                states[folder] = .missing
+                states[folder] = .missing(.notFound(lastLookup ?? HugoLookup(shell: Self.loginShell()), site: site, folder: folder,
+                                                    date: .now, log: Self.log(of: site).path(percentEncoded: false)))
                 pending[folder] = nil
                 return
             }
-            run(folder, command: command, basePath: basePath, path: path, log: log)
+            run(folder, site: site, command: command, basePath: basePath, path: path, log: log)
         }
     }
 
@@ -115,7 +128,11 @@ final class HugoPreview {
         log.note("Looking for hugo: \(Self.loginShell()) -l -c '\(HugoLookup.script)'")
         let lookup = await Self.findHugo()
         log.note(lookup.report)
+        lastLookup = lookup
         found = lookup.found
+        if let path = found?.path {
+            Task { version = await Self.hugoVersion(path: path) }
+        }
         return found?.path
     }
 
@@ -158,7 +175,7 @@ final class HugoPreview {
         NSWorkspace.shared.open([log], withApplicationAt: console, configuration: NSWorkspace.OpenConfiguration())
     }
 
-    private func run(_ folder: String, command given: String, basePath: String, path: String, log: PreviewLog) {
+    private func run(_ folder: String, site: String, command given: String, basePath: String, path: String, log: PreviewLog) {
         // A port free over IPv4 and IPv6 (hugo's own fallback checks only
         // 127.0.0.1, so a server on it over IPv6 would answer localhost:
         // T154, T161), and a baseURL there, so its pages link the address
@@ -196,7 +213,7 @@ final class HugoPreview {
             let status = ended.terminationStatus
             let signalled = ended.terminationReason == .uncaughtSignal
             log.note("The server \(HugoLog.ending(status: status, signalled: signalled)).")
-            Task { @MainActor in self?.ended(folder, process, status: status, signalled: signalled, output: output) }
+            Task { @MainActor in self?.ended(folder, site: site, command: command, process, status: status, signalled: signalled, output: output) }
         }
         do {
             try process.run()
@@ -205,7 +222,8 @@ final class HugoPreview {
         } catch {
             log.note("Couldn't run it: \(error.localizedDescription)")
             logs[folder] = nil
-            states[folder] = .failed(error.localizedDescription, .command)
+            states[folder] = .failed(.unrun(.preview, site: site, folder: folder, command: command, error: error.localizedDescription,
+                                            date: .now, log: Self.log(of: site).path(percentEncoded: false), version: version))
             pending[folder] = nil
         }
     }
@@ -227,7 +245,7 @@ final class HugoPreview {
         pending.removeValue(forKey: folder)?(address)
     }
 
-    private func ended(_ folder: String, _ process: Process, status: Int32, signalled: Bool, output: ServerOutput) {
+    private func ended(_ folder: String, site: String, command: String, _ process: Process, status: Int32, signalled: Bool, output: ServerOutput) {
         // Stopped by ■, Hide Posts or quit: its log has said so already.
         guard servers[folder] === process else { return }
         servers[folder] = nil
@@ -240,7 +258,10 @@ final class HugoPreview {
             let text = output.text
             let line = HugoServer.errorLine(in: text.errors, folder: folder) ?? HugoServer.errorLine(in: text.output, folder: folder)
             log?.note("Failed: " + (line ?? "no error line found."))
-            states[folder] = .failed(line, HugoServer.failure(status: status, output: text.output + "\n" + text.errors))
+            states[folder] = .failed(.failed(.preview, site: site, folder: folder, command: command,
+                                             output: text.errors + "\n" + text.output, status: status, signalled: false, date: .now,
+                                             log: Self.log(of: site).path(percentEncoded: false), version: version,
+                                             hint: HugoThemes.hint(site: URL(filePath: folder))))
         }
     }
 
@@ -331,6 +352,28 @@ final class HugoPreview {
         return HugoLookup(shell: shell, status: process.terminationStatus,
                           signalled: process.terminationReason == .uncaughtSignal, timedOut: said.timedOut,
                           seconds: Date.now.timeIntervalSince(started), output: said.text.output, errors: said.text.errors)
+    }
+
+    /// What `hugo version` says, for a report, within five seconds.
+    nonisolated private static func hugoVersion(path: String) async -> String? {
+        await Task.detached {
+            let process = Process()
+            process.executableURL = URL(filePath: "/usr/bin/env")
+            process.arguments = ["hugo", "version"]
+            var environment = ProcessInfo.processInfo.environment
+            environment["PATH"] = path
+            process.environment = environment
+            process.standardInput = FileHandle.nullDevice
+            process.standardError = FileHandle.nullDevice
+            let out = Pipe()
+            process.standardOutput = out
+            guard (try? process.run()) != nil else { return nil }
+            let stop = DispatchWorkItem { process.terminate() }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 5, execute: stop)
+            let data = out.fileHandleForReading.readDataToEndOfFile()
+            stop.cancel()
+            return HugoServer.version(in: String(decoding: data, as: UTF8.self))
+        }.value
     }
 
     /// The user's login shell, from their account, then `$SHELL`.
