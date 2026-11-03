@@ -34,6 +34,9 @@ final class HugoPreview {
     @ObservationIgnored private var pending: [String: (URL) -> Void] = [:]
     /// The current attempt's log, by folder, from ▶ until it has ended.
     @ObservationIgnored private var logs: [String: PreviewLog] = [:]
+    /// The port each server was given, from its start until it ends: a
+    /// server starting hasn't bound its port yet, so a bind can't tell.
+    @ObservationIgnored private var ports: [String: Int] = [:]
     /// `hugo` and the login shell's `PATH`, once it was found on it.
     @ObservationIgnored private var found: HugoLookup.Found?
     /// The last look for it, for the report when it wasn't.
@@ -141,6 +144,7 @@ final class HugoPreview {
         logs.removeValue(forKey: folder)?.note(why.rawValue + (states[folder] == .starting ? ", while still starting." : "."))
         pending[folder] = nil
         states[folder] = nil
+        ports[folder] = nil
         servers.removeValue(forKey: folder)?.terminate()
     }
 
@@ -180,7 +184,9 @@ final class HugoPreview {
         // 127.0.0.1, so a server on it over IPv6 would answer localhost:
         // T154, T161), and a baseURL there, so its pages link the address
         // opened (T165).
-        let command = HugoServer.prepared(given, basePath: basePath, freePort: { Self.freePort().map(Int.init) })
+        let claimed = Set(ports.values)
+        let command = HugoServer.prepared(given, basePath: basePath, freePort: { Self.freePort(except: claimed).map(Int.init) })
+        ports[folder] = HugoServer.port(in: command)
         let process = Process()
         process.executableURL = URL(filePath: "/bin/sh")
         // `exec`, so ■ and quit stop `hugo` itself, not only the shell.
@@ -222,6 +228,7 @@ final class HugoPreview {
         } catch {
             log.note("Couldn't run it: \(error.localizedDescription)")
             logs[folder] = nil
+            ports[folder] = nil
             states[folder] = .failed(.unrun(.preview, site: site, folder: folder, command: command, error: error.localizedDescription,
                                             date: .now, log: Self.log(of: site).path(percentEncoded: false), version: version))
             pending[folder] = nil
@@ -250,6 +257,7 @@ final class HugoPreview {
         guard servers[folder] === process else { return }
         servers[folder] = nil
         pending[folder] = nil
+        ports[folder] = nil
         let log = logs.removeValue(forKey: folder)
         if status == 0 || signalled {
             log?.note("Stopped on its own, not by Space Command.")
@@ -265,9 +273,10 @@ final class HugoPreview {
         }
     }
 
-    /// The first port from 1313 that nothing holds on 127.0.0.1 or ::1.
-    nonisolated static func freePort(from first: UInt16 = 1313) -> UInt16? {
-        (first..<first + 100).first { port in free(port, v6: false) && free(port, v6: true) }
+    /// The first port from 1313 that nothing holds on 127.0.0.1 or ::1, and
+    /// that no server of ours is about to.
+    nonisolated static func freePort(from first: UInt16 = 1313, except claimed: Set<Int> = []) -> UInt16? {
+        (first..<first + 100).first { port in !claimed.contains(Int(port)) && free(port, v6: false) && free(port, v6: true) }
     }
 
     /// Whether a socket can bind `port` on loopback, without SO_REUSEADDR,

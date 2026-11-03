@@ -38,6 +38,19 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     5. Other endings: ▶ then Hide Posts ends "Stopped by Hide Posts."; ▶ then quitting ends "Stopped by quitting."
     6. Your own sites: ▶ on each site that wasn't starting, and read its log. Does it say why?
     Result: passed, shows good detail (the user, 2026-11-03).
+- [ ] T180. Previews started together each get their own port (bug, 0.147.1). #p0
+    Run `/reset-tests`, then `/debug`. On Posts, with no preview running:
+    1. Click ▶ on `preview-site`, `preview-config-site` and one other site that builds, as fast as you can. Each ends on its own port, with no "address already in use" under any. The numbers can skip one another app holds.
+    2. Click each port: each opens its own site.
+    3. Click ■ on the first, then ▶ on it again: it starts, on a free port.
+    Result:
+- [ ] T179. A post's detail shows Preview's error (bug, 0.147.1). #p0
+    Run `/reset-tests`, then `/debug`. On Posts:
+    1. Open a post on `preview-broken` (click its row, then its title's →), and click ▶ on the detail's title line. The error's one line and Details show under the title.
+    2. Details opens the popover. Add as Task opens the edit card in the detail, with the line in its field. Esc cancels it.
+    3. Open a post on `preview-site`, with nothing failing: the card looks as it did, with no extra gap under the title.
+    4. A site with a preview config (`preview-config-site`): ▶ on a post's detail still asks about the config, once.
+    Result:
 - [ ] T176. A hard-wrapped intro above copied questions reads as one line (bug, 0.146.1). #p0
     1. Copy the lines inside the block below, with their indents (the first line flush, the rest two deeper, the questions' wraps seven):
 

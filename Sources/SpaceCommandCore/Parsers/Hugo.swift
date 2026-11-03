@@ -504,6 +504,11 @@ public enum HugoServer {
         return command
     }
 
+    /// The port a whole command names, if any.
+    public static func port(in command: String) -> Int? {
+        port(in: command.split(whereSeparator: \.isWhitespace).map(String.init))
+    }
+
     /// The port a command names with `-p`, `--port` or `--port=`.
     static func port(in words: [String]) -> Int? {
         for (at, word) in words.enumerated() {

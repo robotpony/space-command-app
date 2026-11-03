@@ -26,7 +26,7 @@ struct PostDetail: View {
         let tasks = posts.tasks(in: post).filter { search.isEmpty || search.matches([$0.item.displayText, $0.item.section ?? ""]) }
         let open = posts.openTasks(in: post)
         VStack(alignment: .leading, spacing: 12) {
-            PostSummaryCard(post: post, site: site, posts: posts, outline: outline, live: live, liveDraft: liveDraft)
+            PostSummaryCard(post: post, site: site, posts: posts, state: state, outline: outline, live: live, liveDraft: liveDraft)
             tasksCard(tasks, open: open, searching: !search.isEmpty)
             if let refusal = posts.refusal, refusal.file == post.file {
                 PostRefusal(text: refusal.text, posts: posts)
@@ -127,6 +127,7 @@ private struct PostSummaryCard: View {
     let post: Post
     let site: HugoSite
     let posts: PostsController
+    let state: PanelState
     let outline: HugoContent.Outline?
     let live: URL?
     /// A draft whose page is built in `public/`: "Live draft".
@@ -152,9 +153,7 @@ private struct PostSummaryCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 PreviewDeck(site: site, posts: posts, asks: true, pagePath: post.pagePath)
             }
-            if let asking = posts.previewAsking, asking.site == site.ref {
-                PreviewConfigAsk(site: site, config: asking.config, posts: posts)
-            }
+            PreviewNote(site: site, posts: posts, state: state, inset: false)
             foldLine(counts)
             if open {
                 rows(counts)

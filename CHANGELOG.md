@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.147.1 — 2026-11-03
+
+### Fixed
+
+- A post's detail showed nothing when ▶ failed. It now shows the same line and Details as the site's card.
+- Starting several previews at once could give them the same port, and all but one failed. Each now gets its own.
+
 ## 0.147.0 — 2026-11-03
 
 ### Added

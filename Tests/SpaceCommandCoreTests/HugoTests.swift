@@ -167,6 +167,15 @@ import Testing
         #expect(HugoServer.setsPort("hugo server --port=1400"))
     }
 
+    @Test func previewReadsTheCommandsPort() {
+        #expect(HugoServer.port(in: "hugo server -D --port 1313 --baseURL http://127.0.0.1:1313/") == 1313)
+        #expect(HugoServer.port(in: "hugo server -p 1400") == 1400)
+        #expect(HugoServer.port(in: "hugo server --port=1500 -D") == 1500)
+        #expect(HugoServer.port(in: "hugo server -D") == nil)
+        #expect(HugoServer.port(in: "hugo server --port") == nil)
+        #expect(HugoServer.port(in: "tools/preview.sh") == nil)
+    }
+
     @Test func previewAddsItsPortAndBaseURL() {
         let free = { 1316 }
         #expect(HugoServer.prepared("hugo server -D -F --renderToMemory", basePath: "/", freePort: free)
