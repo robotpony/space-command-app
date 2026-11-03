@@ -35,6 +35,14 @@ For the teaser site, the About window, social images and any other marketing cop
 - **Oxford comma** in every list of three or more ("analytics, ads, or crash reporting"). No comma before a closing "too" ("Any copy can become a task too."), unless the pause is wanted for emphasis. When unsure about a punctuation or usage call, ask.
 - **About follows the site.** A teaser copy change gets a matching About window change.
 
+## Hugo conversion (the user, 2026-11-03)
+
+Converting space-command.ca to Hugo (`PLAN.md` › Phase 23).
+
+- **Decided (the user):** a new shared theme, rather than local layouts or w42's theme. The first pass is the same site on a new build: pages and URLs match today's, shown by diffing the old and new builds. Redesign and the launch site come later, on Hugo.
+- **Open:** the theme's name, its repo, and which other sites will use it.
+- **Proposed by the content session, not yet built or decided:** the site lives in `site/`, since the repo root is the Swift package, and mounts `docs/help/`, `CHANGELOG.md` and `docs/design/mocks/`, so those sources keep their paths. `.hugo-version` and a version check run before every build. The clean-worktree deploy, the lock, the tags and the host-file exclusions stay, and `/preview`, `/deploy` and `/publish` keep their names.
+
 ## Name check
 
 keeping "Space Command" (decided 2026-10-17). A cursory search found no live project or mark it would disrupt: the namesakes are US Space Command, a Python satellite tool (`space-command` on PyPI) and old games; a "SpaceCommand" desktop manager has no repo or download behind it; the one USPTO "SPACE COMMAND" record (Zenith, Reg. No. 1337635, likely the TV remote) was cancelled in 2006. Left before 1.0 or an App Store listing: a direct search of USPTO (tmsearch.uspto.gov) and CIPO for live "space command" marks in classes 9 and 42.
