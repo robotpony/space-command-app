@@ -1,5 +1,6 @@
 /* The theme's muted palette and system fonts. A site replaces this file with its own
-   assets/css/tokens.css: its swatches as a full palette, and its choice of fonts. */
+   assets/css/tokens.css: its swatches as a full palette, and its choice of fonts.
+   It can remap scale.css's shapes and sizes there too, since this loads after them. */
 :root {
   --base:#f4f2ef; --surface:#fcfbf9; --text:#2d2b28; --dim:#736e67; --faint:#aca69e; --edge:rgba(40,35,30,.09);
   --page:#ecebe7; --rule:#d9d6d0; --sage:#4f6f78;

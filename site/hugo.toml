@@ -18,12 +18,11 @@ ogLocale = "en_CA"
 docsTitle = "Space Command help"
 docsHome = "Help"
 docsNavLabel = "Help pages"
-# One span each.
+copyright = "© 2026 Bruce Alderson"
+# One span each, after the theme's copyright and "Built in Canada".
 footer = [
-  "© 2026 Bruce Alderson",
   '<a href="/">space-command.ca</a>',
   '<a href="/help/">Help</a>',
-  "Built in Canada 🇨🇦",
   'No cookies, no tracking. <a href="/privacy.html">Privacy policy</a>',
 ]
 

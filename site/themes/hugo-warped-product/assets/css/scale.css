@@ -1,0 +1,33 @@
+/* The theme's shapes and type sizes. They load before a site's tokens.css, so a site
+   can remap any of them there: --radius-box:0 for flat paper, for one. */
+:root {
+  /* Corners. */
+  --radius-stripe:2px;   /* the thin stripe above the footer */
+  --radius-chip:5px;     /* tags and the mark's pill */
+  --radius-key:6px;      /* keys and the focus ring */
+  --radius-nav:7px;      /* the sidebar's links */
+  --radius-button:8px;
+  --radius-box:10px;     /* steps and code blocks */
+  --radius-shot:14px;    /* screenshots */
+  --radius-pill:999px;
+  --radius-badge:.26em;  /* the inline badge, relative to its text */
+  /* Lines and the prose's width. */
+  --rule-width:1px;
+  --measure:38em;
+  /* Type sizes, smallest first. */
+  --type-label:12px;     /* the sidebar's group names */
+  --type-caption:12.5px; /* table headings, the footer, the header's callout */
+  --type-small:13px;     /* dates, the crumb, code blocks, figure captions */
+  --type-compact:14px;   /* the sidebar, tables on a phone */
+  --type-table:14.5px;   /* tables and buttons */
+  --type-h3:15.5px;
+  --type-body:1rem;
+  --type-h2:18px;
+  --type-lede:clamp(17px, 2vw, 19px);
+  --type-title:22px;     /* the site's name in the header */
+  --type-h1:clamp(30px, 4.4vw, 40px);
+  /* Inline sizes, relative to the text around them. */
+  --type-code:.88em;
+  --type-chip:.86em;     /* keys and tags */
+  --type-version:.84em;
+}

@@ -20,9 +20,11 @@
 <meta property="og:locale" content="{{ site.Params.ogLocale }}">
 <meta name="twitter:card" content="summary">
 <style>
+{{ (resources.Get "css/scale.css").Content | safeCSS }}
 {{ (resources.Get "css/tokens.css").Content | safeCSS }}
 {{ (resources.Get "css/frame.css").Content | safeCSS }}
 </style>
+{{- block "head" . }}{{ end }}
 </head>
 <body>
 <header class="site-head">
@@ -36,11 +38,15 @@
   {{ block "main" . }}{{ end }}
 
   <div class="stripe thin" aria-hidden="true"></div>
+  {{ block "footer" . }}
   <footer>
+    <span>{{ site.Params.copyright }}</span>
+    <span>Built in Canada 🇨🇦</span>
     {{- range site.Params.footer }}
     <span>{{ . | safeHTML }}</span>
     {{- end }}
   </footer>
+  {{ end }}
 </div>
 </body>
 </html>
