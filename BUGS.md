@@ -16,7 +16,7 @@ Grouped by what's next, then in area order within each group.
 ## Fixed
 
 - 2026-11-03 (0.146.2, 1528f510): Preview's log couldn't explain every failed start; it now records finding Hugo, a failed launch and how the server ended, and keeps earlier attempts. T177 passed (the user, 2026-11-03).
-- 2026-11-03 (0.147.0, cca511ca): Preview's four-line error note cut off the cause and Show Log on a long error; the card now has one line naming the cause, and Details opens a popover with every error, Copy and Add as Task. A slow login shell no longer reads as Hugo missing, and a broken config now offers Posts Help rather than Preview Settings. T178.
+- 2026-11-03 (0.147.0, cca511ca): Preview's four-line error note cut off the cause and Show Log on a long error; the card now has one line naming the cause, and Details opens a popover with every error, Copy and Add as Task. A slow login shell no longer reads as Hugo missing, and a broken config now offers Posts Help rather than Preview Settings. T178 passed (the user, 2026-11-03).
 - 2026-10-30 (0.146.1, 53323e23): Q&A broke a terminal-wrapped line of prose into two paragraphs; it now judges depth on the indents as copied, so a deeper line that reads as a wrap joins the line above. T176.
 - 2026-10-30 (0.145.2, 2f3b53f5): the filter bars named their choices differently on each tab; on every tab only the choice that's on is named now, All included. T174.
 - 2026-10-30 (0.145.1, 293d161d): an open copy's Copy and Copy Answers were small targets, and a near miss folded the tile; every choice row's words now have 24 pt hit areas, and a click between them leaves the tile open. T171.

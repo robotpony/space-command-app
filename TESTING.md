@@ -28,7 +28,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     6. A plain empty folder: ▶ on `preview-empty-folder` reads "Theme “sc-test-theme” has an empty folder", and its Details says only that it's empty, with no command.
     7. A failed new post: + on `preview-bad-config`, type a title and press Return. The row shows the same one line and Details, headed "hugo new couldn't make the post", with the place `hugo.toml, line 1` and Posts Help. Add as Task opens the card under the site's header.
     8. Hugo missing: quit, run `tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh`, then ▶ on `preview-site`. "Preview needs Hugo" and Details: `brew install hugo` with its Copy, The search for Hugo, Add as Task, Show Log and Install Help.
-    Result:
+    Result: passed, looks good (the user, 2026-11-03).
 - [x] T177. Preview's log explains why a server didn't start (bug, 0.146.2). #p0
     Run `/reset-tests` first. Each site's log is `~/Library/Logs/Space Command/Preview <site>.log`; entries start with `===`, and steps have a time in brackets.
     1. Hugo missing: quit, then run `tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh`. On Posts, `preview-site`'s ▶ shows "Preview needs Hugo", with How to install hugo and Show Log. Show Log opens the log in Console: the shell it tried, "exited with status 0", "hugo wasn't found.", the output with its greeting and PATH, the errors with its complaint, and "Not started: Preview needs hugo."
