@@ -29,7 +29,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     7. A failed new post: + on `preview-bad-config`, type a title and press Return. The row shows the same one line and Details, headed "hugo new couldn't make the post", with the place `hugo.toml, line 1` and Posts Help. Add as Task opens the card under the site's header.
     8. Hugo missing: quit, run `tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh`, then ▶ on `preview-site`. "Preview needs Hugo" and Details: `brew install hugo` with its Copy, The search for Hugo, Add as Task, Show Log and Install Help.
     Result:
-- [ ] T177. Preview's log explains why a server didn't start (bug, 0.146.2). #p0
+- [x] T177. Preview's log explains why a server didn't start (bug, 0.146.2). #p0
     Run `/reset-tests` first. Each site's log is `~/Library/Logs/Space Command/Preview <site>.log`; entries start with `===`, and steps have a time in brackets.
     1. Hugo missing: quit, then run `tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh`. On Posts, `preview-site`'s ▶ shows "Preview needs Hugo", with How to install hugo and Show Log. Show Log opens the log in Console: the shell it tried, "exited with status 0", "hugo wasn't found.", the output with its greeting and PATH, the errors with its complaint, and "Not started: Preview needs hugo."
     2. A site that fails: run `/debug` to go back to your own shell. ▶ on `preview-broken` (or not-a-chef, as it stands) ends in its error under the header. Its log has the shell's report with `hugo:` and `PATH:` lines, "Running: …", hugo's output, "The server exited with status 1." and "Failed: …" with the same error.
@@ -37,7 +37,7 @@ After any test that writes (ticks, snoozes, focus), run `git status` in the fold
     4. Two starts in a row: ▶ on `preview-site` again, then ■. The log has both entries, the first still whole, and the second says "hugo was found earlier" with its path and PATH.
     5. Other endings: ▶ then Hide Posts ends "Stopped by Hide Posts."; ▶ then quitting ends "Stopped by quitting."
     6. Your own sites: ▶ on each site that wasn't starting, and read its log. Does it say why?
-    Result:
+    Result: passed, shows good detail (the user, 2026-11-03).
 - [ ] T176. A hard-wrapped intro above copied questions reads as one line (bug, 0.146.1). #p0
     1. Copy the lines inside the block below, with their indents (the first line flush, the rest two deeper, the questions' wraps seven):
 
