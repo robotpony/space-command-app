@@ -8,10 +8,9 @@ import SwiftUI
 /// scopes are kept across launches.
 @MainActor @Observable
 final class PanelState {
-    /// Five tabs, on ⌘1–⌘5: Today, a mixed home; Projects, the board or one
-    /// project's page; then Tasks, Posts and Clipboard. The title picks the
-    /// project, the same on every tab (docs/design/panel.md, A project
-    /// picker; Projects as a tab went in 0.150.0, panel.md).
+    /// Four tabs, on ⌘1–⌘4: Today, a mixed home, then Tasks, Posts and
+    /// Clipboard. The title picks the project, the same on every tab
+    /// (docs/design/panel.md, A project picker, and Projects is a filter).
     enum Tab: String, CaseIterable {
         case today, tasks, posts, clipboard
 
