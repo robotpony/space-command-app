@@ -8,7 +8,7 @@ Space Command keeps one thing in front of you and the rest out of the way. It as
 
 The focus card leads every tab and stays put at the top while the list scrolls under it. The focus also shows as a row in its own section, with its `#focus` tag, so you see it in context. Ticking it there is the same as ticking the card. The others in the queue stay in their lists, marked with their `#focus` tag. The focus's section moves to the top of its group, and on Today and Tasks its group leads the list.
 
-![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3" between ‹ and ›, with the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
+![The sourdough-book project in the panel. The focus card, "Finish the chapter on sourdough starters", shows "1 of 3" between ‹ and ›, with the project's card and the progress line under it. In the list below, the same task shows as a row with its #focus tag.](shot:focus "The focus card leads, and the focus shows in its list too.")
 
 The card keeps to the point: its box on the left, the focus's title, and a line or two of its text. Everything else about the focus is in its detail: click anywhere on the card, the "FOCUS" line included, to open it (see [The focus on its own](#the-focus-on-its-own)). Its box and buttons keep their own clicks.
 
@@ -257,7 +257,7 @@ Unsnooze takes `#snooze` off the line, or `#snoozed` or `#future`. A task focuse
 
 ## Quiet
 
-Quiet folds projects with no activity past **Stale after** into a **Quiet (N)** line on All projects, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out. It's off by default. The active projects stand out, and the rest wait in place.
+Quiet folds projects with no activity past **Stale after** into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out. It's off by default. The active projects stand out, and the rest wait in place.
 
 To turn it on or off, use any of these:
 

@@ -348,9 +348,9 @@ The same deck shows on the other tabs for a site that's a project, and one serve
 
 - In the focus's detail, as a **Preview** row, when the focus is in the site's project (see [The focus on its own](focus.md#the-focus-on-its-own)). Its port opens the site's home.
 - On the site's group on Today and Tasks, left of its **+**, only while the server is starting or running, so you can stop it from there.
-- On the site's page on Projects, as a **Preview** row under its health card, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
+- In the site's [project card](projects.md#a-projects-card), once it's open, as a **Preview** row, with the command in Faint and the deck at the right. A failed start shows its error and links under the row, as on Posts.
 
-![The crumb-notes.blog project's page, with its preview server running. Its health card reads "Active 3 days ago", and under that a Preview row shows hugo server -D…--renderToMemory, with a dot, :1313, and ■ at the right, then a folded Project info line. The Next card starts below it.](shot:preview-tasks "Preview on a project's page.")
+![The crumb-notes.blog project's card, opened on Tasks, with its preview server running. Its line reads "Active 3 days ago", and under that a Preview row shows hugo server -D…--renderToMemory, with a dot, :1313, and ■ at the right, then a folded Project info line.](shot:preview-tasks "Preview in a project's card.")
 
 ### The command
 

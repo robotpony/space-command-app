@@ -25,17 +25,17 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Float or dock the panel | Click the green button at its top left. <kbd>⌥</kbd>-click it to make a floating panel full height. |
 | Open About | Choose **About Space Command** from the ⋮, or click the ␣⌘ badge at the left of the header when the window buttons are off. |
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
-| Switch tabs | Click the tab, or press <kbd>⌘1</kbd> to <kbd>⌘5</kbd>: Today, Projects, Tasks, Posts, and Clipboard. |
+| Switch tabs | Click the tab, or press <kbd>⌘1</kbd> to <kbd>⌘4</kbd>: Today, Tasks, Posts, and Clipboard. |
 | Pick a project | Click the title, then type part of its name, or choose it from Recent or its folder. Press <kbd>⌥⌘1</kbd> for All. |
 | See a project's menu | Right-click the title. |
-| Step through a tab's filter bar | Click the tab you're on. Each click picks the next choice, then back to **All**. The tooltip names the next one. A project's page on Projects has none. |
+| Step through a tab's filter bar | Click the tab you're on. Each click picks the next choice, then back to **All**. The tooltip names the next one. |
 | Show tasks or ideas, drafts or published posts, or links or saved references | Click a choice in the filter bar, under the header. |
 | Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet**. |
 | Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
 | Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected. |
 
-The panel remembers its side and width, and its text grows with the system's text size. Hiding it never quits the app. The project you pick holds on every tab: Projects shows its page, Tasks its tasks, Posts its site, and Clipboard its copies.
+The panel remembers its side and width, and its text grows with the system's text size. Hiding it never quits the app. The project you pick holds on every tab, with its card leading each: Today shows what's next, Tasks its tasks, Posts its site, and Clipboard its copies.
 
 ## The Tasks tab
 
@@ -72,10 +72,11 @@ The panel remembers its side and width, and its text grows with the system's tex
 
 | To | Do this |
 | --- | --- |
-| Open a project's page | Click the project on the projects board. |
+| Pick a project from the board | Click its row on Today's **Projects** choice. |
+| See a project's health | Click its card's line, under the focus. |
 | See a health flag's evidence and choices | Click the flag. |
-| See what got done and what's new | Click the "Since" line on the health card. |
-| Open Project Info | Click the **Project info** line at the foot of the project's card. |
+| See what got done and what's new | Click the "Since" line in the open card. |
+| Open Project Info | Click the **Project info** line at the foot of the project's open card. |
 | Unlink or redirect a tag | Click the tag in Project Info. |
 
 ## The Posts tab

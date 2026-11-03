@@ -67,8 +67,8 @@ Changelogs (`CHANGELOG.md`, `CHANGES.md`, and `HISTORY.md`) aren't read for task
 
 To read a project's changelog for tasks:
 
-1. Pick the project, and open the Projects tab.
-2. Click the **Project info** line at the foot of its card.
+1. Pick the project, and click its card's line to open it.
+2. Click the **Project info** line at the foot of the card.
 3. Turn on **Read CHANGELOG.md for tasks**.
 
 ### Your own task files
@@ -168,9 +168,9 @@ The title at the top of the panel names the project you're in, or what All is on
 2. Type part of the project's name, or find it in the list.
 3. Click it, or press <kbd>Return</kbd>.
 
-The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **Recent**, the last five you picked, then each folder's projects, with their kind (repo, vault, site, or folder). A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Recent** show its full name. With [Quiet](focus.md#quiet) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
+The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **Recent**, the last five you picked, then each folder's projects, with their health dot, kind (repo, vault, site, or folder), and activity bars. A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Recent** show its full name. With [Quiet](focus.md#quiet) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
 
-The pick holds on every tab. With a project picked, Today narrows to that project: its focus, its `#p0`s, its draft and copies, and its tasks. Tasks lists only its tasks, Projects shows its page, Posts its site, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
+The pick holds on every tab, and the project's [card](projects.md#a-projects-card) leads each one. With a project picked, Today shows [what's next](projects.md#whats-next) for it, Tasks lists only its tasks, Posts shows its site or docs, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
 
 Right-click the title for the project's own menu: **Focus Project**, **Open**, **Project Info**, and the rest.
 
@@ -183,13 +183,13 @@ Under the focus card, two lines show where you left off, each with its age:
 - **Draft in progress**: the draft you changed last, within your stale threshold: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
-Turn either off in **Settings › Tasks › Today**. [Quiet](focus.md#quiet) hides both.
+Turn either off in **Settings › Tasks › Today**. [Quiet](focus.md#quiet) hides both. With a project picked, both show whatever those say.
 
 Then come the `#p0` card and your tasks. Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
 On a first run, when nothing is new yet, Today fills from the open lines in your most recently changed files, newest first, with a line saying so: "Little is new yet, so these are from your most recently changed files." Once a line changes, Today goes back to its own rules.
 
-Today keeps to a budget, so a busy day still reads at a glance. Your focus, the `#p0` card, every `#p1`, and ideas always show. The other rows fill up to 3 per project and 12 in all: finished rows first, then lines changed today, then yesterday, newest first. With a project picked, all of its rows show.
+Today keeps to a budget, so a busy day still reads at a glance. Your focus, the `#p0` card, every `#p1`, and ideas always show. The other rows fill up to 3 per project and 12 in all: finished rows first, then lines changed today, then yesterday, newest first.
 
 | You see | Click it to |
 | --- | --- |
@@ -206,19 +206,20 @@ A file you're editing leads. For an hour after a file changes, its sections come
 
 Snoozed items stay out of every list. <kbd>⌘F</kbd> search still finds them, dimmed, with **Unsnooze** to bring them back.
 
-A project's health and what's next are on its page, on the Projects tab (see [Projects and health](projects.md)).
+A project's health is on its card, with the project picked (see [Projects and health](projects.md)).
 
 ### Today's filter bar
 
-Today's filter bar holds search, then five choices. Only the choice that's on shows its name; point at the others for theirs.
+Today's filter bar holds search, then five choices, and a sixth, **Projects**, with All picked. Only the choice that's on shows its name; point at the others for theirs.
 
 | Choice | Shows |
 | --- | --- |
-| **All** | Today as described above |
+| **All** | Today as described above, or [what's next](projects.md#whats-next) with a project picked |
 | **Top** | Every `#p0` and `#p1`, however old, with no budget. A row older than two days says how old, such as "3 d" or "5 wk". |
 | **Drafts** | Every open draft: posts on the sites you show, and drafts in your vaults and folders you made projects, by place, the one edited last first. A live draft keeps its half-filled ring. Click a post to open it on its own, or a note to open it in your editor. |
 | **New** | Tasks and ideas added or changed since the start of the day, newest first, each with its time. Finished ones stay, struck through, until they clear. |
 | **Stale** | What's gone untouched, with a count beside its icon (see below) |
+| **Projects** | With All picked, the [projects board](projects.md#the-projects-board) |
 
 ![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
 

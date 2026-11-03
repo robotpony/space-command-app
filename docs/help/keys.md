@@ -50,10 +50,9 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | Keys | Does |
 | --- | --- |
 | <kbd>⌘1</kbd> | Show the Today tab |
-| <kbd>⌘2</kbd> | Show the Projects tab |
-| <kbd>⌘3</kbd> | Show the Tasks tab |
-| <kbd>⌘4</kbd> | Show the Posts tab |
-| <kbd>⌘5</kbd> | Show the Clipboard tab |
+| <kbd>⌘2</kbd> | Show the Tasks tab |
+| <kbd>⌘3</kbd> | Show the Posts tab |
+| <kbd>⌘4</kbd> | Show the Clipboard tab |
 | <kbd>⌥⌘1</kbd> | Pick All, in place of a project, on every tab |
 | <kbd>⌘F</kbd> | Show the filter bar, then search, then hide the bar (see [Search and the filter bar](#search-and-the-filter-bar)) |
 | <kbd>Esc</kbd> | Step back one level: from the list to search's field, from search to the bar, then from the bar to hidden |
@@ -74,7 +73,7 @@ Click the title at the top of the panel to pick a project. The picker opens with
 
 ## Search and the filter bar
 
-The filter bar, under the header on every tab, holds search and the tab's choices. Each choice is an icon, and only the one that's on is named, **All** included; point at the others for their names. On a project's page on Projects, it's the search field alone: type to search, and <kbd>Esc</kbd> clears it. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
+The filter bar, under the header on every tab, holds search and the tab's choices. Each choice is an icon, and only the one that's on is named, **All** included; point at the others for their names. <kbd>⌘F</kbd> and <kbd>Esc</kbd> move through it a level at a time:
 
 | Press | With the bar hidden | With the bar shown | While you search |
 | --- | --- | --- | --- |
@@ -117,7 +116,7 @@ With several words, an item must match them all. Case and accents don't matter, 
 | <kbd>⌥←</kbd> <kbd>⌥→</kbd> | Peek back and ahead through the focus queue on the card |
 | <kbd>Esc</kbd> | Fold an opened row, or clear the selection. While you peek, return the focus card to the front. |
 
-The selected item gets a Sage ring. The keys don't work on the projects board, or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
+The selected item gets a Sage ring. The keys don't work on the [projects board](projects.md#the-projects-board), or while search's field has the keyboard. To use them on what search found, click an item or press <kbd>↓</kbd> from the field; search stays open. The right-click menu on any item shows its keys beside each action, so you can learn them as you go.
 
 While you're picking a focus, after **Select your `#focus`**:
 

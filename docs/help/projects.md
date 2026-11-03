@@ -1,18 +1,29 @@
 # Projects and health
 
-Space Command finds the projects in the folders you choose: Git repos, Obsidian vaults, and Hugo sites. Each one gets a row on the projects board and a page of its own, with its health and what's next, on the Projects tab. Nothing becomes a project, or stops being one, without your say.
+Space Command finds the projects in the folders you choose: Git repos, Obsidian vaults, and Hugo sites. Nothing becomes a project, or stops being one, without your say.
+
+Projects aren't a tab of their own. The title at the top of the panel picks one, on every tab, and the tabs show what's in it: Today what's next, Tasks its tasks, Posts its site or docs, and Clipboard its copies. Its card, under the focus, holds its health. To see every project at once, use the [projects board](#the-projects-board).
+
+## Picking a project
+
+Click the title, then type part of the project's name or find it in the list (see [Picking a project](tasks.md#picking-a-project)). Each row has the project's health dot, its kind, and its activity bars. Press <kbd>⌥⌘1</kbd> to go back to All.
+
+With All picked, each project's line on Today, Tasks, and Posts reads its name, its status, and its activity bars. On Today and Tasks, the status is its `PLAN.md` phase and progress, such as "2. Drafting · 6 of 9", or when it was last active. On Posts, it's when it was last active. On a narrow panel, the status gives way first, then the name, and the bars stay.
 
 ## The projects board
 
+The board lists every project, busiest first. It's a choice on Today's filter bar, there only with All picked.
+
 To open the board:
 
-1. Click the Projects tab, or press <kbd>⌘2</kbd>.
-2. If a project is picked, click the title and choose **All projects**, or press <kbd>⌥⌘1</kbd>.
+1. Click the Today tab, or press <kbd>⌘1</kbd>.
+2. If a project is picked, press <kbd>⌥⌘1</kbd>.
+3. Click **Projects**, at the end of the filter bar. The title reads "All today · Projects".
 
-Every project is listed, busiest first, with:
+Each row has:
 
 - Its health dot.
-- Its `PLAN.md` phase and progress, such as "2. Drafting · 6 of 9", or when it was last active, such as "Active 3 days ago".
+- Its `PLAN.md` phase and progress, or when it was last active, such as "Active 3 days ago".
 - Its activity bars, from commits and file changes, each project on its own scale.
 
 The bars follow the project's age:
@@ -29,21 +40,10 @@ A project quiet past the stale threshold reads "Quiet since Aug 3rd" in Amber. A
 
 | To | Do this |
 | --- | --- |
-| Open a project's page | Click the project. It becomes the pick on every tab. |
+| Pick a project and see its Today | Click its row. |
 | Find a project by name or folder | Press <kbd>⌘F</kbd>, then type. |
 
 With [Quiet](focus.md#quiet) on, projects with no recent activity fold into a **Quiet (N)** line at the end of the board. Click it to list them in place.
-
-The filter bar, under the header, narrows the board. Each choice is an icon, and only the one that's on is named; point at the others for their names:
-
-| Choice | Shows |
-| --- | --- |
-| **All** | Every project |
-| **Active** | Projects active within the stale threshold, **Settings › General › Projects › Stale after** |
-| **Needs a look** | Projects with a [health flag](#health-flags), such as docs behind the code or uncommitted work |
-| **Quiet** | Projects with no activity past the stale threshold |
-
-Anything but **All** shows in the title, as in "All projects · Active". Click the Projects tab while you're on it to step through the choices, then back to **All**.
 
 ### Suggested projects
 
@@ -62,35 +62,37 @@ A folder you made a project can go back to what it was: a site inside its projec
 
 To stop treating a folder as a project:
 
-1. Right-click the project's name in the header, or open its Project Info.
+1. Right-click the project's name in the title, or open its Project Info.
 2. Choose **Stop Treating as Project**.
 
 Press <kbd>⌘Z</kbd> to make it a project again.
 
 A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has no Stop item. Its Project Info says it's marked in that file, so edit the file to take it back.
 
-## A project's page
+## A project's card
 
-Pick a project on the Projects tab to see its page: its focus card, then its health card, then [what's next](#whats-next), and a [test folders](#test-folders) card when it has one. The page shows the next few tasks, and every one of them is on the Tasks tab, with the project still picked. The health card's activity line, such as "Active today", carries its activity bars, as on the board. The span shows under them, such as "8 days", "8 weeks", or "16 weeks", and hovering over the bars says the same, as in "Activity, last 8 days".
+With a project picked, its card leads every tab, under the focus. It's one line: a ›, the health dot, how active the project is, and its activity bars. Point at the bars for their span, such as "Activity, last 8 days". A new flag or other news shows in the line in Amber, such as "Active yesterday · 1 flag · 2 new".
 
-On the Tasks tab, its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Once every task in a phase is done, its count reads **Squash…**, to fold its done lines into one (see [Squashing a finished phase](tasks.md#squashing-a-finished-phase)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done tasks** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
+Click the line to open the card. It holds what's new, the health flags, **Preview** on a site (see [Preview](posts.md#preview)), and Project info, and a long card scrolls inside itself past about half the panel. It stays open as you switch tabs and pick other projects, until you click the line again.
+
+The card goes while search shows results, and over a post's or focus's detail.
 
 To make the whole project the focus, right-click the title and choose **Focus Project** (see [A project as the focus](focus.md#a-project-as-the-focus)).
 
 ### What's new
 
-When a project has news, the health card's top line says so: "Since Oct 8th · 5 done · 2 new · 1 flag".
+When a project has news, its card's line shows the count in Amber, and the open card's top row says more: "Since Oct 8th · 5 done · 2 new · 1 flag".
 
 To review the news:
 
 1. Click the "Since" line. It opens to what got done, what's new, and any new health flag.
 2. Click **Hide** when you're done.
 
-Hide clears the news, and dims the project's name on the board until there's more.
+Hide clears the news, takes the Amber off the card's line, and dims the project's name on the board until there's more.
 
 ### Health flags
 
-Each flag on the health card is a row.
+Each flag in the open card is a row.
 
 To act on a flag:
 
@@ -111,7 +113,7 @@ To act on a flag:
 
 ### Project Info
 
-Project Info is the folded **Project info** line at the foot of a project's card. To open it, click that line, or right-click the project's name in the header and choose **Project Info**.
+Project Info is the folded **Project info** line at the foot of a project's open card. To open it, click that line, or right-click the project's name in the title and choose **Project Info**, which opens the card too.
 
 It shows:
 
@@ -129,9 +131,9 @@ To unlink a tag, or send it to another project:
 
 A repo inside another project, like a vendored theme, can be someone else's, and its health checks are off. To change that, click **Treat as Yours** or **Treat as Someone Else's** in its Project Info.
 
-### What's next
+## What's next
 
-Under the health card, the page shows what's next for the project. Each part ends in a link to its full list, with the project still picked. A part with nothing to show stays off the page, so a quiet project's page can be its health card alone.
+With a project picked, Today's **All** shows what's next for it, under the focus and the card. Each part ends in a link to its full list, with the project still picked. A part with nothing to show stays off the page, so a quiet project's Today can be its card alone.
 
 | Part | Shows | Its link |
 | --- | --- | --- |
@@ -141,13 +143,19 @@ Under the health card, the page shows what's next for the project. Each part end
 
 The Next card goes by priority, then in the Tasks tab's order, with a plan's other phases after the current one. It leaves out the task on the focus card, along with ideas, snoozed items, and tests from a test file. Bugs count as tasks. The link's count takes in every open task, the one on the focus card included.
 
-Next's rows work as they do on Today: click a row's words for its actions, or right-click it for its menu. A row you tick stays on the card, and the next task joins it. Press <kbd>⌘Z</kbd> to take the tick back.
+Next's rows work as they do on Tasks: click a row's words for its actions, or right-click it for its menu. <kbd>↓</kbd> and <kbd>↑</kbd> move through them, and <kbd>Space</kbd> ticks the selected one. A row you tick stays on the card, and the next task joins it. Press <kbd>⌘Z</kbd> to take the tick back.
 
-Click the draft's or the copy's line to open it, as on Today (see [What Today lists](tasks.md#what-today-lists)). The switches for those lines in **Settings › Tasks › Today**, and [Quiet](focus.md#quiet), change Today only, so both lines still show here.
+Click the draft's or the copy's line to open it (see [What Today lists](tasks.md#what-today-lists)). The switches for those lines in **Settings › Tasks › Today**, and [Quiet](focus.md#quiet), change All today only, so both lines still show with a project picked.
+
+Today's other choices, such as **Top** and **Stale**, narrow to the project as they are. There's no `#p0` card or progress line with a project picked.
+
+## On the Tasks tab
+
+On the Tasks tab, its `PLAN.md` is one Plan section, with each phase's progress and the current phase's tasks listed under it. Click any phase to open it, and its **+** adds a task there; open phases stay open per project. Right-click a phase for **Focus Phase** (see [A section as the focus](focus.md#a-section-as-the-focus)). Once every task in a phase is done, its count reads **Squash…**, to fold its done lines into one (see [Squashing a finished phase](tasks.md#squashing-a-finished-phase)). Finished phases fold into one line at the top, such as "✓ 10 phases done". Click it to list them, and the fold stays open or closed per project. A phase you just finished keeps its row until the **Squash done tasks** delay passes. Lines tagged with the project's name in other folders gather under "Tagged `#name`".
 
 ### Test folders
 
-A project with open tasks under `tests/` or `fixtures/` gets a one-time card, such as "3 tasks are in tests/. Leave test folders out?"
+A project with open tasks under `tests/` or `fixtures/` gets a one-time card on Tasks, under its own card, such as "3 tasks are in tests/. Leave test folders out?"
 
 - **Leave Out** adds those folders to the project's `.spacecommand.toml` ignores.
 - **Not Now** puts the card away.

@@ -145,7 +145,7 @@ Some folders look like projects without being one, such as a folder with a `PLAN
 
 To answer a suggestion:
 
-1. Click the Projects tab, with **All** picked.
+1. With **All** picked, click **Projects** on Today's filter bar.
 2. Find the suggestion under the board, such as "**essays** looks like a project".
 3. Click **Treat as Project** to make it one, or **Not Now** to put it away.
 
@@ -352,7 +352,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** |
 | **Panel › Reopen where you left it** | Brings the panel back at launch as you left it: shown or hidden, docked or floating, and where it was (off by default) |
 | **Panel › Show the filter bar by default** | Starts the panel with the filter bar showing (on by default). <kbd>⌘F</kbd> or the bar's ⓧ shows or hides it until you quit (see [Search and the filter bar](keys.md#search-and-the-filter-bar)) |
-| **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on All projects, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; see [Quiet](focus.md#quiet)) |
+| **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; see [Quiet](focus.md#quiet)) |
 | **Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Projects › Stale after** | When a project, and a task on Today's Stale, reads as stale (30 days, by default) |
 
