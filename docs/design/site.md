@@ -42,18 +42,22 @@ Converting space-command.ca to Hugo (`PLAN.md` › Phase 23).
 - **Decided (the user):** a new shared theme, rather than local layouts or w42's theme. The first pass is the same site on a new build: pages and URLs match today's, shown by diffing the old and new builds. Redesign and the launch site come later, on Hugo.
 - **Theme, decided (the user, 2026-11-03):** it's called hugo-warped-product. It's built in this repo at `site/themes/hugo-warped-product/` as a plain folder until the old and new builds match, then split into its own repo with its history. There's no GitHub repo yet. Plan for Scorekeep as the other site using it.
 - **Theme's boundary, decided (the user, 2026-11-03):** the theme covers shapes, font sizing and spacing, and a muted palette. Each site picks its own fonts and provides its swatches as a full colour palette.
-- **Scorekeep's requirements, from its content session (2026-11-03), not decided:** the user hasn't decided whether Scorekeep goes on the theme, so these are what it would need.
+- **Scorekeep's requirements, from its content session (2026-11-03):** what it would need from the theme; the decisions below say what's taken up and when.
   - Any layout can be overridden outright, with low-specificity CSS and no imposed rounded cards or landing template. Its home page (a pile of paper score sheets, plus a games ledger) needs its own layout, beyond tokens.
   - An optional changelog layout that adds no nav item on its own; Scorekeep plans no pricing or changelog.
   - Head blocks a site can fill: font preloads, two theme-color values, og:image alt text.
-  - Header nav and footer links from site config, and "Built in Canada 🇨🇦" beside the copyright in the theme (Scorekeep's session reports the user wants it on every site; not confirmed here).
+  - Header nav and footer links from site config, and "Built in Canada 🇨🇦" beside the copyright in the theme on every site (confirmed by the user, 2026-11-03).
   - A docs layout: a sidebar from a contents file (`## ` groups, `- [Name](page.md): blurb` lines), an "On this page" rail (sticky on desktop, collapsed on phones), and a slot above the content.
   - Layouts can't assume file-backed pages or front matter beyond title and params, since game pages come from a content adapter.
   - Render hooks can be overridden, as Scorekeep's fence hooks stay in its site, with a stated way to compose the theme with hugo-warped so their pins can't diverge unnoticed.
   - It works under `relativeURLs = true`, with light and dark through `prefers-color-scheme` alone and no toggle.
   - Shapes are tokens a site can set (Scorekeep wants hairline rules and flat paper, not rounded cards or shadows), and type sizes are named tokens a site can remap. Scorekeep's design has the final say on its look.
-- **Proposed by the content session, not decided:** build the rail, the slot, the nav config and the head blocks when Scorekeep adopts the theme, since Space Command's first pass needs none of them.
-- **Open:** does the boundary allow a site to replace layouts outright, which goes beyond the shapes, sizing and palette above? Does Scorekeep go on the theme, and when?
+- **Decided (the user, 2026-11-03, all as recommended):**
+  - The 4 differing files count as a match, so the builds match. The theme moves to its own repo after the first Hugo deploy, not before.
+  - A site may replace any theme layout outright. The boundary sets what the theme provides, not what a site must use.
+  - Keep building the theme with Scorekeep in mind. Whether Scorekeep moves onto it gets settled after Space Command's deploy.
+  - "Built in Canada 🇨🇦" goes beside the copyright on every site, in the theme.
+  - The rail, the slot, the nav config and the head blocks wait until Scorekeep adopts the theme, with first-pass layouts leaving room for them. Shapes and type sizes become tokens early, before more of `frame.css` depends on fixed values.
 - **Built, not deployed (content session, d10568d6, 2026-11-03):** the site lives in `site/`, since the repo root is the Swift package, and mounts `docs/help/`, `CHANGELOG.md` and `docs/design/mocks/`, so those sources keep their paths. `tools/check-hugo.sh` and `site/.hugo-version` run before every build. The clean-worktree deploy, the lock, the tags and the host-file exclusions stay, and `/preview`, `/deploy` and `/publish` keep their names. `/preview` is now `hugo server` on 1314 with live reload; `tools/deploy.sh build` still stages the exact site.
   - The theme is at `site/themes/hugo-warped-product/`, with a muted default palette. Space Command replaces that with `site/assets/css/tokens.css`. The theme's `frame.css` still sets corner radii and most type sizes directly, not as tokens.
   - The teaser, privacy, pricing, 404 and find-my-key are still whole HTML files mounted as they are, so they don't use the theme yet.
