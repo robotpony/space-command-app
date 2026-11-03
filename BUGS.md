@@ -10,12 +10,12 @@ Grouped by what's next, then in area order within each group.
 
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. T155. #p4
 - [ ] **Preview's log can't explain every failed start** (0.146.1; the user, 2026-11-03): finding Hugo, a failed launch, and how the server ended leave nothing in it, and each start replaces the last. T177. #p1
-- [ ] **Preview's error note cuts off the cause and Show Log on a long error** (0.146.2; the user, 2026-11-03): four lines isn't enough for a template error. Design in `docs/design/mocks/preview-errors.html`; no case yet. #p1
-- [ ] **Preview says "brew install hugo" when the shell was only slow** (0.146.2; the coder, 2026-11-03): a lookup that timed out or failed reads as Hugo missing. No case yet. #p3
-- [ ] **A broken Hugo config reads as a bad Preview command** (0.146.2; the coder, 2026-11-03): Hugo 0.163 prints its usage then, so the note offers Preview Settings… rather than Posts Help. No case yet. #p3
+- [ ] **Starting several sites at once can give two the same port** (0.147.0; the coder, 2026-11-03): one then fails with a bind error; seen only with `--start-preview`, starting them all together. No case yet. #p4
+- [ ] **A post's detail shows nothing when ▶ fails** (0.147.0; the coder, 2026-11-03): it has the deck but no error line or Details. No case yet. #p3
 
 ## Fixed
 
+- 2026-11-03 (0.147.0, cca511ca): Preview's four-line error note cut off the cause and Show Log on a long error; the card now has one line naming the cause, and Details opens a popover with every error, Copy and Add as Task. A slow login shell no longer reads as Hugo missing, and a broken config now offers Posts Help rather than Preview Settings. T178.
 - 2026-10-30 (0.146.1, 53323e23): Q&A broke a terminal-wrapped line of prose into two paragraphs; it now judges depth on the indents as copied, so a deeper line that reads as a wrap joins the line above. T176.
 - 2026-10-30 (0.145.2, 2f3b53f5): the filter bars named their choices differently on each tab; on every tab only the choice that's on is named now, All included. T174.
 - 2026-10-30 (0.145.1, 293d161d): an open copy's Copy and Copy Answers were small targets, and a near miss folded the tile; every choice row's words now have 24 pt hit areas, and a click between them leaves the tile open. T171.
