@@ -7,7 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (the user, 2026-10-30, updated 2026-11-03):** local testing the week of 2026-11-02 (Phase 18's hand tests), with Phase 25 · Small features built beside it, then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
+- **Next (the user, 2026-10-30, updated 2026-11-03):** Projects as a filter first (Phase 25's first item), so testing covers the new layout; then local testing (Phase 18's hand tests), with Phase 25 · Small features built beside it, then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -98,7 +98,7 @@ Finish what's open cleanly, with nothing half-built, so the playtest starts from
 
 Weeks of use on real folders, testing Space Command against this plan. Each test is one line in `TESTING.md`, ticked or failed in Show › Tests, with its steps under the same number in `TESTING-STEPS.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
 
-- [ ] Local testing, the week of 2026-11-02: the 107 hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
+- [ ] Local testing, once Projects as a filter is in (Phase 25): the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
 - [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
 - [ ] Help pass to 0.148.0 from the 2026-11-03 audit: content session (`docs/help-pass-0.148.0.md`)
@@ -211,6 +211,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so they can be picked off beside the local testing, before the motion, accessibility and licence pass. Build in this order. All are decided but the last, a stretch. Only the plugin has been started.
 
+- [ ] Projects is a filter, not a tab: four tabs, a project's card on each, the board on Today and in the picker; before the local testing (decided, questions 131–134; `docs/design/panel.md` › Projects is a filter)
 - [x] A project's page shows its next tasks, draft and latest copy (0.149.0; `docs/design/projects.md` › A project's page shows what's next)
 - [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.2.0 is built; a help page and the install command in Settings › Integrations are left, waiting on questions 128–130
