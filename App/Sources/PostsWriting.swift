@@ -100,7 +100,12 @@ struct ShelfCard: View {
         let recent = everything || searching ? others : Array(others.prefix(PostsController.recentCount))
         GroupCard {
             ShelfName(shelf: shelf, posts: posts, state: state, inScope: everything)
-            Spacer(minLength: 0)
+            // With All picked, its status and bars (panel.md, Projects is a filter).
+            if state.pickName == nil, let health = posts.library.snapshot?.health[shelf.ref] {
+                GroupStatus(health: health, plan: nil)
+            } else {
+                Spacer(minLength: 0)
+            }
         } content: {
             if !drafts.isEmpty {
                 ItemSection(title: "Drafts") {

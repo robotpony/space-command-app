@@ -154,6 +154,8 @@ extension TasksController {
 struct HealthRows: View {
     let project: RootPath
     let tasks: TasksController
+    /// The project card's line already says how active it is.
+    var leavesOutRecency = false
     @Environment(\.friendlyDate) private var dates
     @State private var open: Set<String> = []
     /// The flag whose Add Task is asking to create the new-tasks file.
@@ -166,7 +168,9 @@ struct HealthRows: View {
             ref != project && ref.root == project.root && snapshot?.project(ref)?.project.signals.contains(.git) == true
         }.map(\.value)
         let flags = HealthFlag.flags(snapshot?.health[project], project: snapshot?.project(project), others: others, dates: dates)
-        ForEach(flags) { flag in
+        ForEach(flags.filter { flag in
+            if leavesOutRecency, case .recency = flag.kind { false } else { true }
+        }) { flag in
             row(flag, tracked: tasks.trackingTask(for: flag, in: project))
         }
         #if DEBUG

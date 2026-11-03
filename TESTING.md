@@ -40,14 +40,15 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
-- [ ] T183. A project's page shows what's next
+- [ ] T184. A project's card leads every tab
+- [ ] T183. Today with a project picked shows what's next
 - [ ] T174. Every filter bar names only the choice that is on
 - [ ] T170. A file being edited rises in its project and on Today
 - [ ] T169. Controls name themselves on hover
 - [ ] T160. The title's separator, and long names when narrow
 - [ ] T134. Today's draft and latest-copy lines
-- [ ] T131. Projects' filter bar, All titles, and Today's search
-- [ ] T130. Today and Projects as tabs, and the project picker
+- [ ] T131. Today's Projects choice, All titles, and Today's search
+- [ ] T130. Four tabs, and the project picker
 - [ ] T125. Hiding the filter bar
 - [ ] T118. Activity bars follow a project's age
 - [ ] T95. Project info folds out in the project card

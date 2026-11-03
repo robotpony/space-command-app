@@ -48,8 +48,8 @@ if [[ $SET == teaser ]]; then
   # The modes the site cycles, in its order.
   SHOTS=(
     "today      380x520 --tab today --floating --hide-bar"
-    "projects   380x520 --tab projects --floating --hide-bar"
-    "project    380x520 --tab projects --scope sourdough-book --floating --hide-bar"
+    "projects   380x520 --tab today --show projects --floating --hide-bar"
+    "project    380x520 --tab today --scope sourdough-book --floating --hide-bar"
     "tasks      380x520 --tab tasks --scope sourdough-book --floating --hide-bar"
     "posts      380x520 --tab posts --show-posts --floating --hide-bar"
     "clipboard  380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard.json --floating --hide-bar"
@@ -83,7 +83,7 @@ else
     "today-new      380x440 --tab today --show new --new-lines 4 --floating"
     "today-stale    380x560 --tab today --show stale --floating"
     "snooze-search  380x360 --tab tasks --scope All_tasks --search --query starter --floating"
-    "quiet          380x420 --tab projects --quiet-mode --floating"
+    "quiet          380x420 --tab today --show projects --quiet-mode --floating"
     "site-details   380x600 --tab posts --scope crumb-notes.blog --show-posts --unfold --floating"
     "notes          380x440 --tab posts --scope kitchen-notes --floating"
     "settings-hugo-sites 380x440 --settings hugo-sites --show-posts"
@@ -92,7 +92,7 @@ else
     "new-post       380x440 --tab posts --scope crumb-notes.blog --show-posts --new-post --floating"
     "post-tasks     380x620 --tab posts --scope crumb-notes.blog --show-posts --expand-post What_a_starter_actually_is --floating"
     "post-detail    380x560 --tab posts --show-posts --post-detail What_a_starter_actually_is --floating"
-    "preview-tasks  380x440 --tab projects --scope crumb-notes.blog --show-posts --preview-state running --floating"
+    "preview-tasks  380x440 --tab tasks --scope crumb-notes.blog --open-project-card --show-posts --preview-state running --floating"
     "clipboard-qa   380x660 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-qa.json --floating"
     "triage-copy    380x520 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-triage.json --floating"
     "triage-decided 380x440 --tab clipboard --clipboard-fixture $PWD/marketing/demo-world/clipboard-triage-decided.json --floating"

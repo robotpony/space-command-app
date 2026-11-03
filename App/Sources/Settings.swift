@@ -344,11 +344,11 @@ private struct GeneralSettings: View {
                     }
                 } label: {
                     Text("Quiet")
-                    Text("Folds projects with no activity past Stale after into Quiet on All projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.").font(SettingsType.note)
+                    Text("Folds projects with no activity past Stale after into Quiet on Today's Projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.suggestProjects) {
                     Text("Suggest folders that look like projects")
-                    Text("A PLAN.md or numbered chapters, offered on the All projects board. Nothing is added without your say.").font(SettingsType.note)
+                    Text("A PLAN.md or numbered chapters, offered on Today's Projects. Nothing is added without your say.").font(SettingsType.note)
                 }
                 Picker("Stale after", selection: $prefs.staleDays) {
                     ForEach(Self.dayChoices(prefs.staleDays), id: \.self) { Text("\($0) days without activity") }

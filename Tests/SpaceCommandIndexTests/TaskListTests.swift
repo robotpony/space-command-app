@@ -1612,4 +1612,15 @@ import SpaceCommandCore
         let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
         #expect(list.nextTasks().rows.isEmpty)
     }
+    @Test func aProjectsNextListHoldsOnlyItsNextRowsInOrder() async throws {
+        let (snapshot, root, _) = try await snapshot([
+            "app/PLAN.md": "# Plan\n\n## One\n\n- [ ] Now\n\n## Two\n\n- [ ] Later\n",
+            "app/TODO.md": "- [ ] Urgent #p0\n- [ ] Plain\n",
+        ])
+        let list = TaskList.build(snapshot, scope: .project(RootPath(root: root, path: "app")))
+        let next = list.narrowedToNext(limit: 2)
+        #expect(next.list.groups.flatMap { $0.sections.flatMap(\.rows) }.map(\.item.anchor.text) == ["Urgent", "Now"])
+        #expect(next.list.groups.allSatisfy { $0.sections.count == 1 && $0.sections[0].phases == nil && $0.sections[0].folded.isEmpty })
+        #expect(next.open == 4)
+    }
 }

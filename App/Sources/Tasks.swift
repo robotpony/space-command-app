@@ -723,7 +723,8 @@ final class TasksController {
             let parent = listed.filter { $0 != ref && $0.contains(ref) }.max { $0.path.count < $1.path.count }
             let short = parent.map { ref.path.dropFirst($0.path.isEmpty ? 0 : $0.path.count + 1) }.map(String.init)
             return PickerEntry(ref: ref, name: entry.name, folder: snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root,
-                               depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref), short: short)
+                               depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref), short: short,
+                               span: snapshot.health[ref]?.span)
         }
         // Folder by folder, in the order the folders were added.
         let order = Dictionary(snapshot.roots.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -736,16 +737,26 @@ final class TasksController {
     /// The list a Today or Tasks tab shows: its scope, filters, search and
     /// file choice, Today narrowed to the picked project.
     func list(in state: PanelState) -> TaskList? {
-        list(scope(named: state.tasksScope) ?? .today, tasks: state.showsTasks, ideas: state.showsIdeas,
+        // Today with a project picked lists its next tasks (`ProjectNext`).
+        if let project = state.todayProject, state.todayShow == .all, state.query.isEmpty {
+            return next(in: project)?.list
+        }
+        return list(scope(named: state.tasksScope) ?? .today, tasks: state.showsTasks, ideas: state.showsIdeas,
              search: SearchQuery(state.query), files: state.fileChoice, within: state.todayProject,
              pick: state.tab == .today ? Self.pick(state.todayShow) : nil)
+    }
+
+    /// A project's next tasks, as a list of only those, with how many tasks
+    /// are open in all.
+    func next(in project: RootPath) -> (list: TaskList, open: Int)? {
+        list(.project(project)).map { $0.narrowedToNext(keep: finished) }
     }
 
     /// The list Today's filter bar choice narrows to; nil for All and
     /// Drafts, which isn't tasks. Stale's blocks are built one by one.
     static func pick(_ show: PanelState.TodayShow, now: Date = Date()) -> TaskList.Pick? {
         switch show {
-        case .all, .drafts: nil
+        case .all, .drafts, .projects: nil
         case .top: .top
         case .new: .new(since: Calendar.current.startOfDay(for: now))
         case .stale: .stale(before: staleBefore(now))
@@ -2573,10 +2584,8 @@ struct TasksView: View {
     }
 
     @ViewBuilder private var chosen: some View {
-        if state.tasksScope == PanelState.allProjects {
+        if state.onBoard {
             ProjectBoard(state: state, tasks: tasks)
-        } else if state.tab == .projects, case .project(let ref) = scope {
-            ProjectPage(project: ref, state: state, tasks: tasks, clipboard: clipboard)
         } else {
             content(scope)
                 // Select your #focus: headings, phases and project names pick too.
@@ -2622,13 +2631,15 @@ struct TasksView: View {
         let search = SearchQuery(state.query)
         // Today's filter bar choice (docs/design/tasks.md, Today's filters).
         let choice = scope == .today ? state.todayShow : .all
+        // Today with a project picked: what's next, under its card.
+        let home = choice == .all && search.isEmpty ? state.todayProject : nil
         if let live = tasks.list(scope, tasks: state.showsTasks, ideas: state.showsIdeas, search: search,
                                  files: state.fileChoice, within: state.todayProject, pick: TasksController.pick(choice)) {
             // A ticked row that moves holds its place a moment first, and a
             // row a file change took out fades before the list closes up.
-            let list = tasks.shown(live, view: "\(state.tab)|\(state.tasksScope)|\(state.showsTasks)|\(state.showsIdeas)|"
+            let list = home != nil ? live : tasks.shown(live, view: "\(state.tab)|\(state.tasksScope)|\(state.showsTasks)|\(state.showsIdeas)|"
                                        + "\(state.query)|\(String(describing: state.fileChoice))|\(choice)")
-            let selection = tasks.selection(in: list)
+            let selection = home != nil ? nil : tasks.selection(in: list)
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
@@ -2656,7 +2667,7 @@ struct TasksView: View {
                                     (indexed.item.kind == .idea ? state.showsIdeas : state.showsTasks)
                                         && (pick == nil || indexed.project == pick)
                                 }
-                                if !p0.isEmpty { P0Card(items: p0, focus: list.focus, tasks: tasks) }
+                                if !p0.isEmpty, home == nil { P0Card(items: p0, focus: list.focus, tasks: tasks) }
                             }
                             if scope == .today || scope == .all, let snapshot = tasks.library.snapshot {
                                 ForEach(snapshot.tagChoices, id: \.self) { tag in
@@ -2664,12 +2675,20 @@ struct TasksView: View {
                                 }
                             }
                         }
+                        // Tests go with the tasks they'd be run for (panel.md).
+                        if search.isEmpty, choice == .all, case .project(let ref) = scope,
+                           let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == ref }) {
+                            TestFoldersCard(suggestion: found, tasks: tasks)
+                        }
+                        if let home {
+                            ProjectNext(project: home, state: state, tasks: tasks, clipboard: clipboard)
+                        } else {
                         switch choice {
                         case .drafts:
                             todayDrafts()
                         case .stale:
                             staleBlocks(list, scope: scope, selection: selection)
-                        case .all, .top, .new:
+                        case .all, .top, .new, .projects:
                             if list.groups.isEmpty, list.quietGroups == 0, list.foldedGroups.isEmpty {
                                 EmptyNote(text: !search.isEmpty ? "No matching tasks."
                                               : choice == .top ? "Nothing is #p0 or #p1."
@@ -2682,6 +2701,7 @@ struct TasksView: View {
                             // One lazy list of every group's lines, so only those on
                             // screen are built and laid out, however many match.
                             groupLines(list, scope: scope, selection: selection)
+                        }
                         }
                     }
                     // Room for the focus card's glow, which the scroll view clips.
@@ -2745,10 +2765,14 @@ struct TasksView: View {
                     PinnedCard { FocusLead(list: list, tasks: tasks).unmarked() }
                         .snapshotPart("focus#card")
                 }
+                if let project = state.cardProject {
+                    ProjectCard(project: project, state: state, tasks: tasks)
+                        .id(project)
+                }
                 // Today's home: the draft in progress and the latest copy,
-                // lines under the focus card, in the picked project when
-                // there is one (questions 2, 47); Quiet Mode hides them.
-                if state.tab == .today, choice == .all, search.isEmpty, !Preferences.shared.quietMode {
+                // lines under the focus card (questions 2, 47); Quiet Mode
+                // hides them. With a project picked, `ProjectNext` has them.
+                if state.tab == .today, home == nil, choice == .all, search.isEmpty, !Preferences.shared.quietMode {
                     let pick = state.todayProject
                     // It drops off on Squash clipboard copies' delay, redrawn
                     // when that comes (question 46).
@@ -2778,7 +2802,7 @@ struct TasksView: View {
                     }
                 }
                 // It counts the scope, not what search found.
-                if state.showsTasks, search.isEmpty, choice == .all {
+                if state.showsTasks, search.isEmpty, choice == .all, home == nil {
                     ProgressLine(progress: TasksController.progress(of: list))
                         .snapshotPart("focus#progress")
                 }
@@ -2947,11 +2971,17 @@ struct TasksView: View {
                     GroupName(name: group.title, health: group.health.map(Self.colour),
                               onOpen: projectScope.map { name in { tasks.showScope(name) } })
                 }
+                .layoutPriority(1)
                 // Picking a focus: Focus Project, as its right-click has.
                 .picksFocus(group.project.flatMap { project in
                     tasks.isFocusProject(project) ? nil : { tasks.focusProject(project, from: group.id, behind: group.focus) }
                 })
-                Spacer(minLength: 0)
+                // With All picked, its status and bars (panel.md, Projects is a filter).
+                if state.pickName == nil, scope == .today || scope == .all, let project = group.project {
+                    GroupStatus(health: tasks.library.snapshot?.health[project], plan: tasks.plan(of: project))
+                } else {
+                    Spacer(minLength: 0)
+                }
                 // A site's preview, only while it runs, on Today and All tasks (question 33).
                 if projectScope != nil, let posts, let site = posts.previewSite(of: group.project),
                    posts.isPreviewing(site) {
@@ -3224,10 +3254,10 @@ struct ProjectNext: View {
 
     /// The tasks next up, on a card as Today's are, with Today's rows.
     @ViewBuilder private var nextTasks: some View {
-        if let live = tasks.list(.project(project)) {
-            let list = tasks.shown(live, view: "page|\(project)")
-            let next = list.nextTasks(keep: tasks.finished)
-            if !next.rows.isEmpty {
+        if let next = tasks.next(in: project) {
+            let list = tasks.shown(next.list, view: "next|\(project)")
+            let rows = list.groups.flatMap { group in group.sections.flatMap(\.rows).map { (key: TaskList.Key($0), item: $0, group: group) } }
+            if !rows.isEmpty {
                 let shown = tasks.shown(list)
                 let selection = tasks.selection(in: list)
                 GroupCard {
@@ -3237,10 +3267,9 @@ struct ProjectNext: View {
                     Spacer(minLength: 0)
                 } content: {
                     VStack(alignment: .leading, spacing: 2) {
-                        ForEach(next.rows, id: \.key) { row in
-                            let group = list.groups.first { $0.id == row.group }
-                            TaskRow(item: row.item, tasks: tasks, shown: shown, groupID: row.group,
-                                    selected: group.map { TasksController.Row(row.item, in: $0) == selection } ?? false)
+                        ForEach(rows, id: \.key) { row in
+                            TaskRow(item: row.item, tasks: tasks, shown: shown, groupID: row.group.id,
+                                    selected: TasksController.Row(row.item, in: row.group) == selection)
                         }
                     }
                     ProjectAllLink(title: next.open == 1 ? "1 task" : "All \(next.open) tasks", help: "Show this project's tasks on Tasks") {

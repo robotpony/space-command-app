@@ -16,6 +16,8 @@ struct PickerEntry: Identifiable, Equatable {
     /// Indented, its path under its parent ("cdn" under w42, "themes/fugu"
     /// under not-a-chef); otherwise its name (question 4 of 2026-10-28).
     var short: String?
+    /// Its activity, for the bars on its row.
+    var span: ActivitySpan?
     var id: RootPath { ref }
 }
 
@@ -172,7 +174,7 @@ struct ProjectPicker: View {
         // indented one by its path under its parent.
         let name = entry.map { flat || showsFolder || $0.depth == 0 ? $0.name : $0.short ?? $0.name } ?? state.tab.allTitle
         return PickerLine(name: name, detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? "⌥⌘1",
-                          image: entry.flatMap { state.scopeImage($0.name) }, depth: flat ? 0 : entry?.depth ?? 0,
+                          span: entry?.span, image: entry.flatMap { state.scopeImage($0.name) }, depth: flat ? 0 : entry?.depth ?? 0,
                           current: current, selected: index == selected) {
             choose(row)
         }
@@ -186,10 +188,11 @@ struct ProjectPicker: View {
 }
 
 /// A picker line: the health dot (a faint ring without one), the name,
-/// its kind in Faint, and a check by the one picked.
+/// its kind in Faint, its activity bars, and a check by the one picked.
 private struct PickerLine: View {
     let name: String
     let detail: String
+    var span: ActivitySpan?
     let image: NSImage?
     let depth: Int
     let current: Bool
@@ -213,6 +216,7 @@ private struct PickerLine: View {
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
                     .lineLimit(1)
+                if let span, !span.slots.isEmpty { ActivityBars(span: span) }
                 Image(systemName: "checkmark")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Palette.sage)

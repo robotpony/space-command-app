@@ -352,18 +352,32 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
-### T183. A project's page shows what's next
+### T184. A project's card leads every tab
 
-Since 0.149.0. Run `/reset-tests`, then `/debug` with `~/projects/test` added. Cases: `project-next` and `project-next-empty`; `hugo-site` for a draft.
+Since 0.150.0. Run `/debug`.
 
-1. On Projects, click `project-next` on the board. Under the focus card and health card, a Next card lists five tasks with "Fix the crash" and its `#p0` first, then "All 7 tasks →". "Hidden hand test" and "Set aside" aren't there.
+1. Pick a project with a flag on its health. On Today, Tasks, Posts and Clipboard, one line sits under the focus: ›, the health dot, how active it is, and the bars. No progress line or search result pushes in above it.
+2. Click the line: the health rows, Preview on a site, and Project info open under it. Switch tabs: it stays open. Pick another project: it's still open. Click the line again: it folds, on every tab.
+3. Open the card on a site with a very long Project info (open that fold too) on a short panel: the card stops at about half the panel and scrolls inside.
+4. On the card's line, a flag that's new since your last Hide reads "· 1 flag" in Amber, and done or new tasks since then read "· 2 new". Open the card and press Hide on the Since row: the Amber goes from the line.
+5. Pick a repo with no posts and open Posts, or a project with no copies and open Clipboard: the card still leads, above the empty note. On Posts, a project picked for its docs leads with its own focus, not another project's.
+6. Type in search on any tab: the card goes while results show, and comes back when search closes. Open a post's detail or a focus's detail: the card goes.
+7. A project with a test folder to adopt shows that card on Tasks, under the project's card, and not on Today.
+8. On a site, Posts' own card still has ▶ and + on its header line.
+9. Say whether the card earns its line on Clipboard. It's the first thing to drop if it's noise.
+
+### T183. Today with a project picked shows what's next
+
+Since 0.150.0 (the page's sections, from 0.149.0). Run `/reset-tests`, then `/debug` with `~/projects/test` added. Cases: `project-next` and `project-next-empty`; `hugo-site` for a draft.
+
+1. On Today, click the bar's Projects choice, then `project-next` on the board. Under the focus and the project's card, a Next card lists five tasks with "Fix the crash" and its `#p0` first, then "All 7 tasks →". "Hidden hand test" and "Set aside" aren't there.
 2. Tick a row: it stays, ticked, and the next task joins under it. The file reads `- [x]`. ⌘Z puts it back.
-3. Click a row's words: its actions open as on Today. Right-click it: Today's menu.
+3. Click a row's words: its actions open as on Tasks. Right-click it: the same menu. ↓ and ↑ move through these rows only, and Space ticks the selected one.
 4. Click "All 7 tasks →" (or the count it now shows): Tasks opens with `project-next` still picked and its filter bar on All.
-5. Copy something from `project-next` so it's filed there. The page shows the copy as a line, then "1 copy →". Click the line: Clipboard opens with that copy open. Click the link: Clipboard's All with the project still picked.
-6. Pick `hugo-site` and edit one of its drafts. The page shows the draft as a line, then "All N drafts →", or "1 draft →". Click the line: its detail on Posts. Click the link: Posts' All with the site still picked, every draft listed.
-7. Pick `project-next-empty`: only its health card shows, with no empty sections and no links.
-8. Turn on Quiet Mode, and turn off Settings' draft and latest copy lines in Today: the page still shows them, and Today doesn't.
+5. Copy something from `project-next` so it's filed there. Today shows the copy as a line, then "1 copy →". Click the line: Clipboard opens with that copy open. Click the link: Clipboard's All with the project still picked.
+6. Pick `hugo-site` and edit one of its drafts. Today shows the draft as a line, then "All N drafts →", or "1 draft →". Click the line: its detail on Posts. Click the link: Posts' All with the site still picked, every draft listed.
+7. Pick `project-next-empty`: only its card shows, with no empty sections and no links.
+8. Turn on Quiet Mode, and turn off Settings' draft and latest copy lines in Today: a picked project's Today still shows them, and All today doesn't.
 9. On a project with several `#focus` tasks queued ("1 of 3" on the card), the Next card leaves out only the one showing on the card. Should the queued ones be listed too? Say which you'd want.
 
 ### T174. Every filter bar names only the choice that is on
@@ -411,30 +425,32 @@ Since 0.129.0. Run `/debug`, open Today, and press ⌥⌘1.
 4. Settings › Tasks starts with a Today group: Draft in progress and Latest copy. Turn each off: its line goes from Today. Settings › Clipboard no longer has Latest copy.
 5. Turn on Quiet Mode: both lines go.
 
-### T131. Projects' filter bar, All titles, and Today's search
+### T131. Today's Projects choice, All titles, and Today's search
 
-Since 0.128.0. Run `/debug`, and press ⌥⌘1 so All is picked.
+Since 0.150.0. Run `/debug`, and press ⌥⌘1 so All is picked.
 
-1. Open each tab: the title reads All today, All projects, All tasks, All sites, All copies. Click it: the picker's first line reads the same.
-2. On Projects, the filter bar has All (named), then Active, Needs a look, and Quiet as icons. Hover each for its name.
-3. Click Active: only projects active within your stale threshold show, and the title reads "All projects · Active". Quiet shows the rest. Needs a look shows only projects with a flag on their health.
-4. Click the Projects tab again: the bar steps to the next choice, then back to All.
-5. On Today, the bar is a search field reading "Search today", not a lone magnifier. Click it and type: Today narrows. Press Esc: the text clears. Click its ⓧ: the bar hides, and ⌘F brings it back.
-6. Pick a project and open Projects: its page has the same search field, reading "Search projects and folders", and no choices.
+1. Open each tab: the title reads All today, All tasks, All posts, All copies. Click it: the picker's first line reads the same.
+2. On Today, the bar ends with a rule, then Projects (a folder). Click it: the title reads "All today · Projects", and the board lists every project busiest first, each with its dot, status and bars.
+3. Click a row on the board: that project is picked and its Today shows. The bar has no Projects choice now. Press ⌥⌘1: All today, on its All choice.
+4. Pick Projects again and click the Today tab: the bar steps round to All. Clicking on through the choices stops at Projects too, only with All picked. Say if Projects in that cycle gets in the way.
+5. On the board, ⌘F and type: the field reads "Search projects and folders", and the rows narrow. Arrow keys and Space do nothing here.
+6. Quit and reopen on the board: it comes back. Pick a project, quit and reopen: its Today shows, not the board.
+7. Active, Needs a look and Quiet are gone. Quiet Mode still folds quiet projects at the board's foot. Say if you miss the three choices.
+8. On Today, the bar's search reads "Search today". Type: Today narrows. Press Esc: the text clears. Click its ⓧ: the bar hides, and ⌘F brings it back.
 
-### T130. Today and Projects as tabs, and the project picker
+### T130. Four tabs, and the project picker
 
-Since 0.127.0. Run `/debug`.
+Since 0.127.0; four tabs since 0.150.0. Run `/debug`.
 
-1. The tabs read Today (a sun), Projects (a folder), Tasks, Posts, Clipboard. ⌘1 to ⌘5 open them in that order. After updating, the panel opens where you were: Today if you were on Tasks' Today, Projects if you were on All projects.
+1. The tabs read Today (a sun), Tasks, Posts, Clipboard. ⌘1 to ⌘4 open them in that order, and the menu bar mark's menu lists the same four. After updating from a build where you were on Projects, the panel opens on Today.
 2. On Today, the title reads All. It lists your focus, `#p0` and `#p1`, and what's new, as Tasks' Today did.
-3. Click the title: a picker opens under it, with a field to type in. It lists All (⌥⌘1), then each folder's projects with their kind (repo, site, vault, folder). Nested projects are indented under their parent.
+3. Click the title: a picker opens under it, with a field to type in. It lists All (⌥⌘1), then each folder's projects with their health dot, kind (repo, site, vault, folder) and activity bars. Nested projects are indented under their parent.
 4. Type part of a project's name: the list narrows to matches. Press ↓, then Return: that project is picked, and the picker closes. Esc closes it without picking.
-5. With the project picked, open each tab. Today lists only its tasks. Projects shows its page (health, what's new, then what's next; T183). Tasks lists its tasks under its focus card. Posts shows its site's posts, or "No posts in <name>." for a repo. Clipboard shows its copies.
+5. With the project picked, open each tab, each led by its card (T184). Today shows what's next (T183). Tasks lists its tasks. Posts shows its site's posts or its docs, or "No posts in <name>." for a repo with neither. Clipboard shows its copies.
 6. Open the picker again: Recent lists the projects you've picked, newest first, and they aren't repeated in their folder.
 7. Turn on Quiet Mode: each folder's quiet projects fold into "Quiet (N)" at its foot. Click it to show them.
-8. Press ⌥⌘1: All is picked. On Projects, the board shows every project. Click a row: its page opens, and the title names it.
-9. On Tasks, click the Tasks tab again: the filter bar steps to Tasks, then Ideas, then Plan, Tests and Bugs where they're there, then back to All. On Posts it steps through Drafts, Live, Published and All. On Today and Projects it does nothing.
+8. Press ⌥⌘1: All is picked. On Today, Tasks and Posts, each group's line reads its name, its status (a phase or how long since it was active) and its bars. Narrow the panel: the status gives way first, then the name. Say if that reads badly.
+9. On Tasks, click the Tasks tab again: the filter bar steps to Tasks, then Ideas, then Plan, Tests and Bugs where they're there, then back to All. On Posts it steps through Drafts, Live, Published and All. On Today it steps through its choices, Projects last with All picked.
 10. Right-click the title with a project picked: the project's menu (Open, Project Info) opens.
 11. Settings › Advanced › Reset: the panel opens on Today with All picked.
 
@@ -450,22 +466,22 @@ Since 0.124.0. Run `/debug`, and open the panel on Tasks.
 
 ### T118. Activity bars follow a project's age
 
-Since 0.122.0. Run `/debug`, and open All projects on the Tasks tab.
+Since 0.122.0. Run `/debug`, and open Today's Projects choice with All picked.
 
 1. A project you've worked on for months shows eight weekly bars; one older than 4 months (or a clone of someone else's repo) shows eight fortnightly bars. Hover over the bars: "Activity, last 8 weeks" or "last 16 weeks".
-2. Make a new folder with a file in it, in a granted folder, and `git init` it with one commit. On All projects its bars read "Activity, last 8 days", with seven empty slots and one bar at the right end, in a brighter green than the rest.
-3. A quiet slot shows as a faint stub, not a gap, on the board and on the health card.
-4. Open that new project and look at its health card's "Active today" row: the bars have "8 days" under them in small faint text. Check whether the row sits taller than the rows beside it, and say if it looks wrong.
+2. Make a new folder with a file in it, in a granted folder, and `git init` it with one commit. On the board its bars read "Activity, last 8 days", with seven empty slots and one bar at the right end, in a brighter green than the rest.
+3. A quiet slot shows as a faint stub, not a gap, on the board, on the project's card and in the picker.
+4. Pick that new project: its card's line has the same bars. Hover them: "Activity, last 8 days".
 5. Compare two busy projects on the board: each one's bars use its own scale, so a quiet project's best week reaches full height too.
 6. Delete the new folder afterwards.
 
 ### T95. Project info folds out in the project card
 
-Since 0.111.1. Run `/debug`. On Tasks, pick a project that's a site shown on Posts (it has a Preview row), then one that isn't.
+Since 0.111.1; in the one-line card since 0.150.0. Run `/debug`. Pick a project that's a site shown on Posts (it has a Preview row), then one that isn't, and open its card (T184).
 
-1. The card has no ⓘ. The activity line's sparkline and Preview's ▶ end at the card's right edge, in line with the + below.
+1. The card has no ⓘ. The line's bars and Preview's ▶ end at the card's right edge, in line with the + below.
 2. The card ends with "› Project info", folded. Click it: Folder, Detected, Opens in (and Project, Whose, Changelog and Tags where they apply) open under it, labels in Faint as on a post's card, each control working as it did in the popover. Click it again: it folds.
-3. Right-click the project's name in the title and choose Project Info: its card's Project info opens. On Clipboard, do the same on a project scope: the panel goes to that project on Tasks, with Project info open.
+3. Fold the card. Right-click the project's name in the title and choose Project Info: the card opens with Project info open. Fold the card, and switch tabs: it stays folded. On Clipboard, Project Info goes to that project on Tasks, with the card and Project info open.
 
 ### T25. Today caps rows per project, with N more
 

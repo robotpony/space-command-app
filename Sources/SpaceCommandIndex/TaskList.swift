@@ -1381,6 +1381,26 @@ extension TaskList {
         }
         return (next, open.count)
     }
+
+    /// This list with only `nextTasks`' rows, in that order, each group's in
+    /// one plain section: what the arrow keys and a held tick work on, as the
+    /// page draws it. `open` as `nextTasks`.
+    public func narrowedToNext(limit: Int = TaskList.nextCount, keep: Set<Key> = []) -> (list: TaskList, open: Int) {
+        let next = nextTasks(limit: limit, keep: keep)
+        var list = self
+        list.groups = groups.compactMap { group in
+            let rows = next.rows.filter { $0.group == group.id }.map(\.item)
+            guard !rows.isEmpty, var section = group.sections.first else { return nil }
+            section.rows = rows
+            section.folded = []
+            section.phases = nil
+            section.currentPhase = nil
+            var group = group
+            group.sections = [section]
+            return group
+        }
+        return (list, next.open)
+    }
 }
 
 /// Settings › General › Squash: how long a finished item (or a copy) stays,

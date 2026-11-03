@@ -834,7 +834,12 @@ struct PostsView: View {
             .pinned {
                 let scope = state.scope(of: .posts)
                 let site = scope == posts.detailScope ? posts.detailPost?.site : posts.site(named: scope)
-                TodaysFocus(state: state, tasks: tasks, project: site.flatMap { $0.nestedIn == nil ? $0.ref : nil })
+                // A project with no site, picked for its docs, leads with its own.
+                TodaysFocus(state: state, tasks: tasks, project: site.map { $0.nestedIn == nil ? $0.ref : nil } ?? state.cardProject)
+                if let project = state.cardProject {
+                    ProjectCard(project: project, state: state, tasks: tasks)
+                        .id(project)
+                }
             }
             // Leaving the post's detail takes it out of the scope menu.
             .task(id: state.scope(of: .posts)) { posts.left(to: state.scope(of: .posts)) }
@@ -1046,7 +1051,13 @@ struct SiteCard: View {
         let recent = everything || searching ? published : Array(published.prefix(PostsController.recentCount))
         GroupCard {
             SiteName(site: site, posts: posts, state: state, inScope: everything)
-            Spacer(minLength: 0)
+                .layoutPriority(1)
+            // With All picked, its status and bars (panel.md, Projects is a filter).
+            if state.pickName == nil, let health = posts.library.snapshot?.health[site.ref] {
+                GroupStatus(health: health, plan: nil)
+            } else {
+                Spacer(minLength: 0)
+            }
             // The header is the site's control row: Preview, then New post,
             // always rightmost, which keeps its place as the deck grows and
             // shrinks. In its own scope, its details fold out under it.

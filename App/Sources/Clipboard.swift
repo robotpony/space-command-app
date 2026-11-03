@@ -1229,6 +1229,10 @@ struct ClipboardView: View {
         // A project scope leads with the project's focus, as in Posts.
         .pinned {
             TodaysFocus(state: state, tasks: tasks, project: project)
+            if let picked = state.cardProject {
+                ProjectCard(project: picked, state: state, tasks: tasks)
+                    .id(picked)
+            }
             // What a squash took, above the copies (question 71).
             if let notices = clipboard.notices {
                 SquashNoticeLine(kind: .copies, notices: notices)

@@ -2,6 +2,25 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.150.0 — 2026-11-03
+
+### Added
+
+- With a project picked, its card leads every tab under the focus: one line with its health dot, how active it is and its activity bars, with a new flag or other news in Amber. Click it for the health rows, Preview and Project info. It stays open as you switch tabs.
+- With All picked, each project's line on Today, Tasks and Posts shows its status and activity bars.
+- Today's filter bar has a Projects choice while All is picked, listing every project busiest first. Click one to pick it and see its Today.
+- The project picker shows each project's activity bars.
+
+### Changed
+
+- Projects is no longer a tab. The tabs are Today, Tasks, Posts and Clipboard, on ⌘1 to ⌘4, and the title's picker chooses the project on all of them. If you were on Projects, the panel opens on Today.
+- Today with a project picked now shows what a project's page did: its next tasks, draft in progress and latest copy, each with a link to the full list.
+- A project's test folders card is now on Tasks.
+
+### Removed
+
+- The Active, Needs a look and Quiet choices. Quiet Mode still folds quiet projects.
+
 ## 0.149.0 — 2026-11-03
 
 ### Added

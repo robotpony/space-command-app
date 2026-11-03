@@ -161,6 +161,22 @@ enum ProjectLooks {
         }
     }
 
+    /// What's happened in a project since the last Hide; nil with no news.
+    @MainActor static func news(of project: RootPath, tasks: TasksController)
+        -> (since: Date, done: [IndexedItem], fresh: [IndexedItem], flags: [HealthSignal], flagged: [HealthSignal])? {
+        let folder = tasks.library.folder(of: project)
+        let health = tasks.library.snapshot?.health[project]
+        guard let snapshot = tasks.library.snapshot, hasNews(folder, health: health) else { return nil }
+        let since = lastLooked(folder)
+        let (located, tagged) = snapshot.items(in: project)
+        let items = located + tagged
+        let done = items.filter { !$0.doneBeforeFirstRead && ($0.doneSince.map { $0 > since } ?? false) }
+        let fresh = items.filter { $0.openSince.map { $0 > since } ?? false }
+        // Only flags new since the last Hide: the rest stay on the card below.
+        let flagged = (health?.signals ?? []).filter { $0.tone != .healthy }
+        return (since, done, fresh, newFlags(folder, flagged), flagged)
+    }
+
     static func hasNews(_ folder: String, health: ProjectHealth?) -> Bool {
         guard let last = health?.lastActivity else { return false }
         return last > lastLooked(folder)
@@ -175,6 +191,8 @@ enum ProjectLooks {
 struct SinceLine: View {
     let project: RootPath
     let tasks: TasksController
+    /// Hide was pressed, for what else reads the baseline.
+    var onHide: () -> Void = {}
     @Environment(\.friendlyDate) private var dates
     /// Bumped by Hide, since the baseline isn't observed.
     @State private var reviews = 0
@@ -184,16 +202,7 @@ struct SinceLine: View {
     var body: some View {
         let _ = reviews
         let folder = tasks.library.folder(of: project)
-        let health = tasks.library.snapshot?.health[project]
-        if let snapshot = tasks.library.snapshot, ProjectLooks.hasNews(folder, health: health) {
-            let since = ProjectLooks.lastLooked(folder)
-            let (located, tagged) = snapshot.items(in: project)
-            let items = located + tagged
-            let done = items.filter { !$0.doneBeforeFirstRead && ($0.doneSince.map { $0 > since } ?? false) }
-            let fresh = items.filter { $0.openSince.map { $0 > since } ?? false }
-            // Only flags new since the last Hide: the rest stay on the card below.
-            let flagged = (health?.signals ?? []).filter { $0.tone != .healthy }
-            let flags = ProjectLooks.newFlags(folder, flagged)
+        if let (since, done, fresh, flags, flagged) = ProjectLooks.news(of: project, tasks: tasks) {
             let opens = !(done.isEmpty && fresh.isEmpty && flags.isEmpty)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 4) {
@@ -221,6 +230,7 @@ struct SinceLine: View {
                         ProjectLooks.look(folder, flags: flagged)
                         open = false
                         reviews += 1
+                        onHide()
                     }
                     .help("Mark these as seen, until something new comes in")
                     .buttonStyle(.plain)
@@ -326,41 +336,137 @@ struct SinceLine: View {
     }
 }
 
-/// A project's scope opens with its health, on a raised card, above its
-/// items, with the news since you last hid it as its top row. Project
-/// info ends it, folded, as a post's details end its card.
-struct ProjectSummary: View {
+/// A project's card, leading every tab under the focus while it's picked:
+/// one line that opens, with the health dot, how active it is, what's new
+/// since the last Hide in Amber, and the bars. Open, it holds the news, the
+/// health rows, Preview and Project info, stopping at about half the panel
+/// (docs/design/panel.md, Projects is a filter, not a tab).
+struct ProjectCard: View {
     let project: RootPath
-    let tasks: TasksController
     let state: PanelState
+    let tasks: TasksController
     @Environment(\.friendlyDate) private var dates
     @Environment(\.posts) private var posts
+    /// Bumped by Hide, since the baseline isn't observed.
+    @State private var reviews = 0
+    @State private var hovering = false
 
     var body: some View {
+        let _ = reviews
         let health = tasks.library.snapshot?.health[project]
-        let plan = tasks.plan(of: project)
+        let open = state.projectCardOpen
         VStack(alignment: .leading, spacing: 0) {
-            SinceLine(project: project, tasks: tasks)
-            VStack(alignment: .leading, spacing: 6) {
-                HealthRows(project: project, tasks: tasks)
-                // A site shown on Posts: its preview, as a row (question 32, C).
-                if let posts, let site = posts.previewSite(of: project) {
-                    PreviewRow(site: site, posts: posts, state: state)
+            Button {
+                // Folding it folds Project info too, so it doesn't reopen on the next tab.
+                if open, tasks.infoProject == project { tasks.infoProject = nil }
+                withAnimation(Motion.open) { state.projectCardOpen.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Chevron()
+                        .stroke(hovering ? Palette.text : Palette.dim, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                        .rotationEffect(.degrees(open ? 0 : -90))
+                        .frame(width: 10, height: 10)
+                    Circle()
+                        .fill(health.map { TasksView.colour(TaskList.tone($0)) } ?? .clear)
+                        .frame(width: 7, height: 7)
+                    line(health)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                    Spacer(minLength: 8)
+                    if let span = health?.span, !span.slots.isEmpty {
+                        ActivityBars(span: span)
+                    }
                 }
-                // No phase line: the progress line above sums the scope,
-                // and the plan below shows each phase (2026-10-19).
-                if health?.signals.isEmpty ?? true {
-                    Text(plan == nil ? "No health or plan yet" : "No health signals yet")
-                        .font(Typeface.prose())
-                        .foregroundStyle(Palette.dim)
-                }
-                ProjectInfoFold(project: project, tasks: tasks)
+                .padding(.horizontal, 12)
+                .frame(minHeight: 34)
+                .contentShape(.rect)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Ends at the same 12pt inset as the + and the sections' →.
-            .padding(12)
+            .buttonStyle(.plain)
+            .onHover { hovering = $0 }
+            .help(open ? "Fold this project's card" : "Show this project's health, Preview and info")
+            .accessibilityValue(open ? "Shown" : "Folded")
+            if open {
+                Rectangle().fill(Palette.edge).frame(height: 1)
+                CappedText(open: true) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        SinceLine(project: project, tasks: tasks) { reviews += 1 }
+                        VStack(alignment: .leading, spacing: 6) {
+                            HealthRows(project: project, tasks: tasks, leavesOutRecency: true)
+                            // A site shown on Posts: its preview, as a row (question 32, C).
+                            if let posts, let site = posts.previewSite(of: project) {
+                                PreviewRow(site: site, posts: posts, state: state)
+                            }
+                            ProjectInfoFold(project: project, tasks: tasks)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // Ends at the same 12pt inset as the + and the sections' →.
+                        .padding(12)
+                    }
+                }
+                .transition(Motion.reveal)
+            }
         }
         .background(Palette.raised, in: .rect(cornerRadius: 12))
+        // Project Info, from the title's menu: its fold is in here.
+        .onAppear { if tasks.infoProject == project { state.projectCardOpen = true } }
+        .onChange(of: tasks.infoProject) { _, info in
+            if info == project, !state.projectCardOpen { withAnimation(Motion.open) { state.projectCardOpen = true } }
+        }
+    }
+
+    /// "Active yesterday · 1 flag · 2 new", what's new in Amber.
+    private func line(_ health: ProjectHealth?) -> Text {
+        let (status, stale) = ProjectStatus.recency(health, dates: dates)
+        var news: [String] = []
+        if let found = ProjectLooks.news(of: project, tasks: tasks) {
+            if !found.flags.isEmpty { news.append("\(found.flags.count) flag\(found.flags.count == 1 ? "" : "s")") }
+            if !found.done.isEmpty { news.append("\(found.done.count) done") }
+            if !found.fresh.isEmpty { news.append("\(found.fresh.count) new") }
+        }
+        let first = Text(status.isEmpty ? "No activity yet" : status).foregroundStyle(stale ? Palette.amber : Palette.text)
+        guard !news.isEmpty else { return first.font(Typeface.prose()) }
+        let amber = Text(news.joined(separator: " · ")).foregroundStyle(Palette.amber)
+        return Text("\(first) \(Text("·").foregroundStyle(Palette.faint)) \(amber)").font(Typeface.prose())
+    }
+}
+
+/// A project's status, as the board's rows and group lines say it: its plan,
+/// or how long since it was active.
+enum ProjectStatus {
+    static func recency(_ health: ProjectHealth?, dates: FriendlyDate) -> (text: String, stale: Bool) {
+        let stale = health?.signals.contains { if case .recency(_, true) = $0 { true } else { false } } ?? false
+        guard let last = health?.lastActivity else { return ("", stale) }
+        return (HealthPhrase.recency(last, stale: stale, dates: dates), stale)
+    }
+
+    static func text(_ health: ProjectHealth?, plan: Plan?, dates: FriendlyDate) -> (text: String, stale: Bool) {
+        if let plan { return (HealthPhrase.plan(plan), false) }
+        return recency(health, dates: dates)
+    }
+}
+
+/// A group's line with All picked: the board row's status, which gives way
+/// first on a narrow panel, then its bars at the right. It fills the line.
+struct GroupStatus: View {
+    let health: ProjectHealth?
+    let plan: Plan?
+    @Environment(\.friendlyDate) private var dates
+
+    var body: some View {
+        let status = ProjectStatus.text(health, plan: plan, dates: dates)
+        HStack(spacing: 8) {
+            Text(status.text)
+                .font(Typeface.meta())
+                .monospacedDigit()
+                .foregroundStyle(status.stale ? Palette.amber : Palette.faint)
+                .lineLimit(1)
+                .truncationMode(.tail)
+            Spacer(minLength: 0)
+            if let span = health?.span, !span.slots.isEmpty {
+                ActivityBars(span: span)
+                    .fixedSize()
+            }
+        }
     }
 }
 
@@ -750,17 +856,14 @@ struct ProjectBoard: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if let snapshot = tasks.library.snapshot {
-                    let all = chosen(rows(snapshot))
+                    let all = rows(snapshot)
                     // Quiet Mode: quiet projects wait in a row at the end;
-                    // search, and a choice in the bar, still find everything.
-                    let quiet = Preferences.shared.quietMode && state.query.isEmpty && state.projectsShow == .all
-                        ? tasks.quietProjects : []
+                    // search still finds everything.
+                    let quiet = Preferences.shared.quietMode && state.query.isEmpty ? tasks.quietProjects : []
                     let rows = all.filter { !quiet.contains($0.ref) }
                     let quietRows = all.filter { quiet.contains($0.ref) }
                     if all.isEmpty {
-                        EmptyNote(text: !state.query.isEmpty ? "No projects match."
-                                      : state.projectsShow == .all ? "No projects yet."
-                                      : "No \(state.projectsShow.title.lowercased()) projects.")
+                        EmptyNote(text: !state.query.isEmpty ? "No projects match." : "No projects yet.")
                     } else {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(rows) { row in
@@ -799,17 +902,6 @@ struct ProjectBoard: View {
         .fadesWhereCutOff()
         .padding(.top, -8)
         .pinned { TodaysFocus(state: state, tasks: tasks) }
-    }
-
-    /// The bar's choice (question 67): Active and Quiet split at the stale
-    /// threshold, as Quiet Mode does; Needs a look is a health flag.
-    private func chosen(_ rows: [Row]) -> [Row] {
-        switch state.projectsShow {
-        case .all: return rows
-        case .active: let quiet = tasks.quietProjects; return rows.filter { !quiet.contains($0.ref) }
-        case .quiet: let quiet = tasks.quietProjects; return rows.filter { quiet.contains($0.ref) }
-        case .attention: return rows.filter { $0.health.map { TaskList.tone($0) == .attention } == true }
-        }
     }
 
     private func rows(_ snapshot: IndexSnapshot) -> [Row] {
@@ -854,10 +946,11 @@ private struct BoardRow: View {
                     .font(Typeface.body(row.news ? .semibold : .medium))
                     .foregroundStyle(row.news ? Palette.text : Palette.dim)
                     .lineLimit(1)
-                Text(detail)
+                let status = ProjectStatus.text(row.health, plan: row.plan, dates: dates)
+                Text(status.text)
                     .font(Typeface.meta())
                     .monospacedDigit()
-                    .foregroundStyle(row.plan == nil && stale ? Palette.amber : Palette.faint)
+                    .foregroundStyle(status.stale ? Palette.amber : Palette.faint)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -874,16 +967,6 @@ private struct BoardRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { open() }
-    }
-
-    private var stale: Bool {
-        row.health?.signals.contains { if case .recency(_, true) = $0 { true } else { false } } ?? false
-    }
-
-    private var detail: String {
-        if let plan = row.plan { return HealthPhrase.plan(plan) }
-        if let last = row.health?.lastActivity { return HealthPhrase.recency(last, stale: stale, dates: dates) }
-        return ""
     }
 }
 
@@ -987,35 +1070,5 @@ extension Opener {
         with.submenu = menu
         with.isEnabled = !menu.items.isEmpty
         return with
-    }
-}
-
-/// Projects with one project picked: its page, under its focus card, with
-/// its health and what's new, then what's next (`ProjectNext`), and a test
-/// folder to adopt (questions 59–60). Full lists stay on their own tabs.
-struct ProjectPage: View {
-    let project: RootPath
-    let state: PanelState
-    let tasks: TasksController
-    var clipboard: ClipboardController?
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                // Its own identity per project, so the news line is closed on each visit.
-                ProjectSummary(project: project, tasks: tasks, state: state)
-                    .id(project)
-                ProjectNext(project: project, state: state, tasks: tasks, clipboard: clipboard)
-                if let found = tasks.library.snapshot?.testFolders.first(where: { $0.project == project }) {
-                    TestFoldersCard(suggestion: found, tasks: tasks)
-                }
-            }
-            // Room for the focus card's glow, which the scroll view clips.
-            .padding(.vertical, 8)
-        }
-        .scrollIndicators(.never)
-        .fadesWhereCutOff()
-        .padding(.top, -8)
-        .pinned { TodaysFocus(state: state, tasks: tasks, project: project) }
     }
 }

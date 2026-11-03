@@ -877,8 +877,6 @@ final class DockPanel: NSObject, NSWindowDelegate {
             state.show(name == "all" ? .both : PanelState.PostsShow(rawValue: name) ?? .both)
         case .clipboard:
             if let show = PanelState.ClipShow(rawValue: name) { state.show(show) }
-        case .projects:
-            state.show(PanelState.ProjectsShow(rawValue: name == "needs-a-look" ? "attention" : name) ?? .all)
         case .today:
             if let show = PanelState.TodayShow(rawValue: name) { state.show(show) }
         }

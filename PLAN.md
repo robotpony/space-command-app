@@ -211,7 +211,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so they can be picked off beside the local testing, before the motion, accessibility and licence pass. Build in this order. All are decided but the last, a stretch. Only the plugin has been started.
 
-- [ ] Projects is a filter, not a tab: four tabs, a project's card on each, the board on Today and in the picker; before the local testing (decided, questions 131–134; `docs/design/panel.md` › Projects is a filter)
+- [x] Projects is a filter, not a tab: four tabs, a project's card on each, the board on Today and in the picker; before the local testing (decided, questions 131–134; `docs/design/panel.md` › Projects is a filter)
 - [x] A project's page shows its next tasks, draft and latest copy (0.149.0; `docs/design/projects.md` › A project's page shows what's next)
 - [ ] Rename a project without renaming its folder, also from its right-click menu (decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.2.0 is built; a help page and the install command in Settings › Integrations are left, waiting on questions 128–130
