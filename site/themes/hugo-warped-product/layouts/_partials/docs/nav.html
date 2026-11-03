@@ -1,0 +1,32 @@
+{{- /* Every page in this docs section, grouped as its contents page groups them:
+       each "## Group" heading, then its "- [Name](page.md)" lines, with or without a blurb. */ -}}
+{{- $section := .CurrentSection -}}
+{{- $current := . -}}
+{{- $groups := slice -}}
+{{- $links := slice -}}
+{{- $heading := "" -}}
+{{- range findRE `(?m)^(?:## .+|- \[[^\]]+\]\([A-Za-z0-9_-]+\.md\).*)$` $section.RawContent -}}
+  {{- if hasPrefix . "## " -}}
+    {{- if $links }}{{ $groups = $groups | append (dict "heading" $heading "links" $links) }}{{ end -}}
+    {{- $heading = strings.TrimSpace (strings.TrimPrefix "## " .) -}}
+    {{- $links = slice -}}
+  {{- else if $heading -}}
+    {{- $match := index (findRESubmatch `^- \[([^\]]+)\]\(([A-Za-z0-9_-]+)\.md\)` . 1) 0 -}}
+    {{- $links = $links | append (dict "name" (index $match 1) "topic" (index $match 2)) -}}
+  {{- end -}}
+{{- end -}}
+{{- if $links }}{{ $groups = $groups | append (dict "heading" $heading "links" $links) }}{{ end -}}
+{{- if $groups }}
+  <nav class="help-nav" aria-label="{{ site.Params.docsNavLabel }}">
+    <ul class="help-home"><li><a href="{{ $section.RelPermalink }}"{{ if eq $current $section }} aria-current="page"{{ end }}>{{ site.Params.docsHome }}</a></li></ul>
+    {{- range $groups }}
+    <p>{{ .heading }}</p>
+    <ul>
+      {{- range .links -}}
+      {{- $url := printf "%s%s/" $section.RelPermalink .topic -}}
+      <li><a href="{{ $url }}"{{ if eq $current.RelPermalink $url }} aria-current="page"{{ end }}>{{ .name }}</a></li>
+      {{- end -}}
+    </ul>
+    {{- end }}
+  </nav>
+{{- end -}}

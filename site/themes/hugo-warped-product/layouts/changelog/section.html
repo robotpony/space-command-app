@@ -1,0 +1,7 @@
+{{ define "main" }}
+  <div class="changelog">
+  <main>
+{{ partial "docs/transform.html" (dict "html" (string .Content) "steps" false) | safeHTML }}
+  </main>
+  </div>
+{{ end }}

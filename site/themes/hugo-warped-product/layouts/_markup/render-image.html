@@ -1,0 +1,16 @@
+{{- /* ![Alt text](shot:focus "Caption") is a figure of a light and a dark screenshot, from the shots
+       folder beside the docs, with the title as its caption. */ -}}
+{{- if hasPrefix .Destination "shot:" -}}
+  {{- $name := strings.TrimPrefix "shot:" .Destination -}}
+  {{- $alt := .PlainText -}}
+  {{- $base := printf "%sshots" .Page.CurrentSection.RelPermalink -}}
+  <figure class="shot">
+  {{- range slice "light" "dark" -}}
+    <img class="{{ . }}" src="{{ printf "%s/%s-%s.png" $base $name . | safeURL }}" alt="{{ $alt }}" loading="lazy">
+  {{- end -}}
+  {{- with .Title }}<figcaption>{{ . }}</figcaption>{{ end -}}
+  </figure>
+{{- else -}}
+<img src="{{ .Destination | safeURL }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}>
+{{- end -}}
+{{- /* */ -}}

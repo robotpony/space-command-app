@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Build and deploy the space-command.ca site with rsync.
-# The home page's source is docs/design/mocks/teaser-site.html, staged as index.html
-# in .build/site/; the other pages keep their names. The icons they link go
-# beside them, and the site ships from there.
+# Hugo builds site/ into .build/site/, and the site ships from there. site/hugo.toml
+# mounts the sources from where they live: docs/help/, CHANGELOG.md and docs/design/mocks/.
 #
 #   tools/deploy.sh            build, check, deploy, tag the deploy and push the tag
 #   tools/deploy.sh build      stage .build/site/ only, from the working tree
@@ -24,24 +23,9 @@ SRC="."
 # A deploy's worktree of HEAD, removed when the script exits.
 WORKTREE=".build/deploy-worktree"
 
+# The home page's and the help docs' sources, for the sitemap's dates.
 SOURCE="docs/design/mocks/teaser-site.html"
-# Further pages, staged under their own names. 404.html is the host's ErrorDocument (.htaccess).
-PAGES=(docs/design/mocks/privacy.html docs/design/mocks/404.html docs/design/mocks/find-my-key.html)
-# Pages staged as <name>/index.html, for an address with no .html (/pricing/).
-DIR_PAGES=(docs/design/mocks/pricing.html)
-# Files the pages link (and favicon.ico, which browsers fetch on their own), copied beside it.
-ASSETS=(docs/design/mocks/favicon.svg docs/design/mocks/favicon-32.png docs/design/mocks/apple-touch-icon.png docs/design/mocks/favicon.ico)
-# The image a shared link shows (og:image), staged as social.png.
-SOCIAL=marketing/palette-social-dark.png
-# Apache settings for the host (the www redirect), staged as .htaccess.
-HTACCESS=docs/design/mocks/.htaccess
-# The panel's screenshots (tools/screenshots.sh), staged as shots/.
-SHOTS="docs/design/mocks/shots"
-# The help docs, staged as help/<topic>/index.html by tools/help-pages.
 HELP="docs/help"
-# The UX mocks, staged as they are under mocks/, for sharing a link: nothing links
-# there, it's left out of the sitemap, and its own .htaccess asks search engines not to index it.
-MOCKS="docs/design/mocks"
 # Files the host keeps in the site folder. rsync --delete leaves excluded files alone,
 # so DreamHost's diagnostics (.dh-diag) and its stock favicon.gif survive every deploy.
 HOST_FILES=(.dh-diag favicon.gif)
@@ -109,34 +93,9 @@ from_head() {
 build() {
   rm -rf "$OUT"
   mkdir -p "$OUT"
-  cp "$SRC/$SOURCE" "$OUT/index.html"
-  local file
-  for file in "${PAGES[@]}" "${ASSETS[@]}"; do cp "$SRC/$file" "$OUT/"; done
-  for file in "${DIR_PAGES[@]}"; do mkdir -p "$OUT/$(basename "$file" .html)"; cp "$SRC/$file" "$OUT/$(basename "$file" .html)/index.html"; done
-  cp "$SRC/$HTACCESS" "$OUT/.htaccess"
-  cp "$SRC/$SOCIAL" "$OUT/social.png"
-  mkdir -p "$OUT/shots"
-  cp "$SRC/$SHOTS"/*.png "$OUT/shots/"
-  echo "Staged $SOURCE as $OUT/index.html, with $((${#PAGES[@]} + ${#DIR_PAGES[@]})) more pages, ${#ASSETS[@]} icons and $(ls "$OUT/shots" | wc -l | tr -d ' ') shots."
-  if compgen -G "$SRC/$HELP/*.md" >/dev/null; then
-    (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages "$ROOT/$OUT/help")
-    # Their screenshots (tools/screenshots.sh help), as help/shots/.
-    if compgen -G "$SRC/$HELP/shots/*.png" >/dev/null; then
-      mkdir -p "$OUT/help/shots"
-      cp "$SRC/$HELP/shots"/*.png "$OUT/help/shots/"
-    fi
-    # Files the help links to download (the Obsidian plugin's zip), as help/downloads/.
-    if compgen -G "$SRC/$HELP/downloads/*" >/dev/null; then
-      mkdir -p "$OUT/help/downloads"
-      cp "$SRC/$HELP/downloads"/* "$OUT/help/downloads/"
-    fi
-  fi
-  mkdir -p "$OUT/mocks"
-  rsync -a --exclude=.htaccess "$SRC/$MOCKS/" "$OUT/mocks/"
-  printf '# Unlinked mocks: kept out of search results.\nHeader set X-Robots-Tag "noindex, nofollow"\n# /mocks/ opens the index of every mock.\nDirectoryIndex space-command-ux.html\n' > "$OUT/mocks/.htaccess"
-  echo "Staged $MOCKS as $OUT/mocks/, $(find "$OUT/mocks" -name '*.html' | wc -l | tr -d ' ') pages."
-  # CHANGELOG.md, staged as changelog/index.html, for About's Changelog link.
-  (cd "$SRC" && HELP_VENV="$ROOT/.build/help-venv" tools/help-pages --changelog "$ROOT/$OUT/changelog")
+  # No --minify: it can drop attribute quotes, which stamp() and check() match on.
+  (cd "$SRC/site" && "$ROOT/tools/check-hugo.sh" && hugo --quiet --noBuildLock --cleanDestinationDir --destination "$ROOT/$OUT")
+  echo "Built site/ into $OUT, $(find "$OUT" -name '*.html' -not -path "$OUT/mocks/*" | wc -l | tr -d ' ') pages and $(find "$OUT/mocks" -name '*.html' | wc -l | tr -d ' ') mocks."
   sitemap
   stamp
 }
@@ -191,7 +150,8 @@ check() {
     exit 1
   fi
   local hits
-  hits=$(grep -rlE --include='*.html' 'localhost|127\.0\.0\.1' "$OUT" 2>/dev/null || true)
+  # A mock may show a localhost address as part of its design.
+  hits=$(grep -rlE --include='*.html' --exclude-dir=mocks 'localhost|127\.0\.0\.1' "$OUT" 2>/dev/null || true)
   if [[ -n "$hits" ]]; then
     echo "error: the page refers to a local server:" >&2
     echo "$hits" | sed 's/^/  /' >&2
@@ -294,6 +254,14 @@ deploy() {
     echo "Deploy complete; tagged $tag and pushed the tag."
   else
     echo "Deploy complete; tagged $tag, but pushing the tag failed (retry with 'git push origin $tag')." >&2
+  fi
+  # What's live should now say this deploy's tag.
+  local live
+  live=$(curl -fsS --max-time 15 "$SITE_URL/version.txt?t=$(date +%s)" 2>/dev/null || true)
+  if [[ "$live" == "$tag "* ]]; then
+    echo "Live: $live"
+  else
+    echo "warning: the live version.txt says '${live:-nothing}', not $tag." >&2
   fi
 }
 

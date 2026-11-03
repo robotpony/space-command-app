@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Stage the site exactly as it deploys, serve it locally, and open it in Chrome.
-# Port 1314, so it can run beside a Hugo preview on 1313.
+# Serve the space-command.ca site with Hugo, with live reload, and open it in Chrome.
+# Port 1314, so it can run beside a preview on 1313.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -8,16 +8,14 @@ cd "$(dirname "$0")/.."
 PORT=1314
 URL="http://localhost:$PORT/"
 
-tools/deploy.sh build
-tools/deploy.sh check
+(cd site && ../tools/check-hugo.sh)
 
-# Restart, don't reuse: an earlier preview serves whatever was staged then.
-# Stop any of our own static servers already on the port; leave anything else alone.
-# Ours is an http.server whose working folder is this checkout (--directory
-# doesn't change it), so another project's preview on the port is left alone.
+# Restart, don't reuse: a server left running keeps stale templates and config.
+# Stop our own server already on the port (a hugo or http.server working in this
+# checkout); leave anything else alone.
 for pid in $(lsof -ti tcp:$PORT -sTCP:LISTEN 2>/dev/null || true); do
   cwd=$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
-  if ps -o command= -p "$pid" 2>/dev/null | grep -q 'http.server' && [[ "$cwd" == "$PWD" ]]; then
+  if ps -o command= -p "$pid" 2>/dev/null | grep -qE 'http\.server|hugo' && [[ "$cwd" == "$PWD"* ]]; then
     echo "Stopping the preview already on :$PORT (pid $pid)."
     kill "$pid"
   else
@@ -44,5 +42,8 @@ open_browser() {
 
 open_browser &
 
-echo "Previewing .build/site at $URL (Ctrl-C to stop; run again after edits)."
-exec python3 -m http.server "$PORT" --bind 127.0.0.1 --directory .build/site
+echo "Previewing site/ at $URL (Ctrl-C to stop; edits reload)."
+# --renderToMemory: a plain hugo server writes to its destination, which could ship
+# local URLs. --disableFastRender: full rebuilds, so a page is never stale.
+cd site
+exec hugo server --renderToMemory --disableFastRender --bind 127.0.0.1 --port "$PORT" --baseURL "$URL"

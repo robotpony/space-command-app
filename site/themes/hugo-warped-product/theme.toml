@@ -1,0 +1,4 @@
+name = "hugo-warped-product"
+description = "A frame, docs and changelog for small product sites."
+license = "Proprietary"
+min_version = "0.169.0"

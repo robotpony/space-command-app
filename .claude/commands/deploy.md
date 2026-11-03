@@ -1,9 +1,9 @@
 # /deploy
 
-Deploy the space-command.ca site (the teaser page) to the server.
+Deploy the space-command.ca site to the server.
 
-1. Run: `tools/deploy.sh` (stages `docs/design/mocks/teaser-site.html` as `.build/site/index.html` with its icons, checks it, rsyncs it, tags the deploy `deploy-YYYY-MM-DD`, and pushes that tag to `origin`).
-2. Report the rsync output and the tag. If the script says the tag push failed, run the `git push origin <tag>` it names.
+1. Run: `tools/deploy.sh` (builds `site/` with Hugo from a clean worktree of pushed HEAD into `.build/site/`, adds the sitemap and `?v=` stamps, checks it, rsyncs it, tags the deploy `deploy-YYYY-MM-DD`, pushes that tag to `origin`, and checks the live `version.txt`).
+2. Report the rsync output, the tag and the live check. If the script says the tag push failed, run the `git push origin <tag>` it names.
 
 To see what would change on the server without deploying, run `tools/deploy.sh dry-run` instead. `tools/deploy.sh help` lists all subcommands.
 

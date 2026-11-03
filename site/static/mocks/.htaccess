@@ -1,0 +1,4 @@
+# Unlinked mocks: kept out of search results.
+Header set X-Robots-Tag "noindex, nofollow"
+# /mocks/ opens the index of every mock.
+DirectoryIndex space-command-ux.html

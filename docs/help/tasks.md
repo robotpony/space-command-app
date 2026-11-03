@@ -311,7 +311,7 @@ Obsidian-style wiki links show as their text, styled like a link:
 | In the file | Shows as |
 | --- | --- |
 | `[[note]]` | note |
-| `[[note|alias]]` | alias |
+| `[[note\|alias]]` | alias |
 | `[[note#heading]]` | note › heading |
 
 Click a link to open the note in your Markdown editor. That works when its name matches exactly one note anywhere in the same granted folder, as in an Obsidian vault. Otherwise the link reads as plain text, never a guess.

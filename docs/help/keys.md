@@ -1,5 +1,5 @@
 ---
-description: Every Space Command shortcut: anywhere in the app, your own keyboard shortcuts, the panel, a Tasks list, Settings, the welcome, and About.
+description: "Every Space Command shortcut: anywhere in the app, your own keyboard shortcuts, the panel, a Tasks list, Settings, the welcome, and About."
 ---
 
 # Key commands

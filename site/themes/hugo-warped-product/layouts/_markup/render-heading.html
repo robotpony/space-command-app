@@ -1,0 +1,12 @@
+{{- /* In a changelog, a release's heading ("0.88.3 — 2026-10-21") gets the id 0-88-3, so a link can point at one release. */ -}}
+{{- $id := strings.Trim .Anchor "-" -}}
+{{- if eq .Page.Type "changelog" -}}
+  {{- $id = "" -}}
+  {{- if eq .Level 2 -}}
+    {{- with findRESubmatch `^(\d+)\.(\d+)\.(\d+)` .PlainText 1 -}}
+      {{- $id = printf "%s-%s-%s" (index . 0 1) (index . 0 2) (index . 0 3) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<h{{ .Level }}{{ with $id }} id="{{ . }}"{{ end }}>{{ .Text }}</h{{ .Level }}>
+{{- /* */ -}}

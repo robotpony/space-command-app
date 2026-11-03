@@ -7,3 +7,8 @@ tools/config.toml
 # Space Command for Obsidian (integrations/obsidian/, folded in from space-command-obsidian)
 integrations/obsidian/node_modules/
 integrations/obsidian/dist/
+
+# The Hugo site (site/): its build lock and cache. It builds into .build/site.
+site/.hugo_build.lock
+site/resources/
+site/public/

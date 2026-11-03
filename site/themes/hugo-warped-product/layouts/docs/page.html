@@ -1,0 +1,11 @@
+{{ define "main" }}
+  <div class="help-layout">
+  <main>
+    {{- if not .IsSection }}
+    <p class="crumb"><a href="{{ .CurrentSection.RelPermalink }}">{{ site.Params.docsHome }}</a></p>
+    {{- end }}
+{{ partial "docs/transform.html" (dict "html" (string .Content) "steps" true) | safeHTML }}
+  </main>
+{{ partial "docs/nav.html" . }}
+  </div>
+{{ end }}

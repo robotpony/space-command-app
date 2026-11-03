@@ -1,0 +1,5 @@
+{{- /* The page's name: its first <h1>, so a doc needs no front matter; otherwise its title. */ -}}
+{{- $h1 := findRESubmatch `(?s)<h1[^>]*>(.*?)</h1>` .Content 1 -}}
+{{- $name := .Title -}}
+{{- with $h1 }}{{ $name = index . 0 1 | plainify | htmlUnescape | strings.TrimSpace }}{{ end -}}
+{{- return $name -}}

@@ -1,0 +1,8 @@
+{{- /* The <title>: "Topic · Docs title" under docs, the docs title on their contents, "Name · Site" elsewhere. */ -}}
+{{- $name := partial "docs/page-name.html" . -}}
+{{- $title := printf "%s · %s" $name site.Title -}}
+{{- if eq .Type "docs" -}}
+  {{- $title = printf "%s · %s" $name site.Params.docsTitle -}}
+  {{- if .IsSection }}{{ $title = site.Params.docsTitle }}{{ end -}}
+{{- end -}}
+{{- return $title -}}

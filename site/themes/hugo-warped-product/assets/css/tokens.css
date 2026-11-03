@@ -1,0 +1,15 @@
+/* The theme's muted palette and system fonts. A site replaces this file with its own
+   assets/css/tokens.css: its swatches as a full palette, and its choice of fonts. */
+:root {
+  --base:#f4f2ef; --surface:#fcfbf9; --text:#2d2b28; --dim:#736e67; --faint:#aca69e; --edge:rgba(40,35,30,.09);
+  --page:#ecebe7; --rule:#d9d6d0; --sage:#4f6f78;
+  --overlay:#e8e5e0; --terracotta:#a8524a; --clay:#99644c; --amber:#8f7440;
+  --ui: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#272523; --surface:#2f2d2a; --text:#d9d5cf; --dim:#a09a92; --faint:#6b665f; --edge:rgba(255,250,240,.07);
+  --page:#1e1d1b; --rule:#3a3835; --sage:#86a4ad; --overlay:#3a3835; --terracotta:#d08279; --clay:#c08e74; --amber:#c4a670; color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --base:#272523; --surface:#2f2d2a; --text:#d9d5cf; --dim:#a09a92; --faint:#6b665f; --edge:rgba(255,250,240,.07);
+  --page:#1e1d1b; --rule:#3a3835; --sage:#86a4ad; --overlay:#3a3835; --terracotta:#d08279; --clay:#c08e74; --amber:#c4a670; color-scheme:dark; }

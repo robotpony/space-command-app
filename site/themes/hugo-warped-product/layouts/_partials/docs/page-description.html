@@ -1,0 +1,16 @@
+{{- /* The page's own description when it has one; otherwise its first paragraph's first sentence,
+       cut at a word near the 155 characters search engines show, only when that's still too long. */ -}}
+{{- $text := .Description -}}
+{{- if not $text -}}
+  {{- with findRESubmatch `(?s)<p>(.*?)</p>` .Content 1 -}}
+    {{- $text = index . 0 1 | plainify | htmlUnescape -}}
+    {{- $text = replaceRE `\s+` " " $text | strings.TrimSpace -}}
+    {{- $text = replaceRE `(?s)^(.*?[.!?])\s+[A-Z“"‘(].*$` "$1" $text -}}
+    {{- if gt (strings.RuneCount $text) 155 -}}
+      {{- $text = substr $text 0 155 -}}
+      {{- $text = replaceRE `\s+\S*$` "" $text -}}
+      {{- $text = printf "%s…" (strings.TrimRight ",;:" $text) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $text -}}

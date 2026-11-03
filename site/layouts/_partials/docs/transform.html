@@ -1,0 +1,38 @@
+{{- /* Space Command's pass over a rendered doc: tags and versions as the app's chips, ␣⌘ and the
+       panel's icons drawn as they look, and each list of steps in a box. Code and images keep their text. */ -}}
+{{- $html := .html -}}
+
+{{- /* `#p0` becomes a chip in its role's colour. A fence's text ends in a newline, so it never matches. */ -}}
+{{- $html = replaceRE `<code>#([A-Za-z][\w-]*)</code>` `<span class="tag category">#$1</span>` $html -}}
+{{- range $pattern, $role := dict "p0" "p0" "p1" "p1" "p2" "p2" "p3" "p3" "p4" "p4" "idea|ideas|ideation" "idea" "snooze|snoozed|future" "snooze" -}}
+  {{- $html = replaceRE (printf `<span class="tag category">#((?i:%s))</span>` $pattern) (printf `<span class="tag %s">#$1</span>` $role) $html -}}
+{{- end -}}
+{{- /* A version is a chip in mono, and an @handle a plain chip; @today and friends are dates, not people. */ -}}
+{{- $html = replaceRE `<code>(\d+\.\d+\.\d+)</code>` `<span class="tag version">$1</span>` $html -}}
+{{- $html = replaceRE `<code>(@[A-Za-z][\w.-]*)</code>` `<span class="tag category">$1</span>` $html -}}
+{{- $html = replaceRE `<span class="tag category">(@(?:today|tomorrow|yesterday)[\w.-]*)</span>` `<code>$1</code>` $html -}}
+
+{{- /* Everything outside code and images: the bare mark as the menu bar draws it, the badge as the panel's header does. */ -}}
+{{- $mark := `<span class="mark" role="img" aria-label="␣⌘"><svg viewBox="7 18 49 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 36.5v6.5h13v-6.5" stroke-width="3.6"/><path transform="translate(27 17) scale(1.25)" stroke-width="2.6" d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></g></svg></span>` -}}
+{{- $badge := `<img class="badge-inline" src="/favicon.svg" alt="␣⌘">` -}}
+{{- $keep := `(?s)<pre>.*?</pre>|<code>.*?</code>|<img [^>]*>` -}}
+{{- $kept := findRE $keep $html -}}
+{{- $out := "" -}}
+{{- range $i, $text := split (replaceRE $keep "\x00" $html) "\x00" -}}
+  {{- $text = replace $text "␣⌘ badge" "\x01 badge" -}}
+  {{- $text = replace $text "␣⌘" $mark -}}
+  {{- $text = replace $text "\x01" $badge -}}
+  {{- $text = replaceRE `<strong>([+−])</strong>` `<span class="mark glyph">$1</span>` $text -}}
+  {{- $text = replaceRE `[⋮ⓘ→]` `<span class="mark glyph">$0</span>` $text -}}
+  {{- $out = print $out $text -}}
+  {{- if lt $i (len $kept) }}{{ $out = print $out (index $kept $i) }}{{ end -}}
+{{- end -}}
+{{- $html = $out -}}
+
+{{- /* Each numbered list, with its "To …:" line, in a box. */ -}}
+{{- if .steps -}}
+  {{- $html = replaceRE `(?s)<p>(To [^<]*:)</p>\s*<ol>(.*?)</ol>` `<div class="steps"><p class="steps-for">$1</p><ol data-boxed>$2</ol></div>` $html -}}
+  {{- $html = replaceRE `(?s)<ol>.*?</ol>` `<div class="steps">$0</div>` $html -}}
+  {{- $html = replace $html "<ol data-boxed>" "<ol>" -}}
+{{- end -}}
+{{- return $html -}}

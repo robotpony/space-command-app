@@ -1,0 +1,12 @@
+{{- /* In docs, a link to a bare page.md goes to that page's address, so the Markdown still works
+       as files: setup.md to /help/setup/, keys.md#panel to /help/keys/#panel, index.md to /help/. */ -}}
+{{- $href := .Destination -}}
+{{- if eq .Page.Type "docs" -}}
+  {{- with findRESubmatch `^([A-Za-z0-9_-]+)\.md(#.*)?$` $href 1 -}}
+    {{- $topic := index . 0 1 -}}
+    {{- $href = printf "%s%s/%s" $.Page.CurrentSection.RelPermalink $topic (index . 0 2) -}}
+    {{- if eq $topic "index" }}{{ $href = printf "%s%s" $.Page.CurrentSection.RelPermalink (index . 0 2) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* */ -}}

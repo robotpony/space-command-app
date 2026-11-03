@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- $title := partial "docs/page-title.html" . }}
+{{- $description := partial "docs/page-description.html" . }}
+<title>{{ $title }}</title>
+{{ partial "head-icons.html" . }}
+<meta name="theme-color" content="{{ site.Params.themeColor }}">
+<meta name="description" content="{{ $description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="{{ site.Title }}">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $description }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ site.Params.ogImage }}">
+<meta property="og:image:alt" content="{{ site.Params.ogImageAlt }}">
+<meta property="og:locale" content="{{ site.Params.ogLocale }}">
+<meta name="twitter:card" content="summary">
+<style>
+{{ (resources.Get "css/tokens.css").Content | safeCSS }}
+{{ (resources.Get "css/frame.css").Content | safeCSS }}
+</style>
+</head>
+<body>
+<header class="site-head">
+<div class="stripe" aria-hidden="true"></div>
+<div class="wrap">
+  {{ partial "header.html" . }}
+</div>
+</header>
+<div class="wrap">
+
+  {{ block "main" . }}{{ end }}
+
+  <div class="stripe thin" aria-hidden="true"></div>
+  <footer>
+    {{- range site.Params.footer }}
+    <span>{{ . | safeHTML }}</span>
+    {{- end }}
+  </footer>
+</div>
+</body>
+</html>

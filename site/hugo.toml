@@ -1,0 +1,125 @@
+# space-command.ca. The repo root is the Swift package, so the site lives here,
+# and its sources stay where the other sessions and tools expect them: help in
+# docs/help/, the changelog at the root, the pages and mocks in docs/design/mocks/.
+baseURL = "https://space-command.ca/"
+title = "Space Command"
+locale = "en-CA"
+defaultContentLanguage = "en"
+theme = "hugo-warped-product"
+# The home page, 404 and privacy are still whole HTML files, mounted as they are.
+# tools/deploy.sh writes the sitemap and robots.txt.
+disableKinds = ["home", "404", "sitemap", "robotsTXT", "rss", "taxonomy", "term"]
+
+[params]
+themeColor = "#1398b9"
+ogImage = "https://space-command.ca/social.png"
+ogImageAlt = "Space Command: Your projects already live in plain text. Coming soon for macOS 26."
+ogLocale = "en_CA"
+docsTitle = "Space Command help"
+docsHome = "Help"
+docsNavLabel = "Help pages"
+# One span each.
+footer = [
+  "© 2026 Bruce Alderson",
+  '<a href="/">space-command.ca</a>',
+  '<a href="/help/">Help</a>',
+  "Built in Canada 🇨🇦",
+  'No cookies, no tracking. <a href="/privacy.html">Privacy policy</a>',
+]
+
+[[cascade]]
+type = "docs"
+[cascade.target]
+path = "{/help,/help/**}"
+
+# No smart quotes or bare-URL links, and raw HTML (<kbd>) kept.
+[markup.goldmark.renderer]
+unsafe = true
+[markup.goldmark.parser]
+wrapStandAloneImageWithinParagraph = false
+[markup.goldmark.extensions]
+linkify = false
+strikethrough = false
+taskList = false
+[markup.goldmark.extensions.typographer]
+disable = true
+[markup.highlight]
+codeFences = false
+
+[[module.mounts]]
+source = "content"
+target = "content"
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+[[module.mounts]]
+source = "assets"
+target = "assets"
+[[module.mounts]]
+source = "static"
+target = "static"
+
+# Help and the changelog.
+[[module.mounts]]
+source = "../docs/help"
+target = "content/help"
+files = ["! index.md", "! shots/**", "! downloads/**"]
+[[module.mounts]]
+source = "../docs/help/index.md"
+target = "content/help/_index.md"
+[[module.mounts]]
+source = "../CHANGELOG.md"
+target = "content/changelog/_index.md"
+[[module.mounts]]
+source = "../docs/help/shots"
+target = "static/help/shots"
+[[module.mounts]]
+source = "../docs/help/downloads"
+target = "static/help/downloads"
+
+# The whole-file pages, unchanged for the first pass.
+[[module.mounts]]
+source = "../docs/design/mocks/teaser-site.html"
+target = "static/index.html"
+[[module.mounts]]
+source = "../docs/design/mocks/privacy.html"
+target = "static/privacy.html"
+[[module.mounts]]
+source = "../docs/design/mocks/404.html"
+target = "static/404.html"
+[[module.mounts]]
+source = "../docs/design/mocks/find-my-key.html"
+target = "static/find-my-key.html"
+[[module.mounts]]
+source = "../docs/design/mocks/pricing.html"
+target = "static/pricing/index.html"
+
+# Icons, shots, the shared-link image and the host's settings.
+[[module.mounts]]
+source = "../docs/design/mocks/favicon.svg"
+target = "static/favicon.svg"
+[[module.mounts]]
+source = "../docs/design/mocks/favicon-32.png"
+target = "static/favicon-32.png"
+[[module.mounts]]
+source = "../docs/design/mocks/apple-touch-icon.png"
+target = "static/apple-touch-icon.png"
+[[module.mounts]]
+source = "../docs/design/mocks/favicon.ico"
+target = "static/favicon.ico"
+[[module.mounts]]
+source = "../docs/design/mocks/shots"
+target = "static/shots"
+files = ["**.png"]
+[[module.mounts]]
+source = "../marketing/palette-social-dark.png"
+target = "static/social.png"
+[[module.mounts]]
+source = "../docs/design/mocks/.htaccess"
+target = "static/.htaccess"
+
+# The mocks as they are, unlinked. site/static/mocks/.htaccess is their own.
+[[module.mounts]]
+source = "../docs/design/mocks"
+target = "static/mocks"
+files = ["! .htaccess"]
