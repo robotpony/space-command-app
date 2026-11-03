@@ -58,12 +58,15 @@ extension PostsController {
         // Before `hugo` runs, so a read-only beta doesn't make a draft it can't save.
         if let reason = library.readOnly() { return HugoError(line: reason) }
         let text: String
-        if let path = await preview.hugoPATH() {
-            switch await Self.hugoNew(inside, in: folderURL(of: site), path: path, log: HugoPreview.log(of: site.name)) {
+        let log = PreviewLog(site: site.name)
+        log.begin("New post \(inside)", folder: folderURL(of: site).path(percentEncoded: false))
+        if let path = await preview.hugoPATH(logging: log) {
+            switch await Self.hugoNew(inside, in: folderURL(of: site), path: path, log: log) {
             case .success(let made): text = HugoNewPost.adjusted(made, title: title)
             case .failure(let error): return error
             }
         } else {
+            log.note("Writing the draft without hugo.")
             text = written(title, section: section, in: site)
         }
         if let refused = await library.perform("New Post", [FileChange(file, .create(text))]) {
@@ -98,10 +101,10 @@ extension PostsController {
 
     /// `hugo new content <inside>` in the site's folder, into a scratch
     /// content folder, so the site is untouched until the Writer makes the
-    /// file. Returns the text it made. Its output replaces the site's log,
+    /// file. Returns the text it made. Its output goes in the site's log,
     /// as a Preview start's does.
     private nonisolated static func hugoNew(_ inside: String, in folder: URL, path: String,
-                                            log: URL) async -> Result<String, HugoError> {
+                                            log: PreviewLog) async -> Result<String, HugoError> {
         await Task.detached {
             let scratch = FileManager.default.temporaryDirectory.appending(path: "space-command-new-\(UUID().uuidString)")
             defer { try? FileManager.default.removeItem(at: scratch) }
@@ -118,16 +121,11 @@ extension PostsController {
             let output = Pipe()
             process.standardOutput = output
             process.standardError = output
-            let command = "hugo new content \(inside)"
-            func write(_ said: String) {
-                try? FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try? Data("\(Date.now.formatted(.iso8601)) \(command)\nin \(folder.path(percentEncoded: false))\n\n\(said)".utf8)
-                    .write(to: log)
-            }
+            log.note("Running: hugo new content \(inside)")
             do {
                 try process.run()
             } catch {
-                write(error.localizedDescription + "\n")
+                log.note("Couldn't run it: \(error.localizedDescription)")
                 return .failure(HugoError(line: error.localizedDescription, failure: .command))
             }
             let timeout = DispatchWorkItem { process.terminate() }
@@ -135,7 +133,8 @@ extension PostsController {
             let said = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             process.waitUntilExit()
             timeout.cancel()
-            write(said)
+            log.append(Data(said.utf8))
+            log.note("hugo new \(HugoLog.ending(status: process.terminationStatus, signalled: process.terminationReason == .uncaughtSignal)).")
             let made = (try? Data(contentsOf: scratch.appending(path: inside))).flatMap { String(data: $0, encoding: .utf8) }
             guard process.terminationStatus == 0, let made else {
                 return .failure(HugoError(line: HugoServer.errorLine(in: said, folder: folder.path(percentEncoded: false))

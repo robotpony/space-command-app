@@ -304,7 +304,7 @@ final class PostsController {
     /// Hide Posts: the site goes back to being offered, and its preview stops.
     func hide(_ site: HugoSite) {
         let folder = library.folder(of: site.ref)
-        preview.stop(folder)
+        preview.stop(folder, .hidden)
         if site.nestedIn == nil { hidden.insert(folder) }
         shown.remove(folder)
     }
@@ -1831,7 +1831,7 @@ private struct PulseLayer: NSViewRepresentable {
 /// Under a site's header when Preview couldn't run, in Dim, ending in the
 /// way out that fits: `hugo` wasn't found, with how to install it; the
 /// command failed, with Preview Settings…; or the site did, with the help.
-/// A failed start adds Show Log. The next ▶ clears it. A failed `hugo new`
+/// Either adds Show Log. The next ▶ clears it. A failed `hugo new`
 /// on the new-post row ends the same way.
 struct PreviewNote: View {
     let site: HugoSite
@@ -1847,7 +1847,7 @@ struct PreviewNote: View {
             }
             switch posts.previewState(of: site) {
             case .missing?:
-                Text(Self.note("Preview needs Hugo: `brew install hugo`.", links: [("How to install hugo", Self.installHelp)]))
+                Text(Self.note("Preview needs Hugo: `brew install hugo`.", links: [("How to install hugo", Self.installHelp), ("Show Log", Self.log)]))
             case .failed(let line, let failure)?:
                 Text(Self.failed(line ?? "Hugo stopped with an error.", failure))
                     .lineLimit(4)

@@ -10,8 +10,8 @@ import SpaceCommandCore
 /// folder goes. Preview is self-contained: a server started outside the app
 /// is never used (docs/design/posts.md, Preview is self-contained). Ours
 /// gets a port free over IPv4 and IPv6 alike, unless the command sets one,
-/// so localhost can't reach another server on it (T161). Each start writes
-/// its output to a log, replaced at the next start.
+/// so localhost can't reach another server on it (T161). Each start adds an
+/// entry to the site's log: the look for `hugo`, the output, how it ended (T177).
 @MainActor @Observable
 final class HugoPreview {
     static let shared = HugoPreview()
@@ -31,8 +31,22 @@ final class HugoPreview {
     @ObservationIgnored private var servers: [String: Process] = [:]
     /// What to open once a starting server is up: Preview on a post.
     @ObservationIgnored private var pending: [String: (URL) -> Void] = [:]
-    /// The login shell's `PATH`, once `hugo` was found on it.
-    @ObservationIgnored private var shellPath: String?
+    /// The current attempt's log, by folder, from ▶ until it has ended.
+    @ObservationIgnored private var logs: [String: PreviewLog] = [:]
+    /// `hugo` and the login shell's `PATH`, once it was found on it.
+    @ObservationIgnored private var found: HugoLookup.Found?
+
+    /// Why a server was stopped, for its log.
+    enum Stop: String {
+        case button = "Stopped by ■"
+        case hidden = "Stopped by Hide Posts"
+        case quit = "Stopped by quitting"
+        case gone = "Stopped: its folder went, or is no longer a site"
+    }
+
+    /// How long a server may start before its log says so. It's left
+    /// running: a big site can take this long to build.
+    private static let startWarning = 60
 
     #if DEBUG
     /// `--preview-state <starting|running|failed|missing>`: every site's deck
@@ -72,53 +86,71 @@ final class HugoPreview {
         }
         states[folder] = .starting
         pending[folder] = open
+        let log = PreviewLog(site: site)
+        logs[folder] = log
+        log.begin("Preview \(site)", folder: folder)
         Task {
-            let shellPath = await hugoPATH()
-            // ■ while the shell was looked in.
-            guard states[folder] == .starting else { return }
-            guard let shellPath else {
+            let path = await hugoPATH(logging: log)
+            // ■ while the shell was looked in, perhaps then ▶ again.
+            guard logs[folder] === log else { return }
+            guard let path else {
+                log.note("Not started: Preview needs hugo.")
+                logs[folder] = nil
                 states[folder] = .missing
                 pending[folder] = nil
                 return
             }
-            run(folder, site: site, command: command, basePath: basePath, path: shellPath)
+            run(folder, command: command, basePath: basePath, path: path, log: log)
         }
     }
 
     /// The login shell's `PATH` when `hugo` is on it, looked for once it's
-    /// found and again each time it isn't. New post runs `hugo` with it too.
-    func hugoPATH() async -> String? {
-        if shellPath == nil { shellPath = await Self.findHugo() }
-        return shellPath
+    /// found and again each time it isn't, each look going in `log`. New
+    /// post runs `hugo` with it too.
+    func hugoPATH(logging log: PreviewLog) async -> String? {
+        if let found {
+            log.note(["hugo was found earlier: \(found.hugo)", "PATH: \(found.path)"])
+            return found.path
+        }
+        log.note("Looking for hugo: \(Self.loginShell()) -l -c '\(HugoLookup.script)'")
+        let lookup = await Self.findHugo()
+        log.note(lookup.report)
+        found = lookup.found
+        return found?.path
     }
 
     /// ■: stops the site's server, or puts away its error.
-    func stop(_ folder: String) {
+    func stop(_ folder: String, _ why: Stop = .button) {
+        logs.removeValue(forKey: folder)?.note(why.rawValue + (states[folder] == .starting ? ", while still starting." : "."))
         pending[folder] = nil
         states[folder] = nil
         servers.removeValue(forKey: folder)?.terminate()
     }
 
     func stopAll() {
-        for folder in Array(states.keys) { stop(folder) }
+        for folder in Array(states.keys) { stop(folder, .quit) }
     }
 
     /// Stops the servers of sites no longer found: a folder removed, or no
     /// longer a site.
     func keep(only folders: Set<String>) {
-        for folder in states.keys where !folders.contains(folder) { stop(folder) }
+        for folder in states.keys where !folders.contains(folder) { stop(folder, .gone) }
     }
 
     /// Where a site's server output goes: `~/Library/Logs/Space Command/Preview <site>.log`,
     /// the Console app's usual place.
-    static func log(of site: String) -> URL {
+    nonisolated static func log(of site: String) -> URL {
         let name = "Preview " + site.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-") + ".log"
         return URL.libraryDirectory.appending(path: "Logs/Space Command").appending(path: name)
     }
 
-    /// Show Log: the site's log, in Console.
+    /// Show Log: the site's log, in Console, with a line saying so when
+    /// nothing has written to it yet.
     static func showLog(of site: String) {
         let log = log(of: site)
+        if !FileManager.default.fileExists(atPath: log.path(percentEncoded: false)) {
+            PreviewLog(site: site).note("Nothing has run for \(site) yet. Press ▶ to start its preview.")
+        }
         guard let console = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Console") else {
             NSWorkspace.shared.open(log)
             return
@@ -126,7 +158,7 @@ final class HugoPreview {
         NSWorkspace.shared.open([log], withApplicationAt: console, configuration: NSWorkspace.OpenConfiguration())
     }
 
-    private func run(_ folder: String, site: String, command given: String, basePath: String, path: String) {
+    private func run(_ folder: String, command given: String, basePath: String, path: String, log: PreviewLog) {
         // A port free over IPv4 and IPv6 (hugo's own fallback checks only
         // 127.0.0.1, so a server on it over IPv6 would answer localhost:
         // T154, T161), and a baseURL there, so its pages link the address
@@ -140,7 +172,8 @@ final class HugoPreview {
         var environment = ProcessInfo.processInfo.environment
         environment["PATH"] = path
         process.environment = environment
-        let output = ServerOutput(log: Self.startLog(of: site, command: command, folder: folder))
+        log.note("Running: \(command)")
+        let output = ServerOutput(log: log)
         let out = Pipe(), err = Pipe()
         process.standardOutput = out
         process.standardError = err
@@ -160,50 +193,55 @@ final class HugoPreview {
                     _ = output.append(rest, isError: isError)
                 }
             }
-            output.close()
             let status = ended.terminationStatus
             let signalled = ended.terminationReason == .uncaughtSignal
+            log.note("The server \(HugoLog.ending(status: status, signalled: signalled)).")
             Task { @MainActor in self?.ended(folder, process, status: status, signalled: signalled, output: output) }
         }
         do {
             try process.run()
             servers[folder] = process
+            warnIfStillStarting(folder, process, log: log)
         } catch {
+            log.note("Couldn't run it: \(error.localizedDescription)")
+            logs[folder] = nil
             states[folder] = .failed(error.localizedDescription, .command)
             pending[folder] = nil
+        }
+    }
+
+    /// A server still starting after a while says so in its log, in case the
+    /// "Web Server is available at" line never comes.
+    private func warnIfStillStarting(_ folder: String, _ process: Process, log: PreviewLog) {
+        Task {
+            try? await Task.sleep(for: .seconds(Self.startWarning))
+            guard servers[folder] === process, states[folder] == .starting else { return }
+            log.note("Still starting after \(Self.startWarning) s: hugo is running, but hasn't said \"Web Server is available at\". ■ stops it.")
         }
     }
 
     private func up(_ folder: String, _ process: Process, at address: URL) {
         guard servers[folder] === process, states[folder] == .starting else { return }
         states[folder] = .running(address)
+        logs[folder]?.note("Up at \(address.absoluteString).")
         pending.removeValue(forKey: folder)?(address)
     }
 
     private func ended(_ folder: String, _ process: Process, status: Int32, signalled: Bool, output: ServerOutput) {
-        // Stopped by ■, Hide Posts or quit: nothing to say.
+        // Stopped by ■, Hide Posts or quit: its log has said so already.
         guard servers[folder] === process else { return }
         servers[folder] = nil
         pending[folder] = nil
+        let log = logs.removeValue(forKey: folder)
         if status == 0 || signalled {
+            log?.note("Stopped on its own, not by Space Command.")
             states[folder] = nil
         } else {
             let text = output.text
-            states[folder] = .failed(HugoServer.errorLine(in: text.errors, folder: folder)
-                                     ?? HugoServer.errorLine(in: text.output, folder: folder),
-                                     HugoServer.failure(status: status, output: text.output + "\n" + text.errors))
+            let line = HugoServer.errorLine(in: text.errors, folder: folder) ?? HugoServer.errorLine(in: text.output, folder: folder)
+            log?.note("Failed: " + (line ?? "no error line found."))
+            states[folder] = .failed(line, HugoServer.failure(status: status, output: text.output + "\n" + text.errors))
         }
-    }
-
-    /// A new log for this start, headed by what ran where; nil when it can't
-    /// be written, which doesn't stop the server.
-    private static func startLog(of site: String, command: String, folder: String) -> FileHandle? {
-        let log = log(of: site)
-        let head = "\(Date.now.formatted(.iso8601)) \(command)\nin \(folder)\n\n"
-        try? FileManager.default.createDirectory(at: log.deletingLastPathComponent(), withIntermediateDirectories: true)
-        guard (try? Data(head.utf8).write(to: log)) != nil, let handle = try? FileHandle(forWritingTo: log) else { return nil }
-        _ = try? handle.seekToEnd()
-        return handle
     }
 
     /// The first port from 1313 that nothing holds on 127.0.0.1 or ::1.
@@ -237,32 +275,72 @@ final class HugoPreview {
         }
     }
 
-    /// The login shell's `PATH`, when `hugo` is on it; nil when it isn't, so
-    /// the next ▶ looks again. Read through `$SHELL -l`, which fish, zsh and
-    /// bash all take, with ten seconds for a slow profile.
-    nonisolated private static func findHugo() async -> String? {
-        await Task.detached {
-            let process = Process()
-            process.executableURL = URL(filePath: loginShell())
-            process.arguments = ["-l", "-c", "printenv PATH; command -v hugo"]
-            process.standardInput = FileHandle.nullDevice
-            process.standardError = FileHandle.nullDevice
-            let out = Pipe()
-            process.standardOutput = out
-            guard (try? process.run()) != nil else { return nil }
-            let timeout = DispatchWorkItem { process.terminate() }
-            DispatchQueue.global().asyncAfter(deadline: .now() + 10, execute: timeout)
-            let data = out.fileHandleForReading.readDataToEndOfFile()
-            process.waitUntilExit()
-            timeout.cancel()
-            let lines = String(decoding: data, as: UTF8.self).split(whereSeparator: \.isNewline).map(String.init)
-            guard lines.count >= 2, lines.last?.hasPrefix("/") == true else { return nil }
-            return lines[lines.count - 2]
-        }.value
+    /// One look through `$SHELL -l`, which fish, zsh and bash all take, with
+    /// ten seconds for a slow profile. It reads until the shell has exited,
+    /// not until its pipes close, so something a profile left running can't
+    /// hold this up.
+    nonisolated private static func findHugo() async -> HugoLookup {
+        await Task.detached { lookForHugo() }.value
+    }
+
+    nonisolated private static func lookForHugo() -> HugoLookup {
+        let shell = loginShell()
+        let process = Process()
+        process.executableURL = URL(filePath: shell)
+        process.arguments = ["-l", "-c", HugoLookup.script]
+        process.standardInput = FileHandle.nullDevice
+        let out = Pipe(), err = Pipe()
+        process.standardOutput = out
+        process.standardError = err
+        let started = Date.now
+        do {
+            try process.run()
+        } catch {
+            return HugoLookup(shell: shell, launchError: error.localizedDescription)
+        }
+        let said = LookupOutput()
+        let closed = DispatchSemaphore(value: 0)
+        for (pipe, isError) in [(out, false), (err, true)] {
+            pipe.fileHandleForReading.readabilityHandler = { handle in
+                let data = handle.availableData
+                if data.isEmpty {
+                    handle.readabilityHandler = nil
+                    closed.signal()
+                } else {
+                    said.append(data, isError: isError)
+                }
+            }
+        }
+        let stop = DispatchWorkItem {
+            said.timedOut = true
+            process.terminate()
+        }
+        // A shell stuck past its SIGTERM.
+        let pid = process.processIdentifier
+        let kill = DispatchWorkItem { _ = Darwin.kill(pid, SIGKILL) }
+        let timeout = TimeInterval(HugoLookup.timeout)
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout, execute: stop)
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout + 2, execute: kill)
+        process.waitUntilExit()
+        stop.cancel()
+        kill.cancel()
+        // A moment for what's left to read, closed or not.
+        for _ in 0..<2 { _ = closed.wait(timeout: .now() + 1) }
+        out.fileHandleForReading.readabilityHandler = nil
+        err.fileHandleForReading.readabilityHandler = nil
+        return HugoLookup(shell: shell, status: process.terminationStatus,
+                          signalled: process.terminationReason == .uncaughtSignal, timedOut: said.timedOut,
+                          seconds: Date.now.timeIntervalSince(started), output: said.text.output, errors: said.text.errors)
     }
 
     /// The user's login shell, from their account, then `$SHELL`.
     nonisolated private static func loginShell() -> String {
+        #if DEBUG
+        // `--login-shell <path>`: looks for `hugo` through that instead, so
+        // T177 can test a shell without it, or a slow one.
+        let args = CommandLine.arguments
+        if let at = args.firstIndex(of: "--login-shell"), at + 1 < args.count { return args[at + 1] }
+        #endif
         if let entry = getpwuid(getuid()), let shell = entry.pointee.pw_shell {
             let path = String(cString: shell)
             if !path.isEmpty { return path }
@@ -271,26 +349,97 @@ final class HugoPreview {
     }
 }
 
+/// A site's Preview log: `~/Library/Logs/Space Command/Preview <site>.log`,
+/// one object per attempt, every attempt an entry after the last (T177). It
+/// opens the file for each write, to append, so a Preview and a New post
+/// sharing it can't overwrite each other, and a failed write stops nothing.
+final class PreviewLog: Sendable {
+    private let url: URL
+    private static let lock = NSLock()
+
+    init(site: String) {
+        url = HugoPreview.log(of: site)
+    }
+
+    /// Starts this attempt's entry, first trimming the log if it's over its
+    /// limit.
+    func begin(_ title: String, folder: String) {
+        Self.lock.withLock {
+            let size = (try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false))[.size] as? Int) ?? 0
+            if size > HugoLog.limit, let log = try? Data(contentsOf: url), let kept = HugoLog.trimmed(log) {
+                try? kept.write(to: url, options: .atomic)
+            }
+            write(Data("\n\(HugoLog.mark)\(Self.timestamp()) \(title)\nin \(folder)\n".utf8))
+        }
+    }
+
+    /// A step, timed.
+    func note(_ line: String) {
+        note([line])
+    }
+
+    /// A step, timed, then its detail under it.
+    func note(_ lines: [String]) {
+        let time = Self.timestamp().dropFirst(11).prefix(8)
+        let text = lines.enumerated().map { $0 == 0 ? "[\(time)] \($1)\n" : "  \($1)\n" }.joined()
+        Self.lock.withLock { write(Data(text.utf8)) }
+    }
+
+    /// What the server printed.
+    func append(_ data: Data) {
+        Self.lock.withLock { write(data) }
+    }
+
+    private func write(_ data: Data) {
+        let path = url.path(percentEncoded: false)
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let descriptor = open(path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
+        guard descriptor >= 0 else { return }
+        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        try? handle.write(contentsOf: data)
+    }
+
+    /// Local time with its offset, as `2026-11-03T10:59:21-0700`.
+    private static func timestamp() -> String {
+        Date.ISO8601FormatStyle(timeZone: .current).format(.now)
+    }
+}
+
+/// What the login shell said, as it comes, while looking for `hugo`.
+private final class LookupOutput: @unchecked Sendable {
+    private let lock = NSLock()
+    private var output = Data()
+    private var errors = Data()
+    private var stopped = false
+
+    func append(_ data: Data, isError: Bool) {
+        lock.withLock { if isError { errors += data } else { output += data } }
+    }
+
+    var timedOut: Bool {
+        get { lock.withLock { stopped } }
+        set { lock.withLock { stopped = newValue } }
+    }
+
+    var text: (output: String, errors: String) {
+        lock.withLock { (String(decoding: output, as: UTF8.self), String(decoding: errors, as: UTF8.self)) }
+    }
+}
+
 /// A server's output as it comes, written to its log, the tail of each
 /// stream kept for its error line, watched for the "Web Server is available
 /// at …" line.
 private final class ServerOutput: @unchecked Sendable {
     private let lock = NSLock()
-    private var log: FileHandle?
+    private let log: PreviewLog
+    private var written = 0
     private var output = ""
     private var errors = ""
     private var found = false
     private static let kept = 8_000
 
-    init(log: FileHandle?) {
+    init(log: PreviewLog) {
         self.log = log
-    }
-
-    func close() {
-        lock.lock()
-        defer { lock.unlock() }
-        try? log?.close()
-        log = nil
     }
 
     /// Adds what was read, and returns the server's address the first time
@@ -299,7 +448,12 @@ private final class ServerOutput: @unchecked Sendable {
         let chunk = String(decoding: data, as: UTF8.self)
         lock.lock()
         defer { lock.unlock() }
-        try? log?.write(contentsOf: data)
+        // A server left running can't fill the disk; how it ends still goes in.
+        if written <= HugoLog.runLimit {
+            written += data.count
+            log.append(data)
+            if written > HugoLog.runLimit { log.note("Its output stops here in the log: over 1 MB this run.") }
+        }
         if isError { errors = String((errors + chunk).suffix(Self.kept)) } else { output = String((output + chunk).suffix(Self.kept)) }
         guard !found else { return nil }
         // Whole lines only, so a port cut off mid-read isn't taken.

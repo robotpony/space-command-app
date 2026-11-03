@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.146.2 — 2026-11-03
+
+### Fixed
+
+- Preview's log now explains why a preview didn't start: how the search for Hugo went, what the server printed, and how it ended, with a time on each step. It keeps earlier starts rather than replacing them, and Show Log is there when Hugo can't be found too.
+
 ## 0.146.1 — 2026-10-30
 
 ### Fixed

@@ -193,4 +193,61 @@ import Testing
         #expect(HugoServer.command(config: "hugo.toml", preview: "tools/hugo.preview.toml")
             == "hugo server -D -F --renderToMemory --config hugo.toml,tools/hugo.preview.toml")
     }
+
+    // MARK: Preview's log (T177)
+
+    @Test func lookupFindsHugoAroundWhatAProfilePrints() {
+        let path = "/usr/bin:/opt/homebrew/bin"
+        let plain = HugoLookup(shell: "/bin/zsh", output: "\(path)\n/opt/homebrew/bin/hugo\n")
+        #expect(plain.found == .init(path: path, hugo: "/opt/homebrew/bin/hugo"))
+        let chatty = HugoLookup(shell: "/bin/zsh", output: "Welcome back\n\(path)\n/opt/homebrew/bin/hugo\nGoodbye\n")
+        #expect(chatty.found == .init(path: path, hugo: "/opt/homebrew/bin/hugo"))
+    }
+
+    @Test func lookupWithoutHugoFindsNothing() {
+        // The PATH line isn't hugo's path, nor is the greeting before it a PATH.
+        #expect(HugoLookup(shell: "/bin/zsh", output: "Welcome back\n/usr/bin:/bin\n").found == nil)
+        #expect(HugoLookup(shell: "/bin/zsh", output: "/usr/bin:/opt/hugo\n").found == nil)
+        #expect(HugoLookup(shell: "/bin/zsh", output: "").found == nil)
+        // An alias isn't a path.
+        #expect(HugoLookup(shell: "/bin/zsh", output: "/usr/bin\nalias hugo=hugo-extended\n").found == nil)
+    }
+
+    @Test func lookupReportSaysWhatHappened() {
+        let found = HugoLookup(shell: "/bin/fish", seconds: 0.25, output: "/usr/bin\n/usr/bin/hugo\n").report
+        #expect(found == ["The login shell /bin/fish exited with status 0 after 0.2 s.",
+                          "hugo: /usr/bin/hugo", "PATH: /usr/bin", "Its errors: none"])
+        let missing = HugoLookup(shell: "/bin/fish", status: 1, output: "/usr/bin\n", errors: "config.fish: oops\n").report
+        #expect(missing == ["The login shell /bin/fish exited with status 1 after 0.0 s.", "hugo wasn't found.",
+                            "Its output:", "  /usr/bin", "Its errors:", "  config.fish: oops"])
+        let slow = HugoLookup(shell: "/bin/fish", status: 15, signalled: true, timedOut: true, seconds: 10).report
+        #expect(slow == ["The login shell /bin/fish hadn't finished after 10 s, and was stopped.", "hugo wasn't found.",
+                         "Its output: none", "Its errors: none"])
+        let broken = HugoLookup(shell: "/bin/nope", launchError: "No such file").report
+        #expect(broken == ["The login shell /bin/nope couldn't run: No such file"])
+    }
+
+    @Test func endingNamesAStatusOrASignal() {
+        #expect(HugoLog.ending(status: 1, signalled: false) == "exited with status 1")
+        #expect(HugoLog.ending(status: 15, signalled: true) == "ended on signal 15 (Terminated: 15)")
+    }
+
+    @Test func logWithinItsLimitIsLeftAlone() {
+        #expect(HugoLog.trimmed(Data("=== one\nout\n".utf8), limit: 100) == nil)
+    }
+
+    @Test func logOverItsLimitKeepsItsNewestWholeEntries() throws {
+        let old = String(repeating: "old line\n", count: 20)
+        let log = "=== first\n\(old)=== second\nnew line\n=== third\nnewest\n"
+        let kept = try #require(HugoLog.trimmed(Data(log.utf8), limit: 100))
+        #expect(String(decoding: kept, as: UTF8.self) == "(Older entries were trimmed.)\n=== second\nnew line\n=== third\nnewest\n")
+    }
+
+    @Test func logWithOneHugeEntryKeepsItsLastWholeLines() throws {
+        let log = "=== only\n" + (1...50).map { "line \($0)\n" }.joined()
+        let kept = String(decoding: try #require(HugoLog.trimmed(Data(log.utf8), limit: 40)), as: UTF8.self)
+        #expect(kept.hasPrefix("(Older entries were trimmed.)\nline "))
+        #expect(kept.hasSuffix("line 50\n"))
+        #expect(!kept.contains("=== only"))
+    }
 }

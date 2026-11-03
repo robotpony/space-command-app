@@ -1108,6 +1108,16 @@ PY
 EOF
 chmod +x "$T/motion/change.sh"
 
+# no-hugo-shell.sh (0.146.2, T177): a login shell without hugo, for Preview's
+# log: tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh
+cat > "$T/no-hugo-shell.sh" <<'EOF'
+#!/bin/sh
+echo "A profile that prints a greeting"
+echo "A profile that complains" >&2
+echo "/usr/bin:/bin"
+EOF
+chmod +x "$T/no-hugo-shell.sh"
+
 # squash-phase (0.145.0, T172): a finished phase with an earlier squash
 # and nested notes, and one a tick away from done, for Squash Phase.
 R="$T/squash-phase"
@@ -1292,6 +1302,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Copies go to the place in view (0.108.0): with the panel open, on Tasks in \`hugo-site\`'s scope, copy a line of text from any app: on Clipboard, it's under hugo-site, not only All copies. On Posts in \`post-tasks\`, copy again: it's under post-tasks. Open "Stew night"'s detail and copy: post-tasks again. On Today, All tasks or All sites, a copy is only in All copies. In \`repo-with-docs-site\`'s Posts scope, turn on its Docs site, open Docs and copy: the Clipboard scope menu lists Docs after the projects, and the copy is there. Close the panel and copy again: it's only in All copies (0.109.1).
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
+- Preview's log (0.146.2): \`no-hugo-shell.sh\` is a login shell without \`hugo\`, for \`tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh\`. Steps are in TESTING.md's T177; the sites are \`preview-site\` and \`preview-broken\`.
 EOF
 
 # Take test/ entries out of the root's own config, if it has any.
