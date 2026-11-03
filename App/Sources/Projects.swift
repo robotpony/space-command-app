@@ -337,8 +337,8 @@ struct SinceLine: View {
 }
 
 /// A project's card, leading every tab under the focus while it's picked:
-/// one line that opens, with the health dot, how active it is, what's new
-/// since the last Hide in Amber, and the bars. Open, it holds the news, the
+/// one line that opens, with the health dot, how active it is, its open flags
+/// and what's new since the last Hide in Amber, and the bars. Open, it holds the news, the
 /// health rows, Preview and Project info, stopping at about half the panel
 /// (docs/design/panel.md, Projects is a filter, not a tab).
 struct ProjectCard: View {
@@ -414,12 +414,16 @@ struct ProjectCard: View {
         }
     }
 
-    /// "Active yesterday · 1 flag · 2 new", what's new in Amber.
+    /// "Active yesterday · 1 flag · 2 new", those in Amber.
     private func line(_ health: ProjectHealth?) -> Text {
         let (status, stale) = ProjectStatus.recency(health, dates: dates)
         var news: [String] = []
+        // Every open flag, as the card's rows list them; recency starts the line.
+        let flags = HealthFlag.flags(health, project: nil, others: [], dates: dates).count { flag in
+            if case .recency = flag.kind { false } else { true }
+        }
+        if flags > 0 { news.append("\(flags) flag\(flags == 1 ? "" : "s")") }
         if let found = ProjectLooks.news(of: project, tasks: tasks) {
-            if !found.flags.isEmpty { news.append("\(found.flags.count) flag\(found.flags.count == 1 ? "" : "s")") }
             if !found.done.isEmpty { news.append("\(found.done.count) done") }
             if !found.fresh.isEmpty { news.append("\(found.fresh.count) new") }
         }

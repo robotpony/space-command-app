@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.150.1 — 2026-11-03
+
+### Changed
+
+- A project card's line now counts every open flag, not only new ones, so a closed card reads "Active yesterday · 1 flag".
+
 ## 0.150.0 — 2026-11-03
 
 ### Added
