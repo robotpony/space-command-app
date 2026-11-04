@@ -155,6 +155,22 @@ final class Tour {
         }
     }
 
+    #if DEBUG
+    /// `--add-tour --tour-done`: the tour just written, as it reads once
+    /// done, its snooze line snoozed and every other box ticked. A write of
+    /// its own, after the first read, so the ticks count as progress.
+    func finishForShot() async {
+        guard let library, let file else { return }
+        let refused = await library.perform("Finish Tour", [FileChange(file, .edit { text in
+            .success(text.split(separator: "\n", omittingEmptySubsequences: false).map { line in
+                guard line.hasPrefix("- [ ] ") else { return String(line) }
+                return line.contains("Snooze") ? line + " #snooze" : "- [x] " + line.dropFirst(6)
+            }.joined(separator: "\n"))
+        })])
+        if refused != nil { NSLog("Finish Tour: refused") }
+    }
+    #endif
+
     /// The tour's file, from the mock (docs/design/mocks/space-command-ux.html › Onboarding).
     static func text(hugo: Bool) -> String {
         var text = """

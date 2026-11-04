@@ -315,6 +315,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     Task {
                         if let problem = await Tour.shared.add(in: root.id, hugo: hugo) { NSLog("Add Tour: \(problem)") }
                         try? await Task.sleep(for: .seconds(2))
+                        if args.contains("--tour-done") {
+                            await Tour.shared.finishForShot()
+                            try? await Task.sleep(for: .seconds(2))
+                        }
                         draw()
                     }
                     return
