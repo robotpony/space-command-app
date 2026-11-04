@@ -169,7 +169,8 @@ enum ProjectLooks {
         guard let snapshot = tasks.library.snapshot, hasNews(folder, health: health) else { return nil }
         let since = lastLooked(folder)
         let (located, tagged) = snapshot.items(in: project)
-        let items = located + tagged
+        // A tagged heading is an item of its own, but not a task anyone did.
+        let items = (located + tagged).filter { $0.item.source != .taggedHeading }
         let done = items.filter { !$0.doneBeforeFirstRead && ($0.doneSince.map { $0 > since } ?? false) }
         let fresh = items.filter { $0.openSince.map { $0 > since } ?? false }
         // Only flags new since the last Hide: the rest stay on the card below.

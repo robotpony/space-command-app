@@ -2,6 +2,15 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.150.2 — 2026-11-03
+
+### Fixed
+
+- The tour is now `Tour.md`, so its idea line shows as an idea and its struck-through line counts as done. A tour you already added keeps working as it is.
+- The tour finishes once its last task is ticked or snoozed. A snoozed task used to hold it open, with nothing left to tick.
+- The Tour done card shows on Tasks only, on All tasks or the tour's project, and not during a search.
+- A project card's done and new counts no longer include tagged headings.
+
 ## 0.150.1 — 2026-11-03
 
 ### Changed

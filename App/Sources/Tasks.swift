@@ -2645,8 +2645,10 @@ struct TasksView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         // A beta's last days, its end, or its missing key, first under focus.
                         BetaBanner()
-                        // The tour finished: onboarding's last word, leading Tasks.
-                        if let snapshot = tasks.library.snapshot, Tour.shared.showsCard(in: snapshot) {
+                        // The tour finished: onboarding's last word, leading Tasks
+                        // on All or the tour's project.
+                        if search.isEmpty, Tour.shared.cardBelongs(in: scope), let snapshot = tasks.library.snapshot,
+                           Tour.shared.showsCard(in: snapshot) {
                             TourDoneCard()
                         }
                         // While searching, only the results show, under the
