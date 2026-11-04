@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.152.1 — 2026-11-04
+
+### Changed
+
+- A renamed project keeps every name it has had. Tags and copies with any earlier name still find it, unless another project has that name now.
+
 ## 0.152.0 — 2026-11-04
 
 ### Added

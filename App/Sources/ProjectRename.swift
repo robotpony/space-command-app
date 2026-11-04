@@ -20,7 +20,7 @@ enum ProjectRename {
         while true {
             let alert = NSAlert()
             alert.messageText = "Rename \(project.name)"
-            alert.informativeText = problem ?? "The folder stays \(project.folderName), and no file changes. #\(Project.slug(project.folderName)) still links here, as the new name's tag does."
+            alert.informativeText = problem ?? "The folder stays \(project.folderName), and no file changes. Tags and copies with its earlier names still find it."
             alert.accessoryView = field
             alert.addButton(withTitle: "Rename")
             alert.addButton(withTitle: "Cancel")

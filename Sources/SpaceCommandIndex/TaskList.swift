@@ -281,20 +281,25 @@ public struct TaskList: Equatable, Sendable {
         return entries.map { ($0.name, $0.scope) }
     }
 
-    /// The renamed project a scope name meant before its rename, or a nested
-    /// project's under a renamed parent, ignoring case: an older copy's
-    /// "in <scope>" still files. Nil when none does, or when two could.
+    /// The project a scope name meant under one of its other names (its
+    /// folder's, or an earlier one), or a nested project's under its parent's,
+    /// ignoring case: an older copy's "in <scope>" still files. Nil when none
+    /// does, or when two could.
     public static func formerScope(_ name: String, in snapshot: IndexSnapshot) -> RootPath? {
-        func former(_ project: ProjectInfo) -> String? {
-            guard let ref = project.parent, let parent = snapshot.project(ref) else {
-                return project.project.isRenamed ? project.project.folderName : nil
+        func matches(_ project: ProjectInfo) -> Bool {
+            let names: [String]
+            if let ref = project.parent, let parent = snapshot.project(ref) {
+                let current = ProjectInfo.nestedName(project.project.name, at: project.ref.path, in: parent.project.name, at: parent.ref.path)
+                names = project.project.allNames.flatMap { own in
+                    parent.project.allNames.map { ProjectInfo.nestedName(own, at: project.ref.path, in: $0, at: parent.ref.path) }
+                }.filter { $0 != current }
+            } else {
+                names = project.project.allNames.filter { $0 != project.project.name }
             }
-            guard project.project.isRenamed || parent.project.isRenamed else { return nil }
-            return ProjectInfo.nestedName(project.project.folderName, at: project.ref.path,
-                                          in: parent.project.folderName, at: parent.ref.path)
+            return names.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
         }
-        let matches = snapshot.projects.filter { former($0)?.caseInsensitiveCompare(name) == .orderedSame }
-        return matches.count == 1 ? matches[0].ref : nil
+        let found = snapshot.projects.filter(matches)
+        return found.count == 1 ? found[0].ref : nil
     }
 
     /// How active a group is, for ranking Today's focus: the newest change

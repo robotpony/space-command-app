@@ -8,8 +8,8 @@ import SwiftUI
 struct PickerEntry: Identifiable, Equatable {
     var ref: RootPath
     var name: String
-    /// A renamed project's folder name, which typing finds too.
-    var folderName: String?
+    /// A renamed project's folder name and earlier names, which typing finds too.
+    var otherNames: [String] = []
     var folder: String
     var depth = 0
     /// "repo", "vault", "site", or "folder" for one you marked.
@@ -100,7 +100,7 @@ struct ProjectPicker: View {
         let words = query.lowercased().split(separator: " ").map(String.init)
         if !words.isEmpty {
             let matches = entries.filter { entry in words.allSatisfy { word in
-                entry.name.lowercased().contains(word) || entry.folderName?.lowercased().contains(word) == true
+                entry.name.lowercased().contains(word) || entry.otherNames.contains { $0.lowercased().contains(word) }
             } }
             let all = state.tab.allTitle.lowercased()
             return (words.allSatisfy { all.contains($0) } ? [Row()] : []) + matches.map { Row(entry: $0) }

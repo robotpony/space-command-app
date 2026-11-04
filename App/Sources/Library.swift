@@ -304,11 +304,11 @@ final class Library {
     /// and undone with ⌘Z.
     func renameProject(_ project: RootPath, to name: String?) {
         guard let index else { return }
-        let before = snapshot?.project(project).flatMap { $0.project.isRenamed ? $0.project.name : nil }
         Task {
             do {
+                let before = try await index.projectNameState(of: project)
                 try await index.setProjectName(project, to: name)
-                appSide.append((Date(), false, { try await $0.setProjectName(project, to: before) }, UUID()))
+                appSide.append((Date(), false, { try await $0.restoreProjectName(project, to: before) }, UUID()))
             } catch {
                 NSSound.beep()
             }

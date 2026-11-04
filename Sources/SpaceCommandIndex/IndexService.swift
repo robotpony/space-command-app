@@ -437,7 +437,29 @@ public actor IndexService {
     public func setProjectName(_ project: RootPath, to name: String?) throws {
         let name = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let folder = try store.projectRecords().first { $0.rootID == project.root && $0.path == project.path }?.name
-        try store.setProjectName(project, name.isEmpty || name == folder ? nil : name)
+        let new = name.isEmpty || name == folder ? nil : name
+        let state = try projectNameState(of: project)
+        guard new != state.name else { return }
+        // The name it's leaving stays an alias; the one it's taking back isn't one now.
+        var earlier = state.earlierNames
+        if let current = state.name, !earlier.contains(where: { $0.caseInsensitiveCompare(current) == .orderedSame }) {
+            earlier.append(current)
+        }
+        if let new { earlier.removeAll { $0.caseInsensitiveCompare(new) == .orderedSame } }
+        try store.setProjectName(project, new)
+        try store.setProjectEarlierNames(project, earlier)
+        changed.yield(project.root)
+    }
+
+    /// A project's name of the user's and its earlier names, as they stand.
+    public func projectNameState(of project: RootPath) throws -> ProjectNameState {
+        ProjectNameState(name: try store.projectNames()[project], earlierNames: try store.projectEarlierNames()[project] ?? [])
+    }
+
+    /// Puts both back: ⌘Z on a rename, so a name undone was never a name.
+    public func restoreProjectName(_ project: RootPath, to state: ProjectNameState) throws {
+        try store.setProjectName(project, state.name)
+        try store.setProjectEarlierNames(project, state.earlierNames)
         changed.yield(project.root)
     }
 
@@ -631,10 +653,12 @@ public actor IndexService {
         let folders = try store.allFolders().filter { !covered.contains($0.rootID) }
         let projectRecords = try store.projectRecords().filter { !covered.contains($0.rootID) }
         let projectNames = try store.projectNames()
+        let earlierNames = try store.projectEarlierNames()
         var projects = projectRecords.map { record in
             ProjectInfo(ref: RootPath(root: record.rootID, path: record.path),
                         project: Project(name: projectNames[RootPath(root: record.rootID, path: record.path)] ?? record.name, path: record.path,
-                                         signals: Set(record.signals.compactMap(Project.Signal.init(rawValue:))), folderName: record.name),
+                                         signals: Set(record.signals.compactMap(Project.Signal.init(rawValue:))), folderName: record.name,
+                                         earlierNames: earlierNames[RootPath(root: record.rootID, path: record.path)] ?? []),
                         lastCommit: record.lastCommit, commits: record.commits.map(Date.init(timeIntervalSince1970:)),
                         branch: record.branch, remote: record.remote, localCommits: record.localCommits ?? 0,
                         started: record.started.map(Date.init(timeIntervalSince1970:)))

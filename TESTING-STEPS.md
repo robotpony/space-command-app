@@ -377,7 +377,10 @@ Since 0.151.0. Run `tools/debug.sh test --beside --folder <a scratch copy of the
 5. Press ⌘Z: the name goes back. Rename it again, quit and relaunch without the reset (`--store` with the same path): the name stays.
 6. Settings › Folders: its row says "shows as Feeding Timer", and Rename… there offers Use Folder Name, which puts the folder's name back.
 7. Rename a project to All tasks: it says that name is taken, and the ask stays open. Rename one to a name another project has: both show where they are, and a line with that tag asks which it means.
-8. Add a folder that's a repo with + in Settings › Folders, typing a name under the picker: it shows under that name, and the folder's own name is untouched. Add two at once with a name typed: both use their folders' names.
+8. Rename it Alpha, then Beta, then Gamma. A line tagged `#beta` still shows under it, and a copy "␣⌘ Copy · in Alpha" files under it. Typing "alpha" in the picker finds it. Rename it back to Beta: it shows as Beta, and `#gamma` lines link too.
+9. Rename it to a mistyped name, then press ⌘Z. Copy "␣⌘ Copy · in <the mistyped name>": it's unfiled, since an undone name was never a name.
+10. Rename another project to Alpha: `#alpha` lines now go to that project, without asking.
+11. Add a folder that's a repo with + in Settings › Folders, typing a name under the picker: it shows under that name, and the folder's own name is untouched. Add two at once with a name typed: both use their folders' names.
 
 ### T184. A project's card leads every tab
 

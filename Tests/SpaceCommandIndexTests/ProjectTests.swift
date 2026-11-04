@@ -297,4 +297,68 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(TaskList.formerScope("space-command", in: snapshot) == nil)
         await index.stop()
     }
+
+    @Test func everyEarlierNameStillFinds() async throws {
+        let tree = try makeProject()
+        try "- [ ] b #beta #todo\n- [ ] c #gamma #todo\n".write(to: tree.url.appending(path: "more.md"), atomically: true, encoding: .utf8)
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: "alpha")
+        try await index.setProjectName(ref, to: "beta")
+        try await index.setProjectName(ref, to: "gamma")
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.project(ref)?.project.earlierNames == ["alpha", "beta"])
+        #expect(snapshot.tagLinks["beta"] == .matched(ref))
+        #expect(snapshot.tagLinks["gamma"] == .matched(ref))
+        #expect(TaskList.formerScope("BETA", in: snapshot) == ref)
+        #expect(TaskList.formerScope("warped-space-command", in: snapshot) == ref)
+        #expect(TaskList.formerScope("gamma", in: snapshot) == nil)
+        #expect(TaskList.formerScope("alpha/themes/fugu", in: snapshot)?.path == "warped-space-command/themes/fugu")
+        await index.stop()
+    }
+
+    @Test func aNameTakenBackIsntAlsoAnEarlierOne() async throws {
+        let tree = try makeProject()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: "alpha")
+        try await index.setProjectName(ref, to: "beta")
+        try await index.setProjectName(ref, to: "Alpha")
+        #expect(try await index.projectNameState(of: ref) == ProjectNameState(name: "Alpha", earlierNames: ["beta"]))
+        // Back to the folder's name: what it was called still finds it.
+        try await index.setProjectName(ref, to: nil)
+        #expect(try await index.projectNameState(of: ref) == ProjectNameState(name: nil, earlierNames: ["beta", "Alpha"]))
+        // The same name again changes nothing.
+        try await index.setProjectName(ref, to: "beta")
+        try await index.setProjectName(ref, to: "beta")
+        #expect(try await index.projectNameState(of: ref) == ProjectNameState(name: "beta", earlierNames: ["Alpha"]))
+        await index.stop()
+    }
+
+    @Test func undoPutsBothBackSoAMistakeIsntAnAlias() async throws {
+        let tree = try makeProject()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: "alpha")
+        let before = try await index.projectNameState(of: ref)
+        try await index.setProjectName(ref, to: "mistake")
+        try await index.setProjectName(ref, to: "beta")
+        try await index.restoreProjectName(ref, to: before)
+        #expect(try await index.projectNameState(of: ref) == before)
+        #expect(try await index.snapshot().project(ref)?.project.earlierNames.isEmpty == true)
+        await index.stop()
+    }
+
+    @Test func aProjectWithTheNameNowWinsOverAnEarlierOne() async throws {
+        let tree = try makeProject()
+        try "- [ ] g #garden #todo\n".write(to: tree.url.appending(path: "more.md"), atomically: true, encoding: .utf8)
+        try FileManager.default.createDirectory(at: tree.url.appending(path: "garden/.git"), withIntermediateDirectories: true)
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: "garden")
+        try await index.setProjectName(ref, to: "beta")
+        let snapshot = try await index.snapshot()
+        #expect(snapshot.tagLinks["garden"] == .matched(RootPath(root: ref.root, path: "garden")))
+        await index.stop()
+    }
 }

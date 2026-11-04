@@ -133,6 +133,15 @@ struct ProjectNameRecord: Codable, FetchableRecord, PersistableRecord {
     var name: String
 }
 
+/// A name a project had before its current one, which still finds it.
+struct ProjectEarlierNameRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "projectEarlierName"
+    var rootID: RootID
+    var path: String
+    var name: String
+    var position: Int
+}
+
 struct DismissedSuggestionRecord: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "dismissedSuggestion"
     var rootID: RootID

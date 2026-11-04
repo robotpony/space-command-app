@@ -723,7 +723,7 @@ final class TasksController {
             let parent = listed.filter { $0 != ref && $0.contains(ref) }.max { $0.path.count < $1.path.count }
             let short = parent.map { ref.path.dropFirst($0.path.isEmpty ? 0 : $0.path.count + 1) }.map(String.init)
             return PickerEntry(ref: ref, name: entry.name,
-                               folderName: snapshot.project(ref).flatMap { $0.project.isRenamed ? $0.project.folderName : nil },
+                               otherNames: snapshot.project(ref)?.project.allNames.filter { $0 != entry.name } ?? [],
                                folder: snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root,
                                depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref), short: short,
                                span: snapshot.health[ref]?.span)

@@ -301,6 +301,15 @@ public final class Store: Sendable {
                 t.primaryKey(["rootID", "path"])
             }
         }
+        migrator.registerMigration("v24: earlier project names") { db in
+            try db.create(table: "projectEarlierName") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("name", .text).notNull()
+                t.column("position", .integer).notNull()
+                t.primaryKey(["rootID", "path", "name"])
+            }
+        }
         return migrator
     }
 
@@ -345,7 +354,7 @@ extension Store {
     func removeRoot(_ root: RootID) throws {
         try db.write { db in
             for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth", "doneSeen",
-                                             "ideaSeen", "projectName"] {
+                                             "ideaSeen", "projectName", "projectEarlierName"] {
                 try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
             }
         }
@@ -573,6 +582,21 @@ extension Store {
                 try ProjectNameRecord(rootID: project.root, path: project.path, name: name).save(db)
             } else {
                 _ = try ProjectNameRecord.deleteOne(db, key: ["rootID": project.root, "path": project.path])
+            }
+        }
+    }
+
+    /// Each project's earlier names, oldest first.
+    func projectEarlierNames() throws -> [RootPath: [String]] {
+        let rows = try db.read { try ProjectEarlierNameRecord.order(Column("position")).fetchAll($0) }
+        return Dictionary(grouping: rows) { RootPath(root: $0.rootID, path: $0.path) }.mapValues { $0.map(\.name) }
+    }
+
+    func setProjectEarlierNames(_ project: RootPath, _ names: [String]) throws {
+        try db.write { db in
+            try db.execute(sql: "DELETE FROM projectEarlierName WHERE rootID = ? AND path = ?", arguments: [project.root, project.path])
+            for (position, name) in names.enumerated() {
+                try ProjectEarlierNameRecord(rootID: project.root, path: project.path, name: name, position: position).save(db)
             }
         }
     }
