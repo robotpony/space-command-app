@@ -289,7 +289,7 @@ Since 0.95.0, in `Tour.md` since 0.150.2, with its first task to see the file an
 5. Check where the card shows. It's on All tasks too. It's gone during a search, on another project, and on Today.
 6. Click Remove Tour: no question (only ticks and tags changed), and the folder goes to the Trash. Press ⌘Z in the panel: it's back, though the card stays gone.
 7. Add a line of your own to the tour's `Tour.md`. Right-click the project's name (its scope title) and choose Remove Tour…: it asks, and says something was edited or added. Cancel.
-8. Quit, run `rm -rf "/tmp/sc-tour/Space Command Tour" /tmp/sc-tour.sqlite*`, and run step 2's command again. In the welcome, turn off Show posts for Hugo sites. The offer no longer says "and your Hugo site", and after Add Tour the project has no "Your Hugo site" section. Progress reads 0 / 5.
+8. Quit, run `rm -rf "/tmp/sc-tour/Space Command Tour" /tmp/sc-tour.sqlite*`, and run step 2's command again. In the welcome, turn off Show posts for Hugo sites. The offer no longer says "and your Hugo site", and after Add Tour the project has no "Your Hugo site" section. Progress reads 0 / 5. Turn the switch back on in Settings › Hugo Sites, since it outlasts a reset.
 9. Quit, run `rm -rf /tmp/sc-tour /tmp/sc-tour.*`, then `/debug`.
 
 ### T43. Resizing the panel
