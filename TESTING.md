@@ -4,32 +4,33 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Reading and writing files
 
-- [ ] T173. Every in-place write uses the edit card
-- [ ] T136. ⌘Z undoes in order, squashes included
-- [ ] T172. Squash a finished phase
-- [ ] T135. The squash notice
-- [ ] T158. A whole file to triage, an unnumbered plan, and filing a copy
-- [ ] T156. Triage lists, from a file and from a copy
-- [ ] T115. A heading's project tag covers its section
-- [ ] T112. A grouped BUGS.md reads as a list
-- [ ] T110. Tags at file and heading level
-- [ ] T104. A ticked comment task still counts as done
-- [ ] T45. New Round
-- [ ] T44. Three-state test boxes
-- [ ] T42. Tests stay out of Tasks
-- [ ] T39. Today keeps file order
-- [ ] T38. Rows keep their file order
-- [ ] T24. A PLAN.md in a new subfolder shows up
-- [ ] T22. Settings › Tasks › Task files
-- [ ] T13. Today lists new lines, not whole files
-- [ ] T6. Unsnooze
+- [x] T173. Every in-place write uses the edit card
+- [x] T136. ⌘Z undoes in order, squashes included
+- [x] T172. Squash a finished phase
+- [x] T135. The squash notice
+- [x] T158. A whole file to triage, an unnumbered plan, and filing a copy
+- [x] T156. Triage lists, from a file and from a copy
+- [x] T115. A heading's project tag covers its section
+- [x] T112. A grouped BUGS.md reads as a list
+- [x] T110. Tags at file and heading level
+- [x] T104. A ticked comment task still counts as done
+- [x] T45. New Round
+- [x] T44. Three-state test boxes
+- [x] T42. Tests stay out of Tasks
+- [x] T39. Today keeps file order
+- [x] T38. Rows keep their file order
+- [x] T24. A PLAN.md in a new subfolder shows up
+- [x] T22. Settings › Tasks › Task files
+- [x] T13. Today lists new lines, not whole files
+- [x] T6. Unsnooze
 
 ### First run and the panel
 
-- [ ] T137. Reopen where you left it
-- [ ] T96. No top border docked, and Dock to screen edges
-- [ ] T69. The panel takes the keyboard and first click from another app
-- [ ] T66. A self-contained test run, and the welcome's two ways in
+- [ ] T185. Dragging the panel by its empty space
+- [x] T137. Reopen where you left it
+- [x] T96. No top border docked, and Dock to screen edges
+- [x] T69. The panel takes the keyboard and first click from another app
+- [x] T66. A self-contained test run, and the welcome's two ways in
 - [ ] T57. The tour
 - [ ] T43. Resizing the panel
 - [ ] T41. About over a full-screen app

@@ -232,6 +232,18 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T185. Dragging the panel by its empty space
+
+Since 0.150.5. Run `/debug` and test on your own copy.
+
+1. Drag the panel by each of these, and it moves: the header's gap, the left margin beside a card, the gap between two cards on Tasks, and the empty space under the last row of a short list.
+2. Do the same on Posts, Clipboard, the Projects board on Today, and a focus's detail.
+3. Drag it from a row, a checkbox and a tab: it doesn't move, and each still takes its click.
+4. Drop it near a side edge: it docks. Drop it elsewhere: it floats.
+5. Scroll a long list with the trackpad, with the pointer over empty space and over a row, then use ↓ and ↑ to run past the screen: it scrolls and follows the selection as before.
+6. Open search and type, then click empty space in the list: the field keeps the keyboard, so typing still goes to search.
+7. Run T43: the edges still resize, not move. That's the riskiest part, since the drag space now sits under them.
+
 ### T137. Reopen where you left it
 
 Since 0.131.0. Run `/debug`, and turn on Settings › General › Panel › Reopen where you left it.

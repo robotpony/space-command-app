@@ -1222,6 +1222,7 @@ struct ClipboardView: View {
                 }
             }
             .padding(.vertical, 8)
+            .dragsPanelBehind()
         }
         .scrollIndicators(.never)
         .fadesWhereCutOff()

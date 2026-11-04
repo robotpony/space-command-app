@@ -796,6 +796,7 @@ struct PostsView: View {
                     }
                     // Room for the focus card's glow, which the scroll view clips.
                     .padding(.vertical, 8)
+                    .dragsPanelBehind()
                 }
                 .scrollIndicators(.never)
                 .fadesWhereCutOff()

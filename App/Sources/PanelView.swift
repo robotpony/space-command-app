@@ -736,6 +736,8 @@ struct PanelView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.panelHeight, height)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        // The margins and the gaps between the panel's parts drag it.
+        .background(PanelDragSpace())
         // Solid charcoal, not Liquid Glass: an anchor, not a toy.
         .background(Palette.base)
         // The teaser's stripe, thin, docked or floating (question 61, C).
@@ -790,7 +792,7 @@ private struct PanelHeader: View {
                 .layoutPriority(1)
             Color.clear
                 .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 28)
-                .overlay(HeaderSpace())
+                .overlay(PanelDragSpace())
             TabBar(state: state, clipboardDot: clipboardDot)
         }
         // The ⋮'s box overhangs the content edge, so its dots sit where the
@@ -1045,9 +1047,12 @@ struct MoreButton: View {
     }
 }
 
-/// The header's empty space: a drag moves the panel, as the window
-/// background does elsewhere. A double-click no longer hides it (0.85.0).
-private struct HeaderSpace: NSViewRepresentable {
+/// The panel's empty space: a drag moves the panel. It's behind the panel's
+/// content and each list's, so controls keep their clicks. The window's
+/// isMovableByWindowBackground isn't enough: a window of SwiftUI content
+/// doesn't move by it, though its views all say they may (macOS 27.2,
+/// Xcode 27.2; plain AppKit content in the same window does).
+struct PanelDragSpace: NSViewRepresentable {
     final class Space: NSView {
         override var mouseDownCanMoveWindow: Bool { false }
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -1060,6 +1065,18 @@ private struct HeaderSpace: NSViewRepresentable {
     func makeNSView(context: Context) -> Space { Space() }
 
     func updateNSView(_ view: Space, context: Context) {}
+}
+
+extension View {
+    /// A panel list's content, in its scroll view: at least as tall as the
+    /// list, so the space under the last row and between rows drags the panel.
+    func dragsPanelBehind() -> some View {
+        ZStack(alignment: .top) {
+            Color.clear.containerRelativeFrame(.vertical)
+            self
+        }
+        .background(PanelDragSpace())
+    }
 }
 
 /// The click target for a header control, in AppKit. In the panel, which

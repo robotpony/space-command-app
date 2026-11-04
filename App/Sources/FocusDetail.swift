@@ -148,23 +148,26 @@ struct FocusDetail: View {
 
     var body: some View {
         ScrollView {
-            if let item = tasks.detailFocus() {
-                VStack(alignment: .leading, spacing: 12) {
-                    card(item)
-                    meta(item)
-                    children(item)
-                    HStack {
-                        Spacer(minLength: 0)
-                        Button("Remove Focus") { tasks.removeDetailFocus(item) }
-                            .buttonStyle(.bordered)
-                            .help("End the focus; its tasks stay open")
+            Group {
+                if let item = tasks.detailFocus() {
+                    VStack(alignment: .leading, spacing: 12) {
+                        card(item)
+                        meta(item)
+                        children(item)
+                        HStack {
+                            Spacer(minLength: 0)
+                            Button("Remove Focus") { tasks.removeDetailFocus(item) }
+                                .buttonStyle(.bordered)
+                                .help("End the focus; its tasks stay open")
+                        }
+                        .padding(.horizontal, 12)
                     }
-                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                } else {
+                    EmptyNote(text: "This focus has ended.")
                 }
-                .padding(.vertical, 8)
-            } else {
-                EmptyNote(text: "This focus has ended.")
             }
+            .dragsPanelBehind()
         }
         .scrollIndicators(.never)
         .fadesWhereCutOff()

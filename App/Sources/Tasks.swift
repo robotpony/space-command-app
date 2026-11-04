@@ -2711,6 +2711,7 @@ struct TasksView: View {
                     // A click on a result gives the list the keyboard, with
                     // search left open, so the row keys act on the row.
                     .simultaneousGesture(TapGesture().onEnded { state.leaveSearchField() }, isEnabled: state.searchFocused)
+                    .dragsPanelBehind()
                 }
                 .scrollIndicators(.never)
                 .fadesWhereCutOff()

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.150.5 — 2026-11-04
+
+### Fixed
+
+- The panel drags from any empty space again: its margins, the gaps between its parts, and the space between and below rows in a list. It had only been dragging from the gap in the header.
+
 ## 0.150.3 — 2026-11-03
 
 ### Changed
