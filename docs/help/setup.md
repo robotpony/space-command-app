@@ -104,7 +104,7 @@ Each task says what to try, and the file changes as you do it. A struck-through 
 
 Once every task is ticked or snoozed, a card leads Tasks: "**Tour done.** You've ticked, prioritized, focused, and snoozed: that's onboarding finished." It links to this page. The card shows on Tasks only, with All or the tour's project picked, and not during a search.
 
-![The Tour done card under the focus card, in the tour project. It reads "Tour done. You've ticked, prioritized, focused, and snoozed: that's onboarding finished. The tour can go now.", then "Next: Setting up Space Command", then Keep Tour and Remove Tour.](shot:tour-done "The card once the tour is done.")
+![The tour project with every task finished: its card's line reads "Active today · 6 done", and the progress line reads 6 / 6. The Tour done card sits under them. It reads "Tour done. You've ticked, prioritized, focused, and snoozed: that's onboarding finished. The tour can go now.", then "Next: Setting up Space Command", then Keep Tour and Remove Tour.](shot:tour-done "The card once the tour is done.")
 
 | To | Do this |
 | --- | --- |
