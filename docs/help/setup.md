@@ -96,15 +96,15 @@ To add the tour:
 1. Under "Add a tour?", pick the folder it goes in from the **In** menu.
 2. Click **Add Tour**.
 
-Space Command writes one file, `Space Command Tour/TODO.md`, into that folder, and treats it as a project. It's never written again, so the tour is yours to edit. If your folders have a Hugo site, the tour has a section for it too.
+Space Command writes one file, `Space Command Tour/Tour.md`, into that folder, and treats it as a project. It's never written again, so the tour is yours to edit. If your folders have a Hugo site and **Show posts for Hugo sites** is on, the tour has a section for it too.
 
-![The Space Command Tour project on Tasks. Under "Try these" are four tasks: Tick this box in the panel, Click this one, then give it p1, Click this one, then Focus, and Snooze this one; it leaves Today. Under "Your Hugo site" are two more: On Posts, press ▶ on a site to preview it, and Press + on it to start a draft post.](shot:tour "The tour, as it starts.")
+![The Space Command Tour project on Tasks, at 0 of 7. Under "Try these" are five tasks: Click the → above to see this file, Tick this box in the panel, Click this one, then give it p1, Click this one, then Focus, and Click this one, then Snooze; search still finds it. Under "Your Hugo site" are two more: On Posts, press ▶ on a site to preview it, and Press + on it to start a draft post. One idea is listed too: A thought on any line can be an #idea.](shot:tour "The tour, as it starts.")
 
 Each task says what to try, and the file changes as you do it. A struck-through line and a tag in backticks show what Space Command reads and what it skips.
 
-Once every box is ticked, a card leads Tasks: "**Tour done.** You've ticked, prioritised, focused, and snoozed: that's onboarding finished." It links to this page.
+Once every task is ticked or snoozed, a card leads Tasks: "**Tour done.** You've ticked, prioritized, focused, and snoozed: that's onboarding finished." It links to this page. The card shows on Tasks only, with All or the tour's project picked, and not during a search.
 
-![The Tour done card under the focus card, in the tour project. It reads "Tour done. You've ticked, prioritised, focused, and snoozed: that's onboarding finished. The tour can go now.", then "Next: Setting up Space Command", then Keep Tour and Remove Tour.](shot:tour-done "The card once the tour is done.")
+![The Tour done card under the focus card, in the tour project. It reads "Tour done. You've ticked, prioritized, focused, and snoozed: that's onboarding finished. The tour can go now.", then "Next: Setting up Space Command", then Keep Tour and Remove Tour.](shot:tour-done "The card once the tour is done.")
 
 | To | Do this |
 | --- | --- |
