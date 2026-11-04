@@ -59,8 +59,10 @@ extension TasksController {
             self?.infoProject = ref
             if let self, let scope = scopeName(.project(ref)) { showScope(scope) }
         })
-        menu.addItem(ClosureMenuItem(title: "Rename…") { [library] in
-            if let info = library.snapshot?.project(ref) { ProjectRename.ask(info, library: library) }
+        // On the project's own scope, under its card.
+        menu.addItem(ClosureMenuItem(title: "Rename…") { [weak self] in
+            self?.startRenaming(ref, inGroup: false)
+            if let self, let scope = scopeName(.project(ref)) { showScope(scope) }
         })
         // The tour goes as a whole, to the Trash, rather than as a promotion.
         if Tour.shared.isTour(ref) {
@@ -356,6 +358,22 @@ struct ProjectCard: View {
     @State private var hovering = false
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            card
+            if tasks.renaming == RenameTarget(project: project, inGroup: false) {
+                RenameCard(project: project, tasks: tasks)
+            }
+        }
+        #if DEBUG
+        .onAppear {
+            guard let info = tasks.library.snapshot?.project(project), ProjectRename.startsOpen(info.project),
+                  !CommandLine.arguments.contains("--rename-group") else { return }
+            tasks.startRenaming(project, inGroup: false)
+        }
+        #endif
+    }
+
+    @ViewBuilder private var card: some View {
         let _ = reviews
         let health = tasks.library.snapshot?.health[project]
         let open = state.projectCardOpen
@@ -571,6 +589,34 @@ private struct ProjectInfoView: View {
                 .font(Typeface.code(byMeta: true))
                 .foregroundStyle(Palette.text)
                 .help("Show in Finder")
+            }
+            if let earlier = info?.project.earlierNames, !earlier.isEmpty {
+                row("Earlier names", context: "Tags and copies with these names still find it, as they do with its folder's name.") {
+                    WrappingRow(spacing: 4) {
+                        ForEach(earlier, id: \.self) { name in
+                            HStack(spacing: 2) {
+                                Text(name)
+                                    .font(Typeface.meta())
+                                Button {
+                                    library.forgetProjectName(project, name)
+                                } label: {
+                                    Image(systemName: "xmark")
+                                        .font(.system(size: Typeface.scaled(8), weight: .semibold))
+                                        .foregroundStyle(Palette.dim)
+                                        .frame(width: 16, height: 16)
+                                        .contentShape(.rect)
+                                }
+                                .buttonStyle(.plain)
+                                .help("Forget \(name): its tag stops linking here. ⌘Z brings it back.")
+                                .accessibilityLabel("Forget \(name)")
+                            }
+                            .padding(.leading, 6)
+                            .padding(.trailing, 2)
+                            .frame(minHeight: 20)
+                            .background(Palette.overlay, in: .rect(cornerRadius: 4))
+                        }
+                    }
+                }
             }
             let detected = Self.detected(project: info, folder: url)
             if !detected.found.isEmpty {

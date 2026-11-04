@@ -316,6 +316,21 @@ final class Library {
         }
     }
 
+    /// Forget on an earlier name, undone with ⌘Z.
+    func forgetProjectName(_ project: RootPath, _ name: String) {
+        guard let index else { return }
+        Task {
+            do {
+                let before = try await index.projectNameState(of: project)
+                try await index.forgetProjectName(project, name)
+                appSide.append((Date(), false, { try await $0.restoreProjectName(project, to: before) }, UUID()))
+            } catch {
+                NSSound.beep()
+            }
+            await refresh()
+        }
+    }
+
     /// Not Now on "Treat as project?", or (false) back from Hidden.
     func dismissSuggestion(_ folder: RootPath, _ dismissed: Bool = true) {
         change { try await $0.setSuggestionDismissed(folder, dismissed) }

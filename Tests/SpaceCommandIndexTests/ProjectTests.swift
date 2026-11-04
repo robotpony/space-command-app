@@ -361,4 +361,72 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(snapshot.tagLinks["garden"] == .matched(RootPath(root: ref.root, path: "garden")))
         await index.stop()
     }
+
+    @Test func forgettingANameStopsItFinding() async throws {
+        let tree = try makeProject()
+        try "- [ ] b #beta #todo\n".write(to: tree.url.appending(path: "more.md"), atomically: true, encoding: .utf8)
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: "beta")
+        try await index.setProjectName(ref, to: "gamma")
+        let before = try await index.projectNameState(of: ref)
+        try await index.forgetProjectName(ref, "beta")
+        var snapshot = try await index.snapshot()
+        #expect(snapshot.project(ref)?.project.earlierNames.isEmpty == true)
+        #expect(snapshot.tagLinks["beta"] == .unmatched)
+        #expect(TaskList.formerScope("beta", in: snapshot) == nil)
+        try await index.restoreProjectName(ref, to: before)
+        snapshot = try await index.snapshot()
+        #expect(snapshot.tagLinks["beta"] == .matched(ref))
+        await index.stop()
+    }
+}
+
+@Suite struct ProjectNameCheckTests {
+    private let reserved: Set<String> = ["all tasks", "today"]
+    private let fresh = Project(name: "starter-timer", path: "starter-timer", signals: [.git])
+    private let renamed = Project(name: "Feeding Timer", path: "starter-timer", signals: [.git], folderName: "starter-timer", earlierNames: ["Feeder"])
+    private let dotfiles = Project(name: "dotfiles", path: "dotfiles", signals: [.git])
+
+    private func check(_ typed: String, _ project: Project) -> ProjectNameCheck {
+        ProjectNameCheck(typed, for: project, others: [dotfiles], reserved: reserved)
+    }
+
+    @Test func unchangedSaysNothingAndWaits() {
+        let result = check("starter-timer", fresh)
+        #expect(!result.canRename && !result.warns && result.note.isEmpty)
+    }
+
+    @Test func aNewNameSaysWhatLinks() {
+        let result = check("Feeding Timer", fresh)
+        #expect(result.canRename && !result.warns)
+        #expect(result.note == "Tags use #feeding-timer. #starter-timer still links. The folder and files don't change.")
+        #expect(check("Timer", renamed).note == "Tags use #timer. #feeding-timer, #starter-timer, #feeder still link. The folder and files don't change.")
+    }
+
+    @Test func takingBackAnEarlierNameSaysSo() {
+        #expect(check("Feeder", renamed).note.hasPrefix("Takes back an earlier name. Tags use #feeder."))
+    }
+
+    @Test func thePanelsNamesAreRefused() {
+        let result = check("All Tasks", fresh)
+        #expect(!result.canRename && result.warns)
+    }
+
+    @Test func anotherProjectsNameIsAllowedWithAWarning() {
+        let result = check("Dotfiles", fresh)
+        #expect(result.canRename && result.warns)
+        #expect(result.note == "dotfiles already has this name, so #dotfiles will ask which project it means.")
+    }
+
+    @Test func emptyWaitsAndTheFoldersOwnGoesBack() {
+        #expect(!check("  ", fresh).canRename)
+        let back = check("starter-timer", renamed)
+        #expect(back.canRename && back.note.contains("folder's name"))
+    }
+
+    @Test func aVaultTakesNoTags() {
+        let vault = Project(name: "notes", path: "notes", signals: [.vault])
+        #expect(check("Notes Vault", vault).note == "The folder and files don't change.")
+    }
 }

@@ -456,6 +456,14 @@ public actor IndexService {
         ProjectNameState(name: try store.projectNames()[project], earlierNames: try store.projectEarlierNames()[project] ?? [])
     }
 
+    /// Forget in Project info: that name stops finding the project. Its
+    /// folder's name always does, so that's never on the list.
+    public func forgetProjectName(_ project: RootPath, _ name: String) throws {
+        let earlier = try projectNameState(of: project).earlierNames.filter { $0 != name }
+        try store.setProjectEarlierNames(project, earlier)
+        changed.yield(project.root)
+    }
+
     /// Puts both back: ⌘Z on a rename, so a name undone was never a name.
     public func restoreProjectName(_ project: RootPath, to state: ProjectNameState) throws {
         try store.setProjectName(project, state.name)

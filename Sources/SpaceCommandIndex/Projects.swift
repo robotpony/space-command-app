@@ -183,6 +183,42 @@ public struct ProjectNameState: Equatable, Sendable {
     public var earlierNames: [String]
 }
 
+/// What a rename's card says about a typed name, as it's typed.
+public struct ProjectNameCheck: Equatable, Sendable {
+    public var canRename: Bool
+    /// The note in Amber: a name refused, or one with a consequence.
+    public var warns: Bool
+    public var note: String
+
+    /// - Parameter reserved: lowercased names the panel's own scopes use.
+    public init(_ typed: String, for project: Project, others: [Project], reserved: Set<String>) {
+        let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = name.lowercased()
+        let slug = Project.slug(name)
+        let unchanged = "The folder and files don't change."
+        (canRename, warns, note) = (true, false, "")
+        if name.isEmpty {
+            (canRename, note) = (false, "Type a name.")
+        } else if reserved.contains(lower) {
+            (canRename, warns, note) = (false, true, "\(name) is a name the panel already uses. Choose another.")
+        } else if name == project.name {
+            canRename = false
+        } else if name == project.folderName {
+            note = "Shows under its folder's name again. Its earlier names still find it."
+        } else if project.isVaultOnly {
+            note = unchanged
+        } else if let clash = others.first(where: { !$0.isVaultOnly && $0.tagSlugs.contains(slug) }) {
+            (warns, note) = (true, "\(clash.name) already has this name, so #\(slug) will ask which project it means.")
+        } else {
+            var seen: Set<String> = [slug]
+            let still = project.allNames.map(Project.slug).filter { seen.insert($0).inserted }.map { "#" + $0 }
+            let back = project.earlierNames.contains { $0.lowercased() == lower } ? "Takes back an earlier name. " : ""
+            let links = still.isEmpty ? "" : " \(still.joined(separator: ", ")) still \(still.count == 1 ? "links" : "link")."
+            note = "\(back)Tags use #\(slug).\(links) \(unchanged)"
+        }
+    }
+}
+
 public enum TagLink: Hashable, Sendable {
     /// Its slug matches exactly one project's name or folder's name, or
     /// failing those, one's earlier name.

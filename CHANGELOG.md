@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.153.0 — 2026-11-04
+
+### Added
+
+- Project info lists a renamed project's earlier names, and you can forget one so its tag stops linking there. ⌘Z brings it back.
+
+### Changed
+
+- Rename… opens on the panel's own edit card, under the project's card or in its group, rather than a system dialog. It says as you type what will link and what won't. In Settings › Folders, the project's row becomes the field.
+- Settings › Folders' project rows have icons for Rename and Leave Out, so a long folder name has more room.
+
 ## 0.152.1 — 2026-11-04
 
 ### Changed

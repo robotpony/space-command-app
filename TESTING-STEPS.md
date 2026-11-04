@@ -368,19 +368,22 @@ Since 0.65.1; was question 43.
 
 ### T186. Rename a project
 
-Since 0.151.0. Run `tools/debug.sh test --beside --folder <a scratch copy of the demo world>`, so your own names stay as they are.
+Since 0.151.0; on the panel's card since 0.153.0. Run `tools/debug.sh test --beside --folder <a scratch copy of the demo world>`, so your own names stay as they are.
 
-1. Right-click starter-timer's title, or its group's line on Tasks, and choose Rename…. The ask says the folder stays and no file changes. Name it Feeding Timer: the title, picker, board and every tab show the new name, and you stay on the project.
-2. In the picker, type "starter": Feeding Timer is listed.
-3. A line tagged `#starter-timer` still shows under it. Add a line tagged `#feeding-timer` to a note elsewhere: it shows there too. `git status` in the folder shows nothing changed by the rename.
-4. Copy a task from it: the ␣⌘ line says "in Feeding Timer". Copy the text "␣⌘ Copy · in starter-timer" from a note: it's filed under Feeding Timer, not "in starter-timer?".
-5. Press ⌘Z: the name goes back. Rename it again, quit and relaunch without the reset (`--store` with the same path): the name stays.
-6. Settings › Folders: its row says "shows as Feeding Timer", and Rename… there offers Use Folder Name, which puts the folder's name back.
-7. Rename a project to All tasks: it says that name is taken, and the ask stays open. Rename one to a name another project has: both show where they are, and a line with that tag asks which it means.
-8. Rename it Alpha, then Beta, then Gamma. A line tagged `#beta` still shows under it, and a copy "␣⌘ Copy · in Alpha" files under it. Typing "alpha" in the picker finds it. Rename it back to Beta: it shows as Beta, and `#gamma` lines link too.
-9. Rename it to a mistyped name, then press ⌘Z. Copy "␣⌘ Copy · in <the mistyped name>": it's unfiled, since an undone name was never a name.
-10. Rename another project to Alpha: `#alpha` lines now go to that project, without asking.
-11. Add a folder that's a repo with + in Settings › Folders, typing a name under the picker: it shows under that name, and the folder's own name is untouched. Add two at once with a name typed: both use their folders' names.
+1. Pick starter-timer and right-click its title: Rename…. The card opens under the project's card, with the name selected and no note. Scroll the list down first and try again: it comes back into view.
+2. Type Feeding Timer: the note shows the new tag and that `#starter-timer` still links. Press Return: the title, picker, board and every tab show the new name, and you stay on the project. Esc on another try closes the card and changes nothing.
+3. On All tasks, right-click its group's line: Rename…. The same card opens inside the group, and an open new-task row gives way to it.
+4. In the picker, type "starter": Feeding Timer is listed.
+5. A line tagged `#starter-timer` still shows under it. Add a line tagged `#feeding-timer` to a note elsewhere: it shows there too. `git status` in the folder shows nothing changed by the rename.
+6. Copy a task from it: the ␣⌘ line says "in Feeding Timer". Copy the text "␣⌘ Copy · in starter-timer" from a note: it's filed under Feeding Timer, not "in starter-timer?".
+7. Press ⌘Z: the name goes back. Rename it again, quit and relaunch without the reset (`--store` with the same path): the name stays.
+8. Settings › Folders: its row says "shows as Feeding Timer", with a pencil and an eye with a slash, whose names show on hover. The pencil turns the row into a field with the same note; Return renames, Esc cancels, and Use Folder Name puts the folder's name back. The eye still leaves it out, and the footnote explains it.
+9. Rename a project to All tasks: the note says that name is taken in Amber, and Rename stays off. Rename one to a name another project has: the note warns first and Rename works; both show where they are, and a line with that tag asks which it means.
+10. Rename it Alpha, then Beta, then Gamma. A line tagged `#beta` still shows under it, and a copy "␣⌘ Copy · in Alpha" files under it. Typing "alpha" in the picker finds it. Rename it back to Beta: the note says it takes back an earlier name, and `#gamma` lines link too.
+11. Rename it to a mistyped name, then press ⌘Z. Copy "␣⌘ Copy · in <the mistyped name>": it's unfiled, since an undone name was never a name.
+12. Rename another project to Alpha: `#alpha` lines now go to that project, without asking.
+13. Open its Project info: Earlier names lists each one. Press × on one: it's gone, and its tag stops linking here. ⌘Z brings it back. A project never renamed has no such row.
+14. Add a folder that's a repo with + in Settings › Folders, typing a name under the picker: it shows under that name, and the folder's own name is untouched. Add two at once with a name typed: both use their folders' names.
 
 ### T184. A project's card leads every tab
 

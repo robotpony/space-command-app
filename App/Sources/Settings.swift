@@ -1082,6 +1082,10 @@ private struct ProjectsSection: View {
     let library: Library
     @State private var refusal: String?
     @State private var open: Set<String> = []
+    /// The project whose row is its rename's field, and what's typed there.
+    @State private var renaming: RootPath?
+    @State private var draft = ""
+    @FocusState private var typing: Bool
     #if DEBUG
     /// `--unfold` opens every group, for `--snapshot`.
     private let unfold = CommandLine.arguments.contains("--unfold")
@@ -1130,6 +1134,9 @@ private struct ProjectsSection: View {
             .filter { project in !leaving.contains { project.ref.path == $0 || project.ref.path.hasPrefix($0 + "/") } }
             .sorted { $0.ref.path.localizedStandardCompare($1.ref.path) == .orderedAscending }
         Section {
+            #if DEBUG
+            let _ = openRenameFixture(projects)
+            #endif
             if projects.isEmpty {
                 Text("No projects found here yet.")
                     .foregroundStyle(.secondary)
@@ -1157,7 +1164,7 @@ private struct ProjectsSection: View {
             .font(SettingsType.header)
         } footer: { Group {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Leave Out adds a folder to what's ignored below. ⌘Z brings it back.")
+                Text("\(Image(systemName: "eye.slash")) Leave Out adds a folder to what's ignored below. ⌘Z brings it back.")
                     .foregroundStyle(.secondary)
                 if let refusal {
                     Text(refusal).foregroundStyle(.red)
@@ -1168,6 +1175,76 @@ private struct ProjectsSection: View {
     }
 
     @ViewBuilder private func projectRow(_ project: ProjectInfo, under group: String? = nil) -> some View {
+        if renaming == project.ref {
+            renameRow(project, under: group)
+        } else {
+            plainRow(project, under: group)
+        }
+    }
+
+    #if DEBUG
+    /// `--rename-project <name>`: that row starts as its field, for `--snapshot`.
+    private func openRenameFixture(_ projects: [ProjectInfo]) {
+        guard renaming == nil, let project = projects.first(where: { ProjectRename.startsOpen($0.project) }) else { return }
+        DispatchQueue.main.async {
+            guard renaming == nil else { return }
+            draft = ProjectRename.fixture ?? project.project.name
+            renaming = project.ref
+        }
+    }
+    #endif
+
+    /// Rename… in Settings: the row becomes the field, with the system's
+    /// controls and the same note as the panel's card.
+    private func renameRow(_ project: ProjectInfo, under group: String?) -> some View {
+        let path = project.ref.path
+        let check = ProjectRename.check(draft, for: project, in: library.snapshot)
+        let rename = {
+            guard check.canRename else { return }
+            library.renameProject(project.ref, to: draft)
+            renaming = nil
+        }
+        return VStack(alignment: .leading, spacing: SettingsType.scaled(6)) {
+            HStack(spacing: SettingsType.scaled(8)) {
+                ProjectKind(project: project.project)
+                Text(path.isEmpty ? "This folder" : (group.map { String(path.dropFirst($0.count + 1)) } ?? path) + "/")
+                    .font(path.isEmpty ? SettingsType.body : SettingsType.mono)
+                    .foregroundStyle(path.isEmpty ? .secondary : .primary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                TextField("New name", text: $draft, prompt: Text(project.project.folderName))
+                    .textFieldStyle(.roundedBorder)
+                    .labelsHidden()
+                    .focused($typing)
+                    .onSubmit(rename)
+                    .onExitCommand { renaming = nil }
+                    .onAppear { typing = true }
+            }
+            if !check.note.isEmpty {
+                Text(check.note)
+                    .font(SettingsType.note)
+                    .foregroundStyle(check.warns ? Palette.amber : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: SettingsType.scaled(8)) {
+                Spacer()
+                if project.project.isRenamed {
+                    Button("Use Folder Name") {
+                        library.renameProject(project.ref, to: nil)
+                        renaming = nil
+                    }
+                }
+                Button("Cancel") { renaming = nil }
+                Button("Rename", action: rename)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!check.canRename)
+            }
+        }
+        .padding(.leading, group == nil ? 0 : SettingsType.scaled(30))
+        .padding(.vertical, 1)
+    }
+
+    @ViewBuilder private func plainRow(_ project: ProjectInfo, under group: String? = nil) -> some View {
         let path = project.ref.path
         HStack(spacing: SettingsType.scaled(8)) {
             ProjectKind(project: project.project)
@@ -1184,19 +1261,12 @@ private struct ProjectsSection: View {
                     .truncationMode(.tail)
             }
             Spacer()
-            if group == nil {
-                Button("Rename…") { ProjectRename.ask(project, library: library) }
-                    .help("Show this project under another name; its folder and files stay as they are")
-            } else {
-                QuietButton("Rename…") { ProjectRename.ask(project, library: library) }
+            RowIcon(symbol: "pencil", label: "Rename…", help: "Show this project under another name; its folder and files stay as they are") {
+                draft = project.project.name
+                renaming = project.ref
             }
             if !path.isEmpty {
-                if group == nil {
-                    Button("Leave Out") { leaveOut(path) }
-                        .help("Leave this folder's projects out")
-                } else {
-                    QuietButton("Leave Out") { leaveOut(path) }
-                }
+                RowIcon(symbol: "eye.slash", label: "Leave Out", help: "Leave this folder's projects out") { leaveOut(path) }
             }
         }
         .padding(.leading, group == nil ? 0 : SettingsType.scaled(30))
@@ -1279,6 +1349,31 @@ private struct ProjectKind: View {
 }
 
 /// A button drawn as an outline, for a row's less prominent action.
+/// A project row's small action: an icon alone, its name on hover and to
+/// VoiceOver, so the folder's name gets the room.
+private struct RowIcon: View {
+    let symbol: String
+    let label: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: SettingsType.scaled(13)))
+                .foregroundStyle(hovering ? .primary : .secondary)
+                .frame(width: SettingsType.scaled(24), height: SettingsType.scaled(24))
+                .background(hovering ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .rect(cornerRadius: SettingsType.scaled(5)))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("\(label): \(help)")
+        .accessibilityLabel(label)
+    }
+}
+
 private struct QuietButton: View {
     let title: String
     let action: () -> Void

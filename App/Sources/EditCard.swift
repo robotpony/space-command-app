@@ -155,13 +155,15 @@ struct CardField: View {
     let label: String
     var mono = false
     var warns = false
+    /// Starts with its text selected, to type over: a rename's.
+    var selectsAll = false
     /// True for ⌘Return.
     let onSubmit: (Bool) -> Void
     let onCancel: () -> Void
     @State private var focused = false
 
     var body: some View {
-        GrowingField(text: $text, placeholder: placeholder, focus: focus, label: label, mono: mono,
+        GrowingField(text: $text, placeholder: placeholder, focus: focus, label: label, mono: mono, selectsAll: selectsAll,
                      focused: $focused, onSubmit: onSubmit, onCancel: onCancel)
             .padding(EditCard.Metrics.fieldInset)
             .frame(minHeight: Typeface.scaled(EditCard.Metrics.fieldMinHeight))
@@ -183,6 +185,7 @@ private struct GrowingField: NSViewRepresentable {
     let focus: Int
     let label: String
     let mono: Bool
+    let selectsAll: Bool
     @Binding var focused: Bool
     let onSubmit: (Bool) -> Void
     let onCancel: () -> Void
@@ -228,8 +231,11 @@ private struct GrowingField: NSViewRepresentable {
                 guard let window = field.window else { return }
                 context.coordinator.focused = true
                 guard field.currentEditor() == nil, window.makeFirstResponder(field) else { return }
-                // The cursor at the end, rather than the text all selected.
-                field.currentEditor()?.selectedRange = NSRange(location: field.stringValue.utf16.count, length: 0)
+                // The cursor at the end, rather than the text all selected,
+                // unless it's there to be typed over.
+                if !selectsAll {
+                    field.currentEditor()?.selectedRange = NSRange(location: field.stringValue.utf16.count, length: 0)
+                }
             }
         }
     }

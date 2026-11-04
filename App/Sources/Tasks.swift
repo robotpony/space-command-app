@@ -66,6 +66,8 @@ final class TasksController {
     var infoProject: RootPath?
     /// The group whose + is open, by id: its new-task row has the field.
     private(set) var adding: String?
+    /// A project's rename card, while it's open.
+    var renaming: RenameTarget?
     /// Add Task Here's section, which the row starts on.
     private(set) var addingHere: TaskList.Section?
     /// A plan phase's +: the phase, by name, that the row starts on.
@@ -2339,6 +2341,13 @@ final class TasksController {
         adding = adding == group.id ? nil : group.id
     }
 
+    /// Rename…: its card opens under the project's card or in its group, and
+    /// any new-task row gives way to it.
+    func startRenaming(_ project: RootPath, inGroup: Bool) {
+        stopAdding()
+        renaming = RenameTarget(project: project, inGroup: inGroup)
+    }
+
     /// A group line's Add Task Here: its + row, opened (never closed).
     func startAdding(_ group: TaskList.Group) {
         guard adding != group.id || addingHere != nil else { return }
@@ -3015,8 +3024,8 @@ struct TasksView: View {
                     Button("Go to Project") { tasks.showScope(projectScope) }
                     Divider()
                 }
-                if let project = group.project, let info = tasks.library.snapshot?.project(project) {
-                    Button("Rename…") { ProjectRename.ask(info, library: tasks.library) }
+                if let project = group.project {
+                    Button("Rename…") { tasks.startRenaming(project, inGroup: true) }
                     Divider()
                 }
                 // Its title, then its open items.
@@ -3047,6 +3056,18 @@ struct TasksView: View {
                            phase: tasks.addingPhase)
                     .id(tasks.addingSeed)
             }
+            if let project = group.project, tasks.renaming == RenameTarget(project: project, inGroup: true) {
+                RenameCard(project: project, tasks: tasks)
+                    .padding(.horizontal, 8)
+            }
+            #if DEBUG
+            // `--rename-project <name> --rename-group`: its group's card, for `--snapshot`.
+            let _ = {
+                guard CommandLine.arguments.contains("--rename-group"), tasks.renaming == nil, let project = group.project,
+                      let info = tasks.library.snapshot?.project(project), ProjectRename.startsOpen(info.project) else { return }
+                DispatchQueue.main.async { tasks.startRenaming(project, inGroup: true) }
+            }()
+            #endif
         }
     }
 
