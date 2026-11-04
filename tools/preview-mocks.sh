@@ -5,7 +5,7 @@
 #   tools/preview-mocks.sh                    the UX sketch
 #   tools/preview-mocks.sh teaser-site.html   any other file in docs/design/mocks/
 #
-# Port 1315, beside the site preview on 1314 and Hugo on 1313.
+# Port 1315, beside the site preview on 1320 and Hugo on 1313.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

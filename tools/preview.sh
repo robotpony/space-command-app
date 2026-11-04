@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Serve the space-command.ca site with Hugo, with live reload, and open it in Chrome.
-# Port 1314, so it can run beside a preview on 1313.
+# Port 1320, from the shared dev port list across the sites, beside a preview on 1313.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-PORT=1314
+PORT=1320
 URL="http://localhost:$PORT/"
 
 (cd site && ../tools/check-hugo.sh)
