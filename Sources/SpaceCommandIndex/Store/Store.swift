@@ -293,6 +293,14 @@ public final class Store: Sendable {
                 t.add(column: "staleSquashed", .boolean).notNull().defaults(to: false)
             }
         }
+        migrator.registerMigration("v23: project names") { db in
+            try db.create(table: "projectName") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.column("name", .text).notNull()
+                t.primaryKey(["rootID", "path"])
+            }
+        }
         return migrator
     }
 
@@ -337,7 +345,7 @@ extension Store {
     func removeRoot(_ root: RootID) throws {
         try db.write { db in
             for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth", "doneSeen",
-                                             "ideaSeen"] {
+                                             "ideaSeen", "projectName"] {
                 try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
             }
         }
@@ -550,6 +558,21 @@ extension Store {
                 try IdeaSeenRecord.filter(Column("rootID") == line.file.root && Column("path") == line.file.path
                                           && Column("key") == line.key)
                     .updateAll(db, Column("staleSquashed").set(to: squashed))
+            }
+        }
+    }
+
+    func projectNames() throws -> [RootPath: String] {
+        let rows = try db.read { try ProjectNameRecord.fetchAll($0) }
+        return Dictionary(rows.map { (RootPath(root: $0.rootID, path: $0.path), $0.name) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func setProjectName(_ project: RootPath, _ name: String?) throws {
+        try db.write { db in
+            if let name {
+                try ProjectNameRecord(rootID: project.root, path: project.path, name: name).save(db)
+            } else {
+                _ = try ProjectNameRecord.deleteOne(db, key: ["rootID": project.root, "path": project.path])
             }
         }
     }

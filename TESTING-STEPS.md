@@ -366,6 +366,19 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T186. Rename a project
+
+Since 0.151.0. Run `tools/debug.sh test --beside --folder <a scratch copy of the demo world>`, so your own names stay as they are.
+
+1. Right-click starter-timer's title, or its group's line on Tasks, and choose Rename…. The ask says the folder stays and no file changes. Name it Feeding Timer: the title, picker, board and every tab show the new name, and you stay on the project.
+2. In the picker, type "starter": Feeding Timer is listed.
+3. A line tagged `#starter-timer` still shows under it. Add a line tagged `#feeding-timer` to a note elsewhere: it shows there too. `git status` in the folder shows nothing changed by the rename.
+4. Copy a task from it: the ␣⌘ line says "in Feeding Timer". Copy the text "␣⌘ Copy · in starter-timer" from a note: it's filed under Feeding Timer, not "in starter-timer?".
+5. Press ⌘Z: the name goes back. Rename it again, quit and relaunch without the reset (`--store` with the same path): the name stays.
+6. Settings › Folders: its row says "shows as Feeding Timer", and Rename… there offers Use Folder Name, which puts the folder's name back.
+7. Rename a project to All tasks: it says that name is taken, and the ask stays open. Rename one to a name another project has: both show where they are, and a line with that tag asks which it means.
+8. Add a folder that's a repo with + in Settings › Folders, typing a name under the picker: it shows under that name, and the folder's own name is untouched. Add two at once with a name typed: both use their folders' names.
+
 ### T184. A project's card leads every tab
 
 Since 0.150.0. Run `/debug`.

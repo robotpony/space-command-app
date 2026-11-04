@@ -281,6 +281,22 @@ public struct TaskList: Equatable, Sendable {
         return entries.map { ($0.name, $0.scope) }
     }
 
+    /// The renamed project a scope name meant before its rename, or a nested
+    /// project's under a renamed parent, ignoring case: an older copy's
+    /// "in <scope>" still files. Nil when none does, or when two could.
+    public static func formerScope(_ name: String, in snapshot: IndexSnapshot) -> RootPath? {
+        func former(_ project: ProjectInfo) -> String? {
+            guard let ref = project.parent, let parent = snapshot.project(ref) else {
+                return project.project.isRenamed ? project.project.folderName : nil
+            }
+            guard project.project.isRenamed || parent.project.isRenamed else { return nil }
+            return ProjectInfo.nestedName(project.project.folderName, at: project.ref.path,
+                                          in: parent.project.folderName, at: parent.ref.path)
+        }
+        let matches = snapshot.projects.filter { former($0)?.caseInsensitiveCompare(name) == .orderedSame }
+        return matches.count == 1 ? matches[0].ref : nil
+    }
+
     /// How active a group is, for ranking Today's focus: the newest change
     /// among its task files. It stands in for the measure the Projects
     /// tab's momentum board will use.

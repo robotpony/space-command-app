@@ -59,6 +59,9 @@ extension TasksController {
             self?.infoProject = ref
             if let self, let scope = scopeName(.project(ref)) { showScope(scope) }
         })
+        menu.addItem(ClosureMenuItem(title: "Rename…") { [library] in
+            if let info = library.snapshot?.project(ref) { ProjectRename.ask(info, library: library) }
+        })
         // The tour goes as a whole, to the Trash, rather than as a promotion.
         if Tour.shared.isTour(ref) {
             menu.addItem(.separator())

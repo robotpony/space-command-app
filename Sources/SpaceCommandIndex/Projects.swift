@@ -178,7 +178,7 @@ public struct ProjectSuggestion: Hashable, Sendable {
 
 /// How a project or category tag reaches a project.
 public enum TagLink: Hashable, Sendable {
-    /// Its slug matches exactly one project folder's name.
+    /// Its slug matches exactly one project's name or folder's name.
     case matched(RootPath)
     /// The user pointed it at a project.
     case redirected(RootPath)
@@ -202,7 +202,7 @@ public enum TagLink: Hashable, Sendable {
         // Vaults never take tags: they're projects for scopes, the board
         // and health only (docs/architecture.md, Projects).
         let linkable = projects.filter { !$0.project.isVaultOnly }
-        let matches = linkable.filter { $0.project.tagSlug == slug }.map(\.ref)
+        let matches = linkable.filter { $0.project.tagSlugs.contains(slug) }.map(\.ref)
         if let override {
             guard let root = override.rootID, let path = override.path else { return .unlinked }
             let target = RootPath(root: root, path: path)

@@ -125,6 +125,14 @@ struct PromotionRecord: Codable, FetchableRecord, PersistableRecord {
     var path: String
 }
 
+/// A project's name of the user's; its folder keeps its own.
+struct ProjectNameRecord: Codable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "projectName"
+    var rootID: RootID
+    var path: String
+    var name: String
+}
+
 struct DismissedSuggestionRecord: Codable, FetchableRecord, PersistableRecord {
     static let databaseTableName = "dismissedSuggestion"
     var rootID: RootID

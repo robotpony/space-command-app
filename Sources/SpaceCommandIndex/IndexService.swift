@@ -431,6 +431,16 @@ public actor IndexService {
         changed.yield(folder.root)
     }
 
+    /// The name a project shows under, kept app-side; no file is rewritten.
+    /// Nil, empty or the folder's own name goes back to the folder's. A name
+    /// can wait for its folder to be a project (`Library.add`).
+    public func setProjectName(_ project: RootPath, to name: String?) throws {
+        let name = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let folder = try store.projectRecords().first { $0.rootID == project.root && $0.path == project.path }?.name
+        try store.setProjectName(project, name.isEmpty || name == folder ? nil : name)
+        changed.yield(project.root)
+    }
+
     /// Not Now on a "Treat as project?" suggestion (or undo it from Hidden).
     public func setSuggestionDismissed(_ folder: RootPath, _ dismissed: Bool) throws {
         try store.dismiss(folder, kind: ProjectSuggestion.dismissalKind, dismissed: dismissed)
@@ -620,10 +630,11 @@ public actor IndexService {
         let files = try store.allFiles().filter { !covered.contains($0.rootID) }
         let folders = try store.allFolders().filter { !covered.contains($0.rootID) }
         let projectRecords = try store.projectRecords().filter { !covered.contains($0.rootID) }
+        let projectNames = try store.projectNames()
         var projects = projectRecords.map { record in
             ProjectInfo(ref: RootPath(root: record.rootID, path: record.path),
-                        project: Project(name: record.name, path: record.path,
-                                         signals: Set(record.signals.compactMap(Project.Signal.init(rawValue:)))),
+                        project: Project(name: projectNames[RootPath(root: record.rootID, path: record.path)] ?? record.name, path: record.path,
+                                         signals: Set(record.signals.compactMap(Project.Signal.init(rawValue:))), folderName: record.name),
                         lastCommit: record.lastCommit, commits: record.commits.map(Date.init(timeIntervalSince1970:)),
                         branch: record.branch, remote: record.remote, localCommits: record.localCommits ?? 0,
                         started: record.started.map(Date.init(timeIntervalSince1970:)))

@@ -209,3 +209,92 @@ private func folder(_ path: String, _ markers: [String], chapters: Int = 0) -> F
         #expect(GitReader.facts(project: tree.url.appending(path: "worktree")).branch == "main")
     }
 }
+
+@Suite struct ProjectRenameTests {
+    private func makeProject() throws -> (url: URL, ref: (IndexService) async throws -> RootPath) {
+        let url = FileManager.default.temporaryDirectory.appending(path: "rename-\(UUID().uuidString)")
+        let repo = url.appending(path: "warped-space-command")
+        try FileManager.default.createDirectory(at: repo.appending(path: ".git"), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: repo.appending(path: "themes/fugu/.git"), withIntermediateDirectories: true)
+        try "- [ ] old #warped-space-command #todo\n- [ ] new #space-command #todo\n- [ ] other #garden #todo\n"
+            .write(to: url.appending(path: "notes.md"), atomically: true, encoding: .utf8)
+        return (url, { index in
+            let root = try await index.addRoot(url)
+            return RootPath(root: root, path: "warped-space-command")
+        })
+    }
+
+    @Test func aNameShowsAndBothTagsLink() async throws {
+        let tree = try makeProject()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: " Space Command ")
+        let snapshot = try await index.snapshot()
+        let project = try #require(snapshot.project(ref)?.project)
+        #expect(project.name == "Space Command")
+        #expect(project.folderName == "warped-space-command")
+        #expect(project.path == "warped-space-command")
+        #expect(snapshot.tagLinks["space-command"] == .matched(ref))
+        #expect(snapshot.tagLinks["warped-space-command"] == .matched(ref))
+        #expect(snapshot.tagLinks["garden"] == .unmatched)
+        let source = try String(contentsOf: tree.url.appending(path: "notes.md"), encoding: .utf8)
+        #expect(source.contains("#warped-space-command"))
+        await index.stop()
+    }
+
+    @Test func aNameOutlastsARebuildAndGoesWithItsFolder() async throws {
+        let tree = try makeProject()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: "space-command")
+        try await index.rebuild()
+        #expect(try await index.snapshot().project(ref)?.project.name == "space-command")
+        try await index.removeRoot(ref.root)
+        let again = try await index.addRoot(tree.url)
+        #expect(try await index.snapshot().project(RootPath(root: again, path: ref.path))?.project.isRenamed == false)
+        await index.stop()
+    }
+
+    @Test func emptyOrTheFoldersOwnNameGoesBack() async throws {
+        let tree = try makeProject()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        for back in ["", "  ", "warped-space-command"] {
+            try await index.setProjectName(ref, to: "space-command")
+            try await index.setProjectName(ref, to: back)
+            #expect(try await index.snapshot().project(ref)?.project.isRenamed == false)
+        }
+        try await index.setProjectName(ref, to: "space-command")
+        try await index.setProjectName(ref, to: nil)
+        #expect(try await index.snapshot().project(ref)?.project.isRenamed == false)
+        await index.stop()
+    }
+
+    @Test func aNameAnotherProjectHasAsksWhichItMeans() async throws {
+        let tree = try makeProject()
+        try FileManager.default.createDirectory(at: tree.url.appending(path: "garden/.git"), withIntermediateDirectories: true)
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        try await index.setProjectName(ref, to: "garden")
+        let snapshot = try await index.snapshot()
+        let garden = RootPath(root: ref.root, path: "garden")
+        #expect(snapshot.tagLinks["garden"] == .ambiguous([garden, ref].sorted()))
+        await index.stop()
+    }
+
+    @Test func olderScopesStillFindARenamedProject() async throws {
+        let tree = try makeProject()
+        let index = IndexService(store: try Store(), latency: 0.05)
+        let ref = try await tree.ref(index)
+        let fugu = RootPath(root: ref.root, path: "warped-space-command/themes/fugu")
+        var snapshot = try await index.snapshot()
+        // Nothing's renamed, so the scope names do all the matching.
+        #expect(TaskList.formerScope("warped-space-command", in: snapshot) == nil)
+        try await index.setProjectName(ref, to: "space-command")
+        snapshot = try await index.snapshot()
+        #expect(TaskList.formerScope("Warped-Space-Command", in: snapshot) == ref)
+        #expect(TaskList.formerScope("warped-space-command/themes/fugu", in: snapshot) == fugu)
+        #expect(TaskList.formerScope("space-command", in: snapshot) == nil)
+        await index.stop()
+    }
+}

@@ -15,14 +15,18 @@ public struct Project: Hashable, Sendable, Codable {
         case vault
     }
 
-    /// The folder's name, which is also what tags link by.
+    /// The name it shows under: the folder's, or the one the user gave it
+    /// (`docs/design/projects.md`, Rename a project).
     public var name: String
+    /// The folder's own name, whatever the project shows under.
+    public var folderName: String
     /// Path relative to its root ("" for the root itself).
     public var path: String
     public var signals: Set<Signal>
 
-    public init(name: String, path: String, signals: Set<Signal>) {
+    public init(name: String, path: String, signals: Set<Signal>, folderName: String? = nil) {
         self.name = name
+        self.folderName = folderName ?? name
         self.path = path
         self.signals = signals
     }
@@ -32,9 +36,14 @@ public struct Project: Hashable, Sendable, Codable {
     /// A vault and nothing else: not a repo, a site or a folder the user marked.
     public var isVaultOnly: Bool { signals == [.vault] }
 
-    /// The tag that links to this project without asking: its folder name as
-    /// a slug (`Space Command` and `space_command` both give `space-command`).
+    /// The tag that links to this project without asking: its name as a
+    /// slug (`Space Command` and `space_command` both give `space-command`).
     public var tagSlug: String { Self.slug(name) }
+    /// Every tag that links without asking: a renamed project's new one, and
+    /// its folder's as an alias, since files are never rewritten.
+    public var tagSlugs: Set<String> { [tagSlug, Self.slug(folderName)] }
+    /// Whether it shows under a name of the user's.
+    public var isRenamed: Bool { name != folderName }
 
     /// Lowercased, with runs of spaces, underscores and dots as one `-`.
     public static func slug(_ text: String) -> String {

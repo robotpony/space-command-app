@@ -722,7 +722,9 @@ final class TasksController {
             // The nearest listed project it sits in, for its path under it.
             let parent = listed.filter { $0 != ref && $0.contains(ref) }.max { $0.path.count < $1.path.count }
             let short = parent.map { ref.path.dropFirst($0.path.isEmpty ? 0 : $0.path.count + 1) }.map(String.init)
-            return PickerEntry(ref: ref, name: entry.name, folder: snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root,
+            return PickerEntry(ref: ref, name: entry.name,
+                               folderName: snapshot.project(ref).flatMap { $0.project.isRenamed ? $0.project.folderName : nil },
+                               folder: snapshot.roots.first { $0.id == ref.root }?.name ?? ref.root,
                                depth: depths[entry.name] ?? 0, kind: kind, quiet: quiet.contains(ref), short: short,
                                span: snapshot.health[ref]?.span)
         }
@@ -3011,6 +3013,10 @@ struct TasksView: View {
                 }
                 if let projectScope {
                     Button("Go to Project") { tasks.showScope(projectScope) }
+                    Divider()
+                }
+                if let project = group.project, let info = tasks.library.snapshot?.project(project) {
+                    Button("Rename…") { ProjectRename.ask(info, library: tasks.library) }
                     Divider()
                 }
                 // Its title, then its open items.

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.151.0 — 2026-11-04
+
+### Added
+
+- Rename a project without renaming its folder: Rename… on its right-click menu or in Settings › Folders, or a name when you add a folder. No file changes. Tags with the old name and the new one both link to it, and older copies stay filed under it.
+
 ## 0.150.5 — 2026-11-04
 
 ### Fixed

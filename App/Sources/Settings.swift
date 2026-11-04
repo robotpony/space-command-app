@@ -905,7 +905,7 @@ private struct FoldersSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Watched folders", also: "add remove grant"),
-        SettingsEntry("Projects", also: "leave out review archive"),
+        SettingsEntry("Projects", also: "leave out review archive rename name"),
         SettingsEntry("Ignored in", also: "ignore ignores skip exclude pattern"),
         SettingsEntry("Follow a symlinked folder", also: "symlink link follow"),
     ]
@@ -985,9 +985,17 @@ private struct FoldersSettings: View {
         panel.directoryURL = URL.homeDirectory
         panel.prompt = "Add"
         panel.message = "Choose folders for Space Command to watch."
+        let name = NSTextField(string: "")
+        name.placeholderString = "The folder's name"
+        name.widthAnchor.constraint(equalToConstant: 220).isActive = true
+        let row = NSStackView(views: [NSTextField(labelWithString: "Project name:"), name])
+        row.edgeInsets = NSEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
+        row.toolTip = "Adding one folder that is a project: the name it shows under. The folder keeps its own."
+        panel.accessoryView = row
+        panel.isAccessoryViewDisclosed = true
         // One focus rule: the app is active before a picker opens.
         NSApp.activate()
-        if panel.runModal() == .OK { library.add(panel.urls) }
+        if panel.runModal() == .OK { library.add(panel.urls, name: name.stringValue) }
     }
 
     /// − on a followed folder unfollows its link, so the folder holding it
@@ -1168,7 +1176,20 @@ private struct ProjectsSection: View {
                 .foregroundStyle(path.isEmpty ? .secondary : .primary)
                 .lineLimit(1)
                 .truncationMode(.middle)
+            if project.project.isRenamed {
+                Text("shows as \(project.project.name)")
+                    .font(SettingsType.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
             Spacer()
+            if group == nil {
+                Button("Rename…") { ProjectRename.ask(project, library: library) }
+                    .help("Show this project under another name; its folder and files stay as they are")
+            } else {
+                QuietButton("Rename…") { ProjectRename.ask(project, library: library) }
+            }
             if !path.isEmpty {
                 if group == nil {
                     Button("Leave Out") { leaveOut(path) }

@@ -130,8 +130,9 @@ final class ClipboardController {
     static let scopeType = NSPasteboard.PasteboardType("ca.space-command.scope")
 
     /// The scope an annotation names: a scope's name as the menu shows it,
-    /// ignoring case, or a folder path, which goes to the deepest scope
-    /// holding it. Nil when none matches; nothing is ever made for it.
+    /// ignoring case, a renamed project's folder name, so older copies stay
+    /// filed, or a folder path, which goes to the deepest scope holding it.
+    /// Nil when none matches; nothing is ever made for it.
     func place(annotated scope: String) -> RootPath? {
         let scopes = scopes()
         guard CopyMarker.isPath(scope) else {
@@ -139,6 +140,7 @@ final class ClipboardController {
                 list.first { $0.name.caseInsensitiveCompare(scope) == .orderedSame }?.place
             }
             return named(scopes) ?? named(sites()).flatMap { holding(library.folder(of: $0), in: scopes) }
+                ?? library.snapshot.flatMap { TaskList.formerScope(scope, in: $0) }.flatMap(filed)
         }
         return holding(CopyMarker.expand(scope, home: Self.home), in: scopes)
     }

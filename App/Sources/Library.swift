@@ -168,7 +168,9 @@ final class Library {
     /// Grants folders the user chose. A folder that's already granted is
     /// skipped. Each one opens in the panel once it's scanned, unless
     /// `opening` is false (`--grant`).
-    func add(_ urls: [URL], opening: Bool = true) {
+    /// `name`, for one folder: what it shows under if it is, or becomes, a
+    /// project (`docs/design/projects.md`, Rename a project).
+    func add(_ urls: [URL], opening: Bool = true, name: String? = nil) {
         guard let index else { return }
         let granted = Set(roots.map { $0.info.url.standardizedFileURL.path })
         let new = urls.filter { !granted.contains($0.standardizedFileURL.path) && !adding.contains($0) }
@@ -180,6 +182,9 @@ final class Library {
                 var added: RootID?
                 do {
                     added = try await index.addRoot(url)
+                    if let added, let name, urls.count == 1 {
+                        try await index.setProjectName(RootPath(root: added, path: ""), to: name)
+                    }
                     problem = nil
                 } catch {
                     problem = "Couldn't add \(url.lastPathComponent): \(error.localizedDescription)"
@@ -291,6 +296,22 @@ final class Library {
             }
             await refresh()
             if promoted { onAdded(.project(folder)) }
+        }
+    }
+
+    /// The name a project shows under, or nil for its folder's. Kept app-side,
+    /// and undone with ⌘Z.
+    func renameProject(_ project: RootPath, to name: String?) {
+        guard let index else { return }
+        let before = snapshot?.project(project).flatMap { $0.project.isRenamed ? $0.project.name : nil }
+        Task {
+            do {
+                try await index.setProjectName(project, to: name)
+                appSide.append((Date(), false, { try await $0.setProjectName(project, to: before) }, UUID()))
+            } catch {
+                NSSound.beep()
+            }
+            await refresh()
         }
     }
 
