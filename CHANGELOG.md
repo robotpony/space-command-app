@@ -2,6 +2,13 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.150.3 — 2026-11-03
+
+### Changed
+
+- The tour starts with a task to open its file, so you can see it's plain text.
+- The tour only has a Hugo section when Show posts for Hugo sites is on.
+
 ## 0.150.2 — 2026-11-03
 
 ### Fixed

@@ -280,16 +280,17 @@ Since 0.99.3.
 
 ### T57. The tour
 
-Since 0.95.0, in `Tour.md` since 0.150.2. Quit Space Command first. Uses a scratch copy of the playtest folder, so nothing of yours is written.
+Since 0.95.0, in `Tour.md` since 0.150.2, with its first task to see the file and its Hugo section only with posts on since 0.150.3. Quit Space Command first. Uses a scratch copy of the playtest folder, so nothing of yours is written.
 
 1. Run `rm -rf /tmp/sc-tour && mkdir /tmp/sc-tour && cp -R ~/projects/test/newpost-mixed /tmp/sc-tour/`.
 2. Run `".build/xcode/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command" --store /tmp/sc-tour.sqlite --reset-all`. In the welcome, choose `/tmp/sc-tour`, Scan Folders, then on step 3 click Add Tour (In: sc-tour/Space Command Tour/). It reads "Added …", and the panel opens on the tour beside the welcome. Click Open Space Command.
-3. Tasks shows the Space Command Tour project with "Try these", "Your Hugo site" (newpost-mixed is a site) and the idea row, "A thought on any line can be an `#idea`". Progress reads 0 / 6: the struck-through line doesn't show or count. `/tmp/sc-tour/Space Command Tour/Tour.md` matches.
-4. Do each task as it says (tick, p1, focus, snooze, then the site's two), then tick the rest. The snoozed row leaves the list, and you don't need to find it again; ⌘F finds it if you search for "Snooze". Once the last box is ticked, a "Tour done." card shows on the tour's project, with Setting up Space Command (opens the help's setup page), Keep Tour and Remove Tour. The project's card line counts 5 done.
+3. Tasks shows the Space Command Tour project with "Try these", "Your Hugo site" (newpost-mixed is a site) and the idea row, "A thought on any line can be an `#idea`". Progress reads 0 / 7: the struck-through line doesn't show or count. `/tmp/sc-tour/Space Command Tour/Tour.md` matches.
+4. Do each task as it says. The first: click the → on the "Try these" line above it, and `Tour.md` opens in your editor. Then tick, p1, focus, snooze, then the site's two, then tick the rest. The snoozed row leaves the list, and you don't need to find it again; ⌘F finds it if you search for "Snooze". Once the last box is ticked, a "Tour done." card shows on the tour's project, with Setting up Space Command (opens the help's setup page), Keep Tour and Remove Tour. The project's card line counts 6 done.
 5. Check where the card shows. It's on All tasks too. It's gone during a search, on another project, and on Today.
 6. Click Remove Tour: no question (only ticks and tags changed), and the folder goes to the Trash. Press ⌘Z in the panel: it's back, though the card stays gone.
 7. Add a line of your own to the tour's `Tour.md`. Right-click the project's name (its scope title) and choose Remove Tour…: it asks, and says something was edited or added. Cancel.
-8. Quit, run `rm -rf /tmp/sc-tour /tmp/sc-tour.*`, then `/debug`.
+8. Quit, run `rm -rf "/tmp/sc-tour/Space Command Tour" /tmp/sc-tour.sqlite*`, and run step 2's command again. In the welcome, turn off Show posts for Hugo sites. The offer no longer says "and your Hugo site", and after Add Tour the project has no "Your Hugo site" section. Progress reads 0 / 5.
+9. Quit, run `rm -rf /tmp/sc-tour /tmp/sc-tour.*`, then `/debug`.
 
 ### T43. Resizing the panel
 

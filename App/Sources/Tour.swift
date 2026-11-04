@@ -167,6 +167,7 @@ final class Tour {
 
         ### Try these #todo
 
+        - [ ] Click the → above to see this file
         - [ ] Tick this box in the panel
         - [ ] Click this one, then give it p1
         - [ ] Click this one, then Focus

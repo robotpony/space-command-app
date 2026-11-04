@@ -259,7 +259,7 @@ struct WelcomeView: View {
                 Note("To leave some out, review them in Settings › Folders, where each folder lists its projects. "
                      + "Quiet also folds away projects with no recent activity.")
             }
-            tourOffer(hugo: sites > 0)
+            tourOffer(hugo: sites > 0 && prefs.postsForSites)
             if flow.settingsOpened {
                 Text("Settings › Folders opened beside this window.")
                     .font(WelcomeType.meta())

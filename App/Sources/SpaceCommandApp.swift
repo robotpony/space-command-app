@@ -311,7 +311,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 // `--add-tour`: the tour, written into the first --grant folder,
                 // as the welcome's Add Tour does.
                 if args.contains("--add-tour"), let root = library.roots.first {
-                    let hugo = !(library.snapshot?.sites.isEmpty ?? true)
+                    let hugo = !(library.snapshot?.sites.isEmpty ?? true) && Preferences.shared.postsForSites
                     Task {
                         if let problem = await Tour.shared.add(in: root.id, hugo: hugo) { NSLog("Add Tour: \(problem)") }
                         try? await Task.sleep(for: .seconds(2))
