@@ -8,6 +8,10 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **The tour can't be finished once its task is snoozed** (0.150.1; commander's review, 2026-11-03): the snoozed task leaves every list, and Tour done waits for it. T57.
+- [ ] **The tour's idea and struck-through lines never show** (0.150.1; commander's review, 2026-11-03): its `TODO.md` is a task file, so only its boxes are items. T57.
+- [ ] **Tour done shows during search, in other projects and on Today** (0.150.1; commander's review, 2026-11-03). T57.
+
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. No sample yet; deferred until a simulated update can produce one (`PLAN.md` › Future). T155. #p4
 
 ## Fixed
