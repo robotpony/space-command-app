@@ -71,7 +71,7 @@ A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has
 
 ## A project's card
 
-With a project picked, its card leads every tab, under the focus. It's one line: a ›, the health dot, how active the project is, and its activity bars. Point at the bars for their span, such as "Activity, last 8 days". A new flag or other news shows in the line in Amber, such as "Active yesterday · 1 flag · 2 new".
+With a project picked, its card leads every tab, under the focus. It's one line: a ›, the health dot, how active the project is, and its activity bars. Point at the bars for their span, such as "Activity, last 8 days". Its open flags and any news show in the line in Amber, such as "Active yesterday · 1 flag · 2 new".
 
 Click the line to open the card. It holds what's new, the health flags, **Preview** on a site (see [Preview](posts.md#preview)), and Project info, and a long card scrolls inside itself past about half the panel. It stays open as you switch tabs and pick other projects, until you click the line again.
 
@@ -81,14 +81,14 @@ To make the whole project the focus, right-click the title and choose **Focus Pr
 
 ### What's new
 
-When a project has news, its card's line shows the count in Amber, and the open card's top row says more: "Since Oct 8th · 5 done · 2 new · 1 flag".
+When a project has news, its card's line counts what's done and new in Amber, and the open card's top row says more: "Since Oct 8th · 5 done · 2 new · 1 flag".
 
 To review the news:
 
 1. Click the "Since" line. It opens to what got done, what's new, and any new health flag.
 2. Click **Hide** when you're done.
 
-Hide clears the news, takes the Amber off the card's line, and dims the project's name on the board until there's more.
+Hide clears the news, takes its counts off the card's line, and dims the project's name on the board until there's more. A flag's count stays on the line until you deal with the flag.
 
 ### Health flags
 
