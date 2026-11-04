@@ -8,14 +8,13 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **The tour can't be finished once its task is snoozed** (0.150.1; commander's review, 2026-11-03): the snoozed task leaves every list, and Tour done waits for it. T57.
-- [ ] **The tour's idea and struck-through lines never show** (0.150.1; commander's review, 2026-11-03): its `TODO.md` is a task file, so only its boxes are items. T57.
-- [ ] **Tour done shows during search, in other projects and on Today** (0.150.1; commander's review, 2026-11-03). T57.
-
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. No sample yet; deferred until a simulated update can produce one (`PLAN.md` › Future). T155. #p4
 
 ## Fixed
 
+- 2026-11-03 (0.150.2, c3fc0e32): the tour couldn't be finished once its task was snoozed; an open snoozed task now counts as finished. T57.
+- 2026-11-03 (0.150.2, c3fc0e32): the tour's idea line never showed, and its struck-through line never counted; the tour's file is now `Tour.md`, where the idea shows and the struck line reads as done. T57.
+- 2026-11-03 (0.150.2, c3fc0e32): Tour done showed during search, in other projects and on Today; it now shows on Tasks only, on All or the tour's project. T57.
 - 2026-11-03 (0.148.0, ddb41ea3): Preview didn't say when a site and the installed Hugo disagree; its popover now names what Hugo removed, with the pages using it. T182.
 - 2026-11-03 (0.147.2, 2a5aa879): the focus detail showed nothing when ▶ failed; it now has the same line and Details. T181.
 - 2026-11-03 (0.147.1, 95f49d6a): starting several sites at once could give them the same port, and all but one failed; each now claims its port as it starts. T180.
