@@ -122,13 +122,14 @@ To add a folder:
 1. Open **Settings › Folders**: press <kbd>⌘,</kbd> and click **Folders** in the sidebar.
 2. Under "Watched folders", click **+**.
 3. Choose a folder you keep your work in, such as `~/projects`, `~/writing`, or an Obsidian vault.
-4. Click **Add**.
+4. If that one folder is a project, you can type what it should show as under **Project name**. Leave it empty to use the folder's name. With two or more folders chosen, it's ignored.
+5. Click **Add**.
 
-You can also drop folders from the Finder onto the Folders list.
+You can also drop folders from the Finder onto the Folders list. A dropped folder has no name field; rename it afterwards (see [Renaming a project](projects.md#renaming-a-project)).
 
 Each folder shows "Scanning…" while the app reads it. Its row then shows what it found: projects, an Obsidian vault, or files not downloaded from iCloud.
 
-![Settings › Folders. The sidebar lists the panes, with Search at its top. The form shows Watched folders with ~/projects selected, then the projects in it, each marked repo, vault, or site, with Leave Out, then what's ignored in ~/projects. Advanced and Licence sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
+![Settings › Folders. The sidebar lists the panes, with Search at its top. The form shows Watched folders with ~/projects selected, then the projects in it, each marked repo, vault, or site, with Rename… and Leave Out, then what's ignored in ~/projects. Advanced and Licence sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
 
 To stop watching a folder:
 
@@ -373,7 +374,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | Setting | Does |
 | --- | --- |
 | **Watched folders** | The folders Space Command reads. **+** adds one, or drop one from the Finder (see [Adding folders later](#adding-folders-later)) |
-| **Projects** | The projects found in the selected folder, to leave out or review (see [What counts as a project](#what-counts-as-a-project)) |
+| **Projects** | The projects found in the selected folder, to rename, leave out, or review (see [Renaming a project](projects.md#renaming-a-project) and [What counts as a project](#what-counts-as-a-project)) |
 | **Ignored in** | What's skipped in the selected folder (see [Leaving folders out](#leaving-folders-out)) |
 | **Follow a symlinked folder** | Reads a linked folder's target as part of the folder (see [Symlinked folders](#symlinked-folders)) |
 
@@ -482,4 +483,4 @@ A beta checks for updates on its own, so you're offered the next beta before thi
 
 Space Command reads your folders and never writes to them on its own. When you tick off a task or set a priority, it checks that the file hasn't changed since it read it, and changes only that line. Press <kbd>⌘Z</kbd> to undo.
 
-Nothing leaves your Mac. There's no account, no cloud, and no tracking. If you allow it, the app checks space-command.ca for updates, sending only its version number. A beta checks without asking.
+Nothing leaves your Mac. There's no account, no cloud, and no tracking. If you allow it, the app checks space-command.ca for updates, sending only its version number. A beta checks without asking. **Send to Session** hands your answers to a Claude Code session, and what that session sends on is up to Claude Code.

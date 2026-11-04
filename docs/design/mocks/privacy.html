@@ -75,7 +75,7 @@ footer span:last-child { margin-left:auto; }
 
   <main>
     <h1>Privacy policy</h1>
-    <p class="dated">Updated October 28, 2026</p>
+    <p class="dated">Updated November 4, 2026</p>
     <p class="short">Space Command collects nothing. Your files stay on your Mac.</p>
 
     <h2>What the app reads</h2>
@@ -83,20 +83,24 @@ footer span:last-child { margin-left:auto; }
     <p>The Clipboard tab reads the text you copy, so it can offer to fix it: while the panel is open, or all the time if you turn on Keep copies while the panel is closed in Settings › Clipboard. Copies that a password manager marks as private are never read. macOS may ask you before the app reads the clipboard.</p>
 
     <h2>What the app stores</h2>
-    <p>An index of your folders, your settings, and an undo journal. They live in <code>~/Library/Application Support/Space Command/</code> and the app’s preferences.</p>
+    <p>An index of your folders, your settings, an undo journal, and a few small files for the tools you connect. They live in <code>~/Library/Application Support/Space Command/</code> and the app’s preferences.</p>
     <ul>
       <li><b>The index</b> is a cache of what the app found in your files. It can be rebuilt from them at any time.</li>
       <li><b>The undo journal</b> keeps the lines the app changed, as they were before, so it can put them back.</li>
       <li><b>Clipboard copies</b> are kept in memory only, and are gone when you quit.</li>
+      <li><b>A log of the app’s writes</b> lists which files and line numbers the app changed, for a week, in <code>writes.jsonl</code>. It holds no file contents.</li>
+      <li><b>Your focus</b> is kept in <code>focus.json</code>: its title, project, file, and line.</li>
+      <li><b>Answers you send to a session</b> wait in the <code>answers</code> folder until that session reads them, or for a week. They’re written only when you press Send to Session.</li>
       <li><b>Your licence key</b>, once you buy one, is kept in <code>licence.txt</code> in the same folder. It holds your name, email address, and order number, signed so the app can check it.</li>
     </ul>
 
     <h2>What the app writes</h2>
-    <p>Your files change only when you act: ticking off a task, moving your focus, or starting a post. Before it writes, the app checks the file hasn’t changed since it read it, then changes only the lines it needs to. You can undo the change.</p>
+    <p>Your files change only when you act: ticking off a task, moving your focus, or starting a post. Before writing, the app checks that the file hasn’t changed since the last read, then changes only the lines it needs to. You can undo the change.</p>
 
     <h2>Network</h2>
     <p>There are no accounts, analytics, ads, or crash reporting, and no cloud copy of anything.</p>
     <p>If you allow it, the app checks space-command.ca for updates. The check sends the app’s version number, plus your IP address, as any web request does. It sends nothing about your files or your Mac. The app asks before the first check, and you can turn checking off again.</p>
+    <p>Send to Session hands your answers to a Claude Code session on your Mac. The app sends them nowhere else, but that session works under Claude Code’s own terms, so what it sends on is up to Claude Code.</p>
 
     <h2>Buying a licence</h2>
     <p>Planned for launch: licences sold through <b>Paddle</b>, the merchant of record. Paddle is the seller on your receipt, and the charge shows under its name on your statement.</p>

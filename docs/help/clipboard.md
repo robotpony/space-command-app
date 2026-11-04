@@ -180,7 +180,7 @@ A Claude session, or anything else, can ask you numbered questions. Copy the lis
 
 A list of things to sort into your plan, rather than questions, starts `␣⌘ Triage` instead (see [Triage lists](triage.md)).
 
-![A list of questions with Yes and No chips, lettered options, a recommended one already picked, and a note field open beside the chips](shot:clipboard-qa)
+![A list of questions with Yes and No chips, lettered options, a recommended one already picked, a note field open beside the chips, and Copy, Send to Session, and Copy Answers under them](shot:clipboard-qa)
 
 A copy counts as a question list when either is true:
 
@@ -209,6 +209,20 @@ To answer:
 4. Paste into the session.
 
 Copy Answers writes one line per answered question, in the list's own numbering, such as `3. Yes` or `4. B, but keep the hint`, and skips the ones you left. It isn't listed as a new copy. Answers stay with their copy until you remove it.
+
+### Sending answers to the session
+
+A copy with a **␣⌘ Questions** line also has **Send to Session**, beside **Copy Answers**. With Space Command for Claude Code 0.3.0 or later, it hands your answers to the session that asked, so there's nothing to paste. The button is greyed until you've answered something, and on a copy that doesn't say which project or folder it came from.
+
+The session reads them with your next prompt to it, or when it starts or resumes. They don't reach an idle session by themselves. The button reads **Waiting for Session**, then **Session Has Them**. Change an answer and it offers **Send to Session** again; answers the session hasn't read yet are replaced.
+
+If the button stays on **Waiting for Session**:
+
+- The session hasn't had a prompt yet. Send it one.
+- The plugin may not be on. Space Command can't tell from here, so **Copy Answers** is the way through.
+- The session may be gone. Answers nobody reads are removed after a week.
+
+The session is found by the sender on the ␣⌘ line, in that copy's Git folder. A session with no name is found by its folder's name. A list you turned **Q&A** on for yourself has no ␣⌘ line, so it has no button. After a relaunch the button starts over, though answers already sent still reach the session.
 
 ## Choosing what shows
 
@@ -265,7 +279,7 @@ The line is `␣⌘`, then the kind, then any of a sender, a date, and `in <scop
 
 The scope is either:
 
-- A name as the picker or Posts shows it, in any case, such as `w42`.
+- A name as the picker or Posts shows it, in any case, such as `w42`, or a project's folder name or earlier name (see [Earlier names](projects.md#earlier-names)).
 - A folder's path, such as `~/projects/sites/w42`. It goes to the deepest project holding that folder.
 
 A Hugo site that isn't a project has no place of its own: a copy naming it goes to the project it sits inside. Make the site a project (see [Projects](projects.md)) to give it its own.

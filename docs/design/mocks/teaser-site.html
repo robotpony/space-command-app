@@ -105,14 +105,13 @@ h1 { margin:0; font-size:clamp(34px, 5.2vw, 52px); line-height:1.05; letter-spac
 .shot { grid-area:1 / 1; min-height:0; opacity:0; visibility:hidden; transform:translateY(4px); transition:opacity .4s ease, transform .4s ease, visibility .4s; }
 .shot.on { opacity:1; visibility:visible; transform:none; }
 .shot img { display:block; width:100%; height:auto; }
-/* The tabs the shots draw, made clickable: a hit area over each, where the app draws them (24×28 pt at x 224,
-   250, 276, 302 and 328, y 14, in a 380 pt panel), so they scale with the shot. */
+/* The tabs the shots draw, made clickable: a hit area over each, where the app draws them (24×28 pt at x 250,
+   276, 302 and 328, y 14, in a 380 pt panel), so they scale with the shot. */
 .hits button { position:absolute; top:calc(1400cqw / 380); width:calc(2400cqw / 380); height:calc(2800cqw / 380); padding:0; border:0; border-radius:7px; background:none; cursor:pointer; transition:background .25s; }
-.hits button:nth-child(1) { left:calc(22400cqw / 380); }
-.hits button:nth-child(2) { left:calc(25000cqw / 380); }
-.hits button:nth-child(3) { left:calc(27600cqw / 380); }
-.hits button:nth-child(4) { left:calc(30200cqw / 380); }
-.hits button:nth-child(5) { left:calc(32800cqw / 380); }
+.hits button:nth-child(1) { left:calc(25000cqw / 380); }
+.hits button:nth-child(2) { left:calc(27600cqw / 380); }
+.hits button:nth-child(3) { left:calc(30200cqw / 380); }
+.hits button:nth-child(4) { left:calc(32800cqw / 380); }
 .hits button:hover { background:color-mix(in srgb, var(--text) 7%, transparent); }
 .hits button:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
 /* The header's other controls, over the shots: the red light (Hide Panel), the title and its ▾ (the project menu, its
@@ -218,13 +217,13 @@ footer span:last-child { margin-left:auto; }
           <picture><source srcset="shots/today-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/today-light.png" width="380" height="520"
             alt="Today: the focus, Finish the chapter on sourdough starters, then the draft in progress, “What a starter actually is”, a #p0 bug in starter-timer, and sourdough-book’s latest tasks."></picture>
         </div>
-        <div class="shot" role="tabpanel" data-tab="projects" data-scope="All projects" data-w="108">
+        <div class="shot" role="tabpanel" data-tab="today" data-scope="All today · Projects" data-w="154">
           <picture><source srcset="shots/projects-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/projects-light.png" width="380" height="520"
-            alt="Projects, All projects: five projects, busiest first, each with its plan’s phase or when it was last active and eight weeks of activity. dotfiles has gone quiet."></picture>
+            alt="Today, the projects board: the focus, then five projects, busiest first, each with its plan’s phase or when it was last active, and its activity bars. dotfiles has gone quiet."></picture>
         </div>
-        <div class="shot" role="tabpanel" data-tab="projects" data-scope="sourdough-book" data-w="150">
+        <div class="shot" role="tabpanel" data-tab="today" data-scope="sourdough-book" data-w="150">
           <picture><source srcset="shots/project-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/project-light.png" width="380" height="520"
-            alt="Projects, the sourdough-book project’s page: its focus, then Active today, eight weeks of activity, and its project info."></picture>
+            alt="Today, with the sourdough-book project picked: its focus, then Active today with its activity bars, and the next four of its five tasks."></picture>
         </div>
         <div class="shot" role="tabpanel" data-tab="tasks" data-scope="sourdough-book" data-w="150">
           <picture><source srcset="shots/tasks-dark.png" media="(prefers-color-scheme: dark)"><img src="shots/tasks-light.png" width="380" height="520"
@@ -240,7 +239,6 @@ footer span:last-child { margin-left:auto; }
         </div>
         <span class="hits" role="tablist" aria-label="Views">
           <button role="tab" aria-selected="true" data-tab="today" title="Today"></button>
-          <button role="tab" aria-selected="false" data-tab="projects" title="Projects"></button>
           <button role="tab" aria-selected="false" data-tab="tasks" title="Tasks"></button>
           <button role="tab" aria-selected="false" data-tab="posts" title="Posts"></button>
           <button role="tab" aria-selected="false" data-tab="clipboard" title="Clipboard"></button>
@@ -289,7 +287,7 @@ footer span:last-child { margin-left:auto; }
       </div>
       <ul>
         <li><span><b>Your files, your format</b>Tasks and priorities are tags in your files, so they sync wherever your files do.</span></li>
-        <li><span><b>Safe edits</b>Before it writes, the app checks the file hasn’t changed since it read it. Only the line you ticked changes, and you can undo it.</span></li>
+        <li><span><b>Safe edits</b>Before writing, the app checks that the file hasn’t changed since the last read. Only the line you ticked changes, and you can undo it.</span></li>
         <li><span><b>Nothing leaves your Mac</b>No account and no cloud. The app reads the folders you choose and what you copy: while the panel is open, or all the time if you turn that on. The one exception: if you allow it, the app checks for updates, sending only its version number.</span></li>
       </ul>
     </section>
@@ -306,7 +304,7 @@ footer span:last-child { margin-left:auto; }
   </footer>
 </div>
 <script>
-  // The panel shows each view in turn: Today, Projects' board and one project's page, that project's Tasks, then Posts
+  // The panel shows each view in turn: Today, its projects board and one project's Today, that project's Tasks, then Posts
   // and Clipboard. It pauses while you point at it or tab into it, stops once you pick a tab, and stays put under Reduce
   // Motion (the tabs still work). Clicking the open tab steps through its views, as a second click on a tab does in the app.
   const panel = document.querySelector('.shots');

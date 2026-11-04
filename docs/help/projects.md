@@ -69,6 +69,32 @@ Press <kbd>⌘Z</kbd> to make it a project again.
 
 A folder marked as a project in its `.spacecommand.toml` (`promote = [...]`) has no Stop item. Its Project Info says it's marked in that file, so edit the file to take it back.
 
+## Renaming a project
+
+A project can show under a name of your choosing, such as `warped-space-command` as `space-command`. The folder keeps its name, and no file changes.
+
+To rename a project:
+
+1. Right-click its name in the title, or its group's line on Today or Tasks, and choose **Rename…**. Or click **Rename…** beside it in **Settings › Folders**.
+2. Type the name, then click **Rename**.
+
+Press <kbd>⌘Z</kbd> to take it back. To go back to the folder's name, choose **Rename…** again and click **Use Folder Name**. The panel's own names, such as All and Today, can't be used.
+
+The name shows everywhere in the panel, and **Settings › Folders** shows it beside the folder as "shows as space-command". You can also name a project as you add its folder (see [Adding folders later](setup.md#adding-folders-later)).
+
+### Earlier names
+
+The folder's name and every name the project has had keep working. Tags with any of them link to the project, copies filed under any of them stay with it, and the picker finds it by any of them. Undoing a rename leaves no trace, so a typo you take back doesn't become an earlier name.
+
+When names overlap:
+
+| The name | Goes to |
+| --- | --- |
+| Another project's current name or folder, and this project's earlier name | The other project, with no question |
+| Earlier names of two projects, or the current name of two | Neither until you choose (see [Projects and categories](tasks.md#projects-and-categories)) |
+
+An earlier name can't be removed on its own. It goes when you remove the folder from **Settings › Folders**, or once another project takes that name.
+
 ## A project's card
 
 With a project picked, its card leads every tab, under the focus. It's one line: a ›, the health dot, how active the project is, and its activity bars. Point at the bars for their span, such as "Activity, last 8 days". Its open flags and any news show in the line in Amber, such as "Active yesterday · 1 flag · 2 new".
