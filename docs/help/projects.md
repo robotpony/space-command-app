@@ -75,10 +75,15 @@ A project can show under a name of your choosing, such as `warped-space-command`
 
 To rename a project:
 
-1. Right-click its name in the title, or its group's line on Today or Tasks, and choose **Rename…**. Or click **Rename…** beside it in **Settings › Folders**.
-2. Type the name, then click **Rename**.
+1. Right-click its name in the title, or its group's line on Today or Tasks, and choose **Rename…**. A card opens under the project's card, or in its group.
+2. Type the name. The card says what will change as you type, such as which tags will still link.
+3. Click **Rename**, or press <kbd>Return</kbd>. <kbd>Esc</kbd> closes the card.
 
-Press <kbd>⌘Z</kbd> to take it back. To go back to the folder's name, choose **Rename…** again and click **Use Folder Name**. The panel's own names, such as All and Today, can't be used.
+![The sourdough-book project with its Rename card open under the project's card. The field reads the-bread-book. The note under it reads "Tags use #the-bread-book. #sourdough-book still links. The folder and files don't change." Cancel and Rename sit below.](shot:rename "Rename, on the project's own card.")
+
+Press <kbd>⌘Z</kbd> to take it back. To go back to the folder's name, choose **Rename…** again and click **Use Folder Name**. The panel's own names, such as All and Today, can't be used. If another project has the name, the card warns you in Amber, and that tag will ask which project it means.
+
+In **Settings › Folders**, click the pencil beside a project, and its row becomes the field.
 
 The name shows everywhere in the panel, and **Settings › Folders** shows it beside the folder as "shows as space-command". You can also name a project as you add its folder (see [Adding folders later](setup.md#adding-folders-later)).
 
@@ -93,7 +98,7 @@ When names overlap:
 | Another project's current name or folder, and this project's earlier name | The other project, with no question |
 | Earlier names of two projects, or the current name of two | Neither until you choose (see [Projects and categories](tasks.md#projects-and-categories)) |
 
-An earlier name can't be removed on its own. It goes when you remove the folder from **Settings › Folders**, or once another project takes that name.
+To forget an earlier name, open the project's [Project Info](#project-info) and click the **×** beside it under **Earlier names**. Its tag stops linking to the project, and <kbd>⌘Z</kbd> brings it back. Removing the folder from **Settings › Folders** forgets them all.
 
 ## A project's card
 
@@ -148,6 +153,7 @@ It shows:
 - Whether you made it a project, with **Stop Treating as Project**.
 - The editor it opens in, which you can change.
 - The tags linked to it.
+- Its earlier names, once it's been renamed, each with a **×** to forget it (see [Earlier names](#earlier-names)).
 - Its changelog, with **Read CHANGELOG.md for tasks**.
 
 To unlink a tag, or send it to another project:

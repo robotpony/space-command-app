@@ -65,6 +65,7 @@ else
     "welcome-folders 380x440 --welcome folders"
     "welcome-scanning 380x440 --welcome count --scanning"
     "settings-folders 380x440 --settings folders"
+    "rename         380x420 --tab tasks --scope sourdough-book --rename-project sourdough-book --rename-text the-bread-book --floating"
     "tour           380x680 --add-tour --tab tasks --scope Space_Command_Tour --floating"
     "tour-done      380x410 --add-tour --tour-done --tab tasks --floating"
     "add-task       380x460 --tab tasks --scope sourdough-book --add-task --floating"

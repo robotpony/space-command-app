@@ -67,7 +67,7 @@ When the scan is done, the welcome says how many projects it found, such as "Fou
 Past 40 projects, it says "That's a lot of projects". Space Command handles that fine, but the lists will be long. To trim them:
 
 1. Click **Review in Settings…**. **Settings › Folders** opens beside the welcome.
-2. Click **Leave Out** beside each project you don't want (see [Leaving folders out](#leaving-folders-out)).
+2. Click the eye with a slash, **Leave Out**, beside each project you don't want (see [Leaving folders out](#leaving-folders-out)).
 3. Click **Proceed** in the welcome.
 
 [Quiet](focus.md#quiet) also folds away projects with no recent activity.
@@ -129,7 +129,7 @@ You can also drop folders from the Finder onto the Folders list. A dropped folde
 
 Each folder shows "Scanning…" while the app reads it. Its row then shows what it found: projects, an Obsidian vault, or files not downloaded from iCloud.
 
-![Settings › Folders. The sidebar lists the panes, with Search at its top. The form shows Watched folders with ~/projects selected, then the projects in it, each marked repo, vault, or site, with Rename… and Leave Out, then what's ignored in ~/projects. Advanced and Licence sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
+![Settings › Folders. The sidebar lists the panes, with Search at its top. The form shows Watched folders with ~/projects selected, then the projects in it, each marked repo, vault, or site, with a pencil to rename it and an eye with a slash to leave it out, then what's ignored in ~/projects. Advanced and Licence sit apart at the sidebar's foot.](shot:settings-folders "Settings › Folders.")
 
 To stop watching a folder:
 
@@ -158,11 +158,11 @@ Press <kbd>⌘Z</kbd> to take back a promotion you just made. Later, a project's
 
 Dot folders, `node_modules`, `.build`, and `DerivedData` are skipped everywhere, and so is anything your `.gitignore` names.
 
-**Settings › Folders** lists the projects in the selected folder, each with **Leave Out**. To leave one out:
+**Settings › Folders** lists the projects in the selected folder, each with an eye with a slash, for **Leave Out**. To leave one out:
 
 1. In **Settings › Folders**, select the folder.
 2. Find the project in its list.
-3. Click **Leave Out**.
+3. Click its eye with a slash. Point at it to see its name.
 
 The project's folder joins that folder's ignores, and its tasks leave the panel at once. Press <kbd>⌘Z</kbd> to bring it back, or select it in the ignores and click **−**. "Updating…" shows beside the list's header until the change is read.
 
