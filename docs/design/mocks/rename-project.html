@@ -1,0 +1,406 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rename a Project</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<!--
+  Decided by the user, 2026-11-04, built in 0.153.0 (b3c25d82). Made by the coder after the user saw 0.151.0's
+  system dialog. Rename opens the panel's edit card; Settings > Folders' rows use a pencil and an eye with a slash;
+  Project info lists earlier names, each with a forget. See docs/design/projects.md > Rename a project.
+-->
+<style>
+/* Layout: the panel at its real 380 pt width, three working frames, then each state of the card. Colours are App/Sources/Palette.swift's. */
+:root {
+  --base:#f6f1ea; --surface:#fffdf9; --overlay:#e9e2d8; --text:#2f2a24; --dim:#7a6b5c; --faint:#b3a594;
+  --edge:rgba(60,40,20,.09); --sage:#0d7895; --on-sage:#f6f1ea; --amber:#b57609; --moss:#5c9a2a; --terracotta:#d63a31;
+  --tint:#fff6e8; --page:#ebe5db; --form:#ffffff; --form-ground:#f5f5f4; --sys:#e6e5e3; --mono:ui-monospace,"SF Mono",Menlo,monospace; --app:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --base:#292520; --surface:#322d27; --overlay:#3c3731; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255;
+  --edge:rgba(255,235,210,.07); --sage:#1398b9; --on-sage:#201c18; --amber:#f5ae2e; --moss:#85c54c; --terracotta:#ff645a;
+  --tint:#3a3226; --page:#1d1a17; --form:#2c2a28; --form-ground:#242220; --sys:#403d3a; color-scheme:dark;
+} }
+:root[data-theme="dark"] {
+  --base:#292520; --surface:#322d27; --overlay:#3c3731; --text:#e5c7a9; --dim:#a8927c; --faint:#6f6255;
+  --edge:rgba(255,235,210,.07); --sage:#1398b9; --on-sage:#201c18; --amber:#f5ae2e; --moss:#85c54c; --terracotta:#ff645a;
+  --tint:#3a3226; --page:#1d1a17; --form:#2c2a28; --form-ground:#242220; --sys:#403d3a; color-scheme:dark;
+}
+* { box-sizing:border-box; }
+body { background:var(--page); color:var(--text); font:13px/1.4 var(--app); margin:0; padding-block:28px 48px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); }
+.wrap { max-width:1212px; margin:0 auto; display:grid; gap:32px; }
+h1 { font-size:22px; font-weight:650; margin:0 0 6px; text-wrap:balance; }
+h2 { font-size:15px; font-weight:650; margin:0 0 4px; }
+.lede { max-width:66ch; color:var(--dim); margin:0; font-size:14px; }
+.cols { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),380px)); gap:32px 24px; align-items:start; }
+.col { display:grid; gap:10px; min-width:0; }
+.col > p { margin:0; color:var(--dim); min-height:54px; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+button:focus-visible, input:focus-visible { outline:2px solid var(--sage); outline-offset:1px; }
+
+/* The panel */
+.panel { width:100%; background:var(--base); border:1px solid var(--edge); border-radius:12px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.12); padding-bottom:12px; position:relative; }
+.stripe { height:6px; background:linear-gradient(90deg,#a9cf7a 0 3%,#efbb68 3% 6%,#cd8163 6% 9%,#f28178 9% 12%,#5fa6c0 12% 88%,#f28178 88% 91%,#cd8163 91% 94%,#efbb68 94% 97%,#a9cf7a 97%); }
+.head { display:flex; align-items:center; gap:8px; padding:10px 12px 8px; }
+.lights { display:flex; gap:6px; margin-right:4px; }
+.lights i { width:10px; height:10px; border-radius:50%; background:#ec6a5e; }
+.lights i + i { background:#61c554; }
+.title { font-size:15px; font-weight:650; display:flex; align-items:center; gap:5px; min-width:0; border-radius:5px; padding:1px 4px; }
+.title span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.title:hover { background:var(--overlay); }
+.tabs { margin-left:auto; display:flex; gap:9px; color:var(--dim); font-size:13px; }
+.tabs b { color:var(--text); font-weight:600; }
+.health { margin:0 12px 10px; background:var(--tint); border-radius:10px; padding:7px 12px; display:grid; gap:6px; }
+.health .row { display:flex; gap:7px; align-items:center; min-height:24px; }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--amber); flex:none; }
+.bars { margin-left:auto; display:flex; gap:2px; align-items:flex-end; height:12px; }
+.bars i { width:3px; background:var(--moss); border-radius:1px; }
+.chev { display:inline-block; width:10px; color:var(--dim); font-size:10px; }
+.group { margin:0 12px; background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:9px 8px 8px; display:grid; gap:2px; }
+.group .top { display:flex; align-items:center; gap:7px; padding:0 4px 3px; font-weight:650; }
+.group .top .plus { margin-left:auto; color:var(--dim); font-size:18px; line-height:1; font-weight:400; }
+.sec { color:var(--dim); font-size:12px; padding:3px 4px; }
+.task { display:grid; grid-template-columns:18px 1fr; gap:8px; padding:3px 4px; }
+.box { width:14px; height:14px; border:1.5px solid var(--faint); border-radius:4px; margin-top:2px; }
+.chip { display:inline-block; font-size:11.5px; color:var(--dim); background:var(--overlay); padding:0 6px; border-radius:4px; }
+
+/* The edit card, EditCard.swift's metrics */
+.card { margin:4px 12px 6px; padding:10px; border-radius:10px; background:var(--base); border:1px solid var(--edge); box-shadow:0 1px 3px rgba(0,0,0,.06); display:grid; gap:8px; }
+.group .card { margin:4px; }
+.panel > .card { background:var(--surface); }
+.card .h { font-weight:600; display:flex; gap:4px; min-width:0; }
+.card .h span { font-weight:500; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.card input { width:100%; min-height:30px; font:13px var(--app); color:var(--text); background:var(--overlay); border:0; border-radius:6px; padding:6px 8px; outline:2px solid color-mix(in srgb,var(--sage) 60%,transparent); }
+.card.warn input { outline-color:color-mix(in srgb,var(--amber) 70%,transparent); }
+.note { font-size:11.5px; color:var(--faint); }
+.note code, .folder code { font:10.5px var(--mono); }
+.card.warn .note { color:var(--amber); }
+.foot { display:flex; align-items:center; gap:14px; font-size:12px; color:var(--dim); }
+.foot .left { margin-right:auto; }
+.foot .left:hover, .foot .cancel:hover { color:var(--text); }
+.go { background:var(--sage); color:var(--on-sage); padding:3px 12px; border-radius:6px; font-weight:600; }
+.go[disabled] { opacity:.45; cursor:default; }
+
+/* Project info */
+.info { display:grid; grid-template-columns:auto 1fr; gap:5px 10px; padding:1px 0 3px 14px; font-size:12px; }
+.info dt { color:var(--dim); }
+.info dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+.names { display:flex; flex-wrap:wrap; gap:4px; }
+.name { display:inline-flex; align-items:center; gap:4px; font-size:11.5px; background:var(--overlay); color:var(--text); padding:0 3px 0 7px; border-radius:4px; min-height:20px; }
+.name button { color:var(--dim); width:16px; height:16px; line-height:15px; border-radius:3px; font-size:13px; }
+.name button:hover { background:var(--faint); color:var(--text); }
+.infonote { grid-column:1 / -1; color:var(--faint); font-size:11px; }
+
+/* The right-click menu */
+.menu { position:absolute; z-index:3; top:44px; left:66px; width:200px; background:var(--surface); border:1px solid var(--edge); border-radius:8px; box-shadow:0 10px 28px rgba(0,0,0,.24); padding:5px; display:grid; font-size:13px; }
+.menu button { text-align:left; padding:2px 9px; border-radius:4px; }
+.menu button:hover, .menu button.hit { background:var(--sage); color:var(--on-sage); }
+.menu hr { border:0; border-top:1px solid var(--edge); margin:4px 8px; width:auto; }
+
+/* Settings keeps the system's controls */
+.settings { background:var(--form-ground); border:1px solid var(--edge); border-radius:12px; padding:14px; display:grid; gap:8px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+.settings h3 { font-size:13px; font-weight:650; margin:0; }
+.settings h3 small { font:400 11.5px var(--mono); color:var(--dim); }
+.form { background:var(--form); border-radius:10px; padding:4px 12px; display:grid; }
+.srow { display:flex; align-items:center; gap:8px; padding:7px 0; min-height:40px; min-width:0; }
+.srow small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.srow .sp { flex:none; }
+.srow.open { flex-wrap:wrap; }
+.srow + .srow { border-top:1px solid var(--edge); }
+.srow code { font:12px var(--mono); }
+.srow small { color:var(--dim); font-size:11.5px; }
+.srow .sp { margin-left:auto; display:flex; gap:6px; }
+.sys { background:var(--sys); border-radius:6px; padding:2px 9px; font-size:12px; white-space:nowrap; }
+.sys.def { background:#2f7bf6; color:#fff; }
+.sys[disabled] { opacity:.5; cursor:default; }
+.srow input { flex:1 1 150px; min-width:0; font:13px var(--app); color:var(--text); background:var(--form); border:1px solid var(--faint); border-radius:5px; padding:2px 6px; outline:3px solid color-mix(in srgb,#2f7bf6 40%,transparent); }
+.srow.open { row-gap:6px; }
+.srow .why { flex-basis:100%; color:var(--dim); font-size:11.5px; }
+.foot-note { color:var(--dim); font-size:11.5px; margin:0; }
+.ico { width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; border-radius:5px; color:var(--dim); flex:none; }
+.ico:hover { background:var(--sys); color:var(--text); }
+.ico svg, .inl svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.3; stroke-linecap:round; stroke-linejoin:round; display:block; }
+.inl { display:inline-block; vertical-align:-3px; }
+.inl svg { width:14px; height:14px; }
+.opt { display:grid; gap:8px; min-width:0; }
+.opt p { margin:0; color:var(--dim); }
+.opt b { color:var(--text); font-weight:600; }
+
+.states { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),380px)); gap:20px 24px; align-items:start; }
+.state { display:grid; gap:6px; min-width:0; }
+.state b { font-weight:600; }
+.state .frame { background:var(--surface); border:1px solid var(--edge); border-radius:12px; padding:4px; }
+.state .card { margin:4px; }
+.restart { font-size:12px; color:var(--sage); font-weight:600; }
+.notice { font-size:11.5px; color:var(--dim); min-height:17px; margin:0; padding:0 14px; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Rename a project, in the panel</h1>
+    <p class="lede">The panel's own edit card replaces the system dialog, and Project info lists the names a project has had. Everything below works: type in the field, press Return or Esc, forget a name, press ⌘Z. The project and names are examples from the demo world.</p>
+  </header>
+
+  <div class="cols">
+    <section class="col">
+      <div><h2>From the title's right-click</h2></div>
+      <p>The card opens at the top of the list, under the project's card, on whichever tab you're on. Right-click the title to open the menu again.</p>
+      <div class="panel" id="panel"></div>
+    </section>
+
+    <section class="col">
+      <div><h2>From a group's line</h2></div>
+      <p>The same card, inside the group, where + opens its new-task card. Nothing else in the list moves.</p>
+      <div class="panel" id="panel2"></div>
+    </section>
+
+    <section class="col">
+      <div><h2>Settings › Folders</h2></div>
+      <p>Settings uses the system's form controls, not the panel's cards, so the row itself becomes the field. Press the pencil to try it.</p>
+      <div class="settings" id="settings"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Icons for the row</h2>
+    <p class="lede" style="margin-bottom:14px">Two small icons replace the two buttons, so a long folder name and its "shows as" get the room. The pencil is the one Q&amp;A's notes already use. Hover shows the name, and VoiceOver reads it. The icons stay visible rather than appearing on hover, so you can see what a row offers.</p>
+    <div class="states" id="icons"></div>
+  </section>
+
+  <section>
+    <h2>Every state of the card</h2>
+    <p class="lede" style="margin-bottom:14px">The note updates as you type. A problem shows in the card in Amber, so there's never a second dialog.</p>
+    <div class="states" id="states"></div>
+  </section>
+</div>
+
+<script>
+const others = ["sourdough-book", "dotfiles", "kitchen-notes", "crumb-notes.blog"];
+const reserved = ["all", "today", "all tasks", "all projects", "all sites", "all copies"];
+const start = () => ({ name: null, folder: "starter-timer", earlier: ["Sourdough Timer", "Feeder"] });
+let state = start();
+state.name = "Feeding Timer";
+const undo = [];
+let notice = "";
+let open = "title";     // where the panel's card is: title, or null
+let menuOpen = false;
+let draft = state.name;
+let group = true;       // the group's card in the second frame
+let groupDraft = state.name;
+let row = false;        // Settings' row
+let rowDraft = state.name;
+
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const slug = s => s.toLowerCase().replace(/[^\p{L}\p{N}\/]+/gu, "-").replace(/^-+|-+$/g, "");
+const shown = s => s.name ?? s.folder;
+
+/* What the card says about a typed name. The same rules as IndexService.setProjectName. */
+function judge(s, typed) {
+  const t = typed.trim(), now = shown(s), low = t.toLowerCase();
+  if (!t) return { can: false, warn: false, note: "Type a name." };
+  if (reserved.includes(low)) return { can: false, warn: true, note: `${esc(t)} is a name the panel already uses. Choose another.` };
+  if (t === now) return { can: false, warn: false, note: "" };
+  if (t === s.folder) return { can: true, warn: false, note: "Shows under its folder's name again. Its earlier names still find it." };
+  const clash = others.find(o => o.toLowerCase() === low);
+  if (clash) return { can: true, warn: true, note: `${esc(clash)} already has this name, so #${slug(t)} will ask which project it means.` };
+  const still = [s.folder, ...s.earlier, ...(s.name ? [s.name] : [])].filter(n => n.toLowerCase() !== low);
+  const back = s.earlier.some(n => n.toLowerCase() === low) ? "Takes back an earlier name. " : "";
+  return { can: true, warn: false, note: `${back}Tags use #${slug(t)}. ${still.map(n => "#" + slug(n)).join(", ")} still ${still.length > 1 ? "link" : "links"}. The folder and files don't change.` };
+}
+
+function rename(to) {
+  undo.push(JSON.parse(JSON.stringify(state)));
+  const t = to === null ? "" : to.trim();
+  const next = !t || t === state.folder ? null : t;
+  if (state.name && !state.earlier.some(n => n.toLowerCase() === state.name.toLowerCase())) state.earlier.push(state.name);
+  if (next) state.earlier = state.earlier.filter(n => n.toLowerCase() !== next.toLowerCase());
+  state.name = next;
+  notice = `Renamed to ${shown(state)}. ⌘Z undoes it.`;
+  open = null; group = false; row = false; menuOpen = false;
+  render();
+}
+function forget(n) {
+  undo.push(JSON.parse(JSON.stringify(state)));
+  state.earlier = state.earlier.filter(e => e !== n);
+  notice = `Forgot ${n}. #${slug(n)} stops linking here. ⌘Z brings it back.`;
+  render();
+}
+function back() {
+  if (!undo.length) return;
+  state = undo.pop();
+  notice = "Undone.";
+  render();
+}
+
+function card(id, typed, s = state, action = "Rename") {
+  const j = judge(s, typed);
+  return `<div class="card${j.warn ? " warn" : ""}" data-card="${id}">
+    <div class="h">${action} <span>${esc(shown(s))}</span></div>
+    <input id="field-${id}" value="${esc(typed)}" aria-label="New name for ${esc(shown(s))}" spellcheck="false">
+    <div class="note" id="note-${id}" ${j.note ? "" : "hidden"}>${j.note}</div>
+    <div class="foot">
+      ${s.name ? `<button class="left" data-act="folder">Use Folder Name</button>` : ""}
+      <button class="cancel" data-act="cancel" ${s.name ? "" : 'style="margin-left:auto"'}>Cancel</button>
+      <button class="go" data-act="go" ${j.can ? "" : "disabled"}>Rename</button>
+    </div>
+  </div>`;
+}
+
+const bars = `<span class="bars">${[3, 7, 9, 6, 8, 7, 9, 11].map(h => `<i style="height:${h}px"></i>`).join("")}</span>`;
+const tasks = `<div class="sec">Plan · Release</div>
+  <div class="task"><i class="box"></i><div>Feeding reminder fires twice after a time-zone change</div></div>
+  <div class="task"><i class="box"></i><div>Write the download page</div></div>
+  <div class="sec">Tagged <span class="chip">#starter-timer</span></div>
+  <div class="task"><i class="box"></i><div>Keep the last feeding on the lock screen</div></div>`;
+
+function chrome(title) {
+  return `<div class="stripe"></div><div class="head"><span class="lights"><i></i><i></i></span>
+    <button class="title" data-act="menu" title="Right-click for the project's menu"><span>${esc(title)}</span> <span style="font-size:10px;color:var(--dim)">▾</span></button>
+    <span class="tabs" aria-hidden="true">Today <b>Tasks</b> Posts</span></div>`;
+}
+
+function renderPanel() {
+  const n = shown(state);
+  const el = document.getElementById("panel");
+  el.innerHTML = chrome(n) + `
+    <div class="health">
+      <div class="row"><span class="dot"></span>Active yesterday <span style="color:var(--amber)">· 1 flag</span>${bars}</div>
+      <div class="row"><span class="chev">▾</span>Project info</div>
+      <dl class="info">
+        <dt>Folder</dt><dd class="folder"><code>~/projects/${esc(state.folder)}</code></dd>
+        <dt>Earlier names</dt><dd><div class="names">${state.earlier.length ? state.earlier.map(e => `<span class="name">${esc(e)}<button data-forget="${esc(e)}" aria-label="Forget ${esc(e)}" title="Forget this name">×</button></span>`).join("") : '<span style="color:var(--faint)">None</span>'}</div></dd>
+        <div class="infonote">Tags and copies with these names still find it, as they do with the folder's name.</div>
+      </dl>
+    </div>
+    ${open === "title" ? card("title", draft) : ""}
+    <p class="notice" id="notice">${esc(notice)}</p>
+    <div class="group"><div class="top"><span class="dot"></span>${esc(n)}<span class="plus">+</span></div>${tasks}</div>
+    ${menuOpen ? `<div class="menu" role="menu">
+      <button data-act="close">Focus Project</button><hr>
+      <button data-act="close">Open in Zed</button><button data-act="close">Show in Finder</button><hr>
+      <button data-act="close">Project Info</button>
+      <button class="hit" data-act="open">Rename…</button>
+    </div>` : ""}`;
+  wire(el, "title");
+}
+
+function renderPanel2() {
+  const n = shown(state);
+  const el = document.getElementById("panel2");
+  el.innerHTML = chrome("All tasks") + `
+    <div class="group" style="margin-bottom:10px"><div class="top"><span class="dot" style="background:var(--moss)"></span>sourdough-book<span class="plus">+</span></div>
+      <div class="task"><i class="box"></i><div>Finish the chapter on starters</div></div></div>
+    <div class="group"><div class="top"><span class="dot"></span>${esc(n)}<span class="plus">+</span></div>
+      ${group ? card("group", groupDraft) : `<div style="padding:0 4px"><button class="restart" data-act="opengroup">Right-click this group: Rename…</button></div>`}
+      ${tasks}</div>`;
+  wire(el, "group");
+}
+
+const ICONS = {
+  pencil: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.3 2.7l2 2-8 8-2.6.6.6-2.6z"/><path d="M9.8 4.2l2 2"/></svg>`,
+  eye: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8s-2.4 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/><path d="M3 13L13 3"/></svg>`,
+  minus: `<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.2 8h5.6"/></svg>`,
+  tray: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12v3H2z"/><path d="M3 6.5v6h10v-6"/><path d="M6.5 9h3"/></svg>`,
+};
+const iconRename = act => `<button class="ico" ${act ? `data-act="${act}"` : 'tabindex="-1"'} title="Rename…" aria-label="Rename">${ICONS.pencil}</button>`;
+const iconLeave = (icon = ICONS.eye) => `<button class="ico" tabindex="-1" title="Leave Out" aria-label="Leave Out">${icon}</button>`;
+
+function renderIcons() {
+  const row = (f, icon, note) => `<div class="srow"><code>${f}/</code>${note ? `<small>${note}</small>` : ""}<span class="sp">${iconRename()}${iconLeave(icon)}</span></div>`;
+  const opts = [
+    ["Eye with a slash (recommended).", "Says what happens: the project stops showing here, and the folder stays where it is.", ICONS.eye],
+    ["Minus in a circle.", "The system's usual remove, so it's familiar. It can read as deleting, and − already means stop watching in the list above.", ICONS.minus],
+    ["Archive box.", "Matches how people use Leave Out on old work, but it suggests the files get moved somewhere, and they don't.", ICONS.tray],
+  ];
+  document.getElementById("icons").innerHTML = opts.map(([t, d, icon]) => `<div class="opt"><div class="form">${row("sourdough-book", icon)}${row("starter-timer", icon, "shows as Feeding Timer")}</div><p><b>${t}</b> ${d}</p></div>`).join("");
+}
+
+function renderSettings() {
+  const n = shown(state);
+  const j = judge(state, rowDraft);
+  const el = document.getElementById("settings");
+  const r = f => `<div class="srow"><code>${f}/</code><span class="sp">${iconRename()}${iconLeave()}</span></div>`;
+  el.innerHTML = `<h3>5 projects in <small>~/projects</small></h3>
+    <div class="form">
+      ${r("dotfiles")}${r("sourdough-book")}
+      ${row ? `<div class="srow open"><code>${esc(state.folder)}/</code>
+          <input id="field-row" value="${esc(rowDraft)}" aria-label="New name" spellcheck="false">
+          <span class="why" id="note-row" ${j.note ? "" : "hidden"} style="${j.warn ? "color:var(--amber)" : ""}">${j.note}</span>
+          <span class="sp">${state.name ? `<button class="sys" data-act="folder">Use Folder Name</button>` : ""}<button class="sys" data-act="cancel">Cancel</button><button class="sys def" data-act="go" ${j.can ? "" : "disabled"}>Rename</button></span>
+        </div>`
+      : `<div class="srow"><code>${esc(state.folder)}/</code>${state.name ? `<small>shows as ${esc(state.name)}</small>` : ""}
+          <span class="sp">${iconRename("openrow")}${iconLeave()}</span></div>`}
+    </div>
+    <p class="foot-note"><span class="inl">${ICONS.eye}</span> Leave Out adds a folder to what's ignored below. ⌘Z brings it back.</p>`;
+  wire(el, "row");
+}
+
+function renderStates() {
+  const fresh = { name: null, folder: "starter-timer", earlier: [] };
+  const renamed = { name: "Feeding Timer", folder: "starter-timer", earlier: ["Feeder"] };
+  const list = [
+    ["First rename", "Rename is off until the name changes.", fresh, "starter-timer"],
+    ["A new name", "The new tag, and what still links.", fresh, "Feeding Timer"],
+    ["Already renamed", "Use Folder Name appears on the left.", renamed, "Timer"],
+    ["Taking back an earlier name", "It becomes current, and the name it's leaving becomes an alias.", renamed, "Feeder"],
+    ["A name the panel uses", "Refused, with Return waiting, as New post's clash does.", fresh, "All tasks"],
+    ["A name another project has", "Allowed, since the tag can still ask. The note says so first.", fresh, "dotfiles"],
+  ];
+  document.getElementById("states").innerHTML = list.map(([t, d, s, v], i) =>
+    `<div class="state"><div><b>${t}.</b> ${d}</div><div class="frame">${card("s" + i, v, s)}</div></div>`).join("");
+  document.querySelectorAll("#states input").forEach(i => { i.readOnly = true; i.tabIndex = -1; });
+  document.querySelectorAll("#states button").forEach(b => { b.tabIndex = -1; b.style.pointerEvents = "none"; });
+}
+
+function wire(el, id) {
+  const field = el.querySelector(`#field-${id}`);
+  const setDraft = v => { if (id === "title") draft = v; else if (id === "group") groupDraft = v; else rowDraft = v; };
+  const getDraft = () => id === "title" ? draft : id === "group" ? groupDraft : rowDraft;
+  const close = () => { if (id === "title") open = null; else if (id === "group") group = false; else row = false; render(); };
+  if (field) {
+    field.addEventListener("input", () => {
+      setDraft(field.value);
+      const j = judge(state, field.value);
+      el.querySelector(`#note-${id}`).innerHTML = j.note;
+      el.querySelector(`#note-${id}`).hidden = !j.note;
+      if (id === "row") el.querySelector(`#note-${id}`).style.color = j.warn ? "var(--amber)" : "";
+      field.closest(".card")?.classList.toggle("warn", j.warn);
+      const go = el.querySelector('[data-act="go"]');
+      if (go) go.disabled = !j.can;
+    });
+    field.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); if (judge(state, getDraft()).can) rename(getDraft()); }
+      if (e.key === "Escape") { e.preventDefault(); close(); }
+    });
+  }
+  el.onclick = e => {
+    const f = e.target.closest("[data-forget]");
+    if (f) return forget(f.dataset.forget);
+    const a = e.target.closest("[data-act]")?.dataset.act;
+    if (!a) { if (menuOpen) { menuOpen = false; render(); } return; }
+    if (a === "go" && judge(state, getDraft()).can) rename(getDraft());
+    if (a === "folder") rename(null);
+    if (a === "cancel") close();
+    if (a === "menu") { menuOpen = !menuOpen; render(); }
+    if (a === "close") { menuOpen = false; render(); }
+    if (a === "open") { menuOpen = false; open = "title"; draft = shown(state); render(true); }
+    if (a === "opengroup") { group = true; groupDraft = shown(state); render(); }
+    if (a === "openrow") { row = true; rowDraft = shown(state); render(); }
+  };
+  el.oncontextmenu = e => {
+    if (e.target.closest(".title")) { e.preventDefault(); menuOpen = true; render(); }
+    if (id === "group" && e.target.closest(".group")) { e.preventDefault(); group = true; groupDraft = shown(state); render(); }
+  };
+}
+
+function render(focus) {
+  renderPanel(); renderPanel2(); renderSettings();
+  if (focus) { const f = document.getElementById("field-title"); if (f) { f.focus(); f.select(); } }
+}
+
+document.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "z") { e.preventDefault(); back(); }
+});
+renderStates();
+renderIcons();
+render();
+</script>

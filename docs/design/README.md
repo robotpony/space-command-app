@@ -56,6 +56,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/squash-notice.html`: a 60-second notice when the squash runs on its own, in three forms; A, the quiet line, decided (2026-10-27).
 - `mocks/tab-places.html`: one bar under the header for search and Show on every tab; a click on the open tab steps through its places (2026-10-27).
 - `mocks/project-filter.html`: Projects as a filter rather than a tab, with the project's card above the items on every tab; round 1, decided (2026-11-03).
+- `mocks/rename-project.html`: Rename a project on the panel's edit card, earlier names in Project info, and icons in Settings' project rows; decided, built in 0.153.0 (2026-11-04).
 - `mocks/today-filters.html`: Today's filter bar: All, Top, Drafts, New and Stale, with counts; round 3, decided (2026-10-28).
 
 ## Areas
