@@ -1194,6 +1194,17 @@ Since 0.71.0. Uses `~/projects/test/clipboard/links.txt`.
 
 ## Integrations
 
+### T188. The focus file
+
+Since 0.152.2. Run `/debug` and test on your own copy. In a terminal, run `cat ~/Library/Application\ Support/Space\ Command/focus.json` after each step; the sandboxed build keeps it in its container. VS Code doesn't show it yet.
+
+1. It names Today's focus card: its title without tags, its project and folder, and its file and line.
+2. Set a different focus, or press Focus Now on another: the file follows within a second. Skip does too.
+3. Focus a whole project, then the `#p0`s: the title reads as the card does, and file and line are the next open task.
+4. Finish the last focus so Today has none: the file has only `at`.
+5. Rename the focus's project (T186): `project` follows, `folder` doesn't.
+6. Quit and relaunch with nothing changed: `at` doesn't change.
+
 ### T175. Claude sessions see your edits from the panel
 
 Since 0.146.0, Space Command for Claude Code 0.2.0.

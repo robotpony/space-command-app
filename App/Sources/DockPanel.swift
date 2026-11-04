@@ -37,6 +37,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private let panel: Panel
     private let state = PanelState()
     private let tasks: TasksController
+    private let focusFile = FocusFileWriter()
     private let posts: PostsController
     private let clipboard: ClipboardController
     /// What a squash took, for a minute that starts once the panel is up.
@@ -258,6 +259,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         }
         notices.panelShown = { [weak self] in self?.isShown == true }
         tasks.notices = notices
+        focusFile.start(tasks: tasks)
         clipboard.notices = notices
         #if DEBUG
         // `--squash-notice <tasks|copies|old-copies|today|today-draft>:<n>`:
