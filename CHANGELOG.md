@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.152.0 — 2026-11-04
+
+### Added
+
+- Send to Session on a questions copy: your answers go straight to the Claude Code session that asked, which reads them before your next prompt to it. The button says when it's waiting and when the session has them. Needs Space Command for Claude Code 0.3.0.
+
 ## 0.151.0 — 2026-11-04
 
 ### Added

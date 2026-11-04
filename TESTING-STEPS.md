@@ -939,6 +939,18 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 
 ## Clipboard and Q&A
 
+### T187. Send answers to a session
+
+Since 0.152.0, with Space Command for Claude Code 0.3.0 (update the plugin first). Run `/debug` and test on your own copy, with a Claude Code session open in a repo.
+
+1. Have the session ask you numbered questions, so a ␣⌘ Questions copy lands on Clipboard. With nothing answered, Send to Session is disabled.
+2. Answer them and press Send to Session: it reads Waiting for Session. Nothing has reached the session yet.
+3. Send the session any prompt: it acts on your answers, and the button soon reads Session Has Them. A second prompt doesn't bring them again.
+4. Change an answer: the button reads Send to Session again. Send it, then change and send once more before any prompt: the session gets only the last.
+5. With two named sessions open in one folder, answer one's questions: only that session gets them.
+6. Quit the asking session, send, and resume it: it gets them when it resumes.
+7. A copy without a ␣⌘ line (Q&A turned on by hand) has no Send to Session.
+
 ### T176. A hard-wrapped intro above copied questions reads as one line
 
 Since 0.146.1.

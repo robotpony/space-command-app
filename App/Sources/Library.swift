@@ -110,6 +110,7 @@ final class Library {
     /// `forgettingFolders` removes every granted folder first: `--reset-all`.
     func start(settings: IndexSettings, forgettingFolders: Bool = false) {
         WriteLog.prune()
+        AnswerDrops.prune()
         if let directory = Self.configDirectory {
             // --reset-all starts a test run's configs empty too.
             if forgettingFolders { try? FileManager.default.removeItem(at: directory) }

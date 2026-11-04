@@ -105,6 +105,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Clipboard and Q&A
 
+- [ ] T187. Send answers to a session
 - [ ] T176. A hard-wrapped intro above copied questions reads as one line
 - [ ] T171. An open copy's buttons are easy to hit; a near miss leaves it open
 - [ ] T138. Clipboard's squash notice survives a hide

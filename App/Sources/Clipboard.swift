@@ -749,6 +749,48 @@ final class ClipboardController {
 
     private(set) var answersCopied: UUID?
 
+    /// Answers sent to a session, by copy: what was sent, the file holding
+    /// them, and whether that file's still waiting to be read.
+    private(set) var sentAnswers: [UUID: (text: String, file: URL, waiting: Bool)] = [:]
+
+    /// Whether a copy's answers can go to a session: it came from one, and
+    /// its ␣⌘ line or filing says which folder that's in.
+    func canSendAnswers(_ entry: Entry) -> Bool {
+        answerDrop(entry) != nil
+    }
+
+    private func answerDrop(_ entry: Entry) -> AnswerDrop? {
+        guard let questions = entry.questions, questions.isMarked else { return nil }
+        return AnswerDrop.make(caption: questions.caption, answers: questions.answers(entry.answers),
+                               filedFolder: entry.project.map(library.folder(of:)), home: Self.home, at: .now)
+    }
+
+    /// The Send to Session button's word for where these answers stand.
+    func sendTitle(_ entry: Entry) -> String {
+        guard let sent = sentAnswers[entry.id], sent.text == entry.questions?.answers(entry.answers) else { return "Send to Session" }
+        return sent.waiting ? "Waiting for Session" : "Session Has Them"
+    }
+
+    /// Send to Session: the session reads them before its next prompt, through
+    /// Space Command for Claude Code. Answers sent again replace ones not read.
+    func sendAnswers(_ entry: Entry) {
+        guard let drop = answerDrop(entry) else { return }
+        if let old = sentAnswers[entry.id], old.waiting { try? FileManager.default.removeItem(at: old.file) }
+        guard let file = AnswerDrops.write(drop) else {
+            NSSound.beep()
+            return
+        }
+        sentAnswers[entry.id] = (drop.answers, file, true)
+        Task { [weak self] in
+            // Until the hook takes it, or it's replaced.
+            while AnswerDrops.isWaiting(file) {
+                try? await Task.sleep(for: .seconds(2))
+            }
+            guard let self, sentAnswers[entry.id]?.file == file else { return }
+            sentAnswers[entry.id]?.waiting = false
+        }
+    }
+
     /// The Q&A note open for editing: one at a time, by copy and question index.
     var editingNote: (entry: UUID, question: Int)?
 
@@ -1493,8 +1535,13 @@ private struct ClipRow: View {
             QACard(questions: questions, entry: entry, clipboard: clipboard)
                 .padding(.top, 10)
             let answered = entry.answers.values.contains { !$0.isEmpty }
+            let session = entry.questions?.isMarked == true
+                ? [Choice(title: clipboard.sendTitle(entry), action: { clipboard.sendAnswers(entry) },
+                          enabled: answered && clipboard.canSendAnswers(entry),
+                          help: "The session that asked reads these before your next prompt to it. Needs Space Command for Claude Code.")]
+                : []
             // ⌘C does Copy Answers while Q&A is on.
-            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", help: "Copy (⌘C)") { clipboard.copy(entry) },
+            ChoiceRow(choices: [Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", help: "Copy (⌘C)") { clipboard.copy(entry) }] + session + [
                                 Choice(title: clipboard.answersCopied == entry.id ? "Copied" : "Copy Answers",
                                        action: { clipboard.copyAnswers(entry) }, enabled: answered, help: "Copy Answers (⌘C)")])
                 .padding(.top, 10)

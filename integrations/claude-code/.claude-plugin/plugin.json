@@ -1,6 +1,6 @@
 {
   "name": "space-command",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Space Command for Claude Code: copies a turn's numbered questions for Space Command's Clipboard tab, tells a session which changes you made from Space Command, and maps your running sessions.",
   "author": {
     "name": "Bruce Alderson"

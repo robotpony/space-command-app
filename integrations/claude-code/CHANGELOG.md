@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-11-04
+
+### Added
+
+- Answers: when you press Send to Session on a questions copy in Space Command, the session that asked gets your answers before your next prompt to it, or when it starts or resumes (needs Space Command 0.152.0). `sc answers` prints the same in a terminal, and takes them.
+
 ## 0.2.0 — 2026-10-30
 
 ### Added
