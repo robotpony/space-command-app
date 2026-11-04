@@ -217,7 +217,7 @@ Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so
 - [ ] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.2.0 is built; a help page and the install command in Settings › Integrations are left, waiting on questions 128–130
 - [x] Answers sent straight to a session: a file the session reads first (0.152.0; plugin 0.3.0); channels later (decided, question 90; `docs/design/claude.md`)
 - [ ] The current focus in VS Code's status bar, through a file the app writes (0.152.2, built) and the extension watches (left, the vscoder's) (decided, question 92; `docs/design/claude.md`, `docs/design/vscode-command.md`)
-- [ ] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (decided, question 91; `docs/design/claude.md`)
+- [x] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (d6f07954; `docs/help/tips.md`; decided, question 91; `docs/design/claude.md`)
 - [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 
 ## Future
