@@ -33,7 +33,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Hide the filter bar | Click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. |
 | Fold away inactive projects | Click the ⋮, and choose **Quiet**. |
 | Bring the panel forward from anywhere | Click its Dock icon, choose it with <kbd>⌘Tab</kbd>, or open Space Command again. |
-| Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected. |
+| Show an item in the panel from a script or link | Open `spacecommand://reveal?path=<file>&line=<n>`. It opens Tasks in the file's project, with the item selected (see [Links to an item](#links-to-an-item)). |
 
 The panel remembers its side and width, and its text grows with the system's text size. Hiding it never quits the app. The project you pick holds on every tab, with its card leading each: Today shows what's next, Tasks its tasks, Posts its site, and Clipboard its copies.
 
@@ -125,3 +125,39 @@ About links to the Website, Help, the Changelog, and Privacy. After you follow a
 - **Learn the keys from the menu.** The right-click menu shows each action's key, so <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Space</kbd>, <kbd>0</kbd> to <kbd>4</kbd>, <kbd>F</kbd>, and <kbd>S</kbd> come with use. See [Key commands](keys.md).
 - **Set a keyboard shortcut.** **Settings › General › Panel › Show or hide the panel** puts the panel a keystroke away.
 - **Squash at the end of the day.** **Squash Done** clears finished tasks from the list without touching your files. On Today, the ⋮'s **Squash in Today** clears old clipboard copies as well.
+
+## Links to an item
+
+A `spacecommand://reveal` link shows the panel on Tasks, in the file's project, with the item selected:
+
+```
+spacecommand://reveal?path=<file>&line=<n>&text=<the item's text>
+```
+
+| Part | Holds |
+| --- | --- |
+| `path` | The file's full path. Required. |
+| `line` | Its line number, counting from 1. |
+| `text` | The item's words, so the link still lands if the line has moved. |
+
+Percent-encode each value. A file in no project opens All tasks, and a file outside your folders just shows the panel.
+
+### Asking Claude Code to link items
+
+A Claude session can point you at an item this way. Add this to the project's `CLAUDE.md`:
+
+```markdown
+## Space Command links
+
+When you point me at a task, idea, or bug in a Markdown file, also give a
+Space Command link to it:
+
+[Short title](spacecommand://reveal?path=<absolute path>&line=<line>&text=<item text>)
+
+- `line` counts from 1.
+- `text` is the item's words, without its checkbox or tags.
+- Percent-encode `path` and `text`, so a space is %20.
+- Only link to a line that is an open item, and only give the link. Never open it yourself.
+```
+
+Whether a link is clickable depends on your terminal. If yours doesn't open it, copy the link, and run `open '<link>'` in a terminal.
