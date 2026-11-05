@@ -9,13 +9,13 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - [ ] **The panel only drags from the header's gap** (0.150.4; the user, 2026-11-04, testing T43): its margins, gaps and empty list space should drag too (`docs/design/panel.md` › Dragging by empty space). Built in 0.150.5 and 0.153.5; tried by hand on 0.154.0, "works better" (the user, 2026-11-05). T185.
-- [ ] **The panel won't resize from its top edge** (0.153.0; the user, 2026-11-04): the cursor changes, but a drag does nothing, or the click goes to the window behind. The bottom edge works. The window server gives the top 6 pt, the stripe, to the window behind, for a reason not yet known. In 0.154.1 the panel should resize from just under the stripe, not yet tried by hand; the stripe itself still passes clicks through. 0.154.3 flattens the stripe, which gives its top 6 pt back to the panel by macOS's own window check on test panels; not yet dragged by hand. T43.
-- [ ] **Links in Today's `#p0` block don't underline on hover** (0.154.0; the user, 2026-11-05, testing T189): they do in an opened copy on Clipboard. Built in 0.154.2, for every task row and the focus card; not yet tried by hand. T189.
-- [ ] **A panel dragged past the screen's bottom springs back up** (0.154.0; the user, 2026-11-05): it should stay where it's dropped and shorten instead (`docs/design/panel.md` › Dropping a panel past the screen's edge). Built in 0.154.1, not yet tried by hand. T43.
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. No sample yet; deferred until a simulated update can produce one (`PLAN.md` › Future). T155. #p4
 
 ## Fixed
 
+- 2026-11-05 (0.154.3, 9e21d616): the panel wouldn't resize from its top edge; flattening the stripe gives it back to the panel, and a drag from the stripe or just under it resizes (tried by hand). T43.
+- 2026-11-05 (0.154.2, e0d44dfb): links in Today's `#p0` block didn't underline on hover; links in every row and on the focus card are now Sage and underline on hover (tried by hand). T189.
+- 2026-11-05 (0.154.1, 237409ce): a panel dragged past the screen's bottom sprang back up; its top now stays where it's dropped and it shortens to fit (tried by hand). T43.
 - 2026-11-03 (0.150.2, c3fc0e32): the tour couldn't be finished once its task was snoozed; an open snoozed task now counts as finished. T57.
 - 2026-11-03 (0.150.2, c3fc0e32): the tour's idea line never showed, and its struck-through line never counted; the tour's file is now `Tour.md`, where the idea shows and the struck line reads as done. T57.
 - 2026-11-03 (0.150.2, c3fc0e32): Tour done showed during search, in other projects and on Today; it now shows on Tasks only, on All or the tour's project. T57.
