@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.154.4 — 2026-11-05
+
+### Fixed
+
+- The panel no longer freezes while a file opens in your editor. Opening a task in VS Code used to hang the panel until VS Code showed the file, for 15 seconds or more while VS Code was updating.
+
 ## 0.154.3 — 2026-11-05
 
 ### Fixed

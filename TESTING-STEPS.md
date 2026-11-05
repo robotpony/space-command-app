@@ -1276,14 +1276,17 @@ Earlier result: step 5 passed on 0.93.2 (the user, 2026-10-21, after the "Vault 
 
 ## Later, not this pass
 
-### T155. Stays responsive while VS Code updates
+### T155. Stays responsive while a file opens, VS Code updating or not
 
-Since 0.139.1. An update can also be made on demand: with your VS Code quit, `tools/vscode-update.sh fetch` once, then `tools/vscode-update.sh run` updates an older copy in a scratch folder while `tools/hang-watch.sh` samples (about 5 minutes; it shows VS Code windows, so it's run with your go-ahead).
+Since 0.154.4. Run `/debug` and test on your own copy.
 
-1. In VS Code, wait for an update to be ready (Code › Restart to Update), with Space Command running.
-2. Restart VS Code to install the update.
-3. While it installs and macOS verifies it, open the panel, switch tabs and scroll: no beachball.
-4. Once VS Code is back, open a task in it from the panel: it opens at its line.
+1. Quit VS Code. In the panel, click a task to open its file: while VS Code starts, the panel keeps scrolling and switching tabs, with no beachball, and VS Code opens the file at its line.
+2. With VS Code open, open several tasks quickly: each opens, and the panel never stalls.
+3. When VS Code has an update ready (Code › Restart to Update), restart it, then straight away open a task from the panel while it installs and macOS checks it: no beachball, and the file opens once VS Code is back.
+4. Open a task from a project set to another editor, and use Open With from a title's menu: both still work.
+5. Install or remove an editor while Space Command runs: Settings › Open In lists the change once you reopen it.
+
+`tools/hang-watch.sh` samples Space Command during the next real update; `tools/vscode-update.sh` tries to make one on demand, but its first run (2026-11-05) produced no update.
 
 ### T70. Motion: rows fade, open and close up
 

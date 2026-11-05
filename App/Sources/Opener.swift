@@ -1,4 +1,5 @@
 import AppKit
+import os
 import SpaceCommandCore
 import SpaceCommandIndex
 
@@ -15,6 +16,7 @@ final class Opener {
 
     init(library: Library) {
         self.library = library
+        InstalledApps.watch()
         guard !sandboxed else { return }
         Task { tools = await Self.findTools(["zed", "codium", "windsurf"]) }
     }
@@ -40,7 +42,7 @@ final class Opener {
     }
 
     nonisolated static func appURL(_ editor: Editor) -> URL? {
-        editor.bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
+        InstalledApps.url(of: editor)
     }
 
     /// The editors to try for a file, best first, ending with the system default.
@@ -97,7 +99,7 @@ final class Opener {
                     // app, with a hint about the plugin (BUGS.md, 0.76.1).
                     let vault = Self.vault(of: file)
                     if let vault, Self.plugin(in: vault) == .opensLines,
-                       NSWorkspace.shared.open(Self.pluginURL(for: file, in: vault, line: line, anchor: anchor)) { return }
+                       await Self.open(url: Self.pluginURL(for: file, in: vault, line: line, anchor: anchor)) { return }
                     ObsidianHint.shared.offer()
                     // Obsidian takes `obsidian://open` for a file in no vault
                     // it knows, and shows an error, so that goes to the app.
@@ -175,13 +177,13 @@ final class Opener {
     /// Tries each way the editor opens a file, stopping at the first that
     /// works; without `urls`, its URL schemes are passed over.
     private func launch(_ editor: Editor?, file: URL, line: Int?, urls: Bool = true) async -> Bool {
-        guard let editor else { return NSWorkspace.shared.open(file) }
+        guard let editor else { return await Self.open(url: file) }
         let launches = editor.launches(path: file.path, line: line, cliAvailable: { [tools] in tools[$0] != nil },
                                        sandboxed: sandboxed)
         for launch in launches {
             switch launch {
             case .url(let url):
-                if urls, NSWorkspace.shared.open(url) { return true }
+                if urls, await Self.open(url: url) { return true }
             case .cli(let tool, let arguments):
                 if let path = tool.hasPrefix("/") ? tool : tools[tool],
                    await Self.run(path, arguments) { return true }
@@ -194,6 +196,14 @@ final class Opener {
             }
         }
         return false
+    }
+
+    /// Opens a URL or a file without holding the main thread: the plain
+    /// `open(_:)` waits until Launch Services has handed it over, launching
+    /// the app if it must, which froze the panel while VS Code started, and
+    /// for 15 s and more while macOS checked an updated VS Code (BUGS.md, T155).
+    private nonisolated static func open(url: URL) async -> Bool {
+        (try? await NSWorkspace.shared.open(url, configuration: NSWorkspace.OpenConfiguration())) != nil
     }
 
     // MARK: Looking around
@@ -307,5 +317,62 @@ final class ObsidianHint {
         UserDefaults.app.set(true, forKey: Self.key)
         showing = false
         if getting { NSWorkspace.shared.open(ObsidianLink.pluginPage) }
+    }
+}
+
+/// Where each editor's app is, looked up away from the main thread and kept,
+/// so choosing an editor never waits on Launch Services, which can stall
+/// while an app is being installed or checked (BUGS.md, T155). Looked up
+/// again in the background whenever an app launches or quits, so a newly
+/// installed editor shows up; until the first lookup is in, it asks directly.
+enum InstalledApps {
+    private struct State {
+        var known: [Editor: URL]?
+        var looking = false
+        var again = false
+    }
+    private static let state = OSAllocatedUnfairLock(initialState: State())
+
+    nonisolated static func url(of editor: Editor) -> URL? {
+        if let known = state.withLock({ $0.known }) { return known[editor] }
+        refresh()
+        return lookUp(editor)
+    }
+
+    private nonisolated static func lookUp(_ editor: Editor) -> URL? {
+        editor.bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first
+    }
+
+    /// One lookup at a time; a call during one runs another after it.
+    nonisolated static func refresh() {
+        let start = state.withLock { state -> Bool in
+            if state.looking { state.again = true; return false }
+            state.looking = true
+            return true
+        }
+        guard start else { return }
+        DispatchQueue.global(qos: .utility).async {
+            let found = Dictionary(uniqueKeysWithValues: Editor.allCases.compactMap { editor in lookUp(editor).map { (editor, $0) } })
+            let again = state.withLock { state -> Bool in
+                state.known = found
+                state.looking = false
+                defer { state.again = false }
+                return state.again
+            }
+            if again { refresh() }
+        }
+    }
+
+    @MainActor private static var watching = false
+
+    /// From launch: a first lookup, then one each time an app launches or quits.
+    @MainActor static func watch() {
+        guard !watching else { return }
+        watching = true
+        refresh()
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
+            center.addObserver(forName: name, object: nil, queue: nil) { _ in refresh() }
+        }
     }
 }
