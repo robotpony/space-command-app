@@ -752,11 +752,12 @@ struct PanelView: View {
         // Solid charcoal, not Liquid Glass: an anchor, not a toy.
         .background(Palette.base)
         // The teaser's stripe, thin, docked or floating (question 61, C).
-        .overlay(alignment: .top) { AboutStripe(height: Self.stripe, block: 12).allowsHitTesting(false) }
+        // Flattened: drawn plainly inside the clip below, in this non-opaque
+        // window, the window server gives clicks on it to the window behind
+        // (macOS 27.2; why isn't known, but both were needed; T43).
+        .overlay(alignment: .top) { AboutStripe(height: Self.stripe, block: 12).drawingGroup().allowsHitTesting(false) }
         // The top edge's grip: the stripe and the margin under it, down to
-        // the header. The window server gives clicks on the stripe to the
-        // window behind, so only the margin can really take them yet (BUGS.md,
-        // top edge resize).
+        // the header (BUGS.md, top edge resize).
         .overlay(alignment: .top) { PanelTopEdge().frame(height: 14) }
         // The fade reaches the bottom corners, so it's kept inside them.
         .clipShape(outline)
@@ -1083,9 +1084,7 @@ struct PanelDragSpace: NSViewRepresentable {
     func updateNSView(_ view: Space, context: Context) {}
 }
 
-/// The panel's top edge: a drag moves the top and leaves the bottom. Its top
-/// 6 pt, the stripe, shows the resize cursor but the click goes past the panel
-/// (macOS 27.2, 0.154.0's trace, T43; cause unknown). It takes each drag
+/// The panel's top edge: a drag moves the top and leaves the bottom. It takes each drag
 /// event as it comes, rather than looping, since a click that activates the
 /// app reaches the panel late (Panel.hold).
 struct PanelTopEdge: NSViewRepresentable {

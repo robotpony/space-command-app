@@ -313,7 +313,7 @@ Since 0.88.8. Run `/debug` and test on your own copy.
 3. Drag its bottom edge down to the Dock: it stays that tall, and stays floating.
 4. Drag it to within a finger's width of a side edge and drop it there, then resize its bottom edge: it keeps the new size and doesn't dock.
 5. Drag it by its header to a side edge and let go: it docks, full height.
-6. Top edge, docked and floating, once with a window behind the panel and once with none: put the pointer in the blank margin just under the coloured stripe, about 10 pt down, and drag. It resizes, the bottom stays put, and no window behind takes focus. A drag on the stripe itself is known to go past the panel for now.
+6. Top edge, docked and floating, once with a window behind the panel and once with none: grab the coloured stripe and drag (since 0.154.3). It resizes, the bottom stays put, and no window behind takes focus. Do the same from the blank margin just under the stripe. Only the very top half-point may still miss.
 7. Float it near full height, then drag it down by its header until its bottom is well below the screen, and let go: its top stays where you dropped it, and it shortens so its bottom edge is on screen. Drop a short one lower still: it stops at its minimum height and moves up just enough. Then drag its bottom edge past the screen's bottom and let go: that edge ends on screen. With a second display below this one, a panel let go across the two stays where it is.
 
 ### T41. About over a full-screen app

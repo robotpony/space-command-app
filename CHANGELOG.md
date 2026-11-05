@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.154.3 — 2026-11-05
+
+### Fixed
+
+- The coloured stripe along the panel's top edge now takes a click or a drag, rather than letting it through to the window behind, so you can resize the panel from there.
+
 ## 0.154.2 — 2026-11-05
 
 ### Changed
