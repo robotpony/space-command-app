@@ -1132,7 +1132,8 @@ extension View {
     func dragsPanelBehind() -> some View {
         ZStack(alignment: .top) {
             Color.clear.containerRelativeFrame(.vertical)
-            self
+            // The list's end margin, here so it drags too.
+            self.padding(.bottom, 8)
         }
         .background(PanelDragSpace())
     }
@@ -1322,6 +1323,8 @@ private struct FilterBar: View {
             }
         }
         .padding(2)
+        // Its blank space drags the panel, as the panel's other gaps do.
+        .background(PanelDragSpace())
         .background(Palette.overlay, in: .rect(cornerRadius: 9))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Filter bar")

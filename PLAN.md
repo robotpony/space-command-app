@@ -217,7 +217,7 @@ Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so
 - [ ] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.3.0 is built; it installs from a zip on the site (the user, 2026-11-05), so a package script, the zip, the help page and the install steps in Settings › Integrations are left
 - [x] Answers sent straight to a session: a file the session reads first (0.152.0; plugin 0.3.0); channels later (decided, question 90; `docs/design/claude.md`)
 - [x] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (d6f07954; `docs/help/tips.md`; decided, question 91; `docs/design/claude.md`)
-- [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
+- [x] Stretch: links in an opened copy's preview underline on hover, on an AppKit text view (question 6; 0.153.5, T189).
 
 ## Future
 

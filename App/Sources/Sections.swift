@@ -350,7 +350,6 @@ private struct CutOffFade: ViewModifier {
     func body(content: Content) -> some View {
         let shown = 1 - scrolled / Self.glowRoom
         content
-            .contentMargins(.bottom, 8, for: .scrollContent)
             .defaultScrollAnchor(Self.startsScrolled ? .bottom : nil)
             .onScrollGeometryChange(for: Bool.self) { geometry in
                 geometry.contentOffset.y + geometry.containerSize.height < geometry.contentSize.height - 1

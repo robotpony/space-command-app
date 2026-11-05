@@ -236,7 +236,7 @@ Since 0.69.1. This writes to the file.
 
 Since 0.150.5. Run `/debug` and test on your own copy.
 
-1. Drag the panel by each of these, and it moves: the header's gap, the left margin beside a card, the gap between two cards on Tasks, and the empty space under the last row of a short list.
+1. Drag the panel by each of these, and it moves: the header's gap, the left margin beside a card, the gap between two cards on Tasks, the empty space under the last row of a short list, and the filter bar's blank space (since 0.153.5).
 2. Do the same on Posts, Clipboard, the All projects board, and a focus's detail.
 3. Drag it from a row, a checkbox and a tab: it doesn't move, and each still takes its click.
 4. Drop it near a side edge: it docks. Drop it elsewhere: it floats.
@@ -949,6 +949,18 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 14. Start preview-site, then quit the app. `pgrep -fl "hugo server"`: none of the app's servers are left.
 
 ## Clipboard and Q&A
+
+### T189. Links underline on hover in an opened copy
+
+Since 0.153.5. Run `/debug` and test on your own copy. Copy some text with two links in it, one long enough to wrap, and open it on Clipboard.
+
+1. Rest the pointer off the links: they're in Sage, with no underline, and the pointer is an arrow.
+2. Move over a link: only that link underlines, on both its lines if it wraps, and the pointer is a hand. Move off: the underline goes.
+3. Hover past the end of a line, beside a link: nothing underlines.
+4. Click a link: it opens, and the preview doesn't switch. Click the text beside it, then the preview's margin: each switches between the result and the original, once.
+5. Copy something long enough to scroll inside the preview: it scrolls with the pointer over it, and hover still finds the right link after scrolling.
+6. With a tile open, press ⌘C and the list's arrow keys: they work as before. Text in the preview can't be selected, as before.
+7. Switch between light and dark: the text and links keep their colours.
 
 ### T187. Send answers to a session
 

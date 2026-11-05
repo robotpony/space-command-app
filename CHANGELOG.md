@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.153.5 — 2026-11-05
+
+### Changed
+
+- Links in an opened copy's preview underline when you hover over them, and the pointer becomes a hand. A click on a link opens it, and a click anywhere else in the preview still switches between the result and the original.
+
+### Fixed
+
+- The filter bar's blank space and the last few points of a list now drag the panel too.
+
 ## 0.153.4 — 2026-11-04
 
 ### Changed

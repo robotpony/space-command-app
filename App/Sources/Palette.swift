@@ -101,6 +101,16 @@ enum Typeface {
     static func mono(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         .system(size: scaled(size), weight: weight, design: .monospaced)
     }
+
+    /// `body()` and `code()`, for text drawn in AppKit.
+    static func nsBody() -> NSFont {
+        let plain = NSFont.systemFont(ofSize: scaled(bodySize))
+        return plain.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: scaled(bodySize)) } ?? plain
+    }
+
+    static func nsCode() -> NSFont {
+        .monospacedSystemFont(ofSize: scaled(12), weight: .regular)
+    }
 }
 
 /// The ␣⌘ mark as the app icon draws it, for About and the panel header's
