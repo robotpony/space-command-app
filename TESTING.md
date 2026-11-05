@@ -140,7 +140,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Later, not this pass
 
-- [ ] T155. Stays responsive while a file opens, VS Code updating or not
+- [x] T155. Stays responsive while a file opens, VS Code updating or not
 - [ ] T70. Motion: rows fade, open and close up
 - [ ] T30. Motion: rows open with a spring
 - [ ] T19. Motion: a plan phase opens and folds as one block
