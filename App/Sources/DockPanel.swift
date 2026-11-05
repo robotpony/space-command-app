@@ -1119,7 +1119,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
         func rows() -> (Int, Double) {
             let start = CFAbsoluteTimeGetCurrent()
             let list = tasks.list(in: state)
-            let took = (CFAbsoluteTimeGetCurrent() - start) * 1000
+            // A search builds off the main thread: its own build's time.
+            let took = state.query.isEmpty ? (CFAbsoluteTimeGetCurrent() - start) * 1000 : tasks.lastSearchBuild
             return (list?.groups.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } } ?? 0, took)
         }
         func step(_ index: Int) {

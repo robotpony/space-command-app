@@ -373,15 +373,19 @@ final class TasksController {
             editing = live
             lastEditing = live
         }
-        let list = TaskList.build(snapshot, scope: scope, tasks: tasks, ideas: ideas, search: search, keep: finished,
-                                  budget: .today, opened: moreOpen, foldOpen: foldOpen || project != nil,
-                                  heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
-                                  carried: prompts.carried(on: day), queue: prompts.queue,
-                                  skipped: prompts.skipped(on: day), finished: offered,
-                                  fromRow: offer?.fromRow ?? false, ended: ended, notNow: notNow,
-                                  clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
-                                  phaseStates: planPhaseStates, files: files,
-                                  kept: kept, editing: editing, now: now)
+        let request = SearchRequest(refresh: library.refreshes, scope: scope, tasks: tasks, ideas: ideas, search: search,
+                                    finished: finished, opened: moreOpen, foldOpen: foldOpen || project != nil,
+                                    heldBefore: scope == .today && search.isEmpty ? heldBack : [], setToday: setToday,
+                                    carried: prompts.carried(on: day), queue: prompts.queue, skipped: prompts.skipped(on: day),
+                                    offered: offered, fromRow: offer?.fromRow ?? false, ended: ended, notNow: notNow,
+                                    clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
+                                    phaseStates: planPhaseStates, files: files, kept: kept, editing: editing,
+                                    pick: pick, project: project)
+        // A search is built off the main thread (question 147); the rest here.
+        // A search put away is forgotten, so the next never opens on its results.
+        if search.isEmpty { searchDone = nil; searchNext = nil }
+        let built = search.isEmpty ? Self.build(request, snapshot, now: now) : searched(request, snapshot, now: now)
+        let list = built.list
         scheduleClear(list.nextClear)
         if scope == .today, search.isEmpty { noteArrivals(list, now: now) }
         var shown = list
@@ -405,10 +409,7 @@ final class TasksController {
         }
         // A choice on Today's filter bar: its own rows under Today's card
         // (docs/design/tasks.md, Today's filters).
-        if let pick {
-            let picked = TaskList.build(snapshot, scope: .all, search: search, keep: finished,
-                                        clearFinished: Preferences.shared.clearFinished, rolledBack: rolledBack,
-                                        kept: kept, pick: pick, within: project, now: now)
+        if let picked = built.picked {
             shown.groups = picked.groups
             shown.stamps = picked.stamps
             shown.foldedGroups = []
@@ -431,6 +432,113 @@ final class TasksController {
             savePrompts()
         }
         return shown
+    }
+
+    /// What a list is built from, but the snapshot and the time: a search's
+    /// result is kept for the request it answers.
+    struct SearchRequest: Equatable, Sendable {
+        var refresh: Int
+        var scope: TaskList.Scope
+        var tasks: Bool
+        var ideas: Bool
+        var search: SearchQuery
+        var finished: Set<TaskList.Key>
+        var opened: Set<String>
+        var foldOpen: Bool
+        var heldBefore: Set<TaskList.Key>
+        var setToday: Set<TaskList.Key>
+        var carried: TaskList.Key?
+        var queue: [FocusPrompts.Placement]
+        var skipped: [TaskList.Key]
+        var offered: IndexedItem?
+        var fromRow: Bool
+        var ended: TaskList.EndedBlock?
+        var notNow: Set<TaskList.Key>
+        var clearFinished: ClearFinished
+        var rolledBack: Set<TaskList.Key>
+        var phaseStates: [RootPath: [String: Bool]]
+        var files: ShowFile?
+        var kept: KeptFocus
+        var editing: [RootPath: Date]
+        var pick: TaskList.Pick?
+        var project: RootPath?
+
+        /// The same list in view, whatever's typed and whatever changed.
+        func sameView(_ other: SearchRequest) -> Bool {
+            scope == other.scope && tasks == other.tasks && ideas == other.ideas && files == other.files
+                && pick == other.pick && project == other.project
+        }
+    }
+
+    struct Built: Sendable {
+        var request: SearchRequest
+        var list: TaskList
+        /// Today's filter bar choice's own rows, when one is picked.
+        var picked: TaskList?
+        /// How long it took, in ms, for `--search-bench`.
+        var took: Double
+    }
+
+    nonisolated static func build(_ r: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> Built {
+        let start = CFAbsoluteTimeGetCurrent()
+        let list = TaskList.build(snapshot, scope: r.scope, tasks: r.tasks, ideas: r.ideas, search: r.search, keep: r.finished,
+                                  budget: .today, opened: r.opened, foldOpen: r.foldOpen, heldBefore: r.heldBefore,
+                                  setToday: r.setToday, carried: r.carried, queue: r.queue, skipped: r.skipped,
+                                  finished: r.offered, fromRow: r.fromRow, ended: r.ended, notNow: r.notNow,
+                                  clearFinished: r.clearFinished, rolledBack: r.rolledBack, phaseStates: r.phaseStates,
+                                  files: r.files, kept: r.kept, editing: r.editing, now: now)
+        let picked = r.pick.map { pick in
+            TaskList.build(snapshot, scope: .all, search: r.search, keep: r.finished, clearFinished: r.clearFinished,
+                           rolledBack: r.rolledBack, kept: r.kept, pick: pick, within: r.project, now: now)
+        }
+        return Built(request: r, list: list, picked: picked, took: (CFAbsoluteTimeGetCurrent() - start) * 1000)
+    }
+
+    /// The last search built, and the newest asked for while one builds.
+    @ObservationIgnored private var searchDone: Built?
+    @ObservationIgnored private var searchNext: (request: SearchRequest, snapshot: IndexSnapshot, now: Date)?
+    @ObservationIgnored private var searchRunning = false
+    /// Counts the searches built off the main thread, so the list is read again.
+    private var searchArrivals = 0
+    /// The last search build's time, in ms, for `--search-bench`.
+    @ObservationIgnored private(set) var lastSearchBuild = 0.0
+
+    /// A search's list: its own when built, else the last one in the same
+    /// view while this one builds in the background, one build at a time,
+    /// the newest asked for next. Only a search's first keystroke, with
+    /// nothing to show yet, builds here.
+    private func searched(_ request: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> Built {
+        _ = searchArrivals
+        if let done = searchDone, done.request == request { return done }
+        if let done = searchDone, done.request.sameView(request) {
+            if searchNext?.request != request {
+                searchNext = (request, snapshot, now)
+                startSearch()
+            }
+            return done
+        }
+        let made = Self.build(request, snapshot, now: now)
+        searchDone = made
+        lastSearchBuild = made.took
+        return made
+    }
+
+    private func startSearch() {
+        guard !searchRunning, let next = searchNext else { return }
+        searchRunning = true
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let made = TasksController.build(next.request, next.snapshot, now: next.now)
+            await self?.searchBuilt(made)
+        }
+    }
+
+    private func searchBuilt(_ made: Built) {
+        searchRunning = false
+        if searchNext?.request == made.request { searchNext = nil }
+        searchDone = made
+        lastSearchBuild = made.took
+        searchArrivals += 1
+        startSearch()
     }
 
     /// All tasks' Quiet fold, open: in memory, so it's folded again next launch.

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.155.3 — 2026-11-05
+
+### Changed
+
+- Search finds its results in the background, so the panel stays responsive while you type in a very large folder. Until the new results are ready, the last ones stay on screen.
+
 ## 0.155.2 — 2026-11-05
 
 ### Changed
