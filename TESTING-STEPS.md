@@ -1221,7 +1221,7 @@ Since 0.154.0. Run `/debug` and test on your own copy. Needs the zip on the site
 1. Open Settings › Integrations. The row says Installed, or Not installed, matching `claude plugin list`.
 2. Press Download…: the browser downloads the zip. Unzip it, and move `space-command-claude-code` to your home folder.
 3. Press Copy Install Steps: it reads Copied for a moment. Remove the plugin and its marketplace if they're there, then paste the commands in Terminal: both succeed.
-4. Start a new session in a project: no hook errors show. Have it ask you numbered questions: they reach the Clipboard tab. Only the start-of-session hooks have been seen to run from a zip install, since the rest needs a signed-in session.
+4. Start a new session in a project: no hook errors show. Have it ask you numbered questions: they reach the Clipboard tab. The Stop hook, which does this, hasn't been seen to run from a zip install: the try had no signed-in session, so no turn finished. The session-start and prompt hooks ran.
 5. Reopen Settings › Integrations: the row says Installed.
 6. Move the folder somewhere else and run `claude plugin list`: it fails to load, as the row's note warns. Move it back.
 
