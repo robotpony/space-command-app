@@ -750,6 +750,36 @@ Since 0.65.0; was question 41. Uses `focus-queue/` in the playtest folder.
 
 ## Posts and Preview
 
+### T193. A folder of dated posts becomes a blog
+
+Since 0.156.0. Run `/reset-tests`, then `/debug`, and test on your own copy, in `~/projects/test/blogs/`.
+
+1. Posts › All shows "journal looks like a blog" and "news looks like a blog", and nothing for `daily/`, whose files are named only by date.
+2. Open the news card: it says 4 of its 5 Markdown files are dated. Click Not Now: the card goes. Settings › Advanced › Hidden lists `blogs/news`, "Looks like a blog". Click Show Again: the card is back.
+3. Click Treat as Blog on news: news is listed on Posts as a site, with Drafts (Sketch, Upcoming, The first post) and its published posts (Links for October, Why stew) by their dates. It has no ▶, no + and no View on site. Press ⌘Z: it goes back to a card.
+4. Treat journal as a blog: Today, Rye, again, and First loaf, newest first, dated by their names, two from their year folders.
+5. Right-click news's name: Stop Treating as Blog puts it back to a card.
+6. In a vault, or a project folder you made a project, right-click a note in a folder of posts: Treat “folder” as Blog makes that folder a blog, and its posts leave the notes.
+
+### T194. Publish and Unpublish on a blog
+
+Since 0.156.0. After T193, with news a blog. Watch each file in your editor as you go.
+
+1. Publish Upcoming: its `published: false` becomes `published: true`, and it moves to the published posts. ⌘Z puts it back.
+2. Publish The first post: `draft: true` becomes `draft: false`, and it keeps its `date: 2025-12-24`.
+3. Publish Sketch: its title loses `#draft`, a front matter with today's `date:` is added at the top, and it lists under today.
+4. Unpublish Why stew: `draft: true` is added. Unpublish a journal post (no front matter): a front matter with `draft: true` is made. ⌘Z undoes each.
+5. Make a post the focus, then Publish it: you're asked first, as on a Hugo site, and Publish and End Focus does both in one ⌘Z.
+
+### T195. Settings › Sites names each site's system
+
+Since 0.156.0. After T193.
+
+1. Settings › Sites (it was Hugo Sites) has a group per site, each starting with System: Hugo for a Hugo site, Markdown blog for news.
+2. A blog's group has New posts, Recent and Stop Treating as Blog, with no Draft note or Preview. Stop Treating as Blog there works as on Posts.
+3. Name a blog in a folder's `.spacecommand.toml` (`blogs = ["journal"]` in `blogs/`): its group says "Kept in .spacecommand.toml", and its right-click menu has a greyed "A Blog in .spacecommand.toml" in place of Stop Treating as Blog.
+4. Settings search: "markdown" and "blog" find System and Stop Treating as Blog.
+
 ### T182. Preview names what Hugo removed, and the pages using it
 
 Since 0.148.0.

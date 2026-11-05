@@ -1273,6 +1273,22 @@ git -C "$R" init -q
 git -C "$R" add README.md
 git -C "$R" commit -q -m "Start"
 
+# blogs: plain Markdown blogs (0.156.0). news/ dates its posts by date:, with
+# each kind of draft; journal/ by file name, two in year folders; daily/'s
+# names are only dates, so it isn't offered.
+B="$T/blogs"
+mkdir -p "$B/news" "$B/journal/2025" "$B/journal/2026" "$B/daily"
+printf -- '---\ntitle: Why stew\ndate: 2026-10-01\n---\n\nA pot on the stove all afternoon.\n' > "$B/news/why-stew.md"
+printf -- '---\ntitle: Links for October\ndate: 2026-10-20\nworking_on: two more to add\n---\n\n- A bread site\n' > "$B/news/links.md"
+printf -- '---\ntitle: Upcoming\ndate: 2026-11-01\npublished: false\n---\n\nNot yet.\n' > "$B/news/upcoming.md"
+printf -- '# Sketch #draft\n\nIdeas for a post.\n' > "$B/news/sketch.md"
+printf -- '---\ntitle: The first post\ndate: 2025-12-24\ndraft: true\n---\n\nHello.\n' > "$B/news/first.md"
+printf -- '# News\n\nWhat this folder is.\n' > "$B/news/README.md"
+printf -- 'Plain text, no front matter.\n' > "$B/journal/2025/2025-06-01-first-loaf.md"
+printf -- '# Rye, again\n\nSecond try.\n' > "$B/journal/2026/2026-02-14-rye-again.md"
+printf -- '---\ntitle: Today\n---\n\nToday.\n' > "$B/journal/2026-11-05-today.md"
+for d in 01 02 03; do printf -- '- Fed the starter\n' > "$B/daily/2026-11-$d.md"; done
+
 cat > "$T/README.md" <<EOF
 $MARK
 
@@ -1282,6 +1298,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - \`chapters/\`: three numbered chapters, no \`PLAN.md\`. Expect "chapters looks like a project", for its numbered chapters (0.54.0).
 - \`repo-with-docs-site/\`: a git repo with a Hugo site in \`docs/\`. Expect the repo as a project with one \`#sctest\` task. The site isn't a project: with "Treat microsites as projects" off, it gets a suggestion; on, it gets its own scope (0.52.0).
 - \`site-with-theme/\` (0.62.0): a Hugo site with a real microsite in \`docs/\`, and a theme, \`themes/fish/\`, holding \`exampleSite/\` and \`tests/sites/x/\`. Turn on Settings › Folders › Treat microsites as projects. Expect \`site-with-theme/docs\` in the Tasks scope menu, indented under site-with-theme, and neither fixture there. Expect both fixtures in Settings › Advanced › Hidden, as "A test site, not a project", and both on Posts › Show Posts as before. Remove \`exampleSite\` from Settings › Folders › Sites not treated like projects: expect it in the scope menu. Add it back afterwards. On Posts, expect the site menu to indent \`site-with-theme/docs\` under site-with-theme too (0.63.0).
+- Plain Markdown blogs (0.156.0), in \`blogs/\`: on Posts › All, expect "journal looks like a blog" and "news looks like a blog", and nothing for \`daily/\`. Then follow T193.
 - Stop Treating as Project (0.63.0): in Settings › Advanced › Hidden, click Treat as Project on \`site-with-theme/…/exampleSite\`. Expect it in the Tasks scope menu. Press ⌘Z: expect it back in Hidden. Treat it as a project again, then right-click its name in its scope: expect Stop Treating as Project, which puts it back in Hidden. Its ⓘ offers the same under Project. \`test-project/\`'s \`PLAN.md\` card's Treat as Project works the same way: stopping brings the card back.
 - \`repo-with-plan/\`: a git repo with no LICENSE, a README reviewed 2026-08-01 and 4 commits since, and a 3-phase \`PLAN.md\` (Sketch done, Build current). Expect the Plan section with "✓ 1 phase done" at its top (Sketch, folded since 0.68.0), then Build with its 2 open tasks under it and Ship dimmed (0.55.0), and the bars lined up (0.57.1). Expect health rows: README drift with Mark Reviewed, and "No LICENSE" with Ignore and Add Task (0.53.0). Expect a "Tagged #repo-with-plan" section holding the task from \`notes/loose.md\` (0.55.0).
 - \`project-next/\` and \`project-next-empty/\` (0.149.0, T183): Today with a project picked, with more tasks than it lists, and with nothing to list. Steps and what to record are in TESTING-STEPS.md › T183. \`git -C ~/projects/test/project-next checkout .\` to start over.

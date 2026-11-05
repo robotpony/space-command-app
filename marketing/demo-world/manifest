@@ -15,6 +15,9 @@ commits sourdough-book 0 1 2 4 5 7 9 11 13 16 19 22 26 30 37 44 51
 
 # "Active today" from a commit, with every note older, so none of its items reach Today.
 mtime kitchen-notes 5
+# news/ is a plain Markdown blog, offered as "news looks like a blog".
+mtime kitchen-notes/news 12
+mtime kitchen-notes/news/starter-swap.md 4
 commits kitchen-notes 0 2 3 6 8 12 15 20 27 34
 
 # Amber from README.md's drift: reviewed 60 days ago, worked on since.
