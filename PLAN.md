@@ -7,7 +7,7 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (updated 2026-11-05):** Phase 25 is built and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests and the long playtest on real roots. Beside it, Phase 20's Settings review (decided, in the build) and search at scale. Then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
+- **Next (updated 2026-11-05):** Phase 25 is built and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests and the long playtest on real roots. Beside it, Phase 20's search at scale (under way). Then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
@@ -60,7 +60,7 @@ Delayed until there's a release candidate (the user, 2026-11-03): whether and ho
 What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked.
 
 - [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), and search under a second a keystroke (question 60).
-- [ ] Settings rationalised before 1.0: reviewed and decided (questions 138–145, 2026-11-05), sent to the coder; five cuts, one fold, one move and one new default (`docs/design/settings.md` › The review)
+- [x] Settings rationalised before 1.0: five cuts, one fold, one move and one new default, in 0.155.0–0.155.1 (22794095, c163dd41; T191; questions 138–146; `docs/design/settings.md` › The review)
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
 - [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
   - [ ] Search at scale (question 13): time it on 4,000 and 100,000 items in Release, typing and deleting alike, against 40–50 ms a keystroke, with `--search-bench`; move the list build off the main thread (question 74) only if a larger index needs it.
