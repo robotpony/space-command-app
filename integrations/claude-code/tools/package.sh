@@ -5,9 +5,10 @@
 #
 # Writes <DIR>/space-command-claude-code-<version>.zip (default DIR: the
 # repo's docs/help/downloads) holding one folder, space-command-claude-code/:
-# a local marketplace of its own, the plugin under plugin/, and INSTALL.txt
+# a local marketplace of its own, the plugin under plugin/ (without its
+# README, whose install steps are the repo's), and INSTALL.txt
 # (tools/INSTALL.txt, with the version filled in). A .sha256 file is written
-# beside it. The repo's .claude-plugin/marketplace.json points at
+# beside it. A relative DIR is from the folder you run this in. The repo's .claude-plugin/marketplace.json points at
 # ./integrations/claude-code, so it can't go in the zip.
 #
 # Refuses when .claude-plugin/plugin.json and the top CHANGELOG.md entry
@@ -28,10 +29,14 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         -o|--out) OUT_DIR="$2"; shift 2 ;;
         --allow-dirty) ALLOW_DIRTY=true; shift ;;
-        -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unknown option: $1 (try --help)" >&2; exit 2 ;;
     esac
 done
+
+# Before the cd, so a relative -o means the caller's folder.
+mkdir -p "$OUT_DIR"
+OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 
 cd "$ROOT"
 
@@ -60,7 +65,7 @@ trap 'rm -rf "$STAGE"' EXIT
 FOLDER="$STAGE/space-command-claude-code"
 mkdir -p "$FOLDER/.claude-plugin" "$FOLDER/plugin"
 # The plugin alone, not tools/. cp -p keeps the scripts' execute bits.
-cp -Rp .claude-plugin hooks scripts skills README.md CHANGELOG.md "$FOLDER/plugin/"
+cp -Rp .claude-plugin hooks scripts skills CHANGELOG.md "$FOLDER/plugin/"
 cat > "$FOLDER/.claude-plugin/marketplace.json" <<JSON
 {
   "name": "space-command",
@@ -79,8 +84,6 @@ cat > "$FOLDER/.claude-plugin/marketplace.json" <<JSON
 JSON
 sed "s/{{VERSION}}/$VERSION/g" tools/INSTALL.txt > "$FOLDER/INSTALL.txt"
 
-mkdir -p "$OUT_DIR"
-OUT_DIR="$(cd "$OUT_DIR" && pwd)"
 ZIP="$OUT_DIR/space-command-claude-code-$VERSION.zip"
 rm -f "$ZIP"
 # -X drops macOS extra attributes.
