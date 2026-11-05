@@ -4,7 +4,7 @@ Pieces of Space Command that you add to another app: you download one, it runs i
 
 | Folder | What | Status | Design |
 |---|---|---|---|
-| [`claude-code/`](claude-code/) | ␣⌘ Space Command for Claude Code, a plugin: the copy-questions Stop hook, the your-edits SessionStart hook (`sc writes`), answers sent from the app (`sc answers`) and `/space-command:agent-map` | 0.3.0, from this repo's marketplace (`.claude-plugin/marketplace.json`); not public while the repo is private | [`claude.md`](../docs/design/claude.md) › The plugin |
+| [`claude-code/`](claude-code/) | ␣⌘ Space Command for Claude Code, a plugin: the copy-questions Stop hook, the your-edits SessionStart hook (`sc writes`), answers sent from the app (`sc answers`) and `/space-command:agent-map` | 0.3.0, a zip from space-command.ca (`docs/help/downloads/`), made by `claude-code/tools/package.sh`; those who can read this private repo can also use its marketplace (`.claude-plugin/marketplace.json`) | [`claude.md`](../docs/design/claude.md) › The plugin |
 | [`obsidian/`](obsidian/) | ␣⌘ Space Command for Obsidian, a plugin | 1.4.4, shipped as a zip from space-command.ca | [`obsidian-command.md`](../docs/design/obsidian-command.md) |
 | [`shared/`](shared/) | The tag rules both use: eight pure modules, `types.ts`, and their tests, with no Obsidian or VS Code imports | Moved from the plugin 2026-10-28 (71888a98); owned by the obsidian helper | [`shared/README.md`](shared/README.md) |
 | [`vscode/`](vscode/) | ␣⌘ Space Command for VS Code (and Cursor, VSCodium), an extension | 0.11.1, early testers from a zip on space-command.ca (`docs/help/downloads/`) | [`vscode-command.md`](../docs/design/vscode-command.md) |
