@@ -101,8 +101,8 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 - [ ] Local testing, once Projects as a filter is in (Phase 25): the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
 - [ ] Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
-- [x] Help pass to 0.150.0, with the 2026-11-03 audit's 15 items: content session (0a4a6f80, not deployed)
-- [x] Make a VS Code update happen on demand, so T155's beachball can be sampled and fixed: done by hand on 2026-11-05 (1.144.0 to 1.145.0, sampled idle, T155 passed); `tools/vscode-update.sh` still needs a short `VSCODE_PORTABLE` path (its socket path is over macOS's 103 characters, so the copy quits at launch) and a cleanup that copes with App Management protecting an updated copy
+- [x] Help pass to 0.150.0, with the 2026-11-03 audit's 15 items: content session (0a4a6f80, deployed in deploy-2026-11-05)
+- [x] Make a VS Code update happen on demand, so T155's beachball can be sampled and fixed: done by hand on 2026-11-05 (1.144.0 to 1.145.0, sampled idle, T155 passed); `tools/vscode-update.sh` got its short path and a cleanup that says when App Management keeps an updated copy (df9f21e2)
 - [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed, T155's beachball included (the user, 2026-11-05)
 
 ## Phase 19 · Beta
