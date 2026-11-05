@@ -87,7 +87,7 @@ else
     "quiet          380x420 --tab today --show projects --quiet-mode --floating"
     "site-details   380x600 --tab posts --scope crumb-notes.blog --show-posts --unfold --floating"
     "notes          380x440 --tab posts --scope kitchen-notes --floating"
-    "settings-hugo-sites 380x440 --settings hugo-sites --show-posts"
+    "settings-hugo-sites 380x440 --settings hugo-sites --show-posts --settings-size 776x940"
     "settings-integrations 380x440 --settings integrations"
     "preview        380x360 --tab posts --scope crumb-notes.blog --show-posts --preview-state running --floating"
     "new-post       380x520 --tab posts --scope crumb-notes.blog --show-posts --new-post --floating"

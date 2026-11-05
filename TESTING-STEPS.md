@@ -243,7 +243,8 @@ Since 0.155.0. Run `/debug` and test on your own copy.
 5. Settings › Advanced has no Docs may be out of date. A project's health still flags a doc whose reviewed date is more than 30 days behind its activity.
 6. Settings › Clipboard › Chips: Markdown has no ▸ and no style checkboxes. Copy rich text, open the Markdown chip's menu: it lists Standard, Bold headings, Stars and Plain links, with the last one you picked ticked.
 7. Settings › Hugo Sites › Treat Hugo sites inside a project as projects is still there, and your setting is kept. `/debug-test`: the welcome's switch for it starts on.
-8. Search Settings for "filter bar", "fewer animations", "window buttons", "docs may be out of date" and "markdown styles": none of them is found. "Latest copy" finds it under General.
+8. Since 0.155.1: Settings › Appearance › Dates has only Format. Its menu lists each format twice, with "· relative within 30 days" and without, in four groups. Pick "2026-09-04": Posts' dates all read as 2026-09-04, none as "3 days ago". Pick "Sep 4th, 2026 · relative within 30 days" again: recent dates read as "3 days ago".
+9. Search Settings for "relative dates": it finds Format. Search for "filter bar", "fewer animations", "window buttons", "docs may be out of date" and "markdown styles": none of them is found. "Latest copy" finds it under General.
 
 ### T185. Dragging the panel by its empty space
 

@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.155.1 — 2026-11-05
+
+### Changed
+
+- Settings › Appearance › Dates has one picker, Format, in place of Format and Relative dates. Each date format comes two ways: relative within 30 days (such as "Sep 4th, 2026 · relative within 30 days", the default) or always written out. If you'd picked another span, it's now 30 days.
+
 ## 0.155.0 — 2026-11-05
 
 ### Removed

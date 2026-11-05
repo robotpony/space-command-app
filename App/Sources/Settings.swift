@@ -588,13 +588,25 @@ private struct AppearanceSettings: View {
         SettingsEntry("Menu bar icon", group: "Menu bar and Dock", also: "monochrome colour color hidden"),
         SettingsEntry("Show a dot in the menu bar for #p0 tasks", group: "Menu bar and Dock", also: "p0 badge"),
         SettingsEntry("Show in Dock and app switcher", group: "Menu bar and Dock", also: "dock cmd-tab"),
-        SettingsEntry("Format", group: "Dates", also: "date format"),
-        SettingsEntry("Relative dates", group: "Dates", also: "ago yesterday"),
+        SettingsEntry("Format", group: "Dates", also: "date format relative dates ago yesterday"),
     ]
     @Bindable private var prefs = Preferences.shared
 
     /// Sep 4th, 2026: the date the design log uses for its examples.
     private static let example = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 9, day: 4))!
+
+    /// A Format choice: a date format, relative within 30 days or never.
+    private struct DateChoice: Hashable {
+        var style: FriendlyDate.Style
+        var relative: Bool
+    }
+
+    /// "Sep 4th, 2026 · relative within 30 days", or "Sep 4, 2026 (System)".
+    static func label(_ style: FriendlyDate.Style, relative: Bool) -> String {
+        let date = FriendlyDate(style: style, relativeWithin: nil).string(for: example)
+        return (style == .system ? "\(date) (System)" : date)
+            + (relative ? " · relative within \(Preferences.relativeSpan) days" : "")
+    }
 
     var body: some View {
         Form {
@@ -629,15 +641,17 @@ private struct AppearanceSettings: View {
                 }
             }
             Section(settings: "Dates") {
-                Picker("Format", selection: $prefs.dateStyle) {
-                    ForEach(FriendlyDate.Style.allCases, id: \.self) { style in
-                        Text(FriendlyDate(style: style, relativeWithin: nil).string(for: Self.example))
+                // Each format with the relative span or without, in one
+                // choice (question 146): a group per format.
+                Picker("Format", selection: Binding(
+                    get: { DateChoice(style: prefs.dateStyle, relative: prefs.relativeWithin != nil) },
+                    set: { prefs.dateStyle = $0.style; prefs.relativeWithin = $0.relative ? Preferences.relativeSpan : nil })) {
+                    ForEach(Array(FriendlyDate.Style.allCases.enumerated()), id: \.element) { index, style in
+                        if index > 0 { Divider() }
+                        ForEach([true, false], id: \.self) { relative in
+                            Text(Self.label(style, relative: relative)).tag(DateChoice(style: style, relative: relative))
+                        }
                     }
-                }
-                Picker("Relative dates", selection: $prefs.relativeWithin) {
-                    ForEach([7, 14, 30, 60, 90], id: \.self) { Text("Within \($0) days").tag(Int?.some($0)) }
-                    Divider()
-                    Text("Never").tag(Int?.none)
                 }
             }
         }

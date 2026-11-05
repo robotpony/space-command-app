@@ -35,6 +35,8 @@ final class Preferences {
     }
 
     /// Days either side of now that read as relative; nil is always absolute.
+    /// Set with the format, from Appearance › Dates › Format's one picker:
+    /// 30 days or never (question 146).
     var relativeWithin: Int? {
         didSet { defaults.set(relativeWithin ?? 0, forKey: Key.relativeWithin) }
     }
@@ -373,6 +375,9 @@ final class Preferences {
 
     var onShowInDockChange: ((Bool) -> Void)?
 
+    /// The one span Format offers.
+    static let relativeSpan = 30
+
     var friendlyDate: FriendlyDate { FriendlyDate(style: dateStyle, relativeWithin: relativeWithin) }
 
     var indexSettings: IndexSettings {
@@ -444,8 +449,10 @@ final class Preferences {
         for key in Self.cutKeys { defaults.removeObject(forKey: key) }
         appearance = defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .system
         dateStyle = defaults.string(forKey: Key.dateStyle).flatMap(FriendlyDate.Style.init(rawValue:)) ?? .ordinal
-        let within = defaults.object(forKey: Key.relativeWithin) as? Int ?? 30
-        relativeWithin = within > 0 ? within : nil
+        // Only 30 days or never since Relative dates folded into Format
+        // (question 146): any other saved span reads as 30.
+        let within = defaults.object(forKey: Key.relativeWithin) as? Int ?? Self.relativeSpan
+        relativeWithin = within > 0 ? Self.relativeSpan : nil
         staleDays = defaults.object(forKey: Key.staleDays) as? Int ?? Health.defaultStaleDays
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
