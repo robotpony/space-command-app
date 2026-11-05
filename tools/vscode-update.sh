@@ -11,19 +11,25 @@
 #
 # `run` shows VS Code windows and needs your own VS Code quit first (it refuses
 # otherwise, and never quits it for you). Over about 5 minutes it:
-#   1. unzips a fresh copy into .build/vscode-update/run/, with a
-#      code-portable-data folder beside it (its own settings, with updates on),
-#      and a copy of the Space Command extension, so it's set up like yours;
+#   1. unzips a fresh copy into .build/vscode-update/run/, with its portable
+#      data in ~/.sc-vsu (its own settings, with updates on, and a copy of the
+#      Space Command extension, so it's set up like yours). The data can't sit
+#      beside the app: VS Code puts its IPC socket there, and from .build the
+#      socket's path is over macOS's 103 characters, so the copy quits at launch
+#      with "listen EINVAL";
 #   2. backs up ~/Library/Caches/com.microsoft.VSCode.ShipIt, which the copy
 #      shares with your VS Code, since the updater keys it by bundle ID;
 #   3. starts tools/hang-watch.sh, which waits for "Beginning installation";
 #   4. opens the copy behind the app in front (open -g) and waits, up to 10
-#      minutes, for its update to download;
+#      minutes, for its update to download ("update#setState ready" in its
+#      main.log, or a change to ShipItState.plist);
 #   5. quits the copy, by its own process, so the update installs, then opens
 #      it again, so macOS verifies the new build, while the sample runs;
 #   6. cleans up: quits the copy, removes it from Launch Services (or Open In
-#      could pick it, sharing your VS Code's bundle ID), deletes it and
-#      restores the updater's cache.
+#      could pick it, sharing your VS Code's bundle ID), restores the updater's
+#      cache and deletes the copy. Once ShipIt has updated it, macOS won't let a
+#      script delete the .app (Permission denied); clean then says where it is,
+#      to trash in Finder.
 # Samples land in .build/hang/. Nothing synthetic is clicked or typed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,6 +37,8 @@ cd "$(dirname "$0")/.."
 base=".build/vscode-update"
 run="$PWD/$base/run"
 app="$run/Visual Studio Code.app"
+# Short on purpose: VS Code's IPC socket goes in here (see step 1 above).
+portable="$HOME/.sc-vsu"
 shipit="$HOME/Library/Caches/com.microsoft.VSCode.ShipIt"
 backup="$PWD/$base/shipit-backup"
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
@@ -46,13 +54,23 @@ clean() {
         for _ in $(seq 50); do [ -z "$(copy_pids)" ] && break; sleep 0.2; done
         pids=$(copy_pids); [ -z "$pids" ] || kill -9 $pids 2>/dev/null || true
     fi
-    [ -d "$app" ] && "$lsregister" -u "$app" 2>/dev/null || true
-    rm -rf "$run"
+    if [ -d "$app" ]; then
+        "$lsregister" -u "$app" 2>/dev/null || true
+        echo "Unregistered the copy from Launch Services."
+    fi
     if [ -d "$backup" ]; then
         rm -rf "$shipit" && cp -Rp "$backup" "$shipit" && rm -rf "$backup"
         echo "Restored $shipit"
     fi
-    echo "Cleaned up: the copy is gone and unregistered."
+    rm -rf "$portable" 2>/dev/null || true
+    [ -d "$portable" ] && echo "Couldn't remove $portable; trash it by hand." >&2
+    if rm -rf "$run" 2>/dev/null; then
+        echo "Cleaned up: the copy is gone."
+    else
+        echo "The copy is unregistered but macOS wouldn't let it be deleted (an updated app is protected)." >&2
+        echo "Trash it by hand in Finder: $run" >&2
+    fi
+    return 0
 }
 
 case "${1:-}" in
@@ -79,7 +97,7 @@ run)
 
     rm -rf "$run"; mkdir -p "$run"
     ditto -x -k "$zip" "$run"
-    portable="$run/code-portable-data"
+    rm -rf "$portable"
     mkdir -p "$portable/user-data/User" "$portable/extensions"
     printf '{\n  "update.mode": "default",\n  "workbench.startupEditor": "none",\n  "telemetry.telemetryLevel": "off"\n}\n' \
         > "$portable/user-data/User/settings.json"
@@ -97,10 +115,13 @@ run)
     watcher=$!
 
     echo "Opening the copy (VS Code $(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")) behind what's in front…"
-    open -g -n "$app"
+    open -g -n --env VSCODE_PORTABLE="$portable" "$app"
+    sleep 5
+    [ -n "$(copy_pids)" ] || { echo "The copy quit at launch. Try it by hand: VSCODE_PORTABLE=$portable \"$app/Contents/MacOS/Code\" --verbose" >&2; kill $watcher 2>/dev/null || true; exit 1; }
     echo "Waiting for its update to download (up to 10 minutes)…"
     ready=no
     for _ in $(seq 300); do
+        if grep -qs "update#setState ready" "$portable"/user-data/logs/*/main.log; then ready=yes; break; fi
         now=$(stat -f %m "$state" 2>/dev/null || echo 0)
         if [ "$now" != "$before" ]; then ready=yes; break; fi
         sleep 2
@@ -115,12 +136,12 @@ run)
     # Only this run's lines: the log keeps every earlier install.
     for _ in $(seq 300); do tail -n +"$((lines + 1))" "$log" 2>/dev/null | grep -q "Installation completed successfully" && break; sleep 0.2; done
     echo "Opening the updated copy, so macOS verifies it…"
-    open -g -n "$app"
+    open -g -n --env VSCODE_PORTABLE="$portable" "$app"
     wait $watcher || true
     echo "Done. Samples are in .build/hang/."
     ;;
 *)
-    sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'
     exit 64
     ;;
 esac
