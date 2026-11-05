@@ -124,7 +124,7 @@ public struct HiddenItems: Sendable {
 
     public var isEmpty: Bool {
         suggestions.isEmpty && healthChecks.isEmpty && unlinkedTags.isEmpty && tagChoices.isEmpty && testFolders.isEmpty
-            && fixtureSites.isEmpty
+            && fixtureSites.isEmpty && blogSuggestions.isEmpty
     }
 }
 
@@ -399,6 +399,8 @@ public struct IndexSnapshot: Sendable {
     public var testFolders: [TestFolderSuggestion] = []
     /// Folders that look like plain Markdown blogs, not yet one or put away.
     public var blogSuggestions: [BlogSuggestion] = []
+    /// Blogs a root's `.spacecommand.toml` names: only the file takes them back.
+    public var configBlogs: Set<RootPath> = []
     /// Every `@handle` on a task or idea, with how many open items mention
     /// it, most first: the people the tasks name, in place of a team file
     /// (docs/design/tasks.md, Mentions).

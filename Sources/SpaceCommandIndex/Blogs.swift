@@ -30,6 +30,14 @@ public struct BlogSuggestion: Hashable, Sendable {
     static let dismissalKind = "treatAsBlog"
 }
 
+public extension RootPath {
+    /// The folder this file would be a blog post of, for Treat as Blog on
+    /// a note; nil for a file that's never a post.
+    var blogFolder: RootPath? {
+        BlogIndex.folder(of: path).map { RootPath(root: root, path: $0) }
+    }
+}
+
 /// Finding plain Markdown blogs and reading their posts.
 enum BlogIndex {
     /// The folder a file would be a post of: the one it's in, or the one

@@ -26,7 +26,7 @@ enum SettingsTab: String, CaseIterable {
         case .openIn: "Open In"
         case .integrations: "Integrations"
         case .tasks: "Tasks"
-        case .hugoSites: "Hugo Sites"
+        case .hugoSites: "Sites"
         case .clipboard: "Clipboard"
         case .advanced: "Advanced"
         case .licence: "Licence and Updates"
@@ -161,7 +161,7 @@ final class SettingsWindow {
         case .openIn: AnyView(OpenInSettings(library: library))
         case .integrations: AnyView(IntegrationsSettings(library: library))
         case .tasks: AnyView(TasksSettings(library: library, folderInView: folderInView, openAt: openAt))
-        case .hugoSites: AnyView(HugoSitesSettings(sites: sites, nav: nav))
+        case .hugoSites: AnyView(HugoSitesSettings(sites: sites, nav: nav, library: library))
         case .clipboard: AnyView(ClipboardSettings(library: library))
         case .advanced: AnyView(AdvancedSettings(library: library, resetPanel: resetPanel))
         case .licence: licenceView
@@ -1479,7 +1479,8 @@ private struct Updating: View {
 /// ignored until it's added.
 // MARK: Hugo Sites
 
-/// Settings › Hugo Sites: whether a Hugo site inside a project becomes a
+/// Settings › Sites (Hugo Sites until plain Markdown blogs, question 156):
+/// whether a Hugo site inside a project becomes a
 /// project of its own, the folders whose sites never do, and the Preview
 /// command. It's to take post defaults too
 /// (docs/design/settings.md, A Hugo Sites tab).
@@ -1494,10 +1495,13 @@ private struct HugoSitesSettings: View {
         SettingsEntry("Recent", group: "Sites", also: "all sites published count"),
         SettingsEntry("Draft note", group: "Sites", also: "working_on front matter field"),
         SettingsEntry("Preview", group: "Sites", also: "hugo server command config preview.toml"),
+        SettingsEntry("System", group: "Sites", also: "hugo markdown blog plain"),
+        SettingsEntry("Stop Treating as Blog", group: "Sites", also: "markdown blog folder"),
     ]
     /// Read in the body, so the groups follow the index.
     let sites: () -> [HugoSite]
     let nav: SettingsNav
+    let library: Library
     @Bindable private var prefs = Preferences.shared
 
     var body: some View {
@@ -1539,7 +1543,7 @@ private struct HugoSitesSettings: View {
             // One group per site, set once: New posts, Recent, Draft note
             // (docs/design/settings.md, Per-site settings in Hugo Sites).
             ForEach(sites(), id: \.ref) { site in
-                SiteSection(site: site)
+                SiteSection(site: site, library: library)
                     .id(site.ref)
             }
         }
@@ -1555,26 +1559,54 @@ private struct SiteSection: View {
     let site: HugoSite
     @Bindable private var prefs = Preferences.shared
 
+    let library: Library?
+
     var body: some View {
-        let layout = PostsController.layout(of: site)
         Section {
-            LabeledContent {
-                NewPostLayoutPicker(site: site)
-            } label: {
-                Text("New posts")
-                Text(HugoNewPost.summary(PostsController.sections(of: site), layout: layout)).font(SettingsType.note)
+            // Each group names its system (question 156).
+            LabeledContent("System") {
+                Text(site.system == .markdown ? "Markdown blog" : site.system.title)
+            }
+            if site.system == .hugo {
+                let layout = PostsController.layout(of: site)
+                LabeledContent {
+                    NewPostLayoutPicker(site: site)
+                } label: {
+                    Text("New posts")
+                    Text(HugoNewPost.summary(PostsController.sections(of: site), layout: layout)).font(SettingsType.note)
+                }
+            } else {
+                LabeledContent("New posts") {
+                    Text("Beside the newest post")
+                }
             }
             LabeledContent("Recent") {
                 Text("\(PostsController.recentCount) posts")
             }
-            LabeledContent("Draft note") {
-                SiteNoteField(site: site)
-            }
-            LabeledContent {
-                SitePreviewField(site: site)
-            } label: {
-                Text("Preview")
-                Text("Blank runs the command above.").font(SettingsType.note)
+            if site.system == .hugo {
+                LabeledContent("Draft note") {
+                    SiteNoteField(site: site)
+                }
+                LabeledContent {
+                    SitePreviewField(site: site)
+                } label: {
+                    Text("Preview")
+                    Text("Blank runs the command above.").font(SettingsType.note)
+                }
+            } else if let library {
+                // How to undo Treat as Blog, where it's kept (question 150).
+                if library.snapshot?.configBlogs.contains(site.ref) == true {
+                    LabeledContent("Kept in") {
+                        Text(".spacecommand.toml").font(SettingsType.mono)
+                    }
+                } else {
+                    LabeledContent {
+                        Button("Stop Treating as Blog") { library.treatAsBlog(site.ref, false) }
+                    } label: {
+                        Text("A folder of Markdown posts")
+                        Text("You made it a blog. Its posts go back to being notes.").font(SettingsType.note)
+                    }
+                }
             }
         } header: { Group {
             Text(site.name)
@@ -2165,6 +2197,10 @@ private struct HiddenSection: View {
             }
             ForEach(hidden.fixtureSites, id: \.self) { site in
                 entry(siteName(site), "A test site, not a project", "Treat as Project") { library.promote(site) }
+            }
+            ForEach(hidden.blogSuggestions, id: \.folder) { suggestion in
+                entry(suggestion.folder.path.isEmpty ? BlogSuggestionCard.name(suggestion.folder, in: library.snapshot) : suggestion.folder.path,
+                      "Looks like a blog", "Show Again") { library.dismissBlogSuggestion(suggestion.folder, false) }
             }
             ForEach(hidden.testFolders, id: \.self) { project in
                 entry(name(project), "Leave test folders out?", "Ask Again") { library.showTestFolders(project) }

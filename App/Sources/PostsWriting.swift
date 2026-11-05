@@ -255,6 +255,13 @@ private struct DocRow: View {
             }
             Divider()
             Button("Copy") { posts.copy(doc, in: shelf) }
+            // By hand, for a folder of posts the suggestion doesn't offer (question 150).
+            if doc.kind == .note, let folder = doc.file.blogFolder {
+                Divider()
+                Button("Treat “\(BlogSuggestionCard.name(folder, in: posts.library.snapshot))” as Blog") {
+                    posts.library.treatAsBlog(folder)
+                }
+            }
         }
         .help("Open \(doc.title)")
         .accessibilityElement(children: .combine)

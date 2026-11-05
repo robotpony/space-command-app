@@ -331,6 +331,26 @@ final class Library {
         }
     }
 
+    /// Treat as Blog, or (false) Stop Treating as Blog, kept app-side and
+    /// undone with ⌘Z (question 150).
+    func treatAsBlog(_ folder: RootPath, _ on: Bool = true) {
+        guard let index else { return }
+        Task {
+            do {
+                try await index.setBlog(folder, on)
+                appSide.append((Date(), false, { try await $0.setBlog(folder, !on) }, UUID()))
+            } catch {
+                NSSound.beep()
+            }
+            await refresh()
+        }
+    }
+
+    /// Not Now on "notes looks like a blog", or (false) back from Hidden.
+    func dismissBlogSuggestion(_ folder: RootPath, _ dismissed: Bool = true) {
+        change { try await $0.setBlogSuggestionDismissed(folder, dismissed) }
+    }
+
     /// Not Now on "Treat as project?", or (false) back from Hidden.
     func dismissSuggestion(_ folder: RootPath, _ dismissed: Bool = true) {
         change { try await $0.setSuggestionDismissed(folder, dismissed) }

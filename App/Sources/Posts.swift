@@ -218,7 +218,10 @@ final class PostsController {
         }
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: "Edit") { [weak self] in self?.open(post.file) })
-        menu.addItem(ClosureMenuItem(title: "Preview") { [weak self] in self?.preview(post, in: site) })
+        // A plain Markdown blog has no build or address (question 155).
+        if site.system.builds {
+            menu.addItem(ClosureMenuItem(title: "Preview") { [weak self] in self?.preview(post, in: site) })
+        }
         if let live = liveURL(of: post, in: site) {
             menu.addItem(ClosureMenuItem(title: "View on site") { NSWorkspace.shared.open(live) })
         }
@@ -239,8 +242,10 @@ final class PostsController {
         if Self.showsAll { return true }
         #endif
         let folder = library.folder(of: site.ref)
-        // A project's site shows unless hidden, or with Settings › Hugo Sites'
+        // A blog shows unless hidden: you made it one (question 150). A
+        // project's site shows unless hidden, or with Settings › Sites'
         // default off, only once shown; a nested one only once shown.
+        if site.system == .markdown { return !hidden.contains(folder) }
         return site.nestedIn == nil && Preferences.shared.postsForSites ? !hidden.contains(folder) : shown.contains(folder)
     }
 
@@ -249,12 +254,14 @@ final class PostsController {
     var shownSites: [HugoSite] { sites.filter { isShown($0) && !$0.posts.isEmpty } }
 
     /// A project site you hid, offered again in All sites.
-    var hiddenSites: [HugoSite] { sites.filter { $0.nestedIn == nil && !isShown($0) && !$0.posts.isEmpty } }
+    var hiddenSites: [HugoSite] {
+        sites.filter { ($0.nestedIn == nil || $0.system == .markdown) && !isShown($0) && !$0.posts.isEmpty }
+    }
 
     /// Nested sites with posts you haven't turned on, offered only in the
     /// scope of the site they sit in.
     func nestedOffers(in site: HugoSite) -> [HugoSite] {
-        sites.filter { $0.nestedIn == site.ref && !isShown($0) && !$0.posts.isEmpty }
+        sites.filter { $0.nestedIn == site.ref && $0.system == .hugo && !isShown($0) && !$0.posts.isEmpty }
     }
 
     /// Sites with a scope: those that show, and a project site with no posts
@@ -307,7 +314,7 @@ final class PostsController {
     func hide(_ site: HugoSite) {
         let folder = library.folder(of: site.ref)
         preview.stop(folder, .hidden)
-        if site.nestedIn == nil { hidden.insert(folder) }
+        if site.nestedIn == nil || site.system == .markdown { hidden.insert(folder) }
         shown.remove(folder)
     }
 
@@ -394,7 +401,23 @@ final class PostsController {
             state.setScope(PanelState.allSites)
             self?.hide(site)
         })
+        if let item = stopBlogItem(site, state: state) { menu.addItem(item) }
         return menu
+    }
+
+    /// Stop Treating as Blog, for a blog you made one; one a root's
+    /// `.spacecommand.toml` names says so, since only the file takes it back.
+    func stopBlogItem(_ site: HugoSite, state: PanelState) -> NSMenuItem? {
+        guard site.system == .markdown else { return nil }
+        if library.snapshot?.configBlogs.contains(site.ref) == true {
+            let item = NSMenuItem(title: "A Blog in .spacecommand.toml", action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            return item
+        }
+        return ClosureMenuItem(title: "Stop Treating as Blog") { [weak self, state] in
+            state.setScope(PanelState.allSites)
+            self?.library.treatAsBlog(site.ref, false)
+        }
     }
 
     // MARK: Preview
@@ -403,7 +426,7 @@ final class PostsController {
     /// 32–34): the site that's this project, when Posts shows it.
     func previewSite(of project: RootPath?) -> HugoSite? {
         guard let project else { return nil }
-        return sites.first { $0.ref == project && $0.nestedIn == nil && isShown($0) && !$0.posts.isEmpty }
+        return sites.first { $0.ref == project && $0.nestedIn == nil && $0.system.builds && isShown($0) && !$0.posts.isEmpty }
     }
 
     /// The post at `file`, for a post that's the focus: a click on its card
@@ -776,7 +799,7 @@ struct PostsView: View {
                             nested(in: ref, name: state.scope(of: .posts))
                         } else {
                             let entries = allEntries
-                            if entries.isEmpty && posts.hiddenSites.isEmpty {
+                            if entries.isEmpty && posts.hiddenSites.isEmpty && (posts.library.snapshot?.blogSuggestions.isEmpty ?? true) {
                                 EmptyNote(text: state.query.isEmpty ? "No posts, notes or docs in your folders." : "Nothing matches.")
                             }
                             ForEach(entries) { entry in
@@ -786,8 +809,12 @@ struct PostsView: View {
                                 }
                             }
                             if state.query.isEmpty {
+                                // Blogs to offer outside any project's own scope (question 150).
+                                ForEach(posts.library.snapshot?.blogSuggestions ?? [], id: \.folder) { suggestion in
+                                    BlogSuggestionCard(suggestion: suggestion, library: posts.library)
+                                }
                                 ForEach(posts.hiddenSites, id: \.ref) { site in
-                                    SuggestionCard(text: .suggestion("**\(site.name)** is a Hugo site"),
+                                    SuggestionCard(text: .suggestion("**\(site.name)** is a \(site.system == .hugo ? "Hugo site" : "blog")"),
                                                    why: "You hid its posts. They can show here again.",
                                                    choices: [Choice(title: "Show Posts") { posts.show(site) }])
                                 }
@@ -889,6 +916,12 @@ struct PostsView: View {
                                why: "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
                                choices: [Choice(title: "Show Posts") { posts.show(nested) }])
             }
+            // Folders inside it that look like a blog (question 150).
+            if let snapshot = posts.library.snapshot {
+                ForEach(snapshot.blogSuggestions.filter { ref.contains($0.folder) }, id: \.folder) { suggestion in
+                    BlogSuggestionCard(suggestion: suggestion, library: posts.library)
+                }
+            }
         }
     }
 
@@ -896,6 +929,31 @@ struct PostsView: View {
         withAnimation(reduceMotion ? nil : .snappy(duration: 0.3)) {
             scroller.scrollTo(SiteCard.yearID(year), anchor: .top)
         }
+    }
+}
+
+/// "**notes** looks like a blog": a folder of mostly dated Markdown files,
+/// offered and never assumed (question 150). Treat as Blog lists it as a
+/// site, undone with ⌘Z or its Stop Treating as Blog; Not Now is kept
+/// app-side, and Settings › Advanced › Hidden brings it back.
+struct BlogSuggestionCard: View {
+    let suggestion: BlogSuggestion
+    let library: Library
+
+    var body: some View {
+        SuggestionCard(text: .suggestion("**\(Self.name(suggestion.folder, in: library.snapshot))** looks like a blog"),
+                       why: Self.why(suggestion),
+                       choices: [Choice(title: "Not Now") { library.dismissBlogSuggestion(suggestion.folder) },
+                                 Choice(title: "Treat as Blog") { library.treatAsBlog(suggestion.folder) }])
+    }
+
+    /// The folder's own name, or its root's for the root itself.
+    static func name(_ folder: RootPath, in snapshot: IndexSnapshot?) -> String {
+        folder.path.isEmpty ? snapshot?.roots.first { $0.id == folder.root }?.name ?? folder.root : (folder.path as NSString).lastPathComponent
+    }
+
+    static func why(_ suggestion: BlogSuggestion) -> String {
+        "\(suggestion.dated) of its \(suggestion.posts) Markdown files are dated, by date: or by their names."
     }
 }
 
@@ -1062,9 +1120,12 @@ struct SiteCard: View {
             // The header is the site's control row: Preview, then New post,
             // always rightmost, which keeps its place as the deck grows and
             // shrinks. In its own scope, its details fold out under it.
-            PreviewDeck(site: site, posts: posts, asks: true)
-            AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
-                withAnimation(Motion.open) { posts.toggleComposing(site) }
+            if site.system.builds { PreviewDeck(site: site, posts: posts, asks: true) }
+            // A blog's New post comes with its own writer (question 154).
+            if site.system == .hugo {
+                AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
+                    withAnimation(Motion.open) { posts.toggleComposing(site) }
+                }
             }
         } lead: {
             if everything { SiteDetails(site: site, posts: posts, state: state) }
@@ -1177,6 +1238,16 @@ private struct SiteName: View {
                     if state.scope(of: .posts) == site.name { state.setScope(PanelState.allSites) }
                     posts.hide(site)
                 }
+                if site.system == .markdown {
+                    if posts.library.snapshot?.configBlogs.contains(site.ref) == true {
+                        Button("A Blog in .spacecommand.toml") {}.disabled(true)
+                    } else {
+                        Button("Stop Treating as Blog") {
+                            if state.scope(of: .posts) == site.name { state.setScope(PanelState.allSites) }
+                            posts.library.treatAsBlog(site.ref, false)
+                        }
+                    }
+                }
             }
             .accessibilityAddTraits(clickable ? .isButton : [])
     }
@@ -1273,7 +1344,7 @@ private struct SiteDetails: View {
             }
             GridRow {
                 Color.clear.frame(width: 1, height: 1)
-                LinkButton(title: "Site settings…", help: "Open \(site.name)'s settings in Settings › Hugo Sites") {
+                LinkButton(title: "Site settings…", help: "Open \(site.name)'s settings in Settings › Sites") {
                     state.showSiteSettings(site.ref)
                 }
                 .padding(.top, 2)
@@ -1418,7 +1489,7 @@ private struct PostRow: View {
             }
             Divider()
             Button("Edit") { posts.open(post.file) }
-            Button("Preview") { posts.preview(post, in: site) }
+            if site.system.builds { Button("Preview") { posts.preview(post, in: site) } }
             // When the page is built, as the row's View on site.
             if let live = posts.liveURL(of: post, in: site) {
                 Button("View on site") { NSWorkspace.shared.open(live) }
@@ -1488,8 +1559,8 @@ private struct PostRow: View {
                 // the row has no tape deck (docs/design/posts.md).
                 ChoiceRow(choices: (post.isDraft ? [Choice(title: focus ? "Focused" : "Focus", action: { posts.toggleFocus(post.file) },
                                                            help: focus ? "Remove Focus (F)" : "Make this post the focus (F)")] : [])
-                    + [Choice(title: "Edit", help: "Open the post in its editor") { posts.open(post.file) },
-                       Choice(title: "Preview", help: "Preview the post in your browser") { posts.preview(post, in: site) }]
+                    + [Choice(title: "Edit", help: "Open the post in its editor") { posts.open(post.file) }]
+                    + (site.system.builds ? [Choice(title: "Preview", help: "Preview the post in your browser") { posts.preview(post, in: site) }] : [])
                     + (post.isDraft ? [Choice(title: "Publish") { posts.askToPublish(post) }] : live.map { url in [Choice(title: "View on site") { NSWorkspace.shared.open(url) }] } ?? []),
                           hasPrimary: post.isDraft || live != nil)
             }
@@ -1931,7 +2002,7 @@ struct PreviewConfigAsk: View {
                 Choice(title: "Not Now", action: { posts.answerPreviewConfig(use: false, for: site) },
                        help: "Preview with the command for every site"),
                 Choice(title: "Use It", action: { posts.answerPreviewConfig(use: true, for: site) },
-                       help: "Set this site's Preview command in Settings › Hugo Sites"),
+                       help: "Set this site's Preview command in Settings › Sites"),
             ])
         }
     }

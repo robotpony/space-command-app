@@ -151,7 +151,7 @@ private struct PostSummaryCard: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                PreviewDeck(site: site, posts: posts, asks: true, pagePath: post.pagePath)
+                if site.system.builds { PreviewDeck(site: site, posts: posts, asks: true, pagePath: post.pagePath) }
             }
             PreviewNote(site: site, posts: posts, state: state, inset: false)
             foldLine(counts)

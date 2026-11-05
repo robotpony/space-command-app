@@ -870,11 +870,12 @@ public actor IndexService {
         // Plain Markdown blogs (question 150): those you made one, or a root's
         // `.spacecommand.toml` names, each a site of its own; the rest of the
         // folders that look like one are offered.
-        let chosenBlogs = Set((try? store.blogs()) ?? []).union(grants.flatMap { grant in
+        snapshot.configBlogs = Set(grants.flatMap { grant in
             (live[grant.rootID]?.context.config.blogs ?? []).map {
                 RootPath(root: grant.rootID, path: $0.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
             }
         })
+        let chosenBlogs = Set((try? store.blogs()) ?? []).union(snapshot.configBlogs)
         let hugoSites = snapshot.sites.map(\.ref)
         let projectRefs = projects.map(\.ref)
         for blog in chosenBlogs.sorted() where live[blog.root] != nil && !hugoSites.contains(where: { $0.contains(blog) }) {
