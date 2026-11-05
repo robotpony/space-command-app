@@ -64,7 +64,7 @@ What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only s
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
 - [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
   - [x] Search at scale (questions 13, 74, 147): the list build cut to its matches and moved off the main thread, in 0.155.2–0.155.3 (9d6d0dc8, d5b763e4; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
-  - [ ] Search's view cost at 4,000 items: 24–77 ms a keystroke in 0.155.4 (43d4b0ef); last, the highlight drawn with the text and a short wait while typing, then accepted for 1.0 (questions 148–149; `docs/design/tasks.md` › Search at scale, timed)
+  - [x] Search's view cost: the highlight drawn with the text and a 40 ms hold while typing, accepted for 1.0 at 19–65 ms a keystroke on 4,000 items, in 0.155.4–0.155.5 (43d4b0ef, cc3a8edd; T192; questions 148–149; `docs/design/tasks.md` › Search at scale, timed)
   - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release.
   - [ ] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs.
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
