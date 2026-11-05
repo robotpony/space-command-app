@@ -86,7 +86,7 @@ final class PanelState {
 
     nonisolated static let today = "Today"
     nonisolated static let allTasks = "All tasks"
-    /// The momentum board's old scope name: Today's Projects choice now.
+    /// The board: the picker's row under All, and the title while it's open.
     nonisolated static let allProjects = "All projects"
     nonisolated static let allSites = "All sites"
     /// Every copy, whichever project it was made in.
@@ -125,8 +125,9 @@ final class PanelState {
     /// What Today lists, from the filter bar (docs/design/tasks.md, Today's
     /// filters, questions 23–36): Today as it is, every `#p0` and `#p1`,
     /// every open draft, what's new since the start of the day, or what's
-    /// gone stale, finished or failed; and, only with All picked, the board of
-    /// projects (docs/design/panel.md, Projects is a filter, not a tab).
+    /// gone stale, finished or failed. `projects` is the board of projects,
+    /// only with All picked, which the picker opens rather than the bar
+    /// (docs/design/panel.md, All projects is a picker row).
     enum TodayShow: String, CaseIterable {
         case all, top, drafts, new, stale, projects
 
@@ -403,7 +404,7 @@ final class PanelState {
         leaveView()
     }
 
-    /// Today's Projects choice is in view: the board.
+    /// The picker's All projects is in view: the board.
     var onBoard: Bool { tab == .today && todayShow == .projects && pickName == nil }
 
     /// The project whose card leads the tab: the one picked, on a list, not
@@ -413,15 +414,14 @@ final class PanelState {
         return pick
     }
 
-    /// Today's bar: Projects, last, is only there with All picked.
+    /// Today's bar: everything but the board, which is the picker's.
     var todayChoices: [TodayShow] {
-        TodayShow.allCases.filter { $0 != .projects || pick == nil }
+        TodayShow.allCases.filter { $0 != .projects }
     }
 
     /// A tab's filter bar choices in order, for the click on the tab
     /// you're on (question 51): Tasks' kinds, then the file choices it
-    /// has files for; Today's, Posts' and Clipboard's choices. Today's
-    /// include Projects, the board, whenever its bar does.
+    /// has files for; Today's, Posts' and Clipboard's choices.
     private var choices: [(title: String, on: Bool, pick: () -> Void)] {
         switch tab {
         case .tasks:
@@ -440,6 +440,7 @@ final class PanelState {
     /// The choice a click on the tab you're on goes to next; nil where
     /// there's none.
     var nextChoice: String? {
+        if onBoard { return Tab.today.allTitle }
         let choices = choices
         guard choices.count > 1 else { return nil }
         let at = choices.firstIndex(where: \.on) ?? -1
@@ -449,8 +450,10 @@ final class PanelState {
     /// A click on the tab you're on: its next filter bar choice, back to
     /// All after the last. Stepping on from the first choice shows a hidden
     /// bar, so you see where you are; hidden again further round, it stays
-    /// hidden until the cycle passes the first choice again (panel.md).
+    /// hidden until the cycle passes the first choice again (panel.md). On
+    /// the board, the click goes to All today (question 138).
     func stepChoice() {
+        if onBoard { pick(nil); return }
         let choices = choices
         guard choices.count > 1 else { return }
         let at = choices.firstIndex(where: \.on) ?? -1
@@ -486,12 +489,19 @@ final class PanelState {
     /// in Recent.
     func pick(_ ref: RootPath?) {
         legacyPick = nil
-        // A click on the board picks that project and shows its Today.
-        if ref != nil, todayShow == .projects { todayShow = .all }
+        // A click on the board picks that project and shows its Today, and
+        // All (its row, or ⌥⌘1) leaves the board for All today (question 138).
+        // The board's search is of projects, so like a tab's it ends there.
+        let leavesBoard = onBoard
+        if leavesBoard { endSearch() }
+        if ref != nil && todayShow == .projects || leavesBoard { todayShow = .all }
         postsDetail = nil
         focusDetail = nil
         if let ref { recent = Array(([ref] + recent.filter { $0 != ref }).prefix(Self.recentCount)) }
-        guard ref != picked else { return }
+        guard ref != picked else {
+            if leavesBoard { leaveView() }
+            return
+        }
         withAnimation(.easeOut(duration: 0.15)) { picked = ref }
         leaveView()
     }
@@ -511,6 +521,7 @@ final class PanelState {
         if let focusDetail { return (focusDetail, "Focus") }
         // A post's title doesn't fit the header: "w42 · Post" (question 41).
         if tab == .posts, let site = detailSite(scope) { return (site, "Post") }
+        if onBoard { return (Self.allProjects, nil) }
         let name = pickName ?? tab.allTitle
         switch tab {
         case .posts where postsShow != .both: return (name, postsShow.title)
@@ -1343,21 +1354,18 @@ private struct FilterBar: View {
     /// Heavier, so the smaller marks keep 100%'s stroke and fill.
     static let markWeight: Font.Weight = .bold
 
-    /// The tab's choices, in groups; none on Today and a project's page,
-    /// which have only search.
+    /// The tab's choices, in groups; none on the board, which has only
+    /// search.
     static func groups(_ state: PanelState) -> [[FilterChoice]] {
         switch state.tab {
         case .today:
+            if state.onBoard { return [] }
             // Stale counts what it lists (question 36).
-            func choice(_ show: PanelState.TodayShow) -> FilterChoice {
+            return [state.todayChoices.map { show in
                 FilterChoice(title: show.title, symbol: show.symbol, on: state.todayShow == show,
                              scale: show == .drafts ? Self.markScale : 1,
                              count: show == .stale ? state.staleCount() : nil) { state.show(show) }
-            }
-            // The board is another kind of choice, so it's a group of its own.
-            let choices = state.todayChoices
-            return [choices.filter { $0 != .projects }.map(choice)]
-                + (choices.contains(.projects) ? [[choice(.projects)]] : [])
+            }]
         case .tasks:
             let kinds: [(String, String, Set<PanelState.Filter>)] = [
                 ("All", "square.grid.2x2", Set(PanelState.Filter.allCases)),

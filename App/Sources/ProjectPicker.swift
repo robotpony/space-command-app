@@ -23,10 +23,11 @@ struct PickerEntry: Identifiable, Equatable {
     var id: RootPath { ref }
 }
 
-/// The title's popover: a filter field, All (⌥⌘1), Recent, then each
-/// folder's projects with their kind, quiet ones folded at the foot of
-/// their folder (docs/design/panel.md, A project picker; questions 52–55,
-/// 64). Typing filters; ↑ and ↓ move, Return picks, Esc closes.
+/// The title's popover: a filter field, All (⌥⌘1), All projects (the board),
+/// Recent, then each folder's projects with their kind, quiet ones folded at
+/// the foot of their folder (docs/design/panel.md, A project picker, All
+/// projects is a picker row; questions 52–55, 64, 137). Typing filters; ↑ and
+/// ↓ move, Return picks, Esc closes.
 struct ProjectPicker: View {
     let state: PanelState
     /// Drawn for `--scope-menu`, without the field and scroll view an
@@ -37,10 +38,11 @@ struct ProjectPicker: View {
     @State private var quietOpen: Set<String> = []
     @FocusState private var typing: Bool
 
-    /// A row: All, or a project.
+    /// A row: All, the board, or a project.
     private struct Row: Identifiable, Equatable {
         var entry: PickerEntry?
-        var id: String { entry.map { "\($0.ref.root)/\($0.ref.path)" } ?? "all" }
+        var board = false
+        var id: String { entry.map { "\($0.ref.root)/\($0.ref.path)" } ?? (board ? "board" : "all") }
     }
 
     var body: some View {
@@ -94,8 +96,9 @@ struct ProjectPicker: View {
     }
 
     /// What Return and the arrows step through: with a filter, All when it
-    /// matches, then each match; without, All, Recent, then the folders'
-    /// projects in view.
+    /// matches, then each match, then the board when it matches, so "proj"
+    /// picks a project rather than the board; without, All, the board, Recent,
+    /// then the folders' projects in view.
     private func rows(_ entries: [PickerEntry]) -> [Row] {
         let words = query.lowercased().split(separator: " ").map(String.init)
         if !words.isEmpty {
@@ -103,11 +106,13 @@ struct ProjectPicker: View {
                 entry.name.lowercased().contains(word) || entry.otherNames.contains { $0.lowercased().contains(word) }
             } }
             let all = state.tab.allTitle.lowercased()
+            let board = PanelState.allProjects.lowercased()
             return (words.allSatisfy { all.contains($0) } ? [Row()] : []) + matches.map { Row(entry: $0) }
+                + (words.allSatisfy { board.contains($0) } ? [Row(board: true)] : [])
         }
         let recent = recentEntries(entries)
         let rest = entries.filter { entry in !recent.contains(entry) && (!entry.quiet || quietOpen.contains(entry.folder)) }
-        return [Row()] + recent.map { Row(entry: $0) } + rest.map { Row(entry: $0) }
+        return [Row(), Row(board: true)] + recent.map { Row(entry: $0) } + rest.map { Row(entry: $0) }
     }
 
     private func recentEntries(_ entries: [PickerEntry]) -> [PickerEntry] {
@@ -126,6 +131,7 @@ struct ProjectPicker: View {
             }
         } else {
             line(Row(), at: 0)
+            line(Row(board: true), at: 1)
             let recent = recentEntries(entries)
             if !recent.isEmpty {
                 heading("Recent")
@@ -173,11 +179,13 @@ struct ProjectPicker: View {
 
     private func line(_ row: Row, at index: Int, flat: Bool = false, showsFolder: Bool = false) -> some View {
         let entry = row.entry
-        let current = entry?.ref == state.pick && (entry != nil || state.pickName == nil)
+        let current = row.board ? state.onBoard
+            : entry?.ref == state.pick && (entry != nil || state.pickName == nil) && !state.onBoard
         // Search and Recent list a project by its full name; in its group, an
         // indented one by its path under its parent.
-        let name = entry.map { flat || showsFolder || $0.depth == 0 ? $0.name : $0.short ?? $0.name } ?? state.tab.allTitle
-        return PickerLine(name: name, detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? "⌥⌘1",
+        let name = entry.map { flat || showsFolder || $0.depth == 0 ? $0.name : $0.short ?? $0.name }
+            ?? (row.board ? PanelState.allProjects : state.tab.allTitle)
+        return PickerLine(name: name, detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? (row.board ? "" : "⌥⌘1"),
                           span: entry?.span, image: entry.flatMap { state.scopeImage($0.name) }, depth: flat ? 0 : entry?.depth ?? 0,
                           current: current, selected: index == selected) {
             choose(row)
@@ -186,7 +194,9 @@ struct ProjectPicker: View {
     }
 
     private func choose(_ row: Row) {
-        state.pick(row.entry?.ref)
+        // The board lives on Today, so this row alone also changes the tab
+        // (question 137).
+        if row.board { state.setScope(PanelState.allProjects) } else { state.pick(row.entry?.ref) }
         state.pickerOpen = false
     }
 }

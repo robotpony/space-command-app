@@ -49,7 +49,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T169. Controls name themselves on hover
 - [ ] T160. The title's separator, and long names when narrow
 - [ ] T134. Today's draft and latest-copy lines
-- [ ] T131. Today's Projects choice, All titles, and Today's search
+- [ ] T131. All projects in the picker, All titles, and Today's search
 - [ ] T130. Four tabs, and the project picker
 - [ ] T125. Hiding the filter bar
 - [ ] T118. Activity bars follow a project's age

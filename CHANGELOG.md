@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.153.4 — 2026-11-04
+
+### Changed
+
+- All projects is now a row in the title's picker, under All today, on every tab; from another tab it opens Today. It's gone from Today's filter bar and the Today tab's clicks. On it, a click on the Today tab or ⌥⌘1 goes to All today.
+
 ## 0.153.3 — 2026-11-04
 
 ### Changed

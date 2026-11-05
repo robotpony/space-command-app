@@ -237,7 +237,7 @@ Since 0.69.1. This writes to the file.
 Since 0.150.5. Run `/debug` and test on your own copy.
 
 1. Drag the panel by each of these, and it moves: the header's gap, the left margin beside a card, the gap between two cards on Tasks, and the empty space under the last row of a short list.
-2. Do the same on Posts, Clipboard, the Projects board on Today, and a focus's detail.
+2. Do the same on Posts, Clipboard, the All projects board, and a focus's detail.
 3. Drag it from a row, a checkbox and a tab: it doesn't move, and each still takes its click.
 4. Drop it near a side edge: it docks. Drop it elsewhere: it floats.
 5. Scroll a long list with the trackpad, with the pointer over empty space and over a row, then use ↓ and ↑ to run past the screen: it scrolls and follows the selection as before.
@@ -405,7 +405,7 @@ Since 0.150.0. Run `/debug`.
 
 Since 0.150.0 (the page's sections, from 0.149.0). Run `/reset-tests`, then `/debug` with `~/projects/test` added. Cases: `project-next` and `project-next-empty`; `hugo-site` for a draft.
 
-1. On Today, click the bar's Projects choice, then `project-next` on the board. Under the focus and the project's card, a Next card lists five tasks with "Fix the crash" and its `#p0` first, then "All 7 tasks →". "Hidden hand test" and "Set aside" aren't there.
+1. Pick All projects in the title's picker, then click `project-next` on the board. Under the focus and the project's card, a Next card lists five tasks with "Fix the crash" and its `#p0` first, then "All 7 tasks →". "Hidden hand test" and "Set aside" aren't there.
 2. Tick a row: it stays, ticked, and the next task joins under it. The file reads `- [x]`. ⌘Z puts it back.
 3. Click a row's words: its actions open as on Tasks. Right-click it: the same menu. ↓ and ↑ move through these rows only, and Space ticks the selected one.
 4. Click "All 7 tasks →" (or the count it now shows): Tasks opens with `project-next` still picked and its filter bar on All.
@@ -460,18 +460,21 @@ Since 0.129.0. Run `/debug`, open Today, and press ⌥⌘1.
 4. Settings › Tasks starts with a Today group: Draft in progress and Latest copy. Turn each off: its line goes from Today. Settings › Clipboard no longer has Latest copy.
 5. Turn on Quiet Mode: both lines go.
 
-### T131. Today's Projects choice, All titles, and Today's search
+### T131. All projects in the picker, All titles, and Today's search
 
-Since 0.150.0. Run `/debug`, and press ⌥⌘1 so All is picked.
+Since 0.153.4 (the board since 0.150.0). Run `/debug`, and press ⌥⌘1 so All is picked.
 
-1. Open each tab: the title reads All today, All tasks, All posts, All copies. Click it: the picker's first line reads the same.
-2. On Today, the bar ends with a rule, then Projects (a folder). Click it: the title reads "All today · Projects", and the board lists every project busiest first, each with its dot, status and bars.
-3. Click a row on the board: that project is picked and its Today shows. The bar has no Projects choice now. Press ⌥⌘1: All today, on its All choice.
-4. Pick Projects again and click the Today tab: the bar steps round to All. Clicking on through the choices stops at Projects too, only with All picked. Say if Projects in that cycle gets in the way.
-5. On the board, ⌘F and type: the field reads "Search projects and folders", and the rows narrow. Arrow keys and Space do nothing here.
-6. Quit and reopen on the board: it comes back. Pick a project, quit and reopen: its Today shows, not the board.
-7. Active, Needs a look and Quiet are gone. Quiet Mode still folds quiet projects at the board's foot. Say if you miss the three choices.
-8. On Today, the bar's search reads "Search today". Type: Today narrows. Press Esc: the text clears. Click its ⓧ: the bar hides, and ⌘F brings it back.
+1. Open each tab: the title reads All today, All tasks, All posts, All copies. Click it: the picker's first line reads the same, and All projects is the line under it, above Recent.
+2. On Today, pick All projects: the title reads "All projects", with no "· Projects" after it. The board lists every project busiest first, each with its dot, status and bars. The bar is search alone, reading "Search projects and folders". Open the picker: the check is on All projects, not All today.
+3. Today's bar on All today has no Projects choice. Click the Today tab over and over: it steps through All, Top, Drafts, New, Stale, and back to All, and never opens the board.
+4. On the board, hover over the Today tab: it reads "Next: All today". Click it: All today, on its All choice. Open the board again and press ⌥⌘1: All today again.
+5. On Tasks, pick All projects: Today opens on the board. Do the same from Posts and from Clipboard, each with a project picked: the project is no longer picked.
+6. Open the picker and type `proj`: real projects come first and All projects comes last, so Return picks the first project. Type a word only All projects matches: Return opens the board.
+7. Click a row on the board: that project is picked and its Today shows. Press ⌥⌘1: All today, on its All choice.
+8. On the board, ⌘F and type: the rows narrow. Arrow keys and Space do nothing here. Click the Today tab: All today shows in full, with the search closed.
+9. Quit and reopen on the board: it comes back. Pick a project, quit and reopen: its Today shows, not the board.
+10. Active, Needs a look and Quiet are gone. Quiet Mode still folds quiet projects at the board's foot. Say if you miss the three choices.
+11. On All today, the bar's search reads "Search today". Type: Today narrows. Press Esc: the text clears. Click the bar's ⓧ: the bar hides, and ⌘F brings it back.
 
 ### T130. Four tabs, and the project picker
 
@@ -501,7 +504,7 @@ Since 0.124.0. Run `/debug`, and open the panel on Tasks.
 
 ### T118. Activity bars follow a project's age
 
-Since 0.122.0. Run `/debug`, and open Today's Projects choice with All picked.
+Since 0.122.0. Run `/debug`, and pick All projects in the title's picker.
 
 1. A project you've worked on for months shows eight weekly bars; one older than 4 months (or a clone of someone else's repo) shows eight fortnightly bars. Hover over the bars: "Activity, last 8 weeks" or "last 16 weeks".
 2. Make a new folder with a file in it, in a granted folder, and `git init` it with one commit. On the board its bars read "Activity, last 8 days", with seven empty slots and one bar at the right end, in a brighter green than the rest.
