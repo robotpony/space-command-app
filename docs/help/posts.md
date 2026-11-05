@@ -152,7 +152,7 @@ A file is dated when its front matter has `date:`, or its name starts with a dat
 | Make a folder a blog without its card | In a vault, or a folder you made a project, right-click a note in the folder and choose **Treat “news” as Blog**, named for its folder. |
 | Stop treating it as a blog | Right-click the blog's name and choose **Stop Treating as Blog**, or click **Stop Treating as Blog** in its group in **Settings › Sites**. Its posts go back to being notes. |
 
-A blog inside a project gets its own group, as a Hugo site does. **Hide Posts**, on the blog's right-click menu, puts it on a dashed card, "**news** is a blog", with **Show Posts**.
+A blog inside a project gets its own group, as a Hugo site does. **Hide Posts**, on the blog's right-click menu, puts it on a dashed card with **Show Posts**, as a hidden site's.
 
 To keep a blog in a watched folder's `.spacecommand.toml`, name it by its path inside that folder:
 
