@@ -214,7 +214,7 @@ Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so
 - [x] Projects is a filter, not a tab: four tabs, a project's card on each, the board on Today and in the picker; before the local testing (decided, questions 131–134; `docs/design/panel.md` › Projects is a filter)
 - [x] A project's page shows its next tasks, draft and latest copy (0.149.0; `docs/design/projects.md` › A project's page shows what's next)
 - [x] Rename a project without renaming its folder, also from its right-click menu (0.151.0–0.153.0; decided, questions 87–88; `docs/design/projects.md` › Rename a project)
-- [ ] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.3.0 is built and installs from a zip on the site (the user, 2026-11-05), with its Settings row (0.154.0); the help page, the deploy and T190 are left
+- [ ] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.3.0 is built and installs from a zip on the site (the user, 2026-11-05), with its Settings row (0.154.0) and help page (0b85c78b); the deploy and T190 are left
 - [x] Answers sent straight to a session: a file the session reads first (0.152.0; plugin 0.3.0); channels later (decided, question 90; `docs/design/claude.md`)
 - [x] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (d6f07954; `docs/help/tips.md`; decided, question 91; `docs/design/claude.md`)
 - [x] Stretch: links in an opened copy's preview underline on hover, on an AppKit text view (question 6; 0.153.5, T189).
