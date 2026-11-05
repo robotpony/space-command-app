@@ -1,10 +1,10 @@
 # Posts
 
-The Posts tab lists your writing, drafts first: every Hugo site's posts, a vault's notes, and a repo's docs (see [Notes and docs](#notes-and-docs)). It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also start a [new post](#new-post), and run a site's `hugo` server, to [preview](#preview) a post before it goes live.
+The Posts tab lists your writing, drafts first: every Hugo site's posts, a [Markdown blog](#markdown-blogs)'s, a vault's notes, and a repo's docs (see [Notes and docs](#notes-and-docs)). It reads the front matter you already write, and changes a post only when you publish or unpublish it. It can also start a [new post](#new-post), and run a site's `hugo` server, to [preview](#preview) a post before it goes live.
 
 ## Which sites show
 
-A Hugo site that's a project shows its posts straight away, while **Settings › Hugo Sites › Show posts for Hugo sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads its config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`.
+A Hugo site that's a project shows its posts straight away, while **Settings › Sites › Show posts for Hugo sites** is on (the default, also set in the welcome). Turned off, each site waits on a dashed card until you show it, as a nested site does. Space Command reads its config from `hugo.toml` (or `config.toml`, YAML, or JSON) at the top, and from `config/_default/`.
 
 A Hugo site inside another project, such as a theme's example site, waits on a dashed card with that project picked on Posts, such as "**exampleSite** is a Hugo site inside fugu".
 
@@ -23,7 +23,7 @@ Its dashed card offers **Show Posts** again.
 
 ### Microsites as projects
 
-To make a Hugo site inside a project, like a `docs/` site, a project of its own, use **Settings › Hugo Sites › Treat Hugo sites inside a project as projects**. It's on by default; turn it off to keep such sites inside their project.
+To make a Hugo site inside a project, like a `docs/` site, a project of its own, use **Settings › Sites › Treat Hugo sites inside a project as projects**. It's on by default; turn it off to keep such sites inside their project.
 
 Sites that are only test fixtures stay inside their project, with their dashed cards. The "Never treat these as Hugo sites" list under the switch names their folders. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on. By default it holds:
 
@@ -102,7 +102,7 @@ working_on: "needs the photos from Sunday"
 
 To read notes from another field, such as `status`:
 
-1. Open **Settings › Hugo Sites**.
+1. Open **Settings › Sites**.
 2. Find the site's group, under its name.
 3. Enter the field's name in **Draft note**.
 
@@ -122,7 +122,9 @@ A note is a draft when its front matter has `working_on:` or `draft: true`, or w
 | **All** | Each project's drafts, then its three most recent notes or docs. **More** opens the whole project. A quiet project shows only when it has a draft, or in a search. |
 | One project | All of its notes or docs, under the year each last changed |
 
-![The kitchen-notes vault on Posts. Under Drafts, "Proofing in the cold" with a hollow ring and its note, "needs Sunday's timings". Under 2026, its other notes, each with a page mark and its age, such as "Rye crackers, 4 days ago".](shot:notes "A vault's notes, its draft first.")
+A folder of posts you make a [blog](#markdown-blogs) leaves the notes and lists as a site of its own.
+
+![The kitchen-notes vault on Posts. Under Drafts, "Proofing in the cold" with a hollow ring and its note, "needs Sunday's timings", then "Starter swap at the market", "who brings the jars". Under 2026, its other notes, each with a page mark, starting with "Weeknight meals".](shot:notes "A vault's notes, its drafts first.")
 
 A Hugo site inside the project you picked shows on Posts with it.
 
@@ -132,6 +134,49 @@ A Hugo site inside the project you picked shows on Posts with it.
 | Open it in another app, show it in the Finder, or copy its path | Right-click it, for **Open**, **Open With**, **Show in Finder**, and **Copy**. |
 
 A doc that Projects [flags as out of date](projects.md#health-flags) reads "may be out of date" beside its date, with when it was last reviewed, such as "may be out of date · reviewed Oct 3rd".
+
+## Markdown blogs
+
+A folder of dated Markdown posts can be a blog: news, links, essays, or anything else you date. A blog lists on Posts as a Hugo site does, with its drafts first and its posts by date, and you can publish, unpublish, and start posts there. Nothing is built or deployed, so a blog has no Preview or View on site.
+
+### Finding a blog
+
+Space Command suggests a blog and never assumes one. When three or more of a folder's Markdown files, and over half of them, are dated, Posts shows a card such as "**news** looks like a blog", with its reason: "4 of its 5 Markdown files are dated, by date: or by their names."
+
+A file is dated when its front matter has `date:`, or its name starts with a date, as in `2026-09-04-three-soups.md`. A file named only by its date, such as a daily note `2026-09-04.md`, isn't. A blog holds the Markdown files in its folder, plus those one level down in year folders, such as `2026/`. Folders inside a Hugo site, ignored folders, and test folders are never suggested.
+
+| To | Do this |
+| --- | --- |
+| Make the folder a blog | Click **Treat as Blog** on its card. Press <kbd>⌘Z</kbd> to take it back. |
+| Put the card away | Click **Not Now**. **Settings › Advanced › Hidden** lists it as "Looks like a blog", with **Show Again**. |
+| Make a folder a blog without its card | In a vault, or a folder you made a project, right-click a note in the folder and choose **Treat “news” as Blog**, named for its folder. |
+| Stop treating it as a blog | Right-click the blog's name and choose **Stop Treating as Blog**, or click **Stop Treating as Blog** in its group in **Settings › Sites**. Its posts go back to being notes. |
+
+A blog inside a project gets its own group, as a Hugo site does. **Hide Posts**, on the blog's right-click menu, puts it on a dashed card, "**news** is a blog", with **Show Posts**.
+
+To keep a blog in a watched folder's `.spacecommand.toml`, name it by its path inside that folder:
+
+```toml
+blogs = ["kitchen-notes/news"]
+```
+
+Its group in **Settings › Sites** then reads "Kept in .spacecommand.toml", and its right-click menu shows **A Blog in .spacecommand.toml**, greyed, in place of **Stop Treating as Blog**. Take it out of the file to stop.
+
+### A blog's drafts and dates
+
+A blog post is a draft when its front matter has `draft: true` or `published: false`, or when `#draft` is on its `#` title heading or on a line of tags. A `working_on:` field shows as the draft's note, as on a Hugo site (see [Draft notes](#draft-notes)), but doesn't make a post a draft.
+
+Posts go newest first by `date:`, then by the date in the file's name, then by when the file last changed.
+
+**Publish** takes the draft mark off, in the form the post uses:
+
+| The post has | Publish makes it |
+| --- | --- |
+| `draft: true` | `draft: false` |
+| `published: false` | `published: true` |
+| `#draft` on its title or a tag line | The same line, without `#draft` |
+
+It also adds `date:`, with today's date, when the post has none, making a front matter if there isn't one. **Unpublish** marks the post a draft the way the blog's other posts do, `draft: true` or `published: false`, with a front matter if it needs one. Press <kbd>⌘Z</kbd> to undo either. Publishing your focus asks first, as on a Hugo site (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)).
 
 ## Opening and publishing
 
@@ -143,10 +188,10 @@ A doc that Projects [flags as out of date](projects.md#health-flags) reads "may 
 | Open a post in your editor | Double-click the post, or click it and click **Edit**. |
 | Publish a draft | Click the draft, then click **Publish** (see [Publishing with tasks or a focus](#publishing-with-tasks-or-a-focus)). |
 | Unpublish a post | Right-click the post, and choose **Unpublish**. |
-| See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). |
-| See a post's live page | Click the post, then click **View on site**. |
+| See a post on your Mac, before it's live | Click the post, then click **Preview** (see [Preview](#preview)). Hugo sites only. |
+| See a post's live page | Click the post, then click **View on site**. Hugo sites only. |
 
-**Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either.
+On a Hugo site, **Publish** sets `draft: false` in the post's front matter, and **Unpublish** sets `draft: true`. Press <kbd>⌘Z</kbd> to undo either. A blog's posts keep their own form (see [A blog's drafts and dates](#a-blogs-drafts-and-dates)).
 
 **View on site** shows only when Hugo has built the post's page in the site's `public/` folder. Its address is the site's `baseURL` plus the post's path, with `slug:` replacing the last part and `url:` the whole path. A draft that's already built shows it too, and a post not built yet doesn't.
 
@@ -248,10 +293,10 @@ With one site picked, the card's header is the site's own control row.
 | Hide the site's posts | Right-click the site's name, and choose **Hide Posts**. |
 | See the site's details | Click the line under the site's name. |
 | Change the site's settings | Open its details, then click **Site settings…**. |
-| Start or stop the site's preview server | Click **▶** or **■** (see [Preview](#preview)). |
+| Start or stop the site's preview server | Click **▶** or **■** (see [Preview](#preview)). A blog has none. |
 | Start a new post | Click **+**, always at the header's right (see [New post](#new-post)). |
 
-Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**.
+Right-clicking the site's name, on its card or in the panel's header, opens the same menu: **Open in** your editor, **Open With**, **Show in Finder**, and **Open** the live site by its host, such as **Open example.com**, then **Hide Posts**. A blog's menu ends with **Stop Treating as Blog**.
 
 ### The site's details
 
@@ -260,26 +305,29 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | Label | Shows |
 | --- | --- |
 | **Folder** | The site's folder. **Show in Finder** shows it there. |
-| **Config** | The site's config file. Click it to open it. |
+| **Config** | The site's config file. Click it to open it. Hugo sites only. |
 | **Content** | The content folder |
-| **Live** | The live site's address, from `baseURL`. Click it to open it. |
+| **Live** | The live site's address, from `baseURL`. Click it to open it. Hugo sites only. |
 
-**Site settings…**, at the end, opens the site's group in **Settings › Hugo Sites**. Click the line again to fold the details away.
+**Site settings…**, at the end, opens the site's group in **Settings › Sites**. Click the line again to fold the details away.
 
 ![The crumb-notes.blog site with its details open, under its focus card. Under the site's header, the line "crumb-notes.example · 1 draft · 2026" has folded out Folder, with Show in Finder, Config (hugo.toml), Content (content/), and Live (https://crumb-notes.example/), then Site settings…. Drafts follow.](shot:site-details "A site's details, folded out.")
 
 ### Site settings
 
-**Settings › Hugo Sites** has a group for each site, after **Preview**:
+**Settings › Sites** has a group for each site, after **Preview**:
 
 | Setting | Does |
 | --- | --- |
+| **System** | What the site is: **Hugo**, or **Markdown blog** |
 | **New posts** | How [new posts](#new-post) are laid out: **Match each section** (the default), **Folders**, or **Single files**. Under it, a summary names only the sections that differ, such as "Single files, except recipes/ (folders)". |
 | **Recent** | How many of the site's published posts show with **All** picked: three. You can't change it yet. |
-| **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)) |
-| **Preview** | The site's own command for ▶. Leave it blank to use the command every site shares (see [The command](#the-command)) |
+| **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)). Hugo sites only |
+| **Preview** | The site's own command for ▶. Leave it blank to use the command every site shares (see [The command](#the-command)). Hugo sites only |
 
-![Settings › Hugo Sites. Under Show posts for Hugo sites and Treat Hugo sites inside a project as projects, both on, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Hugo Sites.")
+A blog's group reads "Beside the newest post" for **New posts**, since a blog has no sections, and ends with **Stop Treating as Blog**, or "Kept in .spacecommand.toml" for a blog named there (see [Finding a blog](#finding-a-blog)).
+
+![Settings › Sites. Under Show posts for Hugo sites and Treat Hugo sites inside a project as projects, both on, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: System, Hugo, then New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Sites.")
 
 ## New post
 
@@ -302,7 +350,7 @@ Under the sections, the same menu picks how the post is laid out:
 | **Folder** | `content/<section>/<slug>/index.md`, a page bundle, with room for its images |
 | **Single file** | `content/<section>/<slug>.md` |
 
-It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, choose under **New posts** in its group in **Settings › Hugo Sites** (see [Site settings](#site-settings)): **Match each section** (the default), **Folders**, or **Single files**. Its summary names the sections that differ from the rest.
+It starts on the section's habit: folders when most of its posts are bundles. To change that for the whole site, choose under **New posts** in its group in **Settings › Sites** (see [Site settings](#site-settings)): **Match each section** (the default), **Folders**, or **Single files**. Its summary names the sections that differ from the rest.
 
 The file it will make shows under the field, as in "Makes content/posts/sidebars-revisited.md as a draft, with hugo new.", and follows the title, section, and layout as you change them. Its name comes from the title, lowercased, with accents dropped, apostrophes left out, and hyphens between words. "Crème Brûlée, Again!" becomes `creme-brulee-again`.
 
@@ -317,6 +365,12 @@ If `hugo new` fails, the line under the field names the cause and ends in **Deta
 Without `hugo`, Space Command writes the front matter itself, in the site's YAML or TOML: the title, the date, and `draft: true`, plus the archetype's fields and body lines that hold no `{{ }}`.
 
 Either way, the new draft opens expanded at the top of Drafts, and in your editor. Press <kbd>⌘Z</kbd> to remove it, and a bundle's folder, while you haven't changed it.
+
+### On a blog
+
+A blog's **+** opens the same card, without the section menu. The post goes beside the blog's newest post, as a single file named from the title, and the line under the field names it, from inside the blog's folder, as in "Makes a-good-stew.md as a draft." A blog that starts its file names with the date gets today's, as in `2026-11-05-a-good-stew.md`.
+
+The new post's front matter has its `title:`, the draft mark the blog's posts use, and the other fields its newest post has, left empty. It has no `date:` until you publish it. `hugo` never runs.
 
 ## Preview
 
@@ -356,7 +410,7 @@ The same deck shows on the other tabs for a site that's a project, and one serve
 
 `hugo` runs in the site's folder, found on your login shell's `PATH` (fish, zsh, or bash), so it works even when Space Command starts from the Dock.
 
-To change the command for every site, such as to add a flag, edit **Settings › Hugo Sites › Preview**. It's `hugo server -D -F --renderToMemory` by default: `-D` shows drafts, `-F` posts dated in the future, and `--renderToMemory` keeps it out of `public/`. If you'd kept an older default, `hugo server -D` or `hugo server -D -F`, it reads as the new one. Clear the field to put the default back.
+To change the command for every site, such as to add a flag, edit **Settings › Sites › Preview**. It's `hugo server -D -F --renderToMemory` by default: `-D` shows drafts, `-F` posts dated in the future, and `--renderToMemory` keeps it out of `public/`. If you'd kept an older default, `hugo server -D` or `hugo server -D -F`, it reads as the new one. Clear the field to put the default back.
 
 To give one site a command of its own, fill in the **Preview** field in its group, under [Site settings](#site-settings). Blank uses the shared command.
 

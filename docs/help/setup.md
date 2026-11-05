@@ -403,15 +403,15 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **New tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
 | **Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
 
-### Hugo Sites
+### Sites
 
 | Setting | Does |
 | --- | --- |
-| **Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
+| **Show posts for Hugo sites** | Lists each Hugo site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
 | **Treat Hugo sites inside a project as projects** | Makes a site inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
 | **Never treat these as Hugo sites** | Folders that look like sites but aren't, such as test fixtures |
 | **Preview › Command** | The command **Preview** runs (see [The command](posts.md#the-command)) |
-| A site's group | Sets how the site's new posts are laid out, how many of its posts show with **All** picked, its draft note's field, and its own Preview command (see [Site settings](posts.md#site-settings)) |
+| A site's group | Names its system, **Hugo** or **Markdown blog**, and sets how the site's new posts are laid out, how many of its posts show with **All** picked, and, for a Hugo site, its draft note's field and its own Preview command. A blog's group has **Stop Treating as Blog** (see [Site settings](posts.md#site-settings) and [Markdown blogs](posts.md#markdown-blogs)) |
 
 ### Clipboard
 
