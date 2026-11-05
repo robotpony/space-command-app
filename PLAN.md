@@ -123,7 +123,7 @@ Delayed until there's a release candidate (the user, 2026-11-03): whether and ho
 What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only scaffolding, and speed and accessibility checked.
 
 - [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), and search under a second a keystroke (question 60).
-- [ ] Settings rationalised before 1.0: review every setting with the usage counts, then combine, default or cut (`docs/design/settings.md` › Settings rationalised before 1.0)
+- [ ] Settings rationalised before 1.0: reviewed and decided (questions 138–145, 2026-11-05), sent to the coder; five cuts, one fold, one move and one new default (`docs/design/settings.md` › The review)
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
 - [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark, above). Left:
   - Lag seen in Debug (2026-10-18): compare with a Release build (`/debug-release`) on the same folders; if it stays, profile in Instruments (Time Profiler, SwiftUI, Hangs) and log it in `BUGS.md`. Search was the main case, and is fast in Release.
