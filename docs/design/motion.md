@@ -11,7 +11,7 @@ Drafted 2026-10-16. Every row is now decided and built (0.101.0); they weren't m
 - The app doesn't move things the user didn't cause, with one exception on trial: items that arrive from a file change accordion in, so you see what it noticed. Revert if it's too much.
 - One looping animation: the live dot on a running preview server.
 - Reduce Motion: movement becomes a crossfade or an instant change, the pulse becomes a still halo, and smooth scrolling jumps.
-- **Show fewer animations (decided 2026-10-19, question 66).** A switch in Settings › Appearance, beside Appearance, off by default. On, the app uses its Reduce Motion fallbacks even when the system's Reduce Motion is off: the same fallbacks, not a third set. The system setting still turns them on by itself. Why: some people want a calmer panel without changing every app on the Mac.
+- **Show fewer animations (decided 2026-10-19, question 66).** A switch in Settings › Appearance, beside Appearance, off by default. On, the app uses its Reduce Motion fallbacks even when the system's Reduce Motion is off: the same fallbacks, not a third set. The system setting still turns them on by itself. Why: some people want a calmer panel without changing every app on the Mac. Superseded 2026-11-05 (question 143; `settings.md` › The review): the switch is cut, and the panel follows the system's Reduce Motion only.
   As built (0.69.0): `Preferences.reducesMotion` is the system setting or the switch, read at the three existing Reduce Motion checks (the panel's slide, search's transition, Posts' year jumps). Rows and cards that open check it too since 0.83.3.
 
 **Moments**

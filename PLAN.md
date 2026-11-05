@@ -7,85 +7,24 @@ Functionality first. Build the major components underneath, then a first usable 
 - **Tabs (phases 8–13):** each tab is a vertical slice, built from its mock through to the parts of Settings it needs. A tab ships when it works against real folders. A tab whose design is incomplete starts with a mock. Each tab gets a solid pass, one at a time; only complex or less important items are deferred, and they're picked as we go rather than planned ahead (2026-10-16).
 - **Finishing (phases 14–16):** the teaser site, onboarding and the docs, done.
 - **To launch (phases 17–23):** in order of work: wrap-up, playtest, beta, before 1.0, review, paid launch, launch site. Each phase finishes before the next starts, so the user can test Space Command against this file. Phases 24 · Next features and 25 · Small features are discussed and mocked beside them, built as each item is decided.
-- **Next (the user, 2026-10-30, updated 2026-11-03):** Projects as a filter first (Phase 25's first item), so testing covers the new layout; then local testing (Phase 18's hand tests), with Phase 25 · Small features built beside it, then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
+- **Next (updated 2026-11-05):** Phase 25 is built and `BUGS.md` › Open is empty, so the playtest leads (Phase 18): the hand tests and the long playtest on real roots. Beside it, Phase 20's Settings review (decided, in the build) and search at scale. Then one pass of motion (Phase 17's last item) and accessibility (Phase 20). Licensing waits for a release candidate (Phase 19).
 
 Phases are `##` headings with checkboxes, so Space Command can read this file itself. Design decisions live in `docs/design/` (the design log, one file per area), and architecture in `docs/architecture.md`.
 
-## Phase 1 · Design
+## Phases 1–16 · Built
 
-- [x] Design done (squashed; details in git history and `docs/design/`): architecture, palette and colour roles, every view mocked in dark and light, the scope menu, the menu bar dot, the affordance floor, the real ␣⌘ icon in the mocks, and type (SF Pro Rounded for the UI, SF Mono for files, picked 2026-10-16).
+Every phase from design to docs, squashed to a line each (in full with `git show 897c2ffd:PLAN.md`, and in git history before that). Phase 11 kept its number when it moved after the teaser site, so references to it still hold.
 
-## Phase 2 · Platform spikes
-
-- [x] Platform spikes done (squashed; outcomes in `docs/architecture.md`, code in `spikes/`): sandboxed and Developer ID builds (notarized), folder grants with bookmarks, FSEvents replay, Sparkle updates, running `hugo`, clipboard privacy, the menu bar dot, and the editor URL schemes. Re-test clipboard privacy on each macOS update.
-
-## Phase 3 · Core
-
-- [x] `SpaceCommandCore` done (squashed): the package scaffold, fixtures, the snapshot diff against warped-command, the model, tag extraction with code-block safety, the parsers, custom task formats, mutations, and the anchor cascade.
-
-## Phase 4 · Index
-
-- [x] `SpaceCommandIndex` done (squashed): the GRDB store, root access, the FSEvents watcher, the scanner with its ignores, projects and suggestions, tag linking, health, and Rebuild Index. `sc-snapshot` emits projects for the repo-side diff.
-
-## Phase 5 · Writer
-
-- [x] The Writer done (squashed): per-file serial writes in place, encodings and line endings kept, refusals, undo from the journal (two-line changes as one), crash recovery, file creation, and adversarial tests.
-
-## Phase 6 · App shell
-
-`SpaceCommandApp`: the frame every tab plugs into.
-
-- [x] App shell done (squashed; 0.6.0–0.32.2 in `CHANGELOG.md`): the direct and sandboxed builds, the menu bar mark and its menu, the dockable panel, the tab bar and scope menu, ⌘F search, the shared row pieces, opening files, Settings and About; then hiding the panel, three tabs (0.18.0), remembered tabs, scopes, width and focus cards, Reset Panel State, per-project editor overrides, one running copy at a time, About's "Recently added", the panel's bottom-edge fade, and the Tasks tab's second click.
-
-## Phase 7 · First light
-
-- [x] First light done (squashed; 0.9.0–0.11.4): a wide, rough slice on real folders (the read path, grouped items, complete with ⌘Z, priority and snooze, the focus card, refusals, the interrupted-write card, Today), used for a few days, with Today's definition checked against real use.
-
-## Phase 8 · Tasks tab
-
-- [x] Tasks tab done (squashed; 0.26.0–0.64.0): the progress line, the tier strip, the keyboard, Add Task with its section picker and Add Task Here, roll-off, ⌘F search across scopes, project names that go to their scope, the ‹ back to Today or All tasks, and a playtest on real folders.
-
-## Phase 9 · Ideas
-
-- [x] Ideas done (squashed; 0.18.0–0.24.0): shown in Tasks' groups behind the Ideas filter, unclaimed tags in groups of their own, tasks before ideas, and Make a Task, Let Go, priority and Snooze through the Writer.
-
-## Phase 10 · Focus
-
-Focus isn't a tab: it's the card that leads every view. The tray is out of scope for now (see Phase 24).
-
-- [x] Focus done (squashed; 0.12.0–0.65.0): the card on every tab and scope, focus per group, the daily prompt, the offer of the next focus, a focus set today leading its card, and focusing adding to the queue (Focus Now · Cancel · Focus Next; `docs/design/focus.md`).
-
-## Phase 12 · Projects
-
-- [x] Projects done (squashed; 0.18.0–0.33.0): nested repos as projects, someone else's repo, the All projects board with weekly bars and news, "Since Oct 8th" as one line on the health and plan card, and Project ⓘ.
-
-## Phase 13 · Clipboard tab
-
-- [x] Clipboard tab done (squashed; 0.35.0–0.71.0; `docs/design/clipboard.md`): watching while the panel is open, access behaviour, detection and transforms, rich Copy, Add as Item, Services and hotkeys, the Slack transform, the project scope with Save as Reference, the Markdown chip's styles, and Open and Clean Link for a copied URL.
-
-## Phase 11 · Posts tab
-
-Moved after the teaser site (the user, 2026-10-20): the Posts tab's later work waits until then, keeping its number so references to Phase 11 still hold.
-
-- [x] Done (squashed; 0.31.0–0.117.0; `docs/design/posts.md`; in full with `git show 897c2ffd:PLAN.md`): detection and Show Posts per site, rows that expand, Publish and Unpublish, Preview's tape deck, New post, a post's detail as its own scope, a post as the focus, tasks in HTML comments, and live drafts.
-
-## Small work, by area
-
-Smaller features and fixes from Phases 6–13 and the wrap-up, gathered by area (2026-10-17) so each group could be built and tested together.
-
-- [x] Done (squashed; 0.34.0–0.131.1; `CHANGELOG.md`, the design log; in full with `git show 897c2ffd:PLAN.md`): chunks 1–17 of small features and fixes across every tab, each with a playtest and a help pass; then Show by kind or file, Settings › Tasks' task files, the Clipboard naming pass, Q&A, the menu bar icon setting, the stoplights, the Settings regroup, activity bars, type sizes, tab places with the filter bar, site details, and the squash notice. Every question waiting on the user up to question 85 is answered and recorded there.
-
-## Phase 14 · Teaser site
-
-- [x] Teaser done (squashed; in full with `git show 897c2ffd:PLAN.md`): designed and deployed to space-command.ca with `/preview` and `/deploy`, real screenshots from the demo world, the privacy page, and `/changelog/` built from `CHANGELOG.md`.
-
-## Phase 15 · Onboarding
-
-- [x] Done (squashed; 0.95.0–0.100.3; `docs/design/settings.md` › Onboarding; in full with `git show 897c2ffd:PLAN.md`): the welcome window, the tour project with its Tour done card, the first scan's wait, Settings as a sidebar of panes with Folders listing each folder's projects, and the one focus rule (T69).
-
-## Phase 16 · Docs
-
-- [x] Done (squashed): docs reorganised into `docs/`, help screenshots from the demo world, the user guide (`docs/help/`, question 29) and the privacy policy (question 28). Left for the launch site: the README for users (Phase 23).
+- [x] Phase 1 · Design: architecture, palette and colour roles, every view mocked in dark and light, the scope menu, the menu bar dot, the affordance floor, the ␣⌘ icon, and type (SF Pro Rounded, SF Mono).
+- [x] Phase 2 · Platform spikes (outcomes in `docs/architecture.md`, code in `spikes/`): both builds notarized, folder bookmarks, FSEvents replay, Sparkle, running `hugo`, clipboard privacy, the menu bar dot, editor URL schemes. Re-test clipboard privacy on each macOS update.
+- [x] Phase 3 · Core: `SpaceCommandCore`, its parsers, custom task formats, mutations and the anchor cascade.
+- [x] Phase 4 · Index: `SpaceCommandIndex`, with the GRDB store, FSEvents, the scanner, projects, tag links and health.
+- [x] Phase 5 · Writer: per-file serial writes in place, refusals, undo from the journal, crash recovery.
+- [x] Phase 6 · App shell (0.6.0–0.32.2): both builds, the menu bar mark, the dockable panel, tabs and scopes, search, Settings and About.
+- [x] Phase 7 · First light (0.9.0–0.11.4): a rough slice on real folders, used for a few days.
+- [x] Phase 8 · Tasks tab (0.26.0–0.64.0), Phase 9 · Ideas (0.18.0–0.24.0), Phase 10 · Focus (0.12.0–0.65.0; `docs/design/focus.md`), Phase 12 · Projects (0.18.0–0.33.0), Phase 13 · Clipboard tab (0.35.0–0.71.0; `docs/design/clipboard.md`), and Phase 11 · Posts tab (0.31.0–0.117.0; `docs/design/posts.md`).
+- [x] Small work, by area (0.34.0–0.131.1): chunks 1–17 of small features and fixes across every tab, each with a playtest and a help pass, and every question up to 85 answered.
+- [x] Phase 14 · Teaser site, Phase 15 · Onboarding (0.95.0–0.100.3; `docs/design/settings.md` › Onboarding) and Phase 16 · Docs (the user guide in `docs/help/`, the privacy policy). The README for users is left for Phase 23.
 
 ## Phase 17 · Wrap-up
 
@@ -98,12 +37,10 @@ Finish what's open cleanly, with nothing half-built, so the playtest starts from
 
 Weeks of use on real folders, testing Space Command against this plan. Each test is one line in `TESTING.md`, ticked or failed in Show › Tests, with its steps under the same number in `TESTING-STEPS.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
 
-- [ ] Local testing, once Projects as a filter is in (Phase 25): the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
+- [ ] Local testing: the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
 - [ ] Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
-- [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
-- [x] Help pass to 0.150.0, with the 2026-11-03 audit's 15 items: content session (0a4a6f80, deployed in deploy-2026-11-05)
-- [x] Make a VS Code update happen on demand, so T155's beachball can be sampled and fixed: done by hand on 2026-11-05 (1.144.0 to 1.145.0, sampled idle, T155 passed); `tools/vscode-update.sh` got its short path and a cleanup that says when App Management keeps an updated copy (df9f21e2)
-- [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed, T155's beachball included (the user, 2026-11-05)
+- [x] Done (squashed): the Writer under real editors saving at once (f5b83d2; T113 passed 2026-10-29), the help pass to 0.150.0 (0a4a6f80, deploy-2026-11-05), and VS Code updates on demand with `tools/vscode-update.sh` (T155 passed 2026-11-05; df9f21e2)
+- [ ] `BUGS.md` › Open is empty at the phase's end: every bug the playtest found is fixed and its test passed (empty on 2026-11-05, T155 included)
 
 ## Phase 19 · Beta
 
@@ -125,10 +62,10 @@ What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only s
 - [x] Done (squashed; in full with `git show 897c2ffd:PLAN.md`): the Debug-only usage log (question 86), the index's background benchmark, within budget (`tools/bench.sh`), and search under a second a keystroke (question 60).
 - [ ] Settings rationalised before 1.0: reviewed and decided (questions 138–145, 2026-11-05), sent to the coder; five cuts, one fold, one move and one new default (`docs/design/settings.md` › The review)
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
-- [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark, above). Left:
-  - Lag seen in Debug (2026-10-18): compare with a Release build (`/debug-release`) on the same folders; if it stays, profile in Instruments (Time Profiler, SwiftUI, Hangs) and log it in `BUGS.md`. Search was the main case, and is fast in Release.
-  - [ ] Search at scale, before release (question 13): time it on 4,000 and 100,000 items in Release, typing and deleting alike, against 40–50 ms a keystroke, with `--search-bench`; move the list build off the main thread (question 74) only if a larger index needs it.
-  - UI: signposts around the list build, search filtering and the completion hold, and a scripted run (scroll, search, tick, switch scope) under `xctrace` on the demo world, reporting hitches and main-thread time; budgets set from the first runs.
+- [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
+  - [ ] Search at scale (question 13): time it on 4,000 and 100,000 items in Release, typing and deleting alike, against 40–50 ms a keystroke, with `--search-bench`; move the list build off the main thread (question 74) only if a larger index needs it.
+  - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release.
+  - [ ] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs.
 - [ ] Accessibility: VoiceOver, keyboard-only use, Reduce Motion, light mode contrast (meta's 11 pt Faint lines first, question 24), the panel at larger system text sizes, and the menu bar mark under Increase Contrast, Reduce Transparency and tinted wallpapers
 
 ## Phase 21 · Review
@@ -159,14 +96,13 @@ The alternative to the App Store: a licence key bought from space-command.ca and
 - [ ] Grow the teaser into the full site: features, screenshots, docs, privacy policy
 - [ ] Teaser for four tabs, once the layout settles in testing: redraw its shots, then its tab hit areas, `projects` and `project` alt text, and script's Projects views (0.150.0; `docs/design/panel.md` › Projects is a filter)
 - [ ] Convert space-command.ca to Hugo: teaser, help, changelog, privacy and the staged pages, with `/preview` and `/deploy` on top (the user, 2026-11-03; content session; `docs/design/site.md` › Hugo conversion)
-- [x] hugo-warped-product: shapes and type sizes as tokens, "Built in Canada" in the theme (8d11af67; `docs/design/site.md` › Hugo conversion)
+- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`), and hugo-warped-product's shapes and type sizes as tokens with "Built in Canada" (8d11af67)
 - [ ] hugo-warped-product: its own repo after the first Hugo deploy (`docs/design/site.md` › Hugo conversion)
 - [ ] Add the download link, on the site and in the setup help (`docs/help/setup.md`, decided 2026-10-18, question 29). The appcast's move is Phase 19's, for the beta.
 - [ ] Publish the series' first post on warpedvisions.org after the warped updates (the link 404s until then)
 - [ ] More teaser-line variants for the palette image (2026-10-17, content session)
 - [ ] README rewritten for users (`CHANGELOG.md` is kept current with every build since 2026-10-24)
 
-- [x] Done (squashed): help for custom task formats (`docs/help/tasks.md`)
 
 **Search and sharing (reviewed 2026-10-18; to settle with the user once the www redirect is tested)**
 
@@ -199,7 +135,7 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 **Posts and Clipboard**
 
-- [ ] Blogging systems other than Hugo: a plain Markdown folder first, then Jekyll, Eleventy and Astro, each with fixtures and hand tests (decided, question 93; `docs/design/posts.md`)
+- [ ] Blogging systems other than Hugo: a plain Markdown folder first, then Jekyll, Eleventy and Astro, each with fixtures and hand tests; Hexo researched, its place open (decided, question 93; `docs/design/posts.md` › Research)
 - [ ] Images and files on the Clipboard tab, with Save to Post: decided (questions 105–115; `docs/design/clipboard.md` › Images, files and Save to Post, `mocks/clipboard-images.html`)
 
 **The tray** (out of scope since 2026-10-16; its design stays in `docs/design/panel.md`)
@@ -210,15 +146,9 @@ What was Future, made a phase of its own (the user, 2026-10-29) so each item can
 
 ## Phase 25 · Small features
 
-Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so they can be picked off beside the local testing, before the motion, accessibility and licence pass. Build in this order. All are decided but the last, a stretch. Only the plugin has been started.
+The small, decided items from Phase 24, built beside the local testing (the user, 2026-10-30).
 
-- [x] Projects is a filter, not a tab: four tabs, a project's card on each, the board on Today and in the picker; before the local testing (decided, questions 131–134; `docs/design/panel.md` › Projects is a filter)
-- [x] A project's page shows its next tasks, draft and latest copy (0.149.0; `docs/design/projects.md` › A project's page shows what's next)
-- [x] Rename a project without renaming its folder, also from its right-click menu (0.151.0–0.153.0; decided, questions 87–88; `docs/design/projects.md` › Rename a project)
-- [x] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.3.0 installs from its zip on the site (deploy-2026-11-05), with its Settings row (0.154.0) and help page (0b85c78b); T190 passed (the user, 2026-11-05)
-- [x] Answers sent straight to a session: a file the session reads first (0.152.0; plugin 0.3.0); channels later (decided, question 90; `docs/design/claude.md`)
-- [x] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (d6f07954; `docs/help/tips.md`; decided, question 91; `docs/design/claude.md`)
-- [x] Stretch: links in an opened copy's preview underline on hover, on an AppKit text view (question 6; 0.153.5, T189).
+- [x] Done (squashed; 0.147.0–0.154.4; in full with `git show 420ad0e2:PLAN.md`): Projects as a filter, with four tabs (questions 131–134); a project's page showing what's next (0.149.0); renaming a project without its folder (0.151.0–0.153.0); Space Command for Claude Code, plugin 0.3.0 from its zip on the site (T190 passed 2026-11-05); answers sent straight to a session (0.152.0); the `CLAUDE.md` snippet for reveal links (`docs/help/tips.md`); and links that underline on hover (0.153.5, T189).
 
 ## Future
 

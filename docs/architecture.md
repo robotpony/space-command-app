@@ -130,7 +130,7 @@ The journal covers both undo (any action can be reversed from the app) and crash
 
 ## Project health (v1)
 
-- **Recency:** last commit (`.git/logs/HEAD`) or last file change. A project is stale (Amber) after N days with neither (Settings › Advanced › Docs may be out of date, default 30). Branch checkouts (`checkout:` reflog entries) aren't activity, and neither are evicted files.
+- **Recency:** last commit (`.git/logs/HEAD`) or last file change. A project is stale (Amber) after N days with neither (Settings › General › Projects › Stale after, default 30). Docs read as out of date after a fixed 30 days of activity (its setting cut 2026-11-05, question 138). Branch checkouts (`checkout:` reflog entries) aren't activity, and neither are evicted files.
 - **Doc drift:** a `reviewed:` or `updated:` front-matter date, compared with activity. By default it checks the Markdown files at the project's top level that carry either key; deeper files, such as blog posts, are left out. A doc the user chooses (app-side) replaces the default. Edits to the doc itself don't count as activity. Flagged when activity is N days newer (Settings › General, default 30). The fix is to bump the date, and the app offers to do it.
 - **Setup conventions:** missing README, LICENSE, CHANGELOG, CLAUDE.md, etc. Shown as suggestions, not errors, and checked only on git projects, so a promoted folder (a book, say) isn't nagged for a LICENSE.
 

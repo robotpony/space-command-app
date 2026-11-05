@@ -8,7 +8,7 @@ Moved to `TESTING.md` (T2–T5, 2026-10-19), the user's hand-test list.
 
 ## 0.73 (2026-10-19)
 
-- [ ] The latest copy in Today: does a line under the focus card save enough trips to Clipboard to be worth a busier Today? Keep the switch on for a while, then decide its default (question 2).
+- [ ] The latest copy in Today: does a line under the focus card save enough trips to Clipboard to be worth a busier Today? Keep the switch on for a while, then decide its default (question 2). The switch moves to General › Projects, beside Quiet (2026-11-05, question 145).
 - [ ] Unindent in Flush by default: check nested lists from editors don't lose structure you wanted (question 4).
 
 ## Ready since the tabs
