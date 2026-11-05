@@ -365,7 +365,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Menu bar and Dock › Menu bar icon** | Picks the ␣⌘ mark's look, or hides it (see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Menu bar and Dock › Show a dot in the menu bar for `#p0` tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Menu bar and Dock › Show in Dock and app switcher** | Keeps Space Command in the Dock and <kbd>⌘Tab</kbd> (see [Menu bar or Dock](#menu-bar-or-dock)) |
-| **Dates › Format** | Picks how dates are written, and for how long a recent date reads as relative, such as "2 days ago" (or never), in one choice |
+| **Dates** | How dates are written, and for how long a recent date reads as relative, such as "2 days ago" (or never) |
 
 ### Folders
 

@@ -279,7 +279,7 @@ The line under the site's name sums it up: where it's published, its drafts, and
 | **Draft note** | The front-matter field a draft's note comes from (`working_on`, by default; see [Draft notes](#draft-notes)) |
 | **Preview** | The site's own command for ▶. Leave it blank to use the command every site shares (see [The command](#the-command)) |
 
-![Settings › Hugo Sites. Under Show posts for Hugo sites, Treat Hugo sites inside a project as projects, the sites never treated as Hugo sites, and Preview's command, crumb-notes.blog has its own group: New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Hugo Sites.")
+![Settings › Hugo Sites. Under Show posts for Hugo sites and Treat Hugo sites inside a project as projects, both on, the folders never treated as Hugo sites (exampleSite, tests/, test/, testdata/, fixtures/), and Preview's command, crumb-notes.blog has its own group: New posts set to Match each section, with "Single files everywhere" under it, Recent at 3 posts, Draft note set to working_on, and Preview, blank, showing the shared command in grey with "Blank runs the command above." under it.](shot:settings-hugo-sites "A site's group in Settings › Hugo Sites.")
 
 ## New post
 
