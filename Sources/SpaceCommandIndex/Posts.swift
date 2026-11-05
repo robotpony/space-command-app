@@ -21,6 +21,11 @@ public struct HugoSite: Hashable, Sendable {
     public var posts: [Post]
     /// Hugo, or a plain Markdown blog (question 150).
     public var system: SiteSystem = .hugo
+    /// A blog whose posts mostly keep `published:` rather than `draft:`,
+    /// so Unpublish writes `published: false` (question 153).
+    public var usesPublished = false
+    /// A blog whose posts are mostly named by day (`2026-11-05-stew.md`).
+    public var namedDays = false
 
     public var drafts: [Post] { posts.filter(\.isDraft) }
     public var published: [Post] { posts.filter { !$0.isDraft } }

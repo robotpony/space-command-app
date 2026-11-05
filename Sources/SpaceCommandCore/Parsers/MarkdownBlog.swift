@@ -55,3 +55,92 @@ public enum MarkdownBlog {
         return !paths.isEmpty && named * 2 > paths.count
     }
 }
+
+/// Publish and Unpublish on a plain Markdown blog's post (question 153):
+/// the draft flags as the post keeps them, and the day it's published.
+/// Nothing is built or deployed.
+public extension MarkdownBlog {
+    /// The draft flags off: `draft: false` (as a Hugo site's Publish
+    /// writes), `published: true`, and a file-level `#draft` taken out;
+    /// `date:` filled in with `day` when the post has none, in a front
+    /// matter of its own when it has none either.
+    static func publish(_ text: String, day: String) -> Result<String, Refusal> {
+        var text = text
+        var changed = false
+        let frontMatter = FrontMatter(MarkdownDocument(text))
+        if frontMatter?.bool("draft") == true, case .success(let set) = FrontMatterEditor.set("draft", to: "false", in: text) {
+            text = set
+            changed = true
+        }
+        if FrontMatter(MarkdownDocument(text))?.bool("published") == false,
+           case .success(let set) = FrontMatterEditor.set("published", to: "true", in: text) {
+            text = set
+            changed = true
+        }
+        if let untagged = removingDraftTag(text) {
+            text = untagged
+            changed = true
+        }
+        guard changed else { return .failure(.notApplicable("Already published.")) }
+        if FrontMatter(MarkdownDocument(text))?["date"] == nil {
+            text = setting("date", to: day, in: text)
+        }
+        return .success(text)
+    }
+
+    /// Back to a draft, in the form the blog's posts use: `published:
+    /// false` where they keep `published:`, else `draft: true`.
+    static func unpublish(_ text: String, usesPublished: Bool) -> Result<String, Refusal> {
+        guard !isDraft(post: FrontMatter(MarkdownDocument(text)).flatMap(PostFacts.init), note: nil),
+              !hasDraftTag(text) else { return .failure(.notApplicable("Already a draft.")) }
+        return .success(usesPublished ? setting("published", to: "false", in: text) : setting("draft", to: "true", in: text))
+    }
+
+    /// `key` set in the front matter, or a front matter made for it.
+    private static func setting(_ key: String, to value: String, in text: String) -> String {
+        if case .success(let set) = FrontMatterEditor.set(key, to: value, in: text) { return set }
+        guard FrontMatter(MarkdownDocument(text)) == nil else { return text }
+        let lines = TextLines(text)
+        let newline = lines.newline
+        return "---\(newline)\(key): \(value)\(newline)---\(newline)" + (text.isEmpty ? "" : newline) + text
+    }
+
+    /// Lines holding the file's `#draft`: its title heading and bare tag lines.
+    private static func draftTagLines(_ document: MarkdownDocument) -> [(line: Int, tag: Tag)] {
+        var found: [(Int, Tag)] = []
+        var title = false
+        for line in document.lines where line.isBody {
+            let fileLevel: Bool
+            if let heading = line.heading {
+                guard heading.level == 1, !title else { continue }
+                title = true
+                fileLevel = true
+            } else {
+                fileLevel = line.listItem == nil && TagLevels.isBare(line)
+            }
+            if fileLevel, let tag = line.tags.first(where: { $0.name == "draft" }) { found.append((line.index, tag)) }
+        }
+        return found
+    }
+
+    private static func hasDraftTag(_ text: String) -> Bool {
+        !draftTagLines(MarkdownDocument(text)).isEmpty
+    }
+
+    /// `text` with its file-level `#draft` cut out, and a tag line left
+    /// with nothing on it taken out too; nil when it has none.
+    private static func removingDraftTag(_ text: String) -> String? {
+        let found = draftTagLines(MarkdownDocument(text))
+        guard !found.isEmpty else { return nil }
+        var lines = TextLines(text)
+        for (line, tag) in found.reversed() {
+            let cut = FileFocus.cutting(tag.range, from: lines[line])
+            if cut.allSatisfy(\.isWhitespace) {
+                lines.lines.remove(at: line)
+            } else {
+                lines[line] = cut
+            }
+        }
+        return lines.text
+    }
+}

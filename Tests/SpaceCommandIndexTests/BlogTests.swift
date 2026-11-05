@@ -108,6 +108,35 @@ import SpaceCommandCore
         #expect(snapshot.blogSuggestions.isEmpty)
     }
 
+    /// Publish and Unpublish through the Writer, and ⌘Z (question 153).
+    @Test func publishAndUnpublishWriteTheBlogsOwnFlags() async throws {
+        let tree = try world()
+        let (index, root) = try await index(tree)
+        try await index.setBlog(RootPath(root: root, path: "news"), true)
+        let upcoming = RootPath(root: root, path: "news/upcoming.md")
+        try await index.perform("Publish", FileChange(upcoming, .edit { MarkdownBlog.publish($0, day: "2026-11-05") }))
+        #expect(try String(contentsOf: tree.url.appending(path: "news/upcoming.md"), encoding: .utf8)
+            == "---\ntitle: Upcoming\ndate: 2026-11-01\npublished: true\n---\n\nNot yet.\n")
+        var snapshot = try await index.snapshot()
+        var news = try #require(snapshot.sites.first { $0.ref.path == "news" })
+        #expect(!news.drafts.contains { $0.title == "Upcoming" })
+        // A blog that keeps draft: (two posts) more than published: (one) writes draft: true.
+        #expect(!news.usesPublished)
+
+        _ = try await index.undoLast()
+        snapshot = try await index.snapshot()
+        news = try #require(snapshot.sites.first { $0.ref.path == "news" })
+        #expect(news.drafts.contains { $0.title == "Upcoming" })
+
+        let sketch = RootPath(root: root, path: "news/sketch.md")
+        try await index.perform("Publish", FileChange(sketch, .edit { MarkdownBlog.publish($0, day: "2026-11-05") }))
+        snapshot = try await index.snapshot()
+        news = try #require(snapshot.sites.first { $0.ref.path == "news" })
+        let published = try #require(news.posts.first { $0.title == "Sketch" })
+        #expect(!published.isDraft)
+        #expect(published.date.map(day) == "2026-11-05")
+    }
+
     func day(_ date: Date) -> String {
         let parts = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)

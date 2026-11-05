@@ -95,8 +95,12 @@ enum BlogIndex {
                         date: date, isDraft: draft, note: draft ? facts?.note ?? file.note?.note : nil,
                         section: nil, pagePath: "", modified: modified, titleFocus: facts?.titleFocus == true)
         }
-        return HugoSite(ref: ref, name: name, nestedIn: nestedIn, contentDir: "", configFile: nil,
-                        baseURL: nil, posts: posts.sorted(by: PostIndex.newestFirst), system: .markdown)
+        let members = files.filter { $0.rootID == ref.root && folder(of: $0.path) == ref.path }
+        var site = HugoSite(ref: ref, name: name, nestedIn: nestedIn, contentDir: "", configFile: nil,
+                            baseURL: nil, posts: posts.sorted(by: PostIndex.newestFirst), system: .markdown)
+        site.usesPublished = members.count { $0.post?.published != nil } * 2 > members.count { $0.post != nil }
+        site.namedDays = MarkdownBlog.usesNamedDays(members.map(\.path))
+        return site
     }
 
     /// `2026-11-05-a-good-stew.md` reads "A good stew".

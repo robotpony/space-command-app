@@ -630,7 +630,26 @@ final class PostsController {
 
     func publish(_ post: Post) {
         if post.isDraft { tasks.forgetTakenOut(in: post.file) }
-        perform(post.isDraft ? "Publish" : "Unpublish", post.file, post.isDraft ? .publish : .unpublish)
+        perform(post.isDraft ? "Publish" : "Unpublish", post.file, change(for: post))
+    }
+
+    /// A Hugo post's draft flag, or a blog post's as it keeps them, with
+    /// the day filled in on Publish (question 153).
+    private func change(for post: Post) -> FileChange.Kind {
+        guard let site = sites.first(where: { $0.posts.contains { $0.file == post.file } }), site.system == .markdown else {
+            return post.isDraft ? .publish : .unpublish
+        }
+        if post.isDraft {
+            let day = Self.today()
+            return .edit { MarkdownBlog.publish($0, day: day) }
+        }
+        let usesPublished = site.usesPublished
+        return .edit { MarkdownBlog.unpublish($0, usesPublished: usesPublished) }
+    }
+
+    static func today() -> String {
+        let parts = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
     /// The draft whose Publish asks first, with its row open to show it.
@@ -651,8 +670,10 @@ final class PostsController {
     func publishEndingFocus(_ post: Post) {
         tasks.forgetTakenOut(in: post.file)
         let file = post.file
+        let blog = sites.first { $0.posts.contains { $0.file == file } }?.system == .markdown
+        let day = Self.today()
         perform("Publish", file, .edit { text in
-            FrontMatterEditor.publish(text).map { FileFocus.removing(from: $0) ?? $0 }
+            (blog ? MarkdownBlog.publish(text, day: day) : FrontMatterEditor.publish(text)).map { FileFocus.removing(from: $0) ?? $0 }
         }, onDone: { [tasks] in tasks.endKeptFocus(file) })
     }
 

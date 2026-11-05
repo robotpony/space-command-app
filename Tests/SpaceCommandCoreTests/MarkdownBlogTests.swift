@@ -31,4 +31,32 @@ struct MarkdownBlogTests {
         #expect(!MarkdownBlog.looksLikeBlog(files: 2, dated: 2))
         #expect(!MarkdownBlog.looksLikeBlog(files: 4, dated: 2))
     }
+
+    func published(_ text: String) -> String? {
+        if case .success(let out) = MarkdownBlog.publish(text, day: "2026-11-05") { return out }
+        return nil
+    }
+
+    @Test func publishTakesEachDraftFlagOffAndFillsInTheDay() {
+        #expect(published("---\ntitle: A\ndraft: true\n---\n\nBody.\n") == "---\ntitle: A\ndraft: false\ndate: 2026-11-05\n---\n\nBody.\n")
+        #expect(published("---\ntitle: A\ndate: 2026-10-01\npublished: false\n---\n") == "---\ntitle: A\ndate: 2026-10-01\npublished: true\n---\n")
+        // A file-level #draft, on the title or a tag line, comes out; with no
+        // front matter, one is made for the day.
+        #expect(published("# Sketch #draft\n\nIdeas.\n") == "---\ndate: 2026-11-05\n---\n\n# Sketch\n\nIdeas.\n")
+        #expect(published("Ideas.\n\n#draft\n") == "---\ndate: 2026-11-05\n---\n\nIdeas.\n\n")
+        // A list item's #draft isn't the file's.
+        #expect(published("- [ ] Finish #draft\n") == nil)
+        #expect(published("---\ntitle: A\n---\n") == nil)
+    }
+
+    @Test func unpublishWritesTheFormTheBlogUses() {
+        func unpublished(_ text: String, _ usesPublished: Bool) -> String? {
+            if case .success(let out) = MarkdownBlog.unpublish(text, usesPublished: usesPublished) { return out }
+            return nil
+        }
+        #expect(unpublished("---\ntitle: A\ndraft: false\n---\n", false) == "---\ntitle: A\ndraft: true\n---\n")
+        #expect(unpublished("---\ntitle: A\npublished: true\n---\n", true) == "---\ntitle: A\npublished: false\n---\n")
+        #expect(unpublished("Plain.\n", false) == "---\ndraft: true\n---\n\nPlain.\n")
+        #expect(unpublished("---\ndraft: true\n---\n", false) == nil)
+    }
 }
