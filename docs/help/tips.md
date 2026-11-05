@@ -20,7 +20,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | --- | --- |
 | Dock the panel on the other side of the screen | Drag its header toward that side. |
 | Make the panel wider or narrower | Drag its inner edge. |
-| Make a docked panel shorter or taller | Drag its top or bottom edge. |
+| Make the panel shorter or taller | Drag its top or bottom edge. A docked panel floats at the new size. |
 | Hide the panel | Click the red button at its top left or the ␣⌘ mark in the menu bar, choose **Hide Panel** from the ⋮, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
 | Float or dock the panel | Click the green button at its top left. <kbd>⌥</kbd>-click it to make a floating panel full height. |
 | Open About | Choose **About Space Command** from the ⋮, or click the ␣⌘ badge at the left of the header when the window buttons are off. |
@@ -72,7 +72,8 @@ The panel remembers its side and width, and its text grows with the system's tex
 
 | To | Do this |
 | --- | --- |
-| Pick a project from the board | Click its row on Today's **Projects** choice. |
+| Open the projects board | Click the title, and choose **All projects**. |
+| Pick a project from the board | Click its row. |
 | See a project's health | Click its card's line, under the focus. |
 | See a health flag's evidence and choices | Click the flag. |
 | See what got done and what's new | Click the "Since" line in the open card. |

@@ -146,7 +146,7 @@ Some folders look like projects without being one, such as a folder with a `PLAN
 
 To answer a suggestion:
 
-1. With **All** picked, click **Projects** on Today's filter bar.
+1. Click the title, and choose **All projects**.
 2. Find the suggestion under the board, such as "**essays** looks like a project".
 3. Click **Treat as Project** to make it one, or **Not Now** to put it away.
 
@@ -321,7 +321,7 @@ The panel has two window buttons at its top left, red and green, as other Mac wi
 | Green, on a floating panel | Docks it to the nearer edge |
 | <kbd>⌥</kbd>-click green, on a floating panel | Makes it full height where it is |
 
-A docked panel sits flush against its side of the screen, the menu bar, and the Dock. To change its height, drag its top or bottom edge; it stays docked. Let an edge go near the screen's edge and it goes flush again. To let the panel go, drag its header.
+A docked panel sits flush against its side of the screen, the menu bar, and the Dock. Drag its inner side edge to change its width, and it stays docked. Drag its top or bottom edge, or the side against the screen, and it floats at the size you dragged it to. You can also let the panel go by dragging its header. Let go of a floating panel with its bottom edge below the screen and it slides back up, so that edge stays in reach.
 
 **Settings › General › Panel › Keep panel in front** sets whether the panel stays over other apps' windows:
 

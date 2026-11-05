@@ -12,13 +12,16 @@ With All picked, each project's line on Today, Tasks, and Posts reads its name, 
 
 ## The projects board
 
-The board lists every project, busiest first. It's a choice on Today's filter bar, there only with All picked.
+The board lists every project, busiest first.
 
 To open the board:
 
-1. Click the Today tab, or press <kbd>⌘1</kbd>.
-2. If a project is picked, press <kbd>⌥⌘1</kbd>.
-3. Click **Projects**, at the end of the filter bar. The title reads "All today · Projects".
+1. Click the title, on any tab.
+2. Choose **All projects**, under All. From another tab, this moves to Today.
+
+The title reads "All projects", and the filter bar holds search alone.
+
+To leave it, click a project's row, or click the Today tab or press <kbd>⌥⌘1</kbd> for All today. If you move to another tab instead, the Today tab comes back to the board.
 
 Each row has:
 

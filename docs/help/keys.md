@@ -53,7 +53,7 @@ A shortcut that another app already holds is turned down with "In use elsewhere"
 | <kbd>⌘2</kbd> | Show the Tasks tab |
 | <kbd>⌘3</kbd> | Show the Posts tab |
 | <kbd>⌘4</kbd> | Show the Clipboard tab |
-| <kbd>⌥⌘1</kbd> | Pick All, in place of a project, on every tab |
+| <kbd>⌥⌘1</kbd> | Pick All, in place of a project, on every tab. On the projects board, go to All today. |
 | <kbd>⌘F</kbd> | Show the filter bar, then search, then hide the bar (see [Search and the filter bar](#search-and-the-filter-bar)) |
 | <kbd>Esc</kbd> | Step back one level: from the list to search's field, from search to the bar, then from the bar to hidden |
 | <kbd>⌘Z</kbd> | Undo the last change: a tick, a priority, a publish, a Squash Done, Squash in Today or Squash Phase, a triage choice, a promotion or its stop, or a squashed or removed copy |

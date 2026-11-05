@@ -169,7 +169,7 @@ The title at the top of the panel names the project you're in, or what All is on
 2. Type part of the project's name, or find it in the list.
 3. Click it, or press <kbd>Return</kbd>.
 
-The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **Recent**, the last five you picked, then each folder's projects, with their health dot, kind (repo, vault, site, or folder), and activity bars. A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Recent** show its full name. With [Quiet](focus.md#quiet) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
+The picker lists All first, named for the tab you're on, such as **All tasks** or **All posts**, then **All projects**, which opens the [projects board](projects.md#the-projects-board) on Today, then **Recent**, the last five you picked, then each folder's projects, with their health dot, kind (repo, vault, site, or folder), and activity bars. A folder that's itself a project has no heading: its row leads the group, with the projects inside it indented under it. An indented project reads its path inside its parent, such as "themes/fugu", while search and **Recent** show its full name. With [Quiet](focus.md#quiet) on, quiet projects fold into a **Quiet (N)** line at the foot of their folder. Press <kbd>⌥⌘1</kbd> to go back to All from anywhere.
 
 The pick holds on every tab, and the project's [card](projects.md#a-projects-card) leads each one. With a project picked, Today shows [what's next](projects.md#whats-next) for it, Tasks lists only its tasks, Posts shows its site or docs, and Clipboard its copies. A tab with nothing for the project says so, such as "No posts in starter-timer."
 
@@ -211,7 +211,7 @@ A project's health is on its card, with the project picked (see [Projects and he
 
 ### Today's filter bar
 
-Today's filter bar holds search, then five choices, and a sixth, **Projects**, with All picked. Only the choice that's on shows its name; point at the others for theirs.
+Today's filter bar holds search, then five choices. Only the choice that's on shows its name; point at the others for theirs.
 
 | Choice | Shows |
 | --- | --- |
@@ -220,7 +220,6 @@ Today's filter bar holds search, then five choices, and a sixth, **Projects**, w
 | **Drafts** | Every open draft: posts on the sites you show, and drafts in your vaults and folders you made projects, by place, the one edited last first. A live draft keeps its half-filled ring. Click a post to open it on its own, or a note to open it in your editor. |
 | **New** | Tasks and ideas added or changed since the start of the day, newest first, each with its time. Finished ones stay, struck through, until they clear. |
 | **Stale** | What's gone untouched, with a count beside its icon (see below) |
-| **Projects** | With All picked, the [projects board](projects.md#the-projects-board) |
 
 ![Today with Top picked, titled "All today · Top". Under the focus card, sourdough-book's "Retest the rye starter at a cooler 21°C" with #p1 and "3 d", and starter-timer's "Feeding reminder fires twice after a time-zone change" with #p0 and "2 d".](shot:today-top "Top: every #p0 and #p1, however old.")
 
