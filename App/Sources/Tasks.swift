@@ -477,6 +477,8 @@ final class TasksController {
         var picked: TaskList?
         /// How long it took, in ms, for `--search-bench`.
         var took: Double
+        /// Its place in the order the lists were asked for.
+        var asked = 0
     }
 
     nonisolated static func build(_ r: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> Built {
@@ -496,10 +498,15 @@ final class TasksController {
 
     /// The last search built, and the newest asked for while one builds.
     @ObservationIgnored private var searchDone: Built?
-    @ObservationIgnored private var searchNext: (request: SearchRequest, snapshot: IndexSnapshot, now: Date)?
+    @ObservationIgnored private var searchNext: (request: SearchRequest, snapshot: IndexSnapshot, now: Date, asked: Int)?
+    @ObservationIgnored private var searchAsked = 0
     @ObservationIgnored private var searchRunning = false
     /// Counts the searches built off the main thread, so the list is read again.
     private var searchArrivals = 0
+    /// A search whose last build in the same view took this long, in ms,
+    /// or more builds in the background.
+    static let backgroundAfter = 20.0
+
     /// The last search build's time, in ms, for `--search-bench`.
     @ObservationIgnored private(set) var lastSearchBuild = 0.0
 
@@ -510,14 +517,21 @@ final class TasksController {
     private func searched(_ request: SearchRequest, _ snapshot: IndexSnapshot, now: Date) -> Built {
         _ = searchArrivals
         if let done = searchDone, done.request == request { return done }
-        if let done = searchDone, done.request.sameView(request) {
+        // A build quicker than a frame is made here: built in the background,
+        // the list would be drawn twice, with the last results and then its
+        // own, which costs more than the build (question 148).
+        if let done = searchDone, done.request.sameView(request), done.took >= Self.backgroundAfter {
             if searchNext?.request != request {
-                searchNext = (request, snapshot, now)
+                searchAsked += 1
+                searchNext = (request, snapshot, now, searchAsked)
                 startSearch()
             }
             return done
         }
-        let made = Self.build(request, snapshot, now: now)
+        var made = Self.build(request, snapshot, now: now)
+        searchAsked += 1
+        made.asked = searchAsked
+        searchNext = nil
         searchDone = made
         lastSearchBuild = made.took
         return made
@@ -527,7 +541,8 @@ final class TasksController {
         guard !searchRunning, let next = searchNext else { return }
         searchRunning = true
         Task.detached(priority: .userInitiated) { [weak self] in
-            let made = TasksController.build(next.request, next.snapshot, now: next.now)
+            var made = TasksController.build(next.request, next.snapshot, now: next.now)
+            made.asked = next.asked
             await self?.searchBuilt(made)
         }
     }
@@ -535,6 +550,8 @@ final class TasksController {
     private func searchBuilt(_ made: Built) {
         searchRunning = false
         if searchNext?.request == made.request { searchNext = nil }
+        // One built here since it was asked for is newer.
+        guard made.asked > (searchDone?.asked ?? 0) else { return startSearch() }
         searchDone = made
         lastSearchBuild = made.took
         searchArrivals += 1
@@ -3616,7 +3633,7 @@ private struct ProgressLine: View {
 /// its "N more", in the order `GroupCard` drew them.
 struct TaskLines {
     /// Lines laid out at first, and how many more each time the end nears.
-    static let first = 200
+    static let first = 80
     static let step = 200
 
     /// A line's identity, hashed once when it's made: the lazy stack hashes

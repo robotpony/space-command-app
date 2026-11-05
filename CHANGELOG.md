@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.155.4 — 2026-11-05
+
+### Changed
+
+- Search shows each letter's results sooner in folders with a few thousand tasks.
+
 ## 0.155.3 — 2026-11-05
 
 ### Changed
