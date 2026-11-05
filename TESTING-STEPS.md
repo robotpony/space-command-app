@@ -1276,9 +1276,9 @@ Earlier result: step 5 passed on 0.93.2 (the user, 2026-10-21, after the "Vault 
 
 ## Later, not this pass
 
-### T155. Stays responsive while VS Code updates (deferred)
+### T155. Stays responsive while VS Code updates
 
-Since 0.139.1.
+Since 0.139.1. An update can also be made on demand: with your VS Code quit, `tools/vscode-update.sh fetch` once, then `tools/vscode-update.sh run` updates an older copy in a scratch folder while `tools/hang-watch.sh` samples (about 5 minutes; it shows VS Code windows, so it's run with your go-ahead).
 
 1. In VS Code, wait for an update to be ready (Code › Restart to Update), with Space Command running.
 2. Restart VS Code to install the update.
