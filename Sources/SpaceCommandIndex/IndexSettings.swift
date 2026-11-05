@@ -10,8 +10,6 @@ public struct IndexSettings: Sendable, Equatable {
     public var honourGitignore: Bool
     /// Settings › General › Health: projects go stale after this many quiet days.
     public var staleDays: Int
-    /// Settings › General › Health: docs may be out of date after this many days of activity.
-    public var driftDays: Int
     /// Projects whose changelogs are read for tagged lines, turned on in
     /// their ⓘ. Changelogs elsewhere aren't task sources.
     public var changelogProjects: Set<RootPath>
@@ -21,9 +19,10 @@ public struct IndexSettings: Sendable, Equatable {
     /// Settings › Tasks › Save references to: each project's saved
     /// clipboard items. Never read for tasks, like a changelog.
     public var referenceFile: String
-    /// Settings › Folders › Treat microsites as projects: a Hugo site
-    /// inside a project (a `docs/` site) is a project of its own, without
-    /// the suggestion. Off by default.
+    /// Settings › Hugo Sites › Treat Hugo sites inside a project as
+    /// projects: a Hugo site inside a project (a `docs/` site) is a project
+    /// of its own, without the suggestion. Off here; the app's switch is on
+    /// by default (question 141).
     public var micrositesAreProjects: Bool
     /// Settings › Folders › Not sites: folders whose Hugo sites are
     /// fixtures (a theme's `exampleSite`, its test sites), which stay sites
@@ -41,7 +40,7 @@ public struct IndexSettings: Sendable, Equatable {
     public static let defaultNotSites = ["exampleSite", "tests/", "test/", "testdata/", "fixtures/", "themes/*/"]
 
     public init(globalIgnores: [String] = IgnoreRules.defaultGlobal, honourGitignore: Bool = true,
-                staleDays: Int = Health.defaultStaleDays, driftDays: Int = Health.defaultDriftDays,
+                staleDays: Int = Health.defaultStaleDays,
                 changelogProjects: Set<RootPath> = [], ownership: [RootPath: Bool] = [:],
                 referenceFile: String = IndexSettings.defaultReferenceFile, micrositesAreProjects: Bool = false,
                 notSites: [String] = IndexSettings.defaultNotSites, draftNoteFields: [RootPath: String] = [:],
@@ -49,7 +48,6 @@ public struct IndexSettings: Sendable, Equatable {
         self.globalIgnores = globalIgnores
         self.honourGitignore = honourGitignore
         self.staleDays = staleDays
-        self.driftDays = driftDays
         self.changelogProjects = changelogProjects
         self.ownership = ownership
         self.referenceFile = referenceFile

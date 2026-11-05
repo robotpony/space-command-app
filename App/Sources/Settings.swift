@@ -281,8 +281,9 @@ private struct GeneralSettings: View {
         SettingsEntry("Dock to screen edges", group: "Panel", also: "dock docking snap edge sidebar"),
         SettingsEntry("Keep panel in front", group: "Panel", also: "floating float docked cover covered never always"),
         SettingsEntry("Reopen where you left it", group: "Panel", also: "restore launch relaunch position frame remember"),
-        SettingsEntry("Show the filter bar by default", group: "Panel", also: "search filter bar command f launch hide"),
         SettingsEntry("Quiet", group: "Projects", also: "quiet mode hotkey shortcut stale fold dot"),
+        SettingsEntry("Draft in progress", group: "Projects", also: "today post blog writing"),
+        SettingsEntry("Latest copy", group: "Projects", also: "today clipboard"),
         SettingsEntry("Suggest folders that look like projects", group: "Projects", also: "suggestions plan chapters"),
         SettingsEntry("Stale after", group: "Projects", also: "inactive activity days"),
     ]
@@ -319,20 +320,6 @@ private struct GeneralSettings: View {
                     Text("Reopen where you left it")
                     Text("When Space Command starts, the panel comes back shown or hidden, docked or floating, and where it was.").font(SettingsType.note)
                 }
-                LabeledContent {
-                    HStack(spacing: 10) {
-                        // A fixed key, shown as the hotkeys show theirs.
-                        Text("⌘F")
-                            .font(.body.monospaced())
-                            .foregroundStyle(.secondary)
-                        Toggle("Show the filter bar by default", isOn: $prefs.filterBarAtLaunch)
-                            .labelsHidden()
-                            .toggleStyle(SettingsSwitch())
-                    }
-                } label: {
-                    Text("Show the filter bar by default")
-                    Text("⌘F shows it, ⌘F again searches.").font(SettingsType.note)
-                }
             }
             Section(settings: "Projects") {
                 LabeledContent {
@@ -345,6 +332,16 @@ private struct GeneralSettings: View {
                 } label: {
                     Text("Quiet")
                     Text("Folds projects with no activity past Stale after into Quiet on Today's Projects, and hides the #p0 dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a #p0 stays out.").font(SettingsType.note)
+                }
+                // Today's two lines under the focus card, which Quiet hides
+                // (question 145; on Tasks › Today before).
+                Toggle(isOn: $prefs.draftInToday) {
+                    Text("Draft in progress")
+                    Text("On Today, the draft you changed last, within Stale after. A click opens it.").font(SettingsType.note)
+                }
+                Toggle(isOn: $prefs.latestCopyInToday) {
+                    Text("Latest copy")
+                    Text("On Today, your newest copy. A click opens it on Clipboard.").font(SettingsType.note)
                 }
                 Toggle(isOn: $prefs.suggestProjects) {
                     Text("Suggest folders that look like projects")
@@ -581,19 +578,16 @@ enum VSCodeExtension {
 
 // MARK: Appearance
 
-/// How the app looks: the theme and motion, the menu bar and Dock (the
-/// icon, the #p0 dot, Show in Dock, which the icon's Hidden depends on, and
-/// the window buttons), then dates (docs/design/settings.md, Settings
-/// regroup, B).
+/// How the app looks: the theme, the menu bar and Dock (the icon, the #p0
+/// dot, and Show in Dock, which the icon's Hidden depends on), then dates
+/// (docs/design/settings.md, Settings regroup, B, and The review).
 private struct AppearanceSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Appearance", also: "light dark system theme"),
-        SettingsEntry("Show fewer animations", also: "reduce motion"),
         SettingsEntry("Menu bar icon", group: "Menu bar and Dock", also: "monochrome colour color hidden"),
         SettingsEntry("Show a dot in the menu bar for #p0 tasks", group: "Menu bar and Dock", also: "p0 badge"),
         SettingsEntry("Show in Dock and app switcher", group: "Menu bar and Dock", also: "dock cmd-tab"),
-        SettingsEntry("Window buttons", group: "Menu bar and Dock", also: "traffic lights red green"),
         SettingsEntry("Format", group: "Dates", also: "date format"),
         SettingsEntry("Relative dates", group: "Dates", also: "ago yesterday"),
     ]
@@ -607,10 +601,6 @@ private struct AppearanceSettings: View {
             Section {
                 Picker("Appearance", selection: $prefs.appearance) {
                     ForEach(Preferences.Appearance.allCases, id: \.self) { Text($0.title) }
-                }
-                Toggle(isOn: $prefs.fewerAnimations) {
-                    Text("Show fewer animations")
-                    Text("The panel fades instead of sliding, as with Reduce Motion, without changing other apps.").font(SettingsType.note)
                 }
             }
             Section(settings: "Menu bar and Dock") {
@@ -637,10 +627,6 @@ private struct AppearanceSettings: View {
                     Text("Show in Dock and app switcher")
                     Text("⌘-Tab and the Dock bring the panel forward, with Space Command's menus in the menu bar. Off, it lives in the menu bar only.").font(SettingsType.note)
                 }
-                Toggle(isOn: $prefs.windowButtons) {
-                    Text("Window buttons")
-                    Text("Red hides the panel, and green floats or docks it; ⌥-green makes a floating panel full height. About moves to the ⋮ menu.").font(SettingsType.note)
-                }
             }
             Section(settings: "Dates") {
                 Picker("Format", selection: $prefs.dateStyle) {
@@ -666,8 +652,6 @@ private struct AppearanceSettings: View {
 private struct TasksSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
-        SettingsEntry("Draft in progress", group: "Today", also: "post blog writing"),
-        SettingsEntry("Latest copy", group: "Today", also: "clipboard"),
         SettingsEntry("Squash done tasks", group: "Today", also: "items clear finished done ticked tasks roll off rolled off automatic auto delay clean up"),
         SettingsEntry("Add new tasks to", group: "New tasks", also: "todo file plus"),
         SettingsEntry("Well-known files", group: "Task files", also: "plan bugs todo testing"),
@@ -680,17 +664,9 @@ private struct TasksSettings: View {
 
     var body: some View {
         Form {
-            // What the Today tab shows under the focus card, beside its
-            // next tasks (question 61).
+            // Draft in progress and Latest copy went to General › Projects,
+            // beside Quiet (question 145).
             Section(settings: "Today") {
-                Toggle(isOn: $prefs.draftInToday) {
-                    Text("Draft in progress")
-                    Text("The draft you changed last, within Stale after. A click opens it.").font(SettingsType.note)
-                }
-                Toggle(isOn: $prefs.latestCopyInToday) {
-                    Text("Latest copy")
-                    Text("A click opens it on Clipboard. Quiet hides both lines.").font(SettingsType.note)
-                }
                 Picker(selection: $prefs.clearFinished) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }
                 } label: {
@@ -2235,7 +2211,6 @@ private struct AdvancedSettings: View {
     static let search: [SettingsEntry] = [
         SettingsEntry("Ignored in every folder", also: "ignore global node_modules"),
         SettingsEntry("Honour .gitignore", also: "gitignore ignore"),
-        SettingsEntry("Docs may be out of date", also: "drift readme docs behind"),
         SettingsEntry("Hidden", also: "suggestions health checks tag links restore"),
         SettingsEntry("Read every folder again", also: "rescan rebuild index"),
         SettingsEntry("Reset the panel", also: "reset panel state"),
@@ -2281,9 +2256,6 @@ private struct AdvancedSettings: View {
             }
             Section {
                 Toggle("Honour .gitignore", isOn: $prefs.honourGitignore)
-                Picker("Docs may be out of date", selection: $prefs.driftDays) {
-                    ForEach(GeneralSettings.dayChoices(prefs.driftDays), id: \.self) { Text("After \($0) days of activity") }
-                }
             }
             HiddenSection(library: library)
             Section {

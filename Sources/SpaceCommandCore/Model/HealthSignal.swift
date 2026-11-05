@@ -42,7 +42,8 @@ public enum Health {
                  stale: now.timeIntervalSince(lastActivity) > Double(thresholdDays) * 86_400)
     }
 
-    /// Days of activity a doc may lag before it's flagged (Settings › General).
+    /// Days of activity a doc may lag before it's flagged: fixed, not a
+    /// setting, and not tied to Stale after (question 138).
     public static let defaultDriftDays = 30
 
     public static func docDrift(doc: String, reviewed: Date, lastActivity: Date,

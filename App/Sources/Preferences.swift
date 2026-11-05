@@ -43,10 +43,6 @@ final class Preferences {
         didSet { defaults.set(staleDays, forKey: Key.staleDays); indexSettingsChanged() }
     }
 
-    var driftDays: Int {
-        didSet { defaults.set(driftDays, forKey: Key.driftDays); indexSettingsChanged() }
-    }
-
     var globalIgnores: [String] {
         didSet { defaults.set(globalIgnores, forKey: Key.globalIgnores); indexSettingsChanged() }
     }
@@ -99,7 +95,8 @@ final class Preferences {
         didSet { defaults.set(suggestProjects, forKey: Key.suggestProjects) }
     }
 
-    /// Settings › Folders: a Hugo site inside a project is a project too.
+    /// Settings › Hugo Sites: a Hugo site inside a project is a project
+    /// too. On by default (question 141).
     var micrositesAreProjects: Bool {
         didSet { defaults.set(micrositesAreProjects, forKey: Key.micrositesAreProjects); indexSettingsChanged() }
     }
@@ -198,15 +195,10 @@ final class Preferences {
         iconCameBack = true
     }
 
-    /// Show fewer animations: the app's Reduce Motion fallbacks, even with
-    /// the system's off (docs/design/motion.md).
-    var fewerAnimations: Bool {
-        didSet { defaults.set(fewerAnimations, forKey: Key.fewerAnimations) }
-    }
-
-    /// The system's Reduce Motion or Show fewer animations.
+    /// The system's Reduce Motion, the only switch for the app's fallbacks
+    /// since Show fewer animations went (docs/design/motion.md, question 143).
     var reducesMotion: Bool {
-        fewerAnimations || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
     /// Settings › General › Squash › Squash done items: how long a
@@ -247,13 +239,13 @@ final class Preferences {
     }
     var onKeepCopiesClosedChange: (() -> Void)?
 
-    /// Settings › Tasks › Today › Latest copy: one line under the focus
-    /// card, on for now, to playtest (question 2).
+    /// Settings › General › Projects › Latest copy: one line under the
+    /// focus card (question 2; beside Quiet since question 145).
     var latestCopyInToday: Bool {
         didSet { defaults.set(latestCopyInToday, forKey: Key.latestCopyInToday) }
     }
-    /// Settings › Tasks › Today › Draft in progress: the draft you changed
-    /// last, as a line beside the latest copy (question 47).
+    /// Settings › General › Projects › Draft in progress: the draft you
+    /// changed last, as a line beside the latest copy (question 47).
     var draftInToday: Bool {
         didSet { defaults.set(draftInToday, forKey: Key.draftInToday) }
     }
@@ -268,14 +260,6 @@ final class Preferences {
     /// copied link; `utm_*` matches any that start `utm_`.
     var linkParameters: [String] {
         didSet { defaults.set(linkParameters, forKey: Key.linkParameters) }
-    }
-
-    /// The Markdown chip's styles that are on; never empty.
-    var markdownStyles: Set<MarkdownStyle> {
-        didSet {
-            if markdownStyles.isEmpty { markdownStyles = [.standard] }
-            defaults.set(markdownStyles.map(\.rawValue).sorted(), forKey: Key.markdownStyles)
-        }
     }
 
     var newTasksFile: String {
@@ -366,13 +350,6 @@ final class Preferences {
         didSet { defaults.set(reopenWhereLeft, forKey: Key.reopenWhereLeft) }
     }
 
-    /// Settings › General › Panel › Show the filter bar by default: whether
-    /// the panel starts with the bar shown. ⌘F and its ⓧ change it only
-    /// until the app quits. On by default.
-    var filterBarAtLaunch: Bool {
-        didSet { defaults.set(filterBarAtLaunch, forKey: Key.filterBarAtLaunch) }
-    }
-
     var dockToEdges: Bool {
         didSet {
             defaults.set(dockToEdges, forKey: Key.dockToEdges)
@@ -396,18 +373,11 @@ final class Preferences {
 
     var onShowInDockChange: ((Bool) -> Void)?
 
-    /// Window buttons: red and green stoplights at the header's top left,
-    /// in place of the ␣⌘ badge. On by default, as an experiment
-    /// (docs/design/panel.md, Stoplights).
-    var windowButtons: Bool {
-        didSet { defaults.set(windowButtons, forKey: Key.windowButtons) }
-    }
-
     var friendlyDate: FriendlyDate { FriendlyDate(style: dateStyle, relativeWithin: relativeWithin) }
 
     var indexSettings: IndexSettings {
         IndexSettings(globalIgnores: globalIgnores, honourGitignore: honourGitignore,
-                      staleDays: staleDays, driftDays: driftDays, changelogProjects: changelogProjects,
+                      staleDays: staleDays, changelogProjects: changelogProjects,
                       ownership: ownership, referenceFile: referencesName, micrositesAreProjects: micrositesAreProjects,
                       notSites: notSites, draftNoteFields: draftNoteFields, wellKnownOff: wellKnownOff)
     }
@@ -422,7 +392,6 @@ final class Preferences {
         static let dateStyle = "dateStyle"
         static let relativeWithin = "relativeWithin"
         static let staleDays = "staleDays"
-        static let driftDays = "driftDays"
         static let globalIgnores = "globalIgnores"
         static let honourGitignore = "honourGitignore"
         static let wellKnownOff = "wellKnownOff"
@@ -440,11 +409,9 @@ final class Preferences {
         static let keepInFront = "keepInFront"
         static let dockToEdges = "dockToEdges"
         static let reopenWhereLeft = "panel.reopenWhereLeft"
-        static let filterBarAtLaunch = "panel.filterBarAtLaunch"
         /// The switch it replaced (0.111.0), read once to carry it over.
         static let keepPanelInFront = "keepPanelInFront"
         static let showInDock = "showInDock"
-        static let windowButtons = "windowButtons"
         static let newTasksFile = "newTasksFile"
         static let clearFinished = "clearFinished"
         static let squashCopies = "clipboard.squashCopies"
@@ -452,10 +419,8 @@ final class Preferences {
         static let menuBarDot = "menuBarDot"
         static let menuBarIcon = "menuBarIcon"
         static let menuBarIconShown = "menuBarIconShown"
-        static let fewerAnimations = "fewerAnimations"
         static let hiddenTransforms = "clipboard.hiddenTransforms"
         static let linkParameters = "clipboard.linkParameters"
-        static let markdownStyles = "clipboard.markdownStyles"
         static let unindentByDefault = "clipboard.unindentByDefault"
         static let unindentMode = "clipboard.unindentMode"
         static let keepCopiesClosed = "clipboard.keepCopiesClosed"
@@ -469,18 +434,23 @@ final class Preferences {
         static let projectEditors = "projectEditors"
     }
 
+    /// Settings cut in the pre-1.0 review (questions 138–144): their saved
+    /// values are dropped, not carried over.
+    private static let cutKeys = ["driftDays", "windowButtons", "panel.filterBarAtLaunch", "fewerAnimations",
+                                  "clipboard.markdownStyles"]
+
     private init() {
         let defaults = UserDefaults.app
+        for key in Self.cutKeys { defaults.removeObject(forKey: key) }
         appearance = defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .system
         dateStyle = defaults.string(forKey: Key.dateStyle).flatMap(FriendlyDate.Style.init(rawValue:)) ?? .ordinal
         let within = defaults.object(forKey: Key.relativeWithin) as? Int ?? 30
         relativeWithin = within > 0 ? within : nil
         staleDays = defaults.object(forKey: Key.staleDays) as? Int ?? Health.defaultStaleDays
-        driftDays = defaults.object(forKey: Key.driftDays) as? Int ?? Health.defaultDriftDays
         globalIgnores = defaults.stringArray(forKey: Key.globalIgnores) ?? IgnoreRules.defaultGlobal
         honourGitignore = defaults.object(forKey: Key.honourGitignore) as? Bool ?? true
         wellKnownOff = Set((defaults.stringArray(forKey: Key.wellKnownOff) ?? []).compactMap(WellKnownFile.init(rawValue:)))
-        micrositesAreProjects = defaults.bool(forKey: Key.micrositesAreProjects)
+        micrositesAreProjects = defaults.object(forKey: Key.micrositesAreProjects) as? Bool ?? true
         postsForSites = defaults.object(forKey: Key.postsForSites) as? Bool ?? true
         suggestProjects = defaults.object(forKey: Key.suggestProjects) as? Bool ?? true
         notSites = defaults.stringArray(forKey: Key.notSites) ?? IndexSettings.defaultNotSites
@@ -500,8 +470,6 @@ final class Preferences {
         showInDock = defaults.object(forKey: Key.showInDock) as? Bool ?? true
         dockToEdges = defaults.object(forKey: Key.dockToEdges) as? Bool ?? true
         reopenWhereLeft = defaults.bool(forKey: Key.reopenWhereLeft)
-        filterBarAtLaunch = defaults.object(forKey: Key.filterBarAtLaunch) as? Bool ?? true
-        windowButtons = defaults.object(forKey: Key.windowButtons) as? Bool ?? true
         ownership = defaults.data(forKey: Key.ownership)
             .flatMap { try? JSONDecoder().decode([RootPath: Bool].self, from: $0) } ?? [:]
         newTasksFile = defaults.string(forKey: Key.newTasksFile) ?? Self.defaultNewTasksFile
@@ -512,13 +480,10 @@ final class Preferences {
         #endif
         menuBarDot = defaults.object(forKey: Key.menuBarDot) as? Bool ?? true
         menuBarIcon = defaults.string(forKey: Key.menuBarIcon).flatMap(MenuBarIcon.init(rawValue:)) ?? .monochrome
-        fewerAnimations = defaults.bool(forKey: Key.fewerAnimations)
         clearFinished = defaults.string(forKey: Key.clearFinished).flatMap(ClearFinished.init(saved:)) ?? .fiveMinutes
         squashCopies = defaults.string(forKey: Key.squashCopies).flatMap(ClearFinished.init(saved:)) ?? .nextDay
         hiddenTransforms = Set((defaults.stringArray(forKey: Key.hiddenTransforms) ?? []).compactMap(ClipTransform.init(rawValue:)))
         linkParameters = defaults.stringArray(forKey: Key.linkParameters) ?? LinkCleaner.defaults
-        let styles = Set((defaults.stringArray(forKey: Key.markdownStyles) ?? []).compactMap(MarkdownStyle.init(rawValue:)))
-        markdownStyles = styles.isEmpty ? Set(MarkdownStyle.allCases) : styles
         unindentByDefault = defaults.object(forKey: Key.unindentByDefault) as? Bool ?? true
         unindentMode = defaults.string(forKey: Key.unindentMode).flatMap(UnindentMode.init(rawValue:)) ?? .flush
         keepCopiesClosed = defaults.bool(forKey: Key.keepCopiesClosed)

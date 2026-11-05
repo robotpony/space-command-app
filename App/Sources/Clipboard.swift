@@ -187,10 +187,7 @@ final class ClipboardController {
     var markdownStyle: MarkdownStyle {
         get {
             _ = styleChanged
-            // One turned off in Settings › Clipboard gives way to the first that's on.
-            let on = Preferences.shared.markdownStyles
-            return on.contains(Self.markdownStyle) ? Self.markdownStyle
-                : MarkdownStyle.allCases.first(where: on.contains) ?? .standard
+            return Self.markdownStyle
         }
         set {
             Self.markdownStyle = newValue
@@ -815,7 +812,7 @@ final class ClipboardController {
         if entry.on.contains(.markdown) {
             if offered.count > 1 { menu.addItem(.separator()) }
             menu.addItem(.sectionHeader(title: "Markdown Style"))
-            for style in MarkdownStyle.allCases where Preferences.shared.markdownStyles.contains(style) {
+            for style in MarkdownStyle.allCases {
                 let item = ClosureMenuItem(title: style.title) { [weak self] in
                     #if DEBUG
                     UsageLog.count("chip", "Markdown style › " + style.title)

@@ -205,7 +205,7 @@ struct SquashNoticeLine: View {
         }
     }
 
-    private var reduceMotion: Bool { systemReduceMotion || Preferences.shared.fewerAnimations }
+    private var reduceMotion: Bool { systemReduceMotion }
 
     static func what(_ notice: SquashNotices.Notice, kind: SquashNotices.Kind) -> String {
         let one = notice.count == 1

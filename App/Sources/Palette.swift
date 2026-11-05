@@ -139,11 +139,11 @@ struct AppMarkImage: View {
 
 /// The app's motion in one place (docs/design/motion.md): the system's
 /// snappy spring for opening, moving and morphing, short fades, and under
-/// Reduce Motion or Show fewer animations no movement at all, the layout
+/// Reduce Motion no movement at all, the layout
 /// changing in place while what appears fades in, as search does (95).
 @MainActor
 enum Motion {
-    /// Reduce Motion, or Show fewer animations: movement goes, fades stay.
+    /// Reduce Motion: movement goes, fades stay.
     static var reduced: Bool { Preferences.shared.reducesMotion }
 
     static var open: Animation? { reduced ? nil : .snappy(duration: 0.2) }

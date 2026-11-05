@@ -322,7 +322,7 @@ struct ShortcutRecorder: View {
 /// Settings › Clipboard: Copies, then a line per chip, its description as
 /// its tooltip, with its hotkey and a switch that hides the chip only
 /// (Services and hotkeys stay, since you set those up on purpose).
-/// Unindent, Markdown and Clean Link open their own options under their
+/// Unindent and Clean Link open their own options under their
 /// line with ▸ (docs/design/settings.md, Settings regroup, B). All on by
 /// default.
 struct ClipboardSettings: View {
@@ -333,7 +333,6 @@ struct ClipboardSettings: View {
         SettingsEntry("Squash clipboard copies", group: "Copies", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up draft in progress today"),
         SettingsEntry("Chips and their shortcuts", group: "Chips", also: "shortcut hotkey services transforms"),
         SettingsEntry("Unindent", group: "Chips", also: "indent flush"),
-        SettingsEntry("Markdown styles", group: "Chips", also: "markdown"),
         SettingsEntry("Clean Link", group: "Chips", also: "tracking utm url"),
         SettingsEntry("Save copies to", group: "References", also: "references reference file save"),
         SettingsEntry("All copies save to", group: "References", also: "reference file folder agent map"),
@@ -351,7 +350,8 @@ struct ClipboardSettings: View {
     }()
 
     /// The chips with options of their own.
-    private static let withOptions: Set<ClipTransform> = [.cleanLink, .unindent, .markdown]
+    /// Markdown's style checkboxes went in the review (question 144).
+    private static let withOptions: Set<ClipTransform> = [.cleanLink, .unindent]
 
     var body: some View {
         Form {
@@ -494,22 +494,6 @@ struct ClipboardSettings: View {
                 Text("Flush takes every line to the margin. Unindent takes out the indent all lines share, and Unindent ↳ the one the lines after the first share. Click the chip to step through them.").font(SettingsType.note)
             }
             .padding(.leading, 32)
-        case .markdown:
-            ForEach(MarkdownStyle.allCases, id: \.self) { style in
-                HStack {
-                    Text(style.title)
-                    Spacer()
-                    Toggle(style.title, isOn: uses(style))
-                        .labelsHidden()
-                        .toggleStyle(.checkbox)
-                        .disabled(prefs.markdownStyles == [style])
-                }
-                .padding(.leading, 32)
-            }
-            Text("The chip's menu lists the styles that are on.")
-                .font(SettingsType.caption)
-                .foregroundStyle(.secondary)
-                .padding(.leading, 32)
         case .cleanLink:
             // The list runs long, so the field takes the row's width under its label.
             VStack(alignment: .leading, spacing: 6) {
@@ -544,13 +528,6 @@ struct ClipboardSettings: View {
         Binding(get: { !prefs.hiddenTransforms.contains(transform) },
                 set: { on in
                     if on { prefs.hiddenTransforms.remove(transform) } else { prefs.hiddenTransforms.insert(transform) }
-                })
-    }
-
-    private func uses(_ style: MarkdownStyle) -> Binding<Bool> {
-        Binding(get: { prefs.markdownStyles.contains(style) },
-                set: { on in
-                    if on { prefs.markdownStyles.insert(style) } else if prefs.markdownStyles != [style] { prefs.markdownStyles.remove(style) }
                 })
     }
 

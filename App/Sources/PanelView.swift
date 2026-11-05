@@ -252,10 +252,12 @@ final class PanelState {
         withAnimation(.easeOut(duration: 0.15)) { focusDetail = nil }
         return true
     }
-    /// The filter bar under the header: at launch as Settings › General ›
-    /// Show the filter bar by default says, then as ⌘F or its ⓧ leave it
-    /// until the app quits, never saved (docs/design/panel.md).
-    private(set) var barShown: Bool
+    /// The filter bar under the header: shown or hidden as ⌘F or its ⓧ
+    /// last left it, across launches; shown at first (docs/design/panel.md;
+    /// question 142, when Show the filter bar by default went).
+    private(set) var barShown: Bool {
+        didSet { if barShown != oldValue { UserDefaults.app.set(barShown, forKey: Self.barShownKey) } }
+    }
     /// The picker is open under the title.
     var pickerOpen = false
     private(set) var searching = false
@@ -306,7 +308,7 @@ final class PanelState {
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
     private static let clipShowKey = "panel.clipShow"
-    /// Where the bar was kept as last left, before the setting: cleared by Reset.
+    /// Where the bar was last left: cleared by Reset.
     private static let barShownKey = "panel.barShown"
     private static let projectCardKey = "panel.projectCardOpen"
     private static let todayShowKey = "panel.todayShow"
@@ -345,7 +347,7 @@ final class PanelState {
         if CommandLine.arguments.contains("--open-project-card") { projectCardOpen = true }
         #endif
         todayShow = defaults.string(forKey: Self.todayShowKey).flatMap(TodayShow.init(rawValue:)) ?? .all
-        barShown = Preferences.shared.filterBarAtLaunch
+        barShown = defaults.object(forKey: Self.barShownKey) as? Bool ?? true
         // The board is only there with All picked.
         if todayShow == .projects, picked != nil { todayShow = .all }
     }
@@ -364,7 +366,7 @@ final class PanelState {
         clipShow = .all
         projectCardOpen = false
         todayShow = .all
-        barShown = Preferences.shared.filterBarAtLaunch
+        barShown = true
     }
 
     /// A file choice shows tasks and ideas alike.
@@ -690,8 +692,8 @@ struct PanelView: View {
     let posts: PostsController
     let clipboard: ClipboardController
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    /// The system's Reduce Motion, or Show fewer animations.
-    private var reduceMotion: Bool { systemReduceMotion || Preferences.shared.fewerAnimations }
+    /// The system's Reduce Motion.
+    private var reduceMotion: Bool { systemReduceMotion }
     @State private var height: CGFloat = 720
 
     var body: some View {
@@ -788,21 +790,16 @@ private struct PanelHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            // With Window buttons on, the lights lead and the badge goes;
-            // About is in the ⋮ menu (docs/design/panel.md, Stoplights).
-            let lights = Preferences.shared.windowButtons
-            if lights {
-                WindowButtons(floating: state.floating, docks: state.docks, hide: { state.hide() },
-                              floatOrDock: { state.floatOrDock($0) })
-            } else {
-                MarkButton(action: { state.showAbout() })
-            }
+            // The lights lead; About is in the ⋮ menu (docs/design/panel.md,
+            // Stoplights). Always on since Window buttons went (question 139).
+            WindowButtons(floating: state.floating, docks: state.docks, hide: { state.hide() },
+                          floatOrDock: { state.floatOrDock($0) })
             if let back = state.backScope {
                 // 4 pt from the lights and from the title.
                 // An All scope by its title ("All posts").
                 BackButton(to: PanelState.alls[back]?.allTitle ?? back) { state.goBack() }
-                    .padding(.leading, lights ? -4 : 0)
-                    .padding(.trailing, lights ? -4 : -6)
+                    .padding(.leading, -4)
+                    .padding(.trailing, -4)
             }
             // The title takes the room it needs before the empty space does.
             ScopeTitle(state: state)
@@ -1001,20 +998,6 @@ struct WindowButtons: NSViewRepresentable {
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: Lights, context: Context) -> CGSize? {
         CGSize(width: nsView.intrinsicContentSize.width, height: 24)
-    }
-}
-
-struct MarkButton: View {
-    let action: () -> Void
-
-    var body: some View {
-        AppMarkImage()
-            .frame(width: 24, height: 24)
-            .overlay(ClickTarget(toolTip: "About Space Command") { _ in action() })
-            .accessibilityElement()
-            .accessibilityLabel("About Space Command")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction { action() }
     }
 }
 

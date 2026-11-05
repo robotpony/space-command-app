@@ -232,6 +232,19 @@ Since 0.69.1. This writes to the file.
 
 ## First run and the panel
 
+### T191. The cut settings are gone, and what they did stays
+
+Since 0.155.0. Run `/debug` and test on your own copy.
+
+1. Settings › General › Panel has no Show the filter bar by default. Hide the filter bar with its ⓧ, quit and relaunch: it's still hidden. Show it with ⌘F, quit and relaunch: it's shown.
+2. Settings › General › Projects lists Quiet, then Draft in progress and Latest copy, then Suggest folders and Stale after. Turn Latest copy off: Today's copy line goes. Turn it back on. Settings › Tasks › Today has only Squash done tasks.
+3. Settings › Appearance has no Show fewer animations and no Window buttons. The panel's red and green lights are at its top left: red hides it, green floats or docks it, ⌥-green makes a floating panel full height. About is in the ⋮ menu.
+4. Turn on System Settings › Accessibility › Display › Reduce motion: hide and show the panel, and it fades instead of sliding. Turn it off again.
+5. Settings › Advanced has no Docs may be out of date. A project's health still flags a doc whose reviewed date is more than 30 days behind its activity.
+6. Settings › Clipboard › Chips: Markdown has no ▸ and no style checkboxes. Copy rich text, open the Markdown chip's menu: it lists Standard, Bold headings, Stars and Plain links, with the last one you picked ticked.
+7. Settings › Hugo Sites › Treat Hugo sites inside a project as projects is still there, and your setting is kept. `/debug-test`: the welcome's switch for it starts on.
+8. Search Settings for "filter bar", "fewer animations", "window buttons", "docs may be out of date" and "markdown styles": none of them is found. "Latest copy" finds it under General.
+
 ### T185. Dragging the panel by its empty space
 
 Since 0.150.5. Run `/debug` and test on your own copy.

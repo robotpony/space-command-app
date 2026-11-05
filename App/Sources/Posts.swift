@@ -726,8 +726,8 @@ struct PostsView: View {
     let posts: PostsController
     let tasks: TasksController
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
-    /// The system's Reduce Motion, or Show fewer animations.
-    private var reduceMotion: Bool { systemReduceMotion || Preferences.shared.fewerAnimations }
+    /// The system's Reduce Motion.
+    private var reduceMotion: Bool { systemReduceMotion }
 
     var body: some View {
         let library = posts.library

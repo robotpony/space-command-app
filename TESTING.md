@@ -26,6 +26,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### First run and the panel
 
+- [ ] T191. The cut settings are gone, and what they did stays
 - [ ] T185. Dragging the panel by its empty space
 - [x] T137. Reopen where you left it
 - [x] T96. No top border docked, and Dock to screen edges

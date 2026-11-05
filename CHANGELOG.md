@@ -2,6 +2,21 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.155.0 — 2026-11-05
+
+### Removed
+
+- Settings › General › Show the filter bar by default. The filter bar now reopens as you left it: hidden with its ⓧ, it stays hidden after a restart until ⌘F brings it back.
+- Settings › Appearance › Window buttons. The red and green buttons are always at the panel's top left: red hides the panel, green floats or docks it, and ⌥-green makes a floating panel full height. About is in the ⋮ menu.
+- Settings › Appearance › Show fewer animations. The panel follows the system's Reduce motion setting, in System Settings › Accessibility › Display.
+- Settings › Advanced › Docs may be out of date. A doc is flagged once it's more than 30 days of activity behind its project, the setting's old default.
+- Settings › Clipboard › Markdown's style checkboxes. The Markdown chip's menu always lists Standard, Bold headings, Stars and Plain links.
+
+### Changed
+
+- Draft in progress and Latest copy moved from Settings › Tasks › Today to Settings › General › Projects, beside Quiet, which hides both.
+- Treat Hugo sites inside a project as projects, in Settings › Hugo Sites, is now on by default, so a repo's docs site is a project of its own. If you turned it off, it stays off.
+
 ## 0.154.4 — 2026-11-05
 
 ### Fixed

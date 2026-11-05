@@ -3836,7 +3836,7 @@ private struct TriageLine: View {
 
 /// A row a file change brought, or Today's budget just let in, opens from
 /// no height as search does, pushing the rows under it down. Under Reduce
-/// Motion or Show fewer animations it appears in place with a Sage tint
+/// Motion it appears in place with a Sage tint
 /// that fades over about a second (docs/design/motion.md, Items arriving).
 private struct Arrival: ViewModifier {
     let arrived: Bool
@@ -5114,7 +5114,7 @@ private struct PlanSection<Rows: View>: View {
     /// `--toggle-phase`: the next open or fold runs over 2 s.
     @State private var slow = false
 
-    private var reduceMotion: Bool { systemReduceMotion || Preferences.shared.fewerAnimations }
+    private var reduceMotion: Bool { systemReduceMotion }
 
     var body: some View {
         let folded = phases.indices.filter { phases[$0].isComplete && !section.justFinished.contains($0) }
@@ -5201,7 +5201,7 @@ private struct PlanSection<Rows: View>: View {
     }
 
     /// Opening and folding: the system's snappy spring, or no movement with
-    /// Reduce Motion or Show fewer animations (docs/design/motion.md).
+    /// Reduce Motion (docs/design/motion.md).
     private func animating(_ change: () -> Void, then done: @escaping () -> Void) {
         let animation: Animation? = slow ? .linear(duration: 2) : reduceMotion ? nil : .snappy(duration: 0.2)
         withAnimation(animation) { change() } completion: { done() }

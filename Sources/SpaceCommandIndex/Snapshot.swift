@@ -555,8 +555,8 @@ enum HealthCheck {
             }
             for doc in docs.sorted(by: { $0.path < $1.path }) {
                 guard let day = doc.reviewedDay, let reviewed = date(day), let active = activity(excluding: doc.path),
-                      let signal = Health.docDrift(doc: doc.path, reviewed: reviewed, lastActivity: active,
-                                                   thresholdDays: settings.driftDays) else { continue }
+                      let signal = Health.docDrift(doc: doc.path, reviewed: reviewed, lastActivity: active)
+                else { continue }
                 signals.append(signal)
             }
         }
