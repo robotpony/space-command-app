@@ -328,9 +328,7 @@ final class TasksController {
         _ = promptsChanged
         let day = FocusPrompts.day(now)
         var seen = prompts
-        let open = snapshot.items.filter {
-            $0.item.isFocus && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading
-        }
+        let open = snapshot.openFocusItems()
         var kept = kept.within(Set(snapshot.roots.map(\.id)))
         var ended: TaskList.EndedBlock?
         #if DEBUG

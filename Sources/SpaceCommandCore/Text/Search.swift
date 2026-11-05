@@ -22,6 +22,16 @@ public struct SearchQuery: Equatable, Sendable {
 
     public var isEmpty: Bool { terms.isEmpty }
 
+    /// Whatever this finds, `other` finds too: each of `other`'s words is
+    /// inside one of these, as when a word is typed on or one is added.
+    public func narrows(_ other: SearchQuery) -> Bool {
+        other.needles.allSatisfy { word in
+            needles.contains { mine in
+                word.isEmpty || mine.withUnsafeBytes { m in word.withUnsafeBytes { memmem(m.baseAddress, m.count, $0.baseAddress, $0.count) != nil } }
+            }
+        }
+    }
+
     private static let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
 
     /// Every word is in one of `fields`. Both sides are compared folded,

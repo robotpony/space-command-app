@@ -10,6 +10,14 @@ struct SearchTests {
         #expect(SearchQuery(" ").isEmpty)
     }
 
+    @Test func aQueryNarrowsOneWhoseWordsAreInsideItsOwn() {
+        #expect(SearchQuery("sea").narrows(SearchQuery("se")))
+        #expect(SearchQuery("se a").narrows(SearchQuery("se")))
+        #expect(SearchQuery("Café x").narrows(SearchQuery("CAFE")))
+        #expect(!SearchQuery("se").narrows(SearchQuery("sea")))
+        #expect(!SearchQuery("ab").narrows(SearchQuery("ab c")))
+    }
+
     @Test func rangesJoinOverlapsAndPiecesMarkThem() {
         let search = SearchQuery("ab bc x")
         let text = "abcd x"

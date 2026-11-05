@@ -1480,6 +1480,27 @@ import SpaceCommandCore
         #expect(found("todo").allSatisfy { $0.contains("|Scanner|") })
     }
 
+    @Test func typingOnAndTakingBackFindTheSameAsAFreshSearch() async throws {
+        let (snapshot, _, _) = try await snapshot([
+            "app/TODO.md": "## Scanner\n- [ ] Search the index #p0\n- [ ] Seal the jar\n- [ ] Sea salt\n",
+            "app/notes.md": "- Season it #todo\n- Second pass #idea\n",
+        ])
+        func found(_ text: String, in snapshot: IndexSnapshot) -> [String] {
+            rows(TaskList.build(snapshot, scope: .all, ideas: true, search: SearchQuery(text)))
+        }
+        let queries = ["s", "se", "sea", "sear", "search", "sear", "sea", "se", "s", "se a", "sea x", "scanner se"]
+        var fresh: [String: [String]] = [:]
+        for query in queries {
+            // A new snapshot each time has nothing remembered.
+            var copy = snapshot
+            copy.items = snapshot.items
+            fresh[query] = found(query, in: copy)
+        }
+        for query in queries { #expect(found(query, in: snapshot) == fresh[query], "\(query)") }
+        #expect(fresh["sea"]?.count == 4)
+        #expect(fresh["search"] == ["app|Scanner|Search the index #p0"])
+    }
+
     @Test func searchListsPlanMatchesUnderTheirPhase() async throws {
         let (snapshot, _, _) = try await snapshot([
             "app/PLAN.md": "# Plan\n## Phase 1: Start\n- [x] Begin search\n## Phase 2: Next\n- [ ] Search tasks\n## Phase 3: Later\n- [ ] Search posts\n",

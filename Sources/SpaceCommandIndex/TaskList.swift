@@ -589,7 +589,10 @@ public struct TaskList: Equatable, Sendable {
         func isKept(_ indexed: IndexedItem) -> Bool {
             keep.contains(Key(indexed)) && (clearFinished.delay == nil || indexed.doneSince == nil)
         }
-        let matched = search.isEmpty ? [] : Self.matching(snapshot, search)
+        // A search lists only the items it matched: each group's are picked
+        // out of its placed items by their index in the snapshot, with no
+        // hashing, and the sections are built from those alone (question 147).
+        let hits = search.isEmpty ? [] : Self.matching(snapshot, search)
         // A test file's items are a checklist, not work to plan: they show
         // under All and Tests, never Tasks or Ideas (docs/design/panel.md,
         // Tests stay out of Tasks).
@@ -614,13 +617,14 @@ public struct TaskList: Equatable, Sendable {
             if let only, !admits(indexed, only) { return false }
             switch only {
             case .stale?, .snoozedLong?, .failed?:
-                if !search.isEmpty { return matched.contains(Place(indexed)) }
+                // Only matches reach here while searching; a tagged heading never matches.
+                if !search.isEmpty { return item.source != .taggedHeading }
                 return true
             default: break
             }
             if let files, !files.matches(item.path) { return false }
             if !testsShown, ShowFile.tests.matches(item.path) { return false }
-            if !search.isEmpty { return matched.contains(Place(indexed)) }
+            if !search.isEmpty { return item.source != .taggedHeading }
             guard !item.isSnoozed else { return false }
             // Squash Done rolls it off now, even one finished in this view.
             guard !item.isDone || !indexed.squashed && (isRecentlyDone(indexed) || isKept(indexed))
@@ -687,37 +691,16 @@ public struct TaskList: Equatable, Sendable {
             }
         }
 
-        var placed: [(title: String, project: RootPath?, folder: RootPath?, items: [IndexedItem])] = []
-        var claimed: Set<Key> = []
-        let projects: [ProjectInfo] = switch scope {
-        case .today, .all: Self.projects(in: snapshot)
-        case .project(let ref): snapshot.project(ref).map { [$0] } ?? []
-        }
-        for project in projects {
-            let (located, tagged) = snapshot.items(in: project.ref)
-            let items = (located + tagged).filter { isListed($0.item) }
-            claimed.formUnion(items.map(Key.init))
-            placed.append((project.project.name, project.ref, nil, items))
-        }
-        if case .project = scope {} else {
-            // A tag no project claims is its own group, for tasks and ideas
-            // alike, named by the tag: by its first such tag.
-            let rest = snapshot.items.filter { !claimed.contains(Key($0)) && isListed($0.item) }
-            let unclaimed = Set(snapshot.tagLinks.compactMap { tag, link -> String? in
-                switch link {
-                case .unmatched, .unlinked: tag
-                default: nil
-                }
-            })
-            let byTag = Dictionary(grouping: rest) { $0.item.categoryTags.first(where: unclaimed.contains) }
-            for tag in byTag.keys.compactMap(\.self).sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
-                placed.append(("#" + tag, nil, nil, byTag[tag] ?? []))
+        let base = Self.placed(snapshot, scope: scope)
+        let placed = base.map { (title: $0.title, project: $0.project, folder: $0.folder, items: $0.items) }
+        // What each group's sections are built from: a search's matches
+        // (with the tagged headings they sit under), else every item.
+        let listed: [[IndexedItem]] = search.isEmpty ? placed.map(\.items) : base.map { entry in
+            var here: [IndexedItem] = []
+            for (at, index) in entry.indices.enumerated() where hits[index] || entry.items[at].item.source == .taggedHeading {
+                here.append(entry.items[at])
             }
-            // The rest are loose items, by the root they're in.
-            for root in snapshot.roots {
-                let here = (byTag[nil] ?? []).filter { $0.root == root.id }
-                if !here.isEmpty { placed.append((root.name, nil, RootPath(root: root.id, path: ""), here)) }
-            }
+            return here
         }
 
         // Each group's card, then the scope's: for Today and All tasks, a
@@ -725,19 +708,7 @@ public struct TaskList: Equatable, Sendable {
         // then the group's activity, then the groups' order.
         // A focus tagged for another project is that project's: it leaves
         // the card where its line lives (docs/architecture.md, Projects).
-        func trackedElsewhere(_ indexed: IndexedItem, from project: RootPath?) -> Bool {
-            let linked = indexed.item.categoryTags.compactMap { snapshot.tagLinks[$0]?.project }
-            guard !linked.isEmpty else { return false }
-            return project.map { !linked.contains($0) } ?? true
-        }
-        var candidates = placed.map { entry in
-            entry.items.filter {
-                isOpenFocus($0.item) && $0.item.source != .taggedHeading && !notNow.contains(Key($0))
-                    && !trackedElsewhere($0, from: entry.project)
-                    // Under a `#focus` heading, the block is the focus, not each of its tasks.
-                    && $0.item.tags.contains { $0.role == .focus }
-            }
-        }
+        var candidates = base.map { entry in entry.focusable.filter { !notNow.contains(Key($0)) } }
         // A file made the focus is its own group's candidate while it has
         // open tasks, queued and ranked like any focus.
         if tasks {
@@ -781,7 +752,7 @@ public struct TaskList: Equatable, Sendable {
         }
         let ranked = placed.enumerated().compactMap { index, entry -> (focus: IndexedItem, activity: Date?, index: Int)? in
             Self.card(candidates[index], setToday: setToday, queue: queue, skipped: skipped, in: snapshot)
-                .map { ($0, Self.activity(entry.items, in: snapshot), index) }
+                .map { ($0, base[index].activity, index) }
         }
         let cards = Dictionary(ranked.map { ($0.index, $0.focus) }, uniquingKeysWith: { a, _ in a })
         let skipOrder = Dictionary(skipped.enumerated().map { ($1, $0) }, uniquingKeysWith: { a, _ in a })
@@ -937,7 +908,7 @@ public struct TaskList: Equatable, Sendable {
             if search.isEmpty { layout.editing = editing }
             let health = entry.project.flatMap { snapshot.health[$0] }.map(Self.tone)
             func group(_ fits: (IndexedItem) -> Bool) -> Group? {
-                let sections = Self.sections(entry.items, project: entry.project ?? entry.folder,
+                let sections = Self.sections(listed[index], all: entry.items, project: entry.project ?? entry.folder,
                                              raising: cards[index], layout: layout, shown: fits)
                 return sections.isEmpty ? nil : Group(title: entry.title, project: entry.project, folder: entry.folder,
                                                       health: health, focus: cards[index], sections: sections)
@@ -998,6 +969,93 @@ public struct TaskList: Equatable, Sendable {
         return list
     }
 
+    /// A group as placing makes it, before any filter: every listed item
+    /// (with its index in the snapshot's items), the open focuses it can
+    /// put on its card before Not Now, and when its files last changed.
+    struct Placed: Sendable {
+        var title: String
+        var project: RootPath?
+        var folder: RootPath?
+        var items: [IndexedItem]
+        var indices: [Int]
+        var focusable: [IndexedItem]
+        var activity: Date?
+    }
+
+    /// Each project's items (those in its folder, then those tagged for
+    /// it), then for Today and All tasks a group per tag no project claims,
+    /// then the loose items by root. Today's and All tasks' are kept with
+    /// the snapshot.
+    static func placed(_ snapshot: IndexSnapshot, scope: Scope) -> [Placed] {
+        switch scope {
+        case .today, .all: snapshot.placement.value { place(snapshot, projects: projects(in: snapshot), rest: true) }
+        case .project(let ref): place(snapshot, projects: snapshot.project(ref).map { [$0] } ?? [], rest: false)
+        }
+    }
+
+    private static func place(_ snapshot: IndexSnapshot, projects: [ProjectInfo], rest: Bool) -> [Placed] {
+        let all = snapshot.items
+        func isListed(_ item: Item) -> Bool { item.kind == .todo || item.kind == .bug || item.kind == .idea || item.kind == .triage }
+        func trackedElsewhere(_ indexed: IndexedItem, from project: RootPath?) -> Bool {
+            let linked = indexed.item.categoryTags.compactMap { snapshot.tagLinks[$0]?.project }
+            guard !linked.isEmpty else { return false }
+            return project.map { !linked.contains($0) } ?? true
+        }
+        func entry(_ title: String, _ project: RootPath?, _ folder: RootPath?, _ indices: [Int]) -> Placed {
+            let items = indices.map { all[$0] }
+            let focusable = items.filter {
+                let item = $0.item
+                return (item.kind == .todo || item.kind == .bug) && item.isFocus && !item.isDone && !item.isSnoozed
+                    && item.source != .taggedHeading && !trackedElsewhere($0, from: project)
+                    // Under a `#focus` heading, the block is the focus, not each of its tasks.
+                    && item.tags.contains { $0.role == .focus }
+            }
+            return Placed(title: title, project: project, folder: folder, items: items, indices: indices,
+                          focusable: focusable, activity: activity(items, in: snapshot))
+        }
+        // `IndexSnapshot.items(in:)`, by index: each project's own, then those tagged for it.
+        let wanted = Set(projects.map(\.ref))
+        var located: [RootPath: [Int]] = [:]
+        var tagged: [RootPath: [Int]] = [:]
+        for (index, indexed) in all.enumerated() where isListed(indexed.item) {
+            if let project = indexed.project, wanted.contains(project) { located[project, default: []].append(index) }
+            var linked: Set<RootPath> = []
+            for tag in indexed.item.categoryTags {
+                if let project = snapshot.tagLinks[tag]?.project, project != indexed.project, wanted.contains(project),
+                   linked.insert(project).inserted {
+                    tagged[project, default: []].append(index)
+                }
+            }
+        }
+        var placed: [Placed] = []
+        var claimed = [Bool](repeating: false, count: all.count)
+        for project in projects {
+            let indices = (located[project.ref] ?? []) + (tagged[project.ref] ?? [])
+            for index in indices { claimed[index] = true }
+            placed.append(entry(project.project.name, project.ref, nil, indices))
+        }
+        guard rest else { return placed }
+        // A tag no project claims is its own group, for tasks and ideas
+        // alike, named by the tag: by its first such tag.
+        let unclaimed = Set(snapshot.tagLinks.compactMap { tag, link -> String? in
+            switch link {
+            case .unmatched, .unlinked: tag
+            default: nil
+            }
+        })
+        let left = all.indices.filter { !claimed[$0] && isListed(all[$0].item) }
+        let byTag = Dictionary(grouping: left) { all[$0].item.categoryTags.first(where: unclaimed.contains) }
+        for tag in byTag.keys.compactMap(\.self).sorted(by: { $0.localizedStandardCompare($1) == .orderedAscending }) {
+            placed.append(entry("#" + tag, nil, nil, byTag[tag] ?? []))
+        }
+        // The rest are loose items, by the root they're in.
+        for root in snapshot.roots {
+            let here = (byTag[nil] ?? []).filter { all[$0].root == root.id }
+            if !here.isEmpty { placed.append(entry(root.name, nil, RootPath(root: root.id, path: ""), here)) }
+        }
+        return placed
+    }
+
     /// How long a file stays "being edited" after it last changed: its
     /// sections lead for that long (docs/design/tasks.md, A file being
     /// edited leads; question 104 asks whether it becomes a setting).
@@ -1013,11 +1071,12 @@ public struct TaskList: Equatable, Sendable {
     /// its file's name. A heading or file that matches brings in all it holds.
     /// Each item's fields are read and folded once per snapshot
     /// (`IndexSnapshot.searchFields`), so a keystroke only compares.
-    static func matching(_ snapshot: IndexSnapshot, _ search: SearchQuery) -> Set<Place> {
-        var found = Set<Place>()
-        for entry in snapshot.searchFields() where search.matches(haystack: entry.haystack) {
-            found.insert(entry.place)
-        }
+    /// By the item's index in `snapshot.items`; a narrowing keystroke
+    /// looks only at the last one's matches (`SearchMemo`).
+    static func matching(_ snapshot: IndexSnapshot, _ search: SearchQuery) -> [Bool] {
+        let entries = snapshot.searchFields()
+        var found = [Bool](repeating: false, count: snapshot.items.count)
+        for hit in snapshot.searchMemo.hits(search, in: entries) { found[entries[hit].index] = true }
         return found
     }
 
@@ -1043,7 +1102,7 @@ public struct TaskList: Equatable, Sendable {
                 headings[heading.file, default: [:]][line] = heading
             }
         }
-        return items.compactMap { indexed in
+        return items.enumerated().compactMap { index, indexed in
             guard indexed.item.source != .taggedHeading else { return nil }
             var fields = SearchQuery.fields(of: indexed.item.displayText)
             if indexed.item.source == .sectionChild, let heading = headings[indexed.file]?[indexed.item.line] {
@@ -1052,12 +1111,14 @@ public struct TaskList: Equatable, Sendable {
                 fields += SearchQuery.fields(of: section)
             }
             fields.append((indexed.item.path as NSString).lastPathComponent)
-            return SearchEntry(place: Place(indexed), haystack: SearchQuery.haystack(fields))
+            return SearchEntry(place: Place(indexed), index: index, haystack: SearchQuery.haystack(fields))
         }
     }
 
     struct SearchEntry: Sendable {
         var place: Place
+        /// The item's index in the snapshot's items.
+        var index: Int
         var haystack: SearchQuery.Haystack
     }
 
@@ -1136,12 +1197,14 @@ public struct TaskList: Equatable, Sendable {
     /// The section holding `raising`, the group's focus, leads the rest,
     /// then a project's Plan. The card's item stays a row in its section,
     /// with its `#focus` chip, so you see it in context (2026-10-19).
-    private static func sections(_ items: [IndexedItem], project: RootPath?,
+    /// `all` is every item of the group, for a test file's tally, when
+    /// `items` holds only a search's matches.
+    private static func sections(_ items: [IndexedItem], all: [IndexedItem]? = nil, project: RootPath?,
                                  raising: IndexedItem? = nil, layout: Layout = Layout(),
                                  shown: (IndexedItem) -> Bool) -> [Section] {
         let headings = items.filter { $0.item.source == .taggedHeading }
         let raised = raising.map { sectionID($0, headings: headings, layout: layout) }
-        var built = sections(items, headings: headings, project: project, layout: layout, shown: shown)
+        var built = sections(items, all: all ?? items, headings: headings, project: project, layout: layout, shown: shown)
         for index in built.indices {
             built[index].rows.sort(by: rowOrder)
             // A plan's rows go phase by phase, under each open phase's line.
@@ -1190,7 +1253,7 @@ public struct TaskList: Equatable, Sendable {
         return (a.file, a.item.line) < (b.file, b.item.line)
     }
 
-    private static func sections(_ items: [IndexedItem], headings: [IndexedItem], project: RootPath?,
+    private static func sections(_ items: [IndexedItem], all: [IndexedItem], headings: [IndexedItem], project: RootPath?,
                                  layout: Layout, shown: (IndexedItem) -> Bool) -> [Section] {
         var sections: [Section] = []
         var index: [String: Int] = [:]
@@ -1231,7 +1294,7 @@ public struct TaskList: Equatable, Sendable {
         // A test file's sections count every test they hold, shown or not.
         for at in sections.indices where !sections[at].showsSources && sections[at].phases == nil
             && WellKnownFile.tests.matches(sections[at].file.path) {
-            let tests = items.filter {
+            let tests = all.filter {
                 $0.item.source != .taggedHeading && $0.file == sections[at].file
                     && sectionID($0, headings: headings, layout: layout) == sections[at].id
             }.compactMap(\.item.testState)

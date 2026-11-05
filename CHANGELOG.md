@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.155.2 — 2026-11-05
+
+### Changed
+
+- Search keeps up better with very large folders. With 100,000 tasks and ideas, each letter you type takes about half as long to show its results as before.
+
 ## 0.155.1 — 2026-11-05
 
 ### Changed

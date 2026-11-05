@@ -363,20 +363,33 @@ public struct ProjectHealth: Equatable, Sendable {
 /// Everything the index holds, read in one go. The app re-reads it when the
 /// index reports a change; at personal scale that's cheap.
 public struct IndexSnapshot: Sendable {
-    public var roots: [RootInfo]
-    public var projects: [ProjectInfo] { didSet { ordered = SnapshotCache<[ProjectInfo]>(); writing = SnapshotCache<[RootPath: [WrittenDoc]]>() } }
+    public var roots: [RootInfo] { didSet { placement = SnapshotCache<[TaskList.Placed]>() } }
+    public var projects: [ProjectInfo] {
+        didSet {
+            ordered = SnapshotCache<[ProjectInfo]>(); writing = SnapshotCache<[RootPath: [WrittenDoc]]>()
+            placement = SnapshotCache<[TaskList.Placed]>()
+        }
+    }
     /// Folders with `.obsidian`: sources whose items reach projects by tag.
     public var vaults: [RootPath]
-    public var items: [IndexedItem] { didSet { byProject = SnapshotCache<[RootPath: ProjectLists]>(); search = SnapshotCache<[TaskList.SearchEntry]>() } }
+    public var items: [IndexedItem] {
+        didSet {
+            byProject = SnapshotCache<[RootPath: ProjectLists]>(); search = SnapshotCache<[TaskList.SearchEntry]>()
+            placement = SnapshotCache<[TaskList.Placed]>(); searchMemo = SearchMemo()
+            openFocus = SnapshotCache<[IndexedItem]>()
+        }
+    }
     /// Plans by `PLAN.md` file.
     public var plans: [RootPath: Plan]
     /// Every project or category tag on an item, and where it links.
-    public var tagLinks: [String: TagLink] { didSet { byProject = SnapshotCache<[RootPath: ProjectLists]>() } }
+    public var tagLinks: [String: TagLink] {
+        didSet { byProject = SnapshotCache<[RootPath: ProjectLists]>(); placement = SnapshotCache<[TaskList.Placed]>() }
+    }
     /// "Treat as project?" suggestions not yet dismissed.
     public var suggestions: [ProjectSuggestion]
     public var health: [RootPath: ProjectHealth]
     /// When each file holding items last changed, for Today.
-    public var changed: [RootPath: Date] = [:]
+    public var changed: [RootPath: Date] = [:] { didSet { placement = SnapshotCache<[TaskList.Placed]>() } }
     /// Every Hugo site, with its posts, whether or not the user has turned
     /// its posts on.
     public var sites: [HugoSite] = [] { didSet { postsByFile = SnapshotCache<[RootPath: Post]>() } }
@@ -477,6 +490,26 @@ public struct IndexSnapshot: Sendable {
 
     var search = SnapshotCache<[TaskList.SearchEntry]>()
 
+    /// Today's and All tasks' groups with every listed item in them, before
+    /// any filter, search or focus: placed once per snapshot rather than on
+    /// every keystroke (question 147). A change to what placing reads
+    /// starts it over.
+    var placement = SnapshotCache<[TaskList.Placed]>()
+
+    /// The last few searches' matches, so a keystroke that narrows one only
+    /// looks again at what it found, and one taken back is remembered.
+    var searchMemo = SearchMemo()
+
+    /// Every open, unsnoozed `#focus` item but tagged headings, for the
+    /// focus prompts: read once per snapshot, not on every list build.
+    public func openFocusItems() -> [IndexedItem] {
+        openFocus.value {
+            items.filter { $0.item.isFocus && !$0.item.isDone && !$0.item.isSnoozed && $0.item.source != .taggedHeading }
+        }
+    }
+
+    var openFocus = SnapshotCache<[IndexedItem]>()
+
     /// `TaskList.projects(in:)`: by name, each nested repo after its parent.
     var ordered = SnapshotCache<[ProjectInfo]>()
 
@@ -509,6 +542,32 @@ public struct IndexSnapshot: Sendable {
 /// A value worked out from a snapshot on first use and kept with it. A
 /// class, so a snapshot (a value) can fill it from a read; locked, since
 /// snapshots cross actors.
+/// Recent searches of one snapshot's items: each query with the search
+/// entries it matched, newest last (question 147).
+final class SearchMemo: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recent: [(query: SearchQuery, hits: [Int])] = []
+    private static let kept = 16
+
+    /// The entries `query` matches: remembered, or found among those of a
+    /// remembered query it narrows (the fewest), or among all of them.
+    func hits(_ query: SearchQuery, in entries: [TaskList.SearchEntry]) -> [Int] {
+        lock.withLock {
+            if let at = recent.lastIndex(where: { $0.query == query }) {
+                let found = recent.remove(at: at)
+                recent.append(found)
+                return found.hits
+            }
+            let base = recent.filter { query.narrows($0.query) }.min { $0.hits.count < $1.hits.count }?.hits
+            let hits = base.map { $0.filter { query.matches(haystack: entries[$0].haystack) } }
+                ?? entries.indices.filter { query.matches(haystack: entries[$0].haystack) }
+            recent.append((query, hits))
+            if recent.count > Self.kept { recent.removeFirst() }
+            return hits
+        }
+    }
+}
+
 final class SnapshotCache<Value: Sendable>: @unchecked Sendable {
     private let lock = NSLock()
     private var built: Value?
