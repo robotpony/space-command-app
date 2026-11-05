@@ -99,7 +99,7 @@ Finish what's open cleanly, with nothing half-built, so the playtest starts from
 Weeks of use on real folders, testing Space Command against this plan. Each test is one line in `TESTING.md`, ticked or failed in Show › Tests, with its steps under the same number in `TESTING-STEPS.md`; a failure goes in `BUGS.md` as one line with its T-number, and the coder fixes it before the phase ends.
 
 - [ ] Local testing, once Projects as a filter is in (Phase 25): the hand tests in `TESTING.md`, area by area from the top; its Later group isn't part of this phase (the user, 2026-11-03)
-- [ ] Long playtest on real roots across all tabs. Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
+- [ ] Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
 - [x] Help pass to 0.150.0, with the 2026-11-03 audit's 15 items: content session (0a4a6f80, not deployed)
 - [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed. T155's beachball doesn't block this (the user, 2026-11-03; it's deferred, `PLAN.md` › Future)
@@ -216,7 +216,6 @@ Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so
 - [x] Rename a project without renaming its folder, also from its right-click menu (0.151.0–0.153.0; decided, questions 87–88; `docs/design/projects.md` › Rename a project)
 - [ ] Space Command for Claude Code (`docs/design/claude.md` › The plugin): plugin 0.2.0 is built; a help page and the install command in Settings › Integrations are left, waiting on questions 128–130
 - [x] Answers sent straight to a session: a file the session reads first (0.152.0; plugin 0.3.0); channels later (decided, question 90; `docs/design/claude.md`)
-- [ ] The current focus in VS Code's status bar, through a file the app writes (0.152.2, built) and the extension watches (left, the vscoder's) (decided, question 92; `docs/design/claude.md`, `docs/design/vscode-command.md`)
 - [x] A session points the user at an item in the panel: a `CLAUDE.md` snippet in the help for `spacecommand://reveal` links, content session (d6f07954; `docs/help/tips.md`; decided, question 91; `docs/design/claude.md`)
 - [ ] Stretch: links in an opened copy's preview underline on hover, which needs an AppKit text view for the preview (question 6, the user, 2026-10-19: start without).
 
@@ -231,3 +230,4 @@ Ideas not yet in a phase. New ones land here, and move into a phase once the use
 Features to consider for 2.0, not committed and not before 1.0 (the user, 2026-11-03). New ones land here with a pointer to their notes.
 
 - [ ] System Reminders as a special project, read in with completion only (`docs/design/tasks.md` › System Reminders)
+- [ ] The current focus in VS Code's status bar: the app writes the file since 0.152.2, the extension's side is unbuilt (moved from Phase 25, the user, 2026-11-05; `docs/design/claude.md` › The focus file)
