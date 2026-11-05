@@ -78,6 +78,36 @@ extension PostsController {
         return nil
     }
 
+    /// A blog's new post, relative to its root: beside the newest post, in
+    /// its folder (a year folder included), named from the title, by day
+    /// when the blog's posts are (question 154).
+    func blogPostFile(_ title: String, in site: HugoSite) -> RootPath {
+        let folder = site.posts.first.map { ($0.file.path as NSString).deletingLastPathComponent } ?? site.ref.path
+        let name = MarkdownBlog.fileName(title: title, day: Self.today(), namedDays: site.namedDays)
+        return RootPath(root: site.ref.root, path: folder.isEmpty ? name : folder + "/" + name)
+    }
+
+    func exists(_ file: RootPath) -> Bool {
+        url(of: file).map { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) } ?? false
+    }
+
+    /// Create Post on a blog: one file, as a draft, through the Writer, so
+    /// ⌘Z takes it away. Nothing runs.
+    func createBlogPost(_ title: String, in site: HugoSite) async -> HugoError? {
+        if let reason = library.readOnly() { return HugoError(line: reason) }
+        let file = blogPostFile(title, in: site)
+        let newest = site.posts.first.flatMap { url(of: $0.file) }
+            .flatMap { (try? Data(contentsOf: $0)).flatMap { String(data: $0, encoding: .utf8) } }
+        let text = MarkdownBlog.draft(title: title, newest: newest, usesPublished: site.usesPublished)
+        if let refused = await library.perform("New Post", [FileChange(file, .create(text))]) {
+            return HugoError(line: RefusalText(refused, rootName: { _ in nil })?.message ?? "Couldn't create \(file.path).")
+        }
+        composing = nil
+        expanded = file
+        opener.open(file)
+        return nil
+    }
+
     /// The draft the app writes without `hugo`, in the archetype's format,
     /// or its newest post's.
     private func written(_ title: String, section: String, in site: HugoSite) -> String {
@@ -174,7 +204,7 @@ struct NewPostRow: View {
 
     #if DEBUG
     /// `--new-post`: a title typed, "Sidebars, revisited" or `--new-post-title`'s.
-    private static let fixture: String? = {
+    static let fixture: String? = {
         let arguments = CommandLine.arguments
         guard arguments.contains("--new-post") else { return nil }
         return arguments.firstIndex(of: "--new-post-title").flatMap { arguments.indices.contains($0 + 1) ? arguments[$0 + 1] : nil }
@@ -265,7 +295,55 @@ struct NewPostRow: View {
     }
 }
 
-/// Settings › Hugo Sites' New posts, per site: Match each section,
+/// New post on a blog: a title, and the file it makes under it, beside the
+/// newest post. Return writes it, Esc cancels; a file that's already
+/// there rings the field Amber, as on a Hugo site.
+struct BlogPostRow: View {
+    let site: HugoSite
+    let posts: PostsController
+    @State private var title = ""
+    @State private var working = false
+    @State private var problem: String?
+
+    var body: some View {
+        let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let file = posts.blogPostFile(trimmed.isEmpty ? "untitled" : trimmed, in: site)
+        let inside = site.ref.path.isEmpty ? file.path : String(file.path.dropFirst(site.ref.path.count + 1))
+        let taken = !trimmed.isEmpty && posts.exists(file)
+        let ready = !trimmed.isEmpty && !taken && !working
+        let shown = Text(inside).font(Typeface.code(byMeta: true))
+        EditCard(action: "New post in", destination: Text(site.name),
+                 note: taken ? Text("\(shown) is already there.")
+                     : working ? Text("Creating \(shown)…") : Text("Makes \(shown) as a draft."),
+                 warns: taken, verb: "Create Post", canSubmit: ready,
+                 cancel: { posts.composing = nil }, submit: { if ready { create(trimmed) } },
+                 field: AnyView(CardField(text: $title, placeholder: "Title", focus: 0, label: "New post title in \(site.name)",
+                                          warns: taken,
+                                          onSubmit: { _ in if ready { create(trimmed) } },
+                                          onCancel: { posts.composing = nil })
+                     .onChange(of: title) { problem = nil }),
+                 extra: problem.map { problem in
+                     AnyView(Text(problem).font(Typeface.prose()).foregroundStyle(Palette.terracotta)
+                         .fixedSize(horizontal: false, vertical: true))
+                 })
+            .onAppear {
+                #if DEBUG
+                if let fixture = NewPostRow.fixture { title = fixture }
+                #endif
+            }
+    }
+
+    private func create(_ title: String) {
+        guard !working else { return }
+        working = true
+        Task {
+            problem = await posts.createBlogPost(title, in: site)?.line
+            working = false
+        }
+    }
+}
+
+/// Settings › Sites' New posts, per Hugo site: Match each section,
 /// Folders, or Single files.
 struct NewPostLayoutPicker: View {
     let site: HugoSite

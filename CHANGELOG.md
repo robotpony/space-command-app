@@ -2,6 +2,18 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.156.0 — 2026-11-05
+
+### Added
+
+- Plain Markdown blogs on Posts. A folder whose Markdown files are mostly dated, by a `date:` or a name like `2026-11-05-stew.md`, is offered as "news looks like a blog". Treat as Blog lists it as a site, its posts newest first, and Stop Treating as Blog on its right-click menu or in Settings › Sites takes it back. You can also right-click a note and treat its folder as a blog.
+- A blog's drafts are posts with `draft: true`, `published: false` or `#draft`. Publish takes the draft flag off and fills in today's date if the post has none, and Unpublish makes it a draft again. Nothing is built or deployed, and ⌘Z undoes either.
+- New post on a blog makes one file beside the newest post, named from its title (and by today's date, when the blog names its posts that way), with the fields its posts use.
+
+### Changed
+
+- Settings › Hugo Sites is now Settings › Sites, and each site's settings start with its system: Hugo or Markdown blog.
+
 ## 0.155.5 — 2026-11-05
 
 ### Changed

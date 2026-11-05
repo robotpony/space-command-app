@@ -144,3 +144,32 @@ public extension MarkdownBlog {
         return lines.text
     }
 }
+
+/// New post on a plain Markdown blog (question 154): one file beside the
+/// newest post, named from the title, with the fields its posts use.
+public extension MarkdownBlog {
+    /// `stew.md`, or `2026-11-05-stew.md` for a blog that names its posts by day.
+    static func fileName(title: String, day: String, namedDays: Bool) -> String {
+        let slug = HugoNewPost.slug(title)
+        return (namedDays ? day + "-" : "") + (slug.isEmpty ? "untitled" : slug) + ".md"
+    }
+
+    /// A draft in the newest post's format: its title, the blog's draft
+    /// flag (`published: false` or `draft: true`), then the newest post's
+    /// other fields, empty. `date:` waits for Publish (question 153).
+    static func draft(title: String, newest: String?, usesPublished: Bool) -> String {
+        let format = HugoNewPost.format(archetype: nil, post: newest)
+        let delimiter = format == .toml ? "+++" : "---"
+        let assign = format == .toml ? " = " : ": "
+        var lines = [delimiter, "title\(assign)\(HugoNewPost.quoted(title))",
+                     usesPublished ? "published\(assign)false" : "draft\(assign)true"]
+        let own: Set<String> = ["title", "date", "publishDate", "draft", "published", "working_on"]
+        if let newest, let frontMatter = FrontMatter(MarkdownDocument(newest)) {
+            for field in frontMatter.fields where !own.contains(field.key) {
+                lines.append(field.key + assign + (field.list != nil ? "[]" : "\"\""))
+            }
+        }
+        lines.append(delimiter)
+        return lines.joined(separator: "\n") + "\n\n"
+    }
+}

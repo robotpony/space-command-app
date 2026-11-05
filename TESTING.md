@@ -81,6 +81,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Posts and Preview
 
+- [ ] T196. New post on a blog
 - [ ] T195. Settings › Sites names each site's system
 - [ ] T194. Publish and Unpublish on a blog
 - [ ] T193. A folder of dated posts becomes a blog

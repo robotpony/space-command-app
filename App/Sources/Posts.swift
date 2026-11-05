@@ -1142,11 +1142,8 @@ struct SiteCard: View {
             // always rightmost, which keeps its place as the deck grows and
             // shrinks. In its own scope, its details fold out under it.
             if site.system.builds { PreviewDeck(site: site, posts: posts, asks: true) }
-            // A blog's New post comes with its own writer (question 154).
-            if site.system == .hugo {
-                AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
-                    withAnimation(Motion.open) { posts.toggleComposing(site) }
-                }
+            AddTaskButton(group: site.name, open: posts.composing == site.ref, help: "New Post in \(site.name)") {
+                withAnimation(Motion.open) { posts.toggleComposing(site) }
             }
         } lead: {
             if everything { SiteDetails(site: site, posts: posts, state: state) }
@@ -1165,7 +1162,9 @@ struct SiteCard: View {
             }
             if !unbuilt.isEmpty || composing {
                 ItemSection(title: "Drafts") {
-                    if composing { NewPostRow(site: site, posts: posts, state: state) }
+                    if composing {
+                        if site.system == .markdown { BlogPostRow(site: site, posts: posts) } else { NewPostRow(site: site, posts: posts, state: state) }
+                    }
                     ForEach(unbuilt, id: \.file) { PostRow(post: $0, site: site, posts: posts, state: state, withYear: true) }
                 }
             }

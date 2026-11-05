@@ -59,4 +59,15 @@ struct MarkdownBlogTests {
         #expect(unpublished("Plain.\n", false) == "---\ndraft: true\n---\n\nPlain.\n")
         #expect(unpublished("---\ndraft: true\n---\n", false) == nil)
     }
+
+    @Test func aNewPostIsNamedAndFilledAsTheBlogsPostsAre() {
+        #expect(MarkdownBlog.fileName(title: "A good stew!", day: "2026-11-05", namedDays: false) == "a-good-stew.md")
+        #expect(MarkdownBlog.fileName(title: "A good stew!", day: "2026-11-05", namedDays: true) == "2026-11-05-a-good-stew.md")
+        let newest = "---\ntitle: Old\ndate: 2026-10-01\nauthor: Bruce\ntags: [bread]\n---\n\nBody.\n"
+        #expect(MarkdownBlog.draft(title: "New", newest: newest, usesPublished: false)
+            == "---\ntitle: \"New\"\ndraft: true\nauthor: \"\"\ntags: []\n---\n\n")
+        #expect(MarkdownBlog.draft(title: "New", newest: "+++\ntitle = \"Old\"\n+++\n", usesPublished: true)
+            == "+++\ntitle = \"New\"\npublished = false\n+++\n\n")
+        #expect(MarkdownBlog.draft(title: "New", newest: nil, usesPublished: false) == "---\ntitle: \"New\"\ndraft: true\n---\n\n")
+    }
 }

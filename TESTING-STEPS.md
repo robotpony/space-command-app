@@ -771,6 +771,15 @@ Since 0.156.0. After T193, with news a blog. Watch each file in your editor as y
 4. Unpublish Why stew: `draft: true` is added. Unpublish a journal post (no front matter): a front matter with `draft: true` is made. ⌘Z undoes each.
 5. Make a post the focus, then Publish it: you're asked first, as on a Hugo site, and Publish and End Focus does both in one ⌘Z.
 
+### T196. New post on a blog
+
+Since 0.156.0. After T193, with news and journal blogs.
+
+1. Click + on news and type "A good stew": the row says it makes `a-good-stew.md` as a draft. Create Post: it's in Drafts, open in your editor, with `title:`, `draft: true` and no `date:`, plus any other fields news's newest post has, empty.
+2. Click + on journal and type "Sidebars": it makes today's date and the title, `YYYY-MM-DD-sidebars.md`, beside journal's newest post, since journal names its posts by day.
+3. Type a title whose file is already there: the field rings Amber and says so, and Create Post waits.
+4. ⌘Z takes the new post away. Nothing is built, and no `hugo` runs.
+
 ### T195. Settings › Sites names each site's system
 
 Since 0.156.0. After T193.
