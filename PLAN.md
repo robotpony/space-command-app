@@ -63,7 +63,7 @@ What the beta's feedback and the 1.0 build need: fewer settings, no Debug-only s
 - [x] Settings rationalised before 1.0: five cuts, one fold, one move and one new default, in 0.155.0–0.155.1 (22794095, c163dd41; T191; questions 138–146; `docs/design/settings.md` › The review)
 - [ ] Remove the usage log entirely before the 1.0 release, code and stored counts alike (question 86; checked in Phase 21 · Review)
 - [ ] Performance: idle CPU, first scan and relaunch replay are within budget (the background benchmark). Left:
-  - [ ] Search at scale (question 13): timed 2026-11-05, both sizes over 40–50 ms a keystroke; at 100,000 items, cut the list build's work outside matching, then move it off the main thread (questions 74, 147; `docs/design/tasks.md` › Search at scale, timed)
+  - [x] Search at scale (questions 13, 74, 147): the list build cut to its matches and moved off the main thread, in 0.155.2–0.155.3 (9d6d0dc8, d5b763e4; `docs/design/tasks.md` › Search at scale, timed; rerun with `tools/search-bench.sh`)
   - [ ] Search's view cost at 4,000 items: 70–90 ms a keystroke, mostly SwiftUI drawing rows, against 50 ms (question 148)
   - [ ] Debug lag (seen 2026-10-18): compare with `/debug-release` on the same folders; if it stays, profile in Instruments and log it in `BUGS.md`. Search, the main case, is fast in Release.
   - [ ] UI timing: signposts around the list build, search filtering and the completion hold, and a scripted run under `xctrace` on the demo world, with budgets set from the first runs.
