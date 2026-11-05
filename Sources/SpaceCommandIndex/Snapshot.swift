@@ -107,6 +107,8 @@ public struct HiddenItems: Sendable {
     /// Hugo sites kept inside their project as fixtures (Settings ›
     /// Folders › Not sites), while microsites are projects.
     public var fixtureSites: [RootPath] = []
+    /// "notes looks like a blog" answered Not Now, while it still does.
+    public var blogSuggestions: [BlogSuggestion] = []
 
     public init() {}
 
@@ -395,6 +397,8 @@ public struct IndexSnapshot: Sendable {
     public var sites: [HugoSite] = [] { didSet { postsByFile = SnapshotCache<[RootPath: Post]>() } }
     /// Projects with tasks in their test folders, offered out once.
     public var testFolders: [TestFolderSuggestion] = []
+    /// Folders that look like plain Markdown blogs, not yet one or put away.
+    public var blogSuggestions: [BlogSuggestion] = []
     /// Every `@handle` on a task or idea, with how many open items mention
     /// it, most first: the people the tasks name, in place of a team file
     /// (docs/design/tasks.md, Mentions).

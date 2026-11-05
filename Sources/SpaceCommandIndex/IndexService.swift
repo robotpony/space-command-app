@@ -471,6 +471,19 @@ public actor IndexService {
         changed.yield(project.root)
     }
 
+    /// Treat as Blog, or Stop Treating as Blog (question 150). App-side; a
+    /// root's `.spacecommand.toml` can name blogs too, which this leaves alone.
+    public func setBlog(_ folder: RootPath, _ on: Bool) throws {
+        try store.setBlog(folder, on)
+        changed.yield(folder.root)
+    }
+
+    /// Not Now on "notes looks like a blog".
+    public func setBlogSuggestionDismissed(_ folder: RootPath, _ dismissed: Bool) throws {
+        try store.dismiss(folder, kind: BlogSuggestion.dismissalKind, dismissed: dismissed)
+        changed.yield(folder.root)
+    }
+
     /// Not Now on a "Treat as project?" suggestion (or undo it from Hidden).
     public func setSuggestionDismissed(_ folder: RootPath, _ dismissed: Bool) throws {
         try store.dismiss(folder, kind: ProjectSuggestion.dismissalKind, dismissed: dismissed)
@@ -853,6 +866,30 @@ public actor IndexService {
             snapshot.sites.append(PostIndex.site(ref, name: name, nestedIn: outer, config: config, configFile: file,
                                                  noteField: settings.draftNoteFields[ref] ?? PostFacts.defaultNoteField,
                                                  files: files, absolute: context.absolute))
+        }
+        // Plain Markdown blogs (question 150): those you made one, or a root's
+        // `.spacecommand.toml` names, each a site of its own; the rest of the
+        // folders that look like one are offered.
+        let chosenBlogs = Set((try? store.blogs()) ?? []).union(grants.flatMap { grant in
+            (live[grant.rootID]?.context.config.blogs ?? []).map {
+                RootPath(root: grant.rootID, path: $0.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
+            }
+        })
+        let hugoSites = snapshot.sites.map(\.ref)
+        let projectRefs = projects.map(\.ref)
+        for blog in chosenBlogs.sorted() where live[blog.root] != nil && !hugoSites.contains(where: { $0.contains(blog) }) {
+            let outer = IndexSnapshot.deepest(projectRefs.filter { $0 != blog }, containing: blog)
+            let own = name(blog)
+            let folderName = blog.path.isEmpty ? (grants.first { $0.rootID == blog.root }.map { ($0.path as NSString).lastPathComponent } ?? "")
+                : (blog.path as NSString).lastPathComponent
+            let title = own ?? outer.map { ProjectInfo.nestedName(folderName, at: blog.path, in: name($0) ?? folderName, at: $0.path) } ?? folderName
+            snapshot.sites.append(BlogIndex.site(blog, name: title, nestedIn: own == nil ? outer : nil, files: files))
+        }
+        let dismissedBlogs = Set(dismissed.filter { $0.kind == BlogSuggestion.dismissalKind }.map { RootPath(root: $0.rootID, path: $0.path) })
+        for grant in grants {
+            for found in BlogIndex.candidates(files, root: grant.rootID, sites: hugoSites) where !chosenBlogs.contains(found.folder) {
+                if dismissedBlogs.contains(found.folder) { snapshot.hidden.blogSuggestions.append(found) } else { snapshot.blogSuggestions.append(found) }
+            }
         }
         // Off the main thread, so the lists and a search's first keystroke find them ready.
         snapshot.warm()

@@ -11,17 +11,23 @@ public struct NoteFacts: Codable, Sendable, Hashable {
     public var draft: Bool
     /// `working_on:`, shown under a draft's title.
     public var note: String?
+    /// `#draft` at file level, on its own: a blog's draft rule reads it
+    /// apart from `working_on:` (question 151). Nil when it isn't there.
+    public var draftTag: Bool?
 
-    public init(title: String? = nil, draft: Bool = false, note: String? = nil) {
+    public init(title: String? = nil, draft: Bool = false, note: String? = nil, draftTag: Bool? = nil) {
         self.title = title
         self.draft = draft
         self.note = note
+        self.draftTag = draftTag
     }
 
     /// Nil when the file says nothing: no title, and not a draft.
     public init?(_ document: MarkdownDocument, frontMatter: FrontMatter?, fileTags: [Tag]) {
         let note = frontMatter?.string("working_on")
-        draft = note != nil || frontMatter?.bool("draft") == true || fileTags.contains { $0.name == "draft" }
+        let tagged = fileTags.contains { $0.name == "draft" }
+        draft = note != nil || frontMatter?.bool("draft") == true || tagged
+        draftTag = tagged ? true : nil
         self.note = note
         title = frontMatter?.string("title").map(FileFocus.displayTitle)?.nilIfEmpty ?? Self.heading(in: document)
         guard title != nil || draft else { return nil }

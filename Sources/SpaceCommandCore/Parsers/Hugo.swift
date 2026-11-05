@@ -16,6 +16,9 @@ public struct PostFacts: Codable, Sendable, Equatable {
     /// True when the title carries `#focus`, which Publish leaves in place
     /// (question 31); nil otherwise. Set by the scanner, from the file.
     public var titleFocus: Bool?
+    /// `published:`, Jekyll's and Eleventy's draft flag (false is a draft),
+    /// read for a plain Markdown blog (question 151); nil without one.
+    public var published: Bool?
 
     public init(title: String? = nil, date: String? = nil, draft: Bool = false, note: String? = nil,
                 fields: [String: String]? = nil) {
@@ -34,14 +37,15 @@ public struct PostFacts: Codable, Sendable, Equatable {
     public static let defaultNoteField = "working_on"
 
     public init?(_ frontMatter: FrontMatter) {
-        guard ["title", "date", "draft"].contains(where: { frontMatter[$0] != nil }) else { return nil }
+        guard ["title", "date", "draft", "published"].contains(where: { frontMatter[$0] != nil }) else { return nil }
         title = frontMatter.string("title").map(FileFocus.displayTitle)?.nilIfEmpty
         date = ["date", "publishDate"].lazy.compactMap { frontMatter.day($0) }.first.map { day in
             String(format: "%04d-%02d-%02d", day.year ?? 0, day.month ?? 0, day.day ?? 0)
         }
         draft = frontMatter.bool("draft") ?? false
+        published = frontMatter.bool("published")
         note = frontMatter.string("working_on")
-        let own: Set<String> = ["title", "date", "publishDate", "draft", "working_on"]
+        let own: Set<String> = ["title", "date", "publishDate", "draft", "published", "working_on"]
         let values = frontMatter.fields.filter { !own.contains($0.key) && $0.list == nil }
             .compactMap { field in frontMatter.string(field.key).map { (field.key, $0) } }
         fields = values.isEmpty ? nil : Dictionary(values, uniquingKeysWith: { first, _ in first })

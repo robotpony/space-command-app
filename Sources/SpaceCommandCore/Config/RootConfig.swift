@@ -11,6 +11,9 @@ public struct RootConfig: Sendable {
     public var tasks: [TaskFormat] = []
     /// Folders marked as projects (`promote = ["books/novel"]`).
     public var promote: [String] = []
+    /// Folders treated as plain Markdown blogs (`blogs = ["notes/news"]`),
+    /// beside those Treat as Blog keeps app-side (question 150).
+    public var blogs: [String] = []
     /// Symlinked folders the user chose to follow (`follow = ["shared/"]`).
     /// The target is watched as a granted folder of its own.
     public var follow: [String] = []
@@ -161,6 +164,8 @@ public struct RootConfig: Sendable {
             ignore = items
         case ("", "promote", .array(let items)):
             promote = items
+        case ("", "blogs", .array(let items)):
+            blogs = items
         case ("", "follow", .array(let items)):
             follow = items
         case ("", "not_sites", .array(let items)):

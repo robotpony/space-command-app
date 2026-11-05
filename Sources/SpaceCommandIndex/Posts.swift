@@ -19,6 +19,8 @@ public struct HugoSite: Hashable, Sendable {
     public var baseURL: URL?
     /// Newest first; undated posts last, by title.
     public var posts: [Post]
+    /// Hugo, or a plain Markdown blog (question 150).
+    public var system: SiteSystem = .hugo
 
     public var drafts: [Post] { posts.filter(\.isDraft) }
     public var published: [Post] { posts.filter { !$0.isDraft } }

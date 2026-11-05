@@ -18,8 +18,8 @@ import Testing
 
     /// `#draft` at file level: on the title heading, or a bare tag line.
     @Test func aFileLevelDraftTagMakesADraft() {
-        #expect(facts("# Starters #draft", "", "Text.") == NoteFacts(title: "Starters", draft: true))
-        #expect(facts("Some prose.", "", "#draft #p2", "", "More.") == NoteFacts(draft: true))
+        #expect(facts("# Starters #draft", "", "Text.") == NoteFacts(title: "Starters", draft: true, draftTag: true))
+        #expect(facts("Some prose.", "", "#draft #p2", "", "More.") == NoteFacts(draft: true, draftTag: true))
     }
 
     /// In prose, a list or a section's heading, it's only a tag.

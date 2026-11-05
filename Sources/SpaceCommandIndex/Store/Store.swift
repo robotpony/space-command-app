@@ -310,6 +310,16 @@ public final class Store: Sendable {
                 t.primaryKey(["rootID", "path", "name"])
             }
         }
+        migrator.registerMigration("v25: blogs") { db in
+            // Treat as Blog: folders read as plain Markdown blogs (question 150).
+            try db.create(table: "blog") { t in
+                t.column("rootID", .text).notNull()
+                t.column("path", .text).notNull()
+                t.primaryKey(["rootID", "path"])
+            }
+            // Every root reads its files again, for `published:` and `#draft` on their own.
+            try db.execute(sql: "UPDATE rootState SET eventID = NULL")
+        }
         return migrator
     }
 
@@ -354,7 +364,7 @@ extension Store {
     func removeRoot(_ root: RootID) throws {
         try db.write { db in
             for table in Self.cacheTables + ["rootGrant", "promotion", "dismissedSuggestion", "driftDoc", "hiddenHealth", "doneSeen",
-                                             "ideaSeen", "projectName", "projectEarlierName"] {
+                                             "ideaSeen", "projectName", "projectEarlierName", "blog"] {
                 try db.execute(sql: "DELETE FROM \(table) WHERE rootID = ?", arguments: [root])
             }
         }
@@ -516,6 +526,23 @@ extension Store {
                 try PromotionRecord(rootID: folder.root, path: folder.path).save(db)
             } else {
                 _ = try PromotionRecord.deleteOne(db, key: ["rootID": folder.root, "path": folder.path])
+            }
+        }
+    }
+
+    /// Folders Treat as Blog made blogs.
+    func blogs() throws -> [RootPath] {
+        try db.read { db in
+            try Row.fetchAll(db, sql: "SELECT rootID, path FROM blog").map { RootPath(root: $0["rootID"], path: $0["path"]) }
+        }
+    }
+
+    func setBlog(_ folder: RootPath, _ on: Bool) throws {
+        try db.write { db in
+            if on {
+                try db.execute(sql: "INSERT OR IGNORE INTO blog (rootID, path) VALUES (?, ?)", arguments: [folder.root, folder.path])
+            } else {
+                try db.execute(sql: "DELETE FROM blog WHERE rootID = ? AND path = ?", arguments: [folder.root, folder.path])
             }
         }
     }
