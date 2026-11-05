@@ -961,6 +961,8 @@ Since 0.153.5. Run `/debug` and test on your own copy. Copy some text with two l
 5. Copy something long enough to scroll inside the preview: it scrolls with the pointer over it, and hover still finds the right link after scrolling.
 6. With a tile open, press ⌘C and the list's arrow keys: they work as before. Text in the preview can't be selected, as before.
 7. Switch between light and dark: the text and links keep their colours.
+8. Since 0.154.2, on Today's `#p0` block, with a task holding a `[text](url)` link and one holding a bare `https://` link long enough to wrap: at rest they're Sage with no underline. Hover one: only it underlines, on both lines if it wraps. Note whether the pointer becomes a hand. Click it: it opens, and the row isn't selected or ticked. Click the words beside it: that's the row's click.
+9. Check the same on other rows and the focus card, a line with a search match marked, a done line (faint, with a faint underline), and a wiki link in a vault.
 
 ### T187. Send answers to a session
 

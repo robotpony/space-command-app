@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.154.2 — 2026-11-05
+
+### Changed
+
+- Links in tasks, ideas and the focus card now look and behave as they do in an opened copy: Sage, with an underline only when you hover over them. On a done or dimmed line they keep that line's colour and a faint underline, and hover underlines them more strongly.
+
 ## 0.154.1 — 2026-11-05
 
 ### Changed

@@ -309,7 +309,7 @@ struct TaggedText: View {
                 let styled = spans.reduce(Text("")) { text, span in
                     defer { offset += span.text.count }
                     let url = span.link.flatMap(URL.init(string:)) ?? span.wiki.flatMap { wikiNotes?.resolve($0) }
-                    return text + Self.text(span, url: url, found: found, at: offset)
+                    return text + Self.text(span, url: url, quiet: done || dim, found: found, at: offset)
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
                         .italic(span.italic)
@@ -364,12 +364,19 @@ struct TaggedText: View {
     @ViewBuilder
     private func styled(_ text: Text, _ parsed: Parsed, drawn: Bool) -> some View {
         let view = Group {
-            if drawn { text.textRenderer(ChipRenderer()) } else { text }
+            if parsed.hasLinks {
+                HoverLinks(text: text, underline: done ? Palette.faint : dim ? Palette.dim : Palette.sage)
+            } else if drawn {
+                text.textRenderer(ChipRenderer())
+            } else {
+                text
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
-        // Links keep the text's colour, underlined; a click on one opens
-        // it, and a click anywhere else is the row's.
-        .tint(done ? Palette.faint : dim ? Palette.dim : Palette.text)
+        // Links are Sage and underline on hover, as in an opened copy; a done
+        // or dim row's keep its colour, underlined faintly, or they'd vanish
+        // into it. A click on one opens it; a click anywhere else is the row's.
+        .tint(done ? Palette.faint : dim ? Palette.dim : Palette.sage)
         .environment(\.openURL, OpenURLAction { url in
             // A wiki link's note opens in its editor, as a row's file does.
             if url.isFileURL, let wikiNotes { wikiNotes.open(url) } else { NSWorkspace.shared.open(url) }
@@ -383,7 +390,7 @@ struct TaggedText: View {
     /// words, the span starting `at` one): a link carries its URL, so a
     /// click opens it. A wiki link that names no one note has none, and
     /// reads as plain text.
-    private static func text(_ span: InlineMarkdown.Span, url: URL?, found: [Range<Int>], at offset: Int) -> Text {
+    private static func text(_ span: InlineMarkdown.Span, url: URL?, quiet: Bool, found: [Range<Int>], at offset: Int) -> Text {
         if found.isEmpty, url == nil { return Text(span.text) }
         let characters = Array(span.text)
         // Each run of the span, cut where a mark starts or stops.
@@ -399,7 +406,10 @@ struct TaggedText: View {
             attributed.link = url
             let marked = found.contains { $0.contains(piece.0 + offset) }
             var run = Text(attributed)
-            if url != nil { run = run.underline(color: Palette.faint) }
+            if let url {
+                if quiet { run = run.underline(color: Palette.faint) }
+                run = run.customAttribute(LinkMark(url: url))
+            }
             return text + (marked ? run.customAttribute(SearchMark()) : run)
         }
     }
@@ -429,6 +439,8 @@ struct TaggedText: View {
         var shown: String
         var links: [String]
         var hasChips: Bool
+        /// A link or a wiki link in the words, which may underline on hover.
+        var hasLinks: Bool
 
         private struct Key: Hashable {
             var text: String
@@ -491,6 +503,10 @@ struct TaggedText: View {
             }
             self.shown = shown
             self.links = links
+            hasLinks = self.segments.contains { segment in
+                guard case .words(let words) = segment else { return false }
+                return words.spans.contains { $0.link != nil || $0.wiki != nil }
+            }
             hasChips = self.segments.contains { if case .words = $0 { false } else { true } }
         }
 
@@ -614,9 +630,41 @@ extension Text {
 /// what search found, then the text.
 struct ChipRenderer: TextRenderer {
     static let found = Palette.sage.opacity(0.32)
+    /// The pointer, in the text's own space, and the colour a link under it
+    /// underlines in.
+    var hover: CGPoint?
+    var underline = Palette.sage
+
+    /// The link under `hover`, whichever line that part of it is on.
+    /// Debug `--hover-link`: the first link, for `--snapshot`.
+    private func hovered(in layout: Text.Layout) -> LinkMark? {
+        #if DEBUG
+        if CommandLine.arguments.contains("--hover-link") {
+            for line in layout { for run in line { if let mark = run[LinkMark.self] { return mark } } }
+        }
+        #endif
+        guard let hover else { return nil }
+        for line in layout {
+            for run in line {
+                if let mark = run[LinkMark.self], run.typographicBounds.rect.contains(hover) { return mark }
+            }
+        }
+        return nil
+    }
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        let link = hovered(in: layout)
         for line in layout {
+            defer {
+                // Every run of the link, so one that wraps underlines on both lines.
+                if let link {
+                    for run in line where run[LinkMark.self] == link {
+                        let bounds = run.typographicBounds
+                        let rule = CGRect(x: bounds.rect.minX, y: bounds.origin.y + 1.5, width: bounds.rect.width, height: 1)
+                        context.fill(Path(rule), with: .color(underline))
+                    }
+                }
+            }
             // A line with nothing behind its words draws as it is, without
             // sizing each run.
             guard line.contains(where: { $0[TagChip.Look.self] != nil || $0[SearchMark.self] != nil }) else {
@@ -645,6 +693,30 @@ struct ChipRenderer: TextRenderer {
     }
 }
 
+
+/// Marks a link's run, so `ChipRenderer` can find it under the pointer.
+struct LinkMark: TextAttribute {
+    let url: URL
+}
+
+/// Words with links in them: tracks the pointer, so the link under it
+/// underlines. SwiftUI's Text can't say which link is hovered, so the
+/// renderer works that out from the runs it draws.
+private struct HoverLinks: View {
+    let text: Text
+    let underline: Color
+    @State private var pointer: CGPoint?
+
+    var body: some View {
+        text.textRenderer(ChipRenderer(hover: pointer, underline: underline))
+            .onContinuousHover { phase in
+                switch phase {
+                case .active(let place): pointer = place
+                case .ended: pointer = nil
+                }
+            }
+    }
+}
 
 /// A row's wiki links: the note each names, when it names one Markdown file
 /// in the row's root, and how to open it (`TasksController.wikiNotes`).
