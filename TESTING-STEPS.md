@@ -756,10 +756,11 @@ Since 0.156.0. Run `/reset-tests`, then `/debug`, and test on your own copy, in 
 
 1. Posts › All shows "journal looks like a blog" and "news looks like a blog", and nothing for `daily/`, whose files are named only by date.
 2. Open the news card: it says 4 of its 5 Markdown files are dated. Click Not Now: the card goes. Settings › Advanced › Hidden lists `blogs/news`, "Looks like a blog". Click Show Again: the card is back.
-3. Click Treat as Blog on news: news is listed on Posts as a site, with Drafts (Sketch, Upcoming, The first post) and its published posts (Links for October, Why stew) by their dates. It has no ▶, no + and no View on site. Press ⌘Z: it goes back to a card.
+3. Click Treat as Blog on news: news is listed on Posts as a site, with Drafts (Sketch, Upcoming, The first post) and its published posts (Links for October, Why stew) by their dates. It has a + (New post, T196) but no ▶ and no View on site. Press ⌘Z: it goes back to a card.
 4. Treat journal as a blog: Today, Rye, again, and First loaf, newest first, dated by their names, two from their year folders.
-5. Right-click news's name: Stop Treating as Blog puts it back to a card.
-6. In a vault, or a project folder you made a project, right-click a note in a folder of posts: Treat “folder” as Blog makes that folder a blog, and its posts leave the notes.
+5. Right-click news's name › Hide Posts: All posts offers it back as "news is a blog". Show Posts brings it back. Right-click again: Stop Treating as Blog puts it back to a card.
+6. Make `kitchen-notes/news` a blog in the demo world, or any blog inside a project, then Hide Posts: in the project's scope, its card reads "news is a blog inside kitchen-notes", not "a Hugo site".
+7. In a vault, or a project folder you made a project, right-click a note in a folder of posts: Treat “folder” as Blog makes that folder a blog, and its posts leave the notes.
 
 ### T194. Publish and Unpublish on a blog
 
@@ -786,7 +787,7 @@ Since 0.156.0. After T193.
 
 1. Settings › Sites (it was Hugo Sites) has a group per site, each starting with System: Hugo for a Hugo site, Markdown blog for news.
 2. A blog's group has New posts, Recent and Stop Treating as Blog, with no Draft note or Preview. Stop Treating as Blog there works as on Posts.
-3. Name a blog in a folder's `.spacecommand.toml` (`blogs = ["journal"]` in `blogs/`): its group says "Kept in .spacecommand.toml", and its right-click menu has a greyed "A Blog in .spacecommand.toml" in place of Stop Treating as Blog.
+3. Name a blog in the granted folder's `.spacecommand.toml`, with its path from there: `blogs = ["test/blogs/journal"]` in `~/projects/.spacecommand.toml` (`/reset-tests` takes `test/` entries out again). Its group says "Kept in .spacecommand.toml", and its right-click menu has a greyed "A Blog in .spacecommand.toml" in place of Stop Treating as Blog.
 4. Settings search: "markdown" and "blog" find System and Stop Treating as Blog.
 
 ### T182. Preview names what Hugo removed, and the pages using it

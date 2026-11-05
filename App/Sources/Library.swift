@@ -346,6 +346,36 @@ final class Library {
         }
     }
 
+    #if DEBUG
+    /// `--treat-blog` folders still to make blogs, so `--snapshot` waits for them.
+    var debugBlogsPending = 0
+
+    /// `--treat-blog <folder>`: Treat as Blog in the test index, once its
+    /// granted folder is in, with no ⌘Z entry.
+    func debugTreatAsBlog(_ folder: URL) {
+        debugBlogsPending += 1
+        func attempt(_ tries: Int) {
+            let path = folder.standardizedFileURL.path(percentEncoded: false)
+            let root = roots.first { root in
+                let top = root.info.url.standardizedFileURL.path(percentEncoded: false)
+                return path == top || path.hasPrefix(top.hasSuffix("/") ? top : top + "/")
+            }
+            guard let root, let index else {
+                if tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { attempt(tries - 1) } } else { debugBlogsPending -= 1 }
+                return
+            }
+            let top = root.info.url.standardizedFileURL.path(percentEncoded: false)
+            let inside = String(path.dropFirst(top.count)).trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            Task {
+                try? await index.setBlog(RootPath(root: root.id, path: inside), true)
+                await refresh()
+                debugBlogsPending -= 1
+            }
+        }
+        attempt(240)
+    }
+    #endif
+
     /// Not Now on "notes looks like a blog", or (false) back from Hidden.
     func dismissBlogSuggestion(_ folder: RootPath, _ dismissed: Bool = true) {
         change { try await $0.setBlogSuggestionDismissed(folder, dismissed) }

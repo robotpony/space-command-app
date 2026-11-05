@@ -155,6 +155,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let args = CommandLine.arguments
         let grants = args.indices.filter { args[$0] == "--grant" && $0 + 1 < args.count }.map { URL(filePath: args[$0 + 1]) }
         if !grants.isEmpty { library.add(grants, opening: false) }
+        // `--treat-blog <folder>` (with --store only): Treat as Blog on that
+        // folder in the test index, for --snapshot; can be given more than once.
+        if args.contains("--store") {
+            for at in args.indices where args[at] == "--treat-blog" && at + 1 < args.count {
+                library.debugTreatAsBlog(URL(filePath: args[at + 1]))
+            }
+        }
         // The usage log (Debug only, removed before 1.0): `--usage` prints it.
         if CommandLine.arguments.contains("--usage") {
             UsageLog.print()
@@ -438,10 +445,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Runs `then` once the index has read every folder, `--grant` ones
     /// included: two seconds at least, and a minute at most.
+    /// `--treat-blog` folders not yet blogs.
+    private var blogsPending: Bool {
+        #if DEBUG
+        library.debugBlogsPending > 0
+        #else
+        false
+        #endif
+    }
+
     private func waitForFirstScan(since start: Date = .now, then: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in
             let waited = Date.now.timeIntervalSince(start)
-            let scanned = library.snapshot != nil && library.adding.isEmpty
+            let scanned = library.snapshot != nil && library.adding.isEmpty && !blogsPending
             if waited >= 60 || (waited >= 2 && scanned) { return then() }
             waitForFirstScan(since: start, then: then)
         }

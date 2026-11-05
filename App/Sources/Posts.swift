@@ -933,8 +933,11 @@ struct PostsView: View {
     private func nested(in ref: RootPath, name: String) -> some View {
         if state.query.isEmpty {
             ForEach(posts.nestedSites(in: ref).offered, id: \.ref) { nested in
-                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a Hugo site inside \(name)"),
-                               why: "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
+                // A blog here is one you made and then hid (question 150).
+                SuggestionCard(text: .suggestion("**\(Self.inside(nested))** is a \(nested.system == .markdown ? "blog" : "Hugo site") inside \(name)"),
+                               why: nested.system == .markdown
+                                   ? "You made it a blog and hid its \(nested.posts.count) \(nested.posts.count == 1 ? "post" : "posts"). They can show here again."
+                                   : "A theme's demo or a docs site, most likely, so its posts wait until you ask.",
                                choices: [Choice(title: "Show Posts") { posts.show(nested) }])
             }
             // Folders inside it that look like a blog (question 150).

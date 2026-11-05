@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.156.1 — 2026-11-05
+
+### Fixed
+
+- A blog you hid inside a project is offered back as a blog inside that project on Posts, not as a Hugo site.
+
 ## 0.156.0 — 2026-11-05
 
 ### Added
