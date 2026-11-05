@@ -321,7 +321,7 @@ The panel has two window buttons at its top left, red and green, as other Mac wi
 | Green, on a floating panel | Docks it to the nearer edge |
 | <kbd>⌥</kbd>-click green, on a floating panel | Makes it full height where it is |
 
-A docked panel sits flush against its side of the screen, the menu bar, and the Dock. Drag its inner side edge to change its width, and it stays docked. Drag its top or bottom edge, or the side against the screen, and it floats at the size you dragged it to. You can also let the panel go by dragging its header. Let go of a floating panel with its bottom edge below the screen and it slides back up, so that edge stays in reach.
+A docked panel sits flush against its side of the screen, the menu bar, and the Dock. Drag its inner side edge to change its width, and it stays docked. Drag its top or bottom edge, or the side against the screen, and it floats at the size you dragged it to. You can also let the panel go by dragging its header, the filter bar's blank space, or the last few points of a list. Let go of a floating panel with its bottom edge below the screen and it slides back up, so that edge stays in reach.
 
 **Settings › General › Panel › Keep panel in front** sets whether the panel stays over other apps' windows:
 
@@ -392,9 +392,10 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | --- | --- |
 | **Space Command for Obsidian** | Shows how many vaults have the Obsidian plugin on, and whether any need an update, with **Get Plugin…** (see [Check which vaults have it](obsidian.md#check-which-vaults-have-it)) |
 | **Space Command for VS Code** | Shows which editors have the extension, such as "In VS Code and Cursor", and whether an update is available, with **Get Extension…** (see [Space Command for VS Code](vscode.md)) |
+| **Space Command for Claude Code** | Shows whether the Claude Code plugin is installed, and whether an update is available, with **Download…** and a button that copies the Terminal commands (see [Space Command for Claude Code](claude-code.md)) |
 | **Request an Integration…** | Opens a new mail to support@space-command.ca, titled "Integration request", with your version filled in. Nothing is sent until you send it. |
 
-![Settings › Integrations. Space Command for Obsidian reads "Not installed", with Get Plugin…, and Space Command for VS Code reads "Not installed", with Get Extension…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
+![Settings › Integrations. Space Command for Obsidian reads "Not installed", with Get Plugin…. Space Command for VS Code reads "In VS Code", with Get Extension…. Space Command for Claude Code reads "Not installed", with Copy Install Steps and Download…. Request an Integration… sits under them.](shot:settings-integrations "Settings › Integrations.")
 
 ### Tasks
 

@@ -21,6 +21,7 @@ Integrations are optional: Space Command reads your files the same way without t
 
 - [Space Command for Obsidian](obsidian.md): the optional Obsidian plugin: tags as you type, tag commands, blocks, and switching between the apps.
 - [Space Command for VS Code](vscode.md): an early test of the extension for VS Code, Cursor, and VSCodium: tag commands, and switching between the apps.
+- [Space Command for Claude Code](claude-code.md): an early test of the Claude Code plugin: questions copied to the Clipboard tab, and your answers sent back.
 
 Want Space Command in another app? Ask for it, and say how you'd use it.
 
@@ -31,4 +32,4 @@ Want Space Command in another app? Ask for it, and say how you'd use it.
 - [Key commands](keys.md): every key, by where it works, and search and the filter bar.
 - [Tips and special interactions](tips.md): clicks, double-clicks, and right-click menus worth knowing.
 
-These pages describe Space Command `0.153.4`.
+These pages describe Space Command `0.154.0`.

@@ -130,7 +130,7 @@ When a link carries tracking parameters, such as `utm_source`, `fbclid`, or `gcl
 
 **Settings › Clipboard** has Clean Link's switch and a keyboard shortcut slot. Click the ▸ beside it to edit the list of parameters it takes out. It's in the Services menu too, as **Space Command: Clean Link**.
 
-Links in an opened copy's preview show in Sage. Click one to open it in your browser. A click elsewhere on the preview still shows the original.
+Links in an opened copy's preview show in Sage. Hover over one and it underlines, and the pointer becomes a hand. Click one to open it in your browser. A click elsewhere on the preview still shows the original.
 
 ## Turning a copy into a task
 
@@ -176,7 +176,7 @@ To see your references, choose **Saved** in the filter bar. With a project picke
 
 ## Answering questions
 
-A Claude session, or anything else, can ask you numbered questions. Copy the list, and you can answer it on the Clipboard tab, then paste your answers back. Space Command for Claude Code, a plugin, copies a session's questions for you, with the **␣⌘ Questions** line on top.
+A Claude session, or anything else, can ask you numbered questions. Copy the list, and you can answer it on the Clipboard tab, then paste your answers back. [Space Command for Claude Code](claude-code.md), a plugin, copies a session's questions for you, with the **␣⌘ Questions** line on top.
 
 A list of things to sort into your plan, rather than questions, starts `␣⌘ Triage` instead (see [Triage lists](triage.md)).
 
@@ -219,7 +219,7 @@ The session reads them with your next prompt to it, or when it starts or resumes
 If the button stays on **Waiting for Session**:
 
 - The session hasn't had a prompt yet. Send it one.
-- The plugin may not be on. Space Command can't tell from here, so **Copy Answers** is the way through.
+- The plugin may not be on. **Settings › Integrations** shows whether it's installed, and **Copy Answers** still works without it.
 - The session may be gone. Answers nobody reads are removed after a week.
 
 The session is found by the sender on the ␣⌘ line, in that copy's Git folder. A session with no name is found by its folder's name. A list you turned **Q&A** on for yourself has no ␣⌘ line, so it has no button. After a relaunch the button starts over, though answers already sent still reach the session.
@@ -241,7 +241,7 @@ To search, click the magnifier, or press <kbd>⌘F</kbd>. Search matches a copy'
 
 ## Agent maps
 
-With the Space Command for Claude Code plugin, run `/space-command:agent-map` in any Claude Code session, and it copies a map of the sessions running on your Mac: who each one is, what it works on, and who it hands work to. The copy lands in All copies as "15 sessions in 9 places", marked Agents.
+With the [Space Command for Claude Code](claude-code.md) plugin, run `/space-command:agent-map` in any Claude Code session, and it copies a map of the sessions running on your Mac: who each one is, what it works on, and who it hands work to. The copy lands in All copies as "15 sessions in 9 places", marked Agents.
 
 Open it to see each place with its sessions under it: a coloured dot, the session's name and role, what it works on, and the sessions it sends work to. **Copy** writes the text as it came.
 
