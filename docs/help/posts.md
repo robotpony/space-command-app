@@ -23,7 +23,7 @@ Its dashed card offers **Show Posts** again.
 
 ### Microsites as projects
 
-To make a Hugo site inside a project, like a `docs/` site, a project of its own, turn on **Settings › Hugo Sites › Treat Hugo sites inside a project as projects**.
+To make a Hugo site inside a project, like a `docs/` site, a project of its own, use **Settings › Hugo Sites › Treat Hugo sites inside a project as projects**. It's on by default; turn it off to keep such sites inside their project.
 
 Sites that are only test fixtures stay inside their project, with their dashed cards. The "Never treat these as Hugo sites" list under the switch names their folders. Their files are still read, so their tasks still show; to skip a folder's files, add it to that folder's ignores in **Settings › Folders**. It shows only while the switch is on. By default it holds:
 
@@ -328,7 +328,7 @@ The deck at the right of each site's header, left of **+**, runs it:
 
 - **▶** starts the server.
 - While it starts, the dot beside "starting" pulses quickly, and **■** cancels.
-- Once it's running, `● :1313` shows in Sage, with a slow pulse (a still dot with **Show fewer animations** on), and **■** stops it.
+- Once it's running, `● :1313` shows in Sage, with a slow pulse (a still dot with the system's Reduce Motion on), and **■** stops it.
 
 Space Command gives each server a port nothing else is using, so it may not be 1313, and a matching address, so the pages' links stay on the copy running on your Mac.
 

@@ -1,6 +1,6 @@
 # Focus and calm
 
-Space Command keeps one thing in front of you and the rest out of the way. It asks rather than decides, it lets a finished task linger long enough to undo, and it can fold away what you're not working on. This page gathers those parts: focus, finishing, snoozing, Quiet, fewer animations, and the suggestions that wait for your say.
+Space Command keeps one thing in front of you and the rest out of the way. It asks rather than decides, it lets a finished task linger long enough to undo, and it can fold away what you're not working on. This page gathers those parts: focus, finishing, snoozing, Quiet, Reduce Motion, and the suggestions that wait for your say.
 
 ## Focus
 
@@ -281,16 +281,16 @@ Quiet projects fold away rather than vanish:
 
 While Quiet is on, the menu bar mark hides its `#p0` dot. <kbd>⌘F</kbd> search still finds items in quiet projects.
 
-## Show fewer animations
+## Reduce Motion
 
-To calm the panel's motion:
+Space Command follows macOS's **Reduce Motion**. To calm the panel's motion:
 
-1. Open **Settings › Appearance**.
-2. Turn on **Show fewer animations**.
+1. Open **System Settings › Accessibility › Motion**.
+2. Turn on **Reduce Motion**.
 
-The panel then fades in place instead of sliding in from its edge, search fades in instead of sliding, and Posts jumps to a year instead of scrolling there. It's the same as macOS's **Reduce Motion**, for Space Command alone, so other apps keep their motion. With Reduce Motion on in System Settings, Space Command already moves less, whatever this setting says.
+The panel then fades in place instead of sliding in from its edge, search fades in instead of sliding, rows appear in place rather than open and close, and Posts jumps to a year instead of scrolling there. Other apps move less too, since it's the system's setting.
 
-Even with every animation on, Space Command moves only to show a change you made or one it noticed: something opened, finished, or moved. Nothing moves for decoration.
+Even with Reduce Motion off, Space Command moves only to show a change you made or one it noticed: something opened, finished, or moved. Nothing moves for decoration.
 
 ## Less on screen
 

@@ -52,7 +52,7 @@ Three defaults, set before anything is scanned. Each can be changed later in Set
 | --- | --- | --- |
 | **Show posts for Hugo sites** | On | Lists each site's drafts and posts on the Posts tab |
 | **Suggest folders that look like projects** | On | Suggests folders with a `PLAN.md` or numbered chapters. Each becomes a project only if you say yes |
-| **Treat Hugo sites inside a project as projects** | Off | Makes a site inside a repo, like its `docs/` site, a project of its own |
+| **Treat Hugo sites inside a project as projects** | On | Makes a site inside a repo, like its `docs/` site, a project of its own |
 
 Click **Scan Folders** to read your folders.
 
@@ -337,7 +337,7 @@ To have the panel come back as you left it when Space Command starts (shown or h
 
 The panel lives on your desktops, and stays off full-screen apps. To see it over one, open it there with the keyboard shortcut, the ␣⌘ mark, or **Show Panel**. It stays for that time only, and leaves when you move to another Space or hide it.
 
-The buttons are coloured while the panel is in front, and grey while it isn't. With them showing, **About Space Command** is in the ⋮ menu, in place of the ␣⌘ badge. To turn them off, clear **Settings › Appearance › Window buttons**.
+The buttons are coloured while the panel is in front, and grey while it isn't.
 
 ## Settings
 
@@ -352,8 +352,8 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Panel › Dock to screen edges** | Docks the panel when you drop it near a screen edge (on by default; see [Window buttons](#window-buttons)) |
 | **Panel › Keep panel in front** | Whether the panel stays over other apps' windows: **Never**, **When docked** (the default), or **Always** |
 | **Panel › Reopen where you left it** | Brings the panel back at launch as you left it: shown or hidden, docked or floating, and where it was (off by default) |
-| **Panel › Show the filter bar by default** | Starts the panel with the filter bar showing (on by default). <kbd>⌘F</kbd> or the bar's ⓧ shows or hides it until you quit (see [Search and the filter bar](keys.md#search-and-the-filter-bar)) |
 | **Projects › Quiet** | Folds projects with no activity past Stale after into a **Quiet (N)** line on the projects board, and hides the `#p0` dot, Today's draft and copy lines, and the Clipboard's question dots. A project with a focus or a `#p0` stays out (off by default; see [Quiet](focus.md#quiet)) |
+| **Projects › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default; see [What Today lists](tasks.md#what-today-lists)). The draft's line leaves on the **Squash clipboard copies** delay. |
 | **Projects › Suggest folders that look like projects** | Suggests folders with a `PLAN.md` or numbered chapters as projects, under the projects board (on by default) |
 | **Projects › Stale after** | When a project, and a task on Today's Stale, reads as stale (30 days, by default) |
 
@@ -362,12 +362,10 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | Setting | Does |
 | --- | --- |
 | **Appearance** | Picks System, Light, or Dark |
-| **Show fewer animations** | Fades the panel in place instead of sliding it, and has rows appear in place rather than open and close, as with the system's Reduce Motion, without changing other apps (off by default) |
 | **Menu bar and Dock › Menu bar icon** | Picks the ␣⌘ mark's look, or hides it (see [Menu bar or Dock](#menu-bar-or-dock)) |
 | **Menu bar and Dock › Show a dot in the menu bar for `#p0` tasks** | Shows the Terracotta dot beside the ␣⌘ mark, and a badge on the Dock icon, while any `#p0` task or bug is open. Ideas don't count (on by default; see [The menu bar dot](focus.md#the-menu-bar-dot)) |
 | **Menu bar and Dock › Show in Dock and app switcher** | Keeps Space Command in the Dock and <kbd>⌘Tab</kbd> (see [Menu bar or Dock](#menu-bar-or-dock)) |
-| **Menu bar and Dock › Window buttons** | Shows red and green buttons at the panel's top left: red hides it, green floats or docks it (on by default; see [Window buttons](#window-buttons)) |
-| **Dates › Format** and **Relative dates** | Pick how dates are written, and for how many days a date reads as relative, such as "2 days ago" (or never) |
+| **Dates › Format** | Picks how dates are written, and for how long a recent date reads as relative, such as "2 days ago" (or never), in one choice |
 
 ### Folders
 
@@ -401,7 +399,6 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 
 | Setting | Does |
 | --- | --- |
-| **Today › Draft in progress** and **Latest copy** | Show the draft you changed last and your latest copy under Today's focus card (both on by default). The draft's line leaves on the **Squash clipboard copies** delay. |
 | **Today › Squash done tasks** | Sets how long finished tasks stay in the list (5 minutes, by default; see [Finished tasks](tasks.md#finished-tasks)) |
 | **New tasks › Add new tasks to** | Names the file new tasks go to (`TODO.md`, by default) |
 | **Task files** | Turns well-known task files on or off, and adds a folder's own task formats (all well-known files on, by default) |
@@ -411,7 +408,7 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | Setting | Does |
 | --- | --- |
 | **Show posts for Hugo sites** | Lists each site's posts on the Posts tab. Off, a site's posts wait until you show it there (on by default; see [Which sites show](posts.md#which-sites-show)) |
-| **Treat Hugo sites inside a project as projects** | Makes a site inside a project a project of its own in the picker (see [Microsites as projects](posts.md#microsites-as-projects)) |
+| **Treat Hugo sites inside a project as projects** | Makes a site inside a project a project of its own in the picker (on by default; see [Microsites as projects](posts.md#microsites-as-projects)) |
 | **Never treat these as Hugo sites** | Folders that look like sites but aren't, such as test fixtures |
 | **Preview › Command** | The command **Preview** runs (see [The command](posts.md#the-command)) |
 | A site's group | Sets how the site's new posts are laid out, how many of its posts show with **All** picked, its draft note's field, and its own Preview command (see [Site settings](posts.md#site-settings)) |
@@ -424,7 +421,6 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | **Copies › Squash clipboard copies** | Sets how long copies stay on the Clipboard tab (the next day, by default; see [Squashing copies](clipboard.md#squashing-copies)), and how long Today's draft line stays after your last edit |
 | **Chips** | Turns each chip on or off, with its keyboard shortcut. Off hides the chip only (see [Choosing the chips](clipboard.md#choosing-the-chips)) |
 | **Unindent ▸ On by default** and **Starts at** | Whether a copy with an indent opens with Unindent on (on, by default), and the mode it opens in (Flush, by default; see [Unindent](clipboard.md#unindent)) |
-| **Markdown ▸** | The styles the Markdown chip's menu lists (see [Markdown styles](clipboard.md#markdown-styles)) |
 | **Clean Link ▸** | The tracking parameters Clean Link takes out (see [Copied links](clipboard.md#copied-links)) |
 | **References › Save copies to** | Names the file saved references go to (`REFERENCE.md`, by default) |
 | **References › All copies save to** | Picks the watched folder whose `REFERENCE.md` All copies saves to (asked on the first save, with several folders; see [Saving a reference](clipboard.md#saving-a-reference)) |
@@ -435,7 +431,6 @@ Open Settings with <kbd>⌘,</kbd>, or **Settings…** in the ⋮ menu or the �
 | --- | --- |
 | **Ignored in every folder** | What's skipped in all your folders, such as `node_modules` (see [Leaving folders out](#leaving-folders-out)) |
 | **Honour .gitignore** | Skips what each repo's `.gitignore` leaves out |
-| **Docs may be out of date** | When a project's docs read as out of date (30 days, by default; see [Health flags](projects.md#health-flags)) |
 | **Hidden** | Brings back suggestions and flags you put away (see [Bringing things back](projects.md#bringing-things-back)) |
 | **Read every folder again** | Reads every folder from scratch, with **Read Again**. Your settings and history stay. |
 | **Reset the panel** | Starts the panel over, as on first launch, keeping your folders, your settings, and the focus you set on files and projects |

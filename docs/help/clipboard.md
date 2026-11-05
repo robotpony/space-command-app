@@ -10,7 +10,7 @@ To keep every copy, with the panel open or closed:
 
 Without Allow, nothing is watched while the panel is closed, since macOS would ask on every copy.
 
-Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › Tasks › Today › Latest copy**. [Quiet](focus.md#quiet) hides it too.
+Today shows your latest copy in one line under the focus card. Click it to open that copy on the Clipboard tab. Turn it off with **Settings › General › Projects › Latest copy**. [Quiet](focus.md#quiet) hides it too.
 
 The Clipboard tab keeps your last few copies and suggests a clean-up for each. Text from a terminal comes out reflowed, rich text comes out as Markdown, and any copy can become a task or a saved reference.
 
@@ -110,8 +110,6 @@ To change how Markdown is written:
 The style is remembered, and every clean-up that writes Markdown uses it.
 
 A short line that's wholly bold, standing on its own, becomes a heading: one level below the copy's highest `#` heading, or `##`. **Bold headings** leaves it bold.
-
-To choose which styles the menu lists, open **Settings › Clipboard**, click the ▸ beside **Markdown**, and check them. At least one stays on.
 
 ### Choosing the chips
 

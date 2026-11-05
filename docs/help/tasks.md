@@ -184,7 +184,7 @@ Under the focus card, two lines show where you left off, each with its age:
 - **Draft in progress**: the draft you changed last, within your stale threshold: a post, or a draft note in a vault or a folder you made a project (see [Notes and docs](posts.md#notes-and-docs)). Click a post to open it on its own on Posts, or a note to open it in your editor. The line leaves after the **Squash clipboard copies** delay, counted from your last edit, or on **Squash in Today**, and comes back when you edit it again. The draft itself stays.
 - **Latest copy**: the last thing you copied. Click it to open the copy on Clipboard.
 
-Turn either off in **Settings › Tasks › Today**. [Quiet](focus.md#quiet) hides both. With a project picked, both show whatever those say.
+Turn either off in **Settings › General › Projects**. [Quiet](focus.md#quiet) hides both. With a project picked, both show whatever those say.
 
 Then come the `#p0` card and your tasks. Today goes by each task's own line, not its file. Editing one line of a busy `PLAN.md` brings in that task only, not every open one in the file. Tasks already in a file when Space Command first read it count as old.
 
@@ -199,7 +199,7 @@ Today keeps to a budget, so a busy day still reads at a glance. Your focus, the 
 
 Finished rows keep their place until you choose **Squash Done**. The rows that take their place arrive with a Sage tint that fades.
 
-When a file changes, rows it adds open into the list, and rows it takes out fade before the gap closes. With the system's Reduce Motion, or **Settings › Appearance › Show fewer animations**, they appear in place with the Sage tint and leave without sliding.
+When a file changes, rows it adds open into the list, and rows it takes out fade before the gap closes. With the system's Reduce Motion on, they appear in place with the Sage tint and leave without sliding.
 
 Items group by project. Folders that aren't projects group under their folder's name, and an Obsidian vault gets its own group. In each group, tasks come first and ideas follow. Within a section, rows go by priority, then in the file's order. Today lists its rows the same way.
 
@@ -265,7 +265,7 @@ Anything but **All** shows in the title, as in "All tasks · Ideas" or "starter-
 
 To search, click the magnifier, or press <kbd>⌘F</kbd> (see [Search and the filter bar](keys.md#search-and-the-filter-bar)). The field opens over the choices. Its ⓧ, or <kbd>Esc</kbd>, clears it and folds it back. While you search, only the focus card and the results show. The other cards come back when you clear the search.
 
-To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays hidden until you quit, and while it's hidden, the title still names the choice. To start without the bar, clear **Settings › General › Panel › Show the filter bar by default**.
+To hide the bar, click the small faint ⓧ at its right end. Press <kbd>⌘F</kbd> to show it again. It stays hidden until you show it, even after you quit. While it's hidden, the title still names the choice.
 
 ## Changing an item
 

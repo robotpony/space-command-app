@@ -143,7 +143,7 @@ To act on a flag:
 - **Add Task** writes a task for the fix, such as "Add a LICENSE", to the project's `TODO.md`. The flag then reads "· task in TODO.md".
 - **Ignore** drops that file from the project's checks.
 
-**Settings › General › Projects › Stale after** and **Settings › Advanced › Docs may be out of date** set when a project reads as stale, and when its docs may be out of date.
+**Settings › General › Projects › Stale after** sets when a project reads as stale. A doc may be out of date once its project's latest activity is 30 days newer than the doc's review date.
 
 ### Project Info
 
@@ -180,7 +180,7 @@ The Next card goes by priority, then in the Tasks tab's order, with a plan's oth
 
 Next's rows work as they do on Tasks: click a row's words for its actions, or right-click it for its menu. <kbd>↓</kbd> and <kbd>↑</kbd> move through them, and <kbd>Space</kbd> ticks the selected one. A row you tick stays on the card, and the next task joins it. Press <kbd>⌘Z</kbd> to take the tick back.
 
-Click the draft's or the copy's line to open it (see [What Today lists](tasks.md#what-today-lists)). The switches for those lines in **Settings › Tasks › Today**, and [Quiet](focus.md#quiet), change All today only, so both lines still show with a project picked.
+Click the draft's or the copy's line to open it (see [What Today lists](tasks.md#what-today-lists)). The switches for those lines in **Settings › General › Projects**, and [Quiet](focus.md#quiet), change All today only, so both lines still show with a project picked.
 
 Today's other choices, such as **Top** and **Stale**, narrow to the project as they are. There's no `#p0` card or progress line with a project picked.
 

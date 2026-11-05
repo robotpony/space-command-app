@@ -23,7 +23,7 @@ A Terracotta dot beside the mark means there's an open `#p0` somewhere. It hides
 | Make the panel shorter or taller | Drag its top or bottom edge. A docked panel floats at the new size. |
 | Hide the panel | Click the red button at its top left or the ␣⌘ mark in the menu bar, choose **Hide Panel** from the ⋮, or press <kbd>⌘W</kbd> or <kbd>⌘M</kbd>. |
 | Float or dock the panel | Click the green button at its top left. <kbd>⌥</kbd>-click it to make a floating panel full height. |
-| Open About | Choose **About Space Command** from the ⋮, or click the ␣⌘ badge at the left of the header when the window buttons are off. |
+| Open About | Choose **About Space Command** from the ⋮. |
 | Open these help pages | Click the ⋮, and choose **Space Command Help**. |
 | Switch tabs | Click the tab, or press <kbd>⌘1</kbd> to <kbd>⌘4</kbd>: Today, Tasks, Posts, and Clipboard. |
 | Pick a project | Click the title, then type part of its name, or choose it from Recent or its folder. Press <kbd>⌥⌘1</kbd> for All. |
