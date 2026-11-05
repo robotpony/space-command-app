@@ -305,6 +305,10 @@ Anything you can make the focus has **Copy** on its right-click menu: a task or 
 
 Each copy is filed under its project, or its post's site, on the [Clipboard tab](clipboard.md#copies-by-project), whatever's in view.
 
+### Links
+
+Links in tasks, ideas, and the focus card show in Sage, and underline when you hover over them. On a done or dimmed line, a link keeps that line's colour and a faint underline, which gets stronger on hover.
+
 ### Wiki links
 
 Obsidian-style wiki links show as their text, styled like a link:

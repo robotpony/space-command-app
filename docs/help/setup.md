@@ -321,7 +321,7 @@ The panel has two window buttons at its top left, red and green, as other Mac wi
 | Green, on a floating panel | Docks it to the nearer edge |
 | <kbd>⌥</kbd>-click green, on a floating panel | Makes it full height where it is |
 
-A docked panel sits flush against its side of the screen, the menu bar, and the Dock. Drag its inner side edge to change its width, and it stays docked. Drag its top or bottom edge, or the side against the screen, and it floats at the size you dragged it to. You can also let the panel go by dragging its header, the filter bar's blank space, or the last few points of a list. Let go of a floating panel with its bottom edge below the screen and it slides back up, so that edge stays in reach.
+A docked panel sits flush against its side of the screen, the menu bar, and the Dock. Drag its inner side edge to change its width, and it stays docked. Drag its top or bottom edge, or the side against the screen, and it floats at the size you dragged it to. You can also let the panel go by dragging its header, the filter bar's blank space, or the last few points of a list. Let go of a floating panel with its bottom edge below the screen and it shortens to fit, with its top staying where you dropped it. At its minimum height, it moves up instead.
 
 **Settings › General › Panel › Keep panel in front** sets whether the panel stays over other apps' windows:
 
