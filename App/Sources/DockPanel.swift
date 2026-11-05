@@ -113,6 +113,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         // which keeps it off full-screen apps' Spaces by itself (T88).
         panel.collectionBehavior = Self.everyDesktop
         traceSpaceChanges()
+        traceClicksElsewhere()
         watchDisplays()
         panel.isMovableByWindowBackground = true
         panel.backgroundColor = .clear
@@ -603,6 +604,20 @@ final class DockPanel: NSObject, NSWindowDelegate {
         panel.orderFrontRegardless()
         panel.makeKey()
         traceKey("bring forward")
+    }
+
+    /// `--trace-windows`: a left click that didn't reach the panel, and where
+    /// it landed: over an edge's resize cursor, that says the click went past.
+    private func traceClicksElsewhere() {
+        #if DEBUG
+        guard CommandLine.arguments.contains("--trace-windows") else { return }
+        NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                NSLog("[windows] click elsewhere at %@, panel frame %@", NSStringFromPoint(NSEvent.mouseLocation), NSStringFromRect(self.panel.frame))
+            }
+        }
+        #endif
     }
 
     /// `--trace-windows`: the panel's frame and whether it's floating, at
@@ -1409,7 +1424,8 @@ private final class Panel: NSPanel {
     override func sendEvent(_ event: NSEvent) {
         #if DEBUG
         if Self.tracing, [.leftMouseDown, .leftMouseUp].contains(event.type) {
-            NSLog("[windows] panel %@ #%ld active %@", event.type == .leftMouseDown ? "down" : "up", event.eventNumber, "\(NSApp.isActive)")
+            NSLog("[windows] panel %@ #%ld active %@, at %@ in %@", event.type == .leftMouseDown ? "down" : "up", event.eventNumber, "\(NSApp.isActive)",
+                  NSStringFromPoint(event.locationInWindow), NSStringFromSize(frame.size))
         }
         #endif
         if hold(event) { return }
