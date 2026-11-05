@@ -152,7 +152,7 @@ A file is dated when its front matter has `date:`, or its name starts with a dat
 | Make a folder a blog without its card | In a vault, or a folder you made a project, right-click a note in the folder and choose **Treat “news” as Blog**, named for its folder. |
 | Stop treating it as a blog | Right-click the blog's name and choose **Stop Treating as Blog**, or click **Stop Treating as Blog** in its group in **Settings › Sites**. Its posts go back to being notes. |
 
-A blog inside a project gets its own group, as a Hugo site does. **Hide Posts**, on the blog's right-click menu, puts it on a dashed card with **Show Posts**, as a hidden site's.
+A blog inside a project gets its own group, as a Hugo site does. **Hide Posts**, on the blog's right-click menu, puts it on a dashed card with **Show Posts**: "**news** is a blog inside kitchen-notes" with its project picked, or "**news** is a blog" on **All**.
 
 To keep a blog in a watched folder's `.spacecommand.toml`, name it by its path inside that folder:
 
@@ -161,6 +161,8 @@ blogs = ["kitchen-notes/news"]
 ```
 
 Its group in **Settings › Sites** then reads "Kept in .spacecommand.toml", and its right-click menu shows **A Blog in .spacecommand.toml**, greyed, in place of **Stop Treating as Blog**. Take it out of the file to stop.
+
+![The kitchen-notes vault on Posts, scrolled to its end. Under its last notes, Kitchen notes and Pantry, the blog kitchen-notes/news has its own group, with + at its right and no ▶. Under Drafts, "Starter swap at the market", "who brings the jars". Under Published, "Three soups for a cold week" (2 weeks ago), "A better pantry list" (4 weeks ago), and "The market opens Saturdays again" (Sep 25th, 2026).](shot:blog "A blog inside a vault, as a group of its own.")
 
 ### A blog's drafts and dates
 
