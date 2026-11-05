@@ -1,0 +1,22 @@
+␣⌘ Space Command for Claude Code {{VERSION}}
+
+Works with Claude Code and Space Command on your Mac.
+
+To install it:
+1. Move this folder somewhere it can stay, such as your home folder. Claude Code keeps reading from it.
+2. In Terminal, with the path to where you put it:
+
+   claude plugin marketplace add ~/space-command-claude-code
+   claude plugin install space-command@space-command
+
+3. Start a new Claude Code session.
+
+To update it, replace this folder with the new version's, then:
+
+   claude plugin marketplace update space-command
+   claude plugin update space-command@space-command
+
+It copies a turn's numbered questions for Space Command's Clipboard tab, tells a session which changes you made from Space Command, delivers answers you send from the app, and adds /space-command:agent-map.
+
+Help: https://space-command.ca/help/
+Problems or ideas: support@space-command.ca

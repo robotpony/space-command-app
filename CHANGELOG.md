@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.154.0 — 2026-11-05
+
+### Added
+
+- Settings › Integrations has a row for Space Command for Claude Code: it says whether the plugin is installed, downloads it, and copies the Terminal commands that install or update it.
+
 ## 0.153.5 — 2026-11-05
 
 ### Changed

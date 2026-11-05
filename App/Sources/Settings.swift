@@ -406,6 +406,7 @@ private struct IntegrationsSettings: View {
     static let search: [SettingsEntry] = [
         SettingsEntry("Space Command for Obsidian", also: "plugin obsidian extension integration"),
         SettingsEntry("Space Command for VS Code", also: "vscode cursor vscodium extension integration editor"),
+        SettingsEntry("Space Command for Claude Code", also: "plugin claude code questions answers agent map integration download install"),
         SettingsEntry("Request an Integration", also: "plugin extension integration request support email"),
     ]
     let library: Library
@@ -429,6 +430,7 @@ private struct IntegrationsSettings: View {
                     Text("Space Command for VS Code")
                     if let note = VSCodeExtension.note() { Text(note).font(SettingsType.note) }
                 }
+                ClaudeCodeRow()
             } footer: {
                 HStack {
                     Spacer()
@@ -463,6 +465,79 @@ private struct IntegrationsSettings: View {
         let on = "On in \(count(plugins.count, "vault"))"
         let old = plugins.count { $0 == .outdated }
         return old == 0 ? on : "\(on) · \(old) \(old == 1 ? "needs" : "need") an update"
+    }
+}
+
+/// Space Command for Claude Code's row: the zip, then the commands to copy,
+/// since only Claude Code can install it (docs/design/claude.md, The plugin
+/// installs from a zip on the site). Nothing is run or written from here.
+private struct ClaudeCodeRow: View {
+    @State private var copied = false
+
+    var body: some View {
+        let state = ClaudeCodePlugin.state()
+        let updating = state.installed && !state.upToDate
+        LabeledContent {
+            HStack {
+                Button(copied ? "Copied" : updating ? "Copy Update Steps" : "Copy Install Steps") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(updating ? ClaudeCodePlugin.updateSteps : ClaudeCodePlugin.installSteps, forType: .string)
+                    copied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { copied = false }
+                }
+                .help("Copy the Terminal commands")
+                Button("Download…") { NSWorkspace.shared.open(ClaudeCodePlugin.download) }
+                    .help("Download Space Command for Claude Code \(ClaudeCodePlugin.offered)")
+            }
+        } label: {
+            Text("Space Command for Claude Code")
+            if let note = state.note { Text(note).font(SettingsType.note) }
+            Text(updating
+                 ? "Replace the folder with the new one you unzip, then paste the commands in Terminal."
+                 : "Unzip it and move the folder to your home folder, where it has to stay. Then paste the commands in Terminal.")
+                .font(SettingsType.note)
+        }
+    }
+}
+
+/// Space Command for Claude Code (integrations/claude-code/): whether it's
+/// installed, read from Claude Code's list and never written to.
+enum ClaudeCodePlugin {
+    /// The version space-command.ca offers: keep in step with
+    /// integrations/claude-code/.claude-plugin/plugin.json.
+    static let offered = "0.3.0"
+    static var download: URL {
+        URL(string: "https://space-command.ca/help/downloads/space-command-claude-code-\(offered).zip")!
+    }
+    static let installSteps = """
+        claude plugin marketplace add ~/space-command-claude-code
+        claude plugin install space-command@space-command
+        """
+    static let updateSteps = """
+        claude plugin marketplace update space-command
+        claude plugin update space-command@space-command
+        """
+
+    struct State {
+        var installed = false
+        var upToDate = false
+        /// Nil in the sandboxed build, which can't read Claude Code's list.
+        var note: String?
+    }
+
+    static func state() -> State {
+        guard ProcessInfo.processInfo.environment["APP_SANDBOX_CONTAINER_ID"] == nil else { return State() }
+        let home = getpwuid(getuid()).flatMap { $0.pointee.pw_dir.map { String(cString: $0) } } ?? NSHomeDirectory()
+        guard let data = FileManager.default.contents(atPath: "\(home)/.claude/plugins/installed_plugins.json"),
+              let list = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let plugins = list["plugins"] as? [String: Any],
+              let installs = plugins["space-command@space-command"] as? [[String: Any]] else {
+            return State(note: "Not installed")
+        }
+        let versions = installs.compactMap { $0["version"] as? String }.map(VSCodeExtension.version)
+        guard let newest = versions.max(by: { $0.lexicographicallyPrecedes($1) }) else { return State(note: "Not installed") }
+        let old = newest.lexicographicallyPrecedes(VSCodeExtension.version(offered))
+        return State(installed: true, upToDate: !old, note: old ? "Installed · an update is available" : "Installed")
     }
 }
 
