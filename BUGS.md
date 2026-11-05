@@ -8,7 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): clicking an item to open its file hangs the panel until VS Code shows it, and longest (over 15 s) while VS Code was updating (the user, 2026-11-05). No sample yet; an update on demand is being built to produce one (`PLAN.md` › Phase 18). T155. #p4
+- [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): clicking an item to open its file hangs the panel until VS Code shows it, and longest (over 15 s) while VS Code was updating (the user, 2026-11-05). No sample yet; 0.154.4 opens files without blocking the panel, not yet tried by hand or sampled. T155. #p4
 
 ## Fixed
 
