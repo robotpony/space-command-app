@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.154.1 — 2026-11-05
+
+### Changed
+
+- Let go of a floating panel with its bottom edge below the screen and it now shortens to fit, its top staying where you dropped it, rather than sliding back up. It stops at its minimum height, moving up if it has to.
+
+### Fixed
+
+- You can resize the panel from just under the coloured stripe at its top. The stripe itself still doesn't catch a drag.
+
 ## 0.154.0 — 2026-11-05
 
 ### Added

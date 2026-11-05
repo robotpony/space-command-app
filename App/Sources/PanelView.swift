@@ -753,8 +753,11 @@ struct PanelView: View {
         .background(Palette.base)
         // The teaser's stripe, thin, docked or floating (question 61, C).
         .overlay(alignment: .top) { AboutStripe(height: Self.stripe, block: 12).allowsHitTesting(false) }
-        // The stripe is the top edge's grip (BUGS.md, top edge resize).
-        .overlay(alignment: .top) { PanelTopEdge().frame(height: Self.stripe) }
+        // The top edge's grip: the stripe and the margin under it, down to
+        // the header. The window server gives clicks on the stripe to the
+        // window behind, so only the margin can really take them yet (BUGS.md,
+        // top edge resize).
+        .overlay(alignment: .top) { PanelTopEdge().frame(height: 14) }
         // The fade reaches the bottom corners, so it's kept inside them.
         .clipShape(outline)
         // No line along the top, under the stripe, or along a bottom flush
@@ -1080,9 +1083,9 @@ struct PanelDragSpace: NSViewRepresentable {
     func updateNSView(_ view: Space, context: Context) {}
 }
 
-/// The panel's top edge, on the stripe: a drag moves the top and leaves the
-/// bottom. AppKit's own top edge shows the resize cursor but lets the click
-/// go past the panel (macOS 27.2, 0.153.1's trace, T43). It takes each drag
+/// The panel's top edge: a drag moves the top and leaves the bottom. Its top
+/// 6 pt, the stripe, shows the resize cursor but the click goes past the panel
+/// (macOS 27.2, 0.154.0's trace, T43; cause unknown). It takes each drag
 /// event as it comes, rather than looping, since a click that activates the
 /// app reaches the panel late (Panel.hold).
 struct PanelTopEdge: NSViewRepresentable {

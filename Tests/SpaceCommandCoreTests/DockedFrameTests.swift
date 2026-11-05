@@ -24,15 +24,21 @@ import Testing
         #expect(!DockedFrame.staysDocked(CGRect(x: 80, y: 70, width: 300, height: 805), in: visible, left: true))
     }
 
-    @Test func aBottomOffTheScreenComesBackInReach() {
+    @Test func aBottomOffTheScreenShortensIt() {
         // In reach: left alone, even with its top over the menu bar.
         let fine = CGRect(x: 500, y: 70, width: 380, height: 900)
-        #expect(DockedFrame.bottomInReach(fine, in: visible) == fine)
-        // Below: up at its own size.
-        #expect(DockedFrame.bottomInReach(CGRect(x: 500, y: -98, width: 380, height: 600), in: visible)
-            == CGRect(x: 500, y: 70, width: 380, height: 600))
-        // Taller than the room: full height, no taller.
-        #expect(DockedFrame.bottomInReach(CGRect(x: 500, y: -98, width: 380, height: 1410), in: visible)
+        #expect(DockedFrame.shortened(fine, toFit: visible) == fine)
+        // Below: the top stays, and it shortens to the bottom of the usable area.
+        #expect(DockedFrame.shortened(CGRect(x: 500, y: -98, width: 380, height: 800), toFit: visible)
+            == CGRect(x: 500, y: 70, width: 380, height: 632))
+        // Too short to fit: held at the minimum, so the top moves up.
+        #expect(DockedFrame.shortened(CGRect(x: 500, y: -300, width: 380, height: 500), toFit: visible)
+            == CGRect(x: 500, y: 70, width: 380, height: DockedFrame.minHeight))
+        // Already short: it keeps its height and moves up.
+        #expect(DockedFrame.shortened(CGRect(x: 500, y: -300, width: 380, height: 200), toFit: visible)
+            == CGRect(x: 500, y: 70, width: 380, height: 200))
+        // Taller than the room, its top over the menu bar: no taller than the room.
+        #expect(DockedFrame.shortened(CGRect(x: 500, y: 0, width: 380, height: 1400), toFit: visible)
             == CGRect(x: 500, y: 70, width: 380, height: 805))
     }
 

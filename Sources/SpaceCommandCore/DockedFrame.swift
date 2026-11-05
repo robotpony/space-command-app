@@ -24,11 +24,13 @@ public enum DockedFrame {
         return abs(side) < 0.5 && abs(frame.minY - visible.minY) < 0.5 && abs(frame.maxY - visible.maxY) < 0.5
     }
 
-    /// `frame` with its bottom edge back in reach of `visible`: moved up at
-    /// its own size, and cut to `visible`'s height only when it's taller.
-    public static func bottomInReach(_ frame: CGRect, in visible: CGRect) -> CGRect {
+    /// `frame` let go with its bottom edge below `visible`: its top stays and
+    /// it shortens to fit, no shorter than `minHeight` (or `frame`'s own height,
+    /// if that's already shorter), which moves the top up if it has to.
+    public static func shortened(_ frame: CGRect, toFit visible: CGRect) -> CGRect {
         guard frame.minY < visible.minY else { return frame }
-        return CGRect(x: frame.minX, y: visible.minY, width: frame.width, height: min(frame.height, visible.height))
+        let height = min(max(frame.maxY - visible.minY, min(minHeight, frame.height)), visible.height)
+        return CGRect(x: frame.minX, y: visible.minY, width: frame.width, height: height)
     }
 
     /// `frame` with its top edge moved to `y`, its bottom left where it is:

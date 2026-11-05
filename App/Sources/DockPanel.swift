@@ -1310,15 +1310,18 @@ final class DockPanel: NSObject, NSWindowDelegate {
         moving = false
     }
 
-    /// A floating panel let go with its bottom edge below the screen slides
-    /// back up, unless another screen below holds that edge (the user,
-    /// 2026-11-04, to try; docs/design/panel.md).
+    /// A floating panel let go with its bottom edge below the screen shortens
+    /// to fit, its top staying where it was let go, unless another screen
+    /// below holds that edge (docs/design/panel.md, Dropping a panel past the
+    /// screen's edge).
     private func keepBottomInReach(on screen: NSScreen) {
         let frame = panel.frame
         let edge = NSPoint(x: frame.midX, y: frame.minY + 1)
         guard !NSScreen.screens.contains(where: { $0.visibleFrame.contains(edge) }) else { return }
+        let target = DockedFrame.shortened(frame, toFit: screen.visibleFrame)
+        guard target != frame else { return }
         moving = true
-        panel.setFrame(DockedFrame.bottomInReach(frame, in: screen.visibleFrame), display: true, animate: !Preferences.shared.reducesMotion)
+        panel.setFrame(target, display: true, animate: !Preferences.shared.reducesMotion)
         moving = false
     }
 
@@ -1379,7 +1382,8 @@ final class DockPanel: NSObject, NSWindowDelegate {
     func windowDidEndLiveResize(_ notification: Notification) {
         traceFrame("resize ends")
         defer { traceFrame("after resize") }
-        guard let screen = panel.screen else { return }
+        // An animated setFrame of ours counts as a live resize; only a drag decides.
+        guard !moving, let screen = panel.screen else { return }
         // Docked, a drag of the inner side edge stays docked; the top, the
         // bottom or the edge against the screen floats it at that size
         // (docs/design/panel.md, Resizing a docked panel undocks it). Either
