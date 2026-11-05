@@ -2,6 +2,16 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.153.2 — 2026-11-04
+
+### Changed
+
+- Dragging a docked panel's top or bottom edge, or the side against the screen, now floats it at the size you dragged it to. Dragging its inner side edge still only changes its width, and it stays docked.
+
+### Fixed
+
+- The coloured stripe along the panel's top edge now resizes the panel. Before, a drag at the top edge did nothing or went to the window behind.
+
 ## 0.153.0 — 2026-11-04
 
 ### Added

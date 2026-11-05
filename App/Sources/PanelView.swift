@@ -742,6 +742,8 @@ struct PanelView: View {
         .background(Palette.base)
         // The teaser's stripe, thin, docked or floating (question 61, C).
         .overlay(alignment: .top) { AboutStripe(height: Self.stripe, block: 12).allowsHitTesting(false) }
+        // The stripe is the top edge's grip (BUGS.md, top edge resize).
+        .overlay(alignment: .top) { PanelTopEdge().frame(height: Self.stripe) }
         // The fade reaches the bottom corners, so it's kept inside them.
         .clipShape(outline)
         // No line along the top, under the stripe, or along a bottom flush
@@ -1065,6 +1067,52 @@ struct PanelDragSpace: NSViewRepresentable {
     func makeNSView(context: Context) -> Space { Space() }
 
     func updateNSView(_ view: Space, context: Context) {}
+}
+
+/// The panel's top edge, on the stripe: a drag moves the top and leaves the
+/// bottom. AppKit's own top edge shows the resize cursor but lets the click
+/// go past the panel (macOS 27.2, 0.153.1's trace, T43). It takes each drag
+/// event as it comes, rather than looping, since a click that activates the
+/// app reaches the panel late (Panel.hold).
+struct PanelTopEdge: NSViewRepresentable {
+    final class Edge: NSView {
+        private var offset: CGFloat?
+
+        override var mouseDownCanMoveWindow: Bool { false }
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            trackingAreas.forEach(removeTrackingArea)
+            addTrackingArea(NSTrackingArea(rect: bounds, options: [.cursorUpdate, .activeAlways, .inVisibleRect], owner: self))
+        }
+
+        override func cursorUpdate(with event: NSEvent) {
+            NSCursor.frameResize(position: .top, directions: .all).set()
+        }
+
+        override func mouseDown(with event: NSEvent) {
+            guard let window else { return }
+            offset = window.frame.maxY - NSEvent.mouseLocation.y
+        }
+
+        override func mouseDragged(with event: NSEvent) {
+            guard let window, let offset, let visible = window.screen?.visibleFrame else { return }
+            window.setFrame(DockedFrame.frame(window.frame, topAt: NSEvent.mouseLocation.y + offset, in: visible), display: true)
+        }
+
+        override func mouseUp(with event: NSEvent) {
+            guard offset != nil, let window else { return }
+            offset = nil
+            // Docked keeps or drops its height, floating its place, as after
+            // a resize from any other edge.
+            window.delegate?.windowDidEndLiveResize?(Notification(name: NSWindow.didEndLiveResizeNotification, object: window))
+        }
+    }
+
+    func makeNSView(context: Context) -> Edge { Edge() }
+
+    func updateNSView(_ view: Edge, context: Context) {}
 }
 
 extension View {

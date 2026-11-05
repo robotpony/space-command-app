@@ -7,51 +7,41 @@ import Testing
     let visible = CGRect(x: 0, y: 70, width: 1440, height: 805)
 
     @Test func fullHeightIsFlushOnItsSide() {
-        #expect(DockedFrame.frame(in: visible, left: false, width: 380, height: nil)
+        #expect(DockedFrame.frame(in: visible, left: false, width: 380)
             == CGRect(x: 1060, y: 70, width: 380, height: 805))
-        #expect(DockedFrame.frame(in: visible, left: true, width: 380, height: nil)
+        #expect(DockedFrame.frame(in: visible, left: true, width: 380)
             == CGRect(x: 0, y: 70, width: 380, height: 805))
     }
 
-    @Test func aKeptHeightHangsFromItsTop() {
-        let frame = DockedFrame.frame(in: visible, left: false, width: 380, height: .init(top: 100, height: 500))
-        #expect(frame == CGRect(x: 1060, y: 275, width: 380, height: 500))
+    @Test func onlyTheInnerEdgeKeepsItDocked() {
+        // Docked right, flush at x 1440, y 70 to 875.
+        #expect(DockedFrame.staysDocked(CGRect(x: 900, y: 70, width: 540, height: 805), in: visible, left: false))
+        #expect(!DockedFrame.staysDocked(CGRect(x: 1060, y: 70, width: 300, height: 805), in: visible, left: false))
+        #expect(!DockedFrame.staysDocked(CGRect(x: 1060, y: 70, width: 380, height: 600), in: visible, left: false))
+        #expect(!DockedFrame.staysDocked(CGRect(x: 1060, y: 200, width: 380, height: 675), in: visible, left: false))
+        // Docked left, flush at x 0.
+        #expect(DockedFrame.staysDocked(CGRect(x: 0, y: 70, width: 540, height: 805), in: visible, left: true))
+        #expect(!DockedFrame.staysDocked(CGRect(x: 80, y: 70, width: 300, height: 805), in: visible, left: true))
     }
 
-    @Test func aKeptHeightIsClampedToASmallerScreen() {
-        let small = CGRect(x: 0, y: 0, width: 1280, height: 600)
-        let frame = DockedFrame.frame(in: small, left: true, width: 380, height: .init(top: 300, height: 500))
-        #expect(frame == CGRect(x: 0, y: 0, width: 380, height: 500))
-        let tall = DockedFrame.frame(in: small, left: true, width: 380, height: .init(top: 0, height: 900))
-        #expect(tall.height == 600)
-    }
-
-    @Test func draggingTheBottomUpKeepsTheTop() {
-        let dragged = CGRect(x: 1060, y: 300, width: 380, height: 575)
-        #expect(DockedFrame.height(after: dragged, in: visible) == .init(top: 0, height: 575))
-    }
-
-    @Test func draggingTheTopDownKeepsTheBottom() {
-        let dragged = CGRect(x: 1060, y: 70, width: 380, height: 600)
-        #expect(DockedFrame.height(after: dragged, in: visible) == .init(top: 205, height: 600))
-    }
-
-    @Test func edgesLetGoNearTheScreenGoFlush() {
-        #expect(DockedFrame.height(after: CGRect(x: 1060, y: 80, width: 380, height: 785), in: visible) == nil)
-        #expect(DockedFrame.height(after: CGRect(x: 1060, y: 82, width: 380, height: 500), in: visible)
-            == .init(top: 293, height: 512))
-    }
-
-    @Test func tooShortIsHeldAtTheMinimum() {
-        let dragged = CGRect(x: 1060, y: 600, width: 380, height: 100)
-        #expect(DockedFrame.height(after: dragged, in: visible)?.height == DockedFrame.minHeight)
+    @Test func draggingTheTopEdgeMovesOnlyTheTop() {
+        let visible = CGRect(x: 0, y: 0, width: 2560, height: 1410)
+        let panel = CGRect(x: 100, y: 200, width: 437, height: 800)
+        #expect(DockedFrame.frame(panel, topAt: 1100, in: visible) == CGRect(x: 100, y: 200, width: 437, height: 900))
+        #expect(DockedFrame.frame(panel, topAt: 900, in: visible) == CGRect(x: 100, y: 200, width: 437, height: 700))
+        // Stops at the menu bar, and at the shortest it gets.
+        #expect(DockedFrame.frame(panel, topAt: 1500, in: visible).maxY == 1410)
+        #expect(DockedFrame.frame(panel, topAt: 300, in: visible).height == DockedFrame.minHeight)
+        // Never grows just because it's already short.
+        let short = CGRect(x: 0, y: 0, width: 437, height: 200)
+        #expect(DockedFrame.frame(short, topAt: 100, in: visible).height == 200)
     }
 
     @Test func cornersAgainstTheScreenAreSquare() {
-        let full = DockedFrame.frame(in: visible, left: false, width: 380, height: nil)
+        let full = DockedFrame.frame(in: visible, left: false, width: 380)
         #expect(DockedFrame.squareCorners(of: full, in: visible, left: false)
             == .init(topLeft: false, topRight: true, bottomLeft: false, bottomRight: true, flushTop: true, flushBottom: true))
-        let short = DockedFrame.frame(in: visible, left: true, width: 380, height: .init(top: 0, height: 500))
+        let short = CGRect(x: 0, y: 375, width: 380, height: 500)
         #expect(DockedFrame.squareCorners(of: short, in: visible, left: true)
             == .init(topLeft: true, topRight: false, bottomLeft: true, bottomRight: false, flushTop: true, flushBottom: false))
     }

@@ -20,12 +20,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private static let shownKey = "panel.wasShown"
     private static let floatingKey = "panel.wasFloating"
     private static let placeKey = "panel.floatingFrame"
-    /// A docked height apart from full: the gap above it, and its height.
-    private static let heightKeys = ("panel.dockedTop", "panel.dockedHeight")
+    /// A docked height apart from full, kept until 0.153.2; cleared at launch.
+    private static let oldHeightKeys = ["panel.dockedTop", "panel.dockedHeight"]
     /// The panel's state kept across launches: its side, the tab and
     /// scopes, the focus prompts, open cards and offers. Folders, editor
     /// settings and the index aren't part of it.
-    static let stateKeys = [edgeKey, widthKey, heightKeys.0, heightKeys.1, shownKey, floatingKey, placeKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
+    static let stateKeys = [edgeKey, widthKey, shownKey, floatingKey, placeKey] + PanelState.keys + TasksController.keys + ProjectLooks.keys
         + [ObsidianHint.key]
         + ClipboardController.keys + PostsController.stateKeys
 
@@ -115,6 +115,9 @@ final class DockPanel: NSObject, NSWindowDelegate {
         traceSpaceChanges()
         traceClicksElsewhere()
         watchDisplays()
+        Self.oldHeightKeys.forEach(UserDefaults.app.removeObject(forKey:))
+        // Resizing a docked panel floats it, so nothing else holds its height.
+        panel.minSize = NSSize(width: 1, height: DockedFrame.minHeight)
         panel.isMovableByWindowBackground = true
         panel.backgroundColor = .clear
         panel.isOpaque = false
@@ -611,10 +614,12 @@ final class DockPanel: NSObject, NSWindowDelegate {
     private func traceClicksElsewhere() {
         #if DEBUG
         guard CommandLine.arguments.contains("--trace-windows") else { return }
-        NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
+        NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] event in
+            // The event's own place: the pointer has moved on by the time this runs.
+            let place = event.locationInWindow
             MainActor.assumeIsolated {
                 guard let self else { return }
-                NSLog("[windows] click elsewhere at %@, panel frame %@", NSStringFromPoint(NSEvent.mouseLocation), NSStringFromRect(self.panel.frame))
+                NSLog("[windows] click elsewhere at %@, pointer now %@, panel frame %@", NSStringFromPoint(place), NSStringFromPoint(NSEvent.mouseLocation), NSStringFromRect(self.panel.frame))
             }
         }
         #endif
@@ -1180,8 +1185,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
     }()
     #endif
 
-    /// Docked: flush with its edge, the menu bar and the Dock, at the
-    /// height kept from a drag of its top or bottom, clamped to `screen`.
+    /// Docked: flush with its edge, the menu bar and the Dock, at full height.
     private func frame(on screen: NSScreen, edge: Edge) -> NSRect {
         let visible = screen.visibleFrame
         #if DEBUG
@@ -1190,27 +1194,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             return NSRect(x: x, y: visible.maxY - size.height, width: size.width, height: size.height)
         }
         #endif
-        return DockedFrame.frame(in: visible, left: edge == .left, width: max(panel.frame.width, Self.width),
-                                 height: dockedHeight)
-    }
-
-    private var dockedHeight: DockedFrame.Height? {
-        get {
-            let defaults = UserDefaults.app
-            guard defaults.object(forKey: Self.heightKeys.1) != nil else { return nil }
-            return DockedFrame.Height(top: defaults.double(forKey: Self.heightKeys.0),
-                                      height: defaults.double(forKey: Self.heightKeys.1))
-        }
-        set {
-            let defaults = UserDefaults.app
-            if let newValue {
-                defaults.set(Double(newValue.top), forKey: Self.heightKeys.0)
-                defaults.set(Double(newValue.height), forKey: Self.heightKeys.1)
-            } else {
-                defaults.removeObject(forKey: Self.heightKeys.0)
-                defaults.removeObject(forKey: Self.heightKeys.1)
-            }
-        }
+        return DockedFrame.frame(in: visible, left: edge == .left, width: max(panel.frame.width, Self.width))
     }
 
     /// Square where a docked panel meets the screen's edge; a floating
@@ -1382,12 +1366,14 @@ final class DockPanel: NSObject, NSWindowDelegate {
         traceFrame("resize ends")
         defer { traceFrame("after resize") }
         guard let screen = panel.screen else { return }
-        // Docked, a dragged top or bottom keeps its height and it stays
-        // docked; a floating panel keeps its place. Either way its width is kept.
-        if !floating {
-            dockedHeight = DockedFrame.height(after: panel.frame, in: screen.visibleFrame)
+        // Docked, a drag of the inner side edge stays docked; the top, the
+        // bottom or the edge against the screen floats it at that size
+        // (docs/design/panel.md, Resizing a docked panel undocks it). Either
+        // way its width is kept.
+        if !floating, DockedFrame.staysDocked(panel.frame, in: screen.visibleFrame, left: edge == .left) {
             panel.setFrame(frame(on: screen, edge: edge), display: true)
         } else {
+            floating = true
             lastPlace = panel.frame
         }
         UserDefaults.app.set(Double(panel.frame.width), forKey: Self.widthKey)

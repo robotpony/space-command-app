@@ -308,11 +308,12 @@ Since 0.95.0, in `Tour.md` since 0.150.2, with its first task to see the file an
 
 Since 0.88.8. Run `/debug` and test on your own copy.
 
-1. Docked: drag the panel's top or bottom edge. When you let go, it's full height again (less its small gap), at the width you dragged it to.
+1. Docked: drag the panel's bottom edge, then dock it again and drag its top edge (the coloured stripe). Each time it floats at the size you dragged it to, with its corners rounded. Dock it again and drag its inner side edge: it stays docked, full height, at the new width. Then drag the side edge against the screen, if you can grab it: it floats at that size. Say if there's no room to grab it. Dock it on the other side and repeat: the sides mirror.
 2. Click the green light to float it. Drag its top edge up to the menu bar: it stays that tall.
 3. Drag its bottom edge down to the Dock: it stays that tall, and stays floating.
 4. Drag it to within a finger's width of a side edge and drop it there, then resize its bottom edge: it keeps the new size and doesn't dock.
 5. Drag it by its header to a side edge and let go: it docks, full height.
+6. Top edge, docked and floating, once with a window behind the panel and once with none: grab the coloured stripe and drag. It resizes, the bottom stays put, and no window behind takes focus. Then try just above the stripe, where the cursor may also change, and note what happens.
 
 ### T41. About over a full-screen app
 

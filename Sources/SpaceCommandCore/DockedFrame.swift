@@ -1,53 +1,36 @@
 import CoreGraphics
 
 /// Where a docked panel sits: flush with its side of the screen's usable
-/// area, the menu bar and the Dock (or the screen's bottom), at full height
-/// unless its top or bottom edge was dragged (docs/design/panel.md, Docked is
-/// flush, and Keep in front gets three choices).
+/// area, the menu bar and the Dock (or the screen's bottom), at full height.
+/// Dragging its top or bottom edge floats it (docs/design/panel.md, Resizing
+/// a docked panel undocks it).
 public enum DockedFrame {
-    /// The shortest a docked panel gets, when the screen has room.
+    /// The shortest a panel gets from a drag, when the screen has room.
     public static let minHeight: CGFloat = 320
-    /// A dragged edge let go this close to the screen's edge goes flush.
-    public static let snap: CGFloat = 16
-
-    /// A height kept apart from full: the gap from the usable area's top to
-    /// the panel's, and its height.
-    public struct Height: Equatable, Sendable {
-        public var top: CGFloat
-        public var height: CGFloat
-
-        public init(top: CGFloat, height: CGFloat) {
-            self.top = top
-            self.height = height
-        }
-    }
 
     /// The frame docked to `left` or the right of `visible`, `width` wide
-    /// (no wider than the screen), at `height` clamped to the screen, or
-    /// full height when it's nil.
-    public static func frame(in visible: CGRect, left: Bool, width: CGFloat, height: Height?) -> CGRect {
+    /// (no wider than the screen), at full height.
+    public static func frame(in visible: CGRect, left: Bool, width: CGFloat) -> CGRect {
         let width = min(width, visible.width)
         let x = left ? visible.minX : visible.maxX - width
-        let (top, tall) = clamped(height, to: visible)
-        return CGRect(x: x, y: visible.maxY - top - tall, width: width, height: tall)
+        return CGRect(x: x, y: visible.minY, width: width, height: visible.height)
     }
 
-    /// The height to keep after its top or bottom edge was let go at
-    /// `frame`: nil once both edges are flush (within `snap`).
-    public static func height(after frame: CGRect, in visible: CGRect) -> Height? {
-        var top = max(0, visible.maxY - frame.maxY)
-        var bottom = max(0, frame.minY - visible.minY)
-        if top <= snap { top = 0 }
-        if bottom <= snap { bottom = 0 }
-        guard top > 0 || bottom > 0 else { return nil }
-        let (keptTop, tall) = clamped(Height(top: top, height: visible.height - top - bottom), to: visible)
-        return keptTop == 0 && tall == visible.height ? nil : Height(top: keptTop, height: tall)
+    /// Whether a docked panel resized to `frame` stays docked: only its inner
+    /// side edge moved. Moving the top, the bottom or the edge against the
+    /// screen floats it.
+    public static func staysDocked(_ frame: CGRect, in visible: CGRect, left: Bool) -> Bool {
+        let side = left ? frame.minX - visible.minX : frame.maxX - visible.maxX
+        return abs(side) < 0.5 && abs(frame.minY - visible.minY) < 0.5 && abs(frame.maxY - visible.maxY) < 0.5
     }
 
-    private static func clamped(_ height: Height?, to visible: CGRect) -> (top: CGFloat, height: CGFloat) {
-        guard let height else { return (0, visible.height) }
-        let tall = min(max(height.height, min(minHeight, visible.height)), visible.height)
-        return (min(max(height.top, 0), visible.height - tall), tall)
+    /// `frame` with its top edge moved to `y`, its bottom left where it is:
+    /// no higher than the usable area's top, and no shorter than `minHeight`
+    /// (or `frame`'s own height, if that's already shorter).
+    public static func frame(_ frame: CGRect, topAt y: CGFloat, in visible: CGRect) -> CGRect {
+        let lowest = frame.minY + min(minHeight, frame.height)
+        let top = max(min(y, visible.maxY), lowest)
+        return CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: top - frame.minY)
     }
 
     /// The panel's corners: square on the side it's docked to, and whether
