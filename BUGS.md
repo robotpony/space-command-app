@@ -10,6 +10,7 @@ Grouped by what's next, then in area order within each group.
 
 - [ ] **The panel only drags from the header's gap** (0.150.4; the user, 2026-11-04, testing T43): its margins, gaps and empty list space should drag too (`docs/design/panel.md` › Dragging by empty space). Built in 0.150.5 and 0.153.5; tried by hand on 0.154.0, "works better" (the user, 2026-11-05). T185.
 - [ ] **The panel won't resize from its top edge** (0.153.0; the user, 2026-11-04): the cursor changes, but a drag does nothing, or the click goes to the window behind. The bottom edge works. The window server gives the top 6 pt, the stripe, to the window behind, for a reason not yet known. In 0.154.1 the panel should resize from just under the stripe, not yet tried by hand; the stripe itself still passes clicks through. T43.
+- [ ] **Links in Today's `#p0` block don't underline on hover** (0.154.0; the user, 2026-11-05, testing T189): they do in an opened copy on Clipboard. T189.
 - [ ] **A panel dragged past the screen's bottom springs back up** (0.154.0; the user, 2026-11-05): it should stay where it's dropped and shorten instead (`docs/design/panel.md` › Dropping a panel past the screen's edge). Built in 0.154.1, not yet tried by hand. T43.
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. No sample yet; deferred until a simulated update can produce one (`PLAN.md` › Future). T155. #p4
 
