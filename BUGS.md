@@ -9,6 +9,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 Grouped by what's next, then in area order within each group.
 
 - [ ] **The panel only drags from the header's gap** (0.150.4; the user, 2026-11-04, testing T43): its margins, gaps and empty list space should drag too (`docs/design/panel.md` › Dragging by empty space).
+- [ ] **The panel won't resize from its top edge** (0.153.0; the user, 2026-11-04): the cursor changes, but a drag does nothing, or the click goes to the window behind. The bottom edge works. T43.
 - [ ] **Space Command beachballs while VS Code installs an update** (0.139.1; the user, 2026-10-29): the panel stops responding for as long as VS Code takes to install and verify. No sample yet; deferred until a simulated update can produce one (`PLAN.md` › Future). T155. #p4
 
 ## Fixed
