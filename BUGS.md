@@ -8,6 +8,8 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- [ ] **A hidden blog inside a project calls itself a Hugo site** on its Show Posts card (0.156.0, the content session, 2026-11-05). T193.
+
 ## Fixed
 
 - 2026-11-05 (0.154.4, 7bc676f4): the panel beachballed opening a file until VS Code showed it, longest while VS Code updated; files now open off the main thread, with no beachball during a real update (tried by hand, sampled idle). T155.
