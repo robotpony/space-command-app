@@ -26,7 +26,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### First run and the panel
 
-- [ ] T191. The cut settings are gone, and what they did stays
+- [x] T191. The cut settings are gone, and what they did stays
 - [ ] T185. Dragging the panel by its empty space
 - [x] T137. Reopen where you left it
 - [x] T96. No top border docked, and Dock to screen edges
@@ -42,7 +42,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
-- [ ] T192. How search feels while you type
+- [x] T192. How search feels while you type
 - [ ] T186. Rename a project
 - [ ] T184. A project's card leads every tab
 - [ ] T183. Today with a project picked shows what's next
