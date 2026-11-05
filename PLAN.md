@@ -102,7 +102,8 @@ Weeks of use on real folders, testing Space Command against this plan. Each test
 - [ ] Long playtest on real roots across all tabs, under way (the user, 2026-11-05). Work through `docs/design/playtest.md`, and log findings in `BUGS.md`.
 - [x] Done (squashed): the Writer under real editors saving at the same time, offscreen (f5b83d2: safe saves, replaced files, undo) and by hand (T113: Obsidian, VS Code, iA Writer; passed, the user, 2026-10-29)
 - [x] Help pass to 0.150.0, with the 2026-11-03 audit's 15 items: content session (0a4a6f80, not deployed)
-- [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed. T155's beachball doesn't block this (the user, 2026-11-03; it's deferred, `PLAN.md` › Future)
+- [ ] Make a VS Code update happen on demand, so T155's beachball can be sampled and fixed: a real update from an older copy in a scratch folder, portable mode, with `tools/hang-watch.sh` sampling; coder, asking the user before anything quits VS Code or shows a window (moved from Future, the user, 2026-11-05)
+- [ ] `BUGS.md` › Open is empty: every bug the playtest found is fixed and its test passed, T155's beachball included (the user, 2026-11-05)
 
 ## Phase 19 · Beta
 
@@ -223,7 +224,6 @@ Next (the user, 2026-10-30): the small, decided items from Phase 24, gathered so
 
 Ideas not yet in a phase. New ones land here, and move into a phase once the user picks them up.
 
-- [ ] Simulate a VS Code update on demand, so T155's beachball can be sampled and fixed without waiting for a real one (`TESTING.md` T155; `tools/hang-watch.sh` does the sampling). Deferred until we push on it (the user, 2026-11-03).
 
 ## 2.0 candidates
 
