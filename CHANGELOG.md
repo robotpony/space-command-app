@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.155.5 — 2026-11-05
+
+### Changed
+
+- Search is smoother while you type. The first letter shows its results at once; after that, the list waits until you pause, for a moment too short to notice, so a quick run of letters redraws once rather than for every letter. What search found is marked more quickly too.
+
 ## 0.155.4 — 2026-11-05
 
 ### Changed

@@ -225,21 +225,37 @@ struct TaggedText: View {
         let parsed = Parsed.of(text, hidingLifecycle: hidesLifecycle)
         let found = search.isEmpty ? [] : search.offsets(in: parsed.shown)
         // Chips and marks need the renderer; plain words draw as Text does.
-        let drawn = parsed.hasChips || !found.isEmpty
+        // While searching every row draws through it, so a keystroke that
+        // finds nothing new in a row changes only what the renderer marks.
+        let drawn = parsed.hasChips || !search.isEmpty
         if let lineLimit, let first = found.first, let start = leadIn(parsed, first) {
             // A match that may sit past the fold: the folded words, or the
             // lead-in when the words up to the match need more lines than
             // the fold shows. Decided in one layout, with nothing written back.
             FoldLayout {
-                Self.unseenWhenLaidOutFlat(styled(compose(parsed), parsed, drawn: drawn).lineLimit(lineLimit))
-                Self.unseenWhenLaidOutFlat(styled(compose(parsed, from: start), parsed, drawn: drawn).lineLimit(lineLimit))
-                (compose(parsed, through: first.upperBound) + Text(" …").font(Typeface.ui(size, weight: weight)))
+                Self.unseenWhenLaidOutFlat(styled(compose(parsed, marking: true), parsed, drawn: drawn).lineLimit(lineLimit))
+                Self.unseenWhenLaidOutFlat(styled(compose(parsed, from: start, marking: true), parsed, drawn: drawn).lineLimit(lineLimit))
+                (compose(parsed, through: first.upperBound, marking: true) + Text(" …").font(Typeface.ui(size, weight: weight)))
                     .fixedSize(horizontal: false, vertical: true)
                     .hidden()
             }
         } else {
-            styled(compose(parsed), parsed, drawn: drawn).lineLimit(lineLimit)
+            styled(compose(parsed), parsed, drawn: drawn, marks: marks(parsed)).lineLimit(lineLimit)
         }
+    }
+
+    /// What search found in each run of words, by its segment, in
+    /// characters of those words: `ChipRenderer` marks them as it draws,
+    /// so the text itself is the same whatever's typed (question 149).
+    private func marks(_ parsed: Parsed) -> [Int: [Range<Int>]] {
+        guard !search.isEmpty else { return [:] }
+        var marks: [Int: [Range<Int>]] = [:]
+        for (index, segment) in parsed.segments.enumerated() {
+            guard case .words(let words) = segment else { continue }
+            let found = search.offsets(in: words.spans.map(\.text).joined())
+            if !found.isEmpty { marks[index] = found }
+        }
+        return marks
     }
 
     /// How many characters of the words always fit before the fold: about
@@ -268,10 +284,12 @@ struct TaggedText: View {
         view.frame(minHeight: 0, maxHeight: .infinity, alignment: .top).clipped()
     }
 
-    /// The words, with their inline Markdown, and the chips, as one Text,
-    /// with what search found marked. `start` drops that many characters of
-    /// the words as shown, for a "…" instead; `end` stops after that many.
-    private func compose(_ parsed: Parsed, from start: Int = 0, through end: Int? = nil) -> Text {
+    /// The words, with their inline Markdown, and the chips, as one Text.
+    /// `start` drops that many characters of the words as shown, for a "…"
+    /// instead; `end` stops after that many. With `marking`, what search
+    /// found is marked in the text; without, each span carries where it
+    /// sits, for `ChipRenderer` to mark.
+    private func compose(_ parsed: Parsed, from start: Int = 0, through end: Int? = nil, marking: Bool = false) -> Text {
         let segments = parsed.segments
         var skip = start
         // Characters of the words still to show, when `end` cuts them.
@@ -304,12 +322,13 @@ struct TaggedText: View {
                     spans = kept
                 }
                 guard !spans.isEmpty else { return line }
-                let found = search.isEmpty ? [] : search.offsets(in: spans.map(\.text).joined())
+                let found = search.isEmpty || !marking ? [] : search.offsets(in: spans.map(\.text).joined())
                 var offset = 0
                 let styled = spans.reduce(Text("")) { text, span in
                     defer { offset += span.text.count }
                     let url = span.link.flatMap(URL.init(string:)) ?? span.wiki.flatMap { wikiNotes?.resolve($0) }
-                    return text + Self.text(span, url: url, quiet: done || dim, found: found, at: offset)
+                    let run = Self.text(span, url: url, quiet: done || dim, found: found, at: offset)
+                    return text + (marking ? run : run.customAttribute(SpanMark(segment: index, offset: offset, count: span.text.count)))
                         .font(span.code ? Typeface.mono(size - 1, weight: weight)
                                         : Typeface.ui(size, weight: span.bold ? (weight == .regular ? .semibold : .bold) : weight))
                         .italic(span.italic)
@@ -326,12 +345,14 @@ struct TaggedText: View {
                 // chip keeps the text's line height, and the chip can't wrap
                 // apart from it.
                 return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(tag, done: done, found: !search.isEmpty && search.matches(["#" + tag.raw]))
+                    + TagChip.text(tag, done: done, found: marking && !search.isEmpty && search.matches(["#" + tag.raw]),
+                                   match: marking ? nil : "#" + tag.raw)
                     + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             case .mention(let handle):
                 if skip > 0 { return line }
                 return line + Text(lead(segments, index)).font(Typeface.ui(size, weight: weight))
-                    + TagChip.text(mention: handle, done: done, found: !search.isEmpty && search.matches(["@" + handle]))
+                    + TagChip.text(mention: handle, done: done, found: marking && !search.isEmpty && search.matches(["@" + handle]),
+                                   match: marking ? nil : "@" + handle)
                     + (touches(segments, index + 1, \.first) ? Text(Self.gap).font(Typeface.ui(size, weight: weight)) : Text(""))
             }
         }
@@ -362,12 +383,12 @@ struct TaggedText: View {
     }
 
     @ViewBuilder
-    private func styled(_ text: Text, _ parsed: Parsed, drawn: Bool) -> some View {
+    private func styled(_ text: Text, _ parsed: Parsed, drawn: Bool, marks: [Int: [Range<Int>]] = [:]) -> some View {
         let view = Group {
             if parsed.hasLinks {
-                HoverLinks(text: text, underline: done ? Palette.faint : dim ? Palette.dim : Palette.sage)
+                HoverLinks(text: text, underline: done ? Palette.faint : dim ? Palette.dim : Palette.sage, marks: marks, search: search)
             } else if drawn {
-                text.textRenderer(ChipRenderer())
+                text.textRenderer(ChipRenderer(marks: marks, search: search))
             } else {
                 text
             }
@@ -563,11 +584,14 @@ enum TagChip {
         var dashed = false
         /// Search found it: a Sage tint over the fill.
         var found = false
+        /// What search matches it by, for `ChipRenderer` to decide as it draws.
+        var match: String?
     }
 
-    static func text(_ tag: Tag, done: Bool, found: Bool = false) -> Text {
+    static func text(_ tag: Tag, done: Bool, found: Bool = false, match: String? = nil) -> Text {
         var (ink, look) = colours(tag.role, done: done)
         look.found = found
+        look.match = match
         // Figure spaces pad its background without letting a line break
         // inside the chip.
         return Text("\u{2007}#\(tag.raw)\u{2007}")
@@ -577,9 +601,10 @@ enum TagChip {
     }
 
     /// An `@handle`, in Dim on Overlay like a category tag. Not a control yet.
-    static func text(mention handle: String, done: Bool, found: Bool = false) -> Text {
+    static func text(mention handle: String, done: Bool, found: Bool = false, match: String? = nil) -> Text {
         var (ink, look) = colours(.category, done: done)
         look.found = found
+        look.match = match
         return Text("\u{2007}@\(handle)\u{2007}")
             .font(Typeface.control())
             .foregroundStyle(ink)
@@ -611,6 +636,14 @@ enum TagChip {
 /// mark found text. Drawn by `ChipRenderer`.
 struct SearchMark: TextAttribute {}
 
+/// A span of a row's words: which run of words it's in, and where in it,
+/// in characters, for `ChipRenderer` to mark what search found.
+struct SpanMark: TextAttribute {
+    var segment: Int
+    var offset: Int
+    var count: Int
+}
+
 extension EnvironmentValues {
     /// What search is looking for, so the text it found is marked.
     @Entry var search = SearchQuery("")
@@ -634,6 +667,9 @@ struct ChipRenderer: TextRenderer {
     /// underlines in.
     var hover: CGPoint?
     var underline = Palette.sage
+    /// What search found, by `SpanMark.segment`, and the query, for chips.
+    var marks: [Int: [Range<Int>]] = [:]
+    var search = SearchQuery("")
 
     /// The link under `hover`, whichever line that part of it is on.
     /// Debug `--hover-link`: the first link, for `--snapshot`.
@@ -654,6 +690,17 @@ struct ChipRenderer: TextRenderer {
 
     func draw(layout: Text.Layout, in context: inout GraphicsContext) {
         let link = hovered(in: layout)
+        // Where each marked span starts, so a run of it on a later line,
+        // when it wraps, still knows which of its characters are marked.
+        var starts: [SpanMark: Text.Layout.CharacterIndex] = [:]
+        if !marks.isEmpty {
+            for line in layout {
+                for run in line {
+                    guard let span = run[SpanMark.self], marks[span.segment] != nil, let first = run.characterIndices.min() else { continue }
+                    starts[span] = min(starts[span] ?? first, first)
+                }
+            }
+        }
         for line in layout {
             defer {
                 // Every run of the link, so one that wraps underlines on both lines.
@@ -667,7 +714,10 @@ struct ChipRenderer: TextRenderer {
             }
             // A line with nothing behind its words draws as it is, without
             // sizing each run.
-            guard line.contains(where: { $0[TagChip.Look.self] != nil || $0[SearchMark.self] != nil }) else {
+            guard line.contains(where: { run in
+                run[TagChip.Look.self] != nil || run[SearchMark.self] != nil
+                    || run[SpanMark.self].map { marks[$0.segment] != nil } == true
+            }) else {
                 context.draw(line)
                 continue
             }
@@ -680,10 +730,29 @@ struct ChipRenderer: TextRenderer {
                     } else {
                         context.fill(shape, with: .color(look.fill))
                     }
-                    if look.found { context.fill(shape, with: .color(Self.found)) }
+                    if look.found || look.match.map({ !search.isEmpty && search.matches([$0]) }) == true {
+                        context.fill(shape, with: .color(Self.found))
+                    }
                 } else if run[SearchMark.self] != nil {
                     let bounds = run.typographicBounds.rect.insetBy(dx: -1, dy: -1)
                     context.fill(RoundedRectangle(cornerRadius: 3).path(in: bounds), with: .color(Self.found))
+                } else if let span = run[SpanMark.self], let found = marks[span.segment], let start = starts[span] {
+                    // Each glyph by the character it draws, from the span's start:
+                    // the marked glyphs in runs, one rounded tint each.
+                    let indices = run.characterIndices
+                    func marked(_ glyph: Int) -> Bool {
+                        let at = span.offset + start.distance(to: indices[glyph])
+                        return found.contains { $0.contains(at) }
+                    }
+                    var glyph = 0
+                    while glyph < indices.count {
+                        guard marked(glyph) else { glyph += 1; continue }
+                        var end = glyph + 1
+                        while end < indices.count, marked(end) { end += 1 }
+                        let rect = run[glyph..<end].typographicBounds.rect.insetBy(dx: -1, dy: -1)
+                        context.fill(RoundedRectangle(cornerRadius: 3).path(in: rect), with: .color(Self.found))
+                        glyph = end
+                    }
                 }
             }
             // The words in one go, over every background: drawn run by run,
@@ -705,10 +774,12 @@ struct LinkMark: TextAttribute {
 private struct HoverLinks: View {
     let text: Text
     let underline: Color
+    var marks: [Int: [Range<Int>]] = [:]
+    var search = SearchQuery("")
     @State private var pointer: CGPoint?
 
     var body: some View {
-        text.textRenderer(ChipRenderer(hover: pointer, underline: underline))
+        text.textRenderer(ChipRenderer(hover: pointer, underline: underline, marks: marks, search: search))
             .onContinuousHover { phase in
                 switch phase {
                 case .active(let place): pointer = place

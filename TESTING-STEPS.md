@@ -382,6 +382,17 @@ Since 0.65.1; was question 43.
 
 ## Today, Tasks and Projects
 
+### T192. How search feels while you type
+
+Since 0.155.5. Run `/debug` and test on your own copy, then once on the 100,000-item world: quit your copy, run `tools/search-bench.sh 100k --no-build` once so it exists, and launch the bench build on it (`.build/xcode-bench/Build/Products/Debug/Space Command.app/Contents/MacOS/Space Command --store "$PWD/.build/search-bench/s100k.sqlite" --config-dir "$PWD/.build/search-bench/cfg100k" --grant "$PWD/.build/search-bench/w100k"`, from the repo).
+
+1. On All tasks, ⌘F and type one letter: its results show at once.
+2. Type a word at your usual speed, then a fast burst of letters: the results follow without stutter, the field never lags behind your typing, and the list settles a moment after you stop.
+3. Delete back letter by letter, then hold Delete: the same, and clearing the field brings the full list straight back.
+4. Matches are tinted in each row as before, a match on a wrapped line included, and a tag chip the whole query matches is tinted too.
+5. On the 100,000-item world, type and delete as in 2 and 3: the field keeps up, and the last results stay on screen until the new ones are ready.
+6. Say whether search feels quick enough, and where it doesn't.
+
 ### T186. Rename a project
 
 Since 0.151.0; on the panel's card since 0.153.0. Run `tools/debug.sh test --beside --folder <a scratch copy of the demo world>`, so your own names stay as they are.

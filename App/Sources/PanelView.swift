@@ -261,7 +261,37 @@ final class PanelState {
     /// The picker is open under the title.
     var pickerOpen = false
     private(set) var searching = false
-    var query = ""
+    /// What the lists search for. It follows `typed` (the field): the
+    /// first letter of a search, and clearing it, at once; each letter
+    /// after that once typing pauses for `typingHold`, so letters typed
+    /// in a run draw once (question 149). Set directly, the field follows.
+    var query = "" {
+        didSet {
+            guard typed != query else { return }
+            typingWait?.cancel()
+            typed = query
+        }
+    }
+    /// What's in search's field.
+    var typed = "" {
+        didSet {
+            guard typed != oldValue, typed != query else { return }
+            typingWait?.cancel()
+            if typed.isEmpty || query.isEmpty {
+                query = typed
+                return
+            }
+            let text = typed
+            typingWait = Task { [weak self] in
+                try? await Task.sleep(for: Self.typingHold)
+                guard !Task.isCancelled, let self, self.typed == text else { return }
+                self.query = text
+            }
+        }
+    }
+    @ObservationIgnored private var typingWait: Task<Void, Never>?
+    /// How long typing may pause before what's typed is searched.
+    static let typingHold: Duration = .milliseconds(40)
     /// Search's field has the keyboard. Off while search is open, the list
     /// has it, so the row keys work on what was found (BUGS.md, search keeps
     /// the keyboard).
@@ -1462,7 +1492,7 @@ private struct SearchField: View {
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Palette.faint)
                 .frame(width: 24)
-            TextField(prompt, text: $state.query, prompt: Text(prompt).foregroundStyle(Palette.faint))
+            TextField(prompt, text: $state.typed, prompt: Text(prompt).foregroundStyle(Palette.faint))
                 .textFieldStyle(.plain)
                 .font(Typeface.body())
                 .foregroundStyle(Palette.text)

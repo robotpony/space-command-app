@@ -42,6 +42,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Today, Tasks and Projects
 
+- [ ] T192. How search feels while you type
 - [ ] T186. Rename a project
 - [ ] T184. A project's card leads every tab
 - [ ] T183. Today with a project picked shows what's next
