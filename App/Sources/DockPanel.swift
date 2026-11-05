@@ -1289,6 +1289,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
         guard let screen = panel.screen else { return }
         guard Preferences.shared.dockToEdges else {
             floating = true
+            keepBottomInReach(on: screen)
             lastPlace = panel.frame
             return
         }
@@ -1298,6 +1299,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
                           else { nil }
         guard let near else {
             floating = true
+            keepBottomInReach(on: screen)
             lastPlace = panel.frame
             return
         }
@@ -1305,6 +1307,18 @@ final class DockPanel: NSObject, NSWindowDelegate {
         edge = near
         moving = true
         panel.setFrame(frame(on: screen, edge: edge), display: true, animate: true)
+        moving = false
+    }
+
+    /// A floating panel let go with its bottom edge below the screen slides
+    /// back up, unless another screen below holds that edge (the user,
+    /// 2026-11-04, to try; docs/design/panel.md).
+    private func keepBottomInReach(on screen: NSScreen) {
+        let frame = panel.frame
+        let edge = NSPoint(x: frame.midX, y: frame.minY + 1)
+        guard !NSScreen.screens.contains(where: { $0.visibleFrame.contains(edge) }) else { return }
+        moving = true
+        panel.setFrame(DockedFrame.bottomInReach(frame, in: screen.visibleFrame), display: true, animate: !Preferences.shared.reducesMotion)
         moving = false
     }
 
@@ -1374,6 +1388,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             panel.setFrame(frame(on: screen, edge: edge), display: true)
         } else {
             floating = true
+            keepBottomInReach(on: screen)
             lastPlace = panel.frame
         }
         UserDefaults.app.set(Double(panel.frame.width), forKey: Self.widthKey)

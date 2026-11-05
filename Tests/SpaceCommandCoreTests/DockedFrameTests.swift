@@ -24,6 +24,18 @@ import Testing
         #expect(!DockedFrame.staysDocked(CGRect(x: 80, y: 70, width: 300, height: 805), in: visible, left: true))
     }
 
+    @Test func aBottomOffTheScreenComesBackInReach() {
+        // In reach: left alone, even with its top over the menu bar.
+        let fine = CGRect(x: 500, y: 70, width: 380, height: 900)
+        #expect(DockedFrame.bottomInReach(fine, in: visible) == fine)
+        // Below: up at its own size.
+        #expect(DockedFrame.bottomInReach(CGRect(x: 500, y: -98, width: 380, height: 600), in: visible)
+            == CGRect(x: 500, y: 70, width: 380, height: 600))
+        // Taller than the room: full height, no taller.
+        #expect(DockedFrame.bottomInReach(CGRect(x: 500, y: -98, width: 380, height: 1410), in: visible)
+            == CGRect(x: 500, y: 70, width: 380, height: 805))
+    }
+
     @Test func draggingTheTopEdgeMovesOnlyTheTop() {
         let visible = CGRect(x: 0, y: 0, width: 2560, height: 1410)
         let panel = CGRect(x: 100, y: 200, width: 437, height: 800)

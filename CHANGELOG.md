@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.153.3 — 2026-11-04
+
+### Changed
+
+- Let go of a floating panel with its bottom edge below the screen and it slides back up, so that edge stays in reach. It keeps its size unless it's taller than the screen.
+
 ## 0.153.2 — 2026-11-04
 
 ### Changed
