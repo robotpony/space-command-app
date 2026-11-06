@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.156.4 — 2026-11-06
+
+### Changed
+
+- The title's project picker marks the scope that's on with a ✓ where its dot would be, on the left, and no longer names each project's kind. Every row keeps its activity bars at the right edge.
+
 ## 0.156.3 — 2026-11-06
 
 ### Fixed

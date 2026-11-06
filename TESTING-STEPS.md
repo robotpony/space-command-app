@@ -513,11 +513,15 @@ Since 0.153.4 (the board since 0.150.0). Run `/debug`, and press ⌥⌘1 so All 
 
 ### T198. The picker's activity bars line up on the right
 
-Since the fix for the picker's bars (`docs/design/panel.md` › The picker's bars line up). Run `/debug` with nested projects (a repo with a site inside, a site with a theme inside).
+Since 0.156.4 (`docs/design/panel.md` › The picker's bars line up). Run `/debug` with nested projects (a repo with a site inside, a site with a theme inside).
 
-1. Click the title to open the picker. Each row's activity bars end at the same right edge, under the ✓ beside the scope that's on.
-2. Nested rows (indented) and their parents' bars line up too, and every row has the same number of slots, short histories included.
-3. Hover a row: its highlight doesn't move the bars.
+1. Click the title to open the picker. No row names its kind (repo, site, vault, folder).
+2. The scope that's on has a ✓ in place of its dot on the left: All's ring, or a project's dot.
+3. Pick a project, then open the picker again: the ✓ has moved to that project's row, and its bars are still there.
+4. Every project's activity bars end at the same right edge, nested (indented) rows included.
+5. Every row has the same number of slots, short histories included.
+6. Type in the filter field: each match shows its folder, and the bars still line up.
+7. Hover a row: its highlight doesn't move the bars.
 
 ### T130. Four tabs, and the project picker
 

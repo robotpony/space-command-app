@@ -185,7 +185,7 @@ struct ProjectPicker: View {
         // indented one by its path under its parent.
         let name = entry.map { flat || showsFolder || $0.depth == 0 ? $0.name : $0.short ?? $0.name }
             ?? (row.board ? PanelState.allProjects : state.tab.allTitle)
-        return PickerLine(name: name, detail: entry.map { showsFolder ? "\($0.kind) · \($0.folder)" : $0.kind } ?? (row.board ? "" : "⌥⌘1"),
+        return PickerLine(name: name, detail: entry.map { showsFolder ? $0.folder : "" } ?? (row.board ? "" : "⌥⌘1"),
                           span: entry?.span, image: entry.flatMap { state.scopeImage($0.name) }, depth: flat ? 0 : entry?.depth ?? 0,
                           current: current, selected: index == selected) {
             choose(row)
@@ -201,8 +201,10 @@ struct ProjectPicker: View {
     }
 }
 
-/// A picker line: the health dot (a faint ring without one), the name,
-/// its kind in Faint, its activity bars, and a check by the one picked.
+/// A picker line: the health dot (a faint ring without one), or a ✓ in
+/// its place on the one picked; the name; its folder in Faint while
+/// searching (All: its shortcut); and its activity bars. No kind: the
+/// project's card has it (T198).
 private struct PickerLine: View {
     let name: String
     let detail: String
@@ -214,17 +216,22 @@ private struct PickerLine: View {
     let action: () -> Void
     @State private var hovering = false
 
-    private var check: some View {
-        Image(systemName: "checkmark")
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(Palette.sage)
-    }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
+                // The ✓ on the dot's place, where the eye starts the row
+                // ("checks on left are more seen", the user, T198).
                 Group {
-                    if let image { Image(nsImage: image) } else { Circle().strokeBorder(Palette.faint, lineWidth: 1).frame(width: 6, height: 6) }
+                    if current {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Palette.sage)
+                    } else if let image {
+                        Image(nsImage: image)
+                    } else {
+                        Circle().strokeBorder(Palette.faint, lineWidth: 1).frame(width: 6, height: 6)
+                    }
                 }
                 .frame(width: 12, height: 12)
                 Text(name)
@@ -232,21 +239,16 @@ private struct PickerLine: View {
                     .foregroundStyle(Palette.text)
                     .lineLimit(1)
                 Spacer(minLength: 8)
-                Text(detail)
-                    .font(Typeface.meta())
-                    .foregroundStyle(Palette.faint)
-                    .lineLimit(1)
-                // One trailing column, the bars' width, on every row: the
-                // bars end at its edge, under the ✓ of All or the board
-                // (T198). A project that's on keeps its bars, its ✓ beside them.
-                let bars = span.flatMap { $0.slots.isEmpty ? nil : $0 }
-                if current, bars != nil { check }
-                ZStack(alignment: .trailing) {
-                    if let bars {
-                        ActivityBars(span: bars, fillsEmpty: true)
-                    } else {
-                        check.opacity(current ? 1 : 0)
-                    }
+                if !detail.isEmpty {
+                    Text(detail)
+                        .font(Typeface.meta())
+                        .foregroundStyle(Palette.faint)
+                        .lineLimit(1)
+                }
+                // One trailing column, the bars' width, on every row, so
+                // every row's bars end at one edge (T198).
+                Group {
+                    if let span, !span.slots.isEmpty { ActivityBars(span: span, fillsEmpty: true) }
                 }
                 .frame(width: ActivityBars.width, alignment: .trailing)
             }
