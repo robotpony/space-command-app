@@ -26,7 +26,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### First run and the panel
 
-- [ ] T197. The panel waits at launch rather than asking for folders #p0
+- [x] T197. The panel waits at launch rather than asking for folders
 - [x] T191. The cut settings are gone, and what they did stays
 - [ ] T185. Dragging the panel by its empty space
 - [x] T137. Reopen where you left it
@@ -53,7 +53,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T160. The title's separator, and long names when narrow
 - [ ] T134. Today's draft and latest-copy lines
 - [ ] T131. All projects in the picker, All titles, and Today's search
-- [ ] T198. The picker's activity bars line up on the right #p0
+- [x] T198. The picker's activity bars line up on the right
 - [ ] T130. Four tabs, and the project picker
 - [ ] T125. Hiding the filter bar
 - [ ] T118. Activity bars follow a project's age
