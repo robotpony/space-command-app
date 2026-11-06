@@ -246,6 +246,16 @@ Since 0.155.0. Run `/debug` and test on your own copy.
 8. Since 0.155.1: Settings › Appearance › Dates has only Format. Its menu lists each format twice, with "· relative within 30 days" and without, in four groups. Pick "2026-09-04": Posts' dates all read as 2026-09-04, none as "3 days ago". Pick "Sep 4th, 2026 · relative within 30 days" again: recent dates read as "3 days ago".
 9. Search Settings for "relative dates": it finds Format. Search for "filter bar", "fewer animations", "window buttons", "docs may be out of date" and "markdown styles": none of them is found. "Latest copy" finds it under General.
 
+### T197. The panel waits at launch rather than asking for folders
+
+Since the fix for the launch wait (`docs/design/panel.md` › The panel at launch). Run `/debug` with your real folders granted.
+
+1. Quit and relaunch. Until the lists come in, no tab says "Add a folder", and none offers Open Settings….
+2. Relaunch with `--hold-read 15` (`tools/debug.sh -- --hold-read 15`): the panel waits as `mocks/launch-wait.html` shows for the chosen design, on Today, Tasks, Posts and Clipboard alike, then shows the lists.
+3. A quick launch (no flag) shows no wait at all, or only a brief one: nothing flashes.
+4. `--trace-launch` prints each launch step with its time to `.build/debug.log`. Note which step takes the time.
+5. `/debug-test` with no folders: the welcome opens, and the panel's tabs say to add a folder, as before.
+
 ### T185. Dragging the panel by its empty space
 
 Since 0.150.5. Run `/debug` and test on your own copy.
@@ -500,6 +510,14 @@ Since 0.153.4 (the board since 0.150.0). Run `/debug`, and press ⌥⌘1 so All 
 9. Quit and reopen on the board: it comes back. Pick a project, quit and reopen: its Today shows, not the board.
 10. Active, Needs a look and Quiet are gone. Quiet Mode still folds quiet projects at the board's foot. Say if you miss the three choices.
 11. On All today, the bar's search reads "Search today". Type: Today narrows. Press Esc: the text clears. Click the bar's ⓧ: the bar hides, and ⌘F brings it back.
+
+### T198. The picker's activity bars line up on the right
+
+Since the fix for the picker's bars (`docs/design/panel.md` › The picker's bars line up). Run `/debug` with nested projects (a repo with a site inside, a site with a theme inside).
+
+1. Click the title to open the picker. Each row's activity bars end at the same right edge, under the ✓ beside the scope that's on.
+2. Nested rows (indented) and their parents' bars line up too, and every row has the same number of slots, short histories included.
+3. Hover a row: its highlight doesn't move the bars.
 
 ### T130. Four tabs, and the project picker
 

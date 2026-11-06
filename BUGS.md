@@ -8,6 +8,9 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- **At launch the panel says to add a folder while folders are granted, for about 15 s** (0.156.1, the user, 2026-11-06). T197.
+- **The project picker's activity bars don't line up on the right with the ✓ at the top** (0.156.1, the user, 2026-11-06). T198.
+
 
 ## Fixed
 

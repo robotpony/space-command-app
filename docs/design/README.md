@@ -52,6 +52,7 @@ UX principles, palette, and mocks for Space Command. Mocks are static HTML in `m
 - `mocks/settings-general.html`: General slimmed from 13 settings to 9 by moves only, and Quiet Mode renamed Quiet (2026-10-28).
 - `mocks/settings-integrations.html`: Settings › Integrations: the Obsidian plugin moved from Advanced, and Request an Integration… (2026-10-28).
 - `mocks/settings-wording.html`: Settings' wording pass: 30 strings, now beside proposed, each with Yes or No (2026-10-28).
+- `mocks/launch-wait.html`: the panel at launch, before the index's first read: today's "Add a folder" beside a named wait (A) and last launch's lists while catching up (B), with Play launch (2026-11-06).
 - `mocks/since-row.html`: the Since card as one line on the health card, closed and open, beside today's card (2026-10-17).
 - `mocks/squash-notice.html`: a 60-second notice when the squash runs on its own, in three forms; A, the quiet line, decided (2026-10-27).
 - `mocks/tab-places.html`: one bar under the header for search and Show on every tab; a click on the open tab steps through its places (2026-10-27).
