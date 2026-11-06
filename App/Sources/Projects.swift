@@ -1034,6 +1034,12 @@ struct ActivityBars: View {
     let span: ActivitySpan
     /// The span under the bars in small Faint text ("8 weeks"), on the health card.
     var caption = false
+    /// A slot from before the project started draws a quiet stub too, so
+    /// every row has the same eight slots (the picker, T198).
+    var fillsEmpty = false
+
+    /// The bars' width: eight 3 pt slots, 2 pt apart.
+    static let width: CGFloat = CGFloat(ActivitySpan.count) * 3 + CGFloat(ActivitySpan.count - 1) * 2
 
     var body: some View {
         if caption {
@@ -1054,9 +1060,9 @@ struct ActivityBars: View {
         return HStack(alignment: .bottom, spacing: 2) {
             ForEach(Array(span.slots.enumerated()), id: \.offset) { index, count in
                 switch count {
-                case nil:
+                case nil where !fillsEmpty:
                     Color.clear.frame(width: 3, height: 2)
-                case 0?:
+                case nil, 0?:
                     RoundedRectangle(cornerRadius: 1)
                         .fill(Palette.faint)
                         .opacity(0.55)

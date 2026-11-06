@@ -214,6 +214,12 @@ private struct PickerLine: View {
     let action: () -> Void
     @State private var hovering = false
 
+    private var check: some View {
+        Image(systemName: "checkmark")
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(Palette.sage)
+    }
+
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
@@ -230,11 +236,19 @@ private struct PickerLine: View {
                     .font(Typeface.meta())
                     .foregroundStyle(Palette.faint)
                     .lineLimit(1)
-                if let span, !span.slots.isEmpty { ActivityBars(span: span) }
-                Image(systemName: "checkmark")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(Palette.sage)
-                    .opacity(current ? 1 : 0)
+                // One trailing column, the bars' width, on every row: the
+                // bars end at its edge, under the ✓ of All or the board
+                // (T198). A project that's on keeps its bars, its ✓ beside them.
+                let bars = span.flatMap { $0.slots.isEmpty ? nil : $0 }
+                if current, bars != nil { check }
+                ZStack(alignment: .trailing) {
+                    if let bars {
+                        ActivityBars(span: bars, fillsEmpty: true)
+                    } else {
+                        check.opacity(current ? 1 : 0)
+                    }
+                }
+                .frame(width: ActivityBars.width, alignment: .trailing)
             }
             .padding(.leading, 12 + CGFloat(min(depth, 4)) * 14)
             .padding(.trailing, 12)

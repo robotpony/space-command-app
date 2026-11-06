@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.156.3 — 2026-11-06
+
+### Fixed
+
+- In the title's project picker, every project's activity bars end at the same right edge, under the ✓ beside All, and every row shows all eight slots, a new project's included.
+
 ## 0.156.2 — 2026-11-06
 
 ### Fixed
