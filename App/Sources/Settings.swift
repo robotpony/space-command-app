@@ -982,8 +982,12 @@ private struct FoldersSettings: View {
     var body: some View {
         Form {
             Section {
-                if library.roots.isEmpty && library.adding.isEmpty {
+                if library.nothingGranted {
                     Text("No folders yet. Click + or drop a folder here.")
+                        .foregroundStyle(.secondary)
+                }
+                if library.waiting, library.roots.isEmpty {
+                    Text(LaunchWait.reading(library.granted))
                         .foregroundStyle(.secondary)
                 }
                 if !library.roots.isEmpty || !library.adding.isEmpty {

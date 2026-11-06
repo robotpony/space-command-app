@@ -739,13 +739,24 @@ struct PanelView: View {
                 FilterBar(state: state)
                     .transition(.opacity)
             }
+            // Last launch's lists, until the index has caught up (T197).
+            let library = tasks.library
+            let _ = LaunchTrace.drew(library.waiting ? "the wait" : library.snapshot == nil ? "nothing granted"
+                                     : library.catchingUp ? "last launch's lists" : "lists")
+            if library.catchingUp, library.snapshot != nil {
+                CatchingUpLine(count: library.granted)
+                    .transition(.opacity)
+            }
             // The list runs down to the panel's bottom edge, so a cut-off
             // row fades out there; its scroll view keeps a margin at the end.
             // A new scope crossfades the list, about 0.15 s; a new tab is
             // instant, since only `setScope` animates (docs/design/motion.md).
             ZStack(alignment: .topLeading) {
                 Group {
-                    if state.focusDetail != nil {
+                    if library.waiting {
+                        // Folders granted, no index yet: the wait, named.
+                        LaunchWait(library: library)
+                    } else if state.focusDetail != nil {
                         FocusDetail(state: state, tasks: tasks)
                     } else if state.pickMissing, let name = state.pickName {
                         // A repo picked on Posts, say (question 56).
@@ -768,6 +779,9 @@ struct PanelView: View {
                 .transition(.opacity)
                 .environment(\.posts, posts)
                 .environment(\.panelState, state)
+                // Dimmed, and nothing to tick or write, while catching up.
+                .opacity(library.catchingUp ? 0.62 : 1)
+                .disabled(library.catchingUp)
             }
             .frame(maxHeight: .infinity, alignment: .top)
             // What search found is marked wherever it shows.
@@ -775,6 +789,7 @@ struct PanelView: View {
         }
         .animation(.snappy(duration: 0.2), value: state.searching)
         .animation(.snappy(duration: 0.2), value: state.barShown)
+        .animation(.easeOut(duration: 0.4), value: tasks.library.catchingUp)
         .padding(EdgeInsets(top: 14, leading: 12, bottom: 0, trailing: 12))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .environment(\.panelHeight, height)

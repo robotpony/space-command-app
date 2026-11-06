@@ -775,7 +775,7 @@ struct PostsView: View {
 
     var body: some View {
         let library = posts.library
-        if library.roots.isEmpty, library.adding.isEmpty {
+        if library.nothingGranted {
             EmptyNote(text: "Add a folder to see its posts.", action: ("Open Settings…", state.showSettings))
         } else if library.snapshot == nil {
             EmptyNote(text: "Reading your folders…")

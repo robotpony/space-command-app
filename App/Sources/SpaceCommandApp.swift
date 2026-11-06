@@ -457,8 +457,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func waitForFirstScan(since start: Date = .now, then: @escaping () -> Void) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [self] in
             let waited = Date.now.timeIntervalSince(start)
-            let scanned = library.snapshot != nil && library.adding.isEmpty && !blogsPending
-            if waited >= 60 || (waited >= 2 && scanned) { return then() }
+            let scanned = library.snapshot != nil && library.adding.isEmpty && !blogsPending && !library.catchingUp
+            // `--hold-read`: the launch wait is what's drawn (T197), past its 3 s step.
+            let holding = LaunchTrace.hold > .zero && waited >= 3.5
+            if waited >= 60 || (waited >= 2 && scanned) || holding { return then() }
             waitForFirstScan(since: start, then: then)
         }
     }

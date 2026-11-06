@@ -56,7 +56,7 @@ extension PostsController {
         let relative = site.contentDir + "/" + inside
         let file = RootPath(root: site.ref.root, path: site.ref.path.isEmpty ? relative : site.ref.path + "/" + relative)
         // Before `hugo` runs, so a read-only beta doesn't make a draft it can't save.
-        if let reason = library.readOnly() { return HugoError(line: reason) }
+        if let reason = library.writeRefusal() { return HugoError(line: reason) }
         let text: String
         let log = PreviewLog(site: site.name)
         log.begin("New post \(inside)", folder: folderURL(of: site).path(percentEncoded: false))
@@ -94,7 +94,7 @@ extension PostsController {
     /// Create Post on a blog: one file, as a draft, through the Writer, so
     /// ⌘Z takes it away. Nothing runs.
     func createBlogPost(_ title: String, in site: HugoSite) async -> HugoError? {
-        if let reason = library.readOnly() { return HugoError(line: reason) }
+        if let reason = library.writeRefusal() { return HugoError(line: reason) }
         let file = blogPostFile(title, in: site)
         let newest = site.posts.first.flatMap { url(of: $0.file) }
             .flatMap { (try? Data(contentsOf: $0)).flatMap { String(data: $0, encoding: .utf8) } }

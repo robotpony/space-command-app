@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.156.2 — 2026-11-06
+
+### Fixed
+
+- At launch the panel no longer asks you to add a folder while it reads the ones you've granted. It shows your lists from last time at once, a little dimmed, under "Catching up · 4 folders", and brightens when they're current. Nothing can be ticked or changed until then. On a first launch, or after Rebuild Index, it says "Reading 4 folders…" and then which folder it's on.
+
 ## 0.156.1 — 2026-11-05
 
 ### Fixed

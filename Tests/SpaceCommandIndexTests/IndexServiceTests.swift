@@ -197,6 +197,35 @@ import SpaceCommandCore
         await second.stop()
     }
 
+    /// At launch the panel knows its folders before the first read, and
+    /// shows last launch's lists from the cache meanwhile (T197).
+    @Test func grantedFoldersAreKnownBeforeTheFirstRead() async throws {
+        let tree = try makeTree()
+        let store = try Store()
+        #expect(IndexService(store: store).launch() == .init(granted: 0, cached: false))
+        let first = IndexService(store: store, latency: 0.05)
+        let root = try await first.addRoot(tree.url)
+        await first.stop()
+
+        let second = IndexService(store: store, latency: 0.05)
+        #expect(second.launch() == .init(granted: 1, cached: true))
+        // Before `start`: the grant, and what the cache held at quit.
+        let early = try await second.snapshot()
+        #expect(early.roots.map(\.id) == [root])
+        #expect(early.items.contains { $0.item.displayText == "Build" })
+        await second.stop()
+
+        // After Rebuild Index's clear, or before any read: granted, no cache.
+        try store.clearCache()
+        let third = IndexService(store: store, latency: 0.05)
+        #expect(third.launch() == .init(granted: 1, cached: false))
+        #expect(try await third.snapshot().roots.map(\.id) == [root])
+        try await third.start()
+        #expect(third.launch() == .init(granted: 1, cached: true))
+        #expect(third.progress.currentOpening == nil)
+        await third.stop()
+    }
+
     @Test func rebuildKeepsGrantsAndOverrides() async throws {
         let tree = try makeTree()
         let index = IndexService(store: try Store(), latency: 0.05)

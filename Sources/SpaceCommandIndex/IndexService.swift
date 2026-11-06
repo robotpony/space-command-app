@@ -112,28 +112,68 @@ public actor IndexService {
         ((try? store.grants()) ?? []).filter { $0.rootID != id && unavailable[$0.rootID] == nil }.map { live[$0.rootID]?.context.path ?? URL(filePath: $0.path).realPath.path }
     }
 
+    /// What the store knows before `start`, read straight from it: how
+    /// many folders are granted, and whether the cache holds a read of any
+    /// of them (none on a first launch or after Rebuild Index). The panel
+    /// shows the grants at once rather than "no folders" (T197).
+    public struct Launch: Sendable, Equatable {
+        public var granted: Int
+        public var cached: Bool
+
+        public init(granted: Int, cached: Bool) {
+            self.granted = granted
+            self.cached = cached
+        }
+    }
+
+    public nonisolated func launch() -> Launch {
+        let grants = (try? store.grants()) ?? []
+        let cached = grants.contains { ((try? store.rootState($0.rootID)) ?? nil) != nil }
+        return Launch(granted: grants.count, cached: cached)
+    }
+
     /// At launch: resolves every grant, catches up on what changed while
     /// the app was closed (replaying FSEvents from the saved ID, or walking
-    /// when history can't be trusted), and starts watching.
-    public func start() throws {
+    /// when history can't be trusted), and starts watching. `hold` waits
+    /// that long in all, spread over the folders, before opening them
+    /// (Debug's `--hold-read`), and `trace` hears each step (`--trace-launch`).
+    public func start(hold: Duration = .zero, trace: (@Sendable (String) -> Void)? = nil) async throws {
         // Resolve every grant before opening any, so an outer root knows
         // which nested roots are unavailable and covers their files.
         var resolved: [(RootID, URL)] = []
         for grant in try store.grants() where live[grant.rootID] == nil {
             if let url = resolve(grant) { resolved.append((grant.rootID, url)) }
         }
-        for (id, url) in resolved {
+        trace?("grants resolved: \(resolved.count) of \(try store.grants().count)")
+        defer { progress.opening(nil) }
+        for (at, (id, url)) in resolved.enumerated() {
+            progress.opening(.init(name: url.lastPathComponent, number: at + 1, of: resolved.count))
+            if hold > .zero { try? await Task.sleep(for: hold / resolved.count) }
+            let began = ContinuousClock.now
             do {
-                try open(id, url: url)
+                try open(id, url: url, trace: trace)
             } catch {
                 unavailable[id] = "\(error)"
+            }
+            if let trace {
+                let files = (try? store.files(in: id).count) ?? 0
+                trace("opened \(url.lastPathComponent): \(files) files in \(Self.seconds(ContinuousClock.now - began))")
             }
         }
         // Changelogs indexed before they stopped being task sources, or
         // while their project's setting was different, read again.
+        var began = ContinuousClock.now
         try? reparseChangelogs()
+        trace?("changelogs read again in \(Self.seconds(ContinuousClock.now - began))")
         // Writes a crash cut short, now that their roots are open.
+        began = ContinuousClock.now
         try? writer.recover()
+        trace?("interrupted writes recovered in \(Self.seconds(ContinuousClock.now - began))")
+    }
+
+    static func seconds(_ duration: Duration) -> String {
+        let (s, atto) = duration.components
+        return String(format: "%.3f s", Double(s) + Double(atto) / 1e18)
     }
 
     /// Tries the unavailable roots again (a volume was mounted, or Settings
@@ -192,7 +232,7 @@ public actor IndexService {
     public func rebuild() async throws {
         await stop()
         try store.clearCache()
-        try start()
+        try await start()
     }
 
     /// New global settings. Changing what's ignored walks every root again.
@@ -239,25 +279,32 @@ public actor IndexService {
         }
     }
 
-    private func open(_ id: RootID, url: URL) throws {
+    private func open(_ id: RootID, url: URL, trace: (@Sendable (String) -> Void)? = nil) throws {
+        var began = ContinuousClock.now
         let access = HeldAccess(url)
         let context = RootContext.load(id: id, url: url, others: otherRoots(than: id), configDirectory: configDirectory)
         live[id] = Live(context: context, access: access)
 
         let state = try store.rootState(id)
         let device = RootWatcher.deviceUUID(forPath: context.path)
+        trace?("  \(url.lastPathComponent): config and state read in \(Self.seconds(ContinuousClock.now - began))")
+        began = ContinuousClock.now
         let since: UInt64
         if let saved = state?.eventID, saved > 0, state?.deviceUUID == device, state?.configHash == context.walkKey {
             since = UInt64(saved)
             // From the folders already recorded, so a change in what counts
             // as a project (vaults, 0.49.0) applies without a walk.
             try refreshProjects(id, gitChanged: [])
+            trace?("  \(url.lastPathComponent): saved history kept, projects refreshed in \(Self.seconds(ContinuousClock.now - began))")
         } else {
             // First grant, another volume, or a config or nested roots that
             // changed while closed: walk, and replay from before the walk began.
             since = RootWatcher.currentEventID
             try fullWalk(id, reparse: state != nil)
             try saveState(id, eventID: since)
+            let why = state == nil ? "no saved state" : state?.deviceUUID != device ? "another volume"
+                : state?.configHash != context.walkKey ? "config or nested roots changed" : "no saved event"
+            trace?("  \(url.lastPathComponent): walked (\(why)) in \(Self.seconds(ContinuousClock.now - began))")
         }
         guard watching else { return }
         let watcher = RootWatcher(path: context.path, since: since, latency: latency)

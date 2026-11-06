@@ -16,6 +16,21 @@ public final class ScanProgress: Sendable {
 
     private let counts = Mutex(Counts())
 
+    /// The folder `start` is opening at launch, for the panel's wait.
+    public struct Opening: Sendable, Equatable {
+        public var name: String
+        public var number: Int
+        public var of: Int
+    }
+
+    private let open = Mutex<Opening?>(nil)
+
+    public var currentOpening: Opening? { open.withLock { $0 } }
+
+    func opening(_ folder: Opening?) {
+        open.withLock { $0 = folder }
+    }
+
     public init() {}
 
     public var current: Counts { counts.withLock { $0 } }

@@ -16,6 +16,22 @@ final class Library {
     }
 
     private(set) var roots: [Root] = []
+    /// How many folders are granted, read from the store at launch before
+    /// anything else, so the panel never says "Add a folder" while it
+    /// reads them (T197).
+    private(set) var granted = 0
+    /// From launch until the index's first read since: the panel shows
+    /// last launch's lists dimmed (or, with no index yet, the wait), and
+    /// nothing is written.
+    private(set) var catchingUp = false
+    /// When `start` ran, for the wait's half-second and three-second steps.
+    @ObservationIgnored private(set) var launchedAt = Date.now
+    /// Nothing to show yet, with folders granted: the panel's wait.
+    var waiting: Bool { catchingUp && snapshot == nil }
+    /// No folder granted, and none being read or added: "Add a folder".
+    var nothingGranted: Bool { roots.isEmpty && adding.isEmpty && !catchingUp }
+    /// The folder the launch read is opening, with its place in the count.
+    var opening: ScanProgress.Opening? { index?.progress.currentOpening }
     /// Everything the index knows, refreshed after each scan and each write.
     private(set) var snapshot: IndexSnapshot?
     /// Counts the refreshes, so a view can tell when a write has been read
@@ -120,16 +136,30 @@ final class Library {
             let index = IndexService(store: try Store(url: Self.storeURL), settings: settings,
                                      configDirectory: Self.configDirectory)
             self.index = index
+            let trace = LaunchTrace.trace
+            trace?("index opened")
             let forgetting: Task<Void, Never>? = forgettingFolders ? Task { _ = try? await index.removeAllRoots() } : nil
             self.forgetting = forgetting
+            let launch = forgettingFolders ? IndexService.Launch(granted: 0, cached: false) : index.launch()
+            granted = launch.granted
+            catchingUp = launch.granted > 0
+            launchedAt = .now
+            trace?("grants read: \(launch.granted) folder\(launch.granted == 1 ? "" : "s"), \(launch.cached ? "an index from last launch" : "no index yet")")
             watch = Task { [weak self] in
                 await forgetting?.value
+                // Last launch's lists at once, from the cache (B, T197).
+                if launch.cached, launch.granted > 0 {
+                    await self?.refresh(early: true)
+                    trace?("last launch's lists read")
+                }
                 do {
-                    try await index.start()
+                    try await index.start(hold: LaunchTrace.hold, trace: trace)
                 } catch {
                     self?.problem = "Couldn't open the index: \(error.localizedDescription)"
                 }
                 await self?.refresh()
+                self?.catchingUp = false
+                trace?("first snapshot")
                 for await _ in index.changes {
                     await self?.refresh()
                 }
@@ -425,7 +455,7 @@ final class Library {
     /// As `perform`, with the change's number on the undo list, for an
     /// Undo out of turn (`undo(change:appSide:)`).
     func performing(_ label: String, _ changes: [FileChange]) async -> Result<Int64, WriteRefusal> {
-        if let reason = readOnly() { return .failure(.readOnly(reason)) }
+        if let reason = writeRefusal() { return .failure(.readOnly(reason)) }
         guard let index else { return .failure(.failed("The index isn't open.")) }
         do {
             let receipt = try await index.perform(label, changes)
@@ -535,7 +565,7 @@ final class Library {
     /// Moves a folder the app wrote (the tour) to the Trash, and ⌘Z moves it
     /// back while it's still there. Returns what went wrong, or nil.
     func trash(_ folder: RootPath) async -> String? {
-        if let reason = readOnly() { return reason }
+        if let reason = writeRefusal() { return reason }
         guard let base = url(of: folder.root), !folder.path.isEmpty else { return "Its folder isn't available." }
         let original = base.appending(path: folder.path)
         var trashed: NSURL?
@@ -639,7 +669,7 @@ final class Library {
     /// it on the undo list: Squash Phase's notice's Undo.
     func undo(change: Int64, appSide id: UUID?) async -> WriteRefusal? {
         guard let index else { return .nothingToUndo }
-        if let reason = readOnly() { return .readOnly(reason) }
+        if let reason = writeRefusal() { return .readOnly(reason) }
         if let id, let at = appSide.firstIndex(where: { $0.id == id }) { appSide.remove(at: at) }
         do {
             log(try await index.undo(change))
@@ -696,7 +726,7 @@ final class Library {
                 return nil
             }
         }
-        if let reason = readOnly() { return .readOnly(reason) }
+        if let reason = writeRefusal() { return .readOnly(reason) }
         do {
             log(try await index.undoLast())
             await refresh()
@@ -710,7 +740,7 @@ final class Library {
     func resolveInterrupted(_ id: Int64, restore: Bool) async -> WriteRefusal? {
         guard let index else { return nil }
         // Keep File writes nothing; Restore Original puts the old text back.
-        if restore, let reason = readOnly() { return .readOnly(reason) }
+        if restore, let reason = writeRefusal() { return .readOnly(reason) }
         do {
             try await index.resolveInterrupted(id, restore: restore)
             await refresh()
@@ -720,7 +750,9 @@ final class Library {
         }
     }
 
-    private func refresh() async {
+    /// `early`: last launch's lists, before the index has opened its
+    /// folders; interrupted writes wait for the real read.
+    private func refresh(early: Bool = false) async {
         guard let index, let snapshot = try? await index.snapshot() else { return }
         // The roots with the snapshot, before anything awaits: the welcome
         // read a snapshot without them as no folders granted (T168).
@@ -735,6 +767,59 @@ final class Library {
         refreshes += 1
         reads += 1
         onRefresh(snapshot)
+        if early { return }
         interrupted = (try? await index.interruptedWrites()) ?? []
+    }
+
+    /// Why nothing may be written now: a read-only beta, or the launch
+    /// read not in yet (its lists may be out of date).
+    func writeRefusal() -> String? {
+        readOnly() ?? (catchingUp ? "Space Command is still catching up on your folders. Try again in a moment." : nil)
+    }
+}
+
+/// Debug's launch tools (T197): `--trace-launch` logs each launch step's
+/// time since the process started to stderr, and `--hold-read <seconds>`
+/// holds the index's first read that long, so the wait can be seen.
+enum LaunchTrace {
+    static let trace: (@Sendable (String) -> Void)? = {
+        #if DEBUG
+        guard CommandLine.arguments.contains("--trace-launch") else { return nil }
+        let started = processStart
+        return { step in
+            let line = String(format: "[launch] %7.3f s  %@\n", Date.now.timeIntervalSince(started), step)
+            FileHandle.standardError.write(Data(line.utf8))
+        }
+        #else
+        return nil
+        #endif
+    }()
+
+    static let hold: Duration = {
+        #if DEBUG
+        let args = CommandLine.arguments
+        if let at = args.firstIndex(of: "--hold-read"), at + 1 < args.count, let seconds = Double(args[at + 1]) {
+            return .milliseconds(Int(seconds * 1000))
+        }
+        #endif
+        return .zero
+    }()
+
+    /// Once per launch: the panel's first draw with lists, or with the wait.
+    @MainActor private static var drawn: Set<String> = []
+
+    @MainActor static func drew(_ what: String) {
+        guard let trace, drawn.insert(what).inserted else { return }
+        trace("first draw: \(what)")
+    }
+
+    /// When the process began, from the kernel.
+    private static var processStart: Date {
+        var info = kinfo_proc()
+        var size = MemoryLayout<kinfo_proc>.stride
+        var mib: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()]
+        guard sysctl(&mib, 4, &info, &size, nil, 0) == 0 else { return .now }
+        let start = info.kp_proc.p_starttime
+        return Date(timeIntervalSince1970: Double(start.tv_sec) + Double(start.tv_usec) / 1e6)
     }
 }

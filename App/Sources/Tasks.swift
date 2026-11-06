@@ -2710,7 +2710,7 @@ struct TasksView: View {
         let _ = TaggedText.bodies["TasksView", default: 0] += 1
         #endif
         let library = tasks.library
-        if library.roots.isEmpty, library.adding.isEmpty {
+        if library.nothingGranted {
             EmptyNote(text: "Add a folder to see its tasks.", action: ("Open Settings…", state.showSettings))
         } else {
             chosen
