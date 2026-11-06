@@ -8,12 +8,11 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- **At launch the panel says to add a folder while folders are granted, for about 15 s** (0.156.1, the user, 2026-11-06). T197.
-- **The project picker's activity bars don't line up on the right with the ✓ at the top** (0.156.1, the user, 2026-11-06). T198.
-
 
 ## Fixed
 
+- 2026-11-06 (0.156.3, 7465a5bf): the project picker's activity bars end in one column with the ✓, and every row shows eight slots. T198.
+- 2026-11-06 (0.156.2, 6660db0a): at launch the panel shows last launch's lists, dimmed, under "Catching up · N folders", or "Reading N folders…" with no index yet, and asks for a folder only when none is granted. T197.
 - 2026-11-05 (0.156.1, 1ca6e7e7): a blog hidden inside a project called itself a Hugo site on its card; it now reads "news is a blog inside kitchen-notes", with a line that fits a blog. T193.
 - 2026-11-05 (0.154.4, 7bc676f4): the panel beachballed opening a file until VS Code showed it, longest while VS Code updated; files now open off the main thread, with no beachball during a real update (tried by hand, sampled idle). T155.
 - 2026-11-05 (0.153.5, 1c092241): the panel dragged only from the header's gap; its margins, the filter bar's blank space and a list's end drag it too (tried by hand). T185.
