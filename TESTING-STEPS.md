@@ -671,6 +671,16 @@ Since 0.118.0. Run `/reset-tests`, then `/debug`, and open Tasks › `peek-queue
 8. Step to 3 and tick its box: it's ticked in TODO.md, no "what's next" offer appears, and the card stays at 3 (now the next item). Press ⌘Z.
 9. Tomorrow, Second is back in its usual place.
 
+### T205. Copy on the focus card, whatever the focus
+
+Found on 0.157.0. Run `/reset-tests`, then `/debug`.
+
+1. On Today, right-click `focus-a-group`'s group line and choose Focus Project. Right-click the focus card: Copy is there, beside Go to Project and Remove Focus. Choose Copy: the clipboard holds the project's name, then its open tasks as a Markdown list, and the copy shows on Clipboard under focus-a-group.
+2. Right-click the card's Next line, then its title: the menu is the same each time.
+3. Make a task the focus, then a section, a file, a phase and a post in turn, and for each right-click the card: Copy is there each time and copies what the item's own right-click Copy does.
+4. Focus the `#p0`s from Today's card: Copy is there and copies "Top priorities" and the open `#p0`s as a list, or say if it's left out on purpose.
+5. Remove the focus when done.
+
 ### T109. Focus a project or a phase
 
 Since 0.115.0. Run `/reset-tests`, then `/debug`.

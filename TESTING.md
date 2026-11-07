@@ -64,6 +64,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Focus
 
+- [ ] T205. Copy on the focus card, whatever the focus
 - [ ] T167. The `#p0s` focus ends when lowered or snoozed, and leaves out tests
 - [ ] T159. Focus the `#p0s`, from Today's card and the menu bar mark
 - [ ] T157. The slim focus card, its detail and Tick All

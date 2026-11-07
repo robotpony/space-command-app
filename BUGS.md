@@ -8,6 +8,7 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
+- **A project focus card's right-click menu has only Remove Focus, no Copy** (0.157.0, the user, 2026-11-07). T205.
 
 ## Fixed
 
