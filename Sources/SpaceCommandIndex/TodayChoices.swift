@@ -87,6 +87,7 @@ extension TaskList {
             if pick != .top { list.groups[g].focus = nil }
         }
         list.foldedGroups = []
+        list.foldedProjects = []
         list.foldedRows = 0
         list.firstFoldedGroup = nil
         return list

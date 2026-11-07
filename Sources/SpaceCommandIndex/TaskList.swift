@@ -200,6 +200,8 @@ public struct TaskList: Equatable, Sendable {
     /// left no room for, by title, and the rows they hold. While it's open
     /// they end `groups`, from `firstFoldedGroup` on.
     public var foldedGroups: [String] = []
+    /// Those groups' projects, in the same order, for the picker's Today.
+    public var foldedProjects: [RootPath] = []
     public var foldedRows = 0
     public var firstFoldedGroup: String?
     /// Rows the budget let in, and those it held back, by key: a row that
@@ -952,6 +954,7 @@ public struct TaskList: Equatable, Sendable {
         var list = TaskList(focus: offer == nil ? focus : nil, focusGroup: offer == nil ? top.map { groupID($0.index) } : nil,
                             offer: offer, groups: groups + (foldOpen ? folded : []), promptID: Self.promptID(scope))
         list.foldedGroups = folded.map(\.title)
+        list.foldedProjects = folded.compactMap(\.project)
         if !foldOpen { list.foldedFinished = folded.flatMap(\.finished) }
         list.filledFromRecent = !filled.isEmpty && list.groups.contains { $0.sections.contains { $0.rows.contains { filled.contains(Key($0)) } } }
         list.foldedRows = folded.reduce(0) { $0 + $1.sections.reduce(0) { $0 + $1.rows.count } }

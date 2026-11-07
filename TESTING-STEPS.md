@@ -523,6 +523,18 @@ Since 0.156.4 (`docs/design/panel.md` › The picker's bars line up). Run `/debu
 6. Type in the filter field: each match shows its folder, and the bars still line up.
 7. Hover a row: its highlight doesn't move the bars.
 
+### T199. The picker's Today follows All today
+
+Since 0.156.5 (`docs/design/panel.md` › Recent follows Today). Run `/debug` on a day with a focus and enough projects on All today that some fold into "N more in K projects".
+
+1. On All today, note its groups in order, and the projects named under "N more in K projects".
+2. Click the title to open the picker. Its first heading after All projects reads "Today", not "Recent".
+3. Today lists up to five projects: the focus card's project first, then All today's groups in order, then the folded ones.
+4. No tag group or loose folder is listed there, and no listed project repeats in its folder further down.
+5. Pick a project from Today, then open the picker again: that project is left out of Today, and the rest keep All today's order, not the order you picked them in.
+6. In Settings › Tasks › Today, change what Today shows. Open the picker again: its Today follows All today's new groups.
+7. Say whether "Today" reads right as the heading, or "More today" would.
+
 ### T130. Four tabs, and the project picker
 
 Since 0.127.0; four tabs since 0.150.0. Run `/debug`.
@@ -532,7 +544,7 @@ Since 0.127.0; four tabs since 0.150.0. Run `/debug`.
 3. Click the title: a picker opens under it, with a field to type in. It lists All (⌥⌘1), then each folder's projects with their health dot, kind (repo, site, vault, folder) and activity bars. Nested projects are indented under their parent.
 4. Type part of a project's name: the list narrows to matches. Press ↓, then Return: that project is picked, and the picker closes. Esc closes it without picking.
 5. With the project picked, open each tab, each led by its card (T184). Today shows what's next (T183). Tasks lists its tasks. Posts shows its site's posts or its docs, or "No posts in <name>." for a repo with neither. Clipboard shows its copies.
-6. Open the picker again: Recent lists the projects you've picked, newest first, and they aren't repeated in their folder.
+6. Open the picker again: its Today lists the projects All today lists (T199), and they aren't repeated in their folder.
 7. Turn on Quiet Mode: each folder's quiet projects fold into "Quiet (N)" at its foot. Click it to show them.
 8. Press ⌥⌘1: All is picked. On Today, Tasks and Posts, each group's line reads its name, its status (a phase or how long since it was active) and its bars. Narrow the panel: the status gives way first, then the name. Say if that reads badly.
 9. On Tasks, click the Tasks tab again: the filter bar steps to Tasks, then Ideas, then Plan, Tests and Bugs where they're there, then back to All. On Posts it steps through Drafts, Live, Published and All. On Today it steps through its choices, Projects last with All picked.

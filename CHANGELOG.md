@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.156.5 — 2026-11-06
+
+### Changed
+
+- The title's project picker opens on Today rather than Recent: up to five of the projects All today lists, in the same order, the focus card's project first. The project you're on isn't repeated there. Settings › Tasks › Today shapes both.
+
 ## 0.156.4 — 2026-11-06
 
 ### Changed

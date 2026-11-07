@@ -24,11 +24,13 @@ struct PickerEntry: Identifiable, Equatable {
 }
 
 /// The title's popover: a filter field, All (⌥⌘1), All projects (the board),
-/// Recent, then each folder's projects with their kind, quiet ones folded at
+/// Today (the projects All today lists, in its order), then each folder's projects with their kind, quiet ones folded at
 /// the foot of their folder (docs/design/panel.md, A project picker, All
 /// projects is a picker row; questions 52–55, 64, 137). Typing filters; ↑ and
 /// ↓ move, Return picks, Esc closes.
 struct ProjectPicker: View {
+    /// How many projects the Today section lists.
+    static let todayCount = 5
     let state: PanelState
     /// Drawn for `--scope-menu`, without the field and scroll view an
     /// offscreen render can't draw.
@@ -47,7 +49,8 @@ struct ProjectPicker: View {
 
     var body: some View {
         let entries = state.pickerEntries()
-        let rows = rows(entries)
+        let today = todayEntries(entries)
+        let rows = rows(entries, today: today)
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if still {
@@ -72,14 +75,14 @@ struct ProjectPicker: View {
             Rectangle().fill(Palette.edge).frame(height: 1)
             if still {
                 VStack(alignment: .leading, spacing: 0) {
-                    list(rows, entries: entries)
+                    list(rows, entries: entries, today: today)
                 }
                 .padding(.vertical, 6)
             } else {
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        list(rows, entries: entries)
+                        list(rows, entries: entries, today: today)
                     }
                     .padding(.vertical, 6)
                 }
@@ -97,9 +100,9 @@ struct ProjectPicker: View {
 
     /// What Return and the arrows step through: with a filter, All when it
     /// matches, then each match, then the board when it matches, so "proj"
-    /// picks a project rather than the board; without, All, the board, Recent,
+    /// picks a project rather than the board; without, All, the board, Today,
     /// then the folders' projects in view.
-    private func rows(_ entries: [PickerEntry]) -> [Row] {
+    private func rows(_ entries: [PickerEntry], today: [PickerEntry]) -> [Row] {
         let words = query.lowercased().split(separator: " ").map(String.init)
         if !words.isEmpty {
             let matches = entries.filter { entry in words.allSatisfy { word in
@@ -110,16 +113,19 @@ struct ProjectPicker: View {
             return (words.allSatisfy { all.contains($0) } ? [Row()] : []) + matches.map { Row(entry: $0) }
                 + (words.allSatisfy { board.contains($0) } ? [Row(board: true)] : [])
         }
-        let recent = recentEntries(entries)
-        let rest = entries.filter { entry in !recent.contains(entry) && (!entry.quiet || quietOpen.contains(entry.folder)) }
-        return [Row(), Row(board: true)] + recent.map { Row(entry: $0) } + rest.map { Row(entry: $0) }
+        let rest = entries.filter { entry in !today.contains(entry) && (!entry.quiet || quietOpen.contains(entry.folder)) }
+        return [Row(), Row(board: true)] + today.map { Row(entry: $0) } + rest.map { Row(entry: $0) }
     }
 
-    private func recentEntries(_ entries: [PickerEntry]) -> [PickerEntry] {
-        state.recent.compactMap { ref in entries.first { $0.ref == ref } }
+    /// The projects All today lists, in its order, but the one picked now;
+    /// tag groups and loose folders aren't entries, so they drop out.
+    private func todayEntries(_ entries: [PickerEntry]) -> [PickerEntry] {
+        let current = state.onBoard ? nil : state.pick
+        let refs = state.todayProjects().filter { $0 != current }
+        return Array(refs.compactMap { ref in entries.first { $0.ref == ref } }.prefix(Self.todayCount))
     }
 
-    @ViewBuilder private func list(_ rows: [Row], entries: [PickerEntry]) -> some View {
+    @ViewBuilder private func list(_ rows: [Row], entries: [PickerEntry], today: [PickerEntry]) -> some View {
         if !query.isEmpty {
             ForEach(rows) { row in line(row, at: rows.firstIndex(of: row) ?? 0, showsFolder: true) }
             if rows.isEmpty {
@@ -132,12 +138,11 @@ struct ProjectPicker: View {
         } else {
             line(Row(), at: 0)
             line(Row(board: true), at: 1)
-            let recent = recentEntries(entries)
-            if !recent.isEmpty {
-                heading("Recent")
-                ForEach(recent) { entry in line(Row(entry: entry), at: rows.firstIndex(of: Row(entry: entry)) ?? 0, flat: true) }
+            if !today.isEmpty {
+                heading("Today")
+                ForEach(today) { entry in line(Row(entry: entry), at: rows.firstIndex(of: Row(entry: entry)) ?? 0, flat: true) }
             }
-            let rest = entries.filter { !recent.contains($0) }
+            let rest = entries.filter { !today.contains($0) }
             ForEach(folders(rest), id: \.self) { folder in
                 let inFolder = rest.filter { $0.folder == folder }
                 // A folder that's a project leads with its own row, so it
@@ -181,7 +186,7 @@ struct ProjectPicker: View {
         let entry = row.entry
         let current = row.board ? state.onBoard
             : entry?.ref == state.pick && (entry != nil || state.pickName == nil) && !state.onBoard
-        // Search and Recent list a project by its full name; in its group, an
+        // Search and Today list a project by its full name; in its group, an
         // indented one by its path under its parent.
         let name = entry.map { flat || showsFolder || $0.depth == 0 ? $0.name : $0.short ?? $0.name }
             ?? (row.board ? PanelState.allProjects : state.tab.allTitle)

@@ -315,10 +315,11 @@ final class TasksController {
     /// A focus seen today puts its prompt away for the day, and the one
     /// leading Today or All tasks is remembered, to lead again tomorrow.
     /// `tasks` and `ideas` are the scope menu's filters, and `search` what's
-    /// typed in search.
+    /// typed in search. `looking` builds it for a look only (the picker's
+    /// Today), leaving the prompts, arrivals and held rows as they were.
     func list(_ scope: TaskList.Scope, tasks: Bool = true, ideas: Bool = false, search: SearchQuery = SearchQuery(""),
               files: ShowFile? = nil, within project: RootPath? = nil, pick: TaskList.Pick? = nil,
-              now: Date = Date()) -> TaskList? {
+              looking: Bool = false, now: Date = Date()) -> TaskList? {
         #if DEBUG
         TaggedText.bodies["list()", default: 0] += 1
         #endif
@@ -365,7 +366,9 @@ final class TasksController {
         _ = editingReleased
         let live = TaskList.editing(in: snapshot, now: now)
         let editing: [RootPath: Date]
-        if pointerInList {
+        if looking {
+            editing = pointerInList ? heldEditing ?? lastEditing : live
+        } else if pointerInList {
             editing = heldEditing ?? lastEditing
             heldEditing = editing
             if live != editing { editingMoved = true }
@@ -383,6 +386,7 @@ final class TasksController {
                                     pick: pick, project: project)
         // A search is built off the main thread (question 147); the rest here.
         // A search put away is forgotten, so the next never opens on its results.
+        if looking { return Self.build(request, snapshot, now: now).list }
         if search.isEmpty { searchDone = nil; searchNext = nil }
         let built = search.isEmpty ? Self.build(request, snapshot, now: now) : searched(request, snapshot, now: now)
         let list = built.list
@@ -405,6 +409,7 @@ final class TasksController {
         if let project {
             shown.groups = shown.groups.filter { $0.project == project }
             shown.foldedGroups = []
+            shown.foldedProjects = []
             shown.foldedRows = 0
         }
         // A choice on Today's filter bar: its own rows under Today's card
@@ -413,6 +418,7 @@ final class TasksController {
             shown.groups = picked.groups
             shown.stamps = picked.stamps
             shown.foldedGroups = []
+            shown.foldedProjects = []
             shown.foldedRows = 0
             shown.firstFoldedGroup = nil
             shown.foldedFinished = []
@@ -859,6 +865,15 @@ final class TasksController {
             let (x, y) = (order[a.element.ref.root] ?? .max, order[b.element.ref.root] ?? .max)
             return x != y ? x < y : a.offset < b.offset
         }.map(\.element)
+    }
+
+    /// The picker's Today: the projects All today lists, in its order (the
+    /// focus card's first), then those folded into its "N more in K
+    /// projects" line, each once (docs/design/panel.md, Recent follows Today).
+    func todayProjects(in state: PanelState) -> [RootPath] {
+        guard let list = list(.today, tasks: state.showsTasks, ideas: state.showsIdeas, looking: true) else { return [] }
+        var seen = Set<RootPath>()
+        return (list.groups.compactMap(\.project) + list.foldedProjects).filter { seen.insert($0).inserted }
     }
 
     /// The list a Today or Tasks tab shows: its scope, filters, search and

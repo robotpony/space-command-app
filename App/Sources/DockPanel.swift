@@ -157,6 +157,7 @@ final class DockPanel: NSObject, NSWindowDelegate {
             return true
         }
         state.pickerEntries = { [tasks] in tasks.pickerEntries() }
+        state.todayProjects = { [state, tasks] in tasks.todayProjects(in: state) }
         state.scopeImage = { [tasks] name in tasks.healthImage(scope: name) }
         state.postsBack = { [posts] in posts.back(from: $0) }
         state.detailSite = { [posts] in $0 == posts.detailScope ? posts.detailPost?.site.name : nil }

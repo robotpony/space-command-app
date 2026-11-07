@@ -53,6 +53,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 - [ ] T160. The title's separator, and long names when narrow
 - [ ] T134. Today's draft and latest-copy lines
 - [ ] T131. All projects in the picker, All titles, and Today's search
+- [ ] T199. The picker's Today follows All today
 - [x] T198. The picker's activity bars line up on the right
 - [ ] T130. Four tabs, and the project picker
 - [ ] T125. Hiding the filter bar

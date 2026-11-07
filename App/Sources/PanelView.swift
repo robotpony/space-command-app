@@ -182,6 +182,8 @@ final class PanelState {
     @ObservationIgnored var scopeImage: (String) -> NSImage? = { _ in nil }
     /// The picker's projects, folder by folder (`ProjectPicker`).
     @ObservationIgnored var pickerEntries: () -> [PickerEntry] = { [] }
+    /// The picker's Today: the projects All today lists, in its order.
+    @ObservationIgnored var todayProjects: () -> [RootPath] = { [] }
     /// The project or site a scope name stands for, on a kind of tab; nil
     /// for an All scope or a name that's gone.
     @ObservationIgnored var placeOf: (Tab.Kind, String) -> RootPath? = { _, _ in nil }
@@ -224,10 +226,6 @@ final class PanelState {
     /// The project picked in the title, the same on every tab; nil is All.
     private var picked: RootPath? {
         didSet { UserDefaults.app.set(picked.flatMap { try? JSONEncoder().encode($0) } ?? Data(), forKey: Self.pickKey) }
-    }
-    /// The projects picked lately, newest first: the picker's Recent.
-    private(set) var recent: [RootPath] {
-        didSet { UserDefaults.app.set(try? JSONEncoder().encode(recent), forKey: Self.recentKey) }
     }
     /// A Tasks, Posts or Clipboard scope saved before the picker, by name,
     /// read as the pick until something is picked (question 62).
@@ -333,7 +331,8 @@ final class PanelState {
     /// Each tab's scope before the picker (0.126 and earlier), read once.
     private static let scopesKey = "panel.scopes"
     private static let pickKey = "panel.pick"
-    private static let recentKey = "panel.recent"
+    /// The picker's Recent, the last five picks, until it followed Today.
+    private static let oldRecentKey = "panel.recent"
     private static let filtersKey = "panel.filters"
     private static let postsShowKey = "panel.postsShow"
     private static let fileChoiceKey = "panel.fileChoice"
@@ -343,10 +342,8 @@ final class PanelState {
     private static let projectCardKey = "panel.projectCardOpen"
     private static let todayShowKey = "panel.todayShow"
     /// What's kept across launches, for the panel's reset.
-    static let keys = [tabKey, scopesKey, pickKey, recentKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey,
+    static let keys = [tabKey, scopesKey, pickKey, filtersKey, postsShowKey, fileChoiceKey, clipShowKey, barShownKey,
                        projectCardKey, todayShowKey]
-    /// How many projects Recent holds.
-    static let recentCount = 5
 
     init() {
         let defaults = UserDefaults.app
@@ -366,7 +363,7 @@ final class PanelState {
             }
         }
         self.tab = tab
-        recent = defaults.data(forKey: Self.recentKey).flatMap { try? JSONDecoder().decode([RootPath].self, from: $0) } ?? []
+        defaults.removeObject(forKey: Self.oldRecentKey)
         let kept = Set((defaults.stringArray(forKey: Self.filtersKey) ?? []).compactMap(Filter.init(rawValue:)))
         filters = kept.isEmpty ? Set(Filter.allCases) : kept
         fileChoice = defaults.string(forKey: Self.fileChoiceKey).flatMap(ShowFile.init(rawValue:))
@@ -389,7 +386,6 @@ final class PanelState {
         legacyPick = nil
         postsDetail = nil
         focusDetail = nil
-        recent = []
         filters = Set(Filter.allCases)
         fileChoice = nil
         postsShow = .both
@@ -517,8 +513,7 @@ final class PanelState {
         return title
     }
 
-    /// Picks a project, or All with nil: the same on every tab, and kept
-    /// in Recent.
+    /// Picks a project, or All with nil: the same on every tab.
     func pick(_ ref: RootPath?) {
         legacyPick = nil
         // A click on the board picks that project and shows its Today, and
@@ -529,7 +524,6 @@ final class PanelState {
         if ref != nil && todayShow == .projects || leavesBoard { todayShow = .all }
         postsDetail = nil
         focusDetail = nil
-        if let ref { recent = Array(([ref] + recent.filter { $0 != ref }).prefix(Self.recentCount)) }
         guard ref != picked else {
             if leavesBoard { leaveView() }
             return

@@ -595,6 +595,9 @@ import SpaceCommandCore
                                     "blog|TODO.md|New idea #idea"])
         #expect(list.groups.map(\.held) == [3, 0])
         #expect(list.foldedGroups == ["cli"])
+        // The picker's Today reads the folded projects by ref, after the groups'.
+        #expect(list.foldedProjects.map(\.path) == ["cli"])
+        #expect(list.groups.compactMap(\.project).map(\.path) == ["app", "blog"])
         #expect(list.foldedRows == 1)
         #expect(list.heldBack.count == 4)
 
