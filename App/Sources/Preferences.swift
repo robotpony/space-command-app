@@ -229,6 +229,19 @@ final class Preferences {
         didSet { defaults.set(unindentByDefault, forKey: Key.unindentByDefault) }
     }
 
+    /// Settings › Clipboard › Keep Images, on by default: image copies and
+    /// files copied in Finder get tiles; off, only text is kept
+    /// (docs/design/clipboard.md › Images, files and Save to Post, question 115).
+    var keepImages: Bool {
+        didSet { defaults.set(keepImages, forKey: Key.keepImages) }
+    }
+
+    /// Settings › Sites › Images: where Save to Post puts a site's images, by
+    /// site, when it isn't what the site's own posts show (question 112).
+    var imageFolders: [RootPath: String] {
+        didSet { defaults.set(try? JSONEncoder().encode(imageFolders), forKey: Key.imageFolders) }
+    }
+
     /// Settings › Clipboard › Keep copies while the panel is closed, off by
     /// default. It works only with Allow in Paste from Other Apps, since
     /// otherwise macOS would alert on every copy (docs/design/clipboard.md,
@@ -429,6 +442,8 @@ final class Preferences {
         static let unindentByDefault = "clipboard.unindentByDefault"
         static let unindentMode = "clipboard.unindentMode"
         static let keepCopiesClosed = "clipboard.keepCopiesClosed"
+        static let keepImages = "clipboard.keepImages"
+        static let imageFolders = "imageFolders"
         static let latestCopyInToday = "clipboard.latestCopyInToday"
         static let draftInToday = "today.draftInProgress"
         static let referencesFile = "referencesFile"
@@ -494,6 +509,9 @@ final class Preferences {
         unindentByDefault = defaults.object(forKey: Key.unindentByDefault) as? Bool ?? true
         unindentMode = defaults.string(forKey: Key.unindentMode).flatMap(UnindentMode.init(rawValue:)) ?? .flush
         keepCopiesClosed = defaults.bool(forKey: Key.keepCopiesClosed)
+        keepImages = defaults.object(forKey: Key.keepImages) as? Bool ?? true
+        imageFolders = defaults.data(forKey: Key.imageFolders)
+            .flatMap { try? JSONDecoder().decode([RootPath: String].self, from: $0) } ?? [:]
         latestCopyInToday = defaults.object(forKey: Key.latestCopyInToday) as? Bool ?? true
         draftInToday = defaults.object(forKey: Key.draftInToday) as? Bool ?? true
         referencesFile = defaults.string(forKey: Key.referencesFile) ?? IndexSettings.defaultReferenceFile

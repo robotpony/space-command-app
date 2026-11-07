@@ -2947,7 +2947,7 @@ struct TasksView: View {
                     if Preferences.shared.latestCopyInToday, let clipboard,
                        let latest = clipboard.entries.first(where: { entry in
                            pick == nil || entry.project.flatMap(clipboard.filed) == pick }) {
-                        TodayLine(tab: .clipboard, text: latest.original, date: latest.date, label: "Latest copy") {
+                        TodayLine(tab: .clipboard, text: latest.display, date: latest.date, label: "Latest copy") {
                             clipboard.expanded = latest.id
                             state.tab = .clipboard
                         }
@@ -3411,7 +3411,7 @@ struct ProjectNext: View {
                     state.show(PanelState.ClipShow.all)
                     state.tab = .clipboard
                 } line: {
-                    TodayLine(tab: .clipboard, text: latest.original, date: latest.date, label: "Latest copy") {
+                    TodayLine(tab: .clipboard, text: latest.display, date: latest.date, label: "Latest copy") {
                         clipboard.expanded = latest.id
                         state.tab = .clipboard
                     }

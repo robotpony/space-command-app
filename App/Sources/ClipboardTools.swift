@@ -330,6 +330,7 @@ struct ClipboardSettings: View {
     /// What search finds here: keep it in step with the form below.
     static let search: [SettingsEntry] = [
         SettingsEntry("Keep copies while the panel is closed", group: "Copies", also: "history"),
+        SettingsEntry("Keep images", group: "Copies", also: "screenshots pictures files finder save to post"),
         SettingsEntry("Squash clipboard copies", group: "Copies", also: "clipboard history clear copies roll off rolled off automatic auto delay clean up draft in progress today"),
         SettingsEntry("Chips and their shortcuts", group: "Chips", also: "shortcut hotkey services transforms"),
         SettingsEntry("Unindent", group: "Chips", also: "indent flush"),
@@ -368,6 +369,10 @@ struct ClipboardSettings: View {
                         Button("Open System Settings") { ClipboardController.openPasteSettings() }
                             .help("Open Paste from Other Apps in System Settings")
                     }
+                }
+                Toggle(isOn: $prefs.keepImages) {
+                    Text("Keep images")
+                    Text("Screenshots, images and files copied in Finder get tiles too, kept on this Mac only. An image over 20 MB isn't kept.").font(SettingsType.note)
                 }
                 Picker(selection: $prefs.squashCopies) {
                     ForEach(ClearFinished.allCases, id: \.self) { Text($0.title) }

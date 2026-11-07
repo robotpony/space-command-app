@@ -563,6 +563,33 @@ import SpaceCommandCore
         #expect(FileManager.default.fileExists(atPath: fixture.tree.absolute("site/content/posts/old.md")))
     }
 
+    /// Save to Post on a single-file post: the post becomes a folder post and
+    /// the image goes beside it, in one change that one undo takes back.
+    @Test func movesAPostIntoAFolderWithAnImageAndUndoPutsItBack() async throws {
+        let fixture = try await Fixture(["content/posts/on-notebooks.md": "---\ntitle: On notebooks\n---\nBody\n"])
+        let image = Data([0x89, 0x50, 0x4E, 0x47, 0x00, 0xFF, 0x10])
+        let text = try fixture.read("content/posts/on-notebooks.md")
+        let receipt = try await fixture.perform("Save to Post",
+            FileChange(fixture.file("content/posts/on-notebooks.md"), .remove),
+            FileChange(fixture.file("content/posts/on-notebooks/index.md"), .create(text)),
+            FileChange(fixture.file("content/posts/on-notebooks/on-notebooks-1.png"), .createData(image)))
+        #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("content/posts/on-notebooks.md")))
+        #expect(try fixture.read("content/posts/on-notebooks/index.md") == text)
+        #expect(try fixture.bytes("content/posts/on-notebooks/on-notebooks-1.png") == image)
+
+        try await fixture.index.undo(receipt.change)
+        #expect(try fixture.read("content/posts/on-notebooks.md") == text)
+        #expect(!FileManager.default.fileExists(atPath: fixture.tree.absolute("content/posts/on-notebooks")))
+    }
+
+    @Test func undoOfARemovalKeepsAFileMadeInItsPlace() async throws {
+        let fixture = try await Fixture(["a.md": "Old\n"])
+        let receipt = try await fixture.perform("Move", FileChange(fixture.file("a.md"), .remove))
+        try fixture.tree.write("a.md", "New\n")
+        await #expect(throws: WriteRefusal.changedSince(fixture.file("a.md"))) { try await fixture.index.undo(receipt.change) }
+        #expect(try fixture.read("a.md") == "New\n")
+    }
+
     @Test func neverOverwritesAnExistingFile() async throws {
         let fixture = try await Fixture(["notes.md": "Mine\n"])
         #expect(await fixture.refusal(FileChange(fixture.file("notes.md"), .create("Theirs\n"))) == .exists(fixture.file("notes.md")))

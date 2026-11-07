@@ -1498,6 +1498,7 @@ private struct HugoSitesSettings: View {
         SettingsEntry("New posts", group: "Sites", also: "folders single files bundles section layout"),
         SettingsEntry("Recent", group: "Sites", also: "all sites published count"),
         SettingsEntry("Draft note", group: "Sites", also: "working_on front matter field"),
+        SettingsEntry("Images", group: "Sites", also: "save to post image folder static bundle screenshots"),
         SettingsEntry("Preview", group: "Sites", also: "hugo server command config preview.toml"),
         SettingsEntry("System", group: "Sites", also: "hugo markdown blog plain"),
         SettingsEntry("Stop Treating as Blog", group: "Sites", also: "markdown blog folder"),
@@ -1584,6 +1585,12 @@ private struct SiteSection: View {
                     Text("Beside the newest post")
                 }
             }
+            LabeledContent {
+                SiteImagesField(site: site, library: library)
+            } label: {
+                Text("Images")
+                Text(SiteImagesField.note(site, library: library)).font(SettingsType.note)
+            }
             LabeledContent("Recent") {
                 Text("\(PostsController.recentCount) posts")
             }
@@ -1644,6 +1651,51 @@ private struct SitePreviewField: View {
         let command = text.trimmingCharacters(in: .whitespacesAndNewlines)
         prefs.previewCommands[site.ref] = command.isEmpty || command == prefs.previewCommand ? nil : command
         text = prefs.previewCommands[site.ref] ?? ""
+    }
+}
+
+/// Where Save to Post puts a site's images: blank follows what its posts
+/// show (or the system's default), shown as the prompt; `.` is beside the
+/// post, `/images/<slug>` a site path, `images/<slug>` beside it in a folder
+/// (docs/design/clipboard.md › Images, files and Save to Post, question 112).
+private struct SiteImagesField: View {
+    let site: HugoSite
+    let library: Library?
+    @Bindable private var prefs = Preferences.shared
+    @State private var text = ""
+    @FocusState private var editing: Bool
+
+    /// What blank means here: the rule the site's posts show, or the default.
+    static func learned(_ site: HugoSite, library: Library?) -> (rule: String, learned: Bool) {
+        let learned = library.flatMap { library in
+            ClipboardController.learnedRule(site) { file in library.url(of: file.root).map { $0.appending(path: file.path) } }.rule
+        }
+        return (learned ?? (site.system == .hugo ? PostImages.hugoDefault : PostImages.markdownDefault), learned != nil)
+    }
+
+    static func note(_ site: HugoSite, library: Library?) -> String {
+        let (rule, learned) = learned(site, library: library)
+        let shown = rule.isEmpty ? "beside each post" : rule + "/"
+        return (learned ? "Blank follows its posts: \(shown)." : "Blank is the default: \(shown).")
+            + " Save to Post puts an image there; . is beside the post."
+    }
+
+    var body: some View {
+        let (rule, _) = Self.learned(site, library: library)
+        TextField("Images", text: $text, prompt: Text(rule.isEmpty ? "." : rule))
+            .labelsHidden()
+            .font(SettingsType.mono)
+            .multilineTextAlignment(.trailing)
+            .focused($editing)
+            .onAppear { text = prefs.imageFolders[site.ref] ?? "" }
+            .onSubmit(save)
+            .onChange(of: editing) { _, now in if !now { save() } }
+    }
+
+    private func save() {
+        let typed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        prefs.imageFolders[site.ref] = typed.isEmpty ? nil : typed
+        text = typed
     }
 }
 

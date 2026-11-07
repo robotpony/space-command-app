@@ -2,6 +2,17 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.157.0 — 2026-11-07
+
+### Added
+
+- Screenshots and images you copy get a tile on Clipboard. Open one for Half Size (on for a Retina screenshot) and JPEG, which change only what's written, then Save to Post…, Open (in Preview) and Copy.
+- Save to Post… saves the image into a draft and copies the Markdown that shows it, ready to paste as your next copy. The image goes where the site's own posts keep theirs, and the card names the file before anything is written. ⌘Z takes it back.
+- On a site of page bundles, saving to a single-file post offers Folder post first: `on-notebooks.md` becomes `on-notebooks/index.md`, with the image beside it, and one ⌘Z puts both back.
+- Files copied in Finder are kept as their paths, with Reveal in Finder, Copy Path and Copy. An image file gets a thumbnail and Save to Post too. A file that's moved since says so.
+- Settings › Clipboard › Keep images, on by default. Images are kept on this Mac only, while their copies are listed. One over 20 MB isn't kept, and its tile says so.
+- Settings › Sites › Images: where Save to Post puts a site's images, when it isn't what its posts show.
+
 ## 0.156.5 — 2026-11-06
 
 ### Changed

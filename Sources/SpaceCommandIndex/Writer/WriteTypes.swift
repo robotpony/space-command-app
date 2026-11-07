@@ -18,6 +18,12 @@ public struct FileChange: Sendable {
         case edit(@Sendable (String) -> Result<String, Refusal>)
         /// A new file. Never overwrites; missing folders are made.
         case create(String)
+        /// A new file of any bytes (an image Save to Post writes). Never
+        /// overwrites; missing folders are made.
+        case createData(Data)
+        /// The file goes, as part of a move (Make It a Folder Post); undo
+        /// puts it back as it was, if nothing has taken its place.
+        case remove
     }
 
     public var file: RootPath

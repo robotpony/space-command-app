@@ -114,6 +114,11 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Clipboard and Q&A
 
+- [ ] T204. Keep Images and a site's image folder
+- [ ] T203. Files copied in Finder
+- [ ] T202. Make It a Folder Post, then one ⌘Z
+- [ ] T201. Save to Post into a page bundle
+- [ ] T200. Screenshots and images get tiles
 - [ ] T189. Links underline on hover in an opened copy
 - [ ] T187. Send answers to a session
 - [ ] T176. A hard-wrapped intro above copied questions reads as one line

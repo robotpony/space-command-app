@@ -74,12 +74,28 @@ struct Writer {
             try validate(file)
             let absolute = root.absolute(file.path)
 
-            if case .create(let contents) = change.kind {
+            let created: Data? = switch change.kind {
+            case .create(let contents): Data(contents.utf8)
+            case .createData(let data): data
+            default: nil
+            }
+            if let created {
                 guard stepIndex[file] == nil else { throw .failed("A new file can't be edited in the same change.") }
                 guard hooks.stat(absolute) == nil else { throw .exists(file) }
                 stepIndex[file] = steps.count
-                steps.append(Step(file: file, absolute: absolute, before: nil, after: Data(contents.utf8),
-                                  createdFolders: missingFolders(for: file.path, in: root)))
+                // Folders another new file in this change makes aren't made twice.
+                let earlier = Set(steps.flatMap(\.createdFolders))
+                steps.append(Step(file: file, absolute: absolute, before: nil, after: created,
+                                  createdFolders: missingFolders(for: file.path, in: root).filter { !earlier.contains($0) }))
+                continue
+            }
+            if case .remove = change.kind {
+                guard stepIndex[file] == nil else { throw .failed("A file can't be edited and removed in the same change.") }
+                guard let stat = hooks.stat(absolute), stat.kind == .file else { throw .missing(file) }
+                guard !stat.isDataless else { throw .evicted(file) }
+                guard let data = FileIO.read(absolute) else { throw .missing(file) }
+                stepIndex[file] = steps.count
+                steps.append(Step(file: file, absolute: absolute, before: data, after: nil))
                 continue
             }
 
@@ -111,7 +127,7 @@ struct Writer {
                 result = FrontMatterEditor.unpublish(text.text).map { ($0, nil) }
             case .edit(let transform):
                 result = transform(text.text).map { ($0, nil) }
-            case .create:
+            case .create, .createData, .remove:
                 preconditionFailure("handled above")
             }
 
@@ -310,7 +326,13 @@ struct Writer {
             step.tidyFolders = entry.createdFolders
             return step
         }
-        guard !entry.removesFile else { throw .nothingToUndo }
+        if entry.removesFile {
+            // Removed: back as it was, unless something has taken its place.
+            guard now == nil else { throw .changedSince(file) }
+            step.after = original
+            step.createdFolders = missingFolders(for: file.path, in: root)
+            return step
+        }
         guard let now else { throw .missing(file) }
         let hash = FileText.sha256(now)
         if hash == entry.originalHash { return nil }

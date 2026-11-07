@@ -144,6 +144,31 @@ printf -- '---\ntitle: "Test kitchen stew"\ndate: 2026-10-24\ndraft: true\n---\n
 printf -- '---\ntitle: "Unbuilt soup"\ndate: 2026-10-22\ndraft: true\n---\n\nNot built.\n' > "$S/content/recipes/unbuilt-soup.md"
 printf '<!doctype html><title>Test kitchen stew</title>\n' > "$S/public/recipes/test-kitchen-stew/index.html"
 
+# save-to-post: a Hugo site whose posts are page bundles with their
+# images beside them, a bundle draft and a single-file draft, for Save to
+# Post and Make It a Folder Post (0.157.0, T200–T204).
+S="$T/save-to-post"
+mkdir -p "$S/content/posts/first-loaf" "$S/content/posts/rye-week" "$S/content/posts/sidebars-revisited"
+printf 'baseURL = "https://example.org/"\ntitle = "Save to Post"\n' > "$S/hugo.toml"
+printf -- '---\ntitle: "First loaf"\ndate: 2026-09-01\n---\n\n![The crumb](first-loaf-1.png)\n' > "$S/content/posts/first-loaf/index.md"
+printf -- '---\ntitle: "Rye week"\ndate: 2026-09-20\n---\n\n![Rye](rye-week-1.png)\n' > "$S/content/posts/rye-week/index.md"
+printf -- '---\ntitle: "On notebooks"\ndate: 2026-11-01\ndraft: true\n---\n\nA single-file draft.\n' > "$S/content/posts/on-notebooks.md"
+# Edited last, so it leads Save to Post's drafts.
+sleep 1
+printf -- '---\ntitle: "Sidebars, revisited"\ndate: 2026-11-05\ndraft: true\n---\n\nA bundle draft.\n' > "$S/content/posts/sidebars-revisited/index.md"
+# A small PNG at 2× (144 dpi), as a Retina screenshot is, to copy from Finder.
+mkdir -p "$T/clipboard"
+python3 - "$T/clipboard/retina-shot.png" <<'PY'
+import struct, sys, zlib
+w, h = 320, 200
+rows = b"".join(b"\x00" + bytes(v for x in range(w) for v in (x * 255 // w, y * 255 // h, 160)) for y in range(h))
+def chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff)
+png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+png += chunk(b"pHYs", struct.pack(">IIB", 5669, 5669, 1)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+open(sys.argv[1], "wb").write(png)
+PY
+
 # writing-vault and writing-repo: a vault's notes and a repo's docs on
 # Posts (0.133.0).
 S="$T/writing-vault"
@@ -1399,6 +1424,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 - Copies go to the place in view (0.108.0): with the panel open, on Tasks in \`hugo-site\`'s scope, copy a line of text from any app: on Clipboard, it's under hugo-site, not only All copies. On Posts in \`post-tasks\`, copy again: it's under post-tasks. Open "Stew night"'s detail and copy: post-tasks again. On Today, All tasks or All sites, a copy is only in All copies. In \`repo-with-docs-site\`'s Posts scope, turn on its Docs site, open Docs and copy: the Clipboard scope menu lists Docs after the projects, and the copy is there. Close the panel and copy again: it's only in All copies (0.109.1).
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
+- Images and Save to Post (0.157.0): \`save-to-post\` is a site of page bundles with a bundle draft and a single-file draft; \`clipboard/retina-shot.png\` is a 2× PNG to copy from Finder or open and copy. Steps are in TESTING-STEPS.md's T200–T204.
 - What Hugo removed (0.148.0): \`preview-removed-field\` has seven pages with \`kind\`, and \`old-hugo-shell.sh\` finds a stand-in \`hugo\` that says it was removed. Steps are in TESTING-STEPS.md's T182.
 - Preview's error popover (0.147.0): \`preview-empty-theme\` and \`preview-empty-folder\` have empty theme folders, and \`preview-bad-config\`'s config can't be read. Steps are in TESTING-STEPS.md's T178.
 - Preview's log (0.146.2): \`no-hugo-shell.sh\` is a login shell without \`hugo\`, for \`tools/debug.sh -- --login-shell ~/projects/test/no-hugo-shell.sh\`. Steps are in TESTING-STEPS.md's T177; the sites are \`preview-site\` and \`preview-broken\`.

@@ -1,7 +1,9 @@
 import AppKit
+import ImageIO
 import SpaceCommandCore
 import SpaceCommandIndex
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// The Clipboard tab: the last few text copies, made while the panel was
 /// open, in memory only, each in the project or site in view when it was
@@ -52,6 +54,17 @@ final class ClipboardController {
         var notes: [Int: String] = [:]
         /// A triage copy filed under a project from its File Under… menu.
         var filedByHand = false
+        /// An image, or files copied in Finder, in place of text.
+        var media: ClipMedia?
+        /// What made it, when the app did: "Save to Post".
+        var madeBy: String?
+        /// The post Save to Post put it in, for "✓ in <post>".
+        var savedTo: String?
+
+        /// How it reads as a line: its text, or what the media is.
+        var display: String { media?.summary ?? original }
+        /// What search matches.
+        var searchText: String { media?.searchText ?? original }
 
         /// Q&A is on and a question has no answer yet, or a triage list
         /// has an item still to sort: it isn't squashed.
@@ -97,6 +110,21 @@ final class ClipboardController {
             let base = isRich && on.isDisjoint(with: [.markdown, .plain]) ? original : text
             return ClipTransform.apply(on, to: base, style: style, unindent: unindent, linkParameters: linkParameters)
         }
+    }
+
+    /// What a copy is, from its types alone, which reading them doesn't prompt.
+    enum Kind { case text, image, files }
+
+    /// Files from Finder, or an image with no text beside it (a screenshot,
+    /// a browser's Copy Image), while Keep Images is on; text otherwise.
+    /// Rich text that holds a picture stays text.
+    static func kind(of types: [NSPasteboard.PasteboardType]) -> Kind? {
+        let text = types.contains(where: { [.string, .rtf, .html].contains($0) })
+        if Preferences.shared.keepImages {
+            if types.contains(.fileURL) { return .files }
+            if types.contains(where: ClipImageStore.imageTypes.contains), !types.contains(.string), !types.contains(.rtf) { return .image }
+        }
+        return text ? .text : nil
     }
 
     /// A copy noticed but not read, since macOS would ask: what kind it is
@@ -171,13 +199,15 @@ final class ClipboardController {
     func isSite(_ place: RootPath) -> Bool {
         library.snapshot?.project(place) == nil
     }
-    private(set) var entries: [Entry] = []
+    var entries: [Entry] = []
     private(set) var waiting: Waiting?
     /// The row opened by a click; the capture form when adding it as an
     /// item; the save form when saving it as a reference.
     var expanded: UUID?
     var capturing: UUID?
     var saving: UUID?
+    /// The image whose Save to Post card is open.
+    var savingToPost: UUID?
     /// A saved item just copied, by its file and line, for "Copied".
     private(set) var copiedSaved: String?
     @ObservationIgnored private var savedCache: [RootPath: (date: Date, items: [ReferenceFile.Item])] = [:]
@@ -209,14 +239,14 @@ final class ClipboardController {
         didSet { UserDefaults.app.set(accessCardSeen, forKey: Self.accessCardKey) }
     }
     private(set) var copied: UUID?
-    private(set) var refusal: (id: UUID, text: RefusalText)?
+    var refusal: (id: UUID, text: RefusalText)?
 
     /// Squashes and removals, newest last, for ⌘Z while the panel is open.
     @ObservationIgnored private var removed: [[Entry]] = []
     /// When each removal went, by its first copy, so ⌘Z takes the newest.
     @ObservationIgnored private var removedAt: [UUID: Date] = [:]
     /// Triage choices still on the library's undo list, newest last.
-    @ObservationIgnored private var triageUndos: [(id: UUID, at: Date)] = []
+    @ObservationIgnored var triageUndos: [(id: UUID, at: Date)] = []
     /// Brought back by ⌘Z: they don't roll off again until the panel closes.
     @ObservationIgnored private var restored: Set<UUID> = []
     /// Squashed since the last new copy: opening the panel doesn't pick the
@@ -248,6 +278,8 @@ final class ClipboardController {
     init(library: Library) {
         self.library = library
         accessCardSeen = UserDefaults.app.bool(forKey: Self.accessCardKey)
+        // Copies aren't kept across launches, so neither are their images.
+        ClipImageStore.clear()
         #if DEBUG
         _ = Self.launchChange
         loadFixture()
@@ -294,6 +326,7 @@ final class ClipboardController {
         let noticed = notices?.live(.copies)?.parts.reduce(into: Set<UUID>()) { $0.formUnion($1.copies) } ?? []
         removed = removed.filter { !Set($0.map(\.id)).isDisjoint(with: noticed) }
         restored = []
+        pruneImages()
         guard !keepsWatching else { return }
         timer?.invalidate()
         timer = nil
@@ -428,9 +461,11 @@ final class ClipboardController {
         if types.contains(where: { $0.rawValue == "org.nspasteboard.ConcealedType" || $0.rawValue == "org.nspasteboard.TransientType" }) {
             return
         }
-        guard types.contains(where: { [.string, .rtf, .html].contains($0) }) else { return }
+        guard let kind = Self.kind(of: types) else { return }
         if canRead {
             read(pasteboard)
+        } else if kind != .text {
+            waiting = Waiting(kind: kind == .files ? "a file" : "an image", changeCount: change, project: currentProject())
         } else {
             waiting = Waiting(kind: "text", changeCount: change, project: currentProject())
             Task { [weak self] in
@@ -454,6 +489,13 @@ final class ClipboardController {
     }
 
     private func read(_ pasteboard: NSPasteboard, project: RootPath?? = nil) {
+        let types = pasteboard.types ?? []
+        if let kind = Self.kind(of: types), kind != .text {
+            guard let media = readMedia(pasteboard, kind: kind, types: types) else { return }
+            cleared = false
+            add(Entry(media: media.media, key: media.key, project: project ?? currentProject()))
+            return
+        }
         let plain = pasteboard.string(forType: .string)
         // An annotation says where it goes, first on the pasteboard, then on
         // its ␣⌘ line; one that matches nothing goes to All copies. Without
@@ -485,7 +527,7 @@ final class ClipboardController {
         add(entry)
     }
 
-    private func add(_ entry: Entry) {
+    func add(_ entry: Entry) {
         // The same text copied again moves to the top, into the scope it's copied in now.
         entries.removeAll { $0.original == entry.original }
         entries.insert(entry, at: 0)
@@ -495,7 +537,171 @@ final class ClipboardController {
     /// The history's cap.
     private func trim() {
         if entries.count > Self.historySize { entries.removeLast(entries.count - Self.historySize) }
+        pruneImages()
     }
+
+    // MARK: Images and files
+
+    /// An image or Finder files from the pasteboard, with the key that
+    /// finds the same copy again. An image over 20 MB isn't kept.
+    private func readMedia(_ pasteboard: NSPasteboard, kind: Kind, types: [NSPasteboard.PasteboardType]) -> (media: ClipMedia, key: String)? {
+        let front = NSWorkspace.shared.frontmostApplication
+        let source = front?.processIdentifier == getpid() ? nil : front?.localizedName
+        switch kind {
+        case .files:
+            let urls = (pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []
+            guard !urls.isEmpty else { return nil }
+            return (.files(Self.files(urls)), "file:" + urls.map(\.path).joined(separator: "\n"))
+        case .image:
+            guard let (data, type) = ClipImageStore.imageData(from: pasteboard) else { return nil }
+            let key = ClipImageStore.key(data)
+            guard data.count <= ClipMedia.limit else { return (.tooLarge(bytes: data.count), key) }
+            guard let url = ClipImageStore.keep(data, ext: type.preferredFilenameExtension ?? "png"),
+                  let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
+                  let image = ClipImage.make(imageSource, url: url, bytes: data.count,
+                                             screenshot: !types.contains(.html), source: source) else { return nil }
+            return (.image(image), key)
+        case .text:
+            return nil
+        }
+    }
+
+    /// Finder files: the first one's thumbnail when it's an image.
+    static func files(_ urls: [URL]) -> ClipFiles {
+        var files = ClipFiles(urls: urls)
+        if urls.count == 1, let url = urls.first, UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) == true,
+           let imageSource = CGImageSourceCreateWithURL(url as CFURL, nil) {
+            let bytes = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+            files.image = ClipImage.make(imageSource, url: url, bytes: bytes, screenshot: false, source: nil).map { image in
+                var image = image
+                image.half = false
+                return image
+            }
+        }
+        return files
+    }
+
+    /// Kept images no copy, listed or waiting on ⌘Z, still holds go.
+    private func pruneImages() {
+        guard !fixture else { return }
+        let held = (entries + removed.flatMap(\.self)).compactMap { entry -> URL? in
+            if case .image(let image)? = entry.media { return image.url }
+            return nil
+        }
+        ClipImageStore.prune(keeping: Set(held))
+    }
+
+    /// Half Size and JPEG: like the text chips, they change only what Copy
+    /// and Save to Post write.
+    func toggleHalf(_ entry: Entry) { setOptions(entry) { $0.half.toggle() } }
+    func toggleJPEG(_ entry: Entry) { setOptions(entry) { $0.jpeg.toggle() } }
+
+    private func setOptions(_ entry: Entry, _ change: (inout ClipImage) -> Void) {
+        guard let at = entries.firstIndex(where: { $0.id == entry.id }), var media = entries[at].media else { return }
+        switch media {
+        case .image(var image):
+            change(&image)
+            media = .image(image)
+        case .files(var files):
+            guard var image = files.image else { return }
+            change(&image)
+            files.image = image
+            media = .files(files)
+        case .tooLarge:
+            return
+        }
+        entries[at].media = media
+        measure(entries[at])
+    }
+
+    /// Works out the size the options make, once each, for the tile's line.
+    func measure(_ entry: Entry) {
+        guard let image = entry.media?.image, image.made[image.options] == nil else { return }
+        let options = image.options
+        let id = entry.id
+        let (url, type, pixels) = (image.url, image.type, image.pixels)
+        Task.detached(priority: .userInitiated) {
+            guard let made = ClipImage.render(url, type: type, pixels: pixels, options: options) else { return }
+            let measured = ClipImage.Made(pixels: made.pixels, bytes: made.data.count)
+            await MainActor.run { [weak self] in
+                guard let self, let at = entries.firstIndex(where: { $0.id == id }) else { return }
+                switch entries[at].media {
+                case .image(var image)?:
+                    image.made[options] = measured
+                    entries[at].media = .image(image)
+                case .files(var files)?:
+                    files.image?.made[options] = measured
+                    entries[at].media = .files(files)
+                default: break
+                }
+            }
+        }
+    }
+
+    /// Copy on an image: what its options make, as PNG or JPEG (and TIFF,
+    /// for apps that take only that). On Finder files: the files, as Finder
+    /// puts them. Our own copy, so it isn't listed again.
+    private func copyMedia(_ entry: Entry) {
+        guard let media = entry.media else { return }
+        let pasteboard = NSPasteboard.general
+        switch media {
+        case .files(let files):
+            pasteboard.clearContents()
+            pasteboard.writeObjects(files.urls as [NSURL])
+        case .image(let image):
+            guard let made = ClipImage.render(image.url, type: image.type, pixels: image.pixels, options: image.options) else {
+                NSSound.beep()
+                return
+            }
+            pasteboard.clearContents()
+            let item = NSPasteboardItem()
+            item.setData(made.data, forType: image.options.jpeg || image.ext == "jpg" ? NSPasteboard.PasteboardType(UTType.jpeg.identifier) : .png)
+            if let tiff = NSImage(data: made.data)?.tiffRepresentation { item.setData(tiff, forType: .tiff) }
+            pasteboard.writeObjects([item])
+        case .tooLarge:
+            return
+        }
+        ownChange = pasteboard.changeCount
+        lastChange = ownChange ?? lastChange
+        flashCopied(entry.id)
+    }
+
+    private func flashCopied(_ id: UUID) {
+        copied = id
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if copied == id { copied = nil }
+        }
+    }
+
+    /// Open on an image: in Preview, as it was copied.
+    func openImage(_ entry: Entry) {
+        guard let image = entry.media?.image else { return }
+        let preview = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Preview")
+        if let preview {
+            NSWorkspace.shared.open([image.url], withApplicationAt: preview, configuration: NSWorkspace.OpenConfiguration())
+        } else {
+            NSWorkspace.shared.open(image.url)
+        }
+    }
+
+    func revealFiles(_ entry: Entry) {
+        guard case .files(let files)? = entry.media else { return }
+        NSWorkspace.shared.activateFileViewerSelecting(files.urls)
+    }
+
+    /// Copy Path: each file's path, a line each, as text.
+    func copyPath(_ entry: Entry) {
+        guard case .files(let files)? = entry.media else { return }
+        writeOwn(files.urls.map(\.path).joined(separator: "\n"), project: nil)
+        pathCopied = entry.id
+        Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            if pathCopied == entry.id { pathCopied = nil }
+        }
+    }
+
+    private(set) var pathCopied: UUID?
 
     static func attributed(from pasteboard: NSPasteboard) -> NSAttributedString? {
         if let data = pasteboard.data(forType: .rtf) {
@@ -524,8 +730,10 @@ final class ClipboardController {
         refusal = nil
         capturing = nil
         saving = nil
+        savingToPost = nil
         expanded = expanded == entry.id ? nil : entry.id
         if let index = entries.firstIndex(where: { $0.id == entry.id }) { entries[index].unopened = false }
+        if expanded == entry.id { measure(entry) }
     }
 
     /// Any "␣⌘ Questions" copy waiting to be opened, for the tab's dot.
@@ -716,7 +924,7 @@ final class ClipboardController {
     }
 
     /// The app's own copy, so it isn't listed as a new one.
-    private func writeOwn(_ text: String, project: RootPath?) {
+    func writeOwn(_ text: String, project: RootPath?) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
@@ -837,6 +1045,7 @@ final class ClipboardController {
     /// Copy: plain (Markdown), HTML and rich text at once, so each app takes
     /// the format it understands. A verbatim result is a monospaced block.
     func copy(_ entry: Entry) {
+        if entry.media != nil { return copyMedia(entry) }
         let pasteboard = NSPasteboard.general
         Self.write(result(entry), to: pasteboard, scope: entry.project.map(library.folder(of:)))
         ownChange = pasteboard.changeCount
@@ -911,6 +1120,7 @@ final class ClipboardController {
     func startCapture(_ entry: Entry) {
         refusal = nil
         saving = nil
+        savingToPost = nil
         capturing = entry.id
     }
 
@@ -919,6 +1129,7 @@ final class ClipboardController {
     func startSave(_ entry: Entry) {
         refusal = nil
         capturing = nil
+        savingToPost = nil
         saving = entry.id
     }
 
@@ -1052,7 +1263,7 @@ final class ClipboardController {
             case .links: guard openTarget(entry) != nil else { return false }
             case .all, .saved: break
             }
-            let text = entry.original.lowercased()
+            let text = entry.searchText.lowercased()
             return words.allSatisfy { text.contains($0) }
         }
     }
@@ -1108,7 +1319,8 @@ final class ClipboardController {
     /// opened, `"hover": true` to draw it hovered, `"answers"` for its
     /// Q&A, `"qa": true` to turn Q&A on, `"note": N` to open a note,
     /// `"decided"` (and `"phase"`) for a triage copy's sorted items, and
-    /// `"dot"` to show (or not) its unopened questions' dot. A copy whose
+    /// `"dot"` to show (or not) its unopened questions' dot, and an image
+    /// or file in place of text (`mediaFixture`). A copy whose
     /// ␣⌘ line says "in <scope>" is filed there once the first scan is in,
     /// as a real copy is; `"project": "<name>"` files it under that project
     /// instead. The real clipboard isn't read.
@@ -1127,7 +1339,8 @@ final class ClipboardController {
                 return Entry(text: ClipFormats.markdown(runs), original: rich.string.trimmingCharacters(in: .whitespacesAndNewlines),
                              rich: true, links: runs.contains { $0.link != nil }, date: date)
             }
-            guard var entry = (row["text"] as? String).map({ Entry(text: $0, date: date) }) else { return nil }
+            guard var entry = Self.mediaFixture(row, date: date) ?? (row["text"] as? String).map({ Entry(text: $0, date: date) })
+            else { return nil }
             // `"answers": {"70": {"choice": "Yes", "note": "…"}}`, by question number.
             if let given = row["answers"] as? [String: [String: String]], let questions = entry.questions {
                 for (number, answer) in given {
@@ -1182,7 +1395,31 @@ final class ClipboardController {
         // `"open": true` starts that row opened.
         if let open = rows.firstIndex(where: { $0["open"] as? Bool == true }), entries.indices.contains(open) {
             expanded = entries[open].id
+            measure(entries[open])
+            // `"saveToPost": true`: its Save to Post card open too.
+            if rows[open]["saveToPost"] as? Bool == true { savingToPost = entries[open].id }
         }
+    }
+
+    /// A fixture's image or file: `"image": "<png>"` (with `"screenshot"`,
+    /// `"source"`, `"half"`, `"jpeg"` and `"savedTo"`), `"file": "<path>"`
+    /// as a Finder copy, or `"tooLarge": <MB>`.
+    private static func mediaFixture(_ row: [String: Any], date: Date) -> Entry? {
+        var entry: Entry?
+        if let path = row["image"] as? String, let data = FileManager.default.contents(atPath: path),
+           let imageSource = CGImageSourceCreateWithData(data as CFData, nil),
+           var image = ClipImage.make(imageSource, url: URL(filePath: path), bytes: data.count,
+                                      screenshot: row["screenshot"] as? Bool ?? true, source: row["source"] as? String) {
+            if let half = row["half"] as? Bool { image.half = half }
+            if let jpeg = row["jpeg"] as? Bool { image.jpeg = jpeg }
+            entry = Entry(media: .image(image), key: "image:" + path, date: date)
+        } else if let path = row["file"] as? String {
+            entry = Entry(media: .files(files([URL(filePath: path)])), key: "file:" + path, date: date)
+        } else if let megabytes = row["tooLarge"] as? Double {
+            entry = Entry(media: .tooLarge(bytes: Int(megabytes * 1024 * 1024)), key: "large:\(megabytes)", date: date)
+        }
+        entry?.savedTo = row["savedTo"] as? String
+        return entry
     }
     #endif
 }
@@ -1357,7 +1594,12 @@ private struct ClipRow: View {
     var body: some View {
         let target = clipboard.openTarget(entry)
         VStack(alignment: .leading, spacing: 3) {
-            if let triage = entry.triage {
+            if let media = entry.media {
+                MediaHeader(media: media, open: open)
+                    .padding(.trailing, 20)
+                    .padding(.bottom, 2)
+                mediaMeta(media)
+            } else if let triage = entry.triage {
                 // A list to sort reads as its title.
                 Text(triage.title ?? "A list to sort")
                     .foregroundStyle(Palette.text)
@@ -1385,7 +1627,7 @@ private struct ClipRow: View {
                     // Clear of the trash.
                     .padding(.trailing, 20)
             }
-            HStack(spacing: 0) {
+            if entry.media == nil { HStack(spacing: 0) {
                 Text(age)
                     .foregroundStyle(Palette.faint)
                 // Questions waiting to be opened; still, as the #p0 dot.
@@ -1417,10 +1659,17 @@ private struct ClipRow: View {
                     Text(" · ").foregroundStyle(Palette.faint)
                     Text("in \(unfiled)?").foregroundStyle(Palette.dim)
                 }
+                if let madeBy = entry.madeBy {
+                    Text(" · from \(madeBy)").foregroundStyle(Palette.faint).lineLimit(1)
+                }
             }
-            .font(Typeface.meta())
+            .font(Typeface.meta()) }
             if open {
-                if clipboard.capturing == entry.id {
+                if clipboard.savingToPost == entry.id {
+                    if entry.media?.image != nil { imageChips.padding(.top, 10) }
+                    SaveToPostForm(entry: entry, clipboard: clipboard, tasks: tasks, scope: scope)
+                        .padding(.top, 10)
+                } else if clipboard.capturing == entry.id {
                     CaptureForm(entry: entry, clipboard: clipboard)
                         .padding(.top, 10)
                 } else if clipboard.saving == entry.id {
@@ -1481,8 +1730,75 @@ private struct ClipRow: View {
         return dates.string(for: entry.date)
     }
 
+    /// An image's or file's line: its age, what it is in Sage, its size
+    /// (as the options make it, once opened), where it came from, the post
+    /// Save to Post put it in, and a file that's gone.
+    private func mediaMeta(_ media: ClipMedia) -> some View {
+        let image = media.image
+        let made = open ? image.flatMap { $0.made[$0.options] } : nil
+        var parts: [Text] = [Text(age).foregroundColor(Palette.faint)]
+        switch media {
+        case .image(let image): parts.append(Text(image.kind).foregroundColor(Palette.sage))
+        case .files: parts.append(Text("File from Finder").foregroundColor(Palette.sage))
+        case .tooLarge: parts.append(Text("Image").foregroundColor(Palette.sage))
+        }
+        if let image {
+            parts.append(Text(ClipImage.dimensions(made?.pixels ?? image.pixels)).foregroundColor(Palette.faint))
+            parts.append(Text(ClipImage.size(made?.bytes ?? image.bytes)).foregroundColor(Palette.faint))
+        }
+        if let source = image?.source, case .image = media { parts.append(Text("from \(source)").foregroundColor(Palette.faint)) }
+        if let post = entry.savedTo { parts.append(Text("✓ in \(post)").foregroundColor(Palette.moss)) }
+        if case .files(let files) = media, files.gone { parts.append(Text("Moved or deleted").foregroundColor(Palette.amber)) }
+        if let unfiled = entry.unfiled { parts.append(Text("in \(unfiled)?").foregroundColor(Palette.dim)) }
+        return parts.dropFirst().reduce(parts[0]) { Text("\($0)\(Text(" · ").foregroundColor(Palette.faint))\($1)") }
+            .font(Typeface.meta())
+            .lineLimit(2)
+    }
+
+    /// Half Size (a Retina image at 1×) and JPEG, like a text copy's chips.
+    @ViewBuilder private var imageChips: some View {
+        if let image = entry.media?.image {
+            ChipFlow(spacing: 6) {
+                if image.canHalve {
+                    Chip(title: "Half Size", on: image.half) { clipboard.toggleHalf(entry) }
+                        .help("Halve it, as a Retina screenshot shows on screen")
+                }
+                Chip(title: "JPEG", on: image.jpeg) { clipboard.toggleJPEG(entry) }
+                    .help("Smaller, for photos")
+            }
+        }
+    }
+
+    /// An image: its options, then Save to Post… · Open · Copy. Finder
+    /// files: Save to Post… on an image file, Reveal in Finder · Copy Path ·
+    /// Copy; a file that's gone offers only Copy Path.
+    @ViewBuilder private var mediaDetails: some View {
+        let copy = Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")
+        let save = clipboard.offersSaveToPost(entry, scope: scope)
+            ? [Choice(title: "Save to Post…", help: "Save it into a draft and copy its Markdown") { clipboard.startSaveToPost(entry) }] : []
+        switch entry.media {
+        case .image?:
+            imageChips.padding(.top, 10)
+            ChoiceRow(choices: save + [Choice(title: "Open", help: "Open it in Preview") { clipboard.openImage(entry) }, copy])
+                .padding(.top, 10)
+        case .files(let files)?:
+            let path = Choice(title: clipboard.pathCopied == entry.id ? "Copied" : "Copy Path", help: "Copy the path as text") { clipboard.copyPath(entry) }
+            if files.gone {
+                ChoiceRow(choices: [path]).padding(.top, 10)
+            } else {
+                if files.image != nil { imageChips.padding(.top, 10) }
+                ChoiceRow(choices: save + [Choice(title: "Reveal in Finder") { clipboard.revealFiles(entry) }, path, copy])
+                    .padding(.top, 10)
+            }
+        default:
+            EmptyView()
+        }
+    }
+
     @ViewBuilder private var details: some View {
-        if let triage = entry.triage {
+        if entry.media != nil {
+            mediaDetails
+        } else if let triage = entry.triage {
             TriageCard(list: triage, entry: entry, clipboard: clipboard)
                 .padding(.top, 10)
             let written = entry.decided.values.count { $0 != .drop }

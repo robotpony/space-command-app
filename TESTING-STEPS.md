@@ -1049,6 +1049,65 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 
 ## Clipboard and Q&A
 
+### T200. Screenshots and images get tiles
+
+Since 0.157.0. Run `/debug` and test on your own copy, with Allow in Paste from Other Apps. Run `/reset-tests` first, then open the panel on Clipboard, in All copies.
+
+1. Press ⌃⇧⌘4 and drag out part of the screen: a tile shows its thumbnail, up to about 110 pt tall, then "just now · Screenshot · 1,600 × 900 · 240 KB" (your sizes).
+2. Click it: it opens full width, with Half Size on and JPEG off. Under the thumbnail, the size halves (800 × 450) and the KB drop.
+3. Click JPEG: the KB drop again. Click Copy, paste into Preview's File › New from Clipboard: the image is at half size, as a JPEG. Turn both off, Copy, and paste: it's as you copied it.
+4. Click Open: it opens in Preview.
+5. In Safari, right-click a photo › Copy Image: its tile reads "Image", with "from Safari", and Half Size is off.
+6. Copy a paragraph with a picture in it, from Notes or Pages: it's a text copy, as before.
+7. Search for `screenshot`: the screenshot's tile stays. Search for `safari`: the photo's tile stays. Show › Links: neither.
+8. Hover a tile and click its trash: it goes; ⌘Z brings it back.
+9. Copy an image of over 20 MB (a large photo from Photos, or a big TIFF): its tile reads "Too large to keep (34 MB)", with nothing to copy back.
+10. Quit and relaunch: the image tiles are gone with the text copies, and `~/Library/Caches/ca.space-command.SpaceCommand/Clipboard Images` is empty.
+
+### T201. Save to Post into a page bundle
+
+Since 0.157.0. Run `/debug` and test on your own copy, after `/reset-tests`. Pick `save-to-post` on Clipboard's scope menu, then take a screenshot.
+
+1. Open the screenshot's tile: Save to Post… sits left of Open and Copy. In a project scope with no site, it isn't offered.
+2. Click Save to Post…: the card reads "Save to Sidebars, revisited ▾", with Alt text empty and File name "sidebars-revisited-1".
+3. The faint line reads "Saves content/posts/sidebars-revisited/sidebars-revisited-1.png, and copies ![](sidebars-revisited-1.png). ⌘Z removes the file."
+4. Type alt text "The panel docked beside a draft": the line's Markdown follows.
+5. Click the ▾: "save-to-post drafts", Sidebars, revisited (checked) and On notebooks, most recently edited first. Focus On notebooks from Posts first and it leads the menu.
+6. Click Save to Post: the image is in the bundle, and a new tile leads the list: `![The panel docked beside a draft](sidebars-revisited-1.png)`, "just now · from Save to Post". The screenshot's tile reads "✓ in Sidebars, revisited".
+7. Paste in the draft: the Markdown is there. Press ⌘Z on the panel: the image file goes, and the ✓ with it.
+8. Save to Post again: the name offered is "sidebars-revisited-1" again (the file's gone); save, then open the card again: "sidebars-revisited-2".
+
+### T202. Make It a Folder Post, then one ⌘Z
+
+Since 0.157.0. Run `/debug` and test on your own copy, after `/reset-tests`, in `save-to-post`'s scope on Clipboard.
+
+1. Take a screenshot, open its tile, click Save to Post… and pick On notebooks from the ▾.
+2. The card shows Folder post, ticked, at its left. The line reads "Makes on-notebooks.md a folder post, on-notebooks/index.md, saves content/posts/on-notebooks/on-notebooks-1.png beside it, and copies ![](on-notebooks-1.png). ⌘Z puts both back."
+3. Untick Folder post: the line reads "Saves static/images/on-notebooks/on-notebooks-1.png, …" with `/images/on-notebooks/on-notebooks-1.png` in the Markdown. Tick it again.
+4. Click Save to Post: `content/posts/on-notebooks.md` is now `content/posts/on-notebooks/index.md`, unchanged inside, with the image beside it. Posts still lists On notebooks as a draft.
+5. Press ⌘Z once: `on-notebooks.md` is back as it was, and the `on-notebooks/` folder is gone.
+6. In `hugo-site`'s scope (single-file posts, no images), Save to Post offers no Folder post, and the line says the image goes in `static/images/<slug>/`. On a Markdown blog, it goes in `images/<slug>/` beside the post, and Folder post is never offered.
+
+### T203. Files copied in Finder
+
+Since 0.157.0. Run `/debug` and test on your own copy, after `/reset-tests`.
+
+1. In Finder, select `~/projects/test/clipboard/retina-shot.png` and press ⌘C: a tile shows the file's icon, "retina-shot.png" and its path, then "File from Finder · 320 × 200 · …".
+2. Open it: its thumbnail shows, then Half Size and JPEG, then Save to Post… (in a site's scope or All copies), Reveal in Finder, Copy Path and Copy.
+3. Click Reveal in Finder: Finder shows the file. Click Copy Path: the path is on the clipboard as text. Click Copy, then paste in a Finder folder: the file is copied there, as Finder would.
+4. Copy a text file and two files at once in Finder: each is a tile; the pair reads "first.txt and 1 more".
+5. Move `retina-shot.png` to the Trash: its tile reads "Moved or deleted" in Amber, and opened it offers only Copy Path.
+
+### T204. Keep Images and a site's image folder
+
+Since 0.157.0. Run `/debug` and test on your own copy.
+
+1. Settings › Clipboard › Copies has Keep images, on, with "An image over 20 MB isn't kept." under it.
+2. Turn it off and take a screenshot: no tile. Copy a file in Finder: its name comes as a text copy, as before. Turn it back on.
+3. Settings › Sites, `save-to-post`'s group: Images, blank, with "Blank follows its posts: beside each post." under it. `hugo-site`'s reads "Blank is the default: /images/<slug>/."
+4. Type `/img/<slug>` in `hugo-site`'s Images and press Return. Save to Post on `hugo-site`'s draft: the line reads "Saves static/img/in-progress/…, as Settings › Sites says". Clear the field: back to the default.
+5. Search Settings for `images`: the Images row and Keep images are found.
+
 ### T189. Links underline on hover in an opened copy
 
 Since 0.153.5. Run `/debug` and test on your own copy. Copy some text with two links in it, one long enough to wrap, and open it on Clipboard.
