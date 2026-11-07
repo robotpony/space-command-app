@@ -8,10 +8,10 @@ Keep the `## Open` and `## Fixed` headings as they are. They double as completio
 
 Grouped by what's next, then in area order within each group.
 
-- **A project focus card's right-click menu has only Remove Focus, no Copy** (0.157.0, the user, 2026-11-07). T205.
 
 ## Fixed
 
+- 2026-11-07 (0.157.1, 987a5f4a): the focus detail's card has the focus card's whole menu, so Copy, Go to Project and Open are on both. T205.
 - 2026-11-06 (0.156.3, 7465a5bf): the project picker's activity bars end in one column with the ✓, and every row shows eight slots. T198.
 - 2026-11-06 (0.156.2, 6660db0a): at launch the panel shows last launch's lists, dimmed, under "Catching up · N folders", or "Reading N folders…" with no index yet, and asks for a folder only when none is granted. T197.
 - 2026-11-05 (0.156.1, 1ca6e7e7): a blog hidden inside a project called itself a Hugo site on its card; it now reads "news is a blog inside kitchen-notes", with a line that fits a blog. T193.
