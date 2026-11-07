@@ -120,6 +120,7 @@ One line per test, to tick in Show › Tests. Steps are in `TESTING-STEPS.md`, u
 
 ### Clipboard and Q&A
 
+- [ ] T211. Copy for Claude on file and image tiles
 - [x] T204. Keep Images and a site's image folder
 - [x] T203. Files copied in Finder
 - [x] T202. Make It a Folder Post, then one ⌘Z

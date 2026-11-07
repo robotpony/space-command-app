@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.159.0 — 2026-11-07
+
+### Added
+
+- Copy for Claude on Clipboard's image and file tiles. It copies the file (or writes the image as Half Size and JPEG make it) to `/tmp/space-command/` under a plain name, then puts that path on the clipboard, one a line for several files. A Claude Code session can read it there, though it can't read your Desktop, Documents, or Downloads. Nothing is written in your own folders, and the copies are cleared after a day. It's in the direct download only.
+
 ## 0.158.0 — 2026-11-07
 
 ### Added

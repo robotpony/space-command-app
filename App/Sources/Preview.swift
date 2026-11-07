@@ -259,7 +259,7 @@ final class HugoPreview {
         do {
             try process.run()
             servers[folder] = process
-            warnIfStillStarting(folder, process, log: log)
+            warnIfStillStarting(folder, process, tool: Self.tool(of: command), log: log)
         } catch {
             log.note("Couldn't run it: \(error.localizedDescription)")
             logs[folder] = nil
@@ -272,11 +272,17 @@ final class HugoPreview {
 
     /// A server still starting after a while says so in its log, in case the
     /// "Web Server is available at" line never comes.
-    private func warnIfStillStarting(_ folder: String, _ process: Process, log: PreviewLog) {
+    private func warnIfStillStarting(_ folder: String, _ process: Process, tool: String, log: PreviewLog) {
         Task {
             try? await Task.sleep(for: .seconds(Self.startWarning))
             guard servers[folder] === process, states[folder] == .starting else { return }
-            log.note("Still starting after \(Self.startWarning) s: hugo is running, but hasn't said \"Web Server is available at\". ■ stops it.")
+            // Each server's own words: Hugo's, Jekyll's or Hexo's.
+            let line = switch tool {
+            case "hugo": "\"Web Server is available at\""
+            case "bundle", "jekyll": "\"Server address:\""
+            default: "\"Hexo is running at\""
+            }
+            log.note("Still starting after \(Self.startWarning) s: \(tool) is running, but hasn't said \(line). ■ stops it.")
         }
     }
 

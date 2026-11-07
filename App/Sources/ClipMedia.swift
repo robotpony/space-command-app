@@ -18,6 +18,11 @@ enum ClipMedia {
     /// Images over this aren't kept (question 109): fixed, not a setting.
     static let limit = 20 * 1024 * 1024
 
+    var files: ClipFiles? {
+        if case .files(let files) = self { return files }
+        return nil
+    }
+
     var image: ClipImage? {
         switch self {
         case .image(let image): image

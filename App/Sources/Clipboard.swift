@@ -280,6 +280,8 @@ final class ClipboardController {
         accessCardSeen = UserDefaults.app.bool(forKey: Self.accessCardKey)
         // Copies aren't kept across launches, so neither are their images.
         ClipImageStore.clear()
+        // Copy for Claude's copies from a day ago or more.
+        if Self.offersCopyForClaude { Task.detached(priority: .utility) { Self.pruneClaudeCopies() } }
         #if DEBUG
         _ = Self.launchChange
         loadFixture()
@@ -702,6 +704,8 @@ final class ClipboardController {
     }
 
     private(set) var pathCopied: UUID?
+    /// Copy for Claude's "Copied", for a moment.
+    var claudeCopied: UUID?
 
     static func attributed(from pasteboard: NSPasteboard) -> NSAttributedString? {
         if let data = pasteboard.data(forType: .rtf) {
@@ -1717,6 +1721,11 @@ private struct ClipRow: View {
             } else {
                 Button("Copy") { clipboard.copy(entry) }
                     .keyboardShortcut("c")
+                // A file or image that's there to copy (question 13).
+                if ClipboardController.offersCopyForClaude, let media = entry.media,
+                   media.image != nil || (media.files.map { !$0.gone } ?? false) {
+                    Button("Copy for Claude") { clipboard.copyForClaude(entry) }
+                }
             }
             Divider()
             Button("Remove") { withAnimation(.snappy(duration: 0.2)) { clipboard.remove(entry) } }
@@ -1774,12 +1783,16 @@ private struct ClipRow: View {
     /// Copy; a file that's gone offers only Copy Path.
     @ViewBuilder private var mediaDetails: some View {
         let copy = Choice(title: clipboard.copied == entry.id ? "Copied" : "Copy", action: { clipboard.copy(entry) }, help: "Copy (⌘C)")
+        // Before Copy, the direct build only (question 17).
+        let claude = ClipboardController.offersCopyForClaude
+            ? [Choice(title: clipboard.claudeCopied == entry.id ? "Copied" : "Copy for Claude",
+                      help: "Copy it to /tmp/space-command and copy its path, for a Claude Code session") { clipboard.copyForClaude(entry) }] : []
         let save = clipboard.offersSaveToPost(entry, scope: scope)
             ? [Choice(title: "Save to Post…", help: "Save it into a draft and copy its Markdown") { clipboard.startSaveToPost(entry) }] : []
         switch entry.media {
         case .image?:
             imageChips.padding(.top, 10)
-            ChoiceRow(choices: save + [Choice(title: "Open", help: "Open it in Preview") { clipboard.openImage(entry) }, copy])
+            ChoiceRow(choices: save + [Choice(title: "Open", help: "Open it in Preview") { clipboard.openImage(entry) }] + claude + [copy])
                 .padding(.top, 10)
         case .files(let files)?:
             let path = Choice(title: clipboard.pathCopied == entry.id ? "Copied" : "Copy Path", help: "Copy the path as text") { clipboard.copyPath(entry) }
@@ -1787,7 +1800,7 @@ private struct ClipRow: View {
                 ChoiceRow(choices: [path]).padding(.top, 10)
             } else {
                 if files.image != nil { imageChips.padding(.top, 10) }
-                ChoiceRow(choices: save + [Choice(title: "Reveal in Finder") { clipboard.revealFiles(entry) }, path, copy])
+                ChoiceRow(choices: save + [Choice(title: "Reveal in Finder") { clipboard.revealFiles(entry) }, path] + claude + [copy])
                     .padding(.top, 10)
             }
         default:

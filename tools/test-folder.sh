@@ -199,6 +199,10 @@ png = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 
 png += chunk(b"pHYs", struct.pack(">IIB", 5669, 5669, 1)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
 open(sys.argv[1], "wb").write(png)
 PY
+# Copy for Claude (0.159.0, T211): the same PNG named as macOS names a
+# screenshot, with the narrow no-break space before "PM", and a text file.
+cp "$T/clipboard/retina-shot.png" "$T/clipboard/Screenshot 2026-11-07 at 2.25.10"$'\u202f'"PM.png"
+printf 'Notes for a session.\n' > "$T/clipboard/Meeting notes (draft).txt"
 
 # writing-vault and writing-repo: a vault's notes and a repo's docs on
 # Posts (0.133.0).
@@ -1456,6 +1460,7 @@ Each folder is one case. Check them after each \`/debug\`. \`/reset-tests\` (too
 
 App-side state isn't reset here: bring back Not Now answers and hidden checks in Settings › Advanced › Hidden, and the last file used with Settings › Advanced › Reset Panel State.
 - Jekyll and Hexo (0.158.0): \`jekyll-site\` has posts (one in a category folder, one held back with \`published: false\`), a draft with a note, and a built page in \`_site/\`; \`hexo-site\` keeps each post's images in an asset folder beside it and has a draft scaffold. Steps are in TESTING-STEPS.md's T206–T210.
+- Copy for Claude (0.159.0): \`clipboard/\` has a screenshot named as macOS names one and \`Meeting notes (draft).txt\`, to copy in Finder. Steps are in TESTING-STEPS.md's T211.
 - Images and Save to Post (0.157.0): \`save-to-post\` is a site of page bundles with a bundle draft and a single-file draft; \`clipboard/retina-shot.png\` is a 2× PNG to copy from Finder or open and copy. Steps are in TESTING-STEPS.md's T200–T204.
 - What Hugo removed (0.148.0): \`preview-removed-field\` has seven pages with \`kind\`, and \`old-hugo-shell.sh\` finds a stand-in \`hugo\` that says it was removed. Steps are in TESTING-STEPS.md's T182.
 - Preview's error popover (0.147.0): \`preview-empty-theme\` and \`preview-empty-folder\` have empty theme folders, and \`preview-bad-config\`'s config can't be read. Steps are in TESTING-STEPS.md's T178.

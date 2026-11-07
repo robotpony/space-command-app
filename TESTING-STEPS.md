@@ -1113,6 +1113,21 @@ Since 0.91.0. Run `/reset-tests`, then `/debug`, and test on your own copy. Need
 
 ## Clipboard and Q&A
 
+### T211. Copy for Claude on file and image tiles
+
+Since 0.159.0. Run `/reset-tests`, then `/debug`, on the direct build. Uses `~/projects/test/clipboard/`.
+
+1. Take a screenshot to the clipboard (⇧⌃⌘4). Open its tile: Copy for Claude sits before Copy. Click it: it reads Copied for a moment.
+2. Paste into Terminal: one bare path, `/tmp/space-command/screenshot-<today>-<hhmm>.png`, with no `@`. `open` that path: it's the screenshot at half size, as Half Size was on.
+3. Turn on JPEG, then Copy for Claude again: a `.jpg` path, with `-2` added if the minute's name is taken.
+4. In Finder, copy `Screenshot 2026-11-07 at 2.25.10 PM.png`. Copy for Claude on its tile pastes `/tmp/space-command/screenshot-2026-11-07-at-2.25.10-pm.png`.
+5. In Finder, copy `Meeting notes (draft).txt` and `retina-shot.png` together. Copy for Claude pastes two paths, one a line, the first `/tmp/space-command/meeting-notes-draft.txt`.
+6. Right-click each tile: Copy for Claude is under Copy. A file that's been moved since it was copied doesn't offer it.
+7. In a Claude Code session, paste a path and ask it to read the file: it can.
+8. Nothing new is in `~/projects/test/clipboard/` (`ls`).
+9. The store build (`/debug` with `store`): no tile offers Copy for Claude.
+10. Optional: `touch -t 202611010000 /tmp/space-command/*`, then quit and relaunch: the folder is empty.
+
 ### T200. Screenshots and images get tiles
 
 Since 0.157.0. Run `/debug` and test on your own copy, with Allow in Paste from Other Apps. Run `/reset-tests` first, then open the panel on Clipboard, in All copies.
