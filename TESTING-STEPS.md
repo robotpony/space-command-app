@@ -679,7 +679,8 @@ Found on 0.157.0. Run `/reset-tests`, then `/debug`.
 2. Right-click the card's Next line, then its title: the menu is the same each time.
 3. Make a task the focus, then a section, a file, a phase and a post in turn, and for each right-click the card: Copy is there each time and copies what the item's own right-click Copy does.
 4. Focus the `#p0`s from Today's card: Copy is there and copies "Top priorities" and the open `#p0`s as a list, or say if it's left out on purpose.
-5. Remove the focus when done.
+5. Since 0.157.1, click each focus card to open its detail, then right-click the detail's card: the same menu, Skip aside.
+6. Remove the focus when done.
 
 ### T109. Focus a project or a phase
 

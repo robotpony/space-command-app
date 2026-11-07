@@ -4304,28 +4304,7 @@ private struct FocusCard: View {
                 Button("Skip") { withAnimation(Motion.open) { tasks.skip(item) } }
                 Divider()
             }
-            if item.fileFocus?.p0s == true {
-                Button("Copy") { tasks.copyP0s() }
-                Divider()
-                Button("Remove Focus") { tasks.unfocus(item) }
-            } else if let file = item.fileFocus, file.isProject, let project = item.project {
-                if let scope = tasks.scopeName(.project(project)) {
-                    Button("Go to Project") { tasks.showScope(scope) }
-                    Divider()
-                }
-                Button("Copy") { tasks.copy(item) }
-                Divider()
-                Button("Remove Focus") { tasks.unfocus(item) }
-            } else if let file = item.fileFocus {
-                // A section's opens at its heading; failed tests', at the first.
-                Button("Open") { tasks.open(item.file, line: file.heading != nil || file.tests != nil ? item.item.lineNumber : nil) }
-                Divider()
-                Button("Copy") { tasks.copy(item) }
-                Divider()
-                Button("Remove Focus") { tasks.unfocus(item) }
-            } else {
-                ItemMenu(item: item, tasks: tasks, focus: item, toggle: { finish() })
-            }
+            FocusMenu(item: item, tasks: tasks, remove: { tasks.unfocus(item) }, finish: { finish() })
         }
         .opacity(tasks.isFading(item) ? 0 : 1)
         .environment(\.wikiNotes, tasks.wikiNotes(item.root))
@@ -5536,5 +5515,42 @@ private struct PhaseSquashCard: View {
                                           placeholder: "Done (squashed): …", label: "The squashed line", mono: true,
                                           onSubmit: { _ in tasks.confirmPhaseSquash() },
                                           onCancel: { withAnimation(Motion.open) { tasks.cancelPhaseSquash() } })))
+    }
+}
+
+/// A focus card's right-click menu, the same on Today's card, a scope's
+/// and the focus's detail, wherever on the card it's clicked: a project's
+/// Go to Project, then Copy (its title, then its open items), then Remove
+/// Focus; a section's, file's, phase's or post's Open first; a task's, its
+/// own row menu (T205).
+struct FocusMenu: View {
+    let item: IndexedItem
+    let tasks: TasksController
+    let remove: () -> Void
+    let finish: () -> Void
+
+    var body: some View {
+        if item.fileFocus?.p0s == true {
+            Button("Copy") { tasks.copyP0s() }
+            Divider()
+            Button("Remove Focus", action: remove)
+        } else if let file = item.fileFocus, file.isProject {
+            if let project = item.project, let scope = tasks.scopeName(.project(project)) {
+                Button("Go to Project") { tasks.showScope(scope) }
+                Divider()
+            }
+            Button("Copy") { tasks.copy(item) }
+            Divider()
+            Button("Remove Focus", action: remove)
+        } else if let file = item.fileFocus {
+            // A section's opens at its heading; failed tests', at the first.
+            Button("Open") { tasks.open(item.file, line: file.heading != nil || file.tests != nil ? item.item.lineNumber : nil) }
+            Divider()
+            Button("Copy") { tasks.copy(item) }
+            Divider()
+            Button("Remove Focus", action: remove)
+        } else {
+            ItemMenu(item: item, tasks: tasks, focus: item, toggle: finish)
+        }
     }
 }

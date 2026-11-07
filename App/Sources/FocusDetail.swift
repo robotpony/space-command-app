@@ -211,7 +211,8 @@ struct FocusDetail: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.raised, in: .rect(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.leaf.opacity(0.7), lineWidth: 1.5))
-        .contextMenu { Button("Remove Focus") { tasks.removeDetailFocus(item) } }
+        // The card's own menu, as on Today's card (T205).
+        .contextMenu { FocusMenu(item: item, tasks: tasks, remove: { tasks.removeDetailFocus(item) }, finish: { finish(item) }) }
     }
 
     /// A task's box: ticked, the detail goes back to the card's offer.

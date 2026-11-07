@@ -2,6 +2,12 @@
 
 Space Command's changes, newest first. Versions are `major.minor.patch`, pre-1.0.
 
+## 0.157.1 — 2026-11-07
+
+### Fixed
+
+- A focus's detail now has the focus card's full right-click menu, Copy and Go to Project included, rather than only Remove Focus.
+
 ## 0.157.0 — 2026-11-07
 
 ### Added
